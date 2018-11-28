@@ -1,0 +1,8 @@
+libdir = /home/fanvil/share/other/platform_trunk_3.0/build/linux/external/lib
+
+Name: Cyrus SASL
+Description: Cyrus SASL implementation
+URL: http://www.cyrussasl.org/
+Version: 2.1.26
+Libs: -L${libdir} -lsasl2
+Libs.private:  -ldl -lresolv  

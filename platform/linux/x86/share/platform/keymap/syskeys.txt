@@ -1,0 +1,1 @@
+/* syskey[keycode] = keyvalue */
