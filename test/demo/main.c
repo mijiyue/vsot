@@ -9,7 +9,8 @@
 #include "mmiApi.h"
 #include "romfsApi.h"
 #include "vcoreReboot.h"
-#include "puiApi.h"
+#include "imApi.h"
+#include "sysInfoApi.h"
 #include "ipCameraLocalMma.h"
 #include "vRpcApi.h"
 #include "initApi.h"
@@ -94,6 +95,7 @@ void user_sysinit(void)
     storageInit();
 
     vcoreInit();
+    sysInfoModuleInit();
     tmModuleInit();
     mmDummyDevInit();    
     
@@ -147,11 +149,8 @@ void user_sysinit(void)
     rebootCbSet.productRebootFunc = sysReboot;
     vcoreRebootRegister(&rebootCbSet);
     
-    puiModuleInit();
-    
-    #ifndef ANDROID
-    uiModuleInit();
-    #endif
+    imCoreModuleInit();
+
 
     configCompatibleProcess();
     
@@ -235,12 +234,6 @@ static void sysUninit()
 {
     logInfo("Main Thread", "System uninit!\n");
     //configSave();
-    
-    #ifndef ANDROID
-    uiModuleUnInit();
-    #endif
-    
-    puiModuleUnInit();
     
     dsskeyModuleUnInit();
 

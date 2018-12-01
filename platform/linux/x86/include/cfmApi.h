@@ -1508,12 +1508,12 @@ status_t updateCallMediaInfo(int32_t chan, cfmMediaInfo_t *attribute);
 status_t getCallMediaInfo(int32_t chan, cfmMediaInfo_t *attribute);
 
 /*
-* @brief 获取系统错误码信息
+* @brief 获取CFM错误码信息
 *
 * @param none
 * @return 错误码
 */
-cfmErrorType_e getErrorNumber();
+cfmNotifyType_e getErrorNumber();
 
 /*
 * @brief 设置键盘锁状态
@@ -1802,14 +1802,6 @@ int32_t cfmCallInfoGetCanXferredCallNums(int32_t chan);
  * @return TRUE/FALSE
  */
 bool_t cfmCallInfoGetPrivateHold(int32_t chan);
-
-
-/*
-* @brief 获取error no
-* @param none
-* @return error no值
-*/
-cfmErrorType_e cfmErrorNumGet();
 
 #ifdef __cplusplus
 }

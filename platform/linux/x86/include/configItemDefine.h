@@ -907,6 +907,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
 #define CONFIG_PROP_LED_BLINK_SLOW       "Led Blink Slow    :" /*3000/3000 表示亮灭时间，单位毫秒*/
+#define CONFIG_PROP_ACCOUNT_ADMIN_NUM    "Admin Account Nums:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1394,12 +1395,14 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_UI_MAINTAIN_MODULE     "<UI MAINTAIN CONFIG MODULE>"
 #define CONFIG_TIMEOUT_TO_SCREENSAVER "Timeout To Screensaver :"
 #define CONFIG_USER_CHANGE_BG         "User Change Background :"
+#define CONFIG_USER_CHANGE_SUB_BG     "User Change Sub Background :"
 #define CONFIG_HEADSET_EHS            "EHS Headset type :"
 #define CONFIG_POPUP_MISSED_CALL      "Missed Call Popup      :"
 #define CONFIG_POPUP_MWI              "MWI Popup              :"
 #define CONFIG_POPUP_DEVICE_CONNECT   "Device Connect Popup   :"
 #define CONFIG_POPUP_SMS              "SMS Popup              :"
 #define CONFIG_POPUP_OTHER            "Other Popup            :"
+#define CONFIG_PORT_MIRROR_ENABLED    "Enable Port Mirror     :"
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"

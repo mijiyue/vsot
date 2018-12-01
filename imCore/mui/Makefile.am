@@ -1,0 +1,12 @@
+lib_LIBRARIES = libvsot_imcore.a
+libvsot_imcore_a_SOURCES = src/imConfig.c \
+                           src/imCall.c \
+                           src/imCore.c
+
+
+AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
+              -I$(top_srcdir)/base \
+              -I$(top_srcdir)/imCore/mui/include
+
+
+SUBDIRS=include
