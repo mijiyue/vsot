@@ -1,1 +1,1 @@
-SUBDIRS = test
+SUBDIRS = imCore sysInfo test

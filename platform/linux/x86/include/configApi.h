@@ -177,6 +177,9 @@ typedef enum
 
 /* nm ipv4 gw errNo definition*/
    CONF_NM_IPV4_GATEWAY_ILLEGAL,
+		
+/* mmi errNo definition*/
+    CONF_MMI_ADMIN_ACCOUNT_MAX,
 
 }configErrNo_e;
 

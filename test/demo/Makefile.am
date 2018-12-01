@@ -10,8 +10,8 @@ endif
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
-               $(PLATFORM_DIR_LIB)/lib/libui.a \
-               $(PLATFORM_DIR_LIB)/lib/libpui.a \
+               $(top_builddir)/imCore/mui/libvsot_imcore.a \
+               $(top_builddir)/sysInfo/libvsot_sysInfo.a \
                $(PLATFORM_DIR_LIB)/lib/libmmi.a \
                $(PLATFORM_DIR_LIB)/lib/librtsp.a \
                $(PLATFORM_DIR_LIB)/lib/libipcameramma.a \
@@ -25,6 +25,7 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_dsskeyManager.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_dsskey.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_cti.a \
+               $(PLATFORM_DIR_LIB)/lib/libpui.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_vqm.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_cfm.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_cm.a \
@@ -69,7 +70,6 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libplatform_record.a \
                $(PLATFORM_DIR_LIB)/lib/libcertmanager.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_storage.a \
-               $(PLATFORM_DIR_LIB)/lib/libvcore_copyright.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_reboot.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_stun.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_log.a \
@@ -97,7 +97,10 @@ DEFS+=-DLIB_V2LIN
 
 LIBS=-lpthread -lrt -lm -ldl -lresolv
 
-AM_CPPFLAGS = -I$(PLATFORM_DIR_LIB)/include \
+AM_CPPFLAGS = -I$(top_srcdir)/base \
+              -I$(top_srcdir)/imCore/mui/include \
+              -I$(top_srcdir)/sysInfo/include \
+              -I$(top_srcdir)/platform/linux/x86/include \
               -I$(EXTERNAL_DIR_LIB)/include 
 
 nobase_dist_pkgdata_DATA= main.c \

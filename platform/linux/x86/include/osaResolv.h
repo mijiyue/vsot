@@ -42,7 +42,7 @@ typedef struct
 struct hostent *resolv(char *name, uint16_t *port, int32_t portNumber);
 uint32_t osaGetIpFromName(char *name);
 
-ulist_t *osaGetHostByName(const char *name, queryType_e type, serviceName_e servName);
+ulist_t *osaGetHostByName(const char *domainName, queryType_e queryType, serviceName_e serviceName);
 void osaFreeHostInfoList(ulist_t *hostInfoList);
 
 #ifdef __cplusplus
