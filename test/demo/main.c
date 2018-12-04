@@ -3,7 +3,7 @@
 #include "sipApi.h"
 #include "mmDummyDevApi.h"
 #include "recordApi.h"
-
+#include "webApi.h"
 #include "wsServer.h"
 #include "console.h"
 #include "mmiApi.h"
@@ -113,6 +113,7 @@ void user_sysinit(void)
     /* 初始化并启动rapidcontrol */
     mountFlashFile("1.mmiset", 0);
     mmiModuleInit(2, 0);
+    webModuleInit();
     #ifndef ANDROID
     ipCameraLocalMmaInit();
     ipCameraRemoteMmaInit();

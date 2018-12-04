@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<root>
+$%REPEAT(BEGIN,1,CSE_WhiteListLen_R)#$
+<whiteList>
+<id>$%AllWhitelistsId#$</id>
+<num>$%AllWhitelistsNum#$</num>
+<line>$%AllWhitelistsLine#$</line>
+<type>$%AllWhitelistsType#$</type>
+</whiteList>
+$%REPEAT(END)#$
+</root> 

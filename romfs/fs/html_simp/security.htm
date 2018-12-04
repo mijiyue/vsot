@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VoIP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar" style="min-width:500px;" id="navbar">
+		<div class="label_f"><span id="SSL_PERMISSION_CRF" style="cursor:pointer">Permission Certificate</span></div>
+		<form method="post">
+		    <div class="OptDiv">
+                <table class="tb tb_left" style="margin-top:20px;">
+                    <tr>
+                        
+                        <td style="width:25%"><span id="SSL_PERMISSION_CRF">Permission certificate</span></td>
+                        <td style="width:25%">
+                            <select style="width:80%" name="SSL_PermissionCertificate_RW">
+                                <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SSL_PermissionCertificate_RW(0)#$>Disabled</option>
+                                <option id="XSTR_LBL_GEN_ENABLED" value="1" $%SSL_PermissionCertificate_RW(1)#$>Enable</option>
+                            </select>
+                            <img src="help.png" id="fv.sysConf.security.security.PermissionCertificate" class="help-img" alt="help" />
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                   
+                        <td><span id="SSL_COMMON_NAME">Common Name Validation</span></td>
+                        <td>
+                            <select name="SSL_CommonNameValdation_RW" style="width:80%">
+                                <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SSL_CommonNameValdation_RW(0)#$>Disabled</option>
+                                <option id="XSTR_LBL_GEN_ENABLED" value="1" $%SSL_CommonNameValdation_RW(1)#$>Enable</option>
+                            </select>
+                            <img src="help.png" id="fv.sysConf.security.security.CommonNameValdation" class="help-img" alt="help" />
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                   
+                        <td><span id="SSL_CRF_MODE">Certificate mode</span></td>
+                        <td>
+                            <select name="SSL_CertificateMode_RW" style="width:80%">
+                                <option id="XSTR_SSL_ALL_CRF" value="0" $%SSL_CertificateMode_RW(0)#$>All Certificates</option>
+                                <option id="XSTR_SSL_DEFAULT_CRF" value="1" $%SSL_CertificateMode_RW(1)#$>Default Certificates</option>
+                                <option id="XSTR_SSL_CUSTOM_CRF" value="2" $%SSL_CertificateMode_RW(2)#$>Custom Certificates</option>
+                            </select>
+                            <img src="help.png" id="fv.sysConf.security.security.Certificatemode" class="help-img" alt="help" />
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                 
+                        <td class="hidden"></td>
+                        <td><input type="submit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" /></td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+        </form>
+        <div class="label"><span id="SSL_PERMISSION_IMPORT">Import Certificates</span><img src="help.png" id="fv.sysConf.security.security.ImportCertificates" class="help-img" alt="help" /></div>
+        <div class="label_f">
+                <form name="FORM_PERM_CERT" method="POST" enctype="multipart/form-data">
+            	<table class="tb">
+                    <tr>
+                        <td><span style="font-weight:normal"><span id="LOAD_SERVER_FILE">load server cer file</span></td>
+                        <td>
+                        	<input type="file" id="permissionCert" name="ETC" onchange="show_file.value=this.value;fileUpload()" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" id="showFile" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_PERM_CERT, 'permissionCert', 'pem;der;crt;cer;tar.gz', 27, 'TRUE', 'fileSizeMax_Cert');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+		<div class="label"><span id="SSL_PERMISSION_LIST">Certificates List</span><img src="help.png" id="fv.sysConf.security.security.CertificatesList" class="help-img" alt="help" /></div>
+		<div class="OptDiv"  id="permission">
+                <table class="tb tb_center threeColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_TSSUED_TO">Issued To</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_TSSUED_BY">Issued By</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_EXPIRATION">Expiration</th>
+                        <th style="width:11%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                  
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%SSL_PermissionCtfInfo_R#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:5%"><input type='checkbox' name='dplChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:21%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileIssuedTo#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileIssuedBy#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileExpiration#$</td>
+                        <td style="text-align:center;width:11%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>                    
+                </table>                    
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="PERM_FILE_DELETE_W" id="PERM_FILE_DELETE_W" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput" onclick="delItem('dplChb','PERM_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>                
+        </div> 
+	</div>  
+    <div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>   
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.security">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].value + ";";			
+		}
+
+	}
+}
+
+function fileUpload(){
+	var showFile = document.getElementById("showFile");
+	var filePath = showFile.value;
+	var filePathArr = filePath.split("\\");
+	var fileName = filePathArr[filePathArr.length - 1];
+    var selectedFileNameArr = fileName.split(".");
+    var suffix = selectedFileNameArr[selectedFileNameArr.length - 1];
+	var fileArr = ["client.ovpn","ca.crt","client.crt","client.key","https.pem","sips.pem"];
+
+    if(suffix == "pem-DOT1X_CA-" || suffix == "pem-DOT1X_CLIENT-")
+    {
+        var title = "WARN";
+        createDialog(title, 14, null, 300, 150, "802.1");
+        return;
+    }
+
+	for (var i = 0; i<fileArr.length; i++){
+		if(fileName == fileArr[i]){
+			var title = "WRAN";
+			switch(i){
+				case 0:case 1:case 2:case 3:
+					createDialog(title, 14, null, 300, 150, "VPN");	
+					break;
+				case 4:
+					createDialog(title, 14, null, 300, 150, "HTTP");		
+					break;
+				case 5:
+					createDialog(title, 14, null, 300, 150, "SIP");	
+					break;
+			}	
+		}
+	}
+}
+translate();
+</script>
+</html>

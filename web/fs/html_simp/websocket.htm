@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<title>VoIP</title>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="navbar">
+		<div class="label_f">
+        	<span id="XSTR_WEB_DEVICELOG" class="block">Device Log</span>
+            <img src="help.png" id="fv.note.deviceLog" class="help-img" alt="help" />
+            <div style="display:inline-block; float:right" class="block">
+                <input type="button" value="save" id="save" lang="XSTR_OPT_SAVE" style=" float:right; width:100px; margin-bottom:10px;" class="lit_btninput width8rem" />
+                <input type="button" value="clear" id="clear" lang="XSTR_OPT_CLEAR" style="float:right; width:100px; margin-right:20px;" class="lit_btninput width8rem" />
+                <input type="button" value="stop" id="stop" lang="XSTR_WEB_STOP" style="float:right; width:100px; margin-right:20px;"  class="lit_btninput width8rem"/>
+                <input type="button" value="start" id="start" lang="XSTR_LBL_START" style="float:right; width:100px; margin-right:20px;" class="lit_btninput width8rem" />
+            </div>
+        </div>
+        	<div class="socket_body height30rem f16" id="soc"></div>
+	</div>     
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.websocket">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script type="text/javascript">
+getHelpTxt();
+var soc       = document.getElementById("soc");
+var websocketF    = top.window.frames['websocket']; 
+var ws        = websocketF.document.getElementById('ws');
+
+function textareaHTML(){
+	document.getElementById('soc').innerHTML = ws.innerHTML;
+}
+
+setInterval(textareaHTML,1000);
+
+function doSave(value, type, name) {
+    var blob;
+    if (typeof window.Blob == "function") {
+        blob = new Blob([value], {type: type});
+    } else {
+        var BlobBuilder = window.BlobBuilder || window.MozBlobBuilder || window.WebKitBlobBuilder || window.MSBlobBuilder;
+        var bb = new BlobBuilder();
+        bb.appendChild(value);
+        blob = bb.getBlob(type);
+    }
+    var URL = window.URL || window.webkitURL;
+    var bloburl = URL.createObjectURL(blob);
+    var anchor = document.createElement("a");
+    if ('download' in anchor) {
+        anchor.style.visibility = "hidden";
+        anchor.href = bloburl;
+        anchor.download = name;
+        document.body.appendChild(anchor);
+        var evt = document.createEvent("MouseEvents");
+        evt.initEvent("click", true, true);
+        anchor.dispatchEvent(evt);
+        document.body.removeChild(anchor);
+    } else if (navigator.msSaveBlob) {
+        navigator.msSaveBlob(blob, name);
+    } else {
+        location.href = bloburl;
+    }
+}
+var savebtn      = document.getElementById("save"),
+	stopbtn      = document.getElementById("stop"),
+	startbtn     = document.getElementById("start");
+	clearbtn     = document.getElementById("clear");
+
+savebtn.onclick = function(){
+	doSave(soc.innerText, "text/plain", "DeviceLog");	
+}
+
+stopbtn.onclick = function(){
+    startbtn.disabled = false;
+    stopbtn.disabled = true;
+	websocketF.document.getElementById("stop").click();	
+}
+
+startbtn.onclick = function(){
+    startbtn.disabled = true;
+    stopbtn.disabled = false;
+	websocketF.document.getElementById("start").click();
+}
+
+clearbtn.onclick = function(){
+	soc.innerHTML = "";
+	websocketF.document.getElementById("clear").click();
+}
+
+if(top.window.frames['websocket'].ws){
+    var wsState = top.window.frames['websocket'].ws.readyState;
+    if(wsState == "1"){
+        startbtn.disabled = true;
+        stopbtn.disabled = false;
+    }else{
+        startbtn.disabled = false;
+        stopbtn.disabled = true;
+    }
+}
+
+translate();
+</script>
+</html>

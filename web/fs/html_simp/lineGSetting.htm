@@ -1,0 +1,196 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body onload="ShowFrame()">
+<div class="content">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<div style="display:none">
+			<form method="post">
+			<input type="hidden" name="SIP_PhoneLineEntry" id="SIP_PhoneLineEntry" value="" />
+			<input type="hidden" name="ReturnPage" value="/lines.htm">
+			<input type="submit" id="lineSelSubmit" value="Load" name="DefaultLoad" lang="XSTR_LBL_GEN_LOAD" class="btninput">
+			</form>
+		</div>
+		<form method="post">			
+		<div class="label_f" id="stunTitle"><span id="XSTR_LBL_STUN_SETTINGS">STUN Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb" >
+				<tr>
+           			<td width="30%"><span id="XSTR_LBL_SIP_STUN_TRVL">STUN NAT Traversal</span>:</td>
+           			<td width="60%"><font color="#FF0000">$%SIP_StunServerType_R#$</font></td>
+					<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.NATTraversa" class="help-img" alt="help" /></td>
+          		</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+					<td width="60%"><input type="text" name="SIP_StunServerIP_RW" value="$%SIP_StunServerIP_RW#$" maxlength="38" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.Address" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+					<td><input type="text" name="SIP_StunServerPort_R" value="$%SIP_StunServerPort_R#$" maxlength="6" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.Port" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_STUN_BIND_SEC">Binding Period</span>:</td>
+					<td>
+						<input type="text" name="SIP_StunIntervalTime_RW" value="$%SIP_StunIntervalTime_RW#$" maxlength="6" size="8" width="170px" class="text" />
+						<span id="XSTR_LBL_GEN_TSECOND">second</span>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.BindingPeriod" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_STUN_SIP_WAIT_SEC">SIP Waiting Time</span>:</td>
+					<td><input type="text" value="$%SIP_WaitStunTime_RW#$" name="SIP_WaitStunTime_RW" maxlength="7" width="170px" class="text"><span id="XSTR_LBL_GEN_MS">millisecond</span></td>
+					<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.SIPWaitingTime" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="hidden"></td>
+					<td class="hidden"></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/lineGSetting.htm"></td>
+					<td><input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" value="Apply" ></td>
+					<td><input type="hidden" name="CheckBoxManager" value="SIP_INVITE_STRICT_RW"/></td>
+					<td class="hidden"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+    <!--
+		<div class="label_f" id="tlsFileTitle"></div>
+		<div id="tlsFile">
+		
+        <div class="label"><span id="SSL_PERMISSION_IMPORT">Import Certificates</span><img src="help.png" id="fv.sysConf.security.security.ImportCertificates" class="help-img" alt="help" /></div>
+        <div class="label_f">
+                <form name="FORM_SIP_CERT" method="POST" enctype="multipart/form-data">
+            	<table class="tb">
+                    <tr>
+                        <td><span style="font-weight:normal"><span id="LOAD_SERVER_FILE">load server cer file</span></td>
+                        <td>
+                        	<input type="file" id='sipCert' name="ETC" onchange="show_file.value=this.value;fileUpload()" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" id="showFile" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_SIP_CERT, 'sipCert', null, 0, 'TRUE', 'fileSizeMax_Cert');"/>
+                        </td>	
+                    </tr>
+                </table>
+    			</form>
+         </div>
+            <div class="OptDiv">
+                <table class="tb tb_center fiveColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_TSSUED_TO">Issued To</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_TSSUED_BY">Issued By</th>
+                        <th style="width:21%;"><span id="XSTR_LBL_CERT_EXPIRATION">Expiration</th>
+                        <th style="width:11%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                    
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%SIP_CertificateInfo_R#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:5%"><input type='checkbox' name='dplChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:21%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileIssuedTo#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileIssuedBy#$</td>
+                        <td style="text-align:center;width:21%">$%USER_CertFileExpiration#$</td>
+                        <td style="text-align:center;width:11%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>
+                </table>
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="SIP_CRT_FILE_DELETE_W" id="SIP_CRT_FILE_DELETE_W" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput" onclick="delItem('dplChb','SIP_CRT_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>                
+          </div> 
+        
+		</div>	
+	-->
+	</div>
+
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style=" font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.basicSetting">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();
+getHelpTxt();
+
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].value + ";";			
+		}
+
+	}
+}
+
+function fileUpload(){
+	var showFile = document.getElementById("showFile");
+	var filePath = showFile.value;
+	var filePathArr = filePath.split("\\");
+	var fileName = filePathArr[filePathArr.length - 1];
+
+	if((fileName=="sips.pem") || (fileName=="sip1CertKey.pem") || (fileName=="sip2CertKey.pem") || (fileName=="sip3CertKey.pem") 
+		|| (fileName=="sip4CertKey.pem") || (fileName=="sip5CertKey.pem") || (fileName=="sip6CertKey.pem"))
+    {
+		return;
+	}
+    else
+    {
+        var title = "WRAN";
+		createDialog(title, 13, null, 300, 150, "sips.pem/sipNCertKey.pem");
+    }
+}
+
+var str = "$%ETC_FILE_SHOW_TLS_R#$";
+if(str) document.getElementById("sz").innerHTML = str;
+
+//var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+var userLevel = 10;
+document.getElementById("stunTitle").setAttribute("className", "label_f"); 
+document.getElementById("tlsFileTitle").style.display = "none";
+document.getElementById("tlsFile").style.display = "none";
+
+if(userLevel == 10) {
+	document.getElementById("stunTitle").setAttribute("className", "label"); 
+	document.getElementById("tlsFileTitle").style.display = "";
+	document.getElementById("tlsFile").style.display = "";
+}
+
+</script>
+</html>

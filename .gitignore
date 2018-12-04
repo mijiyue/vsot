@@ -1,0 +1,17 @@
+Makefile.in
+configure
+depcomp
+install-sh
+missing
+.gitignore
+.gitignore.swp
+aclocal.m4
+build/
+*.o
+*.Po
+Makefile
+config.h
+config.log
+config.status
+stamp-h1
+autom4te.cache/

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<versionInfo>
+$%CUS_ServerVersion_R#$
+$%VersionInfo_NumTabInit#$
+$%REPEAT(BEGIN,1,VersionInfo_NumTabLen_R)#$
+<versionInfo>
+<info>$%CUS_VersionInformation_R#$</info>
+</versionInfo>
+$%VersionInfoIndexPlusPlus#$
+$%REPEAT(END)#$
+</versionInfo>

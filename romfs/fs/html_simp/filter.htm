@@ -1,0 +1,81 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body>
+<div class="content">
+  <div class="navbar">
+    <div class="label_f"><span id="WEB_FILTER_TABLE">Web Filter Table</span><img src="help.png" id="fv.sysConf.security.webFilter.table" class="help-img" alt="help" /></div>
+    <div id="OptDiv">
+      <table class="tb">
+        <tr>
+          <th width="40%"><span id="WEB_FILTER_STARTIP">Start IP Address</span></th>
+          <th width="40%"><span id="WEB_FILTER_ENDIP">End IP Address</span></th>
+          <th width="20%"><span id="WEB_FILTER_OPTION">Option</span></th>
+        </tr>
+        <!$%FIL_IPTableInit(0)#$>
+        <input type="hidden" name="FIL_IPTableIndex_R" value="$%FIL_IPTableIndex_R#$">
+        <!$%FIL_IPTableLen_R#$> 
+        <!$%REPEAT(BEGIN,1,FIL_IPTableLen_R)#$>
+        <form name="filterIpTable_$%FIL_IPTableIndex_R#$" method="post" action="">
+          <tr>
+            <input type="hidden" name="FIL_IPTableIndex_R" value="$%FIL_IPTableIndex_R#$">
+            <td><input type="text" name="FIL_FirstIP_RW" value="$%FIL_FirstIP_RW#$" maxlength="15" width="100px" class="text"></td>
+            <td><input type="text" name="FIL_EndIP_RW" value="$%FIL_EndIP_RW#$" maxlength="15" width="100px" class="text"></td>
+            <td><input type="submit" name="DefaultModify" value="Modify" lang="XSTR_LBL_GEN_MODIFY" class="btninput">
+              <input type="submit" name="DefaultDelete" value="Delete" lang="XSTR_FIRE_WALL_DELETE" class="btninput"></td>
+          </tr>
+        </form>
+        <!$%FIL_IndexPlusPlus#$> 
+        <!$%REPEAT(END)#$>
+      </table>
+    </div>
+    <form name="form1" method="post" action="">
+      <div class="label"><span id="WEB_FILTER_TABLE_SETTING">Web Filter Table Settings</span></div>
+      <div id="OptDiv">
+        <table class="tb tb_left" style="margin-top:20px;">
+          <tr>
+            <td width="15%"><span id="WEB_FILTER_STARTIP">Start IP Address</span></td>
+            <td width="25%"><input type="text" name="FIL_FirstIP" maxlength="15" class="text" style="width:100px;" ><img src="help.png" id="fv.sysConf.security.webFilter.startIp" class="help-img" alt="help" /></td>
+            <td width="15%"><span id="WEB_FILTER_ENDIP">End IP Address</span></td>
+            <td width="25%"><input type="text" name="FIL_EndIP" maxlength="15" class="text" style="width:100px;" ><img src="help.png" id="fv.sysConf.security.webFilter.endIp" class="help-img" alt="help" /></td>
+            <td width="20%"><input type="submit" name="DefaultAdd" class="btninput" value="Add" lang="XSTR_FIRE_WALL_ADD"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form name="form2" method="post" action="">
+      <div class="label"><span id="WEB_FILTER_SETTING">Web Filter Setting</span><img src="help.png" id="fv.sysConf.security.webFilter.setting" class="help-img" alt="help" /></div>
+      <div id="OptDiv">
+        <table class="tb tb_left" style="margin-top:20px;">
+          <tr>
+            <td width="40%"><span id="WEB_FILTER_ENABLE">Enable Web Filter</span><input type="checkbox" name="FIL_enableFilter_RW" value="ON" $%FIL_enableFilter_RW#$></td>
+            <td width="60%"><input type="submit" class="btninput" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY">
+              <INPUT TYPE="HIDDEN" NAME="CheckBoxManager" VALUE="FIL_enableFilter_RW" ></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+  <br />
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.filter">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+translate();
+</script>
+</html>

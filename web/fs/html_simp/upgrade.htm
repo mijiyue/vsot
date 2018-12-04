@@ -1,0 +1,426 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body onload="ShowFrame()">
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<form name="FORM_SOFTWARE" method="POST" enctype="multipart/form-data">
+		<div class="label_f"><span id="XSTR_HLP_SETTING_UPGRADE">Software Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.Softwareupgrade" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="13%" class="hidden"></td>
+					<td width="25%"><span id="XSTR_LBL_SW_VER">Current Software Version</span>:</td>
+					<td width="37%">$%CUS_VoipVersion_R#$</td>
+					<td width="25%" class="hidden"></td>
+				</tr>
+				<tr class="height20rem">
+					<td class="hidden"></td>
+					<td><span id="XSTR_LBL_GEN_SYS_IMG_FILE">System Image File</span>:</td>
+					<td>
+						<input type="file" name="System" onchange="show_select_file.value=this.value" style="width:150px;position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" name="show_select_file" disabled="disabled"/>
+						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="System.click();"/>
+					</td>
+					<td><input type="button" lang="XSTR_WEB_TITLE_UPGRAGE" value="Upgrade" name="WebUpdate" class="btninput" onclick="mSubmit(FORM_SOFTWARE)"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>		
+		<div class="label"><span id="XSTR_LBL_UPD_SVR">Upgrade Server</span></div>
+		<div class="OptDiv" align="center">
+			<form method="post">
+			<table class="tb">
+				<tr>
+					<td width="13%"></td>
+					<td width="25%"><span id="XSTR_LBL_UPGRADE_ENABLE">Enable Auto Upgrade</span>:</td>
+					<td width="37%"><input type="checkbox" name="Upgrade_Enable_RW" value="ON" $%Upgrade_Enable_RW#$ /></td>
+					<td width="25%"><input type="hidden" name="CheckBoxManager" value="Upgrade_Enable_RW"/></td>
+				</tr>
+				<tr>
+					<td></td>
+					<td><span id="XSTR_LBL_UPD_SVR_ADDR">Upgrade Server Address</span>1:</td>
+					<td><input type="text" name="SYS_UpgradeServer" value="$%SYS_UpgradeServer#$"/></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td></td>
+					<td><span id="XSTR_LBL_UPD_SVR_ADDR">Upgrade Server Address</span>2:</td>
+					<td><input type="text" name="SYS_UgBakServer" value="$%SYS_UgBakServer#$"/></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td></td>
+					<td><span id="XSTR_LBL_UPD_INTERVAL">Auto Upgrade Interval</span>:</td>
+					<td><input type="text" name="SYS_UgInterval" value="$%SYS_UgInterval#$"/>
+					    <span id="">hour</span></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/upgrade.htm"/></td>
+					<td></td>
+					<td><input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" value="Apply" /></td>
+					<td></td>
+				</tr>
+			</table>
+			</form>
+		</div>	
+		<div class="label"><span id="XSTR_LBL_UPD_INFO">Firmware Information</span></div>
+		<div class="OptDiv" align="center">
+			<form name="form2" method="post">
+			<table class="tb">
+				<tr>
+					<td width="13%" class="hidden"></td>
+					<td width="25%"><span id="XSTR_LBL_SW_VER">Current Firmware Version</span>:</td>
+					<td width="37%">$%CUS_CurrentVersion_R#$</td>
+					<td width="25%" class="hidden"></td>
+				</tr>
+				<tr>
+					<td width="13%" class="hidden"></td>
+					<td width="25%"><span id="XSTR_LBL_SEVER_VERSION">Server Firmware Version</span>:</td>
+					<td width="37%" id="newVersion" value="$%CUS_ServerVersion_R#$"></td>
+					<td width="25%" class="hidden"></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="fileUrl" value="$%CUS_CurrentFilePath_R#$" /></td>
+					<td style="text-align:center">
+						<input type="button" lang="XSTR_WEB_TITLE_UPGRAGE" name="WebUpdate_btn" id="WebUpdate_btn" value="Upgrade" class="btninput" onClick="upgrade()">
+						<span style="display:none;"><input type="submit" lang="XSTR_WEB_TITLE_UPGRAGE" name="WebUpdate" id="WebUpdate" value="Upgrade"></span>
+					</td>
+				</tr>
+				<tr>
+					<td width="13%"></td>
+					<td width="25%"><span id="XSTR_LBL_NEW_VERSION_INFO">New Firmware Information</span>:</td>
+					<td width="37%"></td>
+					<td width="25%"></td>
+				</tr>
+			</table>
+			
+			<table class="tb" id="table">
+				<tbody id="tbody">
+                <tr id="infos">
+                   <td></td>
+                   <td></td>
+                </tr>
+                </tbody> 
+			</table>
+			</form>
+		</div>
+        <div class="label" id="ringUpgrade" style="display:none;" displaytoken="product"><span id="XSTR_HLP_RING_UPGRADE">Ring Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.RingUpgrade" class="help-img" alt="help" /></div>
+        <div class="label_f" id="ringUpgrade" style="display:none;" displaytoken="product">
+                <form name="FORM_RING" method="POST" enctype="multipart/form-data"  id="ringUpgrade" style="display:none;" displaytoken="product">
+            	<table class="tb">
+                    <tr class="height20rem">
+                        <td width="13%" class="hidden"></td>
+                        <td width="25%"><span id="LOAD_SERVER_FILE" style="font-weight:200;">Load Server File</span>:</td>
+                        <td width="37%">
+                        	<input type="file" id="wav" name="ETC" onchange="show_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+                        </td>
+                        <td width="25%" class="hidden" style="font-weight:200;">(*.wav)
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_RING, 'wav', 'wav', 15, 'TRUE', 'fileSizeMax_Ring');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+        <div class="label" id="ringUpgrade" style="display:none;" displaytoken="product"><span id="XSTR_HLP_RING_LIST">Ring List</span><img src="help.png" id="fv.sysConf.system.upgrade.RingList" class="help-img" alt="help" /></div>
+		<div class="OptDiv" id="ringUpgrade" style="display:none;" displaytoken="product">
+                <table class="tb tb_center fourColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:33%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                    
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%CSE_EtcRingTable_Init#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:33%"><input type='checkbox' name='dplChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>
+                </table>              
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="RING_FILE_DELETE_W" id="RING_FILE_DELETE_W" />
+                            <input type="hidden" name="ReturnPage" value="/upgrade.htm" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="delItem('dplChb','RING_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>
+         </div>	 
+        <div class="label" id="backPictureUpgrade" style="display:none;" displaytoken="product"><span id="XSTR_HLP_PICTURE_UPGRADE">Background Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.BackgroundUpgrade" class="help-img" alt="help" /></div>
+        <div class="label_f" id="backPictureUpgrade" style="display:none;" displaytoken="product">
+                <form name="FORM_BMP" method="POST" enctype="multipart/form-data"  id="ringUpgrade" style="display:none;" displaytoken="product">
+            	<table class="tb">
+                    <tr class="height20rem">
+                        <td width="13%" class="hidden"></td>
+                        <td width="25%"><span id="LOAD_SERVER_FILE" style="font-weight:200;">Load Server File</span>:</td>
+                        <td width="37%">
+                        	<input type="file" id="bmp" name="ETC" onchange="show_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+                        </td>
+                        <td width="25%" class="hidden" style="font-weight:200;">(*.bmp)
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_BMP, 'bmp', 'bmp', 16, 'TRUE', 'fileSizeMax_Bmp');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+        <div class="label" id="backPictureUpgrade" style="display:none;" displaytoken="product"><span id="XSTR_HLP_PICTURE_LIST">Background List</span><img src="help.png" id="fv.sysConf.system.upgrade.BackgroundList" class="help-img" alt="help" /></div>
+		<div class="OptDiv" id="backPictureUpgrade" style="display:none;" displaytoken="product">
+                <table class="tb tb_center fourColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:33%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                  
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%CSE_EtcPictureTable_Init#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:33%"><input type='checkbox' name='picChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>
+                </table>                  
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="PICTURE_FILE_DELETE_W" id="PICTURE_FILE_DELETE_W" />
+                            <input type="hidden" name="ReturnPage" value="/upgrade.htm" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="delItem('picChb','PICTURE_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>
+         </div>	 
+
+         
+        <div class="label" id="dsskeyIconsSetting" style="display:none;" displaytoken="product"><span id="XSTR_HLP_DSS_ICON_UPGRADE">DSS Key Icons Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsUpgrade" class="help-img" alt="help" /></div>
+        <div class="label_f" id="dsskeyIconsSetting" style="display:none;" displaytoken="product">
+                <form name="FORM_ICON" method="POST" enctype="multipart/form-data"  id="ringUpgrade" style="display:none;" displaytoken="product">
+            	<table class="tb">
+                    <tr class="height20rem">
+                        <td width="13%" class="hidden"></td>
+                        <td width="25%"><span id="LOAD_SERVER_FILE" style="font-weight:200;">Load Server File</span>:</td>
+                        <td width="37%">
+                        	<input type="file" id="png" name="UpgradeFunIcons" onchange="show_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="UpgradeFunIcons.click();"/>
+                        </td>
+                        <td width="25%" class="hidden" style="font-weight:200;">(*.png,*.tar.gz)
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_ICON, 'png', 'png;tar.gz', 27, 'TRUE', 'fileSizeMax_Icon');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+        <div class="label" id="dsskeyIconsSetting" style="display:none;" displaytoken="product"><span id="XSTR_HLP_DSS_ICON_LIST">DSS Key Icons List</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsList" class="help-img" alt="help" /></div>
+		<div class="OptDiv" id="dsskeyIconsSetting" style="display:none;" displaytoken="product">
+                <table class="tb tb_center fourColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:33%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                  
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%CSE_EtcDssIconTable_Init#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:33%"><input type='checkbox' name='iconChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:33%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>
+                </table>                  
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="DSSICON_FILE_DELETE_W" id="DSSICON_FILE_DELETE_W" />
+                            <input type="hidden" name="ReturnPage" value="/upgrade.htm" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="delItem('iconChb','DSSICON_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>
+         </div>	
+
+
+         
+       </div>
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+</div>
+ <div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.upgrade">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getConfig();
+getHelpTxt();
+
+function upgrade() {
+	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
+	ajax.send(null);
+	xmlHttp = ajax.xmlHttp;
+}
+
+function getImgBadFlag() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				if (xmlHttp.responseText.indexOf("NULL") == 0) {
+					var title = getTranslateContent("", "Upgrade");
+					createDialog(title, 24, null, 300, 130);
+				} else {
+					var title = getTranslateContent("", "Warning");
+					createDialog(title, 7, null, 300, 130);
+				}
+				xmlHttp = null;
+			} else {
+				var title = getTranslateContent("", "Upgrade");
+				createDialog(title, 24, null, 300, 130);
+				xmlHttp = null;
+			}
+		}
+	}
+}
+
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+            listEntery.value += chboxs[i].value + ";";
+		}
+
+	}
+}
+
+var verInfoArray = null;
+var versionInfoXMLHttp;
+function showUpgradeBtn() {
+
+    checkVersionInfo();
+
+    var oldVersion = "$%CUS_CurrentVersion_R#$";	
+    var newVersiom = null;
+
+    var td1=document.getElementById("newVersion");	
+
+    if(verInfoArray)
+    {
+        newVersiom = verInfoArray[0];
+    }
+
+    if (newVersiom && newVersiom!="Checking" && newVersiom!="Error")
+    {
+        td1.innerText = verInfoArray[0];
+        if (newVersiom!=oldVersion)
+        {
+            document.form2.WebUpdate_btn.disabled="";
+			
+            var table = document.getElementById("table");
+            var infos = document.getElementById("tbody");
+            table.removeChild(infos);
+            //此处必须创建tbody，否则无法加入到table中
+            infos = document.createElement("tbody");
+    
+            //生成新的table数据元素并添加到table中
+            for (var i = 1; i < verInfoArray.length; i++) {
+                var tr = document.createElement("tr");
+                var td2 = document.createElement("td");
+                var td3 = document.createElement("td");
+    
+                td2.innerHTML = "";
+    			td2.width="20%"
+                td3.innerHTML = verInfoArray[i];			
+    			td3.width="80%"
+    
+                tr.appendChild(td2);
+                tr.appendChild(td3);
+                infos.appendChild(tr);
+            }
+            table.appendChild(infos);
+        }
+        else
+        {
+            document.form2.WebUpdate_btn.disabled="disabled";
+        }
+    }
+    else
+    {
+        if (newVersiom && (newVersiom=="Checking" || newVersiom=="Error"))
+        {
+            td1.innerText = newVersiom;
+        }
+        else
+        {
+            td1.innerText = "";
+        }
+
+        document.form2.WebUpdate_btn.disabled="disabled";     
+    }
+    
+}
+showUpgradeBtn();
+setInterval(showUpgradeBtn, 2000);
+
+function checkVersionInfo() {
+	var versionInfoAJax = new xAjax("GET", "versionInfo.xml?now=" + new Date().getTime(), true, getVersionInfoXML);
+    versionInfoAJax.send(null);
+    versionInfoXMLHttp = versionInfoAJax.xmlHttp;
+}
+
+function getVersionInfoXML() {
+	if (versionInfoXMLHttp != null){
+		if (4 == versionInfoXMLHttp.readyState) {
+			if (200 == versionInfoXMLHttp.status) {
+				verInfoArray = setXML2Array(loadXML(versionInfoXMLHttp.responseText), "versionInfo", new Array("info"));
+			} else if (0 != versionInfoXMLHttp.status && versionInfoXMLHttp != null){
+				confirm(versionInfoXMLHttp.readyState + "/" + versionInfoXMLHttp.status + ": Fail to get contact groups, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+translate();
+
+</script>
+</html>

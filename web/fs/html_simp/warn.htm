@@ -1,0 +1,148 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<style type="text/css">
+a:hover {
+	cursor:pointer;
+	color:#f00;
+}
+</style>
+</head>
+
+<body onload="unShowFrame()" onunload="ShowFrame()">
+<div class="content">
+	<br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
+
+	<div class="title height5rem" style="display:none" id="userChangeWarn">
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_PUSER_CHANGED">Phone user has changed, please login again!</span></font>
+	</div>
+
+	<div class="title height5rem" style="display:none" id="lowPre">
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_ACCESS_PRIV">Only current phone user or Administrators has the access privilege!</span></font>
+	</div>
+
+	<div class="title height5rem" style="display:none" id="busyinfo">
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_PHONE_BUSY">Sorry, the phone is busy now, please try again later!</span></font>
+	</div>
+	
+	<div class="title height5rem" style="display:none" id="sessionTimeout">
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SESSION_TIMEOUT">Session time out, please login again.</span></font>
+	</div>
+		
+	<div class="title height5rem" id="returnLink">
+		<a onClick="logoutUser()"><font class="font1" style="font-size:14px; color:#00f;"><span id="XSTR_HLP_OPS_RETURN">Return</span></font></a>
+	</div>
+
+	<div class="logon_content_tip"  style="display:none" id="warnInfo">
+		<div class="title">
+			<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SWITCH_PUSER">You are not the current phone user, do you want to log out the current user and switch phone user to your account?</span></font>
+			<div class="title">
+				<a onClick="logoutUser()"><font class="font1" style="font-size:14px; color:#00f;"><span id="XSTR_HLP_OPS_RETURN">Return</span></font></a>
+				&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				<a onClick="continueForm()"><font class="font1" style="font-size:14px; color:#00f;"><span id="XSTR_LBL_GEN_CONTINUE">Continue</span></font></a>
+			</div>
+		</div>
+	</div>
+
+	<form id="logoutForm" method="post">
+	<input type="hidden" name="DefaultLogout" value="Logout" />
+	</form>
+	
+	<form method="post" id="continueForm">
+	<input type="hidden" name="Change_User" value="yes" />
+	<input type="hidden" name="ReturnPage" value="/" />
+	</form>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+var tipType = "$%ACC_TIP_TYPE_R#$";
+
+if (tipType == "0") {
+	document.getElementById("sessionTimeout").style.display = "";
+} else if (tipType == "1") {
+	document.getElementById("lowPre").style.display = "";
+} else if (tipType == "2") {
+	document.getElementById("warnInfo").style.display = "";
+	document.getElementById("returnLink").style.display = "none";
+} else if (tipType == "3") {
+	document.getElementById("busyinfo").style.display = "";
+} else if (tipType == "4") {
+	document.getElementById("userChangeWarn").style.display = "";
+}
+
+function logoutUser()   { document.getElementById("logoutForm").submit(); }
+
+function continueForm() { document.getElementById("continueForm").submit(); }
+
+//----------------------------------------------------------------------
+var wStrList = new Array();
+var wStrId   = new xJSon();
+var wLangId  = new xJSon();
+var xmlHttp  = null;
+
+if (window.top.parent.frames["main"] == null) {
+	var docAjax = new xAjax("GET", "romfs/xstr_list.xst?now=" + new Date().getTime(), false, xmlHookFun);
+	xmlHttp = docAjax.xmlHttp;
+	docAjax.send(null);
+} else {
+	translate();
+}
+
+function xmlHookFun() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				var rows = xmlHttp.responseText.split("\r\n");			
+				var colsLen = rows[0].split("\t").length;
+				
+				wLangId.addItem("MAX_COLS", colsLen - 1);
+				for (var i=0; i<rows.length; i++) {
+					if (rows[i]) {
+						var cols = rows[i].split("\t");
+						if (i != 0) wStrList[i - 1] = new Array();
+						for (var j=0; j<colsLen; j++) {
+							if (i == 0 && j != 0) {
+								wLangId.addItem(cols[j], j - 1);
+							} else {
+								if (j == 0) wStrId.addItem(cols[j], i - 1);	
+								else 		wStrList[i - 1][j - 1] = cols[j];
+							}
+						}
+					}
+				}
+				wTranslate();
+			} else {
+				translate();
+			}
+		}
+	}
+}
+
+function wTranslate() {
+	var spans      = document.getElementsByTagName("span");
+	var langCookie = new xCookie();
+	var maxId      = wLangId.getItem("MAX_COLS");
+	var curLang    = 0;
+
+	if (wLangId.getItem(langCookie.getCookie("CUR_LANG")) < maxId)	curLang = wLangId.getItem(langCookie.getCookie("CUR_LANG"));
+
+	for (var i=0; i<spans.length; i++) {
+		var id = spans[i].id;
+		if (id.length > 0) { 
+			var rowIdx = wStrId.getItem(id);
+			if (rowIdx != null) {
+				var content = wStrList[rowIdx][curLang];
+				if (content != null && typeof(content) != "undefined" && content.length > 0) spans[i].innerHTML = content;
+			}
+		}
+	}
+}
+</script>
+</html>

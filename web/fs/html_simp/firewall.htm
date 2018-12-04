@@ -1,0 +1,181 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body>
+<div class="content">
+  <div class="navbar">
+    <form name="form1" method="post" action="">
+      <div class="label_f"><span id="XSTR_LBL_FIREWALL_TYPE">Firewall Type</span>
+         <img src="help.png" id="fv.sysConf.phone.firewall.type" class="help-img" alt="help" /></div>
+      <div id="OptDiv">
+        <table class="tb tb_center">
+          <tr>
+            <td width="50%" class="center"><span id="XSTR_LBL_EINPUT_RULES">Enable Input Rules</span>:
+              <input type="checkbox" name="FIR_EnableAccessListIn_RW" value="ON"$%FIR_EnableAccessListIn_RW#$></td>
+            <td width="50%" class="center"><span id="XSTR_LBL_EOUTPUT_RULES">Enable Output Rules</span>:
+              <input type="checkbox" name="FIR_EnableAccessListOut_RW" value="ON"$%FIR_EnableAccessListOut_RW#$></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="center"><input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply">
+              &nbsp;
+              <input type="hidden" name="CheckBoxManager" value="FIR_EnableAccessListIn_RW,FIR_EnableAccessListOut_RW"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <div class="label"><span id="XSTR_LBL_FIREWALL_IN_TABLE">Firewall Input Rule Table</span>
+        <img src="help.png" id="fv.sysConf.phone.firewall.inputTable" class="help-img" alt="help" /></div>
+    <div id="OptDiv">
+      <table class="tb tb_center">
+        <tr>
+          <th width="4%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+          <th width="9%"><span id="XSTR_LBL_GEN_DENY">Deny</span>/<span id="XSTR_LBL_GEN_PERMIT">Permit</span></th>
+          <th width="9%"><span id="XSTR_LBL_GEN_PROTOCOL">Protocol</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_ADDR">Src Address</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_MASK">Src Mask</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_RANGE">Src Port Range</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_ADDR">Dst Address</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_MASK">Dst Mask</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_RANGE">Dst Port Range</span></th>
+        </tr>
+        <!$%FIR_AccessInTabInit#$> 
+        <!$%FIR_AccessInTabLen_R#$> 
+        <!$%REPEAT(BEGIN,0,FIR_AccessInTabLen_R)#$>
+        <tr>
+          <td>$%FIR_InIndex_R#$</td>
+          <td>$%FIR_InDecisionType_RW#$</td>
+          <td>$%FIR_InProtoType_RW#$</td>
+          <td>$%FIR_InSrcAddr_RW#$</td>
+          <td>$%FIR_InSrcNetmask_RW#$</td>
+          <td>$%FIR_InSrcPortFrom_RW#$-$%FIR_InSrcPortTo_RW#$</td>
+          <td>$%FIR_InDesAddr_RW#$</td>
+          <td>$%FIR_InDesNetmask_RW#$</td>
+          <td>$%FIR_InDesPortFrom_RW#$-$%FIR_InDesPortTo_RW#$</td>
+        </tr>
+        <!$%FIR_AccessInTabIndexPlusPlus#$> 
+        <!$%REPEAT(END)#$>
+      </table>
+    </div>
+    <br />
+    <div class="label"><span id="XSTR_LBL_FIREWALL_OUT_TABLE">Firewall Output Rule Table</span>
+        <img src="help.png" id="fv.sysConf.phone.firewall.outputTable" class="help-img" alt="help" /></div>
+    <div id="OptDiv">
+      <table class="tb tb_center">
+        <tr>
+          <th width="4%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+          <th width="9%"><span id="XSTR_LBL_GEN_DENY">Deny</span>/<span id="XSTR_LBL_GEN_PERMIT">Permit</span></th>
+          <th width="9%"><span id="XSTR_LBL_GEN_PROTOCOL">Protocol</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_ADDR">Src Address</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_MASK">Src Mask</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_SRC_RANGE">Src Port Range</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_ADDR">Dst Address</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_MASK">Dst Mask</span></th>
+          <th width="13%"><span id="XSTR_LBL_GEN_DST_RANGE">Dst Port Range</span></th>
+        </tr>
+        <!$%FIR_AccessOutTabInit#$> 
+        <!$%FIR_AccessOutTabLen_R#$> 
+        <!$%REPEAT(BEGIN,0,FIR_AccessOutTabLen_R)#$>
+        <tr>
+          <td>$%FIR_OutIndex_R#$</td>
+          <td>$%FIR_OutDecisionType_RW#$</td>
+          <td>$%FIR_OutProtoType_RW#$</td>
+          <td>$%FIR_OutSrcAddr_RW#$</td>
+          <td>$%FIR_OutSrcNetmask_RW#$</td>
+          <td>$%FIR_OutSrcPortFrom_RW#$-$%FIR_OutSrcPortTo_RW#$</td>
+          <td>$%FIR_OutDesAddr_RW#$</td>
+          <td>$%FIR_OutDesNetmask_RW#$</td>
+          <td>$%FIR_OutDesPortFrom_RW#$-$%FIR_OutDesPortTo_RW#$</td>
+        </tr>
+        <!$%FIR_AccessOutTabIndexPlusPlus#$> 
+        <!$%REPEAT(END)#$>
+      </table>
+    </div>
+    <form name="form2" method="post" action="">
+      <div class="label"><span id="XSTR_LBL_GEN_FIREWALL_SETTING">Firewall Settings</span>
+          <img src="help.png" id="fv.sysConf.phone.firewall.add" class="help-img" alt="help" /></div>
+      <div id="OptDiv">
+        <table class="tb tb_center" width="100%">
+          <tr>
+            <td width="8%"><span id="XSTR_LBL_GEN_INPUT">Input</span>/<span id="XSTR_LBL_GEN_OUTPUT">Output</span></td>
+            <td width="10%"><select name="FIR_InOrOutType">
+                <option id="XSTR_LBL_GEN_INPUT" value="0">Input</option>
+                <option id="XSTR_LBL_GEN_OUTPUT" value="1">Output</option>
+              </select></td>
+            <td width="16%"><span id="XSTR_LBL_GEN_SRC_ADDR">Src Address</span></td>
+            <td width="23%"><input class="text" type="text" name="FIR_SourseAddr" maxlength="15"></td>
+            <td width="16%"><span id="XSTR_LBL_GEN_DST_ADDR">Dst Address</span></td>
+            <td width="23%"><input class="text" type="text" name="FIR_DesAddr" maxlength="15"></td>
+            <td rowspan="4" width="4%"><input type="submit" name="DefaultAdd" lang="XSTR_FIRE_WALL_ADD" value="Add" class="btninput"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_GEN_DENY">Deny</span>/<span id="XSTR_LBL_GEN_PERMIT">Permit</span></td>
+            <td><select name="FIR_DecisionType">
+                <option id="XSTR_LBL_GEN_DENY" value="0">Deny</option>
+                <option id="XSTR_LBL_GEN_PERMIT" value="1">Permit</option>
+              </select></td>
+            <td><span id="XSTR_LBL_GEN_SRC_MASK">Src Mask</span></td>
+            <td><input class="text" type="text" name="FIR_SourceMask" maxlength="15"></td>
+            <td><span id="XSTR_LBL_GEN_DST_MASK">Dst Mask</span></td>
+            <td><input class="text" type="text" name="FIR_DesMask" maxlength="15"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_GEN_PROTOCOL">Protocol</span></td>
+            <td><select name="FIR_ProtoType">
+                <option value="0">UDP</option>
+                <option value="1">TCP</option>
+                <option value="2">ICMP</option>
+                <!--<option value="3">IP</option>-->
+              </select></td>
+            <td><span id="XSTR_LBL_GEN_SRC_RANGE">Src Port Range</span></td>
+            <td><input class="shortinput" type="text" name="FIR_SrcPortFrom" maxlength="5" width="100px" />
+              -
+              <input class="shortinput" type="text" name="FIR_SrcPortTo" maxlength="5" width="100px"/></td>
+            <td><span id="XSTR_LBL_GEN_DST_RANGE">Dst Port Range</span></td>
+            <td><input class="shortinput" type="text" name="FIR_DesPortFrom" maxlength="5" width="100px"  />
+              -
+              <input class="shortinput" type="text" name="FIR_DesPortTo" maxlength="5" width="100px"  /></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form name="form2" method="post" action="">
+      <div class="label"><span id="XSTR_LBL_GEN_DELETE_OPTION">Rule Delete Option</span>
+          <img src="help.png" id="fv.sysConf.phone.firewall.delete" class="help-img" alt="help" /></div>
+      <div id="OptDiv">
+        <table class="tb tb_center">
+          <tr>
+            <td width="20%"><span id="XSTR_LBL_GEN_INPUT">Input</span>/<span id="XSTR_LBL_GEN_OUTPUT">Output</span></td>
+            <td width="25%"><select name="FIR_DelInOrOutType">
+                <option id="XSTR_LBL_GEN_INPUT" value="0">Input</option>
+                <option id="XSTR_LBL_GEN_OUTPUT" value="1">Output</option>
+              </select></td>
+            <td width="20%"><span id="XSTR_LBL_GEN_DELETE_INDEX">Index To Be Deleted</span></td>
+            <td width="25%"><input type="text" name="FIR_Index" class="shortinput" size="10" maxlength="2" width="20px" onKeyDown="if(window.event.keyCode == 13)return false"></td>
+            <td width="10%"><input type="submit" lang="XSTR_LBL_GEN_DEL" name="DefaultDelete" class="btninput" value="Delete"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.firewall">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+translate();
+</script>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_MCAST_SETTINGS">MCAST Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="33%"><span id="XSTR_LBL_PRIORITY">Priority</span>:</td>
+					<td width="33%">
+						<select name="MCAST_PrioTab_R" style="width:120px;">
+							<option id="XSTR_LBL_GEN_DISABLED" value="0" $%MCAST_PrioSelected_R(0)#$ >Disabled</option>
+							<!$%MCAST_PrioEntryInit#$> 
+							<!$%REPEAT(BEGIN, 1, MCAST_PrioEntryLen_R)#$ >
+							<option value="$%MCAST_PrioTab_R#$" $%MCAST_PrioSelected_R#$ >$%MCAST_PrioTab_R#$</option>
+							<!$%MCAST_PrioTabIndexPlusPlus#$> 
+							<!$%REPEAT(END)#$ >
+						</select>
+						<img src="help.png" id="" class="help-img" alt="help" />
+					</td>
+					<td width="33%"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PAGE_PRIORITY_ON">Enable Page Priority</span>:</td>
+					<td><input type="checkbox" name="MCAST_ENABLE_PRIOTRITY_RW" value="ON" $%MCAST_ENABLE_PRIOTRITY_RW#$>
+						<img src="help.png" id="" class="help-img" alt="help" /></td>
+					<td class="hidden"></td>
+				</tr>
+			</table>
+			<table class="tb threeColTable">
+				<tr>
+					<th width="20%" style="text-align:center"><span id="XSTR_LBL_GEN_INDEX">Index/Priority</span></th>
+					<th width="40%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME2">Name</span></th>
+					<th width="40%" style="text-align:center"><span id="XSTR_LBL_GEN_HOSTPORT">Host:port</span></th>
+				</tr>
+				<!$%MCAST_TabInit#$>
+				<!$%REPEAT(BEGIN,1,MCAST_Num_R)#$>
+				<tr>
+					<td style="text-align:center">$%MCAST_IndexShow#$&nbsp;</td>
+					<td style="text-align:center"><input name="MCAST_NameShow($%MCAST_IndexShow#$)" type="text" class="text width10rem" value="$%MCAST_NameShow#$" maxlength="40"/></td>
+					<td style="text-align:center"><input name="MCAST_UrlShow($%MCAST_IndexShow#$)" type="text" class="text width10rem" value="$%MCAST_UrlShow#$" maxlength="40"/></td>
+				</tr>
+				<!$%MCAST_TabIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+			</table>
+			<table class="tb">
+				<tr>
+					<td width="33%"><input type="hidden" name="ReturnPage" value="/mcast.htm" /></td>
+					<td width="33%"><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+					<td width="33%"><input type="hidden" name="CheckBoxManager" value="MCAST_ENABLE_PRIOTRITY_RW" /></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.mcast">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+translate();
+</script>
+</html>

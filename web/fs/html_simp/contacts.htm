@@ -1,0 +1,538 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script type="text/javascript">
+	$(function(){
+		var $check_all = $("#check_all");	
+		$check_all.prop("checked",false);
+
+		$check_all.click(function(){//??????/???????
+			var $checkboxs = $("input[name='pbk_chkboxs']");
+			$checkboxs.prop("checked",this.checked);	
+				
+			$checkboxs.click(function(){//?????????index???????
+				$checkboxs.each(function(){
+					if(this.checked == false){
+						$check_all.prop("checked",false);
+					}	
+				});		
+			});
+		});
+	})
+</script>
+
+<script language="javascript" type="text/javascript">
+var SORT_BY_NAME = 1;
+var SORT_BY_TEL1 = 2;
+var SORT_BY_TEL2 = 3;
+var SORT_BY_TEL3 = 4;
+var SORT_BY_LINE = 5;
+var SORT_BY_RING = 6;
+var SORT_BY_ALIAS = 7;
+var add2Grp 	 = getTranslateContent("XSTR_LBL_NOTE_ADD2GRP", 'Note: Click the "Add" button, All the selected contacts will be added to the group.');
+var sortByName   = getTranslateContent("XSTR_LBL_GEN_SORT_NAME", "Sort by name");
+var sortByPhone  = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE", "Sort by phone");
+var sortByPhone2 = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE2", "Sort by phone2");
+var sortByPhone3 = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE3", "Sort by phone3");
+var sortByLine   = getTranslateContent("XSTR_LBL_GEN_SORT_LINE", "Sort by line");
+var sortByRing   = getTranslateContent("XSTR_LBL_GEN_SORT_RING", "Sort by ring");
+var sortByAlias  = getTranslateContent("XSTR_LBL_GEN_SORT_ALIAS", "Sort by alias");
+var sortJSON     = { "condition" : 7, "dsc" : false };
+</script>
+<style type="text/css">
+th, td {
+	text-align:center;
+}
+
+a {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+<div class="long_content">
+	<div class="nav" id="nav">
+            <ul>
+                <li><a href="contacts.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></a></li>
+                <li><a href="cloudPBook.htm" onClick="changeICON()"><span id="XSTR_LBL_CPB">Cloud Phonebook</span></a></li>
+                <li><a href="blacklist.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_BLACKLIST">Blacklist</span></a></li>
+				<li id="webdial"><a href="webdial.htm"  onClick="changeICON()"><span id="XSTR_WEB_DIAL">Web Dial</span></a></li>
+                <li><a href="pBookAdv.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+    </div>
+	<div class="navbar">
+        <div class="label_f"><span id="XSTR_LBL_CTC_LIST">Contact List</span></div>
+        <div class="long_optDiv width100 bgWhite ml0" style="z-index:50; max-width:1170px; background:#EEF6F8; padding-top:5px;" id="operateNav">
+			<div align="right" style="height:25px;" class="fnone height5rem">
+                <form method="post">
+				<input type="hidden" name="ReturnPage" value="/contacts.htm">
+				<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_PB_CTC_ADD" value="Add New Contact" onclick="addContact()"/>
+				<input type="hidden" name="PHB_SelectCheckBox_Sets" id="PBK_SelDel_Sets" />
+				<input type="submit" name="DefaultDelete" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="delContacts('pbk_chkboxs')"/>
+				<input type="hidden" name="PHB_GroupIndex" id="PBK_GrpIdx" />
+				<input type="submit" name="DefaultDeleteAll" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" onclick="return delAllItem('CONTACTS', 'XSTR_WEB_TITLE_CONTACTS');"/>
+                </form>
+			</div>
+			<div style="height:25px;" class="height10rem">
+				<div style="float:left;" class="fnone textCenter height5rem">
+					<span id="XSTR_LBL_GROUP">Group</span>:
+					<select id="grpsFilter" onchange="changeGrp(this)"></select>
+				</div>
+				<div style="float:right;" class="fnone textCenter height5rem">
+					<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="changePage(-1)"/>
+					<span id="XSTR_LBL_PAGE">Page</span>:
+					<select id="PBK_PageIdx" name="PBK_PageIdx" onchange="changePage(0)" class="width5rem"></select>
+					<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next"  onclick="changePage(1)"/>
+				</div>
+			</div>
+			<div class="table-container">
+			<table class="tb width300 nineColTable" style="margin:0px;">
+            	<thead>
+                    <tr>
+                        <th width="5%"><input type="checkbox" id="check_all"/></th>
+                        <th width="5%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+                        <th width="10%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_ALIAS)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByAlias)"><span id="XSTR_LBL_GEN_NAME">Name</span><img id="order7" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="15%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL1)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone)"><span id="XSTR_LBL_PB_PHONE">Phone</span><img id="order2" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="15%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL2)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone2)"><span id="XSTR_LBL_PB_PHONE1">Phone1</span><img id="order3" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="15%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL3)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone3)"><span id="XSTR_LBL_PB_PHONE2">Phone2</span><img id="order4" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="8%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_LINE)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByLine)"><span id="XSTR_LBL_GEN_BOL">Line</span><img id="order5" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="8%"><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_RING)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByRing)"><span id="XSTR_LBL_GEN_RING">Ring</span><img id="order6" style="border:0;width:10px;height:10px"/></a></th>
+                        <th width="11%"><span id="XSTR_LBL_GROUP">Group</span></th>
+                        <th width="8%"><span id="XSTR_LBL_GEN_EDIT">Edit</span></th>
+                    </tr>
+                </thead>
+				<tbody id="contactsTbl"></tbody>
+			</table>
+			<div ></div>
+            </div>
+        </div>
+        <div align="center" class="long_optDiv bgWhite" style="z-index:50; max-width:1170px; background:#dcdcdc; padding-top:5px;">
+        	<div style="float:left; padding-top:3px;" class="fnone"> 
+                <select id="rowsPerPage" onChange="rowsPerPageChange(this.value)">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span id="XSTR_LBL_PAGE_ROWS">Entries per page</span>
+			</div>
+            <div style="width:300px; margin-left:200px; padding-top:3px;" class="width100 ml0">
+            	<form method="post">
+				<input type="hidden" name="ReturnPage" value="/contacts.htm">
+				<select name="PHB_AddGroup_Index" id="PBK_AddGrp"></select>
+				<input type="hidden" name="PHB_SelectCheckBox_Sets" id="PBK_SelGrp_Sets" />
+				<input type="submit" lang="XSTR_LBL_GEN_ADD2GRP" value="Add to Group" name="DefaultAdd" class="btninput_l" onclick="addToGrp('pbk_chkboxs')">
+				<img src="warning.png" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, add2Grp);"/>
+                </form>
+            </div> 
+			 <div style="float:right; margin-top:-24px; padding-top:3px;" class="fnone mt">
+            	<form method="post" style="float:right">
+				<input type="hidden" name="ReturnPage" value="/contacts.htm">
+				<input type="hidden" name="PHB_SelectCheckBox_Sets" id="PBK_SelBlk_Sets" />
+				<input name="DefaultAddBlack" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2BLIST" value="Add to Blacklist" onclick="addToBlk('pbk_chkboxs')"/>
+                </form>
+                <span>&nbsp;</span>
+            	<form method="post" style="float:right">
+				<input type="hidden" name="ReturnPage" value="/contacts.htm">
+				<input type="hidden" name="PHB_SelectCheckBox_Sets" id="PBK_SelWit_Sets" />
+				<input name="DefaultAddWhite" type="button" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2WLIST" value="Add to Whitelist" onclick="addToWit(9)"/>
+                </form>
+			</div> 
+        </div>
+	</div>
+    <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+</div>
+<div class="note-wrap" id="fv.note.contacts">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+<div id="helpBox"></div>
+
+</body>
+
+<script language="javascript" type="text/javascript">
+var CTC_ATTR = {"ID": 0, "NAME": 1, "TEL1": 2, "TEL2": 3, "TEL3": 4, "LI":5, "RT": 6,"ALIAS": 7};
+var ck = new xCookie();
+//---------------------------------------------------
+var gCTCTempArray = null;
+var gCTCArray = null;
+var gGRPArray = null;
+var gGRPDataArray = null;
+
+var ctcAJax = new xAjax("GET", "contacts.xml?now=" + new Date().getTime(), true, getCTCXML);
+ctcAJax.send(null);
+var ctcXMLHttp = ctcAJax.xmlHttp;
+
+var grpAJax = new xAjax("GET", "groups.xml?now=" + new Date().getTime(), true, getGrpXML);
+grpAJax.send(null);
+var grpXMLHttp = grpAJax.xmlHttp;
+
+var grpDataAJax = new xAjax("GET", "groupdata.xml?now=" + new Date().getTime(), true, getGrpdataXML);
+grpDataAJax.send(null);
+var grpDataXMLHttp = grpDataAJax.xmlHttp;
+
+var tCount = 0;
+
+function getCTCXML() {
+	if (ctcXMLHttp != null){
+		if (4 == ctcXMLHttp.readyState) {
+			if (200 == ctcXMLHttp.status) {
+				gCTCArray = setXML2Array(loadXML(ctcXMLHttp.responseText), "contact", new Array("id", "name", "tel1", "tel2", "tel3", "line", "ring", "alias"));
+				tCount++;
+				if (tCount == 3) dataReady();
+			} else if (0 != ctcXMLHttp.status && ctcXMLHttp != null){
+				confirm(ctcXMLHttp.readyState + "/" + ctcXMLHttp.status + ": Fail to get contacts, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function getGrpXML() {
+	if (grpXMLHttp != null){
+		if (4 == grpXMLHttp.readyState) {
+			if (200 == grpXMLHttp.status) {
+				gGRPArray = setXML2Array(loadXML(grpXMLHttp.responseText), "group", new Array("id", "name"));
+				tCount++;
+				if (tCount == 3) dataReady();
+			} else if (0 != grpXMLHttp.status && grpXMLHttp != null){
+				confirm(grpXMLHttp.readyState + "/" + grpXMLHttp.status + ": Fail to get contact groups, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function getGrpdataXML() {
+	if (grpDataXMLHttp != null){
+		if (4 == grpDataXMLHttp.readyState){
+			if (200 == grpDataXMLHttp.status) {
+				gGRPDataArray = setXML2Array(loadXML(grpDataXMLHttp.responseText), "groupdata", new Array("cid", "gid"));
+				tCount++;
+				if (tCount == 3) dataReady();
+			} else if (0 != grpDataXMLHttp.status && grpDataXMLHttp != null){
+				confirm(grpDataXMLHttp.readyState + "/" + grpDataXMLHttp.status + ": Fail to get contact group relations, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function dataReady() {
+	gCTCTempArray = gCTCArray;
+	setPages();
+	showGroups();
+	showContactsTbl(1);
+	rowsPerPageChange((ck.getCookie("CTCPgSz") ? ck.getCookie("CTCPgSz") : 10));
+	translate();
+}
+
+function getAllGrpNames() {
+	var len = gGRPArray.length;
+	var res = "";
+	
+	for(var i=0; i<len; i++) {
+		if(res.length > 0) res += ",";
+		res += gGRPArray[i][1];
+	}
+	return res;
+}
+
+function getAllGrpIds() {
+	var len = gGRPArray.length;
+	var res = "";
+	
+	for(var i=0; i<len; i++) {
+		if(res.length > 0) res += ",";
+		res += gGRPArray[i][0];
+	}
+	return res;
+}
+//---------------------------------------------------
+	
+function showContactsTbl(pageIdx)
+{
+	var rowsPerPage = (ck.getCookie("CTCPgSz") ? ck.getCookie("CTCPgSz") : 10);
+	var start = (pageIdx - 1) * rowsPerPage;
+	var end =  (pageIdx * rowsPerPage > gCTCTempArray.length ? gCTCTempArray.length : pageIdx * rowsPerPage);
+
+	var div = document.createElement("div");
+	div.innerHTML = "<table><tbody id='contactsTbl'>" + getContacts(gCTCTempArray, start, end) + "</tbody></table>";
+	var tbody = document.getElementById("contactsTbl");
+    tbody.parentNode.replaceChild(div.firstChild.firstChild, tbody);
+}
+
+function setPages() {
+	var pages = Math.ceil(gCTCTempArray.length / parseInt(document.getElementById("rowsPerPage").value));
+	var objPages = document.getElementById("PBK_PageIdx").options;
+	
+	while (objPages.length > 0) {objPages.remove(0)};
+	
+	for (var i=1; i<=pages; i++) {
+		objPages.add(new Option(i,i));
+	}
+}
+
+function getContacts(contacts, start, end)
+{
+	var res ="";
+	var idx = 0;
+	
+	for(var i=start; i<end; i++)
+	{
+		var ring = (contacts[i][CTC_ATTR.RT] == 0 ? getTranslateContent("XSTR_LBL_RING_DEFALUT", "Default") : getTranslateContent("XSTR_LBL_GEN_TYPE", "Type") + contacts[i][CTC_ATTR.RT]);
+        var name = removeMessyCode(contacts[i][CTC_ATTR.NAME]);
+        var tel1 = contacts[i][CTC_ATTR.TEL1];
+        var tel2 = contacts[i][CTC_ATTR.TEL2];
+        var tel3 = contacts[i][CTC_ATTR.TEL3];
+		var grp = getGrpsByCId(contacts[i][CTC_ATTR.ID]);
+		var line = "Line ";
+        var j = contacts[i][CTC_ATTR.LI];
+        if(j==-1){
+			line = "Auto";	
+		}else{
+			line = "SIP"+j;
+		}
+
+		res += "<tr>" +
+            "<input type='hidden' name='cid' value='" + contacts[i][CTC_ATTR.ID] + "' />" +
+            "<td width='5%'><input type='checkbox' name='pbk_chkboxs' id='" + contacts[i][CTC_ATTR.ID] + "'/></td>" +
+            "<td width='5%'>"+ (i+1) +"</td>" +
+            "<td width='10%' id='" + name + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' name='cname' >" + 
+            (name.length>11?name.substr(0,11)+'...':name) + "</td>" +
+            "<td width='15%' id='" + tel1 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel1'><a>" + 
+            (tel1.length>11?tel1.substr(0,11)+'...':tel1) + "</a></td>" +
+            "<td width='15%' id='" + tel2 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel2'><a>" + 
+            (tel2.length>11?tel2.substr(0,11)+'...':tel2) + "</a></td>" +
+            "<td width='15%' id='" + tel3 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel3'><a>" + 
+            (tel3.length>11?tel3.substr(0,11)+'...':tel3) + "</a></td>" +
+            "<td width='8%' name='li' id='li'>" + line +"</a></td>" +
+            "<td width='8%' name='rt' id='rt'>" + contacts[i][CTC_ATTR.RT] + "</td>" +
+            "<td width='11%'><span name='grp' id='" + grp + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' style='text-decoration:underline;word-break:break-all;'>" +
+            (grp.length>11?grp.substr(0,11)+'...':grp) + "</span></td>" +
+            "<td width='8%'><input type='button' lang='XSTR_LBL_GEN_EDIT' value='Edit' name='" + idx++ + "' onclick='editContacts(this)'/></td>" +
+            "</tr>";
+	}
+	return res;
+}
+
+function showGroups() {
+	var grpFilterOpts = document.getElementById("grpsFilter").options;
+	var add2GrpOpts = document.getElementById("PBK_AddGrp").options;
+	var len = gGRPArray.length;
+	
+	while (grpFilterOpts.length > 0) {
+		grpFilterOpts.remove(0);
+		add2GrpOpts.remove(0);
+	}
+	
+	var optAll = getTranslateContent("XSTR_LBL_GEN_ALL", "All");
+	
+	grpFilterOpts.add(new Option(optAll, 0));
+	for (var i=0; i<len; i++) {
+		grpFilterOpts.add(new Option(gGRPArray[i][1], gGRPArray[i][0]));
+		add2GrpOpts.add(new Option(gGRPArray[i][1], gGRPArray[i][0]));
+	}
+}
+
+function getGrpsByCId(id)
+{
+	var res = "";
+	var gdLen = gGRPDataArray.length;
+	var gLen = gGRPArray.length;
+	
+	for(var i=0; i<gdLen; i++){
+		if(gGRPDataArray[i][0] == id){
+			for(var j=0; j<gLen; j++){
+				if(gGRPDataArray[i][1] == gGRPArray[j][0]){
+					if(res.length > 0) res += ",";
+					res += gGRPArray[j][1];
+				}					
+			}
+		}
+	}
+	return res;
+}
+
+function webdial(obj) { 
+	var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
+	var callInfo = { "callNum" : obj, "callLine" : 0 };
+	createDialog(title, 0, callInfo, 250, 300); 
+}
+
+function editContacts(obj) {
+	var ctcInfo = {
+		"cId" 	 : document.getElementsByName("cid")[obj.name].value,
+		"cName"	 : document.getElementsByName("cname")[obj.name].id,
+		"tel1"	 : document.getElementsByName("tel1")[obj.name].id,
+		"tel2"	 : document.getElementsByName("tel2")[obj.name].id,
+		"tel3"	 : document.getElementsByName("tel3")[obj.name].id,
+		"line"	 : document.getElementsByName("li")[obj.name].innerHTML,
+		"ring"	 : document.getElementsByName("rt")[obj.name].innerHTML,
+		"grps" 	 : getAllGrpNames(),
+		"selGrp" : document.getElementsByName("grp")[obj.name].id,
+		"grpIds" : getAllGrpIds()
+	};
+	var title = getTranslateContent("XSTR_HLP_PB_CTC_EDIT", "Edit Contacts");		
+	createDialog(title, 3, ctcInfo, 280, 310);
+}
+
+function addContact() {
+	var ctcInfo = {
+		"cId" 	 : "",
+		"cName"	 : "",
+		"tel1"	 : "",
+		"tel2"	 : "",
+		"tel3"	 : "",
+		"line"	 : "",
+		"ring"	 : "",
+		"grps" 	 : getAllGrpNames(),
+		"selGrp" : "",
+		"grpIds" : getAllGrpIds()
+	};
+	var title = getTranslateContent("XSTR_HLP_PB_CTC_ADD", "Add New Contacts");
+	createDialog(title, 3, ctcInfo, 280, 310);
+}
+
+function addToGrp(chkname)
+{
+	document.getElementById("PBK_SelGrp_Sets").value = getCheckId(chkname);
+}
+
+function addToBlk(chkname)
+{
+	document.getElementById("PBK_SelBlk_Sets").value = getCheckId(chkname);
+}
+
+function addToWit(flag)
+{
+	var title = getTranslateContent("", "Please choice caller type");
+	createDialog(title, flag, null, 280, 180);
+}
+
+function delContacts(chkname)
+{
+	document.getElementById("PBK_SelDel_Sets").value = getCheckId(chkname);
+}
+
+function changePage(offset)
+{
+	var check_all = document.getElementById("check_all");
+	check_all.checked = false;
+	window.scrollTo(0, 0);
+	var obj = document.getElementById("PBK_PageIdx");
+	var tmp = parseInt(obj.value) + offset;
+	if (tmp > 0 && tmp <= obj.length) obj.value = tmp;
+	
+	showContactsTbl(obj.value);
+	translate();
+}
+
+function rowsPerPageChange(sz) {
+	ck.setCookie("CTCPgSz", sz, 365);
+	document.getElementById("rowsPerPage").value = sz;
+	setPages();
+	showContactsTbl(1);
+}
+
+function changeGrp(obj)
+{
+	var gid = obj.value;
+	gCTCTempArray = gCTCArray;
+	if(gid != 0)
+	{
+		gCTCTempArray = grpFilter(gid);
+	}
+	setPages();
+	showContactsTbl(1);
+}
+
+function grpFilter(gid)
+{
+	var resArray = new Array();
+	var gdLen = gGRPDataArray.length;
+	var cLen = gCTCTempArray.length;
+	var idx = 0;
+	
+	for(var i=0; i<gdLen; i++){
+		if(gGRPDataArray[i][1] == gid){
+			for(var j=0; j<cLen; j++){
+				if(gGRPDataArray[i][0] == gCTCTempArray[j][0]){
+					resArray[idx] = new Array();
+					for(var n=0; n<7; n++){
+						resArray[idx][n] = gCTCTempArray[j][n];
+					}
+					idx++;
+				}
+			}
+		}
+	}
+	return resArray;
+}
+
+function sortByColumn(idx, asc)
+{
+	gCTCTempArray.sort(function(x, y){return x[idx].localeCompare(y[idx]);});
+	
+	if(asc)	gCTCTempArray.reverse();	
+}
+	
+function iconViewer()
+{
+	for(var j=2; j<=7; j++)
+	{
+		document.getElementById("order"+j).src = "empty.jpg";
+	}
+
+	if(sortJSON.dsc)
+	{
+		document.getElementById("order"+sortJSON.condition).src = "desc.jpg";
+	}else
+	{
+        document.getElementById("order"+sortJSON.condition).src = "asc.jpg";
+    }
+	
+}
+
+function sortOrder(condition)
+{	
+	sortJSON.condition = condition;
+	sortJSON.dsc = !sortJSON.dsc;
+	sortByColumn(sortJSON.condition, sortJSON.dsc);
+	showContactsTbl(1);
+	iconViewer();
+}
+
+/*window.onscroll = function() {
+	viewSuspend(document.getElementById("operateNav"));
+}*/
+
+function removeMessyCode(str){
+    var lastUnicode = str.charCodeAt(str.length - 1);
+    var secUnicode = str.charCodeAt(str.length - 2);
+    if(secUnicode == 65533){
+        str = str.substring(0, str.length - 2);
+	}else if(lastUnicode == 65533){
+        str = str.substring(0, str.length - 1);
+    }
+
+    return str;
+}
+
+getHelpTxt();
+translate();	
+iconViewer();
+</script>
+</html>

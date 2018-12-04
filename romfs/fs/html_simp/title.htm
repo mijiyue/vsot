@@ -1,0 +1,252 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<META HTTP-EQUIV="pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Cache-Control" CONTENT="no-cache, must-revalidate">
+<META HTTP-EQUIV="expires" CONTENT="0">
+<link rel="stylesheet" type ="text/css" href="style.css">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<style type="text/css">
+.unOperater {
+	position:fixed;
+	left:0px;
+	top:0px;
+	width:100%;
+	height:100%;
+	z-index:3;
+	background:#fff;
+	Opacity:0.2;
+	filter: Alpha(opacity =20);
+}
+</style>
+</head>
+
+<body class="top_body" style="margin:0px; padding:0px;">
+	<table align="left" border="0px" cellpadding="0px" cellspacing="0px" style="margin:0px; padding:0px">
+		<tr style="margin:0px; padding:0px">
+			<td style="background:url(title_logo.png) no-repeat;width:115pt;height:51pt; background-position:center; position:absolute;">
+				<span style="color:#FFFFFF; position:relative; top:33pt;*top:32pt; left:32pt;*left:39pt; display:block; width:50pt;*width:40pt; text-align:center;">$%CUS_PhoneModel_R#$</span>
+			</td>
+			<td style="width:40pt;height:50pt;">&nbsp;</td>
+		</tr>
+		<tr style="margin:0px; padding:0px">
+			<td colspan="2"><span class="logo_bottom"></span></td>
+		</tr>
+	</table>
+	
+	<div style="float:right; margin-right:80px;">
+		<table>
+			<tr>
+				<td></td>
+				<td><form method="post" action="">
+				<input type="hidden" name="ReturnPage" value="/title.htm">
+					<select id="langSelect" name="CurLanguage" onchange="langChange()" style="width:100px;">
+						<option value="en" $%CurLanguage(en)#$>English</option>
+						<option value="cn" $%CurLanguage(cn)#$>中文</option>
+						<option value="tc" $%CurLanguage(tc)#$>繁體中文</option>
+						<option value="ru" $%CurLanguage(ru)#$>Русский</option>
+						<option value="it" $%CurLanguage(it)#$>Italiano</option>
+						<option value="nl" $%CurLanguage(nl)#$>Nederlands</option>
+						<option value="de" $%CurLanguage(de)#$>Deutsch</option>
+						<option value="fr" $%CurLanguage(fr)#$>Français</option>
+						<option value="he" $%CurLanguage(he)#$>עברית</option>
+						<option value="es" $%CurLanguage(es)#$>Español</option>
+						<option value="cat" $%CurLanguage(cat)#$>Català</option>
+						<option value="eus" $%CurLanguage(eus)#$>Euskera</option>
+						<option value="gal" $%CurLanguage(gl)#$>Galego</option>
+						<option value="es_l" $%CurLanguage(es_l)#$>Español(Latin)</option>
+						<option value="jp" $%CurLanguage(jp)#$>日本語</option>
+						<option value="bg" $%CurLanguage(bg)#$>Български</option>
+                        <option value="slo" $%CurLanguage(slo)#$>Slovenian</option>
+                        <option value="ko" $%CurLanguage(ko)#$>한국어</option>
+                        <option value="cz" $%CurLanguage(cz)#$>česká</option>>
+                        <option value="ua" $%CurLanguage(ua)#$>Українська</option>
+					</select></form>
+				<td>
+					<input onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event,div_Tip,null);"  id="saveLanguage" type="checkbox" onclick="checkChange()"/>
+				</td>
+				<td>
+					<form method="post" action="">
+					<input type="submit" name="DefaultLogout" lang="XSTR_LBL_GEN_LOGOUT" value="Logout" style="width:100px;"/>
+					</form>
+				<td>
+				<td><span style="color:white;padding-top:5px;">( $%CUR_LOGON_USER_R#$ )</span><td>
+			</tr>
+			<tr>
+            	<td colspan="3"></td>
+				<td>
+					<input style="padding-top:2px;" type="checkbox" id="enableSessionTimeout" onclick="enableTimeoutCheck()" />
+					<span style="color:white;" id="XSTR_LBL_GEN_KEEP_ONLINE">Keep Online</span>
+				</td>
+				<!--<td><input type="button" lang="XSTR_LBL_GEN_DIAL" value="Dial" style="width:100px;" onclick="dialCall()"><td>
+				<td><input type="button" lang="XSTR_LBL_GEN_ANSWER" value="Answer" style="width:100px;" onclick="answerCall()"><td>
+				<td><input type="button" lang="XSTR_HLP_CALL_HANG_UP" value="Hang Up" style="width:100px;" onclick="handupCall()"><td>-->
+			</tr>
+		</table>
+	</div>
+
+	<table border="0px" cellpadding="0px" cellspacing="2px" id="top_tb" align="center" style="margin:0px; padding:0px; position:fixed; _position:inherit;">
+		<tr id="top_row"></tr>
+	</table>
+	<div id="unOperater" class=""/>
+</body>
+<div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip"><span id="XSTR_LBL_Save_Language_Checkbox">Save language</span><br/>
+</div>
+
+<script language="javascript" type="text/javascript">
+//var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+var langCookie = new xCookie();
+var checkBoxCookie = new xCookie();
+var langSel = document.getElementById("langSelect");
+var status = document.getElementById("saveLanguage");
+
+{
+	//location.href = location.href;
+	if(window.top.parent.frames["main"] != null) {
+		window.top.parent.frames["main"].location.href = "information.htm";		
+	}
+	if(window.top.parent.frames["menu"] != null) {
+		window.top.parent.frames["menu"].location.href = window.top.parent.frames["menu"].location.href;		
+	}
+	if(window.top.parent.frames["footer"] != null) {
+		window.top.parent.frames["footer"].location.href = window.top.parent.frames["footer"].location.href;		
+	}
+}
+
+var tmpClickBox = checkBoxCookie.getCookie("CUR_LANGCLICK"); 
+if (tmpClickBox == "true"){	
+    var language = "$%CurLanguage#$";
+    langCookie.setCookie("CUR_LANG",language , 365);//这两行为从配置中获取语言并加载到cookie显示到网页
+}
+
+var	names = new Array();
+var names_href = new Array();
+var curLang = langCookie.getCookie("CUR_LANG") ? langCookie.getCookie("CUR_LANG") : 0;
+for (i=0; i<document.getElementById("langSelect").options.length; i++) {
+	if (document.getElementById("langSelect").options[i].value == curLang) {
+		document.getElementById("langSelect").options[i].selected  = true;
+		break;
+	}
+}
+	
+createTitleCell(names, names_href);
+
+function createTitleCell(names, names_href) {
+	var tab = document.getElementById("top_row");
+	
+	for (var i=0; i<names.length; i++) {
+		var cell = tab.insertCell(i);
+		cell.id = "top_td";
+		if (i == 0) {
+			cell.innerHTML = '<a href="'+names_href[i]+'" target="main" class="top_title" id="top_curTitle" onclick="setSubTitle(this)">'+names[i]+'</a>';
+		} else {
+			cell.innerHTML = '<a href="'+names_href[i]+'" target="main" class="top_title" onclick="setSubTitle(this)">'+names[i]+'</a>';
+		}
+	}
+}
+
+function createTitleRow(names, names_href) {
+	delTitleRow()
+	var tb = document.getElementById("top_tb");
+	var row = tb.insertRow(0);
+	row.id = "top_row";
+	createTitleCell(names, names_href);
+}
+
+function delTitleRow() {
+	var tb = document.getElementById("top_tb");
+	var tab = document.getElementById("top_row");
+	var index = tab.rowIndex; 
+	tb.deleteRow(index);
+}
+
+function setSubTitle(obj) {
+	var cur = document.getElementById("top_curTitle");
+	cur.id = "";
+	obj.id = "top_curTitle"
+}
+
+function unShow() { document.getElementById("unOperater").className = "unOperater"; }
+
+function show()   { document.getElementById("unOperater").className = ""; }
+
+function langChange() {	
+	if (document.getElementById("saveLanguage").checked)
+	{
+		langCookie.setCookie("CUR_LANG", document.getElementById("langSelect").value, 365);
+		document.forms[0].submit();
+	}
+	else
+	{		
+		langCookie.setCookie("CUR_LANG", document.getElementById("langSelect").value, 365);
+		location.href = location.href;
+	}
+}
+
+function dialCall() { 
+	var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
+	var callInfo = { "callNum"  : null, "callLine" : 0 };
+	top.window.frames["main"].createDialog(title, 0, callInfo, 250, 300); 
+}
+
+function answerCall() { 
+	var ajax = new xAjax("POST", null, true, null);
+	var content = "AnswerSubmit=submit";
+	ajax.send(content);
+}
+
+function handupCall() { 
+	var ajax = new xAjax("POST", null, true, null);
+	var content = "HangupSubmit=submit";
+	ajax.send(content); 
+}
+
+//----------------------------------
+var xmlHttp = null;
+var timer = null;
+var ck = new xCookie();
+
+checkOnlineStatus();
+checkLangStatus();
+
+function enableTimeoutCheck() {
+	ck.setCookie("keepOnLine", "false", 365);
+	if (document.getElementById("enableSessionTimeout").checked) {
+		ck.setCookie("keepOnLine", "true", 365);
+	}
+	checkOnlineStatus();
+}
+
+function checkOnlineStatus() {
+	window.clearTimeout(timer);
+	if (ck.getCookie("keepOnLine") == "true") {
+		document.getElementById("enableSessionTimeout").checked = true;
+		var ajax = new xAjax("GET", "key==nonce?now=" + new Date().getTime(), true, null);
+		ajax.send(null);
+		timer = window.setTimeout("checkOnlineStatus()", 240000);
+	} 
+}
+
+function checkChange() {
+	checkBoxCookie.setCookie("CUR_LANGCLICK", "false", 365);
+	if (document.getElementById("saveLanguage").checked) {
+		checkBoxCookie.setCookie("CUR_LANGCLICK", "true", 365);
+        document.forms[0].submit();
+	}
+	checkLangStatus();
+}
+
+function checkLangStatus() {
+	if (checkBoxCookie.getCookie("CUR_LANGCLICK") == "true") {
+		document.getElementById("saveLanguage").checked = true;
+	} 
+}
+
+var langSelect = document.getElementById("langSelect");
+//changeLetterSpace(langSelect);
+translate();
+</script>
+</html>

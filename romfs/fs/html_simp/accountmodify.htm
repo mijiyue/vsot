@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link  id="cssLink" rel="stylesheet"  type ="text/css" href="style.css"/>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body>
+<div class="content">
+  <div class="navbar">
+  <form method="post">
+		<div class="label_f" id="nTitle"><span id="XSTR_LBL_PWD_CHG">Change Web Authentication Password</span></div>
+		<div class="OptDiv" align="center" id="nContent">
+			<table class="tb">
+				<tr>
+					<td width="40%"><span id="XSTR_LBL_GEN_USR_NAME">Username</span></td>
+					<td width="60%">$%ACN_CurrentName_R#$</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_OLD">Old Password</span>:</td>
+					<td><input class="text" type="password" name="ACN_OldPasswd_RW" maxlength="31"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_NEW">New Password</span>:</td>
+					<td><input class="text" type="password" name="ACN_CurrentPasswd_RW" maxlength="31"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_CFM">Confirm Password</span>:</td>
+					<td><input class="text" type="password" name="ACN_PasswdConfirm" maxlength="31"></td>
+				</tr>
+				
+				<tr id="currentLevel" style="display:none">
+					<td><span id="XSTR_LBL_PRIVILEGE">Privilege</span></td>
+					<td>
+						<select name="ACN_CurrentLevel_RW">
+							<option id="XSTR_LBL_PROF_ADMINS" value="10"  $%ACN_CurrentLevel_RW(10)#$>Administrators</option>
+							<option id="XSTR_LBL_PROF_USERS"  value="5" $%ACN_CurrentLevel_RW(5)#$>Users</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/profile.htm" /></td>
+					<td><input type="submit" name="DefaultSubmit" class="btninput" value="Apply" onclick="formPswdEncryption(forms[0])"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+  </div>
+</div>
+</body>
+<script language="javascript" type="text/javascript" defer="defer">
+
+var userNum = "$%ACN_AdminUserNum_R#$";
+var acticeUser = "$%CUR_LOGON_USER_R#$";
+var selectUser = "$%ACN_CurrentName_R#$";
+if (userNum<=1 && acticeUser==selectUser)
+{
+    document.getElementById("currentLevel").style.display="none";
+}else
+{
+    document.getElementById("currentLevel").style.display="";
+}
+
+translate();
+</script>
+</html>

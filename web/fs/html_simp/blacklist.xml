@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<root>
+$%REPEAT(BEGIN,1,CSE_BlackListLen_R)#$
+<blackList>
+<id>$%AllBlacklistsId#$</id>
+<num>$%AllBlacklistsNum#$</num>
+<line>$%AllBlacklistsLine#$</line>
+</blackList>
+$%REPEAT(END)#$
+</root> 

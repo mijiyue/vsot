@@ -1,0 +1,374 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_HLP_INFO">System</span><img src="help.png" id="fv.sysConf.system.information.Information" class="help-img" alt="help" /></div>
+        <div class="OptDiv" >
+			<table class="tb">
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_INFO_MODEL">Model</span>:</td>
+					<td width="40%">$%CUS_PhoneModel_R#$</td>
+				</tr>
+				<tr id="inforHardware" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_INFO_HW">Hardware</span>:</td>
+					<td>$%CUS_HARDWARE_R#$</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_SW">Software</span>:</td>
+					<td>$%CUS_VoipVersion_R#$</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_UP_TIME">Uptime</span>:</td>
+					<td>$%CUS_UPTIME_R#$</td>
+				</tr>
+				<!--tr>
+					<td><span id="XSTR_LBL_INFO_MEM">MEMInfo</span>:</td>
+					<td>
+						<div style="float:left;" id="romDiv">
+							ROM:
+							<span name="memSize" title="Free ROM Sizes"></span><span name="memSize" title="Total ROM Sizes"></span>(M)
+							<img src="warning.png" onmouseout="HideTip(romTip)" style="display:none;" onmousemove="ShowTip(event, romTip, null);" id="romWarn"/>
+							&nbsp;&nbsp;&nbsp;&nbsp;
+						</div>
+						<div style="float:left;" id="ramDiv">
+							RAM:
+							<span name="memSize" title="Free RAM Sizes"></span><span title="Total RAM Sizes" name="memSize"></span>(M)
+							<img src="warning.png" onmouseout="HideTip(ramTip)" style="display:none;" onmousemove="ShowTip(event, ramTip, null);" id="ramWarn"/>
+						</div>
+						<script language="javascript" type="text/javascript">
+						var romStats = "$%CUS_ROMSTATS_R#$";
+						var ramStats = "$%CUS_RAMSTATS_R#$";
+						var romInfo = romStats.split("/");
+						var ramInfo = ramStats.split("/");
+						var freeRom = parseFloat(romInfo[0])/1024/1024;
+						var totalRom = parseFloat(romInfo[1])/1024/1024;
+						var freeRam = parseFloat(ramInfo[0])/1024/1024;
+						var totalRam = parseFloat(ramInfo[1])/1024/1024;
+											
+						var spans = document.getElementsByName("memSize");
+						
+						spans.item(0).innerHTML = Math.round(freeRom*10)/10 + "/ ";
+                        spans.item(1).innerHTML = Math.round(totalRom*10)/10;
+                        spans.item(2).innerHTML = Math.round(freeRam*10)/10 + "/";
+                        spans.item(3).innerHTML = Math.round(totalRam*10)/10;
+						
+						if ((parseFloat(ramInfo[0])/1024) < 512) {
+							document.getElementById("ramWarn").style.display = "";
+							document.getElementById("ramDiv").style.color = "#ff0000";
+						} 
+						if ((parseFloat(romInfo[0])/1024) < 64) {
+							document.getElementById("romWarn").style.display = "";
+							document.getElementById("romDiv").style.color = "#ff0000";
+						}
+						</script>
+					</td>
+				</tr-->
+            </table>
+        </div>
+        <div class="label" id="sysNetwork" style="display:none;" displaytoken="product"><span id="XSTR_WZD_NET">Network</span><img src="help.png" id="fv.sysConf.system.information.Network" class="help-img" alt="help" /></div>
+        <div class="OptDiv" id="sysNetwork" style="display:none;" displaytoken="product">
+        	<table class="tb1">
+            	<tr>
+					<td class="font2">WAN</td>
+					<td>&nbsp;</td>
+				</tr>
+            </table>
+            <table class="tb" >
+				<tr>
+                    <td width="20%"><span id="XSTR_LBL_NET_MODE">Network mode</span>:</td>
+                    <td width="40%">
+                    <!$%IF(BEGIN,CUS_WanMode_R=3)#$> 
+                    VPN 
+                    <!$%IF(ELSE,CUS_WanMode_R=2)#$> 
+                    PPPoE 
+                    <!$%IF(ELSE,CUS_WanMode_R=1)#$> 
+                    DHCP 
+                    <!$%IF(ELSE)#$> 
+                    Static IP 
+                    <! $%IF(END)#$></td>
+                </tr>
+                <tr>
+                    <td><span id="XSTR_LBL_INFO_MAC">MAC</span>:</td>
+                    <td>$%WAN_MAC_R#$<font id="MacInvalid" style="display:none" color="#FF0000">(<span id="XSTR_LBL_INVALID" style="font-size:10px">Invalid</span>)</font></td>
+                </tr>
+            	<tr id="WAN_ActiveIP4_INFO" style="display:none;">
+					<td class="font2">IPv4</td>
+					<td>&nbsp;</td>
+				</tr>
+                <tr id="WAN_ActiveIP" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_IP">IP</span>:</td>
+                    <td> $%WAN_ActiveIP_R#$</td>
+                </tr>
+                <tr id="WAN_CurrentNetmask" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_MASK">Subnet Mask</span>:</td>
+                    <td>$%WAN_CurrentNetmask_R#$</td>
+                </tr>
+                <tr id="WAN_CurrentGateWay" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_DEF_GW">Default gateway</span>:</td>
+                    <td>$%WAN_CurrentGateWay_R#$</td>
+                </tr>
+            	<tr id="WAN_ActiveIP6_INFO" style="display:none;">
+					<td class="font2">IPv6</td>
+					<td>&nbsp;</td>
+				</tr>
+                <tr id="WAN_ActiveNonVirtualIP6" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_IP">IP</span>:</td>
+                    <td id="networkIp6"></td>
+                </tr>
+                <tr id="WAN_CurrentNonVirtualNetmask6" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_MASK6">Prefix Length</span>:</td>
+                    <td>$%WAN_CurrentNonVirtualNetmask6_R#$&nbsp;</td>
+                </tr>
+                <tr id="WAN_CurrentGateWay6" style="display:none;">
+                    <td><span id="XSTR_LBL_NET_DEF_GW">Default gateway</span>:</td>
+                    <td>$%WAN_CurrentGateWay6_R#$</td>
+                </tr>  
+            </table>
+            <table class="tb1" id="NETWORK_LAN" style="display:none">
+            	<tr>
+                	<td class="font2"><span id="XSTR_LBL_LAN" >LAN</span></td>
+                    <td>&nbsp;</td>
+                </tr>
+                <tr>
+                	<td width="20%"><span id="XSTR_LBL_NET_IP_ADDR">IP Address</span>:</td>
+                    <td width="40%">$%CUS_LanIP#$</td>
+                </tr>
+                <tr>
+                	<td><span id="XSTR_LBL_NET_DHCP_SER">DHCP Service</span>:</td>
+                    <td>
+                    	<!$%CUS_DhcpSwitch_R#$> 
+        				<! $%IF(BEGIN,CUS_DhcpSwitch_R=1)#$> 
+        				Enabled 
+       					<!$%IF(ELSE)#$> 
+       					Disabled 
+        				<! $%IF(END)#$>
+                    </td>
+                </tr>
+                <tr>
+                	<td><span id="XSTR_LBL_NET_BRI_MODE">Bridge Mode</span>:</td>
+                    <td>
+                    	<!$%LAN_BridgeMode_R#$> 
+        				<! $%IF(BEGIN,LAN_BridgeMode_R=1)#$> 
+       					Enabled 
+        				<!$%IF(ELSE)#$> 
+        				Disabled 
+        				<! $%IF(END)#$>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="label"><span id="XSTR_WZD_VQ">VQ Status</span><img src="help.png" id="fv.sysConf.system.information.VQstatus" class="help-img" alt="help" /></div>
+        <div class="OptDiv">
+        	<table class="tb" >
+        		<tr>
+                    <td><span id="XSTR_LBL_START_TIME">Start time</span>:</td>
+                    <td>$%START_TIME_R#$</td>
+                    <td><span id="XSTR_LBL_STOP_TIME">Stop time</span>:</td>
+                    <td>$%STOP_TIME_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_LOCAL_USER">Local user</span>:</td>
+                    <td>$%LOCAL_USER_R#$</td>
+                    <td><span id="XSTR_LBL_REMOTE_USER">Remote user</span>:</td>
+                    <td>$%REMOTE_USER_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_LOCAL_IP">Local IP</span>:</td>
+                    <td>$%LOCAL_IP_R#$</td>
+                    <td><span id="XSTR_LBL_REMOTE_IP">Remote IP</span>:</td>
+                    <td>$%REMOTE_IP_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_LOCAL_PORT">Local port</span>:</td>
+                    <td>$%LOCAL_PORT_R#$</td>
+                    <td><span id="XSTR_LBL_REMOTE_PORT">Remote port</span>:</td>
+                    <td>$%REMOTE_PORT_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_LOCAL_CODEC">Local codec</span>:</td>
+                    <td>$%LOCAL_CODEC_R#$</td>
+                    <td><span id="XSTR_LBL_REMOTE_CODEC">Remote codec</span>:</td>
+                    <td>$%REMOTE_CODEC_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_JITTER">Jitter</span>:</td>
+                    <td>$%JITTER_R#$</td>
+                    <td><span id="XSTR_LBL_JITTER_BUFFER_MAX">JitterBufferMax</span>:</td>
+                    <td>$%JITTER_BUFFER_MAX_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_PACKETS_LOST">Packets lost</span>:</td>
+                    <td>$%PACKETS_LOST_R#$</td>
+                    <td><span id="XSTR_LBL_NETWORK_PACKET_LOSSRATE">NetworkPacketLossRate</span>:</td>
+                    <td>$%NETWORK_PACKET_LOSSRATE_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_MOS_LQ">MOS-LQ</span>:</td>
+                    <td>$%MOS_LQ_R#$</td>
+                    <td><span id="XSTR_LBL_MOS_CQ">MOS-CQ</span>:</td>
+                    <td>$%MOS_CQ_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_ROUND_TRIP_DELAY">RoundTripDelay</span>:</td>
+                    <td>$%ROUND_TRIP_DELAY_R#$</td>
+                    <td><span id="XSTR_LBL_END_SYSTEM_DELAY">EndSystemDelay</span>:</td>
+                    <td>$%END_SYSTEM_DELAY_R#$</td>
+        		</tr>
+        		<tr>
+                    <td><span id="XSTR_LBL_SYMM_OWD">SymmOneWayDelay</span>:</td>
+                    <td>$%SYMM_OWD_R#$</td>
+                    <td><span id="XSTR_LBL_JITTER_BUFFER_RATE">JitterBufferRate</span>:</td>
+                    <td>$%SYMM_JBR_R#$</td>
+                    <!--<td><span id="XSTR_LBL_INTER_ARRIVAL_JITTER">InterarrivalJitter</span>:</td>
+                    <td>$%INTER_ARRIVAL_JITTER_R#$</td>
+                    -->
+        		</tr>
+        	</table>
+        </div>
+		<div class="label"><span id="XSTR_LBL_SIP_ACCOUNTS">SIP Accounts</span><img src="help.png" id="fv.sysConf.system.information.SIP" class="help-img" alt="help" /></div>
+		<div class="OptDiv">
+			<table class="tb threeColTable">
+				<!$%SIP_PhoneLineEntryInit#$>
+				<!$%REPEAT(BEGIN, 1, SIP_PhoneLineEntryLen_R)#$ >
+				<tr class="height6rem">
+					<td width="20%"><span id="XSTR_LBL_LINE">SIP Line</span> $%CUS_SipLineIndex_R#$ </td>
+					<td width="20%"><span id="sipNum$%CUS_SipLineIndex_R#$"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span></td>
+					<td width="60%"><span id="$%CUS_SipLineIndex_R#$"></span></td>
+				</tr>
+				<script type="text/javascript" language="javascript" >
+				var num = "$%CUS_SipPhoneNum_R#$";
+				var ip = "$%CUS_SipRegAddr_R#$";
+				var port ="$%CUS_SipRegPort_R#$";
+				if (num) document.getElementById("sipNum$%CUS_SipLineIndex_R#$").innerHTML = num +"@"+ip+":"+port;
+				
+				var RegStatus = "$%CUS_SipRegState_R#$";
+				var tbl_td 	  = document.getElementById("$%CUS_SipLineIndex_R#$");
+				if (RegStatus == 0) {
+					tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_INACTIVE", "Unapplied");
+				} else if (RegStatus < 0) {
+					if (RegStatus == -1)  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_BAD_SVR", "Bad Server");
+					if (RegStatus == -60) tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_TIMEOUT", "Timeout");
+					else 				  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_SYS_ERR", "System Error");
+				} else if (RegStatus > 0) {
+					if (RegStatus == 1) 						  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_WAIT_STUN", "Wait Response from STUN Server");
+					else if (RegStatus >1 && RegStatus < 99 ) 	  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_STARTING", "Starting");
+					else if (RegStatus >= 100 && RegStatus < 200) tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_TRYING", "Trying");
+					else if (RegStatus == 200) 					  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_REGED", "Registered");
+					else if (RegStatus >= 400) 					  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_FAILED_BY", "Failed With") + RegStatus;
+				}
+				</script>
+				<!$%SIP_PhoneLineIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$ >
+			</table>
+		</div>
+	</div>
+	<div id="ramTip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip">
+		<span>Phone is short of memory, please reboot phone when phone works slowly.</span>
+		<br/>
+	</div>
+	<div id="romTip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip">
+		<span>Phone is short of disk space, please delete some unnecessary call logs or contacts.</span>
+		<br/>
+	</div>
+	<div id="helpBox"></div>
+</div>
+<div class="note-wrap" id="fv.note.information">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getConfig();
+
+var isShowLAN = "$%SYS_SUPPORT_LAN_R#$";
+var macInvalid = "$%SYS_MAC_INVALID_R#$";
+if (0 == macInvalid)
+{
+    document.getElementById("MacInvalid").style.display="";
+}else
+{
+    document.getElementById("MacInvalid").style.display="none";
+}
+
+setLANDisplay();
+function setLANDisplay(){
+	if(isShowLAN==1){
+			document.getElementById("NETWORK_LAN").style.display="";
+		} else {
+			document.getElementById("NETWORK_LAN").style.display="none";
+		}
+}
+function hiddenWarnDialog() {
+	document.getElementById("warnDialog").style.display = "none";
+}
+
+function showNetworkInfo()
+{
+    var RegStatus = "$%WAN_ActiveNonVirtualIP6_R#$";
+    var tbl_td 	  = document.getElementById("networkIp6");
+    var networkMode = "$%WAN_NetworkTypeInteger_RW#$";
+
+    if (networkMode==1)
+    {
+        document.getElementById("WAN_ActiveIP6_INFO").style.display="";
+        document.getElementById("WAN_ActiveNonVirtualIP6").style.display="";
+        document.getElementById("WAN_CurrentNonVirtualNetmask6").style.display="";
+        document.getElementById("WAN_CurrentGateWay6").style.display="";
+    }
+    else if (networkMode==2)
+    {        
+        document.getElementById("WAN_ActiveIP4_INFO").style.display="";
+        document.getElementById("WAN_ActiveIP").style.display="";
+        document.getElementById("WAN_CurrentNetmask").style.display="";
+        document.getElementById("WAN_CurrentGateWay").style.display="";
+        document.getElementById("WAN_ActiveIP6_INFO").style.display="";
+        document.getElementById("WAN_ActiveNonVirtualIP6").style.display="";
+        document.getElementById("WAN_CurrentNonVirtualNetmask6").style.display="";
+        document.getElementById("WAN_CurrentGateWay6").style.display="";
+    }
+    else
+    {
+        document.getElementById("WAN_ActiveIP4_INFO").style.display="";
+        document.getElementById("WAN_ActiveIP").style.display="";
+        document.getElementById("WAN_CurrentNetmask").style.display="";
+        document.getElementById("WAN_CurrentGateWay").style.display="";
+    }
+
+    if (RegStatus == 0) 
+    {
+        tbl_td.innerHTML = getTranslateContent("XSTR_LBL_CONNECTING", "Connecting");
+    } 
+    else if (RegStatus == 4) 
+    {
+        tbl_td.innerHTML = getTranslateContent("XSTR_LBL_DISCONNECTED", "Disconnected");
+    }
+    else 
+    {
+        tbl_td.innerHTML = RegStatus;
+    }
+}
+showNetworkInfo();
+getHelpTxt();
+translate();
+</script>
+</html>

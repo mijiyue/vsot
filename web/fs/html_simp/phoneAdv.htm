@@ -1,0 +1,182 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<form method="post" id="ScreenConfiguration" style="display:none;" displaytoken="product">
+		<div class="label_f"><span id="XSTR_LBL_SCN_CONF">Screen Configuration</span></div>
+		<div class="OptDiv">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_BLIGHT_ACTIVE_LEVEL">Backlight Active Level</span>:</td>
+					<td width="60%"><input type="text" name="ACN_BackLightActiveLevel_RW#" class="shortinput" value="$%ACN_BackLightActiveLevel_RW#$" maxlength="2"/>(1~16)</td>
+					<td><img src="help.png" id="fv.sysConf.phone.screen.BackLightActiveLevel" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_BLIGHT_LEVEL">Backlight Inactive Level</span>:</td>
+					<td width="60%"><input type="text" name="ACN_BackLightInactiveLevel_RW#" class="shortinput" value="$%ACN_BackLightInactiveLevel_RW#$" maxlength="2"/>(0~16)</td>
+					<td><img src="help.png" id="fv.sysConf.phone.screen.EnableEnergySaving" class="help-img" alt="help" /></td>
+				</tr>
+				<tr id="contrast" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_CONTRAST">Contrast</span>:</td>
+					<td><input type="text" name="UI_Contrast_RW#" class="shortinput" value="$%UI_Contrast_RW#$" maxlength="1"/>(1~9)</td>
+					<td><img src="help.png" id="fv.sysConf.phone.screen.Contrast" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_BLIGHT_T">Backlight Time</span>:</td>
+					<td><input type="text" name="ACN_BackLightTimeOut_RW#" class="shortinput" value="$%ACN_BackLightTimeOut_RW#$" maxlength="4"/>(0~120)<span id="XSTR_LBL_GEN_TSECOND">second</span></td>
+					<td><img src="help.png" id="fv.sysConf.phone.screen.BacklightTime" class="help-img" alt="help" /></td>
+				</tr>  
+				<tr>                 
+                    <td><span id="XSTR_LBL_SCREEN_SAVER">Screensaver</span></td>
+                    <td>
+                        <select id="ACN_ScreenSaver_RW" name="ACN_ScreenSaver_RW" onchange="setScreensaver()">
+                            <option id="XSTR_LBL_GEN_DISABLED" value="0" $%ACN_ScreenSaver_RW(0)#$>Disabled</option>
+                            <option id="XSTR_LBL_GEN_ENABLED" value="1" $%ACN_ScreenSaver_RW(1)#$>Enable</option>
+                        </select>
+                    </td>
+                    <td><img src="help.png" id="fv.sysConf.phone.screen.Screensaver" class="help-img" alt="help" /></td>
+				</tr>  
+				<tr id="ScreensaverTimeOut"  style="display:none">
+					<td><span id="XSTR_LBL_SCREEN_SAVER_TIMEOUT">Timeout to Screensaver</span>:</td>
+					<td><input type="text" name="ACN_ScreensaverTimeOut_RW#" class="shortinput" value="$%ACN_ScreensaverTimeOut_RW#$" maxlength="4"/>(0~120)<span id="XSTR_LBL_GEN_TSECOND">second</span></td>
+					<td><img src="help.png" id="fv.sysConf.phone.screensaver.Timeout" class="help-img" alt="help" /></td>
+				</tr>  
+				<tr class="hidden">
+					<td></td>
+					<td></td>
+				</tr>
+				<tr class="height10rem">
+					<td>
+						<!--input type="hidden" name="CheckBoxManager" value="UI_Luminance_RW" /-->
+						<input type="hidden" name="ReturnPage" value="/phoneAdv.htm" />
+					</td>
+					<td><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" /></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<form method="post" id="LCDMenuPasswordSettings" style="display:none;" displaytoken="product">
+		<div class="label" id="lcdSettings"><span id="XSTR_LBL_LCD_PWD">LCD Menu Password Settings</span></div>
+		<div class="OptDiv" align="center" id="lcdSetContent">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_MENU_PWD">Menu Password</span>:</td>
+					<td width="60%"><input type="password" class="text" name="ACN_Keyboardpass_RW" value="$%ACN_Keyboardpass_RW#$" maxlength="6"></td>
+					<td><img src="help.png" id="fv.sysConf.phone.MenuPassword" class="help-img" alt="help" /></td>
+				</tr>
+				<tr class="height10rem">
+					<td><input type="hidden" name="ReturnPage" value="/phoneAdv.htm"></td>
+					<td><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="formPswdEncryption(forms[1])"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+	
+		<form method="post" id="keyboardSettings" style="display:none;" displaytoken="product">
+		<div class="label" id="keyboardSettings"><span id="XSTR_LBL_KB_LOCK">Keyboard Lock Settings</span></div>
+		<div class="OptDiv" align="center" id="keyboardSetContent">
+			<table class="tb">
+				<tr id="PINtoLock" style="display:none;" displaytoken="product">
+					<td width="30%"><span id="XSTR_LBL_PIN_LOCK">PIN to Lock</span>:</td>
+					<td width="60%"><input type="text" class="text" name="ACN_FastKeyLockCode_RW" value="$%ACN_FastKeyLockCode_RW#$" maxlength="19"/></td>
+					<td><img src="help.png" id="fv.sysConf.phone.FastKeylockCode" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_KB_PWD">Keyboard Password</span>:</td>
+					<td width="60%"><input type="password" class="text" name="ACN_KeyLockPass_RW" value="$%ACN_KeyLockPass_RW#$" maxlength="6"></td>
+					<td><img src="help.png" id="fv.sysConf.phone.KeyLockPassword" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_KEYB_T">Keyboard Time</span>:</td>
+					<td width="60%"><input type="text" name="ACN_KeyboardTimeOut_RW" class="text" value="$%ACN_KeyboardTimeOut_RW#$" maxlength="5"/></td>
+					<td><img src="help.png" id="fv.sysConf.phone.screen.KeyboardTime" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_KBLOCK_ON">Enable Keyboard Lock</span>:</td>
+					<td><input type="checkbox" name="ACN_EnableKeyLock_RW" value="ON"$%ACN_EnableKeyLock_RW#$ ></td>
+					<td><img src="help.png" id="fv.sysConf.phone.EnableKeyLock" class="help-img" alt="help" /></td>
+				</tr>
+				<tr class="height10rem">
+					<td>
+						<input type="hidden" name="CheckBoxManager" value="ACN_EnableKeyLock_RW" />
+						<input type="hidden" name="ReturnPage" value="/phoneAdv.htm">
+					</td>
+					<td><input type="submit" class="btninput" lang="XSTR_LBL_GEN_APPLY"  value="Apply" name="DefaultSubmit" onclick="formPswdEncryption(forms[2])"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+	    <form method="post">
+		<div class="label"><span id="XSTR_LBL_WORDS">Greeting Words</span></div>
+		<div class="OptDiv" >
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_WORDS">Greeting Words</span>:</td>
+					<td width="60%"><input type="text" class="text" name="WIZ_GreetingMessage_RW_TEXT" value="$%WIZ_GreetingMessage_RW_TEXT#$" maxlength="12" />(0-12 <span id="XSTR_LBL_CHARS">character(s)</span>)</td>
+					<td><img src="help.png" id="" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/phoneAdv.htm"></td>
+					<td><input type="submit" class="btninput" lang="XSTR_LBL_GEN_APPLY"  value="Apply" name="DefaultSubmit" /></td>
+				</tr>
+			</table>
+		</div>
+	    </form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.phoneAdv">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getConfig();
+getHelpTxt();
+var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
+if (userLv == 5) {
+	document.getElementById("lcdSettings").style.display = "none";
+	document.getElementById("lcdSetContent").style.display = "none";
+	document.getElementById("keyboardSettings").style.display = "none";
+	document.getElementById("keyboardSetContent").style.display = "none";
+}
+function setScreensaver()
+{
+    var Screensaver = document.getElementById("ACN_ScreenSaver_RW").value;
+    var timeout = document.getElementById("ScreensaverTimeOut");
+
+    if (0 == Screensaver)
+    {
+        timeout.style.display = "none";
+    }
+    else
+    {
+        timeout.style.display = "";
+    }
+}
+setScreensaver();
+
+translate();
+</script>
+</html>

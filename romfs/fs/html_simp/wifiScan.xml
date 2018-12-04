@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<wifiScan>
+$%REPEAT(BEGIN,1,WF_scanListLen_R)#$
+<WifiScanList>
+<cell>$%AllWifiScanlistsCell#$</cell>
+<mac>$%AllWifiScanlistsMac#$</mac>
+<mode>$%AllWifiScanlistsMode#$</mode>
+<channel>$%AllWifiScanlistsChannel#$</channel>
+<signal>$%AllWifiScanlistsSignal#$</signal>
+<quality>$%AllWifiScanlistsQua#$</quality>
+<qualityMax>$%AllWifiScanlistsQuaMax#$</qualityMax>
+<ssid>$%AllWifiScanlistsSsid#$</ssid>
+<encryption>$%AllWifiScanlistsEnc#$</encryption>
+</WifiScanList>
+$%REPEAT(END)#$
+</wifiScan> 

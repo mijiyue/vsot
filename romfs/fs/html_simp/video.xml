@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<videos>
+$%REPEAT(BEGIN,1,CSE_IpCameraSize_R)#$
+<video>
+<user>$%AllIpCameraUser#$</user>
+<password>$%AllIpCameraPwd#$</password>
+<serviceAddr>$%AllIpCameraServiceAddr#$</serviceAddr>
+<state>$%AllIpCameraState#$</state>
+<mainStream>$%AllIpCameraMainStream#$</mainStream>
+<subStream>$%AllIpCameraSubStream#$</subStream>
+<dsskey>$%AllIpCameraDsskey#$</dsskey>
+</video>
+$%REPEAT(END)#$
+</videos>

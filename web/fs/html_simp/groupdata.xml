@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<root>
+$%AllContactGroupsInfoInit#$
+$%REPEAT(BEGIN,1,PBK_GroupDataNum)#$
+<groupdata>
+<cid>$%AllGroupDataCid#$</cid>
+<gid>$%AllGroupDataGid#$</gid>
+</groupdata>
+$%REPEAT(END)#$
+$%FreeDbSearchResult#$
+</root> 

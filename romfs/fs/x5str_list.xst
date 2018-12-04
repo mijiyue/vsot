@@ -1,0 +1,648 @@
+lang	en	cn	tc	nl	fr	pl	ru	it	he	tr	es	jp	bg
+STR_MENU	Menu	菜单	選單	Menu	Menu	Menu	Меню	Menù	תפריט	Menü	Menú	設定	Меню
+STR_SOFTKEY	SoftKey	软按键	軟按鍵	Softkey	Touche programmable	Klawisze MENU ekranu	Пр.клав.	Softkey	מקש מתוכנת	Menü Tuşu	Tecla programable	ソフトキー	Контекстен бутон
+STR_PLS_HANG_UP	Pls. Hang Up	请挂机	請掛機	Haak in	Raccrochez SVP	Proszę odłożyć słuchawkę	Повесьте тр.	Riagganciare	אנא נתק	Lütfen Kapatın	Por favor cuelgue	電話をお切りください	Моля затворете
+STR_MUTED	Muted	静音	靜音	Mute	Muet	Wyciszony	Откл. зв.	Muto	מושתק	Sessiz	Silencio	消音	Заглушен
+STR_DND	DND	免扰	離席	DND	NPD	DND	НБсп	DND	נ.ל.ל.	DND	DND	DND	DND
+STR_NO_MATCHED	Not Found	未找到	未找到	Niet gevonden	Non trouvé	Nie znaleziony	Не найден	Non trovato	לא נמצא	Bulunamadı	No encontrado	見つかりません	Не е намерен
+STR_WAN_DISCONNECTED	Network Disconnected	网络未连接	網路未連接	Netwerk is losgekoppeld	Réseau déconnecté	Sieć rozłączona	Нет сети	Rete disconnessa	הרשת התנתקה	Ağ Bağlantısız	Red desconectada	ネットワークに接続されていません	Няма връзка с мрежата
+STR_WAN_IP_CONFLICT	WAN IP Conflict	WAN IP冲突	WAN IP衝突	WAN IP conflict	Conflit IP WAN	Konflikt IP WAN	Конфликт IP	WAN Conflitto IP	התנגשות כתובות WAN	WAN IP Çakışması	Conflicto de IP en WAN	競合WAN IP 	IP адрес конфликт 
+STR_CALL	Call	通话	通話	Bellen	Appel	Połączenie	Вызов	Chiamata	חייג	Arama	Llamar	通話	Позвъняване
+STR_PPPOE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE	PPPoE
+STR_DHCP	DHCP	动态	動態	DHCP	DHCP	DHCP	DHCP	DHCP	DHCP	DHCP	DHCP	DHCP	DHCP
+STR_STATIC	Static	静态	靜態	Statisch	Statique	Statyczny	Статический	Statico	Static	Statik	Estático	静的	Статичен
+STR_STATIC_IP	Static IP	静态IP	靜態IP	Static IP	IP statique	Statyczne IP	Статич. IP	IP Statico	Static IP	Statik IP	IP estática	固定IP	Статичен IP адрес
+STR_TYPE	Type	类型	類型	Type	Type	Typ	Тип	Tipo	סוג	Tip	Tipo	タイプ	Тип
+STR_RING	Ring	铃声	鈴聲	Bel	Sonnerie	Dzwonek	Звонок	Suoneria	צלצול	Zil Sesi	Timbre	着信音設定	Звънене
+STR_RINGER_VOLUME	Ringer Volume	铃声大小	鈴聲大小	Bel volume	Volume sonnerie	Poziom dzwonka	Громк. звонка	Volume suoneria	עצמת צלצול	Zil Sesi Tonu	Volumen de timbrado	着信音音量	Сила на звънене
+STR_01_STATIC_IP	IP Addr.	IP地址	IP地址	IP Addr.	Adresse IP	Adres IP	IP адрес	Indirizzo IP	כתובת IP	IP Adres	Dirección IP	IP Addr.	IP адрес
+STR_02_STATIC_NETMASK	Mask	掩码	遮罩	Mask	Masque	Maska	Маска	Mask	מסכה	Maske	Máscara	Mask	Маска
+STR_03_STATIC_GETEWAY	Gateway	网关	閘道	Gateway	Passerelle	Brama	Шлюз	Gateway	שער	Geçit (gateway)	Puerta de enlace	Gateway	Gateway
+STR_04_STATIC_DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS	DNS
+STR_STATIC_DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1	DNS1
+STR_STATIC_DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2	DNS2
+STR_NEGOTIATING_DOT	Negotiating...	协商中	協商中	Onderhandelen....	Négociation…	Negocjacja...	Согласование...	Negoziazione		Bağlanıyor	Negociando…	IP取得中…	Съгласуване
+STR_GATEWAY	Gateway	网关	閘道	Gateway	Passerelle	Brama domyślna	Шлюз	Gateway	שער	Geçit (gateway)	Puerta de enlace	ゲートウェイ	Gateway
+STR_INVALID_IP	Invalid IP	IP不可用	IP不可用	Verkeerd IP	Invalide IP	Nieprawidłowy IP	Неправ. IP	IP non valido	כתובת IP לא תקינה	Geçersiz IP	IP inválida	無効なIP	Невалиден IP адрес
+STR_IP	IP	IP	IP	IP	IP	IP	IP	IP	IP	IP	IP	IPアドレス	IP адрес
+STR_WAN	WAN 	WAN口	WAN口	WAN	WAN	WAN	WAN 	WAN	WAN 	WAN	WAN	WAN	WAN
+STR_NETWORK	Network	网络	網路	Netwerk	Réseau	Sieć	Сеть	Rete	רשת	Ağ	Red	ネットワーク	Мрежа
+STR_VERSION	Version	版本	版本	Versie	Version	Wersja	Версия	Versione	גרסה	Versiyon	Versión	バージョン	Версия
+STR_SYSTEM	System	系统	系統	Systeem	Système	System	Система	Sistema	מערכת	Sistem	Sistema	システム	Общи настройки
+STR_ABOUT	About	关于	關於	Over	A propos	O	Об устр-ве	Riferito a	אודות	Hakkında	Acerca de	について	Информация
+STR_NONE	None	无	無	Geen	Aucun	Żaden	Нет	Nessuno	ללא	Hiç Biri	Ninguno	無し	Не
+STR_TIME_FORMAT_ERROR	Time Format Error	时间格式错误	時間格式錯誤	Tijds formaat fout	Erreur format heure	Format czasu, błąd	Ошибка времени	Formato ora errato	שגיאת פורמט זמן	Zaman Format Hatası	Error en formato de tiempo	表示形式のエラー	Грешен формат
+STR_PLEASE_INPUT	Please Enter:	请输入:	請輸入:	Gelieve in te geven:	SVP entrez :	Proszę podać:	Пожалуйста укажите:	Prego inserire:	אנא הקש	Lütfen Girin:	Por favor ingrese:	入力してください	Моля въведете:
+STR_TIME_EXIST	Time Existed	时间已存在	時間已存在	Tijd bestond	Temps existe déjà	Niepoprawny czas	Время вышло	Ora esistente	הזמן קיים	Görüşme Süresi	Tiempo transcurrido	Time Existed	Времето изтече
+STR_NO_DISTURB	Do Not Disturb	免打扰	免打擾	Niet storen	Ne pas déranger	Nie przeszkadzać	Не беспокоить	Non disturbare	נא לא להפריע	Rahatsız Etmeyin	No molestar	応答不可	Не безпокой
+STR_SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP	SIP
+STR_REGISTERED	Registered	已注册	已註冊	Geregistreed	Enregistré	Zarejestrowany	Зарегистр.	Registrato	נרשם	Kayıtlı	Registrado	登録済み	Регистриран
+STR_MODE	Mode	模式	模式	Mode	Mode	Tryb	Режим	Modo	מוד	Mod	Modo	Mode	Режим
+STR_CALL_SERVICE	Features	功能	功能	Features	Fonctions	Ustawienia połączeń	Функции вызова	Caratteristiche	תכונות	Özellikler	Caraterísticas	機能	Функции
+STR_PLS_ENTER_THE_NUMBER	Enter Number Pls	请输入号码	請輸入號碼	Vorm nummer aub	Saisir un N° SVP	Wpisz numer proszę	Наберите номер	Prego Inserire numero	הקש מספר בבקשה	Lütfen Numara Girin	Por favor ingrese número	番号を入力してください	Наберете номер
+STR_01_MEMORY_KEY	01 Memory Key	01存储键	01存儲鍵	01 Geheugen toets	01 touche mémoire	01 klawisz pamięci	01 Клавиша памяти	01 Tasto memoria	מקש זכרון 01	01 Hafıza Tuşu	Tecla de memoria 01	01メモリーキー	01 бутон памет
+STR_ENTER_MESSAGE	Enter Message	输入消息	輸入消息	Spreek bericht in	Entrez un message	Wpisz wiadomość	Наберите сообщ.	Inserire messaggio	הקש הודעה	Mesaj Girin	Ingrese mensaje	メッセージを入力してください	Въведете съобщение
+STR_01_ACCOUNT	Accounts	账号	帳號	Accounts	Comptes	Konta	Аккаунт	Accounts	חשבונות	Hesaplar	Cuentas	アカウント	Потребителски идентификации
+STR_02_PASSWORD	Pwd	密码	密碼	paswoord	mot de passe	Hasło	Пароль	Psw	סיסמה	Şifre	Contraseña	パスワード	Парола
+STR_ALL_CONTACTS	Contacts	联系人	連絡人	Kontakten	Contacts	Kontakty	Контакты	Contatti	אנשי קשר	Kişiler	Contactos	連絡先	Контрагенти
+STR_NAME	Name	名字	名字	Naam	Nom	Nazwa	Имя	Nome	שם	İsim	Nombre	名前	Име
+STR_MOBILE	Mobile	手机号	手機號	Mobiel	Mobile	Komórka	Мобильный	Cellulare	סלולרי	Mobil	Móvil	端末　	Мобилен
+STR_OTHER	Other	其他	其他	Ander	Autres	Inne	Другой	Altro	אחר	Diğer	Otro	その他	Друг
+STR_SIP1_NUMBER	Number	号码	號碼	Nummer	Numéro	Numer	Номер	Numero	מספר	Numara	Número	番号	Номер
+STR_GROUP	Groups	群组	群組	Groepen	Groupes	Grupy	Группы	Gruppo	קבוצות	Gruplar	Grupos	グループ	Група
+STR_ADD_TO_GROUP	Add to Group	添加到群组	添加到群組	Roevoegen aan groep	Ajoutez au groupe	Dodaj do grupy	Доб. в группу	Aggiungi al gruppo	הוסף קבוצה	Gruba ekle	Añadir a grupo	グループを追加	Добави в група
+STR_ADDTO_CONTACT	Add to Contact	增加到联系人	增加到連絡人	Kontakt toevoegen	Ajouter au contact	Dodaj do kontaktów	Доб. в контакты	Aggiungi al contatto	הוסף לאנשי קשר	Kişilere ekle	Añadir a contactos	電話帳に追加する	Добави в контрагенти
+STR_ADDTO_BLACKLIST	Add to Blacklist	增加到黑名单	增加到黑名單	Toevoegen aan blacklist	Ajouter à la liste noire	Dodaj do czarnej listy	Доб. в чёрн. список	Aggiungi alla blacklist	הוסף לרשימה השחורה	Karalisteye ekle	Añadir a lista negra	ブラックリストに追加	Добави в черен списък
+STR_SERVER	Server	服务器	伺服器	Server	Serveur	Serwer	Сервер	Server	שרת	Sunucu	Servidor	Server	Сървер
+STR_SIP1_ACCOUNT	Account	账号	帳號	Account	Compte	Konta	Аккаунт	Account 	חשבון	Hesap	Cuenta	アカウント	Потребителска идентификация
+STR_SIP1_PASSWORD	Password	密码	密碼	Paswoord	mot de passe	Hasło	Пароль	Password	סיסמה	Şifre	Contraseña	パスワード	Password
+STR_ON	Enabled	开启	開啟	Aan	Activé	Wł	Вкл.	Abilitato	מאופשר	Etkin	Habilitado	有効	Вкл.
+STR_OFF	Disabled	关闭	關閉	Uitgeschakeld	Désactivé	Wył	Выкл.	Disabilitato	חסום	Devredışı	Deshabilitado	無効	Изкл.
+STR_ALWAYS	Always	全部	全部	Altijd	Toujours	Zawsze	Всегда	Sempre	תמיד	Her zaman	Siempre	常に	Винаги
+STR_BUSY	Busy	遇忙	遇忙	Bezet	Occupé	Zajęty	При занято	Occupato	העברה בתפוס	Meşgul	Ocupado	話中転送	При заето
+STR_NO_ANSWER	No Answer	无应答	無應答	Geen antwoord	Pas de réponse	Nie odbiera	При не ответе	Mancata risposta	העברה באין מענה	Cevap Yok	No contesto	無応答転送	При неотговаряне
+STR_CONFERENCE	Conference	会议	會議	Conferentie	Conférence	Konferencja	Конференция	Conferenza	ועידה	Konferans	Conferencia	会議	Конференция
+STR_REBOOTING	Rebooting...	重启中	重啟中	Rebooting...	Redémarrage…	Ponowne uruchomienie...	Перезагрузка...	Riavvio...	מאתחל	Yeniden Başlatılıyor...	Reiniciando…	リブート中…	Рестартиране ...
+STR_DOWNLOADING	Downloading...	下载中	下載中	Downloading...	Téléchargement…	Pobieranie...	Загрузка...	Downloading...	טוען	İndiriliyor...	Descargando…	ダウンロード中…	Изтегляне ...
+STR_UPDATING	Upgrading...	升级中	升級中	Upgraden	Mise à jour…	Aktualizacja...	Обновление...	Aggiornamento...	משדרג	Güncelleniyor...	Actualizando…	アップグレード中…	Обновяване ...
+STR_UPDATE_DOWN	Upgrade finished	升级完成	升級完成	Upgrade gedaan	Mise à jour terminé	Aktualizacja zakończona	Обновление завершено	Aggiornamento finito	השידרוג הסתיים	Güncelleme Tamamlandı...	Actualización completa	アップグレード完了	Обновяването завършено
+STR_UPDATE_FAILURE	Upgrade failed!	升级失败	升級失敗	Upgrade mislukt	Mise à jour échouée	Aktualizacja błędna!	Обновление не удалось	Aggiornamento fallito	השדרוג נכשל	Güncelleme Başarısız!	¡Actualización fallida!	アップグレード失敗！	Обновяването неуспешно !
+STR_PAGE_SETTING	Page Setting	第二屏页面配置	第二屏頁面配置	Pagina indeling	Page paramètre	Dodawanie stron	Настройки стр.	Configurazione pagina	הגדרת דף	Sayfa Ayarları	Ajustes de página	ページ設定	Настройки на страницата
+STR_PAGE_ADD	Add a new Page?	添加新页?	添加新頁?	Nieuwe pagina toevoegen	Ajouter nouvelle <Page>?	Dodać nową stronę ?	Добавить новую?	Aggiungi nuova pagina?	להוסיף דף חדש?	Yeni Sayfa ekle?	¿Añadir una nueva <página>?	新しいページを追加しますか？	Добавяне на страница ?
+STR_PAGE_DELET	will be deleted.	将被删除	將被刪除	Wordt gewist.	sera effacé.	Będzie usunięty	будут удалены.	Saranno  cancellati	ימחק	silinecek ?	Será eleminado	削除されます	ще бъдат изтрити. 
+STR_PAGE_CONFIRM	Are you sure?	确定吗?	確定嗎?	Ben je zeker?	Etes-vous sûr?	Czy jesteś pewny ?	Вы уверены?	Sei sicuro?	אתה בטוח?	Emin misiniz ?	¿Está seguro? 	本当に実行しますか？	Сигурни ли сте?
+STR_PAGE_NUM	Page Number	页码	頁碼	Pagina nummer	Page numéro	Numer strony	Номер стр.	Pagina numero	דף מספר	Sayfa Numarası	Número de página	ページ番号	Номер на страницата
+STR_PAGE	Page	页	頁	Pagina	Page	Strona	Стр.	Pagina  	דף	Sayfa	Página	ページ	Страница
+STR_REBOOT_NOW	Reboot Now?	立刻重启?	立刻重啟?	Reboot nu	Redémarrer maintenant ?	Zrestartować teraz ?	Перезагрузить?	Riavviare adesso?	אתחל כעת?	Şimdi Yeniden Başlat?	¿Reiniciar ahora?	リブートしますか？	Рестартиране ?
+STR_REBOOT_SYSTEM	Reboot System	重启	重啟	Reboot systeem	Redémarrage système	Restart systemu ?	Перезагрузить систему	Riavvio sistema	אתחל מערכת	Sistem Yeniden Başlatılıyor	Reiniciando el sistema	システムのリブート	Рестартиране на апарата
+STR_XSYS_NEW_FW	Upgrade new software?	升级新软件	升級新軟體	Nieuwe software upgraden?	Mise à jour nouv. Logiciel ?	Aktualizować nowe oprogramowanie ?	Обновить ПО?	Aggiornamento nuovo software	שדרג לגרסה חדשה?	Yeni Yazılıma Güncelle?	¿Actualizar el nuevo software?	新しいソフトウエアをアップグレードしますか？	Обновяване на софтуера ?
+STR_XSYS_CHECK_UPDATE	Checking new update...	检查新软件...	檢查新軟體...	Nieuwe update controleren...	Vérification nouv. Mise à jour…	Sprawdzam nowe oprogramowanie...	Проверка обновления...	Controllo nuovo aggiornamento...	בודק עדכון חדש	Yeni Güncellemeler Kontrol Ediliyor...	Checando nuevas actualizaciones…	最新版のソフトウエアを確認中…	Проверка за обновявания ...
+STR_XSYS_SRV_TIMOUT	Server is unavailable!	服务器不可用!	伺服器不可用!	Server niet beschikbaar	Serveur indisponible	Serwer jest niedostępny !	Сервер недоступен	Server non disponibile	השרת לא זמין!	Sunucuya Erişilemiyor!	¡Servidor no disponible!	サーバーが使えません！	Недостъпен сървер
+STR_XSYS_UP_TO_DATE	Software is up to date	已是最新版本	已是最新版本	Je software is up to date. 	Logiciel à jour	Oprogramowanie jest dostępne	Последняя версия ПО	Il software è aggiornato	הגרסה הנוכחית היא העדכנית	Yazılım en güncel versiyonda	El software esta actualizado	ソフトウエアは最新版です	Последна версия на софтуера
+STR_XSYS_UG_FAILE	Upgrade failed! Retry?	升级失败,重试?	升級失敗,重試?	Upgrade mislukt! Opnieuw?	Mise à jour erreur! Recommencer?	Aktualizacja nie powiodła się ! Jeszcze raz ?	Обновление не удалось	Aggiornamento fallito! Riprovare?	השדרוג נכשל.לנסות שנית?	Güncelleme başarısız! Yeniden dene?	Actualización fallida ¿Reintentar?	アップグレードに失敗しました。再試行しますか？	Неуспешно обновяване. Нов опит ?
+STR_SW_UPGRADE	Software Upgrade	软件升级	軟體升級	Software upgrade	Mise à jour logiciel	Aktualizacja oprogramowania	Обновление завершено	Aggiornamento software	שדרוג תכנה	Yazılım Güncelleme	Software actualizado	ソフトウェア更新	Обновяване
+STR_SW_UG_START	Start to upgrade?	开始升级?	開始升級?	Start upgrade?	Démarrer mise à jour?	Uruchomić aktualizację ?	Обновить?	Avvio aggiornamento?	התחל בשדרוג?	Güncelleme başlatılsın mı?	¿Iniciar actualización?	アップグレードを開始しますか？	Стартиране на обновяване?
+STR_FACTORY_RESET_NOW	Factory Reset, Continue?	现在恢复出厂设置吗?	現在恢復出廠設置嗎?	Reset fabrieksinstellingen?	Paramètres d'usine, Continuer?	Przywracanie ustawień fabrycznych, kontynuować ?	Сброс установок. Продолжить?	Impostazioni di fabbrica, continuo?	אתחול לנתוני המפעל. להמשיך?	Fabrika Ayarlarına geri dön, devam edilsin mi?	Valores de fábrica, ¿Continuar?	工場出荷時の設定にリセットします。実行しますか？	Фабрични настройки, продължи?
+STR_FACTORY_RESET_SUCCESS	Factory reset successly	恢复出厂设置成功	恢復出廠設置成功	Reset fabrieksinstellingen gelukt	Paramètres d'usine, OK	Przywracanie ustawień fabrycznych zakończyło się sukcesem	Установки сброшены.	Impostazione di fabbrica OK	אתחול  לנתוני מפעל הסתיים	Fabrika Ayarlarına dönüş başarıyla tamamlandı	Valores de fábrica éxitoso	工場出荷時の設定にリセットしました	Фабрични настройки възстановени
+STR_BADIMAGE_INFO	Image damaged,Please don't reboot!	系统文件损坏,请勿重启!	系統檔損壞,請勿重啟!	Beeld beschadigd, gelieve niet te rebooten	Image endommagé. Ne pas redémarrer!	Obraz uszkodzony, proszę nie uruchamiać ponownie!	ПО повреждено, НЕ ПЕРЕЗАГРУЖАЙТЕ!	Immagine danneggiata, prego non riavviare!	הקובץ משובש.אל תבצע אתחול.	İmaj zarar görmüş, Lütfen yeniden başlatmayın.	Imagén dañada, ¿por favor no reinicie!	イメージが破損しています。リブートしないでください。	Повреден системен имидж! Не рестартирайте!
+STR_SETTINGS	Settings	设置	設置	Instellingen	Paramètres	Ustawienia	Настройки	Configurazione	הגדרות	Ayarlar	Ajustes	ユーザー設定	Настройки
+STR_01_SCREEN_SETTING	Screen Settings	屏幕设置	螢幕設置	Scherm instellingen	Paramètres écran	Ustawienia ekranu	Настройки экрана	Configurazione display	הגדרות מסך	Ekran Ayarları	Ajuste de pantalla	画面の設定	Настройки на екрана
+STR_01_CONTRAST	Contrast	对比度	對比度	Contrast	Contraste	Kontrast	Контраст	Contrasto	ניגודיות	Kontrast	Contraste	コントラスト	Контраст
+STR_02_BRIGHTNESS	Backlight	背光灯	背光燈	Achtergrondverlichting	Rétro éclairage	Podświetlenie ekranu	Подсветка	Retroilluminazione	תאורת רקע	Arka Işık	Luz tenue	バックライト	Фонова осветеност
+STR_HEADSET	Headset 	耳麦	耳麥	Koptelefoon	Casque	Zestaw słuchawkowy	Гарнитура	Cuffia	מ. ראש	Kulaklık	Auricular	ヘッドセット	Слушалка за глава
+STR_HEADSET_NOT_PLUGGED	Headset Unlugged	耳机未挂断	耳機未掛斷	Koptelefoon afgekoppeld	Casque débranché	Słuchawki odłączone	Гарнитура не подкл.	Cuffia scollegata	מערכת ראש לא מחוברת	Kulaklık Takılı Değil	Auricular desconectado	ヘッドセットが接続されていません	Слушалката не е свързана
+STR_RINGER_SETTING	Ring Settings	铃声设定	鈴聲設定	Bel instellingen	Paramètres sonnerie	Ustawienia dzwonka	Настройки звонка	Configurazione suoneria	הגדרות צלצול	Zil Sesi Ayarları	Ajustes de timbrado	着信音設定	Настройки на звънене
+STR_02RINGER_TYPE	Ring Type	铃声类型	鈴聲類型	Bel Type	Type de sonnerie	Typ dzwonka	Тип звонка	Tipo suoneria	סוג צלצול	Zil Sesi Türü	Tipo de timbrado	着信音のタイプ	Тип звънене
+STR_01_RINGER_VOLUME	Ring Volume	铃声音量 	鈴聲音量	Bel volume	Volume sonnerie	Głośność dzwonka	Громкость звонка	Volume suoneria	עצמת צלצול	Zil Sesi Seviyesi	Volumen de timbrado	着信音の音量	Сила на звънене
+STR_VOICE_VOLUME	Voice Volume	语音音量	語音音量	Stem volume	Volume voix	Głośność	Громкость голоса	Volume microfono	עצמת קול	Ses Seviyesi	Volumen de voz	音声の音量	Сила на гласа
+STR_HANDSET_VOLUME	Handset Volume	听筒音量	聽筒音量	Handset Volume	Volume combiné	Głośność słuchawek	Громкость трубки	Volume cornetta	עצמת אפרכסת	Ahize Ses Seviyesi	Volumen de auricular	ハンドセットの音量	Сила на гласа в слушалката
+STR_HANDSFREE_VOLUME	Handsfree Volume	免提音量	免提音量	Handenvrij Volume	Volume main libre	Głośność zestawu głośnomówiącego	Громкость спикерфона	Volume vivavoce	עצמת רמקול	Eller Serbest Ses Seviyesi	Volumen de manos libres	スピーカーの音量	Сила на високоговорителя
+STR_HEADSET_VOLUME	Headset Volume	耳机音量	耳機音量	Koptelefoon volume	Volume casque	Głośność słuchawki	Громкость гарнитуры	Volume cuffia	עצמת מערכת ראש	Kulaklık Ses Seviyesi	Volumen de auricular	ヘッドセットの音量	Сила на гласа в слушалките за глава
+STR_04_GREETING_MESSAGE	Greeting Words	欢迎词 	歡迎詞	Begroeting woorden	Message d'accueil	Powitanie	Приветствие	Messaggio di benvenuto	הודעת פתיחה	Karşılama Sözcükleri	Palabras de felicitación	待ち受け表示名	Приветствие
+STR_05_LANGUAGE_SETTING	Language	语言设置	語言設置	Taal	Langue	Język	Язык	Linguaggio	שפה	Dil	Lenguaje	言語	Език
+STR_UNAPPLIED	Unapplied	未启用	未啟用	Niet van toepassing	Non appliqué	Niezarejestrowany	Не применено	Non applicato	לא מוגדר	Uygulanmadı	Sin aplicar	無効	Неизползвано
+STR_REGISTER	Register	注册	註冊	Geregistreed	Enregistré	Rejestracja	Зарегистрировано	Registro	נרשם	Kayıt	Registrado	登録	Регистрирано
+STR_NETWORK_SETTING	Network 	网络	網路	Netwerk	Réseau	Sieć	Сеть	Rete	רשת	Ağ Yapısı	Red	ネットワーク	Мрежа
+STR_WAN_SETTINGS	Network Settings	网络设置	網路設置	Netwerk instellingen	Paramètres réseau	Ustawienia Sieci	Настройки сети	Configurazione rete	הגדרות רשת	Ağ Yapısı Ayarları	Ajuste de red	ネットワーク設定	Мрежови настройки
+STR_01NET_MODE	Connection Mode	网络类型 	網路類型	Connectie mode	Mode de connexion	Tryb połączeń	Режим сети	Modo connessione	סוג חיבור	Bağlantı Modu	Modo de conexión	接続モード	Мрежов режим
+STR_02STATIC_SETTING	Static IP Settings	静态设置	靜態設置	Vaste IP instellingen	Paramètres IP statique	Ustawienia statyczne 	Статический	Configurazione IP Statico	הגדרות כתובת קבועה	Statik IP Ayarları	Ajuste de IP estática	固定IP設定	Статични IP настройки
+STR_03PPPOE_SETTING	PPPoE Settings	PPPoE设置	PPPoE設置	PPoE instellingen	Paramètres PPPoE	Opcje PPPoE	PPPoE	PPPoE configurazione	הגדרות PPPoE	PPPoE Ayarları	Ajustes de PPPoE	PPPoE設定	PPPoE настройки
+STR_VOICE_MESSAGE	Voice Message	语音留言	語音留言	Gesproken bericht	Message vocal	Wiadomość głosowa	Голос. сообщ.	Messaggio vocale	הודעה קולית	Sesli Mesaj	Mensaje de voz	ボイスメッセージ	Гласово съобщение
+STR_VMAIL	VMail	语音留言	語音留言	Vmail	Vmail	Vmail	Г. Почта	VMail	תא קולי	Vmail	Buzón de voz	Vメール	Гл. поща
+STR_NEW	New	新	新	Nieuw 	Nouveau	Nowy 	Нов.	Nuovo	חדש	Yeni	Nuevo	新しい	Ново
+STR_OLD	Old	旧	舊	Oud	Ancien	Stary	Стар.	Vecchio	ישן	Eski	Viejo	古い	Старо
+STR_SHOW_EMPTY	Empty	空	空	Leeg	Vide	Pusty	Пусто	Vuoto	ריק	Boş	Vacia	空き	Празно
+STR_STATUS	Status	状态	狀態	Status	Statut	Status	Статус	Stato	מצב	Durum	Estatus	ステータス	Статус
+STR_TIME	Time	时间	時間	Tijd	Heure	Czas	Время	Ora  	זמן	Zaman	Tiempo	秒	Време
+STR_SHOW_NULL	Null	空 	空	Niets	Vide	Zero	Ноль	Vuoto	ריק	Boş	Nulo	null値	Нищо
+STR_EXIST	Exist	已存在	已存在	Bestaat	Présent	Istnieje	Существует	Esistente	קיים	Hazır	Existe	既存	Налично
+STR_DEFAULT	Default	默认	默認	Default	Défaut	Domyślny	По умолчанию	Default	ברירת מחדל	Varsayılan	Default	初期設定	По подразбиране
+STR_USER	User	用户	用戶	Gebruiker	Utilisateur	Użytkownik	Пользователь	Utente	משתמש	Kullanıcı	Usuario	User	Потребител
+STR_SELECT_YOUR_DELETE	Select your del:	选择要删除的项： 	選擇要刪除的項：	Selecteer uw wissen:	Sélectionnez votre eff.:	Wybierz swoje usunięte:	Выбрать для уд.	Seleziona cancellazione:	בחר מה ברצונך למחוק	Silmek istediklerinizi seçin:	Seleccione eliminar:	削除する箇所を選んでください：	Маркирай за изтриване
+STR_UNKNOW_NAME	Unknown Name	未知名字 	未知名字	Naam onbekend	Nom inconnu	Nieznana nazwa	Неизветсное имя	Nome sconosciuto	שם לא ידוע	Bilinmeyen İsim	Nombre desconocido	未登録の名前	Неизвестно име
+STR_BLANK_DELETED	Deleted	已删除	已刪除	Gewist	Effacé	Usunięty	Удалено	Cancellato	נמחק	Silinmiş	Eliminado	削除しました	Изтрит
+STR_DELETE_ALL_LIST	Delete All Items?	全部删除?	全部刪除?	Wis alle items?	Effacer toutes les entrées ?	Usunąć wszystkie wpisy ?	Удалить все?	Cancellare tutte le voci?	למחוק את כל הפריטים?	Hepsini Sil?	¿Eliminar todos los items?	すべて削除しますか？	Изтриване на всичко ?
+STR_ALL_DELETED	All Deleted	已全部删除	已全部刪除	Alles gewist	Tout est effacé	Wszystkie usunięte	Удалено	Cancellato tutto	הכל נמחק	Hepsi Silindi	Eliminar todo	すべて削除しました	Всичко е изтрито
+STR_ITEM_INTHE_LIST	Item(s)	项 	項	Item(s)	Entrée(s)	Pozycje	Единиц	Voce(i)	פריטים	Öğe(ler)	Item(s)	アイテム	Елемент(и)
+STR_NUMBER	Number	号码	號碼	Nummer	Numéro	Numer	Номер	Numero	מספר	Numara	Número	番号	Номер
+STR_PHONE_NUMBER	Phone Number	电话号码	電話號碼	Telefoonnummer	Numéro de téléphone	Numer telefonu	Тел. номер	Numero telefonico	מספר טלפון	Telefon Numarası	Número telefónico	電話番号	Телефонен номер
+STR_TRANSFER_NUMBER	Forward Number:	转移号码: 	轉移號碼:	Doorverbonden nummer	Renvoi vers numéro:	Transfer na numer:	Номер переадрес.:	Trasferire numero:	מספר אליו הועברו השיחות	Numarayı İlet:	Número de desvío:	転送先電話番号	Пренасочване към номер:
+STR_TRANSFERING	Transferring...	正在转移	正在轉移	Overbrengen	Transfert…	Transfer...	Перевод...	Trasferimento...	מועבר	Transfer ediliyor...	Transfiriendo…	転送中	Прехвърляне ...
+STR_TRANSFER_	Transfered	已转移	已轉移	Overgebracht	Transféré	Przeniesiono	Переведено	Trasferito	הועבר	Transfer edildi	Transferido	転送しました	Прехвърлен
+STR_OUTGOING_CALL_LIST	Dialed Calls	已拨电话	已撥電話	Gevormde nummers	Appels sortants	Wybierane numery	Исходящие	Chiamate effettuate	שיחות שחוייגו	Giden Aramalar	Llamadas remarcadas	発信履歴	Набрани номера
+STR_INCOMING_CALL_LIST	Received Calls	已接电话	已接電話	Ontvangen oproepen	Appels entrants	Przychodzące	Входящие	Chiamate ricevute	שיחות שהתקבלו	Gelen Aramalar	Llamdas recibidas	着信履歴	Приети обаждания
+STR_MISSED_CALL_LIST	Missed Calls	未接电话	未接電話	Gemiste oproepen	Appels ratés	Nieodebrane	Пропущенные	Chiamate perse	שיחות שלא נענו	Cevapsız Aramalar	Llamadas pérdidas	不在着信履歴	Пропуснати обаждания
+STR_MISS_CALL	Missed	未接	未接	Gemist	Raté	Nieodebrane	Пропущено	Perse	לא נענו	Cevapsız	Pérdidas	不在	Пропуснато
+STR_IN_CALL	In	呼入	呼入	In	Entrant	Przychodzące	Вх.	Entranti	שיחה נכנסת	Gelen	Dentro	着信	Вход.
+STR_OUT_CALL	Dialed	呼出	呼出	Gevormde	Appelé	Wybierane	Исх.	Effettuate	חוייג	Giden	Marcado	発信	Изход.
+STR_THELIST_EMPTY	List Is Empty	列表为空	列表為空	Lijst is leeg	La liste est vide	Lista jest pusta	Пусто	La lista è vuota	הרשימה ריקה	Liste boş	Lista vacia	連絡先リスト未登録	Списъкът е празен
+STR_CALLERS	Callers	呼叫记录	通話記錄	Oproepers	Appelants	Dzwoniący	Номера	Chiamanti	קוראים	Arayan	Llamantes	発信者	Номера
+STR_MISSED_CALLS	Missed Call(s)	未接来电	未接來電	Gemiste oproep(en)	Appels ratés	Nieodebrane połączenia	Пропущенные	Chiamata(e) persa(e)	שיחות שלא נענו	Cevapsız Aramalar	Llamada(s) pérdida(s)	不在着信	Пропуснати обаждания
+STR_DELETE_THE_ITEM	Delete Current Item?	删除此项?	刪除此項?	Dit item wissen?	Effacer l'entrée courante	Usunąć pozycję ?	Удалить?	Cancellare questa voce?	למחוק את הפריט הבא?	Seçili Öğe Silinsin mi?	¿Eliminar item actual?	このアイテムを削除しますか？	Изтрий?
+STR_DELETING	Deleting...	正在删除	正在刪除	Wissen...	Effacement	Usuwanie	Удаляю...	Cancellazione	מוחק	Siliniyor...	Eliminando…	削除中	Изтриване…
+STR_MEMORY_FULL	Memory Is Full	内存已满	記憶體已滿	Geheugen is vol	Mémoire pleine	Pamięć jest pełna	Память заполнена	La memoria è piena	הזכרון מלא	Hafıza Dolu	Memoria llena	メモリーがありません	Паметта е пълна
+STR_HOLDING	Holding	通话保持中	通話保持中	Holding	Maintient	Przytrzymaj	Удерж.	Trattenere	ממתין	Bekletiliyor	Sujetando	保留中	Задържан
+STR_NEWLINE_SAVED	Saved	已保存	已保存	Bewaard	Sauvé	Pomyślnie zapisano	Сохранено	Salvata	נשמר	Kaydedildi	Salvado	保存しました	Записано
+STR_PLEASE_SELECT	Please Select	请选择	請選擇	Gelieve te selecteren	Sélectionnez SVP	Proszę wybrać	Выберите	Prego seleziona	אנא בחר	Lütfen Seçin	Por favor selecione	選択してください	Моля изберете
+STR_USER_PREFERENCES	Basic Settings	基本设置	基本設置	Basis settings	Paramètres basiques	Podstawowe ustawienia	Базовые настройки	Configurazione base	הגדרות בסיסיות	Temel Ayarlar	Ajustes básicos	基本設定	Базови настройки
+STR_MODEL_INFORMATION	Model	产品名	產品名	Model	Modèle	Model	Модель	Modello	דגם	Model	Modelo	モデル	Модел
+STR_MODEL_NUMBER	Model Number	产品型号	產品型號	Model nummer	Modèle numéro	Numer modelu	Номер модели	Numero modello	מספר דגם	Model Numarası	Número de modelo	モデル番号	Номер на модела
+STR_MAC_ADDRESS	MAC	MAC	MAC	MAC	MAC	Adres MAC	MAC	MAC	MAC	MAC	MAC	ＭＡＣアドレス	МАС адрес
+STR_SOFTWARE_VERSION	Software Version	软件版本	軟體版本	Software Version	Version du logiciel	Wersja oprogramowania	Версия ПО	Vesione software	מהדורת התכנה	Yazılım Versiyonu	Versión de software	ソフトウエアバージョン	Версия на софтуера
+STR_INFO	Information	信息	信息	Informatie	Information	Informacje	Информация	Informazione	מידע	Bilgi	Información	情報	Информация
+STR_CLEAR_CONFIG	Clear Config...	清除配置	清除配置	Wis config...	Effacer config…	Wyczyść konfigurację	Очищаю конфиг...	Cancella configurazione	מחק הגדרות	Config Temizleniyor...	Limpiar configuración…	設定解除	Изтриване на конфигурацията
+STR_HOT_LINE	Hotline	热线	熱線	Hotline 	Hotline	Gorąca linia	Горячая линия	Hotline	קו חם	Acil Hat	Hotline	ホットライン	Гореща линия
+STR_PREDIAL	Pre Dial	预拨	預撥	Pre dial	Pré composer	Pre Dial	Преднабор	Predigitazione	קידומת חיוג	Arama öncesi	Marcación previo	プレダイヤル	Предварително набиране
+STR_CALL_WAITING	Call Waiting	呼叫等待	通話等待	Oproep in wacht	Appel en attente	Połączenia oczekujące	Удержание вызова	Chiamata in attesa	שיחה ממתינה	Arama Bekletiliyor	Llamada en espera	割り込み着信	Чакащо обаждане
+STR_DEFAULT_LINE	Default Line	默认线路	默認選線	Standaard lijn	Ligne par défaut	Linia domyślna	Линия по умолчанию	Linea di base	קו ברירת מחדל	Varsayılan Hat	Línea por defecto	デフォルト回線	Линия по подразбиране
+STR_AUTO_SWITH_LINE	Auto Switch Line	自动切换线路	自動切換線路	Auto switch lijn	Auto commute ligne	Automatyczne przełączenia linii	Автовыбор линии	Passaggio automatico linea	בחירת קו אוטומטית	Otomatik Hat Değiştirme	Cambio automático de línea	自動切り替え回線	Автоматичен избор на линия
+STR_AUTO_HANDDOWN	Auto Handdown	自动挂机	自動掛機	Auto Handdown	Auto transmettre	Automatyczne rozłączanie	Автозавершение	Riaggancio automatico	חזרה אוטומטית למצב מנוחה	Otomatik Devretme	Auto Handdown	自動切断	Автоматично приключване
+STR_BAN_OUTGOING	Ban Outgoing	禁止呼出	禁止呼出	Ban uitgaand	Interdiction de sortie	Blokuj połączenia wychodzące	Запрет исходящих	Divieto uscenti	חסימת שיחות יוצאות	Giden Aramayı Yasakla	Prohibición de salida	呼び出し禁止	Забрана за изходящи обаждания
+STR_AUTO_ANSWER	Auto Answer	自动应答	自動應答	Auto Answer	Auto réponse	Automatyczne odbieranie	Автоответ	Auto risposta	מענה אוטומטי	Otomatik Cevapla	Respuesta automática	自動応答	Автоматичен отговор
+STR_DIGITAL_MAP	Dial Plan	收号规则	收號規則	Dial plan	Plan d'appel	Reguły połączeń	Правила набора	Piano digitazione	תכנית חיוג	Arama Planı	Plan de marcación	ダイヤルプラン	План на набиране
+STR_DIALPEER	Dial Peer	拨号规则	撥號規則	Dial Peer	Règles de numérotation	Dial Peer	План набора	Digitazione diretta	חיוג ישיר	Eşdüzey Arama	Dial Peer	ダイヤルピア	Схема на набиране
+STR_DIAL_RULE	Dial Rule	呼叫规则	呼叫規則	Dial regel	Règles d'appel	Wybierz regułę	Маска набора	Rotta di digitazione	תכנית חיוג	Arama Kuralı	Regla de marcación	ダイヤルルール	Правила за набиране
+STR_END_WITH_CHAR	Press # to Send	按#键发送	按#鍵發送	Druk # om te verzenden	App. # pour envoyer	Zakończ #	Нажать # для вызова	Premi # per inviare	הקש # לגמר חיוג	Göndermek için # tuşuna basınız	Presione # para enviar	#を選択して送信	# - за край на набиране
+STR_POUND_BXFER	Press # to Do BXFER	#发起盲转	#發起盲轉	Druk # om te BXFER	App. # pour transfert aveugle	Naciśnij # i transferuj	Нажать # для перев.	Premi # per trasferire	Press # to Do BXFER	BXFER için # tuşuna basınız	Presione # para hacer transferencia ciega	#を押してブラインド転送	# - за край на прехвърляне без предизвестие
+STR_HANDDOWN_BXFER	BXFER On Onhook	挂机盲转	掛機盲轉	BXFER ingehaakt	Transfert aveugle sur raccroché	Blind transfer przy odłożonej słuchawce	Без увед. при завершении	Trasferimento forzato al riaggancio	BXFER On Onhook	BXFER kapalı	Transferencia ciega si esta ocupado	オンフックでブラインド転送	Прехвърляне при затваряне без предизвестие
+STR_HANDDOWN_AXFER	AXFER On Onhook	挂机出席转	掛機出席轉	AXFER ingehaakt	Transfert assisté sur raccroché	Attendand transfer przy odłożonej słuchawce	С увед. при завершении	Trasferimento con offerta al riaggancio	AXFER On Onhook	AXFER kapalı	Transferencia atendida si esta ocupado	オンフックで保留転送	Прехвърляне при затваряне с предизвестие
+STR_ENABLE_TIMEOUT	Timeout to Send	超时发送	超時發送	Time out om te verzenden	Limite de temps pour envoyer	Przekroczono czas	Время набора	Timeout di invio	חיוג לאחר השהייה	Gönerme Zamanı Doldu	Espiró tiempo de envío	送信タイムアウト	Изчакване за край на набиране
+STR_ENABLE_FIXEDLENGTH	Fixed Length Number	长度匹配	長度匹配	Vast nummer lengte 	Longueur numéro fixe	Określona długość numeru	Фиксированная длина	Lunghezza numero fisso	מספר באורך ידוע	Sabit Uzunlukta Numara	Longitud de número fijo	番号の長さを固定する	Фиксирана дължина на номера
+STR_END	End	结束	結束	Eind	Fin	Koniec	Конец	Fine	סיום	Son	Fin	切断	Край
+STR_RESUME	Resume	恢复	恢復	Hernemen	Reprendre	Wznów		Ripresa	בחר	Devam	Resumen	再開	Продължаване
+STR_ANSWER	Answer	接听	接聽	Antwoord	Répondre	Odbiór	Ответ	Risposta	מענה	Cevap	Respuesta	応答	Отговор
+STR_PRE	Prev.	上翻	上翻	Op	Préc.	Góra	Пред	Prec.	הקודם	Önceki	Arriba	上へ	Предишен
+STR_NEW_ITEM	New	呼叫	呼叫	Nieuw 	Nouveau	Nowy 	Нов	Nuovo	חדש	yeni	Nuevo	New	Нов
+STR_SMALL_ABC	abc	abc	abc	abc	abc	abc	abc	abc	abc	abc	abc	abc	abc
+STR_BIG_ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC	ABC
+STR_123	123	123	123	123	123	123	123	123	123	123	123	123	123
+STR_OPTIONS	Option	选项	選項	Opties	Option	Opcje	Опции	Opzioni	בחר	Seçenekler	Opción	機能	Опции
+STR_OK	OK	确认	確認	ok	OK	OK	ОК	OK	אשר	Tamam	OK	OK	ОК
+STR_CHARS	Chars	字符	字元	Chars	Caractères	Znaki	Симв.	Caratteri 	אותיות	Karakterler	Carácteres	文字コード	Символи
+STR_EXIT	Exit	退出	退出	Terug	Sortir	Wyjście	Вых	Uscire	צא	Çıkış	Salir	戻る	Изход
+STR_HOLD	Hold	保持	保持	Wacht	Garder	Hold	Удерж	Attesa	החזק	Bekletmek	Mantener	保留	Задържане
+STR_PBOOK	Dir	话簿	話簿	Dir	Annuaire	Książka	Т.Кн	Rubrica	ספר.טל	Dizin	Agenda	名簿	Указател
+STR_PHONE_BOOK	Phonebook	名片夹	名片夾	Telefoonboek	Répertoire	Książka telefoniczna	Телефонная книга	Rubrica	ספר טלפונים	Telefon Rehberi	Agenda telefónica	電話帳	Телефонен указател
+STR_RECORD	History	历史	記錄	History	Historique	Spis	Лог	Storico	יומן	Geçmiş	Historial	履歴	История
+STR_MWI	MWI	留言	留言	MWI	Indicateur message	MWI	MWI	MWI	הודעה	MWI	MWI	MWI	MWI
+STR_YES	Yes	是	是	Ja	Oui	Tak 	Да	Si	כן	Evet	Si	Yes	Да
+STR_NO	No	否	否	Reset	Non	Nie	Нет	No	לא	Hayır	No	No	Не
+STR_ADVANCED	Advanced	高级	高級	Gevorderd	Avancé	Zaawansowane	Расширенные	Avanzate	מתקדם	Gelişmiş	Avanzado	詳細	Разширени
+STR_SUBLIST	Sublist	列表	列表	Sublijst	Sous liste	Podlista	Подсписок	Seconda lista	רשימה משנית	Alt Liste	Sublista	サブリスト	Подсписък
+STR_FAILED	Failed	失败	失敗	Mislukt	Raté	Nie udało się	Не удалось	Fallito	נכשל	Başarısız	Falló	失敗	Неуспешно
+STR_ADD	Add	增加	增加	Toevoegen	Ajouter	Dodaj	Доб.	Agg.	הוסף	Ekle	Añadir	追加	Добави
+STR_ENTER	Enter	进入	進入	Kies	Entrer	Wybór	Ввод	Inserire	המשך	Giriş	Entrar	選択	Въведи
+STR_EDIT	Edit	编辑	編輯	Edit	Éditer	Edytuj	Изм	Modifica	ערוך	Düzenle	Editar	編集	Промени
+STR_QUIT	Quit	退出	退出	Verlaten	Quitter	Wyjście	Вых	Abbandona	צא	İptal Et	Abandonar	終了する	Излез
+STR_DIAL	Dial	呼叫	呼叫	Vorm het nummer	Appeler	Połączenie	Вызов	Digitare	חייג	Arama	Marcar	発信	Набери
+STR_EDIAL	EDial	提取	提取	Edial	Extraire	Edial	Изм	EDigitare		eArama		EDial	Промени
+STR_DELETE	Delete	删除	刪除	Wissen	Effacer	Usuń	Уд	Cancellare	מחק	Sil	Eliminar	削除	Изтрий
+STR_NEXT	Next	下翻	下翻	Neer	Suivant	Dół	След	Prossimo	הבא	Sonraki	Abajo	下へ	Следващ
+STR_CLEAR	Clear	清除	清除	Vrijmaken	Effacer	Wyczyść	Очист	Cancellare	נקה	Temizle	Limpiar	クリア	Изчисти
+STR_CONF	Conf	会议	會議	Conf	Conférence	Konferencja	Конф	Conf	ועידה	Konf	Configuración	会議	Конфер.
+STR_TEL	Tel	号码	號碼	Tel	Tel	Telefon	Тел	Tel	טלפון	Tel	Teléfono	Ｔｅｌ	Тел.
+STR_SAVE	Save	保存	保存	Bewaar	Sauver	Zapisz	Сохр	Salvare	שמור	Kaydet	Guardar	保存	Запази
+STR_ONE	One	一个	一個	Eén	Un	Jeden	Один	Uno	אחד	Bir	Uno	一つ	Едно
+STR_ALL	All	全部	全部	Alle	Tous	Wszystkie	Все	Tutti	הכל	Hepsi	Todo	全て	Всичко
+STR_CANCEL	Cancel	取消	取消	Annuleer	Annuler	Anulować	Отм	Cancellare	בטל	İptal	Cancelar	取消	Отмени
+STR_PLAY	Play	播放	播放	Play	Jouer	Włącz	Воспр	Avvio	השמע	Oynat	Reproducir	再生	Пусни
+STR_STOP	Stop	停止	停止	Stop	Stop	Stop	Стоп	Stop	עצור	Dur	Detener	停止	Спри
+STR_RESET	Reset	重设	重設	Reset	Reset	Reset	Сброс	Reset	אפס	Reset	Restablecer	リセット	Нулирай
+STR_REBOOT	Reboot	重启	重啟	Reboot	Redémarrer	Restart	Перезагрузка	Riavvio	אתחל	Yeniden Başlat	Reiniciar	リブート	Рестартирай
+STR_BACK	Back	返回	返回	Terug	Retour	Wstecz	Нзд	Indietro	חזור	Geri	Regresar	戻る	Назад
+STR_SKIP	Skip	跳过	跳過	Skip	Sauter	Przeskocz	Проп	Saltare	דלג	Atla	Saltar	スキップ	Пропусни
+STR_REFUSE	Reject	拒绝	拒絕	Afwijzen	Rejeter	Odrzuć	Откл	Rifiutare	סרב	Reddet	Rechazar	拒否	Откажи
+STR_SEARCH	Search	查找	查找	Zoeken	Chercher	Znajdź	Поиск	Ricerca	סרוק	Arama	Buscar	検索	Търси
+STR_LINE	Line	线路	線路	Lijn 	Ligne	Linia	Линия	Linea	קו	Hat	Línea	回線	Линия
+STR_MORE	More	更多	更多	Meer	Plus	Więcej	Ещё	Più	עוד	Daha fazla	Más	その他	Още
+STR_DIVERT	Divert	转移	轉移	Afleiden	Divert	FWD	Напр	Deviare	הפנה	Yönlendir	Desviar	転送する	Отклони
+STR_REPLY	Reply	回复	回復	Antwoorden	Répondre	Odpowiedź	Повт	Replicare	חזור	Cevapla	Repetir	返答	Отговори
+STR_CFWD	Forward 	前转	前轉	Doorsturen	Transférer	FWD	Переад	Inoltrare	קדימה	İlet	Desviar	転送	Пренасочи
+STR_SEND	Send	发送	發送	Stuur 	Envoyer	Wyślij	Отпр	Inviare	שלח	Gönder	Enviar	送信	Изпрати
+STR_TO	To	到	到	Naar	A	Do 	Кому	Per 	אל	Kime	A	To	До
+STR_FROM	From	来自	來自	Van	DE	Od	От кого	Da	מאת	Kimden	Desde	From	От
+STR_FROM_SHORT	Fm	来自	來自	Fm	DE	Krótki	От кого	Da	מאת	FM		から	От
+STR_CALL_IS_HELD	Held	被保持	被保持	In wacht	Gardé	Połączenie jest trzymane	Удерж		השיחה בהחזק	Beklemede	Retenido	保留	Задържан
+STR_DURATION	Duration	时长	時長	Duur	Durée	Czas rozmowy	Продолжительность	Durata	משך	Süre	Duración	所要	Продължителност
+STR_TITLE	Title	标题	標題	Titel	Titre	Tytuł	Заголовок	Titolo	כותרת	Başlık	Título	タイトル	Название
+STR_ENABLE	Enable	开启	開啟	Toestaan	Activé	Wł	Вкл	Abilitato	אפשר	Etkin	Habilitado	有効にする	Включи
+STR_DISABLE	Disable	关闭	關閉	Stoppen	Désactivé	Wył	Выкл	Disabilitato	אל תאפשר	Devre dışı	Deshabilitado	無効にする	Изключи
+STR_DETIAL	Detail	详情	詳情	Detail	Détail	Szczegóły	Подробно	Dettaglio	פרטים	Detay	Detalles	詳細	Детайли
+STR_FAIL_TO_SAVE	Fail to Save	保存失败	保存失敗	Bewaren mislukt	Erreur pour sauver	Nie udało się zapisać	Не удалось	Salvataggio fallito		Kayıt Başarısız	Falló al guardar	保存に失敗しました	Неуспешен запис
+STR_NUMBER_EXIST	Number Existed	号码已存在 	號碼已存在	Nummer bestaat	Numéro existant	Numer istnieje	Номер существует	Numero esistente	המספר קיים	Mevcut Numara	Número existente	同じ番号がすでに登録されています	Номерът съществува
+STR_PHONEBOOK_FULL	Phonebook Is Full	名片夹已满 	名片夾已滿	Telefoonboek is vol	Répertoire plein	Książka telefoniczna jest pełna	Тел. книга заполнена	Rubrica è piena	ספר הטלפונים מלא	Telefon Rehberi Dolu	Directorio telefónico lleno	電話帳の空き容量が不足しています	Указателят е пълен
+STR_NUMBER_SAVED	Number Saved	号码已保存 	號碼已保存	Nummer opgeslagen	Numéro sauvé	Numer zapisany	Номер сохранён	Numero salvato	המספר נשמר	Numara Kaydedildi	Número guardado	番号を保存しました	Номерът е запазен
+STR_ENGLISH	English												
+STR_SIMP_CH	简体中文												
+STR_TRAD_CH	繁體中文												
+STR_RUSSIAN	Русский												
+STR_ITALY	Italiano												
+STR_TURKISH	Türkçe												
+STR_JAPANESE	日本語												
+STR_GERMANY	Deutsch												
+STR_NEDERLANDS	Nederlands												
+STR_FRENCH	Français												
+STR_POLISH	Polski												
+STR_HEBREW	עברית												
+STR_SPANISH	Español												
+STR_BULGARIAN	Български												
+STR_FIXED_LENGTH	Fixed Length	固定长度	固定長度	Vaste lengte	Longueur fixe	Określona długość	Фиксированая длина	Lunghezza fissa	אורך קבוע	Sabit Uzunluk	Longitud fija	固定した長さ	Фиксирана дължина
+STR_VALUE	Value	数值	數值	Waarde	Valeur	Wartość	Значение	Valore	ערך	Değer	Valor	Value	Стойност
+STR_TIME_OUT	Timeout	超时	超時	Timeout	Limite de temps	Czas oczekiwania	Таймаут	Timeout	זמן	Zaman Doldu	Tiempo expiró	タイムアウト	Таймаут
+STR_CLOSE	Close	关闭	關閉	Sluiten	Fermer	Zamknij	Закр	Chiusura	סגור	Kapalı	Cerrar	クローズする	Затвори
+STR_MENU_PASSWORD	Menu Password	菜单密码 	功能表密碼	Paswoord menu	Menu mot de passe	Hasło do menu	Пароль меню	Password Menù	סיסמת תפריט	Menü Şifresi	Contraseña de menú	メニューパスワード	Парола за менюто
+STR_SYS_CONFIG	Advanced Settings	高级设置	高級設置	Geavanceerde Settings	Paramètres avancés	Zaawansowane ustawienia 	Расширенные настройки	Configurazione avanzata	הגדרות מתקדמות	Gelişmiş Ayarları	Ajustes avanzados	詳細設定	Разширени настройки
+STR_SYS_INFO	Status	状态	狀態	Status	Statut	Status	Статус	Stato	מצב מערכת	Durum	Estatus	ステータス	Статус
+STR_MAINTANCE	Maintenance	维护	維護	Onderhoud	Maintenance	Zarządzanie telefonem	Управление	Manutenzione	תחזוקה	Bakım	Mantenimiento	メンテナンス	Управление
+STR_UPGRADE	Upgrade	升级	升級	Upgrade	Mise à jour	Aktualizacja	Обновление	Aggiornamento	שדרוג	İyileştirme	Actualizar	アップグレード	Обновяване
+STR_BASIC_SIP	Basic Settings	SIP基本配置	SIP基本配置	Basic Settings	Paramètres basiques	Ustawienia użytkownika	Базовые настройки	Configurazione base	הגדרות SIP בסיסיות	Temel Ayarlar	Ajustes básicos	基本設定	Базови настройки
+STR_SIP_NAME	SIP Name	SIP名	SIP名	SIP naam	Nom SIP	Nazwa SIP	SIP пользователь	Nome SIP	SIP Name	SIP Adı	Nombre SIP	SIP名	SIP Name
+STR_SERVER_PORT	Server Port	端口	埠	Server Port	Port serveur	Port serwera	Порт сервера	Porta Server	Server Port	Sunucu Portu	Puerto de Servidor	サーバーポート	Server Port
+STR_ADVANCED_SIP	Advanced Settings	高级	高級	Advanced Settings	Paramètres avancés	Ustawienia zaawansowane	Расширенные настройки	Configurazione avanzata	Advanced Settings	Gelişmiş Ayarlar	Ajustes avanzados	詳細設定	Разширени настройки
+STR_REGISTER_SERVER	Server Address	服务器地址	伺服器地址	Server Address	Adresse du serveur	Adres serwera	Адрес сервера	Indirizzo Server	Server Address	Sunucu Adresi	Dirección del Servidor	サーバーアドレス	Server Address
+STR_REGISTER_PORT	Server Port	服务器端口	伺服器埠	Server Port	Port du serveur	Port serwera	Порт сервера	Porta server	Server Port	Sunucu Portu	Puerto del Servidor	サーバーポート	Server Port
+STR_REGISTER_USER	Auth. User	验证用户名	驗證用戶名	Registreer gebruiker	Identifiant	Użytkownik	Аут. польз.	Autenticazione utente	Auth. User	Kullanıcı İsmi	Autenticación de usuario	認証ユーザー名	Auth. User
+STR_REGISTER_PASSWD	Auth. Password	验证密码	驗證密碼	Registreer paswoord	Mot de passe	Hasło	Аут. пароль	Autenticazione password	Auth. Password	Kullanıcı Şifresi	Contraseña de autenticación	認証パスワード	Auth. Password
+STR_DISPLAY_NAME	Display Name	显示名	顯示名	Display naam	Nom affiché	Nazwa wyświetlana	Отображаемое имя	Nome display	Display Name	İsmi Görüntüle	Nombre en pantalla	表示名	Екранно име
+STR_OUTBAND_PROXY	Outbound Proxy	Outbound代理	Outbound代理	Outbound Proxy	Proxy sortant	Outbound Proxy	Сервер исходящих	Proxy outbound	Outbound Proxy	Giden Proxy	Salida de proxy	アウトバウンドプロキシ	Outbound Proxy
+STR_PROXY_SERVER	Proxy Address	代理地址	代理位址	Proxy adres	Adresse Proxy	Adres proxy	Proxy сервер	Indirizzo Proxy	Proxy Address	Proxy Adres	Dirección proxy	プロキシアドレス	Proxy Address
+STR_PROXY_PORT	Proxy Port	代理端口	代理埠	Proxy poort	Port Proxy	Port proxy	Порт proxy сервреа	Porta Proxy	Proxy Port	Proxy Port	Puerto proxy	プロキシポート	Proxy Port
+STR_PROXY_USER	Proxy User	代理用户名	代理用戶名	Proxy gebruiker	Identifiant Proxy	Użytkownik proxy	Имя польз. proxy сервера	Utente Proxy	Proxy User	Proxy Kullanıcı	Usuario proxy	プロキシユーザー	Proxy User
+STR_PROXY_PASSWD	Proxy Password	代理密码	代理密碼	Proxy paswoord	Mot de passe Proxy	Hasło proxy	Пароль для proxy сервера	Password Proxy	Proxy Password	Proxy Şifre	Contraseña proxy	プロキシパスワード	Proxy Password
+STR_ENABLE_REGISTER	Registration	开启注册	開啟註冊	Registratie	Enregistrement	Rejestracja	Регистрация	Registrazione	Registration	Kayıt	Registración	登録	Registration
+STR_ANONYMOUS	Anonymous	匿名	匿名	Anonieme	Anonyme	Anonimowy	Анонимные	Anonimo		Anonim	Anónimo	匿名	Anonymous
+STR_FEATURE_CODE	Feature Code	服务码	服務碼	Feature code	Code fonction	Kod serwisowy	Коды ДВО	Codice servizio		Özellik Kodu	Código de función	機能コード	Feature Code
+STR_SIP_DOMAIN	Domain Realm	域名	功能變數名稱	Domain Realm	Domaine Realm	Domena	Domain Realm	Dominio Realm		Domain Alanı	Dominio real	Domain Realm	Domain Realm
+STR_SIP1_PORT	Server Port	服务器端口	伺服器埠	Server poort	Port serveur	Port serwera	Порт сервера	Porta server		Sunucu Portu	Puerto de Servidor	サーバーポート	Server Port
+STR_BAD_SERVER	Bad Server	无效服务器	無效伺服器	Bad Server	Mauvais serveur	Zły serwer	Не верный сервер	Server sbagliato		Kötü Durumlu Sunucu	Mal Servidor	Bad Server	Грешен сървер
+STR_STUN_IP	STUN Server	STUN服务器	STUN伺服器	STUN Server	Serveur STUN	Serwer STUN	STUN сервер	STUN server		STUN Sunucu	Servidor STUN	STUNサーバー	STUN Server
+STR_CALLPARK	Call Park	来电驻留	來電駐留	Oproep parkeren	Parcage d'appel	Parkowanie połączeń	Парковка вызовов	Parcheggio		Çağrı Park	Aparcamiento de llamadas	コールパーク	Паркиране на разговор
+STR_DIAL_WITHOUT_REGISTER	Dial Without Registered	不注册呼叫	不註冊呼叫	Oproepen zonder registratie	Appel sans enregistrement	Dzwonienie bez rejestracji	Звонки без регистрации	Digitare senza registrazione		Kayıtlı Olmadan Arama Yap	Marcar sin registro	登録せずにダイヤル	Набиране без регистрация
+STR_PICKUP_NUMBER	Pickup Number	抢接号码	搶接號碼	Pickup nummer	Numéro de reprise	Przechwyć numer	Номер перехвата	Numero per assente		Çağrı Çekme No	Pickup Number	ピックアップ ナンバー	Pickup номер 
+STR_PARK_NUMBER	Park Number	驻留号码	駐留號碼	Parkeer nummer	Numéro de parcage	Parkowanie numeru	Номер парковки	Numero parcheggio		Çağrı Park No	Número de parqueo	パーク ナンバー	Park номер
+STR_JOIN_NUMBER	Join Call Number	加入会议号码	加入會議號碼	Aansluiten bij nummer	Numéro rejoindre l'appel	Dołączenie do rozmowy	Номер присоедин.			Numarayı görüşmeye ekle	Unir número de llamada	ジョイン コール ナンバー	Номер за присъединяване
+STR_BAN_ANONYMOUS_CALL	Blocking Anonymous Call	禁止匿名呼叫	禁止匿名呼叫	Blokkeren anonieme Oproep	Bloquer appel anonyme	Blokuj połączenia anonimowe	Запрет анонимн. вызовов	Bloccare chiamate anonime	חסימת שיחה לא מזוהה	Anomin Çağrıları Bloke Et	Bloqueo de llamadas anónimas	非通知番号の着信拒否	Блокиране на анонимни обаждания
+STR_DTMF_MODE	DTMF Mode	DTMF类型	DTMF類型	DTMF mode	Mode DTMF	Opcje DTMF	Режим DTMF	Modo DTMF		DTMF Mod	Modo DTMF	DTMFモード	DTMF режим
+STR_DTMF_RELAY	In-band	In-band	In-band	In-band	In-Band	In-band	In-band	In-Band		Bant içi	In-band	In-band	In-band
+STR_DTMF_2833	RFC2833	RFC 2833	RFC 2833	RFC2833	RFC2833	RFC2833	RFC2833	RFC2833		RFC2833	RFC2833	RFC2833	RFC2833
+STR_DTMF_SIP_INFO	SIP_INFO	SIP_INFO	SIP_INFO	SIP_INFO	SIP_INFO	SIP info	SIP_INFO	SIP_INFO		SIP_INFO	SIP_INFO	SIP_INFO	SIP_INFO
+STR_MWI_NUMBER	MWI Number	语音信箱号码	語音信箱號碼	MWI nummer	Numéro MWI	Numer MWI	Номер MWI	Numero MWI		MWI Numarası	Número MWI	MWI番号	MWI номер
+STR_USE_STUN	Use STUN	使用STUN	使用STUN	Use STUN	Utiliser STUN	Użyj STUN	Использовать STUN	Usa STUN		STUN Kullan	Uso STUN	STUN使用	Използвай STUN
+STR_CALL_TRANSFER	Call Transfer	呼叫转移	來電轉接	Gesprek doorgeven	Transfert d'appel	Przekazywanie połączeń	Перевод вызова	Chiamata Trasferita		Arama Transfer	Transferir llamada	通話転送	Прехвърляне на обаждания
+STR_CALL_CONFERENCE	Call Conference	电话会议	電話會議	Conferentie gesprek	Appel conférence	Telekonferencja	Конференция	Conferenza		Arama Konferans	Llamada en conferencia	電話会議	Конферентен разговор
+STR_LOCAL_PORT	Local Port	本地端口	本地埠	Lokale poort	Port local	Port lokalny	Локальный порт	Porta locale		Lokal Port	Puerto local	自局側ポート	Local Port
+STR_IAX2_ENABLE_G729	Enable G.729	开启G.729	開啟G.729	Enable G.729	Activer G.729	Włącz G.729	Вкл. G.729	Abilita G.729		G.729 Etkinleştir	Habilitar G.729	G.729有効	Активиране G.729
+STR_PROTOCOL	Protocol	协议	協議	Protocol	Protocole	Protokół	Протокол	Protocollo		Protokol	Protocolo	Protocol	Protocol
+STR_START	Start	开始	開始	Start	Démarrer	Start	Старт	Inizia	התחל	Başla	Inicio	開始	Start
+STR_PORT	Port	端口	埠	Port	port	Port	Порт	Porta	יציאה	Port	Puerto	ポート	Port
+STR_ID	ID	ID	ID	ID	ID	ID	ID	ID		ID	Identificación	ID	ID
+STR_DEST	Dest.	目的地	目的地	Bestemming	Dest.	Cel	Куда	Dest.	יעד	Hedef	Destino	発信先	Dest.
+STR_ALIAS	Alias	别名	別名	Alias	Alias	Alias	Изм.	Alias	כינוי	Takma Ad	Alias	Alias	Alias
+STR_SUFFIX	Suffix	后缀	尾碼	Suffix	Suffixe	Suffix	Суфф.	Suffisso	סיומת	Ön Ek	Sufijo	Suffix	Suffix
+STR_DELLEN	Del Len	删除长度	刪除長度	Del len	Longueur suppression	Del Len	Уд.циф.	Canc Lung		Del Len		Del Len	Del Len
+STR_FILE_NAME	File Name	文件名	檔案名	Bestands naam	Nom de fichier	Nazwa pliku	Имя файла	Nome file		Dosya Adı	Nombre de archivo	ファイル名	Име на файл
+STR_FORMAT	Format	格式	格式	Formaat	Format	Format	Формат	Formato		Format	Formato	日付フォーマット	Формат
+STR_ERROR	Error	错误	錯誤	Fout	Erreur	Błąd	Ошибка	Errore		Hata	Error	エラー	Грешка
+STR_SPEED_DIAL	Speed Dial	快速拨号	快速撥號	Sneltoets	Appel rapide	Szybkie wybieranie	Быстрый набор	Numero rapido	חיוג מהיר	Hızlı arama	Marcación rápida	スピードダイヤル	Бързо набиране
+STR_SP_DIAL	SDial	速拨	速撥	SToets	A.rapide	Sdial	Б.Наб.	Nrapido		Hızlı arama	Marcación rápida	Sダイヤル	Кр.номер
+STR_CALLING	Calling	呼叫中	呼叫中	Bellen	Appel	Połączenie	Вызов	Chiamato		Aranıyor	Llamando	呼び出し中	Набиране
+STR_CONNECTED	Connected	已连接	已連接	Verbonden	Connecté	Połączony	Соединено	Connesso		Bağlı	Conectado	接続中	Свързан
+STR_RINGING	Ringing	响铃中	響鈴中	Bellen	Sonnerie	Dzwoni	Звонит	In suoneria		Çalan	Timbrando	呼び出し中	Звънене
+STR_CFWD_TO	Forward to	前转到	前轉到	Doorsturen naar	Aller à	Przekaż do	Переадресация 	Inoltro a		İlet	Desviar a	転送先番号	Пренасочване към
+STR_TRANSFER_TO	Transfer to	转移到	轉移到	Doorverbinden naar	Transférer à	Transfer do	Перевод	Trasferta a		Transfer et	Tranferir a	転送先番号	Прехвърляне към
+STR_CONFERENCE_TO	Conference to	会议到	會議到	Conferentie naar	Conférence à	Konferencja do	Конференция	Conferenza a		Konferans 	Conferencia a	会議	Конференция с 
+STR_SPLIT	Split	分开	分開	Splitten	Séparer	Rozdziel	Переключить	Dividi		Ayrılma	Separar	解除	Разделяне
+STR_NOT_FOUND	Not Found	未找到	未找到	Niet gevonden	Non trouvé	Nie znaleziono	Не найден	Non trovato		Bulunamadı	No encontrado	見つかりません	Не е намерено
+STR_LOR	CBack	回拨	回撥	Cback	Rappeler	Cback	Cback	Ritorno	שיחה חוזרת	Geri arama	Devolver llamada	折り返し電話	CBack
+STR_CALL_ENDED	Call Ended	通话结束	通話結束	Gesprek beïndigd	Fin d'appel	Połączenie zakończone	Вызов завершён	Chiamata finita		Arama Sona Erdi	Llamada finalizada	通話終了	Край на разговора
+STR_TALKING	Talking	通话中	通話中	Spreken	Appel	Rozmowa	Разговор	In conversazione		Konuşma devam ediyor	Hablando	話中転送	Активен разговор
+STR_CALLCOMPLETION	Call Completion	通话完成	通話完成	Gesprek voltooid	Fin d'appel	Zakończenie połączenia	Завершение	Chiamata completata	השלמת שיחה	Arama Sonlandırma	Terminación de llamadas	通話接続	Приключване на разговора
+STR_CALL_FORWARD	Call Forward	呼叫前转	指定轉接	Gesprek doorsturen	Renvoi d'appel	Przekazywanie połączeń	Переадресация 	Chiamata inoltrata	העברת שיחה	Arama İletme	Desvío de llamadas	着信転送	Пренасочване
+STR_REDIAL	Redial	重拨	重撥		Rappeler	Oddzwoń	Повтор	Ripetizione	ח.חוזר	Yeniden Ara	Remarcar	Redial	Пренабиране
+STR_TRANSFER	Transfer 	转移	轉移	Transfer 	Transfert	Transfer	Перевод	Trasferta	העבר	Transfer	Transferir	転送	Прехвърляне
+STR_BXFER	bxfer	盲转	盲轉	bxfer	Transfert aveugle	Transfer bez zapowiedzi	bxfer	Trasferta offerta		bxfer	Transferencia ciega	bxfer	BXFER
+STR_CHOSEN_CFWD	CFwd	转移	轉移	Gesprek doorsturen	Transfert d'appel	Cfwd	CFwd	Deviata		Arama İletme	Desviar llamada	着信転送	CFwd
+STR_CALLHISTORY	Call Logs	呼叫记录	通話記錄	Oproep logfile	Enregistrement des appels	Wszystkie połączenia	Лог	Storico chiamate	יומן שיחות	Arama Logları	Registro de llamadas	通話履歴	Регистър на разговорите 
+STR_TRANSFER_FAILED	Transfer Failed	转移失败	轉移失敗	Overdracht mislukt	Échec du transfert 	Transfer nieudany	Перевод не удался	Trasferimento fallito	העברה נכשלה	Transfer Başarısız	Transferencia fallida	転送失敗	Неуспeшно прехвърляне
+STR_TRANSFER_SUCCESS	Transfer Success	转移成功	轉移成功	Overdracht gelukt	Transfert effectué	Transfer udany	Переведено успешно	Trasferimento avvenuto	העברה בוצעה	Transfer Başarılı	Transferencia éxitosa	転送成功	Успешно прехвърляне
+STR_TRYING	Trying	连接中	連接中	Proberen	En cours	Próba	Пытаюсь	Tentativo	מנסה	Yeninden Deneniyor	Intentando	試行中	Пробване
+STR_CFWD_UNCONDITIONAL	CFWD Unconditional	无条件转移	無條件轉移	CFWD Onvoorwaardelijk	Transfert inconditionnel	Zawsze CFW	Пер. безусл.	Deviazione fissa	העבר הכל	CFWD Koşulsuz	Desvío incondicional de llamadas	無条件着信転送	Пренасочване без условия
+STR_CFWD_BUSY	CFWD on Busy	遇忙转移	遇忙轉移	CFWD bij Bezet	Transfert si occupé	Zajęty CFW	Пер. при занято	Deviazione su occupato	העברה בתפוס	CFWD Meşgul	Desvío de llamada en caso de ocupado	話中転送	Пренасочване при заето
+STR_CFWD_NOANS	CFWD on No Answer	无应答前转	無應答前轉	CFWD bij Geen Antwoord	Transfert si non réponse	Nie odbiera CFW	Пер. при не ответе	Deviazione mancata risposta	העברה באין מענה	CFWD Cevap Vermiyor	Desvío de llamada en caso de no contestar	無応答転送	Пренасочване при неотговаряне
+STR_CALLS_ON_HOLD	Calls on Hold	通话保持	通話保持	Gesprekken in Wacht	Appel en attente	Połączenia wstrzymane	Вызовы на уд.	Chiamate in attesa	שיחות בהמתנה	Aramayı Beklet	Llamadas en espera	通話保留	Разговори на изчакване
+STR_SEND_MESSAGE	Send Message	发送信息	發送資訊	Verzendt bericht	Envoi message	Wyślij wiadomość	Отпр. сообщение	Invio messaggio	שליחת הודעה	Mesaj Gönder	Enviar mensaje	メッセージ送信	Изпрати съобщение
+STR_MESSAGE	Message	信息	信息	Bericht	Message	Wiadomość	Сообщение	Messaggio	הודעה	Mesaj	Mensaje	メッセージ	Съобщение
+STR_INBOX	Inbox	收件箱	收件箱	Inbox	Boîte de réception	Odebrane	Входящие	Inbox 	ה. שהתקבלו	Gelen Kutusu	Bandeja de entrada	受信トレイ	Входяща кутия
+STR_OUTBOX	Outbox	发件箱	寄件匣	Uitbox	Boîte d'envoi	Wysłane	Исходящие	Outbox	ה. שנשלחו	Giden Kutusu	Bandeja de salida	送信トレイ	Изходяща кутия
+STR_UPDATE_YEAR	year	年	年	jaar	année	Rok	год	Anno	שנה	Yıl	Año	年	година
+STR_DAY		日	日									日	ден
+STR_SUN	Sunday	星期日	星期日	zondag	Dimanche	Niedziela	Вскр.	Domenica	ראשון	Pazar	Domingo	（日）	неделя
+STR_MON	Monday	星期一	星期一	maandag	Lundi	Poniedziałek	Пн.	Lunedi	שני	Pazartesi	Lunes	（月）	понед.
+STR_TUE	Tuesday	星期二	星期二	dinsdag	Mardi	Wtorek	Вт.	Martedi	שלישי	Salı	Martes	（火）	вторник
+STR_WED	Wednesday	星期三	星期三	woensdag	Mercredi	Środa	Ср.	Mercoledi	רביעי	Çarşamba	Miércoles	（水）	сряда
+STR_THU	Thursday	星期四	星期四	donderdag	Jeudi	Czwartek	Чт.	Giovedi	חמישי	Perşembe	Jueves	（木）	четвър.
+STR_FRI	Friday	星期五	星期五	vrijdag	Vendredi	Piątek	Пт.	Venerdi	שישי	Cuma	Viernes	（金）	петък
+STR_SAT	Saturday	星期六	星期六	zaterdag	Samedi	Sobota	Сб.	Sabato	שבת	Cumartesi	Sábado	（土）	събота
+STR_MONTH	Month	月	月	Maand	Mois	Miesiąc	Месяц	Mese	חודש	Ay	Mes	月	месец
+STR_MONTH1	January	一月	一月	januari	Janvier	Styczeń	Январь	Gennaio	ינואר	Ocak	Enero	1月	януари
+STR_MONTH2	February	二月	二月	februari	Février	Luty	Февраль	Febbraio	פברואר	Şubat	Febrero	2月	февруари
+STR_MONTH3	March	三月	三月	maart	Mars	Marzec	Март	Mazro	מרץ	Mart	Marzo	3月	март
+STR_MONTH4	April	四月	四月	april	Avril	Kwiecień	Апрель	Aprile	אפריל	Nisan	Abril	4月	април
+STR_MONTH5	May	五月	五月	mei	Mai	Maj	Май	Maggio	מאי	Mayıs	Mayo	5月	май
+STR_MONTH6	June	六月	六月	juni	Juin	Czerwiec	Июнь	Giugno	יוני	Haziran	Junio	6月	юни
+STR_MONTH7	July	七月	七月	juli	Juillet	Lipiec	Июль	Luglio	יולי	Temmuz	Julio	7月	юли
+STR_MONTH8	August	八月	八月	augustus	Août	Sierpień	Август	Agosto	אוגוסט	Ağustos	Agosto	8月	август
+STR_MONTH9	September	九月	九月	september	Septembre	Wrzesień	Сентябрь	Settembre	ספטמבר	Eylül	Septiembre	9月	септември
+STR_MONTH10	October	十月	十月	oktober	Octobre	Październik	Октябрь	Ottobre	אןקטובר	Ekim	Octubre	10月	октомври
+STR_MONTH11	November	十一月	十一月	november	Novembre	Listopad	Ноябрь	Novembre	נובמבר	Kasım	Noviembre	11月	ноември
+STR_MONTH12	December	十二月	十二月	december	Décembre	Grudzień	Декабрь	Dicembre	דצמבר	Aralık	Diciembre	12月	декември
+STR_AM	AM	AM	AM	AM	Matin	Rano 	ДП	AM	AM	AM	AM	AM	AM
+STR_PM	PM	PM	PM	PM	Après-midi	Popołudniu	ПП	PM	PM	PM	PM	PM	PM
+STR_SWITCH_MENU	Switch	切换	切換	Wijzig	Commuter	Przełącz	Перекл.	Cambio menu	החלף תפריט	Değiştir	Cambio	スイッチ	Превключване
+STR_DEL_ITEM	Del	删除	刪除	Wis	Effacer	Usuń	Уд	Canc	מחק	Sil	Eliminar	削除	Изтриване
+STR_LOCK	Lock	锁	鎖	Op slot	Bloquer	Zablokuj	Блок	Bloccato	נעל	Kilitle	Bloquear	ロック	Заключване
+STR_ALL_INPUT	2aB	2aB	2aB	2ab	2aB	2aB	2aB	2aB	הכל	2aB	2ab	2aB	2aB
+STR_DESEND	-	-	-	-	-	-	-	-	-	-	-	-	-
+STR_INCREASE	+	+	+	+	+	+	+	+	+	+	+	+	+
+STR_LOCAL	Contacts	联系人	連絡人	Kontakten	Contacts	Lokalna	Контакты	Contatti	אנשי קשר	Kişiler	Contactos	連絡先	Контрагенти
+STR_SELECT	Select	选择	選擇	Setecteer 	Sélection	Wybierz	Выбрать	Seleziona	בחר	Seç	Seleccionar	選択	Избери
+STR_REMOTE	Cloud Phonebook	云电话本	雲電話本	Cloud telefoonboek	Répertoire Cloud	Zdalna książka telefoniczna	Внеш. телеф. книга	Rubrica Cloud	ספר טלפונים בענן	Bulut Telefon Rehberi	Directorio telefónico en la nube	クラウド電話帳	Мрежов указател
+STR_PAUSE	Pause	暂停	暫停	Pauze	Pause	Pauza	Пауза	Pausa	עצור	Durdur	Pausa	一時停止	Пауза
+STR_MUTE	Mute	静音	靜音	Mute	Muet	Wyciszony	Откл.зв.	Muto	השתק	Sessiz	Silencio	消音	Заглушен микрофон
+STR_RLS	Rls	释放	釋放	RLS	Libérer	Rls	Rls	Rilas.	שחרר	Rls		Rls	Освоб.
+STR_AUTO_REDIAL	Auto Redial	自动重拨	自動重撥	Auto redial	Rappel auto	Automatycznie Oddzwoń	Автоповтор	Auto ripetizione	חיוג חוזר אוטומטי	Otomatik Yeniden Arama	Remarcación automática	自動リダイヤル	Автоматично пренабиране
+STR_APPLICATION	Applications	应用	應用	Applicaties	Applications	Aplikacje	Приложения	Applicazioni	יישומים	Uygulamalar	Aplicaciones	アプリケーション	Приложения
+STR_BLACKLIST	Blacklist	黑名单	黑名單	Blacklist	Liste noire	Czarna lista	Чёрн. список	Lista nera	רשימה שחורה	Kara Liste	Lista negra	ブラックリスト	Черен списък
+STR_MANUAL	Manual	手动	手動	Manuele	Manuel	Ręczny	Вручную	Manuale	ידני	Manuel	Manual	手動設定	Ръководство 
+STR_SNTP	SNTP	网络时间	網路時間	SNTP	SNTP	SNTP	SNTP	SNTP	SNTP	SNTP	SNTP	SNTP	SNTP
+STR_TIMEZONE	Timezone	时区	時區	Tijdszone	Fuseau horaire	Strefa czasu	Часовой пояс	Fuso orario	איזור זמן	Zaman Aralığı	Zona horaria	タイムゾーン	Часова зона
+STR_KEYBOARD	Keyboard 	键盘设置	鍵盤設置	Klavier	Clavier	Klawiatura	Клавиатура	Tastiera	מקשים	Tuş Takımı	Teclado	キーボード	Клавиатура
+STR_DSSK	DSS Key	快捷键	快速鍵	DSS toets	Raccourcis	Klawisze DSS	Клавиши DSS	Tasti DSS	מקש DSS	DSS Anahtarı	Llave DSS	DSSキー	Бързи бутони
+STR_LONGCLICK_MULTIPLEX	Desktop Long Pressed	长按键	長按鍵	Desktop druk lang	Touche pression longue	Klawisze nawigacji przytrzymane dłużej	Долгое нажатие		לחיצה ממושכת על המקשים	Masaüstü Uzun Basma	Presión larga para escritorio	デスクトップ長押し	Дълго натискане
+STR_MULTIPLEX	Programmable Keys	复用键	複用鍵	Programmeerbare toetsen	Touche programmable	Klawisze nawigacji	Программн. клавиши	Tasti programmabili	מקשים מתוכנתים	Programlanabilir Tuşlar	Teclas programables	プログラム可能なキー	Програмируеми бутони
+STR_ARROW_UP	Arrow Up	上键	上鍵	Pijl naar boven	Haut	W górę	Вверх	Freccia Su	חץ למעלה	Yukarı Ok	Flecha hacia arriba	上向き矢印	Нагоре
+STR_ARROW_DOWN	Arrow Down	下键	下鍵	Pijl naar Beneden	Bas	W dół	Вниз	Freccia Giu	חץ למטה	Aşağı Ok	Flecha hacia abajo	下向き矢印	Надолу
+STR_ARROW_LEFT	Arrow Left	左键	左鍵	Pijl Links	Gauche	W lewo	Влево	Freccia Sinistra	חץ שמאלי	Sol Ok	Flecha hacia la izquierda	左向き矢印	Наляво
+STR_ARROW_RIGHT	Arrow Right	右键	右鍵	Pijl Rechts	Droite	W prawo	Вправо	Freccia Destra	חץ ימני	Sağ Ok	Flecha hacia la derecha	右向き矢印	Надясно
+STR_PHONE	Phone	设备	設備	Telefoon	Téléphone	Tel	Телефон	Telefono	טלפון	Telefon	Teléfono	電話機	Телефон
+STR_FIRMWARE	Software	软件版本	軟體版本	Software	Logiciel	Firmware	ПО	Software	תכנה	Yazılım	Software	ソフトウエアバージョン	Софтуерна версия
+STR_HARDWARE	Hardware	硬件版本	硬體版本	Hardware	Matériel	Hardware	Аппартн.	Hardware	חמרה	Donanım	Hardware	ハードウエア	Хардуерна версия
+STR_MEMORY_KEY	Memory Key	记忆键	記憶鍵	Geheugen toets	Touche mémoire	Klawisze pamięci	Клавиши памяти	Tasto Memoria	Memory Key	Hafıza Anahtarı	Llave de memoria	メモリーキー	Бутон за памет
+STR_HARD_KEY	Key Event	功能键	功能鍵	Toets	Touche évènement	Główne klawisze	Клавиши событий	Tasto evento	Key Event	Esas olay	Evento clave	キーイベント	Индикатор
+STR_DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF	DTMF
+STR_SDTMF	Hide DTMF	隐藏DTMF	隱藏DTMF	Verberg DTMF	Caché DTMF	Ukryj DTMF	Скрыть DTMF	Nascondi DTMF	העלם צלילי DTMF	DTMF Gizle	Ocultar DTMF	DTMFを隠す	Скрий DTMF
+STR_DSSK_SETTINGS	DSS Key Settings	快捷键设置	快速鍵設置	DSS toets settings	Paramètres raccourcis	Ustawienia DSS	Настройки DSS	Configurazione Tasti DSS	הגדרת מקשי DSS	DSS Anahtar Ayarları	Ajustes llave DSS	DSSキー設定	Настройка на бутони за директно избиране
+STR_SUBTYPE	Subtype	子类型	子類型	Subtyppe	Sous type	Podtyp	Подтип	Sottotipo	Subtype	Alt Tür	Subtipo	Subtype	Подтип
+STR_BLF_LIST_KEY	BLF List Key	BLF列表键	BLF列表鍵	BLF lijst toets	Touche Liste BLF 	BLF list key	Список BLF	BLF Tasti lista	BLF List Key	BLF Liste Anahtarı	Lista BLF clave	BLFリストキー	Списък с BLF
+STR_SHARE_LINE	Share Line	Share Line	Share Line	Lijn delen	Partage ligne	Podziel linię 	Общая линия	Condividi Linea	Share Line	Hattı Paylaş	Compartir línea	回線の共有	Обща линия
+STR_PRESENCE	Presence	Presence	Presence	Presence	Présence	Status	Присутствие	Presenza	Presence	Durum	Presencia	プレゼンス	Присъствие
+STR_BLF_NEWCALL	BLF/NEW CALL	BLF/NEW CALL	BLF/NEW CALL	BLF/nieuwe oproep	BLF/nouvel appel	BLF/ Nowe połączenie	BLF/Нов. выз.	BLF/Nuova chiamata	BLF/NEW CALL	BLF/Yeni Arama	BLF/NUEVA LLAMADA	BLF/NEW CALL	BLF/NEW CALL
+STR_BLF_BXFER	BLF/BXFER	BLF/BXFER	BLF/BXFER	BLF/BXFER	BLF/transfert aveugle	BLF/ transfer bez zapowiedzi	BLF/BXFER	BLF/Trasferta forzata	BLF/BXFER	BLF/BXFEr	BLF/Transferencia ciega	BLF/BXFER	BLF/BXFER
+STR_BLF_AXFER	BLF/AXFER	BLF/AXFER	BLF/AXFER	BLF/AXFER	BLF/transfert assisté	BLF/ transfer z zapowiedzią	BLF/AXFER	BLF/Trasferta offerta	BLF/AXFER	BLF/AXFER	BLF/Transferencia atendida	BLF/AXFER	BLF/AXFER
+STR_INTERCOMM	Intercom	对讲机	對講機	Intercom	Intercom	Intercom	Интерком	Intecomunicante	אינטרקום	Dahili Telefon	Intercomunicación	インターコム	Интерком
+STR_BARGE	Barge	抢断	搶斷	Barge	Barge	Barge	Вторжение	Barge	התפרצות	Karışma	Barge	割り込み	Намеса
+STR_KEY	Key	按键	按鍵	Key	Touche	Przycisk	Клавиша	Tasto	מקש	Tuş	Llave	キー	Бутон
+STR_NORMAL	Normal	普通	普通	Normaal	Normal	Normalny	Нормально	Normale	רגיל	Normal	Normal	普通	Нормално
+STR_XML_PBOOK	Remote	远程	遠程	Remote	Distant	Zdalny	Удалённо	Remoto	מרוחק	Uzak	Remoto	リモート	Отдалечен
+STR_DATE	Date	日期	日期	Date	Date	Data	День	Data	תאריך	Tarih	Fecha	日付	Дата
+STR_FWD	Fwd	转发	轉發	Fwd	Renvoi	Przekazywanie	П.адр	Fwd	קדימה	İlet	Desvío	転送	Пренасочване
+STR_NOT_MATCH	Not Match	不匹配	不匹配	Geen gelijke	Ne correspond pas	Nie pasuje	Не совпадает	Non Corrispondente	אין התאמה	Eşleşme Yok	No coincide	不一致	Не съвпада
+STR_EVERYDAY	Every Day	每天	每天	Elke dag	Tous les jours	Każdego dnia	Каждый день	Ogni Giorno	כל יום	Her gün	Todos los días	毎日	Всеки ден
+STR_ONCE	Once	一次	一次	Eenmalig	Une seule fois	Raz	Однажды	Una Volta	חד פעמי	Bir kere	Una vez	一度	Веднъж
+STR_LAN_VLAN_ID	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID(0-4095)	VLAN ID (0-4095)
+STR_VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN	VLAN
+STR_QOS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS	QoS
+STR_QOS_VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN	QoS&VLAN
+STR_WAN_VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN VLAN	WAN LAN	WAN VLAN	WAN VLAN
+STR_DIFFSERV	DiffServ	区分服务 	區分服務	DiffServ	Services différenciés	Inny serwer	DiffServ	DiffServ	DiffServ	DiffServ	DiffServ	DiffServ	DiffServ
+STR_DIFFERENTIATED	Differentiated	有差异	有差異	Differentiated	Différencié	Inne	Различные	Differenziato	Differentiated	Farklılaşmış	Diferenciado	分化	Differentiated
+STR_DIFFSERV_VALUE	Differv(0-255)	Differv (0-255)	Differv (0-255)	Differv(0-255)	Diffserv(0-255)	Inna wartość (0-255)	Differv (0-255)	Differv(0-255)	Differv(0-255)	Differv(0-255)	Differv(0-255)	Differv(0-255)	Differv (0-255)
+STR_VOICE_802DOT1P	Audio Priority(0-7)	语音优先级(0-7)	語音優先順序(0-7)	Audio Priority(0-7)	Priorité Audio(0-7)	Priorytet audio (0-7)	Приоритет аудио (0-7)	Priorità Audio(0-7)	Audio Priority(0-7)	Ses Öncelik (0-7)	Prioridad de audio(0-7)	音声優先順位(0-7)	Audio Priority (0-7)
+STR_VOICE_VLAN_ID	Voice VLAN ID(0-4095)	语音VLAN ID(0-4095)	語音VLAN ID(0-4095)	Voice VLAN ID(0-4095)	VLAN ID voix(0-4095)	Głos VLAN ID (0-4095)	Голосовой VLAN(0-4095)	Voice VLAN ID(0-4095)	Voice VLAN ID(0-4095)	Ses VLAN ID(0-4095)	Voice VLAN ID(0-4095)	音声VLAN ID(0-4095)	Voice VLAN ID (0-4095)
+STR_DATA_802DOT1P	Data Priority(0-7)	数据优先级(0-7)	數據優先順序(0-7)	Data Priority(0-7)	Priorité Données(0-7)	Data priorytetu (0-7)	Приоритет данных(0-7)	Data Priority(0-7)	Data Priority(0-7)	Veri Önceliği (0-7)	Data Priority(0-7)	データ優先順位(0-7)	Data Priority (0-7)
+STR_DATA_VLAN_ID	Data VLAN ID(0-4095)	数据VLAN ID(0-4095)	數據VLAN ID(0-4095)	Data VLAN ID(0-4095)	VLAN ID Données(0-4095)	Data VLAN ID(0-4095)	VLAN данных(0-4095)	Data VLAN ID(0-4095)	Data VLAN ID(0-4095)	Veri VLAN ID(0-4095)	Data VLAN ID(0-4095)	データ VLAN ID(0-4095)	Data VLAN ID (0-4095)
+STR_802DOT1P	Priority(0-8)	优先级(0-8)	優先順序(0-8)	Priority(0-8)	Priorité(0-8)	Priorytet(0-8)	Приоритет(0-8)	Priorità(0-8)	Priority(0-8)	Öncelik (0-8)	Prioridad(0-8)	優先順位(0-8)	Priority (0-7)
+STR_WAN_VLAN_ID	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	VLAN ID WAN(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID(0-4095)	WAN VLAN ID (0-4095)
+STR_VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN	VPN
+STR_OPENVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	OpenVPN	AçıkVPN	OpenVPN	OpenVPN	OpenVPN
+STR_L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP	L2TP
+STR_CLICK_TO_TALK	Click to Talk	点击应答	點擊應答	Click om te spreken	Clic pour appel	Naciśnij, żeby rozmawiać	Нажать для вызова	Click to Talk	לחץ לדבר	Tek Tuşla Konuşma	Clic to hablar	クックして通話	Click to Talk
+STR_LOADING	LOADING	加载中	載入中	Laden	Chargement	Wczytuje	Загружаю	Caricamento	טוען	YÜKLENİYOR	CARGANDO	ロード中	Зареждане
+STR_AUTO	Auto 	自动	自動	Auto 	Auto	Automatycznie	Авто	Auto	אוטומטי	Otomatik	Auto	自動設定	Авто
+STR_HOURS	Hours	小时	小時	Uren	Heures	Godzina	Часы	Ore	שעות	Saatler	Horas	時間	Часа
+STR_VIEW	View	查看	查看	Zicht	Vue	Widok	Вид	Vedi	מראה	Görüntüle	Vista	確認	Покажи
+STR_PRESS	Press	按下	按下	Drukken	Appuyer	Naciśnij	Нажать	Premere	לחץ	Bas	Press	押す	Натисни
+STR_WAIT	Wait	等待中	等待中	Wachten	Attendre	Poczekaj	Ожидайте	Attesa	המתן	Bekle	Esperar	待機	Изчакай
+STR_PID	PID	产品ID	產品ID	PID	PID	PID	PID	PID	PID	PID	PID	商品ID	PID
+STR_CFW	CFW	转移	轉移	CFW	Renvoi	CFW	Перев	Inoltro	העברת שיחה	CFW	Desvío de llamada	電話転送	CFW
+STR_DAYLIGHT	Daylight Saving Time	夏令时	夏令時	Zomertijd	Heure d'été	Czas letni	Летнее время	Agg. Ora Automatico	שעון קיץ\חורף	Gün Işığı Tasarruf Zamanı	Horario de verano	サマータイム	Лятно часово време
+STR_REPORT	Report	报告	報告	Rapport	Rapport	Raport	Отчёт	Report	דו"ח	Rapor	Reporte	Report	Справка
+STR_LEARN	Learning	学习	學習	Leren	Apprentissage	Nauka	Изучаю	Acquisizione	לומד	Öğreniyor	Aprendizaje	Learning	Обучаване
+STR_LLDP_SETTINGS	LLDP Settings	LLDP设置	LLDP設置	LLDP Settings	Paramétrage LLDP	Ustawienia LLDP	Настройки LLDP	Impostazioni LLDP	LLDP Settings	LLDP Ayarları	Ajustes LLDP	LLDP設定	LLDP Settings
+STR_SIP_802DOT1P	SIP Priority(0-7)	SIP Priority(0-7)	SIP Priority(0-7)	SIP Priority(0-7)	Priorité SIP(0-7)	Priorytet SIP(0-7)	Приоритет SIP(0-7)	Priorità SIP(0-7)	SIP Priority(0-7)	SIP Önceliği (0-7)	SIP Priority(0-7)	SIP Priority(0-7)	SIP Priority(0-7)
+STR_SIP_DSCP	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP (0-63)	SIP DSCP(0-63)	SIP DSCP(0-63)	SIP DSCP (0-63)
+STR_VOICE_DSCP	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Audio DSCP(0-63)	Ses DSCP (0-63)	Audio DSCP(0-63)	音声DSCP(0-63)	Audio DSCP (0-63)
+STR_DHCP_SET	DHCP Settings	动态设置	動態設置	DHCP Instellingen	Paramétrage DHCP	Ustawienia DHCP	Настройки DHCP	Impostazioni DHCP	DHCP Settings	DHCP Ayarları	Ajustes DHCP	DHCP設定	DHCP настройки
+STR_USE_DHCPDNS	Use DHCP DNS	使用动态域名服务	使用動態功能變數名稱服務	Gebruik DHCP DNS	Utiliser DNS DHCP	DNS z DHCP	Использовать DNS по DHCP	Usa DCHP DNS	Use DHCP DNS	DHCP DNS Kullan	Use DHCP DNS	DHCP DNSの使用	Use DHCP DNS
+STR_USE_DHCPTIME	Use DHCP Time	使用动态时间	使用動態時間	Gebruik DHCP Time	Utiliser L'heure DHCP	USE DHCP Time	Использовать время по DHCP	USA DHCP Time	Use DHCP Time	DHCP Zamanı Kullan	Use DHCP Time	DHCP Timeの使用	Use DHCP Time
+STR_DHCP_OPTION	DHCP Option	DHCP Option	DHCP Option	DHCP Option	Option DHCP	Opcje DHCP	Опции DHCP	Opzione DHCP	אפשרויות DHCP	DHCP Seçenekleri	Opción DHCP	DHCPオプション	DHCP Option
+STR_PLUG_AND_PLAY	SIP Plug and Play	SIP Plug and Play	SIP Plug and Play	SIP Plug and Play	SIP Plug and Play	Plug and Play	SIP Plug and Play	SIP Plug and Play	P&P	SIP Tak - Çalıştır	SIP Plug and Play	SIP Plug and Play	SIP Plug and Play
+STR_PHONE_FLASH	Static Provisioning Server	本地服务器	本機伺服器	Static Provisioning Server	Serveur d'approvisionnement statique	Aktualizacja firmware'u	Статический сервер провижонинга	Server Provisioning Statico	זכרון הטלפון	Statik Konfigürasyon Sunucusu	Servidor estático de provisionamiento	静的プロビジョニングサーバー	Static Provisioning Server
+STR_WEB_SERVER_TYPE	Web Server Type	Web服务器类型	Web伺服器類型	Web Server Type	Type serveur WEB	Typ serwera www	Тип WEB сервера	Web Server Type	סוג שרת	Web Sunucusu Tipi	Tipo de Servidor Web	Webサーバータイプ	Web Server Type
+STR_HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP	HTTP
+STR_HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS	HTTPS
+STR_DELAY	Delay	延时	延時	Vertraging	Délai	Opóźnienie	Задержка	Delay	השהייה	Geçikme	Retraso	遅延	Изчакване
+STR_PREFIX	Prefix	前缀	首碼	Prefix	Préfixe	Prefiks	Префикс	Prefisso	קידומת	Alan Kodu	Prefijo	Prefix	Префикс
+STR_LENGTH	Length	长度	長度	Lengte	Longueur	Długość	Длина	Lunghezza	אורך	Uzunluk	Longitud	長さ	Дължина
+STR_REMOVED	Removed 	移除	移除	Verwijderd	Retiré	Usunięto	Удалённый	Rimosso	הוסר	Kaldırıldı	Eliminado	除去	Отстранен
+STR_HOT_DESK	Hot Desking	虚拟办公室	虛擬辦公室	Hot Desking	Bureau virtuel	Hot Desking	Hot Desking	Hot Desking	כסא חם	Acil numara	Hot Desking	ホットデスキング	Hot Desking
+STR_CON_ALG	Contrast Calibration	对比度校准	對比度校準	Calibratie Contrast	Calibration contraste	Jasność	Калибровка контраста	Calibrazione Contrasto	הגדרת ניגודיות	Kontrast Ayarlama	Calibración en contraste	コントラスト構成	Настройка контраст
+STR_MISSED_LOG	Missed Call Logs	未接来电记录	未接來電記錄	Gemiste oproepen lijst	Liste des appels ratés	Dziennik nieodebranych połączeń	Журнал пропущ.	Lista Chiamate Perse	רשימת שיחות שלא נענו	Cevapsız Arama Logları	Historial de llamadas pérdidas	不在着信履歴	Пропуснати обаждания
+STR_TEXT	Text 	文本	文本	Text	Texte	Tekst	Текст	Testo	מלל	Metin	Texto	テキスト	Текст
+STR_SERVICE	Service	服务	服務	Service	Service	Serwis	Сервис	Servizio	שרות	Servis	Servicio	サービス	Услуга
+STR_BACKUP	Backup	导出文件	匯出文件	Backup	Sauvegarde	Backup	Резервирование	Backup	גיבוי	Yedekleme	Respaldo	バックアップ	Backup
+STR_AUTO_PROVISION	Auto Provision	自动部署	自動部署	Auto Provision	Auto provision	Auto provisioning	Автообновление	Auto Provision	הגדרות אוטומטיות	Otomatik Provizyon	Autoprovisión	オートプロビジョン	Автомататично провизиониране
+STR_FACTORY_RESET	Reset to Default	恢复出厂设置	恢復出廠設置	Terugzetten naar standaard	Restaurer les paramètres d'usine	Reset do ustawień fabrycznych	Сброс к заводским настр.	Resettare di Default	אפס להגדרות מפעל	Varsayılana Resetle	Restablecer por defecto	既定値に戻す	Възстановяване на фабрични настройки
+STR_UPDATE	Update	更新	更新	Update	Mise à jour	Aktualizacja	Обновление	Update	עדכן	Güncelle	Actualización	アップデート	Обновяване
+STR_TR069	TR069	网管登陆	網管登陸	TR069	TR069	TR069	TR069	TR069	TR069	TR069	TR069	TR069	TR069
+STR_TR069_AUTH_INPUT	TR069 auth input	TR069账号输入	TR069帳號輸入	TR069 auth input	Indentifiant TR069	TR069 autoryzacja wejścia	TR069 auth input	TR069 auth input	TR069 auth input	TR069 Yetki Girişi	TR069 auth input	TR069 認証情報入力	TR069 auth input
+STR_ENABLE_OPTION66	Enable Option66	开启选项66	開啟選項66	Enable Option69	Activer Option 66	Włącz Opcje66	Вкл. опцию 66	Abilita Option66	Enable Option66	Seçenek 66'yı Etkinleştir	Habilitar opción 66	オプション66を有効にする	Вкл. Option66
+STR_OPTION_66	Option 66	选项66	選項66	Option 69	Option 66	Opcje 66	Опция 66	Option 66	Option 66	Seçenek 66	Opción 66	オプション66	Option 66
+STR_OPTION_43	Option 43	选项43	選項43	Option 46	Option 43	Opcje 43	Опция 43	Option 43	Option 43	Seçenek 43	Opción 43	オプション43	Option 43
+STR_OPTION_CUSTOM	Custom 128-254	客户自定义	客戶自訂	Klant 128-254	Utilisateur 128-254	Użytkownik 128-254	Пользовательская (128-254)	Personalizza 128-254	Custom 128-254	Özel 128-254	Custom 128-254	Custom 128-254	Custom 128-255
+STR_AFTER_REBOOT	After Reboot	重启后生效	重啟後生效	After Reboot	Après redémarrage	Po restarcie	После перезагрузки	Dopo Reboot	אחרי אתחול	Yeniden Başlatmadan Sonra	Después del reinicio	リブート後	След рестарт
+STR_TIME_INTERVAL	Time Interval	时间间隔	時間間隔	Time Interval	Intervalle de temps	Przedział czasu	По времени	Intervallo Tempo	משך זמן	Zaman Aralığı	Intervalo de tiempo	時間間隔	Времеви интервал
+STR_CTC	CTC	中国电信	中國電信	CTC	China Telecom	CTC	CTC	CTC	CTC	CTC	CTC	CTC	CTC
+STR_COMMON	Common	通用	通用	Samen	Commun	Common	Общий	Comune	משותף	Ortak	Común	共通	Общи
+STR_INVALID_URL	Invalid Address	地址无效	地址無效	Verkeerd adres	Adresse invalide	Nieprawidłowy adres	Неправильный адрес	Indirizzo Non Corretto	כתובת לא חוקית	Geçersiz Adres	Dirección inválida	無効なアドレス	Невалиден адрес
+STR_CONNECT_FAILED	Connect Failed	连接失败	連接失敗	Verbinding mislukt	Échec de la connexion	Nieprawidłowe połączenie	Не удалось	Connessione Fallita	החיבור נכשל	Bağlantı Başarısız	Conexión fallida	接続失敗	Неуспешно свързване
+STR_INVALID_DEVICE	Invalid Device	设备无效	設備無效	Verkeerd toestel	Appareil invalide	Nieprawidłowe urządzenie	Непр. устройство	Dispositivo Invalido	סוג מכשיר לא חוקי	Geçersiz Cihaz	Dispositivo inválido	無効なディバイス	Невалидно устройство
+STR_DUPLICATED_CPE	Duplicated CPE NO.	设备序列号	設備序號	Duplicated CPE NO.	Numéro d'appareil dupliqué	Nie duplikuj CPE.	CPE дублируется	Duplicated CPE NO.	מספר מכשיר כפול	Tekrar edilen CPE NO.	Número CPE duplicado	複製したCPE番号	CPE дублиране
+STR_AUTH_EXPIRED	Authentication Expire	认证超时	認證超時	Authenticatie vervallen	Expiration authentification	Autoryzacja wygaśnie	Аутентификация истекла	Autenticazione Scaduta	זמן האימות עבר	Yetkilendirme Zaman Aşımı	Autenticación expiró	認証の失効	Изтекла оторизация
+STR_AUTH_REQUIRED	Authentication Required	需要认证	需要認證	Authenticatie verplicht	Authentification requise	Wymagana autoryzacja	Требуется аутентиф.	Autenticazione Richiesta	אימות נדרש	Yetkilendirme Gerekli	Auteticación requerida	必須の認証	Необходима е оторизация
+STR_CHANGE_PASSWORD_OK	Change Password OK	密码修改成功	密碼修改成功	Wijzigen paswoord OK	Changement de mot de passe OK	Zmiana hasła OK	Изменение пароля ОК	Cambio Password OK	שינוי הסיסמה בוצע בהצלחה	Şifre Değiştirme Başarılı	Cambio de contraseña éxitosa	パスワード変更OK	Смяна на парола: ОК
+STR_CHANGE_PASSWORD_FAILED	Change Password Failed	密码修改失败	密碼修改失敗	Wijzigen paswoord mislukt	Changement de mot de passe échoué	Błąd zmiany hasła	Не удалось изменить пароль	Cambio Fassword Fallito	שינוי הסיסמה נכשל	Şifre Değiştirme Başarısız	Cambio de contraseña fallida	パスワード変更失敗	Смяна на парола: неуспешна
+STR_AUTHENTICATE_OK	Authenticate OK	认证成功	認證成功	Authenticatie OK	Authentification OK	Autoryzacja OK	Аутентиф. ОК	Autenticazione Avvenuta	האימות הצליח	Yetkilendirme Başarılı	Autenticación éxitosa	認証OK	Оторизация: ОК
+STR_AUTHENTICATE_FAILED	Authenticate Failed	认证失败	認證失敗	Authenticatee mislukt	Authentification échoué	Błędna autoryzacja	Аутентиф. не удалась	Autenticazione Fallita	האימות נכשל	Yetkilendirme Başarısız	Autenticación fallida	認証失敗	Оторизация: неуспешна
+STR_CONFIG_OK	Download Configuration OK	配置文件下载成功	設定檔下載成功	Download Configuratie OK	Téléchargement de configuration OK	Pobieranie konfiguracji OK	Загрузка конфигурации ОК	Download Configurazione Avvenuta	טעינת קובץ ההגדרות הושלמה.	Konfigürasyon İndirme Başarılı	Descarga de configuración éxitosa	ダウンロード設定OK	Изтегляне на конфигурация: ОК 
+STR_CONFIG_FAILED	Download Configuration Failed	配置文件下载失败	設定檔下載失敗	Download Configuration mislukt	Téléchargement de configuration échoué	Błędne pobieranie konfiguracji	Загрузка конф. не удалась	Download Configurazione Fallita	טעינת קובץ הגדרות נכשלה	Konfigürasyon İndirme Başarısız	Descarga de configuración fallida	ダウンロード設定失敗	Изтегляне на конфигурация: неуспешно
+STR_NEW_FIRMWARE	Upgrade New Firmware ?	有新的软件版本	有新的軟體版本	Upgrade Nieuwe Firmware ?	Mise à jour nouveau Firmware ?	Aktualizacja do nowego oprogramowania ?	Обновить ПО?	Upgrade il Nuovo Firmware?	שדרג לקושחה חדשה?	Yeni Firmware'e Yükselt	¿Actualizar nuevo firmware?	新しいファームウエアにアップグレードしますか？	Обновяване на Firmware?
+STR_FIRMWARE_EXPIRED	Firmware Download Expired	软件版本下载超时	軟體版本下載超時	Firmware Download Expired	Téléchargement Firmware expiré	Pobieranie oprogramowania zakończone	Время вышло	Download del Firmware Scaduto	זמן טעינת הקושחה עבר	Firmware İndirme Zaman Aşımı	Descarga de firmware expiró	ファームウエアダウンロード失効	Изтегляне на firmware: неуспешно (таймаут)
+STR_FIRMWARE_OK	Firmware Download OK	软件版本下载成功	軟體版本下載成功	Firmware Download OK	Téléchargement Firmware OK	Pobieranie oprogramowania OK	ПО загружено	Download del Firmware Avvenuto	טעינת קושחה הסתיימה	Firmware İndirme Başarılı	Descarga de firmware éxitosa	ファームウエアダウンロードOK	Изтегляне на firmware: успешно
+STR_FIRMWARE_FAILED	Firmware Download Failed	软件版本下载失败	軟體版本下載失敗	Firmware Download Failed	Téléchargement Firmware échoué	Błędne pobieranie oprogramowania	Загрузить не удалось	Download del Firmware Fallito	טעינת קושחה נכשלה	Firmware İndirme Başarısız	Descarga de firmware fallida	ファームウエアダウンロード失敗	Изтегляне на firmware: неуспешно
+STR_FIRMWARE_DOWNLOADING	Firmware Downloading	软件版本下载中	軟體版本下載中	Firmware Downloading	Téléchargement Firmware en cours	Pobieranie oprogramowania	Загружаю	Firmware in Download	טעינת קושחה מתבצעת	Firmware İndiriliyor	Descargando firmware	ファームウエアダウンロード中	Изтегляне на firmware …
+STR_ACS_CONNECTED	ACS Connected	ACS已连接	ACS已連接	ACS Connected	ACS connecté	ACS połączone	Соединение с ACS OK	ACS Connesso	חיבור ACS הושלם	ACS Bağlı	Conectado ACS	ACS接続	ACS Connected
+STR_ACS_CONNECT_FAILED	ACS Connect Failed	ACS连接失败	ACS連接失敗	ACS Connect mislukt	ACS connexion échoué	ACS błędne połączenie	Соединение с ACS не уд.	Connessione ACS Fallita	חיבור ACS נכשל	ACS Bağlantı Hatası	Conexión fallida ACS	ACS接続失敗	ACS Connect Failed
+STR_ACS_DISCONNECTED	ACS Connection Lost	丢失ACS连接	丟失ACS連接	ACS Connectie verloren	ACS connexion perdu	ACS połączenie utracone	Соединение с ACS потер.	Connessione ACS Persa	חיבור ACS אבד	ACS Bağlantısı Kayboldu	Conexión pérdida ACS	ACSが切断されました	ACS Connection Lost
+STR_INTERVAL	Interval	间隔	間隔	Interval	Intervalle	Okres	Интервал	Intervallo	מרווח	Aralık	Intervalo	間隔	Интервал
+STR_TIMES	Times	次数	次數	Tijden	Fréquence	Razy	Время	Times	זמנים	Zaman	Veces	回数	Време
+STR_FLASH	Flash	闪存	快閃記憶體	Flash	Flash	Flash	Flash	Flash	Flash	Flash	Flash	フラッシュ	Flash
+STR_RAM	RAM	RAM	RAM	RAM	Mémoire	RAM	RAM	RAM	RAM	RAM	RAM	RAM	RAM
+STR_MEGA	M 	兆	兆	M	M	M	M 	M	מגה	M	M	M	М
+STR_SYSTEM_ERROR	System Error	系统错误	系統錯誤	Systeem fout	Erreur système	Błąd systemu	Системная ошибка	Errore di Sistema	שגיאת מערכת	Sistem Hatası	Error de sistema	システムエラー	Системна грешка
+STR_WAIT_STUN	Wait STUN	等待STUN	等待STUN	Wait STUN	Attente STUN	Poczekaj STUN	Ожидание STUN	In Attesa STUN	המתן ל STUN	STUN Bekliyor	Esperar STUN	STUN待ち	Изчакване на STUN
+STR_STARTING	Starting	开始	開始	Start	Démarrage	Rozpoczynanie	Стартую	Inizio	מתחיל	Başlıyor	Iniciando	開始	Стартиране
+STR_MEMORY_INFO	Memory	存储器	記憶體	Geheugen	Mémoire	Notatki	Память	Memoria	זכרון	Hafıza	Memoria	メモリー	Памет
+STR_SILENT_RING	Silent Ring	铃声静音	鈴聲靜音	Stille bel	Sonnerie silencieuse	Dźwięk wyciszony	Без звука	Assenza Suoneria	צלצול שקט	Sessiz Zil Sesi	Silenciar timbre	サイレントモード	Без звук
+STR_SMS	SMS	信息	信息	SMS	SMS	SMS	СМС	SMS	SMS	SMS	SMS	ショートメッセージサービス	SMS
+STR_MEMO	Memo	备忘录	備忘錄	Memo	Mémo	Pamięć	Память	Memo	תזכורת	Not	Memo	メモ	Памет
+STR_PICKUP	Pickup	抢接	搶接	Pickup	Prendre	Przechwyć	Перехват	Pickup	איסוף	Ahizeyi kaldır	Recoger	受電	Прихващане
+STR_JOIN	Join	加入	加入	Toetreden	Joindre	Przyłącz	Присоед.	Join	הצטרף	Katıl	Unir	参加	Присъединяване
+STR_RELEASE	Release	释放	釋放	Release	Relâcher	Zwolnij	Завершить	Rilasciare	בבקשה	Serbest Bırak	Liberar	リリース	Освобождаване
+STR_URL	URL	超链接	超連結	URL	URL	URL	URL	URL		URL	URL	URL	URL
+STR_XFER	XFER	转移	轉移	XFER	Transfert	XFER	XFER	Trasf	העבר	XFER	XFER	転送	XFER
+STR_REMOTE_XML	R-XML	云电话本	雲電話本	R-XML	R-XML	R-XML	R-XML	R-XML		R_XML	R-XML	R-XML	R-XML
+STR_TIME_SETTINGS	Time & Date	时间&日期	時間&日期	Tijd & Datum	Heure & Date	Data i czas	Время и дата	Data&Ora	זמן & תאריך	Zaman & Tarih	Hora y fecha	日時	Час / дата
+STR_12_HOUR	12-Hour Clock	12小时制	12小時制	12-uren klok	Horloge 12-Heures	Zegar 12-godzinny	12 часовой формат	12-Hour Clock	תצוגת 12 שעות	12'li Saat	Reloj 12-horas	12時間表示	12-часов формат
+STR_DTMF_AUTO	AUTO	自动	自動	AUTO	AUTO	Auto	Авто	AUTO	DTMF Auto	Otomatik	Auto	自動	Авто
+STR_TONE	Tone	提示音	提示音	Toon	Ton	Ton	Сигналы	Tono	צליל	Ton	Tono	Tone	Тон
+STR_RING_FROM_HEADSET	Ring From Headset	耳机振铃	耳機振鈴	Bellen met koptelefoon	Sonnerie dans le casque	Dzwonek w słuchawce	Звонок в гарнитуре	Suoneria in Cuffia	צלצל ממערכת הראש	Kulaklıktan Zil Sesi	Timbre desde auricular	ヘッドセットからの着信音	Звънене в слушалките за глава
+STR_BLACK	Black	黑名单	黑名單	Zwart	Noir	Czarny	Чёрный	Nero	שחור	Siyah	Negro	ブラック	Черен
+STR_NOT_CONNECTED	Disconnected	未连接	未連接	Verbroken	Déconnecté	Odłączony	Нет соединения	Disconnesso	התנתק	Bağlantısız	Desconectado	接続されていません	Прекъснат
+STR_SNTP_SERVER	SNTP Server	SNTP服务器	SNTP伺服器	SNTP Server	Serveur SNTP	Serwer SNTP	SNTP сервер	Server SNTP	שרת SNTP	SNTP Sunucusu	Servidor SNTP	SNTPサーバー	SNTP Server
+STR_SIP_USER	Username	SIP用户名	SIP用戶名	Gebruikersnaam	Nom d'utilisateur	Nazwa użytkownika	Пользователь SIP	Username	שם משתמש	Kullanıcı Adı	Nombre de usuario	ユーザー名	Потребителско име
+STR_TR069_SN	CPE Serial Number	终端设备序列号        	終端設備序號	CPE Serial Number	Numéro de série de l'appareil	Numer seryjny CPE	Серийный номер CPE	CPE Serial Number	מספר סידורי של המכשיר	CPE Seri Numarası	Número de serie CPE	CPEシリアル番号	CPE сериен номер
+STR_TR069_TRIFAILED	Failed For 3 Times	失败3次               	失敗3次	Mislukt na 3 keren	Échoué 3 fois	Nie udało się 3 razy	Не удалось 3 раза	Fallito per 3 volte	נכשל 3 פעמים	3 Kere Başarısız Olundu	Fallo tres veces	三回失敗	Неуспешно: 3 пъти
+STR_TR069_INFORM_MENUALLY	Send Inform Manually	手动发送通知        	手動發送通知	Stuur Inform Manueel	Envoyer information manuellement	Wysyłanie ręczne informacji	Отправить вручную	Inviare Avviso Manualmente	שלח נתונים ידנית	Bilgilendirmeyi Manuel Gönder	Enviar información manualmente	手動で通知する	Ръчно изпращане на информация
+STR_SUCCESS	Success	成功                  	成功	Success	Succès	Sukces	Успешно	Riuscito	בוצע בהצלחה	Başarılı	Éxitoso	成功	Успешно
+STR_MCAST	Multicast	组播	組播	Multicast	Multicast	Multicast	Multicast	Multicast	Multicast	Çoklu Gönderim	Multicast	マルチキャスト	Multicast
+STR_CODEC	Codec	编码	編碼	Codec	Codec	Kodek	Кодек	Codec	Codec	Codec	Codec	Codec	Кодировка
+STR_LOGON	Logon	登陆	登陸	Logon	Connecté	Logowanie	Выйти	Logon	התחבר	Oturum Aç	Inicio de sesión	ログオン	Включване
+STR_GROUP_FULL	Group Is Full	组成员已满	組成員已滿	Groep is vol	Le groupe est plein	Grupa jest pełna	Группа заполнена	Gruppo Pieno	הקבוצה מלאה	Grup Dolu	El grupo está lleno	最大グループ登録数を超えました	Групата е пълна
+STR_PACCOUNT	Prev.	上一线	上一線	Op	Prec.	Góra	Пред	Prec.	הקודם	Önceki	Arriba	▲	Предишен
+STR_NACCOUNT	Next	下一线	下一線	Kies	Suiv.	Dół	След	Succ.	הבא	Sonraki	Abajo	▼	Следващ
+STR_ACCOUNT_OFFLINE	Account is offline	注册失败	註冊失敗	Account is offline	Compte hors ligne	Konto jest offline	Аккаунт не в сети	Account Offline	החשבון מושבת	Hesap Çevrimdışı	Cuenta fuera de línea	アカウントがオフラインです	Потребителят не е наличен
+STR_AGENT	Agent	代理人	Agent	Agent	Agent	Agent	Агент	Agente	נציג שרות	Temsilci	Agente	エージェント	Агент
+STR_XML_LOGOUT	Logged Off	登出	登出	Logged Off	Déconnecté	Wylogowany	Не в сети	Disconnesso	מנותק	Oturum Kapatıldı	Cerrar sesión	ログオフしました	Не е включен
+STR_LOGOFF	Logoff	登出	登出	Logoff	Déconnection	Wyloguj	Выйти	Disconnettersi	התנתק	Oturum Açıldı	Desconectarse	ログオフ	Изключване
+STR_AVAILABLE	Available	可用	可用	Verkrijgbaar	Disponible	Dostępny	Доступен	Disponibile	זמין	Erişilebilir	Disponible	利用可能	Наличен
+STR_UNAVAILABLE	Unavailable	不可用	不可用	Niet verkrijgbaar	Indisponible	Niedostępny	Недоступен	Non Disponibile	לא זמין	Erişilemez	No disponible	利用不可	Недостъпен
+STR_OUTLINE	Outline	离线	離線	Outline	Hors ligne	Poza linią	Обзор	Outline	תאור כללי	Taslak	Outline	アウトライン	Обобщение
+STR_USER_LOGON	User Logon	用户登陆	用戶登陸	Gebruiker Logon	Connexion utilisateur	Logowanie użytkownika	Войти	User Logon	חיבור משתמש	Kullanıcı Oturum Aç	Inicio de sesión de usuario	ユーザーログイン	Вход
+STR_ONLINE	On	在线	線上	Aan	En ligne	Włączony	В сети	On	מחובר	Açık	En	オン	Онлайн
+STR_SHORT_NETWORK	Net	网络	網路	Net	Réseau	Sieć	Сеть	Rete	רשת	Ağ Yapısı	Red	ネット	Мрежа
+STR_AXFER_CONF_ONHOOK	Axfer On Conf Onhook	摘机出席转	摘機出席轉	Axfer On Conf Onhook		Attendand transfer przy odłożonej słuchawce	Axfer On Conf Onhook	Axfer On Conf Onhook	העברה עם ניתוק ועידה	Konf Axfer kapalı	Transferencia atendida en conferencia ocupada	会議終了時の保留転送	Axfer On Conf Onhook
+STR_COUNTRY_CODE	Country	国家	國家	Land	Pays	Kraj	Страна	Paese	מדינה	Ülke	País	国	Държава
+STR_EXTENSION_TEL	Exten	其他	其他	Extentie	Extension	Rozszerzenie	Номер	Interno	שלוחה	Gnşlt	Extensión	その他	Вътрешен номер
+STR_FEATURE_SYNC	Feature Sync	同步功能	同步功能	Feature Sync	Sync. Caractéristiques	Funkcje synchronizacji	Синхр. функций	Sinc. Servizi	סינכרון תכונות	Senkronizasyon Özelliği	Función de sincronización	機能の同期	Синхронизация
+STR_Broadsoft_PBook	Broadsoft Directory	Broadsoft电话簿	Broadsoft電話簿	Broadsoft Directory	Annuaire Broadsoft	Katalog Broadsoft	Broadsoft Directory	Rubrica Broadsoft	ספריית Broadsoft	Broadsoft rehberi	Directorio Broadsoft	Broadsoftのディレクトリ	Broadsoft Directory
+STR_Broadsoft_CLogs	Broadsoft Call Logs	Broadsoft通话记录	Broadsoft通話記錄	Broadsoft Call Logs	Liste d'appels Broadsoft	Dziennik połączeń Broadsoft	Broadsoft Call Logs	Storico Chiamate Broadsoft	יומן שיחות Broadsoft	Broadsoft arama kayıtları	Registro de llamadas Broadsoft	Broadsoftの通話履歴	Broadsoft Call Logs
+STR_LOCAL_CLogs	Local Call Logs	本地通话记录	本地通話記錄	Locale Call Logs	Liste d'appels locale	Lokalny dziennik połączeń	Лог	Storico Chiamate Locali	יומן שיחות מקומי	Lokal Arama Logları	Registro de llamadas locales	ローカル通話履歴	Регистър на локални разговори
+STR_SECURITY	Security	设置密钥	設置金鑰	Security	Sécurité	Bezpieczeństwo	Безопасность	Sicurezza	אבטחה	Güvenlik	Seguridad	セキュリティー	Сигурност
+STR_SET_PASSWORD	Set Password	设置密码	設置密碼	Geef paswoord	Mettre mot de passe	Ustaw hasło	Установить пароль	Impostare Password	הגדר סיסמה	Şifre Belirle	Establecer contraseña	パスワードの設定	Задаване на парола
+STR_PASSWD	Passwd	密码	密碼	Paswoord	mot de passe	Hasło	Пароль	Password	סיסמה	Şifre	Contraseña	Passwd	Парола
+STR_CONFIRM	Confirm 	确认	確認	Bevestig	Confirmer	Potwierdź	Подтвердить	Confermare	אשר	Onayla	Confirmar	確認する	Потвърди
+STR_KEYLOCK	Keylock	键盘锁	鍵盤鎖	Keylock	Verrouillage	Blokada	Блок. клавиш	Bloccotasti	נעילת מקשים	Tuş Kilidi	Bloqueo de teclas	キーロック	Блокиране на бутоните
+STR_KEYLOCK_NUMBER	Keylock Number	键盘锁号码	鍵盤鎖號碼	Keylock Nummer	Numéro de verrouillage	Blokada numeru	Клавиша блокировки	Numero Bloccotasti	מספר נעילת מקשים	Tuş Kilidi Numarası	Número de bloqueo de teclas	キーロックナンバー	Разблокиращ код
+STR_UNLOCKED	Unlocked	解锁	解鎖	Unlocked	Déverrouiller	Odblokowany	Разблокир.	Sbloccato	הנעילה בוטלה	Kilitsiz	Desbloqueado	ロック解除	Разблокиране
+STR_EMERGENCY_CALL	Emergency Call	紧急呼叫	緊急呼叫	Nood oproep	Appel d'urgence	Numery ratunkowe	Экстренные вызовы	Chiamate di Emergenza	שיחת חרום	Acil Aramalar	Llamada de emergencia	緊急呼出し	Спешно набиране
+STR_KEYBOARD_STATUS	Keyboard Status	键盘锁状态	鍵盤鎖狀態	Toetsenbord status	Statut clavier	Klawiatura blokada	Статус	Stato Tastiera	מצב מקשים	Tuş Takımı Durumu	Estatus de teclado	キーボードステータス	Статус на клавиатура
+STR_KEYBOARD_PASSWORD	Keyboard Password	键盘锁密码	鍵盤鎖密碼	Toetsenbord Paswoord	Mot de passe clavier	Klawiatura hasło	Пароль для клавиатуры	Password Tastiera	סיסמת שחרור מקשים	Tuş Takımı Şifresi	Contraseña de teclado	キーボードパスワード	Парола за клавиатура
+STR_KEYBOARD_LOCKED	Keyboard is locked!	键盘已锁!	鍵盤已鎖!	Toetsenbord is geblokkeerd	Clavier verrouillé	Klawiatura jest zablokowana!	Клавиатура заблокир.!	Tastiera Bloccata!	המקשים נעולים!	Tuş Takımı Kilitli	¡Teclado bloqueado!	キーボードがロックされています！	Клавиатурата е заключена
+STR_PASSWORD_DIAL	Password Dial	加密呼叫	加密呼叫	Vorm Paswoord	Mot de passe Appel	Hasło do połączeń wychodzących	Пароль для набора	Digitare la Password	סיסמת חיוג	Şifre Girişi	Contraseña de marcación	パスワードダイヤル	Парола за набиране
+STR_PASSWORD_NOT_MATCH	Password do not match	密码不匹配	密碼不匹配	Paswoord voldoet niet	Mot de passe incorrect	Hasło nie pasuje	Пароль не совпадает	Password Non Corrispondente	סיסמה לא תואמת	Şifre Eşleşmedi	La contraseña no coincide	パスワードが一致しません	Грешна парола
+STR_PASSWORD_CONFIRM	Confirm again	再次确认	再次確認	Bevestig opnieuw	Confirmez encore	Potwierdź ponownie	Подтвердить ещё раз	Conferma Ancora	אשר שנית	Yeniden Onaylayın	Confirmar de nuevo	もう一度確認する	Потвърдете отново
+STR_PASSWORD_ERROR	Incorrect Password	密码错误	密碼錯誤	Onjuist wachtwoord	Mot de passe incorrect	Niepoprawne hasło	Неверный пароль	Password Errata	סיסמה שגויה	Geçersiz Şifre	Contraseña incorrecta	パスワードが間違っています	Грешна парола
+STR_ALIAS_ERROR	Alias error	别名错误	別名錯誤	Alias fout	Errreur Alias	Błąd aliasu	Ошибка Alias	Alias Errato	כינוי שגוי	Takma Ad Hatası	Error en Alias	エイリアスエラー	Грешка с Alias
+STR_EMPTY_PASSWORD	Empty Password!	空密码	空密碼	Leeg paswoord!	Mot de passe vide!	Puste hasło!	Пустой пароль!	Password Mancante!	סיסמה ריקה	Şifre Boş!	¡Contraseña vacia!	パスワードが入力されていません	Празна парола
+STR_NEW_MESSAGE	New text message	新文本消息	新文本消息	Nieuw tekst bericht	Prochain message texte	Następna wiadomość	Новое сообщение	Nuovo Messaggio di Testo	הודעת טקסט חדשה	Yeni Metin Mesajı	Nuevo mensaje de texto	新しいメッセージ	Ново съобщение
+STR_NEW_MISSEDCALL	New Missed Call	新未接来电	新未接來電	Nieuwe gemiste oproep	Nouvel appel raté	Nowe nieodebrane połączenie	Новый пропущ. вызов	Nuova Chiamata Persa	שיחה חדשה שלא נענתה	Yeni Cevapsız Arama	Nueva llamada pérdida	件の不在着信	Ново пропуснато повикване
+STR_NEW_VOICEMAIL	New Voicemail	新语音留言	新語音留言	Nieuwe Voicemail	Nouveau message vocal	Nowa wiadomość głosowa	Новое голос. сообщение	Nuovo Voicemail	הודעה קולית חדשה	Yeni Sesli Mesaj	Nuevo voicemail	転送失敗	Ново гласово съобщение
+STR_NEW_MEMO	New Memo	新备忘录	新備忘錄	Nieuwe Memo	Nouveau memo	Nowa notatka	Новая заметка	Nuovo Memo	תזכורת חדשה	Yeni Not	Nuevo memo	新しいメモ	Нова бележка
+STR_REGISTER_FAILED	Register Failed	注册失败	註冊失敗	Registratie mislukt	Enregistrement échoué	Błędna rejestracja	Регистрация не удалась	Registrazione Fallita	הרישום נכשל	Kayıt Başarısız	Registro fallido	登録失敗	Регистрацията неуспешна
+STR_SNOOZE	Snooze	贪睡	貪睡	Snooze	Sieste	Drzemka	Режим гибернации	Snooze	התראה קולית	Ertele	Reposo	スヌーズ	Хибернация
+STR_SNOOZETIME	Snooze Time	贪睡时间	貪睡時間	Snooze Tijd	Temps de sieste	Czas drzemki	Время гибернации	Snooze Time	זמת התראה קולית	Erteleme Zamanı	Tiempo reposo	スヌーズ時間	Време до хибернация
+STR_AGENT_LOGON	Agent Logon	登陆成功	登陸成功	Agent Login	Agent connecté	Logowanie agenta	Вход агента	Logon Agente	חיבור נציג שרות	Temsilci Girişi	Inicio de sesión de agente	ログイン成功	Включване на агент
+STR_AGENT_FAILED	Agent Failed	登陆失败	登陸失敗	Agent Mislukt	Agent échoué	Nie powiodło się	Вход не удался	Agente Fallito	נציג שרות נכשל	Temsilci Hatası	Agente fallido	ログイン失敗	Неуспешно включване
+STR_DNLOAD_FONTS	Updating fonts...	字库升级...	字庫升級...		Mise à jour fontes…						Actualizando fuentes...	フォントのアップデート中	Обновяване на шрифтове ...
+STR_REC	Rec	录音	錄音		Enr.								
+STR_ROM	ROM	ROM	ROM										
+STR_PAGE_UP	<<	上页	上頁		<<								
+STR_PAGE_DOWN	>>	下页	下頁		>>								
+STR_CFWD_ENABLE	Forward Enable	开启呼叫转接	開啟呼叫轉接		Renvoi actif								
+STR_CFWD_DISABLE	Forward Disable	关闭呼叫转接	關閉呼叫轉接		Renvoi désactivé								
+STR_NPAD	Notepad	记事本	記事本		bloc-notes								
+STR_NPAD_AWOKE	Notepad	记事本	記事本		bloc-notes								
+STR_KOREAN_INPUT	Kor	韩语	韓語		Coréen								
+STR_PINGYIN_INPUT	PY.	拼音	拼音		Pinyin								
+STR_SPACE	Space	空格	空格		espace								
+STR_DISPOSITION	Disposition	Disposition	Disposition		Disposition								
+STR_ESCALATE	Escalate	Escalate	Escalate		Intensifier								
+STR_TRACE	Trace	Trace	Trace		Trace								
+STR_PUSH_DIRECTORY	Push Directory	Push Directory	Push Directory		Pousser répertoire								
+STR_RECEPTION	RCPT	RCPT	RCPT		Réception								
+STR_ENABLE_VPN	Enable VPN	开启VPN	開啟VPN		Activer VPN								
+STR_ENABLE_VLAN	Enable VLAN	开启VLAN	開啟VLAN		Activer VLAN								
+STR_NEW_PARAMETER	New Parameter	新内容	新內容		Nouveaux paramètres								
+STR_INPUT_TYPE	Pls Input Type	请输入类型	請輸入類型		Type d'entrée								
+STR_INPUT_USER	Pls Enter Username	请输入用户名	請輸入用戶名		Entrez nom d'utilisateur								
+STR_INPUT_SERVER	Pls Enter Server	请输入服务器地址	請輸入伺服器位址		Entrez serveur								
+STR_INPUT_PASSWORD	Password	密码	密碼	Paswoord	Entrez mot de passe	Hasło	Пароль	Password	סיסמה	Şifre	Contraseña	Password	
+STR_LAST_SHOW	Last Show	Last Show	Last Show		Dernier vu								
+STR_IP_FORMAT_ERROR	IP format errors	IP格式错误	IP格式錯誤		Erreur format IP								
+STR_VALUE_INVALID	Invalid input	无效输入	無效輸入		Entrée invalide								
+STR_CLEAR_ALL_SIP_CFG	Clear all SIP config?	清除所有SIP相关配置？	清除所有SIP相關配置？		Effacer toutes config SIP ?								
+STR_STATIC_MODE	Static Mode	静态模式	靜態模式		Mode statique								
+STR_DHCP_MODE	DHCP Mode	DHCP模式	DHCP模式		Mode DHCP								
+STR_PPPOE_MODE	PPPoE Mode	PPPoE模式	PPPoE模式		Mode PPPoE								
+STR_WRONG_ADDRESS	Wrong Address	收件人错误	收件人錯誤		Mauvaise adresse								
+STR_NAT	NAT	NAT 	NAT		NAT								
+STR_BRIDGE	Bridge	桥模式	橋模式		Pont								
+STR_ENABLE_OK	Enable OK	操作成功	操作成功		Activation OK								
+STR_ENABLE_FAILED	Enable Failed	操作失败	操作失敗		Activation échoué								
+STR_ENABLE_DHCP	Enable DHCP	开启DHCP	開啟DHCP		Activation DHCP								
+STR_ENABLE_NAT	Enable NAT	开启NAT	開啟NAT		Activation NAT								
+STR_BRIDGE_MODE	Bridge Mode	桥接模式	橋接模式		Mode pont								
+STR_VLAN_ID	VLAN ID	VLAN ID	VLAN ID		VLAN ID								
+STR_VPN_MODE	VPN Mode	VPN Mode	VPN Mode		Mode VPN								
+STR_BACKUP_FAILED	Backup Failed	备份失败	備份失敗		Sauvegarde échouée								
+STR_BACKUP_OK	Backup Success	备份成功	備份成功		Sauvegarde effectuée								
+STR_SIP_SVR_NMATCH	SIP Server does not match	SIP服务器不匹配	SIP伺服器不匹配		Serveur SIP ne correspond pas								
+STR_VLAN_CHECK_ID	VLAN Check ID	VLAN Check ID	VLAN Check ID		Vérification VLAN ID								
+STR_HOTEL_GUEST_UNAPPLIED	Hotel Guest Service Unapplied	Hotel Guest Service Unapplied	Hotel Guest Service Unapplied		Service client hôtel non appliqué								
+STR_PORT_VLAN	Port VLAN	Port VLAN	Port VLAN		Port VLAN								
+STR_UNCONDITIONAL	Unconditional	无条件	無條件		Inconditionnel	Zawsze	Безусловная		העבר הכל			無条件着信転送	
+STR_SCA	SCA	SCA	SCA		SCA								
+STR_PRIVATE_HOLD	PriHold	PriHold	PriHold		Attente privée								
+STR_HOTEL_GUEST	Hotel Guest	游客	遊客		Client hôtel								
+STR_ROOMSERVICE	SRVC	客房服务	客房服務		Service de chambre								
+STR_IAX2	IAX2	IAX2	IAX2		IAX2								
+STR_IMAGE	Image	固件	固件		Image								
+STR_MMISET	MMISet	MMISet	MMISet		MMISet								
+STR_BMF	BMF	字库	字形檔		Fontes								
+STR_CONFIG_FILE	Config file	配置文件	設定檔		Fichier config		файл конфигурации						
+STR_TAG_DIFFERENTIATED	Data Tagged	数据打标签	數據打標籤		Données marqués								
+STR_DATA_UNTAGED	Data Untagged	数据不打标签	數據不打標籤		Données non marqués								
+STR_UDP_TUNNEL	UDP Tunnel	UDP通道	UDP通道		Tunnel UDP								
+STR_WRAPUP	Wrap-up	Wrap-up	Wrap-up		Terminer								
+STR_DSSKEY_BXFER	DSS Key to BXfer	DSS键盲转	DSS鍵盲轉		Touche raccourcis vers transfert aveugle							DSSキーでブラインド転送	
+STR_CLOCK	Alarm Clock	闹钟	鬧鐘		Réveil								
+STR_HEADSET_SILENT	Headset Slient	耳机静音	耳機靜音		Casque muet								
+STR_SELECT_LINE	Select Line	选择线路	選擇線路		Sélection ligne								
+STR_ALL_CALLFORWARD_SETTING	All Call FWD Setting	所有来电转移设定	所有來電轉移設定		Paramètres renvoi de tous les appels								
+STR_USE_UP_DOWN_KEY_TO	Use Up Down Key to	使用上下键选择	使用上下鍵選擇		Utilisez les touches haut bas pour								
+STR_CLEAR_CONTACT	Contact	联系人	連絡人		Contact								
+STR_CLEAR_ETC	ETC	ETC	ETC		ETC								
+STR_PIN_CODE	Pin Code	密码	密碼		Code PIN								
+STR_POWER_LIGHT	Power Light	电源灯	電源燈		voyant d'alim.								
+STR_LDAP	LDAP												

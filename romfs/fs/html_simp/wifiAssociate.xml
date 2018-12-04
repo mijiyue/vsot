@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<wifiAssociate>
+$%REPEAT(BEGIN,1,WF_associateListLen_R)#$
+<WifiAssociateList>
+<cell>$%AllAssociatelistsCell#$</cell>
+<mac>$%AllAssociatelistsMac#$</mac>
+<ip>$%AllAssociatelistsIp#$</ip>
+<signal>$%AllAssociatelistsSignal#$</signal>
+<noise>$%AllAssociatelistsNoise#$</noise>
+<inactive>$%AllAssociatelistsInactive#$</inactive>
+<rxRate>$%AllAssociatelistsRxRate#$</rxRate>
+<txRate>$%AllAssociatelistsTxRate#$</txRate>
+</WifiAssociateList>
+$%REPEAT(END)#$
+</wifiAssociate> 

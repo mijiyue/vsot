@@ -1,0 +1,321 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<style>
+.text{
+	min-width:150px;
+	max-width:512px;
+}
+
+</style>
+</head>
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+    <form name="form1" method="post" action="">
+      <div class="label_f"><span id="XSTR_LBL_TONE_SETTINGS">Tone Settings</span></div>
+      <div class="OptDiv" align="center">
+        <table class="tb">
+          <tr>
+            <td width="30%"><span id="XSTR_LBL_TONE_STD">Select Your Tone</span>:</td>
+            <td width="70%"><select style="width:512px" id="DSP_SingnalMode_RW" name="DSP_SingnalMode_RW" onchange="change_option(this)" >
+                <option id="XSTR_LBL_COUNTRY_CUSTOM" value="300"$%DSP_SingnalMode_RW(300)#$>Custom</option>
+                <option id="XSTR_LBL_COUNTRY_AU" value="15"$%DSP_SingnalMode_RW(15)#$>Australia</option>
+                <option id="XSTR_LBL_COUNTRY_AI" value="22"$%DSP_SingnalMode_RW(22)#$>Austria</option>
+                <option id="XSTR_LBL_COUNTRY_BE" value="0"$%DSP_SingnalMode_RW(0)#$>Belgium</option>
+                <option id="XSTR_LBL_COUNTRY_BR" value="16"$%DSP_SingnalMode_RW(16)#$>Brazil</option>
+                <option id="XSTR_LBL_COUNTRY_CA" value="18"$%DSP_SingnalMode_RW(18)#$>Canada</option>
+                <option id="XSTR_LBL_COUNTRY_CL" value="20"$%DSP_SingnalMode_RW(20)#$>Chile</option>
+                <option id="XSTR_LBL_COUNTRY_CN" value="1"$%DSP_SingnalMode_RW(1)#$>China</option>
+                <option id="XSTR_LBL_COUNTRY_TW" value="10"$%DSP_SingnalMode_RW(10)#$>China Taiwan</option>
+                <option id="XSTR_LBL_COUNTRY_HR" value="17"$%DSP_SingnalMode_RW(17)#$>Croatia</option>
+                <option id="XSTR_LBL_COUNTRY_CZ" value="12"$%DSP_SingnalMode_RW(12)#$>Czech</option>
+                <option id="XSTR_LBL_COUNTRY_DM" value="23"$%DSP_SingnalMode_RW(23)#$>Denmark</option>
+                <option id="XSTR_LBL_COUNTRY_FL" value="24"$%DSP_SingnalMode_RW(24)#$>Finland</option>
+                <option id="XSTR_LBL_COUNTRY_FR" value="25"$%DSP_SingnalMode_RW(25)#$>France</option>
+                <option id="XSTR_LBL_COUNTRY_DE" value="2"$%DSP_SingnalMode_RW(2)#$>Germany </option>
+                <option id="XSTR_LBL_COUNTRY_GR" value="26"$%DSP_SingnalMode_RW(26)#$>Greece</option>
+                <option id="XSTR_LBL_COUNTRY_HGR" value="27"$%DSP_SingnalMode_RW(27)#$>Hungary</option>
+                <option id="XSTR_LBL_COUNTRY_LT" value="28"$%DSP_SingnalMode_RW(28)#$>Lithuania</option>
+                <option id="XSTR_LBL_COUNTRY_ID" value="29"$%DSP_SingnalMode_RW(29)#$>India</option>
+				<option id="XSTR_LBL_COUNTRY_IL" value="3"$%DSP_SingnalMode_RW(3)#$>Israel</option>
+                <option id="XSTR_LBL_COUNTRY_IT" value="21"$%DSP_SingnalMode_RW(21)#$>Italy</option>
+                <option id="XSTR_LBL_COUNTRY_JP" value="4"$%DSP_SingnalMode_RW(4)#$>Japan</option>
+                <option id="XSTR_LBL_COUNTRY_MX" value="30"$%DSP_SingnalMode_RW(30)#$>Mexico</option>
+                <option id="XSTR_LBL_COUNTRY_NZ" value="31"$%DSP_SingnalMode_RW(31)#$>New Zealand</option>
+                <option id="XSTR_LBL_COUNTRY_NL" value="5"$%DSP_SingnalMode_RW(5)#$>Netherlands</option>
+                <option id="XSTR_LBL_COUNTRY_NO" value="6"$%DSP_SingnalMode_RW(6)#$>Norway</option>
+                <option id="XSTR_LBL_COUNTRY_PT" value="32"$%DSP_SingnalMode_RW(32)#$>Portugal</option>
+                <option id="XSTR_LBL_COUNTRY_RU" value="19"$%DSP_SingnalMode_RW(19)#$>Russia</option>
+                <option id="XSTR_LBL_COUNTRY_ZA" value="14"$%DSP_SingnalMode_RW(14)#$>South Africa</option>
+                <option id="XSTR_LBL_COUNTRY_KR" value="7"$%DSP_SingnalMode_RW(7)#$>South Korea</option>
+                <option id="XSTR_LBL_COUNTRY_SP" value="33"$%DSP_SingnalMode_RW(33)#$>Spain</option>
+                <option id="XSTR_LBL_COUNTRY_SE" value="8"$%DSP_SingnalMode_RW(8)#$>Sweden</option>
+                <option id="XSTR_LBL_COUNTRY_CH" value="9"$%DSP_SingnalMode_RW(9)#$>Switzerland</option>                
+                <option id="XSTR_LBL_COUNTRY_UK" value="13"$%DSP_SingnalMode_RW(13)#$>United Kingdom</option>
+                <option id="XSTR_LBL_COUNTRY_US" value="11"$%DSP_SingnalMode_RW(11)#$>United States</option>
+              </select>
+                <img src="help.png" id="fv.sysConf.mm.SelectYourTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DIAL_TONE">Dial Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalDialStr_RW" style="width:512px" name="DSP_SignalDialStr_RW" value="$%DSP_SignalDialStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.DialTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_RING_TONE">Ring Back Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalRingbackStr_RW" style="width:512px" name="DSP_SignalRingbackStr_RW" value="$%DSP_SignalRingbackStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.RingbackTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_BUSY_TONE">Busy Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalBusyStr_RW" style="width:512px" name="DSP_SignalBusyStr_RW" value="$%DSP_SignalBusyStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.BusyTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_CONGESTION_TONE">Congestion Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalCongestionStr_RW" style="width:512px" name="DSP_SignalCongestionStr_RW" value="$%DSP_SignalCongestionStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.CongestionTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_CALL_TONE">Call waiting Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalCallWaitStr_RW" style="width:512px" name="DSP_SignalCallWaitStr_RW" value="$%DSP_SignalCallWaitStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.CallwaitingTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_HOLDING_TONE">Holding Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalHoldingStr_RW" style="width:512px" name="DSP_SignalHoldingStr_RW" value="$%DSP_SignalHoldingStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.HoldingTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ERROR_TONE">Error Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalErrorStr_RW" style="width:512px" name="DSP_SignalErrorStr_RW" value="$%DSP_SignalErrorStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.ErrorTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_STUTTER_TONE">Stutter Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalStutterStr_RW" style="width:512px" name="DSP_SignalStutterStr_RW" value="$%DSP_SignalStutterStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.StutterTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_INFORMATION_TONE">Information Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalInformationStr_RW" style="width:512px" name="DSP_SignalInformationStr_RW" value="$%DSP_SignalInformationStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.InformationTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DIAL_RECALL">Dial Recall Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalDialRecallStr_RW" style="width:512px" name="DSP_SignalDialRecallStr_RW" value="$%DSP_SignalDialRecallStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.DialRecallTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_MESSAGE_TONE">Measage Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalMessageStr_RW" style="width:512px" name="DSP_SignalMessageStr_RW" value="$%DSP_SignalMessageStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.MessageTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_HOWLER_TONE">Howler Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalHowlerStr_RW" style="width:512px" name="DSP_SignalHowlerStr_RW" value="$%DSP_SignalHowlerStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.HowlerTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_NUMBER_UNOBTAINABLE">Number Unobtainable Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalNumberUnobtainStr_RW" style="width:512px" name="DSP_SignalNumberUnobtainStr_RW" value="$%DSP_SignalNumberUnobtainStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.NumberUnobtainable" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_WARNING_TONE">Warning Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalWarningStr_RW" style="width:512px" name="DSP_SignalWarningStr_RW" value="$%DSP_SignalWarningStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.WarningTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_RECORD_TONE">Record Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalRecordStr_RW" style="width:512px" name="DSP_SignalRecordStr_RW" value="$%DSP_SignalRecordStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.RecordTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_AUTO_ANSWER">Auto Answer Tone</span>:</td>
+            <td><input type="text" class="text" id="DSP_SignalAutoAnswerStr_RW" style="width:512px" name="DSP_SignalAutoAnswerStr_RW" value="$%DSP_SignalAutoAnswerStr_RW#$" maxlength="256" />
+                <img src="help.png" id="fv.sysConf.mm.AutoAnswerTone" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td class="center" colspan="4"><input type="submit" name="DefaultSubmit" class="btninput" value="Apply" lang="XSTR_LBL_GEN_APPLY">
+              <input type="hidden" name="CheckBoxManager" value="">
+              <input type="hidden" name="ReturnPage" value="/tone.htm" />
+            </td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.tone">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+<script language="javascript1.5" type="text/javascript" defer="defer">
+getHelpTxt();
+translate();
+
+change_option(document.getElementById("DSP_SingnalMode_RW"));
+function getId(obj){
+	return window.document.getElementById(obj);
+}
+function change_option(obj){
+	if(obj.options[obj.selectedIndex].value!= "300"){
+		//alert(obj.options[obj.selectedIndex].value);
+		getId("DSP_SignalDialStr_RW").disabled="disabled";
+		getId("DSP_SignalRingbackStr_RW").disabled="disabled";
+		getId("DSP_SignalBusyStr_RW").disabled="disabled";
+		getId("DSP_SignalCongestionStr_RW").disabled="disabled";
+		getId("DSP_SignalCallWaitStr_RW").disabled="disabled";
+		getId("DSP_SignalHoldingStr_RW").disabled="disabled";
+		getId("DSP_SignalErrorStr_RW").disabled="disabled";
+		getId("DSP_SignalStutterStr_RW").disabled="disabled";
+		getId("DSP_SignalInformationStr_RW").disabled="disabled";
+		getId("DSP_SignalDialRecallStr_RW").disabled="disabled";
+		getId("DSP_SignalMessageStr_RW").disabled="disabled";
+		getId("DSP_SignalHowlerStr_RW").disabled="disabled";
+		getId("DSP_SignalNumberUnobtainStr_RW").disabled="disabled";
+		getId("DSP_SignalWarningStr_RW").disabled="disabled";
+		getId("DSP_SignalRecordStr_RW").disabled="disabled";
+		getId("DSP_SignalAutoAnswerStr_RW").disabled="disabled";
+		
+		getId("DSP_SignalDialStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalRingbackStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalBusyStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalCongestionStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalCallWaitStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalHoldingStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalErrorStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalStutterStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalInformationStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalDialRecallStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalMessageStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalHowlerStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalNumberUnobtainStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalWarningStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalRecordStr_RW").style.backgroundColor="#F5F4EA";
+		getId("DSP_SignalAutoAnswerStr_RW").style.backgroundColor="#F5F4EA";
+		
+		getId("DSP_SignalDialStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalRingbackStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalBusyStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalCongestionStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalCallWaitStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalHoldingStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalErrorStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalStutterStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalInformationStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalDialRecallStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalMessageStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalHowlerStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalNumberUnobtainStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalWarningStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalRecordStr_RW").style.color="#A1A1A1";
+		getId("DSP_SignalAutoAnswerStr_RW").style.color="#A1A1A1";
+	}else{
+		//alert(obj.options[obj.selectedIndex].value);
+		getId("DSP_SignalDialStr_RW").disabled="";
+		getId("DSP_SignalRingbackStr_RW").disabled="";
+		getId("DSP_SignalBusyStr_RW").disabled="";
+		getId("DSP_SignalCongestionStr_RW").disabled="";
+		getId("DSP_SignalCallWaitStr_RW").disabled="";
+		getId("DSP_SignalHoldingStr_RW").disabled="";
+		getId("DSP_SignalErrorStr_RW").disabled="";
+		getId("DSP_SignalStutterStr_RW").disabled="";
+		getId("DSP_SignalInformationStr_RW").disabled="";
+		getId("DSP_SignalDialRecallStr_RW").disabled="";
+		getId("DSP_SignalMessageStr_RW").disabled="";
+		getId("DSP_SignalHowlerStr_RW").disabled="";
+		getId("DSP_SignalNumberUnobtainStr_RW").disabled="";
+		getId("DSP_SignalWarningStr_RW").disabled="";
+		getId("DSP_SignalRecordStr_RW").disabled="";
+		getId("DSP_SignalAutoAnswerStr_RW").disabled="";
+		
+		getId("DSP_SignalDialStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalRingbackStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalBusyStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalCongestionStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalCallWaitStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalHoldingStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalErrorStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalStutterStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalInformationStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalDialRecallStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalMessageStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalHowlerStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalNumberUnobtainStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalWarningStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalRecordStr_RW").style.backgroundColor="#FFFFFF";
+		getId("DSP_SignalAutoAnswerStr_RW").style.backgroundColor="#FFFFFF";
+		
+		getId("DSP_SignalDialStr_RW").style.color="#1F4251";
+		getId("DSP_SignalRingbackStr_RW").style.color="#1F4251";
+		getId("DSP_SignalBusyStr_RW").style.color="#1F4251";
+		getId("DSP_SignalCongestionStr_RW").style.color="#1F4251";
+		getId("DSP_SignalCallWaitStr_RW").style.color="#1F4251";
+		getId("DSP_SignalHoldingStr_RW").style.color="#1F4251";
+		getId("DSP_SignalErrorStr_RW").style.color="#1F4251";
+		getId("DSP_SignalStutterStr_RW").style.color="#1F4251";
+		getId("DSP_SignalInformationStr_RW").style.color="#1F4251";
+		getId("DSP_SignalDialRecallStr_RW").style.color="#1F4251";
+		getId("DSP_SignalMessageStr_RW").style.color="#1F4251";
+		getId("DSP_SignalHowlerStr_RW").style.color="#1F4251";
+		getId("DSP_SignalNumberUnobtainStr_RW").style.color="#1F4251";
+		getId("DSP_SignalWarningStr_RW").style.color="#1F4251";
+		getId("DSP_SignalRecordStr_RW").style.color="#1F4251";
+		getId("DSP_SignalAutoAnswerStr_RW").style.color="#1F4251";
+	}
+	
+		getId("DSP_SignalDialStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalRingbackStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalBusyStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalCongestionStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalCallWaitStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalHoldingStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalErrorStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalStutterStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalInformationStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalDialRecallStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalMessageStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalHowlerStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalNumberUnobtainStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalWarningStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalRecordStr_RW").style.border="1px solid #7F9DB9";
+		getId("DSP_SignalAutoAnswerStr_RW").style.border="1px solid #7F9DB9";
+}
+</script>
+</body>
+</html>
+

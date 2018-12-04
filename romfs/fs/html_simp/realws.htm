@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VoIP</title>
+
+</head>
+
+<body>
+ <div style="display:none" id="ws">
+ 	
+ </div>
+ <form>
+     <input type="submit" value="stop" id="stop" style="float:right; width:100px; margin-right:20px; display:none;" />
+     <input type="button" value="start" id="start" style="float:right; width:100px; margin-right:20px; display:none;" />
+     <input type="button" value="clear" id="clear" style="float:right; width:100px; margin-right:20px; display:none;" />
+ </form>
+</body>
+<script type="text/javascript">
+    function $(str) {
+        return window.document.getElementById(str);
+    }
+    var ws = null;
+
+    var wsState;
+    var httpPort = "$%NET_HttpPort_RW#$";
+    var httpsPort = "$%NET_HttpsPort_RW#$";
+    document.getElementById("start").onclick = function(){
+        var ip;
+        var main = window.location.href.split("/")[2];
+        var mainArr = main.split(":");
+        if(mainArr.length == 1){
+            ip = mainArr;
+        }else{
+            ip = mainArr[0];
+        }
+        var url;
+        var protocol = window.location.protocol;
+        if(protocol == "http:"){
+            url = "ws://" + ip + ":" + httpPort + "/log";
+        }else if(protocol == "https:"){
+            url = "wss://" + ip + ":" + httpsPort + "/log";
+        }
+
+        if(!ws){ws = new  WebSocket(url);}
+        else if(ws.readyState == 3){ws = new  WebSocket(url);}
+        else{console.log("已存在");}
+
+        ws.onopen = function() {
+            console.log("建立连接");
+            sum_click();
+        };
+        ws.onerror = function() {
+            console.log("出错");
+        };
+        ws.onmessage = function(event) {
+            $('ws').innerHTML += event.data;
+            $('ws').innerHTML += "<br />";
+            console.log("发送信息");
+        };
+        ws.onclose = function() {
+            $('ws').innerHTML += "closed.";
+            console.log("关闭连接");
+        };
+        wsState = ws.readyState;
+        return false;
+    }
+    function sum_click(){
+        ws.send("operating information.");
+    }
+    $('stop').onclick = function() {
+        ws.close();
+        wsState = ws.readyState;
+        return false;
+
+    };
+    $('clear').onclick =  function() {
+        $('ws').innerHTML = "";
+    };
+
+</script>
+</html>

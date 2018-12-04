@@ -1,0 +1,72 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="navbar">
+      <div class="label_f"><span id="XSTR_LBL_ACTION_MDF">ActionPlan Modify</span></div>
+      <div class="OptDiv" align="center">	
+      	<form name="form1" method="post" action="">	
+		<table class="tb">
+        <tr>
+        	<td width="15%"><span id="XSTR_LBL_GEN_NUMBER">Number</span>:</td>
+            <td width="25%">$%ActionPlanCurrNumber#$</td>
+            <td><span id="XSTR_LBL_GEN_TYPE">Type</span>:</td>
+            <td>
+            	<select name="ActionPlanCurrType">
+                	<option id="XSTR_LBL_ACTION_EARLY" value="0" $%ActionPlanCurrType(0)#$>Early</option>
+                    <option id="XSTR_LBL_CONNECTED" value="1" $%ActionPlanCurrType(1)#$>Connected</option>
+                </select>
+            </td>
+		</tr>
+        <tr>
+			<td><span id="XSTR_LBL_ACTION_DIRECTION">Direction</span>:</td>
+            <td>
+                <select name="ActionPlanCurrDirection">
+                	<option id="XSTR_LBL_APPLY_TO_CALL_T3" value="0" $%ActionPlanCurrDirection(0)#$>Both</option>
+                    <option id="XSTR_LBL_APPLY_TO_CALL_T1" value="1" $%ActionPlanCurrDirection(1)#$>OutGoing</option>
+                    <option id="XSTR_LBL_APPLY_TO_CALL_T2" value="2" $%ActionPlanCurrDirection(2)#$>InComing</option>
+                </select>
+            </td>
+            <td><span id="XSTR_LBL_LINE">Line</span>:</td>	
+        	<td><select name="ActionPlanCurr_Line_W" size="1">
+        	    <!$%ActionPlanLineEntryInit#$> 
+        		<!$%REPEAT(BEGIN, 1, ActionPlanLineEntryLen_R)#$ >
+        			<option value="$%ActionPlanLineIndex_R#$" $%ActionPlanLine_Select_R#$>$%ActionPlanLineProtocol_R#$</option>
+        		<!$%ActionPlanLineIndexPlusPlus#$> 
+        		<!$%REPEAT(END)#$>
+            </select></td>				
+		</tr>
+        <tr>
+			<td><span id="XSTR_LBL_GEN_USR_NAME">UserName</span>:</td>
+            <td><input type="text" name="ActionPlanCurrUserName" value="$%ActionPlanCurrUserName#$" maxlength="40" width="170px" class="text"></td>
+            <td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+            <td><input type="password" name="ActionPlanCurrPassword" value="$%ActionPlanCurrPassword#$" maxlength="40" width="170px" class="text"></td>
+		</tr>
+        <tr>
+			<td><span id="XSTR_LBL_URL">URL</span>:</td>
+            <td><input type="text" name="ActionPlanCurrURL" value="$%ActionPlanCurrURL#$" maxlength="256" width="170px" class="text"></td>
+            <td><span id="XSTR_LBL_ACTION_USERAGENT">UserAgent</span>:</td>
+            <td><input type="text" name="ActionPlanCurrUserAgent" value="$%ActionPlanCurrUserAgent#$" maxlength="256" width="170px" class="text"></td>
+		</tr>
+		<tr>
+            <td colspan="4" class="center">
+			<input type="submit" class="btninput" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" onclick="formPswdEncryption(forms[0])">
+			<input type="hidden" name="ReturnPage" value="/actionPlan.htm"></td>
+		</tr>
+		</table>
+       </form>		
+      </div>
+</body>
+<script language="javascript" type="text/javascript">
+translate();
+</script>
+</html>

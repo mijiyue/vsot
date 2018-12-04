@@ -8,18 +8,11 @@
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
 #include "uString.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-
-#define VSOT_SYSINFO_MODULE_ALIAS         "sysInfo"
-#define CONFIG_VSOT_MODULE_SYSINFO        "<PRODUCT CONFIG MODULE>"
-#define CONFIG_VSOT_SYSINFO_INPUT_NUMS    "Input Nums        :"
-#define CONFIG_VSOT_SYSINFO_OUTPUT_NUMS   "Output Nums       :"
-#define CONFIG_VSOT_SYSINFO_TAMPER        "Support Tamper    :"
-#define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
-#define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 
 typedef struct 
 {

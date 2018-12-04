@@ -1,0 +1,659 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript">
+
+function getId(obj) {
+	return window.document.getElementById(obj);
+}
+
+var pro_key_value = new Array();
+
+function init_value_pro_key() {
+	var titles = new Array("up", "down", "left", "right", "ok");
+	
+	pro_key_value[0] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW0"].value.split(";");
+	pro_key_value[1] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW1"].value.split(";");
+	pro_key_value[2] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW2"].value.split(";");
+	pro_key_value[3] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW3"].value.split(";");
+		
+	for (var i=0; i<pro_key_value.length; i++) {
+		for (var j=0; j<titles.length; j++) {
+			document.getElementById(titles[j] + i).value = pro_key_value[i][j];
+		}
+	}
+}
+
+var isVideo = config["videoSettingsLabel"];
+function init_pro_key() {
+	var dtpArray = [
+		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
+		["net",		getTranslateContent("XSTR_WZD_NET", "Network")],
+		["blist",	getTranslateContent("XSTR_WEB_TITLE_BLACKLIST", "Blacklist")],
+		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
+		["cfwd",	getTranslateContent("XSTR_HLP_CFWD", "Call Forward")],
+		["dnd",		getTranslateContent("XSTR_HLP_DND", "DND")],
+		["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
+		["in",		getTranslateContent("XSTR_HLP_CLOG_IN", "In")],
+		["lock",	getTranslateContent("XSTR_LBL_PROF_LOCK_PHONE", "Lock")],
+		["memo",	getTranslateContent("XSTR_KEY_OPT_MEMO", "Memo")],
+		["menu",	getTranslateContent("XSTR_HLP_MENU_MAIN", "Menu")],
+		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
+		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
+//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
+		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
+		["reboot",	getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot")],
+		["redial",	getTranslateContent("XSTR_HLP_KEY_REDIAL", "Redial")],
+		["xml",		getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook")],
+		["sms",		getTranslateContent("XSTR_KEY_OPT_SMS", "SMS")],
+		["status",	getTranslateContent("XSTR_OPT_STATUS", "Status")],
+		["paccout",	getTranslateContent("XSTR_OPT_PRE_ACC", "Pre Account")],
+		["naccout",	getTranslateContent("XSTR_OPT_NEXT_ACC", "Next Account")],
+		["headset",	getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset")],
+		["predss",	getTranslateContent("", "Pre DSS")],
+		["nextdss",	getTranslateContent("", "Next DSS")]
+	];
+	var derArray = [
+		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
+		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
+		["clear",	getTranslateContent("XSTR_OPT_CLEAR", "Clear")],
+		["delete",	getTranslateContent("XSTR_LBL_GEN_DEL", "Delete")],
+		["cancel",	getTranslateContent("XSTR_OPT_EXIT", "Exit")],
+		["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
+		["in",		getTranslateContent("XSTR_HLP_CLOG_IN", "In")],
+		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
+		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
+		["nline",	getTranslateContent("XSTR_OPT_NEWLINE", "Next Line")],
+		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
+		["pause",	getTranslateContent("XSTR_OPT_PAUSE", "Pause")],
+		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
+		["pline",	getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line")],
+		["redial",	getTranslateContent("XSTR_HLP_KEY_REDIAL", "Redial")],
+		["send",	getTranslateContent("XSTR_OPT_SEND", "Send")],
+		["predss",	getTranslateContent("", "Pre DSS")],
+		["nextdss",	getTranslateContent("", "Next DSS")]
+	];
+	var callArray = [
+		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
+		["end",		getTranslateContent("XSTR_LBL_END", "End")],
+		["ncall",	getTranslateContent("XSTR_LBL_NEXT_CALL", "Next Call")],
+//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["pcall",	getTranslateContent("XSTR_LBL_PREV_CALL", "Prev. Call")],
+		["voldown",	getTranslateContent("XSTR_LBL_VOLUME_DOWN", "Volume Down")],
+		["volup",	getTranslateContent("XSTR_LBL_VOLUME_UP", "Volume Up")],
+		["record",	getTranslateContent("XSTR_OPT_RECORD", "Record")],
+		["predss",	getTranslateContent("", "Pre DSS")],
+		["nextdss",	getTranslateContent("", "Next DSS")]
+	];
+	var lpArray = [
+		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
+		["blist",	getTranslateContent("XSTR_WEB_TITLE_BLACKLIST", "Blacklist")],
+		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
+		["cfwd",	getTranslateContent("XSTR_HLP_CFWD", "Call Forward")],
+		["dnd",		getTranslateContent("XSTR_HLP_DND", "DND")],
+		["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
+		["in",		getTranslateContent("XSTR_HLP_CLOG_IN", "In")],
+		["lock",	getTranslateContent("XSTR_LBL_PROF_LOCK_PHONE", "Lock")],
+		["memo",	getTranslateContent("XSTR_KEY_OPT_MEMO", "Memo")],
+		["menu",	getTranslateContent("XSTR_HLP_MENU_MAIN", "Menu")],
+		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
+		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
+//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
+		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
+		["reboot",	getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot")],
+		["redial",	getTranslateContent("XSTR_HLP_KEY_REDIAL", "Redial")],
+		["xml",		getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook")],
+		["sms",		getTranslateContent("XSTR_KEY_OPT_SMS", "SMS")],
+		["status",	getTranslateContent("XSTR_OPT_STATUS", "Status")],
+		["reset",	getTranslateContent("XSTR_BTN_RESET", "Reset")],
+		["predss",	getTranslateContent("", "Pre DSS")],
+		["nextdss",	getTranslateContent("", "Next DSS")]
+	];
+	var dtpLen = dtpArray.length;
+	var derLen = derArray.length;
+	var callLen = callArray.length;
+	var lpLen = lpArray.length;
+	var dtpStr = "";
+	var derStr = "";
+	var callStr = "";
+	var lpStr = "";
+	
+	for (var i=0; i<dtpLen; i++)	dtpStr 	+= "<option value='" + dtpArray[i][0]  + "'>" + dtpArray[i][1]  + "</option>";
+	for (var i=0; i<derLen; i++) 	derStr 	+= "<option value='" + derArray[i][0]  + "'>" + derArray[i][1]  + "</option>";
+	for (var i=0; i<callLen; i++) 	callStr += "<option value='" + callArray[i][0] + "'>" + callArray[i][1] + "</option>";
+	for (var i=0; i<lpLen; i++) 	lpStr	+= "<option value='" + lpArray[i][0]   + "'>" + lpArray[i][1] 	+ "</option>";
+
+    if (isVideo == 1)
+    {
+        dtpStr 	+= "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+        callStr += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+        lpStr 	+= "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+	}
+
+    /* 添加softDsskey显示 */
+    var length = "$%DssSoftKeyLen_R#$";
+
+    for(var i=1; i<=length; i++)
+    {
+        var dsskeyName, dsskeyVal;
+        var name = "DSS_MemKey_Title_RW(" + i + ")";
+        var val = document.getElementsByName(name)[0].value;
+
+        if(val!=null && val.length!=0)
+        {
+            dsskeyName = "Dsskey" + i + "(" + val + ")";
+        }
+        else 
+        {
+            dsskeyName = "Dsskey" + i;
+        }
+
+        dsskeyVal = "dss" + i;
+
+        dtpStr  += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+        derStr  += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+        callStr += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+        lpStr   += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+    }	
+	
+	for(var i=0; i<arguments.length; i++) {
+		var tmp = "";
+		var content = "";
+		switch (arguments[i]) {
+			case "up":		tmp = getTranslateContent("XSTR_HLP_OPS_UP", "Up");			break;
+			case "down":	tmp = getTranslateContent("XSTR_HLP_OPS_DOWN", "Down");		break;
+			case "left":	tmp = getTranslateContent("XSTR_HLP_OPS_LEFT", "Left");		break;
+			case "right":	tmp = getTranslateContent("XSTR_HLP_OPS_RIGHT", "Right");	break;
+			case "ok":		tmp = getTranslateContent("XSTR_LBL_GEN_OK", "Ok");			break;
+		}
+		content += "<tr>"
+				+  "<td style='text-align:center;'>" + tmp + "</td>";
+		content	+= "<td style='text-align:center;'>"
+				+  "<select id='" + arguments[i] + 0 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 0)'>"
+				+  dtpStr
+				+  "</select>"
+				+  "</td>";
+		content += "<td style='text-align:center;'>"
+				+  "<select id='" + arguments[i] + 1 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 1)'>"
+				+  derStr
+				+  "</select>"
+				+  "</td>";
+		content += "<td style='text-align:center;'>"
+				+  "<select id='" + arguments[i] + 2 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 2)'>"
+				+  callStr
+				+  "</select>"
+				+  "</td>";
+		content += "<td style='text-align:center;'>"
+				+  "<select id='" + arguments[i] + 3 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 3)'>"
+				+  lpStr
+				+  "</select>"
+				+  "</td>";
+		content += "</tr>";
+		document.write(content);
+	}
+	init_value_pro_key();
+}
+//-----------------------------------------------------
+function change_pro_key(obj, idx) {
+	var prename = obj.name.substring(0, 2);
+	var vals = pro_key_value[idx];
+	
+	vals[getKeyIdx(prename)] = obj.options[obj.selectedIndex].value;
+	getId("FUN_MultiKeyConfig_RW" + idx).value = vals.join(";");
+}
+
+function getKeyIdx(prename) {
+	var rc;
+	switch (prename) {
+		case "up":	rc=0;	break;
+		case "do":	rc=1;	break;
+		case "le":	rc=2;	break;
+		case "ri":	rc=3;	break;
+		case "ok":	rc=4;	break;
+	}
+	return rc;
+}
+	
+</script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul>
+                <li><a href="funKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+                <li><a href="externConsolekeyset.htm" onClick="changeICON()"><span id="XSTR_LBL_EXT_KEY">EXT Key</span></a></li>
+                <li><a href="softKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_SOFTKEY">Softkey</span></a></li>
+                <li><a href="globalKey.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+    </div>
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_LBL_GLOBAL_KEY_SETTINGS">Global Key Settings</span></div>
+		<div class="OptDiv" align="center">
+			<form method="post">
+			<input type="hidden" name="ReturnPage" value="/funKey.htm">
+			<table class="tb">
+				<tr>
+					<!--td width="25%"><span id="XSTR_LBL_RESET_XFERTYPE">Dsskey Transfer Mode</span>:</td>
+					<td width="25%">
+						<select name="CSE_BXferWithDSSKey_RW">
+                        	<option id="XSTR_LBL_GEN_DISABLED" value="0" $%CSE_BXferWithDSSKey_RW(0)#$>Disabled</option>
+							<option id="XSTR_OPT_BXFER" value="1" $%CSE_BXferWithDSSKey_RW(1)#$>Blind Transfer</option>
+							<option id="XSTR_OPT_AXFER" value="2" $%CSE_BXferWithDSSKey_RW(2)#$>Attended Transfer</option>
+                            <option id="XSTR_OPT_NCALL" value="3" $%CSE_BXferWithDSSKey_RW(3)#$>Make a New Call</option>
+						</select>
+					</td-->
+                    <td width="30%"><span id="XSTR_LBL_SELECT_MKACTION">Select MemoryKey Action</span>:</td>
+            		<td width="70%">
+						<select name="CSE_Select_DsskeyAction_RW">
+                        <option id="XSTR_LBL_GEN_NONE" value="0" $%CSE_Select_DsskeyAction_RW(0)#$>None</option>
+                        <option id="XSTR_HLP_CALL_HOLD" value="1" $%CSE_Select_DsskeyAction_RW(1)#$>Hold</option>
+                        <option id="XSTR_BTN_HANGUP" value="2" $%CSE_Select_DsskeyAction_RW(2)#$>HangUp</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.dsskey.MemoryKeytoBXfer" class="help-img" alt="help" />
+					</td>
+                 </tr>
+                 <tr>
+					<td colspan="2" style="text-align:center">
+                    <input type="hidden" name="ReturnPage" value="/funKey.htm" />
+              		<input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" /></td>
+				</tr>
+              </table>
+              </form>
+              </div>
+		<form name="prgKeySettingForm" method="post">
+		<input type="hidden" id="FUN_MultiKeyConfig_RW0" name="FUN_MultiKeyConfig_RW(0)" value="$%FUN_MultiKeyConfig_RW(0)#$" >
+		<input type="hidden" id="FUN_MultiKeyConfig_RW1" name="FUN_MultiKeyConfig_RW(1)" value="$%FUN_MultiKeyConfig_RW(1)#$" >
+		<input type="hidden" id="FUN_MultiKeyConfig_RW2" name="FUN_MultiKeyConfig_RW(2)" value="$%FUN_MultiKeyConfig_RW(2)#$" >
+		<input type="hidden" id="FUN_MultiKeyConfig_RW3" name="FUN_MultiKeyConfig_RW(3)" value="$%FUN_MultiKeyConfig_RW(3)#$" >
+		<div class="table-container">		
+			<!$%DssSoftKeyIndexInit_R#$>
+			<!$%REPEAT(BEGIN,1,DssSoftKeyLen_R)#$>
+			<input type="hidden" name="DSS_MemKey_Title_RW($%DSS_SoftKeyIndex_R#$)" value="$%DSS_MemKey_Title_RW#$"/>
+			<!$%DSS_SoftKeyIndexPlusPlus#$>
+			<!$%REPEAT(END)#$>			
+		</div>		
+		<div id="ProgrammableTitle" style="display:none;" displaytoken="product" class="label"><span id="XSTR_LBL_PROGKEY_SETTINGS">Programmable Key Settings</span><img src="help.png" id="fv.sysConf.functionKey.advanced.Programmable" class="help-img" alt="help" /></div>
+		<div id="ProgrammableBody" style="display:none;" displaytoken="product" class="OptDiv" align="center"> 
+        	<div class="table-container">
+			<table class="data_tb data_tb_even fiveColTable width200">
+				<tr>
+					<th width="12%" class="center"><span id="XSTR_LBL_GEN_KEY">Key</span></th>
+					<th width="22%" class="center"><span id="XSTR_LBL_DESKTOP">Desktop</span></th>
+					<th width="22%" class="center"><span id="XSTR_LBL_DIALER">Dialer</span></th>
+					<th width="22%" class="center"><span id="XSTR_LBL_CALLING">Calling</span></th>
+					<th width="22%" class="center" nowrap="nowrap"><span id="XSTR_LBL_LPDESKTOP">Desktop Long Pressed</span></th>
+				</tr>
+				<script type="text/javascript" language="javascript">
+				init_pro_key("up", "down", "left", "right", "ok");
+				</script>
+			</table>
+            </div>
+			<br/>
+			<input type="hidden" name="ReturnPage" value="/funKey.htm">
+			<input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput"/>
+		</div>
+		</form>
+		<form action="" id="ipCameraListBox" method="post">
+			<div class="label"  style="cursor:pointer;"><span id="XSTR_LBL_IPCAMERA_LIST">IP Camera List</span></div>
+			<div class="OptDiv" id="listBox">
+				<table class="tb">
+					<thead>
+					<tr>
+						<th width="5%"><input type="checkbox" id="checkAll" /></th>
+						<th width="5%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+						<th width="20%"><span id="">IP Camera</span></th>
+						<th width="15%"><span id="XSTR_LBL_GEN_USR_NAME">UserName</span></th>
+						<th width="15%"><span id="XSTR_LBL_GEN_PWD">Password</span></th>
+						<th width="20%"><span id="XSTR_LBL_IPCAMERA_PREVIEW">Preview</span></th>
+						<th width="20%"><span id="XSTR_LBL_IPCAMERA_DSSKEY">Dsskey</span></th>
+					</tr>
+					</thead>
+					<tbody id="ipCameraList"></tbody>
+				</table>
+				<div>
+					<input type="hidden" name="ReturnPage" value="/funKey.htm" />
+					<input type="button" onclick="getListXml()" lang="XSTR_LBL_IPCAMERA_REFRESH" value="Refresh" class="btninput" />
+					<input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" />
+				</div>
+			</div>
+		</form>
+
+		<div id="camera_bg" style="display:none;"></div>
+		<div id="camera" style="display:none;">
+			<div class="camera_wrap">
+				<div class="camera_operation">
+					<a href="#" onclick="doGo(this.title);return false;" class="camera_btn" id="camera_begin" style="display:none"><span>Open</span></a>
+					<a href="##" onclick="cameraHid()" class="camera_btn" style="float:right"><span><img src="close.png"a alt="close" style="height:25px;"/></span></a>
+				</div>
+				<div>
+					<OBJECT classid="clsid:9BE31822-FDAD-461B-AD51-BE1D1C159921" id="vlc"
+							codebase="http://download.videolan.org/pub/videolan/vlc/0.8.6c/win32/axvlc.cab"
+							width="600" height="480" id="vlc" events="True">
+						<param name="MRL" value="" />
+						<param name="Src" value="" />
+						<param name="ShowDisplay" value="True" />
+						<param name="AutoLoop" value="False" />
+						<param name="AutoPlay" value="False" />
+						<param name="Time" value="True"/>
+						<EMBED pluginspage="http://www.videolan.org"
+							   type="application/x-vlc-plugin"
+							   version="VideoLAN.VLCPlugin.2"
+							   width="600"
+							   height="480"
+							   text="Waiting for video"
+							   name="vlc"
+						></EMBED>
+					</OBJECT>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<form id="verifyForm" method="post" action="">
+	<input type="hidden" name="ReturnPage" value="/video.htm" />
+	<input type="hidden" name="verifyUrl" id="verifyUrl" />
+	<input type="hidden" name="verifyUserNmae" id="verifyUserNmae" />
+	<input type="hidden" name="verifyPassword" id="verifyPassword" />
+</form>
+<form id="getIpCameraXml" method="post" action="">
+	<input type="hidden" name="ReturnPage" value="/video.htm" />
+	<input type="hidden" name="getIpCameraXml" value="getIpCameraXml" />
+</form>
+<form id="setDsskey" method="post" action="">
+	<input type="hidden" name="ReturnPage" value="/video.htm" />
+	<input type="hidden" id="postUrl" name="postUrl" value="" />
+	<input type="hidden" id="postPage" name="postPage" value="" />
+	<input type="hidden" id="postNum" name="postNum" value="" />
+	<input type="hidden" id="postName" name="postName" value="" />
+	<input type="hidden" id="postIndex" name="IpCameraList_index" value="" />
+	<input type="hidden" name="ipCameraAddToDssKet" value="ipCameraAddToDssKet" />
+</form>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.globalKey">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript" defer="defer">
+/*function showIpCameraList(){		
+    var xmlHttp = window.ActiveXobject ? new ActiveXObject("Microsoft.XMLHTTP") : new XMLHttpRequest();
+    xmlHttp.open("GET", "video.xml", true);
+    xmlHttp.send("Get IpCamera List");
+    xmlHttp.onreadystatechange = function(){
+        getIpCameraList(xmlHttp);
+    }
+}
+showIpCameraList();*/
+
+var videoAJax = new xAjax("GET", "video.xml?now=" + new Date().getTime(), true, getIpCameraList);
+videoAJax.send(null);
+var videoHttp  = videoAJax.xmlHttp;
+
+function getIpCameraList(){
+    if(videoHttp != null){
+        if(videoHttp.readyState == 4){
+            if(videoHttp.status == 200){
+                xmlArray = setXML2Array(loadXML(videoHttp.responseText), "video", new Array("serviceAddr", "state", "mainStream", "subStream", "user", "password", "dsskey"));
+                drowList(xmlArray);
+            }
+        }
+    }
+}
+function drowList(arr){
+    var res = "";
+    var ipCameraList = document.getElementById("ipCameraList");
+    var main   = getTranslateContent("XSTR_LBL_MAIN_URL", "Main");
+    var sub    = getTranslateContent("XSTR_LBL_SUB_URL", "Sub");
+    var verify = getTranslateContent("XSTR_LBL_IPCAMERA_VERIFY", "Verify");
+
+    for(var i=0; i<arr.length; i++){
+        var ids = i + 1;
+        res += "<tr>" +
+            "<td><input type='checkbox' class='list-item' onclick='onlyCheckOne(this)' data-ids='" + i + "' data-user='" + arr[i][4] + "' data-password='" + arr[i][5] + "'  data-url='" + arr[i][0] + "'/></td>" +
+            "<td>" + ids +"</td>" +
+            "<td>" + arr[i][0] + "<input type='hidden' name='IpCamera_url(" + i + ")' value='" + arr[i][0] + "'/></td>" +
+            "<td><input type='text' class='text camera-text' name='IpCamera_username(" + i + ")' value='" + arr[i][4] + "'</td>" +
+            "<td><input type='text' class='text camera-text' name='IpCamera_password(" + i + ")' value='" + arr[i][5] + "'</td>" ;
+
+		if(arr[i][1] == 0){
+			res += "<td>" +
+						"<input type='button' onclick='cameraPreview(this)' data-url='" + arr[i][2] + "'  value='" + main + "' style='margin-right: 10px' class='preview-btn' />" +
+						"<input type='button' onclick='cameraPreview(this)' data-url='" + arr[i][3] + "'  value='" + sub + "' class='preview-btn' />" +
+					"</td>";
+		}else{
+            res += "<td>" +
+                "<input type='button' onclick='cameraPreview(this)' data-url='" + arr[i][2] + "' disabled  value='" + main + "' style='margin-right: 10px' class='preview-btn' />" +
+                "<input type='button' onclick='cameraPreview(this)' data-url='" + arr[i][3] + "' disabled value='" + sub + "' class='preview-btn' />" +
+                "</td>";
+		}
+        if(arr[i][6] == null || arr[i][6].length == 0){
+            res += "<td>" +
+					"<input type='button' onclick='selectDsskey(this)' name='dsskey" + i + "' value='Select Dsskey' class='dsskey-btn' data-url='" + arr[i][0] + "' data-index='" + i + "'>" +
+                "</td>";
+		}else{
+            res += "<td>" +
+                "<input type='button' onclick='selectDsskey(this)' name='dsskey" + i + "' value='" + arr[i][6] + "' class='dsskey-btn' data-url='" + arr[i][0] + "' data-index='" + i + "'>" +
+                "</td>";
+		}
+        res += "</tr>";
+    }
+
+    var div = document.createElement("div");
+    div.innerHTML = "<table><tbody id='ipCameraList'>" + res + "</tbody></table>";
+    ipCameraList.parentNode.replaceChild(div.firstChild.firstChild, ipCameraList);
+}
+
+function cameraPreview(obj){
+    var camera = document.getElementById("camera");
+    var cameraBg = document.getElementById("camera_bg");
+    var cameraUrl = obj.getAttribute("data-url");
+
+    var camera_begin = document.getElementById("camera_begin");
+
+    var haveOS = checkBrowser();
+
+    if(haveOS) {
+        camera.style.display = "";
+        cameraBg.style.display = "";
+        camera_begin.setAttribute("title",cameraUrl);
+        camera_begin.onclick();
+	}
+}
+
+function verify(obj){
+    var urlVal = obj.getAttribute("data-url");
+    var verifyUrl = document.getElementById("verifyUrl");
+
+    verifyUrl.value = urlVal;
+
+    var title = getTranslateContent("XSTR_LBL_IPCAMERA_VERIFY", "Verify");
+    createDialog(title, 20, null, 250, 300);
+}
+
+function selectDsskey(obj){
+    document.getElementById("postUrl").value = obj.getAttribute("data-url");
+	document.getElementById("postIndex").value = obj.getAttribute("data-index");
+    var title = getTranslateContent("", "Select Dsskey");
+    createDialog(title, 21, null, 250, 300);
+
+    var dsskey = "$%GET_ALL_DSSKEY_NAME#$";
+    var dsskeyPage = document.getElementById("dsskeyPage");
+    var dsskeyName = document.getElementById("dsskeyName");
+    var pageArr=  dsskey.split(";");
+    var pageLength = pageArr.length;
+    for(var i=0; i<pageLength-1; i++){
+        dsskeyPage.options.add(new Option(i + 1, i));
+    }
+    var changePage = function (){
+        var val = dsskeyPage.value;
+        dsskeyName.length = 0;
+        var nameStr = pageArr[val];
+        var nameArr = nameStr.split(",");
+        for(var i=0; i<nameArr.length - 1; i++){
+            var content;
+            if(nameArr[i] != null && nameArr[i].length != 0){
+                content = "Dsskey" + ( i + 1) + "(" + nameArr[i] + ")";
+			}else{
+                content = "Dsskey" + ( i + 1);
+			}
+            dsskeyName.options.add(new Option(content, i));
+		}
+    }
+
+    var changeNum = function(){
+		var index = dsskeyName.value;
+		var content = dsskeyName.options[index].innerHTML;
+		var valArr = content.split("(");
+        if(valArr.length > 1){
+            var val = valArr[1].split(")")[0];
+            document.getElementById("inputName").value = val;
+		}else{
+            document.getElementById("inputName").value = "";
+		}
+	}
+    dsskeyPage.onchange = function(){
+        changePage();
+        changeNum();
+	}
+    changePage();
+    dsskeyName.onchange = function(){
+        changeNum();
+	}
+    changeNum();
+}
+
+function onlyCheckOne(obj){
+    var chks = document.getElementsByClassName("list-item");
+    for(var i=0; i<chks.length; i++){
+        chks[i].checked = false;
+    }
+    obj.checked = true;
+}
+
+function isInsalledIEVLC(){
+    var vlcObj = null;
+    var vlcInstalled= false;
+    try {
+        vlcObj = new ActiveXObject("VideoLAN.Vlcplugin.2");
+        if(vlcObj != null ){
+            vlcInstalled = true
+        }
+    } catch (e) {
+        vlcInstalled= false;
+    }
+    return vlcInstalled;
+}
+
+//仅适用于firefox浏览器是，并且安装有vlc插件，则返回true；
+function isInsalledFFVLC(){
+    var numPlugins=navigator.plugins.length;
+    for  (i=0;i<numPlugins;i++){
+        plugin=navigator.plugins[i];
+        if(plugin.name.indexOf("VideoLAN") > -1 || plugin.name.indexOf("VLC") > -1){
+            return true;
+        }
+    }
+    return false;
+}
+
+//判断操作系统类型并跳转
+function getOS(){
+    //获取用户代理
+    var ua = navigator.userAgent;
+    if (ua.indexOf("Windows NT 6.1") != -1 || ua.indexOf("Windows NT 6.0") != -1 || ua.indexOf("Windows NT 5.1") != -1)
+        location.href="http://ftp.stu.edu.tw/others/VideoLAN/vlc/2.2.4/win32/vlc-2.2.4-win32.exe";
+    if (ua.indexOf("iPhone") != -1) return "iPhone";
+    if (ua.indexOf("iPad") != -1) return "iPad";
+    if (ua.indexOf("Linux") != -1) {
+        var index = ua.indexOf("Android");
+        if (index != -1) {
+            //os以及版本
+            var os = ua.slice(index, index+13);
+
+            //手机型号
+            var index2 = ua.indexOf("Build");
+            var type = ua.slice(index1+1, index2);
+            return type + os;
+        } else {
+            return "Linux";
+        }
+        return "未知操作系统";
+    }
+}
+
+function doGo(mrl){
+    var itemId = 0;
+    var vlc = getVLC("vlc");
+    itemId=vlc.playlist.add(mrl);
+    vlc.playlist.playItem(itemId);
+	/*document.getElementById("btn_stop").disabled = false;*/
+}
+
+function getVLC(name){
+    if (window.document[name]){
+        return window.document[name];
+    }
+    if (navigator.appName.indexOf("Microsoft Internet")==-1){
+        if (document.embeds && document.embeds[name])
+            return document.embeds[name];
+    }else{
+        return document.getElementById(name);
+    }
+}
+
+function checkBrowser(){
+    var browser=navigator.appName
+    var b_version=navigator.appVersion
+    var version=parseFloat(b_version)
+    if ( browser=="Netscape"  && version>=4) {
+        if(isInsalledFFVLC()){
+			return true
+        }else if(isInsalledIEVLC()){
+            return true
+        }else{
+            getOS();
+            return false;
+        }
+    }else if(browser=="Microsoft Internet Explorer" && version>=4) {
+        if(isInsalledIEVLC()){
+            return true
+        }else{
+            getOS();
+            return false;
+        }
+    }
+}
+
+function cameraHid(){
+    var camera = document.getElementById("camera");
+    var cameraBg = document.getElementById("camera_bg");
+
+    getVLC("vlc").playlist.stop();
+
+    camera.style.display = "none";
+    cameraBg.style.display = "none";
+}
+
+function getListXml(){
+    document.getElementById("getIpCameraXml").submit();
+}
+
+getHelpTxt();
+getConfig();
+translate();
+</script>
+</html>

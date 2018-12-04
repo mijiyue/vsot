@@ -1,0 +1,690 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script type="text/javascript">
+	$(function(){
+		var	$check_all = $("#check_all");
+		$check_all.prop("checked",false);
+		
+		$check_all.click(function(){//??????/????????
+			var $checkboxs = $("input[name='clog_chkboxs']");
+			$checkboxs.prop("checked",this.checked);
+			
+			$checkboxs.click(function(){//???帴??????????????????
+				$checkboxs.each(function() {
+                	if(!this.checked){
+						$check_all.prop("checked",false);	
+					}
+                 });
+			});	
+		});	
+	})
+</script>
+<script language="javascript" type="text/javascript">
+var sortByTime 	  = getTranslateContent("XSTR_LBL_GEN_SORT_TIME", "Sort by Time");
+var sortByNum 	  = getTranslateContent("XSTR_LBL_GEN_SORT_CID", "Sort by Caller ID");
+var sortByName 	  = getTranslateContent("XSTR_LBL_GEN_SORT_CNAME", "Sort by Contact Name");
+var sortByDur 	  = getTranslateContent("XSTR_LBL_GEN_SORT_DUR", "Sort by Duration");
+var sortByLine 	  = getTranslateContent("XSTR_LBL_GEN_SORT_LINE", "Sort by Line");
+var ORDER_BY_TIME = 1;
+var ORDER_BY_NUM  = 3;
+var ORDER_BY_NAME = 4;
+var ORDER_BY_DUR  = 5;
+var ORDER_BY_LINE = 6;
+var sortJSON 	  = { "condition" : 1, "dsc" : true };
+</script>
+<style type="text/css">
+a {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+th, td {
+	text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="long_content" >
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_LBL_CALL_INFO">Call Information</span><img src="help.png" id="fv.sysConf.calllog" class="help-img" alt="help" /></div>
+		<div class="long_optDiv bgWhite" style="z-index:50; background:#EEF6F8; padding-top:5px;" id="operateNav">
+			<div style="float:left;" class="fnone">
+            	<span id="XSTR_LBL_CALL_TYPE">Call Type</span>:
+                <select id="callTypeFilter" onchange="changeCallType(this)">
+					<option id="XSTR_LBL_GEN_ALL" value="0">All</option>
+					<option id="XSTR_LBL_CALL_IN" value="1">In</option>
+					<option id="XSTR_HLP_CLOG_OUT" value="2">Out</option>
+					<option id="XSTR_HLP_CLOG_MISSED" value="3">Missed</option>
+					<option id="XSTR_LBL_CERT_FORWARD_CALLS" value="4">Forwarded Calls</option>
+				</select>
+            </div>
+			<div style="float:right; padding-bottom:5px;" class="fnone">
+            	<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="changePage(-1)"/>
+				<span id="XSTR_LBL_PAGE">Page</span>:
+				<select id="CLOG_PageIdx" onchange="changePage(0)" class="width5rem"></select>
+				<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next"  onclick="changePage(1)"/>
+            </div>
+            <div class="table-container">
+			<table class="tb width300 nineColTable" style="margin:0px;">
+            	<thead>
+                    <tr>
+                        <th width="5%"><input type="checkbox"  id="check_all"/></th>
+                        <th width="5%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+                        <th width="10%"><a href="javascript:void(0)" onClick="cLogOrder(ORDER_BY_TIME)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByTime)"><span id="XSTR_LBL_TIME">Time</span><img id="order1" style="display:none;width:10px;height:10px"/></a></th>
+                        <th width="15%"><span id="XSTR_LBL_CALL_TYPE">Call Type</span></th>
+                        <th width="15%"><a href="javascript:void(0)" onClick="cLogOrder(ORDER_BY_NUM)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByNum)"><span id="XSTR_LBL_GEN_CID">Caller ID</span><img id="order3" style="display:none;width:10px;height:10px"/></a></th>
+                        <th width="15%"><span id="XSTR_LBL_GEN_CNAME">Contact Name</span></th>
+                        <th width="12%"><a href="javascript:void(0)" onClick="cLogOrder(ORDER_BY_DUR)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByDur)"><span id="XSTR_LBL_CLOG_DUR">Duration</span><img id="order5" style="display:none;width:10px;height:10px"/></a></th>
+                        <th width="13%"><a href="javascript:void(0)" onClick="cLogOrder(ORDER_BY_LINE)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByLine)"><span id="XSTR_LBL_LINE">On Line</span><img id="order6" style="display:none;width:10px;height:10px"/></a></th>
+                        <th width="10%"><span id="XSTR_HLP_CLOG_ADD2PB">Add Contact</span></th>
+                    </tr>
+                </thead>
+				<tbody id="callLogTbl"></tbody>
+			</table>
+            </div>
+		</div>
+		<div align="center" class="long_optDiv bgWhite" style="background-color:#dcdcdc; height:24px;">
+        	<div style="float:left; padding-top:3px;" class="fnone"> 
+                <select id="rowsPerPage" onChange="rowsPerPageChange(this.value)">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span id="XSTR_LBL_PAGE_ROWS">Entries per page</span>
+			</div>
+            <div style="float:right; padding-top:3px;" class="fnone">
+                <div style="float:left;" class="fnone">
+				<input type="hidden" name="ReturnPage" value="/calllog.htm">
+				<input type="hidden" name="CUS_SelectCheckBox_Sets" id="CLOG_Export_Sets" />
+				<input type="button" name="DefaultExportCUS" class="btninput_l lit_btninput" lang="XSTR_LBL_CERT_EXPORT" value="Export" onclick="exportCallLog('clog_chkboxs')"/>
+				<input type="hidden" name="CUS_GroupIndex" id="CLOG_GrpIdx" />
+				<input type="button" name="DefaultExportAll" class="btninput_l lit_btninput" lang="XSTR_LBL_CERT_EXPORT_ALL" value="Export All" onclick="exportAllCallLog()"/>
+                <a id="dlink" style="display: none;"></a>
+                </div>
+				<span>&nbsp;</span>                
+				<form method="post" style="float:left;" class="fnone">
+				<input type="hidden" name="ReturnPage" value="/calllog.htm">
+				<input type="hidden" name="CUS_SelectCheckBox_Sets" id="CLOG_SelDel_Sets" />
+				<input type="submit" name="DefaultDeleteCUS" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="delCallLog('clog_chkboxs')"/>
+				<input type="hidden" name="CUS_GroupIndex" id="CLOG_GrpIdx" />
+				<input type="submit" name="DefaultDeleteAll" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" onclick="return delAllItem('CALL LOGS', 'XSTR_HLP_CLOG')"/>
+                </form>
+				<span>&nbsp;</span>
+            	<form method="post" style="float:right;" class="fnone" id="calllogToBlackForm">
+				<input type="hidden" name="ReturnPage" value="/calllog.htm">
+				<input type="hidden" name="CUS_SelectCheckBox_Sets" id="CLOG_SelBlk_Sets" />
+				<input name="DefaultAddBlack" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2BLIST" value="Add to Blacklist" onclick="addToBlk('clog_chkboxs')"/>
+                </form>
+                <span>&nbsp;</span>
+            	<form method="post" style="float:right;" class="fnone">
+				<input type="hidden" name="ReturnPage" value="/calllog.htm">
+				<input type="hidden" name="CUS_SelectCheckBox_Sets" id="CLOG_SelWit_Sets" />
+				<input name="DefaultAddWhite" type="button" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2WLIST" value="Add to WhiteList" onclick="addToWit(10)"/>
+                </form>
+			</div> 
+        </div>
+	</div>
+	<div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.calllog">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+translate();
+var CLOG_ATTR = {"ID": 0, "TIME": 1, "TYPE": 2, "NUM": 3, "NAME": 4, "DUR": 5, "LINE": 6};
+var ck = new xCookie();
+var gCLogTempArray = null;
+var gCLogArray = null;
+var gGRPArray = null;
+var clogAJax = new xAjax("GET", "calllog.xml?now=" + new Date().getTime(), true, getCLogXML);
+clogAJax.send(null);
+var clogXMLHttp  = clogAJax.xmlHttp;
+
+var grpAJax  = new xAjax("GET", "groups.xml?now=" + new Date().getTime(), true, getGrpXML);
+grpAJax.send(null);
+var grpXMLHttp   = grpAJax.xmlHttp;
+
+var tCount = 0;
+
+var changeTimeFormat = "$%TIM_Enable12Hour_RW#$";
+
+var title    = top.window.frames['title_top']; 
+var language = title.document.getElementById('langSelect');
+var languageValue = language.value;
+
+function getGrpXML() {
+	if (grpXMLHttp != null){
+		if (4 == grpXMLHttp.readyState) {
+			if (200 == grpXMLHttp.status) {
+				gGRPArray = setXML2Array(loadXML(grpXMLHttp.responseText), "group", new Array("id", "name"));
+				tCount++;
+				if (tCount == 3) dataReady();
+			} else if (0 != grpXMLHttp.status && grpXMLHttp != null){
+				confirm(grpXMLHttp.readyState + "/" +grpXMLHttp.status + ": Fail to get contact groups, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function getCLogXML() {
+	if (clogXMLHttp != null){
+		if (4 == clogXMLHttp.readyState) {
+			if (200 == clogXMLHttp.status) {
+				gCLogArray = setXML2Array(loadXML(clogXMLHttp.responseText), "record", new Array("id", "time", "type", "num", "name", "dur", "line"));
+				tCount++;
+				dataReady();
+			} else if (0 != clogXMLHttp.status && clogXMLHttp != null){
+				confirm(clogXMLHttp.readyState + "/" + clogXMLHttp.status + ": Fail to get call logs, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function dataReady() {
+	gCLogTempArray = gCLogArray;
+	sortTest(CLOG_ATTR.TIME, true);
+	setPages();
+	showCallLogTbl(1);
+	rowsPerPageChange((ck.getCookie("CLogPgSz") ? ck.getCookie("CLogPgSz") : 10));
+	translate();
+}
+
+function getAllGrpNames() {
+	var len = gGRPArray.length;
+	var res = "";
+	
+	for(var i=0; i<len; i++) {
+		if(res.length > 0) res += ",";
+		res += gGRPArray[i][1];
+	}
+	return res;
+}
+
+function getAllGrpIds() {
+	var len = gGRPArray.length;
+	var res = "";
+	
+	for(var i=0; i<len; i++) {
+		if(res.length > 0) res += ",";
+		res += gGRPArray[i][0];
+	}
+	return res;
+}
+//--------------------------------------------------
+
+function showCallLogTbl(pageIdx)
+{
+	var rowsPerPage = (ck.getCookie("CLogPgSz") ? ck.getCookie("CLogPgSz") : 10);
+	var start = (pageIdx - 1) * rowsPerPage;
+	var end = (pageIdx * rowsPerPage > gCLogTempArray.length ? gCLogTempArray.length : pageIdx * rowsPerPage);
+
+    var div = document.createElement("div");
+    div.innerHTML = "<table><tbody id='callLogTbl'>" + getCallLogs(gCLogTempArray, start, end) + "</tbody></table>";
+    var tbody = document.getElementById("callLogTbl");
+    tbody.parentNode.replaceChild(div.firstChild.firstChild, tbody);
+}
+function getHoursByClock(hours)
+{
+    if(parseInt(hours) > 12)
+    {
+        if(languageValue == "cn")
+		{
+			return '下午 ' + (parseInt(hours)-12) + ':';
+		}else
+		{
+   			return 'PM ' + (parseInt(hours)-12) + ':';
+		}        
+	}
+	else{
+		if(languageValue == "cn")
+		{
+			return '上午 ' + hours;
+		}else
+		{
+   			return 'AM ' + hours;
+		}        
+	}
+}
+function getLocalTime(nS) {
+	var date = new Date(parseInt(nS) * 1000);
+	Y = date.getUTCFullYear() + '/';
+    M = (date.getUTCMonth()+1 < 10 ? '0'+(date.getUTCMonth()+1) : date.getUTCMonth()+1) + '/';
+    D = date.getUTCDate() + ' ';
+    h = date.getUTCHours() + ':';
+    m = date.getUTCMinutes() + ':';
+    s = date.getUTCSeconds();
+	
+	if(changeTimeFormat == "CHECKED"){
+		return Y+M+D+getHoursByClock(h)+m+s;
+	}else{   
+		return Y+M+D+h+m+s;
+	}
+} 
+
+function getCallLogs(callLogs, start, end)
+{
+	var id = 0;
+	var res = "";
+	
+	for (var i=start; i<end; i++) {
+		res += "<tr>";
+		res += "<td width='5%'><input type='checkbox' name='clog_chkboxs' id='" + callLogs[i][CLOG_ATTR.ID] + 
+				"' value='" + callLogs[i][CLOG_ATTR.ID] + "'/></td>";
+		res += "<td width='5%'>" + (i+1) + "</td>";
+		res += "<td width='10%'>" + getLocalTime(callLogs[i][CLOG_ATTR.TIME]) + "</td>";
+		res += "<td width='15%'>" + getCallType(callLogs[i][CLOG_ATTR.TYPE], callLogs[i][CLOG_ATTR.DUR]) + "</td>";
+		res += "<td width='15%'><a onclick='webdial(this)' name='cnum' id='" + callLogs[i][CLOG_ATTR.LINE] + "'>" 
+			+ callLogs[i][CLOG_ATTR.NUM] + "</a></td>";
+		if (callLogs[i][CLOG_ATTR.NAME].length == 0) {
+			res += "<td width='15%' name='cname' id='cname'>" + callLogs[i][CLOG_ATTR.NUM] + "</td>";
+		}
+		else {
+			res += "<td width='15%' name='cname' id='cname'>" + removeMessyCode(callLogs[i][CLOG_ATTR.NAME]) + "</td>";
+		}
+		res += "<td width='13%'>" + timeFormat(callLogs[i][CLOG_ATTR.DUR]) + "</td>";
+		res += "<td width='12%'>" + callLogs[i][CLOG_ATTR.LINE] + "</td>";
+		res += "<td width='10%'><input type='button' lang='XSTR_LBL_GEN_ADD' class='lit_btninput' value='Add' ";
+/*		if (callLogs[i][CLOG_ATTR.NAME].length > 0) {
+			res += "disabled='true'  style='display:none'";
+		}
+*/
+		res += " name='" +id++ + "' onclick='addToPbk(this)'/></td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+function setPages()
+{
+	var pages = Math.ceil(gCLogTempArray.length/parseInt(document.getElementById("rowsPerPage").value));
+	var objPages = document.getElementById("CLOG_PageIdx").options;
+	
+	while (objPages.length > 0) {objPages.remove(0)};
+	
+	for(var i=1; i<=pages; i++)
+	{
+		objPages.add(new Option(i,i));
+	}
+}
+
+function getCallType(type, dur)
+{
+	var res = "";
+	
+	type = parseInt(type);
+	switch(type)
+	{
+		case 0:
+		    res = getTranslateContent("XSTR_LBL_CALL_IN", "In");
+			break;
+		case 1:
+			res = getTranslateContent("XSTR_HLP_CLOG_OUT", "Out");
+			break;
+		case 2:
+			res = getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed");
+			break;
+		case 3:
+			res = getTranslateContent("XSTR_LBL_CERT_FORWARD_CALLS", "Forwarded Calls");
+			break;
+        default:
+			res = getTranslateContent("XSTR_LBL_OTHER", "Other");
+			break;
+	}
+	return res;
+}
+
+function timeFormat(time)
+{
+	var res = "00:00:00";
+	
+	if(time > 0)
+	{
+		var hour = parseInt(time/3600);
+		var min = parseInt((time-hour*3600)/60);
+		var sec = parseInt(((time-hour*3600)-min*60)%60);
+		
+		hour<10 ? hour="0"+hour : 0;
+		min<10 ? min="0"+min : 0;
+		sec<10 ? sec="0"+sec :0;			
+		res = hour+":"+min+":"+sec;
+	}
+	return res;
+}
+
+function webdial(obj) { 
+    var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
+    var i = obj.id.indexOf("SIP");
+    var line = 0;
+    if (0 <= i)
+    {
+        line = parseInt(obj.id[i+3]);
+    }
+
+    var callInfo = {"callNum" : obj.innerHTML, "callLine" : line}; 
+    createDialog(title, 0, callInfo, 250, 300); 
+}
+
+function addToPbk(obj) {
+	var ctcInfo = {
+		"cId" 	 : "",
+		"cName"	 : document.getElementsByName("cname")[obj.name].innerHTML,
+		"tel1"	 : document.getElementsByName("cnum")[obj.name].innerHTML,
+		"tel2"	 : "",
+		"tel3"	 : "",
+		"ring"	 : "",
+		"grps" 	 : getAllGrpNames(),
+		"selGrp" : "",
+		"grpIds" : getAllGrpIds()
+	};
+	var title = getTranslateContent("XSTR_HLP_CLOG_ADD2PB", "Add To PhoneBook");
+	createDialog(title, 3, ctcInfo, 280, 310);
+}
+
+function addToBlk(chkname)
+{
+	document.getElementById("CLOG_SelBlk_Sets").value = getCheckValue(chkname);
+}
+
+function addToWit(flag)
+{
+	var title = getTranslateContent("", "Please choice caller type");
+	createDialog(title, flag, null, 280, 180);
+}
+
+function delCallLog(chkname)
+{
+	document.getElementById("CLOG_SelDel_Sets").value = getCheckId(chkname);
+}
+
+function changePage(offset)
+{
+    var check_all = document.getElementById("check_all");
+	check_all.checked = false;
+	window.scrollTo(0, 0);
+	var obj = document.getElementById("CLOG_PageIdx");
+	var tmp = parseInt(obj.value) + offset;
+	if (tmp > 0 && tmp <= obj.length) obj.value = tmp;
+	
+	showCallLogTbl(obj.value);
+	translate();
+}
+
+function rowsPerPageChange(sz) {
+	ck.setCookie("CLogPgSz", sz, 365);
+	document.getElementById("rowsPerPage").value = sz;
+	setPages();
+	showCallLogTbl(1);
+}
+
+function changeCallType(obj)
+{
+	gCLogTempArray = gCLogArray;
+	if(obj.value != 0)
+	{
+		gCLogTempArray = cLogFilter(obj.value);
+	}
+
+	setPages();
+	showCallLogTbl(1);
+}
+
+function cLogFilter(tid)
+{
+	//1-in, 2-out, 3-missed
+	var resArray = new Array();
+	var idx = 0;
+	var len = gCLogTempArray.length;
+	
+	for(var i=0; i<len; i++){
+		if((gCLogTempArray[i][2] == 1 && tid == 2) ||//type out
+			(gCLogTempArray[i][2] == 0 && tid == 1 && parseInt(gCLogTempArray[i][5]) > 0) ||//type in
+			(gCLogTempArray[i][2] == 2 && tid == 3 && parseInt(gCLogTempArray[i][5]) == 0) ||//type missed
+			(gCLogTempArray[i][2] == 3 && tid == 4)){//type forward
+			resArray[idx] = new Array();
+			for(var j=0; j<7; j++){
+				resArray[idx][j] = gCLogTempArray[i][j];
+			}
+			idx++; 
+		}
+	}
+	return resArray;
+}
+
+function sortByColumn(idx, order)
+{	
+	gCLogTempArray.sort(function (x, y){return x[idx].localeCompare(y[idx]);});
+	
+	if (order) gCLogTempArray.reverse();
+}
+
+function sortTest(idx, order){
+    gCLogTempArray.sort(function(x, y){
+        var xArr = x[idx].split(":");
+        var yArr = y[idx].split(";");
+
+        if(xArr[0] - yArr[0] != 0){
+            return xArr[0] - yArr[0];
+		}else if(xArr[1] - yArr[1] != 0){
+            return xArr[1] - yArr[1];
+		}else{
+            return xArr[2] - yArr[2];
+		}
+	});
+    if (order) gCLogTempArray.reverse();
+}
+	
+function iconViewer()
+{
+	for(var i=1; i<7; i++){
+		if(i==2 || i==4) continue;
+		var imgID = "order" + i;
+		document.getElementById(imgID).src = "empty.jpg";
+		document.getElementById(imgID).style.display = "inline-block";
+	}
+	document.getElementById("order"+sortJSON.condition).src = "asc.jpg";
+	
+	if(sortJSON.dsc) {
+		document.getElementById("order"+sortJSON.condition).src = "desc.jpg";
+	}
+}
+
+function cLogOrder(condition)
+{		
+	sortJSON.condition = condition;
+	sortJSON.dsc = !sortJSON.dsc;
+	if(condition==5 || condition==1){
+        sortTest(sortJSON.condition, sortJSON.dsc);
+	}else{
+        sortByColumn(sortJSON.condition, sortJSON.dsc);
+	}
+
+	showCallLogTbl(1);
+	iconViewer();
+}
+
+/*window.onscroll = function() {
+	viewSuspend(document.getElementById("operateNav"));
+}*/
+iconViewer();
+
+
+/* -----------calllog 导出---------------------------------------- */
+
+//IE浏览器导出Excel
+function HtmlExportToCsvForIE(str){    
+    var BOM = "\uFEFF";
+    var csvData = new Blob([BOM + str], { type: 'text/csv' });
+    navigator.msSaveBlob(csvData, "calllog.csv");
+}
+
+//其它浏览器导出Excel
+function HtmlExportToCsvForOther(str){    
+    str =  encodeURIComponent(str);
+    document.getElementById("dlink").href = "data:text/csv;charset=utf-8,\ufeff"+str;	
+    document.getElementById("dlink").download = "calllog.csv";
+    document.getElementById("dlink").click();
+}
+function getExplorer() {
+    var explorer = window.navigator.userAgent;
+    //ie 
+    if (explorer.indexOf("MSIE") >= 0) {
+        return 'ie';
+    }
+    //firefox 
+    else if (explorer.indexOf("Firefox") >= 0) {
+        return 'Firefox';
+    }
+    //Chrome
+    else if (explorer.indexOf("Chrome") >= 0) {
+        return 'Chrome';
+    }
+    //Opera
+    else if (explorer.indexOf("Opera") >= 0) {
+        return 'Opera';
+    }
+    //Safari
+    else if (explorer.indexOf("Safari") >= 0) {
+        return 'Safari';
+    }
+}
+function exportCallLog(chkname)
+{
+    var str = getCheckboxCalllogInfoStr(chkname);
+    if (str.length > 0)
+    {
+        if (getExplorer() == 'ie' || getExplorer() == undefined)
+        {
+            HtmlExportToCsvForIE(str);
+        }
+        else
+        {
+            HtmlExportToCsvForOther(str);
+        }
+    }
+}
+
+function getCheckboxCalllogInfoStr(chkname)
+{
+    var str = "";
+    var dataStr = "";
+    var chkboxs = document.getElementsByName(chkname);
+	
+    str += getCalllogTitleStr();
+    for (var i=0; i<chkboxs.length; i++) {
+        if (chkboxs[i].checked)
+    	{
+            for (var j=0; j<gCLogArray.length; j++)
+            {
+                if (chkboxs[i].id == gCLogArray[j][CLOG_ATTR.ID])
+                {
+                    dataStr += getCalllogDataStr(j);
+                }
+            }
+
+        }
+    }
+
+    if (dataStr.length==0)
+    {
+        var form = document.getElementById('calllogToBlackForm');
+		var opt = document.createElement("input");  
+        opt.name = "DefaultAddBlack";
+        opt.value = "";  
+        form.appendChild(opt);  
+        form.submit();
+        return "";
+    }
+
+    return str+dataStr;
+}
+
+function exportAllCallLog()
+{
+    var str = getAllCalllogInfoStr();
+
+    if (getExplorer() == 'ie' || getExplorer() == undefined)
+    {
+        HtmlExportToCsvForIE(str);
+    }
+    else
+    {
+        HtmlExportToCsvForOther(str);
+    }
+}
+
+function getAllCalllogInfoStr()
+{
+    var str = "";
+    var activeSelectCallType = document.getElementById("callTypeFilter").value;
+
+    str += getCalllogTitleStr();
+    for (var i=0; i<gCLogArray.length; i++)
+    {
+        if (activeSelectCallType==0 || activeSelectCallType-1==gCLogArray[i][CLOG_ATTR.TYPE])
+        {
+            str += getCalllogDataStr(i);
+        }
+    }
+    return str;
+}
+
+function getCalllogTitleStr()
+{
+    var str = "";
+    
+    str += getTranslateContent("XSTR_HLP_CLOG", "Call logs") + "\n";
+
+    str += getTranslateContent("XSTR_LBL_GEN_IDX", "Index") + ",";
+    str += getTranslateContent("XSTR_LBL_TIME", "Time") + ",";
+    str += getTranslateContent("XSTR_LBL_CALL_TYPE", "Call Type") + ",";
+    str += getTranslateContent("XSTR_LBL_GEN_CID", "Caller ID") + ",";
+    str += getTranslateContent("XSTR_LBL_GEN_CNAME", "Contact Name") + ",";
+    str += getTranslateContent("XSTR_LBL_CLOG_DUR", "Duration") + ",";
+    str += getTranslateContent("XSTR_LBL_LINE", "On Line") + "\n";
+
+    return str;
+}
+
+function getCalllogDataStr(index)
+{
+    var str = "";
+
+    str += (index+1) + ",";
+    str += getLocalTime(gCLogArray[index][CLOG_ATTR.TIME]) + ",";
+    str += getCallType(gCLogArray[index][CLOG_ATTR.TYPE], gCLogArray[index][CLOG_ATTR.DUR]) + ",";
+    str += gCLogArray[index][CLOG_ATTR.NUM] + ",";
+    if (gCLogArray[index][CLOG_ATTR.NAME].length == 0) {
+    	str += gCLogArray[index][CLOG_ATTR.NUM] + ",";
+    }
+    else {
+    	str += removeMessyCode(gCLogArray[index][CLOG_ATTR.NAME]) + ",";
+    }
+    str += timeFormat(gCLogArray[index][CLOG_ATTR.DUR]) + ",";
+    str += gCLogArray[index][CLOG_ATTR.LINE] + "\n";
+
+    return str;
+}
+
+</script>
+</html>

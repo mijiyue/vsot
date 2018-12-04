@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script></head>
+<body>
+<div class="content">
+  <div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+  </div>
+  <div class="navbar">
+    <form name="form1" method="post" action="">
+      <div class="label_f"><span id="XSTR_LBL_IAX2">IAX2</span></div>
+      <div class="OptDiv">
+        <table class="tb">
+          <tr>
+            <td width="30%"><span id="XSTR_LBL_IAX_STATUS">Status</span>:</td>
+            <td><font color="#FF0000" id="iaxReg">
+			    <input type="hidden" id="IAX_RegStatusNum_R" value="$%IAX_RegStatusNum_R#$" />
+				<script type="text/javascript" language="javascript" >
+					var IAX_RegState_R = document.getElementById("IAX_RegStatusNum_R");
+					var RegStatus = IAX_RegState_R.value;
+					var tbl_td;
+					if(RegStatus == 0)
+					{
+						tbl_td = document.getElementById("iaxReg");
+						tbl_td.innerHTML =  getTranslateContent("XSTR_LBL_UNAPPLIED", "unapplied");
+					}
+					if(RegStatus < 0)
+					{
+						tbl_td = document.getElementById("iaxReg");
+
+						if(RegStatus == -60)
+								tbl_td.innerHTML =  getTranslateContent("XSTR_LBL_GEN_TIMEOUT", "Timeout");
+					}
+					if(RegStatus > 0)
+					{
+						tbl_td = document.getElementById("iaxReg");
+
+						if(RegStatus >= 100 && RegStatus < 200)
+								tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_TRYING", "trying");
+						if(RegStatus == 200)
+								tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_REGED", "registered");
+						else if(RegStatus >= 400)
+								tbl_td.innerHTML = getTranslateContent("XSTR_LBL_FAILED", "failed");
+					}
+				</script>
+              </font></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+            <td><input type="text" class="text" name="IAX_ServerAddr_R" value="$%IAX_ServerAddr_R#$" maxlength="38"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+            <td><input type="text" class="text" name="IAX_ServerPort_R" value="$%IAX_ServerPort_R#$" maxlength="7"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ACCOUNT">Account</span>:</td>
+            <td><input type="text" class="text" name="IAX_User_R" value="$%IAX_User_R#$" maxlength="38"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+            <td><input type="password" class="text" name="IAX_Passwd_R" value="$%IAX_Passwd_R#$" maxlength="38"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_NUMBER">Phone Number</span>:</td>
+            <td><input type="text" class="text" value="$%IAX_PhoneNum_R#$" name="IAX_PhoneNum_R" maxlength="20"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_LOCAL_PORT">Local Port</span>:</td>
+            <td><input type="text" class="text" value="$%IAX_LocalPort#$" name="IAX_LocalPort" maxlength="7"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_IAX_MAIL_NUM">Voice Mail Number</span>:</td>
+            <td><input type="text" class="text" name="IAX_VoiceMailNum_R" value="$%IAX_VoiceMailNum_R#$" maxlength="6"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_IAX_MAIL_TEXT">Voice Mail Text</span>:</td>
+            <td><input type="text" class="text" name="IAX_VoiceMailText_R" value="$%IAX_VoiceMailText_R#$" maxlength="6"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_IAX_ECHO_NUM">Echo Test Number</span>:</td>
+            <td><input type="text" class="text" name="IAX_EchotestNum_R" value="$%IAX_EchotestNum_R#$" maxlength="6"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_IAX_ECHO_TEXT">Echo Test Text</span>:</td>
+            <td><input type="text" class="text" name="IAX_EchotestText_R" value="$%IAX_EchotestText_R#$" maxlength="6"></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_REF_TIME">Refresh Time</span>:</td>
+            <td><input type="text" name="IAX_RefreshTime_R" class="shortinput" value="$%IAX_RefreshTime_R#$" maxlength="6">
+              <span id="XSTR_LBL_GEN_TSECOND">second(s)</span></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_REGIS_ON">Enable Registration</span>:</td>
+            <td><input type="checkbox" name="IAX_EnableIaxReg_RW" value="ON" $%IAX_EnableIaxReg_RW#$></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_G729_ON">Enable G.729AB</span>:</td>
+            <td><input type="checkbox" name="IAX_EnableG729_RW" value="ON" $%IAX_EnableG729_RW#$></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="center"><input type="hidden" name="ReturnPage" value="/iaxset.htm" />
+              <input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" onclick="formPswdEncryption(forms[0])"/>
+              <input type="hidden" name="CheckBoxManager" value="IAX_EnableIaxReg_RW,IAX_EnableG729_RW,IAX_EnableDefultProt_RW"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();
+</script>
+
+</html>

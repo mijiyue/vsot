@@ -1,0 +1,499 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="JavaScript">
+function f1()//webCaptureState≈–∂œ
+{
+	if($%SYS_WebCaptureState_RW#$ == "1")
+	{
+		document.form3.btn_6.disabled="";
+		document.form3.btn_1.disabled="disabled";
+	}
+	else
+	{
+		document.form3.btn_6.disabled="disabled";
+		document.form3.btn_1.disabled="";
+	}
+
+	if($%SYS_HciCaptureState_RW#$ == "1")
+	{
+		document.form4.hciBtn_Stop.disabled="";
+		document.form4.hciBtn_Start.disabled="disabled";
+	}
+	else
+	{
+		document.form4.hciBtn_Stop.disabled="disabled";
+		document.form4.hciBtn_Start.disabled="";
+	}
+
+	if($%SYS_ScreenRecordState_RW#$ == "1")
+	{
+		document.form6.Screen_Stop.disabled="";
+		document.form6.Screen_Start.disabled="disabled";
+	}
+	else
+	{
+		document.form6.Screen_Stop.disabled="disabled";
+		document.form6.Screen_Start.disabled="";
+	}
+}
+</script>
+</head>
+<body onload='f1();'>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_SYSLOG">Syslog</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_SYSLOG_ON">Enable Syslog</span>:</td>
+					<td width="60%"><input type="checkbox" name="SYS_EnableSyslog_RW" value="ON"$%SYS_EnableSyslog_RW#$></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+					<td width="60%"><input type="text" class="text" name="SYS_Addr_RW" value="$%SYS_Addr_RW#$" maxlength="15"></td>
+					<td><img src="help.png" id="fv.sysConf.log.SyslogServer" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+					<td><input type="text" name="SYS_Port_RW" class="text" value="$%SYS_Port_RW#$" maxlength="5"></td>
+					<td><img src="help.png" id="fv.sysConf.log.SyslogServerPort" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_LOGLVL_APP">Log Level</span>:</td>
+					<td>
+						<select name="Loglevel" class="text">
+							<option id="XSTR_LBL_GEN_DEBUG" value="1"$%Loglevel(1)#$>Debug</option>
+							<option id="XSTR_LBL_GEN_INFO" value="2"$%Loglevel(2)#$>Info</option>
+							<option id="XSTR_LBL_GEN_WARNING" value="3"$%Loglevel(3)#$>Warning</option>
+							<option id="XSTR_LBL_GEN_ERROR" value="4"$%Loglevel(4)#$>Error</option>
+						</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.log.Level" class="help-img" alt="help" /></td>
+				</tr>
+    			<tr>
+    				<td width="30%"><span id="XSTR_LBL_SYSLOG_EXPORT">Export Log</span>:</td>
+    				<td width="60%"><input  type="checkbox" name="SYS_EnableExportSyslog_RW" value="ON"$%SYS_EnableExportSyslog_RW#$></td>
+    			</tr>
+				<tr>
+					<td>	
+						<input type="hidden" name="ReturnPage" value="/tools.htm" />
+						<input type="hidden" value="SYS_EnableSyslog_RW,SYS_EnableExportSyslog_RW" name="CheckBoxManager" />
+					</td>
+					<td><input type="submit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" /></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		<form method="post" id="exportSyslog">
+		<div class="label"><span id="XSTR_LBL_SYSLOG_EXPORT">Export Log</span></div>
+		<div id="OptDiv" align="center">
+          <table class="tb">
+            <tr>
+              <td width="30%"></td>
+              <td width="60%"><input type="button" class="btninput_l lit_btninput width20rem" lang="XSTR_LBL_SYSLOG_EXPORT" value="&nbsp;Export Log&nbsp;" onclick="saveSysLog()" style="width:110px"/></td>
+              <td width="10%"></td>
+            </tr>
+          </table>
+        </div>
+		</form>
+		<form name="form3" method="get" action="cgi-bin/WebCapture">
+        <input type="hidden" value="" name="type" id="type">
+        <div class="label"><span id="XSTR_LBL_WEB_CAPRURE">Web Capture</span><img src="help.png" id="fv.sysConf.system.tool.WebCapture" class="help-img" alt="help" /></div>
+        <div id="OptDiv" align="center">
+          <table class="tb" align="center">
+            <tr>
+              <td width="30%"><input type="button" class="btninput" name="btn_1" lang="XSTR_LBL_START" value="Start" width="50px" onclick="capture_start()"></td>
+              <td  width="70%"><input type="button" class="btninput" name="btn_6" lang="XSTR_WEB_STOP" value="Stop" width="50px" onclick="capture_submit('Stop')" disabled="disabled"></td>
+            </tr>
+          </table>
+        </div>
+        </form>
+		<form name="form4" method="post" id="HciCapture" style="display:none;" displaytoken="product">
+        <input type="hidden" value="" name="type" id="type">
+        <div class="label"><span id="XSTR_LBL_HCI_CAPRURE">Bluetooth Capture</span><img src="help.png" id="fv.sysConf.system.tool.HciCapture" class="help-img" alt="help" /></div>
+        <div id="OptDiv" align="center">
+          <table class="tb" align="center">
+            <tr>
+              <td width="30%"><input type="button" class="btninput" name="hciBtn_Start" lang="XSTR_LBL_START" value="Start" width="50px" onclick="hciCapture_start()"></td>
+              <td  width="70%"><input type="button" class="btninput" name="hciBtn_Stop" lang="XSTR_WEB_STOP" value="Stop" width="50px" onclick="hciCapture_stop()" disabled="disabled"></td>
+            </tr>
+          </table>
+        </div>
+        </form>
+		<form method="post">	
+		<input type="hidden" id="Net_Screen_Show_R" value="$%Net_Screen_Show_R#$"/>
+		<div class="label" id="ScreenShotShow"><span id="XSTR_LBL_GEN_SCNSHOT">Screenshot</span></div>		
+		<div class="OptDiv" align="center" id="ScreenShotShow_sub">
+			<table class="tb" id="screenMode" style="display:none">
+    		<tr>
+    			<td width="30%"><span id="XSTR_LBL_HOTSPOT_MODE">Mode</span>:</td>
+    			<td width="70%">
+    				<select id="ScreenShotMode" name="ScreenShotMode" class="text" onchange="screenShotModeChange()">
+    					<option value="0">Screenshot</option>
+    					<option value="1">ScreenRecording</option>
+    				</select>
+    			</td>
+    		</tr>
+			</table>
+			<table class="tb" id="ScreenMode0">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_SCN_SHOT_MAIN">Main Screen</span>:</td>
+					<td width="70%"><input type="button" class="btninput" lang="XSTR_LBL_GEN_SAVE_BMP" value="Main Scn" onclick="saveBMP(1)"/></td>
+				</tr>
+				<tr id="ScreenShot_Sub" style="display:none;">
+					<td width="30%"><span id="XSTR_LBL_SCN_SHOT_SUB">Sub Screen</span>:</td>
+					<td width="70%"><input type="button" class="btninput" lang="XSTR_LBL_GEN_SAVE_BMP" value="Sub Scn" onclick="saveBMP(0)"/></td>
+				</tr>
+			</table>
+		</div>
+        </form>        
+		<form name="form6" method="post" id="ScreenRecord" style="display:none;">
+        <input type="hidden" value="" name="type" id="type">
+        <!--div class="label"><span id="">Screen Recording</span><img src="help.png" id="fv.sysConf.system.tool.screenRecord" class="help-img" alt="help" /></div-->
+        <div id="OptDiv" align="center">
+          <table class="tb" align="center" id="ScreenMode1" style="display:none;">
+            <tr>
+              <td width="30%"><input type="button" class="btninput" name="Screen_Start" lang="XSTR_LBL_START" value="Start" width="50px" onclick="screenRecord_start()"></td>
+              <td  width="70%"><input type="button" class="btninput" name="Screen_Stop" lang="XSTR_WEB_STOP" value="Stop" width="50px" onclick="screenRecord_stop()" disabled="disabled"></td>
+            </tr>
+          </table>
+        </div>
+        </form>        
+		<form method="post">		      
+		<input type="hidden" id="Net_Dog_Show_R" value="$%Net_Dog_Show_R#$"/>
+        <div class="label" id="WatchDog"><span id="XSTR_LBL_WATCH_DOG">Watch Dog</span></div>
+		<div class="OptDiv" align="center" id="WatchDog_sub">
+			<table class="tb">
+          		<tr>
+            		<td width="30%"><span id="XSTR_LBL_WATCH_DOG_ON">Enable Watch Dog</span>:</td>
+           			<td width="70%"><input type="checkbox" name="SYS_EnableWatchDog_RW" value="ON" $%SYS_EnableWatchDog_RW#$></td>
+          		</tr>
+        		<tr>
+					<td>	
+						<input type="hidden" name="ReturnPage" value="/tools.htm" />
+					</td>
+					<td><input type="submit" name="DefaultSubmit"  class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply">
+					    <INPUT TYPE="HIDDEN" NAME="CheckBoxManager" VALUE="SYS_EnableWatchDog_RW" ></td>
+				</tr>
+            </table>
+        </div>
+      </form>
+    
+	</div>
+	<div class="content_loading" id="content_loading" style="display:none;">
+		<p><img src="loading.gif"></p>
+		<a href="cgi-bin/WebCapture?type=Stop" onclick="releasePage()" style="color:#00f;">STOP</a>
+	</div>
+	<div style="display:none;">
+		<a id="savebmpmain" href="cgi-bin/scnShot?type=main"></a>
+		<a id="savebmpsub" href="cgi-bin/scnShot?type=sub"></a>
+		<a id="captureStart" href="cgi-bin/WebCapture?type=Start"></a>
+        <a id="saveSyslog" href="cgi-bin/syslog?type=syslog"></a>
+        <a id="hciStart" href="cgi-bin/WebHciCapture?type=Start"></a>
+        <a id="hciStop" href="cgi-bin/WebHciCapture?type=Stop"></a>
+        <a id="ScreenRecordStop" href="cgi-bin/ScreenRecord?type=Stop"></a>
+
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.tool">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript" defer="defer">
+getConfig();
+
+var isShowScreenRecord = config["isShowScreenRecord"];
+var screenCookie = new xCookie();
+var sMode = screenCookie.getCookie("SCREEN_MODE") ? screenCookie.getCookie("SCREEN_MODE") : 0;
+function screenShotModeChange()
+{
+    var mode = document.getElementById("ScreenShotMode").value;
+
+    screenCookie.setCookie("SCREEN_MODE", mode, 365);
+	location.href = location.href;
+
+	if (mode == 1)
+	{
+		document.getElementById("ScreenMode1").style.display="";
+		document.getElementById("ScreenMode0").style.display="none";
+    }
+    else
+    {
+		document.getElementById("ScreenMode1").style.display="none";
+		document.getElementById("ScreenMode0").style.display="";        
+    }
+}
+
+if (isShowScreenRecord == 1)
+{
+    document.getElementById("screenMode").style.display="";
+    document.getElementById("ScreenShot_Sub").style.display="none";
+    document.getElementById("ScreenRecord").style.display="";
+}
+else
+{    
+    document.getElementById("screenMode").style.display="none";
+    document.getElementById("ScreenShot_Sub").style.display="";
+    document.getElementById("ScreenRecord").style.display="none";
+}
+
+if (sMode == 1)
+{
+	document.getElementById("ScreenMode1").style.display="";
+	document.getElementById("ScreenMode0").style.display="none";
+    document.getElementById("ScreenShotMode").options[1].selected  = true;
+}
+else
+{
+    document.getElementById("ScreenMode1").style.display="none";
+    document.getElementById("ScreenMode0").style.display="";  
+    document.getElementById("ScreenShotMode").options[0].selected  = true;
+}
+
+function btn_submit(name){
+	document.form2.key.value=name;
+	
+	document.form2.submit();
+}
+function capture_start(){
+	//document.form3.key.value=name;
+	//document.form3.submit();
+	document.form3.btn_6.disabled="";
+	document.form3.btn_1.disabled="disabled";
+	
+	var hostUrl= window.location.href;
+	if(hostUrl.indexOf("https://") != -1)
+	{
+		web_type = "https://";
+	}
+	else
+	{
+		web_type = "http://";
+	}
+	var intPos = hostUrl.indexOf("//");
+	var strRight = hostUrl.substr(intPos + 2);
+	var arrTmp = strRight.split("/");
+	var destpage = web_type + arrTmp[0] +"/cgi-bin/WebCapture?type=Start";
+	window.open(destpage, "Export", "height=300, width=500, toolbar=no, menubar=no, scrollbars=no, resizable=no, location=no, status=no" );
+}
+
+function capture_submit(name){
+	document.form3.type.value=name;
+	location.reload();//?????F????stop???
+	document.form3.submit();
+	document.form3.btn_1.disabled="";
+	document.form3.btn_6.disabled="disabled";
+}
+
+function hciCapture_start(){
+	document.form4.hciBtn_Stop.disabled="";
+	document.form4.hciBtn_Start.disabled="disabled";
+
+    var hostUrl= window.location.href;
+	if(hostUrl.indexOf("https://") != -1)
+	{
+		web_type = "https://";
+	}
+	else
+	{
+		web_type = "http://";
+	}
+	var intPos = hostUrl.indexOf("//");
+	var strRight = hostUrl.substr(intPos + 2);
+	var arrTmp = strRight.split("/");
+	var destpage = web_type + arrTmp[0] +"/cgi-bin/WebHciCapture?type=Start";
+	window.open(destpage);
+}
+
+function hciCapture_stop(){
+	document.form4.hciBtn_Start.disabled="";
+	document.form4.hciBtn_Stop.disabled="disabled";
+	
+    if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("hciStop").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("hciStop").dispatchEvent(e), 10);     
+	}    
+}
+
+function screenRecord_start(){
+	document.form6.Screen_Stop.disabled="";
+	document.form6.Screen_Start.disabled="disabled";
+
+    var hostUrl= window.location.href;
+	if(hostUrl.indexOf("https://") != -1)
+	{
+		web_type = "https://";
+	}
+	else
+	{
+		web_type = "http://";
+	}
+	var intPos = hostUrl.indexOf("//");
+	var strRight = hostUrl.substr(intPos + 2);
+	var arrTmp = strRight.split("/");
+	var destpage = web_type + arrTmp[0] +"/cgi-bin/ScreenRecord?type=Start";
+	window.open(destpage);
+}
+
+function screenRecord_stop(){
+	document.form6.Screen_Start.disabled="";
+	document.form6.Screen_Stop.disabled="disabled";
+	
+    if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("ScreenRecordStop").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("ScreenRecordStop").dispatchEvent(e), 10);     
+	}    
+}
+
+var timer = null;
+var xmlHttp = null;
+var isShowIAX2="$%SYS_SUPPORT_IAX2_R#$";
+
+translate();
+displayContent();
+function coverPage() {
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("captureStart").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("captureStart").dispatchEvent(e), 10);     
+	}
+	top.window.frames["title_top"].unShow();
+	top.window.frames['menu'].unShow();
+	document.getElementById("content_loading").style.display = "";
+	keepOnline();
+}
+
+function keepOnline() {
+	window.clearTimeout(timer);
+	var ajax = new xAjax("GET", "key==nonce?now=" + new Date().getTime(), true, null);
+	ajax.send(null);
+	timer = window.setTimeout("keepOnline()", 200000);
+}
+
+function releasePage() {
+	top.window.frames["title_top"].show();
+	top.window.frames['menu'].show();
+	document.getElementById("content_loading").style.display = "none";
+	window.clearTimeout(timer);
+}
+
+function getImgBadFlag() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				if (xmlHttp.responseText.indexOf("NULL") == 0) {
+					var title = getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot");
+					createDialog(title, 1, null, 300, 130);
+				} else {
+					var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
+					createDialog(title, 7, null, 300, 130);
+				}
+				xmlHttp = null;
+			} else {
+				var title = getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot");
+				createDialog(title, 1, null, 300, 130);
+				xmlHttp = null;
+			}
+		}
+	}
+}
+
+function saveBMP(agv) {
+	var id;
+	if(agv) 
+		id = "savebmpmain";
+	else 
+		id = "savebmpsub";
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById(id).click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById(id).dispatchEvent(e), 10);     
+	}
+}
+
+function saveSysLog() { 
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("saveSyslog").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("saveSyslog").dispatchEvent(e), 10);     
+	}
+}
+
+function displayContent(){
+//	var capture = document.getElementById("Net_Capture_Show_R").value;
+	var screen = document.getElementById("Net_Screen_Show_R").value;
+	var dog = document.getElementById("Net_Dog_Show_R").value;
+/*	if(capture == 1){
+		document.getElementById("CaptureShow").style.display="none";
+		document.getElementById("CaptureShow_sub").style.display="none";
+	}else {
+		document.getElementById("CaptureShow").style.display="";
+		document.getElementById("CaptureShow_sub").style.display="";
+	}*/
+
+	if(screen == 0){
+		document.getElementById("ScreenShotShow").style.display="none";
+		document.getElementById("ScreenShotShow_sub").style.display="none";
+	}else {
+		document.getElementById("ScreenShotShow").style.display="";
+		document.getElementById("ScreenShotShow_sub").style.display="";
+	}
+	
+	if(dog == 0){
+		document.getElementById("WatchDog").style.display="none";
+		document.getElementById("WatchDog_sub").style.display="none";
+	}else {
+		document.getElementById("WatchDog").style.display="";
+		document.getElementById("WatchDog_sub").style.display="";
+	}
+	
+}
+function exportLogChange()
+{
+    var EnableExportLog =  "$%SYS_EnableExportSyslog_RW#$";
+
+    if (EnableExportLog == "CHECKED")
+    {
+        document.getElementById("exportSyslog").style.display="";
+    }else
+    {
+        document.getElementById("exportSyslog").style.display="none";
+    }
+}
+exportLogChange();
+
+getHelpTxt();
+</script>
+</html>

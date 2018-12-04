@@ -1,0 +1,452 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="codec.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<style>
+select#disable_codec option,select#enable_codec option{
+ 	border:1px dotted #eee;
+ 	color:#1F4251; 
+}
+
+</style>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+        <form name="mediaForm" method="post">
+        <div class="label_f" style="cursor:pointer" onclick="show(0)"><span id="XSTR_LBL_CODEC_SET">Codecs Settings</span> >><img src="help.png" id="fv.sysConf.phone.Media.CodesSetting" class="help-img" alt="help" /></div>
+		<div id="audio_codecs" style=" display:">
+			<div class="OptDiv" align="center">
+            <input type="hidden" name="DSP_CodecSets_RW" value="$%DSP_CodecSets_RW#$" >
+				<table class="tb fourColTable" border="0" align="center" style="width:100% !important;table-layout:auto;">
+					<tr class="height5rem">
+						<td width="25%" style="text-align:center; background-color:#E1E1E1;" class="bgWhite"><span id="XSTR_LBL_CODEC_DISABLED">Disabled Codecs</span></td>
+						<td width="25%"></td>
+						<td width="25%" style="text-align:center; background-color:#E1E1E1;" class="bgWhite"><span id="XSTR_LBL_CODEC_ENABLED">Enabled Codecs</span></td>
+						<td width="25%"></td>
+					</tr>
+					<tr class="height8rem">
+						<td><select id="disable_codec" name="disable_codec" multiple="multiple" style=" width:100%; background-color:#FFFFFF" size="7"></select></td>
+						<td>
+							<table border="0" class="center">
+								<tr><td><input style="width:30px" type="button" value="&#8594;" onclick="move_list_item(disable_codec,enable_codec)" class="width5rem"/></td></tr>
+								<tr><td><input style="width:30px" type="button" value="&#8592;" onclick="move_list_item(enable_codec,disable_codec)" class="width5rem"/></td></tr>
+							</table>
+						</td>
+						<td><select id="enable_codec" name="enable_codec" multiple="multiple" style=" width:100%; background-color:#FFFFFF" size="7"></select></td>
+						<td>
+							<table border="0" class="center">
+								<tr><td><input style="width:30px" type="button" value="&#8593;" onclick="raise_list_item(enable_codec, -1)" class="width5rem"/></td></tr>
+								<tr><td><input style="width:30px" type="button" value="&#8595;" onclick="raise_list_item(enable_codec, 1)" class="width5rem"/></td></tr>
+							</table>
+						</td>
+					</tr>
+				</table>
+			</div>
+		</div>
+        
+        <div class="label" id="videoCodecLabel" style="cursor:pointer; display:none;" onclick="show(1)"><span id="XSTR_LBL_VIDEO_CODE">Video Codecs</span> >></div>
+	    <div id="video_codecs" style="display:none">
+        	<div class="OptDiv" align="center">
+          		<table class="tb" cellspacing="0px">
+                <tr>
+                    <td width="25%"><span id="XSTR_LBL_VIDEO_CODE">Video Codecs</span>:</td>
+            		<td width="25%">
+                    	<!--select name="DSP_REPTVideoCodec1(1)" size="1" class="btninput">
+                			<option value="50" $%DSP_REPTVideoCodec1(1,50)#$selected>H.263</option>
+                			<option value="51" $%DSP_REPTVideoCodec1(1,51)#$>H.264</option>
+               				<option value="-1" $%DSP_REPTVideoCodec1(1,-1)#$ id="XSTR_LBL_GEN_NONE">None</option>
+              			</select-->
+              			<select name="DSP_REPTVideoCodec" class="btninput">
+							<!$%DSP_REPTVideoCodec1EntryInit#$> 
+               				<!$%REPEAT(BEGIN, 1, DSP_REPTVideoCodec1Len)#$ >
+          	   		 		<option value="$%DSP_REPTVideoCodec#$" $%VideoCodec1_Select_R#$>$%DSP_REPTVideoCodec1Protocol_R#$</option>
+          	   		 		<!$%DSP_REPTVideoCodec1IndexPlusPlus#$> 
+          	   		 		<!$%REPEAT(END)#$>
+                		</select>
+                    </td>
+				</tr>
+				</table>	
+			</div>		
+		</div>
+        <div class="label" style="cursor:pointer" onclick="show(2)"><span id="XSTR_LBL_GEN_MEDIA">Media Settings</span> >></div>
+		<div id="audio_settings" style=" display:none">
+		    <div class="OptDiv" align="center">
+                <table class="tb">
+				<tr id="handsetVolume" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_HS_VOLUME">Handset Volume</span>:</td>
+					<td><input type="text" name="DSP_OutputVolume_RW" class="shortinput" value="$%DSP_OutputVolume_RW#$" maxlength="1">(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HandsetVol" class="help-img" alt="help" />
+					</td>
+					<td><span id="XSTR_LBL_RING_TYPE_DEF">Default Ring Type</span>:</td>
+					<td><select name="LBL_DEF_RingType_RW" id="LBL_DEF_RingType_RW">
+							<!$%LBL_DefRingTypeEntryInit#$> 
+               				<!$%REPEAT(BEGIN, 1, DefRingTypeLen_R)#$ >
+          	   		 		<option $%DefRingType_Select_R#$>$%LBL_DefRingTypeProtocol_R#$</option>
+          	   		 		<!$%DefRingTypeIndexPlusPlus#$> 
+          	   		 		<!$%REPEAT(END)#$>
+                		</select>
+						<img src="help.png" id="fv.sysConf.phone.volume.RingType" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr id="SpeakerphoneVolume" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_HF_VOLUME">Speakerphone Volume</span>:</td>
+					<td><input type="text" name="DSP_HandfreeVolume_RW" class="shortinput" value="$%DSP_HandfreeVolume_RW#$" maxlength="1">(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.SpeakerphoneVolume" class="help-img" alt="help" />
+					</td>
+					<td><span id="XSTR_LBL_HSRING_VOLUME">Headset Ring Volume</span>:</td>
+					<td><input type="text" name="DSP_HeadsetRingVolume_RW" class="shortinput" value="$%DSP_HeadsetRingVolume_RW#$" maxlength="1">(0~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HeadsetRingVol" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr id="HeadsetVolume" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_HP_VOLUME">Headset Volume</span>:</td>
+					<td><input type="text" name="DSP_HeadsetVolume_RW" class="shortinput" value="$%DSP_HeadsetVolume_RW#$" maxlength="1">(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HeadsetVol" class="help-img" alt="help" />
+					</td>
+					<td><span id="XSTR_LBL_DSPRING_VOLUME">Speakerphone Ring Volume</span>:</td>
+					<td><input type="text" name="DSP_RingVolume_RW" class="shortinput" value="$%DSP_RingVolume_RW#$" maxlength="1">(0~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.SpeakerphoneRingVol" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<!--tr>
+					<td><span id="XSTR_LBL_HS_VOL_BIAS">Headset Volume Offset</span>:</td>
+					<td>
+						<select id="DSP_HS_VOL_OFFSET_RW" name="DSP_HS_VOL_OFFSET_RW"  class="shortinput">
+							<option value="1">  -12</option>
+							<option value="2">  -9</option>
+							<option value="3">  -6</option>
+							<option value="4">  -3</option>
+							<option value="5">  0</option>
+							<option value="6">  3</option>
+							<option value="7">  6</option>
+							<option value="8">  9</option>
+						</select>
+						(dB)
+					</td>
+					<td><span id="XSTR_LBL_HS_MIC_GAIN">Headset Mic Offset</span>:</td>
+					<td>
+						<select id="DSP_HS_MIC_GAIN_RW" name="DSP_HS_MIC_GAIN_RW"  class="shortinput">
+							<option value="1">  -12</option>
+							<option value="2">  -9</option>
+							<option value="3">  -6</option>
+							<option value="4">  -3</option>
+							<option value="5">  0</option>
+							<option value="6">  3</option>
+							<option value="7">  6</option>
+							<option value="8">  9</option>
+						</select>
+						(dB)
+					</td>
+				</tr-->
+				<tr id="G_723_1_BitRate" style="display:none;" displaytoken="product">
+					<td><span id="XSTR_LBL_G723_RATE">G.723.1 Bit Rate</span>:</td>
+					<td>
+						<select name="DSP_G723BitRate_RW" class="shortinput">
+							<option value="0"$%DSP_G723BitRate_RW(0)#$>5.3kb/s</option>
+							<option value="1"$%DSP_G723BitRate_RW(1)#$>6.3kb/s</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.mm.G723BitRate" class="help-img" alt="help" />
+					</td>
+                	<td><span id="XSTR_LBL_AMR_TYPE">AMR Payload Type</span>:</td>
+                    <td><input type="text" name="DSP_amrPayloadType" class="shortinput" value="$%DSP_amrPayloadType#$" maxlength="3">(96~127)
+						<img src="help.png" id="fv.sysConf.mm.AMRPayloadType" class="help-img" alt="help" />
+					</td>
+				</tr>			
+				<tr>
+					<td><span id="XSTR_LBL_DTMF_PLTYPE">DTMF Payload Type</span>:</td>
+					<td><input type="text" name="dtmfpayloadtype" class="shortinput" value="$%dtmfpayloadtype#$" maxlength="3">(96~127)
+						<img src="help.png" id="fv.sysConf.mm.DtmfPayloadType" class="help-img" alt="help" />
+					</td>
+                    <td id="headsetMicGain" style="display:none"><span id="XSTR_LBL_HS_MIC">Headset Mic Gain</span>:</td>
+                    <td id="headsetMicGainInput" style="display:none"><input type="text" name="DSP_HeadsetMicGain_RW" class="shortinput" value="$%DSP_HeadsetMicGain_RW#$" maxlength="1" />(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HeadsetMicVol" class="help-img" alt="help" />
+					</td>
+           		</tr>
+                <tr id="opusShowControl" style="display:none">
+                    <td><span id="XSTR_LBL_OPUS_PLTYPE">OPUS Payload Type</span>:</td>
+					<td><input type="text" name="opuspayloadtype" class="shortinput" value="$%opuspayloadtype#$" maxlength="3">(96~127)
+						<img src="help.png" id="fv.sysConf.mm.OpusPayloadType" class="help-img" alt="help" />
+					</td>
+					<td><span id="XSTR_LBL_OPUS_SAMPLE_RATE">OPUS Sample Rate</span></td>
+                    <td>
+                        <select name="DSP_OpusSampleRate_RW" class="shortinput">
+							<option value="0" $%DSP_OpusSampleRate_RW(0)#$ >OPUS-NB(8KHz)</option>
+							<option value="1" $%DSP_OpusSampleRate_RW(1)#$ >OPUS-WB(16KHz)</option>
+						</select>
+                    </td>
+                 </tr>
+           		<tr id="IlbcPayloadType" style="display:none;" displaytoken="product">
+                    <td><span id="XSTR_LBL_ILBC_TYPE">ILBC Payload Type</span>:</td>
+                    <td><input type="text" name="DSP_ilbcPayloadType" class="shortinput" value="$%DSP_ilbcPayloadType#$" maxlength="3">(96~127)
+						<img src="help.png" id="fv.sysConf.mm.ILBCPayloadType" class="help-img" alt="help" />
+					</td>
+                    <td><span id="XSTR_LBL_ILBC_LEN">ILBC Payload Length</span></td>
+                    <td>
+                    	<select name="DSP_ILBCPayloadLength_RW" class="shortinput">
+							<option value="20" $%DSP_ILBCPayloadLength_RW(20)#$ >20<span id="XSTR_LBL_GEN_MS">ms</span></option>
+							<option value="30" $%DSP_ILBCPayloadLength_RW(30)#$ >30<span id="XSTR_LBL_GEN_MS">ms</span></option>
+						</select>
+						<img src="help.png" id="fv.sysConf.mm.ILBCPayloadLen" class="help-img" alt="help" />
+                    </td>
+                </tr>
+                <tr>
+					<td><span id="XSTR_LBL_VAD_ON">Enable VAD</span>:</td>
+					<td><input type="checkbox" name="DSP_EnableVAD_RW" value="ON"$%DSP_EnableVAD_RW#$>
+						<img src="help.png" id="fv.sysConf.mm.VAD" class="help-img" alt="help" />
+					</td>
+                    <td><span id="XSTR_LBL_MWITONE_ON">Enable MWI Tone</span>:</td>
+					<td><input type="checkbox" name="DSP_EnableMwiTone_RW" value="ON"$%DSP_EnableMwiTone_RW#$>
+						<img src="help.png" id="fv.sysConf.phone.EnableMWITone" class="help-img" alt="help" />
+					</td>
+				</tr>
+                <tr>
+                    <td><span id="XSTR_LBL_ONHOOK_TIME">Onhook Time</span>:</td>
+					<td><input type="text" name="DSP_HanddownTime_RW" class="shortinput" value="$%DSP_HanddownTime_RW#$" maxlength="4">(100~1000)<span id="XSTR_LBL_GEN_MS">millisecond</span>
+						<img src="help.png" id="fv.sysConf.call.port.1.AutoOnhookTime" class="help-img" alt="help" />
+					</td>
+					<td></td>
+					<td></td>
+                </tr>
+                <tr>
+                    <td id="dspEhsType" style="display:none;" displaytoken="product"><span id="XSTR_LBL_EHS_TYPE">EHS Type</span>:</td>
+					<td id="dspEhsType" style="display:none;" displaytoken="product">
+						<select name="DSP_EHS_Type_RW" class="shortinput">
+							<option id="DSP_EHS_Type_DISABLE_RW" value="0"$%DSP_EHS_Type_RW(0)#$>Disabled</option>
+							<option id="XSTR_LBL_ENABLE" value="1"$%DSP_EHS_Type_RW(1)#$>Enable</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.call.port.1.EHSType" class="help-img" alt="help" />
+					</td>
+				</tr>
+			<!--/table>
+		</div>
+        </div>
+        <div class="label" id="videoSettingsLabel" style="cursor:pointer; display:none;" onclick="show(3)"><span id="XSTR_LBL_VIDEO_SET">Video Settings</span> >></div>
+		<div id="video_settings" style=" display:none">
+		<div class="OptDiv" align="center">
+        	<table class="tb"-->
+          		<tr id="videoSettingsLabel" style="display:none;">
+            		<td><span id="XSTR_LBL_VIDEO_BIT">Video Bit Rate</span>:</td>
+            		<td>
+                    	<select name="DSP_videoBitRate" class="btninput">
+                            <option value="64000"$%DSP_videoBitRate(64000)#$>64kbps</option>
+                            <option value="192000"$%DSP_videoBitRate(192000)#$>192kbps</option>
+                            <option value="256000"$%DSP_videoBitRate(256000)#$>256kbps</option>
+                            <option value="384000"$%DSP_videoBitRate(384000)#$>384kbps</option>
+                            <option value="512000"$%DSP_videoBitRate(512000)#$>512kbps</option>
+                            <option value="768000"$%DSP_videoBitRate(768000)#$>768kbps</option>
+                            <option value="1000000"$%DSP_videoBitRate(1000000)#$>1Mbps</option>
+                            <option value="1600000"$%DSP_videoBitRate(1600000)#$>1.6Mbps</option>
+                            <option value="2000000"$%DSP_videoBitRate(2000000)#$>2Mbps</option>
+                            <option value="3000000"$%DSP_videoBitRate(3000000)#$>3Mbps</option> 
+                            <option value="4000000"$%DSP_videoBitRate(4000000)#$>4Mbps</option>
+              			</select>
+						<img src="help.png" id="" class="help-img" alt="help" />
+                    </td>
+            		<td><span id="XSTR_LBL_VIDEO_FRAME">Video Frame Rate</span>:</td>
+            		<td>
+                    	<select name="DSP_videoFrameRate" class="btninput">
+                            <option value="5"$%DSP_videoFrameRate(5)#$>5fps</option>
+                            <option value="10"$%DSP_videoFrameRate(10)#$>10fps</option>
+                            <option value="15"$%DSP_videoFrameRate(15)#$>15fps</option>
+                            <option value="20"$%DSP_videoFrameRate(20)#$>20fps</option>
+                            <option value="25"$%DSP_videoFrameRate(25)#$>25fps</option>
+                            <option value="30"$%DSP_videoFrameRate(30)#$>30fps</option>
+              			</select>
+						<img src="help.png" id="" class="help-img" alt="help" />
+                    </td>
+         	 	</tr>
+         		<tr id="videoSettingsLabel_1" style="display:none;">
+            		<td><span id="XSTR_LBL_VIDEO_RES">Video Resolution</span>:</td>
+            		<td>
+                    	<select name="DSP_videoResolution" class="btninput">
+                            <!$%Video_Resolution_Init#$> 
+                            <!$%REPEAT(BEGIN, 1, Video_ResolutionLen_R)#$>
+                            <option value="$%DSP_videoResolution#$" $%Video_Resolution_Select_R#$>$%Video_ResolutionProtocol_R#$</option>
+                            <!$%Video_ResolutionIndexPlusPlus#$> 
+                            <!$%REPEAT(END)#$>
+              			</select>
+						<img src="help.png" id="" class="help-img" alt="help" />
+            		</td>
+                    <td><span id="XSTR_LBL_H_264_TYPE">H.264 Payload Type</span>:</td>
+            		<td><input type="text" name="DSP_h264PayloadType" value="$%DSP_h264PayloadType#$" class="shortinput" maxlength="3" size="8" />(96~127)
+						<img src="help.png" id="" class="help-img" alt="help" />
+					</td>
+             		
+          		</tr>
+                <tr id="videoSettingsLabel_2" style="display:none;">
+            		<td><span id="XSTR_LBL_DIS_MOS">Display Mosaic Frames</span>:</td>
+            		<td><input type="checkbox" name="DSP_EnableDisplayMosaicFrames_RW" value="ON"$%DSP_EnableDisplayMosaicFrames_RW#$>
+						<img src="help.png" id="" class="help-img" alt="help" />
+					</td>
+                    <td></td>
+                    <td></td>
+		  		</tr>
+        	</table>
+      </div>
+      </div>
+      
+		<div class="label" style="cursor:pointer" onclick="show(3)"><span id="XSTR_LBL_RTCP_SET">RTP Control Protocol(RTCP) Settings</span> >></div>
+		<div id="rtp_settings" style=" display:none">
+		<div class="OptDiv" align="center">
+      	<table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_CNAME_USER">CNAME user</span>:</td>
+            <td><input type="text" class="text" value="$%DSP_RtcpCnameUser_RW#$" name="DSP_RtcpCnameUser_RW" width="39" maxlength="39">
+				<img src="help.png" id="fv.sysConf.mm.RTCPCNAMEUser" class="help-img" alt="help" />
+			</td>
+			<td width="25%"><span id="XSTR_LBL_CNAME_HOST">CNAME host</span>:<img src="warning.png" id="note"  onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event,div_Tip,cNameNote);"/></td>
+            <td><input type="text" class="text" value="$%DSP_RtcpCnameHost_RW#$" name="DSP_RtcpCnameHost_RW" width="39" maxlength="39">
+			<img src="help.png" id="fv.sysConf.mm.RTCPCNAMEHost" class="help-img" alt="help" />
+			</td>
+          </tr>
+        </table>
+      </div>
+	  </div>
+
+        <div class="label" style="cursor:pointer" onclick="show(5)"><span id="XSTR_LBL_RTP_SET">RTP Settings</span> >></div>
+		<div id="rtp_control" style=" display:none">
+		<div class="OptDiv" align="center">
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_RTP_ALIVE_ON">RTP Keep Alive</span>:</td>
+            <td width="25%"><input type="checkbox" name="RTP_KEEP_ALIVE_RW" value="ON"$%RTP_KEEP_ALIVE_RW#$></td>
+            <td width="25%"></td>
+            <td width="25%"></td>
+          </tr>
+        </table>
+      </div>
+	  </div>
+
+	    <div class="label" style="cursor:pointer" onclick="show(4)"><span id="XSTR_LBL_DISTINCT_RING_SETTINGS">Alert Info Ring Settings</span> >></div>
+		<div id="alert_settings" style=" display:none">
+		<div class="OptDiv" align="center">
+			<table class="tb threeColTable">
+				<tr>
+					<th width="25%" class="center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+					<th width="50%" class="center"><span id="XSTR_LBL_GEN_VALUE">Text</span></th>
+					<th width="25%" class="center"><span id="XSTR_LBL_RING_TYPE">Ring Type</span></th>
+				</tr>
+				<!$%Dsp_AlertInfoIndexInit#$> 
+				<!$%REPEAT(BEGIN, 1, 10)#$>
+				<tr>
+					<td style="text-align:center;"><span id="XSTR_LBL_ALERT_INFO">Alert Info</span>&nbsp;$%Dsp_AlertInfoIndex_R#$</td>
+					<td style="text-align:center"><input type="text" name="Dsp_AlertInfo_Text_RW($%Dsp_AlertInfoIndex_R#$)" style="width:95%" maxlength="63" value="$%Dsp_AlertInfo_Text_RW#$" onkeydown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
+					<td style="text-align:center">
+						<select name="Dsp_AlertInfo_RingType_RW($%Dsp_AlertInfoIndex_R#$)" style="width:85%"  class="btninput_l">
+							<!$%AlertInfoRingTypeEntryInit#$> 
+             		   	 	<!$%REPEAT(BEGIN, 1, AlertInfoRingTypeLen_R)#$ >
+          	    			<option $%AlertInfoRingType_Select_R#$>$%AlertInfoRingTypeProtocol_R#$</option>
+          	    			<!$%AlertInfoRingTypeIndexPlusPlus#$> 
+          	    			<!$%REPEAT(END)#$>
+                		</select>
+					</td>
+				</tr>
+				<!$%Dsp_AlertInfoIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+			</table>
+		</div>
+        </div>
+        
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="40%"><input type="hidden" name="ReturnPage" value="/media.htm" /></td>
+					<td width="60%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="saveCodec(codec_obj.enable_codec,codec_obj.DSP_CodecSets_RW)"/>
+                    <input type="hidden" name="CheckBoxManager" value="DSP_EnableVAD_RW,DSP_EnableMwiTone_RW,DSP_EnableDisplayMosaicFrames_RW,RTP_KEEP_ALIVE_RW,DSP_EnableGroupListenig_RW"></td>
+				</tr>
+			</table>
+        
+        </div>      
+        </form>
+	</div>
+    
+
+        
+        
+	<div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip">
+		<span id="XSTR_MSG_WARN_VOL_OFST">Note: Default offset is 0dB, increase this value will cause more half duplex in Handsfree Mode</span>
+		<br/>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.media">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript" defer="defer">
+var cNameNote = getTranslateContent("XSTR_LBL_NOTE_CNAME", 'Note:Optional, local IP address is set as the default!');
+getConfig();
+getHelpTxt();
+var isVideo = config["videoSettingsLabel"];
+var isHeadset = "$%DSP_SupportedHeadset_R#$";
+var isOpusShow = "$%DSP_SupportedOpus_R#$";
+translate();
+setDisplay();
+
+function setDisplay() {
+	//isVideo values is 1 or 0
+	if(isVideo==1){
+		document.getElementById("videoCodecLabel").style.display="";
+		document.getElementById("videoSettingsLabel").style.display="";
+		document.getElementById("videoSettingsLabel_1").style.display="";
+		document.getElementById("videoSettingsLabel_2").style.display="";
+	} else {
+		document.getElementById("videoCodecLabel").style.display="none";
+		document.getElementById("videoSettingsLabel").style.display="none";
+		document.getElementById("videoSettingsLabel_1").style.display="none";
+		document.getElementById("videoSettingsLabel_2").style.display="none";
+	}
+
+    if(isHeadset==1){
+        document.getElementById("headsetMicGain").style.display="";
+        document.getElementById("headsetMicGainInput").style.display="";
+    } else {
+        document.getElementById("headsetMicGain").style.display="none";
+        document.getElementById("headsetMicGainInput").style.display="none";
+    }
+
+    if(isOpusShow==1){
+        document.getElementById("opusShowControl").style.display="";
+    } else {
+        document.getElementById("opusShowControl").style.display="none";
+    }
+
+}
+
+function show(lable) {
+	var show_div = new Array("audio_codecs", "video_codecs", "audio_settings","rtp_settings","alert_settings", "rtp_control");
+	for(var i=0; i<show_div.length; i++) {
+		document.getElementById(show_div[i]).style.display = "none";
+		if(i == lable) document.getElementById(show_div[i]).style.display = "";
+	}
+}
+
+var codec_obj = document.mediaForm;
+var allcodec = "$%DSP_AllCodecSets_R#$";;
+var encodec = codec_obj.DSP_CodecSets_RW.value;
+
+initCodec(codec_obj.disable_codec,codec_obj.enable_codec,allcodec,encodec);
+
+//document.getElementById("DSP_HS_VOL_OFFSET_RW").options[parseInt("$%DSP_HS_VOL_OFFSET_RW#$")-1].selected = true;
+//document.getElementById("DSP_HS_MIC_GAIN_RW").options[parseInt("$%DSP_HS_MIC_GAIN_RW#$")-1].selected = true;
+
+</script>
+</html>

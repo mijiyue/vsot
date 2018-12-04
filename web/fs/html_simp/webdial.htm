@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>VoIP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+    <link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+    <script language="javascript" type="text/javascript" src="comm.js"></script>
+    <script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+    <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+    <script language="javascript" type="text/javascript" src="dialog.js"></script>
+    <script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content heightMin">
+    <div class="nav" id="nav">
+        <ul>
+            <li><a href="contacts.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></a></li>
+            <li><a href="cloudPBook.htm" onClick="changeICON()"><span id="XSTR_LBL_CPB">Cloud Phonebook</span></a></li>
+            <li><a href="blacklist.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_BLACKLIST">Blacklist</span></a></li>
+            <li id="webdial"><a href="webdial.htm"  onClick="changeICON()"><span id="XSTR_WEB_DIAL">Web Dial</span></a></li>
+            <li><a href="pBookAdv.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+        </ul>
+    </div>
+    <div class="navbar">
+        <form name="form1" method="post" action="">
+            <div class="label_f"><span id="XSTR_LBL_WEB_DIAL_SET">Web Dial Settings</span></div>
+            <div style="padding:20px;">
+                <input type="button" lang="XSTR_LBL_GEN_DIAL" value="Dial" style="width:100px; margin-right:20px;" onclick="dialCall()" class=" width12rem lit_btninput">
+                <input type="button" lang="XSTR_LBL_GEN_ANSWER" value="Answer" style="width:100px; margin-right:20px;" onclick="answerCall()" class="width12rem lit_btninput">
+                <input type="button" lang="XSTR_HLP_CALL_HANG_UP" value="Hang Up" style="width:100px;" onclick="handupCall()" class="width12rem lit_btninput">
+            </div>
+        </form>
+    </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.webdial">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+function dialCall() {
+    var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
+    var callInfo = { "callNum"  : null, "callLine" : 0 };
+    top.window.frames["main"].createDialog(title, 0, callInfo, 250, 300);
+}
+
+function answerCall() {
+    var ajax = new xAjax("POST", "answer", true, consoleCon);
+    var content = "AnswerSubmit=submit";
+    ajax.send(content);
+}
+
+function handupCall() {
+    var ajax = new xAjax("POST", "handup", true, consoleCon);
+    var content = "HangupSubmit=submit";
+    ajax.send(content);
+}
+
+function consoleCon(){
+    console.log("done");
+}
+
+translate();
+getHelpTxt();
+</script>
+</html>

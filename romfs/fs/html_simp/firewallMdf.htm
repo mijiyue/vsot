@@ -1,0 +1,75 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="navbar">
+      <div class="label_f"><span id="XSTR_FIRE_WALL_TITLE1">Firewall Settings</span></div>
+      <div class="OptDiv" align="center">	
+      	<form name="form1" method="post" action="">	
+		<table class="tb">  
+		<tr>
+        	<td width="15%"><span id="XSTR_FIRE_WALL_NUMBER">Number</span>:</td>
+            <td width="25%">$%Firewall_CurrNumber_W#$</td>	
+            <td><span id="XSTR_FIRE_WALL_LINE">Line</span>:</td>
+			<td><input type="hidden" id="Hide_Firewall_Line_R" value="$%Hide_Firewall_Line_R#$" />
+			<select name="Firewall_CurrLine_W" size="1">
+			    <!$%FirewallLineEntryInit#$> 
+				<!$%REPEAT(BEGIN, 1, FirewallLineEntryLen_R)#$ >
+					<option value="$%CSE_FirewallLineIndex_R#$" $%FirewallLine_Select_R#$>$%CSE_FirewallLineProtocol_R#$</option>
+				<!$%FirewallLineIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+            </select></td>		
+		</tr>
+		<tr>
+            <td width="15%"><span id="XSTR_FIRE_WALL_TYPE">Type</span>:</td>
+			<td width="25%"><select id="Firewall_CurrType_W" name="Firewall_CurrType_W" size="1" onchange="changeAll()">
+			    <option id="XSTR_FIRE_WALL_TYPE_V1" value="0" $%Firewall_CurrType_W(0)#$>Restricted Incoming Calls</option>
+				<option id="XSTR_FIRE_WALL_TYPE_V2" value="1" $%Firewall_CurrType_W(1)#$>Allowed Incoming Calls</option>
+				<option id="XSTR_FIRE_WALL_TYPE_V3" value="2" $%Firewall_CurrType_W(2)#$>Restricted Outgoing Calls</option>
+              </select></td>
+            <td width="15%"><span id="XSTR_FIRE_WALL_ALINC_TYPE">Allow Incoming Type</span>:</td>
+			<td width="25%"><select id="Firewall_AlInc_CurrType_W" name="Firewall_AlInc_CurrType_W" size="1" class="width40">
+			    <option id="XSTR_FIRE_WALL_ALINC_TYPE_V1" value="0" $%Firewall_AlInc_CurrType_W(0)#$>All</option>
+				<option id="XSTR_FIRE_WALL_ALINC_TYPE_V2" value="1" $%Firewall_AlInc_CurrType_W(1)#$>DND</option>
+				<option id="XSTR_FIRE_WALL_ALINC_TYPE_V3" value="2" $%Firewall_AlInc_CurrType_W(2)#$>FWD</option>
+              </select></td>
+        </tr>	
+		<tr>
+            <td colspan="4" class="center">
+			<input type="submit" class="btninput" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY">
+			<input type="hidden" name="ReturnPage" value="/callFirewall.htm"></td>
+		</tr>
+		</table>
+       </form>		
+      </div>
+</body>
+<script language="javascript" type="text/javascript">
+	translate();
+function changeAll()
+{
+    var cTypeE = document.getElementById("Firewall_CurrType_W");
+    var ALIncType = document.getElementById("Firewall_AlInc_CurrType_W");
+
+    var cTypeV = cTypeE.value;
+
+    if(cTypeV == "0" || cTypeV == "2")
+    {
+        ALIncType.disabled = "disabled";
+        ALIncType.style.backgroundColor= "#F5F4EA";
+    }else{
+        ALIncType.disabled = "";
+        ALIncType.style.backgroundColor= "";
+	}
+}
+changeAll();
+</script>
+</html>
