@@ -1,6 +1,7 @@
 lib_LIBRARIES = libvsot_imcore.a
-libvsot_imcore_a_SOURCES = src/imConfig.c \
+libvsot_imcore_a_SOURCES = src/imApp.c \
                            src/imCall.c \
+                           src/imCmd.c \
                            src/imCore.c
 
 
