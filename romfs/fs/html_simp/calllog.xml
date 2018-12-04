@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<calllog>
+$%FreeAllCallLog#$
+$%REPEAT(BEGIN,1,CLOG_CallLogNum)#$
+<record>
+<id>$%AllCallLogId#$</id>
+<time>$%AllCallLogTime#$</time>
+<type>$%AllCallLogType#$</type>
+<num>$%AllCallLogNum#$</num>
+<name>$%AllCallLogName#$</name>
+<dur>$%AllCallLogDur#$</dur>
+<line>$%AllCallLogLine#$</line>
+</record>
+$%REPEAT(END)#$
+</calllog> 

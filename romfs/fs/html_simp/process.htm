@@ -1,0 +1,146 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+</head>
+
+<body onload="unShowFrame()" onunload="ShowFrame()">
+<div class="content">
+	<div class="content_loading">
+		<img src="loading.gif" >
+		<!--p id="rebootState" style="color:blue;"><span id="XSTR_LBL_ALERT_REBOOTING">Phone in rebooting</span>...</p-->
+		<p id="rebootState" style="color:blue;"><span id="XSTR_MSG_PROCESSING">Processing</span>...</p>
+        <a href="/" id="homeLink" target="_parent"></a>
+        <a href="$%referPage#$" id="links"></a>
+	</div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript" defer="defer">
+var page = "$%referPage#$";
+
+var rebootState = document.getElementById("rebootState");
+var counter = 0;
+var timer = null;
+var isReboot = "$%SYS_ISREBOOT_R#$";
+var isUpgrade = "$%SYS_ISUPGRADE_R#$";
+
+if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
+{
+    if(isReboot == 1)
+	{
+	    timer = window.setTimeout("rebootStateListener()", 3500);
+    }
+    else if(isUpgrade == 1)
+	{
+        rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
+	    timer = window.setTimeout("upgradeListener()", 1000);
+    }
+	else
+    {
+	    rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
+	    window.setTimeout("document.getElementById('links').click()", 1000);
+    }
+}else
+{
+    rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
+    window.setTimeout("document.getElementById('links').click()", 1000);
+} 
+
+function rebootStateListener() {
+	window.clearTimeout(timer);
+	counter++;
+	if (counter <= 10) {
+		rebootState.innerHTML = "<span id='XSTR_LBL_ALERT_REBOOTING'>Phone in rebooting</span>..." + (counter*10) + "%";
+		if (10 == counter) {
+			rebootState.innerHTML = "<span id='XSTR_MSG_REBOOT_END'>Reboot Finish!</span>";
+			if (/msie/i.test(navigator.userAgent)) { 
+				document.getElementById("homeLink").click(); 
+			} else {  
+			   var e = document.createEvent('MouseEvent');     
+			   e.initEvent('click', false, false);     
+			   setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
+			}
+		} else {
+			window.setTimeout("rebootStateListener()", 3500);
+		}
+	}
+	translate();
+}
+
+
+var progress = 0;
+var mtResult = 2;
+var progressArray = null;
+var xmlHttp;
+function updataProgress()
+{
+    var progressAJax = new xAjax("GET", "progress.xml?now=" + new Date().getTime(), true, getProgressXML);
+    progressAJax.send(null);
+    xmlHttp = progressAJax.xmlHttp;
+}
+
+function getProgressXML() 
+{
+	if (xmlHttp != null){
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				progressArray = setXML2Array(loadXML(xmlHttp.responseText), "pro", new Array("value", "result"));
+			} else if (0 != xmlHttp.status && xmlHttp != null){
+				confirm(xmlHttp.readyState + "/" + xmlHttp.status + ": Failed, please refresh this page to try again!");
+			}
+		}
+	}
+	if (progressArray)
+	{
+        progress = progressArray[0][0];
+        mtResult = progressArray[0][1];
+	}
+}
+
+function upgradeListener() {	
+    updataProgress();
+    window.clearTimeout(timer);
+
+    if (progress <= 100) 
+    {
+        if (100 == progress) 
+        {
+            rebootState.innerHTML = "<span id=''>Finish!</span>";
+            if (/msie/i.test(navigator.userAgent)) { 
+            	document.getElementById("homeLink").click(); 
+            } else {  
+               var e = document.createEvent('MouseEvent');     
+               e.initEvent('click', false, false);     
+               setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
+            }
+        }
+        else if (0 > progress)
+        {
+            if (mtResult <= 0 || mtResult == 2)
+            {
+                rebootState.innerHTML = "<span id=''>Upgarde Failed!</span>";
+                window.setTimeout("document.getElementById('links').click()", 1500);
+            }
+            else
+            {
+                rebootState.innerHTML = "<span id=''></span>";
+                window.setTimeout("upgradeListener()", 500);
+            }
+        } 
+        else 
+        {
+            rebootState.innerHTML = "<span id=''>Upgarding</span>..." + progress + "%";
+            window.setTimeout("upgradeListener()", 500);
+        }
+    }
+}
+
+translate();
+</script>
+</html>

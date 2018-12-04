@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<root>
+$%AllGroupsInfoInit#$
+$%REPEAT(BEGIN,1,PBK_GroupNum)#$
+<group>
+<id>$%AllGroupsId#$</id>
+<name>$%AllGroupsName#$</name>
+<ring>$%AllGroupsRing#$</ring>
+</group>
+$%REPEAT(END)#$
+$%FreeDbSearchResult#$
+</root> 

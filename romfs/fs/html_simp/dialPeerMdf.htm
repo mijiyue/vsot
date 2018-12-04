@@ -1,0 +1,286 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+<body onload = "changeAll()">
+<div class="content">
+  <div class="navbar">
+    <form name="form2" method="post" action="">
+      <div id="label_f"><span id="XSTR_LBL_DIAL_PLAN">Dial Plan Modify</span>:</div>
+      <div class="OptDiv" align="center">
+        <table class="tb">
+		<tr>
+            <td width="25%"><span id="XSTR_LBL_DIGIT_MAP">Digit Map</span>:</td>
+			<td width="25%">"$%DialPlan_CurrDigitMap_R#$"</td>	
+			<td width="10%">&nbsp;</td>
+            <td width="15%">&nbsp;</td>	
+			<td width="10%">&nbsp;</td>
+            <td width="15%">&nbsp;</td>					
+        </tr>
+		<tr>
+			<td width="25%"><span id="XSTR_LBL_APPLY_CALL">Apply to Call</span>:</td>
+			<td><select id="DialPlan_ApplyToCall_W" name="DialPlan_CurrApplyToCall_RW" size="1" onchange = "changeAll()">
+			    <option id="XSTR_LBL_APPLY_TO_CALL_T1" value="0" $%DialPlan_CurrApplyToCall_RW(0)#$>Outgoing Call</option>
+				<option id="XSTR_LBL_APPLY_TO_CALL_T2" value="1" $%DialPlan_CurrApplyToCall_RW(1)#$>Incoming Call</option>
+				<option id="XSTR_HLP_CLOG_BOTH" value="2" $%DialPlan_CurrApplyToCall_RW(2)#$>Both</option>
+              </select></td>		
+            <td width="25%"><span id="XSTR_LBL_MATCH_SEND">Match to Send</span>:</td>
+			<td ><select id="DialPlan_MatchToSend_W" name="DialPlan_CurrMatchToSend_RW" size="1">
+			    <option id="XSTR_HLP_NO" value="0" $%DialPlan_CurrMatchToSend_RW(0)#$>No</option>
+			    <option id="XSTR_HLP_YES" value="1" $%DialPlan_CurrMatchToSend_RW(1)#$>Yes</option>
+            </select></td>
+			<td id="mediaLabel" style=" visibility:hidden">Media</td>
+			<td id="mediaContent" style=" visibility:hidden"><select id="DialPlan_MediaType_W" name="DialPlan_MediaType_RW" size="1">
+			    <option id="XSTR_LBL_RING_DEFALUT" value="0" $%DialPlan_MediaType_RW(0)#$>Default</option>
+			    <option id="XSTR_WEB_TITLE_AUDIO" value="1" $%DialPlan_MediaType_RW(1)#$>Audio</option>
+				<option id="XSTR_WEB_TITLE_VIDEO" value="2" $%DialPlan_MediaType_RW(2)#$>Video</option>
+            </select></td>				
+        </tr>
+		<tr>
+			<td><span id="XSTR_LBL_LINE">Line</span>:</td>
+            <td><input type="hidden" id="Hide_DialPlan_CurrLine_RW" value="$%Hide_DialPlan_CurrLine_RW#$" />
+			<select id="DialPlan_Line_W" name="DialPlan_CurrLine_RW" size="1" onchange="changeAll()">
+			    <!$%DialPlanLineEntryInit#$> 
+				<!$%REPEAT(BEGIN, 1, DialPlanLineEntryLen_R)#$ >
+					<option value="$%CSE_DialPlanLineIndex_R#$" $%DialPlanLine_Select_R#$>$%CSE_DialPlanLineProtocol_R#$</option>
+				<!$%DialPlanLineIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+              </select></td>
+			
+            <td><span id="XSTR_LBL_DESTINATION">Destination</span>:</td>
+            <td><input id="DialPlan_DestIP_W" type="text" class="text" name="DialPlan_CurrDestIP_RW" value="$%DialPlan_CurrDestIP_RW#$" maxlength="20"></td>
+            <td><span id="">Port</span>:</td>
+            <td><input id="DialPlan_Port_W" type="text" class="text" name="DialPlan_CurrPort_RW" value="$%DialPlan_CurrPort_RW#$" maxlength="20"></td>
+			
+		</tr>
+		<tr>
+			<td><span id="XSTR_LBL_ALIAS">Alias(Optional)</span>:</td>
+            <td><select id="DialPlan_Alias_Type_W" name="DialPlan_CurrAlias_Type_RW" size="1" onchange="changeAll()">
+			    <option value="0" $%DialPlan_CurrAlias_Type_RW(0)#$>No Alias</option>
+                <option value="1" $%DialPlan_CurrAlias_Type_RW(1)#$>All</option>
+                <option value="2" $%DialPlan_CurrAlias_Type_RW(2)#$>Add</option>
+				<option value="3" $%DialPlan_CurrAlias_Type_RW(3)#$>Delete</option>
+                <option value="4" $%DialPlan_CurrAlias_Type_RW(4)#$>Replace</option>
+              </select></td>
+			
+            <td><span id="XSTR_FIRE_WALL_NUMBER">Number</span>:</td>
+            <td><input id="DialPlan_Alias_Number_W" type="text" class="text" name="DialPlan_CurrAlias_Number_RW" value="$%DialPlan_CurrAlias_Number_RW#$" maxlength="20"></td>
+			<td><span id="XSTR_LBL_LENGTH">Length</span>:</td>
+            <td><input id="DialPlan_AliasLen_W" type="text" class="text" name="DialPlan_CurrAlias_Len_RW" value="$%DialPlan_CurrAlias_Len_RW#$" maxlength="20"></td>
+		</tr>		
+		
+		<tr>
+            <td><span id="XSTR_LBL_SUFFIX">Suffix(Optional)</span>:</td>
+            <td><input type="text" class="text" id="DialPlan_Suffix_W" name="DialPlan_CurrSuffix_RW" value="$%DialPlan_CurrSuffix_RW#$" maxlength="20"></td>
+			<td>&nbsp;</td>
+            <td>&nbsp;</td>		
+			<td>&nbsp;</td>
+            <td>&nbsp;</td>		
+		</tr>
+
+          <tr>
+            <td colspan="2" class="center"><input type="submit" class="btninput" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY">
+              <input type="hidden" name="ReturnPage" value="/dialPlan.htm"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+setDisplay();
+function g(id){
+	return document.getElementById(id);
+}
+
+function changeAll(){
+	var ApplyToCallE = g("DialPlan_ApplyToCall_W");
+	var MatchToSendE = g("DialPlan_MatchToSend_W");
+	var MediaE = g("DialPlan_MediaType_W");
+	
+	var LineE = g("DialPlan_Line_W");
+	var DestinationE = g("DialPlan_DestIP_W");
+	var PortE = g("DialPlan_Port_W");
+	
+	var AliasE = g("DialPlan_Alias_Type_W");
+	var NumberE = g("DialPlan_Alias_Number_W");
+	var LengthE = g("DialPlan_AliasLen_W");
+	
+	var SuffixE = g("DialPlan_Suffix_W");
+	
+	var applyV = ApplyToCallE.value;
+	var lineV = LineE.value;
+	var AliasV = AliasE.value;
+	
+	var Incoming_CallE = g("XSTR_LBL_APPLY_TO_CALL_T2");
+	
+	if(applyV == "1"){
+		
+		MatchToSendE.disabled = "disabled";	
+		MediaE.disabled = "disabled";
+		DestinationE.disabled = "disabled";
+		PortE.disabled = "disabled";
+		MatchToSendE.style.backgroundColor="#F5F4EA";
+		MediaE.style.backgroundColor="#F5F4EA";	
+		DestinationE.style.backgroundColor="#F5F4EA";	
+		PortE.style.backgroundColor="#F5F4EA";
+		
+		if(lineV == "0" || lineV == "7"){
+			LineE.value = "0";
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+		}
+		
+		if(AliasV == "0"){
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+		}else if(AliasV == "1"||AliasV == "2"){
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+		}else if(AliasV == "3"){
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+		}else if(AliasV == "4"){
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+		}
+			
+	}else{
+		
+		MatchToSendE.disabled = "";	
+		MediaE.disabled = "";
+			
+		MatchToSendE.style.backgroundColor="";
+		MediaE.style.backgroundColor="";
+		
+		if(lineV == "0"){
+			DestinationE.disabled = "";
+			PortE.disabled = "";
+			DestinationE.style.backgroundColor="";
+			PortE.style.backgroundColor="";
+			
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+			Incoming_CallE.style.display = "block";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+			
+			if(AliasV == "0"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "1"||AliasV == "2"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "3"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}else if(AliasV == "4"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}
+			
+		}else if(lineV == "1" || lineV == "2" || lineV == "3" || lineV == "4" || lineV == "5" || lineV == "6" || lineV == "-1"){
+			DestinationE.disabled = "disabled";
+			PortE.disabled = "disabled";
+			DestinationE.style.backgroundColor="#F5F4EA";
+			PortE.style.backgroundColor="#F5F4EA";
+			
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+			Incoming_CallE.style.display = "block";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+			
+			if(AliasV == "0"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "1"||AliasV == "2"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "3"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}else if(AliasV == "4"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}
+			
+		}else if(lineV == "0" || lineV == "7"){
+			
+			DestinationE.disabled = "";
+			DestinationE.style.backgroundColor="";
+			PortE.disabled = "";
+			PortE.style.backgroundColor="";
+			
+			AliasE.disabled = "disabled";
+			AliasE.style.backgroundColor="#F5F4EA";
+			
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+
+			SuffixE.disabled = "disabled";
+			SuffixE.style.backgroundColor="#F5F4EA";
+			
+		}
+		
+	}		
+}
+function setDisplay() {
+	//isVideo values is 1 or 0
+	if(isVideo==1){
+		g("mediaLabel").style.visibility="";
+		g("mediaContent").style.visibility="";
+	} else {
+		g("mediaLabel").style.visibility="hidden";
+		g("mediaContent").style.visibility="hidden";
+	}
+}
+
+translate();
+</script>
+</html>

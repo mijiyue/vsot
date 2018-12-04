@@ -1,0 +1,37 @@
+平台维护的语言配置值的对应关系，如果增加语言，此表需要更新。
+另外，pfmDisplayConfig.c中的pfmLanguageTypeMap2String表也需要更新
+
+配置值:   数字对应：  语言
+en          1          English
+cn          2          中文
+de          3          Deutsch（德语, German）
+tc          4          繁體中文
+fr          5          Français（法语, French）
+es          6          Español（西班牙）
+it          7          Italiano（意大利，Italy）
+pt			8          Portugal（葡萄牙,Português）
+			9          Korean（韩语）
+			10         Slovak（斯洛伐克语）
+			11         Thai（泰语）
+ru          12         Русский（俄语）
+he          13         Hebrew（希伯来语）
+tr			14         Turkish（土耳其语）
+pl			15         Polish（波兰语）
+			16         Hungarian（匈牙利语）
+			17         Finland（芬兰语）
+			18         Sweden（瑞典语）
+			19         Denmark（丹麦语）
+			20         Norway（挪威）
+			21         Persia（波斯）
+			22         Romania（罗马尼亚）
+jp          23         日本語
+slo         24         Slovenski（斯洛文尼亚语，Slovenian）
+nl          25         Nederlands（荷兰）
+es_l                   Español(Latin) （拉丁语）
+bg                     Български（白俄罗斯）
+cat                    Català（加泰罗尼亚语）
+eus                    Euskera（巴斯克语）
+gl                     Galego（加利西亚语）
+cz                     Czech(捷克)
+
+

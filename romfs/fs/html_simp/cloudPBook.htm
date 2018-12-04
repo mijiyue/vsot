@@ -1,0 +1,1283 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script>
+function setSelector(selectobj, index){
+    selectobj.selectedIndex = index;
+}
+$(function(){
+    var $check_all = $("#check_all");
+    $check_all.prop("checked",false);
+
+    $check_all.click(function(){
+        var $checkboxs = $("input[name='pbk_chkboxs']");
+        $checkboxs.prop("checked",this.checked);
+
+        $checkboxs.click(function(){
+            $checkboxs.each(function(){
+                if(this.checked == false){
+                    $check_all.prop("checked",false);
+                }
+            });
+        });
+    });
+})
+</script>
+<style type="text/css">
+a{
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+		<ul>
+			<li><a href="contacts.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></a></li>
+			<li><a href="cloudPBook.htm" onClick="changeICON()"><span id="XSTR_LBL_CPB">Cloud Phonebook</span></a></li>
+			<li><a href="blacklist.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_BLACKLIST">Blacklist</span></a></li>
+			<li id="webdial"><a href="webdial.htm"  onClick="changeICON()"><span id="XSTR_WEB_DIAL">Web Dial</span></a></li>
+			<li><a href="pBookAdv.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+		</ul>
+	</div>
+	<div class="navbar" id="navbar">
+		<div class="label_f" style="cursor:pointer" ><span id="XSTR_LBL_CPB"></span></div>
+		<div id="bw_phonebook">
+			<div id="btnsBox" class="xmlbtn_box">
+				<select id="phoneBookType" onchange="changePhoneBookType()">
+					<option value="0">XML</option>
+					<option value="1">LDAP</option>
+					<option value="2">BroadSoft</option>
+				</select>
+			</div>
+			<div id="catalogBox"></div>
+			<div class="phonebook_btn">
+				<input type="button" class="btninput" lang="XSTR_HLP_CLOG_ADD2PB" value="Add To Contact" onclick="addToContacts();"/>
+				<form method="post" style="display: inline-block">
+					<input type="hidden" name="ReturnPage" value="/cloundPBook.htm">
+					<input type="hidden" name="PHB_addBlackNum_W" id="PBK_SelBlk_Sets" />
+					<input type="hidden" name="cloudPBookName" id="cloudPBookName" />
+					<input name="DefaultAddBlack" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2BLIST" value="Add to Blacklist" onclick="addToBlk('pbk_chkboxs')"/>
+				</form>
+				<input type="button" class="btninput" lang="XSTR_LBL_GEN_ADD2WLIST" value="Add to Whitelist" onclick="addToWit(17)"/>
+				<div style="display: inline-block; float: right; ">
+					<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="changePage(-1)"/>
+					<span id="XSTR_LBL_PAGE">Page</span>:
+					<select id="PBK_PageIdx" name="PBK_PageIdx" onchange="changePage(0)" class="width5rem"></select>
+					<input type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next"  onclick="changePage(1)"/>
+				</div>
+			</div>
+			<table class="cloud_phonebook_tb">
+				<thead>
+				<tr>
+					<th><input type="checkbox" id="check_all"/></th>
+					<th><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+					<th><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_NAME)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByName)"><span id="XSTR_LBL_GEN_NAME">Name</span><img id="order1" src="empty.jpg" style="border:0;width:10px;height:10px"/></a></th>
+					<th><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL1)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone)"><span id="XSTR_LBL_PB_PHONE">Phone</span><img id="order2" src="empty.jpg" style="border:0;width:10px;height:10px"/></a></th>
+					<th><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL2)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone2)"><span id="XSTR_LBL_PB_PHONE1">Phone1</span><img id="order3" src="empty.jpg" style="border:0;width:10px;height:10px"/></a></th>
+					<th><a href="javascript:void(0)" onClick="sortOrder(SORT_BY_TEL3)" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, sortByPhone3)"><span id="XSTR_LBL_PB_PHONE2">Phone2</span><img id="order4" src="empty.jpg" style="border:0;width:10px;height:10px"/></a></th>
+				</tr>
+				</thead>
+				<tbody id="phonebookContent"></tbody>
+			</table>
+			<div class="long_optDiv" style="width:100%; background:#dcdcdc; text-align:right;">
+				<div style="padding-right:10px;" class="fnone">
+					<select id="rowsPerPage" onChange="rowsPerPageChange(this.value)">
+						<option value="10">10</option>
+						<option value="20">20</option>
+						<option value="50">50</option>
+						<option value="100">100</option>
+					</select>
+					<span id="XSTR_LBL_PAGE_ROWS">Entries per page</span>
+				</div>
+			</div>
+		</div>
+		<form method="post" id="ManageCloudPhonebooks" style=" display:none" displaytoken="product">
+			<div class="label" style="cursor:pointer;"><span id="XSTR_LBL_CPHONEBOOK_MANAGE">Manage Cloud Phonebooks</span><img src="help.png" id="fv.sysConf.phonebook.cloud.Manage" class="help-img" alt="help" /></div>
+			<div class="OptDiv" align="center" id="bw_manage_pb">
+				<div class="table-container">
+					<table class="data_tb sixColTable width300">
+						<tr>
+							<th style="text-align:center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_CPB_NAME">Phonebook Name</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_CPB_URL">Phonebook URL</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_CALL_LINE">Calling Line</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_BIND_LINE">Search Line</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_LINE_AUTH_NAME">Auth. Username</span></th>
+							<th style="text-align:center"><span id="XSTR_LBL_AUTH_PWD">Auth. Password</span></th>
+						</tr>
+						<!$%XmlPHB_TabInit#$>
+						<!$%REPEAT(BEGIN, 1, XmlPHB_Num_R)#$>
+						<tr>
+							<td style="text-align:center">$%XmlPHB_IndexShow#$&nbsp;</td>
+							<td style="text-align:center"><input name="XmlPHB_NameShow($%XmlPHB_IndexShow#$)" type="text" class="text" value="$%XmlPHB_NameShow#$" maxlength="29"/></td>
+							<td style="text-align:center"><input name="XmlPHB_UrlShow($%XmlPHB_IndexShow#$)" type="text" class="text" id="XmlPHB_UrlShow($%XmlPHB_IndexShow#$)" value="$%XmlPHB_UrlShow#$" maxlength="89" onblur="display($%XmlPHB_IndexShow#$)"/></td>
+							<td style="text-align:center">
+								<select id="XmlPHB_SipLineShow($%XmlPHB_IndexShow#$)" name="XmlPHB_SipLineShow($%XmlPHB_IndexShow#$)" style="width:100%" >
+									<!$%XmlPHB_SipLineEntryInit#$>
+									<!$%REPEAT(BEGIN, 1, XmlPHB_SipLineEntryLen_R)#$ >
+									<option value="$%XmlPHB_SipLineShow#$" $%XmlPHB_SipLine_Select_R#$>$%CSE_XmlPHB_SipLineProtocol_R#$</option>
+									<!$%XmlPHB_SipLineIndexPlusPlus#$>
+									<!$%REPEAT(END)#$>
+								</select>
+							</td>
+							<td style="text-align:center">
+								<select id="XmlPHB_SipLineSearchShow($%XmlPHB_IndexShow#$)" name="XmlPHB_SipLineSearchShow($%XmlPHB_IndexShow#$)" style="width:100%" >
+									<!$%XmlPHB_SipLineSearchEntryInit#$>
+									<!$%REPEAT(BEGIN, 1, XmlPHB_SipLineEntryLen_R)#$ >
+									<option value="$%XmlPHB_SipLineSearchShow#$" $%XmlPHB_Serch_Select_R#$>$%CSE_XmlPHB_SipLineSearchProtocol_R#$</option>
+									<!$%XmlPHB_SipLineSearchIndexPlusPlus#$>
+									<!$%REPEAT(END)#$>
+								</select>
+							</td>
+							<td style="text-align:center"><input name="XmlPHB_UserShow($%XmlPHB_IndexShow#$)" type="text" class="text" id="XmlPHB_UserShow($%XmlPHB_IndexShow#$)" value="$%XmlPHB_UserShow#$" maxlength="30"/></td>
+							<td style="text-align:center"><input name="XmlPHB_PasswdShow($%XmlPHB_IndexShow#$)" type="password" class="text" id="XmlPHB_PasswdShow($%XmlPHB_IndexShow#$)" value="$%XmlPHB_PasswdShow#$" maxlength="16"/></td>
+						</tr>
+						<!$%XmlPHB_TabIndexPlusPlus#$>
+						<!$%REPEAT(END)#$>
+					</table>
+				</div>
+				<table class="tb">
+					<tr>
+						<td colspan="6" style="text-align:center">
+							<input type="hidden" name="ReturnPage" value="/cloudPBook.htm" />
+							<input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" onclick="formPswdEncryption(forms[1])"></td>
+					</tr>
+				</table>
+			</div>
+		</form>
+		<div class="label" style="cursor:pointer;display:none;"  id="LDAPSettings" displaytoken="product">LDAP <span id="XSTR_HLP_SETTING">Settings</span></div>
+		<div id="bw_ldap" displaytoken="product">
+			<form method="post" id="ldapForm">
+				<div class="label_f">
+					<table class="tb">
+						<tr>
+							<td width="25%" class="font2">LDAP</td>
+							<td width="25%">
+								<select name="LDAP_Entry" onchange="ldap_change()" class="text">
+									<!$%LDAP_EntryInit#$>
+									<!$%REPEAT(BEGIN, 1, LDAP_EntryLen_R)#$ >
+									<option value="$%LDAP_Tab_R#$" $%LDAP_Select_R#$ >LDAP $%LDAP_Tab_R#$</option>
+									<!$%LDAP_IndexPlusPlus#$>
+									<!$%REPEAT(END)#$ >
+								</select>
+							</td>
+							<td width="50%">
+								<input type="hidden" name="LDAP_TabIndex_R" value="$%LDAP_TabIndex_R#$">
+								<input type="hidden" value="Load" name="DefaultLoad" class="btninput">
+								<input type="hidden" name="ReturnPage" value="/cloudPBook.htm">
+							</td>
+						</tr>
+					</table>
+				</div>
+			</form>
+
+			<form method="post">
+				<div class="ldap_set">
+					<div class="OptDiv" align="center">
+						<table class="tb" >
+							<tr>
+								<td width="25%"><span id="XSTR_LBL_DTITLE">Display Title</span>:</td>
+								<td width="25%"><input type="text" class="text" name="LDAP_TITLE_R" value="$%LDAP_TITLE_R#$" maxlength="31" id="LDAP_TITLE_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Title" class="help-img" alt="help" />
+								</td>
+								<td width="25%"><span id="XSTR_LBL_VER">Version</span>:</td>
+								<td width="25%">
+									<select name="LDAP_VERSION_R">
+										<option value="2" $%LDAP_VERSION_R(2)#$><span id="XSTR_LBL_VER">Version</span> 2</option>
+										<option value="3" $%LDAP_VERSION_R(3)#$><span id="XSTR_LBL_VER">Version</span> 3</option>
+									</select>
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Version" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+								<td><input type="text" class="text" name="LDAP_SERVER_R" value="$%LDAP_SERVER_R#$" maxlength="31" id="LDAP_SERVER_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Server" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+								<td><input type="text" class="text" name="LDAP_POTR_R" value="$%LDAP_POTR_R#$" maxlength="5" id="LDAP_POTR_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.port" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_TLS_MODE">LDAP TLS Mode</span>:</td>
+								<td>
+									<select name="LDAP_TLS_MODE_RW" id="LDAP_TLS_MODE_RW" onchange="onModeChange()">
+										<option value="0" $%LDAP_TLS_MODE_RW(0)#$>LDAP</option>
+										<option value="1" $%LDAP_TLS_MODE_RW(1)#$>LDAPS</option>
+										<option id="XSTR_LBL_TLS_START" value="2" $%LDAP_TLS_MODE_RW(2)#$>LDAP TLS Start</option>
+									</select>
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.TlsMode" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_CALL_LINE">Calling Line</span>:</td>
+								<td>
+									<select name="HIDE_LDAP_LINE_R" id="HIDE_LDAP_LINE_R">
+										<!$%HIDE_LDAPLineEntryInit#$>
+										<!$%REPEAT(BEGIN, 1, HIDE_LDAPLineEntryLen_R)#$ >
+										<option value="$%HIDE_LDAP_LINE_R#$" $%HIDE_LDAPLine_Select_R#$>$%CSE_HIDE_LDAPLineProtocol_R#$</option>
+										<!$%HIDE_LDAPLineIndexPlusPlus#$>
+										<!$%REPEAT(END)#$>
+									</select>
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.CallingLine" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_AUTH">Authentication</span>:</td>
+								<td>
+									<select name="LDAP_AUTH_R">
+										<option id="XSTR_LBL_GEN_NONE" value="0" $%LDAP_AUTH_R(0)#$>None</option>
+										<option value="1" $%LDAP_AUTH_R(1)#$>DIGEST-MD5</option>
+										<option value="2" $%LDAP_AUTH_R(2)#$>CRAM-MD5</option>
+										<option id="XSTR_LBL_SIMPLE" value="3" $%LDAP_AUTH_R(3)#$>Simple</option>
+									</select>
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Authenticate" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_BIND_LINE">Search Line</span>:</td>
+								<td>
+									<select name="HIDE_LDAP_LINE_SEARCH_R" id="HIDE_LDAP_LINE_SEARCH_R">
+										<!$%HIDE_LDAPLineSearchEntryInit#$>
+										<!$%REPEAT(BEGIN, 1, HIDE_LDAPLineEntryLen_R)#$ >
+										<option value="$%HIDE_LDAP_LINE_SEARCH_R#$" $%HIDE_LDAPLine_Search_Select_R#$>$%CSE_HIDE_LDAPLineSearchProtocol_R#$</option>
+										<!$%HIDE_LDAPLineSearchIndexPlusPlus#$>
+										<!$%REPEAT(END)#$>
+									</select>
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.BindLine" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_GEN_USR_NAME">Username</span>:</td>
+								<td><input type="text" class="text" name="LDAP_USER_R" value="$%LDAP_USER_R#$" maxlength="39">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Username" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+								<td><input type="password" class="text" name="LDAP_PSWD_R" value="$%LDAP_PSWD_R#$" maxlength="39">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Password" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_SEBASE">Search Base</span>:</td>
+								<td><input type="text" class="text" name="LDAP_BASE_R" value="$%LDAP_BASE_R#$" maxlength="127" id="LDAP_BASE_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Base" class="help-img" alt="help" />
+								</td>
+								<td><span id="">Max Hits</span>:</td>
+								<td><input type="text" class="text" name="LDAP_MAX_HITS_R" value="$%LDAP_MAX_HITS_R#$" maxlength="4" id="LDAP_MAX_HITS_R">
+									<!--img src="help.png" id="fv.sysConf.phone.ldap.1.Base" class="help-img" alt="help" /-->
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_TPHONE">Telephone Attr</span>:</td>
+								<td><input type="text" class="text" name="LDAP_TELE_R" value="$%LDAP_TELE_R#$" maxlength="39" id="LDAP_TELE_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.TelAttr" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_MOBILE">Mobile Attr</span>:</td>
+								<td><input type="text" class="text" name="LDAP_MOBI_R" value="$%LDAP_MOBI_R#$" maxlength="39" id="LDAP_MOBI_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.MobileAttr" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_OTHER">Other Attr</span>:</td>
+								<td><input type="text" class="text" name="LDAP_OTHER_R" value="$%LDAP_OTHER_R#$" maxlength="39" id="LDAP_OTHER_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.OtherAttr" class="help-img" alt="help" />
+								</td>
+								<td><span id="XSTR_LBL_NAME_ATTR">Name Attr</span>:</td>
+								<td><input type="text" class="text" name="LDAP_NAME_ATTR_RW" value="$%LDAP_NAME_ATTR_RW#$" maxlength="39" id="LDAP_NAME_ATTR_RW">
+									<!--img src="help.png" id="fv.sysConf.phone.ldap.1.OtherAttr" class="help-img" alt="help" /-->
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_SORT_ATTR">Sort Attr</span>:</td>
+								<td><input type="text" class="text" name="LDAP_SORT_ATTR_RW" value="$%LDAP_SORT_ATTR_RW#$" maxlength="39" id="LDAP_SORT_ATTR_RW">
+									<!--img src="help.png" id="fv.sysConf.phone.ldap.1.Authenticate" class="help-img" alt="help" /-->
+								</td>
+								<td><span id="XSTR_LBL_LINE_DISP_NAME">Display Name</span>:</td>
+								<td><input type="text" class="text" name="LDAP_DISP_R" value="$%LDAP_DISP_R#$" maxlength="39" id="LDAP_DISP_R">
+									<img src="help.png" id="fv.sysConf.phone.ldap.1.Displayname" class="help-img" alt="help" />
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_NAME_FILTER">Name Filter</span>:</td>
+								<td><input type="text" class="text" name="LDAP_NAME_FILTER" value="$%LDAP_NAME_FILTER#$" maxlength="48" id="LDAP_NAME_FILTER">
+								</td>
+								<td><span id="XSTR_LBL_NUM_FILTER">Number Filter</span>:</td>
+								<td><input type="text" class="text" name="XSTR_LBL_NUM_FILTER" value="$%XSTR_LBL_NUM_FILTER#$" maxlength="48" id="XSTR_LBL_NUM_FILTER">
+								</td>
+							</tr>
+							<tr>
+								<td><span id="XSTR_LBL_IN_CSEARCH_ON">Enable In Call Search</span>:</td>
+								<td><input type="checkbox" name="LDAP_IN_CALL_SEARCH_R" value="ON"$%LDAP_IN_CALL_SEARCH_R#$ />
+								</td>
+								<td><span id="XSTR_LBL_OUT_CSEARCH_ON">Enable Out Call Search</span>:</td>
+								<td><input type="checkbox" name="LDAP_OUT_CALL_SEARCH_R" value="ON"$%LDAP_OUT_CALL_SEARCH_R#$ />
+								</td>
+							</tr>
+							<tr class="hidden">
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr class="height5rem">
+								<td colspan="4" style="text-align:center"><input type="hidden" name="CheckBoxManager" value="LDAP_OUT_CALL_SEARCH_R,LDAP_IN_CALL_SEARCH_R">
+									<input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick="formPswdEncryption(forms[3])">
+									<input type="hidden" name="ReturnPage" value="/cloudPBook.htm"></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div class="label" style="cursor:pointer" onclick="show(0)">Broadsoft <span id="XSTR_HLP_CLOG">Call logs</span> <span id="XSTR_HLP_SETTING">Settings</span> >><img src="help.png" id="fv.sysConf.phonebook.cloud.BroadsoftCallLog" class="help-img" alt="help" /></div>
+		<div id="bw_clogs" style="display:none">
+			<form method="post" id="calllogForm">
+				<div class="label_f">
+					<table class="tb">
+						<tr>
+							<td width="25%" class="font2"><span id="XSTR_HLP_CLOG">Call Logs</span></td>
+							<td width="25%">
+								<select name="BWCLOG_Entry" onchange="bwclog_change()" class="text">
+									<!$%BWCLOG_EntryInit#$>
+									<!$%REPEAT(BEGIN, 1, BWCLOG_EntryLen_R)#$ >
+									<option value="$%BWCLOG_Tab_R#$" $%BWCLOG_Select_R#$ >$%BWCLOG_Tab_R#$</option>
+									<!$%BWCLOG_IndexPlusPlus#$>
+									<!$%REPEAT(END)#$ >
+								</select>
+							</td>
+							<td width="50%">
+								<input type="hidden" name="BWCLOG_TabIndex_R" value="$%BWCLOG_TabIndex_R#$">
+								<input type="hidden" value="Load" name="DefaultLoad" class="btninput">
+								<input type="hidden" name="ReturnPage" value="/cloudPBook.htm">
+							</td>
+						</tr>
+					</table>
+				</div>
+			</form>
+
+			<form method="post">
+				<div class="OptDiv" align="center">
+					<table class="tb">
+						<tr>
+							<td width="25%"><span id="XSTR_LBL_DTITLE">Display Title</span>:</td>
+							<td width="25%"><input type="text" class="text" name="BWCLOG_TITLE_R" value="$%BWCLOG_TITLE_R#$" maxlength="39" id="BWCLOG_TITLE_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td width="25%"><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+							<td width="25%"><input type="text" class="text" name="BWCLOG_SERVER_R" value="$%BWCLOG_SERVER_R#$" maxlength="239" id="BWCLOG_SERVER_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+						</tr>
+						<tr>
+							<td><span id="XSTR_LBL_GEN_USR_NAME">Username</span>:</td>
+							<td><input type="text" class="text" name="BWCLOG_USER_R" value="$%BWCLOG_USER_R#$" maxlength="59" id="BWCLOG_USER_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+							<td><input type="password" class="text" name="BWCLOG_PSWD_R" value="$%BWCLOG_PSWD_R#$" maxlength="39" id="BWCLOG_PSWD_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+						</tr>
+						<tr>
+							<td>SIP <span id="XSTR_LBL_LINE">Line</span>:</td>
+							<td>
+								<select name="HIDE_BWCLOG_SIPLINE_R" id="HIDE_BWCLOG_SIPLINE_R">
+									<!$%BWCLOG_SIPLineEntryInit#$>
+									<!$%REPEAT(BEGIN, 1, BWCLOG_SIPLineEntryLen_R)#$ >
+									<option value="$%HIDE_BWCLOG_SIPLINE_R#$" $%BWCLOG_SIPLine_Select_R#$>$%CSE_BWCLOG_SIPLineProtocol_R#$</option>
+									<!$%BWCLOG_SIPLineIndexPlusPlus#$>
+									<!$%REPEAT(END)#$>
+								</select>
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td class="hidden"></td>
+							<td class="hidden"></td>
+						</tr>
+						<tr class="hidden">
+							<td></td>
+							<td></td>
+							<td></td>
+							<td></td>
+						</tr>
+						<tr class="height5rem">
+							<td colspan="4" style="text-align:center"><input type="hidden" name="ReturnPage" value="/cloudPBook.htm">
+								<input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick="formPswdEncryption(forms[5])"></td>
+						</tr>
+					</table>
+				</div>
+			</form>
+		</div>
+
+		<div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_BSDIR">Broadsoft Directory</span> <span id="XSTR_HLP_SETTING">Settings</span> >><img src="help.png" id="fv.sysConf.phonebook.cloud.BroadsoftDirectory" class="help-img" alt="help" /></div>
+		<div id="bw_directory" style="display:none">
+			<form method="post" id="dirForm">
+				<div class="label_f">
+					<table class="tb">
+						<tr>
+							<td width="25%" class="font2"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></td>
+							<td width="25%">
+								<select name="BWDIR_Entry" onchange="bwdir_change()" class="text">
+									<!$%BWDIR_EntryInit#$>
+									<!$%REPEAT(BEGIN,1,BWDIR_EntryLen_R)#$ >
+									<option value="$%BWDIR_Tab_R#$" $%BWDIR_Select_R#$ > $%BWDIR_Tab_R#$</option>
+									<!$%BWDIR_IndexPlusPlus#$>
+									<!$%REPEAT(END)#$ >
+								</select>
+							</td>
+							<td width="50%">
+								<input type="hidden" name="BWDIR_TabIndex_R" value="$%BWDIR_TabIndex_R#$">
+								<input type="hidden" value="Load" name="DefaultLoad" class="btninput">
+								<input type="hidden" name="ReturnPage" value="/cloudPBook.htm">
+							</td>
+						</tr>
+					</table>
+				</div>
+			</form>
+
+			<form method="post">
+				<div class="OptDiv" align="center">
+					<table class="tb">
+						<tr>
+							<td width="25%"><span id="XSTR_LBL_DTITLE">Display Title</span>:</td>
+							<td width="25%"><input type="text" class="text" name="BWDIR_TITLE_R" value="$%BWDIR_TITLE_R#$" maxlength="39" id="BWDIR_TITLE_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td width="25%"><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+							<td width="25%"><input type="text" class="text" name="BWDIR_SERVER_R" value="$%BWDIR_SERVER_R#$" maxlength="239" id="BWDIR_SERVER_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+						</tr>
+						<tr>
+							<td><span id="XSTR_LBL_GEN_USR_NAME">Username</span>:</td>
+							<td><input type="text" class="text" name="BWDIR_USER_R" value="$%BWDIR_USER_R#$" maxlength="59" id="BWDIR_USER_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+							<td><input type="password" class="text" name="BWDIR_PSWD_R" value="$%BWDIR_PSWD_R#$" maxlength="39" id="BWDIR_PSWD_R">
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+						</tr>
+						<tr>
+							<td>SIP <span id="XSTR_LBL_LINE">Line</span>:</td>
+							<td>
+								<select name="HIDE_BWDIR_SIPLINE_R" id="HIDE_BWDIR_SIPLINE_R">
+									<!$%BWDIR_SIPLineEntryInit#$>
+									<!$%REPEAT(BEGIN, 1, BWDIR_SIPLineEntryLen_R)#$ >
+									<option value="$%HIDE_BWDIR_SIPLINE_R#$" $%BWDIR_SIPLine_Select_R#$>$%CSE_BWDIR_SIPLineProtocol_R#$</option>
+									<!$%BWDIR_SIPLineIndexPlusPlus#$>
+									<!$%REPEAT(END)#$>
+								</select>
+								<img src="help.png" id="" class="help-img" alt="help" />
+							</td>
+							<td class="hidden"></td>
+							<td class="hidden"></td>
+						</tr>
+						<tr class="hidden">
+							<td></td>
+							<td></td>
+							<td></td>
+							<td></td>
+						</tr>
+						<tr>
+							<td colspan="4" style="text-align:center"><input type="hidden" name="ReturnPage" value="/cloudPBook.htm">
+								<input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick="formPswdEncryption(forms[7])">
+							</td>
+						</tr>
+					</table>
+				</div>
+			</form>
+		</div>
+		<div style="display: none">
+			<form method="post" id="postForm">
+				<input type="hidden" name="ReturnPage" value="cloudPBook.htm" />
+				<input type="hidden" name="FileType" id="fileType" />
+				<input type="hidden" name="FileNum" id="fileNum" />
+				<input type="hidden" name="FileUrl" id="fileUrl" />
+				<input type="hidden" name="LdapDeep" id="ldapDeep" value="$%LdapDeep#$"/>
+			</form>
+			<form method="post" id="addWhiteForm">
+				<input type="hidden" name="ReturnPage" value="cloudPBook.htm" />
+				<input type="hidden" name="addWhiteValue" id="addWhiteValue" />
+				<input type="hidden" name="addWhiteType" id="addWhiteType" />
+				<input type="hidden" name="cloudPBookName" id="addWhiteName" />
+			</form>
+		</div>
+
+	</div>
+	<div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+    <div id="showProcess" class="showProcess">
+        <font class="font1" style=" font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font>
+    </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.cloudPBook">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script type="text/javascript" type="text/javascript">
+translate();
+getHelpTxt();
+var SORT_BY_NAME = 1;
+var SORT_BY_TEL1 = 2;
+var SORT_BY_TEL2 = 3;
+var SORT_BY_TEL3 = 4;
+
+var sortByName   = getTranslateContent("XSTR_LBL_GEN_SORT_NAME", "Sort by name");
+var sortByPhone  = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE", "Sort by phone");
+var sortByPhone2 = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE2", "Sort by phone2");
+var sortByPhone3 = getTranslateContent("XSTR_LBL_GEN_SORT_PHONE3", "Sort by phone3");
+
+var phoneBookType = "$%netPhonebookType#$";
+var phoneBookNum = "$%netPhonebookIndex#$";
+if(phoneBookType == "0"){
+    var pbookType = "xml";
+}else if(phoneBookType == "1"){
+    var pbookType = "ldap";
+}else{
+    var pbookType = "broadsoft";
+}
+
+var sortJSON     = { "condition" : 1, "dsc" : false };
+
+var xmlBox = new Array();
+var ck = new xCookie();
+var gGRPArray = null;
+
+var grpAJax = new xAjax("GET", "groups.xml?now=" + new Date().getTime(), true, getGrpXML);
+grpAJax.send(null);
+var grpXMLHttp = grpAJax.xmlHttp;
+
+function getGrpXML() {
+    if (grpXMLHttp != null){
+        if (4 == grpXMLHttp.readyState) {
+            if (200 == grpXMLHttp.status) {
+                gGRPArray = setXML2Array(loadXML(grpXMLHttp.responseText), "group", new Array("id", "name"));
+            } else if (0 != grpXMLHttp.status && grpXMLHttp != null){
+                confirm(grpXMLHttp.readyState + "/" + grpXMLHttp.status + ": Fail to get contact groups, please refresh this pagem to try again!");
+            }
+        }
+    }
+}
+
+getConfig();
+function ldap_change()   { document.getElementById("ldapForm").submit(); }
+function bwclog_change() { document.getElementById("calllogForm").submit(); }
+function bwdir_change()  { document.getElementById("dirForm").submit(); }
+
+function getElementsByName(tag,eltname){
+    var elts=document.getElementsByTagName(tag);
+    var count=0;
+    var elements=[];
+    for(var i=0;i<elts.length;i++){
+        if(elts[i].getAttribute("name")==eltname){
+            elements[count++]=elts[i];
+        }
+    }
+    return elements;
+}
+
+function onModeChange()
+{    
+    var ldapTlsMode = document.getElementById("LDAP_TLS_MODE_RW").value;
+	var ldapPort = document.getElementById("LDAP_POTR_R");
+
+	if(ldapTlsMode == "1")
+	{
+		ldapPort.value = "636";
+	}
+	else
+	{
+		ldapPort.value = "389";
+	}
+}
+
+function changePhoneBookType(val){
+	var phoneBookType = document.getElementById("phoneBookType");
+	var xmlBtn = getElementsByName("input", "xmlBtn");
+	var ldapBtn = getElementsByName("input", "ldapBtn");
+	var bwDirBtn = getElementsByName("input", "bwDirBtn");
+
+	if(val != null && val.length != 0){
+	    var pbType = val;
+        phoneBookType.value = val;
+	}else{
+        var pbType = phoneBookType.value;
+	}
+	if (pbType == 0){
+        display(xmlBtn, "");
+        display(ldapBtn, "none");
+        display(bwDirBtn, "none");
+	}else if(pbType == 1){
+        display(xmlBtn, "none");
+        display(ldapBtn, "");
+        display(bwDirBtn, "none");
+	}else{
+        display(xmlBtn, "none");
+        display(ldapBtn, "none");
+        display(bwDirBtn, "");
+	}
+}
+
+function display(obj, css){
+    for(var i=0; i<obj.length; i++){
+        obj[i].style.display = css;
+    }
+}
+
+function showCloudBtn(){
+    var xmlBtnLen = "$%XmlPHB_Num_R#$";
+    var ldapBtnLen = "$%LDAP_EntryLen_R#$";
+    var broadsoftBtnLen = "$%BWDIR_EntryLen_R#$";
+    var ldapsEnableNum = "$%ldapEnabledNumber#$";
+    var broadsoftEnableNum = "$%broadsoftEnabledNumber#$";
+    var ldapsArr = ldapsEnableNum.split(";");
+    var broadsoftsArr = broadsoftEnableNum.split(";");
+    var btnsBox = document.getElementById("btnsBox");
+
+
+    for(var i=0; i<xmlBtnLen; i++){
+        var xmlBtn = document.createElement("input");
+        var ids = i + 1;
+        var urlVal = document.getElementById("XmlPHB_UrlShow(" + ids + ")").value;
+        if(!urlVal) xmlBtn.setAttribute("disabled", "ture");
+        xmlBtn.setAttribute("type", "button");
+        xmlBtn.setAttribute("name", "xmlBtn");
+        xmlBtn.setAttribute("num", ids);
+        xmlBtn.onclick = function(){
+            postInfo("xml",this);
+        }
+        xmlBtn.style.display = "none";
+        btnsBox.appendChild(xmlBtn);
+    }
+
+    var btns = getElementsByName("input", "xmlBtn");
+    for(var i=0; i<btns.length; i++){
+        var ids = i + 1;
+        var xmlInput = document.getElementsByName("XmlPHB_NameShow(" + ids + ")")[0];
+        var btnValue = xmlInput.value;
+        var val = removeMessyCode(btnValue);
+        xmlInput.value = val;
+        if(btnValue == null || btnValue.length == 0){
+            btns[i].value = "XML" + ids;
+        }else{
+            btns[i].value = val;
+        }
+    }
+
+    var ldapInput = document.getElementsByName("LDAP_TITLE_R")[0];
+    var lbtnValue = ldapInput.value;
+    var ldapVal = removeMessyCode(lbtnValue);
+    ldapInput.value = ldapVal;
+
+    builtBtn(ldapBtnLen, "ldap", "LDAP", ldapsArr, btnsBox);
+    builtBtn(broadsoftBtnLen, "bwDir", "BroadSoft", broadsoftsArr, btnsBox);
+
+
+    var deep = document.getElementById("ldapDeep").value;
+    var backBtn = document.createElement("input");
+    if (deep<2)
+    {
+        backBtn.setAttribute("disabled", "ture");
+    }
+    backBtn.setAttribute("type", "button");
+    backBtn.setAttribute("name", "backBtn");
+    backBtn.setAttribute("value", getTranslateContent("XSTR_LBL_NET_PBK_BACK","BACK"));
+    backBtn.setAttribute("num", ids);
+    backBtn.onclick = function(){
+        postInfo("BACK",this);
+    }
+    btnsBox.appendChild(backBtn);
+}
+
+function builtBtn(len, type, name, arr, box){
+    for(var i=0; i<len; i++){
+        var Btn = document.createElement("input");
+        var ids = i + 1;
+        Btn.setAttribute("type", "button");
+        Btn.setAttribute("name", type + "Btn");
+        Btn.setAttribute("num", ids);
+        Btn.value = name + ids;
+		Btn.onclick = function(){
+            postInfo(type ,this);
+		}
+        Btn.setAttribute("disabled", "true");
+        Btn.style.display = "none";
+        for(var j=0; j<arr.length; j++){
+            var ldapArr = arr[j].split(",");
+            if(ids == ldapArr[0]){
+                Btn.disabled = false;
+                Btn.setAttribute("value", removeMessyCode(ldapArr[1]));
+            }
+        }
+        box.appendChild(Btn);
+    }
+}
+
+showCloudBtn();
+changePhoneBookType(phoneBookType);
+function postInfo(type, obj, url){
+    var postForm = document.getElementById("postForm"),
+        fileType = document.getElementById("fileType"),
+        fileNum = document.getElementById("fileNum"),
+        fileUrl = document.getElementById("fileUrl");
+
+    fileType.value = type;
+    var num = obj.getAttribute("num");
+    fileNum.value = num;
+    if(!url){
+        fileUrl.value = "";
+    }else{
+        fileUrl.value = obj.getAttribute("url");
+    }
+    submitStyle(postForm);
+
+   // postForm.submit();
+}
+
+function show(lable) {
+	var show_div = new Array("bw_clogs", "bw_directory");
+	for (var i=0; i<show_div.length; i++) {
+		if (i == lable) {
+			document.getElementById(show_div[i]).style.display = "";
+		} else {
+			document.getElementById(show_div[i]).style.display = "none";
+		}
+	}
+}
+
+function getPhonebook(){
+    var xmlHttp = new XMLHttpRequest();
+    if(pbookType == "xml" || pbookType == "broadsoft"){
+        var BwContactXmlType = "$%BwContactXmlType#$";
+
+        if(pbookType == "broadsoft"){
+            var model = BwContactXmlType;
+		}else{
+            var idx  = parseInt(phoneBookNum);
+            var xmlUrl = document.getElementById("XmlPHB_UrlShow(" + idx + ")").value;
+            var urlArr = xmlUrl.split("/");
+
+            if(urlArr.length != 1){
+                var model = "fanvil";
+            }else{
+                var  model = "product";
+            }
+		}
+        xmlHttp.open("GET","cloudPbook.cloudPbook/xml?now="+ new Date().getTime(), true);
+        xmlHttp.onreadystatechange = function(){
+            getXml(xmlHttp, model);
+        };
+    }else{
+        xmlHttp.open("GET","cloudPbook.cloudPbook/ldap?now="+ new Date().getTime(), true);
+        xmlHttp.onreadystatechange = function(){
+            showLDAP(xmlHttp);
+        };
+    }
+    xmlHttp.send(phoneBookType);
+}
+
+getPhonebook();
+
+function getXml(xmlHttp, model) {
+    if (xmlHttp != null){
+        if (4 == xmlHttp.readyState)
+        {			
+            if (200 == xmlHttp.status)
+            {
+                var xmlArray = null, menuArray = null;
+                if(model == "fanvil"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "DirectoryEntry", new Array("Name", "Telephone", "Mobile", "Other"));
+                    menuArray = setXML2Array(loadXML(xmlHttp.responseText), "MenuItem", new Array("Name", "URL", "", ""));
+                }else if(model == "product"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "bean", new Array("name", "phone", "cellphone", "officephone"));
+                }else if(model == "Personal"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "entry", new Array("name", "number", "", ""));
+                }else if(model == "Enterprise" || model == "Group"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "directoryDetails", new Array("firstName", "lastName", "number", "extension", ""), "true");
+                }else if(model == "Enterprise Common" || model == "Group Common"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "commonPhoneEntry", new Array("name", "number", "", ""));
+                }else if(model == "CustomContact"){
+                    xmlArray = setXML2Array(loadXML(xmlHttp.responseText), "directory", new Array("name", "", "", ""));
+                }
+
+                xmlBox = xmlArray;
+                showCatalog(menuArray);
+                showCloubPBookTb(1, xmlArray);
+                setPages(xmlArray);
+                rowsPerPageChange((ck.getCookie("CPBPgSz") ? ck.getCookie("CPBPgSz") : 10));
+                translate();
+            } 
+            else if (0 != xmlHttp.status)
+            {
+                confirm(xmlHttp.readyState + "/" + xmlHttp.status + getTranslateContent("XSTR_LBL_NETPBOOK_ERROR_NOTE", ": Fail to get contacts, please refresh this page to try again!"));
+            }
+        }
+    }
+}
+
+function showCatalog(menuArray){
+    var catalogBox = document.getElementById("catalogBox");
+    catalogBox.innerHTML = "";
+
+        if(menuArray != null && menuArray.length != 0){
+            for(var i=0; i<menuArray.length; i++){
+                var catalog = document.createElement("span");
+                catalog.className = "catalog";
+                catalog.innerHTML = menuArray[i][0];
+                catalog.setAttribute("num", phoneBookNum);
+                catalog.setAttribute("url", menuArray[i][1]);
+                //catalog.setAttribute("onclick", "postInfo('" + pbookType + "', '" + phoneBookNum + "', '" + menuArray[i][1] + "')");
+                catalog.onclick = function(){
+                    postInfo(pbookType ,this, "url");
+                }
+
+            catalogBox.appendChild(catalog);
+		}
+    }
+}
+
+function showCloubPBookTb(pageIdx, xmlArray) {
+    if(xmlArray != null && xmlArray.length != 0){
+        var rowsPerPage = (ck.getCookie("CPBPgSz") ? ck.getCookie("CPBPgSz") : 10);
+
+var start = (pageIdx - 1) * rowsPerPage;
+var end =  (pageIdx * rowsPerPage > xmlArray.length ? xmlArray.length : pageIdx * rowsPerPage);
+
+        var div = document.createElement("div");
+        div.innerHTML = "<table><tbody id='phonebookContent'>" + getContacts(xmlArray, start, end) + "</tbody></table>";
+        var tbody = document.getElementById("phonebookContent");
+        tbody.parentNode.replaceChild(div.firstChild.firstChild, tbody);
+	}
+}
+
+function getContacts(xmlArray, start, end) {
+    var res = "";
+    var idx = 0;
+
+    for (var i = start; i < end; i++) {		
+        var name = removeMessyCode(xmlArray[i][0]);
+        var tel1 = xmlArray[i][1];
+        var tel2 = xmlArray[i][2];
+        var tel3 = xmlArray[i][3];
+
+        res += "<tr>" +
+            //"<input type='hidden' name='cid' value='" + xmlArray[i][0] + "' />" +
+            "<td><input type='checkbox' name='pbk_chkboxs' id='' value='" + xmlArray[i][1]+ "," + xmlArray[i][2] + ","  + xmlArray[i][3] +"'data-idx='"+ idx +"'/></td>" +
+            "<td>" + (i + 1) + "</td>" +
+            "<td id='" + name + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' name='cname' >" + 
+             (name.length>11?name.substr(0,11)+'...':name) + "</td>" +
+            "<td id='" + tel1 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel1'><a>" + 
+            (tel1.length>11?tel1.substr(0,11)+'...':tel1) + "</a></td>" +
+            "<td id='" + tel2 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel2'><a>" + 
+            (tel2.length>11?tel2.substr(0,11)+'...':tel2) + "</a></td>" +
+            "<td id='" + tel3 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel3'><a>" + 
+            (tel3.length>11?tel3.substr(0,11)+'...':tel3) + "</a></td>" +
+            "</tr>";
+        idx++;
+    }
+    return res;
+}
+
+function sortOrder(condition) {
+    sortJSON.condition = condition;
+    sortJSON.dsc = !sortJSON.dsc;
+    sortByColumn(sortJSON.condition, sortJSON.dsc);
+    showCloubPBookTb(1,xmlBox);
+    iconViewer();
+}
+
+function sortByColumn(idx, asc) {
+    xmlBox.sort(function(x, y){return x[idx].localeCompare(y[idx]);});
+
+    if(asc)	xmlBox.reverse();
+}
+
+function iconViewer() {
+    document.getElementById("order1").src = "empty.jpg";
+    document.getElementById("order2").src = "empty.jpg";
+    document.getElementById("order3").src = "empty.jpg";
+    document.getElementById("order4").src = "empty.jpg";
+    document.getElementById("order"+sortJSON.condition).src = "asc.jpg";
+
+    if(sortJSON.dsc) {
+        document.getElementById("order"+sortJSON.condition).src = "desc.jpg";
+    }
+}
+
+    function setPages(xmlArray) {
+        if(xmlArray != null && xmlArray.length != 0){
+            var pages = Math.ceil(xmlArray.length/parseInt(document.getElementById("rowsPerPage").value));
+            var objPages = document.getElementById("PBK_PageIdx").options;
+
+    while (objPages.length > 0) {objPages.remove(0)};
+
+            for(var i=1; i<=pages; i++) {
+                objPages.add(new Option(i,i));
+            }
+		}
+    }
+
+function changePage(offset) {
+    var check_all = document.getElementById("check_all");
+    check_all.checked = false;
+
+    var obj = document.getElementById("PBK_PageIdx");
+    var tmp = parseInt(obj.value) + offset;
+    if (tmp > 0 && tmp <= obj.length) obj.value = tmp;
+
+    showCloubPBookTb(obj.value, xmlBox);
+    translate();
+}
+
+function rowsPerPageChange(sz) {
+    ck.setCookie("CPBPgSz", sz, 365);
+    document.getElementById("rowsPerPage").value = sz;
+    setPages(xmlBox);
+    showCloubPBookTb(1, xmlBox);
+}
+
+function webdial(obj) {
+    var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
+    var callInfo = { "callNum" : obj, "callLine" : 0 };
+    createDialog(title, 0, callInfo, 250, 300);
+}
+
+    function addToBlk(chkname) {
+        document.getElementById("PBK_SelBlk_Sets").value = getCloudCheckValue(chkname);
+        document.getElementById("cloudPBookName").value = pbookType + phoneBookNum;
+    }
+
+function getCloudCheckValue(name) {
+    var chkboxs = document.getElementsByName(name);
+    var res = "";
+
+    for (var i=0; i<chkboxs.length; i++) {
+        if (chkboxs[i].checked) {
+            var val = chkboxs[i].value;
+            var info = new Array();
+
+            if (val) {
+                info = val.split(";");
+                for (var j=0; j<info.length; j++) {
+                    if (info[j]) {
+                        if(res.length > 0) res += ",";
+                        res += info[j];
+                    }
+                }
+            }
+        }
+    }
+    return res;
+}
+
+function addToWit(flag) {
+    var title = getTranslateContent("", "Please choice caller type");
+    createDialog(title, flag, null, 280, 180);
+}
+
+function addToContacts() {
+    var chk = document.getElementsByName("pbk_chkboxs");
+    var n = 0, index = null;
+    for(var i=0;i<chk.length;i++){
+        if(chk[i].checked){
+            index = chk[i].getAttribute("data-idx")
+            n++;
+		}
+    }
+    if(n != 1){
+		alert("Can only choose one");
+		return;
+	}
+
+    var ctcInfo = {
+        "cId" 	 : "",
+        "cName": document.getElementsByName("cname")[index].id,
+        "tel1": document.getElementsByName("tel1")[index].id,
+        "tel2": document.getElementsByName("tel2")[index].id,
+        "tel3": document.getElementsByName("tel3")[index].id,
+        "line"	 : "",
+        "ring"	 : "",
+        "grps" 	 : getAllGrpNames(),
+        "selGrp" : "",
+        "grpIds" : getAllGrpIds()
+    };
+    var title = getTranslateContent("XSTR_HLP_PB_CTC_ADD", "Add New Contacts");
+    createDialog(title, 3, ctcInfo, 280, 310);
+}
+
+function getAllGrpNames() {
+    var len = gGRPArray.length;
+    var res = "";
+
+    for(var i=0; i<len; i++) {
+        if(res.length > 0) res += ",";
+        res += gGRPArray[i][1];
+    }
+    return res;
+}
+
+function getAllGrpIds() {
+    var len = gGRPArray.length;
+    var res = "";
+
+    for(var i=0; i<len; i++) {
+        if(res.length > 0) res += ",";
+        res += gGRPArray[i][0];
+    }
+    return res;
+}
+
+function showLDAP(xmlhttp){
+    if(xmlhttp != null)
+	{
+        if(xmlhttp.readyState == 4)
+		{
+            if(xmlhttp.status == 200)
+			{
+                var ldap = parseLDAP(xmlhttp.responseText);
+                var xmlArray = ldap.Content;
+                var menuArray = ldap.Catalog;
+
+                xmlBox = xmlArray;
+                showCatalog(menuArray);
+                showCloubPBookTb(1, xmlArray);
+                setPages(xmlArray);
+                rowsPerPageChange((ck.getCookie("CPBPgSz") ? ck.getCookie("CPBPgSz") : 10));
+                translate();
+			}
+            else  if (0 != xmlhttp.status)
+            {
+                confirm(xmlhttp.readyState + "/" + xmlhttp.status + getTranslateContent("XSTR_LBL_NETPBOOK_ERROR_NOTE", ": Fail to get contacts, please refresh this page to try again!"));
+            }
+		}
+	}
+}
+
+function parseLDAP(data){
+	var ldapStr = data, catalogArr = new Array(), contentArr = new Array();
+	var ldapArr = ldapStr.split("dn:");
+
+        for(var i=0; i<ldapArr.length; i++){
+            var ldapArrSub = ldapArr[i];
+            var isCatalog = ldapArrSub.split("ou:");
+            var haveSn = ldapArrSub.split("sn:");
+            var haveCn = ldapArrSub.split("cn:");
+            var lang = top.window.frames["title_top"].document.getElementById("langSelect").value;
+
+            if((isCatalog.length == 1 && haveSn.length != 1) || (isCatalog.length != 1 && haveCn.length != 1)){
+                var ldapitem = ldapArrSub.split("\n");
+                var contentItem = new Array("", "", "","");
+
+                for(var j=0; j<ldapitem.length; j++){
+                    var ldapinfo = ldapitem[j].split(":");
+
+                    if(ldapinfo.length != 1){
+                        switch (ldapinfo[0]){
+                            case "sn":
+                                //if(lang == "cn" || lang == "tc" || haveCn.length <= 1)
+								{
+                                    if(ldapinfo.length == 3){
+                                        var  base = new Base64();
+                                        var contentName = ldapinfo[ldapinfo.length - 1].replace(/(\s*$)/g, "");
+                                        contentItem[0] = base.decode(contentName);
+                                    }else if(ldapinfo.length == 2){
+                                        contentItem[0] = ldapinfo[ldapinfo.length - 1];
+                                    }
+								}
+                                break;
+							case "cn":
+                                if((lang != "cn" && lang != "tc") || haveSn.length <= 1){
+                                    contentItem[0] = ldapinfo[ldapinfo.length - 1];
+								}
+                                break;
+                            case "telephoneNumber":
+								if (contentItem[1].length == 0)
+                                {
+                                    contentItem[1] = ldapinfo[ldapinfo.length - 1];
+                                }
+                                else
+								{
+                                    contentItem[1] = contentItem[1] + ',' + ldapinfo[ldapinfo.length - 1];
+                                }
+                                break;
+                            case "mobile":
+								if (contentItem[2].length == 0)
+                                {
+                                    contentItem[2] = ldapinfo[ldapinfo.length - 1];
+                                }
+                                else
+								{
+                                    contentItem[2] = contentItem[2] + ',' + ldapinfo[ldapinfo.length - 1];
+                                }
+                                break;
+                        }
+                    }
+                }
+                contentArr[contentArr.length] = contentItem;
+            }else if(isCatalog.length > 1){
+                var ldapitem = ldapArrSub.split("\n");
+                var catalogItem = new Array();
+                for(var j=0; j<ldapitem.length; j++){
+                    var ldapinfo = ldapitem[j].split(":");
+
+                if(ldapinfo.length != 1){
+                    if(ldapinfo[0] == "ou"){
+                        if(ldapinfo.length == 3){
+                            var  base = new Base64();
+                            var catalog = ldapinfo[ldapinfo.length - 1].replace(/(\s*$)/g, "");
+                            var catalogDecode = base.decode(catalog);
+						}else if(ldapinfo.length == 2){
+                            var catalog = ldapinfo[ldapinfo.length - 1].replace(/(\s*$)/g, "");
+                            var catalogDecode = catalog;
+						}
+
+                        catalogItem[0] = catalogDecode;
+                        catalogItem[1] = catalogDecode;
+                    }
+                }
+			}
+            catalogArr[catalogArr.length] = catalogItem;
+		}
+	}
+
+	var ldapObj = {
+		Catalog: catalogArr,
+		Content: contentArr
+	}
+
+	return ldapObj;
+}
+
+function getCheckCloudPbook(){
+    var chkboxs = document.getElementsByName("pbk_chkboxs");
+    var res = new Array();
+
+    for (var i=0; i<chkboxs.length; i++) {
+        if (chkboxs[i].checked) {
+            var val = chkboxs[i].value;
+            res[res.length] = val;
+        }
+    }
+    return res;
+}
+
+function Base64() {
+    // private property
+    _keyStr = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+    // public method for encoding
+    this.encode = function (input) {
+        var output = "";
+        var chr1, chr2, chr3, enc1, enc2, enc3, enc4;
+        var i = 0;
+        input = _utf8_encode(input);
+        while (i < input.length) {
+            chr1 = input.charCodeAt(i++);
+            chr2 = input.charCodeAt(i++);
+            chr3 = input.charCodeAt(i++);
+            enc1 = chr1 >> 2;
+            enc2 = ((chr1 & 3) << 4) | (chr2 >> 4);
+            enc3 = ((chr2 & 15) << 2) | (chr3 >> 6);
+            enc4 = chr3 & 63;
+            if (isNaN(chr2)) {
+                enc3 = enc4 = 64;
+            } else if (isNaN(chr3)) {
+                enc4 = 64;
+            }
+            output = output +
+                _keyStr.charAt(enc1) + _keyStr.charAt(enc2) +
+                _keyStr.charAt(enc3) + _keyStr.charAt(enc4);
+        }
+        return output;
+    }
+
+    // public method for decoding
+    this.decode = function (input) {
+        var output = "";
+        var chr1, chr2, chr3;
+        var enc1, enc2, enc3, enc4;
+        var i = 0;
+        input = input.replace(/[^A-Za-z0-9\+\/\=]/g, "");
+        while (i < input.length) {
+            enc1 = _keyStr.indexOf(input.charAt(i++));
+            enc2 = _keyStr.indexOf(input.charAt(i++));
+            enc3 = _keyStr.indexOf(input.charAt(i++));
+            enc4 = _keyStr.indexOf(input.charAt(i++));
+            chr1 = (enc1 << 2) | (enc2 >> 4);
+            chr2 = ((enc2 & 15) << 4) | (enc3 >> 2);
+            chr3 = ((enc3 & 3) << 6) | enc4;
+            output = output + String.fromCharCode(chr1);
+            if (enc3 != 64) {
+                output = output + String.fromCharCode(chr2);
+            }
+            if (enc4 != 64) {
+                output = output + String.fromCharCode(chr3);
+            }
+        }
+        output = _utf8_decode(output);
+        return output;
+    }
+
+    // private method for UTF-8 encoding
+    _utf8_encode = function (string) {
+        string = string.replace(/\r\n/g,"\n");
+        var utftext = "";
+        for (var n = 0; n < string.length; n++) {
+            var c = string.charCodeAt(n);
+            if (c < 128) {
+                utftext += String.fromCharCode(c);
+            } else if((c > 127) && (c < 2048)) {
+                utftext += String.fromCharCode((c >> 6) | 192);
+                utftext += String.fromCharCode((c & 63) | 128);
+            } else {
+                utftext += String.fromCharCode((c >> 12) | 224);
+                utftext += String.fromCharCode(((c >> 6) & 63) | 128);
+                utftext += String.fromCharCode((c & 63) | 128);
+            }
+
+        }
+        return utftext;
+    }
+
+    // private method for UTF-8 decoding
+    _utf8_decode = function (utftext) {
+        var string = "";
+        var i = 0;
+        var c = c1 = c2 = 0;
+        while ( i < utftext.length ) {
+            c = utftext.charCodeAt(i);
+            if (c < 128) {
+                string += String.fromCharCode(c);
+                i++;
+            } else if((c > 191) && (c < 224)) {
+                c2 = utftext.charCodeAt(i+1);
+                string += String.fromCharCode(((c & 31) << 6) | (c2 & 63));
+                i += 2;
+            } else {
+                c2 = utftext.charCodeAt(i+1);
+                c3 = utftext.charCodeAt(i+2);
+                string += String.fromCharCode(((c & 15) << 12) | ((c2 & 63) << 6) | (c3 & 63));
+                i += 3;
+            }
+        }
+        return string;
+    }
+}
+</script>
+</html>

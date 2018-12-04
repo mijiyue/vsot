@@ -1,0 +1,25 @@
+lib_LIBRARIES = libvsot_web.a
+libvsot_web_a_SOURCES = src/webMain.c \
+                        src/webInput.c 
+
+
+DEFS+=-D__LINUX_OS__
+DEFS+=-DLIB_V2LIN
+DEFS+=-DMMI_CONFIG
+DEFS+=-D__RLI_SSL_ENABLED__
+DEFS+=-DIPTABLES_ACCESS
+DEFS+=-DWEBSOCKET_SUPPORT
+DEFS+=-DWEBSOCKET_TEST
+DEFS+=-D__POSIX_OS__
+
+AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
+              -I$(top_srcdir)/base \
+              -I$(top_srcdir)/web/include
+
+nobase_dist_pkgdata_DATA=fs/1.mmiset \
+                         tools/timeZone_list.xls \
+                         tools/xstr_errorlist_xst.xls \
+                         tools/xstr_list_xst.xls \
+                         tools/help.xlsx \
+                         tools/format_xst.py \
+                         tools/README.txt

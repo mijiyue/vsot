@@ -1,0 +1,1225 @@
+id	cn	en	tc	ko	nl	
+fv.sysConf.system.information.Information	描述:系统简要信息	Description:It shows the version of firmware and hardware.	描述:系統簡要信息	설명: 펌웨어 버전과 하드웨어 버전을 보여줍니다.	Beschrijving: het toont de versie van firmware en hardware.	
+fv.sysConf.system.information.Network	描述:网络地址信息	Description:It shows the information of WAN port.	描述:網路位址資訊 	설명: WAN 포트의 정보를 보여줍니다.	Beschrijving: toont de informatie van de WAN-poort.	
+fv.sysConf.system.information.VQstatus	描述：显示话机通话语音质量信息	Description:It shows the information for voice quaility	描述:系統信息	설명: 음성 품질 정보를 보여줍니다.	Beschrijving: toont de informatie voor stemkwailiteit	
+fv.sysConf.system.information.SIP	描述:SIP账号注册信息	Description:It shows the registration status of SIP accounts.	描述:SIP帳號註冊資訊 	설명: SIP 계정의 등록 상태를 보여줍니다.	Beschrijving: toont de registratiestatus van SIP-accounts.	
+fv.sysConf.web.account.n.Name	描述:添加新的用户名
+合法值:字符串类型,只能包含数字,字母符号,最大长度20位	Description:Add new user name.
+Valid Value:Alphanumeric allowed. Up to 20 characters.	描述:添加新的用戶名
+合法值:字串類型，只能包含數字，英文字母，最大長度20bit	설명: 새로운 이름을 추가합니다.
+유효값: 영어, 숫자 최고 20자.	Beschrijving: nieuwe gebruikersnaam toevoegen.
+Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 20 tekens. 	
+fv.sysConf.web.account.n.Password	描述 : 填写密码
+合法值:字符串类型，只能包含数字，字母，符号，，最大长度30位	Description:New user's password.
+Valid Value:Alphanumeric allowed. Up to 30 characters.	描述:填寫密碼
+合法值:字串類型，只能包含數字，英文字母，最大長度30bit	설명: 새로운 사용자 비밀번호.
+유효값: 영어, 숫자 최고 30자.	Beschrijving: wachtwoord van nieuwe gebruiker.
+Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 30 tekens. 	
+fv.sysConf.web.account.n.Level	描述 :帐号类型
+合法值:有管理员和访客两种选择	Description:Account Type.
+Valid Value:There are 2 options: administrator and guest.	描述:帳號類型
+合法值:有管理員和用戶兩種選擇	설명: 계정 유형
+유효한 값: 2가지 옵션: adminitrator 와 guest	Beschrijving: Accounttype.
+Geldige waarde: er zijn 2 opties: beheerder en gast. 	
+fv.sysConf.system.config.export	描述 : 导出配置文件
+合法值 : 可选择XML和TXT两种格式的文件	Description:Export configuration file.
+Valid Value:2 formats available, XML and TXT.	描述:匯出設定檔
+合法值:可選擇XML和TXT兩種格式的檔案	설명: 설정 파일 내보내기.
+유효값: 두 가지 포맷 가능. XML/TXT	Beschrijving: configuratiebestand exporteren.
+Geldige waarde: 2 beschikbare indelingen, XML en TXT. 	
+fv.sysConf.system.config.import	描述 : 导入配置文件
+合法值 : 可选择XML和TXT两种格式的文件	Description:Import configuration file.
+Valid Value:2 formats available, XML and TXT.	描述:導入設定檔
+合法值:可選擇XML和TXT兩種格式的檔案 	설명: 설정 파일 가져오기.
+유효값: 두 가지 포맷 가능. XML/TXT	Beschrijving: configuratiebestand importeren.
+Geldige waarde: 2 beschikbare indelingen, XML en TXT. 	
+fv.sysConf.system.config.clear.config	描述 : 清除配置的话机配置
+合法值: 可选择 MWI ，网络，SIP，自动配置，DSSKEY和TR069	Description:Reset partial or all phone configuration to default settings.
+Valid Value:MWI, network, SIP, auto provision, DSSKEY, and TR069 are optional.	描述:清除配置的話機配置
+合法值:可選擇MWI，網絡，SIP，自動配置，DSSKEY和TR069 	설명: 부분적으로 또는 폰의 모든 설정을 기본값으로 초기화합니다.
+유효값: MWI, Network, SIP, Auto Provision, DSSKey 그리고 TR069는 옵션입니다.	Beschrijving: Reset gedeeltelijke of alle telefoonconfiguratie naar standaardinstellingen.
+Geldige waarde: MWI, netwerk, SIP, autovoorzieningen, DSSKEY en T069 zijn optioneel. 	
+fv.sysConf.system.config.clear.table	描述 :清除数据库
+合法值:包含联系人，通话记录，黑白名单，SMS，Memo，开门日志，联系人群组等	Description:Clear database.
+Valid Value:Contacts, call logs, black and white lists, SMS, Memo, open door logs, contacts groups are optional..	描述:清除資料庫
+合法值:包含連絡人，通話記錄，黑白名單，SMS，Memo，開門日誌，連絡人群組等 	설명: 데이터 베이스 제거.
+유효값: 연락처, 통화기록, 블랙 & 화이트리스트, SMS, 메모, 도어 오픈 로그, 연락처 그룹은 옵션입니다.	Beschrijving: database wissen.
+Geldige waarde: contacten, oproeplogs, zwarte en witte lijsten, sms, memo, open deurlogboeken, contactgroepen zijn optioneel .. 	
+fv.sysConf.system.config.clear.ETC	描述 : 清除证书
+合法值:包含HTTPS和VPN证书。	Description:Clear certificate.
+Valid Value:Contains HTTPS and VPN certificates.	描述:清楚證書
+合法值:包含HTTPS和VPN證書	설명: 인증서 제거.
+유효값: HTTPS & VPN 인증서 포함합니다.	Beschrijving: certificaat wissen.
+Geldige waarde: bevat HTTPS- en VPN-certificaten. 	
+fv.sysConf.system.config.reset.phone	描述:恢复出厂设置	Description:Reset phone to factory default settings.	描述:恢復出廠設定 	설명: 폰을 공장 초기화 설정으로 초기화합니다.	Beschrijving: Reset telefoon naar fabrieksinstellingen.	
+fv.sysConf.system.upgrade.Softwareupgrade	描述:升级软件	Description:Upgrade firmware file.	描述:升級軟件 	설명: 업그레이드 펌웨어 파일.	Beschrijving: upgrade firmwarebestand.	
+fv.sysConf.system.upgrade.RingUpgrade	描述:升级铃声
+合法值 : wav的文件	Description:Upgrade ring tone file.
+Valid Value:WAV format.	描述:升級鈴聲
+合法值:wav的檔案 	설명: 업그레이드 벨소리 파일.
+유효값: WAV 포맷.	Beschrijving: upgrade beltoonbestand.
+Geldige waarde: WAV-indeling. 	
+fv.sysConf.system.upgrade.RingList	描述:话机现有的铃声	Description:Downloaded ring tone files.	描述:話機現有的鈴聲	설명: 다운로드된 벨소리 파일.	Beschrijving: gedownloade beltoonbestanden.	
+fv.sysConf.system.upgrade.BackgroundUpgrade	描述:升级壁纸
+规格:主屏支持480*272 24bit bmp格式的文件；副屏支持320*480 16bit bmp格式的文件。	Description:Upgrade wall paper.
+Specifications:Main screen is 480*272 24bit bmp file; Sub screen is 320*480 16bit bmp file	描述:升級壁紙
+規格:主屏支持480*272 24bit bmp格式的檔案；副屏支持320*480 16bit bmp格式的檔案	설명: 업그레이드 배경화면.
+설명: BMP 포맷. 판빌 폰의 배경화면 정의를 참조하세요.	Beschrijving: Upgrade wallpaper.
+Geldige waarde: bmp-indeling; raadpleeg de definitie van het muurpapier voor fanvil-telefoons. 	
+fv.sysConf.system.upgrade.BackgroundList	描述: 当前自定义的壁纸	Description:Currently applied wall paper.	描述:當前自定義的壁紙 	설명: 배경화면이 적용되었습니다.	Beschrijving: momenteel toegepast wallpaper	
+fv.sysConf.system.AutoProvision.common.CurrentVersion	描述：系统当前私有配置文件版本	Description:System current private configuration file's version	描述：系統當前私有配置文件版本	설명: 시스템 현재 개인 설정 파일 버전	Beschrijving: de huidige versie van het bestand met het privé configuratie bestand	
+fv.sysConf.system.AutoProvision.common.GeneralVersion	描述：系统当前通用配置文件版本	Description:System current common configuration file's version	描述：系統當前通用配置文件版本	설명: 시스템 현재 일반 설정 파일 버전	Beschrijving: de versie van het huidige algemene configuratiebestand van het systeem	
+fv.sysConf.tr069.CPESerialNumber	描述:设备的TR069终端序列号	Description:Device's TR069 serial number	描述:設備的TR069終端序列號	설명: 장치 TR069 시리얼 번호	Beschrijving: Het TR069-serienummer van het apparaat	
+fv.sysConf.ap.DefaultUsername	描述:自动部署的认证用户名
+合法值:字符串类型,只能包含数字,字母符号，最多31个字符	Description:Authentication username for Auto Provisioning.
+Valid Value:Alphanumeric. Up to 31 characters.	描述:自動部署的認證用戶名
+合法值:字串類型，只能包含數字，英文字母，最多31個bit 	설명: Auto Provisioning 인증 사용자이름
+유효값: 영어, 숫자 최고 31자.	Beschrijving: Authenticatie gebruikersnaam voor automatische provisioning.
+Geldige waarde: alfanumeriek. Maximaal 31 tekens. 	
+fv.sysConf.ap.DefaultPassword	描述:自动部署的认证密码
+合法值:字符串类型,只能包含数字,字母符号，最多22个字符	Description:Automatically upgraded passwords.
+Valid Value:Value:Alphanumeric.Up to 22 characters.	描述:自動部署的認證密碼
+合法值:字串類型，只能包含數字，英文字母，最多22個bit 	설명: 비밀번호가 자동으로 업그레이드 되었습니다.
+유효값: 영어, 숫자 최고 22자.	Beschrijving: automatisch bijgewerkte wachtwoorden.
+Geldige waarde: Waarde: alfanumeriek. Maximaal 22 tekens. 	
+fv.sysConf.ap.DeviceCfgFileKey	描述:解密配置文件的密钥
+合法值:字符串类型,只能包含数字,字母符号，最多63个字符	Description:Decryption key for Configuration file.
+Valid Value:Value:Alphanumeric.Up to 63 characters.	描述:解密配置文件金鑰
+合法值:字串類型，只能包含數字，英文字母，最多63個字符	설명: 설정 파일의 설명 키
+유효값: 영어, 숫자 최고 63자	Beschrijving: Decoderingssleutel voor configuratiebestand.
+Geldige waarde: waarde: alfanumeriek. Maximaal 63 tekens. '
+Beschrijving: Decoderingssleutel voor gemeenschappelijk configuratiebestand.	
+fv.sysConf.ap.CommonCfgFileKey	描述:解密通用配置文件的密钥
+合法值:字符串类型,只能包含数字,字母符号，最多63个字符	Description:Decryption key for common Configuration file.
+Valid Value:Alphanumeric.Up to 63 characters.	描述:解密通用配置文件金鑰
+合法值:字串類型，只能包含數字，英文字母，最多63個字符	설명: 일반 설정 파일의 설명 키
+유효값: 영어, 숫자 최고 63자	Geldige waarde: alfanumeriek. Maximaal 63 tekens. "	
+fv.sysConf.ap.CheckFailTimes	描述：系统下载文件失败后的重试时间间隔	Description:Retried timer if system downloaded provisioning files failed	描述：系統下載文檔失敗后的重試時間間隔	설명: 다운로드된 provisioning 파일이 실패한 경우 포기 시간.	Beschrijving: Retried-timer als installatiebestanden met systeembestanden zijn mislukt	
+fv.sysConf.system.AutoProvision.UpdateContactInterval	描述：系统定期下载本地电话本的时间间隔	Description:Local phonebook file's downloaded periodic interval	描述：系統定期下載本地通訊簿的時間間隔	설명: 로컬 폰북 파일 파일의 다운로드되는 주기적인 간격	Beschrijving: gedownload periodiek interval van het lokale telefoonboekbestand	
+fv.sysConf.ap.SaveProvisionInfo	描述:保存手动输入的自动部署信息。包括认证用户名和密码，InputID	Description:Save manually input parameters for auto provisioning. Including Authentication user name/password, and InputID.	描述:保存手動輸入的自動部署資訊。包括認證用戶名和密碼，InputID	설명: 직접 입력한 Auto-Provisioning 값을 저장합니다. 인증 사용자이름, 비밀번호 그리고 아이디를 포함합니다.	Beschrijving: handmatig invoerparameters opslaan voor automatische provisioning. Inclusief authenticatie gebruikersnaam / wachtwoord en InputID.	
+fv.sysConf.system.AutoProvision.DownloadCommonConfigenabled	描述：允许系统查找下载通用配置文件	Description:Enable/disable system to download common config file when provisioning	描述：允許系統查找下載通用配置文檔	설명: Provisioning 할 때 일반 설정 파일 다운로드 사용/미사용	Beschrijving: systeem inschakelen / uitschakelen om een ​​algemmen configuratiebestand te downloaden bij het provisionen	
+fv.sysConf.system.AutoProvision.DownloadDeviceConfigenabled	描述：允许系统查找下载私有配置文件	Description:Enable/disable system to download private config file when provisioning	允許系統查找下載私有配置文檔	설명: Provisioning 할 때 개인 설정 파일 다운로드 사용/미사용	Beschrijving: systeem inschakelen / uitschakelen om privéconfig-bestand te downloaden bij het inrichten	
+fv.sysConf.net.DHCPOption	描述:自动部署用的DHCP OPTION选项	Description: DHCP OPTION type for Auto Provisioning.	描述:自動部署的DHCP OPTION選項	설명: Auto-Provision DHCP 옵션 유형	Beschrijving: type DHCP-OPTIE voor automatische provisioning.	
+fv.sysConf.net.DHCPVlanOption	描述:通过DHCP OPTION设置Vlan	Description: The DHCP option for Vlan Discovery	描述:通過DHCP OPTION設置Vlan	설명: VLAN 발견을 위한 DHCP 옵션		
+fv.sysConf.sip.PNPEnable	描述:启用PNP模式	Description:Enable PNP.	描述:啟用PNP模式 	설명: PNP 사용	Beschrijving: PNP inschakelen.	
+fv.sysConf.sip.PNPIP	描述:PNP的服务器地址
+合法值:IP地址和域名	Description:PNP Server Address.
+Valid Value:IP address or domain name.	描述:PNP的伺服器地址
+合法值:IP地址和網域名稱 	설명: PNP 서버 주소
+유효값: IP주소 또는 Domain 이름	Beschrijving: PNP-serveradres.
+Geldige waarde: IP-adres of domeinnaam. 	
+fv.sysConf.sip.PNPPort	描述:PNP的服务器端口	Description:PNP server port.	描述:PNP的服務器埠 	설명: PNP 서버 포트	Beschrijving: PNP-serverpoort.	
+fv.sysConf.sip.PNPTransport	描述:PNP传输协议模式
+合法值:UDP或者TCP	Description:PNP transportation protocol.
+Valid Value:UDP or TCP.	描述:PNP傳輸協議模式
+合法值:可選UDP或者TCP	설명: PNP 전송 프로토콜
+유효값: UDP 또는 TCP	Beschrijving: PNP-transportprotocol.
+Geldige waarde: UDP of TCP. 	
+fv.sysConf.sip.PNPInterval	描述:PNP的定時更新周期
+合法值:1~99小时	Description:PNP update period.
+Valid Value:1~99 hours.	描述:PNP的更新週期
+合法值:1~99小時	설명: PNP 업데이트 주기
+유효값: 1~99 시간	Beschrijving: PNP-updateperiode.
+Geldige waarde: 1 ~ 99 uur. 	
+fv.sysConf.ap.FlashServerIP	描述:固定下载服务器地址
+合法值:IP地址或域名	Description:Fixed provisioning Server Address.
+Valid Value:IP or domain name.	描述:固定下載伺服器地址
+合法值:IP和網域名稱 	설명:  고정된 Provisioning 서버 주소
+유효값: IP 또는 Domain 명	Beschrijving: Vaste provisioning serveradres.
+Geldige waarde: IP- of domeinnaam. 	
+fv.sysConf.ap.FlashFileName	描述:需要下载的配置文件名
+合法值:$mac,$input,或者其他指定文件名，也可为空。文件后缀名可以是CFG/TXT/XML	Description:Downloaded configuration file's name.
+Valid Value:$mac, $input,or some othe assigned file name. leave blank is optional. File suffix might be CFG/TXT/XML.
+	描述:需要下載的設定檔名
+合法值:$mac,$input,或者其他指定設定文檔名，也可為空。文檔後綴名可以是CFG/TXT/XML	설명: 다운로드된 설정 파일
+유효값: $mac, $input 또는 지정한 파일명. 비워놔돠 문제 없음. 확장자 CFG/TXT/XML.	Beschrijving: naam van het gedownloade configuratiebestand.
+Geldige waarde: $ mac, $ input of een andere of toegewezen bestandsnaam. leeg laten is optioneel. Bestandssuffix kan CFG / TXT / XML zijn.
+	
+fv.sysConf.ap.FlashProtocol	描述:下载使用的协议
+合法值:FTP/TFTP/HTTP/HTTPS	Description:Downloaded protocol.
+Valid Value:FTP/TFTP/HTTP/HTTPS.	描述:下載使用的協定
+合法值:FTP/TFTP/HTTP/HTTPS 	설명: 다운로드 프로토콜
+유효값: FTP/TFTP/HTTP/HTTPS	Beschrijving: Gedownload protocol.
+Geldige waarde: FTP / TFTP / HTTP / HTTPS. 	
+fv.sysConf.ap.FlashInterval	描述:下載檢測的间隔周期
+合法值: 1~2400小时	Description:Downloading interval period.
+Valid Value: 1~2400 hours.	描述:下載偵測的間隔週期
+合法值: 1~2400小時	설명: 다운로드 간격 주기
+유효값: 1~2400 시간	Beschrijving: intervalperiode downloaden.
+Geldige waarde: 1 ~ 2400 uur. 	
+fv.sysConf.ap.FlashMode	描述:更新模式
+合法值:不启用/重启后更新/定期更新	Description:Update mode.
+Valid Value:Disabled、update after system reboot、update with assigned interval period.	描述:FTP/TFTP/HTTP/HTTPS模式
+合法值:禁止/重啟後升級/定期更新 	설명: 업데이트 모드
+유효값: Disabled、update after system reboot、update with assigned interval period.	Beschrijving: Update-modus.
+Geldige waarde: disablen, update na systeemherstart, update met toegewezen intervalperiode. 	
+fv.sysConf.tr069.EnableTR069	描述:启用TR069	Description:Enable TR069.	描述:啟用TR069	설명: TR069 사용	Beschrijving: Schakel TR069 in.	
+fv.sysConf.tr069.ACSServerType	描述:TR069类型
+合法值:标准TR069或中国电信	Description:TR069 Type.
+Valid Value:Standard or China Telecom。	描述:TR069類型
+合法值:標準TR069或中國電信	설명: TR069 유형
+유효값: Standard 또는 China Telecom	Beschrijving: Type TR069.
+Geldige waarde: Standard of China Telecom. 	
+fv.sysConf.tr069.ACSURL	描述:TR069服务器
+合法值:IP地址或域名	Description:TR069 Server.
+Valid Value:IP or domain name.	描述:TR069伺服器
+合法值:IP地址或網域名稱	설명: TR069 서버
+유효값: IP 또는 Domain 이름	Beschrijving: TR069-server.
+Geldige waarde: IP- of domeinnaam. 	
+fv.sysConf.tr069.ACSUserName	描述:ACS认证用户名
+合法值: 字母，数字和字符，最大值59位	Description:ACS authentication User name.
+Valid Value:Letters, numbers, and symbols. Up to 59 characters.	描述:用戶名
+合法值:字串型數值，支持字母，數字和bit最大值59	설명: ACS 인증 사용자 이름
+유효값: 글자, 숫자, 심볼 최고 59자	Beschrijving: ACS-authenticatie Gebruikersnaam.
+Geldige waarde: letters, cijfers en symbolen. Maximaal 59 tekens. 	
+fv.sysConf.tr069.ACSPassword	描述:ACS认证密码
+合法值:字母，数字和字符，最大值59位	Description:ACS authentication Password. 
+Valid Value:Letters, numbers, and symbols. Up to 59 characters.	描述:密碼
+合法值:字串型數值，支持字母，數字和bit最大值59	설명: ACS 인증 비밀번호
+유효값: 글자, 숫자, 심볼 최고 59자	Beschrijving: ACS-authenticatie Wachtwoord.
+Geldige waarde: letters, cijfers en symbolen. Maximaal 59 tekens. 	
+fv.sysConf.tr069.TR069Tone	描述:提示音	Description:Prompt sound.	描述:提示音 	설명: Prompt 소리	Beschrijving: snel geluid.	
+fv.sysConf.tr069.TLSVersion	描述:TLS版本类型
+合法值:TLS1.0/1.1/1.2	Description:TLS version.
+Valid Value:TLS1.0/1.1/1.2.	描述:TLS版本類型
+合法值:TLS1.0/1.1/1.2	설명: TLS 버전
+유효값: TLS1.0/1.1/1.2	Beschrijving: TLS-versie.
+Geldige waarde: TLS1.0 / 1.1 / 1.2. 	
+fv.sysConf.tr069.PeriodixInterval	描述:TR069检测周期
+合法值:1~9999秒	Description:TR069 message cycle.
+Valid Value:1~9999 seconds.	描述:TR069消息的週期
+合法值:數值範圍是1~9999秒	설명: TR069 메시지 사이클
+유효값: 1~9999 초	Beschrijving: TR069-berichtencyclus.
+Geldige waarde: 1 ~ 9999 seconden. 	
+fv.sysConf.log.SyslogServer	描述:日志服务器地址	Description:syslog server address.	描述:日誌伺服器地址 	설명: Syslog 서버 주소	Beschrijving: syslog-serveradres.	
+fv.sysConf.log.SyslogServerPort	描述:日志服务器端口	Description:syslog server port.	描述:日誌服務器埠	설명: Syslog 서버 포트	Beschrijving: syslog-serverpoort.	
+fv.sysConf.log.Level	描述:输出日志级别
+合法值:基于菜单选择，debug级别最低，输出内容最多，error级别最高，输出内容最少	Description:Output logs' level.
+Valid Value:debug level has most trace logs contents;error level has least.	描述:輸出日誌級別
+合法值:可選偵測，資訊，警告，錯誤四種模式	설명: 출력 로그 등급
+유효값: debug 등급이 가장 좋음. error 등급은 최소 정보 제공	Beschrijving: Uitvoerlogboeken -niveau. Geldige waarde: foutopsporingsniveau heeft de meeste inhoud van traceerlogboeken, foutniveau heeft het minste. "	
+fv.sysConf.system.tool.WebCapture	描述:网络数据包获取	Description:Capture phone's network data.	描述:網路數據包獲取 	설명: 폰의 네트워크 데이터 캡처	Beschrijving: netwerkgegevens van de telefoon opnemen.	
+fv.sysConf.system.tool.Screenshot	描述：话机屏幕显示内容截屏导出	Description:Capture phone's current LCD screen displayed and save as bmp.	描述：話機屏幕顯示內容截屏導出	설명: 폰의 현재 LCD 화면을 킵처하여 BMP로 저장	Beschrijving: Leg het huidige LCD-scherm van de telefoon vast en sla op als bmp.	
+fv.sysConf.net.WANIP	描述:话机的静态IP地址	Description:Static IP Address.	描述:話機的IP地址 	설명: 고정 IP주소	Beschrijving: Statisch IP-adres.	
+fv.sysConf.net.prefix	描述:话机的IP地址前缀	Description:Static IP Prefix.	描述:話機的IP地址前綴	설명: 고장 IP Prefix		
+fv.sysConf.net.WANSubnetMask	描述:话机的静态子网掩码	Description:Static subnet mask.	描述:話機的子網遮罩碼	설명: 고장 서브넷 마스크	Beschrijving: Statisch subnetmasker.	
+fv.sysConf.net.WANGateway	描述:话机的静态默认网关	Description:Static default gateway.	描述:話機的閘道	설명: 고정 기본 게이트웨이	Beschrijving: Statische standaardgateway.	
+fv.sysConf.net.PrimaryDNS	描述:主DNS服务器	Description:Preferred DNS server.	描述:DNS 	설명: 주 DNS 서버	Beschrijving: Voorkeurs-DNS-server.	
+fv.sysConf.net.SecondaryDNS	描述:备用DNS服务器	Description:alternate DNS server.	描述:備用DNS 	설명: 부 DNS 서버	Beschrijving: alternatieve DNS-server.	
+fv.sysConf.net.DomainName	描述:DNS域名	Description:DNS domain name.	描述:DNS網域名稱 	설명: DNS Domain 이름	Beschrijving: DNS-domeinnaam.	
+fv.sysConf.net.UseVendorClassID	描述:启用供应商标识	Description:Enable DHCP OPTION 60 to take vendor information.	描述:啟用供應商標識 	설명: 판매사 정보를 얻기 우해 DHCP 옵션 60 사용	Beschrijving: Schakel DHCP-OPTIE 60 in om leveranciersinformatie op te nemen.	
+fv.sysConf.net.VendorClassID	描述:厂商识别码
+合法值:字符串形数值。包含，字母，数字和符号。最多20个字符	Description:DHCP OPTION 60,vendor class identifier.
+Valid Value:Alphanumeric. Up to 20 characters.	描述:廠商識別碼
+合法值:字串形數值。包含，字母，數字和符號。最多20個bit	설명: DHCP 옵션 60, 판매사 클래스 식별자
+유효값: 영어, 숫자 최고 20자	Beschrijving: DHCP-OPTIE 60, leveranciersklasse-ID.
+Geldige waarde: alfanumeriek. Maximaal 20 tekens. 	
+fv.sysConf.net.DHCPAutoDNS	描述:是否使用DHCP获取的DNS	Description:Use DNS server assigned by DHCP server.	描述:使用DHCP獲取的DNS 	설명: DHCP 서버에서 가져온 DNS 서버 사용	Beschrijving: gebruik DNS-server toegewezen door DHCP-server.	
+fv.sysConf.net.PPPoEUser	描述:PPPOE用户名	Description:PPPOE user name.	描述:PPPOE用戶名	설명: PPPoE 사용자 이름	Beschrijving: gebruikersnaam PPPOE.	
+fv.sysConf.net.PPPoEPassword	描述:PPPOE密码	Description:PPPOE password.	描述:PPPOE密碼	설명: PPPoE 비밀번호	Beschrijving: PPPOE-wachtwoord.	
+fv.sysConf.web.WebServerType	描述:网页访问协议类型
+合法值:HTTP/HTTPS	Description:Web access type.
+Valid Value:HTTP/HTTPS.	描述:網頁訪問的協定
+合法值:可選HTTP和HTTPS兩種	설명: 웹 접근 유형
+유효값: HTTP/HTTPS	Beschrijving: Type webtoegang.
+Geldige waarde: HTTP / HTTPS. 	
+fv.sysConf.web.LogonTimeout	描述:网页访问超时设置
+合法值:10~30分钟	Description:Web access timeout setting.
+Valid Value:10~30 minutes.	描述:網頁超時設定
+合法值:10~30分鐘	설명: 웹 접근 타임아웃 설정
+유효값: 10~30분	Beschrijving: Instelling time-out webtoegang.
+Geldige waarde: 10 ~ 30 minuten. 	
+fv.sysConf.web.WebPort	描述:HTTP访问端口修改需重启后生效.	Description:Edited new HTTP port need system reboot to be available.	描述:HTTP訪問埠,重啟後生效.	설명: HTTP 포트 수정 시 시스템 재시작 필요	Beschrijving: bewerkte nieuwe HTTP-poort vereist opnieuw opstarten van het systeem om beschikbaar te zijn.	
+fv.sysConf.web.HttpsWebPort	描述:HTTPS访问端口修改需重启后生效.	Description:Edited new HTTPS port need system reboot to be available.	描述:HTTPS訪問埠,重啟後生效.	설명: HTTPS 포트 수정 시 시스템 재시작 필요	Beschrijving: bewerkte nieuwe HTTPS-poort vereist opnieuw opstarten van het systeem om beschikbaar te zijn.	
+fv.sysConf.mm.RTPInitialPort	描述:RTP开始端口	Description:Initiated RTP port.	描述:RTP開始埠	설명: 시작 RTP 포트	Beschrijving: gestarte RTP-poort.	
+fv.sysConf.mm.RTPPortQuantity	描述:RTP端口数量	Description:Available RTP port quantities.	描述:RTP埠數量	설명: 가능한 RTP 포트 수	Beschrijving: Beschikbare hoeveelheden RTP-poort.	
+fv.sysConf.web.EnableTelnet	描述:开启Telnet	Description:Enable Telnet.	描述:開啟Telnet	설명: Telnet 사용	Beschrijving: Schakel Telnet in.	
+fv.sysConf.web.TelnetPort	描述:Telnet 端口
+合法值:23,1024~65535	Description:Telenet Port.
+Valid Value:23,1024~65535.	描述:Telnet埠
+合法值:23,1024~65535	설명: Telnet 포트
+유효값: 23, 1024~65535	Beschrijving: Telenet Port.	
+fv.sysConf.vpn.EnableVPN	描述:启用VPN	Description:Enable VPN.	描述:啟用VPN 	설명: VPN 사용	Beschrijving: VPN inschakelen.	
+fv.sysConf.vpn.VPNmode	描述:设置openVPN的模式	Description:openVPN Mode.	描述:VPN的模式	설명: openVPN 모드	Beschrijving: openVPN-modus.	
+fv.sysConf.vpn.L2TPServerAddress	描述:L2TP的服务器地址
+合法值:支持IP地址或域名	Description:L2TP Server Address.
+Valid Value:IP address and domain name.	描述:L2TP的伺服器地址
+合法值:支持IP和網域名稱兩種類型	설명: L2TP 서버 주소
+유효값: IP주소와 Domain 이름	Beschrijving: L2TP-serveradres.
+Geldige waarde: IP-adres en domeinnaam. 	
+fv.sysConf.vpn.L2TPUserName	描述:L2TP VPN用户名
+合法值:字符串类型的数值。包括，字母，数字，和符号。最多39个字符	Description:L2TP User Name.
+Valid Value:Alphanumeric. Up to 39 characters.	描述:用戶名
+合法值:字串類型的數值。包括，字母，數字，和符號。最多39個bit	설명: L2TP 사용자 이름
+유효값: 영어, 숫자 최고 39자	Beschrijving: L2TP-gebruikersnaam.
+Geldige waarde: alfanumeriek. Maximaal 39 tekens. 	
+fv.sysConf.vpn.L2TPPassword	描述:L2TP VPN密码
+合法值:字符串类型的数值。包括，字母，数字，和符号。最多30个字符	Description:L2TP Password.
+Valid Value:Alphanumeric. Up to 30 characters.	描述:密碼
+合法值:字串類型的數值。包括，字母，數字，和符號。最多30個bit	설명: L2TP 비밀번호
+유효값: 영어, 숫자 최고 30자	Beschrijving: L2TP-wachtwoord.
+Geldige waarde: alfanumeriek. Maximaal 30 tekens. 	
+fv.sysConf.vpn.PPTPServerAddress	描述:服务器地址
+合法值:支持IP和域名两种模式	Description:PPTP  Server Address.
+Valid Value:Support the IP and domain name two modes.	描述:伺服器地址
+合法值:支持IP和網域名稱兩種模式	설명: PPTP 서버 주소
+유효값: IP와 Domain 이름 두가지 모드 지원	Beschrijving: PPTP-serveradres.
+Geldige waarde: ondersteunt de IP en domeinnaam twee modi. 	
+fv.sysConf.vpn.PPTPUserName	描述:PPTP的用户名	Description:PPTP  User Name.	描述:PPTP的用戶名	설명: PPTP 사용자 이름	Beschrijving: PPTP-gebruikersnaam.	
+fv.sysConf.vpn.PPTPPassword	描述:PPTP的密码	Description:PPTP  Password.	描述:PPTP的密碼	설명: PPTP 비밀번호	Beschrijving: PPTP-wachtwoord.	
+fv.sysConf.network.vpn.openVpnFiles	描述:OpenVPN的客户端证书文件	Description:OpenVPN client's CA files.	描述:OpenVPN的證書檔案 	설명: OpenVPN 클라이언트 CA파일	Beschrijving: CA-bestanden van OpenVPN-client.	
+fv.sysConf.qos.LLDPLearnPolicy	描述:开启LLDP自主学习VLAN配置功能	Description:Enable VLAN settings learned via LLDP-MED	描述: 	설명: LLDP-MED를 통해 학습한 VLAN  설정 사용	Beschrijving: Eanble VLAN-instellingen geleerd via LLDP-MED	
+fv.sysConf.qos.LLDPEnable	描述:启用LLDP协议功能	Description:Enables LLDP (Linker Layer Discovery Protocol) function. 	描述:啟用LLDP 	설명: LLDP (Linker Layer Discovery Protocol) 기능 사용	Beschrijving: Schakelt de LLDP-functie (Linker Layer Discovery Protocol) in.	
+fv.sysConf.qos.LLDPPacketInterval	描述:LLDP的发送检测周期
+合法值:1~3600秒	Description:LLDP message sent periodic interval.
+Valid Value:1 to 3600 seconds.	描述:LLDP的封包週期
+合法值:1~3600秒	설명: LLDP 메시지 보내기 주기적인 간격
+유효값: 1~3600초	Beschrijving: LLDP-bericht verzonden periodiek interval.
+Geldige waarde: 1 tot 3600 seconden. 	
+fv.sysConf.qos.DSCPEnable	描述:启用DSCP来为语音质量提供尽力而为的QoS	Description:Enable DSCP to get best offset QoS for voice quality.	描述:啟用DSCP	설명: 음성 품질을 위해 가장 좋은 offset QoS를 얻기 위해 DSCP 사용	Beschrijving: Eanble DSCP om QoS optimaal te gebruiken voor stemkwaliteit.	
+fv.sysConf.qos.SingallingDSCP	描述:SIP消息的DSCP值
+合法值:0~63	Description:DSCP value for SIP messages.
+Valid Value:0~63.	描述:SIP DSCP
+合法值:0~63	설명: SIP 메시지 DSCP 값
+유효값: 0~63	Beschrijving: DSCP-waarde voor SIP-berichten.
+Geldige waarde: 0 ~ 63. 	
+fv.sysConf.qos.MedisDSCP	描述：语音数据的DSCP值
+合法值：0~63	Description:DSCP value for RTP streams.
+Valid Value:0~63.	描述：語音數據的DSCP值
+合法值：0~63	설명: RTP 스트림 DSCP 값
+유효값: 0~63	Beschrijving: DSCP-waarde voor RTP-streams.
+Geldige waarde: 0 ~ 63. 	
+fv.sysConf.qos.VoiceDSCP	描述:语音数据的DSCP值
+合法值:0~63	Description:DSCP value for voice RTP data.
+Valid Value:0~63.	描述:音訊DSCP
+合法值:0~63	설명: 음성 RTP 데이터 DSCP 값
+유효값: 0~63	Beschrijving: DSCP-waarde voor stem-RTP-gegevens.
+Geldige waarde: 0 ~ 63. 	
+fv.sysConf.qos.VideoDSCP	描述:视频数据DSCP值
+合法值:0~63	Description:DSCP value for video RTP data.
+Valid Value:0~63.	描述:視頻DSCP
+合法值:0~63	설명: 비디오 RTP 데이터 DSCP 값
+유효값: 0~63	Beschrijving: DSCP-waarde voor video-RTP-gegevens.
+Geldige waarde: 0 ~ 63. 	
+fv.sysConf.qos.EnableCDP	描述：启用CDP协议功能自动获取VLAN配置	Description:Enables CDP (Cisco Discovery Protocol) function to learn VLAN settings automatically	描述：啟用CDP協議功能自動獲取VLAN配置	설명: 자동 VLAN 설정 학습을 위한 CDP (Cisco Discovery Protocol) 기능 사용	Beschrijving: Schakelt de CDP (Cisco Discovery Protocol) -functie in om automatisch VLAN-instellingen te leren	
+fv.sysConf.qos.CDP.PacketInterval	描述：CDP数据发送间隔时间	Description:CDP message sent periodic interval.
+Valid Value:1 to 3600 seconds.	描述：CDP數據發送間隔時間	설명: CDP 메시지 보내기 주기적 간격
+유효값: 1~3600초	Beschrijving: CDP-bericht verzonden periodiek interval.
+Geldige waarde: 1 tot 3600 seconden. 	
+fv.sysConf.qos.EnableVLAN	描述:启用VLAN,系统会自己处理vlan tag以直接访问VLAN网络	Description:Enable VLAN to let system access to VLAN network with vlan tagged.	描述:啟用VLAN	설명: VLAN 태그로 VLAN 네트워크에 접근하도록 VLAN을 사용합니다.	Beschrijving: Eanble VLAN om systeemtoegang te laten tot VLAN-netwerk met vlan-gelabeld.	
+fv.sysConf.qos.VLANID	描述:系统wAN口配置的VLAN ID值
+合法值:0~4095	Description:VLAN ID for system WAN port.
+Valid Value:0~4095.	描述:VLAN ID號
+合法值:0~4095	설명: WAN 포트 VLAN ID
+유효값: 0~4095 정수	Beschrijving: VLAN ID voor systeem WAN-poort.
+Geldige waarde: 0 ~ 4095. 	
+fv.sysConf.qos.SignallingPriority	描述:SIP消息的802.1P优先级
+合法值:0-最低；7最高	Description:802.1P priority for SIP messages.
+Valid Value:0-lowest priority；7-highest priority	描述:訊號優先順序
+合法值:0~7	설명: SIP 메시지 802.1P 우선순위
+유효값: 0-가장 낮은 우선순위, 7-가장 높은 우선순위	Beschrijving: 802.1P-prioriteit voor SIP-berichten.
+Geldige waarde: 0-laagste prioriteit; 7-hoogste prioriteit 	
+fv.sysConf.qos.MediaPriority	描述:媒体优先级
+合法值:0~7	Description:priority of Media.
+Valid Value:Integer from 0 to 7.	描述:媒體優先順序
+合法值:0~7	설명: 미디어 우선순위
+유효값: 0-7 정수	Beschrijving: prioriteit van media.
+Geldige waarde: geheel getal van 0 tot 7. 	
+fv.sysConf.qos.LanVLANID	描述:LAN口VLAN的ID号
+合法值:0~4095	Description:It configures VLAN for the Internet (LAN) port.
+Valid Value:Integer from 1 to 4095.	描述:LAN口VLAN的ID號
+合法值:0~4095	설명: LAN 포트 VLAN 설정
+유효값: 1~4095 정수	Beschrijving: configureert VLAN voor de internetpoort (LAN).
+Geldige waarde: geheel getal van 1 tot 4095. 	
+fv.sysConf.qos.LanVLANMode	描述:LAN口的VLAN模式
+合法值:可选，遵循WAN，已开启，已停用三种模式	Description:It configures LAN port mode.
+Valid Value:Enable,Disable,Follow WAN three mode.	描述:LAN口的VLAN模式
+合法值:可選，遵循WAN，已開啟，已停用三種模式	설명: LAN 포트 모드 설정
+유효값: Enable/Disable/Follow WAN	Beschrijving: hiermee wordt de LAN-poortmodus geconfigureerd.
+Geldige waarde: inschakelen, uitschakelen, volg WAN drie modus. 	
+fv.sysConf.qos.802.1x.Mode	描述:802.1X的类型
+合法值:可选，EAP-MD5，EAP-TLS，PEAP-MSCHAPV2,关闭四种模式	Description:It configures the 802.1x authentication method.
+Valid Value:static.network.802_1x.mode
+(0-Disabled;1-EAP-MD5;2-EAP-TLS;3-PEAP-MSCHAPv2).	描述:802.1X的類型
+合法值:可選，EAP-MD5，EAP-TLS，PEAP-MSCHAPV2，關閉四種模式	설명: 802.1x 인증 모드를 설정
+유효값: (0-disabled, 1-EAP-MD5, 2-EAP-TLS, 3-PEAP-MSCHAPv2)	Beschrijving: hiermee wordt de 802.1x-verificatiemethode geconfigureerd.
+Geldige waarde: static.network.802_1x.mode
+(0-handicap, 1-EAP-MD5, 2-EAP-TLS, 3-PEAP-MSCHAPv2) .	
+fv.sysConf.qos.802.1x.Identity	描述:用户名
+合法值:字符串的值。包含字母，数字，符号。最多50个字符	Description:Authentication User.
+Valid Value:String within 50 characters.	描述:用戶名
+合法值:字串的值。包含字母，數字，符號。最多50個bit	설명: 인증 사용자
+유효값: 문자열 50자	Beschrijving: Authentificatie Uer.
+Geldige waarde: tekenreeks binnen 50 tekens. 	
+fv.sysConf.qos.802.1x.Password	描述:密码
+合法值:字符串的值。包含字母，数字，符号。最多50个字符	Description:Authentication Password.
+Valid Value:String within 50 characters.	描述:密碼
+合法值:字串的值。包含字母，數字，符號。最多50個bit	설명: 인증 비밀번호
+유효값: 문자열 50자	Beschrijving: authenticatiewachtwoord.
+Geldige waarde: tekenreeks binnen 50 tekens. 	
+fv.sysConf.qos.802.1x.CA.Certificate	描述:证书文件	Description:CA certificate.
+	描述:證書檔案	설명: CA 인증서	Beschrijving: CA-certificaat.
+	
+fv.sysConf.qos.802.1x.Device.Certificate	描述:设备证书	Description:device certificate.	描述:設備證書	설명: 장치 인증서	Beschrijving: apparaatcertificaat.	
+fv.sysConf.network.advanced.CertificationFile	描述:系统的HTTPS的server证书	Description:System's HTTPS server CA file.	描述系統的HTTPS的server證書	설명: 시스템 HTTPS 서버 CA 인증 파일	Beschrijving: het systeem-HTTPS-CA-bestand van het systeem.	
+fv.sysConf.sip.line.n.status	描述:SIP注册状态	Description:It shows the registration status of SIP account X.	描述:SIP註冊狀態	설명: SIP 계정x 의 등록 상태를 보여줍니다.	Beschrijving: het toont de registratiestatus van SIP-account X.	
+fv.sysConf.sip.line.n.realm	描述:SIP服务器的域名	Description:It configures the address of Domain Name.	描述:SIP伺服器的網域名稱	설명: Domain 이름의 주소를 설정합니다.	Beschrijving: hiermee wordt het adres van de domeinnaam geconfigureerd.	
+fv.sysConf.sip.line.n.RegisterAddr	描述:SIP服务器地址
+合法值:支持IP地址和域名两种形式	Description:It configures the SIP server.
+Valid Value:IP address and Domain Name.	描述:SIP伺服器地址
+合法值:支持IP地址和網域名稱兩種形式	설명: SIP 서버 설정
+유효값: IP주소 와 Domain 이름	Beschrijving: hiermee wordt de SIP-server geconfigureerd.
+Geldige waarde: IP-adres en domeinnaam. 	
+fv.sysConf.sip.line.n.ProxyAddr	描述:代理服务器地址	Description:It configures the proxy server.	描述:代理伺服器地址	설명: 프록시 서버 설정	Beschrijving: hiermee wordt de proxyserver geconfigureerd.	
+fv.sysConf.sip.line.n.RegisterPort	描述:SIP服务器端口	Description: It configures the port of the SIP server.	描述:SIP服務器埠	설명: SIP 서버 포트 설정	Beschrijving: hiermee wordt de poort van de SIP-server geconfigureerd.	
+fv.sysConf.sip.line.n.ProxyPort	描述:代理服务器端口	Description: Proxy Server Port.	描述:代理伺服器埠	설명: 프록시 서버 포트	Beschrijving: proxyserverpoort.	
+fv.sysConf.sip.line.n.RegisterUser	描述:用户名
+合法值:最多80个字符	Description:It configures the register user name for account X.
+Valid Value:String within 80 characters.	描述:用戶名
+合法值:最多80個bit	설명: 계정x의 등록 사용자 이름 설정
+유효값: 문자열 80자	Beschrijving: het configureert de register gebruikersnaam voor account X.
+Geldige waarde: tekenreeks binnen 80 tekens. 	
+fv.sysConf.sip.line.n.ProxyUser	描述:用户名
+合法值:最多80个字符	Description:It configures the Proxy user name for account X.
+Valid Value:String within 80 characters.	描述:用戶名
+合法值:最多80個bit	설명: 계정x의 프록시 사용자 설정
+유효값: 문자열 80자	Beschrijving: het configureert de Proxy-gebruikersnaam voor account X.
+Geldige waarde: tekenreeks binnen 80 tekens. 	
+fv.sysConf.sip.line.n.RegisterPswd	描述:密码
+合法值:最多80个字符	Description:It configures the password for register authentication for account X.
+Valid Value:String within 80 characters.	描述:密碼
+合法值:最多80個bit	설명: 계정x의 등록 인증 비밀번호 설정
+유효값: 문자열 80자	Beschrijving: het configureert het wachtwoord voor registerverificatie voor account X.
+Geldige waarde: tekenreeks binnen 80 tekens. 	
+fv.sysConf.sip.line.n.OutboundProxyAdd	描述:outbound代理服务器地址	Description:Outbound Proxy Server address.	描述：outbound代理伺服器地址	설명: 아웃바운드 프록시 서버 주소	Beschrijving: uitgaand proxyserveradres.	
+fv.sysConf.sip.line.n.OutboundProxyPort	描述:outbound代理服务器端口	Description:Outbound Proxy Server Port.	描述：outbound代理伺服器端口	설명: 아웃바운드 프록시 서버 포트	Beschrijving: uitgaande proxyserverpoort.	
+fv.sysConf.sip.line.n.ClicktoTalk	描述:启用SIP的点击拨号功能	Description:Enable click to dial which is a SIP application.	描述：啟用SIP的點擊撥號功能	설명: SIP 응용프로그램을 위해 clik to dial 사용	Beschrijving: klikselectie inschakelen die een SIP-toepassing is.	
+fv.sysConf.sip.line.n.TransferTimout	描述:转移后等待超时发BYE	Description:After transfer success, Phone will send BYE after timeout.	描述:轉移後等待超時發BYE 	설명: 돌려주기 성공후에 폰은 타임아웃 이후 BYE를 보냅니다.	Beschrijving: na overdrachtsucces verzendt de telefoon BYE na time-out.	
+fv.sysConf.sip.line.n.InactiveHold	描述:启用hold协商使用inactive	Description:Use inactive mode for SIP hold negotiation。	描述：啟用hold協商使用inactive	설명: SIP 보류 협상 비활성 모드 사용	Beschrijving: Gebruik de inactieve modus voor SIP-hold-onderhandelingen.	
+fv.sysConf.sip.line.n.EnableMute	描述:启用SIP指定线振铃静音	Description:Mute current SIP line's incoming calls ring.	描述：啟用SIP指定線路振鈴靜音	설명: 현재 SIP 라인 수신 통화 벨소리 음소거	Beschrijving: de inkomende oproepen van de huidige SIP-lijn worden afgebroken.	
+fv.sysConf.sip.line.n.VQname	描述:SIP语音监控服务器名称	Description:SIP voice quality monitor server's name.	描述：SIP語音監控伺服器名稱	설명: SIP 음성 품질 모니터 서버 이름	Beschrijving: SIP-server voor spraakkwaliteitscontrole.	
+fv.sysConf.sip.line.n.VQaddress	描述:SIP语音监控服务器地址	Description:SIP voice quality monitor server's address	描述：SIP語音監控伺服器地址	설명: SIP 음성 품질 모니터 서버 주소	Beschrijving: SIP-server voor spraakkwaliteitscontrole	
+fv.sysConf.sip.line.n.VQport	描述:SIP语音监控服务器端口	Description:SIP voice quality monitor server's port.	描述：SIP語音監控伺服器端口	설명: SIP 음성 품질 모니터 서버 포트	Beschrijving: SIP-serverpoort voor spraakkwaliteitscontrole.	
+fv.sysConf.sip.line.n.VQHttp/HttpsServer	描述:HTTP/HTTPS语音监控服务器地址	Description:HTTP/HTTPS voice quality monitor server's address	描述：HTTP/HTTPS語音監控伺服器地址	설명: HTTP/HTTPS 음성 품질 모니터 서버 주소	Beschrijving: HTTP / HTTPS-server voor spraakkwaliteitscontrole	
+fv.sysConf.sip.line.n.ProxyPswd	描述:密码
+合法值:最多80个字符	Description:It configures the password for Proxy authentication for account X.
+Valid Value:String within 80 characters.	描述:密碼
+合法值:最多80個bit	설명: 계정x의 프록시 인증 비밀번호 설정
+유효값: 문자열 80자	Beschrijving: het configureert het wachtwoord voor proxy-authenticatie voor account X.
+Geldige waarde: tekenreeks binnen 80 tekens. 	
+fv.sysConf.sip.line.n.SipName	描述:SIP名称	Description:It configures the display name for account X.	描述:SIP名稱	설명: 계정x의 표시 이름 설정	Beschrijving: hiermee wordt de weergavenaam voor account X geconfigureerd.	
+fv.sysConf.sip.line.n.BakProxyAddr	描述:备用代理服务器地址	Description:It configures the IP address (or domain name) of the outbound proxy server 1 for account X. 	描述:備用代理伺服器地址	설명: 계정x의 아웃바운드 프록시 서버1 IP주소(Domain 이름) 설정	Beschrijving: het configureert het IP-adres (of de domeinnaam) van de uitgaande proxyserver 1 voor account X.	
+fv.sysConf.sip.line.n.DisplayName	描述:显示的名字	Description:It configures the display name for account X.	描述:顯示的名字	설명: 계정x의 표시 이름 설정	Beschrijving: hiermee wordt de weergavenaam voor account X geconfigureerd.	
+fv.sysConf.sip.line.n.BakProxyPort	描述:备用代理服务器的端口	Description:It configures the port of the outbound proxy server 1 for account X. 	描述:備用代理伺服器的埠	설명: 계정x의 아웃바운드 프록시 서버1 포트 설정	Beschrijving: hiermee wordt de poort van de uitgaande proxyserver 1 geconfigureerd voor account X.	
+fv.sysConf.sip.line.n.Activate	描述:启用SIP注册	Description:It enables or disables the account X.	描述:啟用SIP註冊	설명: 계정x를 사용/사용안함	Beschrijving: hiermee schakelt u het account X in of uit.	
+fv.sysConf.sip.line.n.ServerName	描述:服务器名称	Description:It configures the server name for account X.	描述:伺服器名稱	설명: 계정x의 서버 이름 설정	Beschrijving: hiermee wordt de servernaam voor account X geconfigureerd.	
+fv.sysConf.sip.line.n.AutoAnswer	描述:启用自动接听	Description:It enables or disables the auto answer feature for account X.	描述:啟用自動接聽	설명: 계정x의 자동 응답 기능 사용/사용안함	Beschrijving: hiermee wordt de functie voor automatisch beantwoorden voor account X in- of uitgeschakeld.	
+fv.sysConf.sip.line.n.AutoAnswerDelay	描述:自动接听延时时间
+合法值:0~120秒	Description:It configures the time of auto answer.
+Valid Value:Integer from 0 to 120.	描述:自動接聽延時時間
+合法值:0~120秒	설명: 자동 응답 시간 설정
+유효값: 0~120 정수	Beschrijving: het configureert de tijd van automatisch beantwoorden.
+Geldige waarde: geheel getal van 0 tot 120. 	
+fv.sysConf.sip.line.n.AlwaysFWD	描述:无条件转接	Description:It enables or disables the always forward feature for account X.	描述:無條件轉接	설명: 계정x의 무조건 착신전환 기능 사용/사용안함	Beschrijving: hiermee schakelt u de aways forward-functie voor account X in of uit.	
+fv.sysConf.sip.line.n.AlwaysFWDNum	描述:无条件转接的号码	Description:It configures the AlwaysFWD number for account X.	描述:無條件轉接的號碼	설명: 계정x의 무조건 착신전환 번호 설정	Beschrijving: hiermee wordt het AlwaysFWD-nummer voor account X geconfigureerd.	
+fv.sysConf.sip.line.n.BusyFWD	描述:忙线转接	Description:It enables or disables the busy forward feature for account X.	描述:忙線轉接	설명: 계정x의 통화중 착신전환 사용/사용안함	Beschrijving: hiermee schakelt u de bezette doorstelfunctie voor account X in of uit.	
+fv.sysConf.sip.line.n.BusyFWDNum	描述:忙线转接的号码	Description:It configures the BusyFWD number for account X.	描述:忙線轉接的號碼	설명: 계정x의 통화중 착신전환 번호 설정	Beschrijving: het configureert het BusyFWD-nummer voor account X.	
+fv.sysConf.sip.line.n.NoAnswerFWD	描述:无应答前转	Description:It enables or disables the no answer forward feature for account X.	描述:無應答前轉接	설명: 계정x의 부재중 착신전환 사용/사용안함	Beschrijving: hiermee schakelt u de functie Geen antwoord doorsturen in voor account X.	
+fv.sysConf.sip.line.n.NoAnswerFWDNum	描述:无应答前转的号码	Description:It configures the NoAnswerFWD number for account X.	描述:無應答前轉接的號碼	설명: 계정x의 부재중 착신전환 번호 설정	Beschrijving: hiermee wordt het nummer NoAnswerFWD geconfigureerd voor account X.	
+fv.sysConf.sip.line.n.NoAnswerTime	描述:无应答前转的延时时间
+合法值:0~120秒	Description:It configures ring times (N) to wait before forwarding incoming calls.
+Valid Value:Integer from 0 to 120.	描述:無應答前轉接的延時時間
+合法值:0~120秒	설명: 수신통화를 착신전환하기 전 기다리는 시간(N) 설정
+유효값: 0~120 정수	Beschrijving: het configureert beltijden (N) om te wachten voordat inkomende oproepen worden doorgestuurd.
+Geldige waarde: geheel getal van 0 tot 120. 	
+fv.sysConf.sip.line.n.Transfer	描述:启用转移	Description:It enables or disables the forward feature.	描述:啟用轉移	설명: 착신전환 기능 사용/사용안함	Beschrijving: hiermee schakelt u de forward-functie in of uit.	
+fv.sysConf.sip.line.n.Conference.Type	描述:会议室模式
+合法值:支持本地和服务器三方两种模式	Description:It configures the network conference type for account X.
+Valid Value:0-Local Conference;2-Network Conference.	描述:會議室模式
+合法值:支持本地和伺服器三方兩種模式	설명: 계정x의 네트워크 컨퍼런스 유형 설정
+유효값: 0-로컬 컨퍼런스, 2-네트워크 컨퍼런스	Beschrijving: hiermee configureert u het netwerkconferentietype voor account X.
+Geldige waarde: 0-lokale conferentie; 2-netwerkconferentie. 	
+fv.sysConf.sip.line.n.Conference.Number	描述:服务器三方的号码	Description:It configures the network conference URI for account X.	描述:服務器三方的號碼	설명: 계정x의 네트워크 컨퍼런스 URI 설정	Beschrijving: configureert de netwerkconferentie-URI voor account X.	
+fv.sysConf.sip.line.n.Subscribe	描述:启用MWI订阅	Description:It enables or disables the IP phone to subscribe the message waiting indicator for account X.	描述:啟用MWI訂閱	설명: 계정x의 MWI 구독 사용/사용안함	Beschrijving: hiermee wordt de IP-telefoon in- of uitgeschakeld om de indicator voor het in wacht zetten van berichten voor account X in te schrijven.	
+fv.sysConf.sip.line.n.MWINum	描述:MWI的号码	Description:It configures the voice mail number for account X.	描述:MWI的號碼	설명: 계정x의 VM 번호 설정	Beschrijving: hiermee wordt het voicemailnummer voor account X geconfigureerd.	
+fv.sysConf.sip.line.6.SubExpire	描述:Subscribe的间隔时间	Description:It configures the period (in seconds) of the BLF subscription for account X.	描述:Subscribe的間隔時間	설명: 계정x의 BLF 구독 간격 설정	Beschrijving: hiermee wordt de periode (in seconden) van het BLF-abonnement voor account X geconfigureerd.	
+fv.sysConf.sip.line.n.EnableHotline	描述:启用热线	Description:It enables or disables the hotline feature.	描述:啟用熱線	설명: 핫라인 기능 사용/사용안함	Beschrijving: Hiermee schakelt u de hotlinefunctie in of uit.	
+fv.sysConf.sip.line.n.WarmLineTime	描述:热线延迟时间
+合法值:0~9秒	Description:It configures the waiting time (in seconds) for the IP phone to automatically dial out the hotline number.
+Valid Value:Integer from 0 to 9.	描述:熱線延遲時間
+合法值:0~9秒	설명: 핫라인 번호로 자동으로 다이얼하는 지연 시간 설정
+유효값: 0~9 정수	Beschrijving: hiermee wordt de wachttijd (in seconden) geconfigureerd voor de IP-telefoon om automatisch het hotline-nummer te bellen.
+Geldige waarde: geheel getal van 0 tot 9. 	
+fv.sysConf.sip.line.n.HotlineNum	描述:热线呼叫的号码	Description:It configures the hotline number that the IP phone automatically dials out when lifting the handset, pressing the speakerphone key or the line key. Leaving it blank disables hotline feature.	描述:熱線呼叫的號碼	설명: 라인키 또는 스피커폰 버턴을 누르거나 핸드셋을 들어올렸을 때 자동으로 발신할 핫라인 번호 설정. 사용하지 않으려면 빈값으로 남겨두십시오.	Beschrijving: hiermee wordt het nummer van de hotline geconfigureerd die de IP-telefoon automatisch kiest bij het opnemen van de handset, het indrukken van de luidsprekertoets of de lijntoets. Als u niets invult, wordt de hotlinefunctie uitgeschakeld.	
+fv.sysConf.sip.line.n.DialWithoutRegistered	描述:无注册呼叫	Description:It enables or disables the Dial Without Registered feature.	描述:無註冊呼叫	설명: 등록 없이 다이얼 사용/사용안함	Beschrijving: hiermee schakelt u de functie Kiezen zonder geregistreerd in of uit.	
+fv.sysConf.sip.line.n.MissedCallLog	描述:启用呼叫记录	Description:It enables or disables the IP phone to save the call log.	描述:啟用呼叫記錄	설명: 통화기록 사용함/사용안함	Beschrijving: hiermee wordt de IP-telefoon in- of uitgeschakeld om het oproeplogboek op te slaan.	
+fv.sysConf.sip.line.n.DTMFMode	描述:DTMF，模式
+合法值:包含 Auto, In-band,SIP-Info,RFC2833四种模式	Description:It configures the DTMF type for account X.
+Valid Value:0-INBAND;1-RFC2833;2-SIP INFO;3-AUTO.	描述:DTMF，模式
+合法值:包含Auto，In-band，SIP-Info，RFC2833四種模式	설명: 계정x의 DTMF 유형 설정
+유효값: 0-INBAND, 1-RFC2833, 2-SIP, 3-AUTO	Beschrijving: het configureert het DTMF-type voor account X.
+Geldige waarde: 0-INBAND; 1-RFC2833; 2-SIP INFO; 3-AUTO. 	
+fv.sysConf.sip.line.n.DTMFInfoMode	描述:SIP-Info发*和#的模式	Description:SIP-Info * and # model.	描述:SIP-Info發*和#的模式	설명: SIP-Info * and # mode	Beschrijving: SIP-Info * en # model.	
+fv.sysConf.sip.line.n.EnableRport	描述:启用Rport	Description:It enables or disables NAT Rport feature for account X.	描述:啟用Rport 	설명: 계정x의 NAT rport 기능 사용/사용안함	Beschrijving: hiermee schakelt u NAT Rport-functie in of uit voor account X.	
+fv.sysConf.sip.line.n.EnableDND	描述:启用DND	Description:It allows IP phones to ignore incoming calls. 	描述:啟用DND	설명: 수신 통화를 무시합니다.	Beschrijving: IP-telefoons kunnen inkomende oproepen negeren.	
+fv.sysConf.sip.line.n.RegistrationExpiration	描述:注册消息发送间隔
+合法值:范围是0~999999秒	Description:It configures the interval (in seconds) for the IP phone to retry to re-register account X when registration fails.
+Valid Value:Integer from 0 to 999999.	描述:註冊消息發送間隔
+合法值:範圍是0~999999秒	설명: 등록 실패했을 때 계정x의 재등록 시도 간격을 설정합니다.	Beschrijving: Het configureert het interval (in seconden) voor de IP-telefoon om opnieuw te proberen om account X opnieuw te registreren wanneer de registratie mislukt.
+Geldige waarde: geheel getal van 0 tot 999999. 	
+fv.sysConf.sip.line.n.UseVPN	描述:使用VPN	Description:It configures the OpenVPN feature .	描述:使用VPN 	설명: OpenVPN 기능 설정	Beschrijving: hiermee wordt de OpenVPN-functie geconfigureerd.	
+fv.sysConf.sip.line.n.UseSTUN	描述:使用STUN	Description:It enables or disables the STUN (Simple Traversal of UDP over NATs) feature on the IP phone.	描述:使用STUN	설명: STUN 기능 사용/사용안함	Beschrijving: hiermee schakelt u de functie STUN (Simple Traversal of UDP over NATs) op de IP-telefoon in of uit.	
+fv.sysConf.sip.codecs.setting	描述:选择可用的音频编码	Description:It enables or disables the specified codec for account X.	描述:選擇可用的音訊編碼	설명: 계정x의 특정 코덱 사용/사용안함	Beschrijving: hiermee schakelt u de opgegeven codec voor account X in of uit.	
+fv.sysConf.sip.line.n.UseFeature	描述:服务码。当话机功能启用时，会向服务器发送功能代码	Description:It enables or disables the IP phone to display the feature name instead of the feature access code when dialing and in talk.	描述:服務碼。當話機功能啟用時，會向服務器發送功能程式碼	설명: 다이얼링 또는 통화할 때 기능 코드 대신 기능 이름 표시 사용/사용안함	Beschrijving: hiermee wordt de IP-telefoon in- of uitgeschakeld om de functienaam weer te geven in plaats van de functietoegangscode bij het kiezen en in gesprek.	
+fv.sysConf.sip.line.n.DNDOnSvcCode	描述:DND开启的服务码	Description:It configures the DND on code to activate the server-side DND feature. 	描述:DND開啟的服務碼	설명: 서버측 DND 기능 활성화를 위한 DND on 코드 설정	Beschrijving: hiermee wordt de DND on code geconfigureerd om de DND-functie aan de server te activeren.	
+fv.sysConf.sip.line.n.DNDOffSvcCode	描述:DND关闭的服务码	Description:It configures the DND off code to deactivate the server-side DND feature. 	描述:DND關閉的服務碼	설명: 서버측 DND 기능 비활성화를 위한 DND off 코드 설정	Beschrijving: hiermee wordt de DND-off-code geconfigureerd om de DND-functie aan de server te deactiveren.	
+fv.sysConf.sip.line.n.CFUOnSvcCode	描述:无条件前转开启的服务码	Description:It configures the always forward on code to activate the server-side always forward feature.	描述:無條件前轉開啟的服務碼	설명: 서버측 무조건 착신전환 기능 활성화를 위한 무조건 착신전환 on 코드 설정	Beschrijving: het configureert de altijd doorschakelcode om de server altijd te activeren.	
+fv.sysConf.sip.line.n.CFUOffSvcCode	描述:无条件前转关闭的服务码	Description:It configures the always forward off code to deactivate the server-side always forward feature.	描述:無條件前轉關閉的服務碼	설명: 서버측 무조건 착신전환 기능 비활성화를 위한 무조건 착신전환 off 코드 설정	Beschrijving: het configureert de altijd doorschakelcode om de functie voor altijd doorsturen van de server te deactiveren.	
+fv.sysConf.sip.line.n.CFBOnSvcCode	描述:遇忙前转开启的服务码	Description:It configures the busy forward on code to activate the server-side busy forward feature.	描述:遇忙前轉開啟的服務碼	설명: 서버측 통화중 착신전환 기능 활성화를 위한 통화중 착신전환 on 코드 설정	Beschrijving: hiermee wordt de bezetcode voor doorsturen geconfigureerd om de bezetvooruitzendingsfunctie op de server te activeren.	
+fv.sysConf.sip.line.n.CFBOffSvcCode	描述:遇忙前转关闭的服务码	Description:It configures the busy forward off code to deactivate the server-side busy forward feature.	描述:遇忙前轉關閉的服務碼	설명: 서버측 통화중 착신전환 기능 비활성화를 위한 통화중 착신전환 off 코드 설정	Beschrijving: hiermee wordt de bezetcode voor doorsturen geconfigureerd om de bezetvooruitzendingsfunctie op de server te deactiveren.	
+fv.sysConf.sip.line.n.CFNOnSvcCode	描述:无应答前转开启的服务码	Description:It configures the no answer forward on code to activate the server-side no answer forward feature. 	描述:無應答前轉開啟的服務碼	설명: 서버측 부재중 착신전환 기능 활성화를 위한 부재중 착신전환 on 코드 설정	Beschrijving: hiermee configureert u het antwoord Geen antwoord doorsturen op code om de functie voor niet beantwoorden van server aan de server te activeren.	
+fv.sysConf.sip.line.n.CFNOffSvcCode	描述:无应答前转关闭的服务码	Description:It configures the no answer forward off code to deactivate the server-side no answer forward feature.	描述:無應答前轉關閉的服務碼	설명: 서버측 부재중 착신전환 기능 비활성화를 위한 부재중 착신전환 off 코드 설정	Beschrijving: hiermee wordt de Nee-antwoord-forward-off-code geconfigureerd om de server-side geen antwoord doorsturen functie te deactiveren.	
+fv.sysConf.sip.line.n.BACOnSvcCode	描述:禁止匿名呼叫的开启服务码	Description:It configures the Blocking Anonymous Call On  code activate the server-side Blocking Anonymous Call feature.	描述:禁止匿名呼叫的開啟服務碼	설명: 서버측 익명 통화 금지 기능 활성화를 위한 익명 통화 금지 on 코드 설정	Beschrijving: hiermee wordt de anonieme aanroepcode voor Blokkering geconfigureerd. Hiermee activeert u de functie Anonieme oproep blokkeren aan de serverzijde.	
+fv.sysConf.sip.line.n.BACOffSvcCode	描述:禁止匿名呼叫的关闭服务码	Description:It configures the Blocking Anonymous Call Off  code deactivate the server-side Blocking Anonymous Call feature.	描述:禁止匿名呼叫的關閉服務碼	설명: 서버측 익명 통화 금지 기능 비활성화를 위한 익명 통화 금지 off 코드 설정	Beschrijving: hiermee wordt de anonieme oproepblokkering blokkeren gedeactiveerd door de functie Anonieme oproep blokkeren aan de serverzijde.	
+fv.sysConf.sip.line.n.ANCOnSvcCode	描述:自动应答开启的服务码	Description:It configures the auto answer on code to activate the server-side auto answer feature. 	描述:自動應答開啟的服務碼	설명: 서버측 자동 응답 기능 활성화를 위한 자동 응답 on 코드 설정	Beschrijving: hiermee wordt de automatische antwoordcode geconfigureerd om de functie voor automatisch beantwoorden aan de server te activeren.	
+fv.sysConf.sip.line.n.ANCOffSvcCode	描述:自动应答关闭的服务码	Description:It configures the auto answer  off code to deactivate the server-side auto answer feature.	描述:自動應答關閉的服務碼	설명: 서버측 자동 응답 기능 비활성화를 위한 자동 응답 off 코드 설정	Beschrijving: hiermee wordt de automatische antwoord-uit-code geconfigureerd om de functie voor automatisch beantwoorden aan de server te deactiveren.	
+fv.sysConf.sip.line.n.CallOnCode	描述:呼叫等待开启的服务码	Description:It configures the call waiting on code to activate the server-side call waiting feature. 	描述:呼叫等待開啟碼	설명: 서버측 통화 대기 기능 활성화를 위한 통화 대기 on 코드 설정	Beschrijving: hiermee wordt de wisselgesprek op code geconfigureerd om de functie voor wachten op de server te activeren.	
+fv.sysConf.sip.line.n.CallOffCode	描述:呼叫等待关闭的服务码	Description:It configures the CallWaiting Off code to deactivate the server-side call waiting feature. 	描述:呼叫等待關閉碼	설명: 서버측 통화 대기 기능 비활성화를 위한 통화 대기 off 코드 설정	Beschrijving: hiermee wordt de CallWaiting Off-code geconfigureerd om de functie voor wachten op de server te deactiveren.	
+fv.sysConf.sip.line.n.SendANOnCode	描述:发送匿名呼叫开启码	Description:It configures the Anonymous Call On  code activate the server-side Anonymous Call feature.	描述:發送匿名呼叫開啟碼	설명: 서버측 익명 통화 기능 활성화를 위한 익명 통화 on 코드 설정	Beschrijving: het configureert de anonieme aanroepcode om de anonieme aanroepfunctie op de server te activeren.	
+fv.sysConf.sip.line.n.SendANOffCode	描述:发送匿名呼叫关闭码	Description:It configures the Anonymous Call Off  code deactivate the server-side Anonymous Call feature.	描述:發送匿名呼叫關閉碼	설명: 서버측 익명 통화 기능 비활성화를 위한 익명 통화 off 코드 설정	Beschrijving: hiermee wordt de anonieme gespreksfunctie gedeactiveerd door de anonieme gesprekscode in te schakelen.	
+fv.sysConf.sip.line.n.Encryption	描述:SIP加密。此配置项开启时，会将sip通信加密，通话中不能抓到话机所发的sip包	Description:When this configuration item is opened, sip communication encryption will be encrypted, and the sip packet re will not be captured in the call.	描述:SIP加密。此功能開啟時，會將sip通信加密，通話中不能抓到話機所發的sip包	설명: 이 설정 항목이 열렸을 경우, SIP 통화는 암호화 됩니다. 그리고 SIP 패킷이 통화중에 캡처됩니다.	Beschrijving: wanneer dit configuratie-item wordt geopend, wordt de communicatiecodering versleuteld gecodeerd en wordt het sip-pakket opnieuw niet vastgelegd in de oproep.	
+fv.sysConf.sip.line.n.EncryptionKey	描述:SIP加密的密钥	Description:It shows the SIP encryption key.	描述:SIP加密的金鑰	설명: SIP 암호화 키를 보여줍니다.	Beschrijving: toont de SIP-coderingssleutel.	
+fv.sysConf.sip.line.n.RTPEncryption	描述:RTP加密。此配置项开启时，话机语音会被加密，会话双方通话正常，并且通过抓包无法听到通话内容而是干扰音	Description:RTP encryption. When this configuration is open, the voice of the phone is encrypted, the conversation is normal, and the phone is not heard by the grab bag.	描述:RTP加密。此功能開啟時，話機語音會被加密，會話雙方通話正常，並且通過抓包無法聽到通話內容而是干擾音	설명: RTP 암호화. 이 설정이 활성화 되었을 때, 음성이 암호화 되며 대화를 정상이고 Grab Bag 은 듣기 힘듭니다.	Beschrijving: RTP-codering. Wanneer deze configuratie is geopend, is de stem van de telefoon gecodeerd, is het gesprek normaal en wordt de telefoon niet gehoord door de grabbelton.	
+fv.sysConf.sip.line.n.RTPEncryptionKey	描述:RTP加密的密钥	Description:It shows the RTP encryption key.	描述:RTP加密的金鑰	설명: RTP 암호화 키를 보여줍니다.	Beschrijving: toont de RTP-coderingssleutel.	
+fv.sysConf.sip.line.n.SessionTimer	描述:启用通话计时，此配置项开启时，话机在通话时会定期发消息，没有回复就终止通话	Description:When the call timer is enabled, when the configuration item is switched on, the phone periodically sends the message and terminates the call without a reply.	描述:啟用通話計時，此功能開啟時，話機在通話時會定期發消息，沒有回復就終止通話	설명: 통화 타이머가 사용되면 폰은 주기적으로 메시지를 보내고 응답없이 통화를 종료합니다.	Beschrijving: Wanneer de oproeptimer is ingeschakeld, verzendt de telefoon bij het inschakelen van het configuratie-item periodiek het bericht en beëindigt de oproep zonder antwoord.	
+fv.sysConf.sip.line.n.SessionTimout	描述:通话超时时间设定	Description:Setting up the call timeout.	描述:通話超時時間設定	설명: 통화 타이머 설정	Beschrijving: de time-out voor oproepen instellen.	
+fv.sysConf.sip.line.n.EnableBLFList	描述:开启BLF List功能	Description:Open the BLF List function.	描述:開啟BLF List功能	설명: BLF 목록 기능 열기	Beschrijving: Open de BLF-lijstfunctie.	
+fv.sysConf.sip.line.n.BLFListNum	描述:设置BLF List号码，设置后，将此号码订阅的blf list绑定到DSSKEY	Description:Set the BLF List number and bind the BLF List of this number to the DSSKEY.	描述:設定BLF List號碼，設定後，將此號碼訂閱的BLF List綁定到DSSKEY	설명: BLF 목록 번호와 이 번호의 BLF 목록을 DSS에 바인드합니다.	Beschrijving: Stel het BLF-lijstnummer in en bind de BLF-lijst van dit nummer aan de DSSKEY.	
+fv.sysConf.sip.line.n.KeepAliveType	描述:选择保持联机类型，每间隔保持联机周期就会响服务器发一次（SIP option或UDP）消息来维持通话	Description:Choose to keep the online type, and the server sends a (SIP option or UDP) message to maintain the call every interval.	描述:選擇保持聯機類型，每間隔保持聯機週期就會響服務器發一次（SIP option或UDP）消息來維持通話	설명: 온라인 유형을 유지하기 위해 선택하고 서버는 매 간격 마다 통화를 관리할 메시지를 보냅니다. (SIP 옵션 or UDP)	Beschrijving: kies ervoor om het online-type te behouden en de server verzendt een bericht (SIP-optie of UDP) om elk interval te onderhouden.	
+fv.sysConf.sip.line.n.KeepAliveInterval	描述:设置保持联机周期，单位为秒	Description:It sets the online cycle, in seconds.	描述:設定保持聯機週期，單位為秒	설명: 온라인 사이클 설정	Beschrijving: hiermee wordt de online cyclus in seconden ingesteld.	
+fv.sysConf.sip.line.n.KeepAUTH	描述:保持认证，开启后话机带认证信息进行注册	Description:To be certified, When this configuration is open,it will register with the certificate information.	描述:保持認證，開啟後話機帶認證資訊進行註冊	설명: 이 설정이 활성화 되면 인증 정보로 등록을 합니다.	Beschrijving: Wordt gecertificeerd. Wanneer deze configuratie is geopend, registreert deze zich bij de certificaatinformatie.	
+fv.sysConf.sip.line.n.BanAnonymous	描述:拒绝匿名呼叫	Description:Reject anonymous calls.	描述:拒絕匿名呼叫	설명: 익명 통화 거절	Beschrijving: Anonieme oproepen weigeren.	
+fv.sysConf.sip.line.n.UserAgent	描述:用户代理，设置后，在SIP包中会带上此值，用来区分是谁的话机	Description:The user agent, which is set up, will take this value in the SIP package to distinguish which phone.	描述:用戶代理，設定後，在SIP包中會帶上此值，用來區分是誰的話機	설명: user agent 는 이 값을 폰을 구분할 SIP 패킷에 실어 보냅니다.	Beschrijving: De user-agent, die is ingesteld, neemt deze waarde in het SIP-pakket om te onderscheiden welke telefoon.	
+fv.sysConf.sip.line.n.ServerType	描述:选择你的服务器类型	Description:Select server type.	描述:選擇你的伺服器類型	설명: 서버 유형 선택	Beschrijving: Selecteer het servertype.	
+fv.sysConf.sip.line.n.Version	描述:选择你使用的SIP版本，话机需要和使用SIP1.0的网关通信时，需要配置成RFC2543，才可以正常通信	Description:To select the SIP version you use, the phone needs to be configured RFC2543 to communicate properly with the SIP1.0 gateway.	描述:選擇你使用的SIP版本，話機需要和使用SIP1.0的閘道通信時，需要配置成RFC2543，才可以正常通信	설명: SIP 버전을 선택함으로써 SIP 1.0 게이트웨이로 통화할 RFC2543을 설정합니다.	Beschrijving: om de SIP-versie te selecteren die u gebruikt, moet de telefoon RFC2543 zijn geconfigureerd om correct met de SIP1.0-gateway te communiceren.	
+fv.sysConf.sip.line.n.AnonymousCallStandard	描述:选择匿名通话标准	Description:Select anonymous call criteria.	描述:選擇匿名通話標準	설명: 익명 통화 기준 설정	Beschrijving: selecteer anonieme oproepcriteria.	
+fv.sysConf.sip.line.n.LocalPort	描述:设置使用的本地端口	Description:It Sets the local port.	描述:設定使用的本地埠	설명: 로컬 포트 설정	Beschrijving: It Stelt de lokale poort in.	
+fv.sysConf.sip.line.n.RingType	描述:设置当前线路的铃声类型	Description:It sets the ringtone type of the current line.	描述:設定當前線路的鈴聲類型	설명: 현재 라인의 벨소리 유형을 설정	Beschrijving: hiermee wordt het beltoontype van de huidige regel ingesteld.	
+fv.sysConf.sip.line.n.UserIsPhone	描述:开启user=phone，开启后，在话机发起的呼叫请求中会携带user=phone	Description:Open user = phone, and the user = phone will be carried in the call request.	描述:開啟user=phone，開啟後，在話機發起的呼叫請求中會攜帶user=phone	설명: user=phone 을 설정하면 user=phone은 통화 요청시 수행됩니다.	Beschrijving: Open gebruiker = telefoon en de gebruiker = telefoon wordt meegenomen in de oproepaanvraag.	
+fv.sysConf.sip.line.n.UseTelCall	描述:使用电话呼叫	Description:Use phone call.	描述:使用電話呼叫	설명: 폰 통화 사용	Beschrijving: gebruik telefoongesprek.	
+fv.sysConf.sip.line.n.AutoTCP	描述:自动使用TCP传输，开启后，当消息体超过了1300字节时自动使用TCP协议传输	Description:Automatically using TCP transports, the TCP protocol transports are automatically used when the message body exceeds 1,300 bytes.	描述:自動使用TCP傳輸，開啟後，當消息量超過了1300bit時自動使用TCP協議傳輸	설명: TCP 전송 자동적으로 사용, 메시지 길이가 1300bytes 를 넘을 경우 TCP 프로토콜 전송이 자동적으로 사용됩니다.	Beschrijving: automatisch gebruikmakend van TCP-transporten, worden de TCP-protocoltransporten automatisch gebruikt wanneer de berichttekst groter is dan 1.300 bytes.	
+fv.sysConf.sip.line.n.TransportProtocol	描述:选择传输协议	Description:Select transfer protocol.	描述:選擇傳輸協定	설명: 돌려주기 프로토콜 선택	Beschrijving: overdrachtsprotocol selecteren.	
+fv.sysConf.sip.line.n.EnableRport	描述:启用Rport	Description:Enable the Rport.	描述:啟用Rport	설명: rport 사용	Beschrijving: Schakel de Rport in.	
+fv.sysConf.sip.line.n.PRACK	描述:启用PRACK	Description:Enable PRACK.	描述:啟用PRACK	설명: PRACK 사용	Beschrijving: Schakel PRACK in.	
+fv.sysConf.sip.line.n.DNSMode	描述:选择DNS模式	Description:Select the DNS mode.	描述:選擇DNS模式 	설명: DNS 모드 선택	Beschrijving: Selecteer de DNS-modus.	
+fv.sysConf.sip.line.n.LongContact	描述:长的Contact字段。开启后，配置Contact字段携带更多的参数	Description:Long Contact field. After enable, configure the Contact field to carry more parameters.	描述:長的Contact欄位。開啟後，配置Contact欄位攜帶更多的參數 	설명: 긴 연락처 필드. 더 많은 설정을 담도록 연락처 필드를 설정합니다.	Beschrijving: lang contactveld. Configureer na het inschakelen het veld Contact voor meer parameters.	
+fv.sysConf.sip.line.n.StrictProxy	描述:用于兼容特殊服务器	Description:It is Compatible with special servers.	描述:用於相容特殊伺服器	설명: 특정 서버와 호환됩니다.	Beschrijving: Het is compatibel met speciale servers.	
+fv.sysConf.sip.line.n.ConvertURI	描述:是否启用URI转换	Description:Enable URI conversion Whether or not.	描述:是否啟用URI轉換	설명: URI 변환 사용/사용안함	Beschrijving: URI-conversie inschakelen Of dit nu is of niet.	
+fv.sysConf.sip.line.n.QuotaName	描述:显示名称使用引号	Description:Display the name in quotation marks.	描述:顯示名稱使用引號	설명: 인용 기호로 표시 이름 표시	Beschrijving: de naam tussen aanhalingstekens weergeven.	
+fv.sysConf.sip.line.n.EnableGRUU	描述:开启GRUU	Description:enable GRUU.	描述:開啟GRUU	설명: GRUU 사용	Beschrijving: GRUU inschakelen.	
+fv.sysConf.sip.line.n.SynClockTime	描述:同步话机时间，开启后，同步服务器时间	Description:Synchronous machine time, enable, synchronous server time.	描述:同步話機時間，開啟後，同步伺服器時間	설명: 동기화 시간 서버와 시간 동기화합니다.	Beschrijving: synchrone machinetijd, inschakelen, synchrone servertijd.	
+fv.sysConf.sip.line.n.CallerIdType	描述:设置来电显示头域	Description:Set the caller display header field.	描述:設定來電顯示頭域	설명: 발신자 표시 헤더 필드 설정	Beschrijving: Stel het koptekstveld van de beller in.	
+fv.sysConf.sip.line.n.Respond182	描述:设置来电等待回应码(182)，开启后，兼容182回铃	Description:Set the call waiting response code (182), enable, and then return to the 182 bell.	描述:設定來電等待回應碼（182），開啟後，兼容182回鈴	설명: 대기 응답 코드 (182) 사용. 182 벨을 돌려줍니다.	Beschrijving: stel de responscode van de wachtende oproep in (182), schakel in en ga vervolgens terug naar de bel 182.	
+fv.sysConf.sip.line.n.SingleCodec	描述:使用单一编码响应呼叫，开启后，话机仅响应一种语音编码	Description:Using a single encoded response call, the machine responds only to one voice encoding.	描述:使用單一編碼響應呼叫，開啟後，話機僅響應一種語音編碼	설명: 싱글 엔코디드 응답 통화, 오직 하나의 음성 인코딩에 응답합니다.	Beschrijving: met één gecodeerde antwoordoproep reageert het apparaat slechts op één spraakcodering.	
+fv.sysConf.sip.line.n.BLFServer	描述:BLF服务器，与BLF list配合使用	Description:The BLF server is used in conjunction with the BLF list.	描述:BLF伺服器，與BLF list配合使用	설명: BLF 서버는 BLF 목록과 합께 사용됩니다.	Beschrijving: de BLF-server wordt gebruikt in combinatie met de BLF-lijst.	
+fv.sysConf.sip.line.n.FeatureSync	描述:开启Feature Sync，这是Broadsoft的功能	Description:Turn on Feature Sync, which is a Feature of Broadsoft.	描述:開啟Feature Sync，這是Broadsoft的功能	설명: 기능 동기화를 켭니다. Broadsoft 기능입니다.	Beschrijving: Schakel Functiesynchronisatie in, een functie van Broadsoft.	
+fv.sysConf.sip.line.n.EnableSCA	描述:开启SCA，这是Broadsoft的功能	Description:Enable SCA, which is a feature of Broadsoft.	描述:開啟SCA，這是Broadsoft的功能	설명: SCA를 사용합니다. Boardsoft 기능입니다.	Beschrijving: SCA inschakelen, wat een functie van Broadsoft is.	
+fv.sysConf.sip.line.n.CallParkNum	描述:来电驻留号码。将通话在保持到配置的号码，记录下语音播报的号码，然后使用其他终端呼叫记录的号码，即可取回通话	Description:CallPark number. Keep the call to the configured number, record the number of voice broadcasts, and then use the number of other terminal call records to retrieve the call.	描述:來電駐留號碼。將通話在保持到配置的號碼，記錄下語音播報的號碼，然後使用其他終端呼叫記錄的號碼，即可取回通話	설명 : 통화 대기 번호. 구성된 번호로 전화를 누르고 음성 안내 번호를 녹음 한 다음 다른 터미널을 사용하여 녹음 된 번호로 전화를 검색하십시오	Beschrijving: CallPark-nummer. Behoud de oproep naar het geconfigureerde nummer, noteer het aantal spraakuitzendingen en gebruik vervolgens het aantal andere oproeprecords van de terminal om de oproep op te halen.	
+fv.sysConf.sip.line.n.ServerExpire	描述:使用服务器的超时时间	Description:Use the timeout of the server.	描述:使用服務器的超時時間	설명: 서버 타임아웃을 사용합니다.	Beschrijving: gebruik de time-out van de server.	
+fv.sysConf.sip.line.n.TLSVersion	描述:选择TLS版本	Description:Select the TLS version.	描述:選擇TLS版本	설명: TLS 버전을 선택합니다.	Beschrijving: Selecteer de TLS-versie.	
+fv.sysConf.sip.line.n.StrictBranch	描述:严格匹配Branch字段	Description:Strictly match the Branch field.	描述:嚴格匹配Branch欄位	설명: 엄격하게 Branch 필드와 일치시킵니다.	Beschrijving: Strikt overeenkomen met het veld Branch.	
+fv.sysConf.sip.EnableGroupBackup	描述:分组功能，用于做服务器备份的	Description:Grouping functionality for server backup.	描述:分組功能，用於做伺服器備份的	설명 : 서버 백업을 위한 그룹화 기능.	Beschrijving: Groeperingsfunctionaliteit voor serverback-up.	
+fv.sysConf.sip.EnableRFC4475	描述:开启后，严格遵守RFC4475	Description:After enabling, strictly observe RFC4475.	描述:開啟後，嚴格遵守RFC4475	설명: 사용하면 RFC4475을 엄격하게 준수합니다.	Beschrijving: na inschakelen RFC4475 strikt in acht nemen.	
+fv.sysConf.sip.StrictUAMatch	描述:开启严格UA匹配，只接受来自服务器的请求	Description:Open a strict UA match and only accept requests from the server.	描述:開啟嚴格UA匹配，只接受來自伺服器的請求	설명: 엄격한 UA 일치를 설정하면 해당 서버로부터의 요청만 수락합니다.	Beschrijving: open een strikte UA-overeenkomst en accepteer alleen aanvragen van de server.	
+fv.sysConf.sip.line.n.UpdateRegExpire	描述:注册失败重试时间，如果SIP账号注册失败，话机会每隔注册重传时间的一半再次注册，直到注册成功	Description:The registration failure retries time, if the SIP account fails to register, the chance to register half of the retransmission time is registered until the registration is successful.	描述:註冊失敗重試時間，如果SIP帳號註冊失敗，話機會每隔註冊重傳時間的一半再次註冊，直到註冊成功	설명: 등록 실패시 재 시도합니다. SIP 계정 등록 실패할 경우 재전송 시간의 반의 시간으로 등록 성공할 때 까지 등록합니다.	Beschrijving: de registratiefout herstelt de tijd, als het SIP-account niet wordt geregistreerd, wordt de kans om de helft van de hertransmissieperiode te registreren geregistreerd totdat de registratie succesvol is.	
+fv.sysConf.sip.line.n.LocalSIPPort	描述:话机使用的SIP端口	Description:The SIP port used by the phone.	描述:話機使用的SIP埠	설명: 폰에서 사용될 SIP 포트	Beschrijving: de SIP-poort die door de telefoon wordt gebruikt.	
+fv.sysConf.hotspot.EnableHotspot	描述:开启热点功能	Description:Enable  hotspot function.	描述:開啟熱點功能	설명: Hotspot 기능 사용	Beschrijving: Hotspot-functie inschakelen.	
+fv.sysConf.hotspot.Mode	描述:热点类型，分为客户端和热点	Description:Hot types, divided into clients and hot spots.	描述:熱點類型，分為用戶端和熱點	설명: Hotspot 유형. Client / Server	Beschrijving: Hot-types, onderverdeeld in clients en hotspots.	
+fv.sysConf.hotspot.ListenType	描述:热点监听类型，包括组播和广播	Description:Hotspot monitor types, including group broadcast and broadcast.	描述:熱點監聽類型，包括組播和廣播 	설명: Hotspot 모니터 유형. Group broadcast 와 broadcast 를 포합하고 있습니다.	Beschrijving: Hotspot-monitortypen, waaronder groepsuitzending en uitzending.	
+fv.sysConf.hotspot.ListenIP	描述:热点监听地址	Description:It shows the Hotspot listening address.	描述:熱點監聽地址	설명: hotspot listening 주소를 보여줍니다.	Beschrijving: toont het hotspot-luisteradres.	
+fv.sysConf.hotspot.RemotePort	描述:远端端口	Description:Set the remote port	描述：遠端埠	설명: 리모트 포트 설정	Beschrijving: stel de externe poort in	
+fv.sysConf.hotspot.ListenPort	描述:热点监听端口	Description:It shows the Hotspot listening port.	描述:熱點監聽埠	설명: Hotspot listening 포트를 보여줍니다.	Beschrijving: toont de hotspot-luisterpoort.	
+fv.sysConf.hotspot.OwnName	描述:设置本端热点的名字	Description:It sets the name of the hot spot.	描述:設定本端熱點的名字	설명: hostspot 이름을 설정합니다.	Beschrijving: hiermee wordt de naam van de hotspot ingesteld.	
+fv.sysConf.call.basic.DialbyPound	描述:按#键拨出号码，例如按123#呼出号码123	Description:Press the # key to dial out the number, for example, 123 # phone will call 123.	描述:按#鍵撥出號碼，例如按123#撥出號碼123	설명: #을 눌러 번호를 다이얼합니다. 예를 들어 123# 을 누르면 123번으로 바로 다이얼 합니다.	Beschrijving: druk op de # -toets om het nummer te bellen, bijvoorbeeld 123 # belt 123.	
+fv.sysConf.call.basic.DialFixedLength	描述:固定长度收号，输入号码长度达到这个值时，自动呼出	Description:When the length of the input number reaches the value of the fixed length, it automatically call the number.	描述:固定長度撥號，輸入號碼長度達到這個值時，自動撥出	설명: 입력 번호 길이가 고정길이에 이르면 자동으로 번호를 다이얼합니다.	Beschrijving: wanneer de lengte van het invoernummer de waarde van de vaste lengte bereikt, wordt het nummer automatisch gebeld.	
+fv.sysConf.call.basic.DialTimeoutvalue	描述:超时收号，输入号码，等待超时时间后会自动呼出号码	Description:Timeout number, input number, waits for timeout and then automatically call the number.	描述:超時撥號，輸入號碼，等待超時時間後會自動撥出號碼	설명: 타임아웃 번호. 번호를 입력하고 타임아웃 시간 동안 기다리면 자동으로 입력한 번호를 다이얼합니다.	Beschrijving: time-outnummer, ingangsnummer, wacht op een time-out en belt vervolgens automatisch het nummer.	
+fv.sysConf.call.basic.BTransferbyPound	描述:以"#"结尾盲转，在转移拨号盘输入号码后，再输入#进行盲转	Description:With  "#" end blind transfer, enter the number in the transfer dial, then enter # for the blind transfer.	描述:以“#”結尾盲轉，在轉移撥號盤輸入號碼後，再輸入#進行盲轉 	설명: "#" 으로 blind 돌려주기를 실행합니다. 돌려주기 누른 후 번호를 입력하고 #을 누르면 blind 돌려주기가 실행됩니다.	Beschrijving: met "#" einde blinde overdracht, voer het nummer in op de overdrachtsknop en voer # in voor de blinde overdracht.	
+fv.sysConf.call.basic.BTransferbyDSSkey	描述:按下DSS key时执行盲转操作	Description:The will do blind transfer after user pressed the dss key.	描述:按下DSS key时执行盲转操作	설명: DSS 키를 누른후 blind 돌려주기가 실행됩니다.	Beschrijving: de gebruiker doet een blinde overdracht nadat de gebruiker op de toets dss heeft gedrukt.	
+fv.sysConf.call.basic.OnhooktoBXfer	描述:在转移拨号盘输入号码后，挂机进行盲转操作	Description:After the transfer of the dial number, Onhook is blind transfer.	描述:在轉移撥號盤輸入號碼後，掛機進行盲轉操作	설명: 다이얼 번호 돌려주기 후, 수화기를 내려놓으면 (Onhook) blind 돌려주기가 실행됩니다.	Beschrijving: Na de overdracht van het nummer is Onhook een blinde overdracht.	
+fv.sysConf.call.basic.OnhooktoAXfer	描述:在转移拨号盘输入号码后，挂机进行出席转操作	Description:After the transfer of the dial number, Onhook is Attend transfer.	描述:在轉移撥號盤輸入號碼後，掛機進行出席轉操作	설명: 다이얼 번호 돌려주기 후, 수화기를 내려놓으면(Onhook) attend 돌려주기가 실행도비니다.	Beschrijving: na de overdracht van het nummer is Onhook bij overdracht aanwezig.	
+fv.sysConf.call.basic.ConfOnhooktoXfer	描述:在三方会议通话时，挂机使另两端进行出席转	Description:When speaking at a three-way meeting, Onhook will make the other two parties attend.	描述:在三方會議通話時，掛機使另兩端進行出席轉	설명: 3-way 컨퍼런스에서 말을 할 때, Onhook 는 다른 두 사람을 참여하도록 합니다.	Beschrijving: Wanneer u spreekt tijdens een vergadering met drie personen, zorgt Onhook ervoor dat de andere twee partijen aanwezig zijn.	
+fv.sysConf.call.basic.EnableE164	描述:启用 E.164	Description:It shows enable the e. 164.	描述:啟用E.164	설명: E.164를 사용합니다.	Beschrijving: het laat inschakelen van de e. 164.	
+fv.sysConf.line.dialPlanAdd.DigitMap	描述:设置拨号规则	Description:It sets dial rule.	描述:設定撥號規則	설명: 다이얼 규칙을 설정합니다.	Beschrijving: hiermee wordt de kiesregel ingesteld.	
+fv.sysConf.line.dialPlanAdd.ApplytoCall	描述:选择此条拨号规则应用于哪种呼叫情况，来电或者去电或者两者都有	Description:Select which call situation the dial-up rule applies to, call or power or both.	描述:選擇此條撥號規則應用於哪種撥出情况，來電或者去電或者兩者都有	설명: 어떠한 통화 상황에 다이얼 규칙을 적용할지 선택합니다. 통화 또는 전원 또는 둘다	Beschrijving: Selecteer voor welke belsituatie de inbelregel van toepassing is, bel of power of beide.	
+fv.sysConf.line.dialPlanAdd.MatchtoSend	描述:是否匹配发送	Description:It shows the match to send whether or not.	描述:是否匹配發送	설명: 전송 일치 여부를 보여줍니다.	Beschrijving: toont de overeenkomst om te verzenden, ongeacht of.	
+fv.sysConf.line.dialPlanAdd.Media	描述:选择呼叫模式	Description:Select call mode.	描述:選擇撥出模式	설명: 통화 모드를 선택합니다.	Beschrijving: selecteer oproepmodus.	
+fv.sysConf.line.dialPlanAdd.Line	描述:选择拨号规则应用于哪条线路	Description:Select which line to apply to the dial-up rule.	描述:選擇撥號規則應用於哪條線路	설명: 어떤 라인에 다이얼 규칙을 적용할지 선택합니다.	Beschrijving: Selecteer welke regel moet worden toegepast op de inbelregel.	
+fv.sysConf.line.dialPlanAdd.Destination	描述:设置目的地	Description:Set the destination.	描述:設定目的地	설명: 목적지를 설정합니다.	Beschrijving: de bestemming instellen.	
+fv.sysConf.line.dialPlanAdd.Port	描述:设置端口	Description:Set port.	描述:設定埠	설명: 포트를 설정합니다.	Beschrijving: poort instellen.	
+fv.sysConf.line.dialPlanAdd.Alias	描述:选择别名	Description:Choose an alias.	描述:選擇別名	설명: 별칭을 선택합니다.	Beschrijving: kies een alias.	
+fv.sysConf.line.dialPlanAdd.Number	描述:设置号码	Description:Add the number.	描述:設定號碼	설명: 번호를 추가합니다.	Beschrijving: voeg het nummer toe.	
+fv.sysConf.line.dialPlanAdd.Length	描述:设置长度	Description:Set the length of the dial-up rule.	描述:設定長度	설명: 다이얼 규칙의 길이를 설정합니다.	Beschrijving: stel de lengte van de inbelregel in.	
+fv.sysConf.line.dialPlanAdd.Suffix	描述:设置后缀	Description:Set the suffix.	描述:設定尾碼 	설명: suffix 를 설정합니다.	Beschrijving: stel het achtervoegsel in.	
+fv.sysConf.line.dialPlan.Option	描述:可以删除或修改已添加的拨号规则	Description:The added dialing rules can be deleted or modified.	描述:可以删除或修改已添加的撥號規則	설명: 추가된 다이얼 규칙을 삭제 또는 수정할 수 있습니다.	Beschrijving: de extra kiesregels kunnen worden verwijderd of gewijzigd.	
+fv.sysConf.line.dialPlan.Table	描述:包含所有已添加的规则	Description:It shows all the added rules.	描述:包含所有已添加的規則	설명: 추가된 규칙을 보여줍니다.	Beschrijving: het toont alle toegevoegde regels.	
+fv.sysConf.sip.SIPPort	描述:SIP的IP直拨用的端口	Description:SIP port for IP direct dialing.	描述：SIP的IP直撥用的端口	설명: IP 직접 다이얼을 위한 SIP 포트	Beschrijving: SIP-poort voor IP-direct kiezen.	
+fv.sysConf.sip.RegFailInterval	描述:SIP注册失败后重试时间间隔	Description:Retrying interval if SIP registration failed.	描述：SIP註冊失敗后重試時間間隔	설명: SIP 등록 실패시 재시도 간격	Beschrijving: Interval opnieuw proberen als SIP-registratie is mislukt.	
+fv.sysConf.sip.StrictBranchPrefix	描述:禁止IP直拨呼入	Description:Reject incoming SIP call via direct IP.	描述：禁止IP直撥呼入	설명: IP 직접 통화를 통환 수신 SIP 통화 거절	Beschrijving: Weiger inkomende SIP-oproep via direct IP.	
+fv.sysConf.sip.EnableGroupBackup	描述:启用服务器群组功能	Description:Enable SIP group server function as server backup.	描述：啟用伺服器群組功能	설명: 서버 백업으로써 SIP 그룹 서버 기능을 사용	Beschrijving: Schakel SIP-serverfucntion in als serverback-up.	
+fv.sysConf.sip.EnableuaCSTA	描述:启用uaCSTA实现CTI功能	Description:Enable uaCSTA to provide CTI control.	描述：啟用uaCSTA實現CTI功能	설명: CTI 컨트롤을 제공하기 위해 uaCSTA 사용	Beschrijving: Schakel uaCSTA in om CTI-besturing te bieden.	
+fv.sysConf.line.basicSetting.STUN.NATTraversa	描述:STUN穿透状态	Description:STUN NAT Traversal.	描述:STUN穿透狀態	설명: STUN NAT Traversal	Beschrijving: STUN NAT Transversal.	
+fv.sysConf.line.basicSetting.STUN.Address	描述:STUN服务器地址	Description:STUN server address.	描述:STUN伺服器地址	설명: STUN 서버 주소	Beschrijving: STUN-serveradres.	
+fv.sysConf.line.basicSetting.STUN.Port	描述:STUN服务器端口	Description:STUN server port.	描述:STUN伺服器埠	설명: STUN 서버 포트	Beschrijving: STUN-serverpoort.	
+fv.sysConf.line.basicSetting.STUN.BindingPeriod	描述:STUN有效时间	Description:STUN valid time.	描述:STUN有效時間 	설명: STUN 유효 시간	Beschrijving: STUN geldige tijd.	
+fv.sysConf.line.basicSetting.STUN.SIPWaitingTime	描述:SIP等待STUN响应时间	Description:the sip waiting for stun response time.	描述:SIP等待STUN回應時間 	설명: STUN 응답 시간 동안 SIP 대기	Beschrijving: de slok watt voor de stun responstijd.	
+fv.sysConf.line.basicSetting.CertificationFile	描述:证书文件列表	Description:the list of Certificate file.	描述:證書檔案清單 	설명: 인증 파일 목록	Beschrijving: de lijst met certificaatbestanden.	
+fv.sysConf.call.port.1.DNDMode	描述：话机DND的模式，有两种：选择不区分账号线路（phone），直接对话机全部进行DND；按照实际需要，针对不同线（line），进行DND	Description:Select DND mode:phone-systen will DND for all SIP lines;line-syten would only DND for assingned SIP line or lines.	描述：話機DND的模式，有兩種：選擇不區分賬號線路（phone），直接對話機全部進行DND；按照實際需要，針對不同線（line），進行DND	설명: DND 모드 선택. Phone-모든 SIP 라인에 DND설정, Line-해당 라인에 DND 설정	Beschrijving: Selecteer NST-modus: telefoon-systen is NST voor alle SIP-lijnen; lijnsynten zou alleen DND zijn voor de aangevraagde SIP-lijn of lijnen.	
+fv.sysConf.call.port.1.EnableDND	描述：启用DND功能	Description:STUN valid time.	描述：啟用DND功能	설명: STUN 유효시간	Beschrijving: STUN geldige tijd.	
+fv.sysConf.call.port.1.CallWaiting	描述:开启呼叫等待	Description:enable call waiting.	描述:開啟呼叫等待 	설명: 통화 대기 사용	Beschrijving: wisselgesprek inschakelen.	
+fv.sysConf.call.port.1.CallTransfer	描述:开启呼叫转移	Description:enable call transfer.	描述:開啟來電轉接 	설명: 통화 돌려주기 사용	Beschrijving: gespreksoverdracht inschakelen.	
+fv.sysConf.call.port.1.CallSemiXfer	描述:开启半出席转	Description:enable Semi-Attended Transfer.	描述:開啟半出席轉 	설명: Semi-Attended 돌려주기 사용	Beschrijving: Schakel Semi-Attended Transfer in.	
+fv.sysConf.call.port.1.CallConference	描述:开启三路会议	Description:Enable 3-way Conference.	描述:開啟三方會議 	설명: 3-Way 컨퍼런스 사용	Beschrijving: 3-wegsconferentie inschakelen.	
+fv.sysConf.call.port.1.AutoOnhook	描述:开启通话结束自动回到待机	Description:auto on hook.	描述:開啟通話結束自動回到待機 	설명: 자동 on hook	Beschrijving: auto on hook.	
+fv.sysConf.call.port.1.AutoOnhookTime	描述:自动挂机时间，单位秒
+合法值:0-30秒	Description:enable Auto hangUp delay.
+valid time:0-30S.	描述:自動掛機時間，單位秒
+合法值:0-30秒
+	설명: 자동 끊기 지연 사용.
+유효시간: 0~30초	Beschrijving: schakel wachttijd automatisch ophangen in.
+geldige tijd: 0-30S. 	
+fv.sysConf.call.port.1.RinginHeadset	描述:开启后，从耳机振铃，如果耳机未插入，会有“耳机未插入”的提示	Description:enable ring headset,it will be a hint“headset is not plugged in”，when  Headset is not inserted.	描述:開啟後，從耳機振鈴，如果耳機未插入，會有“耳機未插入”的提示	설명: 헤드셋 알림 사용. 헤드셋이 연결되어 있지 않을 경우 "헤드셋이 연결되어 있지 않습니다" 라는 경고를 보여줍니다.	Beschrijving: schakel de ringheadset in, dit is een hint "headset is niet aangesloten", wanneer er geen headset is geplaatst.	
+fv.sysConf.call.port.1.AutoHeadset	描述:自动选择耳机模式接听	Description:Enable Auto Headset.	描述:自動選擇耳機模式接聽	설명: 자동 헤드셋 사용	Beschrijving: Schakel Auto Headset in.	
+fv.sysConf.call.port.1.EnableSilentMode	描述:启用静音模式，开启后话机处于静音状态enable  mute mode	Description:enable mute mode and the phone was mute.	描述:啟用靜音模式，開啟後話機處於靜音狀態enable mute mode	설명: 음소거 모드 사용	Beschrijving: schakel de dempingsmodus in en de telefoon was gedempt.	
+fv.sysConf.call.port.1.MuteRinging	描述:禁止铃声静音，开启后，铃声音量不能调到0	Description:Disable the mute mode.	描述:禁止鈴聲靜音，開啟後，鈴聲音量不能調到0	설명: 음소거 모드 사용하지 않음	Beschrijving: Schakel de dempingsmodus uit.	
+fv.sysConf.call.port.1.EnableDefLine	描述:开启默认线	Description:Enable Default Line.	描述:開啟默認線	설명: 기본 라인 사용	Beschrijving: standaardlijn inschakelen.	
+fv.sysConf.call.port.1.EnableSwitchLine	描述:开启自动切换线路	Description:Enable Auto Switch Line.	描述:開啟自動切換線路	설명: 자동 라인 전환 사용	Beschrijving: schakel automatische schakellijn in.	
+fv.sysConf.call.port.1.DefaultExtLine	描述:设置呼叫默认使用的线路	Description:Default Ext Line.	描述:設定撥出默認使用的線路	설명: 기본 라인 선택	Beschrijving: Standaard ext-lijn.	
+fv.sysConf.call.port.1.BanDialOut	描述:禁止呼出，开启后话机无法呼出	Description:Ban Outgoing,when enable it,the phone can not call out.	描述:禁止撥出，開啟後話機無法撥出	설명: 발신 금지.	Beschrijving: Uitgaand Ban, wanneer ingeschakeld, kan de telefoon niet roepen.	
+fv.sysConf.call.port.1.DefaultAnsMode	描述:默认接听模式，视频或者语音	Description:Default Ans Mode:video or audio.	描述:默認接聽模式，視頻或者語音	설명: 기본 응답 모드: video / audio	Beschrijving: Standaard Ans-modus: video of audio.	
+fv.sysConf.call.port.1.DefaultDialMode	描述:默认呼叫模式，视频或者语音	Description:Default Dial Mode:video or audio.	描述:默認撥出模式，視頻或者語音	설명: 기본 다이얼 모드: video / audio	Beschrijving: Standaardkeuzestand: video of audio.	
+fv.sysConf.call.port.1.HideDTMFType	描述:选择隐藏DTMF的模式	Description:Hide DTMF.	描述:選擇隱藏DTMF的模式	설명: DTMF 숨기기. DTMF 다이얼시 DTMF 번호가 *표로 표시됩니다.	Beschrijving: DTMF verbergen.	
+fv.sysConf.call.port.1.EnableCallLog	描述:开启后，会保存通话记录，关闭则不保存	Description:when enable it,the call log will be saved.	描述:開啟後，會保存通話記錄，關閉則不保存 	설명: 통화기록을 사용합니다.	Beschrijving: wanneer dit wordt ingeschakeld, wordt het oproepenlogboek opgeslagen.	
+fv.sysConf.call.port.1.EnableRestrictedIncomingList	描述:Enable Restricted Incoming List	Description:Enable Restricted Incoming List.	描述:Enable Restricted Incoming List	설명: 제한된 수신 목록을 사용합니다.	Beschrijving: beperkte binnenkomende lijst inschakelen.	
+fv.sysConf.call.port.1.EnableAllowedIncomingList	描述:Enable Allowed Incoming List	Description:Enable Allowed Incoming List.	描述:Enable Allowed Incoming List	설명: 허용된 수신 목록을 사용합니다.	Beschrijving: Ingestelde lijst inschakelen.	
+fv.sysConf.call.port.1.EnableRestrictedOutgoingList	描述:Enable Restricted Outgoing List	Description:Enable Restricted Outgoing List.	描述:Enable Restricted Outgoing List	설명: 제한된 발신 목록을 사용합니다.	Beschrijving: beperkte uitgaande lijst inschakelen.	
+fv.sysConf.call.port.1.AllowIPCall	描述:允许IP呼叫，关闭后，会拒接IP呼叫来电	Description:Allow IP Call,it will reject ip call when disable it.	描述:允許IP呼叫，關閉後，會拒接IP呼叫來電 	설명: IP 통화를 허용합니다.	Beschrijving: IP-oproep toestaan, IP-oproep wordt geweigerd wanneer deze wordt uitgeschakeld.	
+fv.sysConf.call.port.1.IPDialPrefix	描述:IP呼叫前缀	Description:P2P IP Prefix.	描述:IP呼叫首碼	설명: P2P IP Prefix	Beschrijving: P2P IP-prefix.	
+fv.sysConf.call.port.1.CallerNameType	描述:主叫名称显示优先级，话机做被叫时，按照优先级顺序显示主叫的名字	Description:Caller Name Priority,when the phone was called,it will show the caller name depend on the Priority.	描述:主叫名稱顯示優先順序，話機做被叫時，按照優先順序順序顯示主叫的名字	설명: 발신자 이름 우선순위. 통화시 우선순위에 따라 발신자의 이름을 보여줍니다.	Beschrijving: Naam bellerprioriteit, wanneer de telefoon is gebeld, wordt de naam van de beller weergegeven, afhankelijk van de prioriteit.	
+fv.sysConf.call.port.1.EnableNumberPrivacy	描述:隐藏来电号码信息	Description:Privacy for incoming call's caller ID.	描述：隱藏來電號碼信息	설명: 수신통화 발신자ID 숨기기	Beschrijving: Privacy voor de beller-ID van inkomende oproepen.	
+fv.sysConf.call.port.1.MatchingDirection	描述:隐藏来电号码信息规则	Description:Privacy rule for incoming call's caller ID.	描述：隱藏來電號碼信息規則	설명: 수신 통화 발신자ID 숨기기 규칙	Beschrijving: Privacyregel voor de beller-ID van inkomende oproepen.	
+fv.sysConf.call.port.1.StartingPosition	描述:隐藏部分来电号码起始位	Description:caller ID hidden postion.	描述：隱藏部分來電號碼起始位	설명: 발신자ID 숨김 위치	Beschrijving: verborgen positie van nummerherkenning.	
+fv.sysConf.call.port.1.HideDigits	描述:隐藏部分来电号码位数	Description:caller ID hidden digits length.	描述：隱藏部分來電號碼位數	설명: 발신자ID 숨김 길이	Beschrijving: lengte van verborgen cijfers van beller-ID.	
+fv.sysConf.phone.EmergencyCall	描述:紧急呼叫号码，话机锁键盘后可以	Description:EmergencyCall,when the phone was locked, the number you can call.	描述:緊急呼叫號碼，話機鎖鍵盤後可以	설명: 긴급 통화. 이 번호는 폰이 잠겨있을 때도 통화를 할 수 있습니다.	Beschrijving: EmergencyCall, toen de telefoon was vergrendeld, het nummer dat u kunt bellen.	
+fv.sysConf.phone.SearchPath	描述:选择联系人搜索范围	Description:select contacts Search range.	描述:選擇連絡人搜索範圍	설명: 연락처 검색 범위 선택	Beschrijving: selecteer contacten Zoekbereik.	
+fv.sysConf.phone.LDAPSearch	描述:当选择从LDAP搜索时，可以选择从哪一个ldap电话本中搜索	Description:when enable it,you call choose  ldap that you want.	描述:當選擇從LDAP蒐索時，可以選擇從哪一個ldap電話本中蒐索 	설명: 원하는 LDAP 를 선택하여 통화합니다.	Beschrijving: wanneer u deze optie inschakelt, belt u met de gewenste ldap.	
+fv.sysConf.phone.CallerDisplayT	描述:名字显示风格	Description:Caller Display.	描述:名字顯示風格 	설명: 발신자 표시	Beschrijving: Caller Display.	
+fv.sysConf.phone.RestrictActiveURISourceIP	描述:添加限制Active URI来源IP	Description:Restrict Active URI Source IP.	描述:添加限制Active URI來源IP	설명: 제한된 Active URI 소스 IP	Beschrijving: actieve URI-bron-IP beperken.	
+fv.sysConf.phone.PushXMLIP	描述:设置XML推送服务器地址	Description:Push XML IP server address.	描述:設定XML推送伺服器地址	설명: Push XML IP 서버 주소	Beschrijving: Push XML IP-serveradres.	
+fv.sysConf.phone.EnablePreDial	描述:是否开启预拨号功能	Description:whether Enable Pre Dial or not.	描述:是否開啟預撥號功能 	설명: 미리 다이얼 사용/사용안함	Beschrijving: of Enable Pre Dial of niet.	
+fv.sysConf.call.port.1.EnableMultiLine	描述:是否开启Multi Line，开启后话机可以10路通话并发，关闭后只能2路通话并发	Description:whether Enable Multi Line or not,if enable it,you can set up 10 ways,if else,you can only set up 2 ways. 	描述:是否開啟Multi Line，開啟後話機可以10路通話並發，關閉後只能2路通話並發	설명: 멀티라인 사용/사용안함. 최고 10개에서 최소 2개까지 사용할 수 있습니다.	Beschrijving: ongeacht of u Multi Line inschakelt of niet, als u deze inschakelt, kunt u 10 manieren instellen, anders kunt u slechts 2 manieren instellen.	you can
+fv.sysConf.call.port.1.LineDisplayFormat	描述:自定义线路格式	Description:LineDisplayFormat.	描述:自定義線路格式	설명: 라인 표시 포맷	Beschrijving: LineDisplayFormat.	
+fv.sysConf.call.port.1.ContactAsWhiteListType	描述:联系人白名单类型	Description:Contact As WhiteList Type.	描述:連絡人白名單類型	설명: 화이트리스트 유형과 같은 연락처	Beschrijving: Contact As WhiteList Type.	
+fv.sysConf.call.port.1.EnableRecord	描述:录音开关	Description:Enable Record.	描述:錄音開關	설명: 녹음 사용	Beschrijving: Record inschakelen.	
+fv.sysConf.call.port.1.CHoldingTone	描述:是否开启呼叫保持提示音	Description:whether enable call holding tone.	描述:是否開啟呼叫保持提示音 	설명: 통화 보류 음 사용 여부	Beschrijving: of de oproephoudtoon ingeschakeld is.	
+fv.sysConf.call.port.1.CWaitingTone	描述:是否开启呼叫等待音	Description:whether enable call waiting tone.	描述:是否開啟開啟呼叫等待音	설명: 통화 대기 음 사용 여부	Beschrijving: schakelt de aankloptoon in.	
+fv.sysConf.call.port.1.DialDTMFTone	描述:是否播放拨打电话中DTMF提示音	Description:whether enable dial dtmf tone.	描述:是否播放撥打電話中DTMF提示音	설명: DTMF 음 사용 여부	Beschrijving: ongeacht of de dtmf-toon is ingeschakeld.	
+fv.sysConf.call.port.1.TalkDTMFTone	描述:是否播放通话中DTMF音	Description:whether enable talk dtmf tone.	描述:是否播放通話中DTMF音	설명: 통화중 DTMF 음 사용 여부	Beschrijving: of talkdtmf-toon inschakelt.	
+fv.sysConf.call.port.1.EnableIntercom	描述:开启对讲模式	Description:Enable Intercom.	描述:開啟對講模式 	설명: 인터컴 사용	Beschrijving: Intercom inschakelen.	
+fv.sysConf.call.port.1.IntercomMute	描述:开启对讲模式静音	Description:enable Intercom Mute.	描述:開啟對講模式靜音 	설명: 인터컴 음소거 사용	Beschrijving: intercom dempen inschakelen.	
+fv.sysConf.call.port.1.IntercomTone	描述:开启对讲模式提示音	Description:enable intercom tone.	描述:開啟對講模式提示音	설명: 인터컴 음 사용	Beschrijving: intercomtoon inschakelen.	
+fv.sysConf.call.port.1.IntercomBarge	描述:开启第二路对讲接听	Description:enable Intercom Barge.	描述:開啟第二路對講接聽	설명: 인터컴 끼어들기 사용	Beschrijving: intercom-balk inschakelen.	
+fv.sysConf.call.port.1.CallComplete	描述:开启通话完成	Description:enable call completion.	描述:開啟通話完成	설명: 통화 완성 사용	Beschrijving: oproepoproep inschakelen.	
+fv.sysConf.call.port.1.UseAutoRedial	描述:开启自动重拨	Description:enable auto redial.	描述:開啟自動重撥	설명: 자동 재다이얼 사용	Beschrijving: automatisch opnieuw kiezen inschakelen.	
+fv.sysConf.call.port.1.AutoRedialDelay	描述:设置自动重拨间隔
+合法值:0-30	Description:enable auto redial interval. 
+valid value:0-30.	描述:設定自動重撥間隔
+
+合法值:0-30	설명: 자동 재다이얼 간격 사용
+유효값: 0~30	Beschrijving: schakel het interval voor automatisch opnieuw kiezen in.
+geldige waarde: 0-30. 	
+fv.sysConf.call.port.1.AutoRedialTimes	描述:设置自动重拨次数
+合法值:1~100	Description:auto redial times.
+valid value:1-100.	描述:設定自動重撥次數
+
+合法值:1~100	설명: 자동 재다이얼 수
+유효값: 1~10	Beschrijving: tijden van automatisch opnieuw kiezen.
+geldige waarde: 1-100. 	
+fv.sysConf.call.port.1.DNDReturnCode	描述:勿打扰响应码	Description:DND return code.	描述:勿打擾響應碼	설명: DND 리턴 코드	Beschrijving: DND return code.	
+fv.sysConf.call.port.1.BusyReturnCode	描述:遇忙响应码	Description:busy return code.	描述:遇忙響應碼	설명: 통화중 리턴 코드	Beschrijving: bezette retourcode.	
+fv.sysConf.call.port.1.RejectReturnCode	描述:拒接响应码	Description:reject return code.	描述:拒接響應碼 	설명: 거절 리턴 코드	Beschrijving: retourcode weigeren.	
+fv.sysConf.call.port.1.PswDialMode	描述:开启加密拨号	Description:enable password dial mode.	描述:開啟加密撥號 	설명: 비밀 다이얼 모드 사용	Beschrijving: schakel wachtwoordmodus in.	
+fv.sysConf.call.port.1.PswDialPrefix	描述:设置加密拨号前缀	Description:enable password dial prefix.	描述:設定加密撥號首碼 	설명: 비밀 다이얼 prefix 사용	Beschrijving: wachtwoordvoorvoegsel inschakelen.	
+fv.sysConf.call.port.1.PswDialLength	描述:设置加密号码长度
+合法值:0~31	Description:enable password dial length.
+valid value:0-31.	描述:設定加密號碼長度
+
+合法值:0~31	설명: 비밀 다이얼 길이 사용
+유효값: 0~31	Beschrijving: schakel de lengte van het wachtwoord in.
+geldige waarde: 0-31. 	
+fv.sysConf.phone.SIPNumberPlan	描述:SIP号码规则	Description:SIP number plan.	描述:SIP號碼規則	설명: SIP 번호 플랜	Beschrijving: SIP-nummerplan.	
+fv.sysConf.phone.HideLocalAreaCode	描述:隐藏本地区号	Description:Hide local area code.	描述:隱藏本地區號 	설명: 로컬 지역 번호 숨기기	Beschrijving: lokaal kengetal verbergen.	
+fv.sysConf.phone.CountryCode	描述:国家码	Description:Country code.	描述:國家碼	설명: 국가 번호	Beschrijving: landcode.	
+fv.sysConf.phone.AreaCode	描述:区号	Description:Area code.	描述:區號	설명: 지역 번호	Beschrijving: netnummer.	
+fv.sysConf.phone.powerLed.Ring	描述:设置响铃时电源灯状态	Description:settings the power led state when the phone ring.	描述:設定響鈴時電源燈狀態	설명: 폰이 울릴 때 전원 LED 상태 설정	Beschrijving: hiermee stelt u de led-status in als de telefoon overgaat.	
+fv.sysConf.phone.powerLed.MissedCall	描述:设置有未接来电时电源灯状态	Description:settings the power led state when the phone have miss call.	描述:設定有未接來電時電源燈狀態	설명: 부재중 통화가 있을 때 전원 LED 상태 설정	Beschrijving: hiermee stelt u de status in van de voedingsled wanneer de telefoon een oproep mist.	
+fv.sysConf.phone.powerLed.Hold	描述:设置呼叫保持时电源灯状态	Description:settings the power led state when the call hold.	描述:設定呼叫保持時電源燈狀態	설명: 통화가 보류중일 때 전원 LED 상태 설정	Beschrijving: hiermee stelt u de led-status in als de oproep in de wacht staat.	
+fv.sysConf.phone.powerLed.MWIOrSMS	描述:设置有未读语音留言或短信息时电源灯状态	Description:settings the power led state when the phone have mwi or sms.	描述:設定有未讀語音留言或短信息時電源燈狀態 	설명: MWI 또는 SMS 가 있을 때 전원 LED 상태 설정	Beschrijving: hiermee stelt u de status in van de voeding wanneer de telefoon mwi of sms heeft.	
+fv.sysConf.phone.powerLed.Mute	描述:设置通话静音时电源灯状态	Description:settings the power led state when talking was mute.	描述:設定通話靜音時電源燈狀態	설명: 통화과 음소거 되었을 때 전원 LED 상태 설정	Beschrijving: hiermee stelt u de status in van de voedingstoestand wanneer het gesprek stom was.	
+fv.sysConf.phone.powerLed.Power	描述:设置默认电源灯状态	Description:the default state of power led.	描述:設定默認電源燈狀態 	설명: 전원 LED 기본 상태	Beschrijving: de standaardstatus van het led-lampje.	
+fv.sysConf.phone.powerLed.InUsing	描述:设置通话时电源灯状态	Description:settings power led state when talking.	描述:設定通話時電源燈狀態 	설명: 통화중일 때 전원 LED 상태 설정	Beschrijving: instellingen power led-status bij praten.	
+fv.sysConf.phone.Media.CodesSetting	描述:话机语音编码设置	Description:settings Media codes.	描述:話機語音編碼設定	설명: 미디어 코덱 설정	Beschrijving: instellingen Mediacodes.	
+fv.sysConf.phone.volume.HandsetVol	描述:手柄音量设置
+合法值:1~9	Description: settings handset volume.
+valid value:1-9.	描述:話筒音量設定
+
+合法值:1~9	설명: 핸드셋 볼륨 설정
+유효값: 1~9	Beschrijving: volume van handset instellen.
+geldige waarde: 1-9. 	
+fv.sysConf.phone.volume.RingType	描述:铃声类型，如果线路中的铃声类型选择“默认”将使用此处的铃声类型	Description:it will use this ring type  when you select defeault ring type.	描述:鈴聲類型，如果線路中的鈴聲類型選擇“默認”將使用此處的鈴聲類型 	설명: 이 값을 설정하면 이 벨소리 유형을 사용합니다.	Beschrijving: deze beltoon wordt gebruikt wanneer u het ringbandtype voor defiëten selecteert.	
+fv.sysConf.phone.volume.SpeakerphoneVolume	描述: 免提通话音量	Description:speakerphone volume.	描述:免持通話音量	설명: 스피커폰 볼륨	Beschrijving: luidsprekervolume.	
+fv.sysConf.phone.volume.HeadsetRingVol	描述: 耳机铃声音量	Description:headset ring volume.	描述:耳機鈴聲音量	설명: 헤드셋 벨소리 볼륨	Beschrijving: ringvolume headset.	
+fv.sysConf.phone.volume.HeadsetVol	描述: 耳机通话音量	Description:It configures the call volume of the headset.	描述:耳機通話音量	설명: 헤드셋 통화 볼륨 설정	Beschrijving: hiermee wordt het belvolume van de headset geconfigureerd.	
+fv.sysConf.phone.volume.SpeakerphoneRingVol	描述: 免提铃声音量	Description:It configures the ringtone volume of the speaker.	描述:免持鈴聲音量 	설명: 스피커 벨소리 볼륨 설정	Beschrijving: het configureert het beltoonvolume van de luidspreker.	
+fv.sysConf.mm.G723BitRate	描述: G723语音编码比特率	Description:It configures G723 bit rate for speech coding.	描述:G723語音編碼bit速率	설명: 음성 코딩 위한 G723 bit rate 설정	Beschrijving: hiermee wordt de G723-bitsnelheid voor spraakcodering geconfigureerd.	
+fv.sysConf.mm.AMRPayloadType	描述: AMR负载类型	Description:It configures the AMR load type.	描述:amr負載類型	설명: AMR 로드 유형 설정	Beschrijving: hiermee wordt het AMR-laadtype geconfigureerd.	
+fv.sysConf.mm.DtmfPayloadType	描述: DTMF载荷类型	Description:It configures the DTMF payload type.	描述:DTMF載荷類型 	설명: DTMF payload 유형 설정	Beschrijving: hiermee configureert u het type DTMF-payload.	
+fv.sysConf.phone.volume.HeadsetMicVol	描述: 耳机MIC增益	Description:It configures headphone MIC gain.	描述:耳機MIC增益	설명: 헤드폰 마이크 gain 설정	Beschrijving: hiermee wordt de MIC-versterking van de hoofdtelefoon geconfigureerd.	
+fv.sysConf.mm.ILBCPayloadType	描述: ILBC载荷类型	Description:It configures the ILBC payload type.	描述:ilbc載荷類型 	설명: ILBC payload 유형 설정	Beschrijving: hiermee wordt het type ILBC-payload geconfigureerd.	
+fv.sysConf.mm.ILBCPayloadLen	描述: ILBC载荷长度	Description:It configures the ILBC Payload Length.	描述:ilbc載荷長度	설명: ILBC payload 길이 설정	Beschrijving: hiermee wordt de ILBC-laadbelastingslengte geconfigureerd.	
+fv.sysConf.mm.VAD	描述: 语音互动检测，检测RTP流是否静音	Description:It enables or disables the VAD (Voice Activity Detection) feature on the IP phone.	描述:語音互動檢測，檢測RTP流是否靜音	설명: VAD (Voicd Activity Detection) 기능 사용/사용안함	Beschrijving: Hiermee wordt de VAD-functie (Voice Activity Detection) op de IP-telefoon in- of uitgeschakeld.	
+fv.sysConf.phoneSet.audio.ToneStandard	描述: 信号音标准	Description:Tone Signal Standard	描述：訊號音標準	설명: 음 신호 기준	Beschrijving: Tone Signal Standard	
+fv.sysConf.phoneSet.audio.DefaultRingType	描述: 默认来电铃声	Description:Default ring type	描述：默認來電鈴聲	설명: 기본 벨 소리 유형	Beschrijving: standaard beltype	
+fv.sysConf.phoneSet.audio.HeadsetVolOffset	描述: 耳机喇叭增益	Description:Headset volume offset	描述：耳機喇叭增益	설명: 헤드셋 볼륨 offset	Beschrijving: Balhoofdvolume-offset	
+fv.sysConf.phoneSet.audio.HeadsetMicOffset	描述: 耳机麦克增益	Description:Headset mic offset	描述：耳機麥克增益	설명: 헤드셋 마이크 offset	Beschrijving: Headset-mic-offset	
+fv.sysConf.phoneSet.audio.G.729ABPayloadLength	描述: G.729AB载荷长度值	Description:G.729AB payload length	描述：G.729AB載荷長度值	설명: G.729AB payload 길이	Beschrijving: G.729AB laadvermogen lengte	
+fv.sysConf.phoneSet.audio.G.722Timestamps	描述: G.722时间戳	Description:G.722 timestamps	描述：G.722時間戳記	설명: G.722 timestamps	Beschrijving: G.722 tijdstempels	
+fv.sysConf.phone.EnableMWITone	描述: 语音留言提示音，开启后在拨号状态时拨号音为语音留言提示音	Description:It enables or disables the IP phone to play voice message tone when dialing.	描述:語音留言提示音，開啟後在撥號狀態時撥號音為語音留言提示音 	설명: 다이얼할때 음성 메시지 음 재생 사용/사용안함	Beschrijving: hiermee schakelt u de IP-telefoon in of uit om voicemailtonen af ​​te spelen tijdens het kiezen.	
+fv.sysConf.call.port.n.AutoOnhookTime	描述: 插簧反应时间	Description:It configures the Onhook Time.	描述:插簧反應時間	설명: onhook 시간 설정	Beschrijving: hiermee wordt de tijd voor het koppelen geconfigureerd.	
+fv.sysConf.call.port.n.EHSType	描述: EHS耳机类型	Description:It configures the EHS headset type.	描述:EHS耳機類型	설명: EHS 헤드셋 유형 설정	Beschrijving: configureert het EHS-headsettype.	
+fv.sysConf.mm.RTCPCNAMEUser	描述: CNAME用户名
+合法值:字符串类型，可以为数字，字母和通用符号，最大长度39位	Description:It configures the CNAME username.
+Valid Value: String within 50 characters.	描述:CNAME用戶名
+
+合法值:字串類型，可以為數字，字母和通用符號，最大長度39bit	설명: CNAM username 설정
+유효값: 문자열 50자	Beschrijving: hiermee wordt de CNAME-gebruikersnaam geconfigureerd.
+Geldige waarde: tekenreeks binnen 50 tekens. 	
+fv.sysConf.mm.RTCPCNAMEHost	描述: CNAME Host	Description:It configures the CNAME host.	描述:CNAME Host	설명: CNAM host 설정	Beschrijving: hiermee wordt de CNAME-host geconfigureerd.	
+fv.sysConf.cti.BootCompletedUrl	描述: 启动成功URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends after startup.
+Valid Value:URL within 128 characters.	描述:啟動成功URL
+
+合法值:字串類型，最長128bit	설명: 폰이 시작된 후 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon na het opstarten verzendt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.RegOnUrl	描述: 注册成功URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends after an account is registered. 
+Valid Value:URL within 128 characters.	描述:註冊成功URL
+
+合法值:字串類型，最長128bit	설명: sip 계정이 등록된 후 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt nadat een account is geregistreerd.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.RegOffUrl	描述: 取消注册URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends after an account is unregistered. 
+Valid Value:URL within 128 characters.	描述:取消註冊URL
+
+合法值:字串類型，最長128bit	설명: sip 계정이 등록 해제된 후 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt nadat een account niet is geregistreerd.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.RegFailedUrl	描述: 注册失败时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends after an account failed to register. 
+Valid Value:URL within 128 characters.	描述:註冊失敗時上報的URL
+
+合法值:字串類型，最長128bit	설명: 계정이 등록 실패 후 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt nadat een account niet kon worden geregistreerd.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.IncmoingCallUrl	描述: 来电时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when receiving an incoming call. 
+Valid Value:URL within 128 characters.	描述:來電時上報的URL
+
+合法值:字串類型，最長128bit	설명: 수시통화가 들어왔을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het ontvangen van een inkomende oproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.OutgoingCallUrl	描述: 主叫时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when outgoing call. 
+Valid Value:URL within 128 characters.	描述:主叫時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화 발신할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon bij het uitgaande gesprek verzendt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.CallActiveUrl	描述: 建立通话时上报的URL，只在主被叫时生效
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when establishing a call.
+Valid Value:URL within 128 characters.	描述:通話建立時上報的URL，只在主被叫時生效
+
+合法值:字串類型，最長128bit	설명: 통화가 연결되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het tot stand brengen van een oproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.CallStopUrl	描述: 通话结束时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when terminating a call. 
+Valid Value:URL within 128 characters.	描述:呼叫結束時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화가 종료되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het beëindigen van een oproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.DNDOnUrl	描述: 开启DND时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when DND feature is enabled. 
+Valid Value:URL within 128 characters.	描述:開啟DND時上報的URL
+
+合法值:字串類型，最長128bit	설명: DND 가 활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie NST is ingeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.DNDOffUrl	描述: 关闭DND时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when DND feature is disabled. 
+Valid Value:URL within 128 characters.	描述:關閉DND時上報的URL
+
+合法值:字串類型，最長128bit	설명: DND 가 비활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie NST uitgeschakeld is.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.AlwaysFWDOnUrl	描述: 开启无条件前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when always forward feature is enabled. 
+Valid Value:URL within 128 characters.	描述:開啟無條件前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 무조건 착신 기능이 활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie voor altijd doorsturen is ingeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.AlwaysFWDOffUrl	描述: 关闭无条件前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when always forward feature is disabled. 
+Valid Value:URL within 128 characters.	描述:關閉無條件前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 무조건 착신 기능이 비활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie voor altijd doorsturen is uitgeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.BusyFWDOnUrl	描述: 开启遇忙前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when busy forward feature is enabled. 
+Valid Value:URL within 128 characters.	描述:開啟遇忙前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화중 착신 기능이 활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie Bezet doorsturen is ingeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.BusyFWDOffUrl	描述: 关闭遇忙前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when busy forward feature is disabled. 
+Valid Value:URL within 128 characters.	描述:關閉遇忙前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화중 착신 기능이 비활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de functie Bezet vooruit is uitgeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.NoAnsFWDOnUrl	描述: 开启无应答前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when no answer forward feature is enabled. 
+Valid Value:URL within 128 characters.	描述:開啟無應答前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 부재중 착신 기능이 활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die door de IP-telefoon wordt verzonden wanneer er geen functie voor het doorsturen van antwoorden is ingeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.NoAnsFWDOffUrl	描述: 关闭无应答前转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when no answer forward feature is disabled. 
+Valid Value:URL within 128 characters.	描述:關閉無應答前轉時上報的URL
+
+合法值:字串類型，最長128bit	설명: 부재중 착신 기능이 비활성화 되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die door de IP-telefoon wordt verzonden wanneer geen functie voor het doorsturen van antwoorden is uitgeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.TransferUrl	描述: 转移时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when performing a transfer. 
+Valid Value:URL within 128 characters.	描述:轉移時上報的URL
+
+合法值:字串類型，最長128bit	설명: 돌려주기가 실행되고 있을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het uitvoeren van een overdracht.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.HoldOnUrl	描述: 通话hold时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when placing a call on hold. 
+Valid Value:URL within 128 characters.	描述:通話保留時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화 보류가 실행될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer een oproep in de wacht wordt geplaatst.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.HoldOffUrl	描述: 通话解除hold时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when resuming a hold call. 
+Valid Value:URL within 128 characters.	描述:通話解除保留時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화 보류를 해제할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het hervatten van een wachtoproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.MuteOnUrl	描述: 开启静音时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when muting.
+Valid Value:URL within 128 characters.	描述:開啟靜音時上報的URL
+
+合法值:字串類型，最長128bit	설명: 음소거를 활성화 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij dempen.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.MuteOffUrl	描述: 关闭静音时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when un-muting . 
+Valid Value:URL within 128 characters.	描述:關閉靜音時上報的URL
+
+合法值:字串類型，最長128bit	설명: 음소거를 비활성화 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het uitschakelen van de mutatie.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.MuteOnCallUrl	描述: 通话静音时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when muting a call. 
+Valid Value:URL within 128 characters.	描述:通話靜音時上報的URL
+
+合法值:字串類型，最長128bit	설명: 음소거를 활성화 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het dempen van een oproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.MuteOffCallUrl	描述: 关闭通话静音时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when un-muting a call. 
+Valid Value:URL within 128 characters.	描述:關閉通話靜音時上報的URL
+
+合法值:字串類型，最長128bit	설명: 음소거를 비활성화 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het uitschakelen van een oproep.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.NewMissedcallUrl	描述: 有未接来电时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when missing a call. 
+Valid Value:URL within 128 characters.	描述:有未接來電時上報的URL
+
+合法值:字串類型，最長128bit	설명: 부재중 통화가 발생했을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer een oproep ontbreekt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.IPChangeUrl	描述: 修改IP时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when changing the IP address of the IP phone. 
+Valid Value:URL within 128 characters.	描述:修改IP時上報的URL
+
+合法值:字串類型，最長128bit	설명: IP주소가 변경되었을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het wijzigen van het IP-adres van de IP-telefoon.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.PhoneStateIdleUrl	描述: 话机回到待机状态时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when changing the state of the IP phone from busy to idle. 
+Valid Value:URL within 128 characters.	描述:話機回到待機狀態時上報的URL
+
+合法值:字串類型，最長128bit	설명: 통화중에서 유휴 상태로 변경될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het wijzigen van de status van de IP-telefoon van bezet naar inactief.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.PhoneStateTalking	描述: 话机进入通话时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when changing the state of the IP phone from idle to talk.
+Valid Value:URL within 128 characters.	描述:話機進入通話時上報的URL
+
+合法值:字串類型，最長128bit	설명: 유휴상태에서 통화중으로 변경될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het wijzigen van de status van de IP-telefoon van inactief naar spraak.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.PhoneStateRinging	描述: 话机在振铃时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when changing the state of the IP phone from idle to ring.
+Valid Value:URL within 128 characters.	描述:話機在振鈴時上報的URL
+
+合法值:字串類型，最長128bit	설명: 유휴상태에서 벨소리가 울릴 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt bij het wijzigen van de status van de IP-telefoon van inactief naar bellen.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.NewMWIUrl	描述: 有新的语音留言时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when there is a new voice message.
+Valid Value:URL within 128 characters.	描述:有新的語音留言時上報的URL
+
+合法值:字串類型，最長128bit	설명: 새로운 음성 메시지가 있을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die door de IP-telefoon wordt verzonden wanneer er een nieuw spraakbericht is.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.NewSMSUrl	描述: 收到短消息时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when receives a short message.
+Valid Value:URL within 128 characters.	描述:收到短消息時上報的URL
+
+合法值:字串類型，最長128bit	설명: 새로운 음성 메시지가 있을 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die door de IP-telefoon wordt verzonden wanneer een kort bericht wordt ontvangen.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.StartRebootUrl	描述: 重启时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone restarts.
+Valid Value:URL within 128 characters.	描述:重啓時上報的URL
+
+合法值:字串類型，最長128bit	설명: 폰이 재시작 될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon opnieuw wordt opgestart.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.PhoneOffHooked	描述: 手柄摘机时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone offhook.
+Valid Value:URL within 128 characters.	描述：手柄摘機時上報的URL
+合法值：字串類型，最長128bit	설명: 폰이 offhook 될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon is uitgeschakeld.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.PhoneOnHooked	描述: 手柄挂机时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone onhook.
+Valid Value:URL within 128 characters.	描述：手柄掛機時上報的URL
+合法值：字串類型，最長128bit	설명: 폰이 onhook 될 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon aanhaakt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.Unattended	描述: 盲转时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone blind transfer.
+Valid Value:URL within 128 characters.	描述：盲轉時上報的URL
+合法值：字串類型，最長128bit	설명: blind 돌려주기 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon zich blind verplaatst.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.Attended	描述: 出现转移时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone attended transfer.
+Valid Value:URL within 128 characters.	描述：出現轉移時上報的URL
+合法值：字串類型，最長128bit	설명: attended 돌려주기 할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon bij de overdracht is geweest.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.IdleToBusy	描述: 系统从空闲到活跃时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone run into busy state.
+Valid Value:URL within 128 characters.	描述：系統從空閒到活躍時上報的URL
+合法值：字串類型，最長128bit	설명: 통화 상태로 돌입할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon in de status Bezig wordt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.cti.BusyToIdle	描述: 系统从活跃到空闲时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when the phone run into idle state.
+Valid Value:URL within 128 characters.	描述：系統從活躍到空閒時上報的URL
+合法值：字串類型，最長128bit	설명: 유휴상태로 돌입할 때 보낼 action URL 을 설정합니다.
+유효값: URL 128자	Beschrijving: hiermee wordt de actie-URL geconfigureerd die de IP-telefoon verzendt wanneer de telefoon in de ruststand komt.
+Geldige waarde: URL binnen 128 tekens. 	
+fv.sysConf.phone.date.EnableSNTP	描述: 开启SNTP同步时间功能	Description:It enables or disables the IP phone to update time with the offset time offered by the SNTP server.	描述:開啟SNTP同步時間功能	설명: SNTP에 의해 제공되는 offset 시간으로 시간을 업데이트합니다. 사용함/사용안함	Beschrijving: hiermee schakelt u de IP-telefoon in of uit om de tijd bij te werken met de offsettijd die wordt aangeboden door de SNTP-server.	
+fv.sysConf.phone.date.EnableDHCPv6	描述: 开启同步DHCPv6服务器的时间，开启之后在收到DHCPv6消息时，会解析ntp服务器地址，并将其配置到Primary Time Server中，该功能和EnableSNTP配合使用	Description:It enables or disables the IP phone to update time with the offset time offered by the DHCP server.	描述:開啟同步DHCPv6服務器的時間，開啟之後在收到DHCPv6消息時，會解析ntp server的值，並將其配置到Primary Time Server中，該功能和EnableSNTP配合使用	설명: DHCP 서버에 의해 제공되는 offset 시간으로 시간을 업데이트합니다. 사용함/사용안함		
+fv.sysConf.phone.date.EnableDHCP	描述: 开启同步DHCP服务器的时间，开启之后在收到DHCP消息时，会解析option 42字段的值，并将其配置到Primary Time Server中，该功能和EnableSNTP配合使用	Description:It enables or disables the IP phone to update time with the offset time offered by the DHCP server.	描述:開啟同步DHCP服務器的時間，開啟之後在收到DHCP消息時，會解析option 42欄位的值，並將其配置到Primary Time Server中，該功能和EnableSNTP配合使用	설명: DHCP 서버에 의해 제공되는 offset 시간으로 시간을 업데이트합니다. 사용함/사용안함	Beschrijving: hiermee schakelt u de IP-telefoon in of uit om de tijd bij te werken met de offsettijd die door de DHCP-server wordt geboden.	
+fv.sysConf.phone.date.SNTPServer	描述: SNTP服务器地址，在开启SNTP的情况下，话机会先向这个服务器地址请求同步时间
+合法值:0~9，a~z,A~Z 和“.”,最大长度20位	Description:It configures the IP address or the domain name of the NTP server 1.
+Valid Value:0~9,a~z,A~Z and“.”within 20 characters.	描述:SNTP伺服器地址，在開啟SNTP的情况下，話機會先向這個伺服器地址請求同步時間
+
+合法值:0~9，a~z，A~Z和“.”，最大長度20bit	설명: NTP 서버1의 IP주소 또는 domain name 을 설정합니다.
+유효값: 영어, 숫자 최고 20자	Beschrijving: het configureert het IP-adres of de domeinnaam van de NTP-server 1.
+Geldige waarde: 0 ~ 9, a ~ z, A ~ Z en ." Binnen 20 tekens. "	
+fv.sysConf.phone.date.SecondSNTPServer	描述: SNTP备份服务器地址，在主服务器不能正常同步时间时，会向备份服务器发起时间同步请求
+合法值:0~9，a~z,A~Z 和“.”,最大长度20位	Description:It configures the IP address or the domain name of the NTP server 2.
+Valid Value:0~9,a~z,A~Z and“.”within 20 characters.	描述:SNTP備份伺服器地址，在主服務器不能正常同步時間時，會向備份服務器發起時間同步請求
+
+合法值:0~9，a~z，A~Z和“.”，最大長度20bit	설명: NTP 서버1의 IP주소 또는 domain name 을 설정합니다.
+유효값: 영어, 숫자 최고 20자	Beschrijving: het configureert het IP-adres of de domeinnaam van de NTP-server 2.
+Geldige waarde: 0 ~ 9, a ~ z, A ~ Z en ." Binnen 20 tekens. "	
+fv.sysConf.phone.date.TimeZone	描述: 时区设置	Description:It configures the time zone.	描述:時區設定 	설명: 타임존을 설정합니다.	Beschrijving: hiermee wordt de tijdzone geconfigureerd.	
+fv.sysConf.phone.date.ResyncPeriod	描述: 同步时间的间隔	Description:It configures the interval (in seconds) to update time and date from the NTP server.	描述:同步時間的間隔	설명: NTP 서버로 부터 업데이트할 시간 또는 날짜 간격을 설정합니다.	Beschrijving: hiermee wordt het interval (in seconden) geconfigureerd om de tijd en datum van de NTP-server bij te werken.	
+fv.sysConf.phone.screen.EnableEnergySaving	描述: 节能模式下的亮度级别,0表示关屏
+合法值:0~16	Description:It configures the Backlight Inactive Level,0 is Enable. 
+Valid Value:0~16	描述:節能模式下的亮度級別，0表示關屏
+
+合法值:0~16	설명: 백라이트 비활성화 등급을 설정합니다. 0-enable
+유효값: 0~16	Beschrijving: het configureert het Inactieve achtergrondverlichting, 0 is Activeren.
+Geldige waarde: 0 ~ 32 	
+fv.sysConf.phone.screen.Contrast	描述: 屏幕对比度	Description:It configures the screen contrast.	描述:螢幕對比度	설명: 화면 대비 설정	Beschrijving: hiermee wordt het schermcontrast geconfigureerd.	
+fv.sysConf.phone.screen.BacklightTime	描述: 背光灯超时时间，在话机有动作之后会点亮背光灯，在无操作设置的时间之后，自动关闭背光灯	Description:It configures the delay time (in seconds) to change the intensity of the LCD screen when the IP phone is inactive.	描述:背光燈超時時間，在話機有動作之後會點亮背光燈，在無操作設定的時間之後，自動關閉背光燈 	설명: 폰이 사용되지 않을 때 LCD 빛 강도를 변경할 지연시간을 설정합니다.	Beschrijving: configureert de vertragingstijd (in seconden) om de intensiteit van het LCD-scherm te wijzigen wanneer de IP-telefoon inactief is.	
+fv.sysConf.phone.screenSaver.ScreenTimeout	描述: 启用屏保超时时间	Description:Start the screensaver after the timeout expires.	描述：啟用屏保超時時間	설명: 타임아웃 만료 이후 화면보호기 시작합니다.	Beschrijving: Start de screensaver nadat de time-out is verstreken.	
+fv.sysConf.phone.MenuPassword	描述: 菜单密码，最大长度6位
+合法值:0~9，a~z，A~Z和基本符号，不支持“*”	Description:It configures the password for unlocking the menu.
+Valid Value:Characters within 6 digits,not support"*".	描述:選單密碼，最大長度6bit
+
+合法值:0~9，a~z，A~Z和基本符號，不支持“*”	설명: 메뉴를 언락할 비밀번호를 설정합니다.
+유효값: 6자 이내, 별표(*)는 지원하지 않습니다.	Beschrijving: het configureert het wachtwoord voor het ontgrendelen van het menu.
+Geldige waarde: tekens binnen 6 cijfers, geen ondersteuning voor " * ". 	
+fv.sysConf.phone.FastKeylockCode	描述: 快速锁键盘码，在预拨界面输入这组数字会将键盘快速锁住
+合法值:支持数字和“*”“#”，最长6位	Description:It is configured to quickly lock the keyboard code, in the pre-dial interface, enter this number will quickly lock the keyboard.
+Valid Value:1~9,*,#,within 6 digits.	描述:快速鎖鍵盤碼，在預撥介面輸入這組數字會將鍵盤快速鎖住
+
+合法值:支持數位和“*”“#”，最長6bit	설명: 미리-다이얼하기 상태에서 키보드를 잠글 코드를 설정합니다. 이 번호를입력하면 키보드를 빠르게 잠글 수 있습니다.
+유효값: 6자 이내 숫자, *, #	Beschrijving: Het is geconfigureerd om snel de toetsenbordcode te vergrendelen, in de pre-dial interface, voer dit nummer in om het toetsenbord snel te vergrendelen.
+Geldige waarde: 1 ~ 9, *, #, binnen 6 cijfers. 	
+fv.sysConf.phone.KeyLockPassword	描述: 键盘锁密码，输入该密码可解锁键盘
+合法值:支持数字和“*”“#”，最长6位	Description:It configures the password for unlocking the phone.
+Valid Value:1~9,*,#,within 6 digits.	描述:鍵盤鎖密碼，輸入該密碼可解鎖鍵盤
+
+合法值:支持數位和“*”“#”，最長6bit	설명: 잠금 해제할 비밀번호를 설정합니다.
+유효값: 6자 이내 숫자, *, #	Beschrijving: het configureert het wachtwoord voor het ontgrendelen van de telefoon.
+Geldige waarde: 1 ~ 9, *, #, binnen 6 cijfers. 	
+fv.sysConf.phone.EnableKeyLock	描述: 开机键盘锁，勾选开启后立即锁住键盘	Description:It enables or disables the phone lock feature.	描述:開機鍵盤鎖，勾選開啟後立即鎖住鍵盤 	설명: 폰 잠금 기능 사용함/사용안함	Beschrijving: hiermee schakelt u de functie voor telefoonblokkering in of uit.	
+fv.sysConf.phonebook.cloud.Manage	描述: 远程电话本，可配置访问远程xml格式的联系人文件	Description: It shows the remote phone book that can configure access to contacts in remote XML format.	描述:遠程電話簿，可配置訪問遠程xml格式的連絡人檔案	설명 : 원격 xml 형식 연락처 파일에 접근하도록 합니다.	Beschrijving: het toont het externe telefoonboek dat de toegang tot contactpersonen in het externe XML-formaat kan configureren.	
+fv.sysConf.phone.ldap.1.Title	描述: LDAP显示名字，显示在联系人----LDAP中
+合法值:全键盘字符，可根据系统语言显示对应语言文字，最大长度为英文字符31位	Description:It configures the search criteria for LDAP contact names look up.
+Valid Value:String within 31 characters.	描述:LDAP顯示名字，顯示在連絡人----LDAP中
+
+合法值:全鍵盤bit，可根據系統語言顯示對應語言文字，最大長度為英文字母31bit	설명: DLAP 연락처 이름 검색 기준 설정
+유효값: 문자열 31자	Beschrijving: het configureert de zoekcriteria voor namen van LDAP-contactpersonen opzoeken.
+Geldige waarde: tekenreeks binnen 31 tekens. 	
+fv.sysConf.phone.ldap.1.Version	描述: LDAP 版本号	Description:It configures the LDAP protocol version supported by the IP phone.	描述:LDAP版本號	설명: LDAP 프로토콜 버전 설정	Beschrijving: hiermee wordt de LDAP-protocolversie geconfigureerd die door de IP-telefoon wordt ondersteund.	
+fv.sysConf.phone.ldap.1.Server	描述: LDAP服务器地址
+合法值:英文字母，数字和“.”，最大长度31位	Description:It configures the IP address or domain name of the LDAP server.
+Valid Value:Letters, numbers and "." within 31 characters.	描述:LDAP伺服器地址
+
+合法值:英文字母，數字和“.”，最大長度31bit	설명: LDAP 서버 IP주소 또는 Domain name 설정	Beschrijving: hiermee wordt het IP-adres of de domeinnaam van de LDAP-server geconfigureerd.
+Geldige waarde: letters, cijfers en ". " Binnen 31 tekens. 	
+fv.sysConf.phone.ldap.1.port	描述: LDAP端口号
+合法值:数字，最大长度5位	Description:It configures the port of the LDAP server.
+Valid Value:Integer within 5 digits.	描述:LDAP埠號
+
+合法值:數字，最大長度5bit	설명: LDAP 서버 포트를 설정
+유효값: 정수 5자 이내	Beschrijving: hiermee wordt de poort van de LDAP-server geconfigureerd.
+Geldige waarde: geheel getal binnen 5 cijfers. 	
+fv.sysConf.phone.ldap.1.Authenticate	描述: 认证类型	Description:It selects the authentication type.	描述:認證類型	설명: 인증 유형을 선택합니다.	Beschrijving: het selecteert het verificatietype.	
+fv.sysConf.phone.ldap.1.CallingLine	描述: 使用LDAP的线路选择，呼出LDAP号码时默认选择的线路	Description:It selects the lines that LDAP uses.	描述:使用LDAP的線路選擇，呼出LDAP號碼時默認選擇的線路	설명: LDAP 사용하는 라인을 선택합니다.	Beschrijving: Hiermee selecteert u de regels die LDAP gebruikt.	
+fv.sysConf.phone.ldap.1.BindLine	描述：使用LDAP的线路进行查询。未查到则对配置为AUTO的线路进行查找	Description: use LDAP lines for queries.The line that is configured to AUTO is searched without the check		설명: 질의를 위해 LDAP 라인을 사용합니다. AUTO로 설정된 라인은 확인 없이 검색됩니다.		
+fv.sysConf.phone.ldap.1.Username	描述: LDAP认证用户名
+合法值:英文字母，数字，最大长度39位	Description:It configures the user name used to login the LDAP server.
+Valid Value:Letters, numbers and "."within 39 characters.	描述:LDAP認證用戶名
+
+合法值:英文字母，數字，最大長度39bit	설명: LDAP 서버 로그인에 사용되는 사용자 이름을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: het configureert de gebruikersnaam die wordt gebruikt om in te loggen op de LDAP-server.
+Geldige waarde: letters, cijfers en ". " Binnen 39 tekens. 	
+fv.sysConf.phone.ldap.1.Password	描述: LDAP认证密码
+合法值:全键盘字符，不支持“*”，最大长度39位	Description:It configures the password to login the LDAP server.
+Valid Value:String within 39 characters,not support"*".	描述:LDAP認證密碼
+
+合法值:全鍵盤字符，不支持“*”，最大長度39bit	설명: LDAP 서버 로그인에 사용될 비밀번호를 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: het configureert het wachtwoord om in te loggen op de LDAP-server.
+Geldige waarde: tekenreeks binnen 39 tekens, geen ondersteuning voor " * ". 	
+fv.sysConf.phone.ldap.1.Base	描述: 访问LDAP时直接访问search base的目录，可以配置为LDAP的根目录，也可以指定某一级
+合法值:英文字母，数字，“,”，最大长度39位	Description:It configures the LDAP search base which corresponds to the location of the LDAP phone book from which the LDAP search request begins.
+Valid Value:Letters, numbers and "."within 39 characters.	描述:訪問LDAP時直接訪問search base的目錄，可以配置為LDAP的根目錄，也可以指定某一級
+
+合法值:英文字母，數字，“，”，最大長度39bit	설명: LDAP 검색 요청 시작 부터 LDAP 폰북의 해당 위치까지 LDAP 검색 기준을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: hiermee wordt de LDAP-zoekbasis geconfigureerd die overeenkomt met de locatie van het LDAP-telefoonboek waaruit de LDAP-zoekopdracht begint.
+Geldige waarde: letters, cijfers en ". " Binnen 39 tekens. 	
+fv.sysConf.phone.ldap.1.EnableSearch	描述: 是否开启呼叫查询，如果开启，在呼入/呼出时，会自动搜索对方号码，并能显示LDAP中的名字	Description:It enables or disables the IP phone to perform an LDAP search when receiving an incoming call or placing a call.	描述:是否開啟呼叫査詢，如果開啟，在呼入/呼出時，會自動搜索對方號碼，並能顯示LDAP中的名字 	설명: 수신통화 또는 통화할 때 LDAP 검색을 수행할지 여부 설정. 사용함/사용안함	Beschrijving: hiermee wordt de IP-telefoon in- of uitgeschakeld om een ​​LDAP-zoekopdracht uit te voeren bij het ontvangen van een inkomende oproep of bij het plaatsen van een oproep.	
+fv.sysConf.phone.ldap.1.TelAttr	描述: telephone属性名
+合法值:英文字母，数字,最大长度39位	Description:It configures the telephoneNumber attributes of each record to be returned by the LDAP server.
+Valid Value:Letters and numbers within 39 characters.	描述:telephone内容名
+
+合法值:英文字母，數位，最大長度39bit	설명: LDAP 서버에 의해 리턴되는 각 기록의 전화번호 속성을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: hiermee configureert u de attributen telefoonnummer van elke record die door de LDAP-server moet worden geretourneerd.
+Geldige waarde: letters en cijfers binnen 39 tekens. 	
+fv.sysConf.phone.ldap.1.MobileAttr	描述: Mobile的属性名
+合法值:英文字母，数字,最大长度39位	Description:It configures the mobileNumber attributes of each record to be returned by the LDAP server.
+Valid Value:Letters and numbers within 39 characters.	描述:Mobile的内容名
+
+合法值:英文字母，數字，最大長度39bit	설명: LDAP 서버에 의해 리턴되는 각 기록의 모바일번호 속성을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: het configureert de attributen van mobileNumber van elke record die moet worden geretourneerd door de LDAP-server.
+Geldige waarde: letters en cijfers binnen 39 tekens. 	
+fv.sysConf.phone.ldap.1.OtherAttr	描述: 其他号码的属性名
+合法值:英文字母，数字,最大长度39位	Description:It configures the otherNumber attributes of each record to be returned by the LDAP server.
+Valid Value:Letters and numbers within 39 characters.	描述:其他號碼的内容名
+
+合法值:英文字母，數字，最大長度39bit	설명: LDAP 서버에 의해 리턴되는 각 기록의 기타번호 속성을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: het configureert de otherNumber-kenmerken van elke record die moet worden geretourneerd door de LDAP-server.
+Geldige waarde: letters en cijfers binnen 39 tekens. 	
+fv.sysConf.phone.ldap.1.Displayname	描述: 显示名字
+合法直:英文字母，数字，但是常见使用 cn sn，多变量之间用空格隔开，最大长度39位	Description:It configures the display name of the contact record displayed on the LCD screen.
+Valid Value:Letters, numbers, but common use cn sn, multivariate separated by spaces, the maximum length of 39.	描述:顯示名字
+
+合法直:英文字母，數字，但是常見使用cn sn，多變數之間用空格隔開，最大長度39bit	설명: LCD 스크린에 표시될 연락처 기록의 표시 이름을 설정합니다.
+유효값: 39자 이내 문자, 숫자	Beschrijving: hiermee configureert u de weergavenaam van de contactpersoonrecord weergegeven op het LCD-scherm.
+Geldige waarde: letters, cijfers, maar algemeen gebruik cn sn, multivariate gescheiden door spaties, de maximale lengte van 39. 	
+fv.sysConf.phone.ldap.1.NameFilter	描述: 对名字进行过滤	Description:LDAP name filter	描述：對名字進行過濾	설명: LDAP 이름 필터	Beschrijving: LDAP-naamfilter	
+fv.sysConf.phone.ldap.1.NumberFilter	描述: 对号码进行过滤	Description:LDAP number filter	描述：對號碼進行過濾	설명: LDAP 넘버 필터	Beschrijving: LDAP-nummerfilter	
+fv.sysConf.phonebook.cloud.BroadsoftCallLog	描述: broadsoft通话记录	Description:It configures the call history information of broadsoft server.	broadsoft通話記錄地 	설명: Broadsoft 서버의 통화 기록 정보를 설정합니다.	Beschrijving: hiermee wordt de oproepgeschiedenisinformatie van broadsoft-server geconfigureerd.	
+fv.sysConf.phonebook.cloud.BroadsoftDirectory	描述: Broadsoft联系人	Description:It configures the contact of broadsoft server.	描述:Broadsoft連絡人	설명: boradsoft 서버의 연락처를 설정합니다.	Beschrijving: configureert het contact van broadsoft-server.	
+fv.sysConf.phonebook.advanced.Import	描述: 导入本地联系人，文件格式必须是xml，vcf或csv中的一种	Description:It configures the access URL of the local contact file (*.xml,*.vcf,*.csv).	描述:導入本地連絡人，檔案格式必須是xml，vcf或csv中的一種	설명: 로컬 연락처 파일의 접근 URL을 설정합니다. (*.xml, *.vcf, *.csv)	Beschrijving: hiermee wordt de toegangs-URL van het lokale contactbestand geconfigureerd (* .xml, *. Vcf, *. Csv).	
+fv.sysConf.phonebook.advanced.Export	描述: 导出联系人	Description:It shows that you can export the contact list.	描述:匯出連絡人	설명: 연락처 목록을 내보낼 수 있습니다.	Beschrijving: hiermee wordt aangegeven dat u de lijst met contactpersonen kunt exporteren	
+fv.sysConf.phonebook.advanced.GroupList	描述: 本地联系人的分组，可以添加分组，删除，和全部删除，添加分组之后可以选择每个/部分/全部联系人做分组设置	Description:It shows grouping of local contacts,and you can add,delete,and delete all groups,after adding a group, you can select each / part / all of the contacts for grouping settings.	描述:本地連絡人的分組，可以添加分組，删除，和全部删除，添加分組之後可以選擇每個/部分/全部連絡人做分組設定	설명 : 로컬 연락처 그룹은 그룹을 추가, 삭제 및 모두 삭제할 수 있습니다. 그룹을 추가 한 후 각 그룹, 그룹 및 모든 연락처를 선택하여 그룹 설정을 할 수 있습니다.	Beschrijving: toont de groepering van lokale contactpersonen en u kunt alle groepen toevoegen, verwijderen en verwijderen. Nadat u een groep heeft toegevoegd, kunt u elk / alle contacten selecteren voor groeperingsinstellingen.	
+fv.sysConf.functionKey.softkey	描述: 屏幕下方4个softkey设置	Description:It shows four softkey settings below the screen.	描述:螢幕下方4個softkey設定 	설명: 스크린 아래 4개의 소프트키를 설정할 수 있습니다.	Beschrijving: toont vier softkey-instellingen onder het scherm.	
+fv.sysConf.phone.softkey.SoftkeyMode	描述: 设置当选择的个数大于4时，softkey的显示方式。more,最后一个softkey是more,按more键切换显示softkey	Description:It shows setting the display mode of softkey when the number of choices is greater than 4. More, the last softkey is more, press the more key to switch to display softkey	描述:設定當選擇的個數大於4時，softkey的顯示方式。more，最後一個softkey是more，按more鍵切換顯示softkey	설명: 선택된 번호가 4보다 클 경우 소프트키의 표시모드를 설정합니다. More-마지막 소프트키가 More이며 이 키를 누르면 더 많은 소프트키를 표시합니다.	Beschrijving: toont de instelling van de weergavemodus van de softkey wanneer het aantal keuzes groter is dan 4. Meer, de laatste softkey is meer, druk op de toets meer om over te schakelen naar de display-softkey; Pijl en gebruik de linker en rechter navigatietoets om naar de schermfunctietoets te schakelen.	
+fv.sysConf.phone.softkey.Screen	描述: 选择需要设置的界面	Description:Select the interface you need to set.	描述:選擇需要設定的介面	설명: 설정이 필요한 인터패이스를 선택합니다.	Beschrijving: Selecteer de interface die u wilt instellen.	
+fv.sysConf.dsskey.SelectDsskeyAction	描述: 选择DSSKEY一键转移的模式	Description:Select the DSSKEY key transfer mode.	描述:選擇DSSKEY一鍵轉移的模式	설명: DSS키 돌려주기 모드를 설정합니다.	Beschrijving: Selecteer de DSSKEY-sleuteloverdrachtsmodus.	
+fv.sysConf.dsskey.MemoryKeytoBXfer	描述: 选择记忆键功能在通话中的功能	Description:Select the function of the memory key function in the call.	描述:選擇記憶鍵功能在通話中的功能	설명: 통화중 메모리키 기능의 기능을 선택합니다.	Beschrijving: Selecteer de functie van de geheugentoetsfunctie in de oproep.	
+fv.sysConf.functionKey.advanced.Programmable	描述: 设置导航键和OK键在每个界面下的功能	Description:Set the function of the navigation keys and the OK key at each interface.	描述: 設置導航鍵和OK鍵在每個介面下的功能	설명: 각 인터패이스의 내비게이션 키와 OK키의 기능을 설정합니다.	Beschrijving: stel de functie van de navigatietoetsen en de OK-toets in op elke interface.	
+fv.sysConf.application.doorphone	描述: 添加门禁设置，包括号码、访问码和密码，对于支持一键开门的话机，当与此门禁号码通话时，按一键开门按钮，会对应的发送访问码或开门密码DTMF到门禁，实现开门	Description:Add the access control settings, including the number, access code and password, for a phone that supports a key to open the door, when talking with this access number, press a key to open the door button, and will correspond to send access code or door password DTMF to access control, to open the door.	描述:添加門禁設定，包括號碼、訪問碼和密碼，對於支持一鍵開門的話機，當與此門禁號碼通話時，按一鍵開門按鈕，會對應的發送訪問碼或開門密碼DTMF到門禁，實現開門	설명: 접근 제어 설정을 추가합니다.	Beschrijving: Voeg de toegangscontrole-instellingen toe, inclusief het nummer, de toegangscode en het wachtwoord, voor een telefoon die een sleutel ondersteunt om de deur te openen, wanneer u met dit toegangsnummer spreekt, drukt u op een toets om de deurknop te openen en komt overeen met verzenden toegangscode of deurwachtwoord DTMF voor toegangscontrole, om de deur te openen.	
+fv.sysConf.security.webFilter.table	描述: 网页过滤列表，只有在列表范围内的IP才可以访问话机网页	Description:Web filter list shows that only the IP in the list can access the phone page.	描述:網頁過濾清單，只有在清單範圍內的IP才可以訪問話機網頁 	설명: 웹 필터는 목록에 있는 IP주소만 폰 페이지에 접근할 수 있도록 합니다.	Beschrijving: webfilterlijst geeft aan dat alleen het IP-adres in de lijst toegang heeft tot de telefoonpagina.	
+fv.sysConf.security.webFilter.startIp	描述: web过滤访问的开始地址	Description:It configures the start address of the web filter access.	描述:web過濾訪問的開始地址 	설명: 웹필터 접근 시작 주소를 설정합니다.	Beschrijving: hiermee wordt het startadres van de webfiltertoegang geconfigureerd.	
+fv.sysConf.security.webFilter.endIp	描述: web过滤访问的结束地址	Description:It configures the end address of the web filter access.	描述:web過濾訪問的結束地址	설명: 웹필터 접근 마지막 주소를 설정합니다.	Beschrijving: hiermee wordt het eindadres van de webfiltertoegang geconfigureerd.	
+fv.sysConf.security.webFilter.setting	描述: 网页过滤设置，启用后网页过滤表生效	Description:It configures Web filter settings to enable or disable, after enabled, the web filter list comes into effect.	描述:網頁過濾設定，啟用後網頁過濾表生效 	설명: 웹필터 구성을 사용함/사용안함 으로 설정합니다. 사용함으로 설정하면 웹필터 목록은 영향을 줍니다.	Beschrijving: hiermee worden webfilterinstellingen geconfigureerd om de webfilterlijst in werking te stellen of in te schakelen nadat deze is ingeschakeld.	
+fv.sysConf.security.security.PermissionCertificate	描述: 是否启用许可证书	Description:It enables or disables the phone to only trust the server certificates in the Trusted Certificates list.	描述:是否啟用許可證書 	설명: 신뢰하는 인증서 목록에 있는 서버 인증서를 신뢰합니다. 사용함/사용안함	Beschrijving: hiermee schakelt u de telefoon in of uit om alleen de servercertificaten te vertrouwen in de lijst met vertrouwde certificaten.	
+fv.sysConf.security.security.CommonNameValdation	描述: 是否启用常规名称校验	Description:It shows whether to enable common name validation.	描述:是否啟用常規名稱校驗	설명: 일반 이름 확인을 사용 여부를 설정합니다.	Beschrijving: hiermee wordt aangegeven of algemene naamvalidatie moet worden ingeschakeld.	
+fv.sysConf.security.security.Certificatemode	描述: 选择使用的证书模块	Description:It configures the type of certificates in the Trusted Certificates list for the phone to authenticate for TLS connection.	描述:選擇使用的證書模組	설명: 폰의 TLS 연결 인증을 위해 신뢰하는 인증서 목록의 인증서 유형을 설정합니다. 	Beschrijving: hiermee configureert u het type certificaten in de lijst met vertrouwde certificaten voor de telefoon die moet worden geverifieerd voor TLS-verbinding.	
+fv.sysConf.security.security.ImportCertificates	描述: 导入证书文件	Description:You can import the certificate file.	描述:導入證書檔案	설명: 인증서 파일을 가져옵니다.	Beschrijving: u kunt het certificaatbestand importeren.	
+fv.sysConf.security.security.CertificatesList	描述: 所有已导入的证书列表	Description:It shows list of all imported certificates.	描述:所有已導入的證書清單 	설명: 가져온 모든 인증서 목록을 보여줍니다.	Beschrijving: toont een lijst met alle geïmporteerde certificaten.	
+fv.sysConf.mm.SelectYourTone	描述: 选择国家Tone	Description:Select tone standard.	描述:選擇國家Tone	설명: 음 기준 선택합니다.	Beschrijving: selecteer toonstandaard.	
+fv.sysConf.mm.DialTone	描述: 按键音	Description:Dial tone.	描述:按鍵音	설명: 다이얼 음	Beschrijving: kiestoon.	
+fv.sysConf.mm.RingbackTone	描述: 回铃音	Description:Ring back tone.	描述:回鈴音	설명: 링백 음	Beschrijving: beltoon.	
+fv.sysConf.mm.BusyTone	描述: 忙音	Description:Busy tone.	描述:忙音 	설명: 통화중 음	Beschrijving: Bezet toon.	
+fv.sysConf.mm.CongestionTone	描述: 占线音	Description:Congestion tone.	描述:占線音 	설명: 혼잡 음	Beschrijving: Congestietoon.	
+fv.sysConf.mm.CallwaitingTone	描述: 呼叫等待提示音	Description:It enables or disables the phone to play the call waiting tone when the phone receives an incoming call during a call.	描述:呼叫等待提示音 	설명: 통화중 수신통화가 들어왔을 때 통화 대기 음을 재생합니다. 사용함/사용안함 설정	Beschrijving: hiermee wordt de telefoon in- of uitgeschakeld om de aankloptoon af te spelen wanneer de telefoon tijdens een oproep een inkomende oproep ontvangt.	
+fv.sysConf.mm.HoldingTone	描述: 呼叫保持提示音	Description:It enables or disables the phone to play the holding tone when the hold key of the phone is pressed during a call.	描述:呼叫保留提示音 	설명: 통화중에 보류 버튼을 눌렀을 때 보류 음을 재생합니다. 사용함/사용안함	Beschrijving: hiermee wordt de telefoon in- of uitgeschakeld om de wachttoon af te spelen wanneer tijdens een gesprek op de wachttoets van de telefoon wordt gedrukt.	
+fv.sysConf.mm.ErrorTone	描述: 错误提示音	Description:Error tone.	描述:錯誤提示音 	설명: 오류 음	Beschrijving: Fouttoon.	
+fv.sysConf.mm.StutterTone	描述: 重复提示音	Description:Repeat tone.	描述:重複提示音	설명: 음 반복	Beschrijving: herhaaltoon.	
+fv.sysConf.mm.InformationTone	描述: 信息提示音	Description:Information tone.	描述:資訊提示音 	설명: 정보 음	Beschrijving: Informatietoon.	
+fv.sysConf.mm.DialRecallTone	描述: 回拨提示音	Description:Callback tone.	描述:回撥提示音 	설명: 콜백 음	Beschrijving: terugroeptoon.	
+fv.sysConf.mm.MessageTone	描述: 消息提示音	Description:Message tone.	描述:消息提示音 	설명: 메시지 음	Beschrijving: berichttoon.	
+fv.sysConf.mm.HowlerTone	描述: 催挂音	Description:Howler tone.	描述:催掛音	설명: 실수/오류 음	Beschrijving: Howler tone.	
+fv.sysConf.mm.NumberUnobtainable	描述: 未获取号码提示音	Description:Number Unobtainable tone.	描述:未獲取號碼提示音	설명: 번호 얻어오지 못함 음	Beschrijving: Nummer Niet te verkrijgen toon.	
+fv.sysConf.mm.WarningTone	描述: 警告提示音	Description:Warning tone.	描述:警告提示音 	설명: 경고 음	Beschrijving: Waarschuwingstoon.	
+fv.sysConf.mm.RecordTone	描述: 录音提示音	Description:Record tone.	描述:錄音提示音 	설명: 녹음 음	Beschrijving: Recordtoon.	
+fv.sysConf.mm.AutoAnswerTone	描述: 自动应答提示音	Description:Auto answer tone.	描述:自動回應提示音 	설명: 자동 응답 음	Beschrijving: automatische antwoordtoon.	
+fv.sysConf.calllog	描述: 通话记录列表，可以在此界面将号码添加到电话本、黑名单或白名单	Description:Call log list, you can add the number to the phone book, blacklist, or whitelist on this interface.	描述:通話記錄清單，可以在此介面將號碼添加到電話簿、黑名單或白名單	설명: 통화 기록 리스트. 폰북, 이 인터페이스에서 블랙리스트 또는 화이트 리스트에 번호를 추가할 수 있습니다.	Beschrijving: oproeploglijst, u kunt het nummer toevoegen aan het telefoonboek, de zwarte lijst of de witte lijst in deze interface.	
+fv.sysConf.websocket	描述: 设备日志	Description:Device log.	描述:設備日誌 	설명: 장비 로그	Beschrijving: Apparaatlogboek.	
+fv.sysConf.line.RTCP.SessionReport	描述: 是否开启RTCP-XR会话上报功能	Description:Enable/Disable RTCP-XR session report	描述：是否開啟RTCP-XR會話上報功能	설명: RTCP-XR 세션 리포트 사용함/사용안함	Beschrijving: RTCP-XR-sessierapport inschakelen / uitschakelen	
+fv.sysConf.line.RTCP.IntervalReport	描述: 是否开启RTCP-XR定期上报功能	Description:Enable/Disable RTCP-XR interval report	描述：是否開啟RTCP-XR定期上報功能	설명: RTCP-XR 간격 리포트 사용함/사용안함	Beschrijving: RTCP-XR-intervalrapport inschakelen / uitschakelen	
+fv.sysConf.line.RTCP.PeriodForIntervalReport	描述: 设置RTCP-XR定期上报时间间隔	Description:Set the interval for RTCP-XR interval report	描述：設定RTCP-XR定期上報時間間隔	설명: RTCP-XR 간격 리포트의 간격을 설정합니다.	Beschrijving: stel het interval in voor RTCP-XR-intervalrapport	
+fv.sysConf.line.RTCP.WarningForMoslq	描述: 通话质量警戒值	Description:Set the warning threshold for Moslq	描述：通話品質警戒值	설명: Moslq 한계 warning 설정	Beschrijving: stel de waarschuwingsdrempel voor Moslq in	
+fv.sysConf.line.RTCP.CriticalForMoslq	描述: 通话质量临界阈值	Description:Set the critical threshold for Moslq	描述：通話品質臨界閾值	설명: Moslq 한계 critical 설정	Beschrijving: Stel de kritieke drempel voor Moslq in	
+fv.sysConf.line.RTCP.WarningThresholdForDelay	描述: 通话延迟警戒值	Description:Set the warning threshold for Delay	描述：通話延遲警戒值	설명: 지연 한계 warning 설정	Beschrijving: Stel de waarschuwingsdrempel voor Vertraging in	
+fv.sysConf.line.RTCP.CriticalThresholdForDelay	描述: 通话延迟临界阈值	Description:Set the critical threshold for Delay	描述：通話延遲臨界閾值	설명: 지연 한계 critical 설정	Beschrijving: Stel de kritieke drempelwaarde voor Vertraging in	
+fv.sysConf.line.RTCP.DisplayOnPhone	描述: 在话机上显示通话质量报告	Description:Enable/Disable display report on phone	描述：在話機上顯示通話品質報告	설명: 폰에 리포트 표시 사용함/사용안함	Beschrijving: Schakel weergavebericht op telefoon in / uit	
+fv.sysConf.line.RTCP.DisplayOnWeb	描述: 在web页面上显示通话质量报告	Description:Enable/Disable display report on web	描述：在web頁面上顯示通話品質報告	설명: 웹이 리포트 표시 사용함/사용안함	Beschrijving: Displayrapport op internet inschakelen / uitschakelen	
+fv.sysConf.phone.trusted.Update	描述: 升级信任证书	Description:Update trusted certificates files	描述：陞級信任證書	설명: 신뢰하는 인증 파일을 업데이트합니다.	Beschrijving: Vertrouwde certificaatbestanden bijwerken	
+fv.sysConf.phone.trusted.Delete	描述: 删除信任证书	Description:Delete trusted certificates files	描述：删除信任證書	설명: 신뢰하는 인증 파일을 삭제합니다.	Beschrijving: vertrouwde certificatenbestanden verwijderen	
+fv.sysConf.phone.trusted.File	描述: 信任证书列表	Description:Trusted certificates files	描述：信任證書清單	설명: 신뢰하는 인증서 파일	Beschrijving: bestanden met vertrouwde certificaten	
+fv.sysConf.phone.trusted.Setting	描述: 设置信任证书功能	Description:Set trusted certificates 	描述：設定信任證書功能	설명: 실뢰하는 인증서를 설정합니다.	Beschrijving: vertrouwde certificaten instellen	
+fv.note.information	描述:显示话机的一些基本信息，包括型号，软硬件版本，运行时间，网络状况，帐号注册状态等	Description:It shows some basic information of the phone, including model, hardware and software version, running time, network status, account registration status, etc.	描述:顯示話機的一些基本資訊，包括型號，軟硬體版本，運行時間，網路狀態，帳號註冊状态等 	설명: 모델, 하드웨어, 소프트웨어 버전, 운영 시간, 네트워크 상태, 계정 등록 상태 등의 폰의 기본 정보를 보여줍니다.	Beschrijving: toont enkele basisinformatie van de telefoon, inclusief model, hardware- en softwareversie, looptijd, netwerkstatus, accountregistratiestatus, enz.	
+fv.note.account	描述:用来设置和修改网页的登录用户名和密码	Description:Set or modify the login user name and password.	描述:用來設定和修改網頁的登入用戶名和密碼	설명: 로그인 사용자 이름 또는 비밀번호를 설정 또는 수정합니다.	Beschrijving: Stel de log-in gebruikersnaam en het wachtwoord in of wijzig deze.	
+fv.note.config	描述:该页面用来对话机的整体配置进行操作，包含，配置的导入和导出，清除部分或者全部的配置	Description:This page is used to manage configuration of the phone, including, import/export configuration, reset configuration partly/totally.	描述:該頁面用來對話機的整體配置進行操作，包含，配置的導入和匯出，清除部分或者全部的配置 	설명: 이 페이지는 설정 가져오기/내보내기, 설정의 부분또는 전체 초기화를 포함하는 폰의 설정을 관리하는데 사용됩니다.	Beschrijving: Deze pagina wordt gebruikt om de configuratie van de telefoon te beheren, inclusief, configuratie importeren / exporteren, configuratie gedeeltelijk / volledig opnieuw instellen.	
+fv.note.upgrade	描述:该页面主要用来升级话机的一些文件，包括:版本升级，铃声，背景图片等	Description:This page is used to upgrade some files for phone, including firmware, ring tones, wall paper, etc.	描述:該頁面主要用來升級話機的一些檔案，包括:版本升級，鈴聲，背景圖片等 	설명: 이 페이지는 펌웨어, 벨소리 톤, 배경화면 등을 포함하는 폰의 파일들을 업그레이드 하는데 사용됩니다.	Beschrijving: deze pagina wordt gebruikt om een ​​aantal bestanden voor de telefoon te upgraden, inclusief firmware, beltonen, muurpapier, enz.	
+fv.note.autoProvision	描述:该页面主要用来设置话机实现批量部署的的功能。	Description:Auto Provisioning is used to realize remote/automatically installation and delpoyment configuration and some other related files.	描述:該頁面主要用來設定話機實現批量部署的的功能。	설명: Auto-Provisioning은 원격/자동으로 설치 그리고 설정이나 관련된 파일을 배포하는데 사용됩니다.	Beschrijving: Auto Provisioning wordt gebruikt voor het realiseren van externe / automatische installatie- en toewijzingsconfiguratie en enkele andere gerelateerde bestanden.	
+fv.note.tool	描述:该页面主要用来协助技术人员进行问题的分析和定位	Description:Some tools to help administrators or technicians to analyze issues.	描述:該頁面主要用來方便科技人員進行問題的分析和定位 	설명: 문제들을 분석하여 관리자 또는 기술자를 돕는 툴입니다.	Beschrijving: enkele hulpprogramma's waarmee beheerders of technici problemen kunnen analyseren.	
+fv.note.reboot	描述:该页面可直接重启设备	Description:Reboot phone directly.	描述:該頁面用來進行話機重啓	설명: 즉시 폰을 재시작합니다.	Beschrijving: telefoon rechtstreeks opnieuw opstarten.	
+fv.note.basic	描述:该页面可以进行一些简单的网络配置，包含IP，子网掩码，网关，DNS等	Description:You can do some simple network configuration on this page, including IP, subnet mask, gateway, DNS, etc.	描述:該頁面可以進行一些簡單的網絡配置，包含IP，子網路遮罩，閘道，DNS等 	설명: IP주소, 서브넷마스크, 게이트웨이, DNS 등의 간단한 네트워크 설정을 할 수 있습니다.	Beschrijving: u kunt op deze pagina enkele eenvoudige netwerkconfiguraties uitvoeren, waaronder IP, subnetmasker, gateway, DNS, enzovoort.	
+fv.note.servicePort	描述:在该页面可以配置web/RTP等通信端口参数	Description:You can set up some services' port settings.	描述:在該頁面可以配置web/RTP傳輸的埠資訊 	설명: 서비스 포트 구성들을 설정할 수 있습니다.	Beschrijving: u kunt de poortinstellingen van sommige services instellen.	
+fv.note.vpn	描述:通过该页面可实现VPN网络连接	Description:You can make VPN connect with the page.	描述:該頁面可以選擇設定L2TP，PPTP，OpenVPN三種	설명: VPN 연결을 구성할 수 있습니다.	Beschrijving: u kunt VPN verbinding laten maken met de pagina.	
+fv.note.netAdv	描述:LLDP/CDP/VLAN是用于系统直接实现vlan tagged，访问VLAN网络；DSCP是用于保证系统数据能够通过QoS优先处理；802.1X是允许系统通过交换机的端口认证，访问本地网络	Description:LLDP/CDP/VLAN are to allow system access to VLAN by vlan tagged itself; DSCP is to provide QoS; 802.1X is to allow system pass switch's authentication to access to LAN..	描述:可以進行LLDP，DSCP，VLAN，802.1x的設定 	설명: LLDP/CDP/VLAN는 VLAN 태그로 VLAN에 접근할 수 있도록 합니다. DSCP는 QoS를 제공합니다. 802.1X는 LAN에 접근하기위해 시스템이 스위치 인증을 통과하도록 합니다.	Beschrijving: LLDP / CDP / VLAN moeten systeemtoegang tot VLAN mogelijk maken door vlan-gelabeld zelf; DSCP moet QoS leveren; 802.1X moet de authenticatie van de systeempaspoort toestaan ​​om toegang te krijgen tot LAN ..	
+fv.note.SIP	描述:话机注册账号基本设置和sip账号功能高级设置	Description:It shows phone registration account basic settings and sip account function advanced settings.	描述:話機註冊帳號基本設定和sip帳號功能高級設定	설명: 폰 등록 계정 기본 설정과 계정 기능 고급 설정을 구성할 수 있습니다.	Beschrijving: het toont de basisinstellingen van de telefoonregistratie-account en de geavanceerde instellingen van de accountfunctie.	
+fv.note.sipHotspot	描述:热点功能设置。热点客户端作为热点server端的分机注册连接到热点server端后，当server端有来电时，客户端会同时响铃，可以代替server接听。server与客户端至近期可以使用热点短号互相拨打	Description:Hotspot feature settings. Hot client as the extension of a hot server end to connect to the hot server side, When the server side has an incoming call, the client will ring at the same time, and can replace server to answer. The server and the client can use the hot cornet to call each other.	描述:熱點功能設置。熱點用戶端作為熱點server端的分機註冊連接到熱點server端後，當server端有來電時，用戶端會同時響鈴，可以代替server接聽。server與用戶端至近期可以使用熱點短號互相撥打 	설명: Hotspot 기능 설정. 서버측에 수신통화가 있을 때 Hot 서버의 내선인 Hot 클라이언트는 Hot 서버측으로 연결하기 위해 종료하며 클라이언트는 동시에 벨이 울립니다. 그리고 서버를 응답으로 대체할 수 있습니다. 서버와 클라이언트는 각각 호출하기위한 코넷을 사용할 수 있습니다.	Beschrijving: Hotspot-functie-instellingen. Hot client als uitbreiding van een hot server-einde om verbinding te maken met de serverzijde. Wanneer de server een inkomende oproep heeft, rinkelt de client tegelijkertijd en kan de server worden vervangen door een antwoord. De server en de client kunnen de hete cornet gebruiken om elkaar te bellen.	
+fv.note.dialPlan	描述:收号规则，用户可以通过开启/关闭已有规则，或添加自定义的拨号规则，达到自己想要的拨号效果	Description:Rule number, the user can achieve the desired dialing effect by opening / closing the existing rule or by adding a custom dialing rule.	描述:收號規則，用戶可以通過開啟/關閉已有規則，或添加自定義的撥號規則，達到自己想要的撥號效果	설명: 규칙 번호. 사용자는 존재하는 룰을 열거나 닫음으로써 또는 커스텀 다이얼링 룰을 추가함으로써 원하는 다이얼링 효과를 달성할 수 있습니다.	Beschrijving: Regelnummer, de gebruiker kan het gewenste kieseffect bereiken door de bestaande regel te openen / sluiten of door een aangepaste kiesregel toe te voegen.	
+fv.note.basicSetting	描述:话机线路基本设定，包括STUN、证书文件	Description:Phone line basic settings, including STUN, certificate files.	描述:話機線路基本設定，包括STUN、證書檔案 	설명: 폰 라인 기본 설정. STUN, 인증서 파일을 포함하고 있습니다.	Beschrijving: basisinstellingen van de telefoonlijn, inclusief STUN, certificaatbestanden.	
+fv.note.features	描述:功能设定，设置话机功能，包括基本设置、提示音设置、DND设置、对讲设置、重拨设置、相应码设置、密码拨号设置、电源灯设置	Description:Function settings, you can set the phone features, including the basic settings, tone settings, DND settings, intercom settings, redial settings, the corresponding code settings, password dial settings, power light settings.	描述:功能設定，設定話機功能，包括基本設定、提示音設定、DND設定、對講設定、重撥設定、相應碼設定、密碼撥號設定、電源燈設定	설명: 기능 설정. 기본 설정, 음 설정, DND 설정, 인터컴 설정, 재다이얼 설정, 상응하는 코드 설정, 비밀 다이얼 설정, 전원 등 설정 등의 폰 기능을 설정할 수 있습니다.	Beschrijving: Functie-instellingen, u kunt de telefoonfuncties instellen, waaronder de basisinstellingen, tooninstellingen, DND-instellingen, intercominstellingen, instellingen voor opnieuw kiezen, de bijbehorende code-instellingen, wachtwoordkiezerinstellingen, voedingslampjesinstellingen.	
+fv.note.media	描述:媒体设置，可以设置语音编码、音量、铃声等	Description:Media settings, you can set the voice coding,volume,ringtones and so on.	描述:媒體設定，可以設定語音編碼、音量、鈴聲等	설명: 미디어 설정. 음성 코딩, 볼륨, 벨소리음 등을 설정할 수 있습니다.	Beschrijving: media-instellingen, u kunt de stemcodering, het volume, beltonen enzovoort instellen.	
+fv.note.mcast	描述:设置组播地址，和组播优先级	Description:Set the multicast address, and multicast priority.	描述:設定組播地址，和組播優先順序	설명: 멀티캐스트 주소와 멀티캐스트 우선순위를 설정할 수 있습니다.	Beschrijving: stel het multicast-adres en de multicast-prioriteit in.	
+fv.note.action	描述:Action URL设置，详细使用说明请参考文档，英文:http://www.fanvil.com/images /user/2014050801.pdf，中文:http://www.fanvil.com.cn /Templets/Default /UploadFiles /20170104/2017010457892217.pdf	Description:Action URL settings,for detailed instructions please refer to the document, English: http: //www.fanvil.com/images /user/2014050801.pdf, Chinese: http: //www.fanvil.com.cn /Templets/Default /UploadFiles /20170104 /2017010457892217.pdf.	描述:Action URL設定，詳細使用說明請參攷檔案，英文:http://www.fanvil.com/images /user/2014050801.pdf，中文:http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010457892217.pdf 	설명: Action URL 설정. 자세한 설명은 도큐멘트를 참조하세요. English: http://www.fanvil.com/images/user/2014050801.pdf, Chinese: http://www.fanvil.com.cn/Templets/Default/UploadFiles/20170104/2017010457892217.pdf	Beschrijving: actie-URL-instellingen, voor gedetailleerde instructies raadpleeg het document, Engels: http: //www.fanvil.com/images/user/2014050801.pdf, Chinees: http: //www.fanvil.com.cn/Templets / Default / UploadFiles /20170104/2017010457892217.pdf.	
+fv.note.time	描述:时间和日期设置，可以设置通过网络时间服务器获取时间，或者手动设置时间，选择时区和日期格式	Description:Time and date settings, you can set the time through the network time server, or manually set the time, select the time zone and date format.	描述:時間和日期設定，可以設定通過網路時間伺服器獲取時間，或者手動設置時間，選擇時區和日期格式	설명: 시간 & 날짜 설정. 네트워크 시간 서버 또는 수동으로 시간을 설정할 수 있습니다. 타임존과 날짜 형식을 선택하세요.	Omschrijving: Tijd- en datuminstellingen, u kunt de tijd instellen via de netwerktijdserver of handmatig de tijd instellen, de tijdzone en datumindeling selecteren.	
+fv.note.tone	描述:在此页面设置提示音	Description:Set a tone on this page.	描述:在此頁面設定提示音	설명: 이 페이지에서 음을 설정할 수 있습니다.	Beschrijving: een toon instellen op deze pagina.	
+fv.note.phoneAdv	描述:设置话机的高级功能，例如背光灯、菜单密码、键盘锁等	Description:Set up the advanced functions of the phone, such as backlight, menu password, keyboard locks, etc.	描述:設定話機的高級功能，例如背光燈、選單密碼、鍵盤鎖等。	설명: 백라이트, 메뉴 비밀번호, 키보드 잠금 등의 폰 고급설정을 구성할 수 있습니다.	Beschrijving: Stel de geavanceerde functies van de telefoon in, zoals achtergrondverlichting, menuwachtwoord, toetsenbordvergrendeling, enz.	
+fv.note.contacts	描述:联系人界面，可以添加、删除联系人	Description:On the contact interface, you can add, delete contacts.	描述:連絡人介面，可以添加、删除連絡人 	설명: 연락처 인터페이스에서 연락처를 추가, 삭제할 수 있습니다.	Beschrijving: op de contactinterface kunt u contacten toevoegen, verwijderen.	
+fv.note.cloudPBook	描述:云电话本设置，英文文档--http://www.fanvil.com /images/user /2014050810.pdf，中文文档--http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	Description:Cloud phone book settings, English documents --http://www.fanvil.com /images/user /2014050810.pdf, Chinese documents, --http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	描述:雲電話本設定，英文檔案--http://www.fanvil.com /images/user /2014050810.pdf，中文檔案--http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf 	설명: 클라우드 폰북 설정. English documents --http://www.fanvil.com /images/user /2014050810.pdf, Chinese documents, --http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	Beschrijving: Instellingen voor telefoonboek, Engelse documenten --http: //www.fanvil.com/images/user/2014050810.pdf, Chinese documenten, --http: //www.fanvil.com.cn/Templets/Default/ UploadFiles / 20170104 / 2017010458227105.pdf	
+fv.note.callList	描述:呼入呼出控制权限列表:黑名单、白名单、限制呼叫名单	Description:List of incoming and outgoing control rights: blacklist， whitelist, restricted call list.	描述:呼入呼出控制許可權清單:黑名單、白名單、限制呼叫名單	설명: 수신통화와 발신통화 제어 권한 목록, 블랙리스트, 화이트리스트, 제한된 통화 목록.	Beschrijving: lijst met inkomende en uitgaande controlrechten: zwarte lijst, witte lijst, beperkte oproeplijst.	
+fv.note.webdial	描述:通过网页快捷呼叫、应答、挂机	Description:Quickly call, answer, hang up via webpage.	描述:通過網頁快捷呼叫、應答、掛機	설명: 웹페이지에서 빠르게 통화, 응답, 종료합니다.	Beschrijving: snel bellen, beantwoorden, ophangen via webpagina.	
+fv.note.pBookAdv	描述:通过网页导入导出本地联系人列表；自定义联系人群组	Description:Import and export local contact list through the page; custom contact groups.	描述:通過網頁導入匯出本地連絡人清單；自定義連絡人群組	설명: 이 페이지에서 연락처 목록과 커스텀 연락처 그룹을 가져오거나 내보냅니다.	Beschrijving: Importeer en exporteer de lokale contactlijst via de pagina; aangepaste contactgroepen.	
+fv.note.calllog	描述:呼叫记录界面，查看已拨、呼入、未接记录	Description:On call log interface, you can view dialed, incoming, missed records.	描述:呼叫記錄介面，查看已撥、呼入、未接記錄 	설명: 통화 기록 인터페이스에서 발신, 수신, 부재중 기록을 볼 수 있습니다.	Beschrijving: Op de loginterface voor oproepen, kunt u gekozen, inkomende, gemiste records bekijken.	
+fv.note.funkey	描述:自定义功能键，可设置为line键、blf等功能键	Description:Custom function keys can be set as line keys, BLF and other function keys.	描述:自定義功能鍵，可設定為line鍵、BLF等功能鍵 	설명: 커스텀 기능 키는 라인 키, BLF 그리고 다른 기능 키로 설정될 수 있습니다.	Beschrijving: aangepaste functietoetsen kunnen worden ingesteld als lijntoetsen, BLF en andere functietoetsen.	
+fv.note.softkey	描述:软功能键，可不同呼叫界面进行软功能键自定义	Description:Soft function key, which can be defined by soft function key on different call interface.	描述:軟體功能鍵，可不同呼叫介面進行軟體功能鍵自定義	설명: 소프트 기능 키는 다른 통화 인터페이스에서 소프트 기능키로 정의될 수 있습니다.	Beschrijving: Soft-functietoets, die kan worden gedefinieerd met de soft-functietoets op verschillende oproepinterfaces.	
+fv.note.globalKey	描述:自定义功能键在通话状态下的功能操作定义	Description:Functional operation definition of custom function keys in the call state.	描述:自定義功能鍵在通話狀態下的功能操作定義 	설명: 통화중에 커스텀 기능키의 기능 운용 정의를 합니다.	Beschrijving: definitie van de functionele werking van aangepaste functietoetsen in de gespreksstatus.	
+fv.note.doorPhone	描述:门禁访问号码、密码列表配置	Description:Access control number, password list configuration.	描述:門禁訪問號碼、密碼清單配置	설명: 컨트롤 번호, 비밀번호 목록 설정에 접근합니다.	Beschrijving: toegangscontrolenummer, configuratie van wachtwoordenlijst.	
+fv.note.filter	描述:设置网页访问过滤列表，只有在列表内的IP允许访问话机	Description:Set the web access filter list, only the IP in the list allows access to the phone.	描述:設定網頁訪問過濾清單，只有在清單內的IP允許訪問話機	설명: 웹 접근 필터 목록을 설정합니다. 목록에 있는 IP만 폰에 접근하도록 허용됩니다.	Beschrijving: Stel de filterlijst voor webtoegang in, alleen het IP-adres in de lijst geeft toegang tot de telefoon.	
+fv.note.security	描述:话机信任证书列表、服务器证书列表	Description:Phone Trust Certificate List, Server Certificate List.	描述:話機信任證書清單、伺服器證書清單 	설명: 폰 신뢰하는 인증서 목록, 서버 인증서 목록	Beschrijving: Lijst met telefonische vertrouwenscertificaten, servercertificatenlijst.	
+fv.note.deviceLog	描述:查看设备系统log	Description:View the device system log.	描述:查看設備系統log 	설명: 장치 시스템 로그를 봅니다.	Beschrijving: bekijk het systeemlogboek van het apparaat.	
+fv.note.dialPeer	描述: 点到点呼叫规则设置	Description:Set peer-to-peer call rules	描述：點到點呼叫規則設定	설명: P2P 통화 룰을 설정합니다.	Beschrijving: regels voor peer-to-peer-gesprekken instellen	
+fv.note.RTCP	描述: 语音质量报告管理	Description:Voice quality report settings	描述：語音質量報告管理	설명: 음성 품질 리포터 설정	Beschrijving: instellingen voor rapportinstellingen voor voicekwaliteit	
+fv.note.audio	描述: 语音相关的参数设置	Description:Audio settings	描述：語音相關的參數設置	설명: 오디오 설정	Beschrijving: Audio-instellingen	
+fv.note.trustCert	描述: 服务器信任证书管理	Description:Trusted certificates settings	描述：服務器信任證書管理	설명: 시뢰하는 인증서 설정	Beschrijving: instellingen voor vertrouwde certificaten	
+fv.sysConf.call.port.1.CallerNamePriority	描述:主叫名称显示优先级描述:主叫名称显示优先级	Description:Caller Name Show Priority.	描述:主叫名稱顯示優先順序	설명: 발신자 이름 표시 우선순위	Beschrijving: Naam beller Prioriteit tonen.	
+fv.sysConf.ap.UpdateContactInterval	描述:电话本周期下载的间隔	Description:contact download interval		설명: 연락처 다운로드 간격		
+fv.sysConf.ap.AutoServerDigest	描述:下载前先从服务器计算digest	Description:computer digest by server before downloading		설명: 컴퓨터는 다운로드 전에 서버로 인해 요약(digest)됩니다.		
+fv.note.deviceCert	描述: 设备证书管理，只能管理设备证书。vpn证书在网络-VPN下管理；https证书在网络-高级下管理；sips证书在线路-基本设定下管理；信任证书在安全-信任证书下管理；设备证书在安全-设备证书下管理。	Description:Device certificates settings,Can only setting device certificates。vpn certificates in Network-VPN setting;https in Network-Advanced setting;sips certificates in Line-Basic Settings setting;Trust certificates in Security-Trust Certificates setting;Device certificates in Security-Device Certificate.	描述：設備證書管理，只能管理設備證書。 vpn證書在網絡-VPN下管理；https證書在網絡-高級下管理；sips證書在線路-基本設定下管理；信任證書在安全-信任證書下管理；設備證書在安全-設備證書下管理。	설명: 장치 인증서 설정. 장치 인증서만 설정할 수 있습니다. VPN인증서는 네트워크-VPN 설정에서, https 인증서는 네트워크-고급 설정에서, SIP 인증서는 라인-기본설정에서,신임 인증서 안전 - 신뢰 증명서 아래 관리, 장비 인증서 안전 - 설비 증명서 아래 관리.		
+fv.sysConf.phone.deviceCert.DeviceCertificate	描述:设置设备证书功能。	Description: Set device certificates function.	描述:設置設備證書功能	설명: 장치 인증서 기능을 설정합니다.		
+fv.sysConf.phone.deviceCert.ImportCertificates	描述:导入设备证书文件	Description: Import device certificates files.	描述:導入設備證書文件	설명: 장치 인증서 파일을 가져옵니다.		
+fv.sysConf.phone.deviceCert.CertificatesList	描述:设备证书文件列表	Description: Device certificates files list.	描述:設備證書文件列表	설명: 장치 인증서 파일 목록		
+fv.note.firewall	描述: 设置网络防火墙功能	Description: Set firewall function.	描述：設定網絡防火牆功能	설명: Firewall 기능 설정		
+fv.sysConf.phone.firewall.type	描述: 选择防火墙类型	Description: Choose firewall type.	描述：選擇防火牆類型	설명: Firewall 유형 선택		
+fv.sysConf.phone.firewall.inputTable	描述: 防火墙输入规则列表	Description: Firewall input rule table.	描述：防火牆輸入規則清單	설명: Firewall input 룰 테이블		
+fv.sysConf.phone.firewall.outputTable	描述: 防火墙输出规则列表	Description: Firewall output rule table.	描述：防火牆輸出規則清單	설명: Firewall output 룰 테이블		
+fv.sysConf.phone.firewall.add	描述: 添加新的防火墙规则	Description: Add new firewall rule.	描述：添加新的防火牆規則	설명: 새로운 Firewall 룰 추가		
+fv.sysConf.phone.firewall.delete	描述: 删除防火墙规则	Description: Delete firewall rule.	描述：删除防火牆規則	설명: Firewall 룰 삭제		
+fv.note.websocket	描述: 查看设备系统日志，导出日志文件	Description: View the device system log，export log file	描述：查看設備系統日誌，匯出日誌檔	설명: 장치 시스템 로그 보기, 로그 파일 내보내기		
+fv.note.webrecord	描述: 录音管理，设置录音相关配置；录音文件列表	Description: Record Setting，set record config；recording file list	描述：錄音管理，設定錄音相關配寘；錄音檔案清單	설명: 기록 설정. 기록 구성 설정, 파일 목록 기록		
+fv.note.externConsoleKey	描述: 扩展版设置，自定义扩展版功能键，可设置为line键、blf等功能键	Description: Custom expand board keys can be set as line keys, BLF and other function keys.	描述：擴展版設定，自定義擴展版功能鍵，可設定為line鍵、blf等功能鍵	설명: 사용자는 보드키를 라인키, BLF 그리고 다른 기능키로 설정을 확장할 수 있습니다.		
+fv.externkey.enable	描述: 开启扩展版	Description: Enable expand board.	描述：開啟擴展版	설명: 보드 확장 사용		
+fv.externkey.module.setting	描述: 扩展版及按键设置	Description: Expand board and keys setting.	描述：擴展版及按鍵設定	설명: 보드와 키 설정을 확장합니다.		
+fv.externkey.expansion.add	描述: 将当前页设置的按键添加到一个扩展版	Description: Add the keys of the current page to a expansion	描述：將當前頁設定的按鍵添加到一個擴展版	설명: 현재페이지의 키를 확장페이지로 추가합니다.		
+fv.network.mode	描述: 网络模式设置	Description: Network mode setting.	描述：網絡模式設定	설명: 네트워크 모드 설정		
+fv.sysConf.phone.softkey.SoftKeyExitStyle	描述: Softkey显示风格设定	Description:Exit key location Settings.	描述：SoftKey顯示風格設定			
+fv.sysConf.system.tool.HciCapture	描述: 蓝牙数据包抓取；点击'开始'按钮开始抓包，点击'停止'按钮保存抓包文件	Description:Bluetooth data packet capture; click 'start' button to capture, click on the 'stop' button to save capture file	描述：藍牙數据包抓取；點擊'開始'按鈕開始抓包，點擊'停止'按鈕保存抓包檔案			
+fv.sysConf.sip.line.n.EnableFailback	描述: 当主服务器可用时，是否切换到主服务器	Description:When the main server is available，whether switch to the master server	描述：當主服務器可用時，是否切換到主服務器			
+fv.sysConf.sip.line.n.SignalFailback	描述: 多个proxy情况下,是否允许invite/register请求也执行failback	Description:In the case of multiple proxy, whether invite/register request is allowed to execute failback	描述：多個proxy情况下，是否允許invite/register請求也執行failback			
+fv.sysConf.sip.line.n.FailbackInterval	描述: 采用Register消息周期性探测主Proxy是否可用的时间间隔	Description: using Register message to periodically detect whether the time interval of main Proxy is available.	描述：採用Register消息週期性探測主Proxy是否可用的時間間隔			
+fv.sysConf.sip.line.n.SignalRetryCounts	描述: 多个proxy情况下SIP Request认为proxy不可用的尝试次数	Description: multiple proxy cases SIP Request considers the number of attempts proxy is not available.	描述：多個proxy情况下SIP Request認為proxy不可用的嘗試次數			
+fv.sysConf.system.information.VQstatus	描述: 显示话机通话语音质量信息	Description: It shows the information for voice quaility.	描述:顯示話機通話語音質量資訊			
+fv.sysConf.phone.screen.BackLightActiveLevel	描述: 使用状态下的亮度级别
+合法值:1~16	Description:It configures the Backlight Inactive Level. 
+Valid Value:1~16	描述:使用狀態下的亮度級別
+
+合法值:1~16			
+fv.sysConf.phone.screen.Screensaver	描述: 开启屏幕保护	Description:Enable Screensaver	描述:開啟荧幕保護			
+fv.sysConf.phone.screensaver.Timeout	描述: 进入屏幕保护的超时时间，0表示不开启
+合法值:0~120	Description:Timeout to screensaver, 0 indicates disabled. 
+Valid Value:0~120	描述:進入荧幕保護的超時時間，0表示不開啟
+合法值:0~120			
+fv.sysConf.call.port.1.BlockXMLWhenCall	描述: 通话中禁止XML推送	Description:Blocked Push XML When Call	描述：通話中禁止XML推送			
+fv.sysConf.call.port.1.SipNotify	描述: 启用之后，当话机收到含有相关notify内容时，将会显示相应信息	Description: when enabled, when the phone receives relevant notify content, the corresponding information will be displayed.	描述：啟用之後，當話機收到含有相關notify內容時，將會顯示相應資訊			
+fv.note.sideDssKey	描述:自定义功能侧键，可设置为line键、blf等功能键	Description:Custom side keys can be set as line keys, BLF and other side keys.	描述:自定義功能侧鍵，可設定為line鍵、BLF等功能鍵 	설명: 커스텀 기능 키는 라인 키, BLF 그리고 다른 기능 키로 설정될 수 있습니다.	Beschrijving: aangepaste functietoetsen kunnen worden ingesteld als lijntoetsen, BLF en andere functietoetsen.	
+fv.sysConf.system.upgrade.IconsUpgrade	描述:升级dsskey图标
+规格:侧键支持25*25 32bit png格式的文件；快捷键支持42*42 32bit png格式的文件。	Description:Upgrade dsskey icon.
+Specifications:side dsskey icon is 25*25 32bit png file; normal dsskey icon is 42*42 32bit png file. 	描述:陞級dsskey圖標
+
+規格:側鍵支持25*25 32bit png格式的檔案；快速鍵支持42*42 32bit png格式的檔案			
+fv.sysConf.system.upgrade.IconsList	描述: 当前自定义图标列表	Description:Currently applied icon list.	描述：當前自定義圖標清單			

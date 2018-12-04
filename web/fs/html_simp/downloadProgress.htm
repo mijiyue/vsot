@@ -1,0 +1,39 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<meta http-equiv="refresh" content="0.5">
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+
+</head>
+
+<body>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div style="color:#1F4251;" class="label_f"><span id="XSTR_LBL_DOWNLOAD_PROGRESS">Download Progress</span></div>
+        <div style="width:800px; height: 20px; border: 1px solid red;">
+            <div style="height: 20px;  background: red;" id="box"></div>
+        </div>
+        
+		</form>
+	</div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+    window.location.href = "downloadProgress.htm";
+    var test= "$%SYS_DOWNLOAD_PROGRESS_RW#$";
+    var val  = test/100*800;
+    document.getElementById("box").style.width = val + "px";
+</script>
+</html>

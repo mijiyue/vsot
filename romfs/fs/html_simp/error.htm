@@ -1,0 +1,26 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+</head>
+
+<body onload="unShowFrame()" onunload="ShowFrame()">
+<div class="content">
+<input type="hidden" id="titleValue" value="$%ERROR(IP)#$" />
+	<br /><br /><br /><br /><br /><br /><br /><br /><br /><br />
+	
+	<div class="title height5rem" id="title"><!--$%ERROR(IP)#$--></div>
+	<div class="title"><a href="javascript:history.back()"><font class="font1" style="font-size:14px"><span id="XSTR_HLP_OPS_RETURN">Return</span></font></a></div>
+</div>
+	<script type="text/javascript" language="javascript1.5">
+		var title = document.getElementById("titleValue").value;
+		document.getElementById("title").innerHTML="<font class='font3'>"+getErrorTranslate(title)+"</font>";
+		translate();
+	</script>
+</body>
+</html>

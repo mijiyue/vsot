@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_AURL_EVENT_SETTINGS">Action URL Event Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+                	<td width="30%"><span id="XSTR_LBL_SETUP_COMPLETE">Setup Completed</span>:</td>
+					<td width="30%"><input type="text" class="text" style="width:512px" name="AURL_SetupCompleted_RW" value="$%AURL_SetupCompleted_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.BootCompletedUrl" class="help-img" alt="help" /></td>
+				</tr>				
+                <tr>
+					<td ><span id="XSTR_LBL_REG_OK">Registration Succeeded</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_Logon_RW" value="$%AURL_Logon_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.RegOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_REG_OFF">Registration Disabled</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_Logoff_RW" value="$%AURL_Logoff_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.RegOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_REG_NOK">Registration Failed</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_RegisterFailed_RW" value="$%AURL_RegisterFailed_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.RegFailedUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<!-- <tr>
+					<td ><span id="XSTR_LBL_OFFHOOK">Phone Off Hooked</span></td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_OffHook_RW" value="$%AURL_OffHook_RW#$" maxlength="128"></td>
+				</tr> -->
+				<!-- <tr>
+					<td ><span id="XSTR_LBL_ONHOOK">Phone On Hooked</span></td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_OnHook_RW" value="$%AURL_OnHook_RW#$" maxlength="128"></td>
+				</tr> -->
+				<tr>
+					<td><span id="XSTR_LBL_CALL_IN">Incoming Call</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_IncomingCall_RW" value="$%AURL_IncomingCall_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.IncmoingCallUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_HLP_CLOG_OUT">Outgoing Call</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_OutgoingCall_RW" value="$%AURL_OutgoingCall_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.OutgoingCallUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_CALL_START">Call Established</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_CallEstablished_RW" value="$%AURL_CallEstablished_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.CallActiveUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CALL_END">Call Terminated</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_CallTerminated_RW" value="$%AURL_CallTerminated_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.CallStopUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DND_IS_ON">DND Enabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_OpenDND_RW" value="$%AURL_OpenDND_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.DNDOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DND_OFF">DND Disabled</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_CloseDND_RW" value="$%AURL_CloseDND_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.DNDOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_CFWD_UNCOND_IS_ON">Unconditional Call Forward Enabled</span>:</td>
+					<td><input type="text" class="text" style="width:512px" name="AURL_OpenAlwaysFwd_RW" value="$%AURL_OpenAlwaysFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.AlwaysFWDOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFWD_UNCOND_IS_OFF">Unconditional Call Forward Disabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_CloseAlwaysFwd_RW" value="$%AURL_CloseAlwaysFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.AlwaysFWDOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFWD_BUSY_IS_ON">Call Forward on Busy Enabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_OpenBusyFwd_RW" value="$%AURL_OpenBusyFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.BusyFWDOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFWD_BUSY_IS_OFF">Call Forward on Busy Disabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_CloseBusyFwd_RW" value="$%AURL_CloseBusyFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.BusyFWDOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFWD_NOANS_IS_ON">Call Forward on No Answer Enabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_OpenNoAnswerFwd_RW" value="$%AURL_OpenNoAnswerFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.NoAnsFWDOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFWD_NOANS_IS_OFF">Call Forward on No Answer Disabled</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_CloseNoAnswerFwd_RW" value="$%AURL_CloseNoAnswerFwd_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.NoAnsFWDOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_HLP_CALL_TRANS">Call Transfer</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_TransferCall_RW" value="$%AURL_TransferCall_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.TransferUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<!-- <tr>
+					<td ><span id="XSTR_LBL_CTRANS_UATTN">Unattended Call Transfer</span></td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_BTransferCall_RW" value="$%AURL_BTransferCall_RW#$" maxlength="128"></td>
+				</tr>-->
+				<!-- <tr>
+					<td ><span id="XSTR_LBL_CTRANS_ATTN">Attended Call Transfer</span></td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_ATransferCall_RW" value="$%AURL_ATransferCall_RW#$" maxlength="128"></td>
+				</tr> -->
+				<tr>
+					<td ><span id="XSTR_HLP_CALL_HOLD">Call Hold</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_Hold_RW" value="$%AURL_Hold_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.HoldOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_HLP_CALL_RESUME">Call Resume</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_Unhold_RW" value="$%AURL_Unhold_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.HoldOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_SILENT">Phone Silent</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_Mute_RW" value="$%AURL_Mute_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.MuteOnUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_UNSILENT">Phone Unsilent</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_Unmute_RW" value="$%AURL_Unmute_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.MuteOffUrl" class="help-img" alt="help" /></td>
+				</tr>
+                <tr>
+                    <td ><span id="XSTR_LBL_CALL_MUTE">Call Mute</span>:</td>
+                    <td ><input type="text" class="text" style="width:512px" name="AURL_Call_Mute_RW" value="$%AURL_Call_Mute_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.MuteOnCallUrl" class="help-img" alt="help" /></td>
+                </tr>
+                <tr>
+                    <td ><span id="XSTR_LBL_CALL_UNMUTE">Call Unmute</span>:</td>
+                    <td ><input type="text" class="text" style="width:512px" name="AURL_Call_Unmute_RW" value="$%AURL_Call_Unmute_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.MuteOffCallUrl" class="help-img" alt="help" /></td>
+                </tr>
+				<tr>
+					<td ><span id="XSTR_HLP_CLOG_MISSED">Missed Call</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_MissedCall_RW" value="$%AURL_MissedCall_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.NewMissedcallUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_IP_CHGD">IP Changed</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_IpChange_RW" value="$%AURL_IpChange_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.IPChangeUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_PHONE_STATE_IDLE">Phone State Idle</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_PhoneStateIdle_RW" value="$%AURL_PhoneStateIdle_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.PhoneStateIdleUrl" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_PHONE_STATE_TALKING">Phone State Talking</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_PhoneStateTalking_RW" value="$%AURL_PhoneStateTalking_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.PhoneStateTalking" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_PHONE_STATE_RINGING">Phone State Ringing</span>:</td>
+					<td ><input type="text" class="text" style="width:512px" name="AURL_PhoneStateRinging_RW" value="$%AURL_PhoneStateRinging_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.PhoneStateRinging" class="help-img" alt="help" /></td>
+                </tr>
+                <tr>
+                    <td ><span id="XSTR_LBL_MWI">MWI</span>:</td>
+                    <td ><input type="text" class="text" style="width:512px" name="AURL_MwiUrl_RW" value="$%AURL_MwiUrl_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.NewMWIUrl" class="help-img" alt="help" /></td>
+                </tr>
+                <tr>
+                    <td ><span id="XSTR_LBL_SMS">SMS</span>:</td>
+                    <td ><input type="text" class="text" style="width:512px" name="AURL_SmsUrl_RW" value="$%AURL_SmsUrl_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.NewSMSUrl" class="help-img" alt="help" /></td>
+                </tr>
+                <tr>
+                    <td ><span id="XSTR_LBL_START_REBOOT">Start Reboot</span>:</td>
+                    <td ><input type="text" class="text" style="width:512px" name="AURL_StartRebootUrl_RW" value="$%AURL_StartRebootUrl_RW#$" maxlength="128"></td>
+					<td><img src="help.png" id="fv.sysConf.cti.StartRebootUrl" class="help-img" alt="help" /></td>
+                </tr>
+				<tr>
+					<td colspan="2">&nbsp;</td>
+				</tr>				<tr>
+					<td colspan="2" style="text-align:center">
+                    <input type="hidden" name="ReturnPage" value="/action.htm" />
+                    <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.action">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+translate();
+</script>
+</html>

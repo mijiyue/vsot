@@ -1,0 +1,1202 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<style type='text/css' >
+a:link {
+	color: #464646;
+	text-decoration: none;
+}
+a:visited {
+	color: #464646;
+	text-decoration: none;
+}
+a:hover {
+	color: #ed145b;
+	text-decoration: underline;
+}
+a:active {
+	color: #ed145b;
+	text-decoration: underline;
+}
+.default, .default a:link, .default a:visited {
+	color: #000000;
+}
+.today, .today a:link, .today a:visited {
+	color: #00BB00;
+}
+#calendar_year {
+	display: none;
+	line-height: 130%;
+	background: #FFFFFF;
+	position: absolute;
+	z-index: 10;
+}
+#calendar_year .col {
+	float: left;
+	background: #FFFFFF;
+	margin-left: 1px;
+	border: 1px solid #86B9D6;
+	padding: 4px;
+}
+#calendar_month {
+	display: none;
+	background: #FFFFFF;
+	line-height: 130%;
+	border: 1px solid #86B9D6;
+	padding: 4px;
+	position: absolute;
+	z-index: 11;
+}
+#year, #month {
+	padding-right: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="content">
+  <div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+  </div>
+  <div class="navbar">
+    <form method="post">
+      <div class="label_f" style="cursor:pointer" onclick="show(0)"><span id="XSTR_LBL_SETTINGS_CMN">Common Settings</span> >></div>
+      <div class="OptDiv" id="commonSettings">
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_CWAIT_ON">Enable Call Waiting</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_EnableCallWaiting_RW" value="ON"$%CSE_EnableCallWaiting_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CallWaiting" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_ENABLE_TRANSFER">Enable Call Transfer</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_EnableCallTrans_RW" value="ON"$%CSE_EnableCallTrans_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CallTransfer" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_SEMI_ATTENDED">Semi-Attended Transfer</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableSemiTran_RW" value="ON"$%CSE_EnableSemiTran_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CallSemiXfer" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ENABLE_CONFERENCE">Enable 3-way Conference</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableThreeWay_RW" value="ON"$%CSE_EnableThreeWay_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CallConference" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_AUTO_HOOK">Enable Auto on Hook</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableAutoHanddown_RW" value="ON"$%CSE_EnableAutoHanddown_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.AutoOnhook" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ATHANDUP_DELAY">Auto on Hook Delay</span>:</td>
+            <td><input type="text" name="CSE_AutoHanddownTime_RW" class="shortinput" value="$%CSE_AutoHanddownTime_RW#$" maxlength="2" />
+              (0~30)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
+              <img src="help.png" id="fv.sysConf.call.port.1.AutoOnhookTime" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="ringFromHeadset" style="display:none">
+            <td><span id="XSTR_LBL_RING_HEADSET">Ring From Headset</span>:</td>
+            <td><select name="CSE_EnableRingHeadSet_RW">
+                <option id="XSTR_LBL_GEN_DISABLED" value="0" $%CSE_EnableRingHeadSet_RW(0)#$>Disabled</option>
+                <option id="XSTR_LBL_ENABLE" value="1" $%CSE_EnableRingHeadSet_RW(1)#$>Enable</option>
+                <option id="XSTR_LBL_GEN_GROUP_LISTEN" value="2" $%CSE_EnableRingHeadSet_RW(2)#$>Group Ring</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.RinginHeadset" class="help-img" alt="help" /></td>              
+            <td><span id="XSTR_LBL_ENABLE_AUTO_HEADSET">Enable Auto Headset</span>:</td>
+            <td><input type="checkbox" name="CSE_AutoHeadset_RW" value="ON"$%CSE_AutoHeadset_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.AutoHeadset" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_SILENT_MODE">Enable Silent Mode</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableMuteMode_RW" value="ON"$%CSE_EnableMuteMode_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableSilentMode" class="help-img" alt="help" /></td>
+            <td id="disableMuteforRing" style="display:none;" displaytoken="product"><span id="XSTR_LBL_ENABLE_MUTE_RING">Disable Mute for Ring</span>:</td>
+            <td id="disableMuteforRing" style="display:none;" displaytoken="product"><input type="checkbox" name="CSE_EnableForceRing_RW" value="ON"$%CSE_EnableForceRing_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.MuteRinging" class="help-img" alt="help" /></td>
+          </tr>
+          <tr class="hidden">
+            <td colspan="4">&nbsp;</td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DEFAULTLINE_ON">Enable Default Line</span>:</td>
+            <td><input type="checkbox" name="CSE_DefaultLine_RW" value="ON"$%CSE_DefaultLine_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableDefLine" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ATLINE_ON">Enable Auto Switch Line</span>:</td>
+            <td><input type="checkbox" name="SIP_AutoSwitchLine_RW" value="ON"$%SIP_AutoSwitchLine_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableSwitchLine" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DEFAULT_EXT_LINE">Default Ext Line</span>:</td>
+            <td>
+			<select name="CSE_DefaultLineIndex_R" id="CSE_DefaultLineIndex_R">
+			<!$%AutoPhoneLineEntryInit#$> 
+            <!$%REPEAT(BEGIN, 1, AutoPhoneLineEntryLen_R)#$ >
+            <option value="$%CSE_DefaultLineIndex_R#$" $%AutoPhoneLine_Select_R#$>$%CSE_DefaultLineProtocol_R#$</option>
+            <!$%AutoPhoneLineIndexPlusPlus#$> 
+            <!$%REPEAT(END)#$>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.DefaultExtLine" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_BANOUTGOING">Ban Outgoing</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableDialout_RW" value="ON"$%CSE_EnableDialout_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.BanDialOut" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="defaultMode" style="display:none">
+            <td><span id="XSTR_LBL_DEFAULT_ANS">Default Ans Mode</span>:</td>
+            <td><select name="EUI_DefaultAnswerMode_RW">
+                <option id="XSTR_WEB_TITLE_AUDIO" value="1" $%EUI_DefaultAnswerMode_RW(1)#$>audio</option>
+                <option id="XSTR_WEB_TITLE_VIDEO" value="2" $%EUI_DefaultAnswerMode_RW(2)#$>video</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.DefaultAnsMode" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_DEFAULT_DIAL">Default Dial Mode</span>:</td>
+            <td><select name="EUI_DefaultDialMode_RW">
+                <option id="XSTR_WEB_TITLE_AUDIO" value="1" $%EUI_DefaultDialMode_RW(1)#$>audio</option>
+                <option id="XSTR_WEB_TITLE_VIDEO" value="2" $%EUI_DefaultDialMode_RW(2)#$>video</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.DefaultDialMode" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_HIDEDTMF">Hide DTMF</span>:</td>
+            <td><select name="CSE_HideDtmfMode_RW">
+                <option value="0" id="XSTR_LBL_GEN_DISABLED" $%CSE_HideDtmfMode_RW(0)#$>Disabled</option>
+                <option id="XSTR_LBL_GEN_ALL" value="1" $%CSE_HideDtmfMode_RW(1)#$>All</option>
+                <option id="XSTR_LBL_GEN_DELAY" value="2" $%CSE_HideDtmfMode_RW(2)#$>Delay</option>
+                <option id="XSTR_LBL_GEN_LAST_SHOW" value="3" $%CSE_HideDtmfMode_RW(3)#$>Last Show</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.HideDTMFType" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ENABLE_CALLLOG">Enable CallLog</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableCallHistory_RW" value="ON"$%CSE_EnableCallHistory_RW#$/>
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableCallLog" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_BLACKLIST">Enable Restricted Incoming List</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableBlacklist_RW" value="ON"$%CSE_EnableBlacklist_RW#$/>
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableRestrictedIncomingList" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ENABLE_WHITELIST">Enable Allowed Incoming List</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableWhiteList_RW" value="ON"$%CSE_EnableWhiteList_RW#$/>
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableAllowedIncomingList" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_RESTRICT_OUT">Enable Restricted Outgoing List</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableRestrictedOutList_RW" value="ON"$%CSE_EnableRestrictedOutList_RW#$/>
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableRestrictedOutgoingList" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_ENABLE_COUNTRY">Enable Country Code</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableCountry_RW" value="ON"$%CSE_EnableCountry_RW#$/></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_COUNTRY_CODE">Country code</span>:</td>
+            <td><input type="text" class="text" name="CSE_CountryCode_RW" value="$%CSE_CountryCode_RW#$" maxlength="20" size="20" /></td>
+            <td><span id="XSTR_LBL_AREA_CODE">Area Code</span>:</td>
+            <td><input type="text" class="text" name="CSE_AreaCode_RW" value="$%CSE_AreaCode_RW#$" maxlength="20" size="20" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_NUMBER_PRIVACY">Enable Number Privacy</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableNumberPrivacy_RW" value="ON"$%CSE_EnableNumberPrivacy_RW#$/></td>
+            <td><span id="XSTR_LBL_MATCH_DIRECTION">Match Direction</span></td>
+            <td>
+              <select name="CSE_MatchDirection_RW" class="width100">
+                <option id="XSTR_OPT_FORM_LEFT" value="0" $%CSE_MatchDirection_RW(0)#$>From left to right</option>
+                <option id="XSTR_OPT_FORM_RIGHT" value="1" $%CSE_MatchDirection_RW(1)#$>From right to left</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_START_POSITION">Start Position</span>:</td>
+            <td><input type="input" class="text" name="CES_StartPosition_RW" value="$%CES_StartPosition_RW#$" maxlength="2" size="20" />0~38</td>
+            <td><span id="XSTR_LBL_HIDE_DIGITS">Hide Digits</span>:</td>
+            <td><input type="input" class="text" name="CES_HideDigits_RW" value="$%CES_HideDigits_RW#$" maxlength="2" size="20" />0~38</td>
+          </tr>
+          <tr id="isShowDtmfCode" style="display:none;" displaytoken="product">
+            <td><span id="XSTR_LBL_DTMF_XFER">Enable DTMF/Transfer</span>:</td>
+            <td><input type="input" class="text" name="CES_EnableDtmfTransfer_RW" value="$%CES_EnableDtmfTransfer_RW#$" maxlength="39"/></td>
+            <td><span id="XSTR_LBL_DTMF_HOLD">Enable DTMF/Hold</span>:</td>
+            <td><input type="input" class="text" name="CES_EnableDtmfHold_RW" value="$%CES_EnableDtmfHold_RW#$" maxlength="39"/></td>
+          </tr>
+          <tr id="isShowDtmfCode" style="display:none;" displaytoken="product">
+            <td><span id="XSTR_LBL_DTMF_CONF">Enable DTMF/Conference</span>:</td>
+            <td><input type="input" class="text" name="CES_EnableDtmfConference_RW" value="$%CES_EnableDtmfConference_RW#$" maxlength="39"/></td>
+            <td></td>
+            <td></td>
+          </tr>          
+          <tr class="hidden">
+            <td colspan="4">&nbsp;</td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_P2P_ON">Allow IP Call</span>:</td>
+            <td><input type="checkbox" name="CSE_EnableP2P_RW" value="ON"$%CSE_EnableP2P_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.AllowIPCall" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_IP_PREFIX">P2P IP Prefix</span>:</td>
+            <td><input type="text" class="text" name="CSE_P2pIpPrefix_RW" value="$%CSE_P2pIpPrefix_RW#$" maxlength="20" size="20" />
+              <img src="help.png" id="fv.sysConf.call.port.1.P2PIPPrefix" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_CALLER_NAME">Caller Name Priority</span>:</td>
+            <td><select name="CSE_CallerNameType_RW" value="$%CSE_CallerNameType_RW#$" class="width90"/>
+              
+              <option id="XSTR_LBL_CALLER_VALUE1" value="0" $%CSE_CallerNameType_RW(0)#$>LocalContact-NetContact-SIP DisplayName</option>
+              <option id="XSTR_LBL_CALLER_VALUE2" value="1" $%CSE_CallerNameType_RW(1)#$>LocalContact-SIP DisplayName-NetContact</option>
+              <option id="XSTR_LBL_CALLER_VALUE3" value="2" $%CSE_CallerNameType_RW(2)#$>NetContact-LocalContact-SIP DisplayName</option>
+              <option id="XSTR_LBL_CALLER_VALUE4" value="3" $%CSE_CallerNameType_RW(3)#$>NetContact-SIP DisplayName-LocalContact</option>
+              <option id="XSTR_LBL_CALLER_VALUE5" value="4" $%CSE_CallerNameType_RW(4)#$>SIP DisplayName-LocalContact-NetContact</option>
+              <option id="XSTR_LBL_CALLER_VALUE6" value="5" $%CSE_CallerNameType_RW(5)#$>SIP DisplayName-NetContact-LocalContact</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.CallerNamePriority" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_EMERGENCY_CALL">Emergency Call Number</span>:</td>
+            <td><input type="input" class="text" name="ACN_EmergencyCall_RW" value="$%ACN_EmergencyCall_RW#$" maxlength="79"  onkeydown="if(window.event.keyCode == 13)return false">
+              <img src="help.png" id="fv.sysConf.phone.EmergencyCall" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_SEARCH_PATH">Search path</span>:</td>
+            <td><select name="CSE_SearchPath_RW">
+                <option id="XSTR_LBL_SEARCH_PATH_V1" value="0" $%CSE_SearchPath_RW(0)#$>LDAP</option>
+                <option id="XSTR_LBL_SEARCH_PATH_V2" value="1" $%CSE_SearchPath_RW(1)#$>Only Local Contact</option>
+                <option id="XSTR_LBL_SEARCH_PATH_V3" value="2" $%CSE_SearchPath_RW(2)#$>LDAP and Local Contact</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.SearchPath" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_LDAP_SEARCH">LDAP Search</span>:</td>
+            <td>            
+            <select name="CSE_LdapSearchNum_RW" id="CSE_LdapSearchNum_RW">
+				<!$%CSE_SearchLDAP_EntryInit#$>
+				<!$%REPEAT(BEGIN, 1, LDAP_EntryLen_R)#$ >
+				<option value="$%CSE_LdapSearchNum_RW#$" $%CSE_SearchLDAP_Select_R#$ >LDAP $%CSE_LdapSearchProtocol_R#$</option>
+				<!$%CSE_SearchLDAP_IndexPlusPlus#$>
+				<!$%REPEAT(END)#$ >
+			</select>
+              <img src="help.png" id="fv.sysConf.phone.LDAPSearch" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td id="CallerDisplayType" style="display:none;" displaytoken="product"><span id="XSTR_LBL_CALLER_TYPE">Caller Display Type</span>:</td>
+            <td id="CallerDisplayType" style="display:none;" displaytoken="product"><select name="CSE_CallerDisplayType_RW" value="$%CSE_CallerDisplayType_RW#$">
+                <option id="XSTR_LBL_CALLER_TYPE_V1" value="0" $%CSE_CallerDisplayType_RW(0)#$>Display Name Priority</option>
+                <option id="XSTR_LBL_CALLER_TYPE_V2" value="1" $%CSE_CallerDisplayType_RW(1)#$>Display Number Only</option>
+                <option id="XSTR_LBL_CALLER_TYPE_V3" value="2" $%CSE_CallerDisplayType_RW(2)#$>Alternate Display</option>
+                <option id="XSTR_LBL_CALLER_TYPE_V4" value="3" $%CSE_CallerDisplayType_RW(3)#$>Scrolling Display</option>
+                <option id="XSTR_LBL_CALLER_TYPE_V5" value="4" $%CSE_CallerDisplayType_RW(4)#$>Display Blank</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.CallerDisplayT" class="help-img" alt="help" /></td>
+            <td class="hidden"></td>
+            <td class="hidden"></td>
+          </tr>
+          <!--tr class="hidden">
+            <td colspan="4">&nbsp;</td>
+          </tr-->
+          <tr>
+            <td><span id="XSTR_LBL_AURI_SRC_IP">Restrict Active URI Source IP</span>:</td>
+            <td><input type="text" class="text" name="AURL_LimitIp_RW" value="$%AURL_LimitIp_RW#$" maxlength="20">
+              <img src="help.png" id="fv.sysConf.phone.RestrictActiveURISourceIP" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_PUSHXML_SERVER">Push XML Server</span>:</td>
+            <td ><input type="input" class="text" name="ACN_PushXmlServer_RW" value="$%ACN_PushXmlServer_RW#$" maxlength="19">
+              <img src="help.png" id="fv.sysConf.phone.PushXMLIP" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <!--td><span id="XSTR_LBL_CALL_WAITING_CODE">Call Waiting Code</span>:</td>
+            <td><select name="CSE_CallWaitingCode_RW">
+                <option value="180" $%CSE_CallWaitingCode_RW(180)#$>180</option>
+                <option value="182" $%CSE_CallWaitingCode_RW(182)#$>182</option>
+              </select></td-->
+            <td><span id="XSTR_LBL_ENABLE_PREDIAL">Enable Pre-Dial</span>:</td>
+            <td><input type="checkbox" name="CSE_EnablePredial_RW" value="ON"$%CSE_EnablePredial_RW#$ />
+              <img src="help.png" id="fv.sysConf.phone.EnablePreDial" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_MULTILINE_ON">Enable Multi Line</span>:</td>
+            <td><input type="checkbox" name="SIP_EnableMultiLine_RW" value="ON"$%SIP_EnableMultiLine_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableMultiLine" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+			  <td><span id="XSTR_LBL_LINE_FORMAT">Line Display Format</span>:</td>
+              <td><select name="SIP_Line_Format_RW" class="shortinput">
+                  <option value="$protocol$instance" $%SIP_Line_Format_RW($protocol$instance)#$>SIPn</option>
+                  <option value="$name@$protocol$instance" $%SIP_Line_Format_RW($name@$protocol$instance)#$>xxx@SIPn</option>
+                  <option value="$protocol$instance:$name" $%SIP_Line_Format_RW($protocol$instance:$name)#$>SIPn:xxx</option>
+                  <!--option value="$name" $%SIP_Line_Format_RW($name)#$>xxx</option-->
+                </select>
+                <img src="help.png" id="fv.sysConf.call.port.1.LineDisplayFormat" class="help-img" alt="help" /></td>
+
+              <td><span id="XSTR_LBL_CONTACT_TYPE">Contact As White List Type</span>:</td>
+              <td><select name="CONTACT_AS_WhiteList_RW">
+                  <option value="2" $%CONTACT_AS_WhiteList_RW(2)#$>DND White List</option>
+                  <option value="3" $%CONTACT_AS_WhiteList_RW(3)#$>FWD White List</option>
+                  <option value="1" $%CONTACT_AS_WhiteList_RW(1)#$>BOTH</option>
+                  <option value="0" $%CONTACT_AS_WhiteList_RW(0)#$>NONE</option>
+                </select>
+                <img src="help.png" id="fv.sysConf.call.port.1.ContactAsWhiteListType" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+			  <td><span id="XSTR_LBL_BLOCKXML_WHENCALL">Block XML When Call</span>:</td>
+              <td><select name="Block_Xml_WhenCall_RW" class="shortinput">
+                  <option id="XSTR_LBL_GEN_DISABLED" value="0" $%Block_Xml_WhenCall_RW(0)#$>Disabled</option>
+                  <option id="XSTR_LBL_ENABLE" value="1" $%Block_Xml_WhenCall_RW(1)#$>Enable</option>
+                </select>
+                <img src="help.png" id="fv.sysConf.call.port.1.BlockXMLWhenCall" class="help-img" alt="help" /></td>
+              <td><span id="XSTR_LBL_SIP_NOTIFY">SIP Notify</span>:</td>
+              <td><select name="SIP_Notify_RW">
+                  <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SIP_Notify_RW(0)#$>Disabled</option>
+                  <option id="XSTR_LBL_ENABLE" value="1" $%SIP_Notify_RW(1)#$>Enable</option>
+                </select>
+                <img src="help.png" id="fv.sysConf.call.port.1.SipNotify" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_CALLNUM_FILTER">Call Number Filter</span>:</td>
+            <td ><input type="input" class="text" name="ACN_CallNumberFilter_RW" value="$%ACN_CallNumberFilter_RW#$" maxlength="39">
+              <img src="help.png" id="fv.sysConf.phone.CallNumberFilter" class="help-img" alt="help" /></td>
+            <td  id="enableRecord" style="display:none;" displaytoken="product"><span id="XSTR_LBL_ENABLE_RECORD">Enable Record</span>:</td>
+            <td  id="enableRecord" style="display:none;" displaytoken="product"><input type="checkbox" name="CSE_EnableRecord_RW" value="ON"$%CSE_EnableRecord_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableRecord" class="help-img" alt="help" /></td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_TONE_SETTINGS">Tone Settings</span> >></div>
+      <div class="OptDiv" id="toneSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+			<td width="25%"><span id="XSTR_LBL_ENABLE_HOLDING_TONE">Enable Holding Tone</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_EnableHoldingTone_RW" value="ON"$%CSE_EnableHoldingTone_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CHoldingTone" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_CWAITTONE_ON">Enable Call Waiting Tone</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_CallWaitingTone_RW" value="ON"$%CSE_CallWaitingTone_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CWaitingTone" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_DTMF_DIAL_ON">Play Dialing DTMF Tone</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_DialDtmfTone_RW" value="ON"$%CSE_DialDtmfTone_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.DialDTMFTone" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_DTMF_TALK_ON">Play Talking DTMF Tone</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_TalkingDtmfTone_RW" value="ON"$%CSE_TalkingDtmfTone_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.TalkDTMFTone" class="help-img" alt="help" /></td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" style="cursor:pointer" onclick="show(2)"><span id="XSTR_LBL_DND_SETTINGS">DND Settings</span> >></div>
+      <div class="OptDiv" id="dndSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_DND_OPTION">DND Option</span>:</td>
+            <td width="75%"><select id="CSE_DND_RW" name="CSE_DND_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_DND_RW(0)#$>Off</option>
+                <option id="XSTR_LBL_PB_PHONE" value="1" $%CSE_DND_RW(1)#$>Phone</option>
+                <option id="XSTR_BTN_LINE" value="2" $%CSE_DND_RW(2)#$>Line</option>
+              </select></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENABLE_TIMER">Enable DND Timer</span>:</td>
+            <td><input type="checkbox" name="DND_SpaceEnable_RW" value="ON"$%DND_SpaceEnable_RW#$ />
+              <input type="hidden" name="dnd_start_time" id="dnd_start_time" value="$%dnd_start_time#$" />
+              <input type="hidden"  name="dnd_end_time" id="dnd_end_time" value="$%dnd_end_time#$" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DND_START_TIME">DND Start Time</span>:</td>
+            <td><!--div id="dndStartTimeDiv" style=" float:left;"-->
+                <!--input type="text" id="dndStartTimeSet" onclick="showDndTimer(event, this)" class="text" readonly-->
+              <!--/div-->
+              <div style=" float:left; margin-left:10px">
+                <select id="dndStartHour" name="dndStartHour" class="shortinput">
+                </select>
+              </div>
+              <div style=" float:left; margin-left:10px">
+                <select id="dndStartMinute" name="dndStartMinute" class="shortinput">
+                </select>
+              </div></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_DND_END_TIME">DND End Time</span>:</td>
+            <td><!--div id="dndEndTimeDiv" style=" float:left;"-->
+                <!--input type="text" id="dndEndTimeSet" onclick="showDndTimer(event, this)" class="text" readonly-->
+              <!--/div-->
+              <div style=" float:left; margin-left:10px">
+                <select id="dndEndHour" name="dndEndHour" class="shortinput">
+                </select>
+              </div>
+              <div style=" float:left; margin-left:10px">
+                <select id="dndEndMinute" name="dndEndMinute" class="shortinput">
+                </select>
+              </div></td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" style="cursor:pointer" onclick="show(3)"><span id="XSTR_LBL_INTERCOM_SETTINGS">Intecom Settings</span> >></div>
+      <div class="OptDiv" id="intercomSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_INTERCOM_ON">Enable Intercom</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_EnableIntercom_RW" value="ON"$%CSE_EnableIntercom_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableIntercom" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_MUTE_ON">Enable Intercom Mute</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_IntercomMute_RW" value="ON"$%CSE_IntercomMute_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.IntercomMute" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_INTERCOM_TONE_ON">Enable Intercom Tone</span>:</td>
+            <td><input type="checkbox" name="CSE_IntercomTone_RW" value="ON"$%CSE_IntercomTone_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.IntercomTone" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_INTERCOM_BARGE_ON">Enable Intercom Barge</span>:</td>
+            <td><input type="checkbox" name="CSE_IntercomBarge_RW" value="ON"$%CSE_IntercomBarge_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.IntercomBarge" class="help-img" alt="help" /></td>
+          </tr>
+        </table>
+      </div>
+      <div id="RedialSetting" style="display:none;cursor:pointer" displaytoken="product" class="label" onclick="show(4)"><span id="XSTR_LBL_REDIAL_SETTINGS">Redial Settings</span> >></div>
+      <div class="OptDiv" id="redialSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%" ><span id="XSTR_LBL_CCOMPLETE_ON">Enable Call Completion</span>:</td>
+            <td width="25%" ><input type="checkbox" name="CSE_EnableCallCompletion_RW" value="ON"$%CSE_EnableCallCompletion_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableCallCompletion" class="help-img" alt="help" /></td>
+            <td width="25%" ><span id="XSTR_LBL_ENABLE_REDIAL">Enable Auto Redial</span>:</td>
+            <td width="25%" ><input type="checkbox" name="CSE_EnableAutoRedial_RW" value="ON"$%CSE_EnableAutoRedial_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.UseAutoRedial" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_AUTO_INTERVAL">Auto Redial Interval</span>:</td>
+            <td><input type="text" name="CSE_AutoRedialInterval_RW" class="shortinput" value="$%CSE_AutoRedialInterval_RW#$" size="2" maxlength="3" />
+              (1~180)<span id="XSTR_LBL_GEN_TSECOND">second(s)
+            <img src="help.png" id="fv.sysConf.call.port.1.AutoRedialDelay" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_AUTO_TIMES">Auto Redial Times</span>:</td>
+            <td><input type="text" name="CSE_AutoRedialTimes_RW" class="shortinput" value="$%CSE_AutoRedialTimes_RW#$" size="2" maxlength="3" />
+              (1~100)
+              <img src="help.png" id="fv.sysConf.call.port.1.AutoRedialTimes" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="25%" ><span id="XSTR_LBL_REDIAL_ENTER_CLOG">Redial Enter CallLog</span>:</td>
+            <td width="25%" ><input type="checkbox" name="CSE_RedialEnterCallLog_RW" value="ON"$%CSE_RedialEnterCallLog_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.RedialEnterCallLog" class="help-img" alt="help" /></td>
+            <td width="25%" ></td>
+            <td width="25%" ></td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" style="cursor:pointer" onclick="show(5)"><span id="XSTR_LBL_RESPONSE_SETTINGS">Response Code Settings</span> >></div>
+      <div class="OptDiv" id="responseSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%" ><span id="XSTR_LBL_RESP_CODE_DND">DND Response Code</span>:</td>
+            <td width="25%" ><select name="CSE_DNDReturnCode_RW" class="width90">
+                <option id="XSTR_OPT_NFOUND"      value="404" $%CSE_DNDReturnCode_RW(404)#$>404(Not Found)</option>
+                <option id="XSTR_OPT_UNAVAILABLE" value="480" $%CSE_DNDReturnCode_RW(480)#$>480(Temporarily Not Available) &nbsp;</option>
+                <option id="XSTR_OPT_BUSY"        value="486" $%CSE_DNDReturnCode_RW(486)#$>486(Busy Here)</option>
+                <option id="XSTR_OPT_DECLINE"     value="603" $%CSE_DNDReturnCode_RW(603)#$>603(Decline)</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.DNDReturnCode" class="help-img" alt="help" />
+            </td>
+            <td width="25%" ><span id="XSTR_LBL_RESP_CODE_BUSY">Busy Response Code</span>:</td>
+            <td width="25%" ><select name="CSE_BusyReturnCode_RW" class="width90">
+                <option id="XSTR_OPT_NFOUND"      value="404" $%CSE_BusyReturnCode_RW(404)#$>404(Not Found)</option>
+                <option id="XSTR_OPT_UNAVAILABLE" value="480" $%CSE_BusyReturnCode_RW(480)#$>480(Temporarily Not Available) &nbsp;</option>
+                <option id="XSTR_OPT_BUSY"        value="486" $%CSE_BusyReturnCode_RW(486)#$>486(Busy Here)</option>
+                <option id="XSTR_OPT_DECLINE"     value="603" $%CSE_BusyReturnCode_RW(603)#$>603(Decline)</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.BusyReturnCode" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_RESP_CODE_REJECT">Reject Response Code</span>:</td>
+            <td><select name="CSE_RejectReturnCode_RW" class="width90">
+                <option id="XSTR_OPT_NFOUND"      value="404" $%CSE_RejectReturnCode_RW(404)#$>404(Not Found)</option>
+                <option id="XSTR_OPT_UNAVAILABLE" value="480" $%CSE_RejectReturnCode_RW(480)#$>480(Temporarily Not Available) &nbsp;</option>
+                <option id="XSTR_OPT_BUSY"        value="486" $%CSE_RejectReturnCode_RW(486)#$>486(Busy Here)</option>
+                <option id="XSTR_OPT_DECLINE"     value="603" $%CSE_RejectReturnCode_RW(603)#$>603(Decline)</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.RejectReturnCode" class="help-img" alt="help" />
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" style="cursor:pointer" onclick="show(6)"><span id="XSTR_LBL_PASSWORD_DIAL_SETTINGS">Password Dial Settings</span> >></div>
+      <div class="OptDiv" id="passwordSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%" ><span id="XSTR_LBL_PW_DIAL">Enable Password Dial</span>:</td>
+            <td width="25%" ><input type="checkbox" name="CSE_EnablePasswdDial_RW" value="ON"$%CSE_EnablePasswdDial_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.PswDialMode" class="help-img" alt="help" />
+            </td>
+            <td width="25%" ><span id="XSTR_LBL_PWDIAL_PRE">Password Dial Prefix</span>:</td>
+            <td width="25%" ><input type="text" class="text" name="CSE_PasswdDialPrefix_RW" value="$%CSE_PasswdDialPrefix_RW#$" maxlength="31"  />
+              <img src="help.png" id="fv.sysConf.call.port.1.PswDialPrefix" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_ENCNUMBER_LENGTH">Encryption Number Length</span>:</td>
+            <td><input type="input" class="shortinput" name="CSE_PasswdDialLength_RW" value="$%CSE_PasswdDialLength_RW#$" maxlength="31" />
+              (0~31)
+              <img src="help.png" id="fv.sysConf.call.port.1.PswDialLength" class="help-img" alt="help" />
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+        </table>
+      </div>
+      <div class="label" id="SIPPlanLabel" style="cursor:pointer; display:none;" onclick="show(7)"><span id="XSTR_LBL_SIP_PLAN_SET">SIP Plan Settings</span> >></div>
+      <div class="OptDiv" id="planSettings" style=" display:none;">
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_SIP_NUMBER">Use SIP Numbering Plan</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_UseSipNumberPlan_RW" value="ON"$%CSE_UseSipNumberPlan_RW#$ />
+              <img src="help.png" id="fv.sysConf.phone.SIPNumberPlan" class="help-img" alt="help" />
+            </td>
+            <td width="25%"><span id="XSTR_LBL_ENABLE_HIDE_CODE">Enable Hide Local Area Code</span>:</td>
+            <td width="25%"><input type="checkbox" name="EUI_HideLocalAreaCode_RW" value="ON"$%EUI_HideLocalAreaCode_RW#$ />
+              <img src="help.png" id="fv.sysConf.phone.HideLocalAreaCode" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td ><span id="XSTR_LBL_COUNTRY_CODE">Country Code</span>:</td>
+            <td ><input type="text" class="text" name="EUI_CountryCode_RW" value="$%EUI_CountryCode_RW#$" maxlength="31" size="20" />
+              <img src="help.png" id="fv.sysConf.phone.CountryCode" class="help-img" alt="help" />
+            </td>
+            <td><span id="XSTR_LBL_AREA_CODE">Area Code</span>:</td>
+            <td><input type="text" class="text" name="EUI_AreaCode_RW" value="$%EUI_AreaCode_RW#$" maxlength="31" size="20" />
+              <img src="help.png" id="fv.sysConf.phone.AreaCode" class="help-img" alt="help" />
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div id="PowerLED" style="display:none;cursor:pointer" displaytoken="product" class="label" onclick="show(8)"><span id="PH_POWER_LED">Power LED</span> >></div>
+      <div class="OptDiv" id="powerSettings" style=" display:none;">    
+        <div class="OptDiv">
+          <table class="tb">
+            <tr class="OptDiv">
+              <td  width="50%" ><span id="PH_POWER_TALKING_LED">Talking LED(priority level from high to low)</span>:</td>
+              <td></td>
+              <td  width="50%"><span id="PH_POWER_COMMMON_LED">Common LED(priority level from high to low)</span>:</td>
+              <td</td>
+            </tr>
+          </table>
+        </div>
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="PH_POWER_LED_RING">Ringing</span>:</td>
+            <td width="25%">
+              <select name="CSE_Ringing_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_Ringing_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_Ringing_RW(1)#$>ON</option>
+                <option id="PH_POWER_LED_FASTBLINK" value="2" $%CSE_Ringing_RW(2)#$>Fastblink</option>
+                <option id="PH_POWER_LED_SLOWBLINK" value="3" $%CSE_Ringing_RW(3)#$>Slowblink</option>         
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.Ring" class="help-img" alt="help" />
+            </td>  
+            <td width="25%"><span id="PH_POWER_LED_MIS_CALL">Missed call</span>:</td>
+            <td width="25%">
+              <select name="CSE_MissedCall_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_MissedCall_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_MissedCall_RW(1)#$>ON</option>
+                <option id="PH_POWER_LED_FASTBLINK" value="2" $%CSE_MissedCall_RW(2)#$>Fastblink</option>
+                <option id="PH_POWER_LED_SLOWBLINK" value="3" $%CSE_MissedCall_RW(3)#$>Slowblink</option>         
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.MissedCall" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="PH_POWER_LED_HODE">Hold/Held</span>:</td>
+            <td>
+              <select name="CSE_HoldHeld_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_HoldHeld_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_HoldHeld_RW(1)#$>ON</option>
+                <option id="PH_POWER_LED_FASTBLINK" value="2" $%CSE_HoldHeld_RW(2)#$>Fastblink</option>
+                <option id="PH_POWER_LED_SLOWBLINK" value="3" $%CSE_HoldHeld_RW(3)#$>Slowblink</option>         
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.Hold" class="help-img" alt="help" />
+            </td>      
+            <td><span id="PH_POWER_LED_SMS_MWI">SMS/MWI</span>:</td>
+            <td>
+              <select name="CSE_SMS_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_SMS_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_SMS_RW(1)#$>ON</option>
+                <option id="PH_POWER_LED_FASTBLINK" value="2" $%CSE_SMS_RW(2)#$>Fastblink</option>
+                <option id="PH_POWER_LED_SLOWBLINK" value="3" $%CSE_SMS_RW(3)#$>Slowblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.MWIOrSMS" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="PH_POWER_LED_MUTE">Mute</span>:</td>
+            <td>
+              <select name="CSE_Mute_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_Mute_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_Mute_RW(1)#$>ON</option>
+                <option id="PH_POWER_LED_FASTBLINK" value="2" $%CSE_Mute_RW(2)#$>Fastblink</option>
+                <option id="PH_POWER_LED_SLOWBLINK" value="3" $%CSE_Mute_RW(3)#$>Slowblink</option> 
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.Mute" class="help-img" alt="help" />
+            </td>  
+            <td><span id="PH_POWER_LED_COMMON">Common</span>:</td>
+            <td>
+              <select name="CSE_Common_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_Common_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_Common_RW(1)#$>ON</option>          
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.Common" class="help-img" alt="help" />
+            </td>
+          </tr>
+          <tr>
+            <td><span id="PH_POWER_LED_TALK">Talk/Dial</span>:</td>
+            <td>
+              <select name="CSE_TalkOrDial_RW">
+                <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_TalkOrDial_RW(0)#$>OFF</option>
+                <option id="PH_POWER_LED_ON" value="1" $%CSE_TalkOrDial_RW(1)#$>ON</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.phone.powerLed.Talk" class="help-img" alt="help" />
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+      </div>
+      <div id="LineLED" style="display:none;cursor:pointer" displaytoken="product" class="label" onclick="show(9)"><span id="PH_DSSKEY_LED_SETTING">DssKey LED Setting</span> >></div>
+      <div class="OptDiv" id="LineLedSettings" style=" display:none;">
+        <div class="OptDiv">
+          <table class="tb">
+            <tr class="OptDiv">
+              <td width="25%"><span id="XSTR_LBL_GEN_TYPE">Type</span>:</td>
+              <td width="30%"><span id="PH_DSSKEY_STATUS_LED">DssKey Status LED</span>:</td>
+              <td width="45%"><span id="PH_DSSKEY_COLOR_LED">Dsskey Color LED</span>:</td>
+            </tr>
+          </table>
+        </div>
+        <table class="tb">          
+          <tr>
+            <td width="25%"><span id="XSTR_BLF_IDLE_LED">BLF Idle LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_BlfIdleCtl_RW" id="CSE_BlfIdleCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_BlfIdleColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%BLF_IdleCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_BlfIdleColor_RW" id="CSE_BlfIdleColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%BLF_IdleColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_BLF_RING_LED">BLF Ring LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_BLFRingCtl_RW" id="CSE_BLFRingCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_BlfRingColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%BLF_RingCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_BlfRingColor_RW" id="CSE_BlfRingColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%BLF_RingColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_BLF_USING_LED">BLF Using LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_BlfUsingCtl_RW" id="CSE_BlfUsingCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_BlfUsingColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%BLF_UsingCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_BlfUsingColor_RW" id="CSE_BlfUsingColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%BLF_UsingColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_BLF_FAILED_LED">BLF Failed LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_BlfFailedCtl_RW" id="CSE_BlfFailedCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_BlfFailedColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%BLF_FailedCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_BlfFailedColor_RW" id="CSE_BlfFailedColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%BLF_FailedColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_BLF_PARKED_LED">BLF Parked LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_BlfParkedCtl_RW" id="CSE_BlfParkedCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_BlfParkedColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%BLF_ParkedCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_BlfParkedColor_RW" id="CSE_BlfParkedColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%BLF_ParkedColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+        </table>
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LINE_IDLE_LED">Line Idle LED</span>:</td>
+            <td width="30%">
+              <select name="CSE_LineIdleCtl_RW" id="CSE_LineIdleCtl_RW" class="text width50" onchange="ledCtlOnchange(this, $('CSE_LineIdleColor_RW'))">
+                <!$%LED_Ctl_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_CtlLen_R)#$>
+                <option value="$%LED_Ctl_Selector#$" $%LINE_IdleCtl_Select_R#$>$%LED_Ctl_Protocol_R#$</option>
+                <!$%LED_CtlIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>  
+            <td width="45%">
+              <select name="CSE_LineIdleColor_RW" id="CSE_LineIdleColor_RW" class="text width50">
+                <!$%LED_Color_Init#$>
+                <!$%REPEAT(BEGIN, 1, LED_ColorLen_R)#$>
+                <option value="$%LED_Color_Selector#$" $%LINE_IdleColor_Select_R#$>$%LED_ColorProtocol_R#$</option>
+                <!$%LED_ColorIndexPlus#$>
+                <!$%REPEAT(END)#$>
+              </select>
+            </td>
+          </tr>
+        </table> 
+      </div>
+      <div style="cursor:pointer" class="label" onclick="show(10)"><span id="PH_NOTIFICATION_POPUPS">Notification Popups</span> >></div>
+      <div class="OptDiv" id="PopupSettings" style=" display:none;"> 
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_POPUP_MISSED">Display Missed Call Popup</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_MissedCallPopup_RW" value="ON"$%CSE_MissedCallPopup_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.MissedCallPopup" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_POPUP_MWI">Display MWI Popup</span>:</td>
+            <td width="25%"><input type="checkbox" name="CSE_MwiPopup_RW" value="ON"$%CSE_MwiPopup_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.MwiPopup" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_POPUP_DEVICE">Display Device Connect Popup</span>:</td>
+            <td><input type="checkbox" name="CSE_DevicePopup_RW" value="ON"$%CSE_DevicePopup_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.DevicePopup" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_POPUP_SMS">Display SMS Popup</span>:</td>
+            <td><input type="checkbox" name="CSE_SmsPopup_RW" value="ON"$%CSE_SmsPopup_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.SmsPopup" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_POPUP_OTHER">Display Other Popup</span>:</td>
+            <td><input type="checkbox" name="CSE_OtherPopup_RW" value="ON"$%CSE_OtherPopup_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.OtherPopup" class="help-img" alt="help" /></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+      </div>
+      <div class="OptDiv" align="center">
+        <table class="tb">
+          <tr>
+            <td style="text-align:center"><input type="hidden" name="ReturnPage" value="/phone.htm" />
+              <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="save();" />
+              <input type="hidden" name="CheckBoxManager" value="CSE_EnableCallWaiting_RW,CSE_EnableCallTrans_RW,CSE_EnableSemiTran_RW,CSE_EnableThreeWay_RW,CSE_EnableAutoHanddown_RW,CSE_AutoHeadset_RW,CSE_EnableMuteMode_RW,CSE_EnableForceRing_RW,CSE_DefaultLine_RW,SIP_AutoSwitchLine_RW,SIP_EnableMultiLine_RW,CSE_EnableDialout_RW,CSE_EnableAnyCall_RW,CSE_EnableCallHistory_RW,CSE_EnableBlacklist_RW,CSE_EnableWhiteList_RW,CSE_EnableRestrictedOutList_RW,CSE_EnableP2P_RW,CSE_UpdateDialedCallerID_RW,CSE_DisablePowerLed_RW,CSE_EnablePredial_RW,CSE_CallWaitingTone_RW,CSE_DialDtmfTone_RW,CSE_TalkingDtmfTone_RW,CSE_EnableHoldingTone_RW,DND_SpaceEnable_RW,CSE_EnableIntercom_RW,CSE_IntercomMute_RW,CSE_IntercomTone_RW,CSE_IntercomBarge_RW,CSE_EnableCallCompletion_RW,CSE_EnableAutoRedial_RW,CSE_EnablePasswdDial_RW,CSE_EnableRecord_RW,CSE_EnableCountry_RW,CSE_EnableNumberPrivacy_RW,CSE_NumberPrivacyRule_RW,CSE_RedialEnterCallLog_RW,CSE_MissedCallPopup_RW,CSE_MwiPopup_RW,CSE_DevicePopup_RW,CSE_SmsPopup_RW,CSE_OtherPopup_RW"/></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.features">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getConfig();
+getHelpTxt();
+var showAnsMode = config["AnsDialMode"];
+var isHeadset = "$%DSP_SupportedHeadset_R#$";
+translate();
+setDisplay();
+
+function ledCtlChange(selObj)
+{
+    for (var i=0; i<selObj.options.length; i++)
+    {
+        if (0 == selObj.options[i].text)
+        {
+            selObj.options[i].text =  getTranslateContent("XSTR_LBL_DND_OPTION_OFF","OFF");
+        }
+        else if (1 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_POWER_LED_ON","ON");
+        }
+        else if (2 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_POWER_LED_SLOWBLINK","Slowblink");
+        }
+        else if (3 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_POWER_LED_FASTBLINK","Fastblink");
+        }
+        else if (4 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_POWER_LED_NORMAL","Normal");
+        }
+        else if (5 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_POWER_LED_CUSTOMIZED","Customized");
+        }
+        else
+        {
+            selObj.options[i].text = "INVALID";
+        }
+    }
+}
+
+function ledColorChange(selObj)
+{
+    for (var i=0; i<selObj.options.length; i++)
+    {
+        if (0 == selObj.options[i].text)
+        {
+            selObj.options[i].text =  getTranslateContent("PH_COLOR_GREEN","Green");
+        }
+        else if (1 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_COLOR_RED","Red");
+        }
+        else if (2 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_COLOR_YELLOW","Yellow");
+        }
+        else if (3 == selObj.options[i].text)
+        {
+            selObj.options[i].text = getTranslateContent("PH_COLOR_ORANGE","Orange");
+        }
+        else
+        {
+            selObj.options[i].text = getTranslateContent("PH_COLOR_GREEN","Green");
+        }
+    }
+}
+function allLedOptionChange()
+{
+    var LineIdleCtl = document.getElementById("CSE_LineIdleCtl_RW");
+    var LineIdleColor = document.getElementById("CSE_LineIdleColor_RW");
+    var BlfIdleCtl = document.getElementById("CSE_BlfIdleCtl_RW");
+    var BlfIdleColor = document.getElementById("CSE_BlfIdleColor_RW");	
+    var BLFRingCtl = document.getElementById("CSE_BLFRingCtl_RW");
+    var BLFRingColor = document.getElementById("CSE_BlfRingColor_RW");	
+    var BlfUsingCtl = document.getElementById("CSE_BlfUsingCtl_RW");
+    var BlfUsingColor = document.getElementById("CSE_BlfUsingColor_RW");	
+    var BlfFailedCtl = document.getElementById("CSE_BlfFailedCtl_RW");
+    var BlfFailedColor = document.getElementById("CSE_BlfFailedColor_RW");
+    var BlfParkedCtl = document.getElementById("CSE_BlfParkedCtl_RW");
+    var BlfParkedColor = document.getElementById("CSE_BlfParkedColor_RW");
+
+    ledCtlChange(LineIdleCtl);
+    ledColorChange(LineIdleColor);
+    ledCtlOnchange(LineIdleCtl, LineIdleColor);
+    ledCtlChange(BlfIdleCtl);
+    ledColorChange(BlfIdleColor);
+    ledCtlOnchange(BlfIdleCtl, BlfIdleColor);
+    ledCtlChange(BLFRingCtl);
+    ledColorChange(BLFRingColor);
+    ledCtlOnchange(BLFRingCtl, BLFRingColor);
+    ledCtlChange(BlfUsingCtl);
+    ledColorChange(BlfUsingColor);
+    ledCtlOnchange(BlfUsingCtl, BlfUsingColor);
+    ledCtlChange(BlfFailedCtl);
+    ledColorChange(BlfFailedColor);
+    ledCtlOnchange(BlfFailedCtl, BlfFailedColor);
+    ledCtlChange(BlfParkedCtl);
+    ledColorChange(BlfParkedColor);
+    ledCtlOnchange(BlfParkedCtl, BlfParkedColor);
+}
+
+function ledCtlOnchange(selObj, clorObj)
+{
+    if (0 == selObj.value)
+    {
+        clorObj.disabled = "disabled";
+        clorObj.style.backgroundColor = "#F5F4EA";		
+    }
+    else
+    {
+        clorObj.disabled = "";
+        clorObj.style.backgroundColor = "#FFFFFF";		
+    }
+}
+allLedOptionChange();
+
+function setDisplay() {
+     $("SIPPlanLabel").style.display="none";
+
+	if(showAnsMode==1){
+		$("defaultMode").style.display="";
+	} else {
+		$("defaultMode").style.display="none";
+	}
+	
+    if(isHeadset==1){
+        $("ringFromHeadset").style.display="";
+    } else {
+        $("ringFromHeadset").style.display="none";
+    }
+}
+	
+function show(lable) {
+	var show_div = new Array("commonSettings", "toneSettings","dndSettings", "intercomSettings","redialSettings", "responseSettings","passwordSettings", "planSettings", "powerSettings", "LineLedSettings", "PopupSettings");
+	var len = show_div.length;
+	for (var i=0; i<len; i++) {
+		document.getElementById(show_div[i]).style.display = "none";
+		if (i == lable) document.getElementById( show_div[i] ).style.display = "";
+	}
+}
+
+var ie       = (navigator.appName == "Microsoft Internet Explorer") ? true : false; 
+var parentId = null; 
+var gDay     = null;
+var gMon     = null; 
+var gYear    = null; 
+var today    = new Date();
+
+var dndStartHour = $("dndStartHour").options;
+var dndStartMinute = $("dndStartMinute").options;
+var dndEndHour = $("dndEndHour").options;
+var dndEndMinute = $("dndEndMinute").options;
+
+for (var i=0; i<24; i++) {
+	dndStartHour.add(new Option(i, i));
+	dndEndHour.add(new Option(i, i));
+}
+
+for (var j=0; j<60; j++) {
+	dndStartMinute.add(new Option(j, j));
+	dndEndMinute.add(new Option(j, j));
+}
+
+
+function $(objID) { 
+	return document.getElementById(objID); 
+}
+
+function finishBubble(event) { 
+	e = event ? event : window.event ; 
+	ie ? e.cancelBubble = true : e.stopPropagation(); 
+}
+
+function showDndTimer(event, pId) { 
+	parentId = pId; 
+	var parentDate = parentId.value ? parseDate(parentId.value,true) : today; 
+	
+	$('calendar').style.display = 'block'; 
+	$('calendar').style.left = '5px'; 
+	$('calendar').style.top = '25px'; 
+	finishBubble(event); 
+	setData(parentDate.getFullYear(), parentDate.getMonth(), parentDate.getDate()); 
+} 
+
+function parseDate(s,flag) { 
+	flag==true ? /(\d+)\-(\d+)\-(\d+)\s*(\d*):?(\d*)/.exec(s) : /(\d\d\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/.exec(s);
+	var m1 = (RegExp.$1 && (RegExp.$1>1899 && RegExp.$1<2101)) ? parseFloat(RegExp.$1) : 0000; 
+	var m2 = (RegExp.$2 && (RegExp.$2>0    && RegExp.$2<13))   ? parseFloat(RegExp.$2) : 00; 
+	var m3 = (RegExp.$3 && (RegExp.$3>0    && RegExp.$3<32))   ? parseFloat(RegExp.$3) : 00; 
+	var m4 = (RegExp.$4 && (RegExp.$4>-1   && RegExp.$4<24))   ? parseFloat(RegExp.$4) : 00; 
+	var m5 = (RegExp.$5 && (RegExp.$5>-1   && RegExp.$5<60))   ? parseFloat(RegExp.$5) : 00; 
+	/(\d+)\-(\d+)\-(\d+)\s*(\d*):?(\d*)/.exec("0000-00-00 00\:00"); 
+	return new Date(m1, m2-1, m3, m4, m5); 
+}
+
+function setTime(day) { 
+	$('calendar').style.display = 'none';
+	parentId.value = gYear + "-" + zeroFill(gMon+1) + "-" + zeroFill(day); 
+}
+
+function setData(y, m, d) { 
+	var curDate = new Date(y, m, 1); 
+	var prevMon = curDate.getDay(); 
+	var tdView = null; 
+	var n = 1; 
+	
+	gDay = d;
+	gMon = curDate.getMonth();
+	gYear = curDate.getFullYear(); 
+	
+	$("day").innerHTML = d;
+	$("month").innerHTML = gMon+1>9 ? (gMon+1) : '0'+(gMon+1); 
+	$("year").innerHTML = gYear; 
+	
+	for(var i=1; i<=42; i++) { 
+		tdView = $("d" + i); 
+		tdView.innerHTML = " "; 
+		tdView.className = ""; 
+	} 
+	while(curDate.getMonth() == gMon) { 
+		tdView = $("d" + (n + prevMon)); 
+		tdView.innerHTML = '<a href="javascript:void(0)" onclick="setTime(' + n + ')">' + n + '</a>'; 
+		tdView.className = 'default'; 
+		if(	curDate.getFullYear() == today.getFullYear() && 
+			curDate.getMonth() == today.getMonth() 		 && 
+			curDate.getDate() == today.getDate()) 
+		{ 
+			tdView.className = 'today'; 
+			tdView.firstChild.title = 'today'; 
+		} 
+		curDate.setDate(++n); 
+	} 
+} 
+
+
+function showDiv(id) { 
+	$('calendar_' + id).style.display = 'block'; 
+	$('calendar_' + id).style.left    = '60px'; 
+	$('calendar_' + id).style.top     = '45px'; 
+	if(id == "month") 	$("calendar_year").style.display  = "none";
+	else 				$("calendar_month").style.display = "none";
+}
+
+function zeroFill(str) { 
+	var str = parseFloat(str.toString().replace(/(^[\s0]+)|(\s+$)/g, '')); 
+	str = isNaN(str) ? 0 : str; 
+	return (str < 10 ? '0' : '') + str.toString(); 
+} 
+
+
+
+function loadCalendar() { 
+	var dateDiv = '<div id="calendar" style="display:none; position:absolute;" onclick="finishBubble(event)">'
+				+ '	<div>'
+				+ '		<table cellspacing="0" cellpadding="0" style="text-align:center; width:212px; height:200px; border:1px solid #000; box-shadow:0 0 2px #f00; background:#dcdcdc;" class="sevenColTable width35rem">'
+				+ '			<tr align="center" style="width:210px; height:25px;">'
+				+ '				<td style="width:30px; text-align:right;">'
+				+ '					<a href="javascript:void(0)" onclick="setData(gYear, gMon-1, gDay)" title="previous month" style="color:#f00;"><<</a>'
+				+ '				</td>'
+				+ '				<td colspan="5" style="text-align:center; width:150px;">'
+				+ '					<a href="javascript:void(0)" onclick="showDiv(\'year\');finishBubble(event);" title="select years" id="year" style="color:#f00;"></a>'
+				+ '					<a href="javascript:void(0)" onclick="showDiv(\'month\');finishBubble(event);" title="select months" id="month" style="color:#f00;"></a>'
+				+ '					<a href="javascript:void(0)" id="day" style="color:#f00;"></a>'
+				+ '				</td>'
+				+ '				<td style="width:30px;">'
+				+ '					<a href="javascript:void(0)" onclick="setData(gYear, gMon+1, gDay)" title="next month" style="color:#f00;">>></a>'
+				+ '				</td>'
+				+ '			</tr>'
+				+ '			<tr style="width:210px; height:25px;">'
+				+ '				<td style="text-align:center; color:#00f;">Sun</td>'
+				+ '				<td style="text-align:center; color:#00f;">Mon</td>'
+				+ '				<td style="text-align:center; color:#00f;">Tue</td>'
+				+ '				<td style="text-align:center; color:#00f;">Wed</td>'
+				+ '				<td style="text-align:center; color:#00f;">Thu</td>'
+				+ '				<td style="text-align:center; color:#00f;">Fri</td>'
+				+ '				<td style="text-align:center; color:#00f;">Sat</td>'
+				+ '			</tr>'; 
+	for(var i = 0; i < 6; i++) { 
+		dateDiv += '<tr style="height:25px; background-color:#EEF6F8;">'; 
+		for(var j = 1; j <= 7; j++) 
+			dateDiv += "<td id=d" + (i*7+j) + " style='text-align:center;'></td>"; 
+		dateDiv += "</tr>"; 
+	}
+	dateDiv += '		</table>'
+			+  '	</div>'
+			+  '</div>';
+	
+	var yearDiv = '<div id="calendar_year" onclick="finishBubble(event)">'
+				+ '	<div class="col">'; 
+	for(var k = 2000; k <= 2089; k++) 
+	{ 
+		yearDiv += (k!=2000)&&(k%10==0) ? '</div><div class="col">' : ''; 
+		yearDiv += '		<a href="javascript:void(0)" onclick="setData(' + k + ', gMon, gDay);$(\'calendar_year\').style.display=\'none\';">'
+				+  '			<span' + (today.getFullYear()==k ? ' class="today"' : '') + '>' 
+				+ 					k 
+				+  '			</span>'
+				+  '		</a>'
+				+  '		<br />'; 
+	}	 
+	yearDiv += '	</div>'
+			+  '</div>'; 
+	
+	var monArr = new Array("January","February","March","April","May","June","July","August","September","October","November","December");
+	var monDiv = '<div id="calendar_month" onclick="finishBubble(event)">'; 
+	var monId = new Array("XSTR_LBL_DT_M01", "XSTR_LBL_DT_M02", "XSTR_LBL_DT_M03", "XSTR_LBL_DT_M04", "XSTR_LBL_DT_M05", "XSTR_LBL_DT_M06", "XSTR_LBL_DT_M07", "XSTR_LBL_DT_M08", "XSTR_LBL_DT_M09", "XSTR_LBL_DT_M10", "XSTR_LBL_DT_M11", "XSTR_LBL_DT_M12");
+	for(var k = 1; k <= 12; k++) 
+	{ 
+		monDiv += '<a href="javascript:void(0)" onclick="setData(gYear, ' + (k-1) + ', gDay);$(\'calendar_month\').style.display=\'none\';">'
+			   +  '	<span id="' + monId[k-1] + '"' + (today.getMonth()+1==k ? ' class="today"' : '') + '>' + monArr[k-1] + '</span>'
+			   +  '</a>'
+			   +  '<br />'; 
+	} 
+	monDiv += '</div>'; 
+	
+	var allBody = dateDiv + yearDiv + monDiv;
+	var nElement = document.createElement("div"); 
+	nElement.innerHTML = allBody; 
+	document.getElementById("dndStartTimeDiv").appendChild(nElement); 
+	document.getElementById("dndEndTimeDiv").appendChild(nElement); 
+	
+	document.onclick = function(event) 
+	{ 
+		$('calendar').style.display = 'none'; 
+		$('calendar_year').style.display = 'none'; 
+		$('calendar_month').style.display = 'none'; 
+	}
+	$('calendar').onclick = function(event) 
+	{ 
+		finishBubble(event); 
+		$('calendar_year').style.display = 'none'; 
+		$('calendar_month').style.display = 'none'; 
+	} 
+} 
+function formatTime(time) {	
+ return time  > 9 ? time  : "0" + time;
+}
+
+function save() {	
+	var startTimeHour =formatTime(dndStartHour.selectedIndex);
+	var startTimeMinute =formatTime(dndStartMinute.selectedIndex);
+	var endTimeHour =formatTime(dndEndHour.selectedIndex);
+	var endTimeMinute =formatTime(dndEndMinute.selectedIndex);
+	
+	$("dnd_start_time").value=/*startTimeArr[0]+startTimeArr[1]+startTimeArr[2]+*/startTimeHour+''+startTimeMinute;
+	$("dnd_end_time").value=/*endTimeArr[0]+endTimeArr[1]+endTimeArr[2]+*/endTimeHour+''+endTimeMinute;
+
+}
+
+var dndStartTime = "$%dnd_start_time#$";
+var dndEndTime = "$%dnd_end_time#$";
+
+var startHour = dndStartTime.substring(0, 2);
+var startMinute = dndStartTime.substring(2, 4);
+
+var endHour = dndEndTime.substring(0, 2);
+var endMinute = dndEndTime.substring(2, 4);
+
+dndStartHour[parseInt(startHour)].selected = true;
+dndStartMinute[parseInt(startMinute)].selected  = true;
+dndEndHour[parseInt(endHour)].selected = true;
+dndEndMinute[parseInt(endMinute)].selected  = true;
+</script>
+</html>

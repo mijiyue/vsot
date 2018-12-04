@@ -1,0 +1,387 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>VoIP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+    <link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+    <script language="javascript" type="text/javascript" src="comm.js"></script>
+    <script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+    <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+    <script language="javascript" type="text/javascript" src="dialog.js"></script>
+    <script language="javascript" type="text/javascript" src="help.js"></script>
+    <script language="JavaScript">
+function showBtn() {
+    var recordStatus = "$%RecordStatus_R#$";
+    var playStatus = "$%RecordingPlayStatus_R#$";
+    
+/*    if(recordStatus == "1")
+    {
+        document.form1.btn_1.disabled="disabled";
+        document.form1.btn_2.disabled="";
+        document.form1.btn_3.disabled="disabled";
+        document.form1.btn_4.disabled="";
+    }
+    else if(recordStatus == "2")
+    {
+        document.form1.btn_1.disabled="disabled";
+        document.form1.btn_2.disabled="disabled";
+        document.form1.btn_3.disabled="";
+        document.form1.btn_4.disabled="";
+    }
+    else if(recordStatus == "3")
+    {
+        document.form1.btn_1.disabled="disabled";
+        document.form1.btn_2.disabled="";
+        document.form1.btn_3.disabled="disabled";
+        document.form1.btn_4.disabled="";
+    }
+    else if(recordStatus == "4")
+    {
+        document.form1.btn_1.disabled="";
+        document.form1.btn_2.disabled="disabled";
+        document.form1.btn_3.disabled="disabled";
+        document.form1.btn_4.disabled="disabled";    
+    }	
+
+    if(playStatus == "1")
+    {
+        document.form2.btn_1.disabled="disabled";
+        document.form2.btn_2.disabled="";
+        document.form2.btn_3.disabled="disabled";
+        document.form2.btn_4.disabled="";
+    }
+    else if(playStatus == "2")
+    {
+        document.form2.btn_1.disabled="disabled";
+        document.form2.btn_2.disabled="disabled";
+        document.form2.btn_3.disabled="";
+        document.form2.btn_4.disabled="";
+    }
+    else if(playStatus == "3")
+    {
+        document.form2.btn_1.disabled="disabled";
+        document.form2.btn_2.disabled="";
+        document.form2.btn_3.disabled="disabled";
+        document.form2.btn_4.disabled="";
+    }
+    else if(playStatus == "4")
+    {
+        document.form2.btn_1.disabled="";
+        document.form2.btn_2.disabled="disabled";
+        document.form2.btn_3.disabled="disabled";
+        document.form2.btn_4.disabled="disabled";    
+    }
+*/
+}
+
+function dstLayoutUpdate()
+{
+	var mode = document.getElementById("CSE_ENA_REC_TYPE_RW");
+	var setting = document.getElementById("Record_Settings");
+	var port = document.getElementById("Record_ServerPort");
+
+	setting.style.display = "none";
+	port.style.display = "none";
+	if (mode.value == 0)	
+	{
+		setting.style.display = "";
+	}
+	else if (mode.value == 1)	
+	{
+		setting.style.display = "";
+		port.style.display = "";
+	}
+    else
+    {
+
+    }
+}
+
+</script>
+</head>
+
+<body onload='showBtn();'>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar" style="min-width:500px;" id="navbar">   
+        <form method="post">
+		<div class="label_f"><span id="XSTR_LBL_RECORD_SETTING">Record Setting</span></div>
+		<div class="OptDiv">
+			<table class="tb">
+				<tr>
+                  <td width="20%"><span id="CSE_LBL_ENABLE_RECORD">Enable Record</span>:</td>
+                  <td width="30%"><input type="checkbox" name="EnableRecord_RW" value="ON"$%EnableRecord_RW#$ />
+                    <img src="help.png" id="fv.sysConf.record.EnableRecord" class="help-img" alt="help" /></td>
+                  <td width="20%"></td>
+                  <td width="30%"></td>
+                </tr>
+				<tr>
+                  <td width="20%"><span id="XSTR_LBL_RECORD_TYPE">Record Type</span>:</td>
+                  <td width="30%"><select name="CSE_RecordType_RW" id="CSE_ENA_REC_TYPE_RW" class="text" onchange="dstLayoutUpdate()">
+        			    <option id="XSTR_LBL_GEN_LOCAL" value="0" $%CSE_RecordType_RW(0)#$>Local</option>
+        				<option id="XSTR_WZD_NET" value="1" $%CSE_RecordType_RW(1)#$>Network</option>
+        				<option  id="XSTR_LBL_REC_SIP_INFO" value="2" $%CSE_RecordType_RW(2)#$>Sip Info</option>
+                      </select>
+                    <img src="help.png" id="fv.sysConf.record.RecordType" class="help-img" alt="help" /></td>
+                  <td width="20%"></td>
+                  <td width="30%"></td>
+                </tr>
+                <tr id="Record_Settings">
+                  <td><span id="XSTR_LBL_RECORD_VOICE_CODEC">Voice Codec</span>:</td>
+                  <td>
+            		<select name="CSE_RecordVoiceCodec_R" id="CSE_RecordVoiceCodec_R">
+            		  <!$%RecordCodecEntryInit#$> 
+                      <!$%REPEAT(BEGIN, 1, RecordCodecEntryLen_R)#$ >
+                      <option value="$%CSE_RecordVoiceCodec_R#$" $%RecordCodec_Select_R#$>$%CSE_RecordCodecProtocol_R#$</option>
+                      <!$%RecordCodecIndexPlusPlus#$> 
+                      <!$%REPEAT(END)#$>
+                    </select>
+                  <img src="help.png" id="fv.sysConf.record.RecordCodec" class="help-img" alt="help" /></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr id="Record_ServerPort">
+                  <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+                  <td><input type="text" class="text" name="SYS_RecordAddr_RW" value="$%SYS_RecordAddr_RW#$" maxlength="63"/>
+                    <img src="help.png" id="fv.sysConf.record.Addr" class="help-img" alt="help" /></td>
+                  <td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+                  <td><input type="text" name="SYS_RecordPort_RW" class="text" value="$%SYS_RecordPort_RW#$" maxlength="5"/>
+                    <img src="help.png" id="fv.sysConf.record.Port" class="help-img" alt="help" /></td>
+                </tr>
+				<tr class="height8rem">
+					<td colspan="3" class="center">
+					<input type="hidden" name="ReturnPage" value="/record.htm">
+					<input type="hidden" NAME="CheckBoxManager" VALUE="EnableRecord_RW,CSE_EnablePbxRec_RW">
+					<input style="margin-left:15px; margin-top:20px;width:80px" type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply"></td>
+				</tr>
+			</table>
+		</div>
+		</form>	
+        <!--div class="label"><span id="XSTR_LBL_WEB_RECORD">Web Record</span><img src="help.png" id="fv.sysConf.system.tool.WebRecord" class="help-img" alt="help" /></div>
+        <div id="OptDiv" align="center">
+		<form name="form1" method="post" action="">
+        <input type="hidden" value="" name="type" id="type">
+          <table class="tb" align="center">
+            <tr>
+              <td width="20%"><input type="button" name="btn_1" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" lang="XSTR_LBL_START"    value="Start"    onclick="recordStart()"></td>
+              <td width="20%"><input type="button" name="btn_2" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" lang="XSTR_LBL_SUSPENDT" value="Pause"  onclick="recordSuspend()" disabled="disabled"></td>
+              <td width="20%"><input type="button" name="btn_3" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" lang="XSTR_LBL_CONTINUE" value="Resume" onclick="recordContinue()" disabled="disabled"></td>
+              <td width="40%"><input type="button" name="btn_4" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" lang="XSTR_WEB_STOP"     value="Stop"     onclick="recordStop()" disabled="disabled"></td>
+            </tr>
+          </table>
+        </div>
+        </form>	
+		<div class="label"><span id="RECORD_FILE_PLAY">Recording Play</span><img src="help.png" id="fv.sysConf.security.security.RecordingPLAY" class="help-img" alt="help" /></div>
+        <div class="OptDiv" align="center">
+	  	<form name="form2" method="post" action="">
+        <table class="tb">
+          <tr>
+            <td width="40%">
+              <!$%Record_NumTabInit#$> 
+              <!$%Record_NumTabLen_R#$>
+              
+              <input name="Record_NumTabLen_R" value="$%Record_NumTabLen_R#$" type="hidden">
+              <select name="Record_NameEntry" id="recordFile">
+                <!$%REPEAT(BEGIN,1,Record_NumTabLen_R)#$ >
+                <option value="$%Record_DigitMap_R#$" >$%Record_DigitMap_R#$ &nbsp;</option>
+                <!$%RecordTabIndexPlusPlus#$> 
+                <!$%REPEAT(END)#$>
+              </select></td>
+            <td>
+              <input lang="XSTR_LBL_GEN_PLAY" name="btn_1" type="button" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" value="Play" onclick="recordPlay()">
+              <input lang="XSTR_LBL_SUSPENDT" name="btn_2" type="button" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" value="Pause" onclick="playSuspend()" disabled="disabled">
+              <input lang="XSTR_LBL_CONTINUE" name="btn_3" type="button" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" value="Resume" onclick="playContinue()" disabled="disabled">
+              <input lang="XSTR_WEB_STOP"     name="btn_4" type="button" style="width:80px; margin-right:20px;" class="width12rem lit_btninput" value="Stop" onclick="playStop()" disabled="disabled">
+            </td>
+          </tr>
+        </table>
+		</form-->
+		<div class="label"><span id="RECORD_FILE_LIST">Recording List</span><img src="help.png" id="fv.sysConf.security.security.RecordingList" class="help-img" alt="help" /></div>
+		<div class="OptDiv"  id="permission">
+                <table class="tb tb_center threeColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:33%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:33%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>
+                    <!$%Record_NumTabInit#$> 
+                    <!$%Record_NumTabLen_R#$> 
+                    <!$%REPEAT(BEGIN,1,Record_NumTabLen_R)#$>
+                    <tr>
+                      <td><input type='checkbox' name='dplChb' id="recordInfo" value="$%RecordingFileIndex_R#$" /></td>
+                      <td>$%RecordingFileName_R#$</td>
+                      <td>$%RecordingFileSize_R#$</td>
+                    </tr>
+                    <!$%RecordTabIndexPlusPlus#$> 
+                    <!$%REPEAT(END)#$>
+                </table>
+                
+                <!--div id="recordFileListTbl"></div-->
+
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="RECORDING_FILE_DELETE_W" id="RECORDING_FILE_DELETE_W" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput" onclick="delItem('dplChb','RECORDING_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>  
+        </div> 
+	</div>   
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.webrecord">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+
+/* Show Recording file */
+/*var td = "$%RecordingFileInfo_R#$";
+var arr = new Array();
+arr = td.split(",");
+
+function showPermissionListTbl(arrb) {
+    document.getElementById("recordFileListTbl").innerHTML = "<table class='tb data_tb_even'>"
+		+ getPermissionList(arrb)
+		+ "</table>";
+}
+
+function getPermissionList(arra) {
+    var res = "";	
+	for (var i=0; i<arra.length - 1; i++) {
+        res += "<tr>";
+        res += "<td style='text-align:center;width:33%'><input type='checkbox' name='dplChb' id='"+i+"' /></td>";
+        res += "<td style='text-align:center;width:33%'>" + arra[i] + "</td>";
+        res += "<td style='text-align:center;width:33%'>" + arra[i+1] + "</td>";
+        res += "</tr>";
+        i++;
+    }	
+    return res;
+}
+showPermissionListTbl(arr);
+*/
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+			listEntery.value += i + ";";			
+		}
+
+	}
+}
+
+/* Web Record */
+function recordStart() {
+    document.form1.btn_1.disabled="disabled";
+	document.form1.btn_2.disabled="";
+	document.form1.btn_3.disabled="disabled";
+	document.form1.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Start", true);
+    var content = "DefaultRecord=Start";
+    ajax.send(content);
+}
+
+function recordSuspend() {
+    document.form1.btn_1.disabled="disabled";
+	document.form1.btn_2.disabled="disabled";
+	document.form1.btn_3.disabled="";
+	document.form1.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Suspend", true);
+    var content = "DefaultRecord=Suspend";
+    ajax.send(content);
+}
+
+function recordContinue() {
+    document.form1.btn_1.disabled="disabled";
+	document.form1.btn_2.disabled="";
+	document.form1.btn_3.disabled="disabled";
+	document.form1.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Continue", true);
+    var content = "DefaultRecord=Continue";
+    ajax.send(content);
+}
+
+function recordStop() {
+    document.form1.btn_1.disabled="";
+	document.form1.btn_2.disabled="disabled";
+	document.form1.btn_3.disabled="disabled";
+	document.form1.btn_4.disabled="disabled";
+
+    var ajax = new xAjax("POST", "Stop", true);
+    var content = "DefaultRecord=Stop";
+    ajax.send(content);
+}
+
+/* Record Play */
+function recordSelectFileNameGet() {
+    var elem = document.getElementById("recordFile");
+    var index = elem.selectedIndex ;            
+    var selectFile = elem.options[index].value;
+	return selectFile;
+}
+
+function recordPlay() {
+    document.form2.btn_1.disabled="disabled";
+	document.form2.btn_2.disabled="";
+	document.form2.btn_3.disabled="disabled";
+	document.form2.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Play", true);
+    var content = "DefaultPlay=Play/" + recordSelectFileNameGet();
+    ajax.send(content);
+}
+
+function playSuspend() {
+    document.form2.btn_1.disabled="disabled";
+	document.form2.btn_2.disabled="disabled";
+	document.form2.btn_3.disabled="";
+	document.form2.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Suspend", true);
+    var content = "DefaultPlay=Suspend/" + recordSelectFileNameGet();
+    ajax.send(content);
+}
+
+function playContinue() {
+    document.form2.btn_1.disabled="disabled";
+	document.form2.btn_2.disabled="";
+	document.form2.btn_3.disabled="disabled";
+	document.form2.btn_4.disabled="";
+
+    var ajax = new xAjax("POST", "Continue", true);
+    var content = "DefaultPlay=Continue/" + recordSelectFileNameGet();
+    ajax.send(content);
+}
+
+function playStop() {
+    document.form2.btn_1.disabled="";
+	document.form2.btn_2.disabled="disabled";
+	document.form2.btn_3.disabled="disabled";
+	document.form2.btn_4.disabled="disabled";
+
+    var ajax = new xAjax("POST", "Stop", true);
+    var content = "DefaultPlay=Stop/" + recordSelectFileNameGet();
+    ajax.send(content);
+}
+
+dstLayoutUpdate();
+
+translate();
+</script>
+</html>
+

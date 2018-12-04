@@ -1,0 +1,1058 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body onload="changeAll();">
+<div class="content">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_LBL_SETTINGS_CMN">Basic Settings</span></div>
+		<div class="OptDiv" align="center">
+		<form method="post">
+			<table class="tb twoColTable">
+				<tr>
+					<td width="10%" class="width10"><input type="checkbox" name="DIG_enableEndChar_RW" value="ON" $%DIG_enableEndChar_RW#$ /></td>
+					<td width="80%" class="width90"><span id="XSTR_LBL_POUND_DIAL">Press &quot;#&quot; to Send</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.DialbyPound" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="DIG_enableFixLen_RW" value="ON" $%DIG_enableFixLen_RW#$></td>
+					<td class="width90"><span id="XSTR_LBL_DIAL_FIXED_LENGTH">Dial Fixed Length</span><input type="text" name="DIG_FixLen_RW" value="$%DIG_FixLen_RW#$" class="text width2rem" maxlength="2"><span id="XSTR_LBL_SEND">to Send</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.DialFixedLength" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="DIG_enableTimeOut_RW" value="ON" $%DIG_enableTimeOut_RW#$ /></td>
+					<td class="width90"><span id="XSTR_LBL_SEND_AFTER">Send after</span><input type="text" name="DIG_TimeOut_R" class="text width2rem" value="$%DIG_TimeOut_R#$"><span id="XSTR_LBL_GEN_TSECOND">second(s)</span>(3~30)</td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.DialTimeoutvalue" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="CSE_BXferWithPoundKey_RW" value="ON"$%CSE_BXferWithPoundKey_RW#$ /></td>
+					<td class="width90"><span id="XSTR_LBL_POUND_BXFER">Press &quot;#&quot; to Do Blind Transfer</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.BTransferbyPound" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="CSE_BxferWithHanddown_RW" value="ON"$%CSE_BxferWithHanddown_RW#$ /></td>
+					<td class="width90"><span id="XSTR_LBL_ONHOOK_BXFER">Blind Transfer on Onhook</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.OnhooktoBXfer" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="CSE_AxferWithHanddown_RW" value="ON"$%CSE_AxferWithHanddown_RW#$ /></td>
+					<td class="width90"><span id="XSTR_LBL_ONHOOK_AXFER">Attended Transfer on Onhook</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.OnhooktoAXfer" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="width10"><input type="checkbox" name="CSE_AxferConfOnhook_RW" value="ON"$%CSE_AxferConfOnhook_RW#$ /></td>
+					<td class="width90"><span id="XSTR_LBL_CONONHOOK_AXFER">Attended Transfer on Conference Onhook</span></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.ConfOnhooktoXfer" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td class="width10"><input type="checkbox" name="CSE_BXferWithE164_RW" value="ON"$%CSE_BXferWithE164_RW#$ /></td>
+            <td class="width90"><span id="XSTR_LBL_ENABLE_E164">Enable E.164</td>
+			  <td><img src="help.png" id="fv.sysConf.call.basic.EnableE164" class="help-img" alt="help" /></td>
+          </tr>
+				<tr class="height8rem">
+					<td colspan="2" class="center">
+					<input type="hidden" name="ReturnPage" value="/dialPlan.htm">
+					<input type="hidden" NAME="CheckBoxManager" VALUE="DIG_enableEndChar_RW,DIG_enableFixLen_RW,DIG_enableTimeOut_RW,CSE_BXferWithPoundKey_RW,CSE_BxferWithHanddown_RW,CSE_AxferWithHanddown_RW,CSE_BXferWithDSSKey_RW,CSE_BXferWithE164_RW,CSE_AxferConfOnhook_RW" >
+					<input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply"></td>
+				</tr>
+			</table>
+			</form>
+		</div>
+	
+      <div class="label"><span id="XSTR_LBL_DIAL_PLAN_ADD">Dial Plan Add</span></div>
+      <div class="OptDiv" align="center">	
+      	<form name="form3" method="post" action="">		
+		<table class="tb">  
+        <tr>
+            <td width="5%"><span id="XSTR_LBL_DIGIT_MAP">Digit Map</span>:</td>
+			<td width="30%"><input type="text" name="DialPlan_DigitMap_W" maxlength="30" class="text" VALUE="$%DialPlan_DigitMap_W#$"
+						onKeyDown="if(window.event.keyCode == 13)return false"> <img src="help.png" id="fv.sysConf.line.dialPlanAdd.DigitMap" class="help-img" alt="help" /></td>
+			<td width="10%" class="hidden">&nbsp;</td>
+            <td width="30%" class="hidden">&nbsp;</td>
+			<td width="5%" class="hidden">&nbsp;</td>
+            <td width="30%" class="hidden">&nbsp;</td>
+        </tr>
+		<tr>
+			<td><span id="XSTR_LBL_APPLY_TO_CALL">Apply to Call</span>:</td>
+			<td><select id="DialPlan_ApplyToCall_W" name="DialPlan_ApplyToCall_W" size="1" onchange="changeAll()">
+			    <option id="XSTR_LBL_APPLY_TO_CALL_T1" value="0" $%DialPlan_ApplyToCall_W(0)#$>Outgoing Call</option>
+				<option id="XSTR_LBL_APPLY_TO_CALL_T2" value="1" $%DialPlan_ApplyToCall_W(1)#$>Incoming Call</option>
+				<option  id="XSTR_LBL_APPLY_TO_CALL_T3" value="2" $%DialPlan_ApplyToCall_W(2)#$>Both</option>
+              </select>
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.ApplytoCall" class="help-img" alt="help" />
+			</td>
+            <td><span id="XSTR_LBL_MATCH_TO_SEND">Match to Send</span>:</td>
+			<td><select id="DialPlan_MatchToSend_W" name="DialPlan_MatchToSend_W" size="1">
+			    <option id="XSTR_LBL_MATCH_TO_SEND_T1" value="0" $%DialPlan_MatchToSend_W(0)#$>No</option>
+			    <option id="XSTR_LBL_MATCH_TO_SEND_T2" value="1" $%DialPlan_MatchToSend_W(1)#$>Yes</option>
+            </select>
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.MatchtoSend" class="help-img" alt="help" />
+			</td>
+            <div >
+			<td id="mediaLabel" style=" visibility:hidden"><span id="XSTR_LBL_MEDIA">Media</span>:</td>
+			<td id="mediaContent" style=" visibility:hidden"><select id="DialPlan_MediaType_W" name="DialPlan_MediaType_W" size="1">
+			    <option id="XSTR_LBL_RING_DEFALUT" value="0" $%DialPlan_MediaType_W(0)#$>Default</option>
+			    <option id="XSTR_WEB_TITLE_AUDIO" value="1" $%DialPlan_MediaType_W(1)#$>Audio</option>
+				<option id="XSTR_WEB_TITLE_VIDEO" value="2" $%DialPlan_MediaType_W(2)#$>Video</option>
+            </select>
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Media" class="help-img" alt="help" />
+			</td>
+			<div>				
+        </tr>
+		<tr>
+			<td><span id="XSTR_LBL_LINE">Line</span>:</td>
+            <td><select id="DialPlan_Line_W" name="DialPlan_Line_W" size="1"  onchange="changeAll()">
+			    <!$%DialPlanLineEntryInit#$> 
+				<!$%REPEAT(BEGIN, 1, DialPlanLineEntryLen_R)#$ >
+					<option value="$%CSE_DialPlanLineIndex_R#$" $%DialPlanLine_Select_R#$>$%CSE_DialPlanLineProtocol_R#$</option>
+				<!$%DialPlanLineIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+              </select>
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Line" class="help-img" alt="help" />
+			</td>
+			
+            <td><span id="XSTR_LBL_DESTINATION">Destination</span>:</td>
+            <td><input id="DialPlan_DestIP_W" type="text" class="text" name="DialPlan_DestIP_W" maxlength="20">
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Destination" class="help-img" alt="help" />
+			</td>
+            <td><span id="XSTR_LBL_PORT">Port</span>:</td>
+            <td><input id="DialPlan_Port_W" type="text" class="text" name="DialPlan_Port_W" maxlength="20">
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Port" class="help-img" alt="help" />
+			</td>
+			
+		</tr>
+		<tr>
+			<td><span id="XSTR_LBL_ALIAS_OPTIONAL">Alias(Optional)</span>:</td>
+            <td><select id="DialPlan_Alias_Type_W" name="DialPlan_Alias_Type_W" size="1"  onchange="changeAll()">
+			    <option id="XSTR_LBL_ALIAS_OPTIONAL_T0" value="0" $%DialPlan_Alias_Type_W(0)#$>No Alias</option>
+                <option id="XSTR_LBL_ALIAS_OPTIONAL_T1" value="1" $%DialPlan_Alias_Type_W(1)#$>All</option>
+                <option id="XSTR_LBL_ALIAS_OPTIONAL_T2" value="2" $%DialPlan_Alias_Type_W(2)#$>Add</option>
+				<option id="XSTR_LBL_ALIAS_OPTIONAL_T3" value="3" $%DialPlan_Alias_Type_W(3)#$>Delete</option>
+                <option id="XSTR_LBL_ALIAS_OPTIONAL_T4" value="4" $%DialPlan_Alias_Type_W(4)#$>Replace</option>
+              </select>
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Alias" class="help-img" alt="help" />
+			</td>
+			
+            <td><span id="XSTR_LBL_NUMBER">Number </span>:</td>
+            <td><input id="DialPlan_Alias_Number_W" type="text" class="text" name="DialPlan_Alias_Number_W" maxlength="20">
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Number" class="help-img" alt="help" />
+			</td>
+			<td><span id="XSTR_LBL_LENGTH">Length</span>:</td>
+            <td><input id="DialPlan_AliasLen_W" type="text" class="text" name="DialPlan_AliasLen_W" maxlength="20">
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Length" class="help-img" alt="help" />
+			</td>
+		</tr>		
+		
+		<tr>
+            <td><span id="XSTR_LBL_SUFFIX">Suffix(Optional)</span>:</td>
+            <td><input type="text" class="text" id="DialPlan_Suffix_W" name="DialPlan_Suffix_W" maxlength="20" >
+				<img src="help.png" id="fv.sysConf.line.dialPlanAdd.Suffix" class="help-img" alt="help" />
+			</td>
+			
+			<td class="hidden">&nbsp;</td>
+            <td class="hidden">&nbsp;</td>		
+			<td class="hidden">&nbsp;</td>
+            <td class="hidden">&nbsp;</td>		
+		</tr>
+		<tr>
+            <td colspan="6" class="center height8rem">
+			<input type="hidden" name="ReturnPage" value="/dialPlan.htm">
+			<input lang="XSTR_LBL_GEN_ADD" type="submit" class="btninput" name="DefaultAdd" value="Add" />
+            <input type="hidden" name="CheckBoxManager" value="Add" ></td>
+		</tr>
+		</table>
+       </form>		
+      </div>
+
+      <div class="label"><span id="XSTR_LBL_DIAL_PLAN_OPTION">Dial Plan Option</span><img src="help.png" id="fv.sysConf.line.dialPlan.Option" class="help-img" alt="help" /></div>
+      <div class="OptDiv" align="center">
+	  	<form name="form4" method="post" action="">
+        <table class="tb">
+          <tr>
+            <td width="40%"><!$%PHB_TabInit#$> 
+              <!$%DIA_NumTabInit#$> 
+              <!$%DialPlan_NumTabLen_R#$>
+              
+              <input name="DialPlan_NumTabLen_R" value="$%DialPlan_NumTabLen_R#$" type="hidden">
+              <select name="DialPlan_NameEntry">
+                <!$%REPEAT(BEGIN,1,DialPlan_NumTabLen_R)#$ >
+                <option value="$%DialPlan_DigitMap_R#$" >$%DialPlan_DigitMap_R#$ &nbsp;</option>
+                <!$%DIA_NumTabIndexPlusPlus#$> 
+                <!$%REPEAT(END)#$>
+              </select></td>
+            <td><input lang="XSTR_LBL_GEN_DEL" type="submit" name="DefaultDelete" class="btninput_l lit_btninput" value="Delete">
+              <input lang="XSTR_LBL_GEN_MODIFY" type="submit" name="DefaultLoad" class="btninput_l lit_btninput" value="Modify"></td>
+          </tr>
+        </table>
+		</form>
+      </div>
+      
+      <div class="label"><span id="XSTR_LBL_USER_DEFINED_DIALPLAN_TABLE">User-defined Dial Plan Table</span><img src="help.png" id="fv.sysConf.line.dialPlan.Table" class="help-img" alt="help" /></div>
+      <div class="OptDiv" align="center">
+	  	<form method="post">
+        <div class="table-container">
+        <table class="tb sevenColTable width300" id="DialPlanTable">
+          <tr>
+            <th style="text-align:center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+            <th style="text-align:center"><span id="XSTR_LBL_DIGIT_MAP">Digit Map</span></th>
+			<th style="text-align:center"><span id="XSTR_BTN_NEWCALL">Call</span></th>
+			<th style="text-align:center"><span id="XSTR_LBL_MATCH_TO_SEND">Match To Send</span></th>
+            <th style="text-align:center"><span id="XSTR_LBL_LINE">Line</span></th>
+            <th style="text-align:center"><span id="XSTR_LBL_ALIAS_TYPE">Alias Type:Number(length)</span></th>
+            <th style="text-align:center"><span id="XSTR_LBL_SUFFIX">Suffix</span></th>
+			<th id="mediaTitle" style=" visibility:hidden" style="text-align:center"><span id="XSTR_LBL_MEDIA">Media</span></th>
+			<th style=" visibility:hidden" style="text-align:center"></th>
+          </tr>
+		  <input type="hidden" name="DIA_NumTabIndex_R" value="$%DIA_NumTabIndex_R#$">
+          <!$%DIA_NumTabInit(0)#$> 
+          <!$%DialPlan_NumTabLen_R#$> 
+          <!$%REPEAT(BEGIN,1,DialPlan_NumTabLen_R)#$>
+          <tr>
+            <td style="text-align:center">$%DIA_NumTabIndex_R#$</td>
+            <td style="text-align:center">"$%DialPlan_DigitMap_R#$"</td>
+			<td style="text-align:center">$%DialPlan_ApplyToCall_R#$</td>
+			<td style="text-align:center">$%DialPlan_MatchToSend_R#$</td>
+            <td style="text-align:center">$%DialPlan_Line_R#$</td>
+            <td style="text-align:center">$%DialPlan_Alias_R#$</td>
+            <td style="text-align:center">$%DialPlan_Suffix_R#$</td>
+            <td name="mediaValue">$%DialPlan_MediaType_R#$</td>			
+            <td style="text-align:center;display:none;" id="DIAL_PLAN_WARNING($%DIA_NumTabIndex_R#$)"><img src="warning.png" onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, noteList[$%DIA_NumTabIndex_R#$])"></td>				
+          </tr>
+          <!$%DIA_NumTabIndexPlusPlus#$> 
+          <!$%REPEAT(END)#$>
+		</table> 
+        </div>
+		</form>	
+      </div>
+
+  </div>
+    <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.dialPlan">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+setDisplay();
+function g(id){
+	return document.getElementById(id);
+}
+
+function changeAll(){
+	var ApplyToCallE = g("DialPlan_ApplyToCall_W");
+	var MatchToSendE = g("DialPlan_MatchToSend_W");
+	var MediaE = g("DialPlan_MediaType_W");
+	
+	var LineE = g("DialPlan_Line_W");
+	var DestinationE = g("DialPlan_DestIP_W");
+	var PortE = g("DialPlan_Port_W");
+	
+	var AliasE = g("DialPlan_Alias_Type_W");
+	var NumberE = g("DialPlan_Alias_Number_W");
+	var LengthE = g("DialPlan_AliasLen_W");
+	
+	var SuffixE = g("DialPlan_Suffix_W");
+	
+	var applyV = ApplyToCallE.value;
+	var lineV = LineE.value;
+	var AliasV = AliasE.value;
+	
+	var Incoming_CallE = g("XSTR_LBL_APPLY_TO_CALL_T2");
+	
+	if(applyV == "1"){
+		
+		MatchToSendE.disabled = "disabled";	
+		MediaE.disabled = "disabled";
+		DestinationE.disabled = "disabled";
+		PortE.disabled = "disabled";
+		MatchToSendE.style.backgroundColor="#F5F4EA";
+		MediaE.style.backgroundColor="#F5F4EA";	
+		DestinationE.style.backgroundColor="#F5F4EA";	
+		PortE.style.backgroundColor="#F5F4EA";
+		
+		if(lineV == "0" || lineV == "7"){
+			LineE.value = lineV;
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+		}
+		
+		if(AliasV == "0"){
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+		}else if(AliasV == "1"||AliasV == "2"){
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+		}else if(AliasV == "3"){
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+		}else if(AliasV == "4"){
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+		}
+			
+	}else{
+		
+		MatchToSendE.disabled = "";	
+		MediaE.disabled = "";
+			
+		MatchToSendE.style.backgroundColor="";
+		MediaE.style.backgroundColor="";
+		
+		if(lineV == "0"){
+			DestinationE.disabled = "";
+			PortE.disabled = "";
+			DestinationE.style.backgroundColor="";
+			PortE.style.backgroundColor="";
+			
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+			Incoming_CallE.style.display = "block";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+			
+			if(AliasV == "0"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "1"||AliasV == "2"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "3"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}else if(AliasV == "4"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}
+			
+		}else if(lineV == "1" || lineV == "2" || lineV == "3" || lineV == "4" || lineV == "5" || lineV == "6" || lineV == "-1"){
+			DestinationE.disabled = "disabled";
+			PortE.disabled = "disabled";
+			DestinationE.style.backgroundColor="#F5F4EA";
+			PortE.style.backgroundColor="#F5F4EA";
+			
+			AliasE.disabled = "";
+			AliasE.style.backgroundColor="";
+			NumberE.disabled = "";
+			NumberE.style.backgroundColor="";
+			LengthE.disabled = "";
+			LengthE.style.backgroundColor="";
+			Incoming_CallE.style.display = "block";
+			SuffixE.disabled = "";
+			SuffixE.style.backgroundColor="";
+			
+			if(AliasV == "0"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "1"||AliasV == "2"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "disabled";
+				LengthE.style.backgroundColor="#F5F4EA";
+			}else if(AliasV == "3"){
+				NumberE.disabled = "disabled";
+				NumberE.style.backgroundColor="#F5F4EA";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}else if(AliasV == "4"){
+				NumberE.disabled = "";
+				NumberE.style.backgroundColor="";
+				LengthE.disabled = "";
+				LengthE.style.backgroundColor="";
+			}
+			
+		}else if(lineV == "0" || lineV == "7"){
+			
+			DestinationE.disabled = "";
+			DestinationE.style.backgroundColor="";
+			PortE.disabled = "";
+			PortE.style.backgroundColor="";
+			
+			AliasE.disabled = "disabled";
+			AliasE.style.backgroundColor="#F5F4EA";
+			
+			NumberE.disabled = "disabled";
+			NumberE.style.backgroundColor="#F5F4EA";
+			LengthE.disabled = "disabled";
+			LengthE.style.backgroundColor="#F5F4EA";
+
+			SuffixE.disabled = "disabled";
+			SuffixE.style.backgroundColor="#F5F4EA";
+			
+		}
+		
+	}		
+}
+function setDisplay() {
+	//isVideo values is 1 or 0
+	var mediaValue = document.getElementsByName("mediaValue");
+	if(isVideo==1){
+		g("mediaLabel").style.visibility="";
+		g("mediaContent").style.visibility="";
+		g("mediaTitle").style.visibility="";
+		for(var i= 0; i <mediaValue.length; i++){
+			mediaValue[i].style.visibility="";	
+		}
+	} else {
+		g("mediaLabel").style.visibility="hidden";
+		g("mediaContent").style.visibility="hidden";
+		g("mediaTitle").style.visibility="hidden";
+		for(var i= 0; i <mediaValue.length; i++){
+			mediaValue[i].style.visibility="hidden";	
+		}
+	}
+}
+getHelpTxt();
+
+var ATTR = {"INDEX": 0, "MAP": 1, "CALL": 2, "SEND": 3, "LINE": 4, "ALIAS": 5, "SUFFIX": 6, "MEDIA": 7, "STATUS": 8};
+var dialPlanconflictNote = getTranslateContent("XSTR_LBL_NOTE_DIALPLAN_CONFLICT", 'WARNING: This plan is in conflict with index:');
+/* dianplan规则查重 */
+var noteList = new Array();
+
+function getStr() {
+    var str="";
+    for(i=0;i<arguments.length;i++){
+        str += arguments[i];
+    }
+    return str;
+}
+
+// 从第二条开始，检查每一条与其之前的(n-1)条规则是否冲突，记录与之冲突的规则行号，并加到提示语中！
+function dialPlanCheck()
+{
+    var tables = g("DialPlanTable");
+    var row = tables.rows;
+    var len = row.length;
+	
+    if (len>=3)
+    {
+        for(var i=1; i<len-1; i++)
+        {
+            noteList[i+1] = " ";			
+
+            for(var j=i+1; j>1; j--)
+            {
+                if (1 == dialPlanConflictCheck(row[j-1], row[i+1]))
+                {
+                    noteList[i+1] += String(j-1);
+                    noteList[i+1] += ", ";
+                }
+            }
+			
+            if (noteList[i+1].length>1)
+            {
+                noteList[i+1] = dialPlanconflictNote + noteList[i+1];
+                var dialplan_Index = window.document.getElementById(getStr("DIAL_PLAN_WARNING(", i+1,")"));
+                dialplan_Index.style.display="";
+            }
+
+        }
+    }
+}
+
+//判断两条dianplan规则是否冲突，冲突返回1, 否则返回0.
+function dialPlanConflictCheck(planA, planB)
+{
+/*    // 号码转换规则检查
+    if (planA.cells[ATTR.SEND].innerHTML=="No" && planB.cells[ATTR.SEND].innerHTML=="No")
+    {
+        return dialPlanNumTranslateCheck(planA, planB);
+    }
+    // 收号规则检查	
+    else if (planA.cells[ATTR.SEND].innerHTML=="Yes" && planB.cells[ATTR.SEND].innerHTML=="Yes") 
+    {
+        return dialPlanNumTranslateCheck(planA, planB);
+    }
+    else
+    {
+        return 0;
+    }  
+*/
+    return dialPlanNumTranslateCheck(planA, planB);
+}
+
+function dialPlanNumTranslateCheck(planA, planB)
+{
+    // 方向不一致返回0
+    if ((planA.cells[ATTR.CALL].innerHTML!=planB.cells[ATTR.CALL].innerHTML) 
+      && (planA.cells[ATTR.CALL].innerHTML!="Both") && (planB.cells[ATTR.CALL].innerHTML!="Both"))
+    {
+        return 0;
+    }
+
+    // 选线检查
+    if ((planA.cells[ATTR.LINE].innerHTML!=planB.cells[ATTR.LINE].innerHTML) 
+      && (planA.cells[ATTR.LINE].innerHTML!="AUTO") && (planB.cells[ATTR.LINE].innerHTML!="AUTO"))
+    {
+        return 0;
+    }
+
+    // MAP正则表达式规则检查
+    if (planA.cells[ATTR.MAP].innerHTML != planB.cells[ATTR.MAP].innerHTML)
+    {
+        var strA = planA.cells[ATTR.MAP].innerHTML;
+        var strB = planB.cells[ATTR.MAP].innerHTML;	
+        return dialPlanNumSendCheck(strA.substring(1, strA.length-1), strB.substring(1, strB.length-1));
+    }
+    else
+    {
+        return 1;
+    }    
+}
+
+// 检查两个MAP是否存在相等或包含的关系
+function dialPlanNumSendCheck(strA, strB)
+{
+    var j = 0;
+    var result = 0;
+
+    // 遍历strA，strB每一位是否相同
+    for (var i=0; i<strA.length; i++)
+    {
+        if (strA[i] != strB[j])  // A、B不相同
+        {
+            if (strA[i] == "." || strB[j] == ".")
+            {
+                if (strA[i] == ".")
+                {   
+                    // strA中有'.'，判断strA中'.'之后的部分与strB[j]之后部分是否存在包含关系
+                    return dialPlanTailStrCheckEachother(strA.substring(i), strB.substring(j));
+                }
+                else
+                {                    		
+                    return dialPlanTailStrCheckEachother(strB.substring(j), strA.substring(i));
+                }
+            }
+            else if (strA[i] == "," || strB[j] == ",")
+            {                
+                return 1;			//两个不相等，任何一个是逗号，都冲突	
+            }
+            else if (strA[i] == "[" || strB[j] == "[")
+            {
+                if (strA[i] == "[")
+                {
+                    var n = i;
+                    while(strA[i] != "]")
+                    {
+                        i++;
+                    }
+                    // strA中有'[]',判断strA[]中内容，是否包含strB[j]
+                    result = dialPlanStrCheck(strA.substring(n, i), strB[j]);
+                    if (0 == result)
+                    {
+                        return 0; //有元素不相等，两条规则不冲突
+                    }
+                    else
+                    {
+                        j++; //strA跳过[]部分,strB+1
+                    }
+				}
+                else
+                {   
+                    var n = j;                 		
+                    while(strB[j] != "]")
+                    {
+                        j++;
+                    }
+
+                    result = dialPlanStrCheck(strB.substring(n, j), strA[i]);
+                    if (0 == result)
+                    {
+                        return 0; //有元素不相等，两条规则不冲突
+                    }
+                    else
+                    {
+                        j++; //strA+1,strB跳过[]部分
+                    }
+                }               
+            }
+            else if (strA[i] == "x" || strB[j] == "x")
+            {
+                j++;
+            }
+            else if (strA[i] == "T" || strB[j] == "T")
+            {
+                return 0; //其中一条结束，两条规则不冲突
+            }
+            else
+            {
+                return 0; //有元素不相等，两条规则不冲突
+            }			
+        }
+        else   // A、B相同
+        {
+            if (strA[i] == "T")
+            {
+                return 1; //两条结束且相同，冲突
+            }
+            else if(strA[i] == "[")  //检查两个方括号[]中是否有重叠部分
+            {
+                var m = i;
+                var n = j;				
+                while(strA[i] != "]")
+                {
+                    i++;
+                }
+                while(strB[j] != "]")
+                {
+                    j++;
+                }
+			    // 判断两个[]是否存在包含关系
+                result = dialPlanBothStrCheck(strA.substring(m, i), strB.substring(n, j));
+                if (0 == result)
+                {
+                    return 0; //有元素不相等，两条规则不冲突
+                }
+                else
+                {
+                    j++; //strA,strB都跳过[]部分
+                }
+            }
+            else if (strA[i] == ".")
+            {
+                // 两个都有'.',比较结尾是否存在包含关系
+                return dialPlanTailStrCheckEachother(strA.substring(i), strB.substring(j));
+            }
+            else if (strA[i] == ",")
+            {
+                j++;   //都是','继续比较
+            }
+            else
+            {
+                j++;  //strA,strB都+1
+            }
+        }
+    }
+
+    if (j>=strB.length || strB[j]==".")  //strA，strB都到结尾了 或者strB剩最后一位是"."
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
+// 判断有'.'的strA与strB的结尾是否存在包含关系,存在返回1, 否则返回0
+function dialPlanTailStrCheckEachother(strA, strB)
+{
+    if (strA.length == 1)  //strA以'.'结尾
+    {
+        return 1;
+    }
+	
+    //由于strA是有'.'的规则末尾, 故strB中有','则冲突. 例：mapA=12.4.56; mapB=123,56; strA=.4.56; strB=3,56; 则strB中任意一位有','都与A冲突
+    if (jsStrcmp(strB, ",") >= 0) 
+    {
+         return 1;
+    }
+
+    for (var m = strA.length-1; m>0; m--)
+    {
+        if (strA[m] == ".")
+        {
+            break;
+        }
+    }
+
+    if(jsStrcmp(strB, ".") >= 0)
+    {
+        if (strB[strB.length-1] == ".")  //strB以'.'结尾
+        {
+            return 1;
+        }
+
+        //strB中有'.'则strA中有','就冲突
+        if (jsStrcmp(strA, ",") >= 0) 
+        {
+             return 1;
+        }
+
+        // 都有'.'，比较最后一个'.'之后的部分
+        for (var n = strB.length-1; n>=0; n--)
+        {
+            if (strB[n] == ".")
+            {
+                break;
+            }
+        }
+        if (dialPlanTailStrCheck(strA.substring(m+1, strA.length), strB.substring(n+1, strB.length)) 
+        || dialPlanTailStrCheck(strB.substring(n+1, strB.length), strA.substring(m+1, strA.length)))
+        {
+            return 1;
+        }
+    }
+    else  //strB没'.',去掉strA中所有'.'，判断是否被strB包含。例：mapA=12.3.4.56; mapB=1256; 则判断strB=56的结尾是否包含strA=3456。
+    {
+        var tmpStr = strA;
+        var strArr = tmpStr.split(".");
+		var newStr = strArr.join("");   //去掉strA中所有'.'
+
+        var num = jsStrcmp(strA, ",");
+        //strB无','strA有','
+        if (num >= 0) 
+        {
+            
+            // 判断s  trB是否包含strA的','之前的部分
+            if (1 == dialPlanCommaCheck(strB, strA.substring(1, num)))
+            {
+                return 1;
+            }
+        }
+
+        return dialPlanTailStrCheck(strB, newStr);
+    }
+}
+
+// 判断strA中是否包含strB，例:mapA=12.34.5,6;mapB=12003400506;此接口则检查003400506中是否包含34.5
+function dialPlanCommaCheck(strA, strB)
+{	
+    var strBarr = strB.split(".");
+    var num = 0;
+    for (var i=0; i<strBarr.length; i++)
+    {
+        num = dialPlanStrstr(strA, strBarr[i]);		
+        if (0 > num)
+        {
+            return 0;
+        }
+        strA = strA.substring(num+1);
+    }
+
+    return 1;
+}
+
+// 判断strA中是否包含strB, 是返回strB在strA中出现的末位坐标,否则返回-1
+function dialPlanStrstr(strA, strB)
+{
+    var result = 0;
+    var j = 0;
+
+    for (var i=0; i<strA.length; i++)
+    {
+        if (strA[i] != strB[j])
+        {
+            if (strA[i] == "[" || strB[j] == "[")
+            {
+                if (strA[i] == "[")
+                {
+                    var n = i;
+                    while(strA[i] != "]")
+                    {
+                        i++;
+                    }
+                    result = dialPlanStrCheck(strA.substring(n, i), strB[j]);
+                }
+                else
+                {   
+                    var n = j;                 		
+                    while(strB[j] != "]")
+                    {
+                        j++;
+                    }
+                    result = dialPlanStrCheck(strB.substring(n, j), strA[i]);
+                }               
+            }
+            else if (strA[i] == "x" || strB[j] == "x")
+            {
+                result = 1;
+            }
+            else if (strA[i] == "T" || strB[j] == "T")
+            {
+                return -1;
+            }
+            else
+            {
+                result = 0;
+            }			
+        }
+        else
+        {
+            if(strA[i] == "[")  //检查两个方括号[]中是否有重叠部分
+            {
+                var m = i;
+                var n = j;				
+                while(strA[i] != "]")
+                {
+                    i++;
+                }
+                while(strB[j] != "]")
+                {
+                    j++;
+                }
+			
+                result = dialPlanBothStrCheck(strA.substring(m, i), strB.substring(n, j));
+            }
+            else
+            {
+                result = 1;
+            }
+        }
+
+        if (result == 1)
+        {
+            if (j == strB.length-1) //strB到达结尾
+            {
+                return i;
+            }
+            else
+            {
+                if (i == strA.length-1)  // strA到达结尾,strB还为结束
+                {
+                    return -1;
+				}
+                else
+                {
+                    j++; //继续比较下一个
+                }
+            }
+        }
+        else  
+        {
+            if (i == strA.length-1)  // strA到达结尾
+            {
+                return -1;
+			}
+            else
+            {
+                // strA,strB的某一位不相同，strA后移一位与strB比较
+                i -= j;		
+                j = 0;
+            }
+        }		
+    }	
+}
+
+// 判断字符串str中是否有特殊字符c, 有返回c的位置，无返回-1
+function jsStrcmp(str, c)
+{
+    var i = 0;
+
+    while(i < str.length)
+    {
+        if (str[i] == c)
+        {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
+
+// 判断没有'.'的strA的结尾是否包含strB,存在返回1, 否则返回0 (strA、strB中都无',')
+function dialPlanTailStrCheck(strA, strB)
+{
+    var result = 0;
+    var j = strB.length - 1;
+    for (var i=strA.length-1; i>=0; i--)
+    {
+        if (strA[i] != strB[j])
+        {
+            while (strB[j] == ",")
+            {
+                j--;
+            }
+
+            if (strA[i] == "]" || strB[j] == "]")
+            {
+                if (strA[i] == "]")
+                {
+                    var n = i;
+                    while(strA[i] != "[")
+                    {
+                        i--;
+                    }
+                    result = dialPlanStrCheck(strA.substring(i, n), strB[j]);
+                }
+                else
+                {   
+                    var n = j;                 		
+                    while(strB[j] != "[")
+                    {
+                        j--;
+                    }
+                    result = dialPlanStrCheck(strB.substring(j, n), strA[i]);
+                }               
+            }
+            else if (strA[i] == "x" || strB[j] == "x")
+            {
+                result = 1;
+            }
+            else if (strA[i] == "T" || strB[j] == "T")
+            {
+                return 0;
+            }
+            else
+            {
+                result = 0;
+            }			
+        }
+        else
+        {
+            if (strA[i]=="T" || strA[i]==",")
+            {
+                j--;      //继续比较
+            }
+            else if(strA[i] == "]")  //检查两个方括号[]中是否有重叠部分
+            {
+                var m = i;
+                var n = j;				
+                while(strA[i] != "[")
+                {
+                    i--;
+                }
+                while(strB[j] != "[")
+                {
+                    j--;
+                }
+			
+                result = dialPlanBothStrCheck(strA.substring(i, m), strB.substring(j, n));
+            }
+            else
+            {
+                result = 1;
+            }
+        }
+
+        if (result == 1)
+        {
+            if (j == 0) //strB到达开头
+            {
+                return 1;
+            }
+            else
+            {
+                if (i == 0)  // strA到达开头,strB还为结束
+                {
+                    return 0;
+				}
+                else
+                {
+                    j--; //继续比较下一个
+                }
+            }
+        }
+        else  
+        {
+            return 0; //结尾不相同，立即返回
+        }
+    }
+
+    return 0;
+}
+
+/*在方括号[]中匹配*/
+function dialPlanStrCheck(pStr, chr)
+{
+    for (var i=1; i<pStr.length; i++) /*在方括号中匹配*/
+    {
+        if (',' == pStr[i])
+        {
+            continue;
+        }
+        else if ('-' == pStr[i])
+        {
+            if ((chr>=pStr[i-1]) && (chr<=pStr[i+1]))
+            {
+                return 1;  /*匹配成功，退出在方括号中匹配*/
+            }
+        }
+        else if (chr == pStr[i])
+        {
+            return 1;  /*匹配成功，退出在方括号中匹配*/
+        }
+    }
+
+    return 0; //方括号中没找到与chr匹配的
+}
+
+/*检查两个方括号[]中是否有重叠部分,有返回1,否则返回0*/
+function dialPlanBothStrCheck(strA, strB)
+{
+    for (var i=1; i<strA.length; i++) /*在方括号中匹配*/
+    {
+        if (',' == strA[i])
+        {
+            continue;
+        }
+
+        for (var j=1; j<strB.length; j++) /*在方括号中匹配*/
+        {
+            if (',' == strB[j])
+            {
+                continue;
+            }
+
+            if ('-' == strA[i]) 
+            {
+                if ('-' == strB[j])
+                {
+                    if (((strB[j-1]>=strA[i-1]) && (strB[j-1]<=strA[i+1])) || ((strB[j+1]>=strA[i-1]) && (strB[j+1]<=strA[i+1])))
+                    {
+                        return 1;  /*匹配成功，退出在方括号中匹配*/
+                    }
+                    else
+                    {
+                        return 0;
+                    }
+                }
+
+                if ((strB[j]>=strA[i-1]) && (strB[j]<=strA[i+1]))
+                {
+                    return 1;  /*匹配成功，退出在方括号中匹配*/
+                }
+            }
+            else if (strB[j] == strA[i])
+            {
+                return 1;  /*匹配成功，退出在方括号中匹配*/
+            }
+        }
+    }
+
+    return 0; //方括号中没找到与chr匹配的
+}
+
+dialPlanCheck();
+</script>
+</html>

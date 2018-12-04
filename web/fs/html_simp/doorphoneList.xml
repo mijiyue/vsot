@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<root>
+$%REPEAT(BEGIN,1,CSE_DoorphoneListLen_R)#$
+<doorphoneList>
+<id>$%AllDoorphoneListsId#$</id>
+<name>$%AllDoorphoneListsName#$</name>
+<num>$%AllDoorphoneListsNum#$</num>
+<line>$%AllDoorphoneListsLine#$</line>
+<accesscode>$%AllDoorphoneListsAccess#$</accesscode>
+<password>$%AllDoorphoneListsPwd#$</password>
+</doorphoneList>
+$%REPEAT(END)#$
+</root> 

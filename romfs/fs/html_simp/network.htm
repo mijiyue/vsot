@@ -1,0 +1,689 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="codec.js"></script>
+</head>
+
+<body onload="checkNetMode()">
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div id="XSTR_LBL_NET_MODE1" class="label_f"><span id="XSTR_HLP_NETWORK_TYPE">Network Mode</span>
+		    <img src="help.png" id="fv.network.mode" class="help-img" alt="help"/></div>
+		<div id="XSTR_LBL_NET_MODE2" class="OptDiv" align="center">
+			<table id="networktable" class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_HLP_NETWORK_TYPE">Network Mode</span>:</td>
+					<td width="70%">
+						<select id="networkType" name="WAN_NetworkType_RW" onchange="changeNetworkType()">
+							<option id="XSTR_LBL_NETWORK_IPV4" value="1" $%WAN_NetworkType_RW(1)#$>IPv4 Only</option>
+							<option id="XSTR_LBL_NETWORK_IPV6" value="2" $%WAN_NetworkType_RW(2)#$>IPv6 Only</option>
+							<option id="XSTR_LBL_NETWORK_IPV6" value="3" $%WAN_NetworkType_RW(3)#$>IPv4 & IPv6</option>
+						</select>
+					</td>
+				</tr>
+			</table>
+		</div>
+		
+		<div class="label" id="XSTR_LBL_NET_STAT">IPv4 <span id="XSTR_LBL_NET_STAT">Network Status</span></div>
+		<div id="XSTR_LBL_NET_STAT_INFO" class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_NET_IP">IP</span>:</td>
+					<td width="70%" id="networkIp"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_MASK">Subnet mask</span>:</td>
+					<td>$%WAN_CurrentNonVirtualNetmask_R#$&nbsp;</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_DEF_GW">Default gateway</span>:</td>
+					<td>$%WAN_CurrentGateWay_R#$</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC">MAC</span>:</td>
+					<td>$%WAN_MAC_R#$</td>
+				</tr>
+				<!$%IF(BEGIN, WAN_MacValid_R=0)#$>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC_CODE">MAC Authenticating Code</span>:</td>
+					<td><input type="text" name="WAN_MacCheckCode" maxlength="32" class="text">&nbsp;<span id="XSTR_LBL_INFO_INV_MAC">Invalid MAC</span></td>
+				</tr>
+				<!$%IF(ELSE, WAN_GetMACTimeTest_R=1)#$>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC_TIME">MAC Timestamp</span>:</td>
+					<td>$%WAN_GetMACTime_R#$</td>
+				</tr>
+				<!$%IF(END)#$>
+			</table>
+		</div>
+
+		<div class="label_f" id="XSTR_LBL_NET_STAT6">IPv6 <span id="XSTR_LBL_NET_STAT">Network Status</span></div>
+		<div id="XSTR_LBL_NET_STAT6_INFO" class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_NET_IP">IP</span>:</td>
+					<td width="70%" id="networkIp6"></td>
+				</tr>
+
+				<tr>
+					<td><span id="XSTR_LBL_NET_PREFIX_LEN">Prefix Length</span>:</td>
+					<td>$%WAN_CurrentNonVirtualNetmask6_R#$&nbsp;</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_DEF_GW">Default gateway</span>:</td>
+					<td>$%WAN_CurrentGateWay6_R#$</td>
+				</tr>
+				<!--
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC">MAC</span>:</td>
+					<td>$%WAN_MAC_R#$</td>
+				</tr>
+				<!$%IF(BEGIN, WAN_MacValid_R=0)#$>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC_CODE">MAC Authenticating Code</span>:</td>
+					<td><input type="text" name="WAN_MacCheckCode" maxlength="32" class="text">&nbsp;<span id="XSTR_LBL_INFO_INV_MAC">Invalid MAC</span></td>
+				</tr>
+				<!$%IF(ELSE, WAN_GetMACTimeTest_R=1)#$>
+				<tr>
+					<td><span id="XSTR_LBL_INFO_MAC_TIME">MAC Timestamp</span>:</td>
+					<td>$%WAN_GetMACTime_R#$</td>
+				</tr>
+				<!$%IF(END)#$>
+				-->
+			</table>
+		</div>
+		<div class="label" id="XSTR_HLP_SETTING">IPv4 <span id="XSTR_HLP_SETTING">Settings</span></div>
+		<div id="XSTR_HLP_SETTING_INFO" class="OptDiv" align="center">
+			<table class="tb threeColTable">
+				<tr>
+					<td width="33%"><span id="XSTR_LBL_STATIC_IP">Static IP</span>
+							<input type="radio" id="Static" name="WAN_NetState_RW" value="1" $%WAN_NetState_RW(1)#$ onClick="selectNetMode(1); changeDNSval()" />
+					</td>
+					<td width="33%">
+						<span id="XSTR_LBL_NET_DHCP">DHCP</span>
+							<input type="radio" id="DHCP" name="WAN_NetState_RW" value="2" $%WAN_NetState_RW(2)#$ onClick="selectNetMode(2); changeDNSval()">
+					</td>
+					<td width="33%">
+						<span id="XSTR_LBL_NET_PPPOE">PPPoE</span>
+							<input type="radio" id="PPPoE" name="WAN_NetState_RW" value="3" $%WAN_NetState_RW(3)#$ onClick="selectNetMode(3); changeDNSval()">
+					</td>
+				</tr>
+			</table>
+			<table id="dhcptable" class="tb">
+				<tr>
+					<td width="30%"><span id="ENABLE_VENDOR_IDENT">Enable Vendor Identifier</span>:</td>
+					<td width="60%" id="useVendorId1">
+					<select name="ENABLE_VENDOR_ID_RW" class="Select">
+						<option id="XSTR_LBL_GEN_DISABLED" value="0" $%ENABLE_VENDOR_ID_RW(0)#$>Disabled</option>
+						<option id="XSTR_LBL_GEN_ENABLED" value="1" $%ENABLE_VENDOR_ID_RW(1)#$>Enabled</option>
+					</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.UseVendorClassID" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="VENDOR_IDENT">Vendor Identifier</span>:</td>
+					<td  id="vendorId">
+					<input type="text" name="DHCP_VENDOR_ID_RW" class="text" value="$%DHCP_VENDOR_ID_RW#$" maxlength="20" width="170px" />
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.VendorClassID" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_DNSSVR_CFG">DNS Server Configured by</span>:</td>
+					<td width="60%">
+							<select id="dnsState" name="WAN_AutoDNS_RW" onchange="changeConfig(); changeDNSval()">
+							<option id="XSTR_WZD_LINE_MAN_CFG" value="0" $%WAN_AutoDNS_RW(0)#$>Manual</option>
+							<option id="XSTR_LBL_NET_DHCP"     value="1" $%WAN_AutoDNS_RW(1)#$>DHCP</option>
+						</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.DHCPAutoDNS" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<table class="tb" id="statictable">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_NET_IP">IP Address</span>:</td>
+					<td width="60%"><input type="text" name="WAN_StaticIP_RW" class="text" value="$%WAN_StaticIP_RW#$" maxlength="15" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.WANIP" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_MASK">Subnet Mask</span>:</td>
+					<td><input type="text" name="WAN_NetMask_R" class="text" value="$%WAN_NetMask_R#$" maxlength="15" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.WANSubnetMask" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_DEF_GW">Default Gateway</span>:</td>
+					<td><input type="text" name="WAN_GateWay_RW" class="text" value="$%WAN_GateWay_RW#$" maxlength="15" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.WANGateway" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<table class="tb" id="pppoetable">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_PPPOE_UNAME">PPPoE Username</span>:</td>
+					<td width="60%"><input type="text" name="WAN_PPPAccount_R" class="text" value="$%WAN_PPPAccount_R#$" maxlength="60" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PPPoEUser" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PPPOE_PWD">PPPoE Password</span>:</td>
+					<td><input type="password" name="WAN_PPPKeyWord_R" class="text" value="$%WAN_PPPKeyWord_R#$" maxlength="60" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PPPoEPassword" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<table class="tb" id="dns">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_DNSSVR_PRI">Primary DNS Server</span>:</td>
+					<td width="60%"><input type="text" id="primaryDNS" name="WAN_PrimaryDNS_RW" class="text" value="$%WAN_PrimaryDNS_RW#$" maxlength="15" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PrimaryDNS" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DNSSVR_SEC">Secondary DNS Server</span>:</td>
+					<td><input type="text" id="secondaryDNS" name="WAN_AlterDNS_RW" class="text" value="$%WAN_AlterDNS_RW#$" maxlength="15" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.SecondaryDNS" class="help-img" alt="help" /></td>
+				</tr>
+                <tr id="DnsDomain" style="display:none;" displaytoken="product">
+                    <td><span id="XSTR_WAN_DNSDOMAIN">DNS Domain</span>:</td>
+                    <td><input id="dnsDomain" type="text" name="WAN_DomainName_RW" class="text" value="$%WAN_DomainName_RW#$" maxlength="20" width="170px" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.DomainName" class="help-img" alt="help" /></td>
+                </tr>
+			</table>
+		</div>
+		<div id="XSTR_HLP_IPV6_SETTING" class="label">IPv6 <span id="XSTR_HLP_SETTING">Settings</span></div>
+		<div id="XSTR_HLP_IPV6_SETTING_INFO" class="OptDiv" align="center">
+			<table class="tb threeColTable">
+                <!--<tr>
+                     <td width="30%"><span id="XSTR_LBL_IPV6_ENABLE">IPV6 Enable</span>:</td>
+                     <td width="60%"><input type="checkbox" name="WAN_IPV6_ENABLE" value="ON"$%WAN_IPV6_ENABLE#$/></td>
+                </tr>-->
+				<tr>
+					<td width="33%"><span id="XSTR_LBL_STATIC6_IP">Static IP</span>
+							<input type="radio" id="Static6" name="WAN_NetState6_RW" value="1" $%WAN_NetState6_RW(1)#$ onClick="selectNet6Mode(1); changeDNS6val()" />
+					</td>
+					<td width="33%">
+						<span id="XSTR_LBL_NET6_DHCP">DHCP</span>
+							<input type="radio" id="DHCP6" name="WAN_NetState6_RW" value="2" $%WAN_NetState6_RW(2)#$ onClick="selectNet6Mode(2); changeDNS6val()">
+					</td>
+					<td width="33%">
+					</td>
+				</tr>
+			</table>
+			<table id="dhcptable6" class="tb">
+				<!--<tr>
+					<td width="30%"><span id="ENABLE_VENDOR_IDENT6">Enable Vendor Identifier</span>:</td>
+					<td width="60%" id="useVendorId1">
+					<select name="ENABLE_VENDOR_ID_RW" class="Select">
+						<option id="XSTR_LBL_GEN_DISABLED6" value="0" $%ENABLE_VENDOR_ID6_RW(0)#$>Disabled</option>
+						<option id="XSTR_LBL_GEN_ENABLED6" value="1" $%ENABLE_VENDOR_ID6_RW(1)#$>Enabled</option>
+					</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.UseVendorClassID6" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="VENDOR_IDENT6">Vendor Identifier</span>:</td>
+					<td  id="vendorId6">
+					<input type="text" name="DHCP_VENDOR_ID_RW" class="text" value="$%DHCP_VENDOR_ID_RW#$" maxlength="20" width="170px" />
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.VendorClassID6" class="help-img" alt="help" /></td>
+				</tr>-->
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_DNSSVR_CFG6">DNS Server Configured by</span>:</td>
+					<td width="60%">
+							<select id="dnsState6" name="WAN_AutoDNS6_RW" onchange="changeConfig6(); changeDNS6val()">
+							<option id="XSTR_WZD_LINE_MAN_CFG6" value="0" $%WAN_AutoDNS6_RW(0)#$>Manual</option>
+							<option id="XSTR_LBL_NET_DHCP6"     value="1" $%WAN_AutoDNS6_RW(1)#$>DHCP</option>
+						</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.net.DHCPAutoDNS" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<table class="tb" id="statictable6">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_NET_IP">IP Address</span>:</td>
+					<td width="60%"><input type="text" name="WAN_StaticIP6_RW" class="text" value="$%WAN_StaticIP6_RW#$" maxlength="40" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.WANIP" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_PREFIX_LEN">Prefix Length</span>:</td>
+					<td><input type="text" name="WAN_NetMask6_R" class="text" value="$%WAN_NetMask6_R#$" maxlength="3" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.prefix" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_NET_DEF_GW">Default Gateway</span>:</td>
+					<td><input type="text" name="WAN_GateWay6_RW" class="text" value="$%WAN_GateWay6_RW#$" maxlength="40" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.WANGateway" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<!--
+			<table class="tb" id="pppoetable">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_PPPOE_UNAME">PPPoE Username</span>:</td>
+					<td width="60%"><input type="text" name="WAN_PPPAccount_R" class="text" value="$%WAN_PPPAccount_R#$" maxlength="60" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PPPoEUser" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PPPOE_PWD">PPPoE Password</span>:</td>
+					<td><input type="password" name="WAN_PPPKeyWord_R" class="text" value="$%WAN_PPPKeyWord_R#$" maxlength="60" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PPPoEPassword" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			-->
+			<table class="tb" id="dns6">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_DNSSVR_PRI">Primary DNS Server</span>:</td>
+					<td width="60%"><input type="text" id="primaryDNS6" name="WAN_PrimaryDNS6_RW" class="text" value="$%WAN_PrimaryDNS6_RW#$" maxlength="40" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.PrimaryDNS" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DNSSVR_SEC">Secondary DNS Server</span>:</td>
+					<td><input type="text" id="secondaryDNS6" name="WAN_AlterDNS6_RW" class="text" value="$%WAN_AlterDNS6_RW#$" maxlength="40" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.SecondaryDNS" class="help-img" alt="help" /></td>
+				</tr>
+                <tr id="DnsDomain6">
+                    <td><span id="XSTR_WAN_DNSDOMAIN">DNS Domain</span>:</td>
+                    <td><input type="text" id="dnsDomain6" name="WAN_DomainName6_RW" class="text" value="$%WAN_DomainName6_RW#$" maxlength="20" width="170px" /></td>
+					<td><img src="help.png" id="fv.sysConf.net.DomainName" class="help-img" alt="help" /></td>
+                </tr>
+			</table>
+
+		</div>
+		<div class="label_f" ></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%">
+					</td>
+					<td width="70%"><input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput" onclick="formPswdEncryption(forms[0])"/>
+					<input type="hidden" name="CheckBoxManager" /></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+    	<div class="label" id="WIFI_SETTING" style="display:none;"><span id="XSTR_LBL_WIFI_SETTINGS">WIFI Settings</span></div>
+        <div class="OptDiv" id="WIFI_ENABLE" style="display:none;">
+		<form method="post" align="center">
+            <table class="tb">
+                 <tr>
+                 	 <td width="30%"><span id="XSTR_LBL_WIFI_ENABLE">Wifi Enable</span>:</td>
+                     <td width="70%"><input type="checkbox" name="WIRE_WIFI_ENABLE" value="ON"$%WIRE_WIFI_ENABLE#$/></td>                 	 
+                 </tr> 
+                 <tr>
+                 	 <td width="30%"><span id="XSTR_LBL_WIFI_STATE">Wifi State</span>:</td>
+                 	 <td width="70%" style="text-align:left">
+                       <font color="red">
+                         <input type="hidden" class="cRed" id="WIFI_State_R" value="$%WIFI_State_R#$" />
+                         <span id="wifiStatus"></span>
+                         </font> 
+                         <script type="text/javascript" language="javascript">
+             					var CUS_WifiState_R = document.getElementById("WIFI_State_R");
+             					var WifiStatus = CUS_WifiState_R.value;
+             					var tbl_td;
+             					if(WifiStatus == 1)
+             					{
+             						tbl_td = document.getElementById("wifiStatus");
+             						tbl_td.innerHTML = "connected";
+             					}
+             					else
+             					{
+             						tbl_td = document.getElementById("wifiStatus");
+             						tbl_td.innerHTML = "notConnected";
+             					}
+                       </script>
+                       </td>
+                 </tr>                	
+                 <tr>
+                 	<td width="30%"></td>
+                    <td width="70%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput"/>
+                    </td>
+                 </tr>
+             </table>
+        </form>
+        </div>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.basic">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getConfig();
+translate();
+var isShowWifi= config["isShowWifi"];
+var isShowV6= config["isShowIpv6_conf"];
+
+if (isShowWifi == 1)
+{
+    document.getElementById("WIFI_SETTING").style.display = "";
+    document.getElementById("WIFI_ENABLE").style.display = "";
+}
+else
+{
+    document.getElementById("WIFI_SETTING").style.display = "none";
+    document.getElementById("WIFI_ENABLE").style.display = "none";
+}
+
+if (isShowV6 == 1)
+{
+    document.getElementById('XSTR_LBL_NET_STAT6').style.display  = '';
+    document.getElementById('XSTR_LBL_NET_STAT6_INFO').style.display   = '';
+    document.getElementById('XSTR_HLP_IPV6_SETTING').style.display = '';
+    document.getElementById('XSTR_HLP_IPV6_SETTING_INFO').style.display = '';
+}else
+{
+    document.getElementById('XSTR_LBL_NET_STAT6').style.display  = 'none';
+    document.getElementById('XSTR_LBL_NET_STAT6_INFO').style.display   = 'none';
+    document.getElementById('XSTR_HLP_IPV6_SETTING').style.display = 'none';
+    document.getElementById('XSTR_HLP_IPV6_SETTING_INFO').style.display = 'none';
+    document.getElementById('XSTR_LBL_NET_MODE1').style.display  = 'none';
+    document.getElementById('XSTR_LBL_NET_MODE2').style.display   = 'none';
+    document.getElementById("primaryDNS6").disabled = true;
+    document.getElementById("secondaryDNS6").disabled = true;
+    document.getElementById("dnsDomain6").disabled = true;
+}
+function checkNetMode() {
+	var obj = document.getElementsByName("WAN_NetState_RW");
+	var len = obj.length;
+	document.getElementById('statictable').style.display = 'none';
+	document.getElementById('dhcptable').style.display   = 'none';
+	document.getElementById('pppoetable').style.display  = 'none';
+	
+	for (var i=0; i<len; i++) {
+		if (obj[i].checked) {
+			if (obj[i].value == "1") 		document.getElementById('statictable').style.display = '';
+			else if (obj[i].value == "2") 	document.getElementById('dhcptable').style.display   = '';
+			else 					    	document.getElementById('pppoetable').style.display  = '';
+		}
+	}
+
+	obj = document.getElementsByName("WAN_NetState6_RW");
+	len = obj.length;
+	document.getElementById('statictable6').style.display = 'none';
+	document.getElementById('dhcptable6').style.display   = 'none';
+	//document.getElementById('pppoetable').style.display  = 'none';
+
+	for (var i=0; i<len; i++) {
+		if (obj[i].checked) {
+			if (obj[i].value == "1") 		document.getElementById('statictable6').style.display = '';
+			else if (obj[i].value == "2") 	document.getElementById('dhcptable6').style.display   = '';
+			//else 					    	document.getElementById('pppoetable').style.display  = '';
+		}
+	}
+}
+getIpState();
+getIpv6State();
+function getIpState() {
+	var RegStatus = "$%WAN_ActiveNonVirtualIP_R#$";
+	var tbl_td 	  = document.getElementById("networkIp");
+	if (RegStatus == 0) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_CONNECTING", "Connecting");
+	} else if (RegStatus == 4) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_DISCONNECTED", "Disconnected");
+	} else {
+	    tbl_td.innerHTML = RegStatus;
+	}
+}
+
+function getIpv6State() {
+	var RegStatus = "$%WAN_ActiveNonVirtualIP6_R#$";
+	var tbl_td 	  = document.getElementById("networkIp6");
+	if (RegStatus == 0) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_CONNECTING", "Connecting");
+	} else if (RegStatus == 4) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_DISCONNECTED", "Disconnected");
+	} else {
+	    tbl_td.innerHTML = RegStatus;
+	}
+}
+function selectNetMode(flag) { 
+	document.getElementById('pppoetable').style.display  = 'none';
+	document.getElementById('dhcptable').style.display   = 'none';
+	document.getElementById('statictable').style.display = 'none';
+	var primaryDNS = document.getElementById("primaryDNS");
+	var secondaryDNS = document.getElementById("secondaryDNS");
+	
+	if (flag == 1){
+		document.getElementById('statictable').style.display = '';
+		primaryDNS.disabled = false;
+		secondaryDNS.disabled = false;
+	} 		
+	else if (flag == 2){
+		document.getElementById('dhcptable').style.display   = '';
+		var dnsState = document.getElementById("dnsState");
+		
+        if(dnsState.value==1){
+        	primaryDNS.disabled = true;
+        	secondaryDNS.disabled = true;
+        }else{
+        	primaryDNS.disabled = false;
+        	secondaryDNS.disabled = false;
+        }
+	} 
+	else if (flag == 3){
+		document.getElementById('pppoetable').style.display  = '';
+		primaryDNS.disabled = false;
+		secondaryDNS.disabled = false;
+	}
+} 
+
+function selectNet6Mode(flag) {
+	//document.getElementById('pppoetable').style.display  = 'none';
+	document.getElementById('dhcptable6').style.display   = 'none';
+	document.getElementById('statictable6').style.display = 'none';
+	var primaryDNS = document.getElementById("primaryDNS6");
+	var secondaryDNS = document.getElementById("secondaryDNS6");
+	var dnsDomain = document.getElementById("dnsDomain6");
+
+	if (flag == 1){
+		document.getElementById('statictable6').style.display = '';
+		primaryDNS.disabled = false;
+		secondaryDNS.disabled = false;
+		dnsDomain.disabled = false;
+	}
+	else if (flag == 2){
+		document.getElementById('dhcptable6').style.display   = '';
+		var dnsState = document.getElementById("dnsState6");
+
+        if(dnsState.value==1){
+            primaryDNS.disabled = true;
+            secondaryDNS.disabled = true;
+			dnsDomain.disabled = true;
+        }else{
+            primaryDNS.disabled = false;
+            secondaryDNS.disabled = false;
+			dnsDomain.disabled = false;
+        }
+	}
+	/*
+	else if (flag == 3){
+		document.getElementById('pppoetable').style.display  = '';
+		primaryDNS.disabled = false;
+		secondaryDNS.disabled = false;
+	}*/
+}
+function changeConfig(){	
+    var netState = document.getElementsByName("WAN_NetState_RW");
+    var index = null;
+    for(var i=0; i<netState.length; i++){
+    	var isChk = netState[i].getAttribute("checked");
+    	if(isChk != null) index = i;
+    }
+    
+    var dnsState = document.getElementById("dnsState");
+    var primaryDNS = document.getElementById("primaryDNS");
+    var secondaryDNS = document.getElementById("secondaryDNS");
+    var domain = document.getElementById("dnsDomain");
+
+    if(dnsState.value==1 && index==1){
+    	primaryDNS.disabled = true;
+    	secondaryDNS.disabled = true;
+		domain.disabled = true;
+    }else{
+    	primaryDNS.disabled = false;
+    	secondaryDNS.disabled = false;
+		domain.disabled = false;
+    }
+}
+
+function changeConfig6(){
+    var netState = document.getElementsByName("WAN_NetState6_RW");
+    var index = null;
+    for(var i=0; i<netState.length; i++){
+        var isChk = netState[i].getAttribute("checked");
+        if(isChk != null) index = i;
+    }
+
+    var dnsState = document.getElementById("dnsState6");
+    var primaryDNS = document.getElementById("primaryDNS6");
+    var secondaryDNS = document.getElementById("secondaryDNS6");
+    var domain = document.getElementById("dnsDomain6");
+
+    if(dnsState.value==1 && index==1){
+        primaryDNS.disabled = true;
+        secondaryDNS.disabled = true;
+        domain.disabled = true;
+    }else{
+        if (isShowV6 == 1)
+        {
+            primaryDNS.disabled = false;
+            secondaryDNS.disabled = false;
+            domain.disabled = false;
+        }
+    }
+}
+
+function changeNetworkType(){	
+	var netType = document.getElementById("networkType");
+    var index = null;
+
+	index = netType.value;
+	document.getElementById('XSTR_LBL_NET_STAT').style.display  = 'none';
+	document.getElementById('XSTR_LBL_NET_STAT_INFO').style.display   = 'none';
+	document.getElementById('XSTR_HLP_SETTING').style.display = 'none';
+	document.getElementById('XSTR_HLP_SETTING_INFO').style.display = 'none';
+
+	document.getElementById('XSTR_LBL_NET_STAT6').style.display  = 'none';
+	document.getElementById('XSTR_LBL_NET_STAT6_INFO').style.display   = 'none';
+	document.getElementById('XSTR_HLP_IPV6_SETTING').style.display = 'none';
+	document.getElementById('XSTR_HLP_IPV6_SETTING_INFO').style.display = 'none';
+
+	if (index == 1)
+	{
+		document.getElementById('XSTR_LBL_NET_STAT').style.display  = '';
+		document.getElementById('XSTR_LBL_NET_STAT_INFO').style.display   = '';
+		document.getElementById('XSTR_HLP_SETTING').style.display = '';
+		document.getElementById('XSTR_HLP_SETTING_INFO').style.display = '';
+	}
+	else if (index == 2)
+	{
+		document.getElementById('XSTR_LBL_NET_STAT6').style.display  = '';
+		document.getElementById('XSTR_LBL_NET_STAT6_INFO').style.display   = '';
+		document.getElementById('XSTR_HLP_IPV6_SETTING').style.display = '';
+		document.getElementById('XSTR_HLP_IPV6_SETTING_INFO').style.display = '';
+	}
+	else if (index == 3)
+	{
+		document.getElementById('XSTR_LBL_NET_STAT').style.display  = '';
+		document.getElementById('XSTR_LBL_NET_STAT_INFO').style.display   = '';
+		document.getElementById('XSTR_HLP_SETTING').style.display = '';
+		document.getElementById('XSTR_HLP_SETTING_INFO').style.display = '';
+
+		document.getElementById('XSTR_LBL_NET_STAT6').style.display  = '';
+		document.getElementById('XSTR_LBL_NET_STAT6_INFO').style.display   = '';
+		document.getElementById('XSTR_HLP_IPV6_SETTING').style.display = '';
+		document.getElementById('XSTR_HLP_IPV6_SETTING_INFO').style.display = '';
+	}
+	else
+	{
+
+	}
+}
+
+    function changeDNSval(){
+		var primaryDNS = document.getElementById("primaryDNS");
+		var secondaryDNS = document.getElementById('secondaryDNS');
+		var dnsState = document.getElementById("dnsState");
+		var configPrimaryVal = "$%WAN_PrimaryConfigDNS_RW#$";
+		var configSecondaryVal = "$%WAN_AlterConfigDNS_RW#$";
+		var oldPrimaryVal = "$%WAN_PrimaryDNS_RW#$";
+		var oldSecondaryVal = "$%WAN_AlterDNS_RW#$";
+		var num;
+		var radios = document.getElementsByName("WAN_NetState_RW");
+
+		for(var i=0; i<radios.length; i++){
+		    if(radios[i].checked){
+		        num = i;
+			}
+		}
+
+		if(num != 1 && num != null){
+            primaryDNS.value = configPrimaryVal;
+            secondaryDNS.value = configSecondaryVal;
+		}else if(num == 1){
+		    if(dnsState.value == 0){
+                primaryDNS.value = configPrimaryVal;
+                secondaryDNS.value = configSecondaryVal;
+			}else{
+                primaryDNS.value = oldPrimaryVal;
+                secondaryDNS.value = oldSecondaryVal;
+			}
+		}
+	}
+
+    function changeDNS6val(){
+		var primaryDNS = document.getElementById("primaryDNS6");
+		var secondaryDNS = document.getElementById('secondaryDNS6');
+		var domain = document.getElementById('dnsDomain6');
+		var dnsState = document.getElementById("dnsState6");
+		var configPrimaryVal = "$%WAN_PrimaryConfigDNS6_RW#$";
+		var configSecondaryVal = "$%WAN_AlterConfigDNS6_RW#$";
+		var configDomain = "$%WAN_ConfigDomainName6_RW#$";
+		var oldPrimaryVal = "$%WAN_PrimaryDNS6_RW#$";
+		var oldSecondaryVal = "$%WAN_AlterDNS6_RW#$";
+		var oldDomain = "$%WAN_DomainName6_RW#$";
+		var num;
+		var radios = document.getElementsByName("WAN_NetState6_RW");
+
+		for(var i=0; i<radios.length; i++){
+		    if(radios[i].checked){
+		        num = i;
+			}
+		}
+
+		if(num != 1 && num != null){
+	        primaryDNS.value = configPrimaryVal;
+	        secondaryDNS.value = configSecondaryVal;
+			domain.value = configDomain;
+		}else if(num == 1){
+		    if(dnsState.value == 0){
+	            primaryDNS.value = configPrimaryVal;
+	            secondaryDNS.value = configSecondaryVal;
+				domain.value = configDomain;
+			}else{
+	            primaryDNS.value = oldPrimaryVal;
+	            secondaryDNS.value = oldSecondaryVal;
+				domain.value = oldDomain;
+			}
+		}
+	}
+    changeDNSval();
+    getHelpTxt();
+    changeConfig();
+    changeDNS6val();
+    changeConfig6();
+	changeNetworkType();
+</script>
+</html>

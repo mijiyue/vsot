@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body>
+<div class="content">
+  <div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+  </div>
+  <div class="navbar">
+    <form name="form1" method="post" action="">
+      <div class="label_f"><span id="XSTR_LBL_SRV_PORT_SET">Service Port Settings</span><img src="warning.png" id="note"  onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event,div_Tip,null);"/></div>
+      <div class="OptDiv" align="center">
+        <table class="tb" align="center">
+          <tr>
+            <td width="30%"><span id="XSTR_LBL_WEB_SRV_TYPE">Web Server Type</span>:</td>
+            <td width="60%"><select name="NET_WebServerType_RW" size="1">
+                <option value="0" $%NET_WebServerType_RW(0)#$>HTTP</option>
+                <option value="1" $%NET_WebServerType_RW(1)#$>HTTPS</option>
+              </select></td>
+            <td><img src="help.png" id="fv.sysConf.web.WebServerType" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_WEB_LOG_TIMEOUT">Web Logon Timeout</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="NET_WebLogTime_RW" value="$%NET_WebLogTime_RW#$" maxlength="5" width="170px">
+              (10~30)<span id="XSTR_LBL_MINUTE">minute(s)</span></td>
+            <td><img src="help.png" id="fv.sysConf.web.LogonTimeout" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_WEB_AUTOLOGIN">Web Auto Login</span>:</td>
+			<td><input type="checkbox" name="EnableAutoLogin_RW" value="ON"$%EnableAutoLogin_RW#$ /></td>
+            <td><img src="help.png" id="" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_HTTP_PORT">HTTP Port</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="NET_HttpPort_RW" id="httpPort" value="$%NET_HttpPort_RW#$" maxlength="5" width="170px" sizeControl="true"></td>
+            <td><img src="help.png" id="fv.sysConf.web.WebPort" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_HTTPS_PORT">HTTPS Port</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="NET_HttpsPort_RW" id="httpsPort" value="$%NET_HttpsPort_RW#$" maxlength="5" width="170px" sizeControl="true"></td>
+            <td><img src="help.png" id="fv.sysConf.web.HttpsWebPort" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_RTP_PORT_RANGE">RTP Port Range Start</span>:</td>
+            <td><input type="text" class="text" name="NET_RtpPortStart_RW" value="$%NET_RtpPortStart_RW#$" maxlength="5" width="170px"></td>
+            <td><img src="help.png" id="fv.sysConf.mm.RTPInitialPort" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_RTP_PORT_QUAN">RTP Port Quantity </span>:</td>
+            <td><input type="text" class="text" name="NET_RtpPortNum_RW" value="$%NET_RtpPortNum_RW#$" maxlength="5" width="170px"></td>
+            <td><img src="help.png" id="fv.sysConf.mm.RTPPortQuantity" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="EnableTelnet" style="display:none;" displaytoken="product">
+            <td><span id="XSTR_LBL_ENABLE_TELNET">Enable Telnet</span>:</td>
+			<td><input type="checkbox" name="EnableTelnet_RW" value="ON"$%EnableTelnet_RW#$ /></td>
+            <td><img src="help.png" id="fv.sysConf.web.EnableTelnet" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="TelnetPort" style="display:none;" displaytoken="product">
+            <td><span id="XSTR_LBL_TELNET_PORT">Telnet Port</span>:</td>
+            <td><input type="text" class="text" value="$%NET_TelnetPort_RW#$" name="NET_TelnetPort_RW" maxlength="5" width="170px"></td>
+            <td><img src="help.png" id="fv.sysConf.web.TelnetPort" class="help-img" alt="help" /></td>
+          </tr>
+        </table>
+      </div>
+      <div class="OptDiv">
+        <table class="tb">
+          <tr>
+            <td colspan="2" class="center"><input type="hidden" name="ReturnPage" value="/netservice.htm" />
+              <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" />
+              <input type="hidden" name="CheckBoxManager" value="EnableTelnet_RW,EnableAutoLogin_RW" ></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.servicePort">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip"><span id="XSTR_LBL_SRV_PORT_NOTE">Note:Please REBOOT the system if you modify the HTTP(S) or telnet port(the new port should be greater than 1024).</span><br/>
+</div>
+<script language="javascript" type="text/javascript">
+getConfig();
+getHelpTxt();
+translate();
+</script>
+</html>

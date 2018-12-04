@@ -1,0 +1,182 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VoIP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+<script language="javascript" type="text/javascript">
+function fileUpload(){
+	var showFile = document.getElementById("showFile");
+	var filePath = showFile.value;
+	var filePathArr = filePath.split("\\");
+	var fileName = filePathArr[filePathArr.length - 1];
+    var selectedFileNameArr = fileName.split(".");
+    var suffix = selectedFileNameArr[selectedFileNameArr.length - 1];
+	var fileArr = ["client.ovpn","ca.crt","client.crt","client.key","https.pem","sips.pem"];
+
+    if(suffix == "pem-DOT1X_CA-" || suffix == "pem-DOT1X_CLIENT-")
+    {
+        showFile.value = "";
+        var title = "WARN";
+        createDialog(title, 26, null, 300, 150, "802.1");
+		
+        return;
+    }
+
+	for (var i = 0; i<fileArr.length; i++){
+		if(fileName == fileArr[i]){
+			
+			showFile.value = "";
+			var title = "WRAN";
+			switch(i){
+				case 0:case 1:case 2:case 3:
+					createDialog(title, 26, null, 300, 150, "VPN");	
+					break;
+				case 4:
+					createDialog(title, 26, null, 300, 150, "HTTP");		
+					break;
+				case 5:
+					createDialog(title, 26, null, 300, 150, "SIP");	
+					break;
+			}	
+			return;
+		}
+	}
+}
+</script>
+<body>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar" style="min-width:500px;" id="navbar">
+		<div class="label_f"><span id="SSL_DEVICE_CRF" style="cursor:pointer">Device Certificates</span>
+          <img src="help.png" id="fv.sysConf.phone.deviceCert.DeviceCertificate" class="help-img" alt="help" /></div>
+		<form method="post">
+		    <div class="OptDiv">
+                <table class="tb tb_left" style="margin-top:20px;">
+                    <tr>
+                        
+                        <td style="width:25%"><span id="SSL_DEVICE_CRF">Device Certificates</span></td>
+                        <td style="width:25%">
+                            <select style="width:80%" id="SSL_DeviceCertificate_RW" name="SSL_DeviceCertificate_RW" onchange="showdeviceCertState()">
+                                <option id="XSTR_LBL_GEN_DEFAULT_CRF" value="0" $%SSL_DeviceCertificate_RW(0)#$>Default Certificates</option>
+                                <option id="XSTR_LBL_GEN_CUSTOM_CRF" value="1" $%SSL_DeviceCertificate_RW(1)#$>Custom Certificates</option>
+                            </select>                            
+                        </td>
+                         <td style="color:#FF0000" id="DefaultCertState"></td>
+                    </tr>
+                    <tr>
+                 
+                        <td class="hidden"></td>
+                        <td><input type="submit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" /></td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+        </form>
+        <div class="label"><span id="SSL_PERMISSION_IMPORT">Import Certificates</span>
+            <img src="help.png" id="fv.sysConf.phone.deviceCert.ImportCertificates" class="help-img" alt="help" /></div>
+        <div class="label_f">                              
+                <form name="FORM_DEVICE_CERT" method="POST" enctype="multipart/form-data">
+            	<table class="tb">
+                    <tr>
+                        <td><span style="font-weight:normal"><span id="LOAD_SERVER_FILE">load server cer file</span></td>
+                        <td>
+                        	<input type="file" id="deviceCert" name="SslClientCERT" onchange="show_file.value=this.value;fileUpload()" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" id="showFile" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="SslClientCERT.click();"/>
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_DEVICE_CERT,'deviceCert', null, 0, 'TRUE', 'fileSizeMax_Cert');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+		<div class="label"><span id="HTTP_CRF_FILE">Certificates File</span>
+		    <img src="help.png" id="fv.sysConf.phone.deviceCert.CertificatesList" class="help-img" alt="help" /></div>
+		<div class="OptDiv"  id="permission">
+                <table class="tb tb_center threeColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:22%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:22%;"><span id="XSTR_LBL_CERT_TSSUED_TO">Issued To</th>
+                        <th style="width:22%;"><span id="XSTR_LBL_CERT_TSSUED_BY">Issued By</th>
+                        <th style="width:22%;"><span id="XSTR_LBL_CERT_EXPIRATION">Expiration</th>
+                        <th style="width:12%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%SSL_DeviceCtfInfo_R#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:22%" id="USER_EtcFileName">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:22%">$%USER_CertFileIssuedTo#$</td>
+                        <td style="text-align:center;width:22%">$%USER_CertFileIssuedBy#$</td>
+                        <td style="text-align:center;width:22%">$%USER_CertFileExpiration#$</td>
+                        <td style="text-align:center;width:12%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>
+                </table>                   
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="SSL_CLIENT_FILE_DELETE_W" id="SSL_CLIENT_FILE_DELETE_W" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput" onclick="delItem('SSL_CLIENT_FILE_DELETE_W')"/>
+						    </form>
+                        </td>
+                    </tr>
+                </table>                
+        </div> 
+	</div>  
+    <div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>   
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.deviceCert">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+function delItem(listEntry) {
+	var listEntery = document.getElementById(listEntry); 
+    var fileName = document.getElementById("USER_EtcFileName"); 
+	listEntery.value = fileName.innerHTML + ";";
+}
+
+function showdeviceCertState() {
+    var CUS_CertState_R = "$%DEVICE_CertFile_State_R#$";
+    var deviceCertdefault = document.getElementById("SSL_DeviceCertificate_RW").value;
+    var tbl_td = document.getElementById("DefaultCertState");
+    if (deviceCertdefault == 0)
+    {
+        if(CUS_CertState_R == 1)
+        {
+            tbl_td.innerHTML = "(" + getTranslateContent("DEVICE_CERT_STATE_EXIST","existence") + ")";
+        }
+        else
+        {
+            tbl_td.innerHTML = "(" + getTranslateContent("DEVICE_CERT_STATE_NOEXIST","Non-existent") + ")";
+        }
+    }
+    else
+    {
+        tbl_td.innerHTML = "";
+    }
+}
+showdeviceCertState();
+translate();
+</script>
+</html>

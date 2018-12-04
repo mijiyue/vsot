@@ -1,0 +1,148 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body>
+<div class="content heightMin">
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_LBL_DOOR_PHONE_SETTINGS">Doorphone Settings</span><img src="help.png" id="fv.sysConf.application.doorphone" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<div style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
+				<form method="post">
+				<input type="hidden" name="ReturnPage" value="/doorphone.htm">
+				<input type="hidden" name="CSE_DoorphoneListLen_R" value="$%CSE_DoorphoneListLen_R#$" />
+				<input type="hidden" name="CSE_DoorphoneListEntry" id="CSE_DoorphoneListEntry" />
+				<input type="button" lang="XSTR_LBL_GEN_ADD" class="btninput_l lit_btninput" value="Add" onclick="addDoorList(8)"/>
+				<input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" class="btninput_l lit_btninput" value="Delete" onclick="delItem('dplChb','CSE_DoorphoneListEntry')" />
+				<input type="submit" name="DefaultDeleteAll" lang="XSTR_LBL_GEN_DEL_ALL" class="btninput_l lit_btninput" value="Delete All" onclick="return delAllItem(' Doorphone List', '')"/>
+				</form>
+			</div>
+			<br />
+            <div class="table-container">
+			<table class="data_tb width200 sevenColTable">
+				<tr>
+					<th style="text-align:center; width:5%"><input type="checkbox" onclick="checkAll(this, 'dplChb')" /></th>
+					<th style="text-align:center; width:20%"><span id="XSTR_LBL_DOORPHONE_TITLE">Title</span></th>
+                    <th style="text-align:center; width:20%"><span id="XSTR_LBL_DOORPHONE_NUMBER">Number</span></th>
+					<th style="text-align:center; width:15%"><span id="XSTR_LBL_LINE">Line</span></th>
+                    <th style="text-align:center; width:20%"><span id="XSTR_LBL_ACCESS_CODE">Access Codec</span></th>
+                    <th style="text-align:center; width:20%"><span id="XSTR_LBL_GEN_PWD">Password</span></th>
+				</tr>
+			</table>
+		<div id="doorphoneListTbl"></div>
+        </div>
+		</div>
+	</div>     
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.doorPhone">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+
+//----------Black list---------
+getHelpTxt();
+var doorphoneListAJax  = new xAjax("GET", "doorphoneList.xml?now=" + new Date().getTime(), true, getDoorphoneListXML);
+doorphoneListAJax.send(null);
+var doorphoneListXMLHttp = doorphoneListAJax.xmlHttp;
+translate();
+
+function getDoorphoneListXML() {
+	if (doorphoneListXMLHttp != null){
+		if (4 == doorphoneListXMLHttp.readyState) {
+			if (200 == doorphoneListXMLHttp.status) {
+				showDoorphoneListTbl(setXML2Array(loadXML(doorphoneListXMLHttp.responseText), "doorphoneList", new Array("id","name", "num", "line", "accesscode", "password")));	
+				translate();
+			} else {
+				confirm("Fail to get file [doorphoneList.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showDoorphoneListTbl(doorphoneListArray) {
+	document.getElementById("doorphoneListTbl").innerHTML = "<table class='data_tb data_tb_even sevenColTable width200'>"
+		+ getDoorphoneList(doorphoneListArray)
+		+ "</table>";
+}
+
+function getDoorphoneList(arra) {
+	var res = "";
+	var idx = 0;
+	
+	for (var i=0; i<arra.length; i++) {
+		var line = "Line ";
+		var j = arra[i][3];
+		if(j==0) {
+			line="IP Direct";
+		}else{
+			line="SIP"+j;
+		}
+		res += "<tr>";
+		res += "<td style='text-align:center;width:5%'><input type='checkbox' name='dplChb' id='"+arra[i][0]+"' /></td>";
+		res += "<td style='text-align:center;width:20%' name='ctitle'>" + removeMessyCode(arra[i][1]) + "</td>";
+		res += "<td style='text-align:center;width:20%' name='cnumber'>" + arra[i][2] + "</td>";
+		res += "<td style='text-align:center;width:15%' name='cline' id='"+arra[i][3]+"'><span id='line"+arra[i][3]+"'>";
+		res += line;
+		res += "</span></td>";
+		res += "<td style='text-align:center;width:20%' name='caccess_codec'>******</td>";
+		res += "<td style='text-align:center;width:20%' name='cpassword'>******</td>";
+		res += "<td width='10%'><input type='button' class='lit_btninput' lang='XSTR_LBL_GEN_EDIT' value='Edit' name='"+idx++ +"' onclick='editdoorphone(this)'/></td>";
+		res += "<td style='display:none !important;' name='real_codec' >"+base64decode(arra[i][4])+"</td>";
+		res += "<td style='display:none !important;' name='real_password'>"+base64decode(arra[i][5])+"</td>";
+		res += "</tr>";
+	}
+	return res;
+}
+
+<!--> ----------Incoming calls operations ----------------------<-->
+
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].id + ";";
+		}
+	}
+}
+
+function addDoorList(flag) {
+var ctcInfo = {
+		"ctitle":"",
+		"cnumber"	 : "",
+		"cline"	 : "",
+		"caccess_codec"	 : "",
+		"cpassword"	:""
+	};
+	var title = getTranslateContent("XSTR_LBL_GEN_ADD", "Add Doorphone List");
+	createDialog(title, flag, ctcInfo, 280, 220);
+}
+function editdoorphone(obj){
+var ctcInfo = {
+		"cid"   :  document.getElementsByName("dplChb")[obj.name].id,
+		"ctitle"	 : document.getElementsByName("ctitle")[obj.name].innerHTML,
+		"cnumber"	 : document.getElementsByName("cnumber")[obj.name].innerHTML,
+		"cline"	 : document.getElementsByName("cline")[obj.name].id,
+		"caccess_codec"	 : document.getElementsByName("real_codec")[obj.name].innerHTML,
+		"cpassword"	 : document.getElementsByName("real_password")[obj.name].innerHTML
+	};
+	var title = getTranslateContent("XSTR_LBL_EDIT_DOOR_PHONE", "Edit Doorphone List");
+	createDialog(title, 8, ctcInfo, 280, 220);
+}
+</script>
+</html>

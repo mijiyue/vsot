@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VoIP</title>
+<link href="main.css" rel="stylesheet" type="text/css"/>
+<script src="adaptive.js" language="javascript" type="text/javascript"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+
+</head>
+
+<body>
+	<div class="main">
+    	<ul>
+        	<li><a id="menu_current" target="main"  class="btn_ripple" onClick="changeICON(this,'information.htm')" ><span id="XSTR_WEB_MENU_SYSTEM">System</span></a></li>
+            <br/>
+            <li><a target="main"  class="btn_ripple" onClick="changeICON(this,'network.htm')"><span id="XSTR_WZD_NET">Network</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'lines.htm')" ><span id="XSTR_LBL_LINE">Line</span></a></li>
+            <br/>
+            <li><a id="menuPhone" target="main"  class="btn_ripple" onClick="changeICON(this,'phone.htm')"><span id="XSTR_HLP_SETTING_PHONE">Phone Settings</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'contacts.htm')"><span id="XSTR_LBL_PB">Phonebook</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'calllog.htm')"><span id="XSTR_HLP_CLOG">Call logs</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'funKey.htm')"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'doorphone.htm')"><span id="XSTR_LBL_APPLICATION">Application</span></a></li>
+            <br/>
+            <li><a target="main" class="btn_ripple" onClick="changeICON(this,'websocket.htm')"><span id="XSTR_WEB_DEVICELOG">Device Log</span></a></li>
+        </ul>
+     </div>
+</body>
+<script language="javascript" type="text/javascript">
+if (userLv == 5) document.getElementById("menuPhone").onclick = function(){changeICON(this,'media.htm')};
+translate();
+</script>
+</html>

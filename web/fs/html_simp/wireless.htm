@@ -1,0 +1,369 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<title>wireless</title>
+<style>
+#scanList{
+	width:100%;
+	padding:0px 10px;
+}
+.strength_img{
+	width:50px;
+}
+.strength_img span{
+	display:inline-block;
+	width:5px;
+	border:1px solid #666;
+}
+.strength_img :first-child{
+	height:5px;	
+}
+.strength_img :nth-child(2){
+	height:8px;
+}
+.strength_img :nth-child(3){
+	height:11px;
+}
+.strength_img :last-child{
+	height:14px;
+}
+.bottom_info{
+	border-bottom:1px solid #CCC;
+}
+.info_wrap{
+	position:relative;
+	width:100%;
+	padding:5px 10px;
+}
+.wifi_password{
+	position:absolute;
+	top:20%;
+	left:30%;
+	width:172px;
+	height:90px;
+	padding:10px 20px;
+	border:1px solid #999;
+	background:#fff;
+	z-index:2;
+}
+.wifi_inputbox{
+	position:absolute;
+	top:20%;
+	left:30%;
+	width:172px;
+	height:160px;
+	padding:10px 20px;
+	border:1px solid #999;
+	background:#fff;
+}
+.line_between{
+	display:inline-block;
+	padding:0px 4px;
+}
+.back_to_main{
+	display:block;
+	float:right;
+	margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+<div class="content">
+	<div class="navbar">
+    	<div id="networkTitle" class="label_f"><span id="XSTR_LBL_WIRE_NET">Wireless Network</span></div>
+        <div id="networkText" class="OptDiv">
+        	<form method="post" align="center">
+            	<table id="wireTb" class="tb">
+            	    <tr>
+                    	<td><span id="">Wifi Enable</span>:</td>
+                        <td><input type="checkbox" name="WIRE_WIFI_ENABLE" value="ON"$%WIRE_WIFI_ENABLE#$/></td>
+                    </tr>
+                	<tr>
+                    	<td width="30%"><span id="">ESSID</span>:</td>
+                        <td width="70%"><input type="text" name="ESSID" maxlength="32" class="text" value="$%ESSID#$" style="width:175px" /></td>
+                    </tr>
+                    <tr>
+                    	<td><span id="">Hide ESSID</span>:</td>
+                        <td><input type="checkbox" name="WIRE_HIDE_ESSID" value="ON"$%WIRE_HIDE_ESSID#$/></td>
+                    </tr>
+                    <tr>
+                    	<td><span id="XSTR_LBL_WIRE_ENCRYPTION">Encryption</span>:</td>
+                        <td>
+                        	<select name="WIRE_ENCRYPTION" id="wire_encryption_select" class="select" style="width:180px" onChange="passdispaly()">
+                            	<option value="0" $%WIRE_ENCRYPTION(0)#$>NO Encryption</option>
+                                <option value="1" $%WIRE_ENCRYPTION(1)#$>WPA2-PSK</option>
+                                <option value="2" $%WIRE_ENCRYPTION(2)#$>WPA-PSK/WPA2-PSK Mixed Mode</option>
+                            </select>
+                            
+                        </td>
+                    </tr>
+                    <tr id="wire_encryption_password">
+                    	<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+                        <td><input type="password" name="wirePassword" class="text" value="$%wirePassword#$" style="width:175px;"/></td>
+                    </tr>
+                    <tr>
+                    	<td><span id="XSTR_LBL_WIRE_CHANNEL">Channel</span>:</td>
+                        <td>
+                       		<select name="WIRE_CHANNEL" class="select" style="width:180px">
+                            	<option value="0" $%WIRE_CHANNEL(0)#$>auto</option>
+                                <option value="1" $%WIRE_CHANNEL(1)#$>1(2412MHZ)</option>
+                                <option value="2" $%WIRE_CHANNEL(2)#$>2(2417MHZ)</option>
+                                <option value="3" $%WIRE_CHANNEL(3)#$>3(2422MHZ)</option>
+                                <option value="4" $%WIRE_CHANNEL(4)#$>4(2427MHZ)</option>
+                                <option value="5" $%WIRE_CHANNEL(5)#$>5(2432MHZ)</option>
+                                <option value="6" $%WIRE_CHANNEL(6)#$>6(2437MHZ)</option>
+                                <option value="7" $%WIRE_CHANNEL(7)#$>7(2442MHZ)</option>
+                                <option value="8" $%WIRE_CHANNEL(8)#$>8(2447MHZ)</option>
+                                <option value="9" $%WIRE_CHANNEL(9)#$>9(2452MHZ)</option>
+                                <option value="10" $%WIRE_CHANNEL(10)#$>10(2457MHZ)</option>
+                                <option value="11" $%WIRE_CHANNEL(11)#$>11(2462MHZ)</option>
+                                <option value="12" $%WIRE_CHANNEL(12)#$>12(2467MHZ)</option>
+                                <option value="13" $%WIRE_CHANNEL(13)#$>13(2472MHZ)</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr id="mode">
+                    	<td width="20%"><span id="XSTR_LBL_HOTSPOT_MODE">Mode</span>:</td>
+                        <td width="80%">
+                        	<select id="WIRE_MODE" name="WIRE_MODE" class="select" style="width:180px" onChange="changeMode()">
+                            	<option value="0" $%WIRE_MODE(0)#$>Access Point</option>
+                                <option value="1" $%WIRE_MODE(1)#$>Client</option>
+                                <option value="2" $%WIRE_MODE(2)#$>Ad-Hoc</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr id="AccPointApply">
+                    	<td></td>
+                        <td><input type="hidden" name="ReturnPage" value="/wireless.htm" />
+                        <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="formPswdEncryption(forms[0]);save();" />
+                        <input type="hidden" name="CheckBoxManager" value="WIRE_HIDE_ESSID,WIRE_WIFI_ENABLE"/></td>
+                    </tr>
+                </table>
+            </form>
+            <form method="post" id="wifiForm">
+            	<table id="clientPort" style="margin-top:20px;" class="tb">
+                	<tr>
+                    	<td width="20%"><span>Wifi Name:</span></td>
+                    	<td width="80%">
+                        	<input type="text" id="inputName" name="inputName" style="display:none;width:176px;"/>
+                        	<select id="scanList" name="selectWifi" class="select" style="width:180px;"></select>
+                            <input type="button" id="clientApply" value="Scanning" lang="XSTR_LBL_SCANNING" class="btninput" onClick="showScanList()" />
+                            <input type="button" id="WifiInput" value="ManualInput" lang="" class="XSTR_LBL_MANUAL_INPUT" onClick="showWifiInputName()" />
+                        </td>
+                    </tr>
+                    <tr id="wifiPassword">
+                    	<td><span>Password:</span></td>
+                    	<td>
+                        	<input type="password" name="WifiPassword" style="width:176px;" />
+                        </td>
+                    </tr>
+                    <tr>
+                    	<td><input type="hidden" name="modeNow" id="modeNow"/></td>
+                        <td><input type="button" value="Apply" onClick="formPswdEncryption(forms[1]);submitWifiBox()"/></td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+        
+        <div id="AStitle" class="label_f"><span id="XSTR_LBL_WIRE_NET">Associated Stations</span></div>
+        <div id="ASinfo" class="OptDiv">
+        	<table class="tb">
+            	<tr>
+                	<th width="20%"><span>IP</span></th>
+                    <th width="20%"><span>MAC-Address</span></th>
+                    <th width="10%"><span>Signal</span></th>
+                    <th width="10%"><span>Noise</span></th>
+                    <th width="10%"><span>Inavtive</span></th>
+                    <th width="15%"><span>RX Rate</span></th>
+                    <th width="15%"><span>TX Rate</span></th>
+                </tr>   
+            </table>
+            <div id="wifiList"></div>
+        </div>
+        <div class="content_loading" id="content_loading" style="display:none;">
+            <p><img src="loading.gif"></p>
+        </div>
+    </div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+translate();
+function passdispaly(){
+	var encryptionSelect = document.getElementById("wire_encryption_select");
+	var encryptionPassword = document.getElementById("wire_encryption_password");
+	
+	if(encryptionSelect.value == "0"){
+		encryptionPassword.style.display = "none";
+	}else{
+		encryptionPassword.style.display = "";	
+	}
+}
+passdispaly();
+
+function changeMode(){
+	var mode          = document.getElementById("WIRE_MODE");
+	var trList        = document.getElementById("wireTb").getElementsByTagName("tr");
+	var AccPointApply = document.getElementById("AccPointApply");
+	var clientApply   = document.getElementById("clientApply");
+	var AStitle       = document.getElementById("AStitle");
+	var ASinfo        = document.getElementById("ASinfo");
+	var clientPort    = document.getElementById("clientPort");
+	
+	if(mode.value == "1"){
+		for(i=0; i<5; i++){
+			trList[i].style.display     = "none";
+			AccPointApply.style.display = "none";
+			AStitle.style.display       = "none";
+			ASinfo.style.display        = "none";
+			clientApply.style.display   = "";
+			clientPort.style.display    = "";	
+		}
+	}else{
+		for(i=0; i<5; i++){
+			trList[i].style.display     = "";
+			AccPointApply.style.display = "";
+			AStitle.style.display       = "";
+			ASinfo.style.display        = "";
+			clientApply.style.display   = "none";	
+			clientPort.style.display    = "none";
+		}	
+	}	
+}
+changeMode();
+
+var gAssociateArray = null;
+var gScanArray = null;
+
+var AssociateAJax = new xAjax("GET", "wifiAssociate.xml?now=" + new Date().getTime(), true, getAssociateXML);
+AssociateAJax.send(null);
+var AssociateXMLHttp = AssociateAJax.xmlHttp;
+
+var ScanAJax = new xAjax("GET", "wifiScan.xml?now=" + new Date().getTime(), true, getScanXML);
+var ScanXMLHttp = ScanAJax.xmlHttp;
+	
+function getAssociateXML() {
+	if (AssociateXMLHttp != null){
+		if (4 == AssociateXMLHttp.readyState) {
+			if (200 == AssociateXMLHttp.status) {
+				gAssociateArray = setXML2Array(loadXML(AssociateXMLHttp.responseText), "WifiAssociateList", new Array("ip", "mac", "signal", "noise", "inactive", "rxRate", "txRate"));
+				
+				document.getElementById("wifiList").innerHTML = "<table class='tb data_tb_even nineColTable width300'>"
+				+ getWifiList(gAssociateArray, 0, gAssociateArray.length)
+				+ "</table>";
+				
+			} else if (0 != AssociateXMLHttp.status && AssociateXMLHttp != null){
+				confirm(AssociateXMLHttp.readyState + "/" + AssociateXMLHttp.status + ": Fail to get Associate List, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function getScanXML() {
+	if (ScanXMLHttp != null){
+		if (4 == ScanXMLHttp.readyState) {
+			if (200 == ScanXMLHttp.status) {
+				gScanArray = setXML2Array(loadXML(ScanXMLHttp.responseText), "WifiScanList", new Array("mac", "mode", "channel", "quality", "ssid", "encryption"));
+				getScanList(gScanArray, gScanArray.length);
+			} else if (0 != ctcXMLHttp.status && ctcXMLHttp != null){
+				confirm(ScanXMLHttp.readyState + "/" + ScanXMLHttp.status + ": Fail to get Scan List, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+
+function getWifiList(contacts, start, end)
+{
+	var res ="";
+	var idx = 0;
+	
+	for(var i=start; i<end; i++)
+	{		
+		res += "<tr>" +
+				"<td width='20%'>" + contacts[i][0] + "</td>" +
+				"<td width='20%'>" + contacts[i][1] + "</td>" +
+				"<td width='10%'>" + contacts[i][2] + "</td>" +
+				"<td width='10%'>" + contacts[i][3] + "</td>" +
+				"<td width='10%'>" + contacts[i][4] + "</td>" +
+				"<td width='15%'>" + contacts[i][5] + "</td>" +
+				"<td width='15%'>" + contacts[i][6] + "</td>" +
+				"</tr>";
+	}
+	return res;
+}
+
+function showScanList(){
+	document.getElementById("content_loading").style.display = "";
+	document.getElementById("inputName").style.display = "none";
+	document.getElementById("scanList").style.display = "";
+	
+	setTimeout("hidImg()",500);
+}
+function hidImg(){
+	var contentLoading = document.getElementById("content_loading");
+	contentLoading.style.display = "none";	
+	ScanAJax.send(null);
+}
+
+function getScanList(list, end)
+{
+	var scanList = document.getElementById("scanList");
+	
+	for(i=0; i<end; i++){
+		var scanOption = new Option(list[i][4],i);
+		scanList.options.add(scanOption);
+	}
+}
+
+function showPasswordBox(obj){
+	var PasswordBox = document.getElementById("wifi_password");	
+	
+	var selectWifiName   = document.getElementsByName("ssid")[obj.name].innerHTML;
+	var selectMAC        = document.getElementsByName("mac")[obj.name].innerHTML;
+	var selectChannel    = document.getElementsByName("channel")[obj.name].innerHTML;
+	var selectMode       = document.getElementsByName("mode")[obj.name].innerHTML;
+	var selectEncryption = document.getElementsByName("encryption")[obj.name].innerHTML;
+	var selectQuality    = document.getElementsByName("quality")[obj.name].innerHTML;
+	
+	var wifiName       = document.getElementById("WifiName");
+	var MacName        = document.getElementById("MacName");
+	var ChannelName    = document.getElementById("ChannelName");
+	var ModeName       = document.getElementById("ModeName");
+	var EncryptionName = document.getElementById("EncryptionName");
+	var QualityName    = document.getElementById("QualityName");
+	
+	wifiName.value       = selectWifiName;
+	MacName.value        = selectMAC;
+	ChannelName.value    = selectChannel;
+	ModeName.value       = selectMode;
+	EncryptionName.value = selectEncryption;
+	QualityName.value    = selectQuality;
+	
+	PasswordBox.style.display = "";
+}
+function hidPasswordBox(){
+	var PasswordBox = document.getElementById("wifi_password");	
+	PasswordBox.style.display = "none";
+}
+
+function showWifiInputName(){
+	document.getElementById("inputName").style.display = "";
+	document.getElementById("scanList").style.display = "none";
+}
+function submitWifiBox(){
+	var modeNow = document.getElementById("modeNow");
+	var WIRE_MODE = document.getElementById("WIRE_MODE");
+	
+	modeNow.value = WIRE_MODE.value;
+	document.getElementById("wifiForm").submit();	
+}
+</script>
+</html>

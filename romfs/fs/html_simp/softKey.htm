@@ -1,0 +1,1225 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="codec.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<style>
+select#disable_soft_key option,select#enable_soft_key option{
+ border:1px dotted #eee;
+ 	color:#1F4251; 
+}
+textarea{
+	width:100%;
+	height:7rem;
+	font-size:1rem;
+}
+input[type="text"] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #fff;
+}
+input[disabled] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #F5F4EA;
+}
+select {
+	color: #1F4251;
+	text-align: left;
+	width: 100px;
+	border: 1px solid #7F9DB9;
+	background-color: #fff;
+}
+select[disabled] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #F5F4EA;
+}
+#colorBoard{position:absolute; padding:10px; width:256px; height:220px; background:#f3f3f3; border:#d9d9d9 1px solid;}
+#colorBank{ clear:both; border:#d9d9d9 1px solid; background:#FFF; width:252px; padding:0 0 2px 2px; overflow:hidden; margin:0 auto 0 auto;}
+#colorBank div{ overflow:hidden; height:12px; width:12px; margin:2px 2px 0 0; float:left; overflow:hidden; cursor:pointer;}
+#colorViews{width:80px; height:20px; float:left;border:#d9d9d9 1px solid; background:#000; display:block; margin: 0 10px 10px 0;}
+#colorInput{width:70px; height:18px; float:left; font-family:Verdana; font-size:13px; color:#333; display:block; border:none; background:#FFF;border:#d9d9d9 1px solid;margin: 0 10px 10px 0;}
+#colorClose{width:80px; color:#999999; height:22px; float:left;display:block; background:#f3f3f3;cursor:pointer;border:#d9d9d9 1px solid; border-top:#FFF 1px solid; border-left:#FFF 1px solid;}
+</style>
+
+<script language="javascript" type="text/javascript">
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+var memoryKeyValue= config["memoryKeyValue"];
+var isHeadset = "$%DSP_SupportedHeadset_R#$";
+
+function $(str) {
+	return window.document.getElementById(str);
+}
+
+function getStr() {
+	var str="";
+	for(i=0;i<arguments.length;i++){
+		str += arguments[i];
+	}
+	return str;
+}
+
+function checkValue() {
+	var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
+	for (var i=0; i<funKeyTypes.length; i++) {
+		if ((funKeyTypes[i].value == 1) && (memoryKeyValue == 0)) {
+			if ($("FUN_Key_Value_Value("+(i+1)+")").value.length == 0) {
+				alert("Value Cannot Be Empty!");
+				return false;
+			}
+		}
+	}
+}
+
+function tblDisplay(param, flag) {
+	var typeSelector= $(getStr("FUN_Key_Type_Selector(",param,")"));
+	var lineSelector= $(getStr("DSS_SoftKey_Line_Selector(",param,")"));
+	var lineDiv = $(getStr("FUN_Key_Line(",param,")"));
+	var keyValue= $(getStr("FUN_Key_Value_Value(",param,")"));
+	var MKDiv= $(getStr("FUN_Key_SubType_MKDiv(",param,")"));
+	var KEDiv= $(getStr("FUN_Key_SubType_KEDiv(",param,")"));
+	var LDDiv= $(getStr("FUN_Key_SubType_LDDiv(",param,")"));
+	var XMLDiv= $(getStr("FUN_Key_SubType_XMLDiv(",param,")"));
+	var BWDiv= $(getStr("FUN_Key_SubType_BWDiv(",param,")"));
+	var codecDiv= $(getStr("FUN_Key_SubType_codecDiv(",param,")"));
+	var ActionDiv= $(getStr("FUN_Key_SubType_ActionDiv(",param,")"));
+	var MKSelector= $(getStr("FUN_Key_SubType_MKSelector(",param,")"));
+	var KESelector= $(getStr("FUN_Key_SubType_KESelector(",param,")"));
+	var LDSelector= $(getStr("FUN_Key_SubType_LDSelector(",param,")"));
+	var XMLSelector= $(getStr("FUN_Key_SubType_XMLSelector(",param,")"));
+	var BWSelector= $(getStr("FUN_Key_SubType_BWSelector(",param,")"));
+	var codecSelector= $(getStr("FUN_Key_SubType_codecSelector(",param,")"));
+	var ActionURLSelector= $(getStr("FUN_Key_SubType_ActionURLSelector(",param,")"));
+	var mediaTd = $(getStr("mediaTd(",param,")"));
+	var mediaSelector= $(getStr("FUN_Key_MediaType_Selector(",param,")"));
+	var PUValue= $(getStr("FUN_Key_PICKUP_Value(",param,")"));
+	var titleValue= $(getStr("FUN_MemKey_Title_Value(",param,")"));
+
+	var typeValue= $(getStr("FUN_Key_Type_Hide(",param,")"));
+	var lineValue = $(getStr("FUN_Key_Line_Hide(",param,")"));
+	var MKValue= $(getStr("FUN_Key_SubType_MKHide(",param,")"));
+	var KEValue= $(getStr("FUN_Key_SubType_KEHide(",param,")"));
+	var LDValue= $(getStr("FUN_Key_SubType_LDHide(",param,")"));
+	var XMLValue= $(getStr("FUN_Key_SubType_XMLHide(",param,")"));
+	var BWValue= $(getStr("FUN_Key_SubType_BWHide(",param,")"));
+	var codecValue= $(getStr("FUN_Key_SubType_codecHide(",param,")"));
+	var ActionURLValue = $(getStr("FUN_Key_SubType_ActionURLHide(",param,")"));
+	var mediaValue= $(getStr("FUN_Key_MediaType_Hide(",param,")"));
+
+	var curType = typeValue.value;
+
+	MKDiv.style.display	= "none";
+	KEDiv.style.display	= "none";
+	LDDiv.style.display	= "none";
+	XMLDiv.style.display = "none";
+	BWDiv.style.display	= "none";
+	codecDiv.style.display = "none";
+	ActionDiv.style.display = "none";
+	MKSelector.disabled	= "disabled";
+	KESelector.disabled	= "disabled";
+	LDSelector.disabled	= "disabled";
+	XMLSelector.disabled	= "disabled";
+	BWSelector.disabled	= "disabled";
+	codecSelector.disabled = "disabled";
+	ActionURLSelector.disabled = "disabled";
+	lineSelector.disabled = "disabled";
+	keyValue.disabled = "disabled";
+	mediaSelector.disabled = "disabled";
+	PUValue.disabled = "disabled";
+	titleValue.disabled	= "";
+
+	if (curType == 0) {
+		KEDiv.style.display	= "";
+	} else if (curType == 1) {
+		MKDiv.style.display	= "";
+		MKSelector.disabled	= "";
+		lineSelector.disabled = "";
+		keyValue.disabled = "";
+		mediaSelector.style.display	= "";
+		mediaSelector.disabled = "";
+		titleValue.disabled	= "";
+		if (MKValue.value==90 || MKValue.value==23 || MKValue.value==91 || MKValue.value==92 || MKValue.value==93) {
+			PUValue.disabled = "";
+		}
+	} else if (curType == 2 || curType == 8) {
+		MKDiv.style.display	= "";
+		lineSelector.disabled = "";
+		titleValue.disabled	= "";
+	} else if (curType == 3) {
+		KESelector.disabled	= "";
+		KEDiv.style.display	= "";
+
+		if (KEValue.value==30 || KEValue.value==53 || KEValue.value==54) {
+			keyValue.disabled = "";
+			titleValue.disabled	= "";
+		}
+	} else if (curType==4 || curType==7 || curType==16 || curType==21)
+	{
+		KEDiv.style.display	= "";
+		keyValue.disabled = "";
+		titleValue.disabled = "";
+		if (curType == 7 || curType==16 || curType==21) {
+			keyValue.maxLength	= 191;
+		}
+	} else if (curType == 13) {
+		KEDiv.style.display	= "";
+	} else if (curType == 14) {
+		codecSelector.disabled	= "";
+		codecDiv.style.display	= "";
+		keyValue.disabled = "";
+		titleValue.disabled	= "";
+	} else if (curType == 20) {
+              ActionDiv.style.display    ="";
+              ActionURLValue.disabled   = "";
+              ActionURLSelector.disabled    = "";
+              keyValue.disabled = "";
+              titleValue.disabled	= "";
+		  }
+
+	if(curType != 3 ){
+
+		lineDiv.style.display = "";
+		LDDiv.style.display	= "none";
+		XMLDiv.style.display = "none";
+		BWDiv.style.display	= "none";
+	}
+
+	if(curType == 3 && (KESelector.value == 60 || KESelector.value == 61 || KESelector.value == 62)){
+		changeLine(param);
+	}
+
+	if(flag){
+		setSelector(typeSelector,typeValue);
+		setSelector(lineSelector,lineValue);
+		setSelector(MKSelector,MKValue);
+		setSelector(KESelector,KEValue);
+		setSelector(codecSelector,codecValue);
+		setSelector(ActionURLSelector,ActionURLValue);
+		setSelector(mediaSelector,mediaValue);
+		setSelector(LDSelector,LDValue);
+		setSelector(XMLSelector,XMLValue);
+		setSelector(BWSelector,BWValue);
+	}
+	if(isVideo==1){
+		mediaTd.style.display="";
+	}
+}
+
+function memoryKeyType(){
+	var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
+	var memoryKeySubtype = document.getElementsByClassName("dssMemoryKeySubtype");
+	var functionLine = document.getElementsByClassName("functionLine");
+
+	for (var i=0; i<funKeyTypes.length; i++) {
+		if (funKeyTypes[i].value == 1) {
+			var opts = functionLine[i].options;
+			if(memoryKeySubtype[i].value == 90 || memoryKeySubtype[i].value == 91 || memoryKeySubtype[i].value == 92 || memoryKeySubtype[i].value == 93
+				||  memoryKeySubtype[i].value == 23 || memoryKeySubtype[i].value == 24 || memoryKeySubtype[i].value == 25){
+				if(opts[0].value == -1){
+					functionLine[i].options.remove(0);
+				}
+			}else{
+				if(opts[0].value != -1){
+					var option = document.createElement("option");
+					option.text = "AUTO";
+					option.value = "-1";
+					functionLine[i].insertBefore(option,functionLine[i].options[0]);
+				}
+			}
+		}
+	}
+}
+
+function displayAuto(param) {
+	var obj = $("FUN_Key_SubType_MKSelector("+param+")");
+	var dst = $("DSS_SoftKey_Line_Selector("+param+")");
+	var value = obj.options[obj.selectedIndex].value;
+	var len = dst.length;
+	if (value=='22' || value=='23' || value=='27') {
+		for (index=0; index<len; index++) {
+			if(dst.options[index].value == '0'){
+				dst.remove(index);
+				setHideValue($("FUN_Key_Line_Hide("+param+")"),dst);
+			}
+		}
+	} else {
+		var isDisplay = false;
+		for (index=0; index<len; index++) {
+			if(dst.options[index].value == '0') {
+				isDisplay = true;
+				break;
+			}
+		}
+	}
+}
+
+function setSelector(selObj,hideObj) {
+	var strVal = hideObj.value;
+	for(i=0;i<selObj.length;i++){
+		if(strVal == selObj[i].value){
+			selObj[i].selected =true;
+			break;
+		}
+	}
+}
+
+function setHideValue(hideObj,selObj) {
+	hideObj.value=selObj.options[selObj.selectedIndex].value;
+}
+</script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul>
+                <li><a href="funKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+                <li><a href="externConsolekeyset.htm" onClick="changeICON()"><span id="XSTR_LBL_EXT_KEY">EXT Key</span></a></li>
+                <li><a href="softKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_SOFTKEY">Softkey</span></a></li>
+                <li><a href="globalKey.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+    </div>
+	<div class="navbar">
+		<form  method="post" name="softKeySettingForm" id="softKeySettingForm">
+		<input type="hidden" id="KEY_SoftkeySelected_R" name="KEY_SoftkeySelected_R" value="$%KEY_SoftkeySelected_R#$" />
+		<input type="hidden" id="KEY_Softkey_RW0" 		name="KEY_Softkey_RW(0)" 	 value="$%KEY_Softkey_RW(0)#$" />
+		<input type="hidden" id="KEY_Softkey_RW1" 		name="KEY_Softkey_RW(1)" 	 value="$%KEY_Softkey_RW(1)#$" />
+		<input type="hidden" id="KEY_Softkey_RW2"		name="KEY_Softkey_RW(2)"	 value="$%KEY_Softkey_RW(2)#$" />
+		<input type="hidden" id="KEY_Softkey_RW3" 		name="KEY_Softkey_RW(3)"	 value="$%KEY_Softkey_RW(3)#$" />
+		<input type="hidden" id="KEY_Softkey_RW4" 		name="KEY_Softkey_RW(4)"	 value="$%KEY_Softkey_RW(4)#$" />
+		<input type="hidden" id="KEY_Softkey_RW5" 		name="KEY_Softkey_RW(5)"	 value="$%KEY_Softkey_RW(5)#$" />
+		<input type="hidden" id="KEY_Softkey_RW6" 		name="KEY_Softkey_RW(6)"	 value="$%KEY_Softkey_RW(6)#$" />
+		<input type="hidden" id="KEY_Softkey_RW7" 		name="KEY_Softkey_RW(7)"	 value="$%KEY_Softkey_RW(7)#$" />
+		<input type="hidden" id="KEY_Softkey_RW8" 		name="KEY_Softkey_RW(8)"	 value="$%KEY_Softkey_RW(8)#$" />
+		<input type="hidden" id="KEY_Softkey_RW9" 		name="KEY_Softkey_RW(9)" 	 value="$%KEY_Softkey_RW(9)#$" />
+		<input type="hidden" id="KEY_Softkey_RW10" 		name="KEY_Softkey_RW(10)"	 value="$%KEY_Softkey_RW(10)#$" />
+		<input type="hidden" id="KEY_Softkey_RW11" 		name="KEY_Softkey_RW(11)"	 value="$%KEY_Softkey_RW(11)#$" />
+        <input type="hidden" id="KEY_Softkey_RW12" 		name="KEY_Softkey_RW(12)"	 value="$%KEY_Softkey_RW(12)#$" />
+		  
+		<div class="label_f"><span id="XSTR_LBL_SOFTKEY_SETTINGS">SoftKey Settings</span><img src="help.png" id="fv.sysConf.functionKey.softkey" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="35%"><span id="XSTR_LBL_SOFTKEY_MODE">Softkey Mode</span>:</td>
+					<td width="65%">
+						<select name="KEY_SoftkeyMode_RW" class="text">
+							<option id="XSTR_LBL_GEN_DISABLED" value="0" $%KEY_SoftkeyMode_RW(0)#$>Disabled</option>
+							<option id="XSTR_OPT_MORE" value="1" $%KEY_SoftkeyMode_RW(1)#$>More</option>
+							<!--option id="XSTR_OPT_ARROW" value="2" $%KEY_SoftkeyMode_RW(2)#$>Arrow</option-->
+						</select>
+						<img src="help.png" id="fv.sysConf.phone.softkey.SoftkeyMode" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td width="35%"><span id="XSTR_LBL_SOFTKEY_EXIT_STYLE">Softkey Exit Style</span>:</td>
+					<td width="65%">
+							<select name="KEY_SoftkeyExitStyle" class="text">
+								<option id="XSTR_OPT_EXIT_STYLE_RIGHT" value="1" $%KEY_SoftkeyExitStyle(1)#$>Exit Key On Right</option>
+								<option id="XSTR_OPT_EXIT_STYLE_LEFT" value="2" $%KEY_SoftkeyExitStyle(2)#$>Exit Key On Left</option>
+							</select>
+						<img src="help.png" id="fv.sysConf.phone.softkey.SoftKeyExitStyle" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_SCREEN">Screen</span>:</td>
+					<td>
+						<select name="selectCustomSoftKey" id="selectCustomSoftKey" onchange="save_key_soft(enable_soft_key);change_key_soft(selectCustomSoftKey,disable_soft_key,enable_soft_key);" class="text" optionrm="true">
+							<option id="XSTR_OPT_CALLDIALER" value="dialerCall">Call Dialer</option>
+							<option id="XSTR_OPT_CONF" value="conference">Conference</option>
+							<option id="XSTR_OPT_DESKTOP" value="desktop">Desktop</option>
+							<option id="XSTR_OPT_DIV_DIALER" value="dialerCfwd">Divert Dialer</option>
+							<option id="XSTR_OPT_ENDING" value="ending">Ending</option>
+							<option id="XSTR_OPT_PRE_DIAL" value="dialerPre">Predictive Dialer</option>
+							<option id="XSTR_OPT_RINGING" value="ringing">Ringing</option>
+							<option id="XSTR_OPT_TALKING" value="talking">Talking</option>
+							<!--<option id="XSTR_OPT_XFER_ALERT" value="alerting">Transfer Alerting</option>-->
+							<option id="XSTR_OPT_XFER_DIALER" value="dialerXfer">Transfer Dialer</option>
+							<option id="XSTR_LBL_GEN_TRYING"   value="trying">Trying</option>
+							<option id="XSTR_OPT_WAITING"   value="waiting">Waiting</option>
+                            <option id="XSTR_OPT_CONF_DIAL"   value="dialerConf">Conference Dialer</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.phone.softkey.Screen" class="help-img" alt="help" />
+					</td>
+				</tr>
+			</table>
+			<table class="tb fourColTable">
+				<tr class="height8rem">
+					<td width="35%" style="text-align:center;background-color:#E1E1E1" class="bgWhite"><span id="XSTR_LB_UNSEL_SKEY">Unselected Softkeys</span></td>
+					<td width="15%"></td>
+					<td width="35%" style="text-align:center;background-color:#E1E1E1" class="bgWhite"><span id="XSTR_LB_SEL_SKEY">Selected Softkeys</span></td>
+					<td width="15%"></td>
+				</tr>
+                <tr class="display_none height8rem">
+                	<td><textarea id="unselectList" name="keepList" readonly="readonly"/></textarea></td>
+                    <td></td>
+                    <td><textarea id="selectList" readonly="readonly"/></textarea></td>
+                    <td></td>
+                </tr>
+				<tr class="height10rem">
+					<td><select id ="disable_soft_key" name="disable_soft_key" multiple="multiple" size="15" style=" width:100%; height:200px;" onchange="changeTextValue('unselectList','disable_soft_key','selectList','enable_soft_key')"></select></td>
+					<td>
+						<table border="0" class="center">
+							<tr>
+								<td><input style="width:50px" type="button" value="→" onclick="move_list_item_l(disable_soft_key,enable_soft_key,'unselectList','disable_soft_key','selectList','enable_soft_key')" class="width5rem" /></td>
+							</tr>
+							<tr>
+								<td><input style="width:50px" type="button" value="←" onclick="move_list_item_r(enable_soft_key,disable_soft_key,'unselectList','disable_soft_key','selectList','enable_soft_key')" class="width5rem" /></td>
+							</tr>
+						</table>
+					</td>
+					<td><select id="enable_soft_key" name="enable_soft_key" multiple="multiple" size="15" style="width:100%;height:200px;" onchange="changeTextValue('unselectList','disable_soft_key','selectList','enable_soft_key')"></select></td>
+					<td>
+						<table border="0" class="center">
+							<tr>
+								<td><input style="width:50px" type="button" value="↑" onclick="raise_list_item(enable_soft_key, -1)" class="width5rem" /></td>
+							</tr>
+							<tr>
+								<td><input style="width:50px" type="button" value="↓" onclick="raise_list_item(enable_soft_key, 1)" class="width5rem" /></td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/softKey.htm"></td>
+					<td><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick="save_key_soft(enable_soft_key)" /></td>
+					<td></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+
+		<div class="label_f"><span id="">Soft DSS Key Settings</span></div>
+		<div class="OptDiv">
+			<form method="post" id="DSSKeyForm" onsubmit="return checkValue();">
+				<div class="table-container">
+					<table class="data_tb width300 eightColTable">
+						<tr>
+							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_KEY">Key</span></th>
+							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_TYPE">Type</span></th>
+							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME">Name</span></th>
+							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_VALUE">Value</span></th>
+							<th width="15%" style="text-align:center"><span id="XSTR_LBL_SUBTYPE">Subtype</span></th>
+							<th width="10%" style="text-align:center"><span id="XSTR_LBL_LINE">Line</span></th>
+							<th width="5%"  id="mediaLabel" style="text-align:center; display:none;"><span id="XSTR_LBL_MEDIA">Media</span></th>
+							<th width="10%" style="text-align:center"><span id="XSTR_LBL_PC_NUM">PickUp Number</span></th>
+						</tr>
+						<!$%DssSoftKeyIndexInit_R#$>
+						<!$%REPEAT(BEGIN,1,DssSoftKeyLen_R)#$>
+						<tr>
+							<td style="text-align:left;"><span id="XSTR_LBL_DSS Key">DSS Key $%DSS_SoftKeyIndex_R#$</span></td>
+							<td style="text-align:center"><input type="hidden" NAME="DSS_SoftKey_Type_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Type_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_Type_RW#$" >
+								<select class="DSS_SoftKey_Type_RW width10rem funkey-type" id="FUN_Key_Type_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Type_Hide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$, false);memoryKeyType();changeLength(this);" optionrm="true">
+									<option id="XSTR_LBL_GEN_NONE" value="0">None</option>
+									<option id="XSTR_LBL_MEMORYKEY" value="1">Memory Key</option>
+									<option id="XSTR_LBL_LINE" value="2">Line</option>
+									<option id="XSTR_LBL_KEYEVENT" value="3">Key Event</option>
+									<option value="4">DTMF</option>
+									<option id="XSTR_LBL_URL" value="7">URL</option>
+									<option id="XSTR_LBL_SHARELINE" value="8">Share Line</option>
+									<option id="XSTR_LBL_BLFLIST" value="13">BLF List Key</option>
+									<option id="XSTR_LBL_MCAST" value="14">Multicast</option>
+									<option id="XSTR_LBL_APPLICATION" value="16">Application</option>
+									<option id="XSTR_LBL_ACTION_URL" value="20">Action URL</option>
+                                    <option id="XSTR_LBL_XML_BROWSER" value="21">XML Browser</option>
+								</select></td>
+							<td style="text-align:center"><input type="text" name="DSS_MemKey_Title_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_MemKey_Title_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="63" value="$%DSS_MemKey_Title_RW#$"/></td>
+							<td style="text-align:center"><input type="text" name="DSS_SoftKey_Value_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value_RW#$" onKeyDown="if(window.event.keyCode == 13)return false"	></td>
+							<td style="text-align:center"><div id="FUN_Key_SubType_MKDiv($%DSS_SoftKeyIndex_R#$)">
+								<input type="hidden" NAME="DSS_SoftKey_MemorySubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_MKHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_MemorySubType_RW#$">
+								<select id="FUN_Key_SubType_MKSelector($%DSS_SoftKeyIndex_R#$)" name="dssMemoryKeySubtype($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_MKHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$,false);displayAuto('$%DSS_SoftKeyIndex_R#$');memoryKeyType();" class="dssMemoryKeySubtype width10rem BLF_KEY">
+									<option id="XSTR_LBL_GEN_NONE" value="21">None</option>
+									<option value="90">BLF/NEW CALL</option>
+									<option value="91">BLF/BXFER</option>
+									<option value="92">BLF/AXFER</option>
+									<option value="93">BLF/CONF</option>
+									<option value="23">Presence</option>
+									<option value="24">MWI</option>
+									<option id="XSTR_LBL_SDIAL"    value="25" >Speed Dial</option>
+									<option id="XSTR_LBL_INTERCOM" value="26">Intercom</option>
+									<option id="XSTR_LBL_CALLPARK" value="27">Call Park</option>
+									<option id="XSTR_HLP_CFWD" value="28">Call Forward</option>
+								</select>
+							</div>
+								<div id="FUN_Key_SubType_KEDiv($%DSS_SoftKeyIndex_R#$)">
+									<input type="hidden" NAME="DSS_SoftKey_KeyeventSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_KEHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_KeyeventSubType_RW#$" >
+									<select id="FUN_Key_SubType_KESelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_KEHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$, false); changeLine('$%DSS_SoftKeyIndex_R#$'); " class="width10rem" optionrm="true">
+										<option id="XSTR_LBL_GEN_NONE" value="20">None</option>
+										<option value="0">MWI</option>
+										<option id="XSTR_HLP_DND" value="1">DND</option>
+										<option id="XSTR_HLP_CALL_HOLD" value="2"$>Hold</option>
+										<option id="XSTR_HLP_CALL_TRANS" value="3">Transfer</option>
+										<option id="XSTR_LBL_PB" value="5">Phonebook</option>
+										<option id="XSTR_HLP_KEY_REDIAL" value="6">Redial</option>
+										<option id="XSTR_KEY_OPT_PICKUP" value="7">PickUp</option>
+										<option id="XSTR_KEY_OPT_JOIN" value="8">Join</option>
+										<option id="XSTR_KEY_AUTO_REDIAL_ON" value='9'>Auto Redial On</option>
+										<option id="XSTR_KEY_AUTO_REDIAL_OFF" value='10'>Auto Redial Off</option>
+										<option id="XSTR_HLP_CFWD" value="11">Call Forward</option>
+										<option id="XSTR_KEY_OPT_CALLHISTORY" value="12">Call Log</option>
+										<option id="XSTR_KEY_OPT_FLASH" value="13">Flash</option>
+										<option id="XSTR_KEY_OPT_MEMO" value="14">Memo</option>
+										<option id="XSTR_KEY_OPT_HEADSET" value="15">Headset</option>
+										<option id="XSTR_KEY_OPT_RELEASE" value="16">Release</option>
+										<option id="XSTR_LBL_PROF_LOCK_PHONE" value="17">Lock</option>
+										<option id="XSTR_KEY_OPT_SMS" value="18">SMS</option>
+										<option id="XSTR_OPT_CBACK" value="19">Call Back</option>
+										<option id="XSTR_KEY_OPT_SDTMF" value="21">Hide DTMF</option>
+										<option id="XSTR_KEY_POWER_LIGHT" value='22'>Power Light</option>
+										<option id="XSTR_LBL_INTERCOM" value='23'>Intercom</option>
+										<option id="XSTR_LBL_GROUP_LISTENING" value='24'>Group Listening</option>
+										<option id="XSTR_KEY_OPT_PREFIX" value="30">Prefix</option>
+										<option id="" value='50'>Hot Desking</option>
+										<option id="XSTR_KEY_OPT_AGENT" value='51'>Agent</option>
+										<option id="XSTR_LBL_END" value='52'>End</option>
+										<option id="XSTR_LBL_DISPOSITION" value='53'>Disposition</option>
+										<option id="" value='54'>Escalate</option>
+										<option id="XSTR_LBL_TRACE" value='55'>Trace</option>
+										<option id="XSTR_LBL_HANDFREE" value='56'>Handfree</option>
+										<option id="XSTR_LBL_AA" value='57'>Answer Key</option>
+										<option id="" value='58'>Private Hold</option>
+										<option id="" value='59'>Local Contacts</option>
+										<option id="XSTR_LBL_LDAP" value="60">LDAP</option>
+										<option id="XSTR_LBL_XML_CONTACT" value="61">XML Group</option>
+										<option id="XSTR_LBL_BWCONTACT" value="62">Broadsoft Group</option>
+                                        <option id="XSTR_OPT_RECORD" value="63">Record</option>
+                                        <option id="XSTR_OPT_AUTOHEADSET" value="64">Auto Headset</option>
+									</select>
+								</div>
+								<div id="FUN_Key_SubType_codecDiv($%DSS_SoftKeyIndex_R#$)">
+									<input type="hidden" NAME="DSS_SoftKey_CodecSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_codecHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_CodecSubType_RW#$" >
+									<select id="FUN_Key_SubType_codecSelector($%DSS_SoftKeyIndex_R#$)" name="multicastSelect" style="text-align:left" onchange="setHideValue($('FUN_Key_SubType_codecHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$, false);"  class="width10rem">
+										<!$%FUN_Key_SubType_Init#$>
+										<!$%REPEAT(BEGIN, 1, FUN_Key_SubTypeLen_R)#$>
+										<option value="$%FUN_Key_SubTypeProtocol_R#$">$%FUN_Key_SubTypeProtocol_R#$</option>
+										<!$%FUN_Key_SubTypeIndexPlusPlus#$>
+										<!$%REPEAT(END)#$>
+									</select>
+								</div>
+								<div id="FUN_Key_SubType_ActionDiv($%DSS_SoftKeyIndex_R#$)">
+                  					<input type="hidden" NAME="DSS_FUN_Key_ActionURLSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_ActionURLHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_FUN_Key_ActionURLSubType_RW#$" >
+                  					<select id="FUN_Key_SubType_ActionURLSelector($%DSS_SoftKeyIndex_R#$)"onchange="setHideValue($('FUN_Key_SubType_ActionURLHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay('$%DSS_SoftKeyIndex_R#$',false); " class="width10rem" >
+                  						<option id="XSTR_KEY_OPT_HTTPGET" value="0">HTTP(s) Get</option>
+                    					<option id="XSTR_KEY_OPT_HTTPPOST" value="1">HTTP(s) Post</option>  
+                  					</select>
+                				</div>
+							</td>
+							<td style="text-align:center"><input type="hidden" name="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%FUN_Key_Line_RW#$" >
+								<div id="FUN_Key_Line($%DSS_SoftKeyIndex_R#$)">
+									<select id="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)"  NAME="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem functionLine">
+										<!$%DSS_SoftLineEntryInit#$>
+										<!$%REPEAT(BEGIN, 1, FunKeyLineEntryLen_R)#$>
+										<option value="$%DSS_SoftKey_Line_Selector#$" $%DSS_SoftKeyLine_Select_R#$>$%DSS_SoftKeyLineProtocol_R#$</option>
+										<!$%DSS_SoftLineIndexPlusPlus#$>
+										<!$%REPEAT(END)#$>
+									</select>
+								</div>
+								<div id="FUN_Key_SubType_LDDiv($%DSS_SoftKeyIndex_R#$)">
+									<input type="hidden" NAME="DSS_SoftKey_LdapSubType_RW($%DSS_SoftKeyIndex_R#$)"  id="FUN_Key_SubType_LDHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_LdapSubType_RW#$" >
+									<select id="FUN_Key_SubType_LDSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_LDHide($%DSS_SoftKeyIndex_R#$)'),this)"  class="width10rem">
+										<!$%FUN_Key_LDAP_EntryInit#$>
+										<!$%REPEAT(BEGIN, 1, FUN_LDAP_EntryLen_R)#$ >
+										<option value="$%FUN_Key_LDAP_Tab_R#$">$%FUN_Key_LdapProtocol_RW#$</option>
+										<!$%FUN_Key_LDAP_IndexPlusPlus#$>
+										<!$%REPEAT(END)#$ >
+									</select>
+								</div>
+								<div id="FUN_Key_SubType_XMLDiv($%DSS_SoftKeyIndex_R#$)">
+									<input type="hidden" NAME="DSS_SoftKey_XmlSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_XMLHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_XmlSubType_RW#$" >
+									<select id="FUN_Key_SubType_XMLSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_XMLHide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem">
+										<!$%FUN_Key_XML_EntryInit#$>
+										<!$%REPEAT(BEGIN, 1, XML_EntryLen_R)#$ >
+										<option value="$%FUN_Key_XML_Tab_R#$">$%FUN_Key_XmlProtocol_RW#$</option>
+										<!$%FUN_Key_XML_IndexPlusPlus#$>
+										<!$%REPEAT(END)#$ >
+									</select>
+								</div>
+								<div id="FUN_Key_SubType_BWDiv($%DSS_SoftKeyIndex_R#$)">
+									<input type="hidden" NAME="DSS_SoftKey_BWSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_BWHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_BWSubType_RW#$" >
+									<select id="FUN_Key_SubType_BWSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_BWHide($%DSS_SoftKeyIndex_R#$)'),this)"  class="width10rem">
+										<!$%FUN_Key_BW_EntryInit#$>
+										<!$%REPEAT(BEGIN, 1, BW_EntryLen_R)#$ >
+										<option value="$%FUN_Key_BW_Tab_R#$">$%FUN_Key_BwProtocol_RW#$</option>
+										<!$%FUN_Key_BW_IndexPlusPlus#$>
+										<!$%REPEAT(END)#$ >
+									</select>
+								</div>
+							</td>
+							<td id="mediaTd($%DSS_SoftKeyIndex_R#$)" style="text-align:center;display:none"><input type="hidden" NAME="DSS_SoftKey_MediaType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_MediaType_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_MediaType_RW#$" >
+								<select id="FUN_Key_MediaType_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_MediaType_Hide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem">
+									<option value="0" id="XSTR_LBL_GEN_DEFAULT">DEFAULT</option>
+									<option value="1" id="XSTR_WEB_TITLE_AUDIO">AUDIO</option>
+									<option value="2" id="XSTR_WEB_TITLE_VIDEO">VIDEO</option>
+								</select></td>
+							<td style="text-align:center"><input type="text" name="DSS_SoftKey_PICKUP_RW($%DSS_SoftKeyIndex_R#$)" class="normalText" style="width:120px" id="FUN_Key_PICKUP_Value($%DSS_SoftKeyIndex_R#$)" maxlength="31" value="$%DSS_SoftKey_PICKUP_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
+						</tr>
+						<script language="javascript" type="text/javascript">
+                            tblDisplay("$%DSS_SoftKeyIndex_R#$", true);
+						</script>
+						<!$%DSS_SoftKeyIndexPlusPlus#$>
+						<!$%REPEAT(END)#$>
+					</table>
+				</div>
+				<br/>
+				<input type="hidden" name="ReturnPage" value="/funKey.htm" />
+				<input type="submit" id="formApply" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply"  onclick="return checkValue()" class="btninput"/>
+			</form>
+		</div>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.softkey">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="JavaScript" type="text/javascript">
+    getHelpTxt();
+	var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+    getConfig();
+	translate();
+
+
+var desktop_show	   = getTranslateContent("XSTR_OPT_PRE_ACC", "Pre Account") + ";" +
+						 getTranslateContent("XSTR_OPT_NEXT_ACC", "Next Account") + ";" + getTranslateContent("XSTR_OPT_BLACK", "Blacklist(Black)") + ";" +
+						 getTranslateContent("XSTR_OPT_CALL_BACK", "Call Back(CBack)") + ";" + getTranslateContent("XSTR_OPT_CFWD", "Call Forward") + ";" + 
+						 getTranslateContent("XSTR_OPT_DND", "DND") + ";" + 
+						 getTranslateContent("XSTR_OPT_IN", "In") + ";" + getTranslateContent("XSTR_OPT_LOCK", "Lock") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_MEMO", "Memo") + ";" + getTranslateContent("XSTR_OPT_MENU", "Menu") + ";" + 
+						 getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";" +  getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI") + ";" + 
+						 getTranslateContent("XSTR_OPT_NOTE", "Notepad") + ";" + getTranslateContent("XSTR_OPT_OUT", "Out") + ";" + 
+						 getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";" + getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot") + ";" + 
+						 getTranslateContent("XSTR_OPT_REDIAL", "Redial") + ";" + getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_SMS", "SMS") + ";" + getTranslateContent("XSTR_OPT_SPEED_DIAL", "Speed Dial(SDial)") + ";" + 
+						 getTranslateContent("XSTR_OPT_STATUS", "Status") + ";" + getTranslateContent("XSTR_OPT_VM", "VMail") + ";" + 
+						 getTranslateContent("XSTR_OPT_GPICKUP", "Group Pickup") + ";" + getTranslateContent("XSTR_OPT_MOBILE", "Mobile") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" + getTranslateContent("XSTR_WZD_NET", "Network") + ";";
+						 
+var talking_show 	   = getTranslateContent("XSTR_OPT_CONF", "Conference(Conf)") + ";" +
+						 getTranslateContent("XSTR_OPT_END", "End") + ";" + getTranslateContent("XSTR_OPT_HOLD", "Hold") + ";" +
+						 getTranslateContent("XSTR_LBL_MUTE", "Mute") + ";" + getTranslateContent("XSTR_OPT_NEWCALL", "New Call(New)") + ";" +
+						 getTranslateContent("XSTR_OPT_NOTE", "Notepad") + ";" + getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" +
+						 getTranslateContent("XSTR_OPT_XFER", "Transfer(XFER)") + ";" + getTranslateContent("XSTR_OPT_OPEN", "Open") + ";" +
+						 getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";" + getTranslateContent("XSTR_OPT_RECORD","Record") + ";" + 
+						 getTranslateContent("XSTR_KEY_LISTEN", "Listen") + ";";
+                         //getTranslateContent("XSTR_OPT_NEXTCALL", "Next Call(Next)") + ";" + getTranslateContent("XSTR_OPT_PREV_CALL", "Prev. Call(Prev.)") + ";" + 
+                         //getTranslateContent("XSTR_OPT_PRIVATE_HOLD", "Private Hold(PriHold)") + ";" + getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";
+						 
+var ringing_show 	   = getTranslateContent("XSTR_LBL_GEN_ANSWER", "Answer") + ";" +
+						 getTranslateContent("XSTR_OPT_FWD", "Forward") + ";" + getTranslateContent("XSTR_LBL_MUTE", "Mute") + ";" +
+						 getTranslateContent("XSTR_OPT_REJECT", "Reject") + ";" + getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" +
+						 getTranslateContent("XSTR_WEB_TITLE_AUDIO","Audio") + ";";
+						 //getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";
+						 
+var trying_show 	   = getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" + 
+                         getTranslateContent("XSTR_OPT_XFER", "Transfer(XFER)") + ";" + getTranslateContent("XSTR_LBL_GEN_CANCEL","Cancel") + ";";
+                         //getTranslateContent("XSTR_OPT_END", "End") + ";" + getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" ;
+						 
+var alerting_show 	   = getTranslateContent("XSTR_OPT_XFER", "Transfer(XFER)") + ";" +
+	                     getTranslateContent("XSTR_LBL_GEN_CANCEL","Cancel") + ";";
+	                     //getTranslateContent("XSTR_OPT_END", "End") + ";" + getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" + 
+						 //getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" + getTranslateContent("XSTR_OPT_OPEN", "Open") + ";";
+						 
+var conference_show    = getTranslateContent("XSTR_OPT_END", "End") + ";" +
+						 getTranslateContent("XSTR_OPT_HOLD", "Hold") + ";" + getTranslateContent("XSTR_LBL_MUTE", "Mute") + ";" +
+						 getTranslateContent("XSTR_OPT_NOTE", "Notepad") + ";" + getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" +
+						 getTranslateContent("XSTR_BTN_SPLIT", "Split") + ";";
+						 //getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" ;
+					 
+var waiting_show       = getTranslateContent("XSTR_LBL_GEN_ANSWER", "Answer") + ";" +
+						 getTranslateContent("XSTR_OPT_CONF", "Conference(Conf)") + ";" + getTranslateContent("XSTR_OPT_FWD", "Forward") + ";" + 
+						 getTranslateContent("XSTR_OPT_END", "End") + ";" + getTranslateContent("XSTR_OPT_HOLD", "Hold") + ";" + 
+						 getTranslateContent("XSTR_LBL_MUTE", "Mute") + ";" + getTranslateContent("XSTR_OPT_NEWCALL", "New Call(New)") + ";" +						 
+						 getTranslateContent("XSTR_OPT_NEXTCALL", "Next Call(Next)") + ";" + getTranslateContent("XSTR_OPT_NOTE", "Notepad") + ";" +
+						 getTranslateContent("XSTR_OPT_PREV_CALL", "Prev. Call(Prev.)") + ";" + getTranslateContent("XSTR_OPT_REJECT", "Reject") + ";" +
+						 getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" + getTranslateContent("XSTR_OPT_XFER", "Transfer(XFER)") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";"  + getTranslateContent("XSTR_KEY_LISTEN", "Listen") + ";";
+						 
+var ending_show        = getTranslateContent("XSTR_OPT_END", "End") + ";" +
+						 getTranslateContent("XSTR_OPT_REDIAL", "Redial") + ";";
+                         //getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";" + getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" ;
+
+var dialer_pre_show    = getTranslateContent("XSTR_OPT_CBACK", "Call Back(CBack)") + ";" +
+						 getTranslateContent("XSTR_OPT_DIAL", "Dial") + ";" + 
+						 getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";" + getTranslateContent("XSTR_OPT_REDIAL", "Redial") + ";" + 
+						 getTranslateContent("XSTR_WEB_TITLE_AUDIO","Audio") + ";" + getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI") + ";" + 
+						 getTranslateContent("XSTR_OPT_CFWD", "Call Forward") + ";" + getTranslateContent("XSTR_KEY_OPT_PICKUP", "Pickup") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_JOIN", "Join") + ";";
+						 /*getTranslateContent("XSTR_OPT_CLEAR", "Clear") + ";" + getTranslateContent("XSTR_LBL_GEN_DEL", "Delete") + ";" +
+						 getTranslateContent("XSTR_OPT_EXIT", "Exit") + ";" + getTranslateContent("XSTR_OPT_IN", "In") + ";" +	
+						 getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";" + getTranslateContent("XSTR_OPT_NEWLINE", "Next Line(Next)") + ";" +
+						 getTranslateContent("XSTR_OPT_OUT", "Out") + ";" + getTranslateContent("XSTR_OPT_PAUSE", "Pause") + ";" +
+						 getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line(Prev.)") + ";" + getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";" +
+						 getTranslateContent("XSTR_OPT_2AB", "2aB(Input Mode)") + ";" + getTranslateContent("XSTR_OPT_SAVE", "Save") + ";" +
+						 getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";*/
+						 
+var dialer_call_show   = getTranslateContent("XSTR_OPT_CBACK", "Call Back(CBack)") + ";" +
+						 getTranslateContent("XSTR_OPT_DIAL", "Dial") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_JOIN", "Join") + ";" + getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI") + ";" + 
+						 getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";" + getTranslateContent("XSTR_KEY_OPT_PICKUP", "Pickup") + ";" + 
+						 getTranslateContent("XSTR_OPT_REDIAL", "Redial") + ";" + getTranslateContent("XSTR_WEB_TITLE_AUDIO","Audio") + ";" + 
+						 getTranslateContent("XSTR_OPT_CFWD", "Call Forward") + ";";
+						 /*getTranslateContent("XSTR_OPT_CLEAR", "Clear") + ";" + getTranslateContent("XSTR_LBL_GEN_DEL", "Delete") + ";" +
+                         getTranslateContent("XSTR_OPT_EXIT", "Exit") + ";" + getTranslateContent("XSTR_OPT_IN", "In") + ";" +	
+                         getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";" + getTranslateContent("XSTR_OPT_NEWLINE", "Next Line(Next)") + ";" +
+						 getTranslateContent("XSTR_OPT_OUT", "Out") + ";" + getTranslateContent("XSTR_OPT_PAUSE", "Pause") + ";" +
+						 getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line(Prev.)") + ";" + getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";" + 
+						 getTranslateContent("XSTR_OPT_2AB", "2aB(Input Mode)") + ";" + getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";*/
+						 
+var dialer_xfer_show   = getTranslateContent("XSTR_OPT_DIAL", "Dial") + ";" +
+						 getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";" + 
+						 getTranslateContent("XSTR_OPT_XFER", "Transfer(XFER)") + ";" + getTranslateContent("XSTR_WEB_TITLE_AUDIO","Audio") + ";" +
+						 getTranslateContent("XSTR_LBL_GEN_CANCEL","Cancel") + ";";
+						 /*getTranslateContent("XSTR_OPT_CLEAR", "Clear") + ";" + getTranslateContent("XSTR_LBL_GEN_DEL", "Delete") + ";" + 
+						 getTranslateContent("XSTR_OPT_EXIT", "Exit") + ";" + getTranslateContent("XSTR_OPT_IN", "In") + ";" +	
+						 getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";" + getTranslateContent("XSTR_OPT_OUT", "Out") + ";" + 
+						 getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";" + getTranslateContent("XSTR_OPT_2AB", "2aB(Input Mode)") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";*/						 
+						 
+var dialer_cfwd_show   = getTranslateContent("XSTR_OPT_FWD", "Forward") + ";" + getTranslateContent("XSTR_OPT_DIR", "Local Contacts") + ";";
+	                     /*getTranslateContent("XSTR_OPT_CLEAR", "Clear") + ";" + getTranslateContent("XSTR_LBL_GEN_DEL", "Delete") + ";" + 
+						 getTranslateContent("XSTR_OPT_EXIT", "Exit") + ";" + getTranslateContent("XSTR_OPT_IN", "In") + ";" +	
+						 getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";" + getTranslateContent("XSTR_OPT_OUT", "Out") + ";" + 
+						 getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";" + getTranslateContent("XSTR_OPT_2AB", "2aB(Input Mode)") + ";" + 
+						 getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";" ;*/
+						 
+var dialer_conf_show  =  getTranslateContent("XSTR_OPT_DIAL","Dial") + ";" + getTranslateContent("XSTR_OPT_DIR","Local Contacts") + ";" +                  
+						 getTranslateContent("XSTR_OPT_REDIAL","Redial") + ";" + 
+						 getTranslateContent("XSTR_LBL_GEN_CANCEL","Cancel") + ";" + getTranslateContent("XSTR_WEB_TITLE_AUDIO","Audio") + ";";
+
+						 
+/*
+var desktop_values     = "none;paccout;naccout;blist;lor;cfwd;dnd;history;in;lock;memo;menu;missed;mwi;note;out;contact;reboot;redial;xml;sms;sdial;status;vmail;gPickup;mobile;headset;net;";
+var talking_values	   = "none;conf;end;hold;mute;new;note;rls;xfer;open;ncall;pcall;prihold;headset;";
+var ringing_values	   = "none;accept;cfwd;mute;reject;rls;headset;audio;";
+var trying_values	   = "none;rls;end;headset;";
+var alerting_values	   = "none;end;rls;xfer;headset;open;";
+var conference_values  = "none;end;hold;mute;note;rls;split;headset;";
+var waiting_values     = "none;accept;conf;cfwd;end;hold;mute;new;ncall;note;pcall;reject;rls;xfer;headset;";
+var ending_values	   = "none;end;repeat;rls;headset;";
+var dialer_pre_values  = "none;lor;send;history;contact;redial;audio;clear;delete;exit;in;missed;nline;out;pause;pline;xml;2aB;save;headset;";
+var dialer_call_values = "none;lor;send;history;join;mwi;contact;pickup;redial;audio;clear;delete;exit;in;missed;nline;out;pause;pline;xml;2aB;headset;";
+var dialer_xfer_values = "none;send;history;contact;xfer;audio;clear;delete;exit;in;missed;out;xml;2aB;headset;";
+var dialer_cfwd_values = "none;clear;delete;cfwd;exit;history;in;missed;out;contact;xml;2aB;headset;";
+var dialer_conf_values = "dial;contact;history;redial;cancel;audio;";
+*/
+var desktop_values     = "paccout;naccout;blist;lor;cfwd;dnd;in;lock;memo;menu;missed;mwi;note;out;contact;reboot;redial;xml;sms;sdial;status;vmail;gPickup;mobile;headset;net;";
+var talking_values	   = "conf;end;hold;mute;new;note;rls;xfer;open;contact;record;listen;";
+var ringing_values	   = "accept;forward;mute;reject;rls;audio;";
+var trying_values	   = "rls;xfer;cancel;";
+var alerting_values	   = "xfer;cancel;";
+var conference_values  = "end;hold;mute;note;rls;split;";
+var waiting_values     = "accept;conf;forward;end;hold;mute;new;ncall;note;pcall;reject;rls;xfer;headset;listen;";
+var ending_values	   = "end;repeat;";
+var dialer_pre_values  = "lor;send;contact;redial;audio;mwi;cfwd;pickup;join;";
+var dialer_call_values = "lor;send;join;mwi;contact;pickup;redial;audio;cfwd;";
+var dialer_xfer_values = "send;contact;xfer;audio;cancel;";
+var dialer_cfwd_values = "forward;contact;";
+var dialer_conf_values = "send;contact;redial;cancel;audio;";
+
+	setDisplay();
+    function getSoftKeyName(){
+        var length = "$%DssSoftKeyLen_R#$";
+        var dsskeyBox = [];
+        var valBox = [];
+        for(var i=1; i<=length; i++){
+            var dsskeyName, dsskey;
+            var name = "DSS_MemKey_Title_RW(" + i + ")";
+            var val = document.getElementsByName(name)[0].value;
+            if(val!=null && val.length!=0){
+                dsskeyName = "Dsskey" + i + "(" + val + ")";
+            }else {
+                dsskeyName = "Dsskey" + i;
+            }
+            dsskey = "dss" + i;
+            valBox[valBox.length] = dsskeyName;
+            dsskeyBox[dsskeyBox.length] = dsskey;
+        }
+
+        var dsskeyStr =  dsskeyBox.join(";");
+		
+        var valStr = valBox.join(";");
+
+        desktop_values = desktop_values + dsskeyStr + ";";
+        talking_values = talking_values + dsskeyStr + ";";
+        ringing_values = ringing_values + dsskeyStr + ";";
+        trying_values = trying_values + dsskeyStr + ";";
+        alerting_values = alerting_values + dsskeyStr + ";";
+        conference_values = conference_values + dsskeyStr + ";";
+        waiting_values = waiting_values + dsskeyStr + ";";
+        ending_values = ending_values + dsskeyStr + ";";
+        dialer_pre_values = dialer_pre_values + dsskeyStr + ";";
+        dialer_call_values = dialer_call_values + dsskeyStr + ";";
+        dialer_xfer_values = dialer_xfer_values + dsskeyStr + ";";
+        dialer_cfwd_values = dialer_cfwd_values + dsskeyStr + ";";
+        dialer_conf_values = dialer_conf_values + dsskeyStr + ";";
+
+        desktop_show = desktop_show + valStr + ";";
+        talking_show = talking_show + valStr + ";";
+        ringing_show = ringing_show + valStr + ";";
+        trying_show = trying_show + valStr + ";";
+        alerting_show = alerting_show + valStr + ";";
+        conference_show = conference_show + valStr + ";";
+        waiting_show = waiting_show + valStr + ";";
+        ending_show = ending_show + valStr + ";";
+        dialer_pre_show = dialer_pre_show + valStr + ";";
+        dialer_call_show = dialer_call_show + valStr + ";";
+        dialer_xfer_show = dialer_xfer_show + valStr + ";";
+        dialer_cfwd_show = dialer_cfwd_show + valStr + ";";
+        dialer_conf_show = dialer_conf_show + valStr + ";";
+    }
+    getSoftKeyName();
+
+	function setDisplay() {
+		var vStr = "video;";
+		var vStrCancel = "cancel;";
+		var vStrExit = "exit;";
+		var vStrDialpad = "dialpad;";
+		var vStrComplete = "complete;";
+		var vStrCodec = "codec;";
+		var vStrHistory = "history;";
+		var vStrOpen = "open;";
+		var vStrAutoRedial = "autoRedial;";
+		var vStrNcall = "ncall;";
+		var vStrPcall = "pcall;";
+		var vStrPrihold = "prihold;";
+		var vStrHeadset = "headset;";
+		var vStrRls = "rls;";
+		var vStrClear = "clear;";
+		var vStrDelete = "delete;";
+		var vStrIn = "in;";
+		var vStrMissed = "missed;";
+		var vStrNline = "nline;";
+		var vStrOut = "out;";
+		var vStrPause = "pause;";
+		var vStrPline = "pline;";
+		var vStrXml = "xml;";
+		var vStr2ab = "2aB;";
+		var vStrSave = "save;";
+		var vStrNone = "none;";
+
+		var vShowStr = getTranslateContent("XSTR_WEB_TITLE_VIDEO","Video") + ";" ;
+		var vShowCancel = getTranslateContent("XSTR_LBL_GEN_CANCEL","Cancel") + ";" ;
+		var vShowExit = getTranslateContent("XSTR_OPT_EXIT","Exit") + ";" ;
+		var vShowDialpad = getTranslateContent("XSTR_OPT_DIAL_PAD","Dialpad") + ";" ;
+		var vShowComplete = getTranslateContent("XSTR_OPT_COMPLETE","Complete") + ";" ;
+		var vShowCodec = getTranslateContent("XSTR_OPT_CODEC","Codec") + ";" ;
+		var vShowHistory = getTranslateContent("XSTR_OPT_HISTORY", "CallLog") + ";";
+        var vShowOpen = getTranslateContent("XSTR_OPT_OPEN", "Open") + ";";
+        var vShowAutoRedial = getTranslateContent("XSTR_OPT_AUTO_REDIAL", "Auto Redial") + ";";
+        var vShowNcall = getTranslateContent("XSTR_OPT_NEXTCALL", "Next Call(Next)") + ";";
+        var vShowPcall = getTranslateContent("XSTR_OPT_PREV_CALL", "Prev. Call(Prev.)") + ";";
+        var vShowPrihold = getTranslateContent("XSTR_OPT_PRIVATE_HOLD", "Private Hold(PriHold)") + ";";
+        var vShowHeadset = getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset") + ";";
+        var vShowRls = getTranslateContent("XSTR_KEY_OPT_RELEASE", "Release(Rls)") + ";";
+        var vShowClear = getTranslateContent("XSTR_OPT_CLEAR", "Clear") + ";";
+        var vShowDelete = getTranslateContent("XSTR_LBL_GEN_DEL", "Delete") + ";";
+        var vShowIn = getTranslateContent("XSTR_OPT_IN", "In") + ";";
+        var vShowMissed = getTranslateContent("XSTR_OPT_MISSED", "Missed") + ";";
+        var vShowNline = getTranslateContent("XSTR_OPT_NEWLINE", "Next Line(Next)") + ";";
+        var vShowOut = getTranslateContent("XSTR_OPT_OUT", "Out") + ";";
+        var vShowPause = getTranslateContent("XSTR_OPT_PAUSE", "Pause") + ";";
+        var vShowPline = getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line(Prev.)") + ";";
+        var vShowXml = getTranslateContent("XSTR_OPT_RXML", "Remote XML(R-XML)") + ";";
+        var vShow2ab = getTranslateContent("XSTR_OPT_2AB", "2aB(Input Mode)") + ";";
+        var vShowSave = getTranslateContent("XSTR_OPT_SAVE", "Save") + ";";
+        var vShowNone = getTranslateContent("XSTR_LBL_GEN_NONE", "None") + ";";
+
+		if(isVideo==1){
+			ringing_values += vStr + vStrOpen;
+			dialer_pre_values += vStr + vStrCancel + vStrHistory;
+			dialer_call_values += vStr + vStrCancel + vStrHistory;
+			dialer_xfer_values += vStr + vStrHistory;
+			dialer_conf_values += vStr + vStrHistory;
+            conference_values += vStrExit + vStrDialpad;
+            dialer_cfwd_values += vStrCancel + vStrHistory;
+            ending_values += vStrComplete + vStrAutoRedial;
+			talking_values += vStrDialpad + vStrCodec;
+            trying_values += vStrDialpad;
+
+			ringing_show += vShowStr + vShowOpen;
+			dialer_pre_show += vShowStr + vShowCancel + vShowHistory;
+			dialer_call_show += vShowStr + vShowCancel + vShowHistory;
+			dialer_xfer_show += vShowStr + vShowHistory;
+			dialer_conf_show += vShowStr + vShowHistory; 
+			conference_show += vShowExit + vShowDialpad;
+			dialer_cfwd_show += vShowCancel + vShowHistory;
+            ending_show += vShowComplete + vShowAutoRedial;
+			talking_show += vShowDialpad + vShowCodec;
+			trying_show += vShowDialpad;
+		}
+        else
+        {
+            desktop_values += vStrNone + vStrHistory;
+            talking_values += vStrNone + vStrHistory + vStrNcall + vStrPcall + vStrPrihold + vStrHeadset;
+            dialer_pre_values += vStrNone + vStrHistory + vStrExit + vStrClear + vStrDelete + vStrIn + vStrMissed + vStrNline + vStrOut + vStrPause + vStrPline + vStrXml + vStr2ab + vStrSave + vStrHeadset; 
+            dialer_call_values += vStrNone + vStrHistory + vStrExit + vStrClear + vStrDelete + vStrIn + vStrMissed + vStrNline + vStrOut + vStrPause + vStrPline + vStrXml + vStr2ab + vStrSave + vStrHeadset;
+            dialer_xfer_values += vStrNone + vStrHistory + vStrExit + vStrClear + vStrDelete + vStrIn + vStrMissed + vStrOut + vStrPause + vStrXml + vStr2ab + vStrHeadset;
+            dialer_cfwd_values += vStrNone + vStrHistory + vStrExit + vStrClear + vStrDelete + vStrIn + vStrMissed + vStrOut + vStrXml + vStr2ab + vStrHeadset;
+            dialer_conf_values += vStrHistory;
+            ringing_values += vStrNone + vStrHeadset;
+            trying_values += vStrNone + vStrHeadset;	
+            alerting_values += vStrNone + vStrHeadset + vStrRls;
+            conference_values += vStrNone + vStrHeadset;
+            ending_values += vStrNone + vStrHeadset + vStrRls;
+            waiting_values += vStrNone;
+            
+            desktop_show += vShowNone + vShowHistory;	
+            talking_show += vShowNone + vShowHistory + vShowNcall + vShowPcall + vShowPrihold + vShowHeadset;
+            dialer_pre_show += vShowNone + vShowHistory + vShowExit + vShowClear+ vShowDelete + vShowIn + vShowMissed + vShowNline + vShowOut + vShowPause + vShowPline + vShowXml + vShow2ab + vShowSave + vShowHeadset;
+            dialer_call_show += vShowNone + vShowHistory + vShowExit + vShowClear+ vShowDelete + vShowIn + vShowMissed + vShowNline + vShowOut + vShowPause + vShowPline + vShowXml + vShow2ab + vShowSave + vShowHeadset;	
+            dialer_xfer_show += vShowNone + vShowHistory + vShowExit + vShowClear+ vShowDelete + vShowIn + vShowMissed + vShowOut + vShowPause + vShowXml + vShow2ab + vShowHeadset;	
+            dialer_cfwd_show += vShowNone + vShowHistory + vShowExit + vShowClear+ vShowDelete + vShowIn + vShowMissed + vShowOut + vShowXml + vShow2ab + vShowHeadset;	
+            dialer_conf_show += vShowHistory;	 
+            ringing_show += vShowNone + vShowHeadset;
+            trying_show	+= vShowNone + vShowHeadset;	
+            alerting_show += vShowNone + vShowHeadset + vShowRls;
+            conference_show += vShowNone + vShowHeadset;
+            ending_show += vShowNone + vShowHeadset + vShowRls;
+            waiting_show += vShowNone;
+        }
+
+		if(isVideo==1){
+			$("mediaLabel").style.display="";
+		}
+	}
+	
+	
+function move_list_item_l(src, dst) {
+	for (var i=0; i<src.length; i++) {
+		if (src.options[i].selected == false) continue;
+		
+		var text	= src.options[i].text;
+		var value	= src.options[i].value;
+		var varItem = new Option(text,value);
+		
+		dst.options.add(varItem);
+		if (src.options[i].value != 'none') src.remove(i--);
+		else 								src.options[i].selected = false;
+	}
+	changeTextValue(keepListID,enSelectID,resetListID,disSelectID);
+}
+
+function move_list_item_r(src, dst){
+	for (var i=0; i<src.length; i++) {
+		if (src.options[i].selected == false) continue;
+		
+		var text	= src.options[i].text;
+		var value	= src.options[i].value;
+		var varItem = new Option(text, value);
+		
+		if (src.options[i].value != 'none') dst.options.add(varItem);
+		src.remove(i--);
+	}
+}
+
+function raise_list_item(list, offset) {	
+	var arrKeyIndexs = getSelectedIndexs(list, (offset > 0 ? true : false));
+	for (var i=0; i<arrKeyIndexs.length; i++) {
+		var iIndex = arrKeyIndexs[i];
+		var iTargerIndex = iIndex + offset;
+		if (0 <= iTargerIndex && iTargerIndex < list.length) {
+			switch_list_item(list, iIndex, iTargerIndex);
+			list.options[iIndex].selected = false;
+			list.options[iTargerIndex].selected = true;
+		}
+	}
+}
+
+function switch_list_item(list, iSrc, iDst) {
+	var srcItemText = list.options[iSrc].text;	
+	var srcItemValue = list.options[iSrc].value;
+	var dstItemText = list.options[iDst].text;
+	var dstItemValue = list.options[iDst].value;
+	list.options[iSrc] = new Option(dstItemText, dstItemValue); 
+	list.options[iDst] = new Option(srcItemText, srcItemValue); 
+}
+
+function getSelectedIndexs(objList, bReverse) {
+	var arrResult = [];
+	for(var i=0; i<objList.length; i++) {
+		if (objList.options[i].selected == true) arrResult.push(i);
+	}
+	return (bReverse && bReverse == true) ? arrResult.reverse() : arrResult;
+}
+
+var lable = new Array();
+lable[0] = 0;
+document.softKeySettingForm.selectCustomSoftKey.selectedIndex = document.softKeySettingForm.KEY_SoftkeySelected_R.value;
+change_key_soft(document.softKeySettingForm.selectCustomSoftKey,document.softKeySettingForm.disable_soft_key,document.softKeySettingForm.enable_soft_key);
+
+function change_key_soft(obj, dislist, enlist) {
+	var index = obj.selectedIndex;
+	dislist.options.length = 0;
+	enlist.options.length  = 0;
+	var raw			= get_rw_item(obj.value);
+	var raw_en		= raw[1].slice(0,raw[1].length-1);
+	var raw_all		= raw[0].slice(0,raw[0].length-1);
+	var raw_show	= raw[3].slice(0,raw[3].length-1);
+	var raw_en_show = raw[1].slice(0,raw[1].length-1);
+	lable[0] = raw[2];
+	var k = 0;
+	if (raw_en != ""){
+		for (var i in raw_all) {
+			for (var j in raw_en) {
+				if (raw_all[i] == raw_en[j]) { 
+					if (raw_all[i] == "none") {
+						var varItem = new Option(raw_show[i], raw_all[i]); 
+						dislist.options.add(varItem);
+					} else {
+						raw_en_show[j] = raw_show[i];
+					}
+					break;
+				}
+				if (raw_en.length-1 == j) {
+					var varItem = new Option(raw_show[i], raw_all[i]); 
+					dislist.options.add(varItem); 
+				}
+			}
+		}
+		for (var j in raw_en) {
+			if (raw_en[j] == "none") {
+				var varItem = new Option(getTranslateContent("XSTR_LBL_GEN_NONE", "None"), raw_en[j]); 
+				enlist.options.add(varItem);
+			} else {
+				var varItem = new Option(raw_en_show[j], raw_en[j]); 
+				enlist.options.add(varItem);
+			}
+		}
+	} else {
+		for (var j in raw_all) {
+			var varItem = new Option(raw_show[j], raw_all[j]); 
+			dislist.options.add(varItem);
+		}
+	}
+}
+function get_rw_item(expression){
+	var tmp = new Array();
+	switch (expression) {
+		case "desktop":		tmp = get_rw_item_values(desktop_values,desktop_show,0);			break;
+		case "talking":		tmp = get_rw_item_values(talking_values,talking_show,1);			break;
+		case "ringing":		tmp = get_rw_item_values(ringing_values,ringing_show,2);			break;
+		case "trying":		tmp = get_rw_item_values(trying_values,trying_show,3); 				break;
+		case "alerting":	tmp = get_rw_item_values(alerting_values,alerting_show,4);			break;
+		case "conference":	tmp = get_rw_item_values(conference_values,conference_show,5);		break;
+		case "waiting":		tmp = get_rw_item_values(waiting_values,waiting_show,6);			break;
+		case "ending":		tmp = get_rw_item_values(ending_values,ending_show,7);				break;
+		case "dialerPre":	tmp = get_rw_item_values(dialer_pre_values,dialer_pre_show,8);		break;
+		case "dialerCall":	tmp = get_rw_item_values(dialer_call_values,dialer_call_show,9);	break;
+		case "dialerXfer":	tmp = get_rw_item_values(dialer_xfer_values,dialer_xfer_show,10);	break;
+		case "dialerCfwd":	tmp = get_rw_item_values(dialer_cfwd_values,dialer_cfwd_show,11);	break;
+		case "dialerConf":  tmp = get_rw_item_values(dialer_conf_values,dialer_conf_show,12);   break;
+		default:break;
+	}
+	return tmp;
+}
+function get_rw_item_values(values, show, lable){
+	var tmp = new Array();
+	tmp[0]  = values.split(";");
+	tmp[1]  = (document.getElementById("KEY_Softkey_RW" + lable).value).split(";");
+	tmp[2]  = lable;
+	tmp[3]  = show.split(";");
+	return tmp;
+}
+
+function save_key_soft(obj) {
+	var select_enable_list;
+	var tmp = new Array();
+	var len = obj.length;
+	
+	for (var i=0; i<len; i++) {
+		tmp[i] = obj.options[i].value;
+		if (i == len-1) tmp[i] = tmp[i] + ";";
+	}
+	select_enable_list = tmp.join(";");
+	eval("document.getElementById('KEY_Softkey_RW" + lable[0] + "').value = select_enable_list;");
+	document.softKeySettingForm.KEY_SoftkeySelected_R.value = document.softKeySettingForm.selectCustomSoftKey.selectedIndex;	
+}
+
+function changeTextValue(keepListID,enSelectID,resetListID,disSelectID){
+	var keepList = document.getElementById(keepListID);
+	var enSelect = document.getElementById(enSelectID);
+	
+	var resetList = document.getElementById(resetListID);
+	var disSelect = document.getElementById(disSelectID);	
+	
+	keepList.innerHTML = "";
+	resetList.innerHTML = "";
+	
+	for(i=0; i<enSelect.length; i++){
+		if(i == enSelect.length - 1){
+			keepList.innerHTML += enSelect.options[i].innerHTML;
+		}else{
+			keepList.innerHTML += enSelect.options[i].innerHTML + ",";	
+		}
+	}
+	
+	for(i=0; i<disSelect.length; i++){
+		if(i == disSelect.length - 1){
+			resetList.innerHTML += disSelect.options[i].innerHTML;
+		}else{
+			resetList.innerHTML += disSelect.options[i].innerHTML + ",";	
+		}
+	}
+}
+
+translate();
+</script>
+<script>
+function changeCodesValue(){
+    var multicastSelects = document.getElementsByName("multicastSelect");
+    for(var i = 0; i < multicastSelects.length ; i++){
+        var optionsArr = new Array();
+        for(var j = 0; j < multicastSelects[i].length; j++){
+            var optionValue = multicastSelects[i].options[j].value;
+            var value = getCodecValue(optionValue);
+            multicastSelects[i].options[j].innerHTML = value;
+        }
+    }
+}
+
+changeCodesValue();
+
+memoryKeyType();
+
+function resetBLFKey(obj) {
+    var BLFSels = document.getElementsByClassName("BLF_KEY");
+    var blfArray = new Array(90, 91, 92, 93);
+    for (var i=0; i<BLFSels.length; i++) {
+        if (in_array(BLFSels[i].value, blfArray)) {
+            BLFSels[i].value = obj.value;
+        }
+    }
+}
+
+function in_array(search, array) {
+    for (var i in array) {
+        if (array[i] == search) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function switchPage(idx) {
+    document.getElementById("FUN_Page_ENTRY").options[idx].selected = true;
+    document.forms[0].DefaultLoad.click();
+}
+
+function postForm(){
+    var defaultBLF = document.getElementById("DefaultBLF");
+    var DSSKeyForm = document.getElementById("DSSKeyForm");
+    var formApply = document.getElementById("formApply");
+
+    var hiddenInput = document.createElement("input");
+    hiddenInput.setAttribute("type", "hidden");
+    hiddenInput.setAttribute("name", "transferMode")
+    hiddenInput.value = defaultBLF.value;
+    DSSKeyForm.appendChild(hiddenInput);
+
+    formApply.click();
+}
+
+function changeLength(obj){
+    var thisId = obj.id;
+    var idx = thisId.split("(")[1].split(")")[0];
+    var valInput = document.getElementById("FUN_Key_Value_Value(" + idx + ")")
+
+    if(obj.value==7 || obj.value==16 || obj.value==20 || obj.value==21){
+        valInput.setAttribute("maxlength", "191");
+    }else{
+        valInput.setAttribute("maxlength", "32");
+    }
+}
+
+function valLength(){
+    var types = document.getElementsByClassName("funkey-type");
+    for(var i=0; i<types.length; i++){
+        changeLength(types[i]);
+    }
+}
+
+function changeLine(idx){
+    var subTypeVal = document.getElementById("FUN_Key_SubType_KESelector(" + idx + ")").value;
+    var commonLine = document.getElementById("FUN_Key_Line(" + idx + ")");
+    var ldapLine = document.getElementById("FUN_Key_SubType_LDDiv(" + idx + ")");
+    var xmlLine = document.getElementById("FUN_Key_SubType_XMLDiv(" + idx + ")");
+    var bwLine = document.getElementById("FUN_Key_SubType_BWDiv(" + idx + ")");
+    var line = document.getElementById("FUN_Key_Line_Hide(" + idx + ")");
+
+    var lineSelect = document.getElementById("DSS_SoftKey_Line_Selector(" + idx + ")");
+    var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
+    var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
+    var bwSelect = document.getElementById("FUN_Key_SubType_BWSelector(" + idx + ")");
+    ldapSelect.disabled = "";
+    xmlSelect.disabled = false;
+    bwSelect.disabled = false;
+
+    switch (subTypeVal){
+        case "60":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "none";
+            line.value = getVal(ldapSelect);
+            break;
+        case "61":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "";
+            bwLine.style.display = "none";
+            line.value = getVal(xmlSelect);
+            break;
+        case "62":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "";
+            line.value = getVal(bwSelect);
+            break;
+        default:
+            commonLine.style.display = "";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "none";
+            line.value = getVal(lineSelect);
+            break;
+    }
+}
+
+function getVal(obj){
+    var val = obj.value;
+    if(val != undefined){
+        return val;
+    }else{
+        var optionVal = obj.options[1].value;
+        return optionVal;
+    }
+}
+function lineDisplay(){
+    for(var i=1; i<$%DSS_SoftKeyIndex_R#$; i++){
+        changeLine(i);
+    }
+}
+
+lineDisplay();
+valLength();
+</script>
+</html>

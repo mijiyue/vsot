@@ -1,0 +1,291 @@
+﻿Begin Error Message Listings:
+-10> ERROR: vd_text.htm General Error.%
+-11> ERROR: String entered was too long -- .%
+-12> ERROR: Password entered was too long.%
+-13> ERROR: Password needs to be at least 6 characters.%
+-14> ERROR: Password must have at least one digit in it.%
+-15> ERROR: Password and Confirmation Password didn't Match.%
+-16> ERROR: IP Address Overflow--each byte must be less than 256 -- .%
+-17> ERROR: Invalid IP Address Format (not of the form "aaa.bbb.ccc.ddd") -- .%
+-20> ERROR: vd_txta.htm General Error.%
+-21> ERROR: String entered was too long -- .%
+-22> ERROR: String too large for RapidMark buffer - input was truncated .%
+-30> ERROR: vd_cb.htm General Error.%
+-31> ERROR: No Protocols chosen to enable .%
+-40> ERROR: vd_rb.htm General Error.%
+-50> ERROR: vd_sel.htm General Error.%
+-51> ERROR: Out of memory.%
+-52> ERROR: Option string too long.%
+-53> ERROR: Select option mismatch -- received option does not match predefined option.%
+-60> ERROR: vd_cache.htm General Error.%
+-61> ERROR: IpRouteMetric value out of integer range .%
+-62> ERROR: IpRouteMetric value must be a valid integer, not .%
+-63> ERROR: IpRouteAge value out of integer range .%
+-64> ERROR: IpRouteAge value must be a valid integer, not .%
+-65> ERROR: IpRouteIfIndex value out of integer range. %
+-66> ERROR: IpRouteIfIndex value must be a valid integer, not .%
+-67> ERROR: IpRouteInfo element value out of integer range .%
+-68> ERROR: IpRouteInfo element value must be a valid integer, not .%
+-70> ERROR: vd_rept.htm General Error.%
+-71> ERROR: The IpRoute Table is full.%
+-72> ERROR: You cannot remove the only IpRoute Entry.%
+-73> ERROR: Duplicate IpRoute Entry Name.%
+-80> ERROR: vd_smtp.htm General Error.%
+-81> ERROR: IP Address Overflow--each byte must be less than 256 -- .%
+-82> ERROR: Invalid IP Address Format (not of the form "aaa.bbb.ccc.ddd") --. %
+-83> ERROR: Email recipient list too long .%
+-84> ERROR: Badly formed email list (not of the form, "user@server.com,user@server.com") .%
+-85> ERROR: Badly formed email address or list format( not of the form, "user@server.com,user@server.com,etc.") .%
+-86> ERROR: Email list size exceeded .%
+-87> ERROR: Problem with posted email data - Email can't be sent .%
+-88> ERROR: Domain entered was too long -- .%
+-89> ERROR: Mail From address entered was too long -- .%
+-90> ERROR: Email subject heading too long -- .%
+-91> ERROR: Email body too long .%
+-100> ERROR: vd_auth.htm General Error.%
+-101> ERROR: String entered was too long -- .%
+-102> ERROR: Invalid E-Mail Address.  Must be of the form "name@subdomain.domain."%
+-103> Wrong "IP Address" input, please modify and try again.%
+-104> Wrong "Subnet Mask" input, please modify and try again.%
+-105> Wrong "IP Gateway" input, please modify and try again.%
+-106> Wrong "Primary DNS" input, please modify and try again.%
+-107> Wrong "IP Address" input, please modify and try again.%
+-108> Wrong "Subnet Mask"  input, please modify and try again.%
+-109> Wrong "Secondary DNS" input, please modify and try again.%
+-110> ERROR: vd_upld.htm General Erro.r%
+-111> ERROR: File uploaded was larger than the allowable buffer size. File was truncated .%
+-112> Lan and Wan can't be the same network IP Address.%
+-121> Wrong "Register Server Address" input, please modify and try again.%
+-122> Wrong "Proxy Server Address" input, please modify and try again.%
+-123> Wrong "Alter Register Address" input, please modify and try again.%
+-124> Wrong "Alter Proxy Address" input, please modify and try again.%
+-125> "Alter Proxy Address" can not be 0,please input again.%
+-126> Wrong "Server Address" input, please modify and try again.%
+-127> Wrong "Service Port" number input, please modify and try again.%
+-128> Wrong "STUN Binding Period" input, please modify and try again.%
+-129> Wrong "Auto Answer Timeout" input, please modify and try again.%
+-130> Wrong "Subscribe Period" input, please modify and try again.%
+-131> Load ERROR.%
+-132> Wrong "Auto on Hook Delay" input, it should be 100 to 1000 ms.%
+-133> Wrong "Authentication User" input, please modify and try again.%
+-134> Wrong "SIP User" input, please modify and try again.%
+-135> Wrong "Proxy User" input, please modify and try again.%
+-136> Wrong "Local Port" number input, please modify and try again.%
+-137> Wrong "SIP Wait STUN Time" input, please modify and try again.%
+-138> Have active call, Please update later!%
+-139> Wrong "Registration Expires " input, please modify and try again.%
+
+-140> Wrong "Input Volume" input, please modify and try again.%
+-141> Wrong "Handset Volume" input, please modify and try again.%
+-142> Wrong "Speakerphone Volume", please modify and try again.%
+-143> Wrong "Speakerphone Ring Volume" input, please modify and try again.%
+-144> "Enable WAN Port VLAN" can only be enabled in Bridge mode.%
+-145> Wrong "Output Volume Value" input, please modify and try again.%
+-146> Wrong "Hand Down Time" input, it should be 100 to 1000 ms.%
+-147> Wrong "DTMF Payload Type" input, please modify and try again.%
+-148> Please check "Subscribe Period".%
+-149> Wrong "Headset Volume", please modify and try again.%
+-150> Wrong "ILBC Payload Type" input, please modify and try again.%
+-151> Wrong "AMR Payload Type" input, please modify and try again.%
+-152> Wrong "AMR-WB Payload Type" input, please modify and try again.% 
+-153> Wrong "Headset Volume Value", Please modify and try again.%
+-154> Wrong "Headset Ring Volume Value", Please modify and try again.%
+-155> Wrong "Headset MIC Gain Value",Please modify and try again.%
+
+-160> Another download request is processing, Please try again later.%
+
+-201> Only when port type is FXO that we can set "FastCalled".%
+-202> Please check "Blacklist" number.%
+-203> "Blacklist" is empty.%
+-204> Please check "Block Out" number.%
+-205> "Block Out" is empty.%
+-206> Please input port phone number.%
+-208> Wrong "Auto Answer Timeout" input, please modify and try again.%
+-209> Wrong "Packet Interval" input, please modify and try again.%
+-210> "Blacklist" is Full.%
+-211> "Block Out" is Full.%
+-212> "Blacklist" is existence.%
+-213> "Whitelist" is Full.%
+-214> "Whitelist" is existence.%
+-215> "Doorphone" is Full.%
+-216> "Doorphone" is existence.%
+-217> Add "Blacklist" success.%
+-218> Add "Whitelist" success.%
+-219> Add "Doorphone" success.%
+-220> Please check "Whitelist" number.%
+-221> Please check "Doorphone" number.%
+-301> Please input "IP address".%
+-302> Wrong "IP Address" input, please modify and try again.%
+-303> Please input Subnet Mask.%
+-304> Wrong "Subnet Mask" input, please modify and try again.%
+-401> Load ERROR.%
+-402> Wrong "Replace Length" input, please modify and try again.%
+-403> Wrong "Port" number input, please modify and try again.%
+-404> Wrong "Del Length" input, please modify and try again.%
+-405> WAN IP is not allowed.%
+-406> Dial Peer Table is full!%
+-407> Phone Number already exist.%
+-408> Wrong "Alias" input, please modiy and try again.%
+-409> Wrong "Password Length" input, please modiy and try again.%
+-501> "Time out" should be 3 to 30s.%
+-502> The length of phone number is less than the length of prefix.%
+-503> Digital map table is empty.%
+-504> The length of phone number should be 1 to 32.%
+-505> Please input "Prefix Number".%
+-506> Please input "Length".%
+-507> Length must be an integer.%
+-508> Wrong "Resync Period" input, please modify and try again.%
+-509> Wrong "Fixed Length" input, please modify and try again.%
+-510> Digital map table is full.%
+-511> Wrong "Backlight Time" input(the max value is 600), please modify and try again.%
+
+-601> Please input "Lease Table Name".%
+-602> Please input "Start IP Address".%
+-603> Please input "End IP Address".%
+-604> Wrong "Start IP Address" input, please modify and try again.%
+-605> Wrong "End IP Address" input, please modify and try again.%
+-606> Please input "Lease Time".%
+-607> Please input "Subnet Mask".%
+-608> Wrong "Subnet Mask" input, please modify and try again.%
+-609> Please input "IP Gateway".%
+-610> Wrong "IP Gateway" input, please modify and try again.%
+-611> Please input "DNS Server Address".%
+-612> DHCP table is empty.%
+-613> Wrong "DNS Server Address" input, please modify and try again.%
+-614> Wrong "Lease Time" input, please modify and try again.%
+-615> DHCP table is full.%
+-701> Web filter table is empty.%
+-702> Please input "Start IP Address".%
+-703> Wrong "Start IP Address" input, please modify and try again.%
+-704> Please input "End IP Address".%
+-705> Wrong "End IP Address" input, please modify and try again.%
+-706> Only allow 10 filter rules.%
+-707> the "Start IP Address" has already existed in the list.%
+-708> Web filter table is full.%
+-801> Please input "Phone Number".%
+-803> Please check "HTTP Port".%
+-804> Please check "Telnet Port".%
+-805> Please check "RTP Port Range Start".%
+-806> Please check "RTP Port Quantity".%
+-807> Please check "HTTPS Port".%
+-901> Please input "User".%
+-902> Error! "Confirm Password" should be same as "Password".%
+-903> the "User" has already existed.%
+-904> User-password table is empty.%
+-905> the "admin" should not be deleted.%
+-906> Load ERROR.%
+-907> Cannot access it.%
+-908> Keyboard password should not be empty.%
+-909> Wrong "Keyboard Password" input, please modify and try again.%
+-910> Wrong Original Password.%
+-911> "Account Table" is full.%
+-912> Wrong "Emergency Call Number" input, please modify and try again.%
+-1001> Please input "Inside IP Address".%
+-1002> Wrong "Inside IP Address" input, please modify and try again.%
+-1003> Please input "Inside Port".%
+-1004> Please input "Outside Port".%
+-1005> Wrong "Outside Port" number input, please modify and try again.%
+-1006> Wrong "Inside Port" number input, please modify and try again.%
+-1007> Please input "Outside IP Address".%
+-1008> Wrong "Outside IP Address" input, please modify and try again.%
+-1009> Wrong "Inside IP Address" input, please modify and try again.%
+-1010> "DMZ Table" is empty.%
+-1011> "DMZ Table" is full.%
+-1012> "NAT TCP Table" is full.%
+-1013> "NAT UDP Table" is full.%
+-1101> The maximum number of "Input rule" is 10.%
+-1102> The maximum number of "Output rule" is 10.%
+-1103> Please input "Src Addr".%
+-1104> Wrong "Src Address" input, please modify and try again.%
+-1105> Please input "Src Mask".%
+-1106> Wrong "Src Mask" input, please modify and try again.%
+-1107> Please input "Dest Address".%
+-1108> Wrong "Dest Address" input, please modify and try again.%
+-1109> Please input "Dest Mask".%
+-1110> Wrong "Dest Mask" input, please modify and try again.%
+-1111> Please check "Port Range".%
+-1112> Wrong Delete Index number input, Please input again.%
+-1201> Wrong "Server Address" input, please modify and try again.%
+-1202> Please input "Server Address".%
+-1203> "Refresh Time" is not valid.%
+-1303> Please input forward  number.%
+-1304> Please input "IP" when forward Protocol is SIP.%
+-1306> Please input "port" when forward Protocol is SIP.%
+-1401> Please input "Name".%
+-1402> Please input "Number".%
+-1403> Please input "Address".%
+-1404> Phonebook table is empty.%
+-1405> the "admin" should not be deleted.%
+-1406> Phonebook table is full.%
+-1407> The number has existed.%
+-1408> No Item Selected.%
+-1409> Modify failed.%
+-1410> Group name can not be empty.%
+-1411> Group table is full.%
+-1412> Group name has existed.%
+-1413> Add Group failed.%
+-1414> Modify Group Information failed.%
+-1415> Group index not exist.%
+
+-1501> Update image failed.%
+-1502> Upload provisioning file failed.%
+-1503> Download provisioning file failed.%
+-1504> Update failed!%
+-1505> File name extension is incorrect! Please try again.%
+-1506> Invalid File! Please try again.%
+-1507> File length is incorrect! Please try again.%
+-1508> Please input server address.%
+-1509> "Encryption Key" is Error.%
+-1510> Upload Phonebook Failed.%
+-1511> Download Phonebook Failed.%
+
+-1601> Please input "Year".%
+-1602> Year should be after 1971.%
+-1603> Please input "Month".%
+-1604> Month should be between 1 and 12.%
+-1605> Please input "day".%
+-1606> Day should be between 1 and 31.%
+-1607> Please input "hour".%
+-1608> Hour should be between 1 and 23.%
+-1609> Please input "minute".%
+-1610> Minute should be 1 and 59.%
+
+-1700> Can not reboot now, Please try again later.%
+-1701> Talking now, Please try again later.%
+-1702> Updating now, Please try again later.%
+
+-5000> ERROR: Trying to register too many POST Handlers.%
+-6000> ERROR: Trying to register too many HEAD Handlers.%
+-7001>ERROR: Dial Peer Table is empty!%
+-7002>ERROR: Port is invalid!%
+-7003>ERROR: Del Length is invalid!%
+-7004>ERROR: Forward Num can not same with Sip Num!% 
+-7005>ERROR: The Multi Lines' value must be same!%  
+-8001> WAN Port VLAN ID is invalid.%
+-8002> Audio 802.1P priority is invalid.%
+-8003> LAN Port VLAN ID is invalid.%
+-8004> SIP 802.1P priority is invalid.%
+-8005> SIP Dscp is invalid(0~63).%
+-8006> Audio Dscp is invalid(0~63).% 
+-8007> LAN Port VLAN ID between 0 and 4095.%
+
+-8010> Phone book is full,some records in the file have been imported!%
+
+-9001> Invalid Number.%
+-9010> Please input a number between 128 and 254.%
+
+-9030> Please input a number between 0 and 120.%
+
+-9040> "Auto Redial Times" should be between 1 and 100.%
+-9041> "Auto Redial Interval" should be between 1 and 180.%
+
+-9070> Daylight offset should be between 1 and 1440.%
+-9071> Daylight hour should be between 0 and 23.%
+-9072> Daylight minute should be between 0 and 59.%
+
+-9080> Expansion Updating failed.% 
+-9098> Wrong "Handsfree Hardware Mic Gain" input, please modify and try again.%
+-9099> Wrong "Handsfree Hardware Speakerphone Gain" input, please modify and try again.%
+-9050> ERROR: CallLog Cannot Find.%
+default>Unknown ERROR.%
+xxxx

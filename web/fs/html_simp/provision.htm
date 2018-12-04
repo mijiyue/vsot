@@ -1,0 +1,410 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_SETTINGS_CMN">Common Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="40%"><span id="XSTR_LBL_CPE_SN">CPE Serial Number</span>:</td>
+					<td width="50%">$%SYS_ACSSerialNumber_R#$</td>
+					<td><img src="help.png" id="fv.sysConf.tr069.CPESerialNumber" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_LINE_AUTH_NAME">Authentication Username</span>:</td>
+					<td ><input type="text" name="FTP_AutoUser_R" class="text" maxlength="32" value="$%FTP_AutoUser_R#$"></td>
+					<td><img src="help.png" id="fv.sysConf.ap.DefaultUsername" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_AUTH_PWD">Authentication Password</span>:</td>
+					<td ><input type="password" name="FTP_AutoPasswd_R" class="text" maxlength="22" value="$%FTP_AutoPasswd_R#$"></td>
+					<td><img src="help.png" id="fv.sysConf.ap.DefaultPassword" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_CFG_KEY">Configuration File Encryption Key</span>:</td>
+					<td ><input type="password" name="FTP_AutoConfigEncKey_RW" class="text" maxlength="64" value="$%FTP_AutoConfigEncKey_RW#$"></td>
+					<td><img src="help.png" id="fv.sysConf.ap.DeviceCfgFileKey" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="height5rem" ><span id="XSTR_LBL_CFG_GEN_KEY">General Configuration File Encryption Key</span>:</td>
+					<td ><input type="password" name="FTP_ApCfgEncComKey_RW" class="text" maxlength="64" value="$%FTP_ApCfgEncComKey_RW#$"></td>
+					<td><img src="help.png" id="fv.sysConf.ap.CommonCfgFileKey" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="height5rem" ><span id="XSTR_LBL_DOWNLOAD_CTIME">Download Fail Check Times</span>:</td>
+					<td ><input type="text" name="SYS_DownloadFailCheckTimes_RW" class="text" maxlength="4" value="$%SYS_DownloadFailCheckTimes_RW#$"></td>
+					<td><img src="help.png" id="fv.sysConf.ap.DownloadFailCheckTimes" class="help-img" alt="help" /></td>
+				</tr>
+			    <tr>
+					<td class="height5rem" ><span id="XSTR_LBL_CONTACT_INTERVAL">Update Contact Interval</span>:</td>
+					<td ><input type="text" name="SYS_UpdateContactInterval_RW" class="text" maxlength="4" value="$%SYS_UpdateContactInterval_RW#$">(0,>=5)minute(s)</td>
+					<td><img src="help.png" id="fv.sysConf.ap.UpdateContactInterval" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_PROVISION_SAVE">Save Auto Provision Information</span>:</td>
+					<td ><input type="checkbox" name="SYS_SaveApInfo_RW" value="ON" $%SYS_SaveApInfo_RW#$ /></td>
+					<td><img src="help.png" id="fv.sysConf.ap.SaveProvisionInfo" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_COMMONCFG_ENABLE">Download CommonConfig enabled</span>:</td>
+					<td ><input type="checkbox" name="SYS_DownloadCommonConfigEnable_RW" value="ON" $%SYS_DownloadCommonConfigEnable_RW#$ /></td>
+					<td><img src="help.png" id="fv.sysConf.ap.CommonCfgEnable" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td ><span id="XSTR_LBL_SERVER_DIGEST_ENABLE">Enable Server Digest</span>:</td>
+					<td ><input type="checkbox" name="ServerDigestEnable_RW" value="ON" $%ServerDigestEnable_RW#$ /></td>
+					<td><img src="help.png" id="fv.sysConf.ap.AutoServerDigest" class="help-img" alt="help" /></td>
+				</tr>
+               
+			</table>
+		</div>
+	  
+		<div class="label" style="cursor:pointer" onclick="show(0)"><span id="XSTR_LBL_DHCP_OPT">DHCP Option</span> >></div>
+		<div id="dhcp_option" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+					<tr>
+						<td width="30%"><span id="XSTR_LBL_OPT_VAL">Option Value</span>:</td>
+						<td  width="70%">
+							<select name="SYS_OptionCustom_R" id="dhcpOptionSelect" class="text" onchange ="display(this.value)">
+								<option id="XSTR_LBL_GEN_OPT_66" value="66" $%SYS_OptionCustom_R(66)#$>Option 66</option>
+								<option id="XSTR_LBL_GEN_OPT_43" value="43" $%SYS_OptionCustom_R(43)#$>Option 43</option>
+								<option id="XSTR_LBL_GEN_CUST_OPT" value="128" $%SYS_OptionCustom_R(128)#$>Custom Option</option>
+								<option id="XSTR_LBL_GEN_DISABLED" value="0" $%SYS_OptionCustom_R(0)#$>Disabled</option>
+							</select>
+							<img src="help.png" id="fv.sysConf.net.DHCPOption" class="help-img" alt="help" />
+						</td>
+					</tr>
+					<tr>
+						<td id="dhcpOptionCustomTitle"><span id="XSTR_LBL_OPT_CUST_VAL">Custom Option Value</span>:</td>
+						<td ><input type="text" name="SYS_OptionCustom_R" id="dhcpOptionCustom" class="text" value ="$%SYS_OptionCustom_R#$" maxlength="3">(128~254)</td>
+					</tr>
+
+	                <tr>
+						<td width="40%"><span id="XSTR_LBL_DHCPOPTION120_ON">Enable DHCP Option 120</span>:</td>
+						<td width="50%"><input type="checkbox" name="SIP_EnableDhcpOption120_RW" value="ON" $%SIP_EnableDhcpOption120_RW#$ /></td>
+					</tr>
+					
+				</table>
+			</div>
+		</div>
+
+		<div class="label" id="V6_option" style="cursor:pointer;display:none" onclick="show(1)"><span id="XSTR_LBL_DHCPV6_OPT">DHCPv6 Option</span> >></div>
+        <div id="dhcpv6_option" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+					<tr>
+						<td width="30%"><span id="XSTR_LBL_DHCPV6_OPT_VAL">Option Value</span>:</td>
+						<td  width="70%">
+							<select name="SYS_Dhcpv6OptionCustom_R" id="dhcpv6OptionSelect" class="text" onchange ="displayOption6(this.value)">
+								<option id="XSTR_LBL_DHCPV6_GEN_OPT_66" value="66" $%SYS_Dhcpv6OptionCustom_R(66)#$>Option 66</option>
+								<option id="XSTR_LBL_DHCPV6_GEN_OPT_43" value="43" $%SYS_Dhcpv6OptionCustom_R(43)#$>Option 43</option>
+								<option id="XSTR_LBL_DHCPV6_GEN_CUST_OPT" value="128" $%SYS_Dhcpv6OptionCustom_R(128)#$>Custom Option</option>
+								<option id="XSTR_LBL_DHCPV6_GEN_DISABLED" value="0" $%SYS_Dhcpv6OptionCustom_R(0)#$>Disabled</option>
+							</select>
+							<img src="help.png" id="fv.sysConf.net.DHCPOption" class="help-img" alt="help" />
+						</td>
+					</tr>
+					<tr>
+						<td id="dhcpv6OptionCustomTitle"><span id="XSTR_LBL_OPT_CUST_VAL">Custom Option Value</span>:</td>
+						<td ><input type="text" name="SYS_Dhcpv6OptionCustom_R" id="dhcpv6OptionCustom" class="text" value ="$%SYS_Dhcpv6OptionCustom_R#$" maxlength="3">(128~254)</td>
+					</tr>
+				</table>
+			</div>
+		</div>
+	  
+		<div class="label" style="cursor:pointer" onclick="show(2)"><span id="XSTR_LBL_SIPPNP">SIP Plug and Play (PnP)</span> >></div>
+		<div id="plug_play" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+					<tr>
+						<td  width="40%"><span id="XSTR_LBL_SIPPNP_ON">Enable SIP PnP</span>:</td>
+						<td  width="50%"><input type="checkbox" name="SYS_EnablePnP_RW" value="ON" $%SYS_EnablePnP_RW#$></td>
+						<td><img src="help.png" id="fv.sysConf.sip.PNPEnable" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+						<td ><input type="text" name="SYS_PnPServer_R" class="text" value ="$%SYS_PnPServer_R#$"maxlength="512"></td>
+						<td><img src="help.png" id="fv.sysConf.sip.PNPIP" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
+						<td ><input type="text" name="SYS_PnPPort_R" class="text" value ="$%SYS_PnPPort_R#$"maxlength="5"></td>
+						<td><img src="help.png" id="fv.sysConf.sip.PNPPort" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_PROTOCOL_TRANS">Transport Protocol</span>:</td>
+						<td >
+							<select name="SYS_PnPTransport_R" class="shortinput">
+								<option value="0" $%SYS_PnPTransport_R(0)#$>UDP</option>
+								<option value="1" $%SYS_PnPTransport_R(1)#$>TCP</option>
+							</select>
+						</td>
+						<td><img src="help.png" id="fv.sysConf.sip.PNPTransport" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_UPD_INTERVAL">Update Interval</span>:</td>
+						<td ><input type="text" name="SYS_PnPInterval_R" class="text" value ="$%SYS_PnPInterval_R#$" maxlength="2">(1~99)<span id="XSTR_LBL_HOUR">hour(s)</span></td>
+						<td><img src="help.png" id="fv.sysConf.sip.PNPInterval" class="help-img" alt="help" /></td>
+					</tr>
+				</table>
+			</div>
+		</div>
+	  
+		<div class="label" style="cursor:pointer" onclick="show(3)"><span id="XSTR_LBL_STATIC_PROVISION">Static Provisioning Server</span> >></div>
+		<div id="flash" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+					<tr>
+						<td width="40%"><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
+						<td width="50%"><input type="text" name="FTP_AutoServer_R" class="text" value ="$%FTP_AutoServer_R#$"maxlength="512"></td>
+						<td><img src="help.png" id="fv.sysConf.ap.FlashServerIP" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_CFG_FILE_NAME">Configuration File Name</span>:</td>
+						<td ><input type="text" name="FTP_AutoFileName_R" class="text" maxlength="48" value="$%FTP_AutoFileName_R#$"></td>
+						<td><img src="help.png" id="fv.sysConf.ap.FlashFileName" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_PROTOCOL_TYPE">Protocol Type</span>:</td>
+						<td >
+							<select name="FTP_ProtocolType" class="shortinput">
+								<option value="1" $%FTP_ProtocolType(1)#$>FTP</option>
+								<option value="2" $%FTP_ProtocolType(2)#$>TFTP</option>
+								<option value="4" $%FTP_ProtocolType(4)#$>HTTP</option>
+								<option value="5" $%FTP_ProtocolType(5)#$>HTTPS</option>
+							</select>
+						</td>
+						<td><img src="help.png" id="fv.sysConf.ap.FlashProtocol" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_UPD_INTERVAL">Update Interval</span>:</td>
+						<td ><input type="text" name="FTP_AutoUpdateInterval" class="text" maxlength="5" value="$%FTP_AutoUpdateInterval#$">(1~2400)<span id="XSTR_LBL_HOUR">hour(s)</span></td>
+						<td><img src="help.png" id="fv.sysConf.ap.FlashInterval" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_MODE_UPD">Update Mode</span>:</td>
+						<td >
+							<select name="FTP_AutoDownloadMode" class="text">
+								<option id="XSTR_LBL_GEN_DISABLED" value="0" $%FTP_AutoDownloadMode(0)#$>Disabled</option>
+								<option id="XSTR_LBL_GEN_UPD_AFT_REBOOT" value="1" $%FTP_AutoDownloadMode(1)#$>Update After Reboot</option>
+								<option id="XSTR_LBL_GEN_UPD_PERIODICAL" value="2" $%FTP_AutoDownloadMode(2)#$>Update at Time Interval</option>
+							</select>
+						</td>
+						<td><img src="help.png" id="fv.sysConf.ap.FlashMode" class="help-img" alt="help" /></td>
+					</tr>
+				</table>
+			</div>
+		</div>
+	  
+		<div class="label" style="cursor:pointer" onclick="show(4)"><span id="XSTR_AUTO_PROVISION_NOW">Autoprovision Now</span> >></div>
+		<div id="AutoprovisionNow" style="display:none">
+    		<div class="OptDiv" align="center">
+    			   <input name="autoProvisionNow" id="autoProvisionNow" type="button" class="btninput_l lit_btninput" lang="XSTR_AUTO_PROVISION_NOW" value="Autoprovision Now" onclick="autoPrivisionNow()"/>		
+    		</div>			
+		</div>
+		<div class="label" style="cursor:pointer" onclick="show(5)">TR069 >></div>
+		<div id="tr069" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+					<tr>
+						<td width="40%"><span id="XSTR_LBL_TR069_ON">Enable TR069</span>:</td>
+						<td width="50%"><input type="checkbox" name="SYS_TR069Enable_RW" value="ON" $%SYS_TR069Enable_RW#$/></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.EnableTR069" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td><span id="XSTR_LBL_ACS_SVR_TYPE">ACS Server Type</span>:</td>
+						<td>
+							<select name="SYS_TR069ServerType_RW" class="shortinput">
+								<option id="XSTR_LBL_GEN_CTC" value="0" $%SYS_TR069ServerType_RW(0)#$>CTC</option>
+								<option id="XSTR_LBL_GEN_COMMON" value="1" $%SYS_TR069ServerType_RW(1)#$>Common</option>
+								<option id="XSTR_LBL_GEN_UNICOM" value="2" $%SYS_TR069ServerType_RW(2)#$>China Unicom</option>
+								<option value="3" $%SYS_TR069ServerType_RW(3)#$>eSight</option>
+							</select>
+						</td>
+						<td><img src="help.png" id="fv.sysConf.tr069.ACSServerType" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_ACS_SVR_URL">ACS Server URL</span>:</td>
+						<td ><input type="text" name="SYS_ACSServerURL_RW" class="text" value ="$%SYS_ACSServerURL_RW#$" maxlength="128"></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.ACSURL" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_ACS_USER">ACS User</span>:</td>
+						<td ><input type="text" name="SYS_ACSUsername_RW" class="text" maxlength="59" value="$%SYS_ACSUsername_RW#$"></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.ACSUserName" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_ACS_PWD">ACS Password</span>:</td>
+						<td ><input type="password" name="SYS_ACSPassword_RW" class="text" maxlength="59" value="$%SYS_ACSPassword_RW#$"></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.ACSPassword" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_TR069_TONE">Enable TR069 Warning Tone</span>:</td>
+						<td ><input type="checkbox" name="SYS_TR069WaringTone_RW" value="ON" $%SYS_TR069WaringTone_RW#$/></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.TR069Tone" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_TLS_VERSION">TLS Version</span>:</td>
+						<td >
+							<select name="SYS_TLS_Version_RW" class="shortinput">
+								<option value="0" $%SYS_TLS_Version_RW(0)#$>TLS 1.0</option>
+								<option value="1" $%SYS_TLS_Version_RW(1)#$>TLS 1.1</option>
+								<option value="2" $%SYS_TLS_Version_RW(2)#$>TLS 1.2</option>
+							</select>
+						</td>
+						<td><img src="help.png" id="fv.sysConf.tr069.TLSVersion" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_INFORM_INTERVAL">"Inform" Sending Period</span>:</td>
+						<td ><input type="text" name="SYS_TR069PeriodInterval_RW" class="text" value ="$%SYS_TR069PeriodInterval_RW#$" maxlength="4">(1~9999)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span></td>
+						<td><img src="help.png" id="fv.sysConf.tr069.PeriodixInterval" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_STUN_SERVER_ADDR">STUN Server Addr</span>:</td>
+						<td ><input type="text" name="SYS_TR069StunServerAddr_RW" class="text" maxlength="63" value="$%SYS_TR069StunServerAddr_RW#$"></td>
+						<td><img src="help.png" id="fv.sysConf.line.basicSetting.STUN.Address" class="help-img" alt="help" /></td>
+					</tr>
+					<tr>
+						<td ><span id="XSTR_LBL_STUN_ENABLE">STUN Enable</span>:</td>
+						<td ><input type="checkbox" name="SYS_TR069StunEnable_RW" value="ON" $%SYS_TR069StunEnable_RW#$ /></td>
+						<td><img src="help.png" id="fv.sysConf.sip.line.n.UseSTUN" class="help-img" alt="help" /></td>
+					</tr>
+				</table>
+			</div>
+		</div>
+
+		<div id="mdnsShowControl" style="display:none;cursor:pointer" class="label" onclick="show(6)">MDNS >></div>
+		<div id="mdns" style="display:none">
+			<div class="OptDiv" align="center">
+				<table class="tb">
+				<tr>
+					<td ><span id="XSTR_LBL_MDNS_ENABLE">MDNS Enable</span>:</td>
+					<td ><input type="checkbox" name="SYS_MdnsEnable_RW" value="ON" $%SYS_MdnsEnable_RW#$ /></td>
+				</tr>
+
+				</table>
+			</div>
+		</div>
+
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%">
+						<input type="hidden" name="ReturnPage" value="/provision.htm" />
+						<input type="hidden" name="CheckBoxManager" value="SYS_SaveApInfo_RW,SYS_DownloadCommonConfigEnable_RW,SYS_EnablePnP_RW,SYS_TR069Enable_RW,SYS_TR069WaringTone_RW,SYS_TR069StunEnable_RW,SYS_MdnsEnable_RW,SIP_EnableDhcpOption120_RW,ServerDigestEnable_RW" />
+					</td>
+					<td width="70%"><input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" value="Apply" onclick="formPswdEncryption(forms[0])"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.autoProvision">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="JavaScript" defer="defer">
+getConfig();
+var isMdnsShow = "$%SYS_SupportedMdns_R#$";;
+var isShowV6_option= config["isShowIpv6_conf"];
+
+if(isMdnsShow==1){
+    document.getElementById("mdnsShowControl").style.display="";
+}
+else
+{
+    document.getElementById("mdnsShowControl").style.display="none";
+}
+
+if(isShowV6_option==1)
+{
+    document.getElementById("V6_option").style.display="";
+    document.getElementById("dhcpv6OptionSelect").disabled = false;
+    document.getElementById("dhcpv6OptionCustom").disabled = false;
+}else
+{
+    document.getElementById("V6_option").style.display = "none";
+    document.getElementById("dhcpv6OptionSelect").disabled = true;
+    document.getElementById("dhcpv6OptionCustom").disabled = true;
+}
+
+function display(flag) {   
+	var dhcpCustom = document.getElementById('dhcpOptionCustom');
+	
+	if (43 == flag || 66 == flag || 0 == flag){
+		dhcpCustom.value    = flag;
+		dhcpCustom.style.backgroundColor = "#F5F4EA";
+		dhcpCustom.style.border          = "1px solid #7F9DB9";
+		dhcpCustom.style.color           = "#A1A1A1";
+		dhcpCustom.disabled				 = 'disabled';
+	}
+	else if (128 == flag){
+		dhcpCustom.disabled = '';
+		dhcpCustom.style.backgroundColor = "#fff";
+		dhcpCustom.style.color="#1F4251";
+	}
+}
+
+function displayOption6(flag) {
+	var dhcpCustom = document.getElementById('dhcpv6OptionCustom');
+
+	if (43 == flag || 66 == flag || 0 == flag){
+		dhcpCustom.value    = flag;
+		dhcpCustom.style.backgroundColor = "#F5F4EA";
+		dhcpCustom.style.border          = "1px solid #7F9DB9";
+		dhcpCustom.style.color           = "#A1A1A1";
+		dhcpCustom.disabled				 = 'disabled';
+	}
+	else if (128 == flag){
+		dhcpCustom.disabled = '';
+		dhcpCustom.style.backgroundColor = "#fff";
+		dhcpCustom.style.color="#1F4251";
+	}
+}
+
+function show(lable) {
+	var show_div = new Array("dhcp_option", "dhcpv6_option", "plug_play", "flash", "AutoprovisionNow", "tr069", "mdns");
+	var len = show_div.length;
+	
+	for (var i=0; i<len; i++) {
+		document.getElementById(show_div[i]).style.display = "none";
+		if (i == lable) {
+			document.getElementById(show_div[i]).style.display = "";
+		}
+	}
+}
+function autoPrivisionNow()
+{
+    var title = "WARN";
+    createDialog(title, 28, null, 300, 180);
+}
+display(document.getElementById("dhcpOptionSelect").value);
+displayOption6(document.getElementById("dhcpv6OptionSelect").value);
+getHelpTxt();
+translate();
+</script>
+</html>

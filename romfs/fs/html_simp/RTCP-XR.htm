@@ -1,0 +1,302 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link  id="cssLink" rel="stylesheet"  type ="text/css" href="style.css">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+
+<body>
+<div class="content">
+    <div class="navbar">
+    	<form method="post">
+    		<div class="label_f" id="stunTitle"><span id="XSTR_LBL_VQ_SETTING">VQ RTCP-XR Settings</span></div>
+	        <div class="OptDiv" align="center">
+    			<table class="tb">
+    				<tr>
+						<td width="40%"><span id="XSTR_LBL_SESSION_ENB">VQ RTCP-XR Session Report</span></td>
+						<td width="60%">
+							<select name="VQM_SEESION_REPORT_ENABLE_R">
+				                <option value="0" $%VQM_SEESION_REPORT_ENABLE_R(0)#$><span id="XSTR_LBL_GEN_DISABLE">Disabled</span></option>
+				                <option value="1" $%VQM_SEESION_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
+				            </select>
+				        </td>
+			        </tr>
+			        <tr>
+				        <td width="40%"><span id="XSTR_LBL_INTERVAL_ENB">VQ RTCP-XR Interval Report</span></td>
+						<td width="60%">
+							<select name="VQM_INTERVAL_REPORT_ENABLE_R">
+				                <option value="0" $%VQM_INTERVAL_REPORT_ENABLE_R(0)#$><span id="XSTR_LBL_GEN_DISABLE">Disabled</span></option>
+				                <option value="1" $%VQM_INTERVAL_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
+				            </select>
+				        </td>
+    				</tr>
+					<tr>
+			            <td><span id="XSTR_LBL_INTERVAL_PERIOD">Period for Interval Report(5~99)</span></td>
+			            <td><input type="text" class="text" name="VQM_INTERVAL_PERIOD_R" value="$%VQM_INTERVAL_PERIOD_R#$" maxlength="2" size="20" /></td>
+					</tr>
+					<tr>
+			            <td><span id="XSTR_LBL_MOSLQ_WARNING">Warning threshold for Moslq(15~40)</span></td>
+			            <td><input type="text" class="text" name="VQM_MOSLQ_WARNING_R" value="$%VQM_MOSLQ_WARNING_R#$" maxlength="2" size="20" /></td>
+					</tr>
+					<tr>
+			            <td><span id="XSTR_LBL_MOSLQ_CRITICAL">Critical threshold for Moslq(15~40)</span></td>
+			            <td><input type="text" class="text" name="VQM_MOSLQ_CRITICAL_R" value="$%VQM_MOSLQ_CRITICAL_R#$" maxlength="2" size="20" /></td>
+					</tr>
+					<tr>
+			            <td><span id="XSTR_LBL_DELAY_WARNING">Warning threshold for Delay(10~2000)</span></td>
+			            <td><input type="text" class="text" name="VQM_DELAY_WARNING_R" value="$%VQM_DELAY_WARNING_R#$" maxlength="4" size="20" /></td>
+					</tr>
+					<tr>
+			            <td><span id="XSTR_LBL_DELAY_CRITICAL">Critical threshold for Delay(10~2000)</span></td>
+			            <td><input type="text" class="text" name="VQM_DELAY_CRITICAL_R" value="$%VQM_DELAY_CRITICAL_R#$" maxlength="4" size="20" /></td>
+					</tr>
+    				<!--tr>
+						<td width="40%"><span id="XSTR_LBL_PHONE_REPORT_ENB">Display Report options on phone</span></td>
+						<td width="60%">
+							<select name="VQM_PHONE_REPORT_ENABLE_R">
+				                <option value="0" $%VQM_PHONE_REPORT_ENABLE_R(0)#$><span id="XSTR_LBL_GEN_DISABLE">Disabled</span></option>
+				                <option value="1" $%VQM_PHONE_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
+				            </select>
+				        </td>
+			        </tr-->
+    				<tr>
+						<td width="40%"><span id="XSTR_LBL_WEB_REPORT_ENB">Display Report options on Web</span></td>
+						<td width="60%">
+							<select name="VQM_WEB_REPORT_ENABLE_R">
+				                <option value="0" $%VQM_WEB_REPORT_ENABLE_R(0)#$><span id="XSTR_LBL_GEN_DISABLE">Disabled</span></option>
+				                <option value="1" $%VQM_WEB_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
+				            </select>
+				        </td>
+			        </tr>
+					<tr>
+					<td>
+						<input type="hidden" name="ReturnPage" value="/RTCP-XR.htm">
+						<input type="hidden" name="CheckBoxManager" value="VQM_SEESION_REPORT_ENABLE_R,VQM_INTERVAL_REPORT_ENABLE_R,VQM_INTERVAL_PERIOD_R,VQM_MOSLQ_WARNING_R,VQM_MOSLQ_CRITICAL_R,VQM_DELAY_WARNING_R,VQM_DELAY_CRITICAL_R,VQM_PHONE_REPORT_ENABLE_R,VQM_WEB_REPORT_ENABLE_R" >
+					</td>
+					<td class="height5rem"><input type="submit" class="btninput" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply"></td>
+					</tr>
+				</table>
+    		</div>
+		</form>
+        <!--		
+		<form  method="post" name="displayReportForm">
+		<input type="hidden" id="PHONE_DISPLAY_REPORT_SELECT_R" name="PHONE_DISPLAY_REPORT_SELECT_R" value="$%PHONE_DISPLAY_REPORT_SELECT_R#$" />
+		<input type="hidden" id="DISPLAY_REPORT_RW0" 		name="DISPLAY_REPORT_RW" 	 value="$%DISPLAY_REPORT_RW#$" />
+		<div class="label_f"><span id="XSTR_LBL_PHONE_REPORT_ENB">Display Report options on phone</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+			</table>
+				<tr>
+					<td>
+						<select hidden="hidden" name="selectCustomSoftKey" onchange="save_key_soft(enable_soft_key);change_key_soft(selectCustomSoftKey,disable_soft_key,enable_soft_key);" class="text">
+							<option id="XSTR_VQM_DISPLAY" value="vqm">Vqm</option>
+						</select>
+					</td>
+				</tr>
+			<table class="tb fourColTable">
+				<tr class="height5rem">
+					<td width="35%" class="width35"><span id="XSTR_LBL_GEN_DISABLE">Disabled</span></td>
+					<td width="15%"></td>
+					<td width="35%" class="width35"><span id="XSTR_LBL_ENABLE">Enable</span></td>
+					<td width="15%"></td>
+				</tr>
+				<tr class="height10rem">
+					<td><select name="disable_soft_key" multiple="multiple" size="15" style=" width:100%;" class="height10rem"></select></td>
+					<td>
+						<table border="0" class="center">
+							<tr>
+								<td><input style="width:50px" type="button" value="→" onclick="move_list_item_l(disable_soft_key,enable_soft_key)" /></td>
+							</tr>
+							<tr>
+								<td><input style="width:50px" type="button" value="←" onclick="move_list_item_r(enable_soft_key,disable_soft_key)" /></td>
+							</tr>
+						</table>
+					</td>
+					<td><select name="enable_soft_key" multiple="multiple" size="15" style="width:100%;" class="height10rem"></select></td>
+					<td>
+						<table border="0" class="center">
+							<tr>
+								<td><input style="width:50px" type="button" value="↑" onclick="raise_list_item(enable_soft_key, -1)" /></td>
+							</tr>
+							<tr>
+								<td><input style="width:50px" type="button" value="↓" onclick="raise_list_item(enable_soft_key, 1)" /></td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/RTCP-XR.htm"></td>
+					<td><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick="save_key_soft(enable_soft_key)" /></td>
+					<td></td>
+					<td></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		-->
+    </div>
+</div>
+</body>
+
+<script language="JavaScript" type="text/javascript">
+/*
+var vqm_show	   = 	 getTranslateContent("XSTR_LBL_GEN_NONE", "None")  + ";" + getTranslateContent("XSTR_LBL_START_TIME", "Start time") + ";" +
+						 getTranslateContent("XSTR_LBL_STOP_TIME", "Stop time") + ";" + getTranslateContent("XSTR_LBL_LOCAL_USER", "Local user") + ";" +
+						 getTranslateContent("XSTR_LBL_REMOTE_USER", "Remote user") + ";" + getTranslateContent("XSTR_LBL_LOCAL_IP", "Local IP") + ";" +
+						 getTranslateContent("XSTR_LBL_REMOTE_IP", "Remote IP") + ";" + getTranslateContent("XSTR_LBL_LOCAL_PORT", "Local port") + ";" +
+						 getTranslateContent("XSTR_LBL_REMOTE_PORT", "Remote port") + ";" + getTranslateContent("XSTR_LBL_LOCAL_CODEC", "Local codec") + ";" +
+						 getTranslateContent("XSTR_LBL_REMOTE_CODEC", "Remote codec") + ";" + getTranslateContent("XSTR_LBL_JITTER", "Jitter") + ";" + 
+						 getTranslateContent("XSTR_LBL_JITTER_BUFFER_RATE", "JitterBufferRate") + ";" + getTranslateContent("XSTR_LBL_JITTER_BUFFER_MAX", "JitterBufferMax") + ";" + 
+						 getTranslateContent("XSTR_LBL_PACKETS_LOST", "Packets lost") + ";" +
+						 getTranslateContent("XSTR_LBL_NETWORK_PACKET_LOSSRATE", "NetworkPacketLossRate") + ";" + getTranslateContent("XSTR_LBL_MOS_LQ", "MOS-LQ") + ";" +
+						 getTranslateContent("XSTR_LBL_MOS_CQ", "MOS-CQ") + ";" + getTranslateContent("XSTR_LBL_ROUND_TRIP_DELAY", "RoundTripDelay") + ";" +
+						 getTranslateContent("XSTR_LBL_END_SYSTEM_DELAY", "EndSystemDelay") + ";" + getTranslateContent("XSTR_LBL_SYMM_OWD", "SymmOneWayDelay") + ";";
+var vqm_values     = "None;Start time;Stop time;Local user;Remote user;Local IP;Remote IP;Local port;Remote port;Local codec;Remote codec;Jitter;JitterBufferRate;JitterBufferMax;Packets lost;NetworkPacketLossRate;MOS-LQ;MOS-CQ;RoundTripDelay;EndSystemDelay;SymmOneWayDelay;";
+function move_list_item_l(src, dst) {
+	for (var i=0; i<src.length; i++) {
+		if (src.options[i].selected == false) continue;
+		
+		var text	= src.options[i].text;
+		var value	= src.options[i].value;
+		var varItem = new Option(text,value);
+		
+		dst.options.add(varItem);
+		if (src.options[i].value != 'None') src.remove(i--);
+		else 								src.options[i].selected = false;
+	}
+}
+
+function move_list_item_r(src, dst){
+	for (var i=0; i<src.length; i++) {
+		if (src.options[i].selected == false) continue;
+		
+		var text	= src.options[i].text;
+		var value	= src.options[i].value;
+		var varItem = new Option(text, value);
+		
+		if (src.options[i].value != 'None') dst.options.add(varItem);
+		src.remove(i--);
+	}
+}
+
+function raise_list_item(list, offset) {	
+	var arrKeyIndexs = getSelectedIndexs(list, (offset > 0 ? true : false));
+	for (var i=0; i<arrKeyIndexs.length; i++) {
+		var iIndex = arrKeyIndexs[i];
+		var iTargerIndex = iIndex + offset;
+		if (0 <= iTargerIndex && iTargerIndex < list.length) {
+			switch_list_item(list, iIndex, iTargerIndex);
+			list.options[iIndex].selected = false;
+			list.options[iTargerIndex].selected = true;
+		}
+	}
+}
+
+function switch_list_item(list, iSrc, iDst) {
+	var srcItemText = list.options[iSrc].text;	
+	var srcItemValue = list.options[iSrc].value;
+	var dstItemText = list.options[iDst].text;
+	var dstItemValue = list.options[iDst].value;
+	list.options[iSrc] = new Option(dstItemText, dstItemValue); 
+	list.options[iDst] = new Option(srcItemText, srcItemValue); 
+}
+
+function getSelectedIndexs(objList, bReverse) {
+	var arrResult = [];
+	for(var i=0; i<objList.length; i++) {
+		if (objList.options[i].selected == true) arrResult.push(i);
+	}
+	return (bReverse && bReverse == true) ? arrResult.reverse() : arrResult;
+}
+
+var lable = new Array();
+lable[0] = 0;
+document.displayReportForm.selectCustomSoftKey.selectedIndex = document.displayReportForm.PHONE_DISPLAY_REPORT_SELECT_R.value;
+change_key_soft(document.displayReportForm.selectCustomSoftKey,document.displayReportForm.disable_soft_key,document.displayReportForm.enable_soft_key);
+
+function change_key_soft(obj, dislist, enlist) {
+	var index = obj.selectedIndex;
+	dislist.options.length = 0;
+	enlist.options.length  = 0;
+	var raw			= get_rw_item(obj.value);
+	var raw_en		= raw[1].slice(0,raw[1].length-1);
+	var raw_all		= raw[0].slice(0,raw[0].length-1);
+	var raw_show	= raw[3].slice(0,raw[3].length-1);
+	var raw_en_show = raw[1].slice(0,raw[1].length-1);
+	lable[0] = raw[2];
+	var k = 0;
+	if (raw_en != ""){
+		for (var i in raw_all) {
+			for (var j in raw_en) {
+				if (raw_all[i] == raw_en[j]) { 
+					if (raw_all[i] == "None") {
+						var varItem = new Option(raw_show[i], raw_all[i]); 
+						dislist.options.add(varItem);
+					} else {
+						raw_en_show[j] = raw_show[i];
+					}
+					break;
+				}
+				if (raw_en.length-1 == j) {
+					var varItem = new Option(raw_show[i], raw_all[i]); 
+					dislist.options.add(varItem); 
+				}
+			}
+		}
+		for (var j in raw_en) {
+			if (raw_en[j] == "None") {
+				var varItem = new Option("None", raw_en[j]); 
+				enlist.options.add(varItem);
+			} else {
+				var varItem = new Option(raw_en_show[j], raw_en[j]); 
+				enlist.options.add(varItem);
+			}
+		}
+	} else {
+		for (var j in raw_all) {
+			var varItem = new Option(raw_show[j], raw_all[j]); 
+			dislist.options.add(varItem);
+		}
+	}
+}
+function get_rw_item(expression){
+	var tmp = new Array();
+	tmp = get_rw_item_values(vqm_values,vqm_show,0);
+	return tmp;
+}
+function get_rw_item_values(values, show, lable){
+	var tmp = new Array();
+	tmp[0]  = values.split(";");
+	tmp[1]  = (document.getElementById("DISPLAY_REPORT_RW" + lable).value).split(";");
+	tmp[2]  = lable;
+	tmp[3]  = show.split(";");
+	return tmp;
+}
+
+function save_key_soft(obj) {
+	var select_enable_list;
+	var tmp = new Array();
+	var len = obj.length;
+	
+	for (var i=0; i<len; i++) {
+		tmp[i] = obj.options[i].value;
+		if (i == len-1) tmp[i] = tmp[i] + ";";
+	}
+	select_enable_list = tmp.join(";");
+	eval("document.getElementById('DISPLAY_REPORT_RW" + lable[0] + "').value = select_enable_list;");
+	document.displayReportForm.PHONE_DISPLAY_REPORT_SELECT_R.value = document.displayReportForm.selectCustomSoftKey.selectedIndex;	
+}
+*/
+translate();
+</script>
+</html>

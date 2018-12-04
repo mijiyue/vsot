@@ -1,0 +1,430 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body onload="ShowFrame()">
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_LLDP_SETTINGS">Link Layer Discovery Protocol (LLDP) Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="25%">
+						<span id="XSTR_LBL_LLDP_ON">Enable LLDP</span>:
+						<img src="warning.png" id="note"  onmouseout="HideTip(div_Tip)" onmousemove="ShowTip(event, div_Tip, null);"/>
+					</td>
+					<td width="25%">
+						<input type="checkbox" name="QOS_EnableLLDP_RW" value="ON" $%QOS_EnableLLDP_RW#$>
+						<img src="help.png" id="fv.sysConf.qos.LLDPEnable" class="help-img" alt="help" />
+					</td>
+					<td width="25%"><span id="XSTR_LBL_PKT_INTERVAL">Packet Interval</span>:(1~3600)</td>
+					<td width="25%">
+						<input type="text" name="QOS_LLDPTimerDur_RW" class="shortinput" value="$%QOS_LLDPTimerDur_RW#$" maxlength="4">
+						<span id="XSTR_LBL_GEN_TSECOND">second</span><img src="help.png" id="fv.sysConf.qos.LLDPPacketInterval" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_LLDP_LEARN_ON">Enable Learning Function</span>:</td>
+					<td><input type="checkbox" name="QOS_EnableLLDPLearn_RW" value="ON" $%QOS_EnableLLDPLearn_RW#$>
+						<img src="help.png" id="fv.sysConf.qos.LLDPLearnPolicy" class="help-img" alt="help" />
+					</td>
+					<td class="hidden"></td>
+					<td class="hidden"></td>
+				</tr>
+			</table>
+		</div>
+		<div class="label"><span id="XSTR_LBL_CDP_SETTINGS"> Cisco  Discovery Protocol (CDP) Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="25%"><span id="XSTR_ENABLE_CDP_ON">Enable CDP</span>:</td>
+					<td width="25%"><input type="checkbox" name="CDP_EnableCDP_RW" value="ON" $%CDP_EnableCDP_RW#$></td>
+					<td width="25%"><span id="XSTR_CDP_REFRESH_TIME">Packet Interval:(1~3600)</span>:</td>
+					<td width="25%"><input type="text" name="CDP_RefreshTime_RW" class="shortinput" value="$%CDP_RefreshTime_RW#$" maxlength="4"></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="label"><span id="XSTR_LBL_DHCP_VLAN_SETTINGS">DHCP VLAN Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_OPT_VAL">Option Value</span>:</td>
+					<td  width="70%">
+						<select name="QOS_EnableDHCPVLAN_RW" id="dhcpVlanOptionSelect" class="text" onchange ="display(this.value)">
+							<option id="XSTR_LBL_GEN_CUST_VLAN_OPT" value="132" $%QOS_EnableDHCPVLAN_RW(132)#$>Custom Option</option>
+							<option id="XSTR_LBL_GEN_VLAN_DISABLED" value="0" $%QOS_EnableDHCPVLAN_RW(0)#$>Disabled</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.net.DHCPVlanOption" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td width="25%"><span id="XSTR_LBL_ENABLE_DHCP_VLAN_ON">DHCP Option Vlan(128-254)</span>:</td>
+					<td width="25%">
+						<input type="text" id="dhcpVlanOptionCustom" name="QOS_EnableDHCPVLAN_RW" class="textinput" value="$%QOS_EnableDHCPVLAN_RW#$" maxlength="3">
+					</td>
+					<td width="25%" class="hidden"></td>
+					<td width="25%" class="hidden"></td>
+				</tr>
+			</table>
+		</div>
+
+		<div class="label"><span id="XSTR_LBL_QOS_SETTINGS">Quality of Service (QoS) Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="25%"><span id="XSTR_LBL_DSCP_ON">Enable DSCP</span>:</td>
+					<td width="25%">
+						<input type="checkbox" name="QOS_EnableDiffSer_RW" value="ON" $%QOS_EnableDiffSer_RW#$>
+						<img src="help.png" id="fv.sysConf.qos.DSCPEnable" class="help-img" alt="help" />
+					</td>
+					<td width="25%"><span id="XSTR_LBL_QOS_SIG_PRI">Signal DSCP</span>:</td>
+					<td width="25%">
+						<input type="text" name="QOS_SignalDiffServValue_RW" class="shortinput" value="$%QOS_SignalDiffServValue_RW#$" maxlength="4">(0~63)
+						<img src="help.png" id="fv.sysConf.qos.SingallingDSCP" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_QOS_MED_PRI">Audio DSCP</span>:</td>
+					<td>
+						<input type="text" name="QOS_DiffServValue_RW" class="shortinput" value="$%QOS_DiffServValue_RW#$" maxlength="4">(0~63)
+						<img src="help.png" id="fv.sysConf.qos.VoiceDSCP" class="help-img" alt="help" />
+					</td>
+					<td id="mediaLable" style="display:none"><span id="XSTR_LBL_QOS_VID_PRI">Video DSCP</span>:</td>
+					<td id="mediaValue" style="display:none">
+						<input type="text" name="QOS_VideoDiffServValue_RW" class="shortinput" value="$%QOS_VideoDiffServValue_RW#$" maxlength="4" />(0~63)
+						<img src="help.png" id="fv.sysConf.qos.VideoDSCP" class="help-img" alt="help" />
+					</td>
+				</tr>
+			</table>
+		</div>
+
+		 <div class="label"><span id="XSTR_LBL_ARP_LIFE">ARP Cache Life</span></div>
+	     <div class="OptDiv" align="center">
+		      <table class="tb">
+		        <tr>
+			        <td width="25%"><span id="XSTR_LBL_ARP_LIFE">ARP Cache Life</span></td>
+			        <td width="25%">
+		            <input type="text" style="width:40px" name="NET_ARP_LIFE_RW" class="shortinput width5rem" value="$%NET_ARP_LIFE_RW#$" maxlength="2"><span id="XSTR_LBL_MINUTE">minutes</span>
+		                <img src="help.png" id="fv.sysConf.net.arpCacheLife" class="help-img" alt="help" />
+		            </td>
+                  <td width="25%"></td>
+		          <td width="25%"></td>
+		        </tr>
+		      </table>
+         </div>
+
+        <div class="label"><span id="XSTR_LBL_VLAN_SETTINGS">WAN VLAN Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="25%"><span id="XSTR_LBL_VLAN_ON">Enable VLAN</span>:</td>
+					<td width="25%">
+						<input type="checkbox" name="QOS_EnableVLAN_RW" value="ON" $%QOS_EnableVLAN_RW#$>
+						<img src="help.png" id="fv.sysConf.qos.EnableVLAN" class="help-img" alt="help" />
+					</td>
+					<td width="25%"><span id="XSTR_LBL_WAN_VLAN_ID">WAN VLAN ID</span>:</td>
+					<td width="25%">
+						<input type="text" class="shortinput" name="QOS_VlanID_RW" value="$%QOS_VlanID_RW#$" maxlength="5" />(0~4095)
+						<img src="help.png" id="fv.sysConf.qos.VLANID" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_802D1P_SIG_PRI">802.1p Signal Priority</span>:</td>
+					<td>
+						<input type="text" class="shortinput" name="QOS_DataQos8021p_RW" value="$%QOS_DataQos8021p_RW#$" maxlength="1">(0~7)
+						<img src="help.png" id="fv.sysConf.qos.SignallingPriority" class="help-img" alt="help" />
+					</td>
+					<td><span id="XSTR_LBL_802D1P_MED_PRI">802.1p Media Priority</span>:</td>
+					<td>
+						<input type="text" class="shortinput" name="QOS_8021pPriority_RW" value="$%QOS_8021pPriority_RW#$" maxlength="1">(0~7)
+						<img src="help.png" id="fv.sysConf.qos.MediaPriority" class="help-img" alt="help" />
+					</td>
+				</tr>
+			</table>
+		</div>
+	  	
+        <div class="label" id="NETWORK_LAN" style="display:none"><span id="XSTR_LBL_VLAN_SET">LAN VLAN Settings</span></div>
+        <div class="OptDiv" align="center" class="pb">
+        	<table class="tb">
+            	<tr>
+                	<td width="25%"><span id="XSTR_LBL_VLAN_MODE">LAN VLAN Mode</span>:</td>
+           			<td width="25%">
+                    	<select name="QOS_DifferentVlanType_RW">
+                            <option id="XSTR_LBL_FOLLOW_WAN" value="0" $%QOS_DifferentVlanType_RW(0)#$>follow WAN</option>
+                            <option id="XSTR_LBL_GEN_DISABLED" value="1" $%QOS_DifferentVlanType_RW(1)#$>Disabled</option>
+                            <option id="XSTR_LBL_GEN_ENABLED" value="2" $%QOS_DifferentVlanType_RW(2)#$>Enabled</option>
+              			</select>
+						<img src="help.png" id="fv.sysConf.qos.LanVLANMode" class="help-img" alt="help" />
+                    </td>
+            		<td width="25%"><span id="XSTR_LBL_VLAN_ID">LAN VLAN ID</span>:</td>
+            		<td width="25%">
+						<input type="text" class="shortinput" name="QOS_DataVlanId_RW" value="$%QOS_DataVlanId_RW#$" size="5" maxlength="5">(0~4095)
+						<img src="help.png" id="fv.sysConf.qos.LanVLANID" class="help-img" alt="help" />
+					</td>
+          		</tr>
+                <tr>
+                    <td width="25%"><span id="XSTR_LBL_VLAN_PRIORITY">LAN VLAN PRIORITY</span>:</td>
+                    <td width="25%">
+						<input type="text" class="shortinput" name="QOS_DataVlanPriority_RW" value="$%QOS_DataVlanPriority_RW#$" maxlength="1">(0~7)
+					</td>
+					<td width="25%">
+					<td width="25%">
+                </tr>
+				<tr>
+					<td colspan="4" class="center">
+						<input type="HIDDEN" name="CheckBoxManager" value="QOS_EnableDiffSer_RW,QOS_EnableLLDP_RW,QOS_EnableLLDPLearn_RW,QOS_EnableVLAN_RW,CDP_EnableCDP_RW" >
+						<input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply">
+						<input type="hidden" name="ReturnPage" value="/netAdv.htm">
+					</td>
+				</tr>
+			</table>
+		</div>
+		</form>
+        
+
+		<div class="label"><span id="XSTR_LBL_802D1X_SETTINGS">802.1X Settings</span></div>
+		<div class="OptDiv" align="center">
+        <form name="form1" method="post" >
+			<table class="tb">
+				<tr>
+					<td width="25%"><span id="XSTR_LBL_802_MODE">802.1x Mode:</span></td>
+					<td width="65%">
+						<select class="Select" onchange="changeEAPMode(this,document.getElementById('WANDot1xMODE')) " id="WANDot1xMODEShow" >
+							<option id="XSTR_LBL_802_OFF" value="0" >Off</option>
+							<option id="XSTR_LBL_802_EAP_MD5" value="1" >EAP-MD5</option>
+							<option id="XSTR_LBL_802_OFF_EAP_TLS" value="2" >EAP-TLS</option>
+							<option id="XSTR_LBL_802_OFF_PEAP_MSCHAPV2" value="3" >PEAP-MSCHAPV2</option>
+						</select>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.qos.802.1x.Mode" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_IDENTIFY">Identity</span>:</td>
+					<td><input type="text" name="WAN_Dot1xAccount_R" id="username_802.1" class="text" value="$%WAN_Dot1xAccount_R#$" style="width:150px; " maxlength="50"  size="50"    /></td>
+					<td><img src="help.png" id="fv.sysConf.qos.802.1x.Identity" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+					<td><input type="password" name="WAN_Dot1xKeyWord_R" id="password_802.1" class="text" value="$%WAN_Dot1xKeyWord_R#$" style="width:150px " maxlength="50" size="50"   /></td>
+					<td><img src="help.png" id="fv.sysConf.qos.802.1x.Password" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+			<div style="display:none">
+				<select name="WAN_Dot1x_MODE" class="Select" id="WANDot1xMODE" >
+					<option value="0" $%WAN_Dot1x_MODE(0)#$>Off</option>
+					<option value="1" $%WAN_Dot1x_MODE(1)#$>EAP-MD5</option>
+					<option value="2" $%WAN_Dot1x_MODE(2)#$>EAP-TLS</option>
+					<option value="3" $%WAN_Dot1x_MODE(3)#$>PEAP-MSCHAPV2</option>
+					<INPUT TYPE="HIDDEN" NAME="DefaultSubmit"  >
+				</select>
+			</div>
+		</form>
+		</div>
+
+    <div class="OptDiv" align="center">
+		<form name="form2" method="POST"  enctype="multipart/form-data" >
+			<table class="tb">
+				<tr>
+					<td width="25%"><span id="XSTR_LBL_CA_CERTIFICATE">CA Certificate</span>:</td>
+					<td width="65%"><input type=file  size="10" name="Dot1xCaCERT" id="Dot1xCaCERT" value="$%Dot1x_CaCERT_Name#$" onchange="show_select_Dot1xCaCERT.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus size="1"/>
+						<input type="text" id = "show_select_Dot1xCaCERT" name="show_select_file" value="$%Dot1x_CaCERT_Name#$" disabled="disabled"/>
+						<input type="button" value="Browse"  size="10" lang="XSTR_LBL_BROWSER" onclick="Dot1xCaCERT.click();" id="brower1_802.1" class="lit_btninput" />
+						<input type="button" name="WebUpdate" value="Upload" lang="XSTR_LBL_UPLOAD" class="btninput_l lit_btninput" id="upload1_802.1" onclick="mSubmit(form2, 'Dot1xCaCERT', 'pem-DOT1X_CA-', 22, 'TRUE', 'fileSizeMax_Cert');"/>
+					</td>
+					<td><img src="help.png" id="fv.sysConf.qos.802.1x.CA.Certificate" class="help-img" alt="help" /></td>
+				</tr>
+			</table>
+		</form>
+	</div>
+
+		<div class="OptDiv" align="center" >
+			<form name="form3" method="POST"  enctype="multipart/form-data" >
+				<table class="tb">
+					<tr>
+						<td width="25%"><span id="XSTR_LBL_DEVICE_CERTIFICATE">Device Certificate</span>:</td>
+						<td width="65%" ><input type=file size="10" name="Dot1xClientCERT" id="Dot1xClientCERT" value="$%Dot1x_ClientCERT_Name#$" onchange="show_select_Dot1xClientCERT.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus size="1"/>
+							<input type="text" id = "show_select_Dot1xClientCERT" name="show_select_file" value="$%Dot1x_ClientCERT_Name#$" disabled="disabled"/>
+							<input type=button value="Browse" lang="XSTR_LBL_BROWSER" onclick="Dot1xClientCERT.click();" id="brower2_802.1" size="30" class="lit_btninput"/>
+							<input type="button" name="WebUpdate" value="Upload" lang="XSTR_LBL_UPLOAD" class="btninput_l lit_btninput" id="upload2_802.1" onclick="mSubmit(form3, 'Dot1xClientCERT', 'pem-DOT1X_CLIENT-', 23, 'TRUE', 'fileSizeMax_Cert');"/></td>
+						<td><img src="help.png" id="fv.sysConf.qos.802.1x.Device.Certificate" class="help-img" alt="help" /></td>
+					</tr>
+				</table>
+			</form>
+			<table class="tb">
+				<tr>
+					<td class="center">
+						<input type="submit" onclick="formPswdEncryption(forms[1]);mSubmit(form1);" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput"/>
+					</td>
+				</tr>
+			</table>
+        </div> 	
+		<div class="label" id="httpsFileTitle"><span id="HTTP_CRF_FILE">Certification File</span><img src="help.png" id="fv.sysConf.network.advanced.CertificationFile" class="help-img" alt="help" /></div>
+		<div class="OptDiv" id="httpsFile" align="center" >
+        	<div class="table-container">
+			<table class="tb width200 fiveColTable">
+    			<tr>
+                	<td width="25%"><span id="XSTR_LBL_FILE_TYPE">File Type</span></td>
+					<td width="10%"><span id="XSTR_LBL_FILE_NAME">File Name</span></td>
+					<td width="15%"><span id="XSTR_LBL_FILE_SIZE">File Size</span></td>
+                </tr>
+				<tr class="heighterTD">
+					<td width="30%"><span id="XSTR_LBL_HTTPS_CERT">HTTPS Certification:</span></td>
+					<td width="20%">
+                    	<span style="color:#1F4251; line-height:24px;">https.pem</span>
+                    </td>    
+					<td width="20%">
+                    	<span id="sz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span>
+                    </td>                    
+                    <form name="FORM_HTTP_CERT" method="POST" enctype="multipart/form-data">
+                        <td width="10%" class="width50">
+                            <input type="file" id="httpsPem" name="ETC"  style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                            <input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+                        </td>
+                        <td width="10%" class="width50">
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput_l lit_btninput" onclick="mSubmit(FORM_HTTP_CERT, 'httpsPem', 'https.pem', 13, 'FALSE', 'fileSizeMax_Cert');">
+                        </td>
+                    </form>                    
+					<td width="15%">
+                    <form name="FORM_DEL_HTTP" method="post">
+						<input type="hidden" name="ETC_FILE_DELETE_W" value="https.pem" />
+						<input type="button" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="mSubmit(FORM_DEL_HTTP);"/>
+						</form>
+					</td>
+				</tr>
+			</table>
+            </div>
+		</div>
+	</div>
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style=" font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+	<div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip">
+		<span id="XSTR_LBL_NOTE_REBOOT">Note:Please REBOOT the system if this configuration has been modified!</span>
+		<br/>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.netAdv">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();
+getHelpTxt();
+var str = "$%ETC_FILE_SHOW_HTTPS_R#$";
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+var isShowLAN = "$%SYS_SUPPORT_LAN_R#$";
+setLANDisplay();
+function setLANDisplay(){
+	if(isShowLAN==1){
+			document.getElementById("XSTR_LBL_VLAN_SET").style.display="";
+			document.getElementById("NETWORK_LAN").style.display="";
+		} else {
+			document.getElementById("XSTR_LBL_VLAN_SET").style.display="none";
+			document.getElementById("NETWORK_LAN").style.display="none";
+		}
+}
+if(isVideo==1){
+	document.getElementById("mediaLable").style.display="";
+	document.getElementById("mediaValue").style.display="";
+}
+if(str)	document.getElementById("sz").innerHTML = str;	
+var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+	changeEAPMode(document.getElementById("WANDot1xMODE"),document.getElementById("WANDot1xMODEShow"));
+	document.getElementById("httpsFileTitle").style.display = "none";
+document.getElementById("httpsFile").style.display = "none";
+if(userLevel == 10) {
+	document.getElementById("httpsFileTitle").style.display = "";
+	document.getElementById("httpsFile").style.display = "";
+}
+
+function changeEAPMode(obj,dstObj){
+	var value = obj.options[obj.selectedIndex].value;
+	if(value=='0'){
+		document.getElementById("username_802.1").disabled="textinput";
+		document.getElementById("password_802.1").disabled="textinput";
+		document.getElementById("upload1_802.1").disabled="disable";
+		document.getElementById("upload2_802.1").disabled="disable";
+		
+		document.getElementById("brower1_802.1").disabled="disable";
+		document.getElementById("brower2_802.1").disabled="disable";
+		
+		document.getElementById("Dot1xCaCERT").style.display="none";
+		document.getElementById("Dot1xClientCERT").style.display="none";
+	}else if(value=='1'){
+		document.getElementById("username_802.1").disabled="";
+		document.getElementById("password_802.1").disabled="";
+		document.getElementById("upload1_802.1").disabled="disable";
+		document.getElementById("upload2_802.1").disabled="disable";
+		
+		document.getElementById("brower1_802.1").disabled="disable";
+		document.getElementById("brower2_802.1").disabled="disable";
+		
+		document.getElementById("Dot1xCaCERT").style.display="none";
+		document.getElementById("Dot1xClientCERT").style.display="none";
+	}else if(value=='2'){
+		document.getElementById("username_802.1").disabled="";
+		document.getElementById("password_802.1").disabled="";
+		document.getElementById("upload1_802.1").disabled="";
+		document.getElementById("upload2_802.1").disabled="";
+		
+		document.getElementById("brower1_802.1").disabled="";
+		document.getElementById("brower2_802.1").disabled="";
+		
+		document.getElementById("Dot1xCaCERT").style.display="";
+		document.getElementById("Dot1xClientCERT").style.display="";
+	}else if(value=='3'){
+		document.getElementById("username_802.1").disabled="";
+		document.getElementById("password_802.1").disabled="";
+		document.getElementById("upload1_802.1").disabled="";
+		document.getElementById("upload2_802.1").disabled="disable";
+		
+		document.getElementById("brower1_802.1").disabled="";		
+		document.getElementById("brower2_802.1").disabled="disable";
+		
+		document.getElementById("Dot1xCaCERT").style.display="";
+		document.getElementById("Dot1xClientCERT").style.display="none";
+	}
+	dstObj.options[obj.selectedIndex].selected=true;
+}
+
+function display(flag) {
+	var dhcpCustom = document.getElementById('dhcpVlanOptionCustom');
+
+	if ( 0 == flag){
+		dhcpCustom.value    = flag;
+		dhcpCustom.style.backgroundColor = "#F5F4EA";
+		dhcpCustom.style.border          = "1px solid #7F9DB9";
+		dhcpCustom.style.color           = "#A1A1A1";
+		//dhcpCustom.disabled				 = 'disabled';
+	}
+	else if (132 == flag){
+		dhcpCustom.disabled = '';
+		dhcpCustom.style.backgroundColor = "#fff";
+		dhcpCustom.style.color="#1F4251";
+	}
+}
+
+display(document.getElementById("dhcpVlanOptionCustom").value);
+
+</script>
+</html>

@@ -1,0 +1,68 @@
+<<VOIP CONFIG FILE>>Version:2.0002                            
+
+<DSP CONFIG MODULE>
+Ring Type          :0
+HD Voice           :1
+TX AGC             :0
+RX AGC             :0
+
+--Port Config--    :
+P1 Voice Codec1    :0
+P1 Voice Codec2    :1
+P1 Voice Codec3    :9
+P1 Voice Codec4    :17
+
+<SIP CONFIG MODULE>
+Max CalerId Length :40
+
+<PHONE CONFIG MODULE>
+Phone Model        :C62
+About Info         :
+
+--Function Key--   :
+Fkey1 Type         :2
+Fkey1 Value        :SIP1
+Fkey1 Title        :
+Fkey2 Type         :2
+Fkey2 Value        :SIP2
+Fkey2 Title        :
+Fkey3 Type         :2
+Fkey3 Value        :SIP3
+Fkey3 Title        :
+Fkey4 Type         :2
+Fkey4 Value        :SIP4
+Fkey4 Title        :
+Fkey5 Type         :3
+Fkey5 Value        :F_RELEASE
+Fkey5 Title        :
+Fkey6 Type         :3
+Fkey6 Value        :F_MWI
+Fkey6 Title        :
+Fkey7 Type         :3
+Fkey7 Value        :F_HEADSET
+Fkey7 Title        :
+Fkey8 Type         :0
+Fkey8 Value        :
+Fkey8 Title        :
+Fkey9 Type         :0
+Fkey9 Value        :
+Fkey9 Title        :
+Fkey10 Type        :0
+Fkey10 Value       :
+Fkey10 Title       :
+Fkey11 Type        :0
+Fkey11 Value       :
+Fkey11 Title       :
+Fkey12 Type        :0
+Fkey12 Value       :
+Fkey12 Title       :
+
+<TELE CONFIG MODULE>
+--Port Config--    :
+P1 Auto Handdown   :1
+
+<VPN CONFIG MODULE>
+VPN mode           :2
+
+
+<<END OF FILE>>

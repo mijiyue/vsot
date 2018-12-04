@@ -1,0 +1,777 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+  <link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+  <script language="javascript" type="text/javascript" src="comm.js"></script>
+  <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+  <script language="javascript" type="text/javascript" src="dialog.js"></script>
+  <script language="javascript" type="text/javascript" src="config.js"></script>
+  <script language="javascript" type="text/javascript" src="codec.js"></script>
+  <script language="javascript" type="text/javascript" src="help.js"></script>
+  <script language="javascript" type="text/javascript">
+      var isVideo = config["videoSettingsLabel"];
+      var memoryKeyValue= config["memoryKeyValue"];
+      var isHeadset = "$%DSP_SupportedHeadset_R#$";
+
+      function $(str) {
+          return window.document.getElementById(str);
+      }
+
+      function getStr() {
+          var str="";
+          for(i=0;i<arguments.length;i++){
+              str += arguments[i];
+          }
+          return str;
+      }
+
+      function checkValue() {
+          var funKeyTypes = document.getElementsByClassName("FUN_Key_Type_RW");
+          for (var i=0; i<funKeyTypes.length; i++) {
+              if ((funKeyTypes[i].value == 1) && (memoryKeyValue == 0)) {
+                  if ($("FUN_Key_Value_Value("+(i+1)+")").value.length == 0) {
+                      alert("Value Cannot Be Empty!");
+                      return false;
+                  }
+              }
+          }
+      }
+      function tblDisplay(param, flag) {
+          var typeSelector= $(getStr("FUN_Key_Type_Selector(",param,")"));
+          var lineSelector= $(getStr("FUN_Key_Line_Selector(",param,")"));
+          var lineDiv = $(getStr("FUN_Key_Line(",param,")"));
+          var keyValue= $(getStr("FUN_Key_Value_Value(",param,")"));
+          var MKDiv= $(getStr("FUN_Key_SubType_MKDiv(",param,")"));
+          var KEDiv= $(getStr("FUN_Key_SubType_KEDiv(",param,")"));
+          var LDDiv= $(getStr("FUN_Key_SubType_LDDiv(",param,")"));
+          var XMLDiv= $(getStr("FUN_Key_SubType_XMLDiv(",param,")"));
+          var BWDiv= $(getStr("FUN_Key_SubType_BWDiv(",param,")"));
+          var codecDiv= $(getStr("FUN_Key_SubType_codecDiv(",param,")"));
+          var ActionDiv= $(getStr("FUN_Key_SubType_ActionDiv(",param,")"));
+          var MKSelector= $(getStr("FUN_Key_SubType_MKSelector(",param,")"));
+          var KESelector= $(getStr("FUN_Key_SubType_KESelector(",param,")"));
+          var LDSelector= $(getStr("FUN_Key_SubType_LDSelector(",param,")"));
+          var XMLSelector= $(getStr("FUN_Key_SubType_XMLSelector(",param,")"));
+          var BWSelector= $(getStr("FUN_Key_SubType_BWSelector(",param,")"));
+          var codecSelector= $(getStr("FUN_Key_SubType_codecSelector(",param,")"));
+          var ActionURLSelector= $(getStr("FUN_Key_SubType_ActionURLSelector(",param,")"));
+          var mediaTd = $(getStr("mediaTd(",param,")"));
+          var mediaSelector= $(getStr("FUN_Key_MediaType_Selector(",param,")"));
+          var iconSelector= $(getStr("FUN_Key_IconType_Selector(",param,")"));
+          var PUValue= $(getStr("FUN_Key_PICKUP_Value(",param,")"));
+          var titleValue= $(getStr("FUN_MemKey_Title_Value(",param,")"));
+
+	var typeValue= $(getStr("FUN_Key_Type_Hide(",param,")"));
+	var lineValue = $(getStr("FUN_Key_Line_Hide(",param,")"));
+	var MKValue= $(getStr("FUN_Key_SubType_MKHide(",param,")"));
+	var KEValue= $(getStr("FUN_Key_SubType_KEHide(",param,")"));
+	var LDValue= $(getStr("FUN_Key_SubType_LDHide(",param,")"));
+	var XMLValue= $(getStr("FUN_Key_SubType_XMLHide(",param,")"));
+	var BWValue= $(getStr("FUN_Key_SubType_BWHide(",param,")"));
+	var codecValue= $(getStr("FUN_Key_SubType_codecHide(",param,")"));
+	var ActionURLValue = $(getStr("FUN_Key_SubType_ActionURLHide(",param,")"));
+	var mediaValue= $(getStr("FUN_Key_MediaType_Hide(",param,")"));
+	var iconValue= $(getStr("FUN_Key_IconType_RW(",param,")"));
+	
+	var curType = typeValue.value;
+			
+    MKDiv.style.display	= "none";
+	KEDiv.style.display	= "none";
+	LDDiv.style.display	= "none";
+	XMLDiv.style.display = "none";
+	BWDiv.style.display	= "none";
+	codecDiv.style.display = "none";
+	ActionDiv.style.display = "none";
+	MKSelector.disabled	= "disabled";
+	KESelector.disabled	= "disabled";
+	LDSelector.disabled	= "disabled";
+	XMLSelector.disabled	= "disabled";
+	BWSelector.disabled	= "disabled";
+	codecSelector.disabled = "disabled";
+	ActionURLSelector.disabled = "disabled";
+	lineSelector.disabled = "disabled";
+	keyValue.disabled = "disabled";
+	mediaSelector.disabled = "disabled";
+	PUValue.disabled = "disabled";
+	titleValue.disabled	= "";
+	
+	if (curType == 0) {
+		KEDiv.style.display	= "";
+	} else if (curType == 1) {
+		MKDiv.style.display	= "";
+		MKSelector.disabled	= "";
+		lineSelector.disabled = "";
+		keyValue.disabled = "";
+		mediaSelector.style.display	= "";
+		mediaSelector.disabled = "";
+		titleValue.disabled	= "";
+		if (MKValue.value==90 || MKValue.value==23 || MKValue.value==91 || MKValue.value==92 || MKValue.value==93 || MKValue.value==94) {
+			PUValue.disabled = "";
+		}
+	} else if (curType == 2 || curType == 8) {
+		MKDiv.style.display	= "";
+		lineSelector.disabled = "";
+		titleValue.disabled	= "";
+	} else if (curType == 3) {
+		KESelector.disabled	= "";
+		KEDiv.style.display	= "";
+
+              if (KEValue.value==30 || KEValue.value==53 || KEValue.value==54) {
+                  keyValue.disabled = "";
+                  titleValue.disabled	= "";
+              }
+          } else if (curType==4 || curType==7 || curType==16 || curType==21)
+          {
+              KEDiv.style.display	= "";
+              keyValue.disabled = "";
+              titleValue.disabled = "";
+              if (curType == 7 || curType==16 || curType==21) {
+                  keyValue.maxLength	= 191;
+              }
+          } else if (curType == 13) {
+              KEDiv.style.display	= "";
+          } else if (curType == 14) {
+              codecSelector.disabled	= "";
+              codecDiv.style.display	= "";
+              keyValue.disabled = "";
+              titleValue.disabled	= "";
+          } else if (curType == 20) {
+              ActionDiv.style.display    ="";
+              ActionURLValue.disabled   = "";
+              ActionURLSelector.disabled    = "";
+              keyValue.disabled = "";
+              titleValue.disabled	= "";
+		  }
+
+          if(curType != 3 ){
+
+              lineDiv.style.display = "";
+              LDDiv.style.display	= "none";
+              XMLDiv.style.display = "none";
+              BWDiv.style.display	= "none";
+          }
+
+          if(curType == 3 && (KESelector.value == 60 || KESelector.value == 61 || KESelector.value == 62)){
+              changeLine(param);
+          }
+          if(flag){
+              setSelector(typeSelector,typeValue);
+              setSelector(lineSelector,lineValue);
+              setSelector(MKSelector,MKValue);
+              setSelector(KESelector,KEValue);
+              setSelector(codecSelector,codecValue);
+              setSelector(ActionURLSelector,ActionURLValue);
+              setSelector(mediaSelector,mediaValue);
+              setSelector(LDSelector,LDValue);
+              setSelector(XMLSelector,XMLValue);
+              setSelector(BWSelector,BWValue);
+              setSelector(iconSelector,iconValue);
+          }
+          //isVideo values is 1 or 0
+          if(isVideo==1){
+              mediaTd.style.display="";
+          }
+      }
+
+      function memoryKeyType(){
+          var funKeyTypes = document.getElementsByClassName("FUN_Key_Type_RW");
+          var memoryKeySubtype = document.getElementsByClassName("memoryKeySubtype");
+          var functionLine = document.getElementsByClassName("functionLine");
+
+          for (var i=0; i<funKeyTypes.length; i++) {
+              if (funKeyTypes[i].value == 1) {
+                  var opts = functionLine[i].options;
+                  if(memoryKeySubtype[i].value == 90 || memoryKeySubtype[i].value == 91 || memoryKeySubtype[i].value == 92 || memoryKeySubtype[i].value == 93 || memoryKeySubtype[i].value == 94
+				  	||  memoryKeySubtype[i].value == 23 || memoryKeySubtype[i].value == 24 || memoryKeySubtype[i].value == 25){
+                      if(opts[0].value == -1){
+                          functionLine[i].options.remove(0);
+                      }
+                  }else{
+                      if(opts[0].value != -1){
+                          var option = document.createElement("option");
+                          option.text = "AUTO";
+                          option.value = "-1";
+                          functionLine[i].insertBefore(option,functionLine[i].options[0]);
+                      }
+                  }
+              }
+          }
+      }
+
+function displayAuto(param) {
+	
+	var obj = $("FUN_Key_SubType_MKSelector("+param+")");
+	var dst = $("FUN_Key_Line_Selector("+param+")");
+	var value = obj.options[obj.selectedIndex].value;
+	var len = dst.length;
+	if (value=='22' || value=='23' || value=='27') {
+		for (index=0; index<len; index++) {
+			if(dst.options[index].value == '0'){
+			 dst.remove(index);
+			 setHideValue($("FUN_Key_Line_Hide("+param+")"),dst);
+			 }
+		}
+	} else {
+		var isDisplay = false;
+		for (index=0; index<len; index++) {
+			if(dst.options[index].value == '0') {
+				isDisplay = true;
+				break;
+			}		
+		}/*
+		if(isDisplay == false) {
+			var varItem = new Option("Auto", "0");
+			dst.insertBefore(varItem, dst.options[0]);
+		}*/
+	}
+}
+function setDisplay() {	
+    var isShowIcon= config["dsskeyIconsShow"];
+    //isVideo values is 1 or 0
+    if(isVideo==1){
+    	$("mediaLabel").style.display="";
+    }
+	
+    if (isShowIcon==1)
+    {
+        $("dsskeyIconsColor").style.display="";
+    }
+	
+    if(isHeadset==1){
+        $("XSTR_KEY_OPT_HEADSET").style.display="";
+    } else {
+        $("XSTR_KEY_OPT_HEADSET").style.display="none";
+    }
+}
+	
+	function setSelector(selObj,hideObj) {
+
+		 var strVal = hideObj.value;
+		 
+		 for(i=0;i<selObj.length;i++){
+			 if(strVal == selObj[i].value){
+				 selObj[i].selected =true;
+				 break;
+			 }
+		 }
+	}
+	
+	function setHideValue(hideObj,selObj) {
+		 hideObj.value=selObj.options[selObj.selectedIndex].value;
+	}
+	
+	
+		
+</script>
+<style>
+input[type="text"] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #fff;
+}
+input[disabled] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #F5F4EA;
+}
+select {
+	color: #1F4251;
+	text-align: left;
+	width: 100px;
+	border: 1px solid #7F9DB9;
+	background-color: #fff;
+}
+select[disabled] {
+	color: #1F4251;
+	border: 1px solid #7F9DB9;
+	background-color: #F5F4EA;
+}
+</style>
+</head>
+
+<body>
+<div class="long_content">
+  <div class="nav" id="nav">
+            <ul>
+                <li><a href="funKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+                <li><a href="externConsolekeyset.htm" onClick="changeICON()"><span id="XSTR_LBL_EXT_KEY">EXT Key</span></a></li>
+                <li><a href="softKey.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_SOFTKEY">Softkey</span></a></li>
+                <li><a href="globalKey.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+  </div>
+  <div class="navbar">
+    <div class="label_f"><span id="XSTR_LBL_FUNKEY_SETTINGS">Function Key Settings</span></div>
+    <div class="OptDiv" align="center">
+    <form method="post" id="DSSKeyHomeForm">
+      <table class="tb">
+        <tr>
+          <td width="20%"><span id="XSTR_LBL_RESET_XFERTYPE">Dsskey Transfer Mode:</span></td>
+          <td>
+            <select id="DefaultBLF" name="CSE_BXferWithDSSKey_RW" onchange="resetBLFKey(this)">
+              <option id="XSTR_OPT_NCALL" value="90" $%CSE_BXferWithDSSKey_RW(90)#$>Make a New Call</option>
+              <option id="XSTR_OPT_BXFER" value="91" $%CSE_BXferWithDSSKey_RW(91)#$>Blind Transfer</option>
+              <option id="XSTR_OPT_AXFER" value="92" $%CSE_BXferWithDSSKey_RW(92)#$>Attended Transfer</option>
+              <option id="XSTR_OPT_CONF_CALL" value="93" $%CSE_BXferWithDSSKey_RW(93)#$>Conference Call</option>
+			  <option id="XSTR_OPT_DTMF" value="94" $%CSE_BXferWithDSSKey_RW(94)#$>Play DTMF</option>
+            </select>
+          </td>
+          
+          <td width="60%" class="fnone">
+                <span id="XSTR_LBL_HOME_PAGE">Dsskey Home Page</span>:
+                <select name="DSS_Key_Home_Page_RW" id="FUN_Page_Home" style="width:auto;" onchange="dssHomePage_change">
+	            <!$%DSS_Key_PageEntryInit#$> 
+	            <!$%REPEAT(BEGIN, 1, DSS_Key_PageEntryLen_R)#$ >
+	            <option value="$%DSS_Key_PageTab_R#$" $%DSS_Key_Page_Select_R#$>
+	            <script language="javascript" type="text/javascript">
+	            var idx = parseInt("$%DSS_Key_PageTab_R#$");
+	            if(idx==0)
+	            {
+	              document.write("None");
+	            }
+	            else
+	            {
+	              document.write("Page"+idx);
+	            }
+
+	            </script>
+	            </option>
+	            <!$%DSS_Key_PageIndexPlusPlus#$> 
+	            <!$%REPEAT(END)#$>
+                </select>
+          </td>       
+        </tr>
+        <tr>
+          <td></td>
+           <td></td>
+           <td width="60%" style="text-align:left">
+           <input type="hidden" name="ReturnPage" value="/funKey.htm" />
+           <input type="button" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput" onclick="postForm()" />
+           </td>
+        </tr>
+      </table>
+      </form>
+      </div>
+      <div class="OptDiv" align="center">
+      <form method="post" id="DSSKeyAddForm">
+        <input type="hidden" name="ReturnPage" value="/funKey.htm">
+        <table class="tb">
+          <tr>
+            <td width="50%" class="hidden" id="pageBox"></td>
+            <td width="15%" style="text-align:right" class="fnone">
+              <div style="display: none;">
+                <span id="XSTR_LBL_PAGE">Page</span>:
+                <select size=1 name="FUN_Page_ENTRY" id="FUN_Page_ENTRY" style="width:auto;" onchange="switchPage()">
+                  <!$%FUN_PageTableInit#$>
+                  <!$%FUN_PageAmount_R #$>
+                  <!$%REPEAT(BEGIN,1,FUN_PageAmount_R )#$ >
+                  <option value="$%FUN_PageIndex_R#$" $%FUN_Page_SELECT_R#$ >$%FUN_PageIndex_R #$</option>
+                  <!$%FUN_PageIndexPlusPlus #$>
+                  <!$%REPEAT(END)#$ >
+                </select>
+              </div>
+            </td>
+            <td width="35%" style="text-align:left" class="fnone">
+              <input type="button" id="DefaultDelete" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="showDelete()"/>
+              <input type="submit" id="deleteFunPage" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" value="Delete" style="display: none;" />
+              <input type="submit" id="DefaultAdd" name="DefaultAdd" lang="XSTR_LBL_GEN_ADD_PAGE" value="Add New Page" class="btninput_l lit_btninput" />
+              <div style="display:none">
+                <input type="submit" value="Load" name="DefaultLoad" class="btninput" />
+              </div></td>
+          </tr>
+        </table>
+      </form>
+      <form method="post" id="DSSKeyForm">
+        <div class="table-container">
+          <table class="data_tb width300 eightColTable">
+            <tr>
+              <th width="10%" style="text-align:center"><span id="XSTR_LBL_GEN_KEY">Key</span></th>
+              <th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_TYPE">Type</span></th>
+              <th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME">Name</span></th>
+              <th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_VALUE">Value</span></th>
+              <th width="10%" style="text-align:center"><span id="XSTR_LBL_SUBTYPE">Subtype</span></th>
+              <th width="10%" style="text-align:center"><span id="XSTR_LBL_LINE">Line</span></th>
+              <th width="5%"  id="mediaLabel" style="text-align:center; display:none;"><span id="XSTR_LBL_MEDIA">Media</span></th>
+              <th width="10%" style="text-align:center"><span id="XSTR_LBL_PC_NUM">PickUp Number</span></th>
+              <th width="10%" id="dsskeyIconsColor" style="display:none;text-align:center"><span id="XSTR_LBL_KEY_ICON">Icon Color</span></th>
+            </tr>
+            <!$%DSSKeyIndexInit_R#$>
+            <!$%REPEAT(BEGIN,1,DSSKeyLen)#$>
+            <tr>
+              <td style="text-align:left;"><span id="XSTR_LBL_DSS Key">DSS Key $%FUN_SipLineIndex_R#$</span></td>
+              <td style="text-align:center"><input type="hidden" NAME="FUN_Key_Type_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_Type_Hide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_Type_RW#$" >
+                <select class="FUN_Key_Type_RW width10rem funkey-type" id="FUN_Key_Type_Selector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_Type_Hide($%FUN_SipLineIndex_R#$)'),this);tblDisplay($%FUN_SipLineIndex_R#$, false);memoryKeyType();changeLength(this);" optionrm="true">
+                  <option id="XSTR_LBL_GEN_NONE" value="0">None</option>
+                  <option id="XSTR_LBL_MEMORYKEY" value="1">Memory Key</option>
+                  <option id="XSTR_LBL_LINE" value="2">Line</option>
+                  <option id="XSTR_LBL_KEYEVENT" value="3">Key Event</option>
+                  <option value="4">DTMF</option>
+                  <option id="XSTR_LBL_URL" value="7">URL</option>
+                  <option id="XSTR_LBL_SHARELINE" value="8">Share Line</option>
+                  <option id="XSTR_LBL_BLFLIST" value="13">BLF List Key</option>
+                  <option id="XSTR_LBL_MCAST" value="14">Multicast</option>
+                  <option id="XSTR_LBL_APPLICATION" value="16">Application</option>
+                  <option id="XSTR_LBL_ACTION_URL" value="20">Action URL</option>
+                  <option id="XSTR_LBL_XML_BROWSER" value="21">XML Browser</option>
+                </select></td>
+              <td style="text-align:center"><input type="text" name="FUN_MemKey_Title_RW($%FUN_SipLineIndex_R#$)" id="FUN_MemKey_Title_Value($%FUN_SipLineIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="63" value="$%FUN_MemKey_Title_RW#$"/></td>
+              <td style="text-align:center"><input type="text" name="FUN_Key_Value_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_Value_Value($%FUN_SipLineIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%FUN_Key_Value_RW#$" onKeyDown="if(window.event.keyCode == 13)return false"	></td>
+              <td style="text-align:center"><div id="FUN_Key_SubType_MKDiv($%FUN_SipLineIndex_R#$)">
+                <input type="hidden" NAME="FUN_Key_MemorySubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_MKHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_MemorySubType_RW#$" >
+                <select id="FUN_Key_SubType_MKSelector($%FUN_SipLineIndex_R#$)" name="memoryKeySubtype($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_MKHide($%FUN_SipLineIndex_R#$)'),this);tblDisplay($%FUN_SipLineIndex_R#$,false);displayAuto('$%FUN_SipLineIndex_R#$');memoryKeyType();" class="memoryKeySubtype width10rem BLF_KEY">
+                  <option id="XSTR_LBL_GEN_NONE" value="21">None</option>
+				  <option id="" value="90">BLF/NEW CALL</option>
+				  <option id="" value="91">BLF/BXFER</option>
+				  <option id="" value="92">BLF/AXFER</option>
+				  <option id="" value="93">BLF/CONF</option>
+				  <option id="" value="94">BLF/DTMF</option>
+                  <!--option value="22">BLF</option-->
+                  <option id="" value="23">Presence</option>
+                  <option value="24">MWI</option>
+                  <option id="XSTR_LBL_SDIAL"    value="25" >Speed Dial</option>
+                  <option id="XSTR_LBL_INTERCOM" value="26">Intercom</option>
+                  <option id="XSTR_LBL_CALLPARK" value="27">Call Park</option>
+                  <option id="XSTR_HLP_CFWD" value="28">Call Forward</option>
+                  <!--option id="XSTR_BTN_TRANSFER" value="29">Transfer</option-->
+                </select>
+              </div>
+                <div id="FUN_Key_SubType_KEDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_KeyeventSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_KEHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_KeyeventSubType_RW#$" >
+                  <select id="FUN_Key_SubType_KESelector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_KEHide($%FUN_SipLineIndex_R#$)'),this);tblDisplay($%FUN_SipLineIndex_R#$, false); changeLine('$%FUN_SipLineIndex_R#$'); " class="width10rem" optionrm="true">
+                    <option id="XSTR_LBL_GEN_NONE" value="20">None</option>
+                    <option value="0">MWI</option>
+                    <option id="XSTR_HLP_DND" value="1">DND</option>
+                    <option id="XSTR_HLP_CALL_HOLD" value="2"$>Hold</option>
+                    <option id="XSTR_HLP_CALL_TRANS" value="3">Transfer</option>
+                    <option id="XSTR_LBL_PB" value="5">Phonebook</option>
+                    <option id="XSTR_HLP_KEY_REDIAL" value="6">Redial</option>
+                    <option id="XSTR_KEY_OPT_PICKUP" value="7">PickUp</option>
+                    <option id="XSTR_KEY_OPT_JOIN" value="8">Join</option>
+                    <option id="XSTR_KEY_AUTO_REDIAL_ON" value='9'>Auto Redial On</option>
+                    <option id="XSTR_KEY_AUTO_REDIAL_OFF" value='10'>Auto Redial Off</option>
+                    <option id="XSTR_HLP_CFWD" value="11">Call Forward</option>
+                    <option id="XSTR_KEY_OPT_CALLHISTORY" value="12">Call Log</option>
+                    <option id="" value="13">Flash</option>
+                    <option id="XSTR_KEY_OPT_MEMO" value="14">Memo</option>
+                    <option id="XSTR_KEY_OPT_HEADSET" value="15">Headset</option>
+                    <option id="XSTR_KEY_OPT_RELEASE" value="16">Release</option>
+                    <option id="XSTR_LBL_PROF_LOCK_PHONE" value="17">Lock</option>
+                    <option id="XSTR_KEY_OPT_SMS" value="18">SMS</option>
+                    <option id="XSTR_OPT_CBACK" value="19">Call Back</option>
+                    <option id="XSTR_KEY_OPT_SDTMF" value="21">Hide DTMF</option>
+                    <option id="XSTR_KEY_POWER_LIGHT" value='22'>Power Light</option>
+                    <option id="XSTR_LBL_INTERCOM" value='23'>Intercom</option>
+                    <option id="XSTR_LBL_GROUP_LISTENING" value='24'>Group Listening</option>
+                    <option id="XSTR_KEY_OPT_PREFIX" value="30">Prefix</option>
+                    <option id="" value='50'>Hot Desking</option>
+                    <option id="XSTR_KEY_OPT_AGENT" value='51'>Agent</option>
+                    <option id="XSTR_LBL_END" value='52'>End</option>
+                    <option id="XSTR_LBL_DISPOSITION" value='53'>Disposition</option>
+                    <option id="" value='54'>Escalate</option>
+                    <option id="XSTR_LBL_TRACE" value='55'>Trace</option>
+                    <option id="XSTR_LBL_HANDFREE" value='56'>Handfree</option>
+                    <option id="XSTR_LBL_AA" value='57'>Answer Key</option>
+                    <option id="" value='58'>Private Hold</option>
+                    <option id="" value='59'>Local Contacts</option>
+                    <option id="XSTR_LBL_LDAP" value="60">LDAP Group</option>
+                    <option id="XSTR_LBL_XML_CONTACT" value="61">XML Group</option>
+                    <option id="XSTR_LBL_BWCONTACT" value="62">Broadsoft Group</option>
+                    <option id="XSTR_OPT_RECORD" value="63">Record</option>
+                    <option id="XSTR_OPT_AUTOHEADSET" value="64">Auto Headset</option>
+                  </select>
+                </div>
+                <div id="FUN_Key_SubType_codecDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_CodecSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_codecHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_CodecSubType_RW#$" >
+                  <select id="FUN_Key_SubType_codecSelector($%FUN_SipLineIndex_R#$)" name="multicastSelect" style="text-align:left" onchange="setHideValue($('FUN_Key_SubType_codecHide($%FUN_SipLineIndex_R#$)'),this);tblDisplay($%FUN_SipLineIndex_R#$, false);"  class="width10rem">
+                    <!$%FUN_Key_SubType_Init#$>
+                    <!$%REPEAT(BEGIN, 1, FUN_Key_SubTypeLen_R)#$>
+                    <option value="$%FUN_Key_SubTypeProtocol_R#$">$%FUN_Key_SubTypeProtocol_R#$</option>
+                    <!$%FUN_Key_SubTypeIndexPlusPlus#$>
+                    <!$%REPEAT(END)#$>
+                  </select>
+                </div>
+                <div id="FUN_Key_SubType_ActionDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_ActionURLSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_ActionURLHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_ActionURLSubType_RW#$" >
+                  <select id="FUN_Key_SubType_ActionURLSelector($%FUN_SipLineIndex_R#$)"onchange="setHideValue($('FUN_Key_SubType_ActionURLHide($%FUN_SipLineIndex_R#$)'),this);tblDisplay('$%FUN_SipLineIndex_R#$',false); " class="width10rem" >
+                  	<option id="XSTR_KEY_OPT_HTTPGET" value="0">HTTP(s) Get</option>
+                    <option id="XSTR_KEY_OPT_HTTPPOST" value="1">HTTP(s) Post</option>  
+                  </select>
+                </div>
+                </td>
+              <td style="text-align:center"><input type="hidden" id="FUN_Key_Line_Hide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_Line_RW#$" >
+                <div id="FUN_Key_Line($%FUN_SipLineIndex_R#$)">
+                  <select id="FUN_Key_Line_Selector($%FUN_SipLineIndex_R#$)"  NAME="FUN_Key_Line_Selector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%FUN_SipLineIndex_R#$)'),this)" class="width10rem functionLine">
+                    <!$%FunKeyLineEntryInit#$>
+                    <!$%REPEAT(BEGIN, 1, FunKeyLineEntryLen_R)#$>
+                    <option value="$%FUN_Key_Line_Selector#$" $%FunKeyLine_Select_R#$>$%CSE_FunKeyLineProtocol_R#$</option>
+                    <!$%FunKeyLineIndexPlusPlus#$>
+                    <!$%REPEAT(END)#$>
+                  </select>
+                </div>
+                <div id="FUN_Key_SubType_LDDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_LdapSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_LDHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_LdapSubType_RW#$" >
+                  <select id="FUN_Key_SubType_LDSelector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_LDHide($%FUN_SipLineIndex_R#$)'),this)"  class="width10rem">
+                    <!$%FUN_Key_LDAP_EntryInit#$>
+                    <!$%REPEAT(BEGIN, 1, FUN_LDAP_EntryLen_R)#$ >
+                    <option value="$%FUN_Key_LDAP_Tab_R#$">$%FUN_Key_LdapProtocol_RW#$</option>
+                    <!$%FUN_Key_LDAP_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                  </select>
+                </div>
+                <div id="FUN_Key_SubType_XMLDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_XmlSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_XMLHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_XmlSubType_RW#$" >
+                  <select id="FUN_Key_SubType_XMLSelector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_XMLHide($%FUN_SipLineIndex_R#$)'),this)" class="width10rem">
+                    <!$%FUN_Key_XML_EntryInit#$>
+                    <!$%REPEAT(BEGIN, 1, XML_EntryLen_R)#$ >
+                    <option value="$%FUN_Key_XML_Tab_R#$">$%FUN_Key_XmlProtocol_RW#$</option>
+                    <!$%FUN_Key_XML_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                  </select>
+                </div>
+                <div id="FUN_Key_SubType_BWDiv($%FUN_SipLineIndex_R#$)">
+                  <input type="hidden" NAME="FUN_Key_BWSubType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_SubType_BWHide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_BWSubType_RW#$" >
+                  <select id="FUN_Key_SubType_BWSelector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_BWHide($%FUN_SipLineIndex_R#$)'),this)"  class="width10rem">
+                    <!$%FUN_Key_BW_EntryInit#$>
+                    <!$%REPEAT(BEGIN, 1, BW_EntryLen_R)#$ >
+                    <option value="$%FUN_Key_BW_Tab_R#$">$%FUN_Key_BwProtocol_RW#$</option>
+                    <!$%FUN_Key_BW_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                  </select>
+                </div>
+                </td>
+              <td id="mediaTd($%FUN_SipLineIndex_R#$)" style="text-align:center;display:none"><input type="hidden" NAME="FUN_Key_MediaType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_MediaType_Hide($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_MediaType_RW#$" >
+                <select id="FUN_Key_MediaType_Selector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_MediaType_Hide($%FUN_SipLineIndex_R#$)'),this)" class="width10rem">
+                  <option value="0" id="XSTR_LBL_GEN_DEFAULT">DEFAULT</option>
+                  <option value="1" id="XSTR_WEB_TITLE_AUDIO">AUDIO</option>
+                  <option value="2" id="XSTR_WEB_TITLE_VIDEO">VIDEO</option>
+                </select></td>
+              <td style="text-align:center"><input type="text" name="FUN_Key_PICKUP_RW($%FUN_SipLineIndex_R#$)" class="normalText" style="width:120px" id="FUN_Key_PICKUP_Value($%FUN_SipLineIndex_R#$)" maxlength="31" value="$%FUN_Key_PICKUP_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
+              <td id="dsskeyIconsSetting" style="display:none;" displaytoken="product"><input type="hidden" NAME="FUN_Key_IconType_RW($%FUN_SipLineIndex_R#$)" id="FUN_Key_IconType_RW($%FUN_SipLineIndex_R#$)" VALUE="$%FUN_Key_IconType_RW#$" >
+                <select id="FUN_Key_IconType_Selector($%FUN_SipLineIndex_R#$)" onchange="setHideValue($('FUN_Key_IconType_RW($%FUN_SipLineIndex_R#$)'),this)" class="width10rem">
+                  <option value="Green" id="XSTR_FUNKEY_ICON_GREEN">Default Green</option>
+                  <option value="Blue" id="XSTR_FUNKEY_ICON_BLUE">Default Blue</option>
+                  <option value="Yellow" id="XSTR_FUNKEY_ICON_YELLOW">Default Yellow</option>
+                  <option value="Red" id="XSTR_FUNKEY_ICON_RED">Default Red</option>
+                  <option value="Purple" id="XSTR_FUNKEY_ICON_PURPLE">Default Purple</option>
+                  <option value="Custom" id="XSTR_FUNKEY_ICON_CUSTOM">Custom</option>
+                </select></td>
+            </tr>
+            <script language="javascript" type="text/javascript">
+                tblDisplay("$%FUN_SipLineIndex_R#$", true);
+            </script>
+            <!$%FUN_SipLineIndexPlusPlus#$>
+            <!$%REPEAT(END)#$>
+          </table>
+        </div>
+        <br/>
+        <input type="hidden" name="ReturnPage" value="/funKey.htm" />
+        <input type="submit" id="formApply" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" onclick=" return checkValue()" class="btninput"/>
+      </form>
+    </div>
+    <br/>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.funkey">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript" defer="defer">
+getConfig();
+getHelpTxt();
+	
+function dssHomePage_change()
+{ 
+	document.forms[0].submit();
+}
+
+function changeCodesValue(){
+    var multicastSelects = document.getElementsByName("multicastSelect");
+    for(var i = 0; i < multicastSelects.length ; i++){
+        var optionsArr = new Array();
+        for(var j = 0; j < 	multicastSelects[i].length; j++){
+            var optionValue = multicastSelects[i].options[j].value;
+            var value = getCodecValue(optionValue);
+            multicastSelects[i].options[j].innerHTML = value;
+        }
+    }
+}
+
+changeCodesValue();
+setDisplay();
+translate();
+memoryKeyType();
+
+var pageNum = "$%FUN_PageAmount_R#$";
+var pageMax = "$%SYS_SUPPORT_FUN_KEY_R#$";
+if(pageNum >=pageMax){
+    document.getElementById("DefaultAdd").disabled = "disabled";
+} else {
+    document.getElementById("DefaultAdd").disabled = "";
+}
+
+if(pageNum <=1){
+    document.getElementById("DefaultDelete").disabled = "disabled";
+} else {
+    document.getElementById("DefaultDelete").disabled = "";
+}
+
+function resetBLFKey(obj) {
+    var BLFSels = document.getElementsByClassName("BLF_KEY");
+    var blfArray = new Array(90, 91, 92, 93, 94);
+    for (var i=0; i<BLFSels.length; i++) {
+        if (in_array(BLFSels[i].value, blfArray)) {
+            BLFSels[i].value = obj.value;
+        }
+    }
+}
+
+function in_array(search, array) {
+	for (var i in array) {
+		if (array[i] == search) {
+			return true;
+		}
+	}
+	return false;
+}
+
+function bulitPageBtn(){
+    var pageBox = document.getElementById("pageBox");
+    var selectPageNum = document.getElementById("FUN_Page_ENTRY").value;
+
+    for(var i=0; i<pageNum; i++){
+        var btn = document.createElement("input");
+        var content = getTranslateContent("XSTR_LBL_PAGE", "Page")
+        btn.setAttribute("type", "button");
+        btn.setAttribute("value", content + ( i + 1));
+        btn.setAttribute("onclick", "switchPage(" + i + ")");
+        btn.style.marginRight = "5px";
+        if(i == (selectPageNum - 1)){
+            btn.disabled = "disabled";
+        }
+
+        pageBox.appendChild(btn);
+    }
+}
+
+function switchPage(idx) {
+    document.getElementById("FUN_Page_ENTRY").options[idx].selected = true;
+    document.forms[1].DefaultLoad.click();
+}
+function showDelete() {
+    var title = getTranslateContent("XSTR_LBL_GEN_DEL", "Delete");
+    createDialog(title, 18, null, 250, 300);
+}
+
+function postForm(){
+    var defaultBLF = document.getElementById("DefaultBLF");
+    var DSSKeyForm = document.getElementById("DSSKeyForm");
+	var formApply = document.getElementById("formApply");
+	var homePage = document.getElementById("FUN_Page_Home");
+
+    var hiddenInput = document.createElement("input");
+    hiddenInput.setAttribute("type", "hidden");
+    hiddenInput.setAttribute("name", "transferMode")
+    hiddenInput.value = defaultBLF.value;
+    DSSKeyForm.appendChild(hiddenInput);
+
+	var hiddenInput2 = document.createElement("input");
+    hiddenInput2.setAttribute("type", "hidden");
+    hiddenInput2.setAttribute("name", "DSS_Key_Home_Page_RW")
+    hiddenInput2.value = homePage.value;
+    DSSKeyForm.appendChild(hiddenInput2);
+
+    formApply.click();
+}
+
+function changeLength(obj){
+    var thisId = obj.id;
+    var idx = thisId.split("(")[1].split(")")[0];
+    var valInput = document.getElementById("FUN_Key_Value_Value(" + idx + ")")
+
+    if(obj.value == 7 || obj.value == 16 || obj.value == 20 || obj.value == 21){
+        valInput.setAttribute("maxlength", "191");
+    }else{
+        valInput.setAttribute("maxlength", "31");
+    }
+}
+
+function valLength(){
+    var types = document.getElementsByClassName("funkey-type");
+    for(var i=0; i<types.length; i++){
+        changeLength(types[i]);
+    }
+}
+
+function changeLine(idx){
+    var subTypeVal = document.getElementById("FUN_Key_SubType_KESelector(" + idx + ")").value;
+    var commonLine = document.getElementById("FUN_Key_Line(" + idx + ")");
+    var ldapLine = document.getElementById("FUN_Key_SubType_LDDiv(" + idx + ")");
+    var xmlLine = document.getElementById("FUN_Key_SubType_XMLDiv(" + idx + ")");
+    var bwLine = document.getElementById("FUN_Key_SubType_BWDiv(" + idx + ")");
+    var line = document.getElementById("FUN_Key_Line_Hide(" + idx + ")");
+
+    var lineSelect = document.getElementById("FUN_Key_Line_Selector(" + idx + ")");
+    var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
+    var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
+    var bwSelect = document.getElementById("FUN_Key_SubType_BWSelector(" + idx + ")");
+    ldapSelect.disabled = "";
+    xmlSelect.disabled = false;
+    bwSelect.disabled = false;
+
+    switch (subTypeVal){
+        case "60":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "none";
+            line.value = getVal(ldapSelect);
+            break;
+        case "61":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "";
+            bwLine.style.display = "none";
+            line.value = getVal(xmlSelect);
+            break;
+        case "62":
+            commonLine.style.display = "none";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "";
+            line.value = getVal(bwSelect);
+            break;
+        default:
+            commonLine.style.display = "";
+            ldapLine.style.display = "none";
+            xmlLine.style.display = "none";
+            bwLine.style.display = "none";
+            line.value = getVal(lineSelect);
+            break;
+    }
+}
+
+function getVal(obj){
+    var val = obj.value;
+    if(val != undefined){
+        return val;
+    }else{
+        var optionVal = obj.options[1].value;
+        return optionVal;
+    }
+}
+function lineDisplay(){
+    for(var i=1; i<$%FUN_SipLineIndex_R#$; i++){
+        changeLine(i);
+    }
+}
+
+lineDisplay();
+valLength();
+bulitPageBtn();
+</script>
+</html>

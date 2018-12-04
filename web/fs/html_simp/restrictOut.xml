@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<root>
+$%REPEAT(BEGIN,1,CSE_RestrictOutLen_R)#$
+<restrictOut>
+<id>$%AllCallBarringsId#$</id>
+<num>$%AllCallBarringsNum#$</num>
+<line>$%AllCallBarringsLine#$</line>
+</restrictOut>
+$%REPEAT(END)#$
+</root> 

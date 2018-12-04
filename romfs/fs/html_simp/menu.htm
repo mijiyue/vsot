@@ -1,0 +1,395 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type ="text/css" href="style.css">
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<style type="text/css">
+html {
+	overflow-x: hidden;
+	overflow-y: hidden;
+}
+.unOperater {
+	position:fixed;
+	left:0px;
+	top:0px;
+	width:100%;
+	height:100%;
+	z-index:3;
+	background:#fff;
+	Opacity:0.2;
+	filter: Alpha(opacity =20);
+}
+</style>
+</head>
+
+<body class="menu_body">
+<div class="menu_div">
+	<ul>
+		<li><a class="hide" href="information.htm" id="menu_current" target="main" onclick="setTitle(0)" ><span id="XSTR_WEB_MENU_SYSTEM">System</span></a></li>
+		<br />
+		<li><a class="hide" href="network.htm" target="main" onclick="setTitle(1)"><span id="XSTR_WZD_NET">Network</span></a></li>
+		<br />
+		<li><a class="hide" href="lines.htm" target="main" onclick="setTitle(2)"><span id="XSTR_LBL_LINE">Line</span></a></li>
+		<br />
+		<li><a class="hide" href="phone.htm" id="menuPhone" target="main" onclick="setTitle(3)"><span id="XSTR_HLP_SETTING_PHONE">Phone Settings</span></a></li>
+		<br />
+		<li><a class="hide" href="contacts.htm" id="contacts" target="main" onclick="setTitle(4)"><span id="XSTR_LBL_PB">Phonebook</span></a></li>
+		<br />
+		<li id="callLog" style="display:none;" displaytoken="product"><a class="hide" href="calllog.htm" target="main" onclick="setTitle(5)"><span id="XSTR_HLP_CLOG">Call logs</span></a></li>
+		<br />
+		<li><a class="hide" href="funKey.htm" target="main" onclick="setTitle(6);"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+		<br />
+        <li id="application" style="display:none;" displaytoken="product"><a class="hide" href="doorphone.htm" id="doorphone" target="main" onclick="setTitle(7);"><span id="XSTR_LBL_APPLICATION">Application</span></a></li>
+		<br id="appBr" style="display:none;" displaytoken="product"/>
+		<li><a class="hide" href="filter.htm" id="WebFilter" target="main" onclick="setTitle(8)"><span id="XSTR_LBL_SETTINGS_SECURITY">Security</span></a></li>
+		<br />
+        <li id="deviceLog" style="display:none;" displaytoken="product"><a class="hide" href="websocket.htm" target="main" onclick="setTitle(9);"><span id="XSTR_WEB_DEVICELOG">Device Log</span></a></li>
+	</ul>
+</div>
+<div id="unOperater"></div>
+</body>
+
+<script language="javascript" type="text/javascript">
+var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
+getConfig();
+
+if (userLv == 5)
+{
+    document.getElementById("application").style.display = "none";
+    document.getElementById("WebFilter").style.display = "none";
+    document.getElementById("deviceLog").style.display = "none";
+
+    document.getElementById("menuPhone").href = "media.htm";
+}else { 
+    document.getElementById("WebFilter").style.display = "";
+}
+if (config["isShowContact"] != 1) document.getElementById("contacts").href = "cloudPBook.htm";
+if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
+if (config["isShowDoorPhone"] != 1) document.getElementById("doorphone").href = "record.htm";
+function unShow() { document.getElementById("unOperater").className = "unOperater"; }
+function show()   { document.getElementById("unOperater").className = ""; }
+
+function setTitle(title) {
+	var	names = new Array();
+	var names_href = new Array();
+	var isShowIAX2= config["isShowIAX2"];
+	var isShowWifi= 0;
+	var isShowLAN= config["isShowLAN"];
+	var isShowVPN = config["isShowVPN"];
+	var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
+	var supportBlackList = config["supportBlackList"];
+    var isShowContact = config["isShowContact"];
+	var isShowFilter = config["isShowFilter"];
+    var isShowSotfKey = config["isShowSotfKey"];
+	var isShowActionPlan = config["isShowActionPlan"];
+    var isShowRecord = config["isShowRecord"];
+	var isShowDoorPhone = config["isShowDoorPhone"];
+	var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
+
+	switch (title) {
+		case 1:
+			if (userLv == 5) {
+				names[0] = getTranslateContent("XSTR_WEB_TITLE_BASIC", "Basic");
+				if(isShowVPN==1){
+				names[1] = "VPN";
+				names_href = ["network.htm","vpn.htm"];
+				}else{
+				names_href = ["network.htm"];
+				}
+			} else {
+				names[0] = getTranslateContent("XSTR_WEB_TITLE_BASIC", "Basic");
+				if (isShowLAN==1){
+				names[1] = getTranslateContent("XSTR_LBL_LAN", "LAN");
+    				if(isShowWifi==1){
+    				names[2] = getTranslateContent("XSTR_LBL_WIFI_SETTINGS", "WIFI Settings");
+    				names[3] = getTranslateContent("XSTR_LBL_SERVICE_PORT", "Service Port");
+    					if(isShowVPN==1){
+    					names[4] = "VPN";
+    					names[5] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","lanset.htm","wireless.htm","netservice.htm","vpn.htm","netAdv.htm"];
+    					}else{
+    					names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","lanset.htm","wireless.htm","netservice.htm","netAdv.htm"];
+    					}
+    				}
+    				else{
+    				names[2] = getTranslateContent("XSTR_LBL_SERVICE_PORT", "Service Port");
+    					if(isShowVPN==1){
+    					names[3] = "VPN";
+    					names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","lanset.htm","netservice.htm","vpn.htm","netAdv.htm"];
+    					}else{
+    					names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","lanset.htm","netservice.htm","netAdv.htm"];
+    					}
+    				}
+				}else{
+    				if(isShowWifi==1){
+					names[1] = getTranslateContent("XSTR_LBL_WIFI_SETTINGS", "WIFI Settings");
+        			names[2] = getTranslateContent("XSTR_LBL_SERVICE_PORT", "Service Port");
+    					if(isShowVPN==1){
+    					names[3] = "VPN";
+    					names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","wireless.htm","netservice.htm","vpn.htm","netAdv.htm"];
+    					}else{
+    					names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","wireless.htm","netservice.htm","netAdv.htm"];
+    				    }
+    				}else{
+    				names[1] = getTranslateContent("XSTR_LBL_SERVICE_PORT", "Service Port");
+    					if(isShowVPN==1){
+    					names[2] = "VPN";
+    					names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","netservice.htm","vpn.htm","netAdv.htm"];
+    					}else{
+    					names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    					names_href = ["network.htm","netservice.htm","netAdv.htm"];
+    				    }
+    				}
+				}
+			}
+			break;		
+		case 2:
+			names[0] = getTranslateContent("XSTR_LBL_SIP", "SIP");
+			names[1] = getTranslateContent("XSTR_LBL_SIP_HOT", "SIP Hotspot");
+			if(isShowIAX2==1){
+			names[2] = getTranslateContent("XSTR_LBL_IAX2", "IAX2");
+			names[3] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
+    			if (isShowActionPlan==1){
+    			names[4] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                    if(supportBlackList==1){
+                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }else{
+                 	names[5] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
+                    names[6] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[7] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }
+    			}else{                    
+                    if(supportBlackList==1){
+                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }else{
+                 	names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
+                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }
+				}
+			}
+            else{
+			names[2] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
+                if (isShowActionPlan==1){
+    			names[3] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                    if(supportBlackList==1){
+                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }else{
+                 	names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }
+                }else{                    
+                    if(supportBlackList==1){
+                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[4] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }else{
+                 	names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }
+                }
+			}
+			break;
+		case 3:		
+			if (userLv == 5) {
+				names[0] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
+				names[1] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
+				names[2] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
+				names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+				names_href = ["media.htm", "mcast.htm", "time.htm", "phoneAdv.htm"];
+			} else {
+				names[0] = getTranslateContent("XSTR_WEB_TITLE_FEATURES", "Features");
+				names[1] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
+				names[2] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
+				names[3] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
+				names[4] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
+				names[5] = getTranslateContent("XSTR_LBL_TONE", "Tone");
+				names[6] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+				names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm", "phoneAdv.htm"];
+			}
+			break;
+		case 4:
+            if(isShowContact==1){
+            names[0] = getTranslateContent("XSTR_WEB_TITLE_CONTACTS", "Contacts");
+			names[1] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
+			    if(supportBlackList==1){
+       			names[2] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+       			names[3] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+       			names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+       			names_href = ["contacts.htm", "cloudPBook.htm", "blacklist.htm", "webdial.htm", "pBookAdv.htm"];
+			    }else{
+			    names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+       			names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+       			names_href = ["contacts.htm", "cloudPBook.htm", "webdial.htm", "pBookAdv.htm"];
+			    }
+            }else{
+			names[0] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
+			    if(supportBlackList==1){
+    			names[1] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+    			names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+    			names_href = ["cloudPBook.htm", "blacklist.htm", "webdial.htm"];
+			    }else{
+                names[1] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+    			names_href = ["cloudPBook.htm", "webdial.htm"];
+				}
+            }
+			break;
+		case 5:
+			names = [];
+			names_href = [];
+			break;
+		case 6:
+			names[0] = getTranslateContent("XSTR_WEB_TITLE_FUNCTIONKEY", "Function Key");
+			if (isShowExtKey == 0){
+			    if (isShowSotfKey==1){
+                    if (isShowSideKey == 0)
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+            		    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["funKey.htm","softKey.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                        names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+            		    names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["funKey.htm","sideKey.htm","softKey.htm","globalKey.htm"];
+                    }									
+                }else
+                {
+                    if (isShowSideKey == 0)
+                    {
+                        names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    			        names_href = ["funKey.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+    			        names_href = ["funKey.htm","sideKey.htm","globalKey.htm"];
+                    }
+                }
+			}else
+			{
+                if (isShowSotfKey==1){
+                    if (isShowSideKey == 0)
+                    {
+                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+               	        names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+               	        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+               	        names_href = ["funKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+               	        names[3] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+               	        names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+               	        names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                    }				
+                }else
+                {
+                    if (isShowSideKey == 0)
+                    {
+                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["funKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                    }
+                }
+			}
+			break;
+		case 7:
+            if (isShowDoorPhone==1)
+            {
+                if(isShowRecord==1){
+                    names[0] = getTranslateContent("XSTR_LBL_DOOR_PHONE_SETTINGS", "Doorphone Settings");
+                    names[1] = getTranslateContent("XSTR_LBL_MANAGE_RECORD", "Manage Recording");
+                    names_href = ["doorphone.htm", "record.htm"];
+                }else{
+                    names[0] = getTranslateContent("XSTR_LBL_DOOR_PHONE_SETTINGS", "Doorphone Settings");
+                    names_href = ["doorphone.htm"];
+                }
+            }else
+            {
+                if(isShowRecord==1){
+                    names[0] = getTranslateContent("XSTR_LBL_MANAGE_RECORD", "Manage Recording");
+                    names_href = ["record.htm"];
+                }else{
+                    names_href = [];
+                }
+            }
+			break;
+        case 8:
+            if(isShowFilter==1){
+                names[0] = getTranslateContent("XSTR_LBL_WEB_FILTER", "Web Filter");
+                names[1] = getTranslateContent("XSTR_LBL_SETTINGS_TRUST_CRF", "Trust Certificates");
+                names[2] = getTranslateContent("SSL_DEVICE_CRF", "Device Certificates");
+                names[3] = getTranslateContent("XSTR_LBL_FIREWALL", "Firewall");
+			    names_href = ["filter.htm", "security.htm", "servercrf.htm", "firewall.htm"];
+            }else{
+                names[0] = getTranslateContent("XSTR_LBL_SETTINGS_TRUST_CRF", "Trust Certificates");
+                names[1] = getTranslateContent("SSL_DEVICE_CRF", "Device Certificates");
+                names[2] = getTranslateContent("XSTR_LBL_FIREWALL", "Firewall");
+			    names_href = ["security.htm", "servercrf.htm", "firewall.htm"];
+            }
+			break;
+        case 9:
+			names = [];
+			names_href = [];
+			break;
+		default:
+			if (userLv == 5) {
+				names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");
+				names[1] = getTranslateContent("XSTR_LBL_ACCOUNT", "Account");
+				names[2] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
+				names_href = ["information.htm","profile.htm","tools.htm"];
+			} else {
+				names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");
+				names[1] = getTranslateContent("XSTR_LBL_ACCOUNT", "Account");
+				names[2] = getTranslateContent("XSTR_WEB_TITLE_CONFIG", "Configurations");
+				names[3] = getTranslateContent("XSTR_WEB_TITLE_UPGRAGE", "Upgrade");
+				names[4] = getTranslateContent("XSTR_WEB_TITLE_PROVISION", "Auto Provision");
+				names[5] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
+				names[6] = getTranslateContent("XSTR_LBL_REBOOT_PHONE", "Reboot Phone");
+				names_href = ["information.htm","profile.htm","config.htm","upgrade.htm","provision.htm","tools.htm","reboot.htm"];
+			}
+			break;
+	}
+	top.window.frames["title_top"].createTitleRow(names, names_href);
+	
+	var aList = document.getElementsByTagName("a");
+	var len = aList.length;
+	for (var i=0; i<len; i++) {
+		aList[i].id = "";
+		if(i == title) aList[i].id = "menu_current";
+	}
+}
+setTitle(0);
+translate();
+</script>
+</html>

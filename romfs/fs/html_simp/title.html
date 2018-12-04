@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VoIP</title>
+<link href="main.css" rel="stylesheet" type="text/css"/>
+<script src="adaptive.js" language="javascript" type="text/javascript"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+
+</head>
+
+<body>
+	<div class="title_main shadow_5">
+    	<a href="main.html" target="main" style="width:250px; margin-left:50px;" onClick="changeicon()"><img src="title_logo.png" alt="Fanvil" class="title_logo" /></a>
+        <div class="input_box fr">
+        	<select class="shadow_1" id="langSelect" onchange="langChange()">
+            	<option value="en">English</option>
+                <option value="cn">中文</option>
+                <option value="tc">繁體中文</option>
+                <option value="ru">Русский</option>
+                <option value="it">Italiano</option>
+                <option value="nl">Nederlands</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="cat">Català</option>
+                <option value="eus">Euskera</option>
+                <option value="gl">Galego</option>
+                <option value="es_l">Español(Latin)</option>
+                <option value="jp">日本語</option>
+                <option value="bg">Български</option>
+                <option value="slo">Slovenian</option>
+                <option value="ko">한국어</option>
+                <option value="cz">česká</option>
+                <option value="ua">Українська</option>
+            </select>
+            <form method="post" action="" >
+					<input type="submit" name="DefaultLogout" lang="XSTR_LBL_GEN_LOGOUT" value="Logout" />
+			</form> 
+        </div>
+            <div class="title_menu" onClick="change_nav()" id="title_menu">
+                <div class="icon" id="icon">
+            </div>
+        </div>
+        <a href="main.html" target="main"><span style="color:#FFFFFF; position:absolute; top:150px; left:120px; display:block; width:100px;text-align:center; font-size:25px;">$%CUS_PhoneModel_R#$</span></a>
+    </div>
+</body>
+
+<script type="text/javascript">
+var title_menu = document.getElementById("title_menu");
+function changeicon(){
+	title_menu.className = "title_menu";
+}
+
+function change_nav(){
+		if(title_menu.className == "title_menu open"){
+		title_menu.className = "title_menu";	
+	}else{
+		title_menu.className = "title_menu open"	
+	}	
+		top.window.frames["main"].changed();
+}
+</script>
+<script language="javascript" type="text/javascript">
+//var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+
+
+var langCookie = new xCookie();
+var curLang = langCookie.getCookie("CUR_LANG") ? langCookie.getCookie("CUR_LANG") : 0;
+for (i=0; i<document.getElementById("langSelect").options.length; i++) {
+	if (document.getElementById("langSelect").options[i].value == curLang) {
+		document.getElementById("langSelect").options[i].selected  = true;
+		break;
+	}
+}
+
+function setSubTitle(obj) {
+	var cur = document.getElementById("top_curTitle");
+	cur.id = "";
+	obj.id = "top_curTitle"
+}
+
+function unShow() { /*document.getElementById("unOperater").className = "unOperater";*/ }
+
+function show()   {/* document.getElementById("unOperater").className = ""; */}
+
+function langChange() {	
+	langCookie.setCookie("CUR_LANG", document.getElementById("langSelect").value, 365);
+	location.href = location.href;
+	if(window.top.parent.frames["main"] != null) {
+		window.top.parent.frames["main"].location.href = "main.html";		
+	}
+	if(window.top.parent.frames["menu"] != null) {
+		window.top.parent.frames["menu"].location.href = window.top.parent.frames["menu"].location.href;		
+	}
+	if(window.top.parent.frames["footer"] != null) {
+		window.top.parent.frames["footer"].location.href = window.top.parent.frames["footer"].location.href;		
+	}
+}
+
+
+
+//----------------------------------
+var xmlHttp = null;
+var timer = null;
+var ck = new xCookie();
+
+/*checkOnlineStatus();*/
+
+/*function enableTimeoutCheck() {
+	ck.setCookie("keepOnLine", "false", 365);
+	if (document.getElementById("enableSessionTimeout").checked) {
+		ck.setCookie("keepOnLine", "true", 365);
+	}
+	checkOnlineStatus();
+}
+
+function checkOnlineStatus() {
+	window.clearTimeout(timer);
+	if (ck.getCookie("keepOnLine") == "true") {
+		document.getElementById("enableSessionTimeout").checked = true;
+		var ajax = new xAjax("GET", "key==nonce?now=" + new Date().getTime(), true, null);
+		ajax.send(null);
+		timer = window.setTimeout("checkOnlineStatus()", 240000);
+	} 
+}*/
+	
+translate();
+</script>
+</html>

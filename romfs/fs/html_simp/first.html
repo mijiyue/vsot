@@ -1,0 +1,83 @@
+<html>
+<head>
+<title>VoIP</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript">
+var gStrList = new Array();
+var gStrId = new xJSon();
+var gLangId = new xJSon();
+var docAjax = new xAjax("GET", "romfs/xstr_list.xst?now=" + new Date().getTime(), false, xmlHookFun);
+var xmlHttp = docAjax.xmlHttp;
+docAjax.send(null);
+
+var gErrorList = new Array();
+var gErrorId = new xJSon();
+var gErrorLangId = new xJSon();
+var errorAjax = new xAjax("GET", "romfs/xstr_errorlist.xst?now=" + new Date().getTime(), false, xmlErrorFun);
+var xmlErrorHttp = errorAjax.xmlHttp;
+errorAjax.send(null);
+
+function xmlHookFun() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				var rows = xmlHttp.responseText.split("\r\n");			
+				var colsLen = rows[0].split("\t").length;
+				gLangId.addItem("MAX_COLS", colsLen - 1);
+				for (var i=0; i<rows.length; i++) {
+					if (rows[i]) {
+						var cols = rows[i].split("\t");
+						if (i != 0) gStrList[i - 1] = new Array();
+						for (var j=0; j<colsLen; j++) {
+							if (i == 0 && j != 0) {
+								gLangId.addItem(cols[j], j - 1);
+							} else {
+								if (j == 0) gStrId.addItem(cols[j], i - 1);	
+								else 		gStrList[i - 1][j - 1] = cols[j];
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+function xmlErrorFun() {
+	if (xmlErrorHttp != null) {
+		if (4 == xmlErrorHttp.readyState) {
+			if (200 == xmlErrorHttp.status) {
+				var rows = xmlErrorHttp.responseText.split("\r\n");			
+				var colsLen = rows[0].split("\t").length;
+				
+				gErrorLangId.addItem("MAX_COLS", colsLen - 1);
+				for (var i=0; i<rows.length; i++) {
+					if (rows[i]) {
+						var cols = rows[i].split("\t");
+						if (i != 0) gErrorList[i - 1] = new Array();
+						for (var j=0; j<colsLen; j++) {
+							if (i == 0 && j != 0) {
+								gErrorLangId.addItem(cols[j], j - 1);
+							} else {
+								if (j == 0) gErrorId.addItem(cols[j], i - 1);	
+								else 		gErrorList[i - 1][j - 1] = cols[j];
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+</script>
+</head>
+
+<frameset rows="310,*,0,0,0" frameborder="no" framespacing="0px">
+	<frame src="title.html" name="title" frameborder="no" scrolling="no" noresize id="title" />
+    <frame src="main.html" name="main" frameborder="no"  noresize id="main" />
+    <frame noresize name="websocket" frameborder="no" src="realws.htm">
+    <frame src="title.html" name="title_top" frameborder="no" noresize>
+    <frame src="title.html" name="menu" frameborder="no" noresize>
+</frameset><noframes></noframes>
+</html>

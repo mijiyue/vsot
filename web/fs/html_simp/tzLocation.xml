@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<timeZoneLocation>
+$%REPEAT(BEGIN,0,TIM_CtryLocationAllNum_R)#$
+<tzLocation>
+<id>$%AllTimeZoneLocationId#$</id>
+<mode>$%AllTimeZoneLocationMode#$</mode>
+<offset>$%AllTimeZoneLocationOffset#$</offset>
+<sMonth>$%AllTimeZoneLocationsMonth#$</sMonth>
+<sWeek>$%AllTimeZoneLocationsWeek#$</sWeek>
+<sWeekDay>$%AllTimeZoneLocationsWeekDay#$</sWeekDay>
+<sHour>$%AllTimeZoneLocationsHour#$</sHour>
+<eMonth>$%AllTimeZoneLocationeMonth#$</eMonth>
+<eWeek>$%AllTimeZoneLocationeWeek#$</eWeek>
+<eWeekDay>$%AllTimeZoneLocationeWeekDay#$</eWeekDay>
+<eHour>$%AllTimeZoneLocationeHour#$</eHour>
+</tzLocation>
+$%REPEAT(END)#$
+</timeZoneLocation> 

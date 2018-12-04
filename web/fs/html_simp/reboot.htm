@@ -1,0 +1,120 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content heightMin">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar"> 
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_REBOOT_PHONE">Reboot Phone</span></div>
+		<div class="OptDiv pt" align="center">
+			<table class="tb">
+				<tr class="height10rem">
+					<td width="100%" style="text-align:center"><span id="XSTR_LBL_REBOOT_DSCP">Click "Reboot" button to restart the phone!</span></td>
+				</tr>
+				<tr>
+					<td width="100%" style="text-align:center">
+						<input type="button" lang="XSTR_HLP_SETTING_REBOOT" value="Reboot" class="btninput" onClick="reboot()">
+						<span style="display:none;"><input type="submit" lang="XSTR_HLP_SETTING_REBOOT" name="DefaultReboot" id="DefaultReboot" value="Reboot"></span>
+					</td>
+				</tr>
+			</table>
+		</div>
+		</form>
+    
+	</div>
+	<div class="content_loading" id="content_loading" style="display:none;">
+		<p><img src="loading.gif"></p>
+		<a href="cgi-bin/WebCapture?type=Stop" onclick="releasePage()" style="color:#00f;">STOP</a>
+	</div>
+	<div style="display:none;">
+		<a id="savebmpmain" href="cgi-bin/scnShot?type=main"></a>
+		<a id="savebmpsub" href="cgi-bin/scnShot?type=sub"></a>
+		<a id="captureStart" href="cgi-bin/WebCapture?type=Start"></a>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.reboot">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript" defer="defer">
+getHelpTxt();
+translate();
+var timer = null;
+var xmlHttp = null;
+
+function coverPage() {
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("captureStart").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("captureStart").dispatchEvent(e), 10);     
+	}
+	top.window.frames["title_top"].unShow();
+	top.window.frames['menu'].unShow();
+	document.getElementById("content_loading").style.display = "";
+	keepOnline();
+}
+
+function keepOnline() {
+	window.clearTimeout(timer);
+	var ajax = new xAjax("GET", "key==nonce?now=" + new Date().getTime(), true, null);
+	ajax.send(null);
+	timer = window.setTimeout("keepOnline()", 200000);
+}
+
+function releasePage() {
+	top.window.frames["title_top"].show();
+	top.window.frames['menu'].show();
+	document.getElementById("content_loading").style.display = "none";
+	window.clearTimeout(timer);
+}
+
+function reboot() {
+	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
+	ajax.send(null);
+	xmlHttp = ajax.xmlHttp;
+}
+
+function getImgBadFlag() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				if (xmlHttp.responseText.indexOf("NULL") == 0) {
+					var title = getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot");
+					createDialog(title, 1, null, 300, 130);
+				} else {
+					var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
+					createDialog(title, 7, null, 300, 130);
+				}
+				xmlHttp = null;
+			} else {
+				var title = getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot");
+				createDialog(title, 1, null, 300, 130);
+				xmlHttp = null;
+			}
+		}
+	}
+}
+
+</script>
+</html>

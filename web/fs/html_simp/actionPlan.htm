@@ -1,0 +1,137 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+    </div>
+	<div class="navbar">
+      <div class="label_f"><span id="XSTR_LBL_ACTION_ADD">Action Plan Add</span></div>
+      <div class="OptDiv" align="center">	
+      	<form action="" method="post">
+        	<table class="tb">
+            	<tr>
+					<td><span id="XSTR_LBL_GEN_NUMBER">Number</span>:</td>
+                    <td><input type="text" name="ActionPlanNumber" maxlength="39" width="170px" class="text"></td>
+                    <td><span id="XSTR_LBL_GEN_TYPE">Type</span>:</td>
+                    <td>
+                    	<select name="ActionPlanType">
+                        	<option id="XSTR_LBL_ACTION_EARLY" value="0">Early</option>
+                            <option id="XSTR_LBL_CONNECTED" value="1">Connected</option>
+                        </select>
+                    </td>
+				</tr>
+                <tr>
+					<td><span id="XSTR_LBL_ACTION_DIRECTION">Direction</span>:</td>
+                    <td>
+                        <select name="ActionPlanDirection">
+                        	<option id="XSTR_LBL_APPLY_TO_CALL_T3" value="0">Both</option>
+                            <option id="XSTR_LBL_APPLY_TO_CALL_T1" value="1">OutGoing Call</option>
+                            <option id="XSTR_LBL_APPLY_TO_CALL_T2" value="2">InComing Call</option>
+                        </select>
+                    </td>
+                    <td><span id="XSTR_LBL_LINE">Line</span>:</td>	
+        			<td><select name="ActionPlan_Line_W" size="1">
+        			    <!$%ActionPlanLineEntryInit#$> 
+        				<!$%REPEAT(BEGIN, 1, ActionPlanLineEntryLen_R)#$ >
+        					<option value="$%ActionPlanLineIndex_R#$">$%ActionPlanLineProtocol_R#$</option>
+        				<!$%ActionPlanLineIndexPlusPlus#$> 
+        				<!$%REPEAT(END)#$>
+                    </select></td>				
+				</tr>
+                <tr>
+					<td><span id="XSTR_LBL_GEN_USR_NAME">UserName</span>:</td>
+                    <td><input type="text" name="ActionPlanUserName" maxlength="40" width="170px" class="text"></td>
+                    <td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+                    <td><input type="password" name="ActionPlanPassword" maxlength="40" width="170px" class="text"></td>
+				</tr>
+                <tr>
+					<td><span id="XSTR_LBL_URL">URL</span>:</td>
+                    <td><input type="text" name="ActionPlanURL" maxlength="256" width="170px" class="text"></td>
+                    <td><span id="XSTR_LBL_ACTION_USERAGENT">UserAgent</span>:</td>
+                    <td><input type="text" name="ActionPlanUserAgent" maxlength="256" width="170px" class="text"></td>
+				</tr>
+         		<tr>
+                    <td colspan="4" class="center">
+         			<input type="submit" class="btninput" name="DefaultAdd" value="Add" lang="XSTR_FIRE_WALL_ADD" onclick="formPswdEncryption(forms[0])"/>
+                    </td>
+         		</tr>
+            </table>
+        </form>
+      </div>
+
+      <div class="label"><span id="XSTR_LBL_ACTION_OPTION">Action Plan Option</span></div>
+      <div class="OptDiv" align="center">
+	  	<form name="form4" method="post" action="">
+            <table class="tb">
+              <tr>
+                <td width="40%">			
+                  <!$%ActionPlan_NumTabInit#$> 
+                  <!$%ActionPlan_NumTabLen_R#$>
+                  <input name="ActionPlan_NumTabLen_R" value="$%ActionPlan_NumTabLen_R#$" type="hidden">
+                  <select name="ActionPlan_NumberEntry">
+                    <!$%REPEAT(BEGIN,1,ActionPlan_NumTabLen_R)#$ >
+                    <option value="$%ActionPlan_Number_R#$" >$%ActionPlan_Number_R#$ &nbsp;</option>
+                    <!$%ActionPlan_NumTabIndexPlusPlus#$> 
+                    <!$%REPEAT(END)#$>
+                  </select></td>
+                <td><input lang="XSTR_LBL_GEN_DEL" type="submit" name="DefaultDelete" class="btninput_l lit_btninput" value="Delete">
+                  <input lang="XSTR_LBL_GEN_MODIFY" type="submit" name="DefaultLoad" class="btninput_l lit_btninput" value="Modify"></td>
+              </tr>
+            </table>
+		</form>
+      </div>
+      
+      <div class="label"><span id="XSTR_LBL_ACTION_USER_DEF">User-defined Action Plan Table</span></div>
+      <div class="OptDiv" align="center">
+	  	<form method="post">
+            <div class="table-container">
+                <table class="tb eightColTable width300">
+                  <tr>
+                    <th style="text-align:center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_GEN_NUMBER">Number</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_GEN_TYPE">Type</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_ACTION_DIRECTION">Direction</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_LINE">Line</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_GEN_USR_NAME">UserName</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_URL">URL</span></th>
+                    <th style="text-align:center"><span id="XSTR_LBL_ACTION_USERAGENT">UserAgent</span></th>
+                  </tr>
+                  <input type="hidden" name="ActionPlan_NumTabIndex_R" value="$%ActionPlan_NumTabIndex_R#$">
+                  <!$%ActionPlan_NumTabInit(0)#$> 
+                  <!$%ActionPlan_NumTabLen_R#$> 
+                  <!$%REPEAT(BEGIN,1,ActionPlan_NumTabLen_R)#$>
+                  <tr>
+                    <td style="text-align:center">$%ActionPlan_NumTabIndex_R#$</td>
+                    <td style="text-align:center">"$%ActionPlan_Number_R#$"</td>
+                    <td style="text-align:center">$%ActionPlan_Type_R#$</td>
+                    <td style="text-align:center">$%ActionPlan_Direction_R#$</td>
+                    <td style="text-align:center">$%ActionPlan_Line_R#$</td>
+                    <td style="text-align:center">$%ActionPlan_UserName_R#$</td>
+                    <td align="right">$%ActionPlan_Url_R#$</td>
+                    <td style="text-align:center">$%ActionPlan_UserAgent_R#$</td>
+                  </tr>
+                  <!$%ActionPlan_NumTabIndexPlusPlus#$> 
+                  <!$%REPEAT(END)#$>
+                </table> 
+            </div>
+		</form>	
+      </div>
+  </div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();	
+</script>
+</html>

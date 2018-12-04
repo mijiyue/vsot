@@ -1,0 +1,286 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul>
+                <li><a href="contacts.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></a></li>
+                <li><a href="cloudPBook.htm" onClick="changeICON()"><span id="XSTR_LBL_CPB">Cloud Phonebook</span></a></li>
+                <li><a href="blacklist.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_BLACKLIST">Blacklist</span></a></li>
+				<li id="webdial"><a href="webdial.htm"  onClick="changeICON()"><span id="XSTR_WEB_DIAL">Web Dial</span></a></li>
+                <li><a href="pBookAdv.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+    </div>
+	<div class="navbar">
+		<div class="label_f"><span id="XSTR_LBL_CALL_RESTRICT_IN">Restricted Incoming Calls </span></div>
+		<div class="OptDiv" align="center">
+			<div style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
+				<form method="post">
+				<input type="hidden" name="ReturnPage" value="/blacklist.htm">
+				<input type="hidden" name="CSE_BlackListLen_R" value="$%CSE_BlackListLen_R#$" />
+				<input type="hidden" name="CSE_BlackListEntry" id="CSE_BlackListEntry" />
+				<input type="button" lang="XSTR_LBL_GEN_ADD" class="btninput_l lit_btninput" value="Add" onclick="addIncomingCallRestricted(4)"/>
+				<input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" class="btninput_l lit_btninput" value="Delete" onclick="delItem('blChb','CSE_BlackListEntry')" />
+				<input type="submit" name="DefaultDeleteAll" lang="XSTR_LBL_GEN_DEL_ALL" class="btninput_l lit_btninput" value="Delete All" onclick="return delAllItem('Incoming Numbers', 'XSTR_LBL_CALL_RESTRICT_IN')"/>
+				</form>
+			</div>
+			<br />
+			<table class="tb threeColTable">
+				<tr>
+					<th style="text-align:center; width:15%"><input type="checkbox" onclick="checkAll(this, 'blChb')" /></th>
+					<th style="text-align:center; width:45%"><span id="XSTR_LBL_GEN_CID">Caller Number</span></th>
+					<th style="text-align:center; width:25%"><span id="XSTR_LBL_GEN_BOL">Line</span></th>
+				</tr>
+			</table>
+		<div id="blacklistTbl"></div>
+		</div>
+	
+    
+		<div class="label"><span id="XSTR_FIRE_WALL_TYPE_V2">Allowed Incoming Calls</span></div>
+		<div class="OptDiv" align="center">
+			<div style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
+				<form method="post">
+				<input type="hidden" name="ReturnPage" value="/blacklist.htm">
+				<input type="hidden" name="CSE_WhiteListLen_R" value="$%CSE_WhiteListLen_R#$" />
+				<input type="hidden" name="CSE_WhiteListEntry" id="CSE_WhiteListEntry" />
+				<input type="button" lang="XSTR_LBL_GEN_ADD" class="btninput_l lit_btninput" value="Add" onclick="addIncomingCallAllowed(6)"/>
+				<input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" class="btninput_l lit_btninput" value="Delete" onclick="delItem('wlChb','CSE_WhiteListEntry')" />
+				<input type="submit" name="DefaultDeleteAll" lang="XSTR_LBL_GEN_DEL_ALL" class="btninput_l lit_btninput" value="Delete All" onclick="return delAllItem('Incoming Numbers', 'XSTR_FIRE_WALL_TYPE_V2')"/>
+				</form>
+			</div>
+			<br />
+			<table class="tb fourColTable">
+				<tr>
+					<th style="text-align:center; width:15%"><input type="checkbox" onclick="checkAll(this, 'wlChb')" /></th>
+					<th style="text-align:center; width:30%"><span id="XSTR_LBL_GEN_CID">Caller Number</span></th>
+					<th style="text-align:center; width:20%"><span id="XSTR_LBL_GEN_AOL">Line</span></th>
+					<th style="text-align:center; width:20%"><span id="XSTR_LBL_GEN_CTP">WhiteList Type</span></th>
+				</tr>
+			</table>
+		<div id="whitelistTbl"></div>
+		</div> 
+
+		<div class="label"><span id="XSTR_LBL_CALL_RESTRICT_OUT">Restricted Outgoing Calls</span></div>
+		<div class="OptDiv" align="center">
+			<div style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
+				<form method="post">
+				<input type="hidden" name="ReturnPage" value="/blacklist.htm">
+				<input type="hidden" name="CSE_RestrictOutLen_R" value="$%CSE_RestrictOutLen_R#$" />
+				<input type="hidden" name="CSE_RestrictOutEntry" id="CSE_RestrictOutEntry" />
+				<input type="button" lang="XSTR_LBL_GEN_ADD" class="btninput_l lit_btninput" value="Add" onclick="addOutgoingCallRestricted(11)"/>
+				<input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" class="btninput_l lit_btninput" value="Delete" onclick="delItem('roChb','CSE_RestrictOutEntry')" />
+				<input type="submit" name="DefaultDeleteAll" lang="XSTR_LBL_GEN_DEL_ALL" class="btninput_l lit_btninput" value="Delete All" onclick="return delAllItem('Incoming Numbers', 'XSTR_LBL_CALL_RESTRICT_OUT')"/>
+				</form>
+			</div>
+			<br />
+			<table class="tb fiveColTable">
+				<tr>
+					<th style="text-align:center; width:15%"><input type="checkbox" onclick="checkAll(this, 'roChb')" /></th>
+					<th style="text-align:center; width:45%"><span id="XSTR_LBL_GEN_CID">Caller Number</span></th>
+					<th style="text-align:center; width:25%"><span id="XSTR_LBL_GEN_BOL">Line</span></th>
+				</tr>
+			</table>
+		<div id="restrictOutTbl"></div>
+		</div>
+		
+	</div> 
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.callList">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+
+//----------Black list---------
+
+var blacklistAJax  = new xAjax("GET", "blacklist.xml?now=" + new Date().getTime(), true, getBlacklistXML);
+blacklistAJax.send(null);
+var blacklistXMLHttp = blacklistAJax.xmlHttp;
+translate();
+
+function getBlacklistXML() {
+	if (blacklistXMLHttp != null){
+		if (4 == blacklistXMLHttp.readyState) {
+			if (200 == blacklistXMLHttp.status) {
+				showBlacklistTbl(setXML2Array(loadXML(blacklistXMLHttp.responseText), "blackList", new Array("id", "num", "line")));	
+				translate();
+			} else {
+				confirm("Fail to get file [blacklist.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showBlacklistTbl(blacklistArray) {
+	document.getElementById("blacklistTbl").innerHTML = "<table class='tb data_tb_even threeColTable'>"
+		+ getBlacklist(blacklistArray)
+		+ "</table>";
+}
+
+function getBlacklist(arra) {
+	var res = "";
+	for (var i=0; i<arra.length; i++) {
+		var line = "Line ";
+		var j = arra[i][2];
+		if(j==-1){
+			line = "ALL";	
+		}else{
+			line = "SIP"+j;
+		}
+		res += "<tr>";
+		res += "<td style='text-align:center;width:15%'><input type='checkbox' name='blChb' id='"+arra[i][0]+"' /></td>";
+		res += "<td style='text-align:center;width:45%'>" + arra[i][1] + "</td>";
+		res += "<td style='text-align:center;width:25%'><span id='line"+arra[i][2]+"'>" + line + "</span></td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+//----------Restrict Out---------
+
+var restrictOutAJax  = new xAjax("GET", "restrictOut.xml?now=" + new Date().getTime(), true, getRestrictOutXML);
+restrictOutAJax.send(null);
+var restrictOutXMLHttp = restrictOutAJax.xmlHttp;
+
+function getRestrictOutXML() {
+	if (restrictOutXMLHttp != null){
+		if (4 == restrictOutXMLHttp.readyState) {
+			if (200 == restrictOutXMLHttp.status) {
+				showRestrictOutTbl(setXML2Array(loadXML(restrictOutXMLHttp.responseText), "restrictOut", new Array("id", "num", "line")));	
+			} else {
+				confirm("Fail to get file [restrictOut.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showRestrictOutTbl(restrictOutArray) {
+	document.getElementById("restrictOutTbl").innerHTML = "<table class='tb data_tb_even fiveColTable'>"
+		+ getRestrictOut(restrictOutArray)
+		+ "</table>";
+}
+
+function getRestrictOut(arra) {
+	var res = "";
+	for (var i=0; i<arra.length; i++) {
+		var line = "Line ";
+		var j = arra[i][2];
+		if(j==-1){
+			line = "ALL";	
+		}else{
+			line = "SIP"+j;
+		}
+		res += "<tr>";
+		res += "<td style='text-align:center;width:15%'><input type='checkbox' name='roChb' id='"+arra[i][0]+"' /></td>";
+		res += "<td style='text-align:center;width:45%'>" + arra[i][1] + "</td>";
+		res += "<td style='text-align:center;width:25%'><span id='line"+arra[i][2]+"'>" + line + "</span></td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+// -----------White list-----------
+
+var whitelistAJax  = new xAjax("GET", "whitelist.xml?now=" + new Date().getTime(), true, getWhitelistXML);
+whitelistAJax.send(null);
+var whitelistXMLHttp = whitelistAJax.xmlHttp;
+
+function getWhitelistXML() {
+	if (whitelistXMLHttp != null){
+		if (4 == whitelistXMLHttp.readyState) {
+			if (200 == whitelistXMLHttp.status) {
+				showWhitelistTbl(setXML2Array(loadXML(whitelistXMLHttp.responseText), "whiteList", new Array("id", "num", "line", "type")));
+			} else {
+				confirm("Fail to get file [whitelist.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showWhitelistTbl(whitelistArray) {
+	document.getElementById("whitelistTbl").innerHTML = "<table class='tb data_tb_even fourColTable'>"
+		+ getWhitelist(whitelistArray)
+		+ "</table>";
+}
+
+function getWhitelist(arra) {
+	var res = "";
+	
+	for (var i=0; i<arra.length; i++) {
+		var line = "Line ";
+		var j = arra[i][2];
+		var type = "Type ";
+		var t = arra[i][3];
+		
+		if(j==-1){
+			line = "ALL";	
+		}else{
+			line = "SIP"+j;
+		}
+		if(t==0){
+			type = "All";	
+		}else if(t==1){
+			type = "DND";
+		}else{
+			type = "FWD";
+		}	
+		res += "<tr>";
+		res += "<td style='text-align:center;width:15%'><input type='checkbox' name='wlChb' id='"+arra[i][0]+"' /></td>";
+		res += "<td style='text-align:center;width:30%'>" + arra[i][1] + "</td>";
+		res += "<td style='text-align:center;width:20%'><span id='line"+arra[i][2]+"'>" + line + "</span></td>";
+		res += "<td style='text-align:center;width:20%'><span id='type"+arra[i][3]+"'>" + type + "</span></td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+<!--> ----------Incoming calls operations ----------------------<-->
+
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].id + ";";
+		}
+	}
+}
+
+function addIncomingCallRestricted(flag) {
+	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_IN", "Add Restricted<br>Incoming Number");
+	createDialog(title, flag, null, 280, 180);
+}
+
+function addIncomingCallAllowed(flag) {
+	var title = getTranslateContent("XSTR_FIRE_WALL_TYPE_V2", "Add Allowed<br>Incoming Number");
+	createDialog(title, flag, null, 280, 180);
+}
+
+function addOutgoingCallRestricted(flag) {
+	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_OUT", "Add Restricted<br>Outgoing Number");
+	createDialog(title, flag, null, 280, 180);
+}
+getHelpTxt();
+</script>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="codec.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<style type="text/css">
+a:link {
+	text-decoration: none;
+	color:#9E9E9E;
+}
+a:visited {
+	text-decoration: none;
+	color:#9E9E9E;
+}
+a:hover {
+	text-decoration:none;
+	color:#FF0000;
+}
+a:active {
+	text-decoration:blink
+}
+select#dis_selected_ConfigModule option,select#enable_selected_ConfigModule option{
+ border:1px dotted #eee;
+ 	color:#1F4251; 
+}
+textarea{
+	width:100%;
+	height:7rem;
+	font-size:1rem;
+}
+</style>
+
+</head>
+
+<body onload="ShowFrame()">
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<form method="post">
+		<div id="ExportTitle" style="color:#1F4251;" class="label_f"><span id="XSTR_LBL_CFG_EXP">Export Configurations</span><img src="help.png" id="fv.sysConf.system.config.export" class="help-img" alt="help" /></div>
+		<div id="ExportBody" class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"></td>
+					<td width="70%"><a href="/default_user_config.txt"><span id="XSTR_LBL_CFG_EXP_TXT">Right click here to SAVE configurations in 'txt' format.</span></a></td>
+				</tr>
+				<tr>
+					<td width="30%"></td>
+					<td width="70%"><a href="/ncConfig.txt"><span id="XSTR_LBL_CFG_EXP_NC_TXT">Right click here to SAVE nc configurations in 'txt' format.</span></a></td>
+			    </tr>
+			    	<td width="30%"></td>
+					<td width="70%"><a href="/default_user_config.xml"><span id="XSTR_LBL_CFG_EXP_XML">Right click here to SAVE configurations in 'xml' format.</span></a></td>
+			</table>
+		</div>
+		</form>
+	
+		<form name="FORM_CONFIG" method="POST" enctype="multipart/form-data">
+		<div id="ImportTitle" class="label_f"><span id="XSTR_LBL_CFG_IMP">Import Configurations</span><img src="help.png" id="fv.sysConf.system.config.import" class="help-img" alt="help" /></div>
+		<div id="ImportBody" class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%" class="hidden"><td>
+					<td width="15%"><span id="XSTR_LBL_CFG_FILE">Configuration file</span>:</td>
+					<td width="35%">	
+						<input type="file" name="CONFIG" id="System" onchange="show_select_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" id="show_select_file" name="show_select_file" disabled="disabled"/>
+						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="System.click();"/>
+					</td>
+					<td width="20%"><input type="button" lang="XSTR_LBL_GEN_IMPORT" value="Import" name="WebUpdate" class="btninput lit_btninput" onclick="mSubmit(FORM_CONFIG);"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+    
+    <form name="configForm" method="post" action="">
+      <div id="ConfigTitle" class="label" onclick="show(0)" style="cursor:pointer"><span id="XSTR_LBL_CFG_CLE_CON">Clear Configuration</span> >><img src="help.png" id="fv.sysConf.system.config.clear.config" class="help-img" alt="help" /></div>
+      <div class="OptDiv height50rem" align="center" id="clearConfiguration">
+        <table class="tb">
+          <tr class="height5rem">
+            <td width="30%" class="center height8rem"><span id="XSTR_LBL_RESERT_CONFIG">Click "Clear" button to reset the configuration files!</span></td>
+          </tr>
+		  <tr  class="height25rem">
+            <td style="background-color:#EFF5F9;">
+            	<table width="80%" border="0" align="center" style="text-align:left; padding-left:10%;" class="threeColTable width100">
+                <tr>
+                  <th style="width:35%"><span id="XSTR_LBL_KEEP_CONTENT">Content to Keep</span></th>
+                  <td style="width:20px">&nbsp;</td>
+                  <th style="width:35%"><span id="XSTR_LBL_RESERT_CONTENT">Content to reset</span></th>
+                  <td style="width:20px" class="hidden">&nbsp;</td>
+                </tr>
+                <tr class="display_none">
+                	<td><textarea id="keepList" name="keepList" readonly="readonly"/></textarea></td>
+                    <td></td>
+                    <td><textarea id="resetList" readonly="readonly"/></textarea></td>
+                    <td></td>
+                </tr>
+                <tr>
+				<td>
+                	<select name="enable_selected_ConfigModule" id="enable_selected_ConfigModule" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('keepList','enable_selected_ConfigModule','resetList','dis_selected_ConfigModule')">
+					</select>
+                </td>
+				<td width="25%" class="center">
+                	<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8594;" onclick="move_list_item(enable_selected_ConfigModule,dis_selected_ConfigModule,'keepList','enable_selected_ConfigModule','resetList','dis_selected_ConfigModule')" class="width5rem" />
+				<br />
+					<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8592;" onclick="move_list_item(dis_selected_ConfigModule,enable_selected_ConfigModule,'keepList','enable_selected_ConfigModule','resetList','dis_selected_ConfigModule')" class="width5rem" />
+                </td>
+				<td>
+                	<select name="dis_selected_ConfigModule" id="dis_selected_ConfigModule" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('keepList','enable_selected_ConfigModule','resetList','dis_selected_ConfigModule')">
+					</select>
+                </td>
+				<td>
+                	<input type="hidden" name="Config_SelectClear_Sets" id="Config_SelectClear_Sets" value="$%Config_SelectClear_Sets#$" >
+                </td>
+				</tr>
+              </table>
+             </td>
+          </tr>
+          <tr class="height8rem">
+            <td class="center"><div style="display:none">
+                <input  type="submit" class="btninput" name="DefaultClear" id="DefaultSelsetClear" value="ClearConfig">
+              </div>
+              <input style="margin-left:15px; margin-top:20px;width:80px" type="submit" lang="XSTR_OPT_CLEAR" class="btninput" name="DefaultSelsetClear" value="Clear" onclick="saveCodec(configForm.enable_selected_ConfigModule,configForm.Config_SelectClear_Sets)"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form name="tablesForm" method="post" action="" id="clearTable" style="display:none;" displaytoken="product">
+      <div class="label"  onclick="show(1)" style="cursor:pointer"><span id="XSTR_CLEAR_TABLES">Clear Tables</span> >><img src="help.png" id="fv.sysConf.system.config.clear.table" class="help-img" alt="help" /></div>
+      <div class="OptDiv" align="center" style="display:none;" id="clearTables">
+        <table class="tb">
+          <tr>
+            <td width="30%" class="center"><span id="XSTR_LBL_CLEAR_TABLES">Click "Clear" button to clear the tables!</span></td>
+          </tr>
+		  <tr class="height25rem">
+            <td colspan="2" style="background-color:#EFF5F9;">
+            	<table width="80%" border="0" align="center" style="text-align:left; padding-left:10%;" class="threeColTable width100">
+                <tr>
+                  <th style="width:35%"><span id="XSTR_OPT_CLEAR">Clear</span></th>
+                  <td style="width:20px">&nbsp;</td>
+                  <th style="width:35%"><span id="ETC_ALL_TABLES">All Tables</span></th>
+                  <td style="width:20px" class="hidden">&nbsp;</td>
+                </tr>
+                <tr class="display_none">
+                	<td><textarea id="clear_List" readonly="readonly"/></textarea></td>
+                    <td></td>
+                    <td><textarea id="all_Table_List" readonly="readonly"/></textarea></td>
+                    <td></td>
+                </tr>
+                <tr>
+				<td>
+                	<select name="enable_selected_Tables" id="enable_selected_Tables" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('clear_List','enable_selected_Tables','all_Table_List','dis_selected_Tables')">
+					</select>
+                </td>
+				<td width="25%" class="center">
+                	<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8594;" onclick="move_list_item(enable_selected_Tables,dis_selected_Tables,'clear_List','enable_selected_Tables','all_Table_List','dis_selected_Tables')" class="width5rem" />
+					<br />
+					<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8592;" onclick="move_list_item(dis_selected_Tables,enable_selected_Tables,'clear_List','enable_selected_Tables','all_Table_List','dis_selected_Tables')" class="width5rem"/>
+                </td>
+				<td>
+                	<select name="dis_selected_Tables" id="dis_selected_Tables" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('clear_List','enable_selected_Tables','all_Table_List','dis_selected_Tables')">
+					</select>
+                </td>
+				<td>
+                	<input type="hidden" name="Tables_SelectClear_Sets" id="Tables_SelectClear_Sets" value="$%Tables_SelectClear_Sets#$" >
+                </td>
+				</tr>
+              </table>
+             </td>
+          </tr>
+          <tr class="height8rem">
+            <td class="center"><div style="display:none">
+                <input  type="submit" class="btninput" name="DefaultClear" id="DefaultSelsetClear" value="ClearTables">
+              </div>
+              <input style="margin-left:15px; margin-top:20px;width:80px" type="submit" lang="XSTR_OPT_CLEAR" class="btninput" name="DefaultSelsetClear" value="Clear" onclick="saveCodec(tablesForm.enable_selected_Tables,tablesForm.Tables_SelectClear_Sets)"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form name="etcForm" method="post" action="" id="clearEtc" style="display:none;" displaytoken="product">
+      <div class="label" onclick="show(2)" style="cursor:pointer"><span id="XSTR_CLEAR_ETC">Clear ETC</span> >><img src="help.png" id="fv.sysConf.system.config.clear.ETC" class="help-img" alt="help" /></div>
+      <div class="OptDiv" align="center" style="display:none;" id="clearETC">
+        <table class="tb">
+          <tr>
+            <td width="30%" class="center"><span id="XSTR_LBL_CLEAR_ETC">Click "Clear" button to clear the ETC files!</span></td>
+          </tr>
+		  <tr class="height25rem">
+            <td colspan="2" style="background-color:#EFF5F9;">
+            	<table width="80%" border="0" align="center" style="text-align:left; padding-left:10%;" class="threeColTable width100">
+                <tr>
+                  <th style="width:35%"><span id="XSTR_OPT_CLEAR">Clear</span></th>
+                  <td style="width:20px">&nbsp;</td>
+                  <th style="width:35%"><span id="ETC_ALL_FILES">All ETC files</span></th>
+                  <td style="width:20px" class="hidden">&nbsp;</td>
+                </tr>
+                <tr class="display_none">
+                	<td><textarea id="clear_ETC_List" readonly="readonly"/></textarea></td>
+                    <td></td>
+                    <td><textarea id="all_ETC_List" readonly="readonly"/></textarea></td>
+                    <td></td>
+                </tr>
+                <tr>
+				<td>
+                	<select name="enable_selected_etc" id="enable_selected_etc" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('clear_ETC_List','enable_selected_etc','all_ETC_List','dis_selected_etc')">
+					</select>
+                </td>
+				<td width="25%" class="center">
+                	<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8594;" onclick="move_list_item(enable_selected_etc,dis_selected_etc,'clear_ETC_List','enable_selected_etc','all_ETC_List','dis_selected_etc')" class="width5rem"/>
+					<br />
+					<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8592;" onclick="move_list_item(dis_selected_etc,enable_selected_etc,'clear_ETC_List','enable_selected_etc','all_ETC_List','dis_selected_etc')" class="width5rem"/>
+                </td>
+				<td>
+                	<select name="dis_selected_etc" id="dis_selected_etc" size="10" multiple="multiple" style="width:100%; height:200px;" onchange="changeTextValue('clear_ETC_List','enable_selected_etc','all_ETC_List','dis_selected_etc')">
+					</select>
+                </td>
+				<td>
+                	<input type="hidden" name="etc_SelectClear_Sets" id="etc_SelectClear_Sets" value="$%etc_SelectClear_Sets#$" >
+                </td>
+				</tr>
+              </table>
+             </td>
+          </tr>
+          <tr class="height8rem">
+            <td class="center"><div style="display:none">
+                <input  type="submit" class="btninput" name="DefaultClear" id="DefaultSelsetClear" value="ClearConfig">
+              </div>
+              <input style="margin-left:15px; margin-top:20px;width:80px" type="submit" lang="XSTR_OPT_CLEAR" class="btninput" name="DefaultSelsetClear" value="Clear" onclick="saveCodec(etcForm.enable_selected_etc,etcForm.etc_SelectClear_Sets)"></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form name="restoreForm" method="post" action="">
+      <div id="ResetTitle" class="label" onclick="show(3)" style="cursor:pointer"><span id="PH_RESET">Reset Phone</span> >><img src="help.png" id="fv.sysConf.system.config.reset.phone" class="help-img" alt="help" /></div>
+      <div class="OptDiv" align="center" style="display:none;" id="restoreFactory">
+        <table class="tb">
+          <tr>
+			 <td width="100%" style="text-align:center"><span id="XSTR_LBL_PHONE_RESET">Click "Reset" button to reset the phone!</span></td>
+		  </tr>
+	      <tr>
+			 <td class="center">
+			 <div style="display:none">
+                    <input id="DefaultReset" name="DefaultReset" type="submit" value="Reset">
+                 </div>
+              <input style="margin-left:15px; margin-top:20px;width:80px" type="button" lang="XSTR_OPT_RESET" class="btninput" name="DefaultReset" value="Reset" onclick="resetDefault()"></td>
+	      </tr>
+        </table>
+      </div>
+    </form>      
+	</div>
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.config">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getConfig();
+translate();
+var configForm = document.configForm;
+var tablesForm = document.tablesForm;
+var etcForm = document.etcForm;
+//repaidmark???????????????????飬???????????","????????λ??????","
+var allModule = "$%AllMODULE_R#$";
+var tablesModule = "$%TABLESMODULE_R#$";
+var etcModule = "$%ETCMODULE_R#$";
+var userLevel = "$%ACN_UserLevel#$";
+
+var selectedModule = configForm.Config_SelectClear_Sets.value;
+var selectedTablesModule = tablesForm.Tables_SelectClear_Sets.value;
+var selectedETCModule = etcForm.etc_SelectClear_Sets.value;
+
+initCodec(configForm.dis_selected_ConfigModule,configForm.enable_selected_ConfigModule,allModule,selectedModule);
+initCodec(tablesForm.dis_selected_Tables,tablesForm.enable_selected_Tables,tablesModule,selectedTablesModule);
+initCodec(etcForm.dis_selected_etc,etcForm.enable_selected_etc,etcModule,selectedETCModule);
+
+var selectConfig = document.getElementById("enable_selected_ConfigModule");
+if(userLevel == 5){
+	var ExportTitle = document.getElementById("ExportTitle");
+	var ExportBody  = document.getElementById("ExportBody");
+	var ImportTitle = document.getElementById("ImportTitle");
+	var ImportBody  = document.getElementById("ImportBody");
+	var ResetTitle  = document.getElementById("ResetTitle");
+	var restoreFactory   = document.getElementById("restoreFactory");
+	var ConfigTitle = document.getElementById("ConfigTitle");
+	
+	ExportTitle.style.display = "none";
+	ExportBody.style.display  = "none";
+	ImportTitle.style.display = "none";
+	ImportBody.style.display  = "none";
+	ResetTitle.style.display  = "none";
+	restoreFactory.style.display   = "none";
+	ConfigTitle.className     = "label_f";
+	
+  for(i=0; i<=3; i++){
+    selectConfig.options[i].setAttribute("disabled","disabled");
+    selectConfig.options[i].style.color = "#DBDBDB";
+  }
+}
+
+var xmlHttp = null;
+function resetDefault() {
+	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
+	ajax.send(null);
+	xmlHttp = ajax.xmlHttp;
+}
+
+function getImgBadFlag() {
+	if (xmlHttp != null) {
+		if (4 == xmlHttp.readyState) {
+			if (200 == xmlHttp.status) {
+				if (xmlHttp.responseText.indexOf("NULL") == 0) {
+					var title = getTranslateContent("XSTR_HLP_SETTING_RESET", "Clear Configuration");
+					createDialog(title, 12, null, 300, 180);
+				} else {
+					var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
+					createDialog(title, 7, null, 300, 130);
+				}
+				xmlHttp = null;
+			} else {
+				var title = getTranslateContent("XSTR_HLP_SETTING_RESET", "Clear Configuration");
+				createDialog(title, 12, null, 300, 180);
+				xmlHttp = null;
+			}
+		}
+	}
+}
+
+function show(lable) {
+	var show_div = new Array("clearConfiguration", "clearTables","clearETC","restoreFactory");
+	var len = show_div.length;
+	for (var i=0; i<len; i++) {
+		document.getElementById(show_div[i]).style.display = "none";
+		if (i == lable) document.getElementById( show_div[i] ).style.display = "";
+	}
+}
+getHelpTxt();
+</script>
+</html>

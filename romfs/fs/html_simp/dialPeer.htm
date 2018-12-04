@@ -1,0 +1,125 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="navbar">
+		<form method="post">
+		<div class="label_f"><span id="XSTR_LBL_ADD_DPEER">Add Dial Peer</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_GEN_NUMBER">Phone Number</span>:</td>
+					<td width="70%"><input type="text" class="text" name="DIA_PhoneNum" maxlength="20"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DEST">Destination(Optional)</span>:</td>
+					<td><input type="text" class="text" name="DIA_DestIP" maxlength="30"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PORT">Port(Optional)</span>:</td>
+					<td><input type="text" class="text" name="DIA_Port" maxlength="6"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_ALIAS">Alias(Optional)</span>:</td>
+					<td><input type="text" class="text" name="DIA_Alias" maxlength="20"></td>
+				</tr>
+					<td><span id="XSTR_LBL_CALL_MODE">Call Mode</span>:</td>
+					<td><select name="DIA_CallMode" class="shortinput"><option value="2" selected #$>SIP</option></select></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_SUFFIX">Suffix(Optional)</span>:</td>
+					<td><input type="text" class="text" name="DIA_Suffix" maxlength="20"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DELETED_LENTH">Deleted Length(Optional)</span>:</td>
+					<td><input type="text" class="text" name="DIA_AliasLen" maxlength="2"></td>
+				</tr>
+                <tr>
+                	<td><span id="XSTR_LBL_MEDIA">Media</span>:</td>
+                    <td>
+                    	<select name="DIAL_PEER_MEDIA_R" class="shortinput">
+                        	<option value="0" id="XSTR_LBL_GEN_DEFAULT" $%DIAL_PEER_MEDIA_R(0)#$ >DEFAULT</option>
+                            <option value="1" id="XSTR_WEB_TITLE_AUDIO" $%DIAL_PEER_MEDIA_R(1)#$ >AUDIO</option>
+                            <option value="2" id="XSTR_WEB_TITLE_VIDEO" $%DIAL_PEER_MEDIA_R(2)#$ >VIDEO</option>
+                        </select>
+                    </td>
+                </tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/dialPeer.htm"></td>
+					<td><input type="submit" class="btninput" name="DefaultAdd" lang="XSTR_LBL_GEN_APPLY" value="Apply"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<form method="post">
+		<div class="label"><span id="XSTR_LBL_DIALPEER_OP">Dial Peer Option</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="30%">
+						<!$%PHB_TabInit#$> 
+						<!$%DIA_NumTabInit#$> 
+						<!$%DIA_NumTabLen_R#$>
+						<input name="DIA_NumTabLen_R" value="$%DIA_NumTabLen_R#$" type="hidden">
+						<select name="DIA_NameEntry">
+							<!$%REPEAT(BEGIN, 1, DIA_NumTabLen_R)#$ >
+							<option value="$%DIA_NumName_RW#$" >$%DIA_NumName_RW#$ &nbsp;</option>
+							<!$%DIA_NumTabIndexPlusPlus#$> 
+							<!$%REPEAT(END)#$>
+						</select>
+					</td>
+					<td width="30%"><input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" class="btninput" value="Delete"></td>
+					<td width="40%"><input type="submit" name="DefaultLoad" lang="XSTR_LBL_GEN_MODIFY" class="btninput" value="Modify"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<div class="label"><span id="XSTR_LBL_DIALPEER_TB">Dial Peer Table</span></div>
+		<div class="OptDiv" align="center">
+			<input type="hidden" name="DIA_NumTabIndex_R" value="$%DIA_NumTabIndex_R#$">
+			<table class="data_tb">
+				<tr>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_NUMBER">Number</span></th>
+					<th width="20%" style="text-align:center"><span id="XSTR_LBL_DEST">Destination(Optional)</span></th>
+					<th width="10%" style="text-align:center"><span id="XSTR_LBL_PORT">Port(Optional)</span></th>
+					<th width="10%" style="text-align:center"><span id="XSTR_LBL_CALL_MODE">Call Mode</span></th>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_ALIAS">Alias(Optional)</span></th>
+					<th width="10%" style="text-align:center"><span id="XSTR_LBL_SUFFIX">Suffix(Optional)</span></th>
+					<th width="10%" style="text-align:center"><span id="XSTR_LBL_DELETED_LENTH">Deleted Length(Optional)</span></th>
+                    <th width="10%" style="text-align:center"><span id="XSTR_LBL_MEDIA">Media</span></th>
+				</tr>
+				<!$%DIA_NumTabInit#$> 
+				<!$%REPEAT(BEGIN, 1, DIA_NumTabLen_R)#$>
+				<tr>
+					<td style="text-align:center">$%DIA_NumName_RW#$</td>
+					<td style="text-align:center">$%DIA_NumAddr_RW#$</td>
+					<td style="text-align:center">$%DIA_NumPort_RW#$</td>
+					<td style="text-align:center">$%DIA_NumProt_RW#$</td>
+					<td style="text-align:center">$%DIA_NumAlias_RW#$</td>
+					<td style="text-align:center">$%DIA_NumSuff_RW#$</td>
+					<td style="text-align:center">$%DIA_NumAliasLen_RW#$</td>
+                    <td style="text-align:center">$%DIA_NumMedia_RW#$</td>
+				</tr>
+				<!$%DIA_NumTabIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+			</table>
+		</div>
+	</div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+translate();
+</script>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+
+<body>
+<div class="content">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+    </div>
+	<div class="navbar">
+		<form method="post">
+		<div style="color:#1F4251;" class="label_f" id="nChangeTitle"><span id="XSTR_LBL_PWD_CHG">Change Web Authentication Password</span></div>
+		<div class="OptDiv" align="center" id="nChangePassword">
+			<table class="tb">
+				<tr>
+					<td width="40%"><span id="XSTR_LBL_PWD_OLD">Old Password</span>:</td>
+					<td width="60%"><input class="text" type="password" name="ACN_OldPasswd_RW" maxlength="31"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_NEW">New Password</span>:</td>
+					<td><input class="text" type="password" name="ACN_CurrentPasswd_RW" maxlength="31"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_CFM">Confirm Password</span>:</td>
+					<td><input class="text" type="password" name="ACN_PasswdConfirm" maxlength="31"></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/profile.htm"></td>
+					<td><input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" onclick="formPswdEncryption(forms[0])"></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<form method="post">
+		<div class="label_f" id="nTitle"><span id="XSTR_LBL_USR_ADD">Add New User</span></div>
+		<div class="OptDiv" align="center" id="nContent">
+			<table class="tb">
+				<tr>
+					<td width="40%"><span id="XSTR_LBL_GEN_USR_NAME">Username</span></td>
+					<td width="60%">
+						<input maxlength="31" class="text" name="ACN_UserName" />
+						<img src="help.png" id="fv.sysConf.web.account.n.Name" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_AUTH">Web Authentication Password</span></td>
+					<td>
+						<input type="password" class="text" maxlength="31" name="ACN_UserPasswd" />
+						<img src="help.png" id="fv.sysConf.web.account.n.Password" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PWD_CFM">Confirm Web Authentication Password</span></td>
+					<td><input type="password" class="text" maxlength="31" name="ACN_UserPasswdConfirm" /></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PRIVILEGE">Privilege</span></td>
+					<td>
+						<select name="ACN_UserLevel">
+							<option id="XSTR_LBL_PROF_ADMINS" value="10">Administrators</option>
+							<option id="XSTR_LBL_PROF_USERS"  value="5">Users</option>
+						</select>
+						<img src="help.png" id="fv.sysConf.web.account.n.Level" class="help-img" alt="help" />
+					</td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/profile.htm" /></td>
+					<td><input type="submit" class="btninput" lang="XSTR_LBL_GEN_ADD" value="Add" name="DefaultAdd" onclick="formPswdEncryption(forms[1])"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<div style="color:#1F4251;" class="label" id="listTitle"><span id="XSTR_LBL_ACCOUNTS">User Accounts</span></div>
+		<div class="OptDiv" align="center" id="listContent">
+			<table class="tb threeColTable">
+				<tr>
+					<th class="center"><span id="XSTR_WZD_LBL_USR">User</span></th>
+					<th class="center"><span id="XSTR_LBL_PRIVILEGE">Privilege</span></th>
+				</tr>
+				<!$%ACN_UserTabInit#$> 
+				<!$%REPEAT(BEGIN,1,ACN_UserTabLen_R)#$>
+				<tr>
+					<td class="center">$%ACN_UserName_RW#$</td>
+					<td class="center">
+						<! $%IF(BEGIN,ACN_UserLever_R=1)#$> 
+						<span id="XSTR_LBL_PROF_ADMINS">Administrators</span>
+						<!$%IF(ELSE)#$> 
+						<span id="XSTR_LBL_PROF_USERS">Users</span>
+						<! $%IF(END)#$>
+					</td>
+				</tr>
+				<!$%ACN_UserTabIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+			</table>
+		</div>
+		<form method="post">
+		<div style="color:#1F4251;" class="label" id="listManagementTitle"><span id="XSTR_LBL_USER_MANAGENMENT">User Management</span></div>
+		<div class="OptDiv" align="center" id="listManagement">
+			<table class="tb threeColTable">
+				<tr>
+            <td width="40%"><!$%ACN_UserTabInit#$>
+              
+              <select name="ACN_UserTabEntry">
+                <!$%ACN_UserTabInit#$> 
+                <!$%REPEAT(BEGIN,1,ACN_UserTabLen_R)#$ >
+                <option value="$%ACN_UserName_RW#$" >$%ACN_UserName_RW#$</option>
+                <!$%ACN_UserTabIndexPlusPlus#$> 
+                <!$%REPEAT(END)#$>
+              </select></td>
+            <td><input type="submit" name="DefaultDelete" class="btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" />
+              <input type="submit" name="DefaultLoad" class="btninput" lang="XSTR_LBL_GEN_MODIFY" value="Modify" /></td>
+          </tr>
+			</table>
+		</div>
+		</form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.account">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+var	names = new Array();
+var names_href = new Array();
+
+document.getElementById("nChangeTitle").style.display = "none";
+document.getElementById("nChangePassword").style.display = "none";
+document.getElementById("listTitle").style.display = "none";
+document.getElementById("listContent").style.display = "none";
+document.getElementById("nTitle").style.display = "none";
+document.getElementById("nContent").style.display = "none";
+document.getElementById("listManagementTitle").style.display = "none";
+document.getElementById("listManagement").style.display = "none";
+if(userLevel == 10) {
+	document.getElementById("listTitle").style.display = "";
+	document.getElementById("listContent").style.display = "";
+	document.getElementById("nTitle").style.display = "";
+	document.getElementById("nContent").style.display = "";
+	document.getElementById("listManagementTitle").style.display = "";
+	document.getElementById("listManagement").style.display = "";
+}
+else{  
+	document.getElementById("nChangeTitle").style.display = "";
+	document.getElementById("nChangePassword").style.display = "";
+}
+getHelpTxt();
+translate();
+</script>
+</html>

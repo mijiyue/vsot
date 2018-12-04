@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<phonebook>
+$%AllContactsInfoInit#$
+$%REPEAT(BEGIN,1,PHB_ContactNum)#$
+<contact>
+<id>$%AllContactsId#$</id>
+<name>$%AllContactsName#$</name>
+<tel1>$%AllContactsTel1#$</tel1>
+<tel2>$%AllContactsTel2#$</tel2>
+<tel3>$%AllContactsTel3#$</tel3>
+<line>$%AllContactsLine#$</line>
+<ring>$%AllContactsRing#$</ring>
+<alias>$%AllContactsAlias#$</alias>
+</contact>
+$%REPEAT(END)#$
+$%FreeDbSearchResult#$
+</phonebook> 

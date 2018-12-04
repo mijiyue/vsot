@@ -1,0 +1,229 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script type="text/javascript">
+	$(function(){
+		var $check_all = $("#check_all");	
+		$check_all.prop("checked",false);
+
+		$check_all.click(function(){
+			var $checkboxs = $("input[name='gid']");
+			$checkboxs.prop("checked",this.checked);	
+				
+			$checkboxs.click(function(){
+				$checkboxs.each(function(){
+					if(this.checked == false){
+						$check_all.prop("checked",false);
+					}	
+				});		
+			});
+		});
+	})
+</script>
+</head>
+
+<body onload="ShowFrame()">
+<div class="content">
+	<div class="nav" id="nav">
+            <ul>
+                <li><a href="contacts.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_CONTACTS">Contacts</span></a></li>
+                <li><a href="cloudPBook.htm" onClick="changeICON()"><span id="XSTR_LBL_CPB">Cloud Phonebook</span></a></li>
+                <li><a href="blacklist.htm" onClick="changeICON()"><span id="XSTR_WEB_TITLE_BLACKLIST">Blacklist</span></a></li>
+				<li id="webdial"><a href="webdial.htm"  onClick="changeICON()"><span id="XSTR_WEB_DIAL">Web Dial</span></a></li>
+                <li><a href="pBookAdv.htm" onClick="changeICON()"><span id="XSTR_LBL_GEN_ADVANCED">Advanced</span></a></li>
+            </ul>
+    </div>
+	<div class="navbar" id="navbar">
+		<form name="FORM_PBOOK" method="post" enctype="multipart/form-data">
+		<div class="label_f"><span id="XSTR_LBL_CTC_LIST_IMP">Import Contact List</span><img src="help.png" id="fv.sysConf.phonebook.advanced.Import" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="15%"></td>
+					<td width="20%"><span id="XSTR_LBL_FILE_SLCT">Select File</span>:</td>
+					<td width="35%">
+						<input type="file" id="PHONEBOOK" name="PHONEBOOK" onchange="show_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" name="show_file" disabled="disabled"/>
+						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="PHONEBOOK.click();"/>
+					</td>
+					<td width="30%">
+						(*.xml,*.vcf,*.csv)
+						<input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" name="WebUpdate" class="btninput_l lit_btninput" onclick="mSubmit(FORM_PBOOK,'PHONEBOOK', null, 0, 'TRUE', 'fileSizeMax_Pbook');">
+					</td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		
+		<div class="label"><span id="XSTR_LBL_CTC_LIST_EXP">Export Contact List</span><img src="help.png" id="fv.sysConf.phonebook.advanced.Export" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="15%"></td>
+					<td width="25%"><input type="button" class="btninput_l lit_btninput width20rem" lang="XSTR_LBL_GEN_EXP_XML" value="&nbsp;Export XML&nbsp;" onclick="savePBXML()" style="width:110px"/></td>
+					<td width="25%"><input type="button" class="btninput_l lit_btninput width20rem" lang="XSTR_LBL_GEN_EXP_CSV" value="&nbsp;Export CSV&nbsp;" onclick="savePBCSV()" style="width:110px"/></td>
+					<td width="25%"><input type="button" class="btninput_l lit_btninput width20rem" lang="XSTR_LBL_GEN_EXP_VCF" value="&nbsp;Export VCF&nbsp;" onclick="savePBVCF()" style="width:110px"/></td>
+					<td width="10%"></td>
+				</tr>
+			</table>
+		</div>
+		
+		<div class="label"><span id="XSTR_LBL_GRP_LIST">Group List</span><img src="help.png" id="fv.sysConf.phonebook.advanced.GroupList" class="help-img" alt="help" /></div>
+		<div class="OptDiv" align="center">
+			<div style="float:right; margin-right:10px; padding-bottom:5px;">
+				<form method="post">
+				<input type="hidden" name="ReturnPage" value="/pBookAdv.htm">
+				<input type="hidden" name="PHB_GrpListEntry" id="PHB_DelGroupList" />
+				<input type="button" lang="XSTR_HLP_PB_CTC_GRP_ADD" class="btninput_l lit_btninput" value="Add New Group" onclick="AddGroup()"/>
+				<input type="submit" name="DefaultDelete" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="delItem()" />
+				<input type="hidden" name="PHB_GrpDelAll" />
+				<input type="submit" name="DefaultDeleteAll" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" onclick="return delAllItem('GROUPS', 'XSTR_LBL_GROUP')"/>
+				</form>
+			</div> 
+			<br />
+			<table class="tb fourColTable">
+				<tr>	
+					<th width="20%" style="text-align:center;"><input type="checkbox" id="check_all"/></th>
+					<th width="35%" style="text-align:center;"><span id="XSTR_LBL_GEN_GRP_NAME">Group Name</span></th>
+					<th width="30%" style="text-align:center;"><span id="XSTR_LBL_GEN_RING">Group Ring</span></th>
+                    <th width="15%" style="text-align:center;"><span id="XSTR_LBL_GEN_EDIT">Edit</span></th>
+				</tr>
+			</table>
+			<div id="grpTbl"></div>
+		</div>
+	</div>
+	<div style="display:none;">
+		<a id="contactsXML" href="cgi-bin/phonebook?type=xml"></a>
+		<a id="contactsCSV" href="cgi-bin/phonebook?type=csv"></a>
+		<a id="contactsVCF" href="cgi-bin/phonebook?type=vcf"></a>
+	</div>
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style=" font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.pBookAdv">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+var grpAJax  = new xAjax("GET", "groups.xml?now=" + new Date().getTime(), true, getGrpXML);
+grpAJax.send(null);
+var grpXMLHttp = grpAJax.xmlHttp;
+translate();
+function getGrpXML() {
+	if (grpXMLHttp != null){
+		if (4 == grpXMLHttp.readyState) {
+			if (200 == grpXMLHttp.status) {
+				showGrpTbl(setXML2Array(loadXML(grpXMLHttp.responseText), "group", new Array("id", "name", "ring")));	
+				translate();
+			} else {
+				confirm("Fail to get file [groups.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showGrpTbl(grpArray) {
+	document.getElementById("grpTbl").innerHTML = "<table class='tb fourColTable data_tb_even'>"
+		+ getGrps(grpArray)
+		+ "</table>";
+}
+
+function getGrps(arra) {
+	var res = "";
+	var idx = 0;
+	
+	for (var i=0; i<arra.length; i++) {
+		res += "<tr>";
+		res += "<td width='20%' style='text-align:center;'><input type='checkbox' name='gid' value='" + arra[i][0] + "' /></td>";
+		res += "<td width='35%' style='text-align:center;' name='pbGrp'>" + arra[i][1] + "</td>";
+		res += "<td width='30%' style='text-align:center;' name='gring'>" + arra[i][2] + "</td>";
+		res += "<td width='15%' style='text-align:center;'><input type='button' lang='XSTR_LBL_GEN_EDIT' value='Edit'  onclick='editGroup(this)'  name='" + idx++ + "'/></td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+function AddGroup() {	
+	var groupInfo = {
+		"gid"   : "",
+		"gName" : "",
+		"gring" : ""	
+	}
+	var title = getTranslateContent("XSTR_HLP_PB_CTC_GRP_ADD", "Add Group");
+	createDialog(title, 5, groupInfo, 280, 140);
+}
+
+function editGroup(obj) {
+	if(obj.name == 0){
+		var groupInfo = {
+		"gid"   : document.getElementsByName('gid')[parseInt(obj.name)].value,
+		"gName" : document.getElementsByName('pbGrp')[parseInt(obj.name)].innerHTML,
+		"gring" : document.getElementsByName('gring')[parseInt(obj.name)].innerHTML	
+		}
+	}else{
+		var groupInfo = {
+		"gid"   : document.getElementsByName('gid')[parseInt(obj.name)].value,
+		"gName" : document.getElementsByName('pbGrp')[parseInt(obj.name)].innerHTML,
+		"gring" : document.getElementsByName('gring')[parseInt(obj.name)].innerHTML	
+		}	
+	}
+
+	var title = getTranslateContent("XSTR_HLP_PB_CTC_EDIT", "Edit Contacts");		
+	createDialog(title, 5, groupInfo, 280, 140);
+	
+}
+
+
+function delItem() {
+	document.getElementById("PHB_DelGroupList").value = getCheckValue("gid"); 
+}
+
+function savePBXML() { 
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("contactsXML").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("contactsXML").dispatchEvent(e), 10);     
+	}
+}
+
+function savePBCSV() { 
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("contactsCSV").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("contactsCSV").dispatchEvent(e), 10);     
+	}
+}
+
+function savePBVCF() { 
+	if (/msie/i.test(navigator.userAgent)) { 
+		document.getElementById("contactsVCF").click(); 
+	} else {  
+	   var e = document.createEvent('MouseEvent');     
+	   e.initEvent('click', false, false);     
+	   setTimeout(document.getElementById("contactsVCF").dispatchEvent(e), 10);     
+	}
+}
+</script>
+</html>
