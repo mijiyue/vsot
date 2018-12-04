@@ -1,0 +1,39 @@
+This is vSot, providing all industry features for all series of Fanvil Industry products.
+
+
+******************Building VSOT ***********************************
+Linux:
+ $ autoreconf --install
+ $ cd bulid/linux/x86
+ $ ../../../configure
+ $ make  
+ 
+******************************** notes for developers: *****************************
+
+Here is a short description of the content of the source tree.
+
+- build/   build vSot for different hardware based products.	  
+   - linux/x86   is for PC-linux based for testing.   
+
+- base/ basic type define. 
+
+- external/ some external open source libraries vSot relies on.
+
+- platform/  vPlatform libraries
+
+- mmi/   get/set configurations items that vSot supports.
+
+- sysInfo/  properties that vSot will need to initialize and running, and different product will be different.
+
+- romfs/ web files that vPlatform supply.
+
+- web/ web files that vSot supply.
+
+- input/ input control 
+
+- output/ output control 
+
+- tamper/ tamper control 
+
+- test/ all testing cases of vSot
+   - demo/ an executable program with console and websocket to do some basic testing. 
