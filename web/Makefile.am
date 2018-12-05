@@ -16,10 +16,10 @@ AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
               -I$(top_srcdir)/base \
               -I$(top_srcdir)/web/include
 
-nobase_dist_pkgdata_DATA=fs/1.mmiset \
-                         tools/timeZone_list.xls \
-                         tools/xstr_errorlist_xst.xls \
-                         tools/xstr_list_xst.xls \
-                         tools/help.xlsx \
-                         tools/format_xst.py \
-                         tools/README.txt
+nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
+                         webpage/tools/timeZone_list.xls \
+                         webpage/tools/xstr_errorlist_xst.xls \
+                         webpage/tools/xstr_list_xst.xls \
+                         webpage/tools/help.xlsx \
+                         webpage/tools/format_xst.py \
+                         webpage/tools/README.txt

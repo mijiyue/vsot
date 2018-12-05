@@ -1,0 +1,17 @@
+lib_LIBRARIES = libvsot_security.a
+libvsot_security_a_SOURCES = input/inputConfig.c \
+                             input/inputMain.c \
+                             output/outputConfig.c \
+                             output/outputMain.c \
+                             tamper/tamperMain.c \
+                             tamper/tamperConfig.c \
+                             src/securityConfig.c \
+                             src/securityMain.c 
+
+AM_CPPFLAGS = -I$(top_srcdir)/security/include \
+              -I$(top_srcdir)/security/include/config \
+              -I$(top_srcdir)/base \
+              -I$(top_srcdir)/platform/linux/x86/include 
+
+
+SUBDIRS =include

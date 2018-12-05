@@ -27,7 +27,7 @@ STATIC char *sysInfoConfigLogName = "vsot.sysInfo.config";
 STATIC bool_t gSysInfoInitialized = FALSE; 
 
 STATIC productConfig_t gSysInfoConfig;
-STATIC int gSysInfoConfDateTotalNum = 1;
+STATIC int32_t gSysInfoConfDateTotalNum = 1;
 STATIC configItem_t gPropConfigTable[] = 
 {
              /*name                        address                                            type             length                level                error check      dscp          group id  */

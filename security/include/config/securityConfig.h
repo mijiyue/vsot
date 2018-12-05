@@ -1,0 +1,36 @@
+/**
+ * @file securityConfig.h
+ * @brief 安防全局配置提供的API
+ * @author Candy 2018-12-05
+ */
+#ifndef _SECURITY_CONFIG_H_
+#define _SECURITY_CONFIG_H_
+
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/**
+ * @brief security config 初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t securityConfigModuleInit();
+
+/**
+ * @brief security config 取消初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t securityConfigModuleUnInit();
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+

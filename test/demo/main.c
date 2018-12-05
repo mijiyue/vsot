@@ -16,7 +16,7 @@
 #include "initApi.h"
 #include "nmApi.h"
 #include "dmApi.h"
-
+#include "securityApi.h"
 #ifndef ANDROID
 #include "caApi.h"
 #include "sdevDbEmb.h"
@@ -131,6 +131,8 @@ void user_sysinit(void)
 
     recordModuleInit();
     recordAdaptorInit();
+
+    securityModuleInit();
 
     configSave();
     #if 0 //ndef ANDROID
