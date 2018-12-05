@@ -37,6 +37,8 @@ AC_CONFIG_FILES([Makefile
                  imCore/mui/include/Makefile
                  sysInfo/Makefile
                  sysInfo/include/Makefile
+                 security/Makefile
+                 security/include/Makefile
                  web/Makefile
                  web/include/Makefile
                  test/Makefile

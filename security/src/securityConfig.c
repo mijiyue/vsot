@@ -1,0 +1,141 @@
+/**
+ * @file securityConfig.c
+ * @brief security模块配置相关的处理
+ * @author Candy 2018-12-05
+ */
+
+#include "securityApi.h"
+#include "securityConfig.h"
+#include "configApi.h"
+#include "configItemDefine.h"
+#include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+#include "uString.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+#define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
+#define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
+#define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
+
+
+typedef struct 
+{
+    int32_t ringDuration;  /**< 报警铃声持续时间*/
+    char alarmServer[SECURITY_SERVER_ADDR_LEN];   /**< 报警的服务器地址*/
+    
+}vSotSecurityConfig_t;
+
+
+STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value);
+STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value);
+
+STATIC char *securityConfigLogName = "vsot.security.config";
+
+STATIC vSotSecurityConfig_t gSecurityConfig;
+STATIC int32_t gSecurityConfDateTotalNum = 1;
+STATIC configItem_t gsecurityConfigTable[] = 
+{
+           /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
+{CONFIG_VSOT_SECURITY_RING_DURATION,    (addr_t)&gSecurityConfig.ringDuration,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityRingDurationErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_SECURITY_ALARM_SERVER,     (addr_t)gSecurityConfig.alarmServer,     CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
+};
+
+STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= SECURITY_SERVER_ADDR_LEN)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
+}
+
+STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=OUTPUT_CONFIG_RING_DURATION_MIN) && (atoi(value)<=OUTPUT_CONFIG_RING_DURATION_MAX))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t securityConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    return OK;
+}
+
+
+STATIC configGroup_t securityConfigGroupTable[] = 
+{
+    {0, FALSE, 
+    (configGroupModifyCb)securityConfigGroupModifyCb, 
+    (configGroupPreModifyCb)securityConfigGroupPreModifyCb, 
+    (configGroupPostModifyCb)securityConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
+};
+
+
+STATIC void securityConfigInitByDefault()
+{
+    memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
+    gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
+}
+
+status_t securityConfigModuleInit()
+{
+    moduleConfigRegistry_t registry;
+    moduleAliasInfo_t moduleAlias;
+
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_SECURITY_MODULE);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_SECURITY_ALIAS);
+    addModuleAlias(&moduleAlias);
+    
+    uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_SECURITY_MODULE);
+    uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), "");
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
+    
+    registry.dataTable = (addr_t)&gSecurityConfig;
+    registry.dataTableSize = sizeof(vSotSecurityConfig_t);
+    registry.dataTableTotal = &gSecurityConfDateTotalNum;
+    registry.itemTable = gsecurityConfigTable;
+    registry.itemTotal = sizeof(gsecurityConfigTable)/sizeof(configItem_t);
+    registry.groupTable = securityConfigGroupTable;
+    registry.groupTotal = sizeof(securityConfigGroupTable)/sizeof(configGroup_t); ;
+    registry.initByDefault = securityConfigInitByDefault;
+    registry.initState = MODULE_CONFIG_INIT_NONE;
+    
+    if (OK != moduleConfigRegister(&registry))
+    {
+        vSotInfo(securityConfigLogName, "security config register error!\n");
+        return ERROR;
+    }
+	
+    return OK;
+}
+
+status_t securityConfigModuleUnInit()
+{
+    return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, "");
+}
+
+

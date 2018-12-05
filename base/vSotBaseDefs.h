@@ -30,4 +30,4 @@ extern "C" {
 }
 #endif /* __cplusplus */
 
-#endif /* _CORE_BASE_DEFS_H_ */
+#endif /* _VSOT_BASE_DEFS_H_ */

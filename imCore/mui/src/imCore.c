@@ -118,7 +118,8 @@ status_t imCoreModuleUnInit()
     
     imCallModuleUnInit();
     imAppModuleUnInit();
-    
+
+    gImCoreInitialized = FALSE;
     vSotDebug(imCoreLogName, "imCore uninit finished!\n");
     
     return OK;

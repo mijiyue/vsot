@@ -1,1 +1,1 @@
-SUBDIRS = base imCore sysInfo web test
+SUBDIRS = base imCore sysInfo web security test

@@ -10,6 +10,7 @@ endif
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
+               $(top_builddir)/security/libvsot_security.a \
                $(top_builddir)/imCore/mui/libvsot_imcore.a \
                $(top_builddir)/sysInfo/libvsot_sysInfo.a \
                $(top_builddir)/web/libvsot_web.a \
@@ -101,6 +102,8 @@ LIBS=-lpthread -lrt -lm -ldl -lresolv
 AM_CPPFLAGS = -I$(top_srcdir)/base \
               -I$(top_srcdir)/imCore/mui/include \
               -I$(top_srcdir)/sysInfo/include \
+              -I$(top_srcdir)/security/include \
+              -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/platform/linux/x86/include \
               -I$(top_srcdir)/web/include \
               -I$(EXTERNAL_DIR_LIB)/include 
