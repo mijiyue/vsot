@@ -13,15 +13,23 @@ extern "C"
 {
 #endif
 
+#define OUTPUT_NUMS_MAX  (5)
 #define OUTPUT_TRIGGER_CODE_MAX  40
 #define OUTPUT_TRIGGER_VALUE_MAX 100
 
+/**
+ * @brief 输出口的状态定义
+ */
 typedef enum
 {
-    OUTPUT_STATE_HIGH = 0,
-    OUTPUT_STATE_LOW = 1,
+    OUTPUT_TRIGGER_BY_SMS,
+    OUTPUT_TRIGGER_BY_DTMF,
+    OUTPUT_TRIGGER_BY_URI,
+    OUTPUT_TRIGGER_BY_INPUT,
+    OUTPUT_TRIGGER_BY_CALL,
     
-}outputState_e;
+}outputTriggerMode_e;
+
 
 /**
  * @brief output模块的初始化

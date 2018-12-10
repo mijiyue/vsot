@@ -19,18 +19,23 @@
 #define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
-
+#define OUTPUT_CONFIG_RING_NAME_LEN          40
+#define OUTPUT_CONFIG_RING_DEFAULT  "default"
 
 typedef struct 
 {
     int32_t ringDuration;  /**< 报警铃声持续时间*/
     char alarmServer[SECURITY_SERVER_ADDR_LEN];   /**< 报警的服务器地址*/
+    char dtmfRing[OUTPUT_CONFIG_RING_NAME_LEN];
+    char uriRing[OUTPUT_CONFIG_RING_NAME_LEN];
+    char smsRing[OUTPUT_CONFIG_RING_NAME_LEN];
     
 }vSotSecurityConfig_t;
 
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value);
+STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
 
 STATIC char *securityConfigLogName = "vsot.security.config";
 
@@ -41,6 +46,9 @@ STATIC configItem_t gsecurityConfigTable[] =
            /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
 {CONFIG_VSOT_SECURITY_RING_DURATION,    (addr_t)&gSecurityConfig.ringDuration,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityRingDurationErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_SECURITY_ALARM_SERVER,     (addr_t)gSecurityConfig.alarmServer,     CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_OUTPUT_DTMF_RING,          (addr_t)gSecurityConfig.dtmfRing,        CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_OUTPUT_URI_RING,           (addr_t)gSecurityConfig.uriRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_OUTPUT_SMS_RING,           (addr_t)gSecurityConfig.smsRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -61,6 +69,16 @@ STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
     }
     
     return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= OUTPUT_CONFIG_RING_NAME_LEN)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
 }
 
 STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -97,6 +115,9 @@ STATIC void securityConfigInitByDefault()
 {
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
+    snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
+    snprintf(gSecurityConfig.smsRing, sizeof(gSecurityConfig.smsRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
+    snprintf(gSecurityConfig.dtmfRing, sizeof(gSecurityConfig.dtmfRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
 }
 
 status_t securityConfigModuleInit()
@@ -138,4 +159,13 @@ status_t securityConfigModuleUnInit()
     return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, "");
 }
 
+char *securityConfigGetServerAddr(char *addr, int32_t addrLen)
+{
+    if (addr)
+    {
+        uStrSafeCopy(addr, addrLen, gSecurityConfig.alarmServer);
+    }
+
+    return gSecurityConfig.alarmServer;
+}
 

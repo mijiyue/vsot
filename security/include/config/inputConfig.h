@@ -13,8 +13,6 @@ extern "C"
 {
 #endif
 
-#define INPUT_NUMS_MAX  (5)
-
 /**
  * @brief input config 初始化
  * @param nums 输入口的个数

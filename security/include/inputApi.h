@@ -13,13 +13,7 @@ extern "C"
 {
 #endif
 
-
-typedef enum
-{
-    INPUT_STATE_HIGH = 0,
-    INPUT_STATE_LOW = 1,
-    
-}inputState_e;
+#define INPUT_NUMS_MAX  (5)
 
 /**
  * @brief input模块的初始化

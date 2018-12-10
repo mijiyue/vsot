@@ -13,7 +13,7 @@ DEFS+=-DWEBSOCKET_TEST
 DEFS+=-D__POSIX_OS__
 
 AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
-              -I$(top_srcdir)/base \
+              -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/web/include
 
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \

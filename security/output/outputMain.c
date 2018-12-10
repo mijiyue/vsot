@@ -4,6 +4,7 @@
  * @author Candy 2018-12-05
  */
 
+#include "securityApi.h"
 #include "outputApi.h"
 #include "outputConfig.h"
 #include "vSotConfigItem.h"
@@ -18,6 +19,50 @@
 
 STATIC char *imOutputLogName = "vsot.output.main";
 STATIC bool_t gOutputInitialized = FALSE;
+
+status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
+{
+    dmOutputStatus_e triggerState = 0;
+    imOutputRaiseInfo_t info;
+    
+    if (OUTPUT_TRIGGER_BY_SMS==mode)
+    {
+    }
+
+    /*设置输出口的状态*/
+    //dmOutputStatusSet(index, triggerState);
+
+    /*播ring*/
+
+    /*上报通知action url*/
+    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+    info.trigger = 1;
+    info.index = index+1;
+    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t*)&info, sizeof(imOutputRaiseInfo_t));
+
+    /*起定时器停*/
+
+    return OK;
+}
+
+status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
+{
+    imOutputRaiseInfo_t info;
+    
+    if (OUTPUT_TRIGGER_BY_SMS==mode)
+    {
+    }
+
+    /*停止播Tone*/
+
+    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+    info.trigger = 1;
+    info.index = index+1;
+    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t*)&info, sizeof(imOutputRaiseInfo_t));
+
+    return OK;
+}
+
 
 /**
  * @brief output模块的初始化

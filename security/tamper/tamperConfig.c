@@ -129,4 +129,46 @@ status_t tamperConfigModuleUnInit()
     return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST);
 }
 
+/**
+ * @brief 获取是否启用了防拆功能
+ */
+int32_t tamperConfigGetTamperEnable()
+{
+    return gTamperConfig.tamperEnable;
+}
+
+status_t tamperConfigGetTamperCode(char *code, int32_t codeLen)
+{
+    uStrSafeCopy(code, codeLen, gTamperConfig.tamperCode);
+    
+    return OK;
+}
+
+bool_t tamperConfigCheckTamperReset(char *code)
+{
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gTamperConfig.tamperReset, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+char *tamperConfigGetTamperRing(char *ring, int32_t maxLen)
+{
+    if (ring)
+    {
+        uStrSafeCopy(ring, maxLen, gTamperConfig.tamperRing);
+    }
+    
+    return gTamperConfig.tamperRing;
+}
 

@@ -32,6 +32,7 @@ AC_PROG_CC
 
 AC_CONFIG_FILES([Makefile
                  base/Makefile
+                 base/include/Makefile
                  imCore/Makefile
                  imCore/mui/Makefile
                  imCore/mui/include/Makefile

@@ -14,6 +14,7 @@ VSOT_LDADD= \
                $(top_builddir)/imCore/mui/libvsot_imcore.a \
                $(top_builddir)/sysInfo/libvsot_sysInfo.a \
                $(top_builddir)/web/libvsot_web.a \
+               $(top_builddir)/base/libvsot_utils.a \
                $(PLATFORM_DIR_LIB)/lib/libmmi.a \
                $(PLATFORM_DIR_LIB)/lib/librtsp.a \
                $(PLATFORM_DIR_LIB)/lib/libipcameramma.a \
@@ -99,7 +100,7 @@ DEFS+=-DLIB_V2LIN
 
 LIBS=-lpthread -lrt -lm -ldl -lresolv
 
-AM_CPPFLAGS = -I$(top_srcdir)/base \
+AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/mui/include \
               -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/security/include \

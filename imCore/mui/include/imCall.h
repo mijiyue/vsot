@@ -36,6 +36,7 @@ typedef struct
 {
     char dtmf; /**< 收到的DTMF 1-9，#,*,a,b,c,d */
     int32_t chan; /**< 与DTMF对应的通话chan*/
+    int32_t curChan;  /**< 当前通话的chan*/
     cfmCallDirection_e direction;  /**< 通话方向*/
     cfmCallState_e state;          /**< 与DTMF对应的通话状态*/
     char number[E164_LEN_MAX];     /**< 与DTMF对应的通话号码*/
