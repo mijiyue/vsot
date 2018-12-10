@@ -138,4 +138,13 @@ status_t securityConfigModuleUnInit()
     return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, "");
 }
 
+char *securityConfigGetServerAddr(char *addr, int32_t addrLen)
+{
+    if (addr)
+    {
+        uStrSafeCopy(addr, addrLen, gSecurityConfig.alarmServer);
+    }
+
+    return gSecurityConfig.alarmServer;
+}
 

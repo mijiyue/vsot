@@ -20,6 +20,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 
+#define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
+
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
@@ -31,9 +33,9 @@ extern "C" {
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
 #define CONFIG_VSOT_INPUT_PREFIX          "Input"
 #define CONFIG_VSOT_INPUT_ENABLE          "Enable            :"
-#define CONFIG_VSOT_INPUT_MODE            "Trigger Mode      :"
-#define CONFIG_VSOT_INPUT_MSG             "Enable Send Msg   :"
-#define CONFIG_VSOT_INPUT_KEY             "Dsskey Type       :"
+#define CONFIG_VSOT_INPUT_MODE            "Default State     :"
+#define CONFIG_VSOT_INPUT_MSG             "Trigger Action    :"
+#define CONFIG_VSOT_INPUT_KEY             "In1 Multiplex     :" /*输入口1复用dsskey2按键，废弃*/
 
 /*security output*/
 #define CONFIG_VSOT_OUTPUT_ALIAS          "voutput"
@@ -47,6 +49,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_DTMF_TRIGGER   "DTMF Trigger Code  :"
 #define CONFIG_VSOT_OUTPUT_DTMF_RING      "DTMF Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_DTMF_RESET     "DTMF Reset Code    :"
+#define CONFIG_VSOT_OUTPUT_DTMF_MODE      "DTMF Reset By      :"
 
 #define CONFIG_VSOT_OUTPUT_URI_ENABLE     "Trigger By URI    :"
 #define CONFIG_VSOT_OUTPUT_URI_TRIGGER    "URI Trigger Code  :"

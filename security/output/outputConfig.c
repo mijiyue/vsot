@@ -4,6 +4,7 @@
  * @author Candy 2018-12-05
  */
 
+#include "securityApi.h"
 #include "outputApi.h"
 #include "outputConfig.h"
 #include "configApi.h"
@@ -11,6 +12,7 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
+#include "dmApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +31,7 @@
 typedef struct 
 {
     int32_t outputEnable;       /**< 是否启用输出口触发*/
-    outputState_e outputState;  /**< 输出口默认状态*/
+    dmOutputStatus_e outputState;  /**< 输出口默认状态*/
     int32_t outputDuration;     /**< 输出口状态变化持续时间*/
     int32_t dtmfEnable;         /**< 是否启用DTMF触发*/
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
@@ -85,7 +87,7 @@ STATIC configItem_t gOutputConfigTable[] =
 
 STATIC configErrNo_e outputStateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=OUTPUT_STATE_HIGH) && (atoi(value)<=OUTPUT_STATE_LOW))
+    if ((atoi(value)>=DM_OUTPUT_STATE_LOW) && (atoi(value)<=DM_OUTPUT_STATE_HIGH))
     {
         return CONF_OK;
     }
@@ -219,4 +221,318 @@ status_t outputConfigModuleUnInit()
     return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST);
 }
 
+/**
+ * @brief 获取输出口的数量
+ */
+int32_t outputConfigGetOutputNums()
+{
+    return gOutputConfDateTotalNum;
+}
+
+/**
+ * @brief 获取是否启用了指定的输出口
+ */
+int32_t outputConfigGetOutputEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].outputEnable;
+}
+
+/**
+ * @brief 没有配置表示不启用
+ */
+int32_t outputConfigGetOutputCallEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    if (0==strlen(gOutputConfig[index].callState))
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了指定的通话状态触发
+ */
+bool_t outputConfigCheckOutputCallState(int32_t index, char *state)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==state || 0==strlen(state))
+    {
+        return FALSE;
+    }
+
+    if (0==strlen(gOutputConfig[index].callState))
+    {
+        return FALSE;
+    }
+    
+    if (strstr(gOutputConfig[index].callState, state))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+/**
+ * @brief 没有配置表示不启用
+ */
+int32_t outputConfigGetOutputByInputEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    if (0==strlen(gOutputConfig[index].inputNo))
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了指定的输入口触发
+ */
+bool_t outputConfigCheckOutputByInput(int32_t index, char *input)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==input || 0==strlen(input))
+    {
+        return FALSE;
+    }
+
+    if (0==strlen(gOutputConfig[index].inputNo))
+    {
+        return FALSE;
+    }
+    
+    if (strstr(gOutputConfig[index].inputNo, input))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了短消息触发
+ */
+int32_t outputConfigGetOutputSmsEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].smsEnable;
+}
+
+bool_t outputConfigCheckOutputSmsCode(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].smsCode, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+bool_t outputConfigCheckOutputSmsReset(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].smsReset, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了URI触发
+ */
+int32_t outputConfigGetOutputUriEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].uriEnable;
+}
+
+bool_t outputConfigCheckOutputUriCode(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].uriCode, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+bool_t outputConfigCheckOutputUriReset(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].uriReset, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了DTMF触发
+ */
+int32_t outputConfigGetOutputDtmfEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].dtmfEnable;
+}
+
+char *outputConfigGetOutputDtmfRing(char *ringName, int32_t maxLen)
+{
+    return NULL;
+}
+
+bool_t outputConfigCheckOutputDtmfCode(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].dtmfCode, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
+
+bool_t outputConfigCheckOutputDtmfReset(int32_t index, char *code)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==code || 0==strlen(code))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcasecmp(gOutputConfig[index].dtmfReset, code))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+}
 

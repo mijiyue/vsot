@@ -418,7 +418,21 @@ STATIC status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
  */
 STATIC status_t imCallCurrentChanChangedProcess(int32_t chan)
 {
+    cfmCallState_e state = 0;
+    int32_t curChan = 0;
+
+    curChan = imCallCallInfoGetCurrentChan();
+    if (chan == curChan)
+    {
+        return OK;
+    }
+
     imCallCallInfoSetCurrentChan(chan);
+
+    state = imCallCallInfoGetCallState(curChan);
+    imCallInfoChangedInform(curChan, state);
+    
+    
     
     return OK;
 }
@@ -437,6 +451,7 @@ STATIC status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
     dtmfInfo.chan = chan;
     dtmfInfo.direction = imCallCallInfoGetDirection(chan);
     dtmfInfo.state = imCallCallInfoGetCallState(chan);
+    dtmfInfo.curChan = imCallCallInfoGetCurrentChan();
     uStrSafeCopy(dtmfInfo.number, sizeof(dtmfInfo.number), imCallCallInfoGetRemoteNumber(chan));
 
     uEventRaise(IM_EVENT_DTMF_RECEIVED, dtmfInfo, sizeof(imDtmfInfo_t));

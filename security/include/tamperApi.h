@@ -16,6 +16,7 @@ extern "C"
 
 #define TAMPER_CODE_MAX  40
 
+
 /**
  * @brief tamper模块的初始化
  * @param void

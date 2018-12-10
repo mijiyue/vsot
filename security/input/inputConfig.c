@@ -4,6 +4,7 @@
  * @author Candy 2018-12-04
  */
 
+#include "securityApi.h"
 #include "inputApi.h"
 #include "inputConfig.h"
 #include "configApi.h"
@@ -11,17 +12,20 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
+#include "dmApi.h"
 
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
+#define INPUT_TRIGGER_VALUE_MAX 100
+
 typedef struct 
 {
-    int32_t inputEnable;            /**< 是否启用输入口触发*/
-    inputState_e inputMode;         /**< 输入口触发方式*/
-    int32_t inputMsg;               /**< 输入口触发是否发送短信息通知服务器*/
-    int32_t inputKey;               /**< 输入口触发dsskey按键值，0表示关闭，1表示dsskey1*/
+    int32_t inputEnable;         /**< 是否启用输入口触发*/
+    dmInputStatus_e inputMode;   /**< 输入口触发方式*/
+    char inputAction[INPUT_TRIGGER_VALUE_MAX];
+    //int32_t inputKeyEnable;         /**< 输入口触发dsskey按键值，0表示关闭，1表示dsskey1*/
     
 }vSotInputConfig_t;
 
@@ -29,6 +33,7 @@ typedef struct
  * @brief input mode 配置合法性检查
  */
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value);
+STATIC configErrNo_e inputActionErrorCheckCB(const char *value);
 
 STATIC char *inputConfigLogName = "vsot.input.config";
 
@@ -36,21 +41,31 @@ STATIC vSotInputConfig_t gInputConfig[INPUT_NUMS_MAX];
 STATIC int32_t gInputConfDateTotalNum = 1;
 STATIC configItem_t gInputConfigTable[] = 
 {
-           /*name                        address                           type                 length            level                   error check                dscp         group id  */
-{CONFIG_VSOT_INPUT_ENABLE,    (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
-{CONFIG_VSOT_INPUT_MODE,      (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_INPUT_MSG,       (addr_t)&gInputConfig[0].inputMsg,        CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
-{CONFIG_VSOT_INPUT_KEY,       (addr_t)&gInputConfig[0].inputKey,        CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,            NULL,                  NULL,          0},
+           /*name                        address                                type                       length                         level                    error check                dscp         group id  */
+{CONFIG_VSOT_INPUT_ENABLE,    (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_INPUT_MODE,      (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_INPUT_MSG,       (addr_t)&gInputConfig[0].inputAction,     CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
+//{CONFIG_VSOT_INPUT_KEY,       (addr_t)&gInputConfig[0].inputKeyEnable,  CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,            NULL,                  NULL,          0},
 };
 
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=INPUT_STATE_HIGH) && (atoi(value)<=INPUT_STATE_LOW))
+    if ((atoi(value)>=DM_INPUT_STATE_LOW) && (atoi(value)<=DM_INPUT_STATE_HIGH))
     {
         return CONF_OK;
     }
     
     return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e inputActionErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= INPUT_TRIGGER_VALUE_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
 }
 
 STATIC status_t inputConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -129,4 +144,59 @@ status_t inputConfigModuleUnInit()
     return moduleConfigUnregister(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST);
 }
 
+int32_t inputConfigGetInputNums()
+{
+    return gInputConfDateTotalNum;
+}
+
+int32_t inputConfigGetInputEnable(int32_t index)
+{
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return 0;
+    }
+    
+    return gInputConfig[index].inputEnable;
+}
+
+dmInputStatus_e inputConfigGetInputTriggerMode(int32_t index)
+{
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return 0;
+    }
+    
+    return gInputConfig[index].inputMode;
+}
+
+bool_t inputConfigCheckInputAction(int32_t index, char *action)
+{
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return FALSE;
+    }
+    
+    if (0 == strlen(gInputConfig[index].inputAction))
+    {
+        vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
+        return FALSE;
+    }
+
+    if (NULL==action || 0==strlen(action))
+    {
+        return FALSE;
+    }
+
+    if (strstr(gInputConfig[index].inputAction, action))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+}
 

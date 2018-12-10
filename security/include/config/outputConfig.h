@@ -13,9 +13,6 @@ extern "C"
 {
 #endif
 
-#define OUTPUT_NUMS_MAX  (5)
-
-
 /**
  * @brief output config 初始化
  * @param nums 输出口的个数

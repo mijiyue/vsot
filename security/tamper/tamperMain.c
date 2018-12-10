@@ -5,9 +5,13 @@
  */
 
 #include "tamperApi.h"
+#include "securityApi.h"
 #include "tamperConfig.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
+#include "uEvent.h"
+#include "imUtils.h"
+#include "cfmApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +19,84 @@
 
 STATIC char *tamperLogName = "vsot.tamper.main";
 STATIC bool_t gTamperInitialized = FALSE;
+
+STATIC status_t imSecurityTamperTriggerSendSms()
+{
+    char code[TAMPER_CODE_MAX];
+    char number[TAMPER_CODE_MAX];
+    int32_t line = 0;
+
+    memset(number, 0, sizeof(number));
+    securityConfigGetServerAddr(number, sizeof(number));
+    if (0==strlen(number))
+    {
+        vSotDebug(tamperLogName, "addr not enable\n");
+        return OK;
+    }
+
+    memset(code, 0, sizeof(code));
+    tamperConfigGetTamperCode(code, sizeof(code));
+    if (0==strlen(code))
+    {
+        vSotDebug(tamperLogName, "cmd not enable\n");
+        return OK;
+    }
+
+    if (-1 == imNumberIsIp(number))
+    {
+        line = cfmFirstVaildLineGet();
+    }
+    else
+    {
+        line = 0;
+    }
+    
+    return imSecuritySmsSendRequest(code, line, number, NULL);
+    
+}
+
+status_t imSecurityTamperTriggerProcess()
+{
+    char ringName[40];
+    int32_t trigger = 1;
+
+    memset(ringName, 0, sizeof(ringName));
+    tamperConfigGetTamperRing(ringName, sizeof(ringName));
+    if (TRUE == imSecurityCheckRingIsValid(ringName))
+    {
+        /*start ring*/
+    }
+    else
+    {
+        vSotDebug(tamperLogName, "ringName=[%s] not play\n", ringName);
+    }
+    
+    imSecurityTamperTriggerSendSms();
+    
+    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
+}
+
+status_t imSecurityTamperResetProcess()
+{
+    int32_t trigger = 0;
+
+    /*stop ring*/
+
+    /*防拆复位不需要发送短消息*/
+
+    /*action url 通知*/
+    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
+}
+
+/**
+ * @brief 按键,web等模块请求防拆复位
+ */
+status_t  imSecurityTamperResetRequest()
+{
+    //return dmTamperStatusSet(DM_TAMPER_STATE_OFF);
+
+    return OK;
+}
 
 /**
  * @brief tamper模块的初始化
