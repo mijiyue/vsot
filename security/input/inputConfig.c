@@ -19,13 +19,14 @@
 #include <stdio.h>
 
 #define INPUT_TRIGGER_VALUE_MAX 100
+#define INPUT_TRIGGER_RING_DEFAULT  "default"
 
 typedef struct 
 {
     int32_t inputEnable;         /**< 是否启用输入口触发*/
     dmInputStatus_e inputMode;   /**< 输入口触发方式*/
-    char inputAction[INPUT_TRIGGER_VALUE_MAX];
-    //int32_t inputKeyEnable;         /**< 输入口触发dsskey按键值，0表示关闭，1表示dsskey1*/
+    char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
+    char inputRing[INPUT_TRIGGER_VALUE_MAX];     /**< 铃声名字*/
     
 }vSotInputConfig_t;
 
@@ -44,8 +45,8 @@ STATIC configItem_t gInputConfigTable[] =
            /*name                        address                                type                       length                         level                    error check                dscp         group id  */
 {CONFIG_VSOT_INPUT_ENABLE,    (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_INPUT_MODE,      (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_INPUT_MSG,       (addr_t)&gInputConfig[0].inputAction,     CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
-//{CONFIG_VSOT_INPUT_KEY,       (addr_t)&gInputConfig[0].inputKeyEnable,  CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_NORMAL,            NULL,                  NULL,          0},
+{CONFIG_VSOT_INPUT_ACTION,    (addr_t)gInputConfig[0].inputAction,      CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
+{CONFIG_VSOT_INPUT_RING,      (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
 };
 
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value)
@@ -100,7 +101,13 @@ STATIC configGroup_t inputConfigGroupTable[] =
 
 STATIC void inputConfigInitByDefault()
 {
+    int32_t i = 0;
+    
     memset(&gInputConfig, 0, (INPUT_NUMS_MAX*sizeof(vSotInputConfig_t)));
+    for (i=0; i<INPUT_NUMS_MAX; i++)
+    {
+        snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
+    }
 }
 
 status_t inputConfigModuleInit(int32_t nums)

@@ -26,51 +26,48 @@ extern "C" {
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
 #define CONFIG_VSOT_SECURITY_ALARM_SERVER  "Alarm Server Addr  :"
-#define CONFIG_VSOT_SECURITY_RING_DURATION "Ring Duration      :"
+#define CONFIG_VSOT_SECURITY_RING_DURATION "Ringtone Duration  :"
+#define CONFIG_VSOT_OUTPUT_DTMF_RING       "DTMF Trigger Ring  :"
+#define CONFIG_VSOT_OUTPUT_SMS_RING        "SMS Trigger Ring   :"
+#define CONFIG_VSOT_OUTPUT_URI_RING        "URI Trigger Ring   :"
 
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
 #define CONFIG_VSOT_INPUT_PREFIX          "Input"
-#define CONFIG_VSOT_INPUT_ENABLE          "Enable            :"
-#define CONFIG_VSOT_INPUT_MODE            "Default State     :"
-#define CONFIG_VSOT_INPUT_MSG             "Trigger Action    :"
-#define CONFIG_VSOT_INPUT_KEY             "In1 Multiplex     :" /*输入口1复用dsskey2按键，废弃*/
+#define CONFIG_VSOT_INPUT_ENABLE          "Enabled           :"
+#define CONFIG_VSOT_INPUT_MODE            "Trigger By        :"
+#define CONFIG_VSOT_INPUT_ACTION          "Trigger Action    :"
+#define CONFIG_VSOT_INPUT_RING            "Trigger Ringtone  :"
 
 /*security output*/
 #define CONFIG_VSOT_OUTPUT_ALIAS          "voutput"
 #define CONFIG_VSOT_OUTPUT_LIST           "--Output List--    :"
 #define CONFIG_VSOT_OUTPUT_PREFIX         "Output"
-#define CONFIG_VSOT_OUTPUT_ENABLE         "Enable            :"
-#define CONFIG_VSOT_OUTPUT_STATE          "Default State     :"
+#define CONFIG_VSOT_OUTPUT_ENABLE         "Enabled           :"
+#define CONFIG_VSOT_OUTPUT_STATE          "Normal Status     :"
 #define CONFIG_VSOT_OUTPUT_DURATION       "Trigger Duration  :"
 
 #define CONFIG_VSOT_OUTPUT_DTMF_ENABLE    "Trigger By DTMF    :"
 #define CONFIG_VSOT_OUTPUT_DTMF_TRIGGER   "DTMF Trigger Code  :"
-#define CONFIG_VSOT_OUTPUT_DTMF_RING      "DTMF Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_DTMF_RESET     "DTMF Reset Code    :"
 #define CONFIG_VSOT_OUTPUT_DTMF_MODE      "DTMF Reset By      :"
 
 #define CONFIG_VSOT_OUTPUT_URI_ENABLE     "Trigger By URI    :"
 #define CONFIG_VSOT_OUTPUT_URI_TRIGGER    "URI Trigger Code  :"
-#define CONFIG_VSOT_OUTPUT_URI_RING       "URI Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_URI_RESET      "URI Reset Code    :"
 
-#define CONFIG_VSOT_OUTPUT_SMS_ENABLE     "Trigger By SMS     :"
+#define CONFIG_VSOT_OUTPUT_SMS_ENABLE     "Trigger By SMS    :"
 #define CONFIG_VSOT_OUTPUT_SMS_TRIGGER    "SMS Trigger Code  :"
-#define CONFIG_VSOT_OUTPUT_SMS_RING       "SMS Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_SMS_RESET      "SMS Reset Code    :"
 
-#define CONFIG_VSOT_OUTPUT_CALL_ENABLE    "Trigger By Call   :"
-#define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger Call State:"
-
+#define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
-#define CONFIG_VSOT_OUTPUT_IN_RING        "Trigger Input Ring:"
 
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"
 #define CONFIG_VSOT_TAMPER_LIST           "--Tamper Config-- :"
-#define CONFIG_VSOT_TAMPER_ENABLE         "Tamper Enable     :"
+#define CONFIG_VSOT_TAMPER_ENABLE         "Tamper Enabled    :"
 #define CONFIG_VSOT_TAMPER_ALARM          "Tamper Alarm Code :"
 #define CONFIG_VSOT_TAMPER_RING           "Tamper Alarm Ring :"
 #define CONFIG_VSOT_TAMPER_RESET          "Tamper Reset Code :"
