@@ -17,8 +17,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef struct
+{
+    int32_t tamperStatus;
+    bool_t isRing;
+    
+}imTamperContext_t;
+
 STATIC char *tamperLogName = "vsot.tamper.main";
 STATIC bool_t gTamperInitialized = FALSE;
+STATIC imTamperContext_t gTamperInfo;
 
 STATIC status_t imSecurityTamperTriggerSendSms()
 {
@@ -55,16 +63,18 @@ STATIC status_t imSecurityTamperTriggerSendSms()
     
 }
 
-status_t imSecurityTamperTriggerProcess()
+STATIC status_t imSecurityTamperTriggerProcess()
 {
     char ringName[40];
     int32_t trigger = 1;
 
     memset(ringName, 0, sizeof(ringName));
     tamperConfigGetTamperRing(ringName, sizeof(ringName));
-    if (TRUE == imSecurityCheckRingIsValid(ringName))
+    if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
         /*start ring*/
+        //imPlayRing(ringName);
+        gTamperInfo.isRing = TRUE;
     }
     else
     {
@@ -76,24 +86,88 @@ status_t imSecurityTamperTriggerProcess()
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
 }
 
-status_t imSecurityTamperResetProcess()
+STATIC status_t imSecurityTamperResetProcess()
 {
     int32_t trigger = 0;
 
     /*stop ring*/
-
-    /*防拆复位不需要发送短消息*/
+    if (TRUE==gTamperInfo.isRing)
+    {
+        //imStopRing();
+        gTamperInfo.isRing = FALSE;
+    }
 
     /*action url 通知*/
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
+
+    return OK;
+}
+
+status_t imSecurityTamperStateChangedProcess(dmTamperStatus_e state)
+{
+    if (state == gTamperInfo.tamperStatus)
+    {
+        vSotDebug(tamperLogName, "state=[%d] not changed\n", state);
+        return OK;
+    }
+    
+    gTamperInfo.tamperStatus = state;
+
+    if (DM_TAMPER_STATE_ON == state)
+    {
+        imSecurityTamperTriggerProcess();
+    }
+    else if (DM_TAMPER_STATE_OFF == state)
+    {
+        imSecurityTamperResetProcess();
+    }
+    else
+    {
+        vSotInfo(tamperLogName, "state=[%d] not process\n", state);
+    }
+    
+    return OK;
+}
+
+status_t imSecurityTamperResetBySmsProcess(char *message)
+{
+    if (NULL==message || 0==strlen(message))
+    {
+        vSotDebug(tamperLogName, "param error");
+        return ERROR;
+    }
+     
+    if (tamperConfigGetTamperEnable())
+    {
+        if (TRUE == tamperConfigCheckTamperReset(message))
+        {
+            imSecurityTamperResetRequest();
+        }
+        else
+        {
+            vSotDebug(tamperLogName, "message=[%s] not process.", message);
+        }
+    }
+    else
+    {
+        vSotDebug(tamperLogName, "tamper not enable");
+    }
+
+    return OK;
+    
 }
 
 /**
  * @brief 按键,web等模块请求防拆复位
  */
-status_t  imSecurityTamperResetRequest()
+status_t imSecurityTamperResetRequest()
 {
     //return dmTamperStatusSet(DM_TAMPER_STATE_OFF);
+}
+
+status_t imSecurityTamperStateUpdate(dmTamperStatus_e state)
+{
+    gTamperInfo.tamperStatus = state;
 
     return OK;
 }
@@ -126,6 +200,9 @@ status_t tamperModuleInit()
     }
     else
     {
+        memset(&gTamperInfo, 0, sizeof(imTamperContext_t));
+        gTamperInfo.tamperStatus = DM_TAMPER_STATE_OFF;
+        
         tamperConfigModuleInit();
 
         gTamperInitialized = TRUE;

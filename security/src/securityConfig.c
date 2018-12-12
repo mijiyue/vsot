@@ -24,7 +24,7 @@
 
 typedef struct 
 {
-    int32_t ringDuration;  /**< 报警铃声持续时间*/
+    int32_t ringDuration;  /**< 报警铃声持续时间，单位秒*/
     char alarmServer[SECURITY_SERVER_ADDR_LEN];   /**< 报警的服务器地址*/
     char dtmfRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char uriRing[OUTPUT_CONFIG_RING_NAME_LEN];
@@ -168,4 +168,41 @@ char *securityConfigGetServerAddr(char *addr, int32_t addrLen)
 
     return gSecurityConfig.alarmServer;
 }
+
+int32_t securityConfigGetRingToneDuration()
+{
+    return gSecurityConfig.ringDuration;
+}
+
+char *securityConfigGetOutputDtmfRingName(char *ringName, int32_t maxLen)
+{
+    if (ringName)
+    {
+        uStrSafeCopy(ringName, maxLen, gSecurityConfig.dtmfRing);
+    }
+    
+    return gSecurityConfig.dtmfRing;
+}
+
+char *securityConfigGetOutputSmsRingName(char *ringName, int32_t maxLen)
+{
+    if (ringName)
+    {
+        uStrSafeCopy(ringName, maxLen, gSecurityConfig.smsRing);
+    }
+    
+    return gSecurityConfig.smsRing;
+}
+
+
+char *securityConfigGetOutputUriRingName(char *ringName, int32_t maxLen)
+{
+    if (ringName)
+    {
+        uStrSafeCopy(ringName, maxLen, gSecurityConfig.uriRing);
+    }
+    
+    return gSecurityConfig.uriRing;
+}
+
 

@@ -8,20 +8,34 @@
 #include "tamperApi.h"
 #include "inputApi.h"
 #include "inputConfig.h"
+#include "outputApi.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
 #include "uEvent.h"
 #include "imUtils.h"
 #include "dmApi.h"
 #include "cfmApi.h"
+#include "imApi.h"
+#include "uTimer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+
+#define IM_SECURITY_OUTPUT_INPUT_PREFIX  "input"
+
+typedef struct
+{
+    int32_t inputStatus[INPUT_NUMS_MAX];
+    uint32_t ringTimerId;
+    
+}imInputContext_t;
+
 
 STATIC char *imInputLogName = "vsot.input.main";
 STATIC bool_t gInputInitialized = FALSE;
-
+STATIC imInputContext_t gInputInfo;
 
 STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 {
@@ -53,32 +67,55 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
     
 }
 
-status_t imSecurityInputTriggerProcess(dmInputStatus_e state, int32_t index)
+STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
-    vCoreKey_e key = KEY_NONE;
-    imInputRaiseInfo_t info;
-    
-    if (index<0 || index>=INPUT_NUMS_MAX)
-    {
-        return ERROR;
-    }
+    //imStopRing();
+    gInputInfo.ringTimerId = -1;
 
-    if (1)
+    return OK;
+}
+
+STATIC status_t imSecurityInputTriggerProcess(int32_t index)
+{
+    vCoreKey_e key = KEY_DSSKEY;
+    imInputRaiseInfo_t info;
+    char ringName[40];
+    int32_t keyIndex = 0;
+    int32_t timeOut = 0;
+
+    if (TRUE==inputConfigCheckInputActionWithSms(index))
     {
         imSecurityInputTriggerSendSms(index+1);
     }
 
-    if (1)
+    keyIndex = inputConfigCheckInputActionWithDsskey(index);
+    if (keyIndex > 0)
     {
-        memset(&info, 0, sizeof(imInputRaiseInfo_t));
-        info.trigger = 1;
-        info.index = index+1;
-        uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t*)&info, sizeof(imInputRaiseInfo_t));
+        dmKeyGenerateJob(key+keyIndex);
     }
     
-    if (1)
+    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+    info.trigger = 1;
+    info.index = index+1;
+    uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t*)&info, sizeof(imInputRaiseInfo_t));
+
+    memset(ringName, 0, sizeof(ringName));
+    inputConfigGetInputRingName(index, ringName, sizeof(ringName));
+    if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
-        dmKeyGenerateJob(key);
+        timeOut = securityConfigGetRingToneDuration();
+        if (gInputInfo.ringTimerId <= 0)
+        {
+            //imPlayRing(ringName);
+            gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
+        }
+        else
+        {
+            /*已经在播了，先停掉，播自己的*/
+            //imStopRing();
+            //imPlayRing(ringName);
+            uTimerRefreshSec(gInputInfo.ringTimerId, timeOut);
+        }
     }
     
     return OK;
@@ -86,7 +123,7 @@ status_t imSecurityInputTriggerProcess(dmInputStatus_e state, int32_t index)
 
 
 
-status_t imSecurityInputResetProcess(dmInputStatus_e state, int32_t index)
+STATIC status_t imSecurityInputResetProcess(int32_t index)
 {
     imInputRaiseInfo_t info;
     
@@ -94,13 +131,51 @@ status_t imSecurityInputResetProcess(dmInputStatus_e state, int32_t index)
     info.trigger = 0;
     info.index = index+1;
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t*)&info, sizeof(imInputRaiseInfo_t));
-
-    /*要不要停ring*/
     
     return OK;
 }
 
+/**
+ * @brief DM模块上报输入口的状态发生变化的处理
+ */
+status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index)
+{
+    char inputStr[32];
+    bool_t inputTrigger = FALSE;
+    
+    if (0>index || index>=inputConfigGetInputNums())
+    {
+        vSotDebug(imInputLogName, "index=[%d] error\n", index);
+        return ERROR;
+    }
 
+    if (state == gInputInfo.inputStatus[index])
+    {
+        vSotDebug(imInputLogName, "state=[%d] not changed\n", state);
+        return OK;
+    }
+
+    gInputInfo.inputStatus[index] = state;
+
+    /*输入口处理*/
+    if (state == inputConfigGetInputTriggerMode(index))
+    {
+        inputTrigger = TRUE;
+        imSecurityInputTriggerProcess(index);
+    }
+    else
+    {
+        inputTrigger = FALSE;
+        imSecurityInputResetProcess(index);
+    }
+
+    /*输出口处理*/
+    memset(inputStr, 0, sizeof(inputStr));
+    snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+    imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
+   
+    return OK;
+}
 
 /**
  * @brief input模块的初始化
@@ -109,7 +184,9 @@ status_t imSecurityInputResetProcess(dmInputStatus_e state, int32_t index)
  */
 status_t inputModuleInit()
 {
+    dmInputStatus_e defaultState = 0;
     int32_t inputNums = 0;
+    int32_t i = 0;
     
     if (TRUE == gInputInitialized)
     {
@@ -139,6 +216,13 @@ status_t inputModuleInit()
     }
 
     inputConfigModuleInit(inputNums);
+
+    memset(&gInputInfo, 0, sizeof(imInputContext_t));
+    for (i=0; i<inputNums; i++)
+    {
+        defaultState = inputConfigGetInputTriggerMode(i);
+        gInputInfo.inputStatus[i] = abs(defaultState-1);
+    }
     
     gInputInitialized = TRUE;
     vSotDebug(imInputLogName, "input init finished, inputNums=[%d]!\n", inputNums);

@@ -30,6 +30,7 @@ STATIC configErrNo_e tamperCodeErrorCheckCB(const char *value);
 
 STATIC char *tamperConfigLogName = "vsot.tamper.config";
 
+STATIC bool_t gTamperEnableChanged = FALSE;
 STATIC vSotTamperConfig_t gTamperConfig;
 STATIC int32_t gTamperConfDateTotalNum = 1;
 STATIC configItem_t gtamperConfigTable[] = 
@@ -58,11 +59,43 @@ STATIC status_t tamperConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t tamperConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (TRUE == gTamperEnableChanged)
+    {
+        if (gTamperConfig.tamperEnable)
+        {
+            /*原先是关的，现在开启，需要检查防拆状态*/
+            if (0/*DM_TAMPER_STATE_ON == dmTamperStatusGet()*/)
+            {
+                imSecurityTamperStateUpdate(DM_TAMPER_STATE_UNAVAILABLE);
+                imSecurityTamperStateChangedProcess(DM_TAMPER_STATE_ON);
+            }
+        }
+        else
+        {
+            /*原先是开的，现在关了，不做处理*/
+            /*do nothing*/
+        }
+    }
+    
     return OK;
 }
 
 STATIC status_t tamperConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    vSotTamperConfig_t *group = (vSotTamperConfig_t *)groupCacheAddr;
+
+    if (NULL == group)
+    {
+        vSotInfo(tamperConfigLogName, "param error!\n");
+        return ERROR;
+    }
+    
+    gTamperEnableChanged = FALSE;
+    if (group->tamperEnable != gTamperConfig.tamperEnable)
+    {
+        gTamperEnableChanged = TRUE;
+    }
+    
     return OK;
 }
 
