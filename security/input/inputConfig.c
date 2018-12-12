@@ -37,6 +37,9 @@ STATIC configErrNo_e inputModeErrorCheckCB(const char *value);
 STATIC configErrNo_e inputActionErrorCheckCB(const char *value);
 
 STATIC char *inputConfigLogName = "vsot.input.config";
+STATIC bool_t gInputEnableChanged[INPUT_NUMS_MAX];
+STATIC bool_t gInputModeChanged[INPUT_NUMS_MAX];
+STATIC bool_t gInputActionChanged[INPUT_NUMS_MAX];
 
 STATIC vSotInputConfig_t gInputConfig[INPUT_NUMS_MAX];
 STATIC int32_t gInputConfDateTotalNum = 1;
@@ -76,11 +79,99 @@ STATIC status_t inputConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex<0 || dataTableIndex>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+    
+    if (TRUE==gInputEnableChanged[dataTableIndex])
+    {
+        /*原先是关的，现在开了，需要检查是否是输入口触发*/
+        if (gInputConfig[dataTableIndex].inputEnable)
+        {
+            if (0/*gInputConfig[dataTableIndex].inputMode == dmInputStatusGet(dataTableIndex+1)*/)
+            {
+                /*立即触发*/
+            }
+            else
+            {
+                /* do nothing*/
+            }
+        }
+        else
+        {
+            /*原先是开的，现在关了，不知道要干啥?*/
+            /*do nothing 或者 stop ring*/
+        }
+    }
+    else if (TRUE == gInputModeChanged[dataTableIndex])
+    {
+        if (0/*gInputConfig[dataTableIndex].inputMode == dmInputStatusGet(dataTableIndex+1)*/)
+        {
+            /*立即执行触发动作*/
+        }
+        else
+        {
+            /*触发状态，改了触发方式，原先的触发行为要不要复原?*/
+            /*do nothing 或者 stop ring*/
+        }
+    }
+    else if (TRUE == gInputActionChanged[dataTableIndex])
+    {
+        if (0/*gInputConfig[dataTableIndex].inputMode == dmInputStatusGet(dataTableIndex+1)*/)
+        {
+            /*当前是触发状态，重新更新触发行为*/
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    else
+    {
+        /*do nothing*/
+    }
+    
     return OK;
 }
 
 STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    vSotInputConfig_t *group = (vSotInputConfig_t *)groupCacheAddr;
+
+    if (dataTableIndex<0 || dataTableIndex>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
+    if (NULL == group)
+    {
+        vSotInfo(inputConfigLogName, "param error!\n");
+        return ERROR;
+    }
+    
+    gInputEnableChanged[dataTableIndex] = FALSE;
+    gInputModeChanged[dataTableIndex] = FALSE;
+    gInputActionChanged[dataTableIndex] = FALSE;
+    if (group->inputEnable != gInputConfig[dataTableIndex].inputEnable)
+    {
+        gInputEnableChanged[dataTableIndex] = TRUE;
+    }
+    else if (group->inputMode != gInputConfig[dataTableIndex].inputMode)
+    {
+        gInputModeChanged[dataTableIndex] = TRUE;
+    }
+    else if (0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
+    {
+        gInputActionChanged[dataTableIndex] = TRUE;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+    
     return OK;
 }
 
@@ -108,6 +199,10 @@ STATIC void inputConfigInitByDefault()
     {
         snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
     }
+
+    memset(gInputEnableChanged, 0, sizeof(gInputEnableChanged));
+    memset(gInputModeChanged, 0, sizeof(gInputModeChanged));
+    memset(gInputActionChanged, 0, sizeof(gInputActionChanged));
 }
 
 status_t inputConfigModuleInit(int32_t nums)
@@ -178,7 +273,41 @@ dmInputStatus_e inputConfigGetInputTriggerMode(int32_t index)
     return gInputConfig[index].inputMode;
 }
 
-bool_t inputConfigCheckInputAction(int32_t index, char *action)
+/**
+ * @brief 判断input是否转义成dsskey键
+ * @return 返回dsskey的编号
+ */
+int32_t inputConfigCheckInputActionWithDsskey(int32_t index)
+{
+    char *ptr = NULL;
+    
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return -1;
+    }
+    
+    if (0 == strlen(gInputConfig[index].inputAction))
+    {
+        vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
+        return -1;
+    }
+    
+    ptr = strstr(gInputConfig[index].inputAction, "dsskey");
+    if (ptr)
+    {
+        ptr += strlen("dsskey");
+        
+        return atoi(ptr+1);
+    }
+    else
+    {
+        return -1;
+    }
+    
+}
+
+bool_t inputConfigCheckInputActionWithSms(int32_t index)
 {
     if (index<0 || index>=gInputConfDateTotalNum)
     {
@@ -192,12 +321,8 @@ bool_t inputConfigCheckInputAction(int32_t index, char *action)
         return FALSE;
     }
 
-    if (NULL==action || 0==strlen(action))
-    {
-        return FALSE;
-    }
-
-    if (strstr(gInputConfig[index].inputAction, action))
+    uStrStripCrlf(gInputConfig[index].inputAction);
+    if (0==strncasecmp(gInputConfig[index].inputAction, "sms", strlen("sms")))
     {
         return TRUE;
     }
@@ -205,5 +330,22 @@ bool_t inputConfigCheckInputAction(int32_t index, char *action)
     {
         return FALSE;
     }
+    
+}
+
+char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen)
+{
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return NULL;
+    }
+
+    if (name)
+    {
+        uStrSafeCopy(name, maxLen, gInputConfig[index].inputRing);
+    }
+    
+    return gInputConfig[index].inputRing;
 }
 

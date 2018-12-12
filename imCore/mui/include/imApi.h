@@ -13,6 +13,10 @@ extern "C"
 {
 #endif
 
+status_t imPlayRing(char *ringName);
+
+status_t imStopRing();
+
 
 /**
  * @brief imCore模块的初始化

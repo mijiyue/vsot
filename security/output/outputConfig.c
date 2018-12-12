@@ -29,16 +29,6 @@
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
 
-/**
- * @brief 输出口由DTMF触发后重置的方式
- */
-typedef enum
-{
-    OUTPUT_DTMF_RESET_BY_DURATION = 0,  /**< 超时重置*/
-    OUTPUT_DTMF_RESET_BY_CALL = 1,      /**< 通话结束重置*/
-    
-}outputDtmfResetBy_e;
-
 typedef struct 
 {
     int32_t outputEnable;       /**< 是否启用输出口触发*/
@@ -69,6 +59,11 @@ STATIC configErrNo_e outputTriggerValueErrorCheckCB(const char *value);
 STATIC configErrNo_e outputDtmfResetModeErrorCheckCB(const char *value);
 
 STATIC char *outputConfigLogName = "vsot.output.config";
+STATIC bool_t gOutputEnableChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputStateChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputDurationChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputByCallChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputByInputChanged[OUTPUT_NUMS_MAX];
 
 STATIC vSotOutputConfig_t gOutputConfig[OUTPUT_NUMS_MAX];
 STATIC int32_t gOutputConfDateTotalNum = 1;
@@ -148,11 +143,81 @@ STATIC status_t outputConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex<0 || dataTableIndex>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
+    if (TRUE==gOutputEnableChanged[dataTableIndex])
+    {
+    }
+    else if (TRUE==gOutputStateChanged[dataTableIndex])
+    {
+    }
+    else if (TRUE==gOutputByCallChanged[dataTableIndex])
+    {
+    }
+    else if (TRUE==gOutputByInputChanged[dataTableIndex])
+    {
+    }
+    else if (TRUE==gOutputDurationChanged[dataTableIndex])
+    {
+    }
+    else
+    {
+    }
+    
     return OK;
 }
 
 STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    vSotOutputConfig_t *group = (vSotOutputConfig_t *)groupCacheAddr;
+
+    if (dataTableIndex<0 || dataTableIndex>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
+    if (NULL == group)
+    {
+        vSotInfo(outputConfigLogName, "param error!\n");
+        return ERROR;
+    }
+    
+    gOutputEnableChanged[dataTableIndex] = FALSE;
+    gOutputStateChanged[dataTableIndex] = FALSE;
+    gOutputDurationChanged[dataTableIndex] = FALSE;
+    gOutputByCallChanged[dataTableIndex] = FALSE;
+    gOutputByInputChanged[dataTableIndex] = FALSE;
+
+    if (group->outputEnable != gOutputConfig[dataTableIndex].outputEnable)
+    {
+        gOutputEnableChanged[dataTableIndex] = TRUE;
+    }
+    else if (group->outputState != gOutputConfig[dataTableIndex].outputState)
+    {
+        gOutputStateChanged[dataTableIndex] = TRUE;
+    }
+    else if (group->outputDuration != gOutputConfig[dataTableIndex].outputDuration)
+    {
+        gOutputDurationChanged[dataTableIndex] = TRUE;
+    }
+    else if (0!=strcasecmp(group->callState, gOutputConfig[dataTableIndex].callState))
+    {
+        gOutputByCallChanged[dataTableIndex] = TRUE;
+    }
+    else if (0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
+    {
+        gOutputByInputChanged[dataTableIndex] = TRUE;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+    
     return OK;
 }
 
@@ -187,6 +252,12 @@ STATIC void outputConfigInitByDefault()
         uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), OUTPUT_TRIGGER_URI_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
     }
+
+    memset(gOutputEnableChanged, 0, sizeof(gOutputEnableChanged));
+    memset(gOutputStateChanged, 0, sizeof(gOutputStateChanged));
+    memset(gOutputDurationChanged, 0, sizeof(gOutputDurationChanged));
+    memset(gOutputByCallChanged, 0, sizeof(gOutputByCallChanged));
+    memset(gOutputByInputChanged, 0, sizeof(gOutputByInputChanged));
     
 }
 
@@ -252,6 +323,28 @@ int32_t outputConfigGetOutputEnable(int32_t index)
     }
     
     return gOutputConfig[index].outputEnable;
+}
+
+dmOutputStatus_e outputConfigGetOutputDefaultState(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].outputState;
+}
+
+int32_t outputConfigGetOutputDuration(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].outputDuration;
 }
 
 /**
@@ -494,11 +587,6 @@ int32_t outputConfigGetOutputDtmfEnable(int32_t index)
     return gOutputConfig[index].dtmfEnable;
 }
 
-char *outputConfigGetOutputDtmfRing(char *ringName, int32_t maxLen)
-{
-    return NULL;
-}
-
 bool_t outputConfigCheckOutputDtmfCode(int32_t index, char *code)
 {
     if (0>index || index>=gOutputConfDateTotalNum)
@@ -545,5 +633,16 @@ bool_t outputConfigCheckOutputDtmfReset(int32_t index, char *code)
         return FALSE;
     }
     
+}
+
+outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return OUTPUT_DTMF_RESET_BY_DURATION;
+    }
+
+    gOutputConfig[index].dtmfMode;
 }
 

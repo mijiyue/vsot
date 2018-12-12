@@ -40,9 +40,6 @@
 #define IM_SECURITY_DTMF_INPUT_TIMEOUT  (1000) /*单位毫秒*/
 #define IM_SECURITY_DTMF_CLEAR_TIMEOUT  (5000) /*单位毫秒*/
 #define IM_SECURITY_SMS_MODULE_NAME      "vSotMsg"
-#define IM_SECURITY_OUTPUT_SMS_PREFIX    "ALERT="
-#define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
-#define IM_SECURITY_OUTPUT_INPUT_PREFIX  "input"
 #define IM_SECURITY_TASK_NAME            "imSecurityTask"
 #define IM_SECURITY_TASK_PRIORITY        104
 #define IM_SECURITY_TASK_STACK_SIZE      4*1024
@@ -197,11 +194,13 @@ typedef struct
  * @return OK/ERROR
  */
 STATIC status_t imSecurityMsgSend(imSecurityMsg_t *msg);
+STATIC status_t imSecurityDtmfClearTimeoutProcess();
 
 STATIC char *imsecurityLogName = "vsot.security.main";
 STATIC bool_t gsecurityInitialized = FALSE;
 STATIC MSG_Q_ID gImSecurityMsgQ = NULL;
 STATIC imSecutityContext_t gSecutityContext;
+STATIC int32_t gSystemIsStarted = 0;
 
 STATIC uMapString_t imSecutityCallStateMap2String[] =
 {
@@ -220,9 +219,7 @@ STATIC uMapString_t imSecutityCallStateMap2String[] =
     {-1, ""}, 
 };
 
-/*其他接口*/
-
-bool_t imSecurityCheckRingIsValid(char *ringName)
+bool_t imSecurityCheckRingNameIsValid(char *ringName)
 {
     if (NULL==ringName || 0==strlen(ringName))
     {
@@ -243,7 +240,6 @@ bool_t imSecurityCheckRingIsValid(char *ringName)
 }
 
 
-/** ----------------主动发起的事件处理------------------------- **/
 status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char *portStr)
 {
     char message[IM_SECURITY_SMS_LEN];
@@ -290,233 +286,28 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     
 }
 
-
-/**--------------收到事件的解析处理-------------**/
-
-STATIC status_t imSecurityOutputStateChangedProcess(dmOutputStatus_e state, int32_t index)
+STATIC status_t imSecurityContentClearProcess()
 {
-    if (0>index || index>=outputConfigGetOutputNums())
-    {
-        vSotDebug(imsecurityLogName, "index=[%d] error\n", index);
-        return ERROR;
-    }
+    gSecutityContext.curChan = -1;
+    gSecutityContext.curState = CALL_STATE_IDLE;
     
-    if (state == gSecutityContext.outputStatus[index])
-    {
-        vSotDebug(imsecurityLogName, "state=[%d] not changed\n", state);
-        return OK;
-    }
-
-    gSecutityContext.outputStatus[index] = state;
-
-    vSotDebug(imsecurityLogName, "output[%d] state=[%d] changed\n", index, state);
+    memset(gSecutityContext.dtmfBuf, 0, sizeof(gSecutityContext.dtmfBuf));
     
-    return OK;
-}
-
-STATIC status_t imSecurityTamperStateChangedProcess(dmTamperStatus_e state)
-{
-    gSecutityContext.tamperStatus = state;
-
-    if (DM_TAMPER_STATE_ON == state)
+    if (gSecutityContext.dtmfClearTimerId > 0)
     {
-        imSecurityTamperTriggerProcess();
-    }
-    else if (DM_TAMPER_STATE_OFF == state)
-    {
-        imSecurityTamperResetProcess();
-    }
-    else
-    {
-        vSotInfo(imsecurityLogName, "state=[%d] not process\n", state);
-    }
-    
-    return OK;
-}
-
-STATIC status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index)
-{
-    char inputStr[32];
-    int32_t outputNums = 0;
-    int32_t i = 0;
-    bool_t inputTrigger = FALSE;
-    
-    if (0>index || index>=inputConfigGetInputNums())
-    {
-        vSotDebug(imsecurityLogName, "index=[%d] error\n", index);
-        return ERROR;
+        uTimerDel(gSecutityContext.dtmfClearTimerId);
+        gSecutityContext.dtmfClearTimerId = -1;
     }
 
-    gSecutityContext.inputStatus[index] = state;
-
-    /*输入口处理*/
-    if (state == inputConfigGetInputTriggerMode(index))
+    if (gSecutityContext.dtmfUpdateTimerId > 0)
     {
-        inputTrigger = TRUE;
-        imSecurityInputTriggerProcess(index);
-    }
-    else
-    {
-        inputTrigger = FALSE;
-        imSecurityInputResetProcess(index);
+        uTimerDel(gSecutityContext.dtmfUpdateTimerId);
+        gSecutityContext.dtmfUpdateTimerId = -1;
     }
 
-    memset(inputStr, 0, sizeof(inputStr));
-    snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+    /*通话结束把DTMF触发的事件复位*/
+    imSecurityOutputResetByCallProcess();
 
-    /*输出口处理*/
-    outputNums = outputConfigGetOutputNums();
-    for (i=0; i<outputNums; i++)
-    {
-        if (outputConfigGetOutputByInputEnable(i))
-        {
-            if (TRUE==outputConfigCheckOutputByInput(i, inputStr))
-            {
-                if (TRUE==inputTrigger)
-                {
-                    imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_INPUT);
-                }
-                else
-                {
-                    imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_INPUT);
-                }
-            }
-            else
-            {
-                vSotDebug(imsecurityLogName, "message=[%s] not process", inputStr);
-            }
-        }
-        else
-        {
-            vSotDebug(imsecurityLogName, "output[%d] not enable input[%d]", i, index);
-        }
-    }
-    
-    return OK;
-}
-
-STATIC status_t imSecuritySmsReceivedProcess(int32_t line, char *number, char *message)
-{
-    int32_t smsPrefixLen = 0;
-
-    if (NULL==message || 0==strlen(message))
-    {
-        vSotDebug(imsecurityLogName, "param error");
-        return ERROR;
-    }
-    
-    /*检查是否是输出口的短消息事件*/
-    smsPrefixLen = strlen(IM_SECURITY_OUTPUT_SMS_PREFIX);
-    if (0==strncasecmp(message, IM_SECURITY_OUTPUT_SMS_PREFIX, smsPrefixLen))
-    {
-        int32_t i = 0;
-        int32_t outputNums = 0;
-
-        outputNums = outputConfigGetOutputNums();
-        for (i=0; i<outputNums; i++)
-        {
-            if (outputConfigGetOutputSmsEnable(i))
-            {
-                if (TRUE==outputConfigCheckOutputSmsCode(i, message+smsPrefixLen))
-                {
-                    imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_SMS);
-                }
-                else if (TRUE==outputConfigCheckOutputSmsReset(i, message+smsPrefixLen))
-                {
-                    imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_SMS);
-                }
-                else
-                {
-                    /*do nothing*/
-                    vSotDebug(imsecurityLogName, "message=[%s] not process", message+smsPrefixLen);
-                }
-            }
-            else
-            {
-                vSotDebug(imsecurityLogName, "output[%d] not enable SMS", i);
-            }
-            
-        }
-    }
-    else
-    {
-        /*检查是否是防拆的短消息事件*/
-        if (tamperConfigGetTamperEnable())
-        {
-            if (TRUE == tamperConfigCheckTamperReset(message))
-            {
-                imSecurityTamperResetProcess();
-            }
-            else
-            {
-                vSotDebug(imsecurityLogName, "message=[%s] not process.", message);
-            }
-        }
-        else
-        {
-            vSotDebug(imsecurityLogName, "tamper not enable");
-        }
-    }
-
-    return OK;
-}
-
-STATIC status_t imSecurityUriReceivedProcess(char *message)
-{
-    char *pMsg = NULL;
-    char *ptr = NULL;
-    int32_t index = 0;
-    
-    if (NULL==message || 0==strlen(message))
-    {
-        vSotDebug(imsecurityLogName, "param error");
-        return ERROR;
-    }
-
-    ptr = strstr(message, IM_SECURITY_OUTPUT_URI_PREFIX);
-    if (NULL == ptr)
-    {
-        vSotInfo(imsecurityLogName, "message parse error");
-        return ERROR;
-    }
-    
-    ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
-    ptr++;
-    index = atoi(ptr);
-    if (index <=0 || index>outputConfigGetOutputNums())
-    {
-        vSotInfo(imsecurityLogName, "index=[%d] error", index);
-        return ERROR;
-    }
-
-    if (0==outputConfigGetOutputUriEnable(index))
-    {
-        vSotInfo(imsecurityLogName, "index=[%d] not enable uri", index);
-        return OK;
-    }
-    
-    pMsg = strchr(ptr, '=');
-    if (NULL == pMsg)
-    {
-        vSotInfo(imsecurityLogName, "message value parse error");
-        return ERROR;
-    }
-    
-    uStrStripCrlf(pMsg);
-    if (TRUE==outputConfigCheckOutputUriCode(index, pMsg))
-    {
-        imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_URI);
-    }
-    else if (TRUE==outputConfigCheckOutputUriReset(index, pMsg))
-    {
-        imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_URI);
-    }
-    else
-    {
-        /*do nothing*/
-        vSotDebug(imsecurityLogName, "message=[%s] not process", pMsg);
-    }
-    
     return OK;
     
 }
@@ -536,7 +327,7 @@ STATIC status_t imSecurityDtmfUpdateTimeOutInform(uint32_t timerId)
     
     vSotDebug(imsecurityLogName, "timerId=[%d]\n", timerId);
 
-    return 0;
+    return OK;
 }
 
 STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
@@ -548,72 +339,53 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         uTimerDel(gSecutityContext.dtmfClearTimerId);
         gSecutityContext.dtmfClearTimerId = 0;
     }
-    
-    inputLen = strlen(gSecutityContext.dtmfBuf);
-    if (inputLen >= (sizeof(gSecutityContext.dtmfBuf)-1))
-    {
-        memset(gSecutityContext.dtmfBuf, 0, sizeof(gSecutityContext.dtmfBuf));
-        inputLen = 0;
-    }
-    
-    gSecutityContext.dtmfBuf[inputLen] = dtmf;
 
-    if (gSecutityContext.dtmfUpdateTimerId <= 0)
+    if ("#" == dtmf)
     {
-        gSecutityContext.dtmfUpdateTimerId = uTimerAdd((void*)imSecurityDtmfUpdateTimeOutInform, 
-            (void*)gSecutityContext.dtmfUpdateTimerId, IM_SECURITY_DTMF_INPUT_TIMEOUT);
+        /*收到#立即匹配，并清空dtmfBuf*/
+        imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
+        imSecurityDtmfClearTimeoutProcess();
     }
     else
     {
-        uTimerRefresh(gSecutityContext.dtmfUpdateTimerId, IM_SECURITY_DTMF_INPUT_TIMEOUT);
-    }
-
-    return OK;
-    
-}
-
-STATIC status_t imSecurityCallStateChangedProcess(cfmCallState_e state)
-{
-    int32_t outputNums = 0;
-    int32_t i = 0;
-    char *strState = NULL;
-    
-    if (state == gSecutityContext.curState)
-    {
-        vSotDebug(imsecurityLogName, "curState=[%d] not changed", state);
-        return OK;
-    }
-
-    gSecutityContext.curState = state;
-
-    strState = uMapStringById(imSecutityCallStateMap2String, state);
-    outputNums = outputConfigGetOutputNums();
-    for (i=0; i<outputNums; i++)
-    {
-        if (outputConfigGetOutputCallEnable(i))
+        inputLen = strlen(gSecutityContext.dtmfBuf);
+        if (inputLen >= (sizeof(gSecutityContext.dtmfBuf)-1))
         {
-            if (TRUE==outputConfigCheckOutputCallState(i, strState))
-            {
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_CALL);
-            }
-            else
-            {
-                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_CALL);
-            }
+            memset(gSecutityContext.dtmfBuf, 0, sizeof(gSecutityContext.dtmfBuf));
+            inputLen = 0;
+        }
+        
+        gSecutityContext.dtmfBuf[inputLen] = dtmf;
+
+        if (gSecutityContext.dtmfUpdateTimerId <= 0)
+        {
+            gSecutityContext.dtmfUpdateTimerId = uTimerAdd((void*)imSecurityDtmfUpdateTimeOutInform, 
+                (void*)gSecutityContext.dtmfUpdateTimerId, IM_SECURITY_DTMF_INPUT_TIMEOUT);
         }
         else
         {
-            vSotDebug(imsecurityLogName, "output[%d] not enable Call", i);
+            uTimerRefresh(gSecutityContext.dtmfUpdateTimerId, IM_SECURITY_DTMF_INPUT_TIMEOUT);
         }
     }
 
     return OK;
+    
 }
 
 STATIC status_t imSecurityDtmfClearTimeoutProcess()
 {
     memset(gSecutityContext.dtmfBuf, 0, sizeof(gSecutityContext.dtmfBuf));
+    if (gSecutityContext.dtmfClearTimerId > 0)
+    {
+        uTimerDel(gSecutityContext.dtmfClearTimerId);
+    }
     gSecutityContext.dtmfClearTimerId = 0;
+
+    if (gSecutityContext.dtmfUpdateTimerId > 0)
+    {
+        uTimerDel(gSecutityContext.dtmfUpdateTimerId);
+    }
+    gSecutityContext.dtmfUpdateTimerId = 0;
     
     return OK;
 }
@@ -621,40 +393,18 @@ STATIC status_t imSecurityDtmfClearTimeoutProcess()
 STATIC status_t imSecurityDtmfUpdateTimeOutProcess()
 {
     bool_t dtmfMatch = FALSE;
-    int32_t outputNums = 0;
-    int32_t i = 0;
     
-    outputNums = outputConfigGetOutputNums();
-    for (i=0; i<outputNums; i++)
-    {
-        if (outputConfigGetOutputDtmfEnable(i))
-        {
-            if (TRUE==outputConfigCheckOutputDtmfCode(i, gSecutityContext.dtmfBuf))
-            {
-                dtmfMatch = TRUE;
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_DTMF);
-            }
-            else if (TRUE==outputConfigCheckOutputDtmfReset(i, gSecutityContext.dtmfBuf))
-            {
-                dtmfMatch = TRUE;
-                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_DTMF);
-            }
-            else
-            {
-                vSotDebug(imsecurityLogName, "message=[%s] not process", gSecutityContext.dtmfBuf);
-            }
-        }
-        else
-        {
-            vSotDebug(imsecurityLogName, "output[%d] not enable DTMF", i);
-        }
-        
-    }
-    
+    dtmfMatch == imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
     if (FALSE==dtmfMatch)
     {
+        /*没匹配到5秒之后清空dtmfBuf*/
         gSecutityContext.dtmfClearTimerId = uTimerAdd((void*)imSecurityDtmfClearTimeoutProcess, 
             NULL, IM_SECURITY_DTMF_CLEAR_TIMEOUT);
+    }
+    else
+    {
+        /*匹配到就立刻清空dtmfBuf*/
+        imSecurityDtmfClearTimeoutProcess();
     }
 
     return OK;
@@ -693,6 +443,12 @@ STATIC void imSecurityTaskCenter()
     int32_t curChan = 0;
     imSecurityMsg_t msg;
 
+    /*等系统启动之后再执行*/
+    while(0==gSystemIsStarted)
+    {
+        taskDelay(10);
+    }
+    
     while (TRUE)
     {
         memset(&msg, 0, sizeof(imSecurityMsg_t));
@@ -718,16 +474,40 @@ STATIC void imSecurityTaskCenter()
             imSecurityTimerExpireProcess(msg.u.timerExpire.timerId, msg.u.timerExpire.type);
         }
         else if (IM_SECURITY_EVENT_SMS == msg.event)
-        {
-            imSecuritySmsReceivedProcess(msg.u.smsReceived.line, msg.u.smsReceived.number, msg.u.smsReceived.content);
+        {   
+            /*检查是否是输出口的短消息事件*/
+            imSecurityOutputTriggerBySmsProcess(msg.u.smsReceived.content);
+
+            /*检查是否是防拆的短消息事件*/
+            imSecurityTamperResetBySmsProcess(msg.u.smsReceived.content);
         }
         else if (IM_SECURITY_EVENT_URI == msg.event)
         {
-            imSecurityUriReceivedProcess(msg.u.uriReceived.content);
+            imSecurityOutputTriggerByUriProcess(msg.u.uriReceived.content);
         }
         else if (IM_SECURITY_EVENT_CALL == msg.event)
         {
-            imSecurityCallStateChangedProcess(msg.u.callChanged.state);
+            char *strState = NULL;
+            cfmCallState_e state = 0;
+
+            state = msg.u.callChanged.state;
+            if (state == gSecutityContext.curState)
+            {
+                vSotDebug(imsecurityLogName, "curState=[%d] not changed", state);
+                continue;
+            }
+
+            gSecutityContext.curState = state;
+
+            /*检查是否需要输出口触发*/
+            strState = uMapStringById(imSecutityCallStateMap2String, state);
+            imSecurityOutputTriggerByCallProcess(strState);
+
+            if (CALL_STATE_IDLE == state)
+            {
+                imSecurityContentClearProcess();
+            }
+            
         }
         else if (IM_SECURITY_EVENT_DTMF == msg.event)
         {
@@ -759,7 +539,7 @@ STATIC status_t imSecurityMsgSend(imSecurityMsg_t *msg)
 
 STATIC int32_t imSecuritySysStartProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
-    
+    gSystemIsStarted = 1;
     vSotDebug(imsecurityLogName, "phone start");
 
     return 0;
@@ -781,12 +561,6 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
     {
         vSotDebug(imsecurityLogName, "index=[%d] error\n", inputInfo->index);
         return -1;
-    }
-
-    if (inputInfo->inputStatus == gSecutityContext.inputStatus[inputInfo->index-1])
-    {
-        vSotDebug(imsecurityLogName, "state=[%d] not changed\n", inputInfo->inputStatus);
-        return 0;
     }
 
     if (0==inputConfigGetInputEnable(inputInfo->index-1))
@@ -820,6 +594,18 @@ STATIC int32_t imSecurityOutputStateChangedCb(char * eventName, void * handle, i
         return -1;
     }
 
+    if (0>=outputInfo->index || outputInfo->index>outputConfigGetOutputNums())
+    {
+        vSotDebug(imsecurityLogName, "index=[%d] error\n", outputInfo->index);
+        return -1;
+    }
+
+    if (0==outputConfigGetOutputEnable(outputInfo->index-1))
+    {
+        vSotWarn(imsecurityLogName, "output[%d] not enable\n", outputInfo->index-1);
+        return 0;
+    }
+
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_OUTPUT;
     msg.u.outputChanged.state = outputInfo->outputStatus;
@@ -842,12 +628,6 @@ STATIC int32_t imSecurityTamperStateChangedCb(char * eventName, void * handle, i
     {
         vSotWarn(imsecurityLogName, "param invalid\n");
         return -1;
-    }
-
-    if (tamperInfo->tamperStatus == gSecutityContext.tamperStatus)
-    {
-        vSotDebug(imsecurityLogName, "state=[%d] not changed\n", tamperInfo->tamperStatus);
-        return 0;
     }
 
     if (0 == tamperConfigGetTamperEnable())

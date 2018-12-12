@@ -7,6 +7,7 @@
 #define _VSOT_INPUT_API_H_
 
 #include "coreBaseTypes.h"
+#include "dmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -14,6 +15,11 @@ extern "C"
 #endif
 
 #define INPUT_NUMS_MAX  (5)
+
+/**
+ * @brief DM模块上报输入口的状态发生变化的处理
+ */
+status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index);
 
 /**
  * @brief input模块的初始化

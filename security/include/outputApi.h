@@ -7,6 +7,7 @@
 #define _VSOT_OUTPUT_API_H_
 
 #include "coreBaseTypes.h"
+#include "dmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -18,10 +19,21 @@ extern "C"
 #define OUTPUT_TRIGGER_VALUE_MAX 100
 
 /**
+ * @brief 输出口由DTMF触发后重置的方式
+ */
+typedef enum
+{
+    OUTPUT_DTMF_RESET_BY_DURATION = 0,  /**< 超时重置*/
+    OUTPUT_DTMF_RESET_BY_CALL = 1,      /**< 通话结束重置*/
+    
+}outputDtmfResetBy_e;
+
+/**
  * @brief 输出口的状态定义
  */
 typedef enum
 {
+    OUTPUT_TRIGGER_BY_NONE = 0,
     OUTPUT_TRIGGER_BY_SMS,
     OUTPUT_TRIGGER_BY_DTMF,
     OUTPUT_TRIGGER_BY_URI,
@@ -30,6 +42,40 @@ typedef enum
     
 }outputTriggerMode_e;
 
+/**
+ * @brief DM上报输出口状态发生变化
+ */
+status_t imSecurityOutputStateChangedProcess(dmOutputStatus_e state, int32_t index);
+
+/**
+ * @brief 输入口触发输出口
+ */
+status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputStr);
+
+/**
+ * @brief 短消息触发输出口
+ */
+status_t imSecurityOutputTriggerBySmsProcess(char *message);
+
+/**
+ * @brief active URI 触发输出口
+ */
+status_t imSecurityOutputTriggerByUriProcess(char *message);
+
+/**
+ * @brief DTMF触发输出口
+ */
+bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf);
+
+/**
+ * @brief 通话结束把DTMF复位
+ */
+status_t imSecurityOutputResetByCallProcess();
+
+/**
+ * @brief 通话状态触发输出口
+ */
+status_t imSecurityOutputTriggerByCallProcess(char *strState);
 
 /**
  * @brief output模块的初始化

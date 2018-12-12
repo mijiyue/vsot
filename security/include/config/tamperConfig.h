@@ -27,6 +27,11 @@ status_t tamperConfigModuleInit();
  */
 status_t tamperConfigModuleUnInit();
 
+/*防拆配置的获取函数*/
+int32_t tamperConfigGetTamperEnable();
+status_t tamperConfigGetTamperCode(char *code, int32_t codeLen);
+bool_t tamperConfigCheckTamperReset(char *code);
+char *tamperConfigGetTamperRing(char *ring, int32_t maxLen);
 
 #ifdef __cplusplus
 }
