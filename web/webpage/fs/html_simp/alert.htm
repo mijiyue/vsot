@@ -1,0 +1,189 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+</head>
+<body onload="bodyOnload()">
+<div class="content">
+  <div class="navbar">
+    <form method="post" action="">
+      <div class="label" id="BasicBet" style="cursor:pointer" onclick="show(BasicSet)"><span id="XSTR_LBL_BIC_SET">Basic Settings >></span></div>
+      <div class="OptDiv">
+      <table class="tb">
+        <tr>
+          <td width="25%"><span id="XSTR_LBL_RING_DUR">Ring Duration</span></td>
+          <td width="25%"><input type="text" class="shortinput" name="VSOT_RingDur_RW" value="$%VSOT_RingDur_RW#$" size="3" maxlength="3">(1~600)s</td>
+        </tr>
+        <tr>
+          <td width="25%"><span id="XSTR_LBL_SVR_ADDR">Input & Tamper Server Address</span></td>
+          <td width="25%"><input type="text" name="VSOT_ServerAddr_RW" value="$%VSOT_ServerAddr_RW#$" class="text" maxlength="31">
+          <img src="warning.png" id="note" onmouseout="Hidetip(div_Tip)" onmousemove="ShowTip(event,div_Tip,tipsSvrAddr);"/></td>
+        </tr>
+        <tr>
+          <td colspan="4"><span id="XSTR_HLP_MESSAGE">Message</span>:<span style="color:gray">$%VOST_Messaage_R#$</span></td>
+        </tr>
+        <tr>
+          <td colspan="4"></td>
+        </tr>
+        <tr>
+          <td class="center" colspan="4">
+          <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btinput" value="Aapply"></td>
+        </tr>
+      </table>
+      </div>
+      <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+    </form>
+    <form id="inputset" style="display:none" method="post" action="">
+        <div class="lable_f" id="InputSet" style="cursor:pointer" onclick="show(InputSet)"><span id="XSTR_LBL_INPUT_SET">Input Settings >></span></div>
+        <div class="OptDiv">
+          <table class="tb">
+             <!$%InputIndexInit_R#$>
+             <!$%REPEAT(BEGIN,1,InputLen)#$>
+             <tr>
+               <td id="Input"><span id="XSTR_LBL_INPUT">Input</span>$%InputNum_Index_R#$</td>
+             </tr>
+             <tr>
+               <td width="25%"><input type="checkbox" name="VSOT_InputEnable_RW($%InputNum_Index_R#$)" id="VSOT_InputEnable($%InputNum_Index_R#$)" value="ON" $%VSOT_InputEnable_RW#$ /><span id="XSTR_LBL_INPUT_DETECT">Enable Input</span>$%InputNum_Index_R#$</td>
+               <td width="25%"></td>
+               <td width="25%"></td>
+               <td width="25%"></td>
+             </tr>
+             <tr>
+               <td width="25%"><span id="XSTR_LBL_TRIGGER_MODE">Triggered By</span></td>
+               <td width="25%"><select name="VSOT_InputMode_RW($%InputNum_Index_R#$)" id="VSOT_InputMode" size="1" >
+                 <option value="0" id="XSTR_LBL_LOW_LEVEL_TRG" $%VSOT_InputModeSelect_R(0)#$>Low Level Trigger(Close Trigger)</option>
+                 <option value="1" id="XSTR_LBL_HIGH_LEVEL_TRG" $%VSOT_InputModeSelect_R(1)#$>High Level Trigger(Disconnect Trigger)</option>
+               </select></td>
+               <td width="25%"></td>
+               <td width="25%"></td>
+             </tr>
+             <tr>
+               <td width="25%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span></td>
+               <td width="25%"><input type="checkbox" name="VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" id="VSOT_InputSendSMS" value="ON" $%VSOT_InputSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
+               <td width="25%"><span id="XSTR_LBL_INPUT_DSSKEY">Dss Key</span>
+                 <select name="VSOT_InputDssKey_RW($%InputNum_Index_R#$)" id="VSOT_InputAction">
+                 <option>None</option>
+                 <!$%InputDssKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputDssKeyNum_R)#$>
+                 <option $%VSOT_InputDsskeySelect_R#$>DssKey $%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+               <td width="25%"></td>
+             </tr>
+             <tr>
+               <td width="25%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span></td>
+               <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW">
+                 <option>Default</option>
+                 <!$%InputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
+                 <option $%InputRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
+                 <!$%InputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+               <td width="25%"></td>
+               <td width="25%"></td>
+             </tr>
+             <!$%InputNum_IndexPlusPlus#$>
+             <!$%REPEAT(END)#$>
+             <tr>
+                <td class="center" colspan="4">
+                <!$%InputIndexInit_R#$>
+                <!$%REPEAT(BEGIN,1,InputLen)#$>
+                <input type="hidden" name="CheckBoxManager" value="VSOT_InputEnable_RW($%InputNum_Index_R#$),VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" />
+                <!$%InputNum_IndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" ></td>
+            </tr>
+         </table>
+      </div>
+    </form>
+    <form id="tamperAlarm"  method="post" action="">
+        <div class="label" id="TamperSet" style="cursor:pointer;" onclick="show(TamperSet)" ><span id="XSTR_LBL_TA_SETTING">Tamper Alarm Settings >></span></div>
+        <div class="OptDiv">      
+          <table class="tb">
+            <tr>
+                <td width="25%"><input type="checkbox" name="VSOT_TamperAlarm_RW" id="VSOT_TamperAlarm" value="ON" $%VSOT_TamperAlarm_RW#$ /><span id="XSTR_LBL_TA_ENABLE">Enable Tamper Alarm</span></td>
+            </tr>
+            <tr>
+                <td width="25%"><span id="XSTR_LBL_ALARM_CMD">Alerm command</span></td> 
+                <td width="25%"><input type="text" name="VSOT_TamperCode_RW" id="VSOT_TamperAlarmValue" value="$%VSOT_TamperCode_RW#$" class="text" maxlength="15"></td>
+                <td width="25%">
+                <td width="25%">
+            </tr>
+            <tr>
+                <td width="25%"><span id="XSTR_LBL_ALARM_RESET_CMD">Reset command</span></td>
+                <td width="25%"><input type="text" name="VSOT_TamperReset_RW" id="VSOT_TamperResetValue" value="$%VSOT_TamperReset_RW#$" class="text" maxlength="15"></td>
+                <td width="25%"><span id="XSTR_LBL_RESETARING_STATUE">Reset Alerm</span></td>
+                <td width="25%"><input type="submit" lang="XSTR_LBL_GEN_RESET" class="btninput_l lit_btninput" name="TamResetSubmit" id="TamResetSubmit" value="Reset"/></td>
+            </tr>
+            <tr>
+               <td width="25%"><span id="XSTR_LBL_ALERM_RING">Alerm Ringtone</span></td>
+               <td width="25%"><select name="VSOT_AlermRing_RW" id="VSOT_AlermRing" size="1">
+                  <option value="none" id="XSTR_LBL_RING_NONE" $%VSOT_AlermRing_RW(none)#$>none</option>
+                  <option value="default" id="XSTR_LBL_RING_DEFAULT" $%VOST_AlermRing_RW(default)#$>Default</option>
+               </select></td> 
+               <td width="25%">
+               <td width="25%">
+            </tr>
+            <tr>
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td class="center" colspan="4">
+                <input type="hidden" name="CheckBoxManager" value="VSOT_TamperAlarm_RW"/>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
+            </tr>
+          </table>     
+        </div>
+     </form>
+  </div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+var tipsSvrAddr = getTranslateContent("XSTR_HLP_ALERT_SERVER", 'Tip:Server address support IP:PORT or Sip Number.<br/>&nbsp&nbsp&nbsp&nbsp&nbsp Send message to the server when the alarm is triggered.');
+
+var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
+var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
+var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
+
+function bodyOnload() {
+    if (1 == tamperAlarmSupport)
+    {
+        document.getElementById("tamperAlarm").style.display = "";
+    }
+    else
+    {
+        document.getElementById("tamperAlarm").style.display = "none";
+    }
+    if (inputAlarmNum > 0)
+    {
+        document.getElementById("inputset").style.display = "";       
+    }
+    else
+    {
+        document.getElementById("inputset").style.display = "none";
+    }
+}
+
+function show(lable)
+{
+    if (document.getElementById(lable).style.display == "none")
+    {
+        document.getElementById(lable).style.display = "";
+    }
+    else
+    {
+        document.getElementById(lable).style.display = "none";
+    }
+}
+
+
+translate();
+</script>
+</html>

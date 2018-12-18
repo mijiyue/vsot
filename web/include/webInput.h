@@ -19,6 +19,27 @@ extern "C"
  * @brief 获取输入口个数
  */
 void webInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputIndexInit();
+void webInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+int32_t webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+int32_t webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+void webInputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webDssKeyNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputSendSMSRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+int32_t webInputSendSMSWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+int32_t webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+void webRingTypeTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+int32_t webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webRingTypeProtocol(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webTypeTabIndexPlusRead();
+void webInputDssKeyPlusPlusRead();
 
 
 #ifdef __cplusplus
