@@ -1,20 +1,19 @@
 /**
- * @file imCall.c
+ * @file imCallMain.c
  * @brief 负责处理通话相关的事件
  * @author Candy 2018-12-03
  */
 
-#include "imCall.h"
+#include "imCoreMain.h"
+#include "imCallApi.h"
+
 #include "cfmApi.h"
 #include "caApi.h"
-#include "dmApi.h"
 #include "coreKeyDefs.h"
 #include "vSotBaseDefs.h"
 #include "ulist.h"
 #include "uString.h"
 #include "uMem.h"
-#include "osaMsg.h"
-#include "osaTask.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,11 +23,6 @@
  * @brief 注册到CFM模块的名字
  */
 #define IMCALL_REGISTER_CFM_NAME    "vsot"
-
-#define IMCALL_TASK_NAME            "imCallTask"
-#define IMCALL_TASK_PRIORITY        104
-#define IMCALL_TASK_STACK_SIZE      8*1024
-#define IMCALL_MSG_NUM_MAX          64
 
 /**
  * @brief imCall维护的每一路通话的信息
@@ -51,88 +45,9 @@ typedef struct
     ulist_t *callList;      /**< 按通话建立的前后顺序排列的所有通话Info信息 */
 }imCallCallInfo_t;
 
-
-/*------CFM上报的事件相关定义------*/
-/**
- * @brief imCall收到的事件类型
- */
-typedef enum
-{
-    IMCALL_EVENT_KEY = 0,         /*收到按键*/
-    IMCALL_NUMBER_UPDATE,         /*收到需要更新号码*/
-    IMCALL_EVENT_CALL_CHANGED,    /*call info changed*/
-    IMCALL_EVENT_CURRENT_CHANGED, /*当前通话变了*/
-    IMCALL_EVENT_DTMF_RECEIVED,   /*收到DTMF事件*/
-    
-}imCallEventType_e;
-
-/**
- * @brief 收到按键事件的参数结构
- */
-typedef struct
-{
-    vCoreKey_e key;  /*按键类型*/
-    vCoreKeyStatus_e status;  /*按键的状态*/
-}imCallKeyEvent_t;
-
-/**
- * @brief 收到号码更新事件的参数结构
- */
-typedef struct
-{
-    char number[E164_LEN_MAX];
-    bool_t update;
-    int32_t line;
-    
-}imCallNumUpdateEvent_t;
-
-/**
- * @brief 存储收到call info changed 事件信息
- */
-typedef struct
-{
-    int32_t chan;  /*通话ID*/       
-    cfmCallState_e state;  /*通话状态*/
-}imCallChangedEvent_t;
-
-/**
- * @brief 当前通话变了事件参数
- */
-typedef struct
-{
-    int32_t chan;  /*变为当前路的通话标示*/
-}imCallCurChangedEvent_t;
-
-/**
- * @brief 收到DTMF事件
- */
-typedef struct
-{
-    int32_t chan;
-    vCoreKey_e dtmf;
-}imCallDtmfRecv_t;
-
-/**
- * @brief imCall接收事件的参数定义 
- */
-typedef struct
-{
-    imCallEventType_e event;   /*imCall收到的事件类型*/
-
-    union
-    {
-        imCallKeyEvent_t keyEvent;              /*按键事件的参数*/
-        imCallNumUpdateEvent_t numberUpdate;    /*号码更新事件的参数*/
-        imCallChangedEvent_t callInfo;          /*call info changed 事件的参数*/
-        imCallCurChangedEvent_t currentChanged; /*当前通话变了的事件参数*/
-        imCallDtmfRecv_t dtmfRecv;              /*收到DTMF事件*/
-    }u;
-    
-}imCallMsg_t;
-
 STATIC imCallCallInfo_t gImCallInfo;
-STATIC MSG_Q_ID gImCallMsgQ = NULL;
-STATIC char *imCallLogName = "vsot.imCore.Call";
+
+STATIC char *imCallLogName = "vsot.imCore.CallMain";
 
 
 /**
@@ -354,7 +269,7 @@ STATIC status_t imCallInfoChangedInform(int32_t chan, cfmCallState_e state)
     changedCall.currentChan = curChan;
     changedCall.currentState = imCallCallInfoGetCallState(curChan);
 
-    uEventRaise(IM_EVENT_CALL_CHANGED, changedCall, sizeof(imCallInfo_t));
+    uEventRaise(IM_EVENT_CALL_CHANGED, (int32_t *)&changedCall, sizeof(imCallInfo_t));
 
     return OK;
 }
@@ -364,7 +279,7 @@ STATIC status_t imCallInfoChangedInform(int32_t chan, cfmCallState_e state)
  * @param chan 变化的chan
  * @param state 通话状态
  */
-STATIC status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
+status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
 {
     int32_t pos = 0;
     imCallAttr_t *call = NULL;
@@ -416,7 +331,7 @@ STATIC status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
  * @param chan 要设置的chan
  * @return OK/ERROR
  */
-STATIC status_t imCallCurrentChanChangedProcess(int32_t chan)
+status_t imCallCurrentChanChangedProcess(int32_t chan)
 {
     cfmCallState_e state = 0;
     int32_t curChan = 0;
@@ -432,8 +347,6 @@ STATIC status_t imCallCurrentChanChangedProcess(int32_t chan)
     state = imCallCallInfoGetCallState(curChan);
     imCallInfoChangedInform(curChan, state);
     
-    
-    
     return OK;
 }
 
@@ -442,7 +355,7 @@ STATIC status_t imCallCurrentChanChangedProcess(int32_t chan)
  * @param chan 通话的chan
  * @param dtmf 收到的 DTMF key
  */
-STATIC status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
+status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
 {
     imDtmfInfo_t dtmfInfo;
 
@@ -454,7 +367,7 @@ STATIC status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
     dtmfInfo.curChan = imCallCallInfoGetCurrentChan();
     uStrSafeCopy(dtmfInfo.number, sizeof(dtmfInfo.number), imCallCallInfoGetRemoteNumber(chan));
 
-    uEventRaise(IM_EVENT_DTMF_RECEIVED, dtmfInfo, sizeof(imDtmfInfo_t));
+    uEventRaise(IM_EVENT_DTMF_RECEIVED, (int32_t *)&dtmfInfo, sizeof(imDtmfInfo_t));
 
     return OK;
 }
@@ -465,7 +378,7 @@ STATIC status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
  * @param status 按键状态
  * @return OK/ERROR
  */
-status_t imCoreCallKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
+status_t imCallKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
     char keyValue = 0;
     
@@ -475,108 +388,6 @@ status_t imCoreCallKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     return OK;
 }
 
-
-/**
- * @brief imCall收到事件的字符串显示
- * @param event imCall收到的字符串类型
- * @return 返回事件类型的字符串
- */
-STATIC char *imCallEventToString(imCallEventType_e event)
-{
-    STATIC char* str = "";
-    
-    switch(event)
-    {
-        case IMCALL_EVENT_KEY:
-        {
-            return "key event ";
-        }
-        case IMCALL_EVENT_CALL_CHANGED:
-        {
-            return "call info changed ";
-        }
-        case IMCALL_EVENT_CURRENT_CHANGED:
-        {
-            return "current changed ";
-        }
-        case IMCALL_NUMBER_UPDATE:
-        {
-            return "number update";
-        }
-        case IMCALL_EVENT_DTMF_RECEIVED:
-        {
-            return "dtmf received";
-        }
-        default:
-        {
-            return "Invalid event ";
-        }
-    }
-    
-    return "Invalid event ";
-    
-}
-
-
-STATIC void imCallTaskCenter()
-{
-    cfmCallState_e state = CALL_STATE_IDLE;
-    int32_t curChan = 0;
-    imCallMsg_t msg;
-
-    while (TRUE)
-    {
-        memset(&msg, 0, sizeof(imCallMsg_t));
-        
-        msgQReceive(gImCallMsgQ, (char *)&msg, sizeof(imCallMsg_t), WAIT_FOREVER);
-
-        vSotDebug(imCallLogName, "receive msg type= %s;\n", imCallEventToString(msg.event));
-        
-        if (IMCALL_EVENT_KEY == msg.event)
-        {
-            imCoreKeyPrcocess(msg.u.keyEvent.key, msg.u.keyEvent.status);
-        }
-        else if (IMCALL_EVENT_CURRENT_CHANGED == msg.event)
-        {
-            imCallCurrentChanChangedProcess(msg.u.currentChanged.chan);
-        }
-        else if (IMCALL_EVENT_CALL_CHANGED == msg.event)
-        {
-            imCallInfoChangedProcess(msg.u.callInfo.chan, msg.u.callInfo.state);
-        }
-        else if (IMCALL_NUMBER_UPDATE == msg.event)
-        {
-            
-        }
-        else if (IMCALL_EVENT_DTMF_RECEIVED == msg.event)
-        {
-            imCallDtmfReceivedProcess(msg.u.dtmfRecv.chan, msg.u.dtmfRecv.dtmf);
-        }
-        else
-        {
-            vSotInfo(imCallLogName, "event error");
-        }
-        
-    }
-}
-
-/**
- * @brief 向主线程中的消息队列发送消息，异步处理
- * @param msg 消息结构体
- * @return OK/ERROR
- */
-STATIC status_t imCallMsgSend(imCallMsg_t *msg)
-{
-    if (!gImCallMsgQ)
-    {
-        vSotWarn(imCallLogName, "msgQ is Null.\n");
-        return ERROR;
-    }
-
-    return msgQSend(gImCallMsgQ, (char *)msg, sizeof(imCallMsg_t), NO_WAIT, MSG_PRI_NORMAL);
-}
-
-
 /*
  * @brief 监听cfm通话callInfo变化
  * @param chan 通话的chan
@@ -585,19 +396,19 @@ STATIC status_t imCallMsgSend(imCallMsg_t *msg)
  */
 STATIC status_t imCallInfoChangedCb(int32_t chan, cfmCallInfo_t *cfmCallInfo)
 {
-    imCallMsg_t msg;
+    imCoreMsg_t msg;
 
     if (NULL == cfmCallInfo)
     {
         return ERROR;
     }
 
-    memset(&msg, 0, sizeof(imCallMsg_t));
+    memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCALL_EVENT_CALL_CHANGED;
     msg.u.callInfo.chan = chan;
     msg.u.callInfo.state =  cfmCallInfo->callState;
 
-    return imCallMsgSend(&msg);
+    return imCoreMsgSend(&msg);
 }
 
 /**
@@ -606,16 +417,16 @@ STATIC status_t imCallInfoChangedCb(int32_t chan, cfmCallInfo_t *cfmCallInfo)
  * @param isDown 是按下或者抬起
  * @return OK/ERROR
  */
-int32_t imCallKeyEventNotifyCb(vCoreKey_e keyType, vCoreKeyStatus_e status)
+STATIC int32_t imCallKeyEventNotifyCb(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
-    imCallMsg_t msg;
+    imCoreMsg_t msg;
     
-    memset(&msg, 0, sizeof(imCallMsg_t));
+    memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCALL_EVENT_KEY;
     msg.u.keyEvent.key = keyType;
     msg.u.keyEvent.status = status;
 
-    return imCallMsgSend(&msg);
+    return imCoreMsgSend(&msg);
 }
 
 /*
@@ -625,13 +436,13 @@ int32_t imCallKeyEventNotifyCb(vCoreKey_e keyType, vCoreKeyStatus_e status)
  */
 STATIC status_t imCallCurrentCallChangedCb(int32_t chan)
 {
-    imCallMsg_t msg;
+    imCoreMsg_t msg;
 
-    memset(&msg, 0, sizeof(imCallMsg_t));
+    memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCALL_EVENT_CURRENT_CHANGED;
     msg.u.currentChanged.chan= chan;
 
-    return imCallMsgSend(&msg);
+    return imCoreMsgSend(&msg);
 }
 
 /*
@@ -642,14 +453,14 @@ STATIC status_t imCallCurrentCallChangedCb(int32_t chan)
  */
 STATIC status_t imCallDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 {
-    imCallMsg_t msg;
+    imCoreMsg_t msg;
 
-    memset(&msg, 0, sizeof(imCallMsg_t));
+    memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCALL_EVENT_DTMF_RECEIVED;
     msg.u.dtmfRecv.chan = chan;
     msg.u.dtmfRecv.dtmf = dtmf;
 
-    return imCallMsgSend(&msg);
+    return imCoreMsgSend(&msg);
 }
 
 /**
@@ -700,11 +511,6 @@ status_t imCallModuleInit()
     
     imCallRegisterToCfm();
 
-    gImCallMsgQ = msgQCreate(IMCALL_MSG_NUM_MAX, sizeof(imCallMsg_t), MSG_Q_FIFO);
-
-    taskSpawn(IMCALL_TASK_NAME, IMCALL_TASK_PRIORITY, 0, IMCALL_TASK_STACK_SIZE, (FUNCPTR)imCallTaskCenter, 
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-
     vSotDebug(imCallLogName, "imCall init finished!\n");
     
     return OK;
@@ -723,3 +529,5 @@ status_t imCallModuleUnInit()
     
     return OK;
 }
+
+

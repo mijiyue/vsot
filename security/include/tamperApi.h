@@ -7,7 +7,7 @@
 #define _VSOT_TAMPER_API_H_
 
 #include "coreBaseTypes.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -20,7 +20,7 @@ extern "C"
 /**
  * @brief DM上报防拆按键状态发生变化的处理
  */
-status_t imSecurityTamperStateChangedProcess(dmTamperStatus_e state);
+status_t imSecurityTamperStateChangedProcess(imTamperStatus_e state);
 
 /**
  * @brief 通过发短信进行防拆复位
@@ -35,7 +35,7 @@ status_t imSecurityTamperResetRequest();
 /**
  * @brief 更新防拆的状态
  */
-status_t imSecurityTamperStateUpdate(dmTamperStatus_e state);
+status_t imSecurityTamperStateUpdate(imTamperStatus_e state);
 
 /**
  * @brief tamper模块的初始化

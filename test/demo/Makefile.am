@@ -11,8 +11,9 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
                $(top_builddir)/security/libvsot_security.a \
-               $(top_builddir)/imCore/mui/libvsot_imcore.a \
+               $(top_builddir)/imCore/libvsot_imcore.a \
                $(top_builddir)/sysInfo/libvsot_sysInfo.a \
+               $(top_builddir)/imDevice/libvsot_device.a \
                $(top_builddir)/web/libvsot_web.a \
                $(top_builddir)/base/libvsot_utils.a \
                $(PLATFORM_DIR_LIB)/lib/libmmi.a \
@@ -101,8 +102,9 @@ DEFS+=-DLIB_V2LIN
 LIBS=-lpthread -lrt -lm -ldl -lresolv
 
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
-              -I$(top_srcdir)/imCore/mui/include \
+              -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/sysInfo/include \
+              -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/platform/linux/x86/include \

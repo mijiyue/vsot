@@ -12,7 +12,7 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +32,7 @@
 typedef struct 
 {
     int32_t outputEnable;       /**< 是否启用输出口触发*/
-    dmOutputStatus_e outputState;  /**< 输出口默认状态*/
+    imOutputStatus_e outputState;  /**< 输出口默认状态*/
     int32_t outputDuration;     /**< 输出口状态变化持续时间*/
     int32_t dtmfEnable;         /**< 是否启用DTMF触发*/
     outputDtmfResetBy_e dtmfMode; /**< DTMF触发后的重置方式*/
@@ -89,7 +89,7 @@ STATIC configItem_t gOutputConfigTable[] =
 
 STATIC configErrNo_e outputStateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=DM_OUTPUT_STATE_LOW) && (atoi(value)<=DM_OUTPUT_STATE_HIGH))
+    if ((atoi(value)>=IM_OUTPUT_STATE_LOW) && (atoi(value)<=IM_OUTPUT_STATE_HIGH))
     {
         return CONF_OK;
     }
@@ -325,7 +325,7 @@ int32_t outputConfigGetOutputEnable(int32_t index)
     return gOutputConfig[index].outputEnable;
 }
 
-dmOutputStatus_e outputConfigGetOutputDefaultState(int32_t index)
+imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index)
 {
     if (0>index || index>=gOutputConfDateTotalNum)
     {

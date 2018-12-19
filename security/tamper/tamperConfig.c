@@ -11,6 +11,7 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
+#include "imDeviceApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -64,10 +65,10 @@ STATIC status_t tamperConfigGroupPostModifyCb(int32_t dataTableIndex)
         if (gTamperConfig.tamperEnable)
         {
             /*原先是关的，现在开启，需要检查防拆状态*/
-            if (0/*DM_TAMPER_STATE_ON == dmTamperStatusGet()*/)
+            if (IM_TAMPER_STATE_ON == imDeviceTamperStatusGet())
             {
-                imSecurityTamperStateUpdate(DM_TAMPER_STATE_UNAVAILABLE);
-                imSecurityTamperStateChangedProcess(DM_TAMPER_STATE_ON);
+                imSecurityTamperStateUpdate(IM_TAMPER_STATE_UNAVAILABLE);
+                imSecurityTamperStateChangedProcess(IM_TAMPER_STATE_ON);
             }
         }
         else

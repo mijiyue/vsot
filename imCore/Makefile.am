@@ -1,1 +1,16 @@
-SUBDIRS = mui
+lib_LIBRARIES = libvsot_imcore.a
+libvsot_imcore_a_SOURCES = src/imAppMain.c \
+                           src/imCallMain.c \
+                           src/imCmdMain.c \
+                           src/imCoreMain.c \
+                           led/ledMain.c \
+                           led/ledConfig.c 
+
+
+AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
+              -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/imCore/include/config \
+              -I$(top_srcdir)/imCore/include 
+
+
+SUBDIRS=include

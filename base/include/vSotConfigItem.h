@@ -19,8 +19,36 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_TAMPER        "Support Tamper    :"
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
+#define CONFIG_VSOT_SYSINFO_LED_NUMS      "Led Nums          :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
+
+/*feature*/
+#define CONFIG_VSOT_MODULE_FEATURE     "<VSOT FEATURE MODULE>"
+
+/*led*/
+#define CONFIG_VSOT_LED_ALIAS          "vSotLed"
+#define CONFIG_VSOT_LED_PREFIX         "Led"
+#define CONFIG_VSOT_LED_MODULE         "-- Led List--      :"
+#define CONFIG_VSOT_LED_IDLE_CTL       "Idle Ctl           :"
+#define CONFIG_VSOT_LED_IDLE_COLOR     "Idle Color         :"
+#define CONFIG_VSOT_LED_MSG_CTL        "New Message Ctl    :"
+#define CONFIG_VSOT_LED_MSG_COLOR      "New Message Color  :"
+#define CONFIG_VSOT_LED_USING_CTL      "Call Ctl           :"
+#define CONFIG_VSOT_LED_USING_COLOR    "Call Color         :"
+#define CONFIG_VSOT_LED_RING_CTL       "Ring Ctl           :"
+#define CONFIG_VSOT_LED_RING_COLOR     "Ring Color         :"
+#define CONFIG_VSOT_LED_HOLD_CTL       "Hold Ctl           :"
+#define CONFIG_VSOT_LED_HOLD_COLOR     "Hold Color         :"
+#define CONFIG_VSOT_LED_MUTE_CTL       "Call Mute Ctl      :"
+#define CONFIG_VSOT_LED_MUTE_COLOR     "Call Mute Color    :"
+#define CONFIG_VSOT_LED_MISSED_CTL     "Missed Call Ctl    :"
+#define CONFIG_VSOT_LED_MISSED_COLOR   "Missed Call Color  :"
+#define CONFIG_VSOT_LED_NET_CTL        "Net Error Ctl      :"
+#define CONFIG_VSOT_LED_NET_COLOR      "Net Error Color    :"
+#define CONFIG_VSOT_LED_REG_CTL        "Reg Failed Ctl     :"
+#define CONFIG_VSOT_LED_REG_COLOR      "Reg Failed Color   :"
+
 
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"

@@ -34,10 +34,11 @@ AC_CONFIG_FILES([Makefile
                  base/Makefile
                  base/include/Makefile
                  imCore/Makefile
-                 imCore/mui/Makefile
-                 imCore/mui/include/Makefile
+                 imCore/include/Makefile
                  sysInfo/Makefile
                  sysInfo/include/Makefile
+                 imDevice/Makefile
+                 imDevice/include/Makefile
                  security/Makefile
                  security/include/Makefile
                  web/Makefile

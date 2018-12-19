@@ -3,10 +3,12 @@
  * @brief imCore模块对外提供的接口
  * @author  Candy 2018-12-03
  */
-#ifndef _IM_CORE_API_H_
-#define _IM_CORE_API_H_
+#ifndef _IM_API_H_
+#define _IM_API_H_
 
 #include "coreBaseTypes.h"
+#include "dmApi.h"
+#include "cfmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -16,6 +18,10 @@ extern "C"
 status_t imPlayRing(char *ringName);
 
 status_t imStopRing();
+
+
+
+
 
 
 /**

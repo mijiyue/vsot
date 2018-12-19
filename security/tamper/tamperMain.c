@@ -12,6 +12,7 @@
 #include "uEvent.h"
 #include "imUtils.h"
 #include "cfmApi.h"
+#include "imDeviceApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,7 +84,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     
     imSecurityTamperTriggerSendSms();
     
-    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
+    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
 }
 
 STATIC status_t imSecurityTamperResetProcess()
@@ -98,12 +99,12 @@ STATIC status_t imSecurityTamperResetProcess()
     }
 
     /*action url 通知*/
-    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t*)&trigger, sizeof(int32_t));
+    uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
 
     return OK;
 }
 
-status_t imSecurityTamperStateChangedProcess(dmTamperStatus_e state)
+status_t imSecurityTamperStateChangedProcess(imTamperStatus_e state)
 {
     if (state == gTamperInfo.tamperStatus)
     {
@@ -113,11 +114,11 @@ status_t imSecurityTamperStateChangedProcess(dmTamperStatus_e state)
     
     gTamperInfo.tamperStatus = state;
 
-    if (DM_TAMPER_STATE_ON == state)
+    if (IM_TAMPER_STATE_ON== state)
     {
         imSecurityTamperTriggerProcess();
     }
-    else if (DM_TAMPER_STATE_OFF == state)
+    else if (IM_TAMPER_STATE_OFF == state)
     {
         imSecurityTamperResetProcess();
     }
@@ -162,10 +163,11 @@ status_t imSecurityTamperResetBySmsProcess(char *message)
  */
 status_t imSecurityTamperResetRequest()
 {
-    //return dmTamperStatusSet(DM_TAMPER_STATE_OFF);
+    /*stop Tone*/
+    return OK;
 }
 
-status_t imSecurityTamperStateUpdate(dmTamperStatus_e state)
+status_t imSecurityTamperStateUpdate(imTamperStatus_e state)
 {
     gTamperInfo.tamperStatus = state;
 
@@ -201,7 +203,7 @@ status_t tamperModuleInit()
     else
     {
         memset(&gTamperInfo, 0, sizeof(imTamperContext_t));
-        gTamperInfo.tamperStatus = DM_TAMPER_STATE_OFF;
+        gTamperInfo.tamperStatus = IM_TAMPER_STATE_OFF;
         
         tamperConfigModuleInit();
 

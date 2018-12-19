@@ -1,0 +1,244 @@
+/**
+ * @file imCoreMain.c
+ * @brief vSot的主处理函数
+ * @author Candy 2018-12-03
+ */
+
+#include "imApi.h"
+#include "imAppApi.h"
+#include "imCallApi.h"
+#include "imCoreMain.h"
+
+#include "cfmApi.h"
+#include "coreKeyDefs.h"
+#include "vSotBaseDefs.h"
+#include "osaMsg.h"
+#include "osaTask.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define IMCORE_TASK_NAME            "imCoreTask"
+#define IMCORE_TASK_PRIORITY        104
+#define IMCORE_TASK_STACK_SIZE      10*1024
+#define IMCORE_MSG_NUM_MAX          128
+
+STATIC char *imCoreLogName = "vsot.imCore.coreMain";
+STATIC bool_t gImCoreInitialized = FALSE;
+STATIC MSG_Q_ID gImCoreMsgQ = NULL;
+
+/**
+ * @brief 所有的按键都经过这里分发
+ * @param keyType 按键值
+ * @param isDown 按键按下或者抬起
+ * @return OK/ERROR
+ */
+STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
+{
+    imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+    int32_t curCallChan = 0;
+    
+    vSotDebug(imCoreLogName, "key=[%s].\n", cfmKeyCodeToString(keyType));
+
+    if (keyType>=KEY_DSSKEY_1 && keyType<=KEY_EXTERN_MAX)
+    {
+        /*dsskey键就不处理了*/
+        return OK;
+    }
+
+    curCallChan = imCallCallInfoGetCurrentChan();
+    curCallState = imCallCallInfoGetCallState(curCallChan);
+    if (CALL_STATE_IDLE != curCallState)
+    {
+        /*通话中的键都给CA处理*/
+        return imCallKeyPrcocess(keyType, status);
+    }
+    else
+    {
+        curAppState = imAppGetCurrentState();
+        if (IMCORE_APP_STATE_IDLE != curAppState)
+        {
+            /*非通话中的按键都交给APP处理*/
+            imAppKeyPrcocess(keyType, status);
+        }
+        else
+        {
+            if ((keyType>=KEY_1) && (keyType<=KEY_POUND))
+            {
+                /*根据配置判断是开门还是拨号*/
+                if (0)
+                {
+                }
+                else
+                {
+                    return imCallKeyPrcocess(keyType, status);
+                }
+            }
+            else if (KEY_HOME==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
+            {
+                imCmdStartProcess();
+            }
+        }
+    }
+
+    return OK;
+}
+
+
+/**
+ * @brief imCore收到事件的字符串显示
+ * @param event imCore收到的字符串类型
+ * @return 返回事件类型的字符串
+ */
+STATIC char *imCoreEventToString(imCoreEventType_e event)
+{
+    switch(event)
+    {
+        case IMCALL_EVENT_KEY:
+        {
+            return "key event ";
+        }
+        case IMCALL_EVENT_CALL_CHANGED:
+        {
+            return "call info changed ";
+        }
+        case IMCALL_EVENT_CURRENT_CHANGED:
+        {
+            return "current changed ";
+        }
+        case IMCALL_NUMBER_UPDATE:
+        {
+            return "number update";
+        }
+        case IMCALL_EVENT_DTMF_RECEIVED:
+        {
+            return "dtmf received";
+        }
+        default:
+        {
+            return "Invalid event ";
+        }
+    }
+    
+    return "Invalid event ";
+    
+}
+
+STATIC void imCoreTaskCenter()
+{
+    cfmCallState_e state = CALL_STATE_IDLE;
+    int32_t curChan = 0;
+    imCoreMsg_t msg;
+
+    while (TRUE)
+    {
+        memset(&msg, 0, sizeof(imCoreMsg_t));
+        
+        msgQReceive(gImCoreMsgQ, (char *)&msg, sizeof(imCoreMsg_t), WAIT_FOREVER);
+
+        vSotDebug(imCoreLogName, "receive msg type= %s;\n", imCoreEventToString(msg.event));
+        
+        if (IMCALL_EVENT_KEY == msg.event)
+        {
+            imCoreKeyPrcocess(msg.u.keyEvent.key, msg.u.keyEvent.status);
+        }
+        else if (IMCALL_EVENT_CURRENT_CHANGED == msg.event)
+        {
+            imCallCurrentChanChangedProcess(msg.u.currentChanged.chan);
+        }
+        else if (IMCALL_EVENT_CALL_CHANGED == msg.event)
+        {
+            imCallInfoChangedProcess(msg.u.callInfo.chan, msg.u.callInfo.state);
+        }
+        else if (IMCALL_NUMBER_UPDATE == msg.event)
+        {
+            
+        }
+        else if (IMCALL_EVENT_DTMF_RECEIVED == msg.event)
+        {
+            imCallDtmfReceivedProcess(msg.u.dtmfRecv.chan, msg.u.dtmfRecv.dtmf);
+        }
+        else if (IMAPP_EVENT_SYSTEM_STARTED == msg.event)
+        {
+            imAppSystemStartedProcess();
+        }
+        else if (IMCMD_EVENT_TIMEOUT == msg.event)
+        {
+            imCmdTimeOutProcess();
+        }
+        else
+        {
+            vSotInfo(imCoreLogName, "event error");
+        }
+        
+    }
+}
+
+/**
+ * @brief 向主线程中的消息队列发送消息，异步处理
+ * @param msg 消息结构体
+ * @return OK/ERROR
+ */
+status_t imCoreMsgSend(imCoreMsg_t *msg)
+{
+    if (!gImCoreMsgQ)
+    {
+        vSotWarn(imCoreLogName, "msgQ is Null.\n");
+        return ERROR;
+    }
+
+    return msgQSend(gImCoreMsgQ, (char *)msg, sizeof(imCoreMsg_t), NO_WAIT, MSG_PRI_NORMAL);
+}
+
+/**
+ * @brief imCore模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCoreModuleInit()
+{
+    if (TRUE == gImCoreInitialized)
+    {
+        vSotDebug(imCoreLogName, "imCore already init!\n");
+        return OK;
+    }
+    
+    gImCoreMsgQ = msgQCreate(IMCORE_MSG_NUM_MAX, sizeof(imCoreMsg_t), MSG_Q_FIFO);
+
+    taskSpawn(IMCORE_TASK_NAME, IMCORE_TASK_PRIORITY, 0, IMCORE_TASK_STACK_SIZE, (FUNCPTR)imCoreTaskCenter, 
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    
+    imAppModuleInit();
+    imCallModuleInit();
+    imLedModuleInit();
+    
+    gImCoreInitialized = TRUE;
+    vSotDebug(imCoreLogName, "imCore init finished!\n");
+    
+    return OK;
+}
+
+/**
+ * @brief imCore模块的取消初始化函数
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCoreModuleUnInit()
+{
+    if (FALSE == gImCoreInitialized)
+    {
+        vSotDebug(imCoreLogName, "imCore already uninit!\n");
+        return OK;
+    }
+    
+    imCallModuleUnInit();
+    imAppModuleUnInit();
+
+    gImCoreInitialized = FALSE;
+    vSotDebug(imCoreLogName, "imCore uninit finished!\n");
+    
+    return OK;
+}
+
