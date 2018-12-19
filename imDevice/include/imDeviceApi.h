@@ -1,0 +1,226 @@
+/**
+ * @file imDeviceApi.h
+ * @brief vSot设备管理模块对外提供的接口函数
+ * @author Candy 2018-12-03
+ */
+ 
+#ifndef _IMDEVICE_API_H_
+#define _IMDEVICE_API_H_
+
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * @brief 输入口的状态定义
+ */
+typedef enum
+{
+    IM_INPUT_STATE_UNAVAILABLE = -1, /**< 状态获取失败*/
+    IM_INPUT_STATE_LOW = 0,    /**< 低电平*/
+    IM_INPUT_STATE_HIGH = 1,   /**< 高电平*/
+    
+}imInputStatus_e;
+
+/**
+ * @brief 输出口的状态定义
+ */
+typedef enum
+{
+    IM_OUTPUT_STATE_UNAVAILABLE = -1,  /**< 状态获取失败*/
+    IM_OUTPUT_STATE_LOW = 0,    /**< 低电平*/
+    IM_OUTPUT_STATE_HIGH = 1,   /**< 高电平*/
+    
+}imOutputStatus_e;
+
+/**
+ * @brief 防拆的状态定义
+ */
+typedef enum
+{
+    IM_TAMPER_STATE_UNAVAILABLE = -1, /**< 状态获取失败*/
+    IM_TAMPER_STATE_OFF = 0,  /**< 防拆口未触发*/
+    IM_TAMPER_STATE_ON = 1,   /**< 防拆口触发*/
+    
+}imTamperStatus_e;
+
+/**
+ * @brief 获取输入口状态的回调函数定义
+ */
+typedef imInputStatus_e (*imDeviceInputStatusGetCb)(int32_t index);
+
+/**
+ * @brief 获取输出口状态的回调函数定义
+ */
+typedef imOutputStatus_e (*imDeviceOutputStatusGetCb)(int32_t index);
+
+/**
+ * @brief 设置输出口状态的回调函数定义
+ */
+typedef status_t (*imDeviceOutputStatusSetCb)(int32_t index, imOutputStatus_e state);
+
+/**
+ * @brief 获取防拆状态的回调函数定义
+ */
+typedef imTamperStatus_e (*imDeviceTamperStatusGetCb)();
+
+/**
+ * @brief vSot设备管理模块支持的device类型
+ */
+typedef enum
+{
+    IM_DEVICE_NONE = 0,
+    IM_DEVICE_INPUT,
+    IM_DEVICE_OUTPUT,
+    IM_DEVICE_TAMPER,
+    IM_DEVICE_DOORLOCK,
+    IM_DEVICE_CARDREADER,
+
+    IM_DEVICE_MAX
+    
+}imDeviceType_e;
+
+/**
+ *@brief 输入口回调注册的相关信息
+ */
+typedef struct
+{
+    imDeviceInputStatusGetCb stateGetCb;  /*输入口状态获取的回调函数*/
+    
+}imInputDeviceInfo_t;
+
+/**
+ *@brief 输出口回调注册的相关信息
+ */
+typedef struct
+{
+    imDeviceOutputStatusGetCb stateGetCb;
+    imDeviceOutputStatusSetCb stateSetCb;
+    
+}imOutputDeviceInfo_t;
+
+/**
+ *@brief 防拆回调注册的相关信息
+ */
+typedef struct
+{
+    imDeviceTamperStatusGetCb stateGetCb;
+    
+}imTamperDeviceInfo_t;
+
+/**
+ * @brief 行业设备注册到vSot设备管理模块的参数定义
+ */
+typedef struct
+{
+    imDeviceType_e type;
+    
+    union{
+        imInputDeviceInfo_t inputDevice;
+        imOutputDeviceInfo_t outputDevice;
+        imTamperDeviceInfo_t tamperDevice;
+    }u;
+    
+}imDeviceParam_t;
+
+/**
+ * @brief 行业设备信息注册到vSot的设备管理模块
+ */
+status_t imDeviceParamRegister(imDeviceParam_t *param);
+
+/**
+ * @brief 产品对输入口状态变化的通知接口
+ * @param index 输入口的编号，从1开始
+ * @param state 输入口的状态
+ * @return OK/ERROR
+ */
+status_t imDeviceInputStatusNotify(int32_t index, imInputStatus_e state);
+
+/**
+ * @brief 产品对输出口状态变化的通知接口
+ * @param index 输出口的编号，从1开始
+ * @param state 输出口的状态
+ * @return OK/ERROR
+ */
+status_t imDeviceOutputStatusNotify(int32_t index, imOutputStatus_e state);
+
+/**
+ * @brief 产品对防拆状态变化的通知接口
+ * @param state 防拆的状态
+ * @return OK/ERROR
+ */
+status_t imDeviceTamperStatusNotify(imTamperStatus_e state);
+
+
+/*-----------------  以下是对应用层提供的接口 -----------*/
+
+/**
+ * @brief 输入口，输出口，安防状态变化上报给应用层的event名字定义
+ */
+#define IM_DEVICE_INPUT_STATE   "IM_DEVICE_INPUT_STATE"
+#define IM_DEVICE_OUTPUT_STATE  "IM_DEVICE_OUTPUT_STATE"
+#define IM_DEVICE_TAMPER_STATE  "IM_DEVICE_TAMPER_STATE"
+
+/**
+ * @brief 输入口状态变化上报给应用层的数据定义
+ */
+typedef struct
+{
+    int32_t index; /**< 输入口编号，从1开始*/
+    imInputStatus_e inputStatus;    /**< 输入口的状态，高低电平*/
+}dmInputRaiseInfo_t;
+
+/**
+ * @brief 输出口状态变化上报给应用层的数据定义
+ */
+typedef struct
+{
+    int32_t index; /**< 输入口编号，从1开始*/
+    imOutputStatus_e outputStatus;    /**< 输出口的状态，高低电平*/
+}dmOutputRaiseInfo_t;
+
+/**
+ * @brief 防拆状态变化上报给应用层的数据定义
+ */
+typedef struct
+{
+    imTamperStatus_e tamperStatus;    /**< 防拆的状态*/
+}dmTamperRaiseInfo_t;
+
+/**
+ * @brief 获取输入口的状态
+ * @param index 输入口编号，从1开始
+ * @return 返回获取到的输入口的状态，获取失败返回-1
+ */
+imInputStatus_e imDeviceInputStatusGet(int32_t index);
+
+/**
+ * @brief 获取输出口的状态
+ * @param index 输出口编号，从1开始
+ * @return 返回获取到的输出口的状态，获取失败返回-1
+ */
+imOutputStatus_e imDeviceOutputStatusGet(int32_t index);
+
+/**
+ * @brief 设置输出口的状态
+ * @param index 输出口的编号，从1开始
+ * @param status 要设置的输出口的状态
+ * @return OK/ERROR
+ */
+status_t imDeviceOutputStatusSet(int32_t index, imOutputStatus_e status);
+
+/**
+ * @brief 获取防拆口的状态
+ * @param void
+ * @return 返回获取到的防拆口的状态，获取失败返回-1
+ */
+imTamperStatus_e imDeviceTamperStatusGet();
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

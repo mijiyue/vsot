@@ -1,10 +1,12 @@
 /**
- * @file imApp.c
+ * @file imAppMain.c
  * @brief 负责处理非通话相关的事件
  * @author Candy 2018-12-04
  */
 
-#include "imApp.h"
+#include "imCoreMain.h"
+#include "imAppApi.h"
+
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
 #include "uEvent.h"
@@ -13,18 +15,119 @@
 #include <stdlib.h>
 #include <string.h>
 
-STATIC char *imAppLogName = "vsot.imCore.app";
+#define IM_APP_OUTPUT_MAX 10
+#define IM_APP_INPUT_MAX  10
 
-imCoreAppState_e imCoreAppGetCurrentState()
+typedef enum
+{
+    IM_APP_CARD_IDLE = 0,
+    IM_APP_CARD_ADD,     /*加卡状态*/
+    IM_APP_CARD_DELETE,  /*删卡状态*/
+    
+}imAppCardState_e;
+
+/**
+ * @brief 网络相关的信息
+ */
+typedef struct
+{
+    bool_t netConnected;
+    bool_t isIpConflict;
+    
+}imAppNetInfo_t;
+
+/**
+ * @brief SIP相关的信息
+ */
+typedef struct
+{
+    bool_t sipRegister;
+    
+}imAppSipInfo_t;
+
+/**
+ * @brief 输入口相关的信息
+ */
+typedef struct
+{
+    bool_t inputTrigger;
+    bool_t input[IM_APP_INPUT_MAX];
+    
+}imAppInputInfo_t;
+
+/**
+ * @brief 输出口相关的信息
+ */
+typedef struct
+{
+    bool_t outputTrigger;
+    bool_t output[IM_APP_OUTPUT_MAX];
+    
+}imAppOutputInfo_t;
+
+/**
+ * @brief 读卡器相关的信息
+ */
+typedef struct
+{
+    imAppCardState_e cardState; /*读卡器的状态*/
+    
+}imAppCardInfo_t;
+
+/**
+ * @brief 网络相关的信息
+ */
+typedef struct
+{
+    imAppNetInfo_t netInfo;
+    imAppSipInfo_t sipInfo;
+    imAppInputInfo_t inputInfo;
+    imAppOutputInfo_t outputInfo;
+    imAppCardInfo_t cardInfo;
+    bool_t tamperTrigger;
+    bool_t cmdState;
+    bool_t ateState;
+    
+}imAppEventInfo_t;
+
+STATIC char *imAppLogName = "vsot.imCore.appMain";
+STATIC imAppEventInfo_t gAppEventInfo;
+
+
+imCoreAppState_e imAppGetCurrentState()
 {
     return IMCORE_APP_STATE_IDLE;
 }
 
-status_t imCoreAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
+status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
     return OK;
 }
 
+/**
+ * @brief 系统启动完成需要处理的事情
+ */
+status_t imAppSystemStartedProcess()
+{
+    /*播Tone*/
+    /*点灯*/
+}
+
+/*
+ * @brief 监听cfm上报的DTMF事件
+ * @param chan 通话的chan
+ * @param 收到的DTMF key
+ * @return OK/ERROR
+ */
+STATIC status_t imAppSystemStartedCb()
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMAPP_EVENT_SYSTEM_STARTED;
+
+    return imCoreMsgSend(&msg);
+}
 
 STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
 {
@@ -37,49 +140,39 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         return -1;
     }
 
+    vSotInfo(imAppLogName, "pfmEvent=[%d]\n", pfmEvent->type);
+
     switch (pfmEvent->type)
     {
         case PFM_LINE_REG_STATE:
         {
+            if (TRUE==pfmEvent->u.lineReg.allLineError)
+            {
+                /*所有的线路都注册失败了，通知点灯或者播Tone*/
+            }
+            
             break;
         }
         case PFM_NEW_UNREAD_MESSAGE:
         case PFM_NEW_UNREAD_MWI:
         case PFM_NEW_UNREAD_CALL:
         case PFM_MUTE_CONFIG_CHANGED:
-        {
-            /*do nothing*/
-            vSotDebug(imAppLogName, "unread sms\n");
-            break;
-        }
         case PFM_PHONE_LOCK_CHANGED:
-        {
-            /*do nothing*/
-            vSotInfo(imAppLogName, "phone locked\n");
-            break;
-        }
         case PFM_DND_MODE_CHANGED:
         case PFM_LINE_DND_CHANGED:
         case PFM_SPACE_DND_CHANGED:
-        {
-            /*do nothing*/
-            vSotInfo(imAppLogName, "dnd changed\n");
-            break;
-        }
         case PFM_FWD_CONFIG_CHANGED:
         case PFM_ALWAYS_FWD_CHANGED:
         case PFM_BUSY_FWD_CHANGED:
         case PFM_NOANSWER_FWD_CHANGED:
         case PFM_AUTO_ANSWER_CHANGED:
         {
-            /*do nothing*/
-            vSotInfo(imAppLogName, "dnd changed\n");
             break;
         }
         case PFM_IP_CONFLICT:
         {
             /*do nothing*/
-            vSotInfo(imAppLogName, "dnd changed\n");
+            vSotInfo(imAppLogName, "ip \n");
             break;
         }
         case PFM_MSG_SEND_RESULT:
@@ -106,15 +199,13 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
         case PFM_SYS_STARTED:
         {
+            imAppSystemStartedCb();
             break;
         }
         case PFM_STUN_NAT_CHANGED:
         case PFM_AGENT_STATE_CHANGED:
         case PFM_WALLPAPER_CHANGED:
         case PFM_CLICK_TO_TALK_EVENT:
-        {
-            break;
-        }
         case PFM_AUTOHEADSET_CONFIG_CHANGED:
         case PFM_MAC_CHECK_RESULT:
         case PFM_PHONE_LOCKDOWN:
@@ -122,19 +213,15 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         case PFM_AGENT_SYNC_CHANGED:
         case PFM_DSSICON_CHANGED:
         case PFM_NOTIFY_PUSH_XML:
-        {
-            break;
-        }
         case PFM_SSL_CONFIG_CHANGED:
-        {
-            break;
-        }
         case PFM_CALL_FORWARDED:
-        {
-            break;
-        }
         case PFM_USB_STATUS:
         {
+            break;
+        }
+        default:
+        {
+            vSotInfo(imAppLogName, "unknown type=[%d]\n", pfmEvent->type);
             break;
         }
     }
@@ -150,6 +237,7 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
  */
 status_t imAppModuleInit()
 {
+    memset(&gAppEventInfo, 0, sizeof(imAppEventInfo_t));
     uEventCare(PFM_EVENT_REPORT_NAME, imAppPfmEventProcessCb, NULL);
     vSotDebug(imAppLogName, "imApp init finished!\n");
     

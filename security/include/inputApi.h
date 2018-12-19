@@ -7,7 +7,7 @@
 #define _VSOT_INPUT_API_H_
 
 #include "coreBaseTypes.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -19,7 +19,7 @@ extern "C"
 /**
  * @brief DM模块上报输入口的状态发生变化的处理
  */
-status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index);
+status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index);
 
 /**
  * @brief input模块的初始化

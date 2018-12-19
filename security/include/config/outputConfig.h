@@ -7,7 +7,8 @@
 #define _OUTPUT_CONFIG_H_
 
 #include "coreBaseTypes.h"
-#include "dmApi.h"
+#include "outputApi.h"
+#include "imDeviceApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -31,7 +32,7 @@ status_t outputConfigModuleUnInit();
 /** -- 以下为output config 的获取函数 -- **/
 int32_t outputConfigGetOutputNums();
 int32_t outputConfigGetOutputEnable(int32_t index);
-dmOutputStatus_e outputConfigGetOutputDefaultState(int32_t index);
+imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index);
 int32_t outputConfigGetOutputDuration(int32_t index);
 int32_t outputConfigGetOutputCallEnable(int32_t index);
 bool_t outputConfigCheckOutputCallState(int32_t index, char *state);

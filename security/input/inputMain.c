@@ -13,7 +13,7 @@
 #include "vSotBaseDefs.h"
 #include "uEvent.h"
 #include "imUtils.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 #include "cfmApi.h"
 #include "imApi.h"
 #include "uTimer.h"
@@ -97,7 +97,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 1;
     info.index = index+1;
-    uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t*)&info, sizeof(imInputRaiseInfo_t));
+    uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
 
     memset(ringName, 0, sizeof(ringName));
     inputConfigGetInputRingName(index, ringName, sizeof(ringName));
@@ -130,7 +130,7 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 0;
     info.index = index+1;
-    uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t*)&info, sizeof(imInputRaiseInfo_t));
+    uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
     
     return OK;
 }
@@ -138,7 +138,7 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
 /**
  * @brief DM模块上报输入口的状态发生变化的处理
  */
-status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index)
+status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index)
 {
     char inputStr[32];
     bool_t inputTrigger = FALSE;
@@ -184,7 +184,7 @@ status_t imSecurityInputStateChangedProcess(dmInputStatus_e state, int32_t index
  */
 status_t inputModuleInit()
 {
-    dmInputStatus_e defaultState = 0;
+    imInputStatus_e defaultState = 0;
     int32_t inputNums = 0;
     int32_t i = 0;
     

@@ -1,25 +1,710 @@
 /**
  * @file ledMain.c
  * @brief 负责LED灯的主处理
- * @author Candy 2018-12-12
+ * @author Candy 2018-12-18
  */
 
-#include "imCall.h"
+#include "ledConfig.h"
+#include "imAppApi.h"
+#include "imCallApi.h"
+#include "imCoreMain.h"
 #include "cfmApi.h"
 #include "dmApi.h"
-#include "coreKeyDefs.h"
 #include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+#include "configApi.h"
+#include "pfmEvent.h"
+//#include "pfmSms.h"
+//#include "pfmMwi.h"
+#include "pmProtocol.h"
+#include "nmApi.h"
 #include "ulist.h"
-#include "uString.h"
 #include "uMem.h"
-#include "osaMsg.h"
-#include "osaTask.h"
+#include "uEvent.h"
+#include "uMap.h"
+#include "uString.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#define IM_LED_BLINK_FAST_ON_DURATION 1000      //ms
+#define IM_LED_BLINK_FAST_OFF_DURATION 1000     //ms
+
+#define IM_LED_BLINK_SLOW_ON_DURATION 3000     //ms
+#define IM_LED_BLINK_SLOW_OFF_DURATION 3000    //ms
+
+typedef struct
+{
+    bool_t ethernetDown;     /*网线没插入*/
+    bool_t netDisconnected;  /*网络断开*/
+    bool_t ipConflict;       /*IP 冲突*/
+    bool_t sipRegFailed;     /*注册失败*/
+    bool_t missedCall; /*有未接来电*/
+    bool_t newMessage; /*有未读短信息*/
+    bool_t newMwi;     /*有未读MWI*/
+    bool_t inUsing;    /*dialing或者talking状态*/
+    bool_t hold;       /*holding或者held状态*/
+    bool_t ring;       /*来电*/
+    bool_t mute;       /*talking mute*/
+    
+}imLedEventInfo_t;
+
+/**
+ * @brief imLed维护的当前通话的相关信息
+ */
+typedef struct
+{
+    int32_t chan;           /**< 通话chan */
+    cfmCallState_e state;   /**< 通话的状态 */
+}imLedCallInfo_t;
+
+STATIC imLedEventInfo_t gImLedInfo;
+STATIC int32_t gImLedNums = 0;
+STATIC ulist_t *gLedCallList = NULL;  /*通话列表 */
 STATIC char *imLedLogName = "vsot.imCore.ledMain";
+
+STATIC uMapValue_t imLedMapHardLed[] =
+{
+    {IM_LED_NONE,    DM_LED_NONE},
+    {IM_LED_INDEX1,  DM_LED_SYSTEM},
+    {IM_LED_INDEX2,  DM_LED_DSSKEY1},
+    {IM_LED_INDEX3,  DM_LED_DSSKEY2},
+    {IM_LED_INDEX4,  DM_LED_DSSKEY3},
+    {ERROR,          DM_LED_NONE},
+};
+
+/**
+ * @brief 初始化通话相关的状态,均设置为FALSE
+ * @param void
+ * @return OK/ERROR
+ */
+STATIC status_t imLedWithCallStateDefault()
+{
+    gImLedInfo.hold = FALSE;
+    gImLedInfo.inUsing = FALSE;
+    gImLedInfo.ring = FALSE;
+
+    return OK;
+}
+
+/**
+ * @brief 根据通话状态设置灯的状态值
+ * @param state 通话状态
+ * @return void
+ */
+STATIC status_t imLedWithCallStateSet(cfmCallState_e state)
+{
+    switch (state)
+    {
+        case CALL_STATE_DIALING:
+        case CALL_STATE_ALERTING:
+        case CALL_STATE_TRYING:
+        case CALL_STATE_TRANSFERRING:
+        case CALL_STATE_TALKING:
+        case CALL_STATE_ENDING:
+        {
+            gImLedInfo.inUsing = TRUE;
+            break;
+        }
+        case CALL_STATE_HELD:
+        case CALL_STATE_HOLDING:
+        {
+            gImLedInfo.hold = TRUE;
+            gImLedInfo.inUsing = TRUE;
+            break;
+        }
+        case CALL_STATE_RING:
+        {
+            gImLedInfo.ring = TRUE;
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+
+    return OK;
+}
+
+STATIC void imLedStateShow()
+{
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.netDisconnected?"netDisconnected":"not netDisconnected");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ethernetDown?"ethernetDown":"not ethernetDown");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.sipRegFailed?"sipRegFailed":"not sipRegFailed");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.hold?"hold":"not hold");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.inUsing?"talking":"not talking");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.missedCall?"missedCall":"not missedCall");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.mute?"mute":"not mute");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMessage?"message":"not message");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMwi?"newMwi":"not newMwi");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
+}
+
+STATIC char *imLedActionToString(dmLedCtl_e action)
+{
+    switch (action)
+    {
+        case DM_LED_CTL_OFF:            return "off";
+        case DM_LED_CTL_ON:             return "on";
+        case DM_LED_CTL_BLINK_SLOW:     return "slow";
+        case DM_LED_CTL_BLINK_FAST:     return "fast";
+        default:  return "invalid";
+    }
+}
+
+STATIC status_t imLedCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
+{
+    dmLedCtl_e dmCmd = DM_LED_CTL_OFF;
+    dmLedType_e dmType = 0;
+    int32_t on = 0;
+    int32_t off = 0;
+    
+    if (DM_LED_CTL_BLINK_FAST == action)
+    {
+        dmCmd = DM_LED_CTL_BLINK_CUSTOMIZED;
+        on = IM_LED_BLINK_FAST_ON_DURATION;
+        off = IM_LED_BLINK_FAST_OFF_DURATION;
+    }
+    else if (DM_LED_CTL_BLINK_SLOW == action)
+    {
+        dmCmd = DM_LED_CTL_BLINK_CUSTOMIZED;
+        on = IM_LED_BLINK_SLOW_ON_DURATION;
+        off = IM_LED_BLINK_SLOW_OFF_DURATION;
+    }   
+    else
+    {
+        dmCmd = action;
+    }
+
+    dmType = uMapValueById(imLedMapHardLed, index);
+    
+    return dmLedCtl(dmType, dmCmd, color, on, off);
+    
+}
+
+/**
+ * @brief 根据话机状态获取灯的配置值
+ * @param void
+ * @return 返回配置的值
+ */
+STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *color)
+{
+    dmLedCtl_e value;
+    dmLedColor_e val;
+
+    if (NULL==color || NULL==action)
+    {
+        return ERROR;
+    }
+    
+    if (gImLedInfo.ethernetDown || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
+    {
+        value = imLedConfigGetNetAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetNetColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.sipRegFailed)
+    {
+        value = imLedConfigGetRegAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetRegColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.ring)
+    {
+        value = imLedConfigGetRingAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetRingColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.hold)
+    {
+        value = imLedConfigGetHoldAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetHoldColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.mute)
+    {
+        value = imLedConfigGetMuteAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetMuteColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.inUsing)
+    {
+        value = imLedConfigGetInUsingAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetInUsingColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+
+    /*只要有通话状态，就按通话的设置*/
+    if (gImLedInfo.ring || gImLedInfo.hold || gImLedInfo.mute || gImLedInfo.inUsing)
+    {
+        return DM_LED_CTL_OFF;
+    }
+
+#if 0
+    if (gImLedInfo.missedCall)
+    {
+        value = imLedConfigGetMissedCallAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetMissedCallColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+    
+    if (gImLedInfo.newMessage || gImLedInfo.newMwi)
+    {
+        value = imLedConfigGetMessageAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetMessageColor(index);
+            
+            *action = value;
+            *color = val;
+            
+            return OK;
+        }
+    }
+#endif
+
+    value = imLedConfigGetDefaultAction(index);
+    val = imLedConfigGetDefaultColor(index);
+
+    *action = value;
+    *color = val;
+    
+    return OK;
+    
+}
+
+/**
+ * @brief 更新灯的状态
+ * @param index 灯的编号，从1开始
+ * @retrun OK/ERROR
+ */
+status_t imLedStateUpdate(imLedType_e index)
+{
+    dmLedCtl_e action = DM_LED_CTL_OFF;
+    dmLedColor_e color = DM_LED_COLOR_RED;
+    int32_t i = 0;
+
+    imLedStateShow();
+
+    if (index>IM_LED_NONE && index<=gImLedNums)
+    {
+        action = imLedGetActionByState(index-1, &action, &color);
+        imLedCtrl(index-1, action, color);
+        vSotDebug(imLedLogName, "action=[%s]", imLedActionToString(action));
+    }
+    else
+    {
+        /*更新所有的灯*/
+        for (i=0; i<gImLedNums; i++)
+        {
+            action = imLedGetActionByState(i, &action, &color);
+            imLedCtrl(i, action, color);
+            vSotDebug(imLedLogName, "action=[%s]", imLedActionToString(action));
+        }
+    }
+
+    return OK;
+}
+
+/**
+ * @brief 用指定的动作设置灯的状态
+ * @param index 灯的编号，从1开始
+ * @param action 要设置的动作，快闪，慢闪，常亮，灭
+ * @param color 灯的颜色
+ * @retrun OK/ERROR
+ */
+status_t imLedStateSet(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
+{
+    return imLedCtrl(index-1, action, color);
+}
+
+STATIC bool_t imLedCheckAllLineRegisterError()
+{
+    int32_t regState = 0;
+    int32_t maxLine = 0;
+    int32_t line = 0;
+    int32_t sum = 0;
+    
+    maxLine = pmConfigGetSipLineNums() - 1;
+    for (line=1; line<=maxLine; line++)
+    {
+        pmGetRegisterStatebyLine(line, &regState, NULL);
+        
+        if (REGISTER_SUCESS==regState)
+        {
+            return FALSE;
+        }
+        else if (REGISTER_UNREGISTER==regState)
+        {
+            sum++;
+        }
+    }
+
+    if (maxLine==sum)
+    {
+        return FALSE;
+    }
+    
+    return TRUE;
+}
+
+STATIC status_t imLedStateInit()
+{
+    if (TRUE/*==nmIsNetworkAvailable()*/)
+    {
+        gImLedInfo.netDisconnected = FALSE;
+        gImLedInfo.ethernetDown = FALSE;
+    }
+    else
+    {
+        gImLedInfo.netDisconnected = TRUE;
+        if (DM_ETH_LINK_CONNECTED == dmEthLinkStatusGet())
+        {
+            gImLedInfo.ethernetDown = FALSE;
+        }
+        else
+        {
+            gImLedInfo.ethernetDown = TRUE;
+        }
+    }
+
+    if (TRUE == imLedCheckAllLineRegisterError())
+    {
+        gImLedInfo.sipRegFailed = TRUE;
+    }
+    else
+    {
+        gImLedInfo.sipRegFailed = FALSE;
+    }
+
+    #if 0
+    if (getCallLogIdBySearchType(GET_ALL_MISS_CALL_UNREAD, NULL) > 0)
+    {
+        gImLedInfo.missedCall = TRUE;
+    }
+    else
+    {
+        gImLedInfo.missedCall = FALSE;
+    }
+
+    if (getReceivedUnreadSms(NULL) > 0)
+    {
+        gImLedInfo.newMessage = TRUE;
+    }
+    else
+    {
+        gImLedInfo.newMessage = FALSE;
+    }
+
+    if (pfmMwiGetNewMessageNums() > 0)
+    {
+        gImLedInfo.newMwi = TRUE;
+    }
+    else
+    {
+        gImLedInfo.newMwi = FALSE;
+    }
+    #endif
+
+    return OK;
+    
+}
+
+STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+{
+    pfmEventChanged_t *pfmEvent = NULL;
+    
+    pfmEvent = (pfmEventChanged_t*)eventParam;
+    if (NULL == pfmEvent)
+    {
+        vSotDebug(imLedLogName, "param invalid\n");
+        return -1;
+    }
+
+    switch (pfmEvent->type)
+    {
+        case PFM_LINE_REG_STATE:
+        {
+            if (TRUE==pfmEvent->u.lineReg.allLineError)
+            {
+                /*所有的线路都注册失败了*/
+                gImLedInfo.sipRegFailed = TRUE;
+            }
+            else
+            {
+                gImLedInfo.sipRegFailed = FALSE;
+            }
+            
+            break;
+        }
+        case PFM_NEW_UNREAD_MESSAGE:
+        {
+            if (pfmEvent->u.sms.nums > 0)
+            {
+                gImLedInfo.newMessage = TRUE;
+            }
+            else
+            {
+                gImLedInfo.newMessage = FALSE;
+            }
+            
+            break;
+        }
+        case PFM_NEW_UNREAD_MWI:
+        {
+            if (pfmEvent->u.mwi.nums > 0)
+            {
+                gImLedInfo.newMwi = TRUE;
+            }
+            else
+            {
+                gImLedInfo.newMwi = FALSE;
+            }
+            
+            break;
+        }
+        case PFM_NEW_UNREAD_CALL:
+        {
+            if (pfmEvent->u.call.nums > 0)
+            {
+                gImLedInfo.missedCall = TRUE;
+            }
+            else
+            {
+                gImLedInfo.missedCall = FALSE;
+            }
+            
+            break;
+        }
+        case PFM_NET_CONNECTED:
+        {
+            /*网线插上*/
+            gImLedInfo.ethernetDown = FALSE;
+            break;
+        }
+        case PFM_NET_DISCONNECTED:
+        {
+            /*网线断开*/
+            gImLedInfo.ethernetDown = TRUE;
+            break;
+        }
+        case PFM_IP_OBTAIN_SUCCESS:
+        {
+            gImLedInfo.netDisconnected = FALSE;
+            break;
+        }
+        case PFM_IP_OBTAIN_FAILED:
+        {
+            if (TRUE/*==nmIsNetworkAvailable()*/)
+            {
+                gImLedInfo.netDisconnected = FALSE;
+            }
+            else
+            {
+                gImLedInfo.netDisconnected = TRUE;
+            }
+            
+            break;
+        }
+        case PFM_SYS_STARTED:
+        {
+            /*进入待机，快闪一次*/
+            imLedCtrl(1, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_RED);
+            imLedStateInit();
+            break;
+        }
+        default:
+        {
+            vSotDebug(imLedLogName, "type=[%d] not process\n", pfmEvent->type);
+            return;
+        }
+    }
+
+    imLedStateUpdate(0);
+    
+    return 0;
+}
+
+/**
+ * @brief 根据通话状态设置灯的状态
+ * @param chan 
+ * @retrun OK/ERROR
+ */
+STATIC status_t imLedWithCallStateUpdate()
+{
+    int32_t pos = 0;
+    imLedCallInfo_t *call = NULL;
+    
+    pos = 0;
+    while (!uListEol(gLedCallList, pos))
+    {
+        call = (imLedCallInfo_t *)uListGet(gLedCallList, pos);
+        if (call)
+        {
+            imLedWithCallStateSet(call->state);
+        }
+        
+        pos++;
+    }
+
+    return OK;
+}
+
+/**
+* @brief 删除已有的call信息
+* @param chan 要删除的通话的chan信息
+* @return OK/ERROR
+*/
+STATIC status_t imLedCallDelCallByChan(int32_t chan)
+{
+    int32_t pos = 0;
+    imLedCallInfo_t *call = NULL;
+    
+    pos = 0;
+    while (!uListEol(gLedCallList, pos))
+    {
+        call = (imLedCallInfo_t *)uListGet(gLedCallList, pos);
+        if (call && call->chan == chan)
+        {
+            uListRemove(gLedCallList, pos);
+            uFree(call);
+            break;
+        }
+        
+        pos++;
+    }
+
+    return OK;
+    
+}
+
+/**
+* @brief 更新通话状态
+* @param chan 通话的chan
+* @param state 通话状态
+* @return OK/ERROR
+*/
+STATIC status_t imLedCallSetCallState(int32_t chan, cfmCallState_e state)
+{
+    int32_t pos = 0;
+    imLedCallInfo_t *call = NULL;
+
+    pos = 0;
+    while (!uListEol(gLedCallList, pos))
+    {
+        call = (imLedCallInfo_t *)uListGet(gLedCallList, pos);
+        if (call && call->chan == chan)
+        {
+            call->state = state;
+            return OK;
+        }
+
+        pos++;
+    }
+
+    call = (imLedCallInfo_t *)uMalloc(sizeof(imLedCallInfo_t));
+    if (NULL == call)
+    {
+        logInfo(imLedLogName, "No memory available!!!\n");
+        return OK;
+    }
+
+    call->chan = chan;
+    call->state = state;
+    
+    if (uListAppend(gLedCallList, (addr_t)call) < 0)
+    {
+        uFree(call);
+    }
+
+    return OK;
+
+}
+
+STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imCallInfo_t *info = NULL;
+
+    info = (imCallInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(imLedLogName, "param invalid\n");
+        return -1;
+    }
+
+    if (CALL_STATE_IDLE == info->changedState)
+    {
+        imLedCallDelCallByChan(info->changedChan);
+    }
+    else
+    {
+        imLedCallSetCallState(info->changedChan, info->changedState);
+    }
+
+    imLedWithCallStateDefault();
+    
+    imLedWithCallStateUpdate();
+    
+    imLedStateUpdate(0);
+
+    return 0;
+}
 
 /**
  * @brief imLed模块的初始化，入口
@@ -28,7 +713,31 @@ STATIC char *imLedLogName = "vsot.imCore.ledMain";
  */
 status_t imLedModuleInit()
 {
-    vSotDebug(imLedLogName, "imLed init finished!\n");
+    int32_t nums = 0;
+    
+    nums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_LED_NUMS);
+    if (0 >= nums)
+    {
+        vSotInfo(imLedLogName, "led number=[%d] get error!\n", nums);
+        return OK;
+    }
+    else if (IM_LED_MAX < nums)
+    {
+        vSotInfo(imLedLogName, "led number too much!\n");
+        nums = IM_LED_MAX;
+    }
+    
+    gImLedNums = nums;
+    
+    memset(&gImLedInfo, 0, sizeof(imLedEventInfo_t));
+    gLedCallList = uListInit(FALSE);
+
+    imLedConfigModuleInit(gImLedNums);
+    
+    uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
+    uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
+    
+    vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     
     return OK;
 }
@@ -40,7 +749,10 @@ status_t imLedModuleInit()
  */
 status_t imLedModuleUnInit()
 {
+    imLedConfigModuleUnInit();
+    
     vSotDebug(imLedLogName, "imLed Uninit finished!\n");
     
     return OK;
 }
+

@@ -1,12 +1,11 @@
 /**
- * @file imCall.h
+ * @file imCallApi.h
  * @brief imCore通话相关的API
  * @author  Candy 2018-12-03
  */
 #ifndef _IM_CALL_API_H_
 #define _IM_CALL_API_H_
 
-#include "coreBaseDefs.h"
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
 
@@ -56,36 +55,6 @@ int32_t imCallCallInfoGetCurrentChan();
  * @return 对应chan通话的当前状态
  */
 cfmCallState_e imCallCallInfoGetCallState(int32_t chan);
-
-/**
- * @brief 通话中按键的处理
- * @param keyType 按键类型
- * @param status 按键状态
- * @return OK/ERROR
- */
-status_t imCoreCallKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status);
-
-/**
- * @brief 监听cfm按键事件变化
- * @param keyType 按键值
- * @param isDown 按键按下或者抬起
- * @return OK/ERROR
- */
-status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status);
-
-/**
- * @brief imCall模块的初始化，入口
- * @param void
- * @param OK/ERROR
- */
-status_t imCallModuleInit();
-
-/**
- * @brief imCall模块的取消初始化函数
- * @param void
- * @param OK/ERROR
- */
-status_t imCallModuleUnInit();
 
 
 #ifdef __cplusplus

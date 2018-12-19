@@ -7,7 +7,7 @@
 #define _VSOT_OUTPUT_API_H_
 
 #include "coreBaseTypes.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -45,7 +45,7 @@ typedef enum
 /**
  * @brief DM上报输出口状态发生变化
  */
-status_t imSecurityOutputStateChangedProcess(dmOutputStatus_e state, int32_t index);
+status_t imSecurityOutputStateChangedProcess(imOutputStatus_e state, int32_t index);
 
 /**
  * @brief 输入口触发输出口

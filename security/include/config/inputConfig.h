@@ -7,7 +7,7 @@
 #define _INPUT_CONFIG_H_
 
 #include "coreBaseTypes.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -31,7 +31,7 @@ status_t inputConfigModuleUnInit();
 /*获取input的配置信息*/
 int32_t inputConfigGetInputNums();
 int32_t inputConfigGetInputEnable(int32_t index);
-dmInputStatus_e inputConfigGetInputTriggerMode(int32_t index);
+imInputStatus_e inputConfigGetInputTriggerMode(int32_t index);
 int32_t inputConfigCheckInputActionWithDsskey(int32_t index);
 bool_t inputConfigCheckInputActionWithSms(int32_t index);
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen);

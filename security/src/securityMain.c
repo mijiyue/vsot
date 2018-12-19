@@ -10,7 +10,7 @@
 #include "securityConfig.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
-#include "imCall.h"
+#include "imCallApi.h"
 #include "imUtils.h"
 #include "uString.h"
 #include "configApi.h"
@@ -19,7 +19,7 @@
 #include "cfmApi.h"
 #include "cfmLineConfig.h"
 #include "ctiApi.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 #include "nmApi.h"
 #include "uEvent.h"
 #include "uTimer.h"
@@ -80,7 +80,7 @@ typedef enum
 typedef struct
 {
     int32_t index;  /*发生变化的输入口编号，从0开始*/
-    dmInputStatus_e state;
+    imInputStatus_e state;
     
 }imInputChangedEvent_t;
 
@@ -90,7 +90,7 @@ typedef struct
 typedef struct
 {
     int32_t index;  /*发生变化的输出口编号，从0开始*/
-    dmOutputStatus_e state;
+    imOutputStatus_e state;
     
 }imOutputChangedEvent_t;
 
@@ -99,7 +99,7 @@ typedef struct
  */
 typedef struct
 {
-    dmTamperStatus_e state;
+    imTamperStatus_e state;
     
 }imTamperChangedEvent_t;
 
@@ -774,9 +774,9 @@ status_t securityModuleInit()
     tamperModuleInit();
 
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSecuritySysStartProcess, NULL);
-    uEventCare(DM_EVENT_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
-    uEventCare(DM_EVENT_OUTPUT_STATE, (EVENTPROCESS)imSecurityOutputStateChangedCb, NULL);
-    uEventCare(DM_EVENT_TAMPER_STATE, (EVENTPROCESS)imSecurityTamperStateChangedCb, NULL);
+    uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
+    uEventCare(IM_DEVICE_OUTPUT_STATE, (EVENTPROCESS)imSecurityOutputStateChangedCb, NULL);
+    uEventCare(IM_DEVICE_TAMPER_STATE, (EVENTPROCESS)imSecurityTamperStateChangedCb, NULL);
 
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);

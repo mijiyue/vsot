@@ -1,0 +1,11 @@
+lib_LIBRARIES = libvsot_device.a
+libvsot_device_a_SOURCES = src/imDeviceInput.c \
+                           src/imDeviceOutput.c \
+                           src/imDeviceTamper.c \
+                           src/imDeviceMain.c 
+
+AM_CPPFLAGS = -I$(top_srcdir)/imDevice/include \
+              -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/platform/linux/x86/include 
+
+SUBDIRS=include

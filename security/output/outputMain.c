@@ -6,6 +6,7 @@
 
 #include "securityApi.h"
 #include "securityConfig.h"
+#include "imDeviceApi.h"
 #include "outputApi.h"
 #include "outputConfig.h"
 #include "vSotConfigItem.h"
@@ -47,7 +48,7 @@ STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputRaiseInfo_t info;
-    dmOutputStatus_e triggerState = 0;
+    imOutputStatus_e triggerState = 0;
     
     if (0>index || index>=outputConfigGetOutputNums())
     {
@@ -72,7 +73,7 @@ STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e 
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 0;
     info.index = index+1;
-    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t*)&info, sizeof(imOutputRaiseInfo_t));
+    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t *)&info, sizeof(imOutputRaiseInfo_t));
 
     return OK;
     
@@ -81,7 +82,7 @@ STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e 
 
 STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
 {
-    dmOutputStatus_e triggerState = 0;
+    imOutputStatus_e triggerState = 0;
     imOutputRaiseInfo_t info;
     char ringName[40];
     int32_t ringDuration;
@@ -150,12 +151,12 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 1;
     info.index = index+1;
-    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t*)&info, sizeof(imOutputRaiseInfo_t));
+    uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t *)&info, sizeof(imOutputRaiseInfo_t));
 
     return OK;
 }
 
-status_t imSecurityOutputStateChangedProcess(dmOutputStatus_e state, int32_t index)
+status_t imSecurityOutputStateChangedProcess(imOutputStatus_e state, int32_t index)
 {
     imOutputRaiseInfo_t info;
     

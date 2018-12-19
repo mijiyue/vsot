@@ -12,7 +12,7 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
-#include "dmApi.h"
+#include "imDeviceApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +24,7 @@
 typedef struct 
 {
     int32_t inputEnable;         /**< 是否启用输入口触发*/
-    dmInputStatus_e inputMode;   /**< 输入口触发方式*/
+    imInputStatus_e inputMode;   /**< 输入口触发方式*/
     char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
     char inputRing[INPUT_TRIGGER_VALUE_MAX];     /**< 铃声名字*/
     
@@ -54,7 +54,7 @@ STATIC configItem_t gInputConfigTable[] =
 
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=DM_INPUT_STATE_LOW) && (atoi(value)<=DM_INPUT_STATE_HIGH))
+    if ((atoi(value)>=IM_INPUT_STATE_LOW) && (atoi(value)<=IM_INPUT_STATE_HIGH))
     {
         return CONF_OK;
     }
@@ -262,7 +262,7 @@ int32_t inputConfigGetInputEnable(int32_t index)
     return gInputConfig[index].inputEnable;
 }
 
-dmInputStatus_e inputConfigGetInputTriggerMode(int32_t index)
+imInputStatus_e inputConfigGetInputTriggerMode(int32_t index)
 {
     if (index<0 || index>=gInputConfDateTotalNum)
     {
