@@ -29,17 +29,18 @@ int32_t webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, s
 void webInputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webDssKeyNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-void webInputSendSMSRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webInputSendSMSWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+int32_t webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
 int32_t webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
 void webRingTypeTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 int32_t webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
-void webRingTypeProtocol(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 void webTypeTabIndexPlusRead();
-void webInputDssKeyPlusPlusRead();
+void webInputDssKeyPlusRead();
 
 
 #ifdef __cplusplus

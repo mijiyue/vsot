@@ -12,13 +12,14 @@
 #include "rc_database.h"
 #include "dsskeyCommon.h"
 #include "uString.h"
+#include "webUnit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define INPUT_TRIGGER_VALUE_MAX 100
-#define WEB_INPUT_SMS_VALUE_MAX 50 
+#define WEB_INPUT_TRIGGER_VALUE_MAX 40
+#define WEB_INPUT_SMS_VALUE_MAX 20 
 
 STATIC char *imWebInputLogName = "vsot.web.input";
 STATIC int32_t currentInputIndex;
@@ -37,7 +38,7 @@ void webInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
     
     sprintf((char *)pOutputBuf, "%d", num);
 
-    vSotWarn(imWebInputLogName, "num=[%d]\n", num);
+    vSotDebug(imWebInputLogName, "num=[%d]\n", num);
     
 }
 
@@ -67,7 +68,7 @@ void webInputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
     if (1 == num)
     {
-        sprintf((char *)pOutputBuf, "%s", "CHECKED");
+        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
     }
     else
     {
@@ -78,8 +79,8 @@ void webInputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
 
 int32_t webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
-    sbyte   pTempString[32];
-    int32_t  index = 1;
+    sbyte pTempString[32];
+    int32_t index = 1;
     char itemName[40];
     char pValue[20];
 
@@ -93,7 +94,7 @@ int32_t webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, s
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, "ON"))
+    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -108,9 +109,9 @@ int32_t webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, s
 void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];
-    sbyte4  receivedOption;
-    char    pTempString[32];
-    sbyte   *pMsg;
+    sbyte4 receivedOption;
+    char pTempString[32];
+    sbyte *pMsg;
     int32_t index=0;
     int32_t num = 0;
     memset(itemName, 0 ,sizeof(itemName));
@@ -127,7 +128,7 @@ void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
 
         if (receivedOption == num)
         {
-            sprintf((char *)pOutputBuf, "%s", "SELECTED");
+            sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
         }
     }
     else
@@ -140,8 +141,8 @@ void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
 
 int32_t webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
-    sbyte   pTempString[32];
-    int32_t  index = 1;
+    sbyte pTempString[32];
+    int32_t index = 1;
     char itemName[40];
     char pValue[20];
 
@@ -191,15 +192,15 @@ void webInputActionRead()
     index = currentInputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, webInputAction, INPUT_TRIGGER_VALUE_MAX);
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, webInputAction, sizeof(webInputAction));
 }
 
-void webInputSendSMSRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webInputSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     webInputActionRead();
-    if (NULL != uStrCaseStr(webInputAction, "SMS"))
+    if (NULL != uStrCaseStr(webInputAction, WEB_INPUT_SEND_SMS))
     {
-        sprintf((char *)pOutputBuf, "%s", "CHECKED");
+        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
     }
     else
     {
@@ -209,12 +210,12 @@ void webInputSendSMSRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 
 void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    char pValue[INPUT_TRIGGER_VALUE_MAX];
-    sprintf(pValue, "%s %d", "DssKey", inputDssKeyIndex+1);
+    char pValue[WEB_INPUT_TRIGGER_VALUE_MAX];
+    sprintf(pValue, "%s%d", WEB_INPUT_DSSKEY, inputDssKeyIndex+1);
     webInputActionRead();
     if (NULL != uStrCaseStr(webInputAction, pValue))
     {
-        sprintf((char *)pOutputBuf, "%s", "SELECTED");
+        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
     }
     else
     {
@@ -222,10 +223,10 @@ void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     }
 }
 
-int32_t webInputSendSMSWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+int32_t webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
-    sbyte   pTempString[32];
-    int32_t  index = 1;
+    sbyte pTempString[20];
+    int32_t index = 1;
     char itemName[40];
     char pDss[20];
     memset(pTempString, 0, sizeof(pTempString));
@@ -237,9 +238,9 @@ int32_t webInputSendSMSWrite(environment * pEnv, void * pObject, void *pInputBuf
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, "ON"))
+    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
     {
-        snprintf(webInputSMS, sizeof(webInputSMS), "%s", "SMS");
+        snprintf(webInputSMS, sizeof(webInputSMS), "%s", WEB_INPUT_SEND_SMS);
     }
     else
     {
@@ -251,8 +252,8 @@ int32_t webInputSendSMSWrite(environment * pEnv, void * pObject, void *pInputBuf
 
 int32_t webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
-    sbyte   pTempString[32];
-    int32_t  index = 1;
+    sbyte pTempString[20];
+    int32_t index = 1;
     char itemName[40];
 
     memset(pTempString, 0, sizeof(pTempString));
@@ -270,25 +271,26 @@ int32_t webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf,
 int32_t webInputActionWrite( sbyte * itemName)
 {
     char pValue[WEB_INPUT_SMS_VALUE_MAX];
-    
-    char pDssKey[20];
     memset(pValue, 0, WEB_INPUT_SMS_VALUE_MAX);
-    
-    sprintf(pDssKey, "%s", "DssKey");
-    if (NULL != uStrCaseStr(webInputSMS, "SMS"))
+   
+    if (NULL != uStrCaseStr(webInputSMS, WEB_INPUT_SEND_SMS))
     {
-        if (NULL != uStrCaseStr(webInputDssKey, "Dss"))
+        if (NULL != uStrCaseStr(webInputDssKey, WEB_INPUT_DSSKEY))
         {
-            sprintf(pValue, "%s%s%s", webInputSMS, ";" ,webInputDssKey);
+            sprintf(pValue, "%s;%s", webInputSMS, webInputDssKey);
         }
         else
         {
             sprintf(pValue, "%s", webInputSMS);
         }
     }
-    else if (NULL != uStrCaseStr(webInputDssKey, "Dss"))
+    else if (NULL != uStrCaseStr(webInputDssKey, WEB_INPUT_DSSKEY))
     {
         sprintf(pValue, "%s", webInputDssKey);
+    }
+    else
+    {
+        sprintf(pValue, "%s", "NONE");
     }
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pValue);
     return OK;
@@ -312,8 +314,8 @@ void webRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, s
 
 int32_t webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    sbyte   pTempString[32];
-    int32_t  index = 1;
+    sbyte pTempString[20];
+    int32_t index = 1;
     char itemName[40];
 
     memset(pTempString, 0, sizeof(pTempString));
@@ -332,8 +334,8 @@ int32_t webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf,
 void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char itemName[60];
-    char temp[40];
+    char itemName[40];
+    char temp[20];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -346,12 +348,14 @@ void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
     fileName = uListGet(fileList, inputRingTypeIndex);
     if (pfmRingNameCaseCmp(fileName, temp))
     {
-        sprintf((char *)pOutputBuf,"%s", "SELECTED");
+        sprintf((char *)pOutputBuf,"%s", WEB_UNIT_SELECTED);
     }
     else
-        *((sbyte *)pOutputBuf) = '\0'; 
+    {
+        *((sbyte *)pOutputBuf) = '\0';
+    }
 }
-void webRingTypeProtocol(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webInputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char *fileName = NULL;
     ulist_t *fileList = NULL;
@@ -367,12 +371,35 @@ void webRingTypeProtocol(environment *pEnv, void *pOutputBuf, void *pObject, sby
     return;
 }
 
+void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[40];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+    
+    memset(temp, 0, sizeof(temp));
+    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_RING, temp);
+
+    fileName = uListGet(fileList, inputRingTypeIndex);
+    if (pfmRingNameCaseCmp(fileName, temp))
+    {
+        sprintf((char *)pOutputBuf,"%s", WEB_UNIT_SELECTED);
+    }
+    else
+    {
+        *((sbyte *)pOutputBuf) = '\0'; 
+    }
+}
+
 void webTypeTabIndexPlusRead()
 {
     inputRingTypeIndex++;
 }
 
-void webInputDssKeyPlusPlusRead()
+void webInputDssKeyPlusRead()
 {
     inputDssKeyIndex++;
 }

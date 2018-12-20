@@ -1,6 +1,9 @@
 lib_LIBRARIES = libvsot_web.a
 libvsot_web_a_SOURCES = src/webMain.c \
-                        src/webInput.c 
+                        src/webInput.c \
+                        src/webSecurity.c \
+                        src/webTamper.c \
+                        src/webOutput.c
 
 
 DEFS+=-D__LINUX_OS__

@@ -48,6 +48,8 @@ html {
 		<li><a class="hide" href="filter.htm" id="WebFilter" target="main" onclick="setTitle(8)"><span id="XSTR_LBL_SETTINGS_SECURITY">Security</span></a></li>
 		<br />
         <li id="deviceLog" style="display:none;" displaytoken="product"><a class="hide" href="websocket.htm" target="main" onclick="setTitle(9);"><span id="XSTR_WEB_DEVICELOG">Device Log</span></a></li>
+        <br />
+        <li id="SecuritySettings" style="display:none;" displaytoken="product"><a class="hide" href="alert.htm" target="main" onclick="setTitle(10);"><span id="XSTR_WEB_ALERT">Security Settings</span></a></li>
 	</ul>
 </div>
 <div id="unOperater"></div>
@@ -55,6 +57,20 @@ html {
 
 <script language="javascript" type="text/javascript">
 var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
+
+var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
+var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
+var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
+
+if (tamperAlarmSupport > 0 || inputAlarmNum >0 || outputAlarmNum > 0)
+{
+    document.getElementById("SecuritySettings").style.display = "";
+}
+else
+{
+    document.getElementById("SecuritySettings").style.display = "none";
+}
+
 getConfig();
 
 if (userLv == 5)
@@ -66,6 +82,7 @@ if (userLv == 5)
     document.getElementById("menuPhone").href = "media.htm";
 }else { 
     document.getElementById("WebFilter").style.display = "";
+	document.getElementById("SecuritySettings").style.display = "";
 }
 if (config["isShowContact"] != 1) document.getElementById("contacts").href = "cloudPBook.htm";
 if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
@@ -359,6 +376,10 @@ function setTitle(title) {
             }
 			break;
         case 9:
+			names = [];
+			names_href = [];
+			break;
+		case 10:
 			names = [];
 			names_href = [];
 			break;
