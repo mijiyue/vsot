@@ -44,5 +44,10 @@ AC_CONFIG_FILES([Makefile
                  web/Makefile
                  web/include/Makefile
                  test/Makefile
-                 test/demo/Makefile])
+                 test/demo/Makefile
+                 test/unit/Makefile
+                 test/unit/tests/Makefile
+                 test/unit/tests/example/Makefile
+                 test/unit/tests/security/Makefile
+                 test/unit/tests/security/lib/Makefile])
 AC_OUTPUT

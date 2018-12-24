@@ -281,6 +281,8 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
         snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s", 
                 prefix, desStr, userStr, macStr, ipStr);
     }
+
+    vSotInfo(imsecurityLogName, "message=[%s]\n", message);
     
     return amSendSms(line, number, message, 0);
     
@@ -312,20 +314,17 @@ STATIC status_t imSecurityContentClearProcess()
     
 }
 
-STATIC status_t imSecurityDtmfUpdateTimeOutInform(uint32_t timerId)
+STATIC status_t imSecurityDtmfUpdateTimeOutInform()
 {
     imSecurityMsg_t msg;
     
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_TIMER;
-    msg.u.timerExpire.timerId = timerId;
     msg.u.timerExpire.type = IM_SECURITY_TIMER_DTMF;
     
     imSecurityMsgSend(&msg);
 
     gSecutityContext.dtmfUpdateTimerId = 0;
-    
-    vSotDebug(imsecurityLogName, "timerId=[%d]\n", timerId);
 
     return OK;
 }
@@ -340,7 +339,7 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         gSecutityContext.dtmfClearTimerId = 0;
     }
 
-    if ("#" == dtmf)
+    if ('#' == dtmf)
     {
         /*收到#立即匹配，并清空dtmfBuf*/
         imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
@@ -360,7 +359,7 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         if (gSecutityContext.dtmfUpdateTimerId <= 0)
         {
             gSecutityContext.dtmfUpdateTimerId = uTimerAdd((void*)imSecurityDtmfUpdateTimeOutInform, 
-                (void*)gSecutityContext.dtmfUpdateTimerId, IM_SECURITY_DTMF_INPUT_TIMEOUT);
+                NULL, IM_SECURITY_DTMF_INPUT_TIMEOUT);
         }
         else
         {
@@ -642,7 +641,7 @@ STATIC int32_t imSecurityTamperStateChangedCb(char * eventName, void * handle, i
 
     imSecurityMsgSend(&msg);
 
-    vSotDebug(imsecurityLogName, "tamper status=[%d]", tamperInfo->tamperStatus);
+    vSotInfo(imsecurityLogName, "tamper status=[%d]", tamperInfo->tamperStatus);
 
     return 0;
 }
@@ -758,7 +757,7 @@ status_t securityModuleInit()
     
     if (TRUE == gsecurityInitialized)
     {
-        vSotDebug(imsecurityLogName, "security already init!\n");
+        vSotInfo(imsecurityLogName, "security already init!\n");
         return OK;
     }
 
@@ -785,7 +784,7 @@ status_t securityModuleInit()
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
 
     gsecurityInitialized = TRUE;
-    vSotDebug(imsecurityLogName, "security init finished.");
+    vSotInfo(imsecurityLogName, "security init finished.");
 
     return OK;
     

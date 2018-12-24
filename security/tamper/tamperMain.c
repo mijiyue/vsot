@@ -106,6 +106,8 @@ STATIC status_t imSecurityTamperResetProcess()
 
 status_t imSecurityTamperStateChangedProcess(imTamperStatus_e state)
 {
+    vSotInfo(tamperLogName, "state=[%d]\n", state);
+    
     if (state == gTamperInfo.tamperStatus)
     {
         vSotDebug(tamperLogName, "state=[%d] not changed\n", state);
