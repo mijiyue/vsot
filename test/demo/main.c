@@ -139,12 +139,11 @@ void user_sysinit(void)
     consoleTestSearchInit();
     #endif
 
-    #if 0 //ndef ANDROID
+    #if 1 //ndef ANDROID
     //在单独线程里起websocket-console服务端
-    taskSpawn("websocket-console", 120, 0, 10240, (FUNCPTR)wsServerInit, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    //taskSpawn("websocket-console", 120, 0, 10240, (FUNCPTR)wsServerInit, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     //本地shell，等待从console输入命令执行
-    //consoleInit();
     taskSpawn("console", 120, 0, 10240, (FUNCPTR)consoleInit, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     #endif
 

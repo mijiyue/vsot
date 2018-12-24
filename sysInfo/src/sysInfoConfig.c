@@ -14,6 +14,8 @@
 #include <string.h>
 #include <stdio.h>
 
+#define SYSINFO_DESCRIPTION_LEN  40
+
 typedef struct 
 {
     int32_t supportInputNuns;   /**< 支持输入口的个数*/
@@ -22,6 +24,7 @@ typedef struct
     int32_t supportCardReaderNums;  /**< 支持的读卡器的个数*/
     int32_t supportDoorNums;        /**< 支持的门锁的个数*/
     int32_t supportLedNums;         /**< 支持的LED 灯的个数*/
+    char description[SYSINFO_DESCRIPTION_LEN];
     
 }productConfig_t;
 
@@ -32,13 +35,14 @@ STATIC productConfig_t gSysInfoConfig;
 STATIC int32_t gSysInfoConfDateTotalNum = 1;
 STATIC configItem_t gPropConfigTable[] = 
 {
-             /*name                        address                                            type             length                level                error check      dscp          group id  */
-{CONFIG_VSOT_SYSINFO_INPUT_NUMS,     (addr_t)&gSysInfoConfig.supportInputNuns,        CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_OUTPUT_NUMS,    (addr_t)&gSysInfoConfig.supportOutputNums,       CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_TAMPER,         (addr_t)&gSysInfoConfig.supportTamper,           CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_CARDREADER,     (addr_t)&gSysInfoConfig.supportCardReaderNums,   CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_DOOR_NUMS,      (addr_t)&gSysInfoConfig.supportDoorNums,         CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_LED_NUMS,       (addr_t)&gSysInfoConfig.supportLedNums,          CONFIG_ITEM_DATA_INT32,     8,   CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+             /*name                        address                                            type                        length                       level                  error check      dscp          group id  */
+{CONFIG_VSOT_SYSINFO_INPUT_NUMS,     (addr_t)&gSysInfoConfig.supportInputNuns,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_OUTPUT_NUMS,    (addr_t)&gSysInfoConfig.supportOutputNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_TAMPER,         (addr_t)&gSysInfoConfig.supportTamper,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_CARDREADER,     (addr_t)&gSysInfoConfig.supportCardReaderNums,   CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DOOR_NUMS,      (addr_t)&gSysInfoConfig.supportDoorNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_LED_NUMS,       (addr_t)&gSysInfoConfig.supportLedNums,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))

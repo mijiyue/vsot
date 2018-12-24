@@ -41,6 +41,7 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libsip.a \
                $(PLATFORM_DIR_LIB)/lib/libsiphotspot.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_pm.a \
+               $(PLATFORM_DIR_LIB)/lib/libconsole.a \
                $(PLATFORM_DIR_LIB)/lib/libmmdummydev.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_mm.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_mm.a \
