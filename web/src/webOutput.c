@@ -14,33 +14,40 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define WEB_OUTPUT_TRIGGER_CODE_MAX 20
-
 STATIC char *imWebOutputLogName = "vsot.web.output";
-STATIC int32_t currentOutputIndex;
-STATIC int32_t outputRingTypeIndex;
+
+STATIC int32_t sgWebCurrentOutputIndex = 0;
+STATIC int32_t sgWebOutputRingTypeIndex = 0;
 
 void webOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
     
     num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
-    
-    sprintf((char *)pOutputBuf, "%d", num);
+    if (num < 0)
+    {
+        vSotError(imWebOutputLogName, "get output number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
 
-    vSotWarn(imWebOutputLogName, "num=[%d]\n", num);
+    vSotDebug(imWebOutputLogName, "num=[%d]\n", num);
     
 }
 
 void webOutputIndexInit()
 {
-    currentOutputIndex = 0;
+    sgWebCurrentOutputIndex = 0;
     return;
 }
 
 void webOutputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf((char *)pOutputBuf, "%d", (currentOutputIndex+1));
+    sprintf((char *)pOutputBuf, "%d", (sgWebCurrentOutputIndex+1));
     return;
 }
 
@@ -49,23 +56,24 @@ void webOutputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_ENABLE);
+    
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
     if (1 == num)
     {
-        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
     else
     {
         *((char *)pOutputBuf) = '\0';
     }
-    return;
 }
 
-int32_t webOutputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -82,7 +90,7 @@ int32_t webOutputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -90,6 +98,7 @@ int32_t webOutputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
     {
         snprintf(pValue, sizeof(pValue), "%s", "0");
     }
+    
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);
     return OK;
 }
@@ -99,16 +108,14 @@ void webOutputStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     char itemName[40];
     sbyte4 receivedOption;
     char pTempString[32];
-    sbyte *pMsg;
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
-    index = currentOutputIndex+1;
     
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_STATE);
+    
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
-   
-
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
         receivedOption = ATOI( pTempString );
@@ -116,18 +123,16 @@ void webOutputStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
 
         if (receivedOption == num)
         {
-            sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
         }
     }
     else
     {
         CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
     }
-
-    return;
 }
 
-int32_t webOutputStateWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+RLSTATUS webOutputStateWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -135,6 +140,7 @@ int32_t webOutputStateWrite(environment * pEnv, void * pObject, void *pInputBuf,
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
+    
     if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
     {
         index = atoi( pTempString );
@@ -150,16 +156,16 @@ void webOutputDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));  
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DURATION);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
-    sprintf((char *)pOutputBuf, "%d", num);
-    
+    sprintf((char *)pOutputBuf, "%d", num);   
 }
 
-int32_t webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -172,9 +178,8 @@ int32_t webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf
         index = atoi( pTempString );
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DURATION);
-    int32_t num = 0;
-    num = atoi((char *)pInputBuf);
-    if (num < 1 || num > 600)
+    
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -9001, NULL);
@@ -182,7 +187,6 @@ int32_t webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf
     }
     else
     {
-        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf);
         return OK;
     }
 }
@@ -190,48 +194,16 @@ int32_t webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf
 void webOutputByInputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];
-    sbyte4 receivedOption;
-    char pTempString[32];
-    char pValue[40];
     int32_t index=0;
+    
     memset(itemName, 0 ,sizeof(itemName));
-    memset(pValue, 0, sizeof(pValue));
-    index = currentOutputIndex+1;
+    index = sgWebCurrentOutputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_IN_ENABLE);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue, sizeof(pValue));
-   
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI( pTempString );
-        switch(receivedOption)
-        {
-            case 0 :
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_INPUT_INPUT1))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            case 1:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_INPUT_INPUT2))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            case 2:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_INPUT_ALL))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            default:    
-                *((sbyte *)pOutputBuf) = '\0';
-                break;
-        }
-    }
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);
 }
 
-int32_t webOutputByInputWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputByInputWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[20];
     int32_t index = 1;
@@ -239,16 +211,12 @@ int32_t webOutputByInputWrite(environment *pEnv, void *pDest, void *pInputBuf, s
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
+    
     if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
     {
         index = atoi( pTempString );
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_IN_ENABLE);
-    
-    if (0 == STRCMP((sbyte *)pInputBuf, "none"))
-    {
-        *(char *)pInputBuf = '\0';
-    }
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pInputBuf);
 
     return OK;
@@ -259,23 +227,23 @@ void webOutputDtmfEnableRead(environment *pEnv, void *pOutputBuf, void *pObject,
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));    
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_ENABLE);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
     if (1 == num)
     {
-        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
     else
     {
         *((char *)pOutputBuf) = '\0';
     }
-    return;
 }
 
-int32_t webOutputDtmfEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputDtmfEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -292,7 +260,7 @@ int32_t webOutputDtmfEnableWrite(environment *pEnv, void *pObject, void *pInputB
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -309,14 +277,14 @@ void webOutputDtmfCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemName, 0 ,sizeof(itemName));    
+    index = sgWebCurrentOutputIndex+1;
     
-    index = currentOutputIndex+1;
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_TRIGGER);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputDtmfCodeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputDtmfCodeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -339,14 +307,15 @@ void webOutputDtmfResetRead(environment *pEnv, void *pOutputBuf, void *pObject, 
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_RESET);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputDtmfResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputDtmfResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -369,16 +338,15 @@ void webDtmfResetByRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     char itemName[40];
     sbyte4 receivedOption;
     char pTempString[32];
-    sbyte *pMsg;
     int32_t index=0;
     int32_t num = 0;
+    
     memset(itemName, 0 ,sizeof(itemName));
-    index = currentOutputIndex+1;
+    index = sgWebCurrentOutputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_MODE);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
    
-
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
         receivedOption = ATOI( pTempString );
@@ -386,18 +354,16 @@ void webDtmfResetByRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
 
         if (receivedOption == num)
         {
-            sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
         }
     }
     else
     {
         CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
     }
-
-    return;
 }
 
-int32_t webDtmfResetByWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+RLSTATUS webDtmfResetByWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -405,6 +371,7 @@ int32_t webDtmfResetByWrite(environment * pEnv, void * pObject, void *pInputBuf,
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
+    
     if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
     {
         index = atoi( pTempString );
@@ -420,23 +387,23 @@ void webOutputUriEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, 
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));    
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_URI_ENABLE);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
     if (1 == num)
     {
-        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
     else
     {
         *((char *)pOutputBuf) = '\0';
     }
-    return;
 }
 
-int32_t webOutputUriEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputUriEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -453,7 +420,7 @@ int32_t webOutputUriEnableWrite(environment *pEnv, void *pObject, void *pInputBu
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_URI_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -470,14 +437,15 @@ void webOutputUriValueRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_URI_TRIGGER);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputUriValueWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputUriValueWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -500,14 +468,15 @@ void webOutputUriResetRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_URI_RESET);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputUriResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputUriResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -530,23 +499,23 @@ void webOutputSmsEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, 
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_SMS_ENABLE);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
     if (1 == num)
     {
-        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_CHECKED);
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
     else
     {
         *((char *)pOutputBuf) = '\0';
     }
-    return;
 }
 
-int32_t webOutputSmsEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputSmsEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -563,7 +532,7 @@ int32_t webOutputSmsEnableWrite(environment *pEnv, void *pObject, void *pInputBu
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_SMS_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, WEB_UNIT_ON))
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -580,14 +549,15 @@ void webOutputSmsCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_SMS_TRIGGER);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputSmsCodeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputSmsCodeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -610,14 +580,15 @@ void webOutputSmsResetRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char itemName[40];
     int32_t index=0;
     int32_t num = 0;
-    memset(itemName, 0 ,sizeof(itemName));
     
-    index = currentOutputIndex+1;
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentOutputIndex+1;
+    
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_SMS_RESET);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf, WEB_OUTPUT_TRIGGER_CODE_MAX);    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);    
 }
 
-int32_t webOutputSmsResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputSmsResetWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[32];
     int32_t index = 1;
@@ -638,87 +609,16 @@ int32_t webOutputSmsResetWrite(environment *pEnv,void *pObject,  void *pInputBuf
 void webOutputCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];
-    sbyte4 receivedOption;
-    char pTempString[32];
-    char pValue[40];
     int32_t index=0;
+    
     memset(itemName, 0 ,sizeof(itemName));
-    memset(pValue, 0, sizeof(pValue));
-    index = currentOutputIndex+1;
+    index = sgWebCurrentOutputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_CALL_STATE);
-    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue, sizeof(pValue));
-   
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI( pTempString );
-        switch(receivedOption)
-        {
-            case 0 :
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_TALK))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            case 1:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_TALK))
-                {
-                    if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_RING))
-                    {
-                        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                    }
-                }
-                break;
-            case 2:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_RING))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            case 3:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_DIALING))
-                {
-                    sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                }
-                break;
-            case 4:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_TALK))
-                {
-                    if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_DIALING))
-                    {
-                        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                    }
-                }
-                break;
-            case 5:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_DIALING))
-                {
-                    if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_RING))
-                    {
-                        sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                    }
-                }
-                break;
-            case 6:
-                if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_TALK))
-                {
-                    if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_DIALING))
-                    {
-                        if (NULL != uStrCaseStr(pValue, WEB_OUTPUT_CALLSTATE_DIALING))
-                        {
-                            sprintf((char *)pOutputBuf, "%s", WEB_UNIT_SELECTED);
-                        }
-                    }
-                }
-                break;
-            default:    
-                *((sbyte *)pOutputBuf) = '\0';
-                break;
-        }
-    }
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);
 }
 
-int32_t webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     sbyte pTempString[20];
     int32_t index = 1;
@@ -726,39 +626,52 @@ int32_t webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf,
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
+    
     if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
     {
         index = atoi( pTempString );
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_CALL_STATE);
-    
-    if (0 == STRCMP((sbyte *)pInputBuf, "none"))
-    {
-        *(char *)pInputBuf = '\0';
-    }
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pInputBuf);
 
     return OK;
 }
 
-
 void webOutputRingTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    outputRingTypeIndex = 0;
+    sgWebOutputRingTypeIndex = 0;
 }
 void webOutputRingNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     ulist_t *fileList = NULL;
+    int32_t num = 0;
 
     fileList = pfmRingListGet();
-
-    sprintf((char *)pOutputBuf, "%d", uListSize(fileList));
+    
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebOutputLogName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebOutputLogName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
 }
 
-int32_t webDtmfRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webDtmfRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_DTMF_RING, pInputBuf);
-
     return OK;
 }
 
@@ -771,23 +684,31 @@ void webDtmfRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
     fileList = pfmRingListGet();
     
     memset(temp, 0, sizeof(temp));
+    
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_DTMF_RING, temp);
+    
+    fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
 
-    fileName = uListGet(fileList, outputRingTypeIndex);
-    if (pfmRingNameCaseCmp(fileName, temp))
+    if (fileName)
     {
-        sprintf((char *)pOutputBuf,"%s", WEB_UNIT_SELECTED);
+        if (pfmRingNameCaseCmp(fileName, temp))
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
     }
     else
     {
-        *((sbyte *)pOutputBuf) = '\0'; 
+        vSotInfo(imWebOutputLogName, "%s:get ring name falied!\n", __FUNCTION__);
     }
 }
 
-int32_t webUriRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webUriRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_URI_RING, pInputBuf);
-
     return OK;
 }
 
@@ -801,22 +722,29 @@ void webUriRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, c
     
     memset(temp, 0, sizeof(temp));
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_URI_RING, temp);
+    
+    fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
 
-    fileName = uListGet(fileList, outputRingTypeIndex);
-    if (pfmRingNameCaseCmp(fileName, temp))
+    if (fileName)
     {
-        sprintf((char *)pOutputBuf,"%s", WEB_UNIT_SELECTED);
+        if (pfmRingNameCaseCmp(fileName, temp))
+        {
+            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
     }
     else
     {
-        *((sbyte *)pOutputBuf) = '\0';
+        vSotInfo(imWebOutputLogName, "%s:get ring name falied!\n", __FUNCTION__);
     }
 }
 
-int32_t webSmsRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webSmsRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_SMS_RING, pInputBuf);
-
     return OK;
 }
 
@@ -831,14 +759,23 @@ void webSmsRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, c
     memset(temp, 0, sizeof(temp));
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_SMS_RING, temp);
     
-    fileName = uListGet(fileList, outputRingTypeIndex);
-    if (pfmRingNameCaseCmp(fileName, temp))
+    fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
+
+    if (fileName)
     {
-        sprintf((char *)pOutputBuf,"%s", WEB_UNIT_SELECTED);
+        if (pfmRingNameCaseCmp(fileName, temp))
+        {
+            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0'; 
+        }
+
     }
     else
     {
-        *((sbyte *)pOutputBuf) = '\0'; 
+        vSotInfo(imWebOutputLogName, "%s:get ring name falied!\n", __FUNCTION__);
     }
 }
 
@@ -848,24 +785,26 @@ void webOutputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sb
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
+   
+    fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
     
-    fileName = uListGet(fileList, outputRingTypeIndex);
     if (fileName)
     {
         sprintf((char *)pOutputBuf, "%s", fileName);
     }
-
-    return;
+    else
+    {
+        vSotInfo(imWebOutputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
 }
 
 void webOutputRingIndexPlusRead()
 {
-    outputRingTypeIndex++;
+    sgWebOutputRingTypeIndex++;
 }
 
 void webOutputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    currentOutputIndex++;
-    return;
+    sgWebCurrentOutputIndex++;
 }
 

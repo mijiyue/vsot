@@ -67,6 +67,7 @@ status_t webModuleInit()
 
     DB_CreateEntry("VSOT_RingDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRingDurationRead, webRingDurationWrite, NULL, 0);
     DB_CreateEntry("VSOT_ServerAddr_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webServerAddrRead, webServerAddrWrite, NULL, 0);
+    DB_CreateEntry("VOST_Messaage_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webSecurityMassageRead, NULL, NULL, 0);
 
     DB_CreateEntry("VSOT_Output_Nums_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputNumsRead, NULL, NULL, 0);
     DB_CreateEntry("OutputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputIndexInit, NULL, NULL, 0);
@@ -103,10 +104,9 @@ status_t webModuleInit()
     DB_CreateEntry("URIRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webUriRingSelectRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_SMSRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webSmsRingSelectWrite, NULL, 0);
     DB_CreateEntry("SMSRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webSmsRingSelectRead, NULL, NULL, 0);
-    DB_CreateEntry("VSOT_OutputCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webOutputCallStateWrite, NULL, 0);
-    DB_CreateEntry("VSOT_CallStateSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOutputCallStateRead, NULL, NULL, 0);
-    DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webOutputByInputWrite, NULL, 0);
-    DB_CreateEntry("VSOT_OutputByInSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOutputByInputRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_OutputCallState_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputCallStateRead, webOutputCallStateWrite, NULL, 0);
+    
+    DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputByInputRead, webOutputByInputWrite, NULL, 0);
     
     vSotDebug(imWebLogName, "web module init finished!");
     

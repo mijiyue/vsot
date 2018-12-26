@@ -14,12 +14,12 @@ extern "C"
 
 void webTamperNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webTamperEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webTamperEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webTamperEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webTamperCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webTamperCodeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+RLSTATUS webTamperCodeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webTamperResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webTamperResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
-int32_t webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+RLSTATUS webTamperResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+RLSTATUS webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
 
 #ifdef __cplusplus

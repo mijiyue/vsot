@@ -12,9 +12,11 @@ extern "C"
 #endif
 
 void webRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+RLSTATUS webRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-int32_t webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 
 #ifdef __cplusplus
 }
