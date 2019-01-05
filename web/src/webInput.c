@@ -7,12 +7,28 @@
 #include "webInput.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
+#include "ulist.h"
+#include "pfmRing.h"
+#include "rc_database.h"
+#include "dsskeyCommon.h"
+#include "uString.h"
+#include "webUnit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#define WEB_INPUT_SMS_VALUE_MAX 20 
+
 STATIC char *imWebInputLogName = "vsot.web.input";
+
+STATIC int32_t sgWebCurrentInputIndex = 0;
+STATIC int32_t sgWebInputRingTypeIndex = 0;
+STATIC int32_t sgWebInputDssKeyIndex = 0;
+
+STATIC char webInputAction[WEB_INPUT_SMS_VALUE_MAX];
+STATIC char webInputSMS[WEB_INPUT_SMS_VALUE_MAX];
+STATIC char webInputDssKey[WEB_INPUT_SMS_VALUE_MAX];
 
 /**
  * @brief 获取输入口个数
@@ -22,8 +38,420 @@ void webInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
     int32_t num = 0;
     
     num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS);
+    if (num < 0)
+    {
+        vSotError(imWebInputLogName, "get input number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebInputLogName, "num=[%d]\n", num);
     
-    sprintf((char *)pOutputBuf, "%d", num);
 }
 
+void webInputIndexInit()
+{
+    sgWebCurrentInputIndex = 0;
+}
 
+void webInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (sgWebCurrentInputIndex+1));
+}
+
+void webInputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char pValue[20];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(pValue, 0 ,sizeof(pValue));
+    index = sgWebCurrentInputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    memset(pValue, 0, sizeof(pValue));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
+
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+    
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pValue);
+    return OK;
+}
+
+void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_MODE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+ 
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_MODE);
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, (char *)pInputBuf);
+    return OK;
+}
+
+void webInputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebInputDssKeyIndex = 0;
+    
+}
+
+void webDssKeyNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    num = dsskeySoftDsskeyGetNums();
+
+    sprintf((char *)pOutputBuf, "%d", num);
+    
+}
+
+void webInputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (sgWebInputDssKeyIndex+1));
+}
+
+void webInputActionRead()
+{
+    char itemName[40];
+    int32_t index=0;
+      
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, webInputAction, sizeof(webInputAction));
+}
+
+void webInputSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    webInputActionRead();
+    if (NULL != uStrCaseStr(webInputAction, KVD_InputSendSms))
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char pValue[40];
+
+    memset(pValue, 0, sizeof(pValue));
+    snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputDsskey, sgWebInputDssKeyIndex+1);
+    webInputActionRead();
+    if (NULL != uStrCaseStr(webInputAction, pValue))
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[20];
+    int32_t index = 1;
+    char itemName[40];
+    char pDss[20];
+    
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(webInputSMS, sizeof(webInputSMS), "%s", KVD_InputSendSms);
+    }
+    else
+    {
+        *(char *)webInputSMS = '\0';
+    }
+    
+    webInputActionWrite(itemName);
+    return OK;
+}
+
+RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[20];
+    int32_t index = 1;
+    char itemName[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+    snprintf(webInputDssKey, sizeof(webInputDssKey), "%s", (char *)pInputBuf);
+    webInputActionWrite(itemName);
+    return OK;
+}
+
+RLSTATUS webInputActionWrite( sbyte * itemName)
+{
+    char pValue[WEB_INPUT_SMS_VALUE_MAX];
+    memset(pValue, 0, WEB_INPUT_SMS_VALUE_MAX);
+   
+    if (NULL != uStrCaseStr(webInputSMS, KVD_InputSendSms))
+    {
+        if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey))
+        {
+            sprintf(pValue, "%s;%s", webInputSMS, webInputDssKey);
+        }
+        else
+        {
+            sprintf(pValue, "%s", webInputSMS);
+        }
+    }
+    else if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey))
+    {
+        sprintf(pValue, "%s", webInputDssKey);
+    }
+    else
+    {
+        sprintf(pValue, "%s", "NONE");
+    }
+    
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pValue);
+    return OK;
+}
+
+void webRingTypeTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebInputRingTypeIndex = 0;
+}
+
+void webRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+    
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebInputLogName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebInputLogName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[20];
+    int32_t index = 1;
+    char itemName[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_RING);
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pInputBuf);
+
+    return OK;
+}
+
+void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char itemName[40];
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+    
+    memset(temp, 0, sizeof(temp));
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, sgWebCurrentInputIndex+1, CONFIG_VSOT_INPUT_RING);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, temp);
+    
+    fileName = uListGet(fileList, sgWebInputRingTypeIndex);
+
+    if(fileName)
+    {
+        if (pfmRingNameCaseCmp(fileName, temp))
+        {
+            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebInputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }   
+}
+
+void webInputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+    
+    fileName = uListGet(fileList, sgWebInputRingTypeIndex);
+    
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebInputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }   
+}
+
+void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[40];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+    
+    memset(temp, 0, sizeof(temp));
+    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_RING, temp);
+    
+    fileName = uListGet(fileList, sgWebInputRingTypeIndex);
+
+    if (fileName)
+    {
+        if (pfmRingNameCaseCmp(fileName, temp))
+        {
+            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebInputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webTypeTabIndexPlusRead()
+{
+    sgWebInputRingTypeIndex++;
+}
+
+void webInputDssKeyPlusRead()
+{
+    sgWebInputDssKeyIndex++;
+}
+
+void webInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebCurrentInputIndex++;
+}

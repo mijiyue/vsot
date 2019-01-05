@@ -1,0 +1,93 @@
+#include "webTamper.h"
+#include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+#include "ulist.h"
+#include "webUnit.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+STATIC char *imWebTamperLogName = "vsot.web.tamper";
+
+void webTamperNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_TAMPER);
+    if (num < 0)
+    {
+        vSotError(imWebTamperLogName, "get Tamper number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebTamperLogName, "num=[%d]\n", num);
+    
+}
+
+void webTamperEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ENABLE);
+    
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+
+RLSTATUS webTamperEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int8_t pValue[8];
+    memset(pValue, 0, sizeof(pValue));
+    
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        sprintf(pValue, "%s", "1");
+    }
+    else
+    {
+        sprintf(pValue, "%s", "0");
+    }
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ENABLE, pValue);
+    return OK;
+}
+
+void webTamperCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST , CONFIG_VSOT_TAMPER_ALARM, (char *)pOutputBuf);
+}
+
+RLSTATUS webTamperCodeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ALARM, (char *)pInputBuf);
+    return OK;
+}
+
+void webTamperResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_RESET, (char *)pOutputBuf);
+}
+
+RLSTATUS webTamperResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_RESET, (char *)pInputBuf);
+    return OK;
+}
+
+RLSTATUS webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_RING, (char *)pInputBuf);
+    return OK;
+}
+
+

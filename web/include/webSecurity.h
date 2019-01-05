@@ -1,0 +1,25 @@
+
+#ifndef _VSOT_WEB_SECURITY_H_
+#define _VSOT_WEB_SECURITY_H_
+
+#include "coreBaseTypes.h"
+#include "rc_options.h"
+#include "rc_environ.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+void webRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

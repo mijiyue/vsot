@@ -45,6 +45,7 @@ var config = {
     "bw_ldap":"",
     "callLog":"",
     "deviceLog":"",
+    "SecuritySettings":"",
     "RingType":"",
     "application":"",
     "appBr":"",

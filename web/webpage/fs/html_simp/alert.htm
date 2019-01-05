@@ -1,0 +1,395 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+</head>
+<body onload="bodyOnload()">
+<div class="content">
+  <div class="navbar">
+    <form method="post" action="">
+      <div class="label_f" id="BasicBet" style="cursor:pointer;"><span id="XSTR_LBL_BIC_SET">Basic Settings</span></div>
+      <div class="OptDiv">
+      <table class="tb">
+        <tr>
+          <td><span id="XSTR_LBL_RINGTONE_DUR">Ringtone Duration</span>:</td>
+          <td><input type="text" class="shortinput" name="VSOT_RingDur_RW" value="$%VSOT_RingDur_RW#$" size="3" maxlength="3">(1~600)s</td>
+        </tr>
+        <tr>
+          <td><span id="XSTR_LBL_SVR_TAMPER_ADDR">Input & Tamper Server Address</span>:</td>
+          <td><input type="text" name="VSOT_ServerAddr_RW" value="$%VSOT_ServerAddr_RW#$" class="text" maxlength="31">
+          <img src="help.png" id="fv.secutityConf.basic.set.n.Serveraddress" class="help-img" alt="help" /></td>
+        </tr>
+        <tr>
+          <td colspan="4"><span id="XSTR_HLP_MESSAGE">Message</span>:<span style="color:gray">$%VOST_Messaage_R#$</span></td>
+        </tr>
+        <tr>
+          <td colspan="4"></td>
+        </tr>
+        <tr>
+          <td class="center" colspan="4">
+             <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" ></td>
+        </tr>
+      </table>
+      </div>
+    </form>
+    <form id="inputset" style="display:none" method="post" action="">
+        <div class="label" style="cursor:pointer" onclick="show(0)"><span id="XSTR_LBL_INPUT_SET">Input Settings</span> >></div>
+        <div class="OptDiv" id="InputSet" style="display:none">
+          <table class="tb">
+             <!$%InputIndexInit_R#$>
+             <!$%REPEAT(BEGIN,1,InputLen)#$>
+             <tr>
+               <td width="15%"><input type="checkbox" name="VSOT_InputEnable_RW($%InputNum_Index_R#$)" id="VSOT_InputEnable($%InputNum_Index_R#$)" value="ON" $%VSOT_InputEnable_RW#$ /><span id="XSTR_LBL_INPUT">Input</span>$%InputNum_Index_R#$:</td>
+             </tr>
+             <tr>
+               <td width="15%"><span id="XSTR_LBL_TRIGGER_MODE">Triggered By</span>:</td>
+               <td colspan="2"><select name="VSOT_InputMode_RW($%InputNum_Index_R#$)" id="VSOT_InputMode" size="1" >
+                 <option value="0" id="XSTR_LBL_LOW_LEVEL_TRG" $%VSOT_InputModeSelect_R(0)#$>Low Level Trigger(Close Trigger)</option>
+                 <option value="1" id="XSTR_LBL_HIGH_LEVEL_TRG" $%VSOT_InputModeSelect_R(1)#$>High Level Trigger(Disconnect Trigger)</option>
+               </select></td> 
+             </tr>
+             <tr>
+               <td width="15%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
+               <td width="15%"><input type="checkbox" name="VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" id="VSOT_InputSendSMS" value="ON" $%VSOT_InputSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
+               <td width="20%"><span id="XSTR_LBL_INPUT_DSSKEY">DssKey</span>:
+                 <select name="VSOT_InputDssKey_RW($%InputNum_Index_R#$)" id="VSOT_InputAction">
+                 <option>None</option>
+                 <!$%InputDssKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputDssKeyNum_R)#$>
+                 <option $%VSOT_InputDsskeySelect_R#$>DssKey$%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+               <td width="5%"></td>
+               <td width="15%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
+               <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW">
+                 <option>Default</option>
+                 <!$%InputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
+                 <option $%InputRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
+                 <!$%InputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+             </tr>
+             <!$%InputNum_IndexPlusPlus#$>
+             <!$%REPEAT(END)#$>
+             <tr>
+             <tr>
+                <td colspan="4"></td>
+            </tr>
+                <td class="center" colspan="6">
+                <!$%InputIndexInit_R#$>
+                <!$%REPEAT(BEGIN,1,InputLen)#$>
+                <input type="hidden" name="CheckBoxManager" value="VSOT_InputEnable_RW($%InputNum_Index_R#$),VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" />
+                <!$%InputNum_IndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" ></td>
+            </tr>
+         </table>
+      </div>
+    </form>
+    <form id="outputset" style="display:none" method="post" action="">
+        <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_OUTPUT_SET">Output Settings</span> >></div>
+        <div class="OptDiv" id="OutputSet" style="display:none">
+          <table class="tb">
+            <tr>
+               <td colspan="2"><span id="XSTR_LBL_DTMF_RING">Triggered By DTMF RingTone</span>:</td>
+               <td><select name="VSOT_DTMFRing_RW" id="VSOT_DTMFRing">
+                 <option>Default</option>
+                 <!$%outputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
+                 <option $%DTMFRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
+                 <!$%OutputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+            </tr>
+            <tr>
+               <td colspan="2"><span id="XSTR_LBL_URI_RING">Triggered By Active URI Ringtone</span>:</td>
+               <td><select name="VSOT_URIRing_RW" id="VSOT_URIRing">
+                 <option>Default</option>
+                 <!$%outputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
+                 <option $%URIRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
+                 <!$%OutputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+            </tr>
+            <tr>
+               <td colspan="2"><span id="XSTR_LBL_SMS_RING">Triggered By SMS Ringtone</span>:</td>
+               <td><select name="VSOT_SMSRing_RW" id="VSOT_SMSRing">
+                 <option>Default</option>
+                 <!$%outputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
+                 <option $%SMSRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
+                 <!$%OutputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+            </tr>
+            <!$%OutputIndexInit_R#$>
+            <!$%REPEAT(BEGIN,1,OutputLen)#$>
+            <tr>
+               <td id="Output"></td>
+            </tr>
+            <tr>
+               <td width="15%"><input type="checkbox" name="VSOT_OutputEnable_RW($%OutputNum_Index_R#$)" id="VSOT_OutputEnable" value="ON" $%VSOT_OutputEnable_RW#$ /><span id="XSTR_LBL_OUTPUT">Output</span>$%OutputNum_Index_R#$:</td>
+            </tr>
+            <tr>
+               <td width="15%"><span id="XSTR_LBL_OUTPUT_STATE">Standard Status</span>:</td>
+               <td width="25%"><select name="VSOT_OutputState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputState">
+                 <option value="0" id="XSTR_LBL_LOW_LEVEL" $%VSOT_Outputlevel_R(0)#$>Low Level(NO:open)</option>
+                 <option value="1" id="XSTR_LBL_HIGH_LEVEL" $%VSOT_Outputlevel_R(1)#$>High Level(NO:closed)</option>
+               </select></td>
+               <td width="20%"><span id="XSTR_LBL_OUTPUT_DUR">Output Duration</span>:</td>
+               <td width="20%"><input type="text" class="shortinput" name="VSOT_OutputDur_RW($%OutputNum_Index_R#$)" id="VSOT_OutputDur" value="$%VSOT_OutputDur_RW#$" size="3" maxlength="3">(1~600)s</td>
+               <td width="20%"></td>
+             </tr>
+             <tr>
+               <td width="20%"><span id="XSTR_LBL_OUTPUT_TRIGGER_MODE">Output Trigger Mode</span>:</td>
+               <td width="20%"><input type="checkbox" name="VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigByDTMF" value="ON" $%VSOT_OutputTrigByDTMF_RW#$><span id="XSTR_LBL_REMOTE_DTMF_TRG">Triggered By Remote DTMF</span></td>
+               <td><span id="XSTR_LBL_TRG_CODE">Triggered Code</span>:</td>
+               <td><input type="text" name="VSOT_OutputDTMFCode_RW($%OutputNum_Index_R#$)" id="VSOT_OutputDTMFCode" value="$%VSOT_OutputDTMFCode_RW#$" class="shortinput" maxlength="7"></td>
+             </tr>
+             <tr>
+               <td></td>
+               <td></td>
+               <td><span id="XSTR_LBL_TRG_RST_CODE">Reset Code</span>:</td>
+               <td><input type="text" name="VSOT_OutputDTMFReset_RW($%OutputNum_Index_R#$)" id="VSOT_OutputDTMFRST" value="$%VSOT_OutputDTMFReset_RW#$" class="shortinput" maxlength="7"></td>
+             </tr>
+             <tr>
+               <td></td>
+               <td></td>
+               <td><span id="XSTR_LBL_OUTPUT_LAST">Reset By</span>:</td>
+               <td><select name="VSOT_OutputDTMFControl_RW($%OutputNum_Index_R#$)" id="VSOT_OutputDTMFControl" size="1" >
+                    <option value="0" id="XSTR_LBL_BY_DUR" $%VSOT_OutputDTMFSelect_R(0)#$>By Duration</option>
+                    <option value="1" id="XSTR_LBL_BY_STATE" $%VSOT_OutputDTMFSelect_R(1)#$>By State</option>
+                </select></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><input type="checkbox" name="VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigByUri" value="ON" $%VSOT_OutputTrigByUri_RW#$><span id="XSTR_LBL_ACTIVE_URI_TRG">Triggered By Active URI</span></td>
+              <td><span id="XSTR_LBL_TRG_MSG">Triggered Message</span>:</td>
+              <td><input type="text" name="VSOT_OutputTrigByUriCode_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigByUriCode" value="$%VSOT_OutputTrigByUriCode_RW#$" class="text" maxlength="10"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td><span id="XSTR_LBL_RST_MSG">Reset Message</span>:</td>
+              <td><input type="text" name="VSOT_OutputTrigByUriReset_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigByUriReset" value="$%VSOT_OutputTrigByUriReset_RW#$" class="text" maxlength="10"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><input type="checkbox" name="VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigBySMS" value="ON" $%VSOT_OutputTrigBySMS_RW#$><span id="XSTR_LBL_REMOTE_SMS_TRG">Triggered By SMS</span></td>
+              <td><span id="XSTR_LBL_TRG_MSG">Triggered Message</span>:</td>
+              <td><input type="text" name="VSOT_OutputSMSCode_RW($%OutputNum_Index_R#$)" id="VSOT_OutputSMSCode" value="$%VSOT_OutputSMSCode_RW#$" class="text" maxlength="10"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td><span id="XSTR_LBL_RST_MSG">Reset Message</span>:</td>
+              <td></span><input type="text" name="VSOT_OutputSMSReset_RW($%OutputNum_Index_R#$)" id="VSOT_OutputSMSReset" value="$%VSOT_OutputSMSReset_RW#$" class="text" maxlength="10"></td>
+            </tr>
+            <tr id="TriggeredByInput$%OutputNum_Index_R#$">
+               <td></td>
+               <td><span id="XSTR_LBL_INPUT_TRG">Triggered By Input</span>:</td>
+               <td colspan="4">
+               <!$%InputIndexInit_R#$>
+               <!$%REPEAT(BEGIN,1,InputLen)#$>
+               <input type="checkbox" name="VSOT_OutputInput_RW($%OutputNum_Index_R#$)" id="VSOT_OutputByInput" value="input$%InputNum_Index_R#$" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputByInputValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_INPUT">input</span>$%InputNum_Index_R#$
+               <!$%InputNum_IndexPlusPlus#$>
+               <!$%REPEAT(END)#$>
+               </td>
+               <td><input type="hidden" name="VSOT_OutputByInput_RW($%OutputNum_Index_R#$)" id="VSOT_OutputByInputValue$%OutputNum_Index_R#$" value="$%VSOT_OutputByInput_RW#$"><td>
+               <td width="20%"></td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><span id="XSTR_LBL_CALL_STATE_TRG">Triggered By Call State</span>:</td>
+              <td colspan="4">
+                 <input type="checkbox" name="VSOT_OutputByCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallState" value="talking" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputCallStateValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_TALKING">Talking</span>
+                 <input type="checkbox" name="VSOT_OutputByCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallState" value="ringing" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputCallStateValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_RINGING">Ringing</span>
+                 <input type="checkbox" name="VSOT_OutputByCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallState" value="dialing" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputCallStateValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_DIALING">Dialing</span></td>
+              <td><input type="hidden" name="VSOT_OutputCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallStateValue$%OutputNum_Index_R#$" value="$%VSOT_OutputCallState_RW#$"><td>
+            </tr>
+            <!$%OutputNum_IndexPlusPlus#$>
+            <!$%REPEAT(END)#$>
+            <tr>
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td class="center" colspan="6">
+                <!$%OutputIndexInit_R#$>
+                <!$%REPEAT(BEGIN,1,OutputLen)#$>
+                <input type="hidden" name="CheckBoxManager" value="VSOT_OutputEnable_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$),VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)"/>
+                <!$%OutputNum_IndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
+            </tr>
+          </table>
+      </div>
+    </form>
+    <form id="tamperAlarm"  method="post" action="">
+        <div class="label" style="cursor:pointer;" onclick="show(2)" ><span id="XSTR_LBL_TA_SETTING">Tamper Alarm Settings</span> >></div>
+        <div class="OptDiv" id="TamperSet" style="display:none">      
+          <table class="tb">
+            <tr>
+                <td width="25%"><input type="checkbox" name="VSOT_TamperAlarm_RW" id="VSOT_TamperAlarm" value="ON" $%VSOT_TamperAlarm_RW#$ /><span id="XSTR_LBL_TA_ENABLE">Tamper Alarm</span></td>
+            </tr>
+            <tr>
+                <td width="25%"><span id="XSTR_LBL_ALARM_CMD">Alarm command</span></td> 
+                <td width="25%"><input type="text" name="VSOT_TamperCode_RW" id="VSOT_TamperAlarmValue" value="$%VSOT_TamperCode_RW#$" class="text" maxlength="15"></td>
+                <td width="25%">
+                <td width="25%">
+            </tr>
+            <tr>
+                <td width="25%"><span id="XSTR_LBL_ALARM_RESET_CMD">Reset command</span></td>
+                <td width="25%"><input type="text" name="VSOT_TamperReset_RW" id="VSOT_TamperResetValue" value="$%VSOT_TamperReset_RW#$" class="text" maxlength="15"></td>
+                <td width="25%"><input type="submit" lang="XSTR_LBL_GEN_RESET" class="btninput_l lit_btninput" name="TamResetSubmit" id="TamResetSubmit" value="Reset"/></td>
+            </tr>
+            <tr>
+               <td width="25%"><span id="XSTR_LBL_ALERM_RING">Alarm Ringtone</span></td>
+               <td width="25%"><select name="VSOT_AlermRing_RW" id="VSOT_AlermRing">
+                 <option>Default</option>
+                 <!$%InputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
+                 <option $%AlermRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
+                 <!$%InputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td> 
+               <td width="25%">
+               <td width="25%">
+            </tr>
+            <tr>
+                <td colspan="4"></td>
+            </tr>
+            <tr>
+                <td class="center" colspan="4">
+                <input type="hidden" name="CheckBoxManager" value="VSOT_TamperAlarm_RW"/>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
+            </tr>
+          </table>     
+        </div>
+     </form>
+     <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.alert">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
+var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
+var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
+
+function bodyOnload() 
+{
+    if (1 == tamperAlarmSupport)
+    {
+        document.getElementById("tamperAlarm").style.display = "";
+    }
+    else
+    {
+        document.getElementById("tamperAlarm").style.display = "none";
+    }
+    if (inputAlarmNum > 0)
+    {
+        document.getElementById("inputset").style.display = "";
+        for (var i=1; i<=outputAlarmNum; i++)
+        {
+            document.getElementById("TriggeredByInput"+i).style.display = "";
+        }
+    }
+    else
+    {
+        document.getElementById("inputset").style.display = "none";
+        for (var i=1; i<=outputAlarmNum; i++)
+        {
+            document.getElementById("TriggeredByInput"+i).style.display = "none";
+        }
+    }
+    if (outputAlarmNum > 0)
+    {
+        document.getElementById("outputset").style.display = "";       
+    }
+    else
+    {
+        document.getElementById("outputset").style.display = "none";
+    }
+}
+
+function show(lable)
+{
+    var show_div = new Array("InputSet", "OutputSet", "TamperSet");
+    var len = show_div.length;
+    for (var i=0; i<len; i++)
+    {
+        document.getElementById(show_div[i]).style.display = "none";
+        if (i == lable) 
+        {
+            document.getElementById( show_div[i] ).style.display = "";
+        }
+    }
+}
+
+function getTheCheckBoxValue(checkBoxName,id)
+{
+    var checkBox = document.getElementsByName(checkBoxName);
+    var checkBoxValue = "";
+    for (var i = 0; i < checkBox.length; i++)
+    {
+        if(checkBox[i].checked)
+        {
+            checkBoxValue = checkBoxValue + checkBox[i].value+";";
+        }
+    }
+    checkBoxValue = checkBoxValue.substring(0,checkBoxValue.length-1);
+    document.getElementById(id).value = checkBoxValue;
+}
+function setTheCheckBoxChecked()
+{
+    for (var p=1; p<=outputAlarmNum; p++)
+    {
+        var checkBox = new Array;
+        var checkboxValueArray = new Array;
+        checkBox[0] = document.getElementsByName("VSOT_OutputInput_RW("+p+")");
+        checkBox[1] = document.getElementsByName("VSOT_OutputByCallState_RW("+p+")");
+        checkboxValueArray[0] = document.getElementById("VSOT_OutputByInputValue"+p).value.split(";");
+        checkboxValueArray[1] = document.getElementById("VSOT_OutputCallStateValue"+p).value.split(";");
+        for (var i=0;i<checkBox[0].length;i++)
+        {
+            for (var j= 0; j< checkboxValueArray[0].length; j++)
+            {
+                if (checkBox[0][i].value == checkboxValueArray[0][j])
+                {
+                    checkBox[0][i].checked = true;
+                }
+            }
+        }
+        for (var i=0;i<checkBox[1].length;i++)
+        {
+            for (var j= 0; j< checkboxValueArray[1].length; j++)
+            {
+                if (checkBox[1][i].value == checkboxValueArray[1][j])
+                {
+                    checkBox[1][i].checked = true;
+                }
+            }
+        }
+    }
+}
+setTheCheckBoxChecked();
+getHelpTxt();
+translate();
+</script>
+</html>
