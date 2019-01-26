@@ -3,7 +3,8 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webInput.c \
                         src/webSecurity.c \
                         src/webTamper.c \
-                        src/webOutput.c
+                        src/webOutput.c \
+                        src/webActionUrl.c
 
 
 DEFS+=-D__LINUX_OS__
@@ -17,6 +18,7 @@ DEFS+=-D__POSIX_OS__
 
 AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
               -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/web/include
 
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \

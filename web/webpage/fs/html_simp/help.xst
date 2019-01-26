@@ -1223,3 +1223,24 @@ Specifications:side dsskey icon is 25*25 32bit png file; normal dsskey icon is 4
 
 規格:側鍵支持25*25 32bit png格式的檔案；快速鍵支持42*42 32bit png格式的檔案			
 fv.sysConf.system.upgrade.IconsList	描述: 当前自定义图标列表	Description:Currently applied icon list.	描述：當前自定義圖標清單			
+fv.secutityConf.basic.set.n.Serveraddress	描述：服务器地址支持IP:PORT或SIP号码。            警报触发时向服务器发送消息	Description:Server address support IP:PORT or SIP Number.                   Send message to the server when the alarm is triggered	描述：服務器地址支持IP:港口或SIP號碼。                                警報觸發時向服務器發送消息			
+fv.sysConf.cti.vimCti.Input1Url	描述:  输入口触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when input trigger.
+Valid Value:URL within 128 characters.	描述:輸入口觸發時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.Output1Url	描述:  输出口触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output trigger.
+Valid Value:URL within 128 characters.	描述:輸出口觸發時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.Output1RstUrl	描述:  输出口复位时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output reset.
+Valid Value:URL within 128 characters.	描述:輸出口復位時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.TamperUrl	描述:  防拆触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when tamper trigger.
+Valid Value:URL within 128 characters.	描述:防拆觸發時上報的URL
+
+合法值:字串類型，最長128bit			

@@ -1654,3 +1654,61 @@ XSTR_BLF_USING_LED	BLF Using LED	BLF 通话状态	BLF通話狀態
 XSTR_BLF_FAILED_LED	BLF Failed LED	BLF 订阅失败	BLF訂閱失敗																			
 XSTR_BLF_PARKED_LED	BLF Parked LED	BLF 抢接状态	BLF搶接狀態																			
 XSTR_LINE_IDLE_LED	Line Idle LED	线路空闲状态	線路空閒狀態																			
+XSTR_WEB_ALERT	Security Settings	安防设置	安防設置																			
+XSTR_LBL_BIC_SET	Basic Settings	基本设置	基本設置																			
+XSTR_LBL_RING_DUR	Ring Duration	铃声持续时间	鈴聲持續時間																			
+XSTR_LBL_SVR_TAMPER_ADDR	Input & Tamper Server Address	输入口&防拆报警服务器地址	輸入口 & 防拆報警服務器地址																			
+XSTR_HLP_MESSAGE	Message	信息	信息																			
+XSTR_LBL_GEN_APPLY	Aapply	提交	提交																			
+XSTR_LBL_INPUT_SET	Input Settings	输入口设置	輸入口設置																			
+XSTR_LBL_INPUT	Input	输入口	輸入口																			
+XSTR_LBL_INPUT_DETECT	Enable Input 	启用输入口	啟用輸入口																			
+XSTR_LBL_TRIGGER_MODE	Triggered By	触发模式	觸發模式																			
+XSTR_LBL_LOW_LEVEL_TRG	Low Level Trigger(Close Trigger)	低电平触发（闭合触发）	低電平觸發（閉合觸發）																			
+XSTR_LBL_HIGH_LEVEL_TRG	High Level Trigger(Disconnect Trigger)	高电平触发（断开触发）	高電平觸發（斷開觸發）																			
+XSTR_LBL_INPUT_ACTION	Triggered Action	触发行为	觸發行為																			
+XSTR_LBL_INPUT_SENDSMS	Send SMS	发送短消息	發送短消息																			
+XSTR_LBL_INPUT_DSSKEY	Dss Key	快捷键	快捷鍵																			
+XSTR_LBL_INPUT_RING	Triggered Ringtone	触发零声	觸發鈴聲																			
+XSTR_LBL_OUTPUT_SET	Output Settings	输出口设置	輸出口設置																			
+XSTR_LBL_DTMF_RING	Triggered By DTMF RingTone	DTMF触发铃声	DTMF觸發鈴聲																			
+XSTR_LBL_URI_RING	Triggered By URI Ringtone	URI触发铃声	URI觸發鈴聲																			
+XSTR_LBL_SMS_RING	Triggered By SMS Ringtone	SMS触发铃声	SMS觸發鈴聲																			
+XSTR_LBL_OUTPUT	Output	输出口	輸出口																			
+XSTR_LBL_OUTPUT_DETECT	Enable Output	启用输出口	啟用輸出口																			
+XSTR_LBL_OUTPUT_STATE	Standard Status	标准状态	標準狀態																			
+XSTR_LBL_LOW_LEVEL	Low Level(NO:open)	低电平（NO:常开）	低電平（NO:常開）																			
+XSTR_LBL_HIGH_LEVEL	High Level(NO:closed)	高电平（NC:常闭）	高電平（NC:常閉）																			
+XSTR_LBL_OUTPUT_DUR	Output Duration	输出持续时间	輸出持續時間																			
+XSTR_LBL_REMOTE_DTMF_TRG	Trigger By DTMF	DTMF触发	DTMF觸發																			
+XSTR_LBL_TRG_CODE	DTMF Trigger Code	触发码	觸發碼																			
+XSTR_LBL_TRG_RST_CODE	DTMF Reset Code	复位码	復位碼																			
+XSTR_LBL_OUTPUT_LAST	Reset By	复位方式	復位方式																			
+XSTR_LBL_BY_DUR	By Duration	按持续时间	按持續時間																			
+XSTR_LBL_BY_STATE	By State	按通话状态	按通話狀態																			
+XSTR_LBL_ACTIVE_URI_TRG	Trigger By Active URI	URI触发	URI觸發																			
+XSTR_LBL_TRG_VALUE	Triggered Value	触发码	觸發碼																			
+XSTR_LBL_RST_VALUE	Reset Value	复位码	復位碼																			
+XSTR_LBL_REMOTE_SMS_TRG	Trigger By SMS	短消息触发	短消息觸發																			
+XSTR_LBL_TRG_MSG	Trigger Message	触发消息	觸發消息																			
+XSTR_LBL_RST_MSG	Reset Message	复位消息	復位消息																			
+XSTR_LBL_CALL_STATE_TRG	Trigger By Call State	通话状态触发	通話狀態觸發																			
+XSTR_LBL_TALKING	Talking	通话	通話																			
+XSTR_LBL_TALK_AND_RING	Talking and Ringing	通话与振铃	通話與振鈴																			
+XSTR_LBL_RINGING	Ringing	振铃	振鈴																			
+XSTR_LBL_DIALING	dialing	呼叫	呼叫																			
+XSTR_LBL_DIALING_TALKING	dialing and Talking	呼叫与通话	呼叫與通話																			
+XSTR_LBL_DIALING_RINGING	dialing and Ringing	呼叫与通话	呼叫與通話																			
+XSTR_LBL_DIALING_TALKING_RINGING	dialing, Ringing and Talking	呼叫，振铃与通话	呼叫，振鈴與通話																			
+XSTR_LBL_TA_SETTING	Tamper Alarm Settings	防拆检测设置	防拆檢測設置																			
+XSTR_LBL_TA_ENABLE	Enable Tamper Alarm	防拆检测	防拆檢測																			
+XSTR_LBL_ALARM_CMD	Alerm command	告警指令	告警指令																			
+XSTR_LBL_ALARM_RESET_CMD	Reset command	告警指令	複位指令																			
+XSTR_LBL_RESETARING_STATUE	Reset Alerm	报警复位	報警復位																			
+XSTR_LBL_GEN_RESET	Reset	复位	復位																			
+XSTR_LBL_ALERM_RING	Alerm Ringtone	报警铃声	報警鈴聲																			
+XSTR_LBL_INPUT_TRG	Trigger By Input	输入口触发	輸入口觸發																			
+XSTR_LBL_INPUT	Input	输入口	輸入口																			
+XSTR_LBL_OUTPUT	Output	输出口	輸出口																			
+XSTR_LBL_RESET_OUTPUT	Reset Output	输出口复位	輸出口復位																			
+XSTR_LBL_TAMPER	Tamper	防拆	防拆																			

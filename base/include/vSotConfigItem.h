@@ -114,6 +114,7 @@ extern "C" {
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
 #define CONFIG_VSOT_IMCTI_ALIAS           "vimCti"
+#define CONFIG_VSOT_URL_TEXT              "Url"
 #define CONFIG_VSOT_INPUT1_URL            "Input1 Url         :"
 #define CONFIG_VSOT_INPUT2_URL            "Input2 Url         :"
 #define CONFIG_VSOT_OUTPUT1_URL           "Output1 Url        :"
