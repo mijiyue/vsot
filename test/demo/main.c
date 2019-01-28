@@ -45,7 +45,7 @@
 
 extern char *optarg;  
 
-extern void consoleInit();
+//extern void consoleInit();
 extern int consoleTestSearchInit();
 
 static void sysUninit();
@@ -112,8 +112,12 @@ void user_sysinit(void)
 
     /* 初始化并启动rapidcontrol */
     mountFlashFile("1.mmiset", 0);
+
+    webModuleInitRegister(webModuleInit);
+
     mmiModuleInit(2, 0);
-    webModuleInit();
+    //webModuleInit();
+
     #ifndef ANDROID
     ipCameraLocalMmaInit();
     ipCameraRemoteMmaInit();
@@ -139,7 +143,7 @@ void user_sysinit(void)
     consoleTestSearchInit();
     #endif
 
-    #if 1 //ndef ANDROID
+    #if 0 //ndef ANDROID
     //在单独线程里起websocket-console服务端
     //taskSpawn("websocket-console", 120, 0, 10240, (FUNCPTR)wsServerInit, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
