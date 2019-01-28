@@ -17,6 +17,7 @@ extern "C" {
 #endif
 
 #define ATE_REASON_LEN_MAX  64
+#define ATE_MAC_MAX_LEN  24
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -198,6 +199,10 @@ typedef enum
 typedef union
 {
     /* 根据需要添加特定参数类型定义 struct类型 */
+    struct
+    {
+        char peerBTMac[ATE_MAC_MAX_LEN];    /* 辅助测试蓝牙mac地址 */
+    }bluetooth;
 }ateTestParam_u;
 
 /*
@@ -217,6 +222,7 @@ status_t ateUninit();
 
 typedef status_t (*ateVoidParamCb)();
 typedef status_t (*ateIntParamCb)(int32_t);
+typedef status_t (*ateGeneralParamCb)(ateTestParam_u *);
 
 /********** ate ui inform ************/
 typedef status_t (*ateUiInfoCb)(ateUiInfo_e type);
@@ -367,7 +373,7 @@ void ateTouchScreenStartCbRegister(touchScreenTestStartCb cb);
 void ateTouchScreenStopCbRegister(touchScreenTestStopCb cb);
 void ateTouchScreenTestPointGetCbRegister(touchScreenTestPointGetCb cb);
 
-void ateBlueToothTestStartCbRegister(ateVoidParamCb cb);
+void ateBlueToothTestStartCbRegister(ateGeneralParamCb cb);
 void ateBlueToothTestStopCbRegister(ateVoidParamCb cb);
 /**
  * @brief 产品注册回调给ate，ate后续的请求通过此回调通知产品执行特定指令

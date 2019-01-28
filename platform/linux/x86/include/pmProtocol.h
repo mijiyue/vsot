@@ -38,6 +38,7 @@ typedef enum
     IAX2_PROTOCOL = 4,
     MCAST_PROTOCOL = 6,
     RTSP_PROTOCOL = 7,
+    BT_PROTOCOL = 8,
 }pmProtocolType_e;
 
 /*注册状态宏定义*/
@@ -479,6 +480,12 @@ char *pmGetProtocolName(pmProtocolType_e protocol);
  */
 int32_t pmConfigGetSipLineNums();
 
+/**
+ * @brief 检查线路是否可以编辑配置，例如线路注册失败时按dsskey可以编辑线路的配置
+ * @param line 外线值
+ * @return TRUE/FALSE
+ */
+bool_t pmGetLineEditable(int32_t line);
 
 #ifdef __cplusplus
 }

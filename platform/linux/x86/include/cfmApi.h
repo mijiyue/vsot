@@ -114,6 +114,15 @@ extern "C" {
 */
 #define CFM_BROADCAST_EVENT_VIDEO_DEV_CHANGED "CFM_BROADCAST_EVENT_VIDEO_DEV_CHANGED"
 
+/*自动重拨的枚举值*/
+typedef enum
+{
+    AUTOREDIAL_NONE,    //没有重播
+    AUTOREDIAL_PERMIT,  //允许重播
+    AUTOREDIAL_ONGOING, //处于重播状态
+}cfmAutoRedial_e;
+
+
 /*
 * @brief 呼叫方向枚举值
 */
@@ -677,6 +686,8 @@ typedef struct
     
 }cfmDeviceInfo_t;
 
+
+
 /**
 * @brief cfm call数据结构
 * 核心数据结构，call的所有相关信息都在该数据结构中保存。
@@ -704,7 +715,7 @@ typedef struct
     char displayName[PHONE_NAME_MAX_LENGTH];     /*协议上送过来的name，from或者pai中带的*/
     char callLogNumber[PHONE_NAME_MAX_LENGTH];  /*保存calllog时用到的号码, 将首次呼叫的号码存到此处，防止被转移后号码变了*/
     char callLogName[PHONE_NAME_MAX_LENGTH];    /*保存calllog时用到的名字，也就是callLogNumber对应的名字*/
-    char *peerUri;
+    char *peerUri;      /* Obsoleted */
     
     cfmCallTime_t callTime;    /*call相关的时间，和定时器*/
 
@@ -727,12 +738,12 @@ typedef struct
 
     char *thirdPartyNumber;     /* 前转、转移时保存转移到的第三方号码 */
         
-    char *diversionNumber;      /*接收到前转来电，该号码保存了是谁将这个通话前转给我们的*/
+    char *diversionNumber;      /* 接收到前转来电，该号码保存了是谁将这个通话前转给我们的*/
     char *diversionName;        /* 前转/转移来电的displayname信息 */
     int32_t diversionInhibite;  /* 此参数不为0，表示不要对此通话进行自动前转，即便开启了always fwd */
 
-    ulist_t *confIdList;                    /*改路通话所属的conf，可以属于多个conf*/
-    ulist_t *streamIdList;                     /*视频通话的相关属性;codecs, resolution, bitRate, tx, rx等*/
+    ulist_t *confIdList;        /* 改路通话所属的conf，可以属于多个conf*/
+    ulist_t *streamIdList;      /* 视频通话的相关属性;codecs, resolution, bitRate, tx, rx等*/
     ulist_t *streamInfoList;
 
     cfmServerConfRole_e serverConfRole;     /* SERVER_CONF_NONE/SERVER_CONF_MEMBER/SERVER_CONF_HOST */
@@ -770,6 +781,8 @@ typedef struct
     void *negotiateMI;   /* media协商结果 */
     bool_t isNewCall;    /* 当前通话的建立是否是一个新的, hold/resume/videostart/videostop都不是 */
     bool_t isRingSplash;    /* 特殊来电，可以振铃时需要播放铃音 */
+
+    cfmAutoRedial_e autoRedial; 
 }cfmCallInfo_t;
 
 /**
@@ -1454,13 +1467,6 @@ int32_t getActiveCalls();
 */
 int32_t getCallChanFromCallIndex(int32_t callIndex);
 
-/*
-* @brief 根据通话的远端uri找到对应的通话
-* @param peerUri 通话的远端uri
-* @return 对应chan值
-*/
-int32_t getCallChanFromPeerUri(char *peerUri);
-
 
 /*
 * @brief 通过chan值，获取到callinfo信息
@@ -1802,6 +1808,10 @@ int32_t cfmCallInfoGetCanXferredCallNums(int32_t chan);
  * @return TRUE/FALSE
  */
 bool_t cfmCallInfoGetPrivateHold(int32_t chan);
+
+status_t cfmAutoRedialOk(int32_t chan);
+void cfmAutoRedialCancel();
+status_t cfmAutoRedialMakeCall();
 
 #ifdef __cplusplus
 }

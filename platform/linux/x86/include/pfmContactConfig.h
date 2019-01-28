@@ -63,6 +63,7 @@ typedef struct{
 #define LDAP_NET_PHONEBOOK_SEARCH_NAME9 LDAP_NET_PHONEBOOK_NAME9"Search"
 #define LDAP_NET_PHONEBOOK_SEARCH_NAMEx LDAP_NET_PHONEBOOK_NAMEx"Search"
 
+#define BLUETOOTH_NET_PHONEBOOK_NAME "blueToothPBook.vcf"
 
 typedef enum {
     LDAP_AUTH_NONE,         /* anonymouse */

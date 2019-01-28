@@ -14,6 +14,8 @@ extern "C"
 {
 #endif
 
+typedef status_t (*webModuleInitCb)();
+
 /**
  * @brief 向网页发送文件内容
  */
@@ -36,6 +38,9 @@ int32_t getMmiEventSysReboot();
  * @return OK成功/ERROR失败
  */
 int rccAcceptWebRequest(int sock);
+
+status_t webModuleInitRegister(webModuleInitCb);
+
 
 #ifdef __cplusplus
 }

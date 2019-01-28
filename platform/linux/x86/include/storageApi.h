@@ -103,6 +103,7 @@ extern "C" {
 #define SDEV_TAB_NET_NAME        "/tab/net"
 #define SDEV_TAB_NET_XML_NAME    "/tab/net/xml"
 #define SDEV_TAB_NET_LDAP_NAME   "/tab/net/ldap"
+#define SDEV_TAB_NET_BLUETOOTH_NAME    "/tab/net/bluetooth"
 
 #define SDEV_TAB_BW_DIRECTORY_NAME "/tab/bw/directory"
 #define SDEV_TAB_BW_CALLLOG_NAME   "/tab/bw/calllogs"

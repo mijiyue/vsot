@@ -170,7 +170,6 @@ typedef enum
     KEY_DSS_PAGE_1 = 145, /* dss 页编辑键*/
     KEY_DSS_PAGE_2 = 146, /* dss 页编辑键*/
     KEY_DSS_PAGE_3 = 147, /* dss 页编辑键*/
-    KEY_DOOR_SWITCH,
 
     KEY_LINE1 = 150,
     KEY_LINE2 = 151,

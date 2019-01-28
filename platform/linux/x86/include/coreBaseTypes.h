@@ -159,7 +159,10 @@ typedef int status_t;
 /**
  * @brief 定义 char 别名为bool_t，用于返回值为真(TRUE)假(FALSE)的函数定义。
  */
+#ifndef _BOOL_T_
+#define _BOOL_T_
 typedef int32_t bool_t;
+#endif
 #ifndef TRUE
 #define TRUE  1
 #endif

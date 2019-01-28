@@ -71,6 +71,18 @@ typedef struct
     
 } cttXmlMember_t;
 
+/**
+ *存储单个vcf联系人信息
+ */
+typedef struct{
+	char name[PHONEBOOK_ITEM_MIN_LEN];	/*readable for user*/
+	char number[PHONEBOOK_ITEM_MIN_LEN];  /* 显示为办公默认号码 */
+	char mobile[PHONEBOOK_ITEM_MIN_LEN];   /* 手机 */
+	char other[PHONEBOOK_ITEM_MIN_LEN];		/* 其它 */
+	char ring[PHONEBOOK_ITEM_MIN_LEN];
+	char groups[URL_LEN_MAX];	  /* 属于某个组,用; 来隔离 最多属于10	个组; */
+}cttVcfInfo_t;
+
 typedef void (*cttSendDataRequestCb)(int32_t sock, char *data);
 
 /**
@@ -95,7 +107,7 @@ typedef int (*cttXmlReadPtr)(int fd, char *buf, int len);
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
  *return OK/ERROR
  */
-typedef int (*cttVcfAddFullInfoPtr)(char* name, char* number, char* mobile, char* other, char* ringType, char* group, int32_t isAutoPro);
+typedef int (*cttVcfAddFullInfoPtr)(int32_t isAutoPro, cttVcfInfo_t *contact, void *handle);
 
 /**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
@@ -157,9 +169,10 @@ status_t cttXmlPhoneBookSearch(const char *url, const char *user, const char *pa
  *@param fd 文件描述符
  *@param isAutoPro 是否是autoProvision 升级的
  *@param addInfo 回调函数，每解析出一个联系人调用此函数
+ *@param appHandle 应用自己的数据在addInfo时可能需要
  *@return OK/ERROR
  */
-status_t cttVcfParseFromFd(int fd, int32_t isAutoPro, cttVcfAddFullInfoPtr addInfo);
+status_t cttVcfParseFromFd(int32_t fd, int32_t isAutoPro, cttVcfAddFullInfoPtr addInfo, void *appHandle);
 
 /**
  * @brief 解析内存中Vcf格式电话本内容

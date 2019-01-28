@@ -671,22 +671,5 @@ status_t dmModuleInit();
  */
 status_t dmModuleUnInit();
 
-
-/*cti active Uri 的修改*/
-
-/**
- * @brief activeUri回调函数定义
- * @param queryString activeUri需要解析的字符串
- */
-typedef status_t (*ctiActiveUriProcessCb)(char *queryString);
-
-/**
- * @brief active Uri提供事件解析的注册接口，供产品自己解析activeUri事件
- * 例如:http://话机ip/cgi-bin/ConfigManApp.com?egs&output1=xxxx
- * @param cb 回调函数
- * @return OK/ERROR
- */
-status_t ctiActiveUriProcessFuncRegister(ctiActiveUriProcessCb cb);
-
 #endif
 
