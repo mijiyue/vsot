@@ -1,0 +1,166 @@
+/**
+ * @file nmDevUtils.h
+ *
+ * @brief Network Manager(NM)?????????????
+ *
+ * @author Chrissie 2015-7-27
+ */
+#ifndef _NM_DEV_UTILS_H_
+#define _NM_DEV_UTILS_H_
+#include "networkDevice.h"
+
+#include "ulist.h"
+#include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define NM_DEV_EVENT_DHCP_RENEW "NM_DEV_EVENT_DHCP_RENEW"
+
+typedef enum
+{
+    /*未启动DHCP，或者从DHCP切换到其它模式*/
+    DHCP_STATUS_DISCONNECT,
+
+    /* initial state: (re)start DHCP negotiation */
+    DHCP_STATUS_CONNECTING,
+
+    /* select/renew was sent, DHCPACK reply received */
+    DHCP_STATUS_BOUND,
+
+    /* release, possibly manually requested (SIGUSR2) */
+    DHCP_STATUS_RELEASED,
+}nmDevUtilsDhcpStatus_e;
+
+typedef enum
+{
+    PPPOE_RESULT_NONE,
+    PPPOE_RESULT_CONNECTED_OK,
+    PPPOE_RESULT_ACCESS_DENIED,
+    //PPPOE_RESULT_TIMEOUT,
+    PPPOE_RESULT_AUTH_FAILED,
+    PPPOE_RESULT_MODEM_HANGUP,
+    //PPPOE_RESULT_AUTH_SUCCEEDED,
+}nmDevUtilsPppoeResult_e;
+
+typedef enum
+{
+    PPPOE_STATUS_DISCONNECT,
+    PPPOE_STATUS_CONNECTING,
+    PPPOE_STATUS_AUTH_SUCCEEDED,
+    PPPOE_STATUS_CONNECTED,
+    PPPOE_STATUS_TERMINATED,
+}nmDevUtilsPppoeStatus_e;
+
+typedef struct nmDevUtilDot1xInfo_t
+{
+    char *ctrlFileWithPath;
+    char *configFileWithPath;
+    bool_t eapMd5Supported;
+    char *eapMd5ConfigFileWithPath;
+    bool_t eapTlsSupported;
+    char *eapTlsConfigFileWithPath;
+    bool_t peapMschapv2Suppoted;
+    char *peapMschapv2ConfigFileWithPath;
+    char *eapTlsPemPath;
+}nmDevUtilDot1xInfo_t;
+
+typedef struct nmDevDhcpV6Result_t{
+    char *iface;
+    int32_t prefixLength;
+    char *ipv6addr;
+    ulist_t *dnsServer;
+    char    *domain;
+    ulist_t *ntpServer;
+}nmDevDhcpV6Result_t;
+
+int nmLinuxDevUtilsGetDefaultGateway(char *gatewayip, int32_t size, char *ifName);
+int nmDevVpnGetInterfaceGateway(char *ifName, char *gatewayip, int32_t size);
+int nmLinuxDevUtilsGetInterfaceGateway(char *ifName, char *gatewayip, int32_t size);
+int nmLinuxDevUtilsGetDefaultIpv6Gateway(char *gatewayip, int32_t size, char *ifName);
+
+status_t nmLinuxDevUtilsGetMacAddress(char *macStr);
+
+status_t nmDevUtilsSetDnsServersForInterface(char *iface, ulist_t *servers, ulist_t *domains);
+
+status_t nmDevUtilsStartIpConflictCheckTask(char *fifo, nmIpConflictInformCb cb);
+
+
+void nmDevUtilsGetPppUsingInterface(char *ifName);
+nmDevUtilsPppoeStatus_e nmDevUtilsGetPppStatus();
+nmDevUtilsPppoeResult_e nmDevUtilsGetPppResult();
+void nmDevUtilsSetPppResult(nmDevUtilsPppoeResult_e result);
+status_t nmDevUtilsStartPppCheckTask(char *fifo);
+
+const char *nmDevUtilsGetPrimerDns(char *ifaceName);
+const char *nmDevUtilsGetSecondaryDns(char *ifaceName);
+const char *nmDevUtilsGetSecondaryDns();
+const char *nmDevUtilsPppGetPrimerDns();
+const char *nmDevUtilsPppGetSecondaryDns();
+
+void nmDevUtilsDhcpVlanOptSet(uint16_t opt);
+const char * nmDevUtilsGetDomains(char *ifaceName);
+const char *nmDevUtilsGetDhcpCustomOpt(char *ifaceName, char *opt);
+const char *nmDevUtilsGetDhcpOpt43(char *ifaceName, char *opt, int32_t len);
+const char *nmDevUtilsGetDhcp100Option(char *ifaceName, char *opt, int32_t len);
+const char *nmDevUtilsGetDhcp101Option(char *ifaceName, char *opt, int32_t len);
+const char *nmDevUtilsGetDhcp120Option(char *ifaceName, char *opt, int32_t len);
+const uint16_t nmDevUtilsGetDhcp132Option(char *ifaceName, uint16_t *opt);
+const char *nmDevUtilsGetDhcpNtpSrv(char *ifaceName, char *ntpSrv);
+const char *nmDevUtilsGetDhcpNtpSrvSecond(char *ifaceName, char *ntpSrv);
+const char *nmDevUtilsGetDhcpTftp(char *ifaceName, char *tftp);
+void nmDevDhcp6ResultGet();
+void nmDevDhcp6OptionGet();
+void nmDevDeclareDhcpv6WorkDir(char *path);
+nmDevDhcpV6Result_t * nmDevDhcpV6ResultGet(char *iface);
+void nmDevUtilsSetDhcpv6Status(nmDevUtilsDhcpStatus_e status);
+
+void nmDevUtilsGetDhcpUsingInterface(char *ifName);
+nmDevUtilsDhcpStatus_e nmDevUtilsGetDhcpStatus(char *ifaceName);
+status_t nmDevUtilsStartDhcpCheckTask(char *ifaceName, char *fifo);
+status_t nmDevUtilsStartWifiDhcpCheckTask(char *ifaceName, char *fifo);
+
+void nmDevVpnUtilsCmdsGet();
+
+
+void nmDevVpnUtilsCmdsExecute(ulist_t *cmds, ulist_t *deamons);
+
+
+void nmDevVpnUtilsClearState();
+
+status_t nmDevVpnUtilsGetState();
+
+
+status_t nmDevVpnUtilsParametersGet(nmVpnResults_t *result);
+
+
+#define XSUP_MAX_USERNAME_LENGTH 256
+#define XSUP_MAX_PASSWORD_LENGTH 256
+
+
+#define DEFAULT_USERNAME "admin"
+#define DEFAULT_PASSWORD "admin"
+
+
+
+status_t nmDevUtilsDot1xInit(const nmDevUtilDot1xInfo_t *info);
+status_t nmDevUtilsDot1xUnInit();
+void nmDevUtilsDot1xStart(const nmDot1xProfile_t *profile);
+void nmDevUtilsDot1xStop();
+
+status_t nmDevLldpUtilsInit(char *ifaceName);
+status_t nmDevLldpUtilsPacketSend(char *dataBuf, int32_t dataLen);
+status_t nmDevLldpUtilsPacketRecvCbRegister(nmLldpRxCb cb);
+void nmDevLldpUtilsPacketRecvTaskHandle();
+status_t nmDevUtilsGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+
+bool_t nmDevCdpUtilsInit(char *iface);
+status_t nmDevCdpUtilsPackageSend(char *buffer, int32_t len);
+int32_t nmDevCdpUtilsPackageRecv(char *buffer, int32_t len);
+#ifdef __cplusplus
+}
+#endif
+
+#endif

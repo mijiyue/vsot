@@ -81,15 +81,42 @@ status_t mtHttpGetListInit();
  */
 status_t mtHttpGetListUninit();
 
+typedef struct
+{
+    int32_t sock;       /* http收发数据的socket */
+    char *data;         /* http post数据内容 */
+    char *urlPath;      /* http url除去协议前缀和ip+port一直到参数为止中间的数据 */
+}mtHttpPostParam_t;
 
 typedef status_t (*HttpPostFunc)(char *fileName, char *buf, int len);
+typedef status_t (*HttpPostSockFunc)(mtHttpPostParam_t *postWithSock);
+
 /**
- *@brief 添加http协议Post请求的处理函数
+ *@brief 添加http协议Post请求的处理函数，该注册只处理pushxml应用，对应的url路径为/xmlService
  *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
  *@param cgiProcessFunc POST处理函数
  *@return OK/ERROR
  */
 status_t mtAddHttpPostFunc(char *clientIp, HttpPostFunc func);
+ /**
+  *@brief 添加http协议Post请求的处理函数
+  *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
+  *@param cgiProcessFunc 带有socket的POST处理函数
+  *@param postUrlPath 处理post请求的特定url path，只有符合url path的post才交给cgiProcessFunc处理
+  *@return OK/ERROR
+  */
+status_t mtAddHttpPostSockFunc(char *clientIp, FUNCPTR cgiProcessFunc, const char *postUrlPrefix);
+
+
+/**
+ *@brief 删除http协议Post请求的处理函数
+ *@param func 已经添加的POST处理函数
+ *@return OK/ERROR
+ */
+status_t mtDelHttpPostFunc(FUNCPTR func);
+status_t mtDelHttpPostSockFunc(FUNCPTR func);
+
+
 /**
  *@brief 添加http协议Post请求的处理函数
  *@param cgiProcessFunc POST处理函数
@@ -112,8 +139,24 @@ typedef void (*mtHttpResponeSendMsgBodyFunc_Ptr)(int socket, char *data, int dat
 typedef void (*mtHttpResponeNoResourceMessageFunc_Ptr)(int socket);
 typedef status_t (*mtHttpGetProessHook_Ptr)(sockIpAddr_t *clientIp, int sock, char *cgiName, char *query, int *keepConnection);
 typedef int (*mtHttpPostProcessHook_Ptr)(sockIpAddr_t *clientIp, char *fileName, char *data, int dataLen);
+typedef int (*mtHttpPostProcessSockHook_Ptr)(sockIpAddr_t *clientIp, mtHttpPostParam_t *post);
 typedef void (*mtHttpCloseSocketHook_Ptr)(int sock);
 typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
+
+/**
+  *@brief mtHttp模块依赖于web的回调，需要在mtHttp初始化完成后，web初始化时注册所需回调
+  *@param res200Func 回复200 OK的函数
+  *@param resMsgHdrFunc 回复http头的函数
+  *@param resMsgBodyFunc 回复httpBody的函数
+  *@param resNoMsgFunc 出现错误时回复信息的函数
+  *@return 无
+  */
+void mtHttpWebCbRegister(mtHttpRespone200Func_Ptr res200Func, \
+                                  mtHttpResponeSendMsgHeaderFunc_Ptr resMsgHdrFunc, \
+                                  mtHttpResponeSendMsgBodyFunc_Ptr resMsgBodyFunc, \
+                                  mtHttpResponeNoResourceMessageFunc_Ptr resNoMsgFunc, \
+                                  mtHttpCloseSocketHook_Ptr closeSockFun);
+
 
 /**
  *@brief web模块向platform注册的时候，需要调用此函数，用来获取http的get请求的处理函数
@@ -139,18 +182,9 @@ typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
  *          ...
  *      }
  *@param mtHttpGetProessHook 二级函数指针，回填get请求的处理函数
- *@param res200Func 回复200 OK的函数
- *@param resMsgHdrFunc 回复http头的函数
- *@param resMsgBodyFunc 回复httpBody的函数
- *@param resNoMsgFunc 出现错误时回复信息的函数
  *@return OK/ERROR
  */
-status_t mtHttpGetProcessRegister(mtHttpGetProessHook_Ptr *mtHttpGetProessHook, \
-                                  mtHttpRespone200Func_Ptr res200Func, \
-                                  mtHttpResponeSendMsgHeaderFunc_Ptr resMsgHdrFunc, \
-                                  mtHttpResponeSendMsgBodyFunc_Ptr resMsgBodyFunc, \
-                                  mtHttpResponeNoResourceMessageFunc_Ptr resNoMsgFunc, \
-                                  mtHttpCloseSocketHook_Ptr closeSockFunc);
+status_t mtHttpGetProcessRegister(mtHttpGetProessHook_Ptr *mtHttpGetProessHook);
 
 /**
  *@brief web模块向platform注册的时候，需要调用此函数，用来获取http的post请求的处理函数
@@ -178,6 +212,12 @@ status_t mtHttpGetProcessRegister(mtHttpGetProessHook_Ptr *mtHttpGetProessHook, 
  *@return OK/ERROR
  */
 status_t mtHttpPostProcessRegister(mtHttpPostProcessHook_Ptr *mtHttpPostProcessHook);
+/**
+  *@brief web模块向platform注册且需要socket参数的时候，需要调用此函数，用来获取http的post请求的处理函数
+  *@param mtHttpPostProcessSockHook 二级函数指针，回填post请求的处理函数
+  *@return OK/ERROR
+  */
+status_t mtHttpPostProcessRegisterWithSock(mtHttpPostProcessSockHook_Ptr *mtHttpPostProcessSockHook);
 
 
 /**

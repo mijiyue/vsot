@@ -361,6 +361,14 @@ typedef struct
     QOS_SCORE_e score;
 }vqmQosReportEvent_t;
 
+/* 解析rtcp返回的block*/
+typedef struct
+{
+    rtcpXrPt_t *block6;
+    rtcpXrPt_t *block7;
+    uint32_t ssrc;
+}vqmRtcpBlkInfo_t;
+
 #define VQM_PT_LEN(pt) (sizeof(uint32_t)*((pt)->blkLen+1))
 
 /*
@@ -395,13 +403,20 @@ void vqmQosReportCbInstall(vqmQosReportCb_t cb);
 int32_t vqmRtcpParse(uint8_t *buff, size_t size, rtcpPkgSet_t *rtcpPkg);
 
 /**
+*   @brief  解析RTCP; 支持完整rtcp包 及block6+block7+ssrc格式数据
+*   @param buff RTCP数据包 
+*   @param size buff长度
+*   @return OK-解析成功; ERROR-解析失败
+*/
+int32_t vqmGetBlockByRtcpBuf(uint8_t *buff, size_t size, vqmRtcpBlkInfo_t *vqmRtcpBlkInfo, rtcpPkgSet_t *rtcpPkg);
+
+/**
 *   @brief VQM接收DSP模块产生的本地RTCP报告或远端发来的RTCP报告
 *   @param streamId 
-*   @param rtcpPkg 解析好的各个RTCP package
 *   @param src RTCP_LOCAL-本端产生的RTCP; RTCP_REMOTE-远端产生的RTCP
 *   @return N/A
 */
-//void vqmRtcpRecv(int32_t streamId, rtcpPkgSet_t *rtcpPkg, rtcpSrc_e src);
+void vqmRtcpRecv(int32_t streamId, rtcpXrPt_t *block6, rtcpXrPt_t *block7, uint32_t ssrc, rtcpSrc_e src);
 
 /**
 *   @brief 主动获取语音质量信息

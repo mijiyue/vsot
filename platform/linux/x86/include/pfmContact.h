@@ -115,6 +115,7 @@ typedef struct{
 #define CONTACT_CHAR_URL "url"
 #define CONTACT_CHAR_MAIL "mail"
 #define CONTACT_INT_ISAUTOPRO "isAutoPro"
+#define CONTACT_CHAR_GROUPS "GROUPS"
 
 /**
  *@brief 

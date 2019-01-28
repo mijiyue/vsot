@@ -54,6 +54,7 @@ typedef enum
      CONFIG_ITEM_DATA_LIST,
      CONFIG_ITEM_DATA_FUNC,
      CONFIG_ITEM_DATA_PASSWD,
+     CONFIG_ITEM_DATA_STRING,
      CONFIG_ITEM_DATA_INVALID = -1
 }configItemDataType_e;
 
@@ -366,6 +367,9 @@ typedef struct
      * @brief 各模块提供的用于默认初始化的回调函数
      */
     void (*initByDefault)(void);
+    bool_t isDyncList;
+    addr_t (*dataTableCopyCb)(int32_t index);
+    void (*dataTableDestoryCb)(addr_t dataTable);
 }moduleConfigRegistry_t;
 
 

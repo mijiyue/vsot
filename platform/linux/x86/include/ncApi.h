@@ -91,6 +91,14 @@ status_t ncGetValue(char *dotName, char *buf, int32_t size);
 */
 status_t ncSetValue(char *dotName, char *value);
 
+/**
+* @brief 删除点分法表示的列表节点的值
+* @param dotName 点分法表示的nc节点
+* @return OK/ERROR
+*/
+status_t ncDelInstance(char *dotName);
+
+
 #ifdef __cplusplus
 }
 #endif

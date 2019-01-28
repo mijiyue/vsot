@@ -35,7 +35,7 @@ status_t ncSetElementName(ncElement_t *ncElement, char *name);
 char *ncGetElementValue(ncElement_t *ncElement);
 status_t ncSetElementValue(ncElement_t *ncElement, char *value);
 
-ncElement_t *ncElementAddByName(ncElement_t *parent, char *dotName);
+ncElement_t *ncElementAddByName(ncElement_t *parent, const char *dotName);
 status_t ncElementAddChild(ncElement_t *parent, ncElement_t *child);
 
 ncElement_t *ncSearchElement(ncElement_t *ncElement, char *dotName);
@@ -47,7 +47,7 @@ int32_t ncGetElementDotDescription(ncElement_t *ncElement, char *path, int32_t s
 void ncElementValueTakeEffect(ncElement_t *element);
 int32_t ncGetElementDeepth(ncElement_t *element);
 void ncGetElementDotName(ncElement_t *element, char **buf, int32_t *size);
-void ncGetElementNameFromDotName(char *dotName, char *buf, int32_t size);
+void ncGetElementNameFromDotName(const char *dotName, char *buf, int32_t size);
 
 #ifdef __cplusplus
 }

@@ -2,8 +2,8 @@
 SUBDIRS=tests
 bin_PROGRAMS=vsot_unit_test
 if EMBED
-EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/embed
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/embed
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
 else
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/x86
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/x86

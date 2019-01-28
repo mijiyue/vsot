@@ -8,7 +8,7 @@ extern "C" {
 /**
  *@brief push xmlµÄ³õÊ¼»¯
  */
-void pushXmlInIt();
+void pushXmlConfigInit();
 
 
 #ifdef  __cplusplus

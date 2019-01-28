@@ -40,6 +40,7 @@ extern "C" {
 #define NM_EVENT_MAC_CHECK_RESULT     "NM_EVENT_MAC_CHECK_RESULT"
 #define NM_EVENT_DHCP_OPTION          "NM_EVENT_DHCP_OPTION"
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
+#define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
 
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_WAN_MODE_DESC_LEN_MAX 40
@@ -324,6 +325,12 @@ status_t nmWifiConnectStatus();
 configErrNo_e subnetMaskErrorCheckCB(const char * subnetmask);
 configErrNo_e ipv6PrefixErrorCheckCB(const char * subnetmask);
 bool_t gatewayErrorCheckCB(uint32_t ip, uint32_t mask, uint32_t gateway);//传入的参数皆为网络字节序
+
+/**
+ * @brief 网络风暴的上报接口
+ * @param netStormLv 网络风暴级别
+ */
+void nmEthernetStormLevelReport(int32_t netStormLv);
 
 
 #ifdef __cplusplus

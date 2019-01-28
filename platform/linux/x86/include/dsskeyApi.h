@@ -98,6 +98,7 @@ typedef enum
     DSS_APP_BLF_CALLPARK,   /*broadsoft blfList 订阅的号码有park的通话*/
     DSS_APP_BLF_LIST_CLEAR, /*BLF List清除状态，不需要点灯提示*/
     DSS_APP_BLF_LIST_FINISH,    /* BLF List一次Notify中的所有内容解析完毕事件 */
+    DSS_APP_BLF_RESET,      /* blf订阅的服务器重启了，需要重新订阅一次 */
     DSS_APP_BLF_MAX,
     
 }dsskeyBlfStatus_e;

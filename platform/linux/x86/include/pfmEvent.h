@@ -102,6 +102,8 @@ typedef enum
     PFM_SSL_CONFIG_CHANGED,   /* SSL关于认证配置项发生了改变(是否认证服务器以及是否检查commonname) */
     PFM_CALL_FORWARDED,       /* 通话被前转给了第三方 */
     PFM_USB_STATUS,           /* USB状态 */
+    PFM_NET_STORM,            /* 网络风暴 */
+    PFM_AUTOREDIAL_REQUEST,   /* 有重播设置，通过ui确定要不要重播 */
 }pfmEventType_e;
 
 
@@ -165,6 +167,7 @@ typedef enum pfmNetMode_e{
     PFM_NET_MODE_IPV4 = 0,
     PFM_NET_MODE_IPV6,
 }pfmNetMode_e;
+
 
 /**
  * @brief 线路注册相关
@@ -277,6 +280,13 @@ typedef struct
     int32_t checkCommonName;/* SSL身份认证时是否检查commonName */
 }pfmSSLConfig_t;
 
+typedef struct
+{
+    int32_t times;      /* 重播总次数 */
+    int32_t interval;   /* 倒计时时间，单位:秒 */
+    char dialedNumber[PFM_NUMBER_LEN_MAX];  /* 电话号码 */
+    int32_t currenttimes;   /* 当前次数 */
+}pfmAutoRedial_t;
 
 /**
  * @brief pfm上报给UI的event事件结构体
@@ -304,6 +314,7 @@ typedef struct
         pfmPhoneLockState_t phoneLock;
         pfmClickToTalk_t clickToTalk;
         pfmConfChange_t autoHeadset;
+        pfmAutoRedial_t autoRedialInfo;
         pfmEventMacCheckResult_e macCheckResult;
         int32_t lockDown;
         char macSet[8];   /*保存新获取的mac地址*/
@@ -312,6 +323,7 @@ typedef struct
         pfmSSLConfig_t sslConfig;
         char forwardTo[PFM_NUMBER_LEN_MAX];     /* 通话前转的目的方号码 */
         pfmEventUsbStatus_e usbStatus;
+        int32_t netStormLv;
     }u;
     
 }pfmEventChanged_t;

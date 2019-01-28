@@ -1,8 +1,8 @@
 bin_PROGRAMS = VSOT
 VSOT_SOURCES = main.c
 if EMBED
-EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/embed
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/embed
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
 else
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/x86
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/x86
@@ -41,7 +41,6 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libsip.a \
                $(PLATFORM_DIR_LIB)/lib/libsiphotspot.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_pm.a \
-               $(PLATFORM_DIR_LIB)/lib/libconsole.a \
                $(PLATFORM_DIR_LIB)/lib/libmmdummydev.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_mm.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_mm.a \
@@ -80,12 +79,6 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_log.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_utils.a \
-               $(EXTERNAL_DIR_LIB)/lib/libldapsearch.a \
-               $(EXTERNAL_DIR_LIB)/lib/libldap.a \
-               $(EXTERNAL_DIR_LIB)/lib/liblber.a \
-               $(EXTERNAL_DIR_LIB)/lib/liblutil.a \
-               $(EXTERNAL_DIR_LIB)/lib/libsasl2.a \
-               $(EXTERNAL_DIR_LIB)/lib/libwebsockets.a \
                $(EXTERNAL_DIR_LIB)/lib/libcurl.a \
                $(EXTERNAL_DIR_LIB)/lib/libssl.a \
                $(EXTERNAL_DIR_LIB)/lib/libcrypto.a \

@@ -26,6 +26,7 @@ extern "C"
 #define NC_VALUE_LEN_MAX        256
 #define NC_ATTR_KEY_LEN_MAX     32
 #define NC_ATTR_VALUE_LEN_MAX   96
+#define NC_ELEMENT_LEN_MAX  (NC_ELEMENT_NAME_LEN_MAX+NC_VALUE_LEN_MAX)
 
 #define NC_ATTR_RETURN_NAME     "return"
 #define NC_ATTR_EXEC_NAME       "exec"
@@ -93,7 +94,7 @@ typedef struct
 typedef status_t (*ncSetFuncPtr)(char *dotName, char *value);
 typedef status_t (*ncGetFuncPtr)(char *dotName, char *buf, int32_t size);
 typedef status_t (*ncMapFuncPtr)(char *inputDotName, char *mapDotName, char *realDotName, int32_t size);
-
+typedef status_t (*ncDelFuncPtr)(char *dotName);
 
 typedef struct ncElement_t ncElement_t;
 
@@ -109,6 +110,7 @@ struct ncElement_t
     
     ncSetFuncPtr setFunc;       /*element值设置函数*/
     ncGetFuncPtr getFunc;       /*element值读函数*/
+    ncDelFuncPtr delFunc;       /*element的删除函数*/
 };
 
 
@@ -214,14 +216,14 @@ ncElement_t *ncGetElementByName(ncHandle_t *ncHandle, char *dotName);
  * @param dotName 点分法表示的名称
  * @return 新添加的节点指针
  */
-ncElement_t *ncAddElementByName(ncHandle_t *ncHandle, char *dotName);
+ncElement_t *ncAddElementByName(ncHandle_t *ncHandle, const char *dotName);
 
 /**
  * @brief 根据点分路径查找对应的NC
  * @param name 要查找的nc的名字
  * @return 找到的NC
  */
-ncHandle_t *ncFindHandleByName(char *name);
+ncHandle_t *ncFindHandleByName(const char *name);
 
 
 /**

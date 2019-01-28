@@ -18,7 +18,6 @@ extern "C" {
 #define WEB_HCI_CAPTURE     "/cgi-bin/WebHciCapture"
 #define WEB_SCREEN_SHOT     "/cgi-bin/scnShot"
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
-
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
 
 typedef enum {
@@ -28,6 +27,7 @@ typedef enum {
     APP_PACKET_HCICAPTURE,
     APP_SCREEN_RECORD,
     APP_ACCESS_LIST,
+    APP_NET_PING,
 }appType_e;
 
 typedef enum {
@@ -78,6 +78,12 @@ typedef void (*stopWebCapturePacketCb)();
 typedef status_t (*accessListFilterStartCb)(appAccessListDirType_e dir, accessListConfigData_t *data, int32_t listNum);
 typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
 typedef int32_t (*stateWebCapturePacketCb)();
+
+typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
+typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+typedef void (*stopNetPingCb)();
+typedef int32_t (*stateNetPingCb)();
+
 typedef struct {
     startWebCapturePacketCb startCb;
     stopWebCapturePacketCb stopCb;
@@ -90,9 +96,19 @@ typedef struct {
     accessListFilterstopCb   accessListFilterStopCb;
 }appAccessListParam_t;
 
+typedef struct {
+    startNetPingCb startCb;
+    stopNetPingCb stopCb;
+    stateNetPingCb stateGetCb;
+}appNetPingParam_t;
+
 status_t appWatchDogStart();
 status_t appWatchDogStop();
 int32_t appWebCaptureStateGet(appType_e type);
+
+status_t appNetPingStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+status_t appNetPingStop();
+int32_t appNetPingStateGet();
 
 status_t appRegisterAccessList(appAccessListParam_t *param);
 status_t appRegisterWatchDog(appWatchDogParam_t *param);
@@ -100,6 +116,7 @@ status_t appRegisterScreenShot(appScreenShotParam_t *param);
 status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
 status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
+status_t appRegisterNetPing(appNetPingParam_t *param);
 
 bool_t appIsRegistered(appType_e app);
 

@@ -43,6 +43,16 @@ typedef struct
 }pfmSearchResult_t;
 
 /**
+ * @brief Union查询返回数据结构，用pfmFreeUnionSearchResult释放
+ */
+typedef struct
+{
+    char **table;   /*按行列排列的数据*/
+    int32_t row;    /*数据库中的行数目*/
+    int32_t column; /*数据库中的列数目*/
+}pfmUnionSearchResult_t;
+
+/**
  * @brief dial查询表类型
  */
 typedef enum
@@ -54,7 +64,6 @@ typedef enum
     PFM_SEARCH_TABLE_CALLLOG_OUT,
     PFM_SEARCH_TABLE_CALLLOG_MISS,
     PFM_SEARCH_TABLE_CALLLOG_FORWARD,
-    PFM_SEARCH_TABLE_UNION,    /* calllog>contact>xml */
     PFM_SEARCH_TABLE_MAX,
 }searchTableType_e;
 
@@ -150,6 +159,23 @@ typedef struct
  * 和调用查询接口传递的数据库操作符一致即可
  */
 void pfmFreeSearchResult(pfmSearchResult_t *searchResult, sDB *pb);
+
+/**
+ *@brief 释放UnionSearch申请到的内存
+ *@param searchResult 要释放内存的地址
+ */
+void pfmFreeUnionSearchResult(pfmUnionSearchResult_t *searchResult);
+
+/**
+ * @brief 联合查询数据库接口，支持分段查询及正则表达式
+ * @param limit 返回结果的条数
+ * @param offset 查询结果偏移量
+ * @param value 查询条件,支持正则表达式查询。可以是号码，可以为null(浏览查询，不匹配正则表达式)
+ * @param sortByColumn 当排序类型有效时，必须在此指定有效的列名，结果会按此列的升序/降序排列
+ * @param sort 搜索结果排序类型 升序/降序 
+ * @return pfmUnionSearchResult_t 查询结果的表结构
+ */
+pfmUnionSearchResult_t *pfmUnionSearch(int32_t limit, int32_t offset, char *value, char *sortByColumn, searchSort_e sort);
 
 /**
  *@brief 搜索黑名单，调用者需要用pfmFreeSearchResult释放内存

@@ -1,1 +1,1 @@
-SUBDIRS = demo unit
+SUBDIRS = demo
