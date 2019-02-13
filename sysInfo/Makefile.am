@@ -3,6 +3,6 @@ libvsot_sysInfo_a_SOURCES = src/sysInfoConfig.c
 
 AM_CPPFLAGS = -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/base/include \
-              -I$(top_srcdir)/platform/linux/x86/include 
+              -I$(top_srcdir)/platform/linux/fh8632/include 
 
 SUBDIRS=include

@@ -344,8 +344,11 @@ status_t imCallCurrentChanChangedProcess(int32_t chan)
 
     imCallCallInfoSetCurrentChan(chan);
 
-    state = imCallCallInfoGetCallState(curChan);
-    imCallInfoChangedInform(curChan, state);
+    state = imCallCallInfoGetCallState(chan);
+
+    vSotInfo(imCallLogName, "curChan=[%d], curState=[%d]\n", chan, state);
+    
+    imCallInfoChangedInform(chan, state);
     
     return OK;
 }

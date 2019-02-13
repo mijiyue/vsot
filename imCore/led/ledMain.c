@@ -68,9 +68,9 @@ STATIC uMapValue_t imLedMapHardLed[] =
 {
     {IM_LED_NONE,    DM_LED_NONE},
     {IM_LED_INDEX1,  DM_LED_SYSTEM},
-    {IM_LED_INDEX2,  DM_LED_DSSKEY1},
-    {IM_LED_INDEX3,  DM_LED_DSSKEY2},
-    {IM_LED_INDEX4,  DM_LED_DSSKEY3},
+    {IM_LED_INDEX2,  DM_LED_POWER},
+    {IM_LED_INDEX3,  DM_LED_HANDFREE},
+    {IM_LED_INDEX4,  DM_LED_HEADSET},
     {ERROR,          DM_LED_NONE},
 };
 
@@ -191,8 +191,8 @@ STATIC status_t imLedCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor_e col
  */
 STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *color)
 {
-    dmLedCtl_e value;
-    dmLedColor_e val;
+    int32_t value = 0;
+    int32_t val = 0;
 
     if (NULL==color || NULL==action)
     {
@@ -336,8 +336,8 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
  */
 status_t imLedStateUpdate(imLedType_e index)
 {
-    dmLedCtl_e action = DM_LED_CTL_OFF;
-    dmLedColor_e color = DM_LED_COLOR_RED;
+    int32_t action = 0;
+    int32_t color = 0;
     int32_t i = 0;
 
     imLedStateShow();
@@ -345,17 +345,17 @@ status_t imLedStateUpdate(imLedType_e index)
     if (index>IM_LED_NONE && index<=gImLedNums)
     {
         action = imLedGetActionByState(index-1, &action, &color);
-        imLedCtrl(index-1, action, color);
+        imLedCtrl(index, action, color);
         vSotDebug(imLedLogName, "action=[%s]", imLedActionToString(action));
     }
     else
     {
         /*更新所有的灯*/
-        for (i=0; i<gImLedNums; i++)
+        for (i=1; i<=gImLedNums; i++)
         {
-            action = imLedGetActionByState(i, &action, &color);
+            imLedGetActionByState(i-1, &action, &color);
             imLedCtrl(i, action, color);
-            vSotDebug(imLedLogName, "action=[%s]", imLedActionToString(action));
+            vSotDebug(imLedLogName, "led=[%d], action=[%s]", i, imLedActionToString(action));
         }
     }
 

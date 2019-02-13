@@ -1,6 +1,8 @@
 Makefile.in
 configure
 depcomp
+compile
+ar-lib
 install-sh
 missing
 .gitignore
