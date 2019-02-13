@@ -17,6 +17,7 @@
 #include "cfmApi.h"
 #include "imApi.h"
 #include "uTimer.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -207,7 +208,7 @@ status_t inputModuleInit()
     }
     else if (INPUT_NUMS_MAX < inputNums)
     {
-        vSotInfo(imInputLogName, "input number too much!\n");
+        vSotInfo(imInputLogName, "input number too much!, [%d]\n", inputNums);
         inputNums = INPUT_NUMS_MAX;
     }
     else

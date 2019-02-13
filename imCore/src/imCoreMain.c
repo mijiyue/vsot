@@ -14,6 +14,8 @@
 #include "vSotBaseDefs.h"
 #include "osaMsg.h"
 #include "osaTask.h"
+#include "pfmSoftkey.h"
+#include "dmApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +29,60 @@
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
 STATIC MSG_Q_ID gImCoreMsgQ = NULL;
+
+STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallState)
+{
+    switch(curCallState)
+    {
+        case CALL_STATE_IDLE:      return SOFTKEY_STATE_IDLE;
+        case CALL_STATE_INCOMING:  return SOFTKEY_STATE_IDLE;
+        case CALL_STATE_PREDIAL:   return SOFTKEY_STATE_DIALER_PRE;
+        case CALL_STATE_DIALING:
+        {
+            /*取dialing 子状态判断 SOFTKEY_STATE_DIALER_XFER SOFTKEY_STATE_DIALER_CFWD*/
+            return SOFTKEY_STATE_DIALER;
+        }
+        case CALL_STATE_TRYING:    return SOFTKEY_STATE_ALERTING;
+        case CALL_STATE_ALERTING:  return SOFTKEY_STATE_ALERTING; 
+        case CALL_STATE_RECEIVED:  return SOFTKEY_STATE_IDLE;
+        case CALL_STATE_RING:      return SOFTKEY_STATE_RING;
+        case CALL_STATE_HELD:
+        case CALL_STATE_HOLDING:
+        case CALL_STATE_TALKING:
+        {
+            /*判断是否当前是否是三方，返回SOFTKEY_STATE_CONFERENCE*/
+            /*判断是否有后台ring，返回SOFTKEY_STATE_WAITING*/
+            return SOFTKEY_STATE_TALKING;
+        }
+        case CALL_STATE_TRANSFERRING: return SOFTKEY_STATE_XFERALERTING;
+        case CALL_STATE_ENDING:    return SOFTKEY_STATE_ENDING;
+        default:
+        {
+            return SOFTKEY_STATE_INVALID;
+        }
+        
+    }
+    
+}
+
+STATIC vCoreKey_e imCoreSoftkeyGetKeyValue(vCoreKey_e keyType, vCoreKeyStatus_e status, cfmCallState_e curCallState)
+{
+    SOFTKEY_STATE state = 0;
+    softkey_set softkey;
+    int32_t index = 0;
+
+    memset(&softkey, 0, sizeof(softkey_set));
+    state = imCoreSoftkeyStateGetByCallState(curCallState);
+    getSoftkeyValueByState(state, &softkey);
+
+    index = keyType-KEY_SOFT1;
+    if (index<0 || index>softkey.count)
+    {
+        return keyType;
+    }
+
+    return softkey.softkeyUnit[index].softkeyValue;
+}
 
 /**
  * @brief 所有的按键都经过这里分发
@@ -50,6 +106,16 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 
     curCallChan = imCallCallInfoGetCurrentChan();
     curCallState = imCallCallInfoGetCallState(curCallChan);
+
+    if (keyType>=KEY_SOFT1 && keyType<=KEY_SOFT10)
+    {
+        keyType = imCoreSoftkeyGetKeyValue(keyType, status, curCallState);
+        
+        return dmKeyGenerateProcess(keyType, status);
+    }
+
+    vSotDebug(imCoreLogName, "curCallChan=[%d], curCallState=[%d], keyType=[%d].\n", curCallChan, curCallState, keyType);
+    
     if (CALL_STATE_IDLE != curCallState)
     {
         /*通话中的键都给CA处理*/
@@ -79,6 +145,10 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             else if (KEY_HOME==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
             {
                 imCmdStartProcess();
+            }
+            else
+            {
+                return imCallKeyPrcocess(keyType, status);
             }
         }
     }

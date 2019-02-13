@@ -13,6 +13,7 @@
 #include "vSotBaseDefs.h"
 #include "uTimer.h"
 #include "uString.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -428,7 +429,7 @@ status_t outputModuleInit()
     }
     else if (OUTPUT_NUMS_MAX < outputNums)
     {
-        vSotInfo(imOutputLogName, "output number too much!\n");
+        vSotInfo(imOutputLogName, "output number too much!, [%d]\n", outputNums);
         outputNums = OUTPUT_NUMS_MAX;
     }
     else

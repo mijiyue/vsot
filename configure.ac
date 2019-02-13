@@ -4,11 +4,12 @@
 AC_PREREQ([2.65])
 #AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
 AC_INIT([vsot], [0.0.1], [fanvil@fanvil.com])
-AM_INIT_AUTOMAKE([-Wall foreign])
+AM_INIT_AUTOMAKE([-Wall foreign subdir-objects])
 AC_CONFIG_SRCDIR([test/demo/main.c])
 AC_CONFIG_HEADERS([config.h])
 
 AC_PROG_RANLIB
+AM_PROG_AR
 AC_ARG_ENABLE([embed],
 [  --enable-embed    Turn on debugging],
 [case "${enableval}" in

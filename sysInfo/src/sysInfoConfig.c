@@ -42,7 +42,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_CARDREADER,     (addr_t)&gSysInfoConfig.supportCardReaderNums,   CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DOOR_NUMS,      (addr_t)&gSysInfoConfig.supportDoorNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LED_NUMS,       (addr_t)&gSysInfoConfig.supportLedNums,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+//{CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -51,11 +51,11 @@ STATIC void sysInfoConfigInitByDefault()
 {
     memset(&gSysInfoConfig, 0, sizeof(productConfig_t));
 	
-    gSysInfoConfig.supportInputNuns = 0;
-    gSysInfoConfig.supportOutputNums = 0;
-    gSysInfoConfig.supportTamper = 0;
-    gSysInfoConfig.supportCardReaderNums = 0;
-    gSysInfoConfig.supportDoorNums = 0;
+    gSysInfoConfig.supportInputNuns = 1;
+    gSysInfoConfig.supportOutputNums = 1;
+    gSysInfoConfig.supportTamper = 1;
+    gSysInfoConfig.supportCardReaderNums = 1;
+    gSysInfoConfig.supportDoorNums = 1;
     gSysInfoConfig.supportLedNums = 1;
     
 }
@@ -75,7 +75,7 @@ STATIC status_t sysInfoConfigInit()
     uStrSafeCopy(propRegistry.subModuleName, sizeof(propRegistry.subModuleName), "");
     uStrSafeCopy(propRegistry.prefix, sizeof(propRegistry.prefix), "");
     
-    propRegistry.dataTable = (addr_t) &gSysInfoConfig;
+    propRegistry.dataTable = (addr_t)&gSysInfoConfig;
     propRegistry.dataTableSize = sizeof(productConfig_t);
     propRegistry.dataTableTotal = &gSysInfoConfDateTotalNum;
     
