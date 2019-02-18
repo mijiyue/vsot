@@ -18,8 +18,8 @@
 #include "amApi.h"
 #include "cfmApi.h"
 #include "cfmLineConfig.h"
-#include "ctiApi.h"
 #include "imDeviceApi.h"
+#include "imCtiApi.h"
 #include "nmApi.h"
 #include "uEvent.h"
 #include "uTimer.h"
@@ -671,10 +671,12 @@ STATIC int32_t imSecuritySmsReceivedCb(int32_t line, char *number, char *name, c
 }
 
 
-STATIC status_t imSecurityActiveUriReceivedCb(char *content)
+STATIC status_t imSecurityActiveUriReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
+    char *content = NULL;
     imSecurityMsg_t msg;
 
+    content = (char *)eventParam;
     if (NULL==content || 0==strlen(content))
     {
         vSotWarn(imsecurityLogName, "param invalid\n");
@@ -779,6 +781,7 @@ status_t securityModuleInit()
 
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
+    uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
 
     amSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (amSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);

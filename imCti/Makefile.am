@@ -1,0 +1,14 @@
+lib_LIBRARIES = libvsot_imcti.a
+libvsot_imcti_a_SOURCES = src/imCtiMain.c \
+                          src/imCtiConfig.c \
+                          src/imCtiActionUrl.c \
+                          src/imCtiActiveUri.c \
+                          src/imCtiEventListener.c
+
+AM_CPPFLAGS = -I$(top_srcdir)/imCti/include \
+              -I$(top_srcdir)/security/include \
+              -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/platform/linux/x86/include 
+
+
+SUBDIRS =include

@@ -13,6 +13,7 @@ VSOT_LDADD= \
                $(top_builddir)/security/libvsot_security.a \
                $(top_builddir)/imCore/libvsot_imcore.a \
                $(top_builddir)/sysInfo/libvsot_sysInfo.a \
+               $(top_builddir)/imCti/libvsot_imcti.a \
                $(top_builddir)/imDevice/libvsot_device.a \
                $(top_builddir)/web/libvsot_web.a \
                $(top_builddir)/base/libvsot_utils.a \
@@ -98,6 +99,7 @@ LIBS=-lpthread -lrt -lm -ldl -lresolv
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/sysInfo/include \
+              -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \

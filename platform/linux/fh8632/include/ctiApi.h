@@ -21,6 +21,7 @@ extern "C" {
 
 #define CTI_ACTIVE_URI_PREFIX "/cgi-bin/ConfigManApp.com"
 
+typedef status_t (*ctiActiveUriProcessCb)(char *queryString);
 /*
 * @brief cti模块初始化
 * @return OK
@@ -32,6 +33,17 @@ status_t ctiInit();
 * @return OK
 */
 status_t ctiUninit();
+
+/*
+* @brief cti模块发送不需要解析的Url字符串
+* @return OK
+*/
+void ctiActionUrlWithoutParseMsgSend(char *url);
+
+/*
+* @brief 如果是特殊格式的url，其它模块可以自己解析
+*/
+status_t ctiActiveUriProcessFuncRegister(ctiActiveUriProcessCb func);
 
 #ifdef __cplusplus
 }

@@ -1,0 +1,209 @@
+/**
+ * @file imCtiConfig.c
+ * @brief imCti模块配置相关处理
+ * @author Shawn 2019-01-16
+ */
+
+#include "imCtiApi.h"
+#include "imCtiConfig.h"
+#include "imCtiActionUrl.h"
+#include "configApi.h"
+#include "configItemDefine.h"
+#include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+#include "uString.h"
+#include "uMem.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+STATIC configErrNo_e imCtiConfigUrlErrorCheckCb(const char *url);
+STATIC addr_t imCtiConfigTableCopy(int32_t index);
+STATIC void imCtiConfigTableDestroy(addr_t dataTable);
+
+STATIC char *imCtiConfigLogName = "vsot.imCti.config";
+STATIC imCtiConfig_t gImCtiConfig;
+STATIC int32_t gImCtiConfDateTotalNum = 1;
+
+STATIC configItem_t gImCtiConfigTable[] =
+{
+    /*name                                   address                          type                       length                         level                    error check                dscp         group id  */
+    {CONFIG_VSOT_INPUT1_URL,        (addr_t)&gImCtiConfig.input[0],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_INPUT2_URL,        (addr_t)&gImCtiConfig.input[1],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_OUTPUT1_URL,       (addr_t)&gImCtiConfig.output[0],       CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_OUTPUT2_URL,       (addr_t)&gImCtiConfig.output[1],       CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_OUTPUT1_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[0],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_OUTPUT2_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[1],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_TAMPER_URL,        (addr_t)&gImCtiConfig.tamper,          CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+
+};
+#define IM_CTI_CONFIG_ITEM_NUM (sizeof(gImCtiConfigTable)/sizeof(configItem_t))
+
+STATIC configErrNo_e imCtiConfigUrlErrorCheckCb(const char *url)
+{
+    return CONF_OK;
+}
+
+status_t imCtiConfigModuleInit()
+{
+    moduleConfigRegistry_t registry;
+    moduleAliasInfo_t moduleAlias;
+
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_IMCTI_LIST);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_IMCTI_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_MODULE_CTI);
+    uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_IMCTI_LIST);
+    uStrSafeCopy(registry.prefix, sizeof(registry.subModuleName), "");
+    
+    registry.dataTable = (addr_t)&gImCtiConfig;
+    registry.dataTableSize = sizeof(imCtiConfig_t);
+    registry.dataTableTotal = &gImCtiConfDateTotalNum;
+    registry.itemTable = gImCtiConfigTable;
+    registry.itemTotal = IM_CTI_CONFIG_ITEM_NUM;
+    registry.groupTable = NULL;
+    registry.groupTotal = 0;
+
+    registry.initState = MODULE_CONFIG_INIT_NONE;
+    registry.dataTableCopyCb = imCtiConfigTableCopy;
+    registry.dataTableDestoryCb = imCtiConfigTableDestroy;
+    
+    if (OK != moduleConfigRegister(&registry))
+    {
+        vSotInfo(imCtiConfigLogName, "imCti config register error!\n");
+        return ERROR;
+    }
+    
+    return OK;
+}
+
+status_t imCtiConfigModuleUninit()
+{
+    return moduleConfigUnregister(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST);
+}
+
+STATIC addr_t imCtiConfigTableCopy(int32_t index)
+{
+    int32_t inputNums = 0;
+    int32_t outputNums = 0;
+    imCtiConfig_t *dataTable = NULL;
+
+    inputNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS);
+    outputNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
+
+    if (inputNums<0 || outputNums<0)
+    {
+        return NULL;
+    }
+
+    inputNums = (inputNums>IMCTI_INPUT_NUMS_MAX ? IMCTI_INPUT_NUMS_MAX : inputNums);
+    outputNums = (outputNums>IMCTI_OUTPUT_NUMS_MAX ? IMCTI_OUTPUT_NUMS_MAX : outputNums);
+    
+    dataTable = (imCtiConfig_t *)uMalloc(sizeof(imCtiConfig_t));
+    if (NULL == dataTable)
+    {
+        return NULL;
+    }
+
+    while (inputNums)
+    {
+        dataTable->input[inputNums-1] = uStrGetCopy(gImCtiConfig.input[inputNums-1]);
+        inputNums--;
+    }
+
+    while (outputNums)
+    {
+        dataTable->output[outputNums-1] = uStrGetCopy(gImCtiConfig.output[outputNums-1]);
+        dataTable->rstOutput[outputNums-1] = uStrGetCopy(gImCtiConfig.rstOutput[outputNums-1]);
+        outputNums--;
+    }
+    
+    dataTable->tamper = uStrGetCopy(gImCtiConfig.tamper);
+    
+    return dataTable;    
+}
+
+STATIC void imCtiConfigTableDestroy(addr_t dataTable)
+{
+    int32_t index = 0;
+    imCtiConfig_t *tmp = NULL;
+
+    tmp = (imCtiConfig_t *)dataTable;
+
+    if (NULL != tmp)
+    {
+        for (index = 0; index<IMCTI_INPUT_NUMS_MAX; index++)
+        {
+            uFree(tmp->input[index]);
+        }
+
+        for (index = 0; index<IMCTI_OUTPUT_NUMS_MAX; index++)
+        {
+            uFree(tmp->output[index]);
+            uFree(tmp->rstOutput[index]);
+        }
+        
+        uFree(tmp->tamper);
+        uFree(tmp);
+    }
+}
+
+status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t maxLen)
+{    
+    if (NULL==url)
+    {
+        return ERROR;
+    }
+
+    switch(type)
+    {
+        case VSOT_ACTION_URL_INPUT1:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.input[0]);
+            break;
+        }
+        case VSOT_ACTION_URL_INPUT2:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.input[1]);
+            break;
+        }
+        case VSOT_ACTION_URL_OUTPUT1:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.output[0]);
+            break;
+        }
+        case VSOT_ACTION_URL_OUTPUT2:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.output[1]);
+            break;
+        }
+        case VSOT_ACTION_URL_RST_OUTPUT1:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.rstOutput[0]);
+            break;
+        } 
+        case VSOT_ACTION_URL_RST_OUTPUT2:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.rstOutput[1]);
+            break;
+        }
+        case VSOT_ACTION_URL_TAMPER:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.tamper);
+            break;
+        }
+    
+        default:
+            vSotDebug(imCtiConfigLogName, "no such action type = [%s]\n", type);
+            return ERROR;
+    }
+
+    vSotDebug(imCtiConfigLogName, "type = [%d], url = [%s].\n", type, url);
+    
+    return OK;
+}
+
