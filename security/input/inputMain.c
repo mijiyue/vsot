@@ -14,6 +14,7 @@
 #include "uEvent.h"
 #include "imUtils.h"
 #include "imDeviceApi.h"
+#include "imApi.h"
 #include "cfmApi.h"
 #include "imApi.h"
 #include "uTimer.h"
@@ -70,7 +71,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 
 STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
-    //imStopRing();
+    imRingToneStop();
     gInputInfo.ringTimerId = -1;
 
     return OK;
@@ -107,14 +108,14 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         timeOut = securityConfigGetRingToneDuration();
         if (gInputInfo.ringTimerId <= 0)
         {
-            //imPlayRing(ringName);
+            imRingTonePlay(ringName, FALSE);
             gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
         }
         else
         {
             /*已经在播了，先停掉，播自己的*/
-            //imStopRing();
-            //imPlayRing(ringName);
+            imRingToneStop();
+            imRingTonePlay(ringName, FALSE);
             uTimerRefreshSec(gInputInfo.ringTimerId, timeOut);
         }
     }

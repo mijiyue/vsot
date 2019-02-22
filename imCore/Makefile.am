@@ -4,8 +4,8 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
                            src/imCmdMain.c \
                            src/imCoreMain.c \
                            led/ledMain.c \
-                           led/ledConfig.c 
-
+                           led/ledConfig.c \
+                           tone/toneMain.c
 
 AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/x86/include \
               -I$(top_srcdir)/base/include \

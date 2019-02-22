@@ -10,6 +10,7 @@
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
 #include "uEvent.h"
+#include "ufsm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -92,16 +93,38 @@ typedef struct
 
 STATIC char *imAppLogName = "vsot.imCore.appMain";
 STATIC imAppEventInfo_t gAppEventInfo;
+STATIC uStatemachine_t *gAppStateMachine = NULL;
 
 
 imCoreAppState_e imAppGetCurrentState()
 {
+    if (TRUE == gAppEventInfo.ateState)
+    {
+        return IMCORE_APP_STATE_ATE;
+    }
+    else if (TRUE == gAppEventInfo.cmdState)
+    {
+        return IMCORE_APP_STATE_CMD;
+    }
+    
     return IMCORE_APP_STATE_IDLE;
 }
 
+void imAppSetCmdState(bool_t value)
+{
+    gAppEventInfo.cmdState = value;
+}
+
+
 status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
-    return OK;
+    imCoreKeyEvent_t keyEvent;
+    imCoreAppState_e curAppState = imAppGetCurrentState();
+
+    keyEvent.key = keyType;
+    keyEvent.status = status;
+
+    uFsmExecute(gAppStateMachine, IMCALL_EVENT_KEY, curAppState, &keyEvent); 
 }
 
 /**
@@ -239,8 +262,14 @@ status_t imAppModuleInit()
 {
     memset(&gAppEventInfo, 0, sizeof(imAppEventInfo_t));
     uEventCare(PFM_EVENT_REPORT_NAME, imAppPfmEventProcessCb, NULL);
+
+    gAppStateMachine = uFsmCreate();
+
+    imAppCmd(gAppStateMachine);
+    //imAppAte(gAppStateMachine);
+    //imAppIdle(gAppStateMachine);
+
     vSotDebug(imAppLogName, "imApp init finished!\n");
-    
     return OK;
 }
 
@@ -251,6 +280,12 @@ status_t imAppModuleInit()
  */
 status_t imAppModuleUnInit()
 {
+    if (gAppStateMachine)
+    {
+        uFsmDestroy(gAppStateMachine);
+        gAppStateMachine = NULL;
+    }
+        
     vSotDebug(imAppLogName, "imApp Uninit finished!\n");
     
     return OK;

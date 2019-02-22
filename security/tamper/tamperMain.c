@@ -13,6 +13,7 @@
 #include "imUtils.h"
 #include "cfmApi.h"
 #include "imDeviceApi.h"
+#include "imApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -74,7 +75,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
         /*start ring*/
-        //imPlayRing(ringName);
+        imRingTonePlay(ringName, FALSE);
         gTamperInfo.isRing = TRUE;
     }
     else
@@ -94,7 +95,7 @@ STATIC status_t imSecurityTamperResetProcess()
     /*stop ring*/
     if (TRUE==gTamperInfo.isRing)
     {
-        //imStopRing();
+        imRingToneStop();
         gTamperInfo.isRing = FALSE;
     }
 
