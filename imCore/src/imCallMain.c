@@ -14,6 +14,8 @@
 #include "ulist.h"
 #include "uString.h"
 #include "uMem.h"
+#include "configApi.h"
+#include "configItemDefine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +25,14 @@
  * @brief 注册到CFM模块的名字
  */
 #define IMCALL_REGISTER_CFM_NAME    "vsot"
+
+typedef enum
+{
+    IM_VOLUME_NONE = 0,
+    IM_VOLUME_RING,
+    IM_VOLUME_TALK,
+    
+}imCallVolumeType;
 
 /**
  * @brief imCall维护的每一路通话的信息
@@ -373,6 +383,192 @@ status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
     uEventRaise(IM_EVENT_DTMF_RECEIVED, (int32_t *)&dtmfInfo, sizeof(imDtmfInfo_t));
 
     return OK;
+}
+
+STATIC cfmAudioDev_e imCallGetVolumeMode()
+{
+    return AUDIO_DEV_HANDFREE;
+}
+
+STATIC imCallVolumeType imCallGetVolumeType()
+{
+    int32_t curChan = 0;
+    cfmCallState_e curState = 0;
+    
+    curChan = imCallCallInfoGetCurrentChan();
+    curState = imCallCallInfoGetCallState(curChan);
+    
+    if(CALL_STATE_IDLE == curState || CALL_STATE_RING == curState)
+    {
+        return IM_VOLUME_RING;
+    }
+    else if(CALL_STATE_TALKING==curState || CALL_STATE_HELD==curState || CALL_STATE_HOLDING==curState)
+    {
+        return IM_VOLUME_TALK;
+    }
+    
+    return IM_VOLUME_NONE;
+    
+}
+
+STATIC int32_t imCallGetOutputVolume()
+{
+    cfmAudioDev_e mode = imCallGetVolumeMode();
+    imCallVolumeType type = imCallGetVolumeType();
+    char value[24];
+
+    memset(value, 0, sizeof(value));
+    
+    if (IM_VOLUME_RING == type)
+    {
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_RINGVOL, value))
+                {
+                    return (int32_t)strtol(value, NULL, 10);
+                }
+
+                break;
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, value))
+                {
+                    return (int32_t)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+        
+    }
+    else if(IM_VOLUME_TALK == type)
+    {
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_VOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            case AUDIO_DEV_HANDSET:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_GENERAL_SPKVOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_VOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+    
+    return 0;
+    
+}
+
+STATIC status_t imCallSetOutputVolume(int32_t volume)
+{
+    cfmAudioDev_e mode = imCallGetVolumeMode();
+    imCallVolumeType type = imCallGetVolumeType();
+    char value[24];
+
+    memset(value, 0, sizeof(value));
+    snprintf(value, sizeof(value), "%d", volume);
+    
+    if (IM_VOLUME_RING == type)
+    {
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_RINGVOL, value);
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, value);
+            }
+            default:
+            {
+                return ERROR;
+            }
+        }
+    }
+    else if (IM_VOLUME_TALK == type)
+    {
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_VOL, value);
+            }
+            case AUDIO_DEV_HANDSET:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_GENERAL_SPKVOL, value);
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_VOL, value);
+            }
+            default:
+            {
+                return ERROR;
+            }
+        }
+    }
+    
+    return ERROR;
+    
+}
+
+status_t imCallVolumeKeyProcess(bool_t on)
+{
+    int32_t volume = 0;
+    
+    volume = imCallGetOutputVolume();
+
+    if (TRUE==on)
+    {
+        volume++;
+    }
+    else
+    {
+        volume--;
+    }
+
+    if (volume>0 && volume <=9)
+    {
+        if (OK == imCallSetOutputVolume(volume))
+        {
+            return configApply();
+        }
+    }
+
+    return OK;
+    
 }
 
 /**

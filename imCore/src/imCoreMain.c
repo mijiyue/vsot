@@ -101,6 +101,25 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     curCallChan = imCallCallInfoGetCurrentChan();
     curCallState = imCallCallInfoGetCallState(curCallChan);
 
+    if (KEY_VOLUME_DOWN==keyType && KEY_STATUS_RELEASED==status)
+    {
+        return imCallVolumeKeyProcess(FALSE);
+    }
+    else if (KEY_VOLUME_UP==keyType && KEY_STATUS_RELEASED==status)
+    {
+        return imCallVolumeKeyProcess(TRUE);
+    }
+    else if (KEY_MUTE==keyType && KEY_STATUS_RELEASED==status)
+    {
+        if (CALL_STATE_TALKING==curCallState)
+        {
+            return phoneMute(!getPhoneMuteState());
+        }
+        else if (CALL_STATE_IDLE==curCallState || CALL_STATE_RING==curCallState)
+        {
+        }
+    }
+    
     if (keyType>=KEY_SOFT1 && keyType<=KEY_SOFT10)
     {
         keyType = imCoreSoftkeyGetKeyValue(keyType, status, curCallState);

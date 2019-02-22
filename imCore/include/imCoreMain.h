@@ -117,6 +117,13 @@ status_t imCoreMsgSend(imCoreMsg_t *msg);
  */
 status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state);
 
+/*
+ * @brief 处理音量加减键
+ * @param on TRUE:音量键,FALSE:音量减
+ * @return OK/ERROR
+ */
+status_t imCallVolumeKeyProcess(bool_t on);
+
 /**
  * @brief 通话中按键的处理
  * @param keyType 按键类型
