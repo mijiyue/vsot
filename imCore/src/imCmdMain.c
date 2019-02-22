@@ -12,6 +12,8 @@
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "nmApi.h"
+#include "mmApi.h"
+#include "mmRtpRelay.h"
 #include "uTimer.h"
 #include "uMap.h"
 #include "ufsm.h"
@@ -72,6 +74,8 @@ typedef struct
 }imCmdInfo_t;
 
 STATIC char *imCmdLogName = "vsot.imCore.cmdMain";
+STATIC mmStreamId_t gStreamId = 0;
+STATIC cfmAudioDev_e gDevId = AUDIO_DEV_NONE;
 STATIC char gCmdStrIp[IM_CMD_IP_LEN_MAX];
 STATIC uint32_t gCmdReadNumTimerId = 0;
 STATIC imCmdInfo_t gCmdInfo;
@@ -150,6 +154,47 @@ void imAppCmd(uStatemachine_t *imAppStateMachine)
     uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_CMD, (ufsmMethodCb)imCmdKeyProcess); 
 }
 
+STATIC status_t imCmdVoiceEchoStart()
+{
+    mmStreamParam_t param;
+
+    memset(&param, 0, sizeof(mmStreamParam_t));
+    param.type = MM_STREAM_AUDIO;
+    param.codec = MM_CODEC_G729;
+    param.codecInfo.codecNum = 1;
+    param.codecInfo.codecParam[0].codec = MM_CODEC_G729;
+    param.codecInfo.codecParam[0].ingressPt = 18;
+    param.codecInfo.codecParam[0].egressPt = 18;
+    param.media.audio.ptime = 20;
+    param.rtp.ver = MM_IPV4;
+    param.rtp.localRtpPort = 40000;
+    param.rtp.localRtcpPort = 40000 + 1;
+    param.ingressPt = 18;
+    param.rtp.remoteAddr.v4 = htonl(inet_addr("127.0.0.1"));
+    param.rtp.remoteRtpPort = 40000;
+    param.rtp.remoteRtcpPort = 40000 + 1;
+    param.egressPt = 18;
+    param.direction = MM_DIR_SENDRECV;
+    
+    gStreamId = mmStreamCreate(&param);
+    gDevId = AUDIO_DEV_HANDFREE;
+    
+    if (OK == setPhoneAudioDevMode(gDevId))
+    {
+        return mmDeviceAttach(MM_DEV_AUDIO_HANDSFREE, gStreamId);
+    }
+
+    return ERROR;
+}
+
+STATIC status_t imCmdVoiceEchoStop()
+{
+    mmDeviceDetach(gStreamId);
+    mmStreamDestroy(gStreamId);
+    gDevId = AUDIO_DEV_NONE;
+    return setPhoneAudioDevMode(gDevId);
+}
+
 STATIC status_t imCmdVoiceEchoProcess(bool_t on)
 {
     if (TRUE==on)
@@ -158,13 +203,13 @@ STATIC status_t imCmdVoiceEchoProcess(bool_t on)
         {
             gCmdInfo.state = IM_CMD_STATE_ECHO;
             /*语音回环*/
+            imCmdVoiceEchoStart();
         }
-
-        imCmdEndProcess();
     }
     else
     {
         /*结束语音回环*/
+        imCmdVoiceEchoStop();
         imCmdEndProcess();
     }
     
@@ -197,7 +242,7 @@ STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
         addr.s_addr = ip;
 
         /*报IP*/
-        //imCmdReadIpProcess(TRUE);
+        imCmdReadIpProcess(TRUE);
         vSotInfo(imCmdLogName, "ip=[%s]\n", inet_ntoa(addr));
     }
     
@@ -213,7 +258,6 @@ status_t imCmdTimeOutProcess()
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = 0;
 
-    imRingToneStop();
     switch(cmdType)
     {
         case IM_CMD_TYPE_READ_IP:
@@ -223,12 +267,17 @@ status_t imCmdTimeOutProcess()
         }
         case IM_CMD_TYPE_VOICE_ECHO:
         {
+            imCmdVoiceEchoProcess(TRUE);
             break;
         }
         case IM_CMD_TYPE_CHANGE_IP:
         {
             imCmdChangeNetModeWithoutPwdProcess();
-            imCmdEndProcess();
+            if (IM_CMD_STATE_READIP != gCmdInfo.state)
+            {
+                imCmdEndProcess();
+            }
+            
             break;
         }
         case IM_CMD_TYPE_EXIT:
@@ -249,6 +298,8 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
     {
         return ERROR;     
     }
+
+    imRingToneStop();
     
     switch(gCmdInfo.state)
     {
@@ -270,13 +321,13 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         case IM_CMD_STATE_READIP:
         {
             /*停止报IP*/
-            imCmdEndProcess();
+            imCmdReadIpProcess(FALSE);
             break;
         }
         case IM_CMD_STATE_ECHO:
         {
             /*停止语音回环*/
-            imCmdEndProcess();
+            imCmdVoiceEchoProcess(FALSE);
             break;
         }
         case IM_CMD_STATE_NONE:
@@ -343,7 +394,7 @@ status_t imCmdEndProcess()
     }
     imRingToneStop();
     imAppSetCmdState(FALSE);
-    
+
 
     return OK;
 }
