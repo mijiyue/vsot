@@ -23,7 +23,7 @@ typedef struct
 {
     vCoreKey_e key;  /*按键类型*/
     vCoreKeyStatus_e status;  /*按键的状态*/
-}imCallKeyEvent_t;
+}imCoreKeyEvent_t;
 
 /**
  * @brief 收到号码更新事件的参数结构
@@ -90,7 +90,7 @@ typedef struct
 
     union
     {
-        imCallKeyEvent_t keyEvent;              /*按键事件的参数*/
+        imCoreKeyEvent_t keyEvent;              /*按键事件的参数*/
         imCallNumUpdateEvent_t numberUpdate;    /*号码更新事件的参数*/
         imCallChangedEvent_t callInfo;          /*call info changed 事件的参数*/
         imCallCurChangedEvent_t currentChanged; /*当前通话变了的事件参数*/
@@ -199,7 +199,7 @@ status_t imCmdTimeOutProcess();
 /**
  * @brief 命令行模式下按键的处理
  */
-status_t imCmdKeyProcess(vCoreKey_e keyType, vCoreKeyStatus_e status);
+status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent);
 
 /**
  * @brief 进入命令行模式的处理

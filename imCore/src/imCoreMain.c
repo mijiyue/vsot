@@ -98,12 +98,6 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     
     vSotDebug(imCoreLogName, "key=[%s].\n", cfmKeyCodeToString(keyType));
 
-    if (keyType>=KEY_DSSKEY_1 && keyType<=KEY_EXTERN_MAX)
-    {
-        /*dsskey键就不处理了*/
-        return OK;
-    }
-
     curCallChan = imCallCallInfoGetCurrentChan();
     curCallState = imCallCallInfoGetCallState(curCallChan);
 
@@ -114,8 +108,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         return dmKeyGenerateProcess(keyType, status);
     }
 
-    vSotDebug(imCoreLogName, "curCallChan=[%d], curCallState=[%d], keyType=[%d].\n", curCallChan, curCallState, keyType);
-    
+    vSotDebug(imCoreLogName, "curCallChan=[%d], curCallState=[%d], keyType=[%d], keyStatus=[%d].\n", curCallChan, curCallState, keyType, status);
+
     if (CALL_STATE_IDLE != curCallState)
     {
         /*通话中的键都给CA处理*/
@@ -142,7 +136,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return imCallKeyPrcocess(keyType, status);
                 }
             }
-            else if (KEY_HOME==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
+            else if (KEY_MENU==keyType && KEY_STATUS_LONG_CLICKED==status)
             {
                 imCmdStartProcess();
             }

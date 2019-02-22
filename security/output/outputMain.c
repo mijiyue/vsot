@@ -7,6 +7,7 @@
 #include "securityApi.h"
 #include "securityConfig.h"
 #include "imDeviceApi.h"
+#include "imApi.h"
 #include "outputApi.h"
 #include "outputConfig.h"
 #include "vSotConfigItem.h"
@@ -40,7 +41,7 @@ STATIC imOutputContext_t gOutputInfo;
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
-    //imStopRing();
+    imRingToneStop();
     gOutputInfo.ringTimerId = -1;
 
     return OK;
@@ -127,14 +128,14 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
         ringDuration = securityConfigGetRingToneDuration();
         if (gOutputInfo.ringTimerId <= 0)
         {
-            //imPlayRing(ringName);
+            imRingTonePlay(ringName, FALSE);
             gOutputInfo.ringTimerId = uTimerAddSec((void*)imSecurityOutputRingToneTimeOutProcess, (void*)index, ringDuration);
         }
         else
         {
             /*已经在播了，先停掉，播自己的*/
-            //imStopRing();
-            //imPlayRing(ringName);
+            imRingToneStop();
+            imRingTonePlay(ringName, FALSE);
             uTimerRefreshSec(gOutputInfo.ringTimerId, ringDuration);
         }
     }

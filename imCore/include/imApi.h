@@ -15,9 +15,46 @@ extern "C"
 {
 #endif
 
-status_t imPlayRing(char *ringName);
+typedef enum
+{
+    IM_TONE_NONE = 0,
+    IM_TONE_BOOT,          /* 开机 */
+    IM_TONE_CMD_INPUT,     /* 进入命令行模式 */
+    IM_TONE_INPUT_TRIGGER, /* 输入口触发 */
+    IM_TONE_OUTPUT_TRIGGER,/* 输出口触发 */
+    IM_TONE_TAMPER_TRIGGER,/* 防拆触发 */
+    IM_TONE_PSWD_OK,
+    IM_TONE_PSWD_ERROR,
+    IM_TONE_CARD_ISSUE,
+    IM_TONE_CARD_REVOKE,
+    IM_TONE_CARD_OK,
+    IM_TONE_CARD_ERROR,
+    IM_TONE_DOOR_LOCK,
+    IM_TONE_DUAL_AUTH,  
+    IM_TONE_KEY_TEST_OK, /* 按键测试通过 */
+    IM_TONE_MAX
+    
+}imToneType_e;
 
-status_t imStopRing();
+/**
+ * @brief 获取数字字符完整铃声文件路径的API
+ * @param alphanum IP/字母数
+ * @param fullPath 获取铃声文件完整路径的存储区
+ * @param size 文件完整路径buf的大小
+ * @return OK/ERROR
+ */ 
+status_t imToneAlphanumRingPathGet(char alphanum, char *fullPath, int32_t size);
+
+/**
+ * @brief 根据tone类型获取ringName
+ * @param type tone类型
+ * @return 铃声文件名
+ */ 
+char *imToneRingNameGetByType(imToneType_e type);
+
+status_t imRingTonePlay(char *ringName, bool_t isFullPath);
+
+status_t imRingToneStop();
 
 
 

@@ -5,6 +5,8 @@
  */
 
 #include "imCoreMain.h"
+#include "imAppApi.h"
+#include "imApi.h"
 
 #include "vSotBaseDefs.h"
 #include "configApi.h"
@@ -12,6 +14,7 @@
 #include "nmApi.h"
 #include "uTimer.h"
 #include "uMap.h"
+#include "ufsm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +27,7 @@
 #define IM_CMD_EXIT_TIMEOUT   5     /*单位秒，进入命令行模式超时没有动作就退出命令行模式*/
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
 #define IM_CMD_DEFAULT_IP     "192.168.1.179"
-
+#define IM_CMD_IP_LEN_MAX     32
 /**
  * @brief 命令行模式下可以处理的命令类型
  */
@@ -69,6 +72,8 @@ typedef struct
 }imCmdInfo_t;
 
 STATIC char *imCmdLogName = "vsot.imCore.cmdMain";
+STATIC char gCmdStrIp[IM_CMD_IP_LEN_MAX];
+STATIC uint32_t gCmdReadNumTimerId = 0;
 STATIC imCmdInfo_t gCmdInfo;
 STATIC uMapValue_t imCmdCounterMapCmd[] =
 {
@@ -79,17 +84,46 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
     { ERROR,   IM_CMD_TYPE_EXIT},
 };
 
+STATIC void imCmdReadIpTimerProcess()
+{
+    char *tmpIpStr = NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+
+    if (0 == strlen(gCmdStrIp))
+    {
+        imCmdEndProcess();
+        return;
+    }
+    
+    memset(fullPath, 0, sizeof(fullPath));
+    imToneAlphanumRingPathGet(gCmdStrIp[0], fullPath, sizeof(fullPath));
+    
+    if (OK == imRingTonePlay(fullPath, TRUE))
+    {
+        tmpIpStr = gCmdStrIp;
+        memcpy(gCmdStrIp, tmpIpStr+1, strlen(tmpIpStr));
+        gCmdStrIp[strlen(tmpIpStr)] = '\0';
+        gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerProcess, NULL, 700);
+    }
+}
+
 STATIC status_t imCmdReadIpProcess(bool_t on)
 {
+    struct in_addr addr;
+    
     if (TRUE==on)
     {
         if (IM_CMD_STATE_INPUT==gCmdInfo.state)
         {
             gCmdInfo.state = IM_CMD_STATE_READIP;
             /*报IP*/
+            memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+            memset(&addr, 0, sizeof(struct in_addr));
+            addr.s_addr = nmGetActiveIp(NULL);
+            inet_ntoa_b(addr, gCmdStrIp);
+            vSotInfo(imCmdLogName, "ip=[%s]\n", gCmdStrIp);
+            imCmdReadIpTimerProcess();
         }
-
-        imCmdEndProcess();
     }
     else
     {
@@ -98,6 +132,22 @@ STATIC status_t imCmdReadIpProcess(bool_t on)
     }
     
     return OK;
+}
+
+/**
+ * @brief 命令行状态的初始化函数
+ * @param imAppStateMachine 状态机
+ * @return 无
+ */
+void imAppCmd(uStatemachine_t *imAppStateMachine)
+{
+    if (NULL == imAppStateMachine)
+    {
+        vSotDebug(imCmdLogName, "imAppCmd imAppStateMachine get error\n");
+        return;
+    }
+    
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_CMD, (ufsmMethodCb)imCmdKeyProcess); 
 }
 
 STATIC status_t imCmdVoiceEchoProcess(bool_t on)
@@ -147,7 +197,7 @@ STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
         addr.s_addr = ip;
 
         /*报IP*/
-        //imCmdReadIpProcess();
+        //imCmdReadIpProcess(TRUE);
         vSotInfo(imCmdLogName, "ip=[%s]\n", inet_ntoa(addr));
     }
     
@@ -162,11 +212,13 @@ status_t imCmdTimeOutProcess()
     
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = 0;
-    
+
+    imRingToneStop();
     switch(cmdType)
     {
         case IM_CMD_TYPE_READ_IP:
         {
+            imCmdReadIpProcess(TRUE);
             break;
         }
         case IM_CMD_TYPE_VOICE_ECHO:
@@ -190,9 +242,14 @@ status_t imCmdTimeOutProcess()
     return OK;
     
 }
-
-status_t imCmdKeyProcess(vCoreKey_e keyType, vCoreKeyStatus_e status)
+/* 参数 */
+status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
 {
+    if (NULL==keyEvent || KEY_STATUS_RELEASED!=keyEvent->status)
+    {
+        return ERROR;     
+    }
+    
     switch(gCmdInfo.state)
     {
         case IM_CMD_STATE_INPUT:
@@ -226,7 +283,7 @@ status_t imCmdKeyProcess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         default:
         {
             imCmdEndProcess();
-            vSotInfo(imCmdLogName, "state=[%d] do not process keyType=[%d]", gCmdInfo.state, keyType);
+            vSotInfo(imCmdLogName, "state=[%d] do not process keyType=[%d]", gCmdInfo.state, keyEvent->key);
             break;
         }
     }
@@ -246,7 +303,7 @@ STATIC status_t imCmdTimeOutCb()
 }
 
 status_t imCmdStartProcess()
-{
+{   
     vSotInfo(imCmdLogName, "imCmd start!\n");
 
     if (IM_CMD_STATE_NONE != gCmdInfo.state)
@@ -255,12 +312,13 @@ status_t imCmdStartProcess()
         return ERROR;
     }
 
-    /*播Tone*/
-    
+    /*播Tone*/ 
+    imRingTonePlay(imToneRingNameGetByType(IM_TONE_CMD_INPUT), FALSE);
     gCmdInfo.state = IM_CMD_STATE_INPUT;
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = uTimerAddSec((void *)imCmdTimeOutCb, NULL, IM_CMD_EXIT_TIMEOUT);
-    
+    imAppSetCmdState(TRUE);
+   
     return OK;
 }
 
@@ -278,7 +336,14 @@ status_t imCmdEndProcess()
     gCmdInfo.counter = 0;
 
     /*停止播Tone*/
-    //imStopRing();
+    if (gCmdReadNumTimerId > 0)
+    {
+        uTimerDel(gCmdReadNumTimerId);
+        gCmdReadNumTimerId = 0;
+    }
+    imRingToneStop();
+    imAppSetCmdState(FALSE);
+    
 
     return OK;
 }
