@@ -138,6 +138,8 @@ void user_sysinit(void)
 
     securityModuleInit();
 
+    imCtiInit();
+    
     configSave();
     #if 0 //ndef ANDROID
     consoleTestSearchInit();

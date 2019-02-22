@@ -10,24 +10,21 @@
 
 STATIC char *imWebTamperLogName = "vsot.web.tamper";
 
-void webTamperNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webTamperSupportRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
     
     num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_TAMPER);
-    if (num < 0)
+    if (!num)
     {
-        vSotError(imWebTamperLogName, "get Tamper number falied!\n");
+        vSotDebug(imWebTamperLogName, "no tamper !\n");
         sprintf((char *)pOutputBuf, "%d", 0);
         return;
     }
     else
     {
         sprintf((char *)pOutputBuf, "%d", num);
-    }
-
-    vSotDebug(imWebTamperLogName, "num=[%d]\n", num);
-    
+    }    
 }
 
 void webTamperEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)

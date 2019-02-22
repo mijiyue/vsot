@@ -15,6 +15,7 @@ vsot_unit_test_LDADD=$(top_srcdir)/test/unit/lib/libcunit.a \
                      $(top_builddir)/test/unit/tests/example/libexampletest.a \
                      $(top_builddir)/imCore/libvsot_imcore.a \
                      $(top_builddir)/sysInfo/libvsot_sysInfo.a \
+                     $(top_builddir)/imCti/libvsot_imcti.a \
                      $(top_builddir)/imDevice/libvsot_device.a \
                      $(top_builddir)/base/libvsot_utils.a \
                      $(PLATFORM_DIR_LIB)/lib/libplatform_utils.a \

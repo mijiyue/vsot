@@ -40,6 +40,8 @@ AC_CONFIG_FILES([Makefile
                  sysInfo/include/Makefile
                  imDevice/Makefile
                  imDevice/include/Makefile
+                 imCti/Makefile
+                 imCti/include/Makefile
                  security/Makefile
                  security/include/Makefile
                  web/Makefile

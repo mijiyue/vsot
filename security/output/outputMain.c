@@ -276,9 +276,8 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     }
     
     ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
-    ptr++;
-    index = atoi(ptr);
-    if (index <=0 || index>outputConfigGetOutputNums())
+    index = atoi(ptr)-1;
+    if (index <0 || index>=outputConfigGetOutputNums())
     {
         vSotInfo(imOutputLogName, "index=[%d] error", index);
         return ERROR;
@@ -291,7 +290,7 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     }
     
     pMsg = strchr(ptr, '=');
-    if (NULL == pMsg)
+    if (NULL==pMsg || NULL==pMsg++)
     {
         vSotInfo(imOutputLogName, "message value parse error");
         return ERROR;

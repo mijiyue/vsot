@@ -8,6 +8,7 @@
 #include "webOutput.h"
 #include "webTamper.h"
 #include "webSecurity.h"
+#include "webActionUrl.h"
 #include "webApi.h"
 #include "vSotBaseDefs.h"
 #include "rc_database.h"
@@ -57,7 +58,7 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_InputRingType_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputRingNameGet, NULL, NULL, 0);
     DB_CreateEntry("InputRingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webTypeTabIndexPlusRead, NULL, NULL, 0);
     
-    DB_CreateEntry("VSOT_ALARM_SUP_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webTamperNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_ALARM_SUP_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webTamperSupportRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_TamperAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webTamperEnableRead, webTamperEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_TamperCode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webTamperCodeRead, webTamperCodeWrite, NULL, 0);
     DB_CreateEntry("VSOT_TamperReset_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webTamperResetRead, webTamperResetWrite, NULL, 0);
@@ -107,7 +108,17 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_OutputCallState_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputCallStateRead, webOutputCallStateWrite, NULL, 0);
     
     DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputByInputRead, webOutputByInputWrite, NULL, 0);
-    
+
+    DB_CreateEntry("AURL_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("AURL_InputLen_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlInputNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("AURL_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("AURL_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("AURL_Input_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlInputRead, webActionUrlInputWrite, NULL, 0);
+    DB_CreateEntry("AURL_OutputLen_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlOutputNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("AURL_Output_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlOutputRead, webActionUrlOutputWrite, NULL, 0);
+    DB_CreateEntry("AURL_OutputRst_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlOutputRstRead, webActionUrlOutputRstWrite, NULL, 0);
+    DB_CreateEntry("AURL_Tamper_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlTamperRead, webActionUrlTamperWrite, NULL, 0);
+
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

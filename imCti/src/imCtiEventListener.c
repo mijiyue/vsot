@@ -1,0 +1,137 @@
+/**
+ * @file  imCtiEventListener.c
+ * @brief IMCTI模块里需要监听的所有事件，都在这里入口初始化
+ * @author Shawn 2019-01-16
+*
+*/
+#include "imCtiApi.h"
+#include "imCtiEventListener.h"
+#include "imCtiActionUrl.h"
+#include "securityApi.h"
+#include "vSotBaseDefs.h"
+
+#include "ctiApi.h"
+#include "uEvent.h"
+#include "logApi.h"
+
+STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+
+STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
+
+status_t imCtiEventListenerInit()
+{
+    uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imCtiInputChangedEventProcess, NULL);
+    uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imCtiOutputChangedEventProcess, NULL);
+    uEventCare(IM_SECURITY_TAMPER_TRIGGER, (EVENTPROCESS)imCtiTamperChangedEventProcess, NULL);
+        
+    return OK;
+}
+
+status_t imCtiEventListenerUninit()
+{
+    uEventClear(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imCtiInputChangedEventProcess, NULL);
+    uEventClear(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imCtiOutputChangedEventProcess, NULL);
+    uEventClear(IM_SECURITY_TAMPER_TRIGGER, (EVENTPROCESS)imCtiTamperChangedEventProcess, NULL);
+
+    return OK;
+}
+
+STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    imInputRaiseInfo_t *inputInfo = NULL;
+    imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
+
+    inputInfo = (imInputRaiseInfo_t *)eventParam;
+   
+    if (NULL == inputInfo)
+    {
+        vSotWarn(imCtiEvtListenerLogName, "param invalid\n");
+        return -1;
+    }
+
+    if (0>=inputInfo->index || inputInfo->index>inputConfigGetInputNums())
+    {
+        vSotWarn(imCtiEvtListenerLogName, "index=[%d] error\n", inputInfo->index);
+        return -1;
+    }
+    
+    vSotDebug(imCtiEvtListenerLogName, "input index=[%d], trigger=[%d]", inputInfo->index, inputInfo->trigger);
+    
+    if (ACTION_URL_INPUT_1 == inputInfo->index)
+    {
+        type = (inputInfo->trigger ? VSOT_ACTION_URL_INPUT1 : VSOT_ACTION_URL_RST_INPUT1);
+    }
+    else if (ACTION_URL_INPUT_2 == inputInfo->index)
+    {
+        type = (inputInfo->trigger ? VSOT_ACTION_URL_INPUT2 : VSOT_ACTION_URL_RST_INPUT2);
+    }
+    else
+    {
+        return -1;
+    }
+    
+    imCtiActionUrlMsgSendByType(type);
+    
+    return 0;
+}
+
+STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    imOutputRaiseInfo_t *outputInfo = NULL;
+    imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
+
+    outputInfo = (imOutputRaiseInfo_t *)eventParam;
+   
+    if (NULL == outputInfo)
+    {
+        vSotWarn(imCtiEvtListenerLogName, "param invalid\n");
+        return -1;
+    }
+
+    if (0>=outputInfo->index || outputInfo->index>outputConfigGetOutputNums())
+    {
+        vSotWarn(imCtiEvtListenerLogName, "index=[%d] error\n", outputInfo->index);
+        return -1;
+    }
+    
+    vSotDebug(imCtiEvtListenerLogName, "input index=[%d], trigger=[%d]", outputInfo->index, outputInfo->trigger);
+
+    if (ACTION_URL_OUTPUT_1 == outputInfo->index)
+    {
+        type = (outputInfo->trigger ? VSOT_ACTION_URL_OUTPUT1 : VSOT_ACTION_URL_RST_OUTPUT1);
+    }
+    else if (ACTION_URL_OUTPUT_2 == outputInfo->index)
+    {
+        type = (outputInfo->trigger ? VSOT_ACTION_URL_OUTPUT2 : VSOT_ACTION_URL_RST_OUTPUT2);
+    }
+    else
+    {
+        return -1;
+    }
+    
+    imCtiActionUrlMsgSendByType(type);
+    return 0;
+}
+
+STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{    
+    if (NULL == eventParam)
+    {
+        vSotWarn(imCtiEvtListenerLogName, "param invalid\n");
+        return -1;
+    }
+    
+    if (1 == *eventParam)
+    {
+        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_TAMPER);
+    }
+    else
+    {
+        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_RST_TAMPER);
+    }
+    
+    return 0;
+}
+

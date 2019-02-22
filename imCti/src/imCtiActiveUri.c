@@ -1,0 +1,82 @@
+/**
+ * @file imCtiActiveUri.c
+ * @brief imCti模块收到外部请求的处理模块
+ * @author Shawn 2019-01-17
+ */
+
+#include "imCtiActiveUri.h"
+#include "imCtiApi.h"
+#include "imCtiConfig.h"
+#include "vSotBaseDefs.h"
+
+#include "uParaUrl.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+STATIC status_t imCtiActiveUriParse(char *queryString);
+
+STATIC char *imCtiActiveUriLogName = "vsot.imCti.auri";
+
+/*
+* @brief imCti active uri模块初始化
+* @param none
+* @return OK
+*/
+status_t imCtiActiveUriInit()
+{
+    ctiActiveUriProcessFuncRegister(imCtiActiveUriParse);
+    return OK; 
+}
+
+STATIC status_t imCtiActiveUriParse(char *queryString)
+{
+    int32_t len = 0;
+    status_t ret = ERROR;
+    char *keyValue = NULL;
+    char string[MAX_IMCTI_URL_LEN];
+    
+    if (NULL == queryString)
+    {
+        return ERROR;    
+    }
+    
+    vSotDebug(imCtiActiveUriLogName, "queryString = [%s]\n", queryString);
+
+    memset(string, 0, sizeof(string));
+    keyValue = uParaUrlGetString(queryString, IM_CTI_PARAM_KEY, NULL);
+
+    if (keyValue)
+    {
+        if (0 == strcmp(keyValue, IM_CTI_PARAM_VALUE_LOCK))
+        {
+            /* 通知doorCore开门 */
+            ret = OK;
+        }
+        goto RET_FREE;
+    }
+
+    len = strlen(IM_CTI_PARAM_EGS);
+    
+    if (0 == strncasecmp(queryString, IM_CTI_PARAM_EGS, len))
+    {
+        snprintf(string, sizeof(string), "%s", queryString+len);
+
+        if (0 == strncasecmp(queryString+len, IM_CTI_PARAM_DOOR_OPEN, strlen(IM_CTI_PARAM_DOOR_OPEN)))
+        {
+            /* 通知doorCore开门 */
+        }
+        else
+        {
+            uEventRaise(IM_EVENT_ACTIVE_URI_EVENT, string, sizeof(string));
+        }
+        ret = OK;
+        goto RET_FREE;
+    }
+    
+    RET_FREE:
+        uFree(keyValue);
+        return ret;
+}
+

@@ -12,7 +12,7 @@ extern "C"
 {
 #endif
 
-void webTamperNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webTamperSupportRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webTamperEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webTamperEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webTamperCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
