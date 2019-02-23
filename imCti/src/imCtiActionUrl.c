@@ -16,7 +16,7 @@
 #include <string.h>
 #include <stdio.h>
 
-STATIC char *imCtiActionUrlLogName = "vsot.imCti.aurl";
+STATIC char *imCtiActionUrlLogName = "vsot.imCti.actionUrl";
 
 /*
 * @brief 负责将action 事件发送给cti线程

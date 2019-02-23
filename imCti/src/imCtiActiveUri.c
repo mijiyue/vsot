@@ -17,7 +17,7 @@
 
 STATIC status_t imCtiActiveUriParse(char *queryString);
 
-STATIC char *imCtiActiveUriLogName = "vsot.imCti.auri";
+STATIC char *imCtiActiveUriLogName = "vsot.imCti.activeUri";
 
 /*
 * @brief imCti active uri模块初始化

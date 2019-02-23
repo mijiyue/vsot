@@ -298,8 +298,6 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
     {
         return ERROR;     
     }
-
-    imRingToneStop();
     
     switch(gCmdInfo.state)
     {
