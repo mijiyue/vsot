@@ -420,6 +420,21 @@ function getVersionInfoXML() {
 	}
 }
 
+function backGroundShow()
+{
+	var isSupportLcd = 0;
+
+	if (1 == isSupportLcd)
+	{
+		document.getElementById("backPictureUpgrade").style.display = "";	
+	}
+	else
+	{
+		document.getElementById("backPictureUpgrade").style.display = "none";
+	}
+}
+
+backGroundShow();
 translate();
 
 </script>

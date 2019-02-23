@@ -170,6 +170,7 @@ function init_pro_key() {
 	for(var i=0; i<arguments.length; i++) {
 		var tmp = "";
 		var content = "";
+
 		switch (arguments[i]) {
 			case "up":		tmp = getTranslateContent("XSTR_HLP_OPS_UP", "Up");			break;
 			case "down":	tmp = getTranslateContent("XSTR_HLP_OPS_DOWN", "Down");		break;
@@ -177,6 +178,7 @@ function init_pro_key() {
 			case "right":	tmp = getTranslateContent("XSTR_HLP_OPS_RIGHT", "Right");	break;
 			case "ok":		tmp = getTranslateContent("XSTR_LBL_GEN_OK", "Ok");			break;
 		}
+				
 		content += "<tr>"
 				+  "<td style='text-align:center;'>" + tmp + "</td>";
 		content	+= "<td style='text-align:center;'>"
@@ -239,9 +241,9 @@ function getKeyIdx(prename) {
             </ul>
     </div>
 	<div class="navbar">
-		<div class="label_f"><span id="XSTR_LBL_GLOBAL_KEY_SETTINGS">Global Key Settings</span></div>
+		<div class="label_f" style="display:none;"><span id="XSTR_LBL_GLOBAL_KEY_SETTINGS">Global Key Settings</span></div>
 		<div class="OptDiv" align="center">
-			<form method="post">
+			<form method="post" style="display:none;">
 			<input type="hidden" name="ReturnPage" value="/funKey.htm">
 			<table class="tb">
 				<tr>
@@ -284,7 +286,7 @@ function getKeyIdx(prename) {
 			<!$%DSS_SoftKeyIndexPlusPlus#$>
 			<!$%REPEAT(END)#$>			
 		</div>		
-		<div id="ProgrammableTitle" style="display:none;" displaytoken="product" class="label"><span id="XSTR_LBL_PROGKEY_SETTINGS">Programmable Key Settings</span><img src="help.png" id="fv.sysConf.functionKey.advanced.Programmable" class="help-img" alt="help" /></div>
+		<div id="ProgrammableTitle" style="display:none;" displaytoken="product" class="label_f"><span id="XSTR_LBL_PROGKEY_SETTINGS">Programmable Key Settings</span><img src="help.png" id="fv.sysConf.functionKey.advanced.Programmable" class="help-img" alt="help" /></div>
 		<div id="ProgrammableBody" style="display:none;" displaytoken="product" class="OptDiv" align="center"> 
         	<div class="table-container">
 			<table class="data_tb data_tb_even fiveColTable width200">
@@ -305,7 +307,7 @@ function getKeyIdx(prename) {
 			<input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput"/>
 		</div>
 		</form>
-		<form action="" id="ipCameraListBox" method="post">
+		<form action="" id="ipCameraListBox" method="post" style="display:none;">
 			<div class="label"  style="cursor:pointer;"><span id="XSTR_LBL_IPCAMERA_LIST">IP Camera List</span></div>
 			<div class="OptDiv" id="listBox">
 				<table class="tb">
@@ -359,6 +361,46 @@ function getKeyIdx(prename) {
 				</div>
 			</div>
 		</div>
+		<div class="OptDiv">
+        <form method="post" >
+          <div class="label"><span id="XSTR_LBL_SETTINGS_ADV">Advanced Settings</span></div>
+            <div class="OptDiv" align="center">
+              <table class="tb" style="border-collapse:collapse">
+                <tr>
+                  <td><span id="XSTR_LBL_HKEY_DIAL_MODE">Call Switch Mode</span></td>
+                  <td><select id="hotKeyMode" name="DSS_Key_DIALSWITCH_MODE_RW" onchange="AdvancSetDisplay()">
+                    <option value="0" id="XSTR_LBL_HKEY_MODE_MS" $%DSS_Key_DIALSWITCH_MODE_RW(0)#$>Main-Secondary</option>
+                    <option value="1" id="XSTR_LBL_HKEY_MODE_DN" $%DSS_Key_DIALSWITCH_MODE_RW(1)#$>Day-Night</option>
+                    </select></td>
+                </tr>
+                <tr>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <span id="XSTR_LBL_CALL_SWITCH_TIME">Call The First Number Wait Time</span>
+                  </td>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <input id="callWaitTime" type="text" name="DSS_Key_CALLWAITTIME_RW" class="shortinput" value="$%DSS_Key_CALLWAITTIME_RW#$" size="5" maxlength="2" />(5~50)<span id="XSTR_LBL_GEN_TSECOND">Second</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <span id="XSTR_LBL_DAY_START_TIME">First Number Start Time</span>
+                  </td>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <input id="dayStartTime" type="text" name="DSS_Key_START_TIME_RW" class="shortinput" value="$%DSS_Key_START_TIME_RW#$" size="5" maxlength="5" />(00:00~23:59)
+                  </td>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <span id="XSTR_LBL_DAY_END_TIME">First Number End Time</span>
+                  </td>
+                  <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
+                    <input id="dayEndTime" type="text" name="DSS_Key_END_TIME_RW" class="shortinput" value="$%DSS_Key_END_TIME_RW#$" size="5" maxlength="5" />(00:00~23:59)
+                  </td>
+                </tr>
+              </table>
+              <br/>
+              <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" />
+            </div>
+         </form>
+       </div>
 	</div>
 </div>
 <form id="verifyForm" method="post" action="">
@@ -367,7 +409,7 @@ function getKeyIdx(prename) {
 	<input type="hidden" name="verifyUserNmae" id="verifyUserNmae" />
 	<input type="hidden" name="verifyPassword" id="verifyPassword" />
 </form>
-<form id="getIpCameraXml" method="post" action="">
+<form id="getIpCameraXml" method="post" action="" style="display:none;">
 	<input type="hidden" name="ReturnPage" value="/video.htm" />
 	<input type="hidden" name="getIpCameraXml" value="getIpCameraXml" />
 </form>
@@ -651,6 +693,52 @@ function cameraHid(){
 function getListXml(){
     document.getElementById("getIpCameraXml").submit();
 }
+
+function displayOn(id){
+	id.disabled="";
+	id.style.backgroundColor="#FFFFFF";
+	id.style.border="1px solid #7F9DB9";
+	id.style.color="#1F4251";
+}
+function displayOff(id){
+	id.disabled="disabled";
+	id.style.backgroundColor="#F5F4EA";
+	id.style.border="1px solid #7F9DB9";
+	id.style.color="#A1A1A1";
+}
+
+function AdvancSetDisplay(){
+    var keyNum = parseInt("$%DSSKeyLen#$");
+    var hasHotKey = 0;
+    var hotKeyMode = getId("hotKeyMode");
+    var callSwitch = getId("callWaitTime");
+    var dayStartTime = getId("dayStartTime");
+    var dayEndTime = getId("dayEndTime");
+    
+    hasHotKey = 1;
+    
+    if(hasHotKey) {
+        displayOn(hotKeyMode);
+        if(hotKeyMode.value == 0) {
+            displayOn(callSwitch);
+            displayOff(dayStartTime);
+            displayOff(dayEndTime);
+        }
+        else {
+            displayOff(callSwitch);
+            displayOn(dayStartTime);
+            displayOn(dayEndTime);
+        }
+    }
+    else {
+        displayOff(hotKeyMode);
+        displayOff(callSwitch);
+        displayOff(dayStartTime);
+        displayOff(dayEndTime);
+    }
+}
+
+AdvancSetDisplay();
 
 getHelpTxt();
 getConfig();

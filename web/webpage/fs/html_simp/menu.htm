@@ -41,7 +41,7 @@ html {
 		<br />
 		<li id="callLog" style="display:none;" displaytoken="product"><a class="hide" href="calllog.htm" target="main" onclick="setTitle(5)"><span id="XSTR_HLP_CLOG">Call logs</span></a></li>
 		<br />
-		<li><a class="hide" href="funKey.htm" target="main" onclick="setTitle(6);"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+		<li><a class="hide" href="funKey.htm" id="funKey" target="main" onclick="setTitle(6);"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
 		<br />
         <li id="application" style="display:none;" displaytoken="product"><a class="hide" href="doorphone.htm" id="doorphone" target="main" onclick="setTitle(7);"><span id="XSTR_LBL_APPLICATION">Application</span></a></li>
 		<br id="appBr" style="display:none;" displaytoken="product"/>
@@ -87,6 +87,8 @@ if (userLv == 5)
 if (config["isShowContact"] != 1) document.getElementById("contacts").href = "cloudPBook.htm";
 if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
 if (config["isShowDoorPhone"] != 1) document.getElementById("doorphone").href = "record.htm";
+if (config["isShowFunKey"] != 1) document.getElementById("funKey").href = "softKey.htm";
+
 function unShow() { document.getElementById("unOperater").className = "unOperater"; }
 function show()   { document.getElementById("unOperater").className = ""; }
 
@@ -98,6 +100,7 @@ function setTitle(title) {
 	var isShowLAN= config["isShowLAN"];
 	var isShowVPN = config["isShowVPN"];
 	var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
+	var suppportLcd = 0;
 	var supportBlackList = config["supportBlackList"];
     var isShowContact = config["isShowContact"];
 	var isShowFilter = config["isShowFilter"];
@@ -106,7 +109,8 @@ function setTitle(title) {
     var isShowRecord = config["isShowRecord"];
 	var isShowDoorPhone = config["isShowDoorPhone"];
 	var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
-
+	var isShowFunKey = config["isShowFunKey"];
+	
 	switch (title) {
 		case 1:
 			if (userLv == 5) {
@@ -234,8 +238,15 @@ function setTitle(title) {
 				names[0] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
 				names[1] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
 				names[2] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
-				names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-				names_href = ["media.htm", "mcast.htm", "time.htm", "phoneAdv.htm"];
+				if (1 == suppportLcd)
+				{
+					names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+					names_href = ["media.htm", "mcast.htm", "time.htm", "phoneAdv.htm"];
+				}
+				else
+				{
+					names_href = ["media.htm", "mcast.htm", "time.htm"];
+				}
 			} else {
 				names[0] = getTranslateContent("XSTR_WEB_TITLE_FEATURES", "Features");
 				names[1] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
@@ -243,8 +254,15 @@ function setTitle(title) {
 				names[3] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
 				names[4] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
 				names[5] = getTranslateContent("XSTR_LBL_TONE", "Tone");
-				names[6] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-				names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm", "phoneAdv.htm"];
+				if (1 == suppportLcd)
+				{
+					names[6] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+					names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm", "phoneAdv.htm"];
+				}
+				else
+				{
+					names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm"];
+				}
 			}
 			break;
 		case 4:
@@ -278,7 +296,40 @@ function setTitle(title) {
 			names_href = [];
 			break;
 		case 6:
-			names[0] = getTranslateContent("XSTR_WEB_TITLE_FUNCTIONKEY", "Function Key");
+			if (isShowFunKey == 0)
+			{
+				names[0] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+				if (isShowExtKey == 0)
+				{
+					if (isShowSideKey == 0)
+                    {
+            		    names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["softKey.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+            		    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["softKey.htm","sideKey.htm","globalKey.htm"];
+                    }
+				}
+				else
+				{
+				    if (isShowSideKey == 0)
+                    {
+                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+               	        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+               	        names_href = ["softKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                    }else
+                    {
+                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+               	        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+               	        names_href = ["softKey.htm","sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                    }
+				}
+				break;
+			}
+			
 			if (isShowExtKey == 0){
 			    if (isShowSotfKey==1){
                     if (isShowSideKey == 0)

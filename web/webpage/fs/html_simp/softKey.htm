@@ -71,7 +71,7 @@ function checkValue() {
 	var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
 	for (var i=0; i<funKeyTypes.length; i++) {
 		if ((funKeyTypes[i].value == 1) && (memoryKeyValue == 0)) {
-			if ($("FUN_Key_Value_Value("+(i+1)+")").value.length == 0) {
+			if ($("FUN_Key_Value_Value1("+(i+1)+")").value.length == 0) {
 				alert("Value Cannot Be Empty!");
 				return false;
 			}
@@ -83,14 +83,17 @@ function tblDisplay(param, flag) {
 	var typeSelector= $(getStr("FUN_Key_Type_Selector(",param,")"));
 	var lineSelector= $(getStr("DSS_SoftKey_Line_Selector(",param,")"));
 	var lineDiv = $(getStr("FUN_Key_Line(",param,")"));
-	var keyValue= $(getStr("FUN_Key_Value_Value(",param,")"));
+	var keyValue= $(getStr("FUN_Key_Value_Value1(",param,")"));
+    var keyValue2 = $(getStr("FUN_Key_Value_Value2(",param,")"));
 	var MKDiv= $(getStr("FUN_Key_SubType_MKDiv(",param,")"));
 	var KEDiv= $(getStr("FUN_Key_SubType_KEDiv(",param,")"));
+    var PttSubtypeDiv = $(getStr("FUN_Key_SubType_PttSubTypeDiv(",param,")"));
 	var LDDiv= $(getStr("FUN_Key_SubType_LDDiv(",param,")"));
 	var XMLDiv= $(getStr("FUN_Key_SubType_XMLDiv(",param,")"));
 	var BWDiv= $(getStr("FUN_Key_SubType_BWDiv(",param,")"));
 	var codecDiv= $(getStr("FUN_Key_SubType_codecDiv(",param,")"));
 	var ActionDiv= $(getStr("FUN_Key_SubType_ActionDiv(",param,")"));
+    var PttDiv = $(getStr("FUN_Key_SubType_PttDiv(",param,")"));
 	var MKSelector= $(getStr("FUN_Key_SubType_MKSelector(",param,")"));
 	var KESelector= $(getStr("FUN_Key_SubType_KESelector(",param,")"));
 	var LDSelector= $(getStr("FUN_Key_SubType_LDSelector(",param,")"));
@@ -98,10 +101,13 @@ function tblDisplay(param, flag) {
 	var BWSelector= $(getStr("FUN_Key_SubType_BWSelector(",param,")"));
 	var codecSelector= $(getStr("FUN_Key_SubType_codecSelector(",param,")"));
 	var ActionURLSelector= $(getStr("FUN_Key_SubType_ActionURLSelector(",param,")"));
+    var PttSelector = $(getStr("FUN_Key_SubType_PttSelector(",param,")"));
+    var PttCodeSelector = $(getStr("FUN_Key_SubType_PttSubTypeSelector(",param,")"));
 	var mediaTd = $(getStr("mediaTd(",param,")"));
 	var mediaSelector= $(getStr("FUN_Key_MediaType_Selector(",param,")"));
 	var PUValue= $(getStr("FUN_Key_PICKUP_Value(",param,")"));
 	var titleValue= $(getStr("FUN_MemKey_Title_Value(",param,")"));
+    var PttSubtypeSelector = $(getStr("FUN_Key_SubType_PttSubTypeSelector(",param,")"));
 
 	var typeValue= $(getStr("FUN_Key_Type_Hide(",param,")"));
 	var lineValue = $(getStr("FUN_Key_Line_Hide(",param,")"));
@@ -114,6 +120,9 @@ function tblDisplay(param, flag) {
 	var ActionURLValue = $(getStr("FUN_Key_SubType_ActionURLHide(",param,")"));
 	var mediaValue= $(getStr("FUN_Key_MediaType_Hide(",param,")"));
 
+    var PttSubtypeValue= $(getStr("FUN_Key_SubType_PttSubTypeHide(",param,")"));
+    var PttValue = $(getStr("FUN_Key_SubType_PttHide(",param,")"));
+    var PttCodeValue = $(getStr("FUN_Key_SubType_PttSubTypeHide(",param,")"));
 	var curType = typeValue.value;
 
 	MKDiv.style.display	= "none";
@@ -123,6 +132,8 @@ function tblDisplay(param, flag) {
 	BWDiv.style.display	= "none";
 	codecDiv.style.display = "none";
 	ActionDiv.style.display = "none";
+    PttSubtypeDiv.style.display="none";
+    PttDiv.style.display = "none";
 	MKSelector.disabled	= "disabled";
 	KESelector.disabled	= "disabled";
 	LDSelector.disabled	= "disabled";
@@ -134,6 +145,10 @@ function tblDisplay(param, flag) {
 	keyValue.disabled = "disabled";
 	mediaSelector.disabled = "disabled";
 	PUValue.disabled = "disabled";
+    PttSubtypeSelector.disable="disable";
+    PttSelector.disabled = "disabled";
+    PttCodeSelector.disabled = "disabled";
+    keyValue2.disabled = "disabled";
 	titleValue.disabled	= "";
 
 	if (curType == 0) {
@@ -148,6 +163,9 @@ function tblDisplay(param, flag) {
 		titleValue.disabled	= "";
 		if (MKValue.value==90 || MKValue.value==23 || MKValue.value==91 || MKValue.value==92 || MKValue.value==93) {
 			PUValue.disabled = "";
+		}
+		if(MKValue.value==25 || MKValue.value==26) {
+            keyValue2.disabled = "";
 		}
 	} else if (curType == 2 || curType == 8) {
 		MKDiv.style.display	= "";
@@ -182,14 +200,33 @@ function tblDisplay(param, flag) {
               ActionURLSelector.disabled    = "";
               keyValue.disabled = "";
               titleValue.disabled	= "";
-		  }
+    }else if (curType == 22) {
+        PttDiv.style.display = "";
+        PttSelector.disabled = "";
+        lineSelector.disabled = "";
+        keyValue.disabled = "";
+        titleValue.disabled	= "";
+        PttValue.disabled = "";
+        keyValue2.disabled = "";
+        if(PttValue.value == 14){
+            lineSelector.disabled = "disabled";
+            keyValue2.disabled = "disabled";
+            PttCodeSelector.disabled = "";
+        }
+    }
+    
+    if (curType == 22 && PttSelector.value == 14){
+        changePttLine(param);
+    }
 
-	if(curType != 3 ){
+
+    if(curType != 3 || curType != 22){
 
 		lineDiv.style.display = "";
 		LDDiv.style.display	= "none";
 		XMLDiv.style.display = "none";
 		BWDiv.style.display	= "none";
+        PttSubtypeDiv.style.display = "none";
 	}
 
 	if(curType == 3 && (KESelector.value == 60 || KESelector.value == 61 || KESelector.value == 62)){
@@ -207,6 +244,8 @@ function tblDisplay(param, flag) {
 		setSelector(LDSelector,LDValue);
 		setSelector(XMLSelector,XMLValue);
 		setSelector(BWSelector,BWValue);
+        setSelector(PttSelector,PttValue);
+        setSelector(PttCodeSelector,PttCodeValue);
 	}
 	if(isVideo==1){
 		mediaTd.style.display="";
@@ -288,7 +327,7 @@ function setHideValue(hideObj,selObj) {
             </ul>
     </div>
 	<div class="navbar">
-		<form  method="post" name="softKeySettingForm" id="softKeySettingForm">
+		<form  method="post" name="softKeySettingForm" id="softKeySettingForm" style="display:none;">
 		<input type="hidden" id="KEY_SoftkeySelected_R" name="KEY_SoftkeySelected_R" value="$%KEY_SoftkeySelected_R#$" />
 		<input type="hidden" id="KEY_Softkey_RW0" 		name="KEY_Softkey_RW(0)" 	 value="$%KEY_Softkey_RW(0)#$" />
 		<input type="hidden" id="KEY_Softkey_RW1" 		name="KEY_Softkey_RW(1)" 	 value="$%KEY_Softkey_RW(1)#$" />
@@ -413,10 +452,11 @@ function setHideValue(hideObj,selObj) {
 							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_TYPE">Type</span></th>
 							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME">Name</span></th>
 							<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_VALUE">Value</span></th>
-							<th width="15%" style="text-align:center"><span id="XSTR_LBL_SUBTYPE">Subtype</span></th>
+                            <th width="15%" style="text-align:center;"><span id="XSTR_LBL_GEN_VALUE">Value</span>2</th>
+							<th width="10%" style="text-align:center"><span id="XSTR_LBL_SUBTYPE">Subtype</span></th>
 							<th width="10%" style="text-align:center"><span id="XSTR_LBL_LINE">Line</span></th>
 							<th width="5%"  id="mediaLabel" style="text-align:center; display:none;"><span id="XSTR_LBL_MEDIA">Media</span></th>
-							<th width="10%" style="text-align:center"><span id="XSTR_LBL_PC_NUM">PickUp Number</span></th>
+							<th width="10%" style="display:none;text-align:center"><span id="XSTR_LBL_PC_NUM">PickUp Number</span></th>
 						</tr>
 						<!$%DssSoftKeyIndexInit_R#$>
 						<!$%REPEAT(BEGIN,1,DssSoftKeyLen_R)#$>
@@ -436,12 +476,15 @@ function setHideValue(hideObj,selObj) {
 									<option id="XSTR_LBL_APPLICATION" value="16">Application</option>
 									<option id="XSTR_LBL_ACTION_URL" value="20">Action URL</option>
                                     <option id="XSTR_LBL_XML_BROWSER" value="21">XML Browser</option>
+                                    <option value="22">PTT</option>
 								</select></td>
 							<td style="text-align:center"><input type="text" name="DSS_MemKey_Title_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_MemKey_Title_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="63" value="$%DSS_MemKey_Title_RW#$"/></td>
-							<td style="text-align:center"><input type="text" name="DSS_SoftKey_Value_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value_RW#$" onKeyDown="if(window.event.keyCode == 13)return false"	></td>
+                            <input type="hidden" name="DSS_SoftKey_Value_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value_RW#$"></td>
+							<td style="text-align:center"><input type="text" name="DSS_SoftKey_Value1_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value1($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value1_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" onchange="getDssKeyVal('$%DSS_SoftKeyIndex_R#$')"></td>
+							<td style="text-align:center"><input type="text" name="DSS_SoftKey_Value2_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value2($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value2_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" onchange="getDssKeyVal('$%DSS_SoftKeyIndex_R#$')"></td>
 							<td style="text-align:center"><div id="FUN_Key_SubType_MKDiv($%DSS_SoftKeyIndex_R#$)">
 								<input type="hidden" NAME="DSS_SoftKey_MemorySubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_MKHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_MemorySubType_RW#$">
-								<select id="FUN_Key_SubType_MKSelector($%DSS_SoftKeyIndex_R#$)" name="dssMemoryKeySubtype($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_MKHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$,false);displayAuto('$%DSS_SoftKeyIndex_R#$');memoryKeyType();" class="dssMemoryKeySubtype width10rem BLF_KEY">
+								<select id="FUN_Key_SubType_MKSelector($%DSS_SoftKeyIndex_R#$)" name="dssMemoryKeySubtype($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_MKHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$,false);displayAuto('$%DSS_SoftKeyIndex_R#$');memoryKeyType();" class="dssMemoryKeySubtype width10rem BLF_KEY" optionrm="true">
 									<option id="XSTR_LBL_GEN_NONE" value="21">None</option>
 									<option value="90">BLF/NEW CALL</option>
 									<option value="91">BLF/BXFER</option>
@@ -517,6 +560,15 @@ function setHideValue(hideObj,selObj) {
                     					<option id="XSTR_KEY_OPT_HTTPPOST" value="1">HTTP(s) Post</option>  
                   					</select>
                 				</div>
+				                <div id="FUN_Key_SubType_PttDiv($%DSS_SoftKeyIndex_R#$)">
+				                  <input type="hidden" NAME="DSS_SoftKey_PttSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_PttHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_PttSubType_RW#$" >
+				                  <select id="FUN_Key_SubType_PttSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_PttHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay('$%DSS_SoftKeyIndex_R#$',false); changePttLine('$%DSS_SoftKeyIndex_R#$');getDssKeyVal('$%DSS_SoftKeyIndex_R#$')" class="width10rem" >
+                                        <option id="XSTR_LBL_GEN_NONE" value="21">None</option>
+					                    <option id="XSTR_LBL_SDIAL" value="25">Speed Dial</option>
+					                    <option id="XSTR_LBL_INTERCOM" value="26">Intercom</option>
+					                    <option id="XSTR_LBL_MCAST" value="14">Multicast</option>
+				                  </select>
+				                </div>
 							</td>
 							<td style="text-align:center"><input type="hidden" name="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%FUN_Key_Line_RW#$" >
 								<div id="FUN_Key_Line($%DSS_SoftKeyIndex_R#$)">
@@ -558,6 +610,16 @@ function setHideValue(hideObj,selObj) {
 										<!$%REPEAT(END)#$ >
 									</select>
 								</div>
+			               		<div id="FUN_Key_SubType_PttSubTypeDiv($%DSS_SoftKeyIndex_R#$)">
+			                    <input type="hidden" NAME="DSS_SoftKey_PttSubTypeValue_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_PttSubTypeValue_RW#$" >
+			                    <select id="FUN_Key_SubType_PttSubTypeSelector($%DSS_SoftKeyIndex_R#$)" name="PttMulticastSelect" onchange="setHideValue($('FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)'),this);"  class="width10rem">
+			                      <!$%FUN_Key_SubType_Init#$>
+			                      <!$%REPEAT(BEGIN, 1, FUN_Key_SubTypeLen_R)#$>
+			                      <option value="$%FUN_Key_SubTypeProtocol_R#$">$%FUN_Key_SubTypeProtocol_R#$</option>
+			                      <!$%FUN_Key_SubTypeIndexPlusPlus#$>
+			                      <!$%REPEAT(END)#$>
+			                    </select>
+			                    </div>
 							</td>
 							<td id="mediaTd($%DSS_SoftKeyIndex_R#$)" style="text-align:center;display:none"><input type="hidden" NAME="DSS_SoftKey_MediaType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_MediaType_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_MediaType_RW#$" >
 								<select id="FUN_Key_MediaType_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_MediaType_Hide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem">
@@ -565,7 +627,7 @@ function setHideValue(hideObj,selObj) {
 									<option value="1" id="XSTR_WEB_TITLE_AUDIO">AUDIO</option>
 									<option value="2" id="XSTR_WEB_TITLE_VIDEO">VIDEO</option>
 								</select></td>
-							<td style="text-align:center"><input type="text" name="DSS_SoftKey_PICKUP_RW($%DSS_SoftKeyIndex_R#$)" class="normalText" style="width:120px" id="FUN_Key_PICKUP_Value($%DSS_SoftKeyIndex_R#$)" maxlength="31" value="$%DSS_SoftKey_PICKUP_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
+							<td style="display:none;text-align:center"><input type="text" name="DSS_SoftKey_PICKUP_RW($%DSS_SoftKeyIndex_R#$)" class="normalText" style="width:120px" id="FUN_Key_PICKUP_Value($%DSS_SoftKeyIndex_R#$)" maxlength="31" value="$%DSS_SoftKey_PICKUP_RW#$" onKeyDown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
 						</tr>
 						<script language="javascript" type="text/javascript">
                             tblDisplay("$%DSS_SoftKeyIndex_R#$", true);
@@ -1137,6 +1199,20 @@ function postForm(){
     formApply.click();
 }
 
+function changePttCodeValue(){
+    var multicastSelects = document.getElementsByName("PttMulticastSelect");
+    for(var i = 0; i < multicastSelects.length ; i++){
+        var optionsArr = new Array();
+        for(var j = 0; j < multicastSelects[i].length; j++){
+            var optionValue = multicastSelects[i].options[j].value;
+            var value = getCodecValue(optionValue);
+            multicastSelects[i].options[j].innerHTML = value;
+        }
+    }
+}
+
+changePttCodeValue();
+
 function changeLength(obj){
     var thisId = obj.id;
     var idx = thisId.split("(")[1].split(")")[0];
@@ -1162,12 +1238,14 @@ function changeLine(idx){
     var ldapLine = document.getElementById("FUN_Key_SubType_LDDiv(" + idx + ")");
     var xmlLine = document.getElementById("FUN_Key_SubType_XMLDiv(" + idx + ")");
     var bwLine = document.getElementById("FUN_Key_SubType_BWDiv(" + idx + ")");
+    var PttLine = document.getElementById("FUN_Key_SubType_PttSubTypeDiv(" + idx + ")");
     var line = document.getElementById("FUN_Key_Line_Hide(" + idx + ")");
 
     var lineSelect = document.getElementById("DSS_SoftKey_Line_Selector(" + idx + ")");
     var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
     var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
     var bwSelect = document.getElementById("FUN_Key_SubType_BWSelector(" + idx + ")");
+    var PttSelect = document.getElementById("FUN_Key_SubType_PttSubTypeSelector(" + idx + ")");
     ldapSelect.disabled = "";
     xmlSelect.disabled = false;
     bwSelect.disabled = false;
@@ -1178,6 +1256,7 @@ function changeLine(idx){
             ldapLine.style.display = "";
             xmlLine.style.display = "none";
             bwLine.style.display = "none";
+            PttLine.style.display = "none";
             line.value = getVal(ldapSelect);
             break;
         case "61":
@@ -1185,6 +1264,7 @@ function changeLine(idx){
             ldapLine.style.display = "none";
             xmlLine.style.display = "";
             bwLine.style.display = "none";
+            PttLine.style.display = "none";
             line.value = getVal(xmlSelect);
             break;
         case "62":
@@ -1192,6 +1272,7 @@ function changeLine(idx){
             ldapLine.style.display = "none";
             xmlLine.style.display = "none";
             bwLine.style.display = "";
+            PttLine.style.display = "none";
             line.value = getVal(bwSelect);
             break;
         default:
@@ -1199,8 +1280,88 @@ function changeLine(idx){
             ldapLine.style.display = "none";
             xmlLine.style.display = "none";
             bwLine.style.display = "none";
+            PttLine.style.display = "none";
             line.value = getVal(lineSelect);
             break;
+    }
+}
+
+function changePttLine(idx){
+    var subTypeValue = document.getElementById("FUN_Key_SubType_PttSelector(" + idx + ")").value;
+    var commonLine = document.getElementById("FUN_Key_Line(" + idx + ")");
+    var PttLine = document.getElementById("FUN_Key_SubType_PttSubTypeDiv(" + idx + ")");
+    var ldapLine = document.getElementById("FUN_Key_SubType_LDDiv(" + idx + ")");
+    var xmlLine = document.getElementById("FUN_Key_SubType_XMLDiv(" + idx + ")");
+    var bwLine = document.getElementById("FUN_Key_SubType_BWDiv(" + idx + ")");
+    var line = document.getElementById("FUN_Key_Line_Hide(" + idx + ")");
+
+    var lineSelect = document.getElementById("DSS_SoftKey_Line_Selector(" + idx + ")");
+    var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
+    var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
+    var bwSelect = document.getElementById("FUN_Key_SubType_BWSelector(" + idx + ")");
+    var PttSelect = document.getElementById("FUN_Key_SubType_PttSubTypeSelector(" + idx + ")");
+    if (14 == subTypeValue){
+        commonLine.style.display = "none";
+        ldapLine.style.display = "none";
+        xmlLine.style.display = "none";
+        bwLine.style.display = "none";
+        PttLine.style.display = "";
+        line.value = getVal(PttSelect);
+   }else{
+        commonLine.style.display = "";
+        ldapLine.style.display = "none";
+        xmlLine.style.display = "none";
+        bwLine.style.display = "none";
+        PttLine.style.display = "none";
+        line.value = getVal(lineSelect);
+    }
+}
+
+function getDssKeyVal(i){
+    var typeValue= $(getStr("FUN_Key_Type_Hide(",i,")")).value;
+    var MKValue= $(getStr("FUN_Key_SubType_MKSelector(",i,")")).value;
+    var PttValue = $(getStr("FUN_Key_SubType_PttSelector(",i,")")).value;
+    var Value1= document.getElementById("FUN_Key_Value_Value1("+i+")").value;
+    var Value2 = document.getElementById("FUN_Key_Value_Value2("+i+")").value;
+    var value = "";
+    if (typeValue == 1 || typeValue == 22){
+        if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
+            if ("" != Value2){
+                value = Value1 + "|" + Value2;
+            }else{
+                value = Value1;
+            }
+        }
+        else{
+            value = Value1;
+        }
+    }else{
+        value = Value1;
+    }
+    document.getElementById("FUN_Key_Value_Value("+i+")").value = value;
+}
+
+function setDsskeyVal(){
+    for (var i=1; i<$%DSS_SoftKeyIndex_R#$; i++){
+        var typeValue= $(getStr("FUN_Key_Type_Hide(",i,")")).value;
+        var MKValue= $(getStr("FUN_Key_SubType_MKSelector(",i,")")).value;
+        var PttValue = $(getStr("FUN_Key_SubType_PttSelector(",i,")")).value;
+        var value = document.getElementById("FUN_Key_Value_Value("+i+")").value;
+        if (typeValue == 1 || typeValue == 22){
+            if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
+                var ValueArray = value.split("|");
+                if (ValueArray.length >1){
+                    document.getElementById("FUN_Key_Value_Value1("+i+")").value = ValueArray[0];
+                    document.getElementById("FUN_Key_Value_Value2("+i+")").value = ValueArray[1];
+                }else{
+                    document.getElementById("FUN_Key_Value_Value1("+i+")").value = value;
+                }
+            }else{
+                document.getElementById("FUN_Key_Value_Value1("+i+")").value = value;
+            }
+        }else{
+            document.getElementById("FUN_Key_Value_Value1("+i+")").value = value;
+        }
     }
 }
 
@@ -1216,9 +1377,11 @@ function getVal(obj){
 function lineDisplay(){
     for(var i=1; i<$%DSS_SoftKeyIndex_R#$; i++){
         changeLine(i);
+        changePttLine(i)
     }
 }
 
+setDsskeyVal();
 lineDisplay();
 valLength();
 </script>

@@ -1659,9 +1659,8 @@ XSTR_LBL_BIC_SET	Basic Settings	基本设置	基本設置
 XSTR_LBL_RING_DUR	Ring Duration	铃声持续时间	鈴聲持續時間																			
 XSTR_LBL_SVR_TAMPER_ADDR	Input & Tamper Server Address	输入口&防拆报警服务器地址	輸入口 & 防拆報警服務器地址																			
 XSTR_HLP_MESSAGE	Message	信息	信息																			
-XSTR_LBL_GEN_APPLY	Aapply	提交	提交																			
-XSTR_LBL_INPUT_SET	Input Settings	输入口设置	輸入口設置																			
-XSTR_LBL_INPUT	Input	输入口	輸入口																			
+
+XSTR_LBL_INPUT_SET	Input Settings	输入口设置	輸入口設置																			XSTR_LBL_INPUT	Input	输入口	輸入口																			
 XSTR_LBL_INPUT_DETECT	Enable Input 	启用输入口	啟用輸入口																			
 XSTR_LBL_TRIGGER_MODE	Triggered By	触发模式	觸發模式																			
 XSTR_LBL_LOW_LEVEL_TRG	Low Level Trigger(Close Trigger)	低电平触发（闭合触发）	低電平觸發（閉合觸發）																			
