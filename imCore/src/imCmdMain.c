@@ -83,8 +83,8 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
 {
     { 0,       IM_CMD_TYPE_EXIT},
     { 1,       IM_CMD_TYPE_READ_IP},
-    { 2,       IM_CMD_TYPE_VOICE_ECHO},
-    { 3,       IM_CMD_TYPE_CHANGE_IP},
+    { 2,       IM_CMD_TYPE_CHANGE_IP},
+    { 3,       IM_CMD_TYPE_VOICE_ECHO},
     { ERROR,   IM_CMD_TYPE_EXIT},
 };
 
@@ -307,6 +307,13 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
             {
                 gCmdInfo.counter++;
                 uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
+
+                if (gCmdReadNumTimerId > 0)
+                {
+                    uTimerDel(gCmdReadNumTimerId);
+                    gCmdReadNumTimerId = 0;
+                }
+                imRingToneStop();
             }
             else
             {
