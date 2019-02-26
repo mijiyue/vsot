@@ -123,6 +123,8 @@ void networkUtilsSetFdmpSlaveNet(unsigned long slaveIp, unsigned long mask, unsi
 void networkUtilsFdmpSetMasterIp(char *masterIp);
 
 void networkUtilsArpCacheTimeSet(int32_t time);
+void networkUtilsMtuValueSet(int32_t mtu);
+
 
 #ifdef __cplusplus
 }

@@ -13,6 +13,27 @@
 extern "C" {
 #endif
 
+
+typedef enum
+{
+    TOUCH_INVALID = -1,
+    TOUCH_NONE = 0,
+    TOUCH_CLICK = 1,
+    TOUCH_DOUBLE_CLICK = 2,
+    TOUCH_LONG_PRESSED = 3,
+    TOUCH_START = 4,
+    TOUCH_MOVE = 5,
+    TOUCH_END = 6,
+    TOUCH_CANCEL = 7,
+}vCoreTouchType_e;
+
+typedef struct
+{
+    int x;
+    int y;
+    vCoreTouchType_e type;
+}vCoreTouch_t;
+
 typedef enum
 {
     KEY_INVALID = -1,

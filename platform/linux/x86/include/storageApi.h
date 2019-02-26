@@ -19,9 +19,9 @@ extern "C" {
 
 #define SDEV_NAME            "/"
 #define SDEV_SYS_NAME            "/sys"
-#define SDEV_SYS_TEMP_NAME       "/sys/tmp"
+#define SDEV_SYS_TEMP_NAME       "/sys/tmp" /* 用于存放一些临时文件 */
 #define SDEV_CMD_NAME            "syscmd"   /*产品系统命令回调注册的名字*/
-#define SDEV_HTTP_TMP_NAME       "/tmp"     /*发起http GET请求时临时目录路径*/
+//#define SDEV_HTTP_TMP_NAME       "/tmp"     /*发起http GET请求时临时目录路径*/
 
 /**
  * @brief 定义默认配置文件的名称

@@ -97,7 +97,7 @@ typedef struct
     int32_t  useSSL;            /* 0:not use, 1:ldaps, 2:start tls */
     int32_t  Anonymous;         /* discarded, because it is same as attribute authenticate(LDAP_AUTH_NONE) */
     ldapAuthenticate_e  authenticate; /**< ldapAuthenticate_e */
-    char username[PHONEBOOK_ITEM_MIN_LEN];
+    char username[PHONEBOOK_ITEM_MID_LEN];
     char password[PHONEBOOK_ITEM_MIN_LEN];  
     
     /*configuration of C-serials，not used in D-serials*/

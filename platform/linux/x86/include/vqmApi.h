@@ -70,15 +70,15 @@ typedef struct {
  */
 typedef struct {
     #ifdef __LINUX_OS__
-    uint32_t pt:8;          /* RTCP packet type */
-    uint32_t count:5;       /* varies by packet type */
-    uint32_t p:1;           /* padding flag */
-    uint32_t version:2;     /* protocol version */
+    uint16_t count:5;       /* varies by packet type */
+    uint16_t p:1;           /* padding flag */
+    uint16_t version:2;     /* protocol version */
+    uint16_t pt:8;          /* RTCP packet type */
     #else
-    uint32_t version:2;     /* protocol version */
-    uint32_t p:1;           /* padding flag */
-    uint32_t count:5;       /* varies by packet type */
-    uint32_t pt:8;          /* RTCP packet type */
+    uint16_t version:2;     /* protocol version */
+    uint16_t p:1;           /* padding flag */
+    uint16_t count:5;       /* varies by packet type */
+    uint16_t pt:8;          /* RTCP packet type */
     #endif
     uint16_t length;        /* pkt len in words, w/o this word */
 } rtcp_common_t;
@@ -408,7 +408,7 @@ int32_t vqmRtcpParse(uint8_t *buff, size_t size, rtcpPkgSet_t *rtcpPkg);
 *   @param size buff长度
 *   @return OK-解析成功; ERROR-解析失败
 */
-int32_t vqmGetBlockByRtcpBuf(uint8_t *buff, size_t size, vqmRtcpBlkInfo_t *vqmRtcpBlkInfo, rtcpPkgSet_t *rtcpPkg);
+int32_t vqmGetBlockByRtcpBuf(uint8_t *buff, size_t size, vqmRtcpBlkInfo_t *vqmRtcpBlkInfo);
 
 /**
 *   @brief VQM接收DSP模块产生的本地RTCP报告或远端发来的RTCP报告

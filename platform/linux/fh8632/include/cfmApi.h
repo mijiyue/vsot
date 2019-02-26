@@ -117,9 +117,10 @@ extern "C" {
 /*自动重拨的枚举值*/
 typedef enum
 {
-    AUTOREDIAL_NONE,    //没有重播
-    AUTOREDIAL_PERMIT,  //允许重播
-    AUTOREDIAL_ONGOING, //处于重播状态
+    AUTOREDIAL_NONE,    /* 没有重播 */
+    AUTOREDIAL_PERMIT,  /* 允许重播 */
+    AUTOREDIAL_ONGOING, /* 处于重播状态 */
+    AUTOREDIAL_ENDING,   /* 重播结束 */
 }cfmAutoRedial_e;
 
 
@@ -782,7 +783,8 @@ typedef struct
     bool_t isNewCall;    /* 当前通话的建立是否是一个新的, hold/resume/videostart/videostop都不是 */
     bool_t isRingSplash;    /* 特殊来电，可以振铃时需要播放铃音 */
 
-    cfmAutoRedial_e autoRedial; 
+    cfmAutoRedial_e autoRedial; /* autoredial的状态 */
+    bool_t callCompletion;      /* 上报是否有callCompletion */
 }cfmCallInfo_t;
 
 /**
@@ -845,6 +847,10 @@ typedef status_t (*cfmPhoneMuteStateChangedCb)(int32_t state);
 */
 typedef int32_t (*cfmKeyEventNotifyCb)(vCoreKey_e key, vCoreKeyStatus_e status);
 /**
+* @brief cfmTouchEventNotifyCb
+*/
+typedef int32_t (*cfmTouchEventNotifyCb)(vCoreTouch_t touch);
+/**
 * @brief cfmCallReceivedCb
 */
 typedef status_t (*cfmCallReceivedCb)(int32_t chan, cfmDialedNumInfo_t *numInfo);
@@ -872,6 +878,7 @@ typedef struct
     
     cfmCallNotifyCb onCallNotify;
     cfmKeyEventNotifyCb onKeyEventNotify;
+    cfmTouchEventNotifyCb onTouchEventNotify;
 
     cfmAudioDeviceModeChangedCb onAudioDeviceModeChanged;
     cfmVideoDeviceModeChangedCb onVideoDeviceModeChanged;
@@ -1809,9 +1816,43 @@ int32_t cfmCallInfoGetCanXferredCallNums(int32_t chan);
  */
 bool_t cfmCallInfoGetPrivateHold(int32_t chan);
 
+/**
+ * @brief 通话结束后，用户点确定自动重拨
+ * @param chan cfm通话id
+ * @return OK/ERROR
+ */
 status_t cfmAutoRedialOk(int32_t chan);
+
+/**
+ * @brief autoredial倒计时过程中，用户点取消重播
+ */
 void cfmAutoRedialCancel();
+
+/**
+ * @brief autoredial倒计时过程中，用户点确定重播
+ * @return OK/ERROR
+ */
 status_t cfmAutoRedialMakeCall();
+
+/**
+ * @brief 通话结束后，用户确定监听对方话机状态
+ * @param chan cfm通话id
+ * @return OK/ERROR
+ */
+status_t cfmCallCompletionEnsureWait(int32_t chan);
+/**
+ * @brief 被监听的话机为idle时，用户点重播
+ * @param line 线路，dialNumber 电话号码
+ * @return OK/ERROR
+ */
+status_t cfmCallCompletionOk(int line, char *dialNumber);
+
+/**
+ * @brief 被监听的话机为idle/failed，用户点取消
+ * @param line 线路，dialNumber 电话号码
+ * @return OK/ERROR
+ */
+status_t cfmCallCompletionCancel(int line, char *dialNumber);
 
 #ifdef __cplusplus
 }

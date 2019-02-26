@@ -37,6 +37,7 @@ typedef enum
     MEMO_ADD_ERROR = -1,
     MEMO_EXISTING = -2,
     MEMO_FULL = -3,
+    MEMO_TIME_OVER_RANGE = -4,
 }pfmMemoError_e;
 
 typedef struct
