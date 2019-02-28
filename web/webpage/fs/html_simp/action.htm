@@ -201,7 +201,7 @@
 				<!$%AURL_IndexInit_R#$>
 				<!$%REPEAT(BEGIN, 1, AURL_InputLen_R)#$>
                 <tr>
-                    <td ><span id="XSTR_LBL_INPUT">Input</span>$%AURL_Index_R#$</td>
+                    <td ><span id="XSTR_LBL_INPUT">Input</span>$%AURL_Index_R#$:</td>
                     <td ><input type="text" class="text" style="width:512px" name="AURL_Input_RW($%AURL_Index_R#$)" value="$%AURL_Input_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.vimCti.Input1Url" class="help-img" alt="help" /></td>
                 </tr>
@@ -211,12 +211,12 @@
                 <!$%AURL_IndexInit_R#$>
 				<!$%REPEAT(BEGIN, 1, AURL_OutputLen_R)#$>
                 <tr>
-                    <td ><span id="XSTR_LBL_OUTPUT">Output</span>$%AURL_Index_R#$</td>
+                    <td ><span id="XSTR_LBL_OUTPUT">Output</span>$%AURL_Index_R#$:</td>
                     <td ><input type="text" class="text" style="width:512px" name="AURL_Output_RW($%AURL_Index_R#$)" value="$%AURL_Output_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.vimCti.Output1Url" class="help-img" alt="help" /></td>
                 </tr>
                 <tr>
-                    <td ><span id="XSTR_LBL_RESET_OUTPUT">Reset Output</span>$%AURL_Index_R#$</td>
+                    <td ><span id="XSTR_LBL_RESET_OUTPUT">Reset Output</span>$%AURL_Index_R#$:</td>
                     <td ><input type="text" class="text" style="width:512px" name="AURL_OutputRst_RW($%AURL_Index_R#$)" value="$%AURL_OutputRst_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.vimCti.Output1RstUrl" class="help-img" alt="help" /></td>
                 </tr>
@@ -224,7 +224,7 @@
                 <!$%REPEAT(END)#$>
                 
                 <tr id="tamperUrl" style="display:none">
-                    <td ><span id="XSTR_LBL_TAMPER">Tamper</span></td>
+                    <td ><span id="XSTR_LBL_TAMPER">Tamper</span>:</td>
                     <td ><input type="text" class="text" style="width:512px" name="AURL_Tamper_RW" value="$%AURL_Tamper_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.vimCti.TamperUrl" class="help-img" alt="help" /></td>
                 </tr>           

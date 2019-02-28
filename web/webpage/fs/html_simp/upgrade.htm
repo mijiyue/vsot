@@ -46,12 +46,14 @@
 		<div class="OptDiv" align="center">
 			<form method="post">
 			<table class="tb">
+				<!--
 				<tr>
 					<td width="13%"></td>
 					<td width="25%"><span id="XSTR_LBL_UPGRADE_ENABLE">Enable Auto Upgrade</span>:</td>
 					<td width="37%"><input type="checkbox" name="Upgrade_Enable_RW" value="ON" $%Upgrade_Enable_RW#$ /></td>
 					<td width="25%"><input type="hidden" name="CheckBoxManager" value="Upgrade_Enable_RW"/></td>
 				</tr>
+				-->
 				<tr>
 					<td></td>
 					<td><span id="XSTR_LBL_UPD_SVR_ADDR">Upgrade Server Address</span>1:</td>
@@ -64,6 +66,7 @@
 					<td><input type="text" name="SYS_UgBakServer" value="$%SYS_UgBakServer#$"/></td>
 					<td></td>
 				</tr>
+				<!--
 				<tr>
 					<td></td>
 					<td><span id="XSTR_LBL_UPD_INTERVAL">Auto Upgrade Interval</span>:</td>
@@ -71,6 +74,7 @@
 					    <span id="">hour</span></td>
 					<td></td>
 				</tr>
+				-->
 				<tr>
 					<td><input type="hidden" name="ReturnPage" value="/upgrade.htm"/></td>
 					<td></td>
@@ -190,8 +194,8 @@
                 </table>
 			</form>
         </div>
-        <div class="label" id="backPictureUpgrade" style="display:none;" displaytoken="product"><span id="XSTR_HLP_PICTURE_LIST">Background List</span><img src="help.png" id="fv.sysConf.system.upgrade.BackgroundList" class="help-img" alt="help" /></div>
-		<div class="OptDiv" id="backPictureUpgrade" style="display:none;" displaytoken="product">
+        <div class="label" id="backPictureList" style="display:none;" displaytoken="product"><span id="XSTR_HLP_PICTURE_LIST">Background List</span><img src="help.png" id="fv.sysConf.system.upgrade.BackgroundList" class="help-img" alt="help" /></div>
+		<div class="OptDiv" id="backPictureList" style="display:none;" displaytoken="product">
                 <table class="tb tb_center fourColTable">
                     <tr style="background:#999;" class="bgWhite">
                         <th style="width:33%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
@@ -427,10 +431,13 @@ function backGroundShow()
 	if (1 == isSupportLcd)
 	{
 		document.getElementById("backPictureUpgrade").style.display = "";	
+		document.getElementById("backPictureList").style.display = "";
 	}
 	else
 	{
 		document.getElementById("backPictureUpgrade").style.display = "none";
+		document.getElementById("backPictureList").style.display = "none";
+		
 	}
 }
 

@@ -19,7 +19,7 @@ function getId(obj) {
 var pro_key_value = new Array();
 
 function init_value_pro_key() {
-	var titles = new Array("up", "down", "left", "right", "ok");
+	var titles = new Array($%DssSoftKeyLen_R#$);
 	
 	pro_key_value[0] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW0"].value.split(";");
 	pro_key_value[1] = document.prgKeySettingForm["FUN_MultiKeyConfig_RW1"].value.split(";");
@@ -28,7 +28,8 @@ function init_value_pro_key() {
 		
 	for (var i=0; i<pro_key_value.length; i++) {
 		for (var j=0; j<titles.length; j++) {
-			document.getElementById(titles[j] + i).value = pro_key_value[i][j];
+			/* id:Key10 Key11 Key12 Key20 ... */
+			document.getElementById("Key"+ (j+1) + i).value = pro_key_value[i][j+2];/* 跳过上下键，从左键开始 */
 		}
 	}
 }
@@ -37,7 +38,7 @@ var isVideo = config["videoSettingsLabel"];
 function init_pro_key() {
 	var dtpArray = [
 		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
-		["net",		getTranslateContent("XSTR_WZD_NET", "Network")],
+		/*["net",		getTranslateContent("XSTR_WZD_NET", "Network")],
 		["blist",	getTranslateContent("XSTR_WEB_TITLE_BLACKLIST", "Blacklist")],
 		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
 		["cfwd",	getTranslateContent("XSTR_HLP_CFWD", "Call Forward")],
@@ -49,27 +50,27 @@ function init_pro_key() {
 		["menu",	getTranslateContent("XSTR_HLP_MENU_MAIN", "Menu")],
 		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
 		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
-//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
 		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
 		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
-		["reboot",	getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot")],
+		["reboot",	getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot")],*/
 		["redial",	getTranslateContent("XSTR_HLP_KEY_REDIAL", "Redial")],
-		["xml",		getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook")],
+		/*["xml",		getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook")],
 		["sms",		getTranslateContent("XSTR_KEY_OPT_SMS", "SMS")],
 		["status",	getTranslateContent("XSTR_OPT_STATUS", "Status")],
 		["paccout",	getTranslateContent("XSTR_OPT_PRE_ACC", "Pre Account")],
 		["naccout",	getTranslateContent("XSTR_OPT_NEXT_ACC", "Next Account")],
 		["headset",	getTranslateContent("XSTR_KEY_OPT_HEADSET", "Headset")],
 		["predss",	getTranslateContent("", "Pre DSS")],
-		["nextdss",	getTranslateContent("", "Next DSS")]
+		["nextdss",	getTranslateContent("", "Next DSS")]*/
 	];
 	var derArray = [
 		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
-		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
+		/*["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
 		["clear",	getTranslateContent("XSTR_OPT_CLEAR", "Clear")],
-		["delete",	getTranslateContent("XSTR_LBL_GEN_DEL", "Delete")],
+		["delete",	getTranslateContent("XSTR_LBL_GEN_DEL", "Delete")],*/
 		["cancel",	getTranslateContent("XSTR_OPT_EXIT", "Exit")],
-		["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
+		/*["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
 		["in",		getTranslateContent("XSTR_HLP_CLOG_IN", "In")],
 		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
 		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
@@ -77,38 +78,38 @@ function init_pro_key() {
 		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
 		["pause",	getTranslateContent("XSTR_OPT_PAUSE", "Pause")],
 		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
-		["pline",	getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line")],
+		["pline",	getTranslateContent("XSTR_OPT_PRELINE", "Prev. Line")],*/
 		["redial",	getTranslateContent("XSTR_HLP_KEY_REDIAL", "Redial")],
 		["send",	getTranslateContent("XSTR_OPT_SEND", "Send")],
-		["predss",	getTranslateContent("", "Pre DSS")],
-		["nextdss",	getTranslateContent("", "Next DSS")]
+		/*["predss",	getTranslateContent("", "Pre DSS")],
+		["nextdss",	getTranslateContent("", "Next DSS")]*/
 	];
 	var callArray = [
 		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
 		["end",		getTranslateContent("XSTR_LBL_END", "End")],
-		["ncall",	getTranslateContent("XSTR_LBL_NEXT_CALL", "Next Call")],
-//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
-		["pcall",	getTranslateContent("XSTR_LBL_PREV_CALL", "Prev. Call")],
+		/*["ncall",	getTranslateContent("XSTR_LBL_NEXT_CALL", "Next Call")],
+		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["pcall",	getTranslateContent("XSTR_LBL_PREV_CALL", "Prev. Call")],*/
 		["voldown",	getTranslateContent("XSTR_LBL_VOLUME_DOWN", "Volume Down")],
 		["volup",	getTranslateContent("XSTR_LBL_VOLUME_UP", "Volume Up")],
-		["record",	getTranslateContent("XSTR_OPT_RECORD", "Record")],
+		/*["record",	getTranslateContent("XSTR_OPT_RECORD", "Record")],
 		["predss",	getTranslateContent("", "Pre DSS")],
-		["nextdss",	getTranslateContent("", "Next DSS")]
+		["nextdss",	getTranslateContent("", "Next DSS")]*/
 	];
 	var lpArray = [
 		["none",	getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
-		["blist",	getTranslateContent("XSTR_WEB_TITLE_BLACKLIST", "Blacklist")],
+		/*["blist",	getTranslateContent("XSTR_WEB_TITLE_BLACKLIST", "Blacklist")],
 		["lor",		getTranslateContent("XSTR_OPT_CBACK", "Call Back")],
 		["cfwd",	getTranslateContent("XSTR_HLP_CFWD", "Call Forward")],
 		["dnd",		getTranslateContent("XSTR_HLP_DND", "DND")],
 		["history",	getTranslateContent("XSTR_HLP_CLOG", "History")],
 		["in",		getTranslateContent("XSTR_HLP_CLOG_IN", "In")],
 		["lock",	getTranslateContent("XSTR_LBL_PROF_LOCK_PHONE", "Lock")],
-		["memo",	getTranslateContent("XSTR_KEY_OPT_MEMO", "Memo")],
+		["memo",	getTranslateContent("XSTR_KEY_OPT_MEMO", "Memo")],*/
 		["menu",	getTranslateContent("XSTR_HLP_MENU_MAIN", "Menu")],
-		["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
+		/*["missed",	getTranslateContent("XSTR_HLP_CLOG_MISSED", "Missed")],
 		["mwi",		getTranslateContent("XSTR_HLP_CLOG_MWI", "MWI")],
-//		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
+		["note",	getTranslateContent("XSTR_LBL_NOTE", "Note")],
 		["out",		getTranslateContent("XSTR_HLP_CLOG_OUT", "Out")],
 		["contact",	getTranslateContent("XSTR_OPT_DIR", "Local Contacts")],
 		["reboot",	getTranslateContent("XSTR_HLP_SETTING_REBOOT", "Reboot")],
@@ -118,7 +119,7 @@ function init_pro_key() {
 		["status",	getTranslateContent("XSTR_OPT_STATUS", "Status")],
 		["reset",	getTranslateContent("XSTR_BTN_RESET", "Reset")],
 		["predss",	getTranslateContent("", "Pre DSS")],
-		["nextdss",	getTranslateContent("", "Next DSS")]
+		["nextdss",	getTranslateContent("", "Next DSS")]*/
 	];
 	var dtpLen = dtpArray.length;
 	var derLen = derArray.length;
@@ -143,7 +144,6 @@ function init_pro_key() {
 
     /* 添加softDsskey显示 */
     var length = "$%DssSoftKeyLen_R#$";
-
     for(var i=1; i<=length; i++)
     {
         var dsskeyName, dsskeyVal;
@@ -167,37 +167,30 @@ function init_pro_key() {
         lpStr   += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
     }	
 	
-	for(var i=0; i<arguments.length; i++) {
-		var tmp = "";
+	for(var i=0; i<length; i++) {
+		var tmp = getTranslateContent("XSTR_LBL_GEN_KEY", "Key")+(i+1);
+		var keyId = "Key"+(i+1);
 		var content = "";
-
-		switch (arguments[i]) {
-			case "up":		tmp = getTranslateContent("XSTR_HLP_OPS_UP", "Up");			break;
-			case "down":	tmp = getTranslateContent("XSTR_HLP_OPS_DOWN", "Down");		break;
-			case "left":	tmp = getTranslateContent("XSTR_HLP_OPS_LEFT", "Left");		break;
-			case "right":	tmp = getTranslateContent("XSTR_HLP_OPS_RIGHT", "Right");	break;
-			case "ok":		tmp = getTranslateContent("XSTR_LBL_GEN_OK", "Ok");			break;
-		}
 				
 		content += "<tr>"
 				+  "<td style='text-align:center;'>" + tmp + "</td>";
 		content	+= "<td style='text-align:center;'>"
-				+  "<select id='" + arguments[i] + 0 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 0)'>"
+				+  "<select id='" + keyId + 0 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 0)'>"
 				+  dtpStr
 				+  "</select>"
 				+  "</td>";
 		content += "<td style='text-align:center;'>"
-				+  "<select id='" + arguments[i] + 1 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 1)'>"
+				+  "<select id='" + keyId + 1 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 1)'>"
 				+  derStr
 				+  "</select>"
 				+  "</td>";
 		content += "<td style='text-align:center;'>"
-				+  "<select id='" + arguments[i] + 2 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 2)'>"
+				+  "<select id='" + keyId + 2 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 2)'>"
 				+  callStr
 				+  "</select>"
 				+  "</td>";
 		content += "<td style='text-align:center;'>"
-				+  "<select id='" + arguments[i] + 3 + "' name='" + arguments[i] + i + "' style='width:120px' onchange='change_pro_key(this, 3)'>"
+				+  "<select id='" + keyId + 3 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 3)'>"
 				+  lpStr
 				+  "</select>"
 				+  "</td>";
@@ -208,23 +201,14 @@ function init_pro_key() {
 }
 //-----------------------------------------------------
 function change_pro_key(obj, idx) {
-	var prename = obj.name.substring(0, 2);
+	var prename = obj.name.substring(4, 5); /*name:'Key10' (1表示第几个key, 0表示Desktop) */
 	var vals = pro_key_value[idx];
-	
-	vals[getKeyIdx(prename)] = obj.options[obj.selectedIndex].value;
-	getId("FUN_MultiKeyConfig_RW" + idx).value = vals.join(";");
-}
+	var index = Number(prename);
 
-function getKeyIdx(prename) {
-	var rc;
-	switch (prename) {
-		case "up":	rc=0;	break;
-		case "do":	rc=1;	break;
-		case "le":	rc=2;	break;
-		case "ri":	rc=3;	break;
-		case "ok":	rc=4;	break;
-	}
-	return rc;
+	/* 跳过上下键，从左键开始 */
+	vals[index+2] = obj.options[obj.selectedIndex].value;
+	getId("FUN_MultiKeyConfig_RW" + idx).value = vals.join(";");
+	
 }
 	
 </script>
@@ -298,7 +282,7 @@ function getKeyIdx(prename) {
 					<th width="22%" class="center" nowrap="nowrap"><span id="XSTR_LBL_LPDESKTOP">Desktop Long Pressed</span></th>
 				</tr>
 				<script type="text/javascript" language="javascript">
-				init_pro_key("up", "down", "left", "right", "ok");
+				init_pro_key();
 				</script>
 			</table>
             </div>
