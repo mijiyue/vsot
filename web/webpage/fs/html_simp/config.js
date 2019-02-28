@@ -10,7 +10,7 @@ var config = {
     "videoSettingsLabel":0,
     "AnsDialMode":1,
     "isShowFilter":1,
-    "memoryKeyValue":1,
+    "memoryKeyValue":0,
     "isShowActionPlan":0,
     "isShowRecord":1,
     "isShowDoorPhone":1,

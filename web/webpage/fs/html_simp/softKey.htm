@@ -70,7 +70,7 @@ function getStr() {
 function checkValue() {
 	var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
 	for (var i=0; i<funKeyTypes.length; i++) {
-		if ((funKeyTypes[i].value == 1) && (memoryKeyValue == 0)) {
+		if ((funKeyTypes[i].value==1 || funKeyTypes[i].value==22) && (memoryKeyValue == 0)) {
 			if ($("FUN_Key_Value_Value1("+(i+1)+")").value.length == 0) {
 				alert("Value Cannot Be Empty!");
 				return false;
