@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "cfmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -18,7 +19,7 @@ extern "C"
 #define PFM_EVENT_MODULE_LOGNAME   "pfmEvent"
 
 #ifndef PFM_LINE_MAX
-#define PFM_LINE_MAX  20
+#define PFM_LINE_MAX  30
 #endif
 
 /**
@@ -103,7 +104,9 @@ typedef enum
     PFM_CALL_FORWARDED,       /* 通话被前转给了第三方 */
     PFM_USB_STATUS,           /* USB状态 */
     PFM_NET_STORM,            /* 网络风暴 */
-    PFM_AUTOREDIAL_REQUEST,   /* 有重播设置，通过ui确定要不要重播 */
+    PFM_AUTOREDIAL_REQUEST,   /* autoredial 弹框倒计时重播 */
+    PFM_CALL_COMPLETION_FAILED,  /* callcompletion 监听失败 */      
+    PFM_CALL_COMPLETION_IDLE,   /* callcompletion 对方话机是idle状态 */
 }pfmEventType_e;
 
 
@@ -288,6 +291,13 @@ typedef struct
     int32_t currenttimes;   /* 当前次数 */
 }pfmAutoRedial_t;
 
+typedef struct
+{
+    char dialedNumber[PFM_NUMBER_LEN_MAX];  /* 电话号码 */
+    int32_t line;                           /* 线路 */
+    cfmCallMediaType_e mediaType;           /* 呼叫媒体类型 */
+}pfmCallCompletion_t;
+
 /**
  * @brief pfm上报给UI的event事件结构体
  * 对于配置变了，只上报是什么配置变了，具体的配置值需要UI自己取
@@ -315,6 +325,7 @@ typedef struct
         pfmClickToTalk_t clickToTalk;
         pfmConfChange_t autoHeadset;
         pfmAutoRedial_t autoRedialInfo;
+        pfmCallCompletion_t callCompletion;
         pfmEventMacCheckResult_e macCheckResult;
         int32_t lockDown;
         char macSet[8];   /*保存新获取的mac地址*/

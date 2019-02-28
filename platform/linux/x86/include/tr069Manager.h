@@ -6,16 +6,9 @@
 #include "coreBaseDefs.h"
 #include "tr069Api.h"
 
-#define TR069_AUTH_INPUT_TIMER      60*1000 /*ms*/
+#define TR069_AUTH_INPUT_TIMER 60
 
 #define TR069_MSG_EVENT    "TR069_MSG_EVENT"
-#define TR069_AUTH_INPUT_EVENT  "TR069_AUTH_INPUT_EVENT"
-
-typedef struct 
-{
-    char user[USERNAME_LEN_MAX];
-    char password[PASSWORD_LEN_MAX];
-}tr069AuthInputInfo_t;
 
 typedef struct
 {

@@ -1,0 +1,118 @@
+<<VOIP CONFIG FILE>>Version:2.0000000000   
+
+<PROP CONFIG MODULE>
+Max Calls         :10
+Max sip Lines     :2
+Support Video     :0
+Support Route Mode:0
+Support Wifi      :0
+Support DB        :1
+Vendor Info       :VoIP
+Model Info        :I10V
+Series Info       :I
+Sys Version Info  :version.txt
+Key Maps File     :keymaps.txt
+Sys Key File      :syskeys.txt
+Default Rec Path  :./record
+Funckey Nums      :0
+Funckey Blocks    :0
+Sidekey Nums      :0
+Sidekey Blocks    :0
+Externkey Nums    :0
+Externkey Blocks  :0
+Soft Dsskey Nums  :5
+LineKey  Nums     :0
+ROM FS Path       :.
+ROM Name          :romfs
+Led Blink Normal  :2000/2000
+Led Blink Fast    :1000/1000
+Led Blink Slow    :3000/3000
+Ldap Nums         :0
+Net Phonebook Nums:0
+Contact Nums      :0
+Blacklist Nums    :100
+Whitelist Nums    :100
+Call Log Nums     :0
+Message Nums      :100
+Rings Nums        :10
+Rings Size        :1024
+RemoteIPCameraNums:10
+Action Plan Nums  :200
+Power Consumption :
+System Name       :
+Version Title     :
+Common Config Name:
+Serial Number     :
+HTTP User Agent   :$vendor $model $version
+
+--Code Plan List-- :
+Item1 code rule    :86:00,+:0:0086#,+86#,0086,+86,0#
+
+<PRODUCT CONFIG MODULE>
+Input Nums        :1
+Output Nums       :1
+Support Tamper    :0
+CardReader Nums   :0
+Door Nums         :0
+Led Nums          :1
+#Description       :I10V
+
+<NET CONFIG MODULE>
+Enable DHCP        :1
+
+<SIP CONFIG MODULE>
+--SIP Line List--  :
+SIP1 VoiceCodecMap      :PCMU,PCMA,G729,iLBC,AMR,opus,G722,AMR-WB
+SIP1 VideoCodecMap      :H264
+SIP2 VoiceCodecMap      :PCMU,PCMA,G729,iLBC,AMR,opus,G722,AMR-WB
+SIP2 VideoCodecMap      :H264
+
+<CALL FEATURE MODULE>
+--Port Config--    :
+P1 Enable XferDPlan   :0
+P1 Enable FwdDPlan    :0
+P1 Enable Pre DPlan   :0
+P1 CallTransfer       :0
+P1 CallSemiXfer       :0
+P1 CallConference     :0
+P1 Default Ans Mode   :2
+P1 Default Dial Mode  :2
+
+<PHONE FEATURE MODULE>
+Enable Call History:0
+--Voice Volume--   :
+Ring Type          :hello.wav
+--Softkey Config-- :
+Desktop Softkey    :dss1;dss2;
+Talking Softkey    :dss1;dss2;
+Ringing Softkey    :dss1;dss2;
+Alerting Softkey   :dss1;dss2;
+XAlerting Softkey  :none;none;
+Conference Softkey :none;none;
+Waiting Softkey    :dss1;dss2;
+Ending Softkey     :dss1;dss2;
+DialerPre Softkey  :dss1;dss2;
+DialerCall Softkey :dss1;dss2;
+DialerXfer Softkey :none;none;
+DialerCfwd Softkey :none;none;
+DialerConf Softkey :none;none;
+
+
+<DSSKEY CONFIG MODULE>
+--Dsskey Config1--:
+Fkey1 Type               :0
+Fkey1 Value              :
+Fkey1 Title              :
+Fkey2 Type               :0
+Fkey2 Value              :
+Fkey2 Title              :
+Fkey3 Type               :0
+Fkey3 Value              :
+Fkey3 Title              :
+Fkey4 Type               :0
+Fkey4 Value              :
+Fkey4 Title              :
+Fkey5 Type               :0
+Fkey5 Value              :
+Fkey5 Title              :
+<<END OF FILE>>

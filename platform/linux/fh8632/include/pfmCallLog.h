@@ -21,7 +21,7 @@ extern "C" {
 #define MAX_CALLLOGS_NAME_LEN 64
 
 #define DB_CALLLOG_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLLOG_NAME
-#define CALLLOG_COLUMN_NUM  13
+#define CALLLOG_COLUMN_NUM  14
 
 #define CALLLOG_INT_ID "ID"
 #define CALLLOG_CHAR_CONTACTNAME "contactname"
@@ -102,6 +102,8 @@ typedef struct{
     int32_t mediaType;  /**用于区分视频和语音通话的类型*/
     pfmCallEndReason_e reason;  /*通话结束的原因*/
     int32_t numberType;
+    char alias[MAX_CALLLOGS_NAME_LEN];
+    char thirdPartyNumber[E164_LEN_MAX];
 }pfmCallLogInfo_t;
 
 typedef enum

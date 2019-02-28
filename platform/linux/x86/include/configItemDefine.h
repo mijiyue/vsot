@@ -131,6 +131,7 @@ typedef enum configModuleSerialNumber_e{
 #define NET_PPPOE_PASSWORD              "PPPoE Password     :"
 
 #define NET_ARP_CACHE_LIFE              "ARP Cache Life     :"
+#define NET_MTU_VALUE                   "MTU                :"
 #define NET_IPV6_HEAD                   ""
 
 #define NET_IPV6_WAN_MODE               "WAN6 Mode           :"
@@ -410,6 +411,10 @@ typedef enum configModuleSerialNumber_e{
 #define EXPANDING_BOARD_ENABLE          "Expand Board Enable:"
 #define CONFIG_DSS_DEFAULT_PAGE         "DSS Home Page      :"
 #define CONFIG_SIDE_DSS_PAGE_NUM        "SideKey Page Num   :"
+#define CONFIG_DSS_DIAL_SWITCH_MODE     "DSS DIAL Switch Mode :"
+#define CONFIG_DSS_CALL_WAIT_TIME       "First Call Wait Time :"
+#define CONFIG_DSS_NUM1_START_TIME      "First Num Start Time :"
+#define CONFIG_DSS_NUM1_END_TIME        "First Num End Time   :"
 
 #define CONFIG_DSS_PAGE_EXTERN1         "Extern1 Page Belong :"
 #define CONFIG_DSS_PAGE_EXTERN2         "Extern2 Page Belong :"
@@ -822,7 +827,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NO_ANSWER_FWD_OFF_URL        "No Ans FWD Off Url :"
 #define CONFIG_CTI_MUTE_ON_URL                  "Mute On Url        :"
 #define CONFIG_CTI_MUTE_OFF_URL                 "Mute Off Url       :"
-#define CONFIG_CTI_CALL_INCOMING_URL            "Incmoing Call Url  :"
+#define CONFIG_CTI_CALL_INCMOING_URL            "Incmoing Call Url  :"
+#define CONFIG_CTI_CALL_INCOMING_URL            "Incoming Call Url  :"
 #define CONFIG_CTI_CALL_OUTGOING_URL            "Outgoing Call Url  :"
 #define CONFIG_CTI_CALL_TALKING_URL             "Call Active Url    :"
 #define CONFIG_CTI_CALL_END_URL                 "Call Stop Url      :"
@@ -1305,13 +1311,16 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MCAST_MODULE_SERIAL_NUMBER  CONFIG_MCAST_MODULE_SN
 #define MCAST_CONF_TABLE_HEAD   "<MCAST CFG MODULE>"
 #define MCAST_CONF_PRIORITY     "Priority           :"
-#define MCAST_CONF_PRIORITY_ENABLE  "Enbale Priority    :"
+#define MCAST_CONF_PRIORITY_ENABLE  "Enable Priority    :"
+#define MCAST_CONF_PRIO_CHAN_ENABLE "Enable Prio Chan   :"
+#define MCAST_CONF_EMER_CHAN_ENABLE "Enable Emer Chan   :"
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
 #define MCAST_PREFIX            "MCAST"
 #define MCAST_ADDR_CONF_PORT    "Port               :"
 #define MCAST_ADDR_CONF_NAME    "Name               :"
 #define MCAST_ADDR_CONF_HOST    "Host               :"
+#define MCAST_ADDR_CONF_CHANNEL "Channel            :"
 
 
 #define CONFIG_HS_MODULE_SERIAL_NUMBER  CONFIG_HS_MODULE_SN

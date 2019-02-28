@@ -1,0 +1,7 @@
+/* keymap[keycode] = keyvalue */
+
+keymap[59] = 13;  		/* left */
+keymap[216] = 14; 		/* right */
+keymap[61] = 12;		/* pound */
+keymap[60] = 11; 		/* start */
+keymap[901] = 901; 		/* input1 */
