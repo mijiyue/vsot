@@ -84,6 +84,35 @@ STATIC vCoreKey_e imCoreSoftkeyGetKeyValue(vCoreKey_e keyType, vCoreKeyStatus_e 
     return softkey.softkeyUnit[index].softkeyValue;
 }
 
+STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
+{
+    cfmCallState_e callState = CALL_STATE_IDLE;
+    cfmPhoneState_e phoneState = PHONE_STATE_IDLE;
+    int32_t curChan = 0;
+    
+    curChan = currentCallGet();
+    callState = cfmCallStateGet(curChan);
+    switch(callState)
+    {
+        case CALL_STATE_PREDIAL:
+        case CALL_STATE_DIALING:
+        {
+            return SOFTKEY_DIALER_CLICK;
+        }
+        case CALL_STATE_IDLE:
+        {
+            return SOFTKEY_DESKTOP_CLICK;
+        }
+        default:
+        {
+            return SOFTKEY_CALL_CLICK;
+        }
+    }
+
+    return SOFTKEY_STATE_INVALID;
+    
+}
+
 /**
  * @brief 所有的按键都经过这里分发
  * @param keyType 按键值
@@ -95,11 +124,34 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
     cfmCallState_e curCallState = CALL_STATE_IDLE;
     int32_t curCallChan = 0;
+    vCoreKey_e newKey = 0;
+
+    if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
+    {
+        return OK;
+    }
     
     vSotDebug(imCoreLogName, "key=[%s].\n", cfmKeyCodeToString(keyType));
 
     curCallChan = imCallCallInfoGetCurrentChan();
     curCallState = imCallCallInfoGetCallState(curCallChan);
+
+    curAppState = imAppGetCurrentState();
+    if (IMCORE_APP_STATE_IDLE == curAppState)
+    {
+        newKey = pfmSoftKeyGetProgramKey(keyType, status, imCallStateToSoftKeyState());
+        if (newKey != keyType)
+        {
+            if (newKey>=KEY_DSSKEY && newKey<=KEY_EXTERN_MAX)
+            {
+                return dmKeyGenerateProcess(newKey, status);
+            }
+            else
+            {
+                keyType = newKey;
+            }
+        }
+    }
 
     if (KEY_VOLUME_DOWN==keyType && KEY_STATUS_RELEASED==status)
     {
@@ -128,7 +180,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     }
 
     vSotDebug(imCoreLogName, "curCallChan=[%d], curCallState=[%d], keyType=[%d], keyStatus=[%d].\n", curCallChan, curCallState, keyType, status);
-
+    
     if (CALL_STATE_IDLE != curCallState)
     {
         /*通话中的键都给CA处理*/
@@ -296,6 +348,9 @@ status_t imCoreModuleInit()
     imAppModuleInit();
     imCallModuleInit();
     imLedModuleInit();
+
+    /*不用cfm处理可编程键*/
+    setCallControllerState(FALSE);
     
     gImCoreInitialized = TRUE;
     vSotDebug(imCoreLogName, "imCore init finished!\n");
@@ -318,7 +373,7 @@ status_t imCoreModuleUnInit()
     
     imCallModuleUnInit();
     imAppModuleUnInit();
-
+    
     gImCoreInitialized = FALSE;
     vSotDebug(imCoreLogName, "imCore uninit finished!\n");
     
