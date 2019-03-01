@@ -12,6 +12,8 @@
 #include "pfmEvent.h"
 #include "uEvent.h"
 #include "ufsm.h"
+#include "tr069Api.h"
+#include "tr069Manager.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -254,6 +256,44 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
     return 0;
 }
 
+STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+{
+    int32_t curCallChan = 0;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+    imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
+    tr069Msg_t *tr069Event = NULL;
+    
+    tr069Event = (tr069Msg_t*)eventParam;
+    if (NULL == tr069Event)
+    {
+        vSotDebug(imAppLogName, "param invalid\n");
+        return -1;
+    }
+
+    vSotInfo(imAppLogName, "tr069Event=[%d]\n", tr069Event->type);
+    curCallChan = imCallCallInfoGetCurrentChan();
+    curCallState = imCallCallInfoGetCallState(curCallChan);
+    curAppState = imAppGetCurrentState();
+    
+    switch (tr069Event->type)
+    {
+        case TR069_ACS_CONNECT_SUCCESS:
+        {
+            if (CALL_STATE_IDLE==curCallState && IMCORE_APP_STATE_IDLE==curAppState && !getPhoneSilentState())
+            {
+                imRingTonePlayWithoutStop(IM_TONE_TR069_CONN_SUCCESS);
+            }
+            break;
+        }
+        default:
+        {
+            vSotInfo(imAppLogName, "tr069 event type=[%d]\n", tr069Event->type);
+            break;
+        }
+    }
+
+    return 0;
+}
 
 /**
  * @brief imApp模块的初始化
@@ -264,7 +304,7 @@ status_t imAppModuleInit()
 {
     memset(&gAppEventInfo, 0, sizeof(imAppEventInfo_t));
     uEventCare(PFM_EVENT_REPORT_NAME, imAppPfmEventProcessCb, NULL);
-
+    uEventCare(TR069_MSG_EVENT, imAppTr069EventProcessCb, NULL);
     gAppStateMachine = uFsmCreate();
 
     imAppCmd(gAppStateMachine);

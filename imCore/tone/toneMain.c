@@ -28,6 +28,7 @@
 #define IM_TONE_FILE_STAR         "star.wav"
 #define IM_TONE_FILE_POUND        "pound.wav"
 #define IM_TONE_FILE_DOT          "dot.wav"
+#define IM_TONE_SMS               "sms.wav"
 #define IM_RING_NAME_DEFAULT      "error.wav"
 
 STATIC imToneType_e gRingToneType = IM_TONE_NONE;
@@ -37,6 +38,7 @@ STATIC uMapString_t toneTypeMap2RingName[] =
     { IM_TONE_BOOT,       "boot.wav"},
     { IM_TONE_CMD_INPUT,  "cmdInput.wav"},
     { IM_TONE_RING_ERROR, IM_TONE_FILE_STAR},
+    { IM_TONE_TR069_CONN_SUCCESS, IM_TONE_SMS},
         
     { ERROR,             "error.wav"},
 };
