@@ -71,7 +71,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 
 STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
-    imRingToneStop();
+    imRingToneStop(IM_TONE_INPUT_TRIGGER);
     gInputInfo.ringTimerId = -1;
 
     return OK;
@@ -108,14 +108,14 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         timeOut = securityConfigGetRingToneDuration();
         if (gInputInfo.ringTimerId <= 0)
         {
-            imRingTonePlay(ringName, FALSE);
             gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
+            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
         }
         else
         {
             /*已经在播了，先停掉，播自己的*/
-            imRingToneStop();
-            imRingTonePlay(ringName, FALSE);
+            imRingToneStop(IM_TONE_INPUT_TRIGGER);
+            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
             uTimerRefreshSec(gInputInfo.ringTimerId, timeOut);
         }
     }
@@ -223,7 +223,7 @@ status_t inputModuleInit()
     for (i=0; i<inputNums; i++)
     {
         defaultState = inputConfigGetInputTriggerMode(i);
-        gInputInfo.inputStatus[i] = abs(defaultState-1);
+        gInputInfo.inputStatus[i] = defaultState;
     }
     
     gInputInitialized = TRUE;

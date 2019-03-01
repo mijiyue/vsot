@@ -22,19 +22,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define IM_CORE_ERROR_TIMEOUT       3   /*单位秒，播放错误提示音的超时时间*/
 #define IM_TONE_LANG_LEN          64
 #define IM_TONE_DEFAULT_LANG_DIR  "en" /* 默认语言目录 */
 #define IM_TONE_FILE_STAR         "star.wav"
 #define IM_TONE_FILE_POUND        "pound.wav"
 #define IM_TONE_FILE_DOT          "dot.wav"
-#define IM_TONE_FILE_ERROR        (SDEV_ETC_DEFALUT_RING_NAME"/en/error.wav")
+#define IM_RING_NAME_DEFAULT      "error.wav"
 
-STATIC int32_t gRingToneFlag = 0;
+STATIC imToneType_e gRingToneType = IM_TONE_NONE;
 STATIC char *imToneLogName = "vsot.imCore.toneMain";
 STATIC uMapString_t toneTypeMap2RingName[] =
 {
-    { IM_TONE_BOOT,      "boot.wav" },
-    { IM_TONE_CMD_INPUT, "cmdInput.wav" },
+    { IM_TONE_BOOT,       "boot.wav"},
+    { IM_TONE_CMD_INPUT,  "cmdInput.wav"},
+    { IM_TONE_RING_ERROR, IM_TONE_FILE_STAR},
         
     { ERROR,             "error.wav"},
 };
@@ -63,6 +65,25 @@ status_t imToneModuleUnInit()
     return OK;
 }
 
+STATIC char* imCoreRingType2String(imToneType_e type)
+{
+    switch(type)
+    {
+        case IM_TONE_NONE:           return "none";
+        case IM_TONE_BOOT:           return "welcome";
+        case IM_TONE_CMD_INPUT:      return "cmd input";
+        case IM_TONE_INPUT_TRIGGER:  return "input trigger";
+        case IM_TONE_OUTPUT_TRIGGER: return "output trigger";
+        case IM_TONE_TAMPER_TRIGGER: return "tamper trigger";
+        case IM_TONE_ERROR:          return "error tone";
+        case IM_TONE_READ_IP:        return "read ip";
+        case IM_TONE_RING_ERROR:     return "error.wav";
+        default: return "unknown";
+    }
+
+    return "";
+}
+
 STATIC status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size)
 {
     char tmpPath[FILE_PATH_LEN_MAX];
@@ -74,39 +95,46 @@ STATIC status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, s
     }
     
     memset(language, 0, sizeof(language));
-    memset(tmpPath, 0, sizeof(tmpPath));
-    memset(fullPath, 0, size);
-    
     configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
     if (0 == strlen(language))
     {
-        strcpy(language, IM_TONE_DEFAULT_LANG_DIR);
+        uStrSafeCopy(language, sizeof(language), IM_TONE_DEFAULT_LANG_DIR);
     }
 
-    snprintf(tmpPath, size, "%s/%s", SDEV_ETC_DEFALUT_RING_NAME, language);
+    /*先检查用户自定义的铃声*/
+    memset(tmpPath, 0, sizeof(tmpPath));
+    snprintf(tmpPath, sizeof(tmpPath), "%s/%s", SDEV_ETC_DEFALUT_RING_NAME, language);
     if (OK == sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_CHECK, NULL))
     {
-        /* case: /etc/default/ring/en/1.wav */
         return sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, fullPath);
     }
-    else
+
+    /*检查系统自带的铃声*/
+    memset(tmpPath, 0, sizeof(tmpPath));
+    snprintf(tmpPath, sizeof(tmpPath), "%s/%s", SDEV_ETC_USER_RING_NAME, language);
+    if (OK == sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_CHECK, NULL))
     {
-        /*如果从当前语言对应目录下找不到，找英文的默认文件*/   
-        if (0 == strcmp(language, IM_TONE_DEFAULT_LANG_DIR))
-        {
-            return ERROR;
-        }
-        
+        return sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, fullPath);
+    }
+    
+
+    /*如果从当前语言对应目录下找不到，找英文的默认文件*/   
+    if (0 != strcmp(language, IM_TONE_DEFAULT_LANG_DIR))
+    {
+        /*先检查用户自定义的铃声*/
         memset(tmpPath, 0, sizeof(tmpPath));
-        
-        snprintf(tmpPath, size, "%s/%s", SDEV_ETC_DEFALUT_RING_NAME, IM_TONE_DEFAULT_LANG_DIR);
+        snprintf(tmpPath, sizeof(tmpPath), "%s/%s", SDEV_ETC_DEFALUT_RING_NAME, IM_TONE_DEFAULT_LANG_DIR);
         if (OK == sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_CHECK, NULL))
         {
             return sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, fullPath);
         }
-        else
+
+        /*检查系统自带的铃声*/
+        memset(tmpPath, 0, sizeof(tmpPath));
+        snprintf(tmpPath, sizeof(tmpPath), "%s/%s", SDEV_ETC_USER_RING_NAME, IM_TONE_DEFAULT_LANG_DIR);
+        if (OK == sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_CHECK, NULL))
         {
-            memset(fullPath, 0, size);
+            return sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, fullPath);
         }
     }
     
@@ -145,8 +173,7 @@ status_t imToneAlphanumRingPathGet(char alphanum, char *fullPath, int32_t size)
         default:
             if (isdigit(alphanum))
             {
-                strcpy(fileName, "_.wav");
-                fileName[0] = alphanum;
+                snprintf(fileName, sizeof(fileName), "%c.wav", alphanum);
             }
             break;
     }
@@ -166,49 +193,104 @@ char *imToneRingNameGetByType(imToneType_e type)
     return uMapStringById(toneTypeMap2RingName, type);
 }
 
-status_t imRingTonePlay(char *ringName, bool_t isFullPath)
+status_t imRingTonePlay(imToneType_e type, char *name, char *path)
 {  
     status_t ret = ERROR;
     char fullPath[FILE_PATH_LEN_MAX];
+    char ringName[FILE_NAME_LEN_MAX];
+    char *pathStr = NULL;
+    char *nameStr = NULL;
+
+    vSotDebug(imToneLogName, "curRingType=[%s], newRingType=[%s], newRing=[%s], path=[%s]\n",
+        imCoreRingType2String(gRingToneType), imCoreRingType2String(type), NULL==name?"":name, NULL==path?"":path);
     
-    if (NULL==ringName || 0==strlen(ringName))
+    if (IM_TONE_NONE != gRingToneType)
     {
-        return ERROR;    
+        /*停止播放*/
+        if (IM_TONE_ERROR == gRingToneType)
+        {
+            cfmStopTone();
+        }
+        else
+        {
+            cfmStopRing();
+        }
     }
     
-    vSotDebug(imToneLogName, "ringName=[%s]\n", ringName);
-    gRingToneFlag = 1;
-    
-    if (TRUE == isFullPath)
+    if (NULL!=path && 0!=strlen(path))
     {
-        cfmStopRing();
-        return cfmPlayRing(ringName);
+        pathStr = path;
+    }
+    else
+    {
+        if (NULL!=name && 0!=strlen(name))
+        {
+            nameStr = name;
+        }
+        else
+        {
+            memset(ringName, 0, sizeof(ringName));
+            uStrSafeCopy(ringName, sizeof(ringName), IM_RING_NAME_DEFAULT);
+            nameStr = ringName;
+        }
+        
+        memset(fullPath, 0, sizeof(fullPath));
+        pfmRingNameCheck(nameStr, fullPath);
+        pathStr = fullPath; 
     }
 
-    memset(fullPath, 0, sizeof(fullPath));
+    if (NULL==pathStr || 0==strlen(pathStr))
+    {
+        gRingToneType = IM_TONE_ERROR;
+        cfmPlayTone(TONE_ERROR_KEY);
+
+        vSotDebug(imToneLogName, "no ring file found, play error tone\n");
+    }
+    else
+    {
+        gRingToneType = type;
+        cfmPlayRing(pathStr);
+
+        vSotDebug(imToneLogName, "play ring ringName=[%s]\n", pathStr);
+    }
     
-    if (ERROR == (ret=pfmRingNameCheck(ringName, fullPath)))
-    {
-        ret = imToneGetRingPathByCurrentLang(ringName, fullPath, sizeof(fullPath));
-    }
-
-    if (ERROR == ret)
-    {
-        uStrSafeCopy(fullPath, sizeof(fullPath), IM_TONE_FILE_ERROR);
-    }
-
-    cfmStopRing();  
-    return cfmPlayRing(fullPath);   
+    return OK;
+    
 }
 
-status_t imRingToneStop()
+status_t imRingToneStop(imToneType_e type)
 {
-    if (1 == gRingToneFlag)
+    vSotDebug(imToneLogName, "current ring type=[%s], stop ring [%s]!\n", 
+            imCoreRingType2String(gRingToneType), imCoreRingType2String(type));
+    
+    if (IM_TONE_NONE==gRingToneType)
+    {
+        /*do nothing*/
+    }
+    else if (IM_TONE_ERROR == gRingToneType)
+    {
+        cfmStopTone();
+        gRingToneType = IM_TONE_NONE;
+    }
+    else if (type !=gRingToneType)
+    {
+        /*do nothing*/
+    }
+    else
     {
         cfmStopRing();
-        cfmStopTone();
+        gRingToneType = IM_TONE_NONE;
     }
-    gRingToneFlag = 0;
+
+    return OK;
+}
+
+status_t imRingTonePlayWithoutStop(imToneType_e type)
+{
+    imRingTonePlay(type, imToneRingNameGetByType(type), NULL);
+    
+    uTimerAddSec((void *)imRingToneStop, (void*)type, IM_CORE_ERROR_TIMEOUT);
+
     return OK;
 }
 

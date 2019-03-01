@@ -6,6 +6,7 @@
 
 #include "imCoreMain.h"
 #include "imAppApi.h"
+#include "imApi.h"
 
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
@@ -124,7 +125,7 @@ status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     keyEvent.key = keyType;
     keyEvent.status = status;
 
-    uFsmExecute(gAppStateMachine, IMCALL_EVENT_KEY, curAppState, &keyEvent); 
+    return uFsmExecute(gAppStateMachine, IMCALL_EVENT_KEY, curAppState, &keyEvent); 
 }
 
 /**
@@ -132,8 +133,9 @@ status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
  */
 status_t imAppSystemStartedProcess()
 {
-    /*播Tone*/
-    /*点灯*/
+    imRingTonePlayWithoutStop(IM_TONE_BOOT);
+    
+    return OK;
 }
 
 /*

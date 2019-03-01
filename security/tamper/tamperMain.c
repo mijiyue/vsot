@@ -75,7 +75,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
         /*start ring*/
-        imRingTonePlay(ringName, FALSE);
+        imRingTonePlay(IM_TONE_TAMPER_TRIGGER, ringName, NULL);
         gTamperInfo.isRing = TRUE;
     }
     else
@@ -95,7 +95,7 @@ STATIC status_t imSecurityTamperResetProcess()
     /*stop ring*/
     if (TRUE==gTamperInfo.isRing)
     {
-        imRingToneStop();
+        imRingToneStop(IM_TONE_TAMPER_TRIGGER);
         gTamperInfo.isRing = FALSE;
     }
 

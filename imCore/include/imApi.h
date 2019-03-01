@@ -23,6 +23,7 @@ typedef enum
     IM_TONE_INPUT_TRIGGER, /* 输入口触发 */
     IM_TONE_OUTPUT_TRIGGER,/* 输出口触发 */
     IM_TONE_TAMPER_TRIGGER,/* 防拆触发 */
+    IM_TONE_READ_IP,       /* 报IP */
     IM_TONE_PSWD_OK,
     IM_TONE_PSWD_ERROR,
     IM_TONE_CARD_ISSUE,
@@ -32,6 +33,8 @@ typedef enum
     IM_TONE_DOOR_LOCK,
     IM_TONE_DUAL_AUTH,  
     IM_TONE_KEY_TEST_OK, /* 按键测试通过 */
+    IM_TONE_RING_ERROR,  /*播放error.wav*/
+    IM_TONE_ERROR,       /*播放error Tone*/
     IM_TONE_MAX
     
 }imToneType_e;
@@ -52,9 +55,9 @@ status_t imToneAlphanumRingPathGet(char alphanum, char *fullPath, int32_t size);
  */ 
 char *imToneRingNameGetByType(imToneType_e type);
 
-status_t imRingTonePlay(char *ringName, bool_t isFullPath);
+status_t imRingTonePlay(imToneType_e type, char *ringName, char *path);
 
-status_t imRingToneStop();
+status_t imRingToneStop(imToneType_e type);
 
 
 
