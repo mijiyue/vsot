@@ -16,6 +16,7 @@
 #include "osaTask.h"
 #include "pfmSoftkey.h"
 #include "dmApi.h"
+#include "vcoreReboot.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -153,22 +154,43 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         }
     }
 
-    if (KEY_VOLUME_DOWN==keyType && KEY_STATUS_RELEASED==status)
+    if (KEY_VOLUME_DOWN==keyType)
     {
-        return imCallVolumeKeyProcess(FALSE);
-    }
-    else if (KEY_VOLUME_UP==keyType && KEY_STATUS_RELEASED==status)
-    {
-        return imCallVolumeKeyProcess(TRUE);
-    }
-    else if (KEY_MUTE==keyType && KEY_STATUS_RELEASED==status)
-    {
-        if (CALL_STATE_TALKING==curCallState)
+        if (KEY_STATUS_RELEASED==status)
         {
-            return phoneMute(!getPhoneMuteState());
+            return imCallVolumeKeyProcess(FALSE);
         }
-        else if (CALL_STATE_IDLE==curCallState || CALL_STATE_RING==curCallState)
+        else
         {
+            return OK;
+        }
+    }
+    else if (KEY_VOLUME_UP==keyType)
+    {
+        if (KEY_STATUS_RELEASED==status)
+        {
+            return imCallVolumeKeyProcess(TRUE);
+        }
+        else
+        {
+            return OK;
+        }
+    }
+    else if (KEY_MUTE==keyType)
+    {
+        if (KEY_STATUS_RELEASED==status)
+        {
+            if (CALL_STATE_TALKING==curCallState)
+            {
+                return phoneMute(!getPhoneMuteState());
+            }
+            else if (CALL_STATE_IDLE==curCallState || CALL_STATE_RING==curCallState)
+            {
+            }
+        }
+        else
+        {
+            return OK;
         }
     }
     
@@ -205,6 +227,19 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 else
                 {
                     return imCallKeyPrcocess(keyType, status);
+                }
+            }
+            else if (KEY_REBOOT == keyType)
+            {
+                if (KEY_STATUS_RELEASED==status)
+                {
+                    vcoreReboot(VCORE_REBOOT_SYS);
+
+                    return OK;
+                }
+                else
+                {
+                    return OK;
                 }
             }
             else if (KEY_MENU==keyType && KEY_STATUS_LONG_CLICKED==status)
