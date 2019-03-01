@@ -1659,8 +1659,8 @@ XSTR_LBL_BIC_SET	Basic Settings	基本设置	基本設置
 XSTR_LBL_RING_DUR	Ring Duration	铃声持续时间	鈴聲持續時間																			
 XSTR_LBL_SVR_TAMPER_ADDR	Input & Tamper Server Address	输入口&防拆报警服务器地址	輸入口 & 防拆報警服務器地址																			
 XSTR_HLP_MESSAGE	Message	信息	信息																			
-
-XSTR_LBL_INPUT_SET	Input Settings	输入口设置	輸入口設置																			XSTR_LBL_INPUT	Input	输入口	輸入口																			
+XSTR_LBL_INPUT_SET	Input Settings	输入口设置	輸入口設置																			
+XSTR_LBL_INPUT	Input	输入口	輸入口																			
 XSTR_LBL_INPUT_DETECT	Enable Input 	启用输入口	啟用輸入口																			
 XSTR_LBL_TRIGGER_MODE	Triggered By	触发模式	觸發模式																			
 XSTR_LBL_LOW_LEVEL_TRG	Low Level Trigger(Close Trigger)	低电平触发（闭合触发）	低電平觸發（閉合觸發）																			
@@ -1711,3 +1711,10 @@ XSTR_LBL_INPUT	Input	输入口	輸入口
 XSTR_LBL_OUTPUT	Output	输出口	輸出口																			
 XSTR_LBL_RESET_OUTPUT	Reset Output	输出口复位	輸出口復位																			
 XSTR_LBL_TAMPER	Tamper	防拆	防拆																			
+XSTR_LBL_OUTPUT_TRIGGER_MODE	Output Trigger Mode	输出触发方式	輸出觸發方式																			
+XSTR_LBL_HKEY_DIAL_MODE	Dial Mode Select	拨号模式选择	撥號模式選擇																			
+XSTR_LBL_HKEY_MODE_MS	Main-Secondary	主次模式	主次模式																			
+XSTR_LBL_HKEY_MODE_DN	Day-Night	昼夜模式	晝夜模式																			
+XSTR_LBL_CALL_SWITCH_TIME	Call The First Number Wait Time	呼叫第一个号码的等待时间	呼叫第一個號碼的等待時間																			
+XSTR_LBL_DAY_START_TIME	First Number Start Time	号码1起始时间	號碼1起始時間																			
+XSTR_LBL_DAY_END_TIME	First Number End Time	号码1结束时间	號碼1結束時間																			
