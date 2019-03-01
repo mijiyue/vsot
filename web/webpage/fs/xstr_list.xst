@@ -1677,7 +1677,7 @@ XSTR_LBL_OUTPUT	Output	输出口	輸出口
 XSTR_LBL_OUTPUT_DETECT	Enable Output	启用输出口	啟用輸出口																			
 XSTR_LBL_OUTPUT_STATE	Standard Status	标准状态	標準狀態																			
 XSTR_LBL_LOW_LEVEL	Low Level(NO:open)	低电平（NO:常开）	低電平（NO:常開）																			
-XSTR_LBL_HIGH_LEVEL	High Level(NO:closed)	高电平（NC:常闭）	高電平（NC:常閉）																			
+XSTR_LBL_HIGH_LEVEL	High Level(NC:closed)	高电平（NC:常闭）	高電平（NC:常閉）																			
 XSTR_LBL_OUTPUT_DUR	Output Duration	输出持续时间	輸出持續時間																			
 XSTR_LBL_REMOTE_DTMF_TRG	Trigger By DTMF	DTMF触发	DTMF觸發																			
 XSTR_LBL_TRG_CODE	DTMF Trigger Code	触发码	觸發碼																			

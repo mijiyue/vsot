@@ -273,6 +273,10 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
     snprintf(webInputDssKey, sizeof(webInputDssKey), "%s", (char *)pInputBuf);
+    if (strlen(webInputDssKey) > 0)
+    {
+        uStrToLower(webInputDssKey);
+    }
     webInputActionWrite(itemName);
     return OK;
 }
