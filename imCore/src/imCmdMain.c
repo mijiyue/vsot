@@ -74,8 +74,7 @@ typedef struct
 }imCmdInfo_t;
 
 STATIC char *imCmdLogName = "vsot.imCore.cmdMain";
-STATIC mmStreamId_t gStreamId = 0;
-STATIC cfmAudioDev_e gDevId = AUDIO_DEV_NONE;
+STATIC mmStreamId_t gStreamId = -1;
 STATIC char gCmdStrIp[IM_CMD_IP_LEN_MAX];
 STATIC uint32_t gCmdReadNumTimerId = 0;
 STATIC imCmdInfo_t gCmdInfo;
@@ -92,49 +91,92 @@ STATIC void imCmdReadIpTimerProcess()
 {
     char *tmpIpStr = NULL;
     char fullPath[FILE_PATH_LEN_MAX];
+    int32_t len = 0;
 
+    gCmdReadNumTimerId = 0;
+    imRingToneStop(IM_TONE_READ_IP);
+    
     if (0 == strlen(gCmdStrIp))
     {
         imCmdEndProcess();
+        
+        vSotInfo(imCmdLogName, "readIp complete.\n");
+        
         return;
     }
     
     memset(fullPath, 0, sizeof(fullPath));
     imToneAlphanumRingPathGet(gCmdStrIp[0], fullPath, sizeof(fullPath));
-    
-    if (OK == imRingTonePlay(fullPath, TRUE))
+    if (OK == imRingTonePlay(IM_TONE_READ_IP, NULL, fullPath))
     {
-        tmpIpStr = gCmdStrIp;
-        memcpy(gCmdStrIp, tmpIpStr+1, strlen(tmpIpStr));
-        gCmdStrIp[strlen(tmpIpStr)] = '\0';
+        len = strlen(gCmdStrIp)-1;
+        memmove(gCmdStrIp, gCmdStrIp+1, len);
+        gCmdStrIp[len] = '\0';
         gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerProcess, NULL, 700);
+        
     }
+    else
+    {
+        vSotInfo(imCmdLogName, "readIp error.\n");
+    }
+    
 }
 
-STATIC status_t imCmdReadIpProcess(bool_t on)
+STATIC status_t imCmdReadIpStopProcess()
+{
+    if (IM_CMD_STATE_READIP != gCmdInfo.state)
+    {
+        vSotInfo(imCmdLogName, "not in readIp state.\n");
+
+        return OK;
+    }
+    
+    /*停止播Tone*/
+    if (gCmdReadNumTimerId > 0)
+    {
+        uTimerDel(gCmdReadNumTimerId);
+        gCmdReadNumTimerId = 0;
+    }
+
+    memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+    imRingToneStop(IM_TONE_READ_IP);
+
+    imCmdEndProcess();
+
+    return OK;
+    
+}
+
+STATIC status_t imCmdReadIpStartProcess()
 {
     struct in_addr addr;
-    
-    if (TRUE==on)
+
+    if (IM_CMD_STATE_INPUT==gCmdInfo.state)
     {
-        if (IM_CMD_STATE_INPUT==gCmdInfo.state)
+        gCmdInfo.state = IM_CMD_STATE_READIP;
+        /*报IP*/
+        memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+        memset(&addr, 0, sizeof(struct in_addr));
+        addr.s_addr = nmGetActiveIp(NULL);
+        inet_ntoa_b(addr, gCmdStrIp);
+        vSotInfo(imCmdLogName, "ip=[%s]\n", gCmdStrIp);
+
+        if (strlen(gCmdStrIp))
         {
-            gCmdInfo.state = IM_CMD_STATE_READIP;
-            /*报IP*/
-            memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
-            memset(&addr, 0, sizeof(struct in_addr));
-            addr.s_addr = nmGetActiveIp(NULL);
-            inet_ntoa_b(addr, gCmdStrIp);
-            vSotInfo(imCmdLogName, "ip=[%s]\n", gCmdStrIp);
             imCmdReadIpTimerProcess();
+        }
+        else
+        {
+            imRingTonePlayWithoutStop(IM_TONE_RING_ERROR);
+            imCmdEndProcess();
         }
     }
     else
     {
-        /*停止报IP*/
+        imRingTonePlayWithoutStop(IM_TONE_RING_ERROR);
         imCmdEndProcess();
     }
-    
+
     return OK;
 }
 
@@ -158,6 +200,14 @@ STATIC status_t imCmdVoiceEchoStart()
 {
     mmStreamParam_t param;
 
+    vSotDebug(imCmdLogName, "echo start");
+    
+    if (gStreamId >= 0)
+    {
+        vSotInfo(imCmdLogName, "already echo.\n");
+        return ERROR;
+    }
+
     memset(&param, 0, sizeof(mmStreamParam_t));
     param.type = MM_STREAM_AUDIO;
     param.codec = MM_CODEC_G729;
@@ -177,33 +227,55 @@ STATIC status_t imCmdVoiceEchoStart()
     param.direction = MM_DIR_SENDRECV;
     
     gStreamId = mmStreamCreate(&param);
-    gDevId = AUDIO_DEV_HANDFREE;
-    
-    if (OK == setPhoneAudioDevMode(gDevId))
+    if (OK == setPhoneAudioDevMode(AUDIO_DEV_HANDFREE))
     {
         return mmDeviceAttach(MM_DEV_AUDIO_HANDSFREE, gStreamId);
     }
 
+    vSotInfo(imCmdLogName, "echo stream create error.\n");
+    
     return ERROR;
 }
 
 STATIC status_t imCmdVoiceEchoStop()
 {
+    if (gStreamId < 0)
+    {
+        vSotInfo(imCmdLogName, "not in echo state.\n");
+        
+        return ERROR;
+    }
+    
     mmDeviceDetach(gStreamId);
     mmStreamDestroy(gStreamId);
-    gDevId = AUDIO_DEV_NONE;
-    return setPhoneAudioDevMode(gDevId);
+    setPhoneAudioDevMode(AUDIO_DEV_NONE);
+    gStreamId = -1;
+
+    vSotInfo(imCmdLogName, "echo stop success.\n");
+    
+    return OK;
 }
 
 STATIC status_t imCmdVoiceEchoProcess(bool_t on)
 {
     if (TRUE==on)
     {
-        if (IM_CMD_STATE_INPUT==gCmdInfo.state)
+        if (IM_CMD_STATE_ECHO == gCmdInfo.state)
+        {
+            vSotInfo(imCmdLogName, "already echo state.\n");
+            
+            return ERROR;
+        }
+        else if (IM_CMD_STATE_INPUT==gCmdInfo.state)
         {
             gCmdInfo.state = IM_CMD_STATE_ECHO;
             /*语音回环*/
             imCmdVoiceEchoStart();
+        }
+        else
+        {
+            imRingTonePlayWithoutStop(IM_TONE_RING_ERROR);
+            imCmdEndProcess();
         }
     }
     else
@@ -242,7 +314,7 @@ STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
         addr.s_addr = ip;
 
         /*报IP*/
-        imCmdReadIpProcess(TRUE);
+        imCmdReadIpStartProcess();
         vSotInfo(imCmdLogName, "ip=[%s]\n", inet_ntoa(addr));
     }
     
@@ -254,7 +326,8 @@ status_t imCmdTimeOutProcess()
     imCmdType_e cmdType = 0;
     
     cmdType = uMapValueById(imCmdCounterMapCmd, gCmdInfo.counter);
-    
+
+    imRingToneStop(IM_TONE_CMD_INPUT);
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = 0;
 
@@ -262,7 +335,7 @@ status_t imCmdTimeOutProcess()
     {
         case IM_CMD_TYPE_READ_IP:
         {
-            imCmdReadIpProcess(TRUE);
+            imCmdReadIpStartProcess();
             break;
         }
         case IM_CMD_TYPE_VOICE_ECHO:
@@ -303,17 +376,12 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
     {
         case IM_CMD_STATE_INPUT:
         {
+            imRingToneStop(IM_TONE_CMD_INPUT);
+            
             if (gCmdInfo.timerId > 0)
             {
                 gCmdInfo.counter++;
                 uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
-
-                if (gCmdReadNumTimerId > 0)
-                {
-                    uTimerDel(gCmdReadNumTimerId);
-                    gCmdReadNumTimerId = 0;
-                }
-                imRingToneStop();
             }
             else
             {
@@ -326,7 +394,7 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         case IM_CMD_STATE_READIP:
         {
             /*停止报IP*/
-            imCmdReadIpProcess(FALSE);
+            imCmdReadIpStopProcess();
             break;
         }
         case IM_CMD_STATE_ECHO:
@@ -369,7 +437,7 @@ status_t imCmdStartProcess()
     }
 
     /*播Tone*/ 
-    imRingTonePlay(imToneRingNameGetByType(IM_TONE_CMD_INPUT), FALSE);
+    imRingTonePlay(IM_TONE_CMD_INPUT, imToneRingNameGetByType(IM_TONE_CMD_INPUT), NULL);
     gCmdInfo.state = IM_CMD_STATE_INPUT;
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = uTimerAddSec((void *)imCmdTimeOutCb, NULL, IM_CMD_EXIT_TIMEOUT);
@@ -390,17 +458,9 @@ status_t imCmdEndProcess()
 
     gCmdInfo.state = IM_CMD_STATE_NONE;
     gCmdInfo.counter = 0;
-
-    /*停止播Tone*/
-    if (gCmdReadNumTimerId > 0)
-    {
-        uTimerDel(gCmdReadNumTimerId);
-        gCmdReadNumTimerId = 0;
-    }
-    imRingToneStop();
+    
     imAppSetCmdState(FALSE);
-
-
+    
     return OK;
 }
 
@@ -425,6 +485,8 @@ status_t imCmdModuleInit()
  */
 status_t imCmdModuleUnInit()
 {
+    memset(&gCmdInfo, 0, sizeof(imCmdInfo_t));
+    
     vSotDebug(imCmdLogName, "imCmd Uninit finished!\n");
     
     return OK;

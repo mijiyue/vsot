@@ -41,7 +41,7 @@ STATIC imOutputContext_t gOutputInfo;
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
-    imRingToneStop();
+    imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
     gOutputInfo.ringTimerId = -1;
 
     return OK;
@@ -128,14 +128,14 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
         ringDuration = securityConfigGetRingToneDuration();
         if (gOutputInfo.ringTimerId <= 0)
         {
-            imRingTonePlay(ringName, FALSE);
+            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
             gOutputInfo.ringTimerId = uTimerAddSec((void*)imSecurityOutputRingToneTimeOutProcess, (void*)index, ringDuration);
         }
         else
         {
             /*已经在播了，先停掉，播自己的*/
-            imRingToneStop();
-            imRingTonePlay(ringName, FALSE);
+            imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
+            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
             uTimerRefreshSec(gOutputInfo.ringTimerId, ringDuration);
         }
     }
