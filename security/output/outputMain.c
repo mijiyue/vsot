@@ -41,8 +41,11 @@ STATIC imOutputContext_t gOutputInfo;
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
-    imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
     gOutputInfo.ringTimerId = -1;
+    
+    imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
+
+    vSotDebug(imOutputLogName, "output index=[%d] ring timeout \n", index);
 
     return OK;
 }
@@ -67,7 +70,7 @@ STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e 
     }
 
     /*重置输出口的状态*/
-    //dmOutputStatusSet(index, triggerState);
+    imDeviceOutputStatusSet(index+1, triggerState);
     gOutputInfo.outputStatus[index] = triggerState;
     gOutputInfo.triggerBy[index] = OUTPUT_TRIGGER_BY_NONE;
 
@@ -100,7 +103,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     }
 
     /*设置输出口的状态*/
-    //dmOutputStatusSet(index, triggerState);
+    imDeviceOutputStatusSet(index+1, triggerState);
     gOutputInfo.outputStatus[index] = triggerState;
     gOutputInfo.triggerBy[index] = mode;
     
@@ -128,8 +131,8 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
         ringDuration = securityConfigGetRingToneDuration();
         if (gOutputInfo.ringTimerId <= 0)
         {
-            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
             gOutputInfo.ringTimerId = uTimerAddSec((void*)imSecurityOutputRingToneTimeOutProcess, (void*)index, ringDuration);
+            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
         }
         else
         {

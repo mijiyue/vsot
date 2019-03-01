@@ -108,8 +108,8 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         timeOut = securityConfigGetRingToneDuration();
         if (gInputInfo.ringTimerId <= 0)
         {
-            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
             gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
+            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
         }
         else
         {
@@ -223,7 +223,7 @@ status_t inputModuleInit()
     for (i=0; i<inputNums; i++)
     {
         defaultState = inputConfigGetInputTriggerMode(i);
-        gInputInfo.inputStatus[i] = abs(defaultState-1);
+        gInputInfo.inputStatus[i] = defaultState;
     }
     
     gInputInitialized = TRUE;
