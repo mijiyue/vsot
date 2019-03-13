@@ -37,7 +37,7 @@ html {
 		<br />
 		<li><a class="hide" href="phone.htm" id="menuPhone" target="main" onclick="setTitle(3)"><span id="XSTR_HLP_SETTING_PHONE">Phone Settings</span></a></li>
 		<br />
-		<li id="contacts" style="display:none;" displaytoken="product"><a class="hide" href="contacts.htm" target="main" onclick="setTitle(4)"><span id="XSTR_LBL_PB">Phonebook</span></a></li>
+		<li><a class="hide" href="contacts.htm" id="contacts" target="main" onclick="setTitle(4)"><span id="XSTR_LBL_PB">Phonebook</span></a></li>
 		<br />
 		<li id="callLog" style="display:none;" displaytoken="product"><a class="hide" href="calllog.htm" target="main" onclick="setTitle(5)"><span id="XSTR_HLP_CLOG">Call logs</span></a></li>
 		<br />
@@ -84,7 +84,18 @@ if (userLv == 5)
     document.getElementById("WebFilter").style.display = "";
 	document.getElementById("SecuritySettings").style.display = "";
 }
-if (config["isShowContact"] != 1) document.getElementById("contacts").href = "cloudPBook.htm";
+
+if (config["isShowContact"] != 1) 
+{
+	if (config["isShowCloudPBook"] != 1)
+	{
+		document.getElementById("contacts").href = "blacklist.htm";
+	}
+	else
+	{
+		document.getElementById("contacts").href = "cloudPBook.htm";
+	}
+}
 if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
 if (config["isShowDoorPhone"] != 1) document.getElementById("doorphone").href = "record.htm";
 if (config["isShowFunKey"] != 1) document.getElementById("funKey").href = "softKey.htm";
@@ -103,6 +114,7 @@ function setTitle(title) {
 	var suppportLcd = 0;
 	var supportBlackList = config["supportBlackList"];
     var isShowContact = config["isShowContact"];
+	var isShowCloudPBook = config["isShowCloudPBook"];
 	var isShowFilter = config["isShowFilter"];
     var isShowSotfKey = config["isShowSotfKey"];
 	var isShowActionPlan = config["isShowActionPlan"];
@@ -280,15 +292,24 @@ function setTitle(title) {
        			names_href = ["contacts.htm", "cloudPBook.htm", "webdial.htm", "pBookAdv.htm"];
 			    }
             }else{
-			names[0] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
-			    if(supportBlackList==1){
-    			names[1] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
-    			names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
-    			names_href = ["cloudPBook.htm", "blacklist.htm", "webdial.htm"];
-			    }else{
-                names[1] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
-    			names_href = ["cloudPBook.htm", "webdial.htm"];
-				}
+            	if (isShowCloudPBook)
+                {
+                    names[0] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
+                    if(supportBlackList==1){
+                    names[1] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+                    names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+                    names_href = ["cloudPBook.htm", "blacklist.htm", "webdial.htm"];
+                    }else{
+                    names[1] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+                    names_href = ["cloudPBook.htm", "webdial.htm"];
+                    }
+                }
+                else
+                {
+                    names[0] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+                    names[1] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+                    names_href = ["blacklist.htm", "webdial.htm"];
+                }
             }
 			break;
 		case 5:
