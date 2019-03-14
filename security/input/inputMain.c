@@ -72,7 +72,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
     imRingToneStop(IM_TONE_INPUT_TRIGGER);
-    gInputInfo.ringTimerId = -1;
+    gInputInfo.ringTimerId = 0;
 
     return OK;
 }

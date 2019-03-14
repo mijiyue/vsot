@@ -48,7 +48,7 @@ RLSTATUS webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     struct in_addr addr;
-    char userStr[40];
+    char number[40];
     char macStr[40];
     char ipStr[40];
     char desStr[40];
@@ -67,10 +67,10 @@ void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, 
     memset(desStr, 0, sizeof(desStr));
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
 
-    memset(userStr, 0, sizeof(userStr));
-    cfmLineConfigGetRegisterUser(line, userStr);
+    memset(number, 0, sizeof(number));
+    cfmLineConfigGetRegisterNumber(line, number);
 
     sprintf((char *)pOutputBuf, "Alarm_Info:Description=%s;SIP User=%s;Mac=%s;IP=%s;port=Input",
-        desStr, userStr, macStr, ipStr);
+        desStr, number, macStr, ipStr);
 }
 

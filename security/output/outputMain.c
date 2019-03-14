@@ -41,7 +41,7 @@ STATIC imOutputContext_t gOutputInfo;
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
-    gOutputInfo.ringTimerId = -1;
+    gOutputInfo.ringTimerId = 0;
     
     imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
 

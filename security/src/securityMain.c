@@ -298,13 +298,13 @@ STATIC status_t imSecurityContentClearProcess()
     if (gSecutityContext.dtmfClearTimerId > 0)
     {
         uTimerDel(gSecutityContext.dtmfClearTimerId);
-        gSecutityContext.dtmfClearTimerId = -1;
+        gSecutityContext.dtmfClearTimerId = 0;
     }
 
     if (gSecutityContext.dtmfUpdateTimerId > 0)
     {
         uTimerDel(gSecutityContext.dtmfUpdateTimerId);
-        gSecutityContext.dtmfUpdateTimerId = -1;
+        gSecutityContext.dtmfUpdateTimerId = 0;
     }
 
     /*通话结束把DTMF触发的事件复位*/
