@@ -297,8 +297,15 @@ int32_t inputConfigCheckInputActionWithDsskey(int32_t index)
     if (ptr)
     {
         ptr += strlen("dsskey");
+        if (NULL != ptr)
+        {
+            return atoi(ptr);
+        }
+        else
+        {
+            return -1;
+        }
         
-        return atoi(ptr+1);
     }
     else
     {

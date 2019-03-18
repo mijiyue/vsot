@@ -14,6 +14,7 @@
 #include "ufsm.h"
 #include "tr069Api.h"
 #include "tr069Manager.h"
+#include "configItemDefine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -281,7 +282,14 @@ STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *e
         {
             if (CALL_STATE_IDLE==curCallState && IMCORE_APP_STATE_IDLE==curAppState && !getPhoneSilentState())
             {
-                imRingTonePlayWithoutStop(IM_TONE_TR069_CONN_SUCCESS);
+                char value[20];
+
+                memset(value, 0, sizeof(value));
+                configItemValueGet(TR069_CONF_TABLE_HEAD, "", TR069_TONE, value);
+                if (atoi(value) > 0)
+                {
+                    imRingTonePlayWithoutStop(IM_TONE_TR069_CONN_SUCCESS);
+                }
             }
             break;
         }
