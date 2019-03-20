@@ -11,7 +11,7 @@
 <script language="javascript" type="text/javascript" src="help.js"></script>
 <script language="javascript" type="text/javascript" src="config.js"></script>
 <script language="JavaScript">
-function f1()//webCaptureState�ж�
+function f1()//webCaptureState
 {
 	if($%SYS_WebCaptureState_RW#$ == "1")
 	{
@@ -44,6 +44,17 @@ function f1()//webCaptureState�ж�
 	{
 		document.form6.Screen_Stop.disabled="disabled";
 		document.form6.Screen_Start.disabled="";
+	}
+	
+	if($%SYS_WebPingState_RW#$ == "1")
+	{
+		document.form8.btn_2.disabled="";
+		document.form8.btn_1.disabled="disabled";
+	}
+	else
+	{
+		document.form8.btn_2.disabled="disabled";
+		document.form8.btn_1.disabled="";
 	}
 }
 </script>
@@ -192,8 +203,35 @@ function f1()//webCaptureState�ж�
 				</tr>
             </table>
         </div>
-      </form>
-    
+        </form>
+		<form name="form8">
+        <input type="hidden" value="$%Net_Ping_Show_R#$" id="Net_Ping_Show_R">
+        <div class="label" id="webPing"><span id="XSTR_LBL_WEB_PING">PING</span><img src="help.png" id="fv.sysConf.system.tool.WebPing" class="help-img" alt="help" /></div>
+        <div class="OptDiv" align="center" id="webPing_sub">
+          <table class="tb" align="center">
+            <tr>
+              <td width="30%"><input type="text" class="text" id="SYS_Ping_Addr_RW" value="$%SYS_Ping_Addr_RW#$" maxlength="39"></td>
+              <td width="10%"><input type="button" class="btninput" name="btn_1" lang="XSTR_LBL_START" value="Start" width="50px" onclick="webPingStart()"></td>
+              <td  width="60%"><input type="button" class="btninput" name="btn_2" lang="XSTR_WEB_STOP" value="Stop" width="50px" onclick="webPingStop()" disabled="disabled"></td>
+            </tr>
+          </table>
+          <table class="tb">
+          	<tr>
+				<td width="15%">PING Result:</td>
+				<td width="35%"></td>
+				<td width="50%"></td>
+			</tr>
+          </table>
+          <table class="tb" id="table">
+          	<tbody id="tbody">
+               <tr id="ws">
+                  <td></td>
+                  <td></td>
+               </tr>
+               </tbody> 
+          </table>
+        </div>
+        </form>    
 	</div>
 	<div class="content_loading" id="content_loading" style="display:none;">
 		<p><img src="loading.gif"></p>
@@ -207,6 +245,7 @@ function f1()//webCaptureState�ж�
         <a id="hciStart" href="cgi-bin/WebHciCapture?type=Start"></a>
         <a id="hciStop" href="cgi-bin/WebHciCapture?type=Stop"></a>
         <a id="ScreenRecordStop" href="cgi-bin/ScreenRecord?type=Stop"></a>
+        <a id="netPing" href="cgi-bin/WebNetPing?type=Stop"></a>
 
 	</div>
 </div>
@@ -221,6 +260,82 @@ function f1()//webCaptureState�ж�
 
 <script language="javascript" type="text/javascript" defer="defer">
 getConfig();
+
+function $(str) {
+    return window.document.getElementById(str);
+}
+var ws = null;
+var wsState;
+var httpPort = "$%NET_HttpPort_RW#$";
+var httpsPort = "$%NET_HttpsPort_RW#$";
+function webPingStart(){	
+    var pingIp = document.getElementById("SYS_Ping_Addr_RW").value;
+    if (0 == pingIp.length)
+    {
+        createDialog("Warning", 31, null, 300, 150, null);
+        return ;
+    }
+
+    document.form8.btn_1.disabled="disabled";
+    document.form8.btn_2.disabled="";
+
+    var ip;
+    var main = window.location.href.split("/")[2];
+    var mainArr = main.split(":");
+    if(mainArr.length == 1){
+        ip = mainArr;
+    }else{
+        ip = mainArr[0];
+    }
+    var url;
+    var protocol = window.location.protocol;
+    if(protocol == "http:"){
+        url = "ws://" + ip + ":" + httpPort + "/Ping";
+    }else if(protocol == "https:"){
+        url = "wss://" + ip + ":" + httpsPort + "/Ping";
+    }
+
+    if(!ws){ws = new  WebSocket(url);}
+    else if(ws.readyState == 3){ws = new  WebSocket(url);}
+    else{console.log("已存在");}
+
+    ws.onopen = function() {
+        console.log("建立连接");		
+        ws.send(pingIp);
+    };
+    ws.onerror = function() {
+        console.log("出错");
+    };
+    ws.onmessage = function(event) {
+        $('ws').innerHTML += event.data;
+        $('ws').innerHTML += "<br />";
+        console.log("发送信息");
+    };
+    ws.onclose = function() {
+        console.log("关闭连接");
+    };
+    wsState = ws.readyState;
+    return false;
+}
+
+function webPingStop()
+{
+    document.form8.btn_1.disabled="";
+	document.form8.btn_2.disabled="disabled";
+
+	var ajax = new xAjax("POST", "Start", true);
+    var content = "DefaultRecord=pingStop";
+    ajax.send(content);
+	
+    window.setTimeout("webPingSocketClose()", 300);
+}
+
+function webPingSocketClose()
+{
+    ws.close();
+    wsState = ws.readyState;
+    return false;
+}
 
 var isShowScreenRecord = config["isShowScreenRecord"];
 var screenCookie = new xCookie();
@@ -455,6 +570,7 @@ function displayContent(){
 //	var capture = document.getElementById("Net_Capture_Show_R").value;
 	var screen = document.getElementById("Net_Screen_Show_R").value;
 	var dog = document.getElementById("Net_Dog_Show_R").value;
+	var ping = document.getElementById("Net_Ping_Show_R").value;
 /*	if(capture == 1){
 		document.getElementById("CaptureShow").style.display="none";
 		document.getElementById("CaptureShow_sub").style.display="none";
@@ -477,6 +593,14 @@ function displayContent(){
 	}else {
 		document.getElementById("WatchDog").style.display="";
 		document.getElementById("WatchDog_sub").style.display="";
+	}
+
+	if(ping == 0){
+		document.getElementById("webPing").style.display="none";
+		document.getElementById("webPing_sub").style.display="none";
+	}else {
+		document.getElementById("webPing").style.display="";
+		document.getElementById("webPing_sub").style.display="";
 	}
 	
 }

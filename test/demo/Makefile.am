@@ -67,7 +67,8 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libdhcp.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_uacsta.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_ncinstance.a \
-               $(PLATFORM_DIR_LIB)/lib/libvcore_pushXml.a \
+               $(PLATFORM_DIR_LIB)/lib/libvcore_pushXmlManager.a \
+               $(PLATFORM_DIR_LIB)/lib/libplatform_pushXml.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_vshell.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_nc.a \
                $(PLATFORM_DIR_LIB)/lib/libromfs.a \

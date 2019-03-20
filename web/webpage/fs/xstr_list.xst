@@ -1718,3 +1718,4 @@ XSTR_LBL_HKEY_MODE_DN	Day-Night	昼夜模式	晝夜模式
 XSTR_LBL_CALL_SWITCH_TIME	Call The First Number Wait Time	呼叫第一个号码的等待时间	呼叫第一個號碼的等待時間																			
 XSTR_LBL_DAY_START_TIME	First Number Start Time	号码1起始时间	號碼1起始時間																			
 XSTR_LBL_DAY_END_TIME	First Number End Time	号码1结束时间	號碼1結束時間																			
+XSTR_LBL_AUTOPRIVISION_NOW	Do you want to auto provision now?	确认要立即升级吗?	確認要立即陞級嗎？																			

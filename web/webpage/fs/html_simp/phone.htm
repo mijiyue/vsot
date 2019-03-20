@@ -76,12 +76,11 @@ a:active {
             <td width="25%"><span id="XSTR_LBL_CWAIT_ON">Enable Call Waiting</span>:</td>
             <td width="25%"><input type="checkbox" name="CSE_EnableCallWaiting_RW" value="ON"$%CSE_EnableCallWaiting_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.CallWaiting" class="help-img" alt="help" /></td>
-            <!--<td width="25%"><span id="XSTR_LBL_ENABLE_TRANSFER">Enable Call Transfer</span>:</td> 
-            <td width="25%"><input type="checkbox" name="CSE_EnableCallTrans_RW" value="ON"$%CSE_EnableCallTrans_RW#$ />
-              <img src="help.png" id="fv.sysConf.call.port.1.CallTransfer" class="help-img" alt="help" /></td>-->
+            <td width="25%" id="isSupportSoftKey" style="display:none;" displaytoken="product"><span id="XSTR_LBL_ENABLE_TRANSFER">Enable Call Transfer</span>:</td>
+            <td width="25%" id="isSupportSoftKey" style="display:none;" displaytoken="product"><input type="checkbox" name="CSE_EnableCallTrans_RW" value="ON"$%CSE_EnableCallTrans_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.CallTransfer" class="help-img" alt="help" /></td>
           </tr>
-          <!--
-          <tr>
+          <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_SEMI_ATTENDED">Semi-Attended Transfer</span>:</td>
             <td><input type="checkbox" name="CSE_EnableSemiTran_RW" value="ON"$%CSE_EnableSemiTran_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.CallSemiXfer" class="help-img" alt="help" /></td>
@@ -89,7 +88,6 @@ a:active {
             <td><input type="checkbox" name="CSE_EnableThreeWay_RW" value="ON"$%CSE_EnableThreeWay_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.CallConference" class="help-img" alt="help" /></td>
           </tr>
-          -->
           <tr>
             <td><span id="XSTR_LBL_ENABLE_AUTO_HOOK">Enable Auto on Hook</span>:</td>
             <td><input type="checkbox" name="CSE_EnableAutoHanddown_RW" value="ON"$%CSE_EnableAutoHanddown_RW#$ />
@@ -122,7 +120,7 @@ a:active {
           <tr class="hidden">
             <td colspan="4">&nbsp;</td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_DEFAULTLINE_ON">Enable Default Line</span>:</td>
             <td><input type="checkbox" name="CSE_DefaultLine_RW" value="ON"$%CSE_DefaultLine_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.EnableDefLine" class="help-img" alt="help" /></td>
@@ -131,8 +129,8 @@ a:active {
               <img src="help.png" id="fv.sysConf.call.port.1.EnableSwitchLine" class="help-img" alt="help" /></td>
           </tr>
           <tr>
-            <td><span id="XSTR_LBL_DEFAULT_EXT_LINE">Default Ext Line</span>:</td>
-            <td>
+            <td id="isSupportLcd" style="display:none;" displaytoken="product"><span id="XSTR_LBL_DEFAULT_EXT_LINE">Default Ext Line</span>:</td>
+            <td id="isSupportLcd" style="display:none;" displaytoken="product">
 			<select name="CSE_DefaultLineIndex_R" id="CSE_DefaultLineIndex_R">
 			<!$%AutoPhoneLineEntryInit#$> 
             <!$%REPEAT(BEGIN, 1, AutoPhoneLineEntryLen_R)#$ >
@@ -159,7 +157,7 @@ a:active {
               </select>
               <img src="help.png" id="fv.sysConf.call.port.1.DefaultDialMode" class="help-img" alt="help" /></td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_HIDEDTMF">Hide DTMF</span>:</td>
             <td><select name="CSE_HideDtmfMode_RW">
                 <option value="0" id="XSTR_LBL_GEN_DISABLED" $%CSE_HideDtmfMode_RW(0)#$>Disabled</option>
@@ -168,9 +166,9 @@ a:active {
                 <option id="XSTR_LBL_GEN_LAST_SHOW" value="3" $%CSE_HideDtmfMode_RW(3)#$>Last Show</option>
               </select>
               <img src="help.png" id="fv.sysConf.call.port.1.HideDTMFType" class="help-img" alt="help" /></td>
-            <!--<td><span id="XSTR_LBL_ENABLE_CALLLOG">Enable CallLog</span>:</td>
+            <td><span id="XSTR_LBL_ENABLE_CALLLOG">Enable CallLog</span>:</td>
             <td><input type="checkbox" name="CSE_EnableCallHistory_RW" value="ON"$%CSE_EnableCallHistory_RW#$/>
-              <img src="help.png" id="fv.sysConf.call.port.1.EnableCallLog" class="help-img" alt="help" /></td>-->
+              <img src="help.png" id="fv.sysConf.call.port.1.EnableCallLog" class="help-img" alt="help" /></td>
           </tr>
           <tr>
             <td><span id="XSTR_LBL_ENABLE_BLACKLIST">Enable Restricted Incoming List</span>:</td>
@@ -193,7 +191,7 @@ a:active {
             <td><span id="XSTR_LBL_AREA_CODE">Area Code</span>:</td>
             <td><input type="text" class="text" name="CSE_AreaCode_RW" value="$%CSE_AreaCode_RW#$" maxlength="20" size="20" /></td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_ENABLE_NUMBER_PRIVACY">Enable Number Privacy</span>:</td>
             <td><input type="checkbox" name="CSE_EnableNumberPrivacy_RW" value="ON"$%CSE_EnableNumberPrivacy_RW#$/></td>
             <td><span id="XSTR_LBL_MATCH_DIRECTION">Match Direction</span></td>
@@ -204,7 +202,7 @@ a:active {
               </select>
             </td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_START_POSITION">Start Position</span>:</td>
             <td><input type="input" class="text" name="CES_StartPosition_RW" value="$%CES_StartPosition_RW#$" maxlength="2" size="20" />0~38</td>
             <td><span id="XSTR_LBL_HIDE_DIGITS">Hide Digits</span>:</td>
@@ -234,7 +232,7 @@ a:active {
               <img src="help.png" id="fv.sysConf.call.port.1.P2PIPPrefix" class="help-img" alt="help" />
             </td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_CALLER_NAME">Caller Name Priority</span>:</td>
             <td><select name="CSE_CallerNameType_RW" value="$%CSE_CallerNameType_RW#$" class="width90"/>
               
@@ -250,7 +248,7 @@ a:active {
             <td><input type="input" class="text" name="ACN_EmergencyCall_RW" value="$%ACN_EmergencyCall_RW#$" maxlength="79"  onkeydown="if(window.event.keyCode == 13)return false">
               <img src="help.png" id="fv.sysConf.phone.EmergencyCall" class="help-img" alt="help" /></td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_SEARCH_PATH">Search path</span>:</td>
             <td><select name="CSE_SearchPath_RW">
                 <option id="XSTR_LBL_SEARCH_PATH_V1" value="0" $%CSE_SearchPath_RW(0)#$>LDAP</option>
@@ -277,6 +275,7 @@ a:active {
                 <option id="XSTR_LBL_CALLER_TYPE_V3" value="2" $%CSE_CallerDisplayType_RW(2)#$>Alternate Display</option>
                 <option id="XSTR_LBL_CALLER_TYPE_V4" value="3" $%CSE_CallerDisplayType_RW(3)#$>Scrolling Display</option>
                 <option id="XSTR_LBL_CALLER_TYPE_V5" value="4" $%CSE_CallerDisplayType_RW(4)#$>Display Blank</option>
+                <option id="PH_POWER_LED_NORMAL" value="5" $%CSE_CallerDisplayType_RW(5)#$>Normal</option>
               </select>
               <img src="help.png" id="fv.sysConf.phone.CallerDisplayT" class="help-img" alt="help" /></td>
             <td class="hidden"></td>
@@ -290,10 +289,10 @@ a:active {
             <td><input type="text" class="text" name="AURL_LimitIp_RW" value="$%AURL_LimitIp_RW#$" maxlength="20">
               <img src="help.png" id="fv.sysConf.phone.RestrictActiveURISourceIP" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_PUSHXML_SERVER">Push XML Server</span>:</td>
-            <td ><input type="input" class="text" name="ACN_PushXmlServer_RW" value="$%ACN_PushXmlServer_RW#$" maxlength="19">
+            <td><input type="input" class="text" name="ACN_PushXmlServer_RW" value="$%ACN_PushXmlServer_RW#$" maxlength="19">
               <img src="help.png" id="fv.sysConf.phone.PushXMLIP" class="help-img" alt="help" /></td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
             <!--td><span id="XSTR_LBL_CALL_WAITING_CODE">Call Waiting Code</span>:</td>
             <td><select name="CSE_CallWaitingCode_RW">
                 <option value="180" $%CSE_CallWaitingCode_RW(180)#$>180</option>
@@ -325,7 +324,7 @@ a:active {
                 </select>
                 <img src="help.png" id="fv.sysConf.call.port.1.ContactAsWhiteListType" class="help-img" alt="help" /></td>
           </tr>
-          <tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">
 			  <td><span id="XSTR_LBL_BLOCKXML_WHENCALL">Block XML When Call</span>:</td>
               <td><select name="Block_Xml_WhenCall_RW" class="shortinput">
                   <option id="XSTR_LBL_GEN_DISABLED" value="0" $%Block_Xml_WhenCall_RW(0)#$>Disabled</option>
@@ -370,7 +369,9 @@ a:active {
           </tr>
         </table>
       </div>
-      <div class="label" style="cursor:pointer" onclick="show(2)"><span id="XSTR_LBL_DND_SETTINGS">DND Settings</span> >></div>
+      <div class="label" style="cursor:pointer" onclick="show(2)" id="dndSettings" style="display:none;" displaytoken="product">
+      <span id="XSTR_LBL_DND_SETTINGS">DND Settings</span> >>
+      </div>
       <div class="OptDiv" id="dndSettings" style=" display:none;">
         <table class="tb">
           <tr>
@@ -508,7 +509,9 @@ a:active {
           </tr>
         </table>
       </div>
-      <div class="label" style="cursor:pointer" onclick="show(6)"><span id="XSTR_LBL_PASSWORD_DIAL_SETTINGS">Password Dial Settings</span> >></div>
+      <div class="label" style="cursor:pointer" onclick="show(6)" id="isSupportLcd" style="display:none;" displaytoken="product">
+      <span id="XSTR_LBL_PASSWORD_DIAL_SETTINGS">Password Dial Settings</span> >>
+      </div>
       <div class="OptDiv" id="passwordSettings" style=" display:none;">
         <table class="tb">
           <tr>
@@ -603,7 +606,7 @@ a:active {
               </select>
               <img src="help.png" id="fv.sysConf.phone.powerLed.Hold" class="help-img" alt="help" />
             </td>      
-            <td><span id="PH_POWER_LED_SMS_MWI">SMS/MWI</span>:</td>
+            <td><span id="PH_POWER_LED_SMS_MWI">SMS/Voice Mail</span>:</td>
             <td>
               <select name="CSE_SMS_RW">
                 <option id="XSTR_LBL_DND_OPTION_OFF" value="0" $%CSE_SMS_RW(0)#$>OFF</option>

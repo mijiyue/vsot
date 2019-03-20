@@ -60,7 +60,7 @@ function tblDisplay(param, flag) {
 	var ActionURLSelector= $(getStr("FUN_Key_SubType_ActionURLSelector(",param,")"));
 	var mediaTd = $(getStr("mediaTd(",param,")"));
 	var mediaSelector= $(getStr("FUN_Key_MediaType_Selector(",param,")"));
-	var iconSelector= $(getStr("FUN_Key_IconType_Selector(",param,")"));
+	var iconSelector= $(getStr("Side_Key_IconType_Selector(",param,")"));
 	var PUValue= $(getStr("FUN_Key_PICKUP_Value(",param,")"));
 	var titleValue= $(getStr("FUN_MemKey_Title_Value(",param,")"));
 
@@ -288,6 +288,56 @@ select[disabled] {
 <div class="long_content">
     <div class="label_f"><span id="XSTR_LBL_SIDEKEY_SETTINGS">Side Dsskey Settings</span>
         <img src="help.png" id="fv.sidekey.module.setting" class="help-img" alt="help" /></div>
+    <div class="OptDiv" align="center" id="sideKeyTransferForm" style="display:none;" displaytoken="product">
+    <form method="post" id="DSSKeyHomeForm">
+      <table class="tb">
+        <tr>
+          <td width="20%"><span id="XSTR_LBL_RESET_XFERTYPE">Dsskey Transfer Mode:</span></td>
+          <td>
+            <select id="DefaultBLF" name="CSE_BXferWithDSSKey_RW" onchange="resetBLFKey(this)">
+              <option id="XSTR_OPT_NCALL" value="90" $%CSE_BXferWithDSSKey_RW(90)#$>Make a New Call</option>
+              <option id="XSTR_OPT_BXFER" value="91" $%CSE_BXferWithDSSKey_RW(91)#$>Blind Transfer</option>
+              <option id="XSTR_OPT_AXFER" value="92" $%CSE_BXferWithDSSKey_RW(92)#$>Attended Transfer</option>
+              <option id="XSTR_OPT_CONF_CALL" value="93" $%CSE_BXferWithDSSKey_RW(93)#$>Conference Call</option>
+			  <option id="XSTR_OPT_DTMF" value="94" $%CSE_BXferWithDSSKey_RW(94)#$>Play DTMF</option>
+            </select>
+          </td>
+          
+          <td width="60%" class="fnone">
+                <span id="XSTR_LBL_HOME_PAGE">Dsskey Home Page</span>:
+                <select name="DSS_Key_Home_Page_RW" id="FUN_Page_Home" style="width:auto;" onchange="dssHomePage_change">
+	            <!$%DSS_Key_PageEntryInit#$> 
+	            <!$%REPEAT(BEGIN, 1, DSS_Key_PageEntryLen_R)#$ >
+	            <option value="$%DSS_Key_PageTab_R#$" $%DSS_Key_Page_Select_R#$>
+	            <script language="javascript" type="text/javascript">
+	            var idx = parseInt("$%DSS_Key_PageTab_R#$");
+	            if(idx==0)
+	            {
+	              document.write("None");
+	            }
+	            else
+	            {
+	              document.write("Page"+idx);
+	            }
+
+	            </script>
+	            </option>
+	            <!$%DSS_Key_PageIndexPlusPlus#$> 
+	            <!$%REPEAT(END)#$>
+                </select>
+          </td>       
+        </tr>
+        <tr>
+          <td></td>
+           <td></td>
+           <td width="60%" style="text-align:left">
+           <input type="hidden" name="ReturnPage" value="/funKey.htm" />
+           <input type="button" lang="XSTR_LBL_GEN_APPLY" value="Apply" class="btninput" onclick="postForm()" />
+           </td>
+        </tr>
+      </table>
+      </form>
+      </div>
     <div class="OptDiv" align="center">	 
     <form name="form0" method="post">
         <input type="hidden" name="ReturnPage" value="/sideKey.htm">

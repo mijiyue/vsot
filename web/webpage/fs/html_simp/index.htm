@@ -25,7 +25,11 @@ var helpsObj = {};
 var helpAjax = new xAjax("GET", "help.xst?now=" + new Date().getTime(), false, parseHelpData);
 var helpHttp = helpAjax.xmlHttp;
 helpAjax.send(null);
-
+/*
+var ajax = new xAjax("POST", "logoStatus", true);
+var content = "CUR_SERVER_LOGO_URL=http://172.16.20.29/title_logo.png";
+ajax.send(content);
+*/
 function parseHelpData(data){
     if (helpHttp != null) {
         if (4 == helpHttp.readyState) {

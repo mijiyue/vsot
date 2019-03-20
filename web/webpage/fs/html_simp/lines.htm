@@ -8,6 +8,7 @@
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
 <script language="javascript" type="text/javascript" src="codec.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
 <style>
 select#disable_codec option,select#enable_codec option{
@@ -214,7 +215,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.AutoAnswerDelay" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_ONUNCOND">Always Forward</span>:</td>
               <td>
                 <input type="checkbox" value="ON"$%SIP_EnableAlways_RW#$ name="SIP_EnableAlways_RW">
@@ -226,7 +227,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.AlwaysFWDNum" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_ONBUSY">Busy Forward</span>:</td>
               <td>
                 <input type="checkbox" value="ON"$%SIP_EnableBusy_RW#$ name="SIP_EnableBusy_RW">
@@ -238,7 +239,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.BusyFWDNum" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_ONNOANS">No Answer Forward</span>:</td>
               <td>
                 <input type="checkbox" value="ON"$%SIP_EnableNoAnswer_RW#$ name="SIP_EnableNoAnswer_RW">
@@ -250,7 +251,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.NoAnswerFWDNum" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_NOANS_DELAY">No Ans. Fwd Wait Time</span>:</td>
               <td>
                 <input type="text" class="shortinput" name="SIP_FwdDelayTime_RW" value="$%SIP_FwdDelayTime_RW#$" maxlength="3" >
@@ -264,7 +265,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.TransferTimout" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CONF_TYPE">Conference Type</span>:</td>
               <td>
                 <select name="SIP_EnableConferenceNum_RW" class="shortinput">
@@ -282,7 +283,7 @@ textarea{
             <tr>
               <td colspan="4"></td>
             </tr>
-            <tr>
+            <tr id="isSupportLcd" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_VMSG_ON">Subscribe For Voice Message</span>:</td>
               <td>
                 <input type="checkbox" name="SIP_EnableSupportSubscribe_RW" value="ON"$%SIP_EnableSupportSubscribe_RW#$ />
@@ -295,8 +296,8 @@ textarea{
               </td>
             </tr>
             <tr>
-              <td><span id="XSTR_LBL_VMSG_INTERVAL">Voice Message Subscribe Period</span>:</td>
-              <td>
+              <td id="isSupportLcd" style="display:none;" displaytoken="product"><span id="XSTR_LBL_VMSG_INTERVAL">Voice Message Subscribe Period</span>:</td>
+              <td id="isSupportLcd" style="display:none;" displaytoken="product">
                 <input type="text" class="shortinput" name="SIP_SubscribeExpire_RW" value="$%SIP_SubscribeExpire_RW#$" maxlength="6" />
                 (60~65535)<span id="XSTR_LBL_GEN_TSECOND">second</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.SubExpire" class="help-img" alt="help" />
@@ -326,8 +327,8 @@ textarea{
                 <input type="checkbox" name="SIP_EnableDialWithoutReg_RW" value="ON"$%SIP_EnableDialWithoutReg_RW#$ />
                 <img src="help.png" id="fv.sysConf.sip.line.n.DialWithoutRegistered" class="help-img" alt="help" />
               </td>
-              <td><span id="XSTR_LBL_MISSLOG_ON">Enable Missed Call Log</span>:</TD>
-              <td>
+              <td id="isSupportLcd" style="display:none;" displaytoken="product"><span id="XSTR_LBL_MISSLOG_ON">Enable Missed Call Log</span>:</TD>
+              <td id="isSupportLcd" style="display:none;" displaytoken="product">
                 <input type="checkbox" value="ON"$%SIP_EnableMissedLog_RW#$ name="SIP_EnableMissedLog_RW">
                 <img src="help.png" id="fv.sysConf.sip.line.n.MissedCallLog" class="help-img" alt="help" />
               </td>
@@ -489,7 +490,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.DNDOffSvcCode" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_UNCOND_ON">Always CFwd On Code</span>:</td>
               <td>
                 <input type="text" name="SIP_ScAlwaysCfwOn_RW" class="text" value="$%SIP_ScAlwaysCfwOn_RW#$" maxlength="19" />
@@ -501,7 +502,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.CFUOffSvcCode" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_BUSY_ON">Busy CFwd On Code</span>:</td>
               <td>
                 <input type="text" class="text" name="SIP_ScBusyCfwOn_RW" value="$%SIP_ScBusyCfwOn_RW#$" maxlength="19" />
@@ -513,7 +514,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.CFBOffSvcCode" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportSoftKey" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_CFWD_NOANS_ON">No Ans. CFwd On Code</span>:</td>
               <td>
                 <input type="text" class="text" name="SIP_ScNoAnswerCfwOn_RW" value="$%SIP_ScNoAnswerCfwOn_RW#$" maxlength="19"  />
@@ -597,7 +598,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.SessionTimout" class="help-img" alt="help" />
               </td>
             </tr>
-            <tr>
+            <tr id="isSupportLcd" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_BLF_LIST">Enable BLF List</span>:</td>
               <td>
                 <input type="checkbox" name="SIP_BLFLIST_ENABLE_RW" value="ON" $%SIP_BLFLIST_ENABLE_RW#$ />
@@ -859,22 +860,22 @@ textarea{
             <tr>
               <td><span id="XSTR_LBL_CLICK_TO_TALK">Enable Click to Talk</span>:</td>
               <td><input type="checkbox" name="SIP_ClickToTalk_RW" value="ON" $%SIP_ClickToTalk_RW#$ /></td>
-              <td width="25%"><span id="XSTR_LBL_CHGPORT_ENABLE">Enable ChgPort</span>:</td>
+              <td width="25%"><span id="XSTR_LBL_CHGPORT_ENABLE">Enable ChangePort</span>:</td>
               <td width="25%"><input type="checkbox" name="SIP_EnableChgport_RW" value="ON" $%SIP_EnableChgport_RW#$ /></td>
             </tr>
-            <tr>
+            <tr id="vqSettings" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_VQ_NAME">VQ Name</span>:</td>
               <td><input type="text" class="text" name="SIP_VqName_RW" value="$%SIP_VqName_RW#$" maxlength="48" width="170" /></td> 
               <td><span id="XSTR_LBL_VQ_SERVER">VQ Server</span>:</td>
               <td><input type="text" class="text" name="SIP_VqServer_RW" value="$%SIP_VqServer_RW#$" maxlength="48" width="170" /></td> 
             </tr>
-            <tr>
+            <tr id="vqSettings" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_VQ_SERVER_PORT">VQ Server Port</span>:</td>
               <td><input type="text" class="text" name="SIP_VqServerPort_RW" value="$%SIP_VqServerPort_RW#$" maxlength="20" width="170" /></td> 
               <td><span id="XSTR_LBL_VQ_HTTP_SERVER">VQ Http/Https server</span>:</td>
               <td><input type="text" class="text" name="SIP_VqHttpServer_RW" value="$%SIP_VqHttpServer_RW#$" maxlength="96" width="170" /></td> 
             </tr>            
-            <tr>
+            <tr id="isSupportHandset" style="display:none;" displaytoken="product">
               <td><span id="XSTR_LBL_FLASH_MODE">Flash Mode</span>:</td>
               <td><select name="SIP_TLS_FlashMode_RW" class="shortinput">
                   <option value="0" $%SIP_TLS_FlashMode_RW(0)#$>Normal</option>
@@ -886,14 +887,14 @@ textarea{
               <td><input type="text" class="text" name="SIP_Flash_CType_RW" value="$%SIP_Flash_CType_RW#$" maxlength="63" width="170" /></td> 
             </tr>
             <tr>
-              <td><span id="XSTR_LBL_FLASH_CBODY">Flash Info Content-Body</span>:</td>
-              <td><input type="text" class="text" name="SIP_Flash_CBody_RW" value="$%SIP_Flash_CBody_RW#$" maxlength="127" width="170" /></td> 
-              <td><span id="XSTR_LBL_PC_NUM">Pickup Number</span>:</td>
-              <td><input type="text" class="text" name="SIP_PickupNumber_RW" value="$%SIP_PickupNumber_RW#$" maxlength="39" width="170" /></td> 
+              <td id="isSupportHandset" style="display:none;" displaytoken="product"><span id="XSTR_LBL_FLASH_CBODY">Flash Info Content-Body</span>:</td>
+              <td id="isSupportHandset" style="display:none;" displaytoken="product"><input type="text" class="text" name="SIP_Flash_CBody_RW" value="$%SIP_Flash_CBody_RW#$" maxlength="127" width="170" /></td> 
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><span id="XSTR_LBL_PC_NUM">Pickup Number</span>:</td>
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><input type="text" class="text" name="SIP_PickupNumber_RW" value="$%SIP_PickupNumber_RW#$" maxlength="39" width="170" /></td> 
             </tr>   
             <tr>
-              <td><span id="XSTR_LBL_JOINCALL_NUM">JoinCall Number</span>:</td>
-              <td><input type="text" class="text" name="SIP_JoinCallNumber_RW" value="$%SIP_JoinCallNumber_RW#$" maxlength="39" width="170" /></td> 
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><span id="XSTR_LBL_JOINCALL_NUM">JoinCall Number</span>:</td>
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><input type="text" class="text" name="SIP_JoinCallNumber_RW" value="$%SIP_JoinCallNumber_RW#$" maxlength="39" width="170" /></td> 
               <td><span id="XSTR_LBL_INTERCOM_NUM">Intercom Number</span>:</td>
               <td><input type="text" class="text" name="SIP_IntercomNumber_RW" value="$%SIP_IntercomNumber_RW#$" maxlength="39" width="170" /></td> 
             </tr>  
@@ -906,8 +907,8 @@ textarea{
             <tr>
               <td><span id="XSTR_LBL_ENABLE_REG_MAC_HEADER">Enable Register MAC Header</span>:</td>
               <td><input type="checkbox" name="SIP_EnableRegisterMACHeader_RW" value="ON" $%SIP_EnableRegisterMACHeader_RW#$ /></td>
-              <td><span id="XSTR_LBL_ENABLE_MULTIDIALOG">BLF Dialog Strict Match</span>:</td>
-              <td><input type="checkbox" name="SIP_EnableMultiDialog_RW" value="ON" $%SIP_EnableMultiDialog_RW#$ /></td>
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><span id="XSTR_LBL_ENABLE_MULTIDIALOG">BLF Dialog Strict Match</span>:</td>
+              <td id="isSupportSoftKey" style="display:none;" displaytoken="product"><input type="checkbox" name="SIP_EnableMultiDialog_RW" value="ON" $%SIP_EnableMultiDialog_RW#$ /></td>
             </tr> 
             <tr>
               <td><span id="">PTime(ms)</span>:</td>
@@ -1205,6 +1206,7 @@ document.getElementById("reg_ui").checked = false;
 if(document.getElementById("reg").checked){
 	document.getElementById("reg_ui").checked = true;
 }
+getConfig();
 getHelpTxt();
 translate();
 </script>

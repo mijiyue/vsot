@@ -122,6 +122,7 @@ function setTitle(title) {
 	var isShowDoorPhone = config["isShowDoorPhone"];
 	var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
 	var isShowFunKey = config["isShowFunKey"];
+	var isShowDialPlan = config["isShowDialPlan"];
 	
 	switch (title) {
 		case 1:
@@ -217,7 +218,7 @@ function setTitle(title) {
                     }
 				}
 			}
-            else{
+            else if (1==isShowDialPlan){
 			names[2] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
                 if (isShowActionPlan==1){
     			names[3] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
@@ -241,6 +242,29 @@ function setTitle(title) {
                     names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
                     names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                    }
+                }
+			}
+            else
+            {
+                if (isShowActionPlan==1){
+                    names[2] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                    if(supportBlackList==1){
+                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names_href = ["lines.htm","sipHotspot.htm","actionPlan.htm","lineGSetting.htm"];
+                    }else{
+                    names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names_href = ["lines.htm","sipHotspot.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm"];
+                    }
+                }else{                    
+                    if(supportBlackList==1){
+                    names[2] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names_href = ["lines.htm","sipHotspot.htm","lineGSetting.htm"];
+                    }else{
+                    names[2] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                    names_href = ["lines.htm","sipHotspot.htm","callFirewall.htm","lineGSetting.htm"];
                     }
                 }
 			}
@@ -350,7 +374,7 @@ function setTitle(title) {
 				}
 				break;
 			}
-			
+			names[0] = getTranslateContent("XSTR_WEB_TITLE_FUNCTIONKEY", "Function Key");
 			if (isShowExtKey == 0){
 			    if (isShowSotfKey==1){
                     if (isShowSideKey == 0)
@@ -448,10 +472,6 @@ function setTitle(title) {
             }
 			break;
         case 9:
-			names = [];
-			names_href = [];
-			break;
-		case 10:
 			names = [];
 			names_href = [];
 			break;

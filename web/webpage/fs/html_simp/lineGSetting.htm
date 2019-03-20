@@ -128,6 +128,56 @@
         
 		</div>	
 	-->
+	    <div class="label"><span id="XSTR_LBL_SETTINGS_SIP_P2P">SIP P2P Settings</span></div>
+		<div class="OptDiv" align="center">
+		<form method="post">
+			<table class="tb">
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_AUTOANS_ON">Enable Auto Answer</span></td>
+					<td width="60%"><input type="checkbox" name="SIP_P2pAutoAnswer_RW" value="ON" $%SIP_P2pAutoAnswer_RW#$ /></td>
+                    <td><img src="help.png" id="fv.sysConf.sip.line.n.AutoAnswer" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_AUTOANS_DELAY">Auto Answer Delay</span>:</td>
+					<td width="60%"><input type="text" name="SIP_P2pAutoAnswerDelay_RW" value="$%SIP_P2pAutoAnswerDelay_RW#$" maxlength="3" width="170px" class="text">
+					(0~120)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
+                    <td><img src="help.png" id="fv.sysConf.sip.line.n.AutoAnswerDelay" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_DTMF_TYPE">DTMF Type</span>:</td>
+					<td width="60%">
+    					<select name="SIP_P2pDtmfSendtype_RW" class="shortinput">
+                        <option id="" value="0" $%SIP_P2pDtmfSendtype_RW(0)#$>In-band</option>
+                        <option id="" value="1" $%SIP_P2pDtmfSendtype_RW(1)#$>RFC2833</option>
+                        <option id="" value="2" $%SIP_P2pDtmfSendtype_RW(2)#$>SIP_INFO</option>
+                        <option id="" value="3" $%SIP_P2pDtmfSendtype_RW(3)#$>AUTO</option>
+                        </select>
+                    </td>
+                    <td><img src="help.png" id="fv.sysConf.sip.line.n.DTMFMode" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_SIP_INFO_MODE">DTMF SIP INFO Mode</span>:</td>
+					<td width="60%">
+    					<select name="SIP_P2pDtmfSipInfoMode_RW" style="width:120px">
+                        <option id="XSTR_LBL_DTMF_S10P11" value="0" $%SIP_P2pDtmfSipInfoMode_RW(0)#$>Send 10/11 </option>
+                        <option id="XSTR_LBL_DTMF_SSPP" value="1" $%SIP_P2pDtmfSipInfoMode_RW(1)#$>Send */# </option>
+                        </select>
+                    </td>
+                    <td><img src="help.png" id="fv.sysConf.sip.line.n.DTMFInfoMode" class="help-img" alt="help" /></td>
+				</tr>
+				<tr>
+					<td class="hidden"></td>
+					<td class="hidden"></td>
+				</tr>
+				<tr>
+					<td><input type="hidden" name="ReturnPage" value="/lineGSetting.htm"></td>
+					<td><input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" value="Apply" ></td>
+					<td><input type="hidden" name="CheckBoxManager" value="SIP_P2pAutoAnswer_RW"/></td>
+					<td class="hidden"></td>
+				</tr>
+			</table>
+		</form>
+		</div>
 	</div>
 
 	<div id="showProcess" class="showProcess"> 

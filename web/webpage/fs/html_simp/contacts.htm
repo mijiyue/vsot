@@ -311,17 +311,17 @@ function getContacts(contacts, start, end)
             "<td width='5%'><input type='checkbox' name='pbk_chkboxs' id='" + contacts[i][CTC_ATTR.ID] + "'/></td>" +
             "<td width='5%'>"+ (i+1) +"</td>" +
             "<td width='10%' id='" + name + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' name='cname' >" + 
-            (name.length>11?name.substr(0,11)+'...':name) + "</td>" +
+            (name.length>20?name.substr(0,20)+'...':name) + "</td>" +
             "<td width='15%' id='" + tel1 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel1'><a>" + 
-            (tel1.length>11?tel1.substr(0,11)+'...':tel1) + "</a></td>" +
+            (tel1.length>20?tel1.substr(0,20)+'...':tel1) + "</a></td>" +
             "<td width='15%' id='" + tel2 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel2'><a>" + 
-            (tel2.length>11?tel2.substr(0,11)+'...':tel2) + "</a></td>" +
+            (tel2.length>20?tel2.substr(0,20)+'...':tel2) + "</a></td>" +
             "<td width='15%' id='" + tel3 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel3'><a>" + 
-            (tel3.length>11?tel3.substr(0,11)+'...':tel3) + "</a></td>" +
+            (tel3.length>20?tel3.substr(0,20)+'...':tel3) + "</a></td>" +
             "<td width='8%' name='li' id='li'>" + line +"</a></td>" +
             "<td width='8%' name='rt' id='rt'>" + contacts[i][CTC_ATTR.RT] + "</td>" +
             "<td width='11%'><span name='grp' id='" + grp + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' style='text-decoration:underline;word-break:break-all;'>" +
-            (grp.length>11?grp.substr(0,11)+'...':grp) + "</span></td>" +
+            (grp.length>20?grp.substr(0,20)+'...':grp) + "</span></td>" +
             "<td width='8%'><input type='button' lang='XSTR_LBL_GEN_EDIT' value='Edit' name='" + idx++ + "' onclick='editContacts(this)'/></td>" +
             "</tr>";
 	}

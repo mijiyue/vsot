@@ -19,7 +19,7 @@
             </ul>
     </div>
 	<div class="navbar" id="navbar">
-		<form name="FORM_SOFTWARE" method="POST" enctype="multipart/form-data">
+		<form name="FORM_SOFTWARE" method="post" enctype="multipart/form-data" action="/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match ">
 		<div class="label_f"><span id="XSTR_HLP_SETTING_UPGRADE">Software Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.Softwareupgrade" class="help-img" alt="help" /></div>
 		<div class="OptDiv" align="center">
 			<table class="tb">
@@ -33,11 +33,11 @@
 					<td class="hidden"></td>
 					<td><span id="XSTR_LBL_GEN_SYS_IMG_FILE">System Image File</span>:</td>
 					<td>
-						<input type="file" name="System" onchange="show_select_file.value=this.value" style="width:150px;position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="file" id="imageFile" name="System" onchange="show_select_file.value=this.value" style="width:150px;position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
 						<input type="text" name="show_select_file" disabled="disabled"/>
 						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="System.click();"/>
 					</td>
-					<td><input type="button" lang="XSTR_WEB_TITLE_UPGRAGE" value="Upgrade" name="WebUpdate" class="btninput" onclick="mSubmit(FORM_SOFTWARE)"/></td>
+					<td><input type="button" lang="XSTR_WEB_TITLE_UPGRAGE" value="Upgrade" name="WebUpdate" class="btninput" onclick="fwUpgradeCheck()"/></td>
 				</tr>
 			</table>
 		</div>
@@ -304,6 +304,74 @@ function upgrade() {
 	xmlHttp = ajax.xmlHttp;
 }
 
+var postState = 0;
+
+function sleep(delay)
+{
+    var start = (new Date()).getTime();
+
+	while ((new Date()).getTime() - start < delay)
+	{
+		continue;
+	}
+}
+var xmlHttpPost = null;
+
+function callBack() 
+{
+	//if (xmlHttpPost.readyState == 4 && xmlHttpPost.status == 200)
+	if (xmlHttpPost.responseText=="Post and httpd have been started !")
+	{
+		mSubmit(FORM_SOFTWARE);
+		postState = 1;
+	}
+}
+function postStateGet()
+{
+	/* Ê¹ÓÃtrue, false»á×èÈû */
+	var postAJax = new xAjax("GET", "/html/postState.xml", true);
+	xmlHttpPost = postAJax.xmlHttp;
+	xmlHttpPost.onreadystatechange = callBack;
+	postAJax.send(null);
+}
+
+function fwUpgradeCheck() 
+{
+    var form = document.FORM_SOFTWARE;
+    if (getUpgradeFileSizeByForm(form) <= 1024*1024)
+    {
+        createDialog("WARN", 13, null, 300, 150, "*.z");
+        return ;
+    }
+
+    var filePath = document.getElementById("imageFile").value;
+    var filePathArr = filePath.split("\\");
+    var selectedFileName = filePathArr[filePathArr.length - 1];
+
+    document.getElementById("navbar").style.display = "none";
+    document.getElementById("showProcess").style.visibility = "visible";
+    unShowFrame();
+
+    setTimeout('fwUpgrade()',10);
+}
+
+function fwUpgrade() 
+{
+	var i=0;
+    var callsAJax = new xAjax("GET", "SoftwareUpgrade_R.magicMark?now=" + new Date().getTime(), true);
+    callsAJax.send(null);
+
+	for (i=0; i<15; i++){
+		postStateGet();
+		sleep(1000);
+		if (1 == postState){
+			break;
+			//setTimeout('mSubmit(FORM_SOFTWARE)',7000);
+		}
+	}
+}
+
+
 function getImgBadFlag() {
 	if (xmlHttp != null) {
 		if (4 == xmlHttp.readyState) {
@@ -403,8 +471,8 @@ function showUpgradeBtn() {
     }
     
 }
-showUpgradeBtn();
-setInterval(showUpgradeBtn, 2000);
+//showUpgradeBtn();
+//setInterval(showUpgradeBtn, 2000);
 
 function checkVersionInfo() {
 	var versionInfoAJax = new xAjax("GET", "versionInfo.xml?now=" + new Date().getTime(), true, getVersionInfoXML);

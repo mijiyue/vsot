@@ -26,5 +26,6 @@ nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
                          webpage/tools/xstr_errorlist_xst.xls \
                          webpage/tools/xstr_list_xst.xls \
                          webpage/tools/help.xlsx \
+                         webpage/tools/x5str_list.xls \
                          webpage/tools/format_xst.py \
                          webpage/tools/README.txt
