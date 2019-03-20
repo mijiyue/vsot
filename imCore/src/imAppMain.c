@@ -15,6 +15,8 @@
 #include "tr069Api.h"
 #include "tr069Manager.h"
 #include "configItemDefine.h"
+#include "configApi.h"
+#include "pmProtocol.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,6 +101,131 @@ STATIC char *imAppLogName = "vsot.imCore.appMain";
 STATIC imAppEventInfo_t gAppEventInfo;
 STATIC uStatemachine_t *gAppStateMachine = NULL;
 
+STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *Name, int value);
+STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent);
+STATIC void imAppIdle(uStatemachine_t *imAppStateMachine);
+
+STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *name, int value)
+{
+    int32_t ret = ERROR;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+
+    if (NULL == name)
+    {
+        return ret;
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", PORT_PREFIX, subIndex, name);
+    snprintf(itemValue, sizeof(itemValue), "%d", value);
+    ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, itemValue); 
+
+    if (OK == ret)
+    {
+        return configApplySave();
+    }
+
+    return ret;
+}
+
+void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value)
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+
+    if (NULL==name || NULL==value)
+    {
+        return;
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", PORT_PREFIX, subIndex, name);
+    configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, itemValue, VSOT_VALUE_MAX_LEN);
+    *value = atoi(itemValue);
+
+    return;
+}
+
+void imAppSipLineListValueGet(int index, const char *name, int32_t *value)
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+
+    if (NULL==name || NULL==value)
+    {
+        return;
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, index, name);
+    configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue, VSOT_VALUE_MAX_LEN);
+    *value = atoi(itemValue);
+
+    return;
+}
+
+STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent)
+{
+    int32_t ret = OK;
+    int32_t dndMode = 0;
+    int32_t value = 0;
+    
+    if (NULL==keyEvent || KEY_STATUS_RELEASED!=keyEvent->status)
+    {
+        return ERROR;     
+    }
+
+    switch (keyEvent->key)
+    {
+        case KEY_DNDON:
+            imAppCfmPortConfigValueGet(1, CONFIG_CFM_DND_MODE, &dndMode);
+
+            if (DND_OFF == dndMode)
+            {
+                ret = imAppCfmPortConfigValueSet(1, CONFIG_CFM_DND_MODE, DND_PHONE);
+            }
+            else if (DND_LINE == dndMode)
+            {
+                int32_t index = 0;
+                int32_t lineNum = pmGetProtocolTotalInstances(SIP_PROTOCOL)-1;
+                
+                for (index=0; index<lineNum; index++)
+                {
+                    imAppSipLineListValueGet(index+1, SIP_ENABLE_DND, &value);
+                    vSotInfo(imAppLogName, "index=[%d][%d][%d]\n", index+1, value, lineNum);
+                    if (!value)
+                    {
+                        ret = imAppCfmPortConfigValueSet(1, CONFIG_CFM_DND_MODE, DND_PHONE);
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                /* do nothing */
+            }
+            break;
+        case KEY_DNDOFF:
+            imAppCfmPortConfigValueGet(1, CONFIG_CFM_DND_MODE, &dndMode);
+            
+            if (dndMode != DND_OFF)
+            {
+                ret = imAppCfmPortConfigValueSet(1, CONFIG_CFM_DND_MODE, DND_OFF);
+            }
+            break;
+        default:
+            break;
+    }
+
+    return ret;
+}
+
+STATIC void imAppIdle(uStatemachine_t *imAppStateMachine)
+{
+    if (NULL == imAppStateMachine)
+    {
+        vSotDebug(imAppLogName, "imAppIdle imAppStateMachine get error\n");
+        return;
+    }
+    
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppIdleKeyProcess); 
+}
 
 imCoreAppState_e imAppGetCurrentState()
 {
@@ -317,7 +444,7 @@ status_t imAppModuleInit()
 
     imAppCmd(gAppStateMachine);
     //imAppAte(gAppStateMachine);
-    //imAppIdle(gAppStateMachine);
+    imAppIdle(gAppStateMachine);
 
     vSotDebug(imAppLogName, "imApp init finished!\n");
     return OK;
