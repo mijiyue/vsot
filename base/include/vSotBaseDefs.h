@@ -25,6 +25,8 @@ extern "C" {
 #define vSotError(tag, fmt, ...)
 #endif
 
+#define VSOT_ITEM_NAME_MAX_LEN 64
+#define VSOT_VALUE_MAX_LEN 32
 
 #ifdef __cplusplus
 }

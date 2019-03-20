@@ -229,6 +229,17 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return imCallKeyPrcocess(keyType, status);
                 }
             }
+            else if (KEY_DNDON==keyType || KEY_DNDOFF==keyType)
+            {
+                if (KEY_STATUS_RELEASED==status)
+                {
+                    return imAppKeyPrcocess(keyType, status);
+                }
+                else
+                {
+                    return OK;
+                }
+            }
             else if (KEY_REBOOT == keyType)
             {
                 if (KEY_STATUS_RELEASED==status)
