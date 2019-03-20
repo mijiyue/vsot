@@ -67,6 +67,7 @@ typedef struct
     bool_t localHoldOn;  //本端hold
     bool_t localHoldOff; //本端解hold
     bool_t isCallEstablished;  //通话是否已经建立
+    bool_t isRealChan;     //当前路是否是有效(AG拨号时初始化一条chan用来过渡)
 
     int32_t callTimerId;     //拨号超时定时器
     int32_t updateTimerId;  //更新超时定时器

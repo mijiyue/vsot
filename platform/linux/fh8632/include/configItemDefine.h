@@ -16,11 +16,14 @@ typedef enum configModuleSerialNumber_e{
     CONFIG_NM_MODULE_SN,
     CONFIG_NM_LAN_SUBMODULE_SN,
     CONFIG_NM_WIFI_SUBMODULE_SN,
+    
     CONFIG_MM_MODULE_SN,
     CONFIG_MM_PHONE_MODULE_SN,
+    
     CONFIG_SIP_MODULE_SN,
     CONFIG_SIP_LINE_SUBMODULE_SN,
-
+    CONFIG_SIP_P2P_SUBMODULE_SN,
+    
     CONFIG_CFM_MODULE_SN,
     CONFIG_CFM_PORT_SN,
     CONFIG_CFM_BASIC_DIALPLAN_SN,
@@ -1061,6 +1064,14 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_ENABLE_UACSTA           "CSTA Enable        :"
 #define SIP_NOTIFY_REBOOT           "Notify Reboot      :"
 
+#define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
+#define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"
+#define SIP_P2P_AUTO_ANSWER_DELAY   "SIP P2P Auto Answer Delay :"
+#define SIP_P2P_DTMF_MODE           "SIP P2P Dtmf Mode         :"
+#define SIP_P2P_SIP_INFO_DTMF_MODE  "SIP P2P Sip Info Dtmf Mode:"
+#define SIP_P2P_MISSED_CALL_LOG     "SIP P2P Missed Call Log   :"
+#define SIP_P2P_ENABLE_DND          "SIP P2P Enable DND        :"
+
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
 #define SIP_PNP_IP                  "PNP IP             :"
@@ -1415,7 +1426,8 @@ typedef enum configModuleSerialNumber_e{
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
-#define SIP_PNP_ALIAS              "pnp"
+#define SIP_P2P_ALIAS               "p2p"
+#define SIP_PNP_ALIAS               "pnp"
 #define AP_MODULE_ALIAS             "ap"
 #define APP_MODULE_ALIAS            "pubApp"
 #define CFM_MODULE_ALIAS            "call"

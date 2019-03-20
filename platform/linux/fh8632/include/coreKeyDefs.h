@@ -187,6 +187,7 @@ typedef enum
     KEY_AGENT_UNREG = 135,  /*agent取消注册键*/
     KEY_BT_REDIAL = 136,  /*蓝牙耳机重拨键*/
     KEY_PEDAL = 137,  /*脚踏键*/
+    KEY_RTP = 138,    /*查看VQ报告的按键*/
     
     KEY_DSS_PAGE_1 = 145, /* dss 页编辑键*/
     KEY_DSS_PAGE_2 = 146, /* dss 页编辑键*/
