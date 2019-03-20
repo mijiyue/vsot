@@ -68,9 +68,9 @@ a{
 			<div id="catalogBox"></div>
 			<div class="phonebook_btn">
 				<input type="button" class="btninput" lang="XSTR_HLP_CLOG_ADD2PB" value="Add To Contact" onclick="addToContacts();"/>
-				<form method="post" style="display: inline-block">
+				<form method="post" style="display: inline-block" id="addBlacklistForm">
 					<input type="hidden" name="ReturnPage" value="/cloundPBook.htm">
-					<input type="hidden" name="PHB_addBlackNum_W" id="PBK_SelBlk_Sets" />
+					<input type="hidden" name="PHB_addBlackNum_W(0)" id="PBK_SelBlk_Sets" />
 					<input type="hidden" name="cloudPBookName" id="cloudPBookName" />
 					<input name="DefaultAddBlack" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_ADD2BLIST" value="Add to Blacklist" onclick="addToBlk('pbk_chkboxs')"/>
 				</form>
@@ -262,7 +262,7 @@ a{
 							</tr>
 							<tr>
 								<td><span id="XSTR_LBL_GEN_USR_NAME">Username</span>:</td>
-								<td><input type="text" class="text" name="LDAP_USER_R" value="$%LDAP_USER_R#$" maxlength="39">
+								<td><input type="text" class="text" name="LDAP_USER_R" value="$%LDAP_USER_R#$" maxlength="127">
 									<img src="help.png" id="fv.sysConf.phone.ldap.1.Username" class="help-img" alt="help" />
 								</td>
 								<td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
@@ -312,10 +312,10 @@ a{
 							</tr>
 							<tr>
 								<td><span id="XSTR_LBL_NAME_FILTER">Name Filter</span>:</td>
-								<td><input type="text" class="text" name="LDAP_NAME_FILTER" value="$%LDAP_NAME_FILTER#$" maxlength="48" id="LDAP_NAME_FILTER">
+								<td><input type="text" class="text" name="LDAP_NAME_FILTER" value="$%LDAP_NAME_FILTER#$" maxlength="127" id="LDAP_NAME_FILTER">
 								</td>
 								<td><span id="XSTR_LBL_NUM_FILTER">Number Filter</span>:</td>
-								<td><input type="text" class="text" name="XSTR_LBL_NUM_FILTER" value="$%XSTR_LBL_NUM_FILTER#$" maxlength="48" id="XSTR_LBL_NUM_FILTER">
+								<td><input type="text" class="text" name="XSTR_LBL_NUM_FILTER" value="$%XSTR_LBL_NUM_FILTER#$" maxlength="127" id="XSTR_LBL_NUM_FILTER">
 								</td>
 							</tr>
 							<tr>
@@ -510,7 +510,7 @@ a{
 			</form>
 			<form method="post" id="addWhiteForm">
 				<input type="hidden" name="ReturnPage" value="cloudPBook.htm" />
-				<input type="hidden" name="addWhiteValue" id="addWhiteValue" />
+				<input type="hidden" name="addWhiteValue(0)" id="addWhiteValue" />
 				<input type="hidden" name="addWhiteType" id="addWhiteType" />
 				<input type="hidden" name="cloudPBookName" id="addWhiteName" />
 			</form>
@@ -882,13 +882,13 @@ function getContacts(xmlArray, start, end) {
             "<td><input type='checkbox' name='pbk_chkboxs' id='' value='" + xmlArray[i][1]+ "," + xmlArray[i][2] + ","  + xmlArray[i][3] +"'data-idx='"+ idx +"'/></td>" +
             "<td>" + (i + 1) + "</td>" +
             "<td id='" + name + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' name='cname' >" + 
-             (name.length>11?name.substr(0,11)+'...':name) + "</td>" +
+             (name.length>20?name.substr(0,20)+'...':name) + "</td>" +
             "<td id='" + tel1 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel1'><a>" + 
-            (tel1.length>11?tel1.substr(0,11)+'...':tel1) + "</a></td>" +
+            (tel1.length>20?tel1.substr(0,20)+'...':tel1) + "</a></td>" +
             "<td id='" + tel2 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel2'><a>" + 
-            (tel2.length>11?tel2.substr(0,11)+'...':tel2) + "</a></td>" +
+            (tel2.length>20?tel2.substr(0,20)+'...':tel2) + "</a></td>" +
             "<td id='" + tel3 + "'onmouseout='HideTip(div_Tip)' onmousemove='ShowTip(event, div_Tip, this.id)' onclick='webdial(this.id)' name='tel3'><a>" + 
-            (tel3.length>11?tel3.substr(0,11)+'...':tel3) + "</a></td>" +
+            (tel3.length>20?tel3.substr(0,20)+'...':tel3) + "</a></td>" +
             "</tr>";
         idx++;
     }
@@ -959,29 +959,47 @@ function webdial(obj) {
     createDialog(title, 0, callInfo, 250, 300);
 }
 
-    function addToBlk(chkname) {
-        document.getElementById("PBK_SelBlk_Sets").value = getCloudCheckValue(chkname);
-        document.getElementById("cloudPBookName").value = pbookType + phoneBookNum;
+function addToBlk(chkname) {    
+    document.getElementById("cloudPBookName").value = pbookType + phoneBookNum;
+    var addBlackForm = document.getElementById("addBlacklistForm");
+    var addBlackValue = document.getElementById("PBK_SelBlk_Sets");
+    var val = getCloudCheckValue(chkname);
+
+    var i=0;
+    var len = val.length>=10?10:val.length;
+
+    for (i=0; i<len; i++) 
+    {
+        addBlackValue.value += val[i];
     }
+
+    for (i=1; i<val.length/10; i++) 
+    {
+        var addTagInput = document.createElement("input");
+        addTagInput.type = "hidden";
+        addTagInput.name = "PHB_addBlackNum_W" + "(" + i + ")";
+        addTagInput.value = val[i*10] + val[i*10+1] + val[i*10+2] + val[i*10+3] + val[i*10+4] + val[i*10+5] + val[i*10+6] + val[i*10+7] + val[i*10+8] + val[i*10+9];
+        var addresult = addBlackForm.appendChild(addTagInput);
+    }
+
+    for (var j=0; j<val.length%10; j++) 
+    {
+        var addTagInput = document.createElement("input");
+        addTagInput.type = "hidden";
+        addTagInput.name = "PHB_addBlackNum_W" + "(" + i + ")";          
+        addTagInput.value += val[i*10+j];
+        var addresult = addBlackForm.appendChild(addTagInput);
+    }
+}
 
 function getCloudCheckValue(name) {
     var chkboxs = document.getElementsByName(name);
-    var res = "";
+    var res = new Array();
 
     for (var i=0; i<chkboxs.length; i++) {
         if (chkboxs[i].checked) {
             var val = chkboxs[i].value;
-            var info = new Array();
-
-            if (val) {
-                info = val.split(";");
-                for (var j=0; j<info.length; j++) {
-                    if (info[j]) {
-                        if(res.length > 0) res += ",";
-                        res += info[j];
-                    }
-                }
-            }
+            res[res.length] = val + ",";
         }
     }
     return res;
@@ -1073,6 +1091,9 @@ function showLDAP(xmlhttp){
 function parseLDAP(data){
 	var ldapStr = data, catalogArr = new Array(), contentArr = new Array();
 	var ldapArr = ldapStr.split("dn:");
+	var displayName = "$%activeDiaplayName#$";
+    var numberAttr = "$%activeNumberAttr#$";
+    var numberArr = numberAttr.split("/");
 
         for(var i=0; i<ldapArr.length; i++){
             var ldapArrSub = ldapArr[i];
@@ -1083,7 +1104,7 @@ function parseLDAP(data){
 
             if((isCatalog.length == 1 && haveSn.length != 1) || (isCatalog.length != 1 && haveCn.length != 1)){
                 var ldapitem = ldapArrSub.split("\n");
-                var contentItem = new Array("", "", "","");
+                var contentItem = new Array("", "", "", "", "");
 
                 for(var j=0; j<ldapitem.length; j++){
                     var ldapinfo = ldapitem[j].split(":");
@@ -1091,23 +1112,31 @@ function parseLDAP(data){
                     if(ldapinfo.length != 1){
                         switch (ldapinfo[0]){
                             case "sn":
+                                if (displayName.length<2 || displayName.indexOf("sn")>=0)
                                 //if(lang == "cn" || lang == "tc" || haveCn.length <= 1)
 								{
                                     if(ldapinfo.length == 3){
                                         var  base = new Base64();
                                         var contentName = ldapinfo[ldapinfo.length - 1].replace(/(\s*$)/g, "");
-                                        contentItem[0] = base.decode(contentName);
+                                        contentItem[0] += " ";
+                                        contentItem[0] += base.decode(contentName);
                                     }else if(ldapinfo.length == 2){
-                                        contentItem[0] = ldapinfo[ldapinfo.length - 1];
+                                        contentItem[0] += " ";
+                                        contentItem[0] += ldapinfo[ldapinfo.length - 1];
                                     }
 								}
                                 break;
 							case "cn":
-                                if((lang != "cn" && lang != "tc") || haveSn.length <= 1){
-                                    contentItem[0] = ldapinfo[ldapinfo.length - 1];
+                                if((lang != "cn" && lang != "tc") || haveSn.length <= 1)
+                                {
+                                    if (displayName.length<2 || displayName.indexOf("cn") >= 0)
+                                    {
+                                        contentItem[0] += " ";
+                                   	    contentItem[0] += ldapinfo[ldapinfo.length - 1];
+								    }
 								}
                                 break;
-                            case "telephoneNumber":
+                            case numberArr[0]:
 								if (contentItem[1].length == 0)
                                 {
                                     contentItem[1] = ldapinfo[ldapinfo.length - 1];
@@ -1117,7 +1146,7 @@ function parseLDAP(data){
                                     contentItem[1] = contentItem[1] + ',' + ldapinfo[ldapinfo.length - 1];
                                 }
                                 break;
-                            case "mobile":
+                            case numberArr[1]:
 								if (contentItem[2].length == 0)
                                 {
                                     contentItem[2] = ldapinfo[ldapinfo.length - 1];
@@ -1125,6 +1154,16 @@ function parseLDAP(data){
                                 else
 								{
                                     contentItem[2] = contentItem[2] + ',' + ldapinfo[ldapinfo.length - 1];
+                                }
+                                break;
+                            case numberArr[2]:
+								if (contentItem[3].length == 0)
+                                {
+                                    contentItem[3] = ldapinfo[ldapinfo.length - 1];
+                                }
+                                else
+								{
+                                    contentItem[3] = contentItem[3] + ',' + ldapinfo[ldapinfo.length - 1];
                                 }
                                 break;
                         }
@@ -1172,7 +1211,7 @@ function getCheckCloudPbook(){
     for (var i=0; i<chkboxs.length; i++) {
         if (chkboxs[i].checked) {
             var val = chkboxs[i].value;
-            res[res.length] = val;
+            res[res.length] = val + ",";
         }
     }
     return res;

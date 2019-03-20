@@ -285,7 +285,7 @@
 				<tr class="heighterTD">
 					<td width="30%"><span id="XSTR_LBL_HTTPS_CERT">HTTPS Certification:</span></td>
 					<td width="20%">
-                    	<span style="color:#1F4251; line-height:24px;">https.pem</span>
+                    	<span id="httpsCerName" style="color:#1F4251; line-height:24px;">https.pem</span>
                     </td>    
 					<td width="20%">
                     	<span id="sz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span>
@@ -333,6 +333,7 @@ getHelpTxt();
 var str = "$%ETC_FILE_SHOW_HTTPS_R#$";
 var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
 var isShowLAN = "$%SYS_SUPPORT_LAN_R#$";
+var httpsType = "$%ETC_FILE_TYPE_HTTPS_R#$";
 setLANDisplay();
 function setLANDisplay(){
 	if(isShowLAN==1){
@@ -348,6 +349,19 @@ if(isVideo==1){
 	document.getElementById("mediaValue").style.display="";
 }
 if(str)	document.getElementById("sz").innerHTML = str;	
+
+if (httpsType == "user")
+{
+    document.getElementById("httpsCerName").innerHTML += "(" + getTranslateContent("XSTR_FUNKEY_ICON_CUSTOM","Custom") +  ")";
+}
+else if (httpsType == "default")
+{
+    document.getElementById("httpsCerName").innerHTML += "(" + getTranslateContent("","Default") +  ")";
+}
+else
+{
+}
+
 var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
 	changeEAPMode(document.getElementById("WANDot1xMODE"),document.getElementById("WANDot1xMODEShow"));
 	document.getElementById("httpsFileTitle").style.display = "none";

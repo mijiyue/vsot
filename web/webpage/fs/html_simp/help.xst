@@ -1244,3 +1244,21 @@ fv.sysConf.cti.vimCti.TamperUrl	描述:  防拆触发时上报的URL
 Valid Value:URL within 128 characters.	描述:防拆觸發時上報的URL
 
 合法值:字串類型，最長128bit			
+fv.note.rtcpXr	描述: RTCP XR相关配置	Description:config about RTCP XR	描述：RTCP XR相關配寘			
+fv.note.actionPlan	描述:联动计划，用户可以通过开启/关闭已有规则，或添加自定义的拨号规则，达到自己想要的拨号效果	Description:the user can achieve the desired dialing effect by opening / closing the existing rule or by adding a custom dialing rule.	描述：聯動計畫，用戶可以通過開啟/關閉已有規則，或添加自定義的撥號規則，達到自己想要的撥號效果			
+fv.sysConf.call.basic.actionPlanNum	描述:号码或者号码规则，支持 .(任意长度) *(任意一位) [-](范围)	Description: Number or Number Rules, Support. (Arbitrary Length)* (Arbitrary Bit) [-] (Range)	描述：號碼或者號碼規則，支持.（任意長度）*（任意一比特）[-]（範圍）			
+fv.sysConf.call.basic.ActionPlanType	描述:早期触发early(呼入是ringing呼出是alerting),接听后触发connected	Description: Early triggering (ringing in and alerting out) and connected triggering after receiving	描述：早期觸發early（呼入是ringing呼出是alerting），接聽後觸發connected			
+fv.sysConf.call.basic.Direction	描述:通话方向	Description: Direction of call	描述：通話方向			
+fv.sysConf.call.basic.actionPlanLine	描述:线路选择	Description: Line Selection	描述：線路選擇			
+fv.sysConf.call.basic.actionPlanUser	描述:访问url时认证的用户名	Description: User name authenticated when accessing URL	描述：訪問url時認證的用戶名			
+fv.sysConf.call.basic.actionPlanPassword	描述:访问url时认证的密码	Description: Authenticated password when accessing URL	描述：訪問url時認證的密碼			
+fv.sysConf.call.basic.actionPlanUrl	描述:action plan 对应的URL	Description: The URL corresponding to the action plan	描述：action plan對應的URL			
+fv.sysConf.call.basic.actionPlanUserAgent	描述:访问url时携带的user agent参数	Description: User agent parameters carried when accessing URL	描述：訪問url時攜帶的user agent參數			
+fv.sysConf.cti.SessionReport	描述:是否开启session模式的VQ报告发送	Description: Whether to open session mode VQ report sending	描述：是否開啟session模式的VQ報告發送			
+fv.sysConf.cti.IntervalReport	描述:是否开启Interval模式的VQ报告发送	Description: Whether to turn on VQ report sending in Interval mode	描述：是否開啟Interval模式的VQ報告發送			
+fv.sysConf.cti.IntervalReportPeriod	描述:定期发送VQ报告的时间间隔	Description: Periodic intervals for sending VQ reports	描述：定期發送VQ報告的時間間隔			
+fv.sysConf.cti.WarningMoslq	描述:当话机计算Moslq值x10低于设定的阈值，发出warning报告	Description: When the phone calculates that the Moslq value X10 is below the set threshold, a warning report is issued.	描述：當話機計算Moslq值x10低於設定的閾值，發出warning報告			
+fv.sysConf.cti.CriticalMoslq	描述:当话机计算Moslq值x10低于设定的阈值，发出critical报告	Description: When the phone calculates that the Moslq value X10 is below the set threshold, a critical report is issued.	描述：當話機計算Moslq值x10低於設定的閾值，發出critical報告			
+fv.sysConf.cti.WarningDelay	描述:当话机计算one-way delay大于设定的阈值，发出warning报告	Description: When the phone calculates one-way delay greater than the set threshold, a warning report is issued.	描述：當話機計算one-way delay大於設定的閾值，發出warning報告			
+fv.sysConf.cti.CriticalDelay	描述:当话机计算one-way delay大于设定的阈值，发出critical报告	Description: When the phone calculates one-way delay greater than the set threshold, issue critical report	描述：當話機計算one-way delay大於設定的閾值，發出critical報告			
+fv.sysConf.cti.ReportOptionsWeb	描述:是否通过web显示最后一个呼叫的VQ报告数据	Description: Whether the VQ report data for the last call is displayed on the web	描述：是否通過web顯示最後一個呼叫的VQ報告數據			

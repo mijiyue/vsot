@@ -267,7 +267,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
 
     memset(userStr, 0, sizeof(userStr));
-    cfmLineConfigGetRegisterUser(line, userStr);
+    cfmLineConfigGetRegisterUser(line, userStr, sizeof(userStr));
 
     if (portStr)
     {

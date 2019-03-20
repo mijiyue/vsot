@@ -1,18 +1,69 @@
-#ifndef PUSH_XML_H
-#define PUSH_XML_H
+#ifndef PUSH_XML_API_H
+#define PUSH_XML_API_H
+
+#include "expat.h"  /* XML */
 
 #ifdef  __cplusplus
 extern "C" {
 #endif
+#define PUSH_XML_URL_PATH       "/xmlService"
+#define PUSH_XML_EVENT           "PUSH_XML_EVENT"
+
+/* 发送http头的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
+/* 发送http的body的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
+
+typedef struct
+{
+    int32_t sock;       /* http收发数据的socket */
+    char *data;         /* http post数据内容 */
+    char *urlPath;      /* http url除去协议前缀和ip+port一直到参数为止中间的数据 */
+}pushXmlHttpPost_t;
+
+typedef enum {
+     PUSH_XML_BEEP = 0, 
+     PUSH_XML_KEY,
+}pushXmlEventType_e;
+
+/* pushXml上报事件结构体 */
+typedef struct{
+     pushXmlEventType_e pushXmlEventType; /* 事件类型 */
+     char keyName[24];                    /* 按键名称 */
+}pushXmlEvent_t;
 
 /**
- *@brief push xml的初始化
+ * @brief pushXml对httpPost进行处理并响应处理结果
+ * @param postWithSock 需要处理的数据
+ * @return OK/ERROR 
  */
-void pushXmlConfigInit();
+status_t pushXmlConfigProcess(pushXmlHttpPost_t *postWithSock);
 
+/**
+ * @brief 设置pushXml下系统信息标识符
+ * @param ncName 系统信息标识符
+ * @return void
+ */
+void pushXmlInfoNcNameSet(char *ncName);
+
+/**
+ * @brief 设置pushXml下的配置的名字
+ * @param sysNcName 配置的名字
+ * @return void
+ */
+void pushXmlSysNcNameSet(char *sysNcName);
+
+/**
+  *@brief 向pushXml注册回调函数
+  *@param httpSendMsgHeader 发送http头的函数
+  *@param httpSendMsgBody   发送http的body的函数
+  *@return 无
+  */
+void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttpSendMsgBodyCb httpSendMsgBody);
 
 #ifdef  __cplusplus
 }
 #endif
 
-#endif /* PUSH_XML_H */
+#endif /* PUSH_XML_API_H */
+

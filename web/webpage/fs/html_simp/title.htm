@@ -27,7 +27,7 @@
 <body class="top_body" style="margin:0px; padding:0px;">
 	<table align="left" border="0px" cellpadding="0px" cellspacing="0px" style="margin:0px; padding:0px">
 		<tr style="margin:0px; padding:0px">
-			<td style="background:url(title_logo.png) no-repeat;width:115pt;height:51pt; background-position:center; position:absolute;">
+			<td id="style_logo" style="background:url(title_logo.png) no-repeat;width:115pt;height:51pt; background-position:center; position:absolute;">
 				<span style="color:#FFFFFF; position:relative; top:33pt;*top:32pt; left:32pt;*left:39pt; display:block; width:50pt;*width:40pt; text-align:center;">$%CUS_PhoneModel_R#$</span>
 			</td>
 			<td style="width:40pt;height:50pt;">&nbsp;</td>
@@ -97,7 +97,13 @@
 </div>
 
 <script language="javascript" type="text/javascript">
-//var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+/*
+var serverLogoStatus = "$%CUR_SERVER_LOGO_STATUS_R#$";
+if (1 == serverLogoStatus)
+{
+    document.getElementById("style_logo").style.background="url(http://172.16.20.29/title_logo.png) no-repeat";
+}
+*/
 var langCookie = new xCookie();
 var checkBoxCookie = new xCookie();
 var langSel = document.getElementById("langSelect");

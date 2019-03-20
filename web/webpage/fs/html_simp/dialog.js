@@ -35,6 +35,7 @@ var DSSICONUPGRADE = 27;
 var AUTO_PROVISION = 28;
 var NOTENOUGHSPACE = 29;
 var FILELARGE = 30;
+var INPUTIP = 31;
 
 var dialogWidth  = 0;
 var dialogHeight = 0;
@@ -275,17 +276,32 @@ function createContent(filename) {
 	
 	switch(gFlag) {
 		case WEBDIAL:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
-					   + "	<input type='text' id='num' style='width:120px; text-align:center;'/>"
-					   + "</div>";
-			for (var i=1; i<=6; i++) {
-				contentTxt += ""
-						   + "<div style='width:100%; text-align:center; padding-top:7px;'>"
-						   + "	<input type='radio' id='line" + i + "' name='lineGrp' value='" + i + "'/>"
-						   + "	<span>L" + i + "</span>"
-						   + "</div>"
-			}
+            contentTxt = "<div style='width:100%; text-align:center;'>"
+                       + "  <table style='margin-left:30px;'>"
+                       + "      <tr>"
+                       + "          <td style='text-align:right;' class='width30'>"
+                       + "              <span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
+                       + "          </td>"
+                       + "          <td class='width70'>"
+                       + "              <input type='text' id='num' style='width:120px; text-align:center; margin-left:15px;'/>"
+                       + "          </td>"
+                       + "      </tr>"
+                       + "      <tr>"
+                       + "          <td style='text-align:right;' class='width30'>"
+                       + "              <span id='XSTR_LBL_GEN_BOL'>Line</span>:"
+                       + "          </td>"
+                       + "          <td class='width70'>"
+                       + "              <select name='lineGrp' style='width:125px; margin-left:15px;'>"
+                       + "                  <!$%DB_PhoneLineEntryInit#$> "
+                       + "                  <!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >"
+                       + "                  <option value='$%DB_PhoneLineIndex_R#$'>$%DB_PhoneLineProtocol_R#$</option>"
+                       + "                  <!$%DB_PhoneLineIndexPlusPlus#$> "
+                       + "                  <!$%REPEAT(END)#$>"
+                       + "              </select>"
+                       + "          </td>"
+                       + "      </tr>"
+                       + "  </table>"
+                       + "</div>";
 			break;
 		case REBOOT:
 			contentTxt = "<div style='width:100%; text-align:center;'>"
@@ -760,9 +776,14 @@ function createContent(filename) {
                 break;
             case AUTO_PROVISION:
     			contentTxt = "<div style='width:100%; text-align:center;'>"
-    					   + "	<span id=''>Do you want to auto provision now?</span>"
+    					   + "	<span id='XSTR_LBL_AUTOPRIVISION_NOW'>Do you want to auto provision now?</span>"
     					   + "</div>";
     			break;
+			case INPUTIP:
+			contentTxt = "<div style='width:100%; text-align:center;'>"
+					   + "	<span id='XSTR_LBL_INPUT_IP'>Please input ip.</span>"
+					   + "</div>";
+			break;
 	}
 	
 	content.style.width      = (dialogWidth  - 20) + "px";
@@ -916,7 +937,7 @@ function clickListener() {
 		case RINGUPGRADE:case PICTUREUPGRADE:case SIZEERROR:case DSSICONUPGRADE:
 		case FILELARGE:case NOTENOUGHSPACE:
 		case TALKINGCANNOTUPDATE:
-		case CLIENT_CERT:
+		case CLIENT_CERT:case FILELARGE:
 			hiddenDialog();
 			break;
         case AUTO_PROVISION:
@@ -1448,7 +1469,32 @@ function CloudPbookAddWhiteList(){
     var addWhiteName = document.getElementById("addWhiteName");
     var val = getCheckCloudPbook();
 
-    addWhiteValue.value = val;
+    var i=0;
+    var len = val.length>=10?10:val.length;
+
+    for (i=0; i<len; i++) 
+    {
+        addWhiteValue.value += val[i];
+    }
+
+    for (i=1; i<val.length/10; i++) 
+    {
+        var addTagInput = document.createElement("input");//创建标签
+        addTagInput.type = "hidden";//设置类型
+        addTagInput.name = "addWhiteValue" + "(" + i + ")";          
+        addTagInput.value = val[i*10] + val[i*10+1] + val[i*10+2] + val[i*10+3] + val[i*10+4] + val[i*10+5] + val[i*10+6] + val[i*10+7] + val[i*10+8] + val[i*10+9];//设置值
+        var addresult = addWhiteForm.appendChild(addTagInput);//添加标签
+    }
+
+    for (var j=0; j<val.length%10; j++) 
+    {
+        var addTagInput = document.createElement("input");
+        addTagInput.type = "hidden";
+        addTagInput.name = "addWhiteValue" + "(" + i + ")";          
+        addTagInput.value += val[i*10+j];
+        var addresult = addWhiteForm.appendChild(addTagInput);
+    }
+
     addWhiteType.value = selectType.value;
     addWhiteName.value = pbookType + phoneBookNum;
     addWhiteForm.submit();

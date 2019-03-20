@@ -86,9 +86,9 @@ select#disable_codec option,select#enable_codec option{
 		<div id="audio_settings" style=" display:none">
 		    <div class="OptDiv" align="center">
                 <table class="tb">
-				<tr id="handsetVolume" style="display:none;" displaytoken="product">
-					<td><span id="XSTR_LBL_HS_VOLUME">Handset Volume</span>:</td>
-					<td><input type="text" name="DSP_OutputVolume_RW" class="shortinput" value="$%DSP_OutputVolume_RW#$" maxlength="1">(1~9)
+				<tr>
+					<td id="handsetVolume" style="display:none;" displaytoken="product"><span id="XSTR_LBL_HS_VOLUME">Handset Volume</span>:</td>
+					<td id="handsetVolume" style="display:none;" displaytoken="product"><input type="text" name="DSP_OutputVolume_RW" class="shortinput" value="$%DSP_OutputVolume_RW#$" maxlength="1">(1~9)
 						<img src="help.png" id="fv.sysConf.phone.volume.HandsetVol" class="help-img" alt="help" />
 					</td>
 					<td><span id="XSTR_LBL_RING_TYPE_DEF">Default Ring Type</span>:</td>
@@ -107,8 +107,8 @@ select#disable_codec option,select#enable_codec option{
 					<td><input type="text" name="DSP_HandfreeVolume_RW" class="shortinput" value="$%DSP_HandfreeVolume_RW#$" maxlength="1">(1~9)
 						<img src="help.png" id="fv.sysConf.phone.volume.SpeakerphoneVolume" class="help-img" alt="help" />
 					</td>
-					<td><span id="XSTR_LBL_HSRING_VOLUME">Headset Ring Volume</span>:</td>
-					<td><input type="text" name="DSP_HeadsetRingVolume_RW" class="shortinput" value="$%DSP_HeadsetRingVolume_RW#$" maxlength="1">(0~9)
+					<td id="HeadsetVolume" style="display:none;" displaytoken="product"><span id="XSTR_LBL_HSRING_VOLUME">Headset Ring Volume</span>:</td>
+					<td id="HeadsetVolume" style="display:none;" displaytoken="product"><input type="text" name="DSP_HeadsetRingVolume_RW" class="shortinput" value="$%DSP_HeadsetRingVolume_RW#$" maxlength="1">(0~9)
 						<img src="help.png" id="fv.sysConf.phone.volume.HeadsetRingVol" class="help-img" alt="help" />
 					</td>
 				</tr>
@@ -208,12 +208,12 @@ select#disable_codec option,select#enable_codec option{
 					<td><input type="checkbox" name="DSP_EnableVAD_RW" value="ON"$%DSP_EnableVAD_RW#$>
 						<img src="help.png" id="fv.sysConf.mm.VAD" class="help-img" alt="help" />
 					</td>
-                    <td><span id="XSTR_LBL_MWITONE_ON">Enable MWI Tone</span>:</td>
-					<td><input type="checkbox" name="DSP_EnableMwiTone_RW" value="ON"$%DSP_EnableMwiTone_RW#$>
+                    <td id="isSupportLcd" style="display:none;" displaytoken="product"><span id="XSTR_LBL_MWITONE_ON">Enable Voice Mail Tone</span>:</td>
+					<td id="isSupportLcd" style="display:none;" displaytoken="product"><input type="checkbox" name="DSP_EnableMwiTone_RW" value="ON"$%DSP_EnableMwiTone_RW#$>
 						<img src="help.png" id="fv.sysConf.phone.EnableMWITone" class="help-img" alt="help" />
 					</td>
 				</tr>
-                <tr>
+                <tr id="isSupportHandset" style="display:none;" displaytoken="product">
                     <td><span id="XSTR_LBL_ONHOOK_TIME">Onhook Time</span>:</td>
 					<td><input type="text" name="DSP_HanddownTime_RW" class="shortinput" value="$%DSP_HanddownTime_RW#$" maxlength="4">(100~1000)<span id="XSTR_LBL_GEN_MS">millisecond</span>
 						<img src="help.png" id="fv.sysConf.call.port.1.AutoOnhookTime" class="help-img" alt="help" />

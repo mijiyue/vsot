@@ -7,6 +7,7 @@
 <script language="javascript" type="text/javascript" src="comm.js"></script>
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
 </head>
 
 <body>
@@ -23,6 +24,7 @@
             	<tr>
 					<td><span id="XSTR_LBL_GEN_NUMBER">Number</span>:</td>
                     <td><input type="text" name="ActionPlanNumber" maxlength="39" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanNum" class="help-img" alt="help" /></td>					
                     <td><span id="XSTR_LBL_GEN_TYPE">Type</span>:</td>
                     <td>
                     	<select name="ActionPlanType">
@@ -30,6 +32,7 @@
                             <option id="XSTR_LBL_CONNECTED" value="1">Connected</option>
                         </select>
                     </td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.ActionPlanType" class="help-img" alt="help" /></td>
 				</tr>
                 <tr>
 					<td><span id="XSTR_LBL_ACTION_DIRECTION">Direction</span>:</td>
@@ -40,6 +43,7 @@
                             <option id="XSTR_LBL_APPLY_TO_CALL_T2" value="2">InComing Call</option>
                         </select>
                     </td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.Direction" class="help-img" alt="help" /></td>
                     <td><span id="XSTR_LBL_LINE">Line</span>:</td>	
         			<td><select name="ActionPlan_Line_W" size="1">
         			    <!$%ActionPlanLineEntryInit#$> 
@@ -47,19 +51,24 @@
         					<option value="$%ActionPlanLineIndex_R#$">$%ActionPlanLineProtocol_R#$</option>
         				<!$%ActionPlanLineIndexPlusPlus#$> 
         				<!$%REPEAT(END)#$>
-                    </select></td>				
+                    </select></td>	
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanLine" class="help-img" alt="help" /></td>			
 				</tr>
                 <tr>
 					<td><span id="XSTR_LBL_GEN_USR_NAME">UserName</span>:</td>
                     <td><input type="text" name="ActionPlanUserName" maxlength="40" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanUser" class="help-img" alt="help" /></td>	
                     <td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
                     <td><input type="password" name="ActionPlanPassword" maxlength="40" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanPassword" class="help-img" alt="help" /></td>	
 				</tr>
                 <tr>
 					<td><span id="XSTR_LBL_URL">URL</span>:</td>
                     <td><input type="text" name="ActionPlanURL" maxlength="256" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanUrl" class="help-img" alt="help" /></td>
                     <td><span id="XSTR_LBL_ACTION_USERAGENT">UserAgent</span>:</td>
                     <td><input type="text" name="ActionPlanUserAgent" maxlength="256" width="170px" class="text"></td>
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanUserAgent" class="help-img" alt="help" /></td>
 				</tr>
          		<tr>
                     <td colspan="4" class="center">
@@ -129,9 +138,19 @@
       </div>
   </div>
 </div>
+    <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.actionPlan">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
 </body>
 
 <script language="javascript" type="text/javascript">
 translate();	
+getHelpTxt();
 </script>
 </html>

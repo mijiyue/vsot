@@ -7,6 +7,7 @@
 <script language="javascript" type="text/javascript" src="comm.js"></script>
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
 </head>
 
 <body>
@@ -24,6 +25,7 @@
 				                <option value="1" $%VQM_SEESION_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
 				            </select>
 				        </td>
+				        <td><img src="help.png" id="fv.sysConf.cti.SessionReport" class="help-img" alt="help" /></td>
 			        </tr>
 			        <tr>
 				        <td width="40%"><span id="XSTR_LBL_INTERVAL_ENB">VQ RTCP-XR Interval Report</span></td>
@@ -33,26 +35,32 @@
 				                <option value="1" $%VQM_INTERVAL_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
 				            </select>
 				        </td>
+				        <td><img src="help.png" id="fv.sysConf.cti.IntervalReport" class="help-img" alt="help" /></td>
     				</tr>
 					<tr>
 			            <td><span id="XSTR_LBL_INTERVAL_PERIOD">Period for Interval Report(5~99)</span></td>
 			            <td><input type="text" class="text" name="VQM_INTERVAL_PERIOD_R" value="$%VQM_INTERVAL_PERIOD_R#$" maxlength="2" size="20" /></td>
+				        <td><img src="help.png" id="fv.sysConf.cti.IntervalReportPeriod" class="help-img" alt="help" /></td>
 					</tr>
 					<tr>
 			            <td><span id="XSTR_LBL_MOSLQ_WARNING">Warning threshold for Moslq(15~40)</span></td>
 			            <td><input type="text" class="text" name="VQM_MOSLQ_WARNING_R" value="$%VQM_MOSLQ_WARNING_R#$" maxlength="2" size="20" /></td>
+				        <td><img src="help.png" id="fv.sysConf.cti.WarningMoslq" class="help-img" alt="help" /></td>
 					</tr>
 					<tr>
 			            <td><span id="XSTR_LBL_MOSLQ_CRITICAL">Critical threshold for Moslq(15~40)</span></td>
 			            <td><input type="text" class="text" name="VQM_MOSLQ_CRITICAL_R" value="$%VQM_MOSLQ_CRITICAL_R#$" maxlength="2" size="20" /></td>
+				        <td><img src="help.png" id="fv.sysConf.cti.CriticalMoslq" class="help-img" alt="help" /></td>
 					</tr>
 					<tr>
 			            <td><span id="XSTR_LBL_DELAY_WARNING">Warning threshold for Delay(10~2000)</span></td>
 			            <td><input type="text" class="text" name="VQM_DELAY_WARNING_R" value="$%VQM_DELAY_WARNING_R#$" maxlength="4" size="20" /></td>
+				        <td><img src="help.png" id="fv.sysConf.cti.WarningDelay" class="help-img" alt="help" /></td>
 					</tr>
 					<tr>
 			            <td><span id="XSTR_LBL_DELAY_CRITICAL">Critical threshold for Delay(10~2000)</span></td>
 			            <td><input type="text" class="text" name="VQM_DELAY_CRITICAL_R" value="$%VQM_DELAY_CRITICAL_R#$" maxlength="4" size="20" /></td>
+				        <td><img src="help.png" id="fv.sysConf.cti.CriticalDelay" class="help-img" alt="help" /></td>
 					</tr>
     				<!--tr>
 						<td width="40%"><span id="XSTR_LBL_PHONE_REPORT_ENB">Display Report options on phone</span></td>
@@ -71,6 +79,7 @@
 				                <option value="1" $%VQM_WEB_REPORT_ENABLE_R(1)#$><span id="XSTR_LBL_ENABLE">Enable</span></option>
 				            </select>
 				        </td>
+				        <td><img src="help.png" id="fv.sysConf.cti.ReportOptionsWeb" class="help-img" alt="help" /></td>
 			        </tr>
 					<tr>
 					<td>
@@ -145,6 +154,16 @@
 		</form>
 		-->
     </div>
+</div>
+</div>
+    <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.rtcpXr">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
 </div>
 </body>
 
@@ -298,5 +317,6 @@ function save_key_soft(obj) {
 }
 */
 translate();
+getHelpTxt();
 </script>
 </html>

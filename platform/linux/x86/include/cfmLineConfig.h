@@ -170,41 +170,46 @@ bool_t cfmValidateMulticateProtocolByLine(int32_t line);
  * @brief 获取线路对应的注册名字，对应的配置项为 "Display Name       :"，配置最大长度40
  * @param line 线路
  * @param name 存储获取到的线路的注册名字
+ * @param size name存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetRegisterName(int32_t line, char *name);
+status_t cfmLineConfigGetRegisterName(int32_t line, char *name, int32_t size);
 
 /**
  * @brief 获取线路对应的注册号码，对应的配置项为 "Phone Number       :"，配置最大长度40
  * @param line 线路
  * @param name 存储获取到的线路的注册号码
+ * @param size name存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetRegisterNumber(int32_t line, char *number);
+status_t cfmLineConfigGetRegisterNumber(int32_t line, char *number, int32_t size);
 
 /**
  * @brief 获取线路对应的注册用户名
  * @param line 线路
  * @param value 存储获取到的线路的注册用户名
+ * @param size value存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetRegisterUser(int32_t line, char *value);
+status_t cfmLineConfigGetRegisterUser(int32_t line, char *value, int32_t size);
 
 /**
  * @brief 获取线路对应的注册服务器地址
  * @param line 线路
  * @param value 存储获取到的线路的注册服务器地址
+ * @param size value存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetRegisterServer(int32_t line, char *value);
+status_t cfmLineConfigGetRegisterServer(int32_t line, char *value, int32_t size);
 
 /**
  * @brief 获取线路注册的服务器端口
  * @param line 线路
- * @param 保存获取到的端口值
+ * @param value 保存获取到的端口值
+ * @param size value存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetRegisterPort(int32_t line, char *value);
+status_t cfmLineConfigGetRegisterPort(int32_t line, char *value, int32_t size);
 
 /**
  * @brief 判断两条线路是否属于同一个服务器
@@ -227,9 +232,10 @@ status_t cfmLineConfigGetProtocolPrefix(int32_t line, char *prefix, int32_t maxL
  * @brief 获取线路对应的域名
  * @param line 线路
  * @param value 存储获取到的线路的域名
+ * @param size value存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetLocalDomain(int32_t line, char *value);
+status_t cfmLineConfigGetLocalDomain(int32_t line, char *value, int32_t size);
 
 /**
  * @brief 判断线路是否启用了预览功能
@@ -288,9 +294,10 @@ int32_t cfmLineConfigGetConferenceType(int32_t line);
  * @brief 获取线路三方通话的uri
  * @param line 线路
  * @param buf 保存配置内容
+ * @param size buf存储空间的最大字节数
  * @return OK/ERROR
  */
-status_t cfmLineConfigGetConferenceUri(int32_t line, char *buf);
+status_t cfmLineConfigGetConferenceUri(int32_t line, char *buf, int32_t size);
 
 /**
  * @brief 获取线路语音编码配置

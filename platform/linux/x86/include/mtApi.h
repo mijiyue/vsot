@@ -173,6 +173,8 @@ const char *mtStateString(mtState_e state);
 const char *mtUpdateModeString(mtFileUpdateMode_e mode);
 const char *mtUpdateFromString(mtUpdateFrom_e from);
 int32_t mtFileDownloadErrorCode();
+status_t mtHttpSendMsgHeader(int32_t sock, char *pResponseLine, char *pContentType, char *pContentLength, char *pExtra);
+status_t mtHttpSendMsgBody(int32_t sock, char *pBody, int32_t len);
 
 /**
  * @brief 通过fd读取限制大小的文件

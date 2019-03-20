@@ -339,4 +339,5 @@ lang	en	cn	tc	ru	it	tr	jp	de	nl	he	pl	fr	es	es_l	bg	cat	eus	gal	slo	ko	ua
 -9213	Wrong "Backlight Active Level" input, please modify and try again.	“使用状态下的亮度级别”输入错误,请修改并重试。	“使用狀態下的亮度級別”輸入錯誤，請修改並重試。																		Невірне значення "Backlight Active Level", будь ласка виправте та спробуйте ще.
 -9214	Part number added call list failed.	部分号码添加通话名单失败	部分號碼添加通話名單失敗																		
 -9215	Administrator's user has reached the upper limit	管理员'用户已达到上限	管理員'用戶已達到上限																		
+-9216	The last "Administrator Privilege" account cannot be deleted.	无法删除最后一个“管理员”帐户。	無法删除最後一個“管理員”帳戶。																		
 default	Unknown ERROR.	未知错误	未知錯誤	Неизвестная ошибка	Errore sconosciuto.			Unbekannter Fehler.					Error desconocido.	ERROR desconocido.		Error desconegut.	Errore ezezaguna.	Erro descoñecido.	NEZNANA NAPAKA	알려지지 않은 오류.	Невідома помилка
