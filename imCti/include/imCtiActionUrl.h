@@ -45,6 +45,13 @@ typedef enum
         
 }imCtiOutputId_e;
 
+/*
+* @brief 负责将action 事件发送给cti线程
+* @param type action url的类型
+* @return 无
+*/
+void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type);
+
 #ifdef __cplusplus
 }
 #endif

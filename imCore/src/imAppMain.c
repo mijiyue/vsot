@@ -7,11 +7,11 @@
 #include "imCoreMain.h"
 #include "imAppApi.h"
 #include "imApi.h"
+#include "imCallApi.h"
 
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
 #include "uEvent.h"
-#include "ufsm.h"
 #include "tr069Api.h"
 #include "tr069Manager.h"
 #include "configItemDefine.h"
@@ -102,6 +102,8 @@ STATIC imAppEventInfo_t gAppEventInfo;
 STATIC uStatemachine_t *gAppStateMachine = NULL;
 
 STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *Name, int value);
+STATIC void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value);
+STATIC void imAppSipLineListValueGet(int index, const char *name, int32_t *value);
 STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent);
 STATIC void imAppIdle(uStatemachine_t *imAppStateMachine);
 
@@ -128,7 +130,7 @@ STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *name, int v
     return ret;
 }
 
-void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value)
+STATIC void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value)
 {
     char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
     char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
@@ -144,7 +146,7 @@ void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value)
     return;
 }
 
-void imAppSipLineListValueGet(int index, const char *name, int32_t *value)
+STATIC void imAppSipLineListValueGet(int index, const char *name, int32_t *value)
 {
     char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
     char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
@@ -252,6 +254,7 @@ status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     imCoreKeyEvent_t keyEvent;
     imCoreAppState_e curAppState = imAppGetCurrentState();
 
+    memset(&keyEvent, 0, sizeof(imCoreKeyEvent_t));
     keyEvent.key = keyType;
     keyEvent.status = status;
 

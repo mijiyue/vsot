@@ -297,6 +297,14 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "dtmf received";
         }
+        case IMAPP_EVENT_SYSTEM_STARTED:
+        {
+            return "system started";
+        }
+        case IMCMD_EVENT_TIMEOUT:
+        {
+            return "cmd time out";
+        }
         default:
         {
             return "Invalid event ";

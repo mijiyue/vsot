@@ -10,6 +10,7 @@
 #include "coreKeyDefs.h"
 #include "coreBaseDefs.h"
 #include "cfmApi.h"
+#include "ufsm.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -166,6 +167,17 @@ status_t imCallModuleUnInit();
 
 status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status);
 
+/**
+ * @brief 系统启动完成需要处理的事情
+ */
+status_t imAppSystemStartedProcess();
+
+/**
+ * @brief 命令行状态的初始化函数
+ * @param imAppStateMachine 状态机
+ * @return 无
+ */
+void imAppCmd(uStatemachine_t *imAppStateMachine);
 /**
  * @brief imApp模块的初始化
  * @param void

@@ -6,6 +6,9 @@
 
 #include "imCtiApi.h"
 #include "vSotBaseDefs.h"
+#include "imCtiActiveUri.h"
+#include "imCtiConfig.h"
+#include "imCtiEventListener.h"
 
 #include <stdlib.h>
 #include <string.h>
