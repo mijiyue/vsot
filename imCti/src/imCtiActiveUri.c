@@ -22,7 +22,7 @@ STATIC char *imCtiActiveUriLogName = "vsot.imCti.activeUri";
 /*
 * @brief imCti active uri模块初始化
 * @param none
-* @return OK
+* @return OK/ERROR
 */
 status_t imCtiActiveUriInit()
 {

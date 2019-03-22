@@ -57,20 +57,6 @@ html {
 
 <script language="javascript" type="text/javascript">
 var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
-
-var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
-var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
-var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
-
-if (tamperAlarmSupport > 0 || inputAlarmNum >0 || outputAlarmNum > 0)
-{
-    document.getElementById("SecuritySettings").style.display = "";
-}
-else
-{
-    document.getElementById("SecuritySettings").style.display = "none";
-}
-
 getConfig();
 
 if (userLv == 5)
@@ -475,6 +461,10 @@ function setTitle(title) {
 			names = [];
 			names_href = [];
 			break;
+        case 10:
+            names = [];
+            names_href = [];
+            break;
 		default:
 			if (userLv == 5) {
 				names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");

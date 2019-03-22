@@ -8,6 +8,7 @@
 #define _IMCTI_CONFIG_H_
 
 #include "coreBaseTypes.h"
+#include "imCtiActionUrl.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,17 +35,26 @@ typedef struct
 
 /*
 * @brief imCtiConfig模块初始化
-* @pram none
+* @param none
 * @return OK/ERROR
 */
-status_t imCtiConfigInit();
+status_t imCtiConfigModuleInit();
 
 /*
 * @brief 模块释放资源，取消初始化
-* @pram none
+* @param none
 * @return OK/ERROR
 */
-status_t imCtiConfigUninit();
+status_t imCtiConfigModuleUninit();
+
+/*
+* @brief 根据类型获取url对应配置项的值
+* @param type 传入的action url的类型
+* @param url 保存url的buf
+* @param maxLen buf的大小
+* @return OK/ERROR
+*/
+status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t maxLen);
 
 #ifdef __cplusplus
 }

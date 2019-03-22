@@ -4,7 +4,6 @@
  * @author Shawn 2019-01-17
  */
 
-#include "imCtiActionUrl.h"
 #include "imCtiConfig.h"
 #include "vSotBaseDefs.h"
 #include "uEvent.h"
@@ -20,6 +19,8 @@ STATIC char *imCtiActionUrlLogName = "vsot.imCti.actionUrl";
 
 /*
 * @brief 负责将action 事件发送给cti线程
+* @param type action url的类型
+* @return 无
 */
 void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type)
 {

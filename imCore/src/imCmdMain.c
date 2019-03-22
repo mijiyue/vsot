@@ -16,7 +16,6 @@
 #include "mmRtpRelay.h"
 #include "uTimer.h"
 #include "uMap.h"
-#include "ufsm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -369,9 +368,11 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
 {
     if (NULL==keyEvent || KEY_STATUS_RELEASED!=keyEvent->status)
     {
+        vSotDebug(imCmdLogName, "param error!\n");
         return ERROR;     
     }
     
+    vSotInfo(imCmdLogName, "current state=[%d]\n", gCmdInfo.state);
     switch(gCmdInfo.state)
     {
         case IM_CMD_STATE_INPUT:

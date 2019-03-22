@@ -21,6 +21,12 @@ extern "C" {
 #define IM_CTI_PARAM_EGS        "egs&"
 #define IM_CTI_PARAM_DOOR_OPEN  "doorOpen="
 
+/*
+* @brief imCti active uriÄ£¿é³õÊ¼»¯
+* @param none
+* @return OK/ERROR
+*/
+status_t imCtiActiveUriInit();
 
 #ifdef __cplusplus
 }

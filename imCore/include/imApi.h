@@ -56,11 +56,28 @@ status_t imToneAlphanumRingPathGet(char alphanum, char *fullPath, int32_t size);
  */ 
 char *imToneRingNameGetByType(imToneType_e type);
 
+/**
+ * @brief imCore提供给外界播放ring或tone的API
+ * @param type tone的类型
+ * @param ringName 铃声文件的名字,传NULL播放默认的铃声文件error.wav
+ * @param path 铃声文件的的完整路径,传NULL时会根据ringName在铃声目录进行查找
+ * @return OK/ERROR
+ */
 status_t imRingTonePlay(imToneType_e type, char *ringName, char *path);
 
+/**
+ * @brief imCore提供给外界停止ring和tone的API
+ * @param type tone的类型
+ * @return OK/ERROR
+ */
 status_t imRingToneStop(imToneType_e type);
 
-
+/**
+ * @brief imCore提供给外界播放ring或tone的API，3秒后停止
+ * @param type tone的类型
+ * @return OK/ERROR
+ */
+status_t imRingTonePlayWithoutStop(imToneType_e type);
 
 
 
