@@ -123,7 +123,7 @@ STATIC addr_t imCtiConfigTableCopy(int32_t index)
     
     dataTable->tamper = uStrGetCopy(gImCtiConfig.tamper);
     
-    return dataTable;    
+    return (addr_t)dataTable;    
 }
 
 STATIC void imCtiConfigTableDestroy(addr_t dataTable)
@@ -197,7 +197,7 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
         }
     
         default:
-            vSotDebug(imCtiConfigLogName, "no such action type = [%s]\n", type);
+            vSotDebug(imCtiConfigLogName, "no such action type = [%d]\n", type);
             return ERROR;
     }
 

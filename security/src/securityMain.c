@@ -25,6 +25,7 @@
 #include "uTimer.h"
 #include "osaMsg.h"
 #include "osaTask.h"
+#include "osaSem.h"
 
 #include <stdio.h>
 #include <stdlib.h>

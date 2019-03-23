@@ -14,6 +14,7 @@
 #include "vSotBaseDefs.h"
 #include "osaMsg.h"
 #include "osaTask.h"
+#include "osaSem.h"
 #include "pfmSoftkey.h"
 #include "dmApi.h"
 #include "vcoreReboot.h"

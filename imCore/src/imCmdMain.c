@@ -86,6 +86,8 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
     { ERROR,   IM_CMD_TYPE_EXIT},
 };
 
+STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent);
+
 STATIC void imCmdReadIpTimerProcess()
 {
     char *tmpIpStr = NULL;
@@ -364,12 +366,12 @@ status_t imCmdTimeOutProcess()
     
 }
 /* 参数 */
-status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
+STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
 {
     if (NULL==keyEvent || KEY_STATUS_RELEASED!=keyEvent->status)
     {
         vSotDebug(imCmdLogName, "param error!\n");
-        return ERROR;     
+        return;     
     }
     
     vSotInfo(imCmdLogName, "current state=[%d]\n", gCmdInfo.state);
@@ -412,9 +414,7 @@ status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
             break;
         }
     }
-
-    return OK;
-    
+   
 }
 
 STATIC status_t imCmdTimeOutCb()

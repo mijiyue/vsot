@@ -52,7 +52,7 @@ var config = {
     "contacts":"",
     "appBr":"",
     "EnableTelnet":"none",
-    "TelnetPort":"",
+    "TelnetPort":"none",
     "PPTP":"none",
     "PPTPTitle":"none",
     "PPTPBody":"none",

@@ -216,11 +216,6 @@ status_t imLedModuleUnInit();
 status_t imCmdTimeOutProcess();
 
 /**
- * @brief 命令行模式下按键的处理
- */
-status_t imCmdKeyProcess(imCoreKeyEvent_t *keyEvent);
-
-/**
  * @brief 进入命令行模式的处理
  */
 status_t imCmdStartProcess();
