@@ -14,6 +14,10 @@
 #include "uEvent.h"
 #include "logApi.h"
 
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
 STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
@@ -58,6 +62,11 @@ STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32
     }
     
     vSotDebug(imCtiEvtListenerLogName, "input index=[%d], trigger=[%d]", inputInfo->index, inputInfo->trigger);
+
+    if (0 == inputInfo->trigger)
+    {
+        return 0;/* 暂时不发送输入口复位的url */
+    }
     
     if (ACTION_URL_INPUT_1 == inputInfo->index)
     {
