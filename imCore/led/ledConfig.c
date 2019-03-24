@@ -172,7 +172,7 @@ STATIC status_t imLedRegisterToConfigModule()
     imLedConfigRegistry.itemTotal = sizeof(imLedConfigTable)/sizeof(configItem_t);
     imLedConfigRegistry.dataTable = (addr_t)&imLedConfData[0];
     imLedConfigRegistry.dataTableTotal = &imLedConfTotal;
-    imLedConfigRegistry.dataTableSize = sizeof(imLedConfData);
+    imLedConfigRegistry.dataTableSize = sizeof(imLedConfigData_t);
     imLedConfigRegistry.groupTable = imLedConfigGroupTable;
     imLedConfigRegistry.groupTotal = sizeof(imLedConfigGroupTable)/sizeof(configGroup_t);
     imLedConfigRegistry.initState = MODULE_CONFIG_INIT_NONE;
