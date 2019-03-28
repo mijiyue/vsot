@@ -398,17 +398,14 @@ STATIC imCallVolumeType imCallGetVolumeType()
     curChan = imCallCallInfoGetCurrentChan();
     curState = imCallCallInfoGetCallState(curChan);
     
-    if(CALL_STATE_IDLE == curState || CALL_STATE_RING == curState)
-    {
-        return IM_VOLUME_RING;
-    }
-    else if(CALL_STATE_TALKING==curState || CALL_STATE_HELD==curState || CALL_STATE_HOLDING==curState)
+    if(CALL_STATE_TALKING==curState || CALL_STATE_HELD==curState || CALL_STATE_HOLDING==curState)
     {
         return IM_VOLUME_TALK;
     }
-    
-    return IM_VOLUME_NONE;
-    
+    else
+    {
+        return IM_VOLUME_RING;
+    }
 }
 
 STATIC int32_t imCallGetOutputVolume()
