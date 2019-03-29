@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/project/vcore_dsskey/build/fh8632/platform/lib'
+libdir='/home/fanvil/vsot/platform/linux/fh8632/lib'

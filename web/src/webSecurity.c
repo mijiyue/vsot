@@ -68,7 +68,7 @@ void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, 
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
 
     memset(number, 0, sizeof(number));
-    cfmLineConfigGetRegisterNumber(line, number);
+    cfmLineConfigGetRegisterNumber(line, number, sizeof(number));
 
     sprintf((char *)pOutputBuf, "Alarm_Info:Description=%s;SIP User=%s;Mac=%s;IP=%s;port=Input",
         desStr, number, macStr, ipStr);
