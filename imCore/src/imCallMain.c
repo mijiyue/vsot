@@ -6,6 +6,7 @@
 
 #include "imCoreMain.h"
 #include "imCallApi.h"
+#include "imApi.h"
 
 #include "cfmApi.h"
 #include "caApi.h"
@@ -337,6 +338,46 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
 }
 
 /**
+ * @brief 收到call notify的处理
+ * @param chan notify的chan信息
+ * @param type cfm对ui上报notify的类型
+ */
+status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type)
+{
+    cfmCallState_e state = 0;
+
+    state = imCallCallInfoGetCallState(chan);
+    vSotInfo(imCallLogName, "notify type=[%d], call state=[%d]\n", type, state);
+    
+    switch (type)
+    {
+        case CALL_BAN_OUTGOING:
+        {
+            if (CALL_STATE_IDLE==state || CALL_STATE_DIALING==state)
+            {
+                imRingTonePlayWithoutStop(IM_TONE_END);
+            }
+            else
+            {
+                /* do nothing */
+            }
+            break;
+        }
+        case CALL_END_WITH_404:
+        case CALL_ALERTING_WAIT:
+        case CALL_REMOTE_END:
+        {
+            break;
+        }
+        default:
+        {
+            vSotDebug(imCallLogName, "unknown type=[%d]\n", type);
+            break;
+        }
+    }
+    return OK;
+}
+/**
  * @brief 设置当前通话的chan，待机设为-1
  * @param chan 要设置的chan
  * @return OK/ERROR
@@ -607,6 +648,24 @@ STATIC status_t imCallInfoChangedCb(int32_t chan, cfmCallInfo_t *cfmCallInfo)
     return imCoreMsgSend(&msg);
 }
 
+/*
+ * @brief 监听cfm上报的notify
+ * @param chan notify的chan信息
+ * @param notifyType notify的类型
+ * @return OK/ERROR
+ */
+STATIC status_t imCallNotifyCb(int32_t chan, cfmNotifyType_e notifyType)
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMCALL_EVENT_CALL_NOTIFY;
+    msg.u.callNotifyInfo.chan = chan;
+    msg.u.callNotifyInfo.type = notifyType;
+
+    return imCoreMsgSend(&msg);
+}
+
 /**
  * @brief 监听cfm按键,并将结果发给主处理任务
  * @param keyType 按键值
@@ -676,7 +735,7 @@ STATIC status_t imCallRegisterToCfm()
 
     imRegistry.onAudioDeviceModeChanged = NULL;
     imRegistry.onVideoDeviceModeChanged = NULL;
-    imRegistry.onCallNotify = NULL;
+    imRegistry.onCallNotify = imCallNotifyCb;
     imRegistry.onCallreceived = NULL;
     imRegistry.onDTMFReceived = imCallDtmfReceivedCb;
     imRegistry.onConfInfoChanged = NULL;

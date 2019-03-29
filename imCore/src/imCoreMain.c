@@ -286,6 +286,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "call info changed ";
         }
+        case IMCALL_EVENT_CALL_NOTIFY:
+        {
+            return "call notify";
+        }
         case IMCALL_EVENT_CURRENT_CHANGED:
         {
             return "current changed ";
@@ -341,6 +345,10 @@ STATIC void imCoreTaskCenter()
         else if (IMCALL_EVENT_CALL_CHANGED == msg.event)
         {
             imCallInfoChangedProcess(msg.u.callInfo.chan, msg.u.callInfo.state);
+        }
+        else if (IMCALL_EVENT_CALL_NOTIFY == msg.event)
+        {
+            imCallNotifyReceivedProcess(msg.u.callNotifyInfo.chan, msg.u.callNotifyInfo.type);
         }
         else if (IMCALL_NUMBER_UPDATE == msg.event)
         {

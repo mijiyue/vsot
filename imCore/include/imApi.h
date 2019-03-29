@@ -33,9 +33,10 @@ typedef enum
     IM_TONE_DOOR_LOCK,
     IM_TONE_DUAL_AUTH,  
     IM_TONE_KEY_TEST_OK, /* 按键测试通过 */
+    IM_TONE_TR069_CONN_SUCCESS, /* tr069连接成功 */
+    IM_TONE_END,         /*ban outgoing */
     IM_TONE_RING_ERROR,  /*播放error.wav*/
     IM_TONE_ERROR,       /*播放error Tone*/
-    IM_TONE_TR069_CONN_SUCCESS, /* tr069连接成功 */
     IM_TONE_MAX
     
 }imToneType_e;

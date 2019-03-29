@@ -55,6 +55,15 @@ typedef struct
 }imCallCurChangedEvent_t;
 
 /**
+ * @brief 存储收到call notify事件信息
+ */
+typedef struct
+{
+    int32_t chan;  /*通话ID*/       
+    cfmNotifyType_e type;  /*cfm上报notify的类型*/
+}imCallNotifyEvent_t;
+
+/**
  * @brief 收到DTMF事件
  */
 typedef struct
@@ -71,6 +80,7 @@ typedef enum
     IMCALL_EVENT_KEY = 0,         /*收到按键*/
     IMCALL_NUMBER_UPDATE,         /*收到需要更新号码*/
     IMCALL_EVENT_CALL_CHANGED,    /*call info changed*/
+    IMCALL_EVENT_CALL_NOTIFY,     /*收到call notify*/
     IMCALL_EVENT_CURRENT_CHANGED, /*当前通话变了*/
     IMCALL_EVENT_DTMF_RECEIVED,   /*收到DTMF事件*/
 
@@ -95,6 +105,7 @@ typedef struct
         imCallNumUpdateEvent_t numberUpdate;    /*号码更新事件的参数*/
         imCallChangedEvent_t callInfo;          /*call info changed 事件的参数*/
         imCallCurChangedEvent_t currentChanged; /*当前通话变了的事件参数*/
+        imCallNotifyEvent_t callNotifyInfo;     /*call notify事件参数*/
         imCallDtmfRecv_t dtmfRecv;              /*收到DTMF事件*/
     }u;
     
