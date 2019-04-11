@@ -5,6 +5,7 @@
  */
 
 #include "sysInfoApi.h"
+#include "sysInfoStatus.h"
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
@@ -166,6 +167,7 @@ status_t sysInfoModuleInit()
     }
 
     sysInfoConfigInit();
+    sysInfoStatusInit();
     gSysInfoInitialized = TRUE;
     
     vSotDebug(sysInfoConfigLogName, "sysInfo init finished!\n");
