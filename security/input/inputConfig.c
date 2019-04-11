@@ -197,6 +197,7 @@ STATIC void inputConfigInitByDefault()
     memset(&gInputConfig, 0, (INPUT_NUMS_MAX*sizeof(vSotInputConfig_t)));
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
+        gInputConfig[i].inputEnable = 1;
         snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
     }
 

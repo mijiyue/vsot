@@ -28,6 +28,8 @@
 #define OUTPUT_TRIGGER_URI_RESET_DEFAULT  "OUT1_CLR"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
+#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "talking"
+#define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
 
 typedef struct 
 {
@@ -244,13 +246,19 @@ STATIC void outputConfigInitByDefault()
 
     for (i=0; i<OUTPUT_NUMS_MAX; i++)
     {
+        gOutputConfig[i].outputEnable = 1;
         gOutputConfig[i].outputDuration = OUTPUT_CONFIG_DURATION_DEFAULT;
+        gOutputConfig[i].dtmfEnable = 1;
+        gOutputConfig[i].uriEnable = 1;
+        gOutputConfig[i].smsEnable = 1;
         uStrSafeCopy(gOutputConfig[i].dtmfCode, sizeof(gOutputConfig[i].dtmfCode), OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].dtmfReset, sizeof(gOutputConfig[i].dtmfReset), OUTPUT_TRIGGER_DTMF_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].smsCode, sizeof(gOutputConfig[i].smsCode), OUTPUT_TRIGGER_SMS_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].smsReset, sizeof(gOutputConfig[i].smsReset), OUTPUT_TRIGGER_SMS_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), OUTPUT_TRIGGER_URI_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
+        uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
+        uStrSafeCopy(gOutputConfig[i].inputNo, sizeof(gOutputConfig[i].inputNo), OUTPUT_TRIGGER_INPUT_DEFAULT);     
     }
 
     memset(gOutputEnableChanged, 0, sizeof(gOutputEnableChanged));

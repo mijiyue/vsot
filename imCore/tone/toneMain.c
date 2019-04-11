@@ -42,7 +42,7 @@ STATIC uMapString_t toneTypeMap2RingName[] =
     { IM_TONE_CMD_INPUT,          IM_TONE_FILE_CMD_INPUT},
     { IM_TONE_RING_ERROR,         IM_RING_NAME_DEFAULT},
     { IM_TONE_TR069_CONN_SUCCESS, IM_TONE_SMS},
-    { IM_TONE_END,                IM_TONE_FILE_END},
+    { IM_TONE_CALL_END,           IM_TONE_FILE_END},
         
     { ERROR,                      "error.wav"},
 };
