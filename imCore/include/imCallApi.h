@@ -56,6 +56,12 @@ int32_t imCallCallInfoGetCurrentChan();
  */
 cfmCallState_e imCallCallInfoGetCallState(int32_t chan);
 
+/**
+ * @brief 收到call notify的处理
+ * @param chan notify的chan信息
+ * @param type cfm上报的notify类型
+ */
+status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type);
 
 #ifdef __cplusplus
 }
