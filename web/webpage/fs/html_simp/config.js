@@ -85,7 +85,8 @@ var config = {
     "isSupportSoftKey":"none",
     "isSupportHandset":"none",
     "dndSettings":"none",
-    "vqSettings":"none"
+    "vqSettings":"none",
+    "sipHotspotSelector":[0]
 };
 
 function getConfig() {

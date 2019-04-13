@@ -8,6 +8,7 @@
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <script>
 function connectSiphot(index){
 
@@ -103,7 +104,7 @@ function connectSiphot(index){
           </tr>
           <tr>
             <td><span id="XSTR_LBL_HOTSPOT_MODE">Mode</span>:</td>
-            <td><select name="SIP_HS_MODE_R" size="1">
+            <td><select name="SIP_HS_MODE_R" size="1" id="sipHotspotSelector" optionrm="true">
                 <option id="XSTR_LBL_HOTSPOT_HOT" value="0" $%SIP_HS_MODE_R(0)#$>Hotspot</option>
                 <option id="XSTR_LBL_HOTSPOT_CLIENT" value="1" $%SIP_HS_MODE_R(1)#$>Client</option>
               </select></td>
@@ -184,6 +185,7 @@ function connectSiphot(index){
 <div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip"><span id="XSTR_LBL_HOT_NOTE">Note:When configuration of hotspot is modified,the system will reboot!</span><br/>
 
 <script language="javascript" type="text/javascript">
+getConfig();
 translate();
 displayChange();
 function displayChange(){
