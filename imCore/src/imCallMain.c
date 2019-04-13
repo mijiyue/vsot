@@ -355,7 +355,7 @@ status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type)
         {
             if (CALL_STATE_IDLE==state || CALL_STATE_DIALING==state)
             {
-                imRingTonePlayWithoutStop(IM_TONE_END);
+                imRingTonePlayWithoutStop(IM_TONE_CALL_END);
             }
             else
             {
