@@ -1719,3 +1719,7 @@ XSTR_LBL_CALL_SWITCH_TIME	Call The First Number Wait Time	呼叫第一个号码�
 XSTR_LBL_DAY_START_TIME	First Number Start Time	号码1起始时间	號碼1起始時間																			
 XSTR_LBL_DAY_END_TIME	First Number End Time	号码1结束时间	號碼1結束時間																			
 XSTR_LBL_AUTOPRIVISION_NOW	Do you want to auto provision now?	确认要立即升级吗?	確認要立即陞級嗎？																			
+XSTR_LBL_FDMS_INFO_SETTING	FDMS Info Settings	FDMS信息设置	FDMS信息設置																			
+XSTR_LBL_COMMUNITY_NAME	Community Name	社区名称	社區名稱																			
+XSTR_LBL_BUILDING_NUMBER	Building Number	楼栋号	樓棟號																			
+XSTR_LBL_ROOM_NUMBER	Room Number	房间号	房間號																			
