@@ -501,6 +501,16 @@ status_t getDsskeyContactNameByTelNumber(char *telNumber, int32_t line, char *na
 status_t getRemoteContactInfoByTelNumber(char *telNumber, int32_t line, FUNCPTR noticeContactInfo, int32_t funcParam, int32_t source);
 
 /**
+ *@brief 通过号码和线路异步查询Bluetooth电话本联系人，查到调用回调函数
+ *@param telNumber 号码
+ *@param line 线路
+ *@param noticeContactInfo 回调函数 noticeContactInfo(name)
+ *@param funcParam 回调函数会传回此参数
+ *@return OK/ERROR
+ */
+status_t getBluetoothContactInfoByTelNumber(char *telNumber, int32_t line, FUNCPTR noticeContactInfo, int32_t funcParam, int32_t source);
+
+/**
  *@brief 打开网络电话本
  *@param 网络电话本名，只能是已定义好的XML_NET_PHONEBOOK_NAMEn, LDAP_NET_PHONEBOOK_NAMEn
  *@return 成功返回描述符，失败返回NULL

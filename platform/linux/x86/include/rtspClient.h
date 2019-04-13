@@ -69,6 +69,7 @@ typedef struct
  */
 typedef struct
 {
+    SEM_ID mutexSem;    /**< @brief rtsp资源的互斥锁，保护rtsp资源处理的原子性 */
     rtspRequest_e request; /**< @brief  正在执行或者最后一次执行的REQUEST*/ 
     rtspState_e state; /**< @brief 状态 */ 
     char *uri; /**< @brief 需要操作的媒体流的URI */ 
@@ -76,14 +77,14 @@ typedef struct
     uint32_t timerId; /**< @brief 用于维持ipCamera的播放  */ 
     curlClient_t *curlClient; /**< @brief 用于实现RTSP协议的CURL client的hanlde*/ 
     int32_t serverIp; /**< @brief RTSP server的IP  */ 
-    int16_t serverRtpPort; /**< @brief RTSP session的所使用的端口  */ 
+    uint16_t serverRtpPort; /**< @brief RTSP session的所使用的端口  */ 
     char *session; /**< @brief RTSP session的ID  */ 
     
     char *url; /**< @brief 用于和服务器交互的URL */ 
     char *username; /**< @brief 用于认证的用户名 */ 
     char *password; /**< @brief 用于认证的密码 */ 
     char *userAgent; /**< @brief User Agent */ 
-    int16_t clientPort; /**< @brief 接收RTSP服务器发送的媒体流的端口 */ 
+    uint16_t clientPort; /**< @brief 接收RTSP服务器发送的媒体流的端口 */ 
 
     rtspMediaParam_t media; /**< @brief RTSP获取的ipcamera媒体能力 */
 }rtspClient_t;
@@ -109,12 +110,12 @@ status_t rtspClientDestroy(rtspClient_t *rtsp);
  */
 status_t rtspClientSetUrl(rtspClient_t *rtsp, char *url);
 status_t rtspClientSetUserAgent(rtspClient_t *rtsp, char *userAgent);
-status_t rtspClientSetClientPort(rtspClient_t *rtsp, int16_t clientPort);
+status_t rtspClientSetClientPort(rtspClient_t *rtsp, uint16_t clientPort);
 status_t rtspClientSetUserPasswd(rtspClient_t *rtsp, char *user, char *passwd);
 
 
 /**
- * @brief 获取该RTSP client的媒体参数
+ * @brief 获取该RTSP client的媒体参数，阻塞函数
  * @param rtsp RTSP client的handle
  * @param media 解析后的媒体参数
  * @param reuseConn curl建立的tcp连接是否允许重用

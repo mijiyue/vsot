@@ -18,7 +18,48 @@ typedef int taskId_t;
 extern "C" {
 #endif
 
+typedef struct thrPoolJobQueue_t                //任务队列
+{
+    FUNCPTR                  entry;             //任务对应的函数入口指针
+    void                     *arg;              //函数的参数
+    int32_t                  pthrIndex;         //0~(thrPoolSize-1) 表示指定某个线程执行,-1表示任意线程都能执行
+    struct thrPoolJobQueue_t *nextJobQueue;     //下一个任务的地址
+}thrPoolJobQueue_t;
+
+typedef struct thrPool_t                       //线程池
+{
+    int32_t           thrPoolSize;             //线程池的尺寸
+    int32_t           destroyFlag;             //是否销毁的标志
+    pthread_t         *pthrIds;                //线程ID数组
+    pthread_cond_t    thrPoolCond;             //条件变量
+    pthread_mutex_t   thrPoolMutex;            //互斥锁
+    thrPoolJobQueue_t *jobQueueHead;           //指向任务队列的指针
+}thrPool_t;
+
 typedef pthread_t taskId_t;
+
+
+/**
+ * @brief taskThrPoolAddTask 添加任务到线程池中的任务队列
+ * @param entry 任务对应的函数入口指针
+ * @param arg 函数entry的参数
+ * @param pthrIndex 指定某个线程执行,-1表示任意线程都能执行
+ * @return 成功返回0，失败返回-1
+ */
+extern status_t taskThrPoolAddTask(FUNCPTR entry,void* arg,int32_t pthrIndex);
+
+/**
+ * @brief taskThrPoolCreate 初始化线程池
+ * @param thrPoolSize 线程池的尺寸
+ * @return 成功返回0，失败返回-1
+ */
+extern status_t taskThrPoolCreate(int32_t thrPoolSize);
+
+/**
+ * @brief taskThrPoolDestroy 销毁线程池
+ * @return 成功返回0，失败返回-1
+ */
+extern status_t taskThrPoolDestroy();
 
 /**
  * @brief 创建并运行任务

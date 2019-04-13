@@ -9,6 +9,7 @@
 
 #include "curl/curl.h"
 #include "coreBaseTypes.h"
+#include "curlService.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -97,7 +98,7 @@ status_t curlActionPost(const char *url, int32_t timeout, const char *user, cons
  * @return OK/ERROR
  */
 status_t curlActionInformWithCb(const char *url, int32_t timeout, const char *user, const char *password, 
-    const char *userAgent, FUNCPTR resultNotify, void *handle);
+    const char *userAgent, curlClientUserCb resultNotify, void *handle);
 
 
 /**
@@ -107,7 +108,7 @@ status_t curlActionInformWithCb(const char *url, int32_t timeout, const char *us
  * @return OK/ERROR
  */
 status_t curlActionPostWithCb(const char *url, int32_t timeout, const char *user, const char *password, 
-    const char *userAgent, char *postData, FUNCPTR resultNotify, void *handle);
+    const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle);
 
 
 /*废弃这个函数*/

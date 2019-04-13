@@ -10,7 +10,9 @@
 */
 
 #include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
 #include "ulist.h"
+#include "atePubDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,7 +20,6 @@ extern "C" {
 
 #define ATE_REASON_LEN_MAX  64
 #define ATE_MAC_MAX_LEN  24
-
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -116,6 +117,8 @@ typedef enum
     AUI_EXPANSION_TEST_FINISHED,    //扩展板测试结束
     AUI_KEY_INFO_INFORM_START = 0x1000,  //按键测试时发送的按键信息最小值
     AUI_KEY_INFO_INFORM_END = 0x2000,    //按键测试时发送的按键信息最大值
+    AUI_WIFI_TEST_START,            //wifi测试开始
+    AUI_WIFI_TEST_FINISHED,         //wifi测试结束
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -175,6 +178,7 @@ typedef enum
     ATE_TOUCH_SCREEN_TEST_MODULE,
     ATE_BLUE_TOOTH_TEST_MODULE,
     ATE_EXPANSION_TEST_MODULE,      /* 扩展板测试 */
+    ATE_WIFI_TEST_MODULE
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -201,8 +205,14 @@ typedef union
     /* 根据需要添加特定参数类型定义 struct类型 */
     struct
     {
-        char peerBTMac[ATE_MAC_MAX_LEN];    /* 辅助测试蓝牙mac地址 */
+        char peerBTMac[ATE_MAC_MAX_LEN];        /* 辅助测试蓝牙mac地址 */
+        char ipAddr[ATE_SERVER_ADDR_MAX_LEN];   /* 辅助测试话机的ip地址 */
     }bluetooth;
+    struct
+    {
+        char ssid[USERNAME_LEN_MAX];
+        char password[PASSWORD_LEN_MAX];
+    }wifi;
 }ateTestParam_u;
 
 /*
@@ -275,6 +285,7 @@ typedef atePortSpeed_e (*getPortSpeedCb)(atePortType_e type);
 typedef status_t (*getWanSpeedCb)(char *valueBuf, int32_t maxLen);
 typedef status_t (*getLanSpeedCb)(char *valueBuf, int32_t maxLen);*/
 typedef status_t (*getScreenResolutionCb)(int32_t *width, int32_t *height);
+typedef status_t (*getNetConnectedTypeCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
@@ -354,6 +365,7 @@ status_t ateGetAppVersionCbRegister(getAppVersionCb);
 status_t ateGetSysVersionCbRegister(getSysVersionCb);
 status_t ateGetPortSpeedCbRegister(getPortSpeedCb);/*获取网速*/
 void ateGetScreenResolutionCbRegister(getScreenResolutionCb);
+void ateGetNetConnectedTypeCbRegister(getNetConnectedTypeCb); 
 
 status_t ateGetDevMacCbRegister(getDevMacCb);
 status_t ateSetDevMacCbRegister(setDevMacCb);
@@ -390,6 +402,7 @@ status_t ateTestRequestCbRegister(ateTestRequestCb cb);
  * @return OK/ERROR ate处理成功/失败
  */
 status_t ateTestResultReport(ateTestResult_t *result);
+
 
 #ifdef __cplusplus
 }

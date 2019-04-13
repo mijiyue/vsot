@@ -41,7 +41,6 @@ int rccAcceptWebRequest(int sock);
 
 status_t webModuleInitRegister(webModuleInitCb);
 
-
 #ifdef __cplusplus
 }
 #endif

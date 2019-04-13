@@ -519,6 +519,12 @@ status_t configSave();
 status_t configApplySave();
 
 /**
+ * @brief 更新存储设备中的default_sys_config.txt文件
+ * @return 如果更新成功，返回OK，否则返回ERROR
+ */
+status_t configUpdateSysConfigFileToStorage(char *fileData,int32_t fileLen);
+
+/**
  * @brief 获取所有配置的数据
  * @return 如果成功将配置保存到存储器中，返回OK，否则返回ERROR
  */

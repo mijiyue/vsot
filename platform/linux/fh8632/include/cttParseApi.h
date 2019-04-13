@@ -44,28 +44,28 @@ typedef struct
     cttXmlMember_e type;
     
     union {
-        char title[PHONEBOOK_ITEM_MIN_LEN];
-        char prompt[PHONEBOOK_ITEM_MIN_LEN];
+        char *title;
+        char *prompt;
         struct menuItem_t {
-            char name[PHONEBOOK_ITEM_MIN_LEN];
-            char url[URL_LEN_MAX];
+            char *name;
+            char *url;
         }menuItem;
         
         struct directoryEntry_t {
-            char innerName[PHONEBOOK_ITEM_MIN_LEN]; /*readable for program, use for searching phonebook. if the name string is assic code, innerName == name; else it is a kind of abstraction of name string*/
-            char name[PHONEBOOK_ITEM_MIN_LEN];   /*readable for user*/
-            char number[PHONEBOOK_ITEM_MIN_LEN];  /* 显示为办公默认号码 */
-            char mobile[PHONEBOOK_ITEM_MIN_LEN];   /* 手机 */
-            char other[PHONEBOOK_ITEM_MIN_LEN];      /* 其它 */
-            char groups[URL_LEN_MAX];     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
-            char ring[FILE_NAME_LEN_MAX];
+            char *innerName; /*readable for program, use for searching phonebook. if the name string is assic code, innerName == name; else it is a kind of abstraction of name string*/
+            char *name;   /*readable for user*/
+            char *number;  /* 显示为办公默认号码 */
+            char *mobile;   /* 手机 */
+            char *other;      /* 其它 */
+            char *groups;     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
+            char *ring;
         }directoryEntry;
 
         struct xmlHeadInfo_t {
-            char retcode[PHONEBOOK_ITEM_MIN_LEN];
-            char retcontext[USERNAME_LEN_MAX];
-            char total[PHONEBOOK_ITEM_MIN_LEN];
-            char sum[PHONEBOOK_ITEM_MIN_LEN];
+            char *retcode;
+            char *retcontext;
+            char *total;
+            char *sum;
         }xmlHeadInfo;		
     }data;
     
@@ -75,13 +75,30 @@ typedef struct
  *存储单个vcf联系人信息
  */
 typedef struct{
-	char name[PHONEBOOK_ITEM_MIN_LEN];	/*readable for user*/
-	char number[PHONEBOOK_ITEM_MIN_LEN];  /* 显示为办公默认号码 */
-	char mobile[PHONEBOOK_ITEM_MIN_LEN];   /* 手机 */
-	char other[PHONEBOOK_ITEM_MIN_LEN];		/* 其它 */
-	char ring[PHONEBOOK_ITEM_MIN_LEN];
-	char groups[URL_LEN_MAX];	  /* 属于某个组,用; 来隔离 最多属于10	个组; */
+        char *name;   /*readable for user*/
+        char *number;  /* 显示为办公默认号码 */
+        char *cell;
+        char *home;
+        char *mobile;   /* 手机 */
+        char *other;      /* 其它 */
+        char *tel1;
+        char *tel2;
+        char *tel3;
+        char *groups;     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
+        char *ring;
 }cttVcfInfo_t;
+
+/**
+ *存储单个csv联系人信息
+ */
+typedef struct{
+        char *name;   /*readable for user*/
+        char *number;  /* 显示为办公默认号码 */
+        char *mobile;   /* 手机 */
+        char *other;      /* 其它 */
+        char *groups;     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
+        char *ring;
+}cttCsvInfo_t;
 
 typedef void (*cttSendDataRequestCb)(int32_t sock, char *data);
 
@@ -103,6 +120,10 @@ typedef int (*cttXmlAddFullInfoPtr)(int32_t isAutoPro, cttXmlMember_t *contact, 
  */
 typedef int (*cttXmlReadPtr)(int fd, char *buf, int len);
 
+typedef int (*cttCsvReadPtr)(int fd, char *buf, int len);
+
+typedef int (*cttVcfReadPtr)(int fd, char *buf, int len);
+
 /**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
  *return OK/ERROR
@@ -113,19 +134,23 @@ typedef int (*cttVcfAddFullInfoPtr)(int32_t isAutoPro, cttVcfInfo_t *contact, vo
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
  *return OK/ERROR
  */
-typedef int (*cttCsvAddFullInfoPtr)(char* name, char* number, char* mobile, char* other, char* ringType, char *groups, int32_t isAutoPro);
+typedef int (*cttCsvAddFullInfoPtr)(int32_t isAutoPro, cttCsvInfo_t *info);
 
-typedef struct
-{
-    int deep;
-    char *setIndex;
-    cttXmlAddFullInfoPtr addInfo;
-    cttXmlMember_t cttMem;
-    int32_t isAutoPro;
-    void *handle;
-    int32_t xmlAddResult;
-}  XML_CTT_USER_DATA;
-
+/**
+ *@brief 使用此函数从fd解析xml电话本内容
+ *@param fd 文件描述符，此参数只由readData函数指针指向的函数调用
+ *@param fileSize fd中数据长度
+ *@param maxCttNums 最大联系人条数
+ *@param isAutoPro 是否是autoProvision 升级的
+ *@param digest 校验值
+ *@param boundary xml数据可能存在特定数据标记
+ *@param appHandle 应用自己的数据在addInfo时可能需要
+ *@param readData 从fd中读数据的函数指针
+ *@param addInfo 回调函数，每解析出一个联系人调用此函数
+ *@param delContactCb 删除联系人回调
+ *@return OK/ERROR
+ */
+status_t cttXmlParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxCttNums, int32_t isAutoPro, char *digest, char *boundary, void *appHandle, cttXmlReadPtr readData, cttXmlAddFullInfoPtr addInfo, FUNCPTR delContactCb);
 
 /**
  *@brief 使用此函数从fd解析xml电话本内容
@@ -167,6 +192,22 @@ status_t cttXmlPhoneBookSearch(const char *url, const char *user, const char *pa
 /**
  *@brief 使用此函数从fd解析Vcf电话本内容
  *@param fd 文件描述符
+ *@param fileSize fd中数据长度
+ *@param maxCttNums 最大联系人条数
+ *@param isAutoPro 是否是autoProvision 升级的
+ *@param digest 校验值
+ *@param boundary 数据可能存在特定数据标记
+ *@param appHandle 应用自己的数据在addInfo时可能需要
+ *@param readData 从fd中读数据的函数指针
+ *@param addInfo 回调函数，每解析出一个联系人调用此函数
+ *@param delContactCb 删除联系人回调
+ *@return OK/ERROR
+ */
+status_t cttVcfParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxCttNums, int32_t isAutoPro, char *digest, char *boundary, void *appHandle, cttVcfReadPtr readData, cttVcfAddFullInfoPtr addInfo, FUNCPTR delContactCb);
+
+/**
+ *@brief 使用此函数从fd解析Vcf电话本内容
+ *@param fd 文件描述符
  *@param isAutoPro 是否是autoProvision 升级的
  *@param addInfo 回调函数，每解析出一个联系人调用此函数
  *@param appHandle 应用自己的数据在addInfo时可能需要
@@ -183,6 +224,21 @@ status_t cttVcfParseFromFd(int32_t fd, int32_t isAutoPro, cttVcfAddFullInfoPtr a
  * @return 解析结果，OK/ERROR/CONTACT_FULL
  */
 status_t cttCsvParseFromBuf(char *buf, int32_t bufLen, int32_t isAutoPro, cttCsvAddFullInfoPtr addInfo);
+
+/**
+ *@brief 使用此函数从fd解析Csv电话本内容
+ *@param fd 文件描述符
+ *@param fileSize fd中数据长度
+ *@param maxCttNums 最大联系人条数
+ *@param isAutoPro 是否是autoProvision 升级的
+ *@param digest 校验值
+ *@param boundary 数据可能存在特定数据标记
+ *@param readData 从fd中读数据的函数指针
+ *@param addInfo 回调函数，每解析出一个联系人调用此函数
+ *@param delContactCb 删除联系人回调
+ *@return OK/ERROR
+ */
+status_t cttCsvParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxCttNums, int32_t isAutoPro, char *digest, char *boundary, cttCsvReadPtr readData, cttCsvAddFullInfoPtr addInfo, FUNCPTR delContactCb);
 
 /**
  *@brief 使用此函数从fd解析Csv电话本内容

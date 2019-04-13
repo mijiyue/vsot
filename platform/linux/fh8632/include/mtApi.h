@@ -9,10 +9,6 @@ extern "C" {
 
 #define MT_INFO_EVENT            "MT_INFO_EVENT"
 
-#define DIGEST_LENGTH 16
-#define DIGEST_HEX_LENGTH 32
-#define DIGEST_HEX_STR 40
-
 #define KEY_LEN_MAX     256
 
 /**
@@ -22,6 +18,7 @@ typedef enum mtUpdateFileType
 {
     MT_FILE_UPDATE_NONE,
     MT_FILE_UPDATE_CFG,
+    MT_FILE_UPDATE_DEFAULT_CFG,
     MT_FILE_UPDATE_SYS,
     MT_FILE_UPDATE_ETC,
     MT_FILE_UPDATE_CTT,
@@ -36,9 +33,10 @@ typedef enum mtUpdateInterface
     MT_UPDATE_INTERFACE_NONE,                   
     MT_UPDATE_INTERFACE_WEB,                    
     MT_UPDATE_INTERFACE_AP,
-    MT_UPDATE_INTERFACE_CONFIG,
+    MT_UPDATE_INTERFACE_CONFIG,//以后不会使用
     MT_UPDATE_INTERFACE_TR069,
     MT_UPDATE_INTERFACE_OTA,
+    MT_UPDATE_INTERFACE_ATE,
 }mtUpdateInterface_e;
 
 /**

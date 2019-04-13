@@ -36,6 +36,7 @@ extern "C" {
 #define CALLLOG_INT_CONTACTSOURCE "contactSource"
 #define CALLLOG_INT_ENDREASON "endReason"
 #define CALLLOG_INT_NUMBERTYPE "numberType"
+#define CALLLOG_INT_ALIAS "alias"
 
 typedef enum
 {
@@ -103,7 +104,7 @@ typedef struct{
     pfmCallEndReason_e reason;  /*通话结束的原因*/
     int32_t numberType;
     char alias[MAX_CALLLOGS_NAME_LEN];
-    char thirdPartyNumber[E164_LEN_MAX];
+    char thirdPartyNumber[E164_LEN_MAX]; /*前转时上报event的消息，产品不需要关心*/
 }pfmCallLogInfo_t;
 
 typedef enum
@@ -292,6 +293,15 @@ pfmCallLogInfo_t *getCallLogLastInfo(callLogSearchType_e searchType);
 void pfmCallLogInformMissedCall();
 
 void pfmCallLogInformFowarded(char *forwardTo);
+/**
+ *@brief 通过号码和线路异步查询通话记录中保存的联系人的名字并调用回调函数设置联系人信息
+ *@param telNumber 号码
+ *@param line 线路
+ *@param noticeContactInfo 回调函数
+ *@param funcParam 回调函数会传回此参数
+ *@return OK/ERROR
+ */
+status_t pfmUpdateContactInfoByNumberFromCalllog(char *telNumber, int32_t line, FUNCPTR noticeContactInfo, int32_t funcParam, int32_t source);
 
 
 /**

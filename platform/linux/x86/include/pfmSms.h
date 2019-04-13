@@ -83,6 +83,7 @@ typedef struct
     char filterStr[MAX_SMSS_ITEM_LEN]; /**< 当前搜索短消息的... */
 }smsSearchInfo_t;
 
+typedef int32_t (*pfmSmsRecvFunc)(int32_t line, char *number, char *name, char *message);
 
 /**
  *@brief 快速获取短消息的数据,调用者需要用pfmFreeSearchResult释放内存
@@ -215,6 +216,14 @@ void pfmSmsMissedInform();
  * @return OK/ERROR
  */
 status_t pfmSmsSendRequest(int32_t id, int32_t line, char *number, char *messageText);
+
+/**
+ * @brief 收普通消息的回调函数注册
+ * @param CallBack 回调函数
+ * @param name 消息名
+ * @return 无
+ */
+void pfmSmsPlainRecvCallBackRegister(const char *name, pfmSmsRecvFunc callBack);
 
 /**
  * @brief pfm SMS模块初始化

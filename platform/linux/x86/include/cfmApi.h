@@ -484,6 +484,7 @@ typedef enum
     SOURCE_LDAP, /*ldap*/
     SOURCE_XML,  /*xml contact*/
     SOURCE_BW,   /*broadsoft contact*/
+    SOURCE_BLUETOOTH,   /*bluetooth*/
     
 }cfmContactSource_e;
 
@@ -1377,6 +1378,9 @@ cfmAudioDev_e cfmPhoneRingAudioDevDefaultModeGet();
 
 /**
  * @brief 在指定模式上播放tone音
+ *
+ *        注意!!!!!! 如果有通话时在指定dev上播放完tone后需要将模式设置为当前通话所用dev
+ *
  * @param type 要播放的tone的类型
  * @param audioDev 播放tone的语音通道
  * @return OK/ERROR

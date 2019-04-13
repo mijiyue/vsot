@@ -203,6 +203,7 @@ typedef enum
     KEY_LINE8 = 157,
     KEY_LINE9 = 158,
     KEY_LINE10 = 159,
+    KEY_LINE_MAX = KEY_LINE10,
 
     KEY_HEAD_DSSKEY = 160, /*副屏按键*/
     KEY_HARD_DSS_1 = 161,

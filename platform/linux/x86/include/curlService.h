@@ -5,24 +5,16 @@
  *
  *@author chenying 2016-4-22
  */
-#ifndef _MT_API_H_
-#define _MT_API_H_
+#ifndef _CURL_SERVICE_H_
+#define _CURL_SERVICE_H_
 
-#include "osaSem.h"
 #include "coreBaseTypes.h"
 /*#include "coreBaseDefs.h"*/
-#include <curl/curl.h>
+#include "curl/curl.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-typedef enum curlCmdType
-{
-    CURL_PREFORM,       /*执行*/
-    CURL_DELETE,        /*删除*/
-    CURL_EXIT,          /*退出*/
-}curlCmdTypeType_e;
 
 typedef enum
 {
@@ -35,7 +27,7 @@ typedef enum
 typedef struct curlClient curlClient_t;
     
 typedef void (*CURLFINISHFUNC)(curlClient_t *curlClient, CURLcode curlCode);
-typedef void (*curlClientUserCb)(void *handle, CURLcode result);
+typedef void (*curlClientUserCb)(void *handle, long rspCode, curlClient_t *curlClient);
 
 struct curlClient
 {
@@ -49,14 +41,6 @@ struct curlClient
   struct curl_slist *headerList;
   
 };
-
-
-typedef struct
-{
-    int32_t cmd;    /*perform/delete/exit */
-    curlClient_t *client;  
-    SEM_ID  synSem;
-} curlMsg_t;
 
 void curlSerivceInit();
 void curlSerivceUninit();
