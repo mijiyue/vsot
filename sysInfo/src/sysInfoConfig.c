@@ -15,7 +15,8 @@
 #include <string.h>
 #include <stdio.h>
 
-#define SYSINFO_DESCRIPTION_LEN  40
+#define SYSINFO_DESCRIPTION_LEN    40
+#define SYSINFO_FDMS_INFO_LEN_MAX  64
 
 typedef struct 
 {
@@ -26,8 +27,13 @@ typedef struct
     int32_t supportDoorNums;        /**< 支持的门锁的个数*/
     int32_t supportLedNums;         /**< 支持的LED 灯的个数*/
     char description[SYSINFO_DESCRIPTION_LEN];
+    char communityName[SYSINFO_FDMS_INFO_LEN_MAX];
+    char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];
+    char roomNumber[SYSINFO_FDMS_INFO_LEN_MAX];
     
 }productConfig_t;
+
+STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
 
 STATIC char *sysInfoConfigLogName = "vsot.sysInfo.config";
 STATIC bool_t gSysInfoInitialized = FALSE; 
@@ -44,6 +50,9 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_DOOR_NUMS,      (addr_t)&gSysInfoConfig.supportDoorNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LED_NUMS,       (addr_t)&gSysInfoConfig.supportLedNums,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)gSysInfoConfig.floorNumber,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)gSysInfoConfig.roomNumber,               CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -101,6 +110,16 @@ STATIC status_t sysInfoConfigInit()
 STATIC status_t sysInfoConfigUninit()
 {
     return moduleConfigUnregister(CONFIG_VSOT_MODULE_SYSINFO, "");
+}
+
+STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= SYSINFO_FDMS_INFO_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
 }
 
 /**

@@ -269,7 +269,7 @@ function submitStyle(obj){
 }
 
 function getCallInfo() {
-    var callsAJax = new xAjax("GET", "callInfo.xml?now=" + new Date().getTime(), false);
+ /*   var callsAJax = new xAjax("GET", "callInfo.xml?now=" + new Date().getTime(), false);
     callsAJax.send(null);
     callsXMLHttp = callsAJax.xmlHttp;
 
@@ -281,7 +281,7 @@ function getCallInfo() {
 				confirm(callsXMLHttp.readyState + "/" + callsXMLHttp.status + ": Fail to get calls, please refresh this page to try again!");
 			}
 		}
-	}
+	}*/
 }
 
 function removeMessyCode(str){

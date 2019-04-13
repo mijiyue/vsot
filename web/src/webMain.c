@@ -9,6 +9,7 @@
 #include "webTamper.h"
 #include "webSecurity.h"
 #include "webActionUrl.h"
+#include "webFdms.h"
 #include "webApi.h"
 #include "vSotBaseDefs.h"
 #include "rc_database.h"
@@ -118,6 +119,10 @@ status_t webModuleInit()
     DB_CreateEntry("AURL_Output_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlOutputRead, webActionUrlOutputWrite, NULL, 0);
     DB_CreateEntry("AURL_OutputRst_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlOutputRstRead, webActionUrlOutputRstWrite, NULL, 0);
     DB_CreateEntry("AURL_Tamper_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlTamperRead, webActionUrlTamperWrite, NULL, 0);
+
+    DB_CreateEntry("FDMS_CommunityName_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCommunityNameRead, NULL, NULL, 0);
+    DB_CreateEntry("FDMS_FloorNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webFloorNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("FDMS_RoomNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webRoomNumberRead, webFdmsInfoWrite, NULL, 0);
 
     vSotDebug(imWebLogName, "web module init finished!");
     

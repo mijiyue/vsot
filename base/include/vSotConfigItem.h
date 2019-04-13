@@ -23,6 +23,10 @@ extern "C" {
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 
+#define CONFIG_VSOT_SYSINFO_COMMUNITY_NAME "Community Name     :"
+#define CONFIG_VSOT_SYSINFO_FLOOR_NUM      "Floor Number       :"
+#define CONFIG_VSOT_SYSINFO_ROOM_NUM       "Room Number        :"
+
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
 

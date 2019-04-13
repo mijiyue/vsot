@@ -109,6 +109,7 @@ function setTitle(title) {
 	var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
 	var isShowFunKey = config["isShowFunKey"];
 	var isShowDialPlan = config["isShowDialPlan"];
+	var isShowFdmsInfo = config["isShowFdmsInfo"];
 	
 	switch (title) {
 		case 1:
@@ -472,15 +473,30 @@ function setTitle(title) {
 				names[2] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
 				names_href = ["information.htm","profile.htm","tools.htm"];
 			} else {
-				names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");
-				names[1] = getTranslateContent("XSTR_LBL_ACCOUNT", "Account");
-				names[2] = getTranslateContent("XSTR_WEB_TITLE_CONFIG", "Configurations");
-				names[3] = getTranslateContent("XSTR_WEB_TITLE_UPGRAGE", "Upgrade");
-				names[4] = getTranslateContent("XSTR_WEB_TITLE_PROVISION", "Auto Provision");
-				names[5] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
-				names[6] = getTranslateContent("XSTR_LBL_REBOOT_PHONE", "Reboot Phone");
-				names_href = ["information.htm","profile.htm","config.htm","upgrade.htm","provision.htm","tools.htm","reboot.htm"];
-			}
+                if (isShowFdmsInfo)
+                {
+		    		names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");
+					names[1] = getTranslateContent("XSTR_LBL_ACCOUNT", "Account");
+					names[2] = getTranslateContent("XSTR_WEB_TITLE_CONFIG", "Configurations");
+					names[3] = getTranslateContent("XSTR_WEB_TITLE_UPGRAGE", "Upgrade");
+					names[4] = getTranslateContent("XSTR_WEB_TITLE_PROVISION", "Auto Provision");
+					names[5] = getTranslateContent("XSTR_WEB_TITLE_FDMS", "FDMS");
+					names[6] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
+					names[7] = getTranslateContent("XSTR_LBL_REBOOT_PHONE", "Reboot Phone");
+					names_href = ["information.htm","profile.htm","config.htm","upgrade.htm","provision.htm","fdms.htm","tools.htm","reboot.htm"];
+                }
+                else
+                {
+					names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");
+					names[1] = getTranslateContent("XSTR_LBL_ACCOUNT", "Account");
+					names[2] = getTranslateContent("XSTR_WEB_TITLE_CONFIG", "Configurations");
+					names[3] = getTranslateContent("XSTR_WEB_TITLE_UPGRAGE", "Upgrade");
+					names[4] = getTranslateContent("XSTR_WEB_TITLE_PROVISION", "Auto Provision");
+					names[5] = getTranslateContent("XSTR_WEB_TITLE_TOOLS", "Tools");
+					names[6] = getTranslateContent("XSTR_LBL_REBOOT_PHONE", "Reboot Phone");
+					names_href = ["information.htm","profile.htm","config.htm","upgrade.htm","provision.htm","tools.htm","reboot.htm"];
+                }
+            }
 			break;
 	}
 	top.window.frames["title_top"].createTitleRow(names, names_href);

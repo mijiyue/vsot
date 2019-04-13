@@ -86,7 +86,8 @@ var config = {
     "isSupportHandset":"none",
     "dndSettings":"none",
     "vqSettings":"none",
-    "sipHotspotSelector":[0]
+    "sipHotspotSelector":[0],
+    "isShowFdmsInfo":1
 };
 
 function getConfig() {

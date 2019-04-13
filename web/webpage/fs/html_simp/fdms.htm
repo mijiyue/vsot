@@ -1,0 +1,59 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="navbar">
+	<div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+        </div>
+        <form method="post">
+		<div class="label_f"><span id="XSTR_LBL_FDMS_INFO_SETTING">FDMS Info Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb" >
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_COMMUNITY_NAME">Community Name</span></td>
+					<td width="70%"><input type="text" class="text" name="FDMS_CommunityName_RW" value="$%FDMS_CommunityName_RW#$" maxlength="64"></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_BUILDING_NUMBER">Building Number</span></td>
+					<td width="70%"><input type="text" class="text" name="FDMS_FloorNumber_RW" value="$%FDMS_FloorNumber_RW#$" maxlength="64"></td>
+				</tr>
+				<tr>
+					<td width="30%"><span id="XSTR_LBL_ROOM_NUMBER">Room Number</span></td>
+					<td width="70%"><input type="text" class="text" name="FDMS_RoomNumber_RW" value="$%FDMS_RoomNumber_RW#$" maxlength="64"></td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+			</table>
+			<table class="tb">		
+				<tr>
+					<td width="33%"><input type="hidden" name="ReturnPage" value="/fdms.htm" /></td>
+					<td width="33%"><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+				</tr>
+			</table>
+		</div>	
+		</form>
+</div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript" defer="defer">
+getConfig();
+translate();
+</script>
+
+</html>
+
