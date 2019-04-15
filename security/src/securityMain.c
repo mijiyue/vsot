@@ -15,7 +15,7 @@
 #include "uString.h"
 #include "configApi.h"
 #include "uMap.h"
-#include "amApi.h"
+#include "pfmSms.h"
 #include "cfmApi.h"
 #include "cfmLineConfig.h"
 #include "imDeviceApi.h"
@@ -285,7 +285,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
 
     vSotInfo(imsecurityLogName, "message=[%s]\n", message);
     
-    return amSendSms(line, number, message, 0);
+    return pfmSmsSendRequest(0, line, number, message);
     
 }
 
@@ -784,7 +784,7 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
 
-    amSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (amSmsRecvFunc)imSecuritySmsReceivedCb);
+    pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
 
     gsecurityInitialized = TRUE;

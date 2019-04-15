@@ -70,6 +70,20 @@
                     <td><input type="text" name="ActionPlanUserAgent" maxlength="256" width="170px" class="text"></td>
 					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanUserAgent" class="help-img" alt="help" /></td>
 				</tr>
+				<tr>
+                    <td><span id="XSTR_LBL_MCAST_CODEC">MCAST Codec</span>:</td>	
+        			<td><select name="ActionPlan_McastCodec_W" size="1">
+        			    <!$%ActionPlanMcastCodecEntryInit#$> 
+        				<!$%REPEAT(BEGIN, 1, ActionPlanMcastCodecEntryLen_R)#$ >
+        					<option value="$%ActionPlanMcastCodecIndex_R#$">$%ActionPlanMcastCodecProtocol_R#$</option>
+        				<!$%ActionPlanMcastCodecIndexPlusPlus#$> 
+        				<!$%REPEAT(END)#$>
+                    </select></td>	
+					<td><img src="help.png" id="fv.sysConf.call.basic.actionPlanMcastCodec" class="help-img" alt="help" /></td>
+					<td></td>
+                    <td></td>
+					<td></td>
+				</tr>
          		<tr>
                     <td colspan="4" class="center">
          			<input type="submit" class="btninput" name="DefaultAdd" value="Add" lang="XSTR_FIRE_WALL_ADD" onclick="formPswdEncryption(forms[0])"/>

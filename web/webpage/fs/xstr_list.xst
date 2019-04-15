@@ -1723,3 +1723,14 @@ XSTR_LBL_FDMS_INFO_SETTING	FDMS Info Settings	FDMS信息设置	FDMS信息設置
 XSTR_LBL_COMMUNITY_NAME	Community Name	社区名称	社區名稱																			
 XSTR_LBL_BUILDING_NUMBER	Building Number	楼栋号	樓棟號																			
 XSTR_LBL_ROOM_NUMBER	Room Number	房间号	房間號																			
+XSTR_LBL_PAGE_PRIOCHAN_ON	Enable Prio Chan	开启通道优先级	開啟通道優先順序																			
+XSTR_LBL_PAGE_EMERCHAN_ON	Enable Emer Chan	开启紧急优先级	開啟緊急優先順序																			
+XSTR_LBL_MCAST_CODEC	MCAST Codec	组播编码	組播編碼																			
+XSTR_LBL_FIRSTWEEK	First Week	第1周	第1周																			
+XSTR_LBL_SECONDWEEK	Second Week	第2周	第2周																			
+XSTR_LBL_THIRDWEEK	Third Week	第3周	第3周																			
+XSTR_LBL_FOURTHWEEK	Fourth Week	第4周	第4周																			
+XSTR_LBL_FIFTHWEEK	Fifth Week	第5周	第5周																			
+XSTR_LBL_SIXTHWEEK	Sixth Week	第6周	第6周																			
+XSTR_LBL_LASTWEEK	Last Week	最后1周	最後1周																			
+XSTR_LBL_ARP_LIFE	ARP Cache Life	ARP老化时间	ARP老化時間																			

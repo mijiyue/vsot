@@ -65,12 +65,12 @@ STATIC status_t sysInfoRamInfoGet(unsigned long *total, unsigned long *memfree)
     
     if (total)
     {
-        *total = sysMemorySizeInfo();
+        *total = (sysMemorySizeInfo() >> 10);
     }
 
     if (memfree)
     {
-        *memfree = sysMemLeft();
+        *memfree = (sysMemLeft() >> 10);
     }
 
     return OK;
@@ -119,8 +119,9 @@ STATIC unsigned long getFreeDiskSizes()
 
 STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomPartition_e partition)
 {
-    struct statfs buf;
     int result = 0;
+    unsigned long tmpSize = 0;
+    struct statfs buf;
 
     if (NULL==total && NULL==memfree)
     {
@@ -135,12 +136,12 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
         {
             if (total)
             {
-                *total = (unsigned long)(SYSINFO_ROM_SIZE_MAX * 1024 * 1024);
+                *total = (unsigned long)(SYSINFO_ROM_SIZE_MAX * 1024);
             }
 
             if (memfree)
             {
-                *memfree = getFreeDiskSizes();
+                *memfree = (getFreeDiskSizes() >> 10);
             }
             break;
         }
@@ -151,12 +152,14 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    *total = (unsigned long)(buf.f_blocks * buf.f_frsize);
+                    tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
+                    *total = (tmpSize >> 10);
                 }
 
                 if (memfree)
                 {
-                    *memfree = (unsigned long)(buf.f_bfree * buf.f_frsize);
+                    tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
+                    *memfree = (tmpSize >> 10);
                 }
             }
             break;
@@ -167,12 +170,14 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    *total = (unsigned long)(buf.f_blocks * buf.f_frsize);
+                    tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
+                    *total = (tmpSize >> 10);
                 }
 
                 if (memfree)
                 {
-                    *memfree = (unsigned long)(buf.f_bfree * buf.f_frsize);
+                    tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
+                    *memfree = (tmpSize >> 10);
                 }
             }
             

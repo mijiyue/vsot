@@ -58,6 +58,18 @@
             <td><input type="text" name="ActionPlanCurrUserAgent" value="$%ActionPlanCurrUserAgent#$" maxlength="256" width="170px" class="text"></td>
 		</tr>
 		<tr>
+            <td><span id="XSTR_LBL_MCAST_CODEC">MCAST Codec</span>:</td>	
+        	<td><select name="ActionPlanCurrMcastCodec" size="1">
+        	    <!$%ActionPlanMcastCodecEntryInit#$> 
+        		<!$%REPEAT(BEGIN, 1, ActionPlanMcastCodecEntryLen_R)#$ >
+        			<option value="$%ActionPlanMcastCodecIndex_R#$" $%ActionPlanMcastCodec_Select_R#$>$%ActionPlanMcastCodecProtocol_R#$</option>
+        		<!$%ActionPlanMcastCodecIndexPlusPlus#$> 
+        		<!$%REPEAT(END)#$>
+            </select></td>
+            <td></td>
+            <td></td>
+		</tr>
+		<tr>
             <td colspan="4" class="center">
 			<input type="submit" class="btninput" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" onclick="formPswdEncryption(forms[0])">
 			<input type="hidden" name="ReturnPage" value="/actionPlan.htm"></td>
