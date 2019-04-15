@@ -344,6 +344,11 @@ STATIC void imCoreTaskCenter()
         }
         else if (IMCALL_EVENT_CALL_CHANGED == msg.event)
         {
+            if (IMCORE_APP_STATE_CMD==imAppGetCurrentState() && CALL_STATE_INCOMING==msg.u.callInfo.state)
+            {
+                imCmdInterruptedProcess();
+            }
+            
             imCallInfoChangedProcess(msg.u.callInfo.chan, msg.u.callInfo.state);
         }
         else if (IMCALL_EVENT_CALL_NOTIFY == msg.event)
@@ -361,6 +366,14 @@ STATIC void imCoreTaskCenter()
         else if (IMAPP_EVENT_SYSTEM_STARTED == msg.event)
         {
             imAppSystemStartedProcess();
+        }
+        else if (IMAPP_EVENT_ATE_START == msg.event)
+        {
+            imAppAteStartedProcess();
+        }
+        else if (IMAPP_EVENT_ATE_EXIT == msg.event)
+        {
+            imAppAteExitProcess();
         }
         else if (IMCMD_EVENT_TIMEOUT == msg.event)
         {
