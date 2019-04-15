@@ -331,6 +331,13 @@ int32_t cfmLineConfigGetScaEnable(int32_t line);
  */
 int32_t cfmLineConfigIs3CXServer(int32_t line);
 
+/**
+ * @brief 获取 协议线路是否启用了use vpn配置
+ * @param line 查询的线路对应的外线值
+ * @return TRUE/FALSE
+ */
+bool_t cfmLineConfigGetUseVPN(int32_t line);
+
 #ifdef __cplusplus
 }
 #endif

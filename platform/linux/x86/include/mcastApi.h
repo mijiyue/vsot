@@ -22,6 +22,8 @@ void mcastInit();
 int mcastGetMaxNum();
 
 
+int32_t mcastChannelNumsGet();
+
 #ifdef __cplusplus
 }
 #endif

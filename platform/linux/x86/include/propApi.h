@@ -21,6 +21,9 @@
 extern "C" {
 #endif
 
+#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group"
+#define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
+
 /**
  * @brief 枚举ROM的分区类型
  * ROM可以划分为系统分区和用户分区，
@@ -69,11 +72,18 @@ typedef struct
 int32_t propGetMaxCalls();
 
 /**
- * @brief 获取最大支持多少条Line键
+ * @brief 获取dsskey默认优先显示的line的数量
  * @param void
- * @return 返回系统支持的Line键的数目
+ * @return 返回dsskey默认显示的line的数量
  */
 int32_t propGetLineKeyMaxNums();
+
+/**
+ * @brief 获取产品支持的硬按键line的数量
+ * @param void
+ * @return 返回硬按键line的数量
+ */
+int32_t propGetHardLineNum();
 
 /**
  * @brief 获取网络联系人存储的最大限制
@@ -136,6 +146,12 @@ int32_t propGetContactGroupMaxNums();
  * @return 如果产品未定制，返回默认值4
  */
 int32_t propSipLineNumGet();
+
+/**
+ * @brief 获取设备默认铃声数目
+ * @return 如果产品未定制，返回默认值10
+ */
+int32_t propGetDefaultRingNums();
 
 /**
  * @brief 获取网页ROMFS的存放路径
@@ -340,16 +356,16 @@ int32_t propGetRingFilesMaxNums();
 
 /**
  * @brief 获取系统的RAM信息
- * @param total 保存获取到RAM的总大小，单位字节
- * @param memfree  保存获取到的RAM剩余空闲的大小，单位字节
+ * @param total 保存获取到RAM的总大小，单位KB
+ * @param memfree  保存获取到的RAM剩余空闲的大小，单位KB
  * @return 获取成功返回OK，否则返回ERROR。需要检查返回值
  */
 status_t propGetSystemRamInfo(unsigned long *total, unsigned long *memfree);
 
 /**
  * @brief 根据partition获取对应的ROM信息
- * @param total 保存获取到的partition对应的ROM总大小，单位字节
- * @param memfree  保存获取到的partition对应的ROM剩余空闲的大小，单位字节
+ * @param total 保存获取到的partition对应的ROM总大小，单位KB
+ * @param memfree  保存获取到的partition对应的ROM剩余空闲的大小，单位KB
  * @param partition 表示获取哪一个分区的信息
  * @return 获取成功返回OK，否则返回ERROR。需要检查返回值
  */
@@ -363,6 +379,17 @@ status_t propGetSystemRomInfo(unsigned long *total, unsigned long *memfree, sysR
  */
 status_t propSysInfoGetCbRegister(sysInfoGetCbRegistry_t *sysCbRegistry);
 
+/**
+ * @brief 获取网页清除数据库表的能力集
+ * @return 如果产品未定制，返回默认全部表
+ */
+const char *propGetresetTableAggregate();
+
+/**
+ * @brief 获取网页清除ETC文件的能力集
+ * @return 如果产品未定制，返回默认全部
+ */
+const char *propGetresetEtcAggregate();
 
 #ifdef __cplusplus
 }

@@ -262,6 +262,18 @@ void uStrReplaceXml(char *columnValue, int32_t size, bool_t type);
  */
  int32_t uStrPwdBase64Decode(char *password, char *dePassword, int32_t len);
 
+/**
+ * @brief 当*buf为空,将data中数据拷贝到动态内存里,然后返回动态内存地址.
+ * @    若*buf不为空,则要求必须是一个动态内存地址,根据strlen(*buf)+len的大小,
+ * @    去realloc一个新的动态内存,然后把data的数据追加到*buf中
+ * @param  **buf 一个动态内存地址的地址 或 一个保存NULL的地址
+ * @param  size 允许动态申请的最大空间
+ * @param  data 源数据
+ * @param  len 准备拷贝的长度
+ * @return 成功返回 动态内存地址, 失败返回 NULL
+ */
+ char *uStrDynamicSafeNCat(char **buf, int32_t size, const char *data, int32_t len);
+
 #ifdef __cplusplus
 }
 #endif

@@ -148,11 +148,6 @@ typedef struct
     
 }ipCameraStream_t;
 
-/**
- * @brief 动态获取端口的回调函数指针
- */
-typedef uint16_t (*ipCameraPortGetCb)(void);
-
 
 /**
  * @brief 一个IP camera的所有相关参数描述
@@ -164,7 +159,7 @@ typedef struct
     char *password; /**< @brief 用于认证的密码，可以为空 */ 
     char *userAgent; /**< @brief User Agent，可以为空 */ 
     int32_t simStreamNum; /**< @brief 能同时支持的码流的数量，不能为0 */
-    ipCameraPortGetCb portGetCb; /**< @brief 动态获取端口的回调函数 */
+    mmRtpRelayPortGetCb portGetCb; /**< @brief 动态获取端口的回调函数 */
     ulist_t *entries; /**< @brief 支持的不同的url，及该url相关的参数 */
     ipCameraCapability_t *cap; /**< @brief 根据所有entry的参数，组合出的能力级参数 */
     ulist_t *stream; /**< @brief 创建的所有的码流 ipCameraStream_t*/
@@ -191,7 +186,7 @@ status_t ipCameraDestroy(ipCamera_t *camera);
  */
 status_t ipCameraAddUrl(ipCamera_t *camera, const char *url, const rtspMediaParam_t *param);
 status_t ipCameraDeleteUrl(ipCamera_t *camera, const char *url);
-status_t ipCameraSetPortGetCb(ipCamera_t *camera, ipCameraPortGetCb portGetCb);
+status_t ipCameraSetPortGetCb(ipCamera_t *camera, mmRtpRelayPortGetCb portGetCb);
 status_t ipCameraSetUserAgent(ipCamera_t *camera, const char *userAgent);
 status_t ipCameraSetUserPasswd(ipCamera_t *camera, const char *user, const char *passwd);
  

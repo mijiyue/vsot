@@ -446,6 +446,10 @@ int vqmReportFormatGet();
 /* 设置vqms数据上报的格式 */
 void vqmReportFormatSet(int value);
 
+int32_t vqmDisplayOrderMapIndexGet(char *displayHead);
+char *vqmDisplayOrderMapDisplayIinfoGet(int32_t index);
+int32_t vqmDisplayOrderMapSizeGet();
+
 void vqmModuleInit();
 void vqmModuleUninit();
 

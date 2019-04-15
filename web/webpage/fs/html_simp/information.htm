@@ -56,10 +56,10 @@
 						var ramStats = "$%CUS_RAMSTATS_R#$";
 						var romInfo = romStats.split("/");
 						var ramInfo = ramStats.split("/");
-						var freeRom = parseFloat(romInfo[0])/1024/1024;
-						var totalRom = parseFloat(romInfo[1])/1024/1024;
-						var freeRam = parseFloat(ramInfo[0])/1024/1024;
-						var totalRam = parseFloat(ramInfo[1])/1024/1024;
+						var freeRom = parseFloat(romInfo[0])/1024;
+						var totalRom = parseFloat(romInfo[1])/1024;
+						var freeRam = parseFloat(ramInfo[0])/1024;
+						var totalRam = parseFloat(ramInfo[1])/1024;
 											
 						var spans = document.getElementsByName("memSize");
 						
@@ -68,11 +68,11 @@
                         spans.item(2).innerHTML = Math.round(freeRam*10)/10 + "/";
                         spans.item(3).innerHTML = Math.round(totalRam*10)/10;
 						
-						if ((parseFloat(ramInfo[0])/1024) < 512) {
+						if ((parseFloat(ramInfo[0])) < 512) {
 							document.getElementById("ramWarn").style.display = "";
 							document.getElementById("ramDiv").style.color = "#ff0000";
 						} 
-						if ((parseFloat(romInfo[0])/1024) < 64) {
+						if ((parseFloat(romInfo[0])) < 64) {
 							document.getElementById("romWarn").style.display = "";
 							document.getElementById("romDiv").style.color = "#ff0000";
 						}

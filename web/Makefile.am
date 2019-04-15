@@ -21,7 +21,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/fh8632/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/web/include
-
+SUBDIRS=include
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
                          webpage/tools/timeZone_list.xls \
                          webpage/tools/xstr_errorlist_xst.xls \

@@ -1262,3 +1262,8 @@ fv.sysConf.cti.CriticalMoslq	描述:当话机计算Moslq值x10低于设定的阈
 fv.sysConf.cti.WarningDelay	描述:当话机计算one-way delay大于设定的阈值，发出warning报告	Description: When the phone calculates one-way delay greater than the set threshold, a warning report is issued.	描述：當話機計算one-way delay大於設定的閾值，發出warning報告			
 fv.sysConf.cti.CriticalDelay	描述:当话机计算one-way delay大于设定的阈值，发出critical报告	Description: When the phone calculates one-way delay greater than the set threshold, issue critical report	描述：當話機計算one-way delay大於設定的閾值，發出critical報告			
 fv.sysConf.cti.ReportOptionsWeb	描述:是否通过web显示最后一个呼叫的VQ报告数据	Description: Whether the VQ report data for the last call is displayed on the web	描述：是否通過web顯示最後一個呼叫的VQ報告數據			
+fv.sysConf.net.arpCacheLife	描述: 设置ARP老化时间。如果系统没有问题，不要修改这个值
+合法值:1~9999	Description:Set ARP cache life. Do not modify this value if there is no problem with the system.
+Valid Value:1~9999	描述:設定ARP老化時間。如果系統沒有問題，不要修改這個值
+
+合法值:1~9999			

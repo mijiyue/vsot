@@ -150,7 +150,6 @@ typedef enum configModuleSerialNumber_e{
 #define NET_IPV6_USE_VENDOR_CLID        "Use Vendor6 Class ID:"
 #define NET_IPV6_VENDOR_CALID           "Vendor6 Class ID    :"
 
-
 #define NET_OPTION_HEAD                 "--Net Option--     :"
 #define NET_DHCP_OPTION                 "DHCP Option        :"
 #define NET_DHCPV6_OPTION               "DHCPv6 Option      :"
@@ -248,7 +247,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_MUTE_RINGING         "Mute Ringing       :"
 #define CONFIG_CFM_BAN_DIAL_OUT         "Ban Dial Out       :"
 #define CONFIG_CFM_BAN_EMPTY_CID        "Ban Empty CID      :"
-#define CONFIG_CFM_DIALPLAN_ACCEPTANYCALL "Accept Any Call    :"
+//#define CONFIG_CFM_DIALPLAN_ACCEPTANYCALL "Accept Any Call    :" /*废弃 T14263*/
 #define CONFIG_CFM_CLIP_ENABLE          "Enable CLIP        :"
 #define CONFIG_CFM_CALL_WAITING         "CallWaiting        :"
 #define CONFIG_CFM_CALL_TRANSFER        "CallTransfer       :"
@@ -443,6 +442,9 @@ typedef enum configModuleSerialNumber_e{
 /*dsskey config side dsskey*/
 #define CONFIG_DSS_SIDE_KEY_HEADER      "--Sidekey Config"
 
+/* dsskey config line dsskey */
+#define CONFIG_DSS_HARD_LINE_HEADER     "--Line Key Config--:"
+
 /*dsskey config submodule function key*/
 #define DSSKEY_PREFIX                   "Fkey"
 #define CONFIG_DSS_KEY_LIST_HEADER      "--Dsskey Config"
@@ -485,6 +487,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_XML_SIP_NOTIFY       "SIP Notify XML     :" /*启用之后，当话机收到含有相关notify内容时，将会显示相应信息*/
 #define CONFIG_PFM_BLOCK_XML_WHEN_CALL  "Block XML When Call:" /*通话中禁止XML推送*/
 #define CONFIG_PFM_XML_UPDATE_INTERVAL  "XML Update Interval:" /*XML网络电话本更新周期*/
+#define CONFIG_PFM_VQM_DISPLAY_ORDER    "Vqm Display Order  :" /*可以通过设定排列顺序，进行话机上的显示查看结果*/
 
 /*phone feature config subModule display&Input*/
 #define CONFIG_PFM_DISPLAY_INPUT_SERIAL_NUMBER  CONFIG_PFM_DISPLAY_INPUT_SN
@@ -887,6 +890,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_EXTERNKEY_BLOCKS     "Externkey Blocks  :"
 #define CONFIG_PROP_SOFTDSSKEY_NUMS      "Soft Dsskey Nums  :"
 #define CONFIG_PROP_LINEKEY_NUMS         "LineKey  Nums     :"
+#define CONFIG_PROP_HARD_LINE_NUMS       "Hard Line Nums    :"
+
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
 #define CONFIG_PROP_LDAP_NUMS            "Ldap Nums         :"  /*ldap服务器的数目*/
@@ -912,6 +917,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SIP_USER_AGENT       "SIP User Agent    :"
 #define CONFIG_PROP_HOST_NAME            "Host Name         :"
 #define CONFIG_PROP_VENDOR_MAC_RANGE     "Vendor MAC Range  :"
+#define CONFIG_PROP_RESET_TABLE_AGGR     "Reset Table AGGR  :"
+#define CONFIG_PROP_RESET_ETC_AGGR       "Reset ETC AGGR    :"
+#define CONFIG_PROP_DEFAULT_RING_NUMS    "Default Ring Nums :"
 
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
@@ -944,6 +952,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_AP_AUTO_CTT_URL          "Auto Pbook Url     :"
 #define CONFIG_AP_AUTO_CTT_USER         "Auto Pbook User    :"
 #define CONFIG_AP_AUTO_CTT_PASSWORD     "Auto Pbook Password:"
+#define CONFIG_AP_AUTO_DEF_CFG_URL      "Auto Def CFG Url   :"
+#define CONFIG_AP_AUTO_DEF_CFG_USER     "Auto Def CFG User  :"
+#define CONFIG_AP_AUTO_DEF_CFG_PASSWORD "Auto Def CFG Password:"
 #define CONFIG_AP_COMMON_CFG_DIGEST     "Common Cfg Digest  :"
 #define CONFIG_AP_DEVICE_CFG_DIGEST     "Device Cfg Digest  :"
 #define CONFIG_AP_PSWD_ENCRYPTION       "AP Pswd Encryption :"
@@ -958,6 +969,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_AP_FDMS_DEVICE_CFG_DIGEST        "FDMS Device Digest :"
 #define CONFIG_AP_ETC_DIGEST                    "Etc Digest         :"
 #define CONFIG_AP_CONTACT_DIGEST                "Contact Digest     :"
+#define CONFIG_AP_DEF_CFG_DIGEST                "Default cfg Digest :"
 #define CONFIG_AP_CONTACT_INTERVAL              "update PB Interval :"
 #define CONFIG_AP_MDNS_COMMON_CFG_DIGEST       "MDNS Common Digest:"
 #define CONFIG_AP_MDNS_DEVICE_CFG_DIGEST       "MDNS Device Digest:"
@@ -1277,6 +1289,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SDP_PACKET_TIME         "Ptime              :"
 #define SIP_DEAL_WITH_180           "Enable Deal 180    :"
 #define SIP_REQUIRE_CHECK           "Require Check      :"
+#define SIP_KEEP_SINGLE_CONTACT     "Keep Single Contact:"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1445,6 +1458,9 @@ typedef enum configModuleSerialNumber_e{
 #define DSSKEY_INTERNAL_ALIAS       "internal"
 #define DSSKEY_EXTERNAL_ALIAS       "external"
 #define DSSKEY_SOFT_ALIAS           "dssSoft"
+#define DSSKEY_HARD_LINE_ALIAS      "hardLine"
+#define DSSKEY_SIDE_ALIAS           "dssSide"
+
 #define IPCAMERA_LOCAL_MODULE_ALIAS "locaIpCamera"
 #define IPCAMERA_MODULE_ALIAS       "ipCamera"
 #define LOG_MODULE_ALIAS            "log"

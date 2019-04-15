@@ -318,9 +318,8 @@ function sleep(delay)
 var xmlHttpPost = null;
 
 function callBack() 
-{
-	//if (xmlHttpPost.readyState == 4 && xmlHttpPost.status == 200)
-	if (xmlHttpPost.responseText=="Post and httpd have been started !")
+{		
+	if (xmlHttpPost.readyState==4 && 0==postState)
 	{
 		mSubmit(FORM_SOFTWARE);
 		postState = 1;
@@ -329,10 +328,14 @@ function callBack()
 function postStateGet()
 {
 	/* Ê¹ÓÃtrue, false»á×èÈû */
-	var postAJax = new xAjax("GET", "/html/postState.xml", true);
+	var postAJax = new xAjax("POST", "/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match", true);
 	xmlHttpPost = postAJax.xmlHttp;
 	xmlHttpPost.onreadystatechange = callBack;
 	postAJax.send(null);
+	if (postState == 0)
+	{
+        setTimeout('postStateGet()',1000);
+    }
 }
 
 function fwUpgradeCheck() 
@@ -361,14 +364,7 @@ function fwUpgrade()
     var callsAJax = new xAjax("GET", "SoftwareUpgrade_R.magicMark?now=" + new Date().getTime(), true);
     callsAJax.send(null);
 
-	for (i=0; i<15; i++){
-		postStateGet();
-		sleep(1000);
-		if (1 == postState){
-			break;
-			//setTimeout('mSubmit(FORM_SOFTWARE)',7000);
-		}
-	}
+    setTimeout('postStateGet()',1000);
 }
 
 

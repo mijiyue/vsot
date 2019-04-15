@@ -236,7 +236,7 @@ function isSystemHaveEnoughSpace(fileSize)
     }
 
     // 剩余空间大小 减文件大小 小于总大小的10%
-    if (parseInt(memArr[0])-fileSize < parseInt(memArr[1])/10)
+    if (parseInt(memArr[0])-fileSize/1024 < parseInt(memArr[1])/10)
     {
         return 0;
     }

@@ -100,6 +100,7 @@ typedef enum
 #define SOFTKEY_TAG_PREVDSS       "predss"
 #define SOFTKEY_TAG_NET           "net"
 #define SOFTKEY_TAG_CFWD          "cfwd"
+#define SOFTKEY_TAG_RTP           "RTP"
 #define SOFTKEY_TAG_DSS1          "dss1"
 #define SOFTKEY_TAG_DSS2          "dss2"
 #define SOFTKEY_TAG_DSS3          "dss3"

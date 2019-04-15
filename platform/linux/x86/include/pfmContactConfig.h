@@ -134,6 +134,12 @@ status_t getLdapPhoneBookInfo(const char *netPhoneBookName, ldapPhoneBook_t *inf
 status_t contactRegistryToConfigModule();
 status_t contactUnregistryFromConfigModule();
 
+/* 获取蓝牙电话本名称 */
+status_t getBlueboothPhoneBookName(char *pBookName, int32_t bufLen);
+
+/* 注册蓝牙电话本名称 */
+status_t blueboothPhoneBookRegistry(char *pBookName);
+
 /**
  * @brief 判断启用ldap查询的配置项是否开启
  * @param void

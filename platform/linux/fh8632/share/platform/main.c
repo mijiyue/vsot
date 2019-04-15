@@ -111,6 +111,8 @@ void user_sysinit(void)
     /* 初始化并启动rapidcontrol */
     mountFlashFile("1.mmiset", 0);
     mmiModuleInit(2, 0);
+
+    rtspClientInit();
     #ifndef ANDROID
     ipCameraLocalMmaInit();
     ipCameraRemoteMmaInit();

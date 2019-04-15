@@ -27,6 +27,7 @@ extern "C" {
  * @brief 定义默认配置文件的名称
  */
 #define DEFAULT_SYS_CONFIG_FILE_NAME  "default_sys_config.txt"
+#define DEFAULT_SYS_CONFIG_BACK_FILE_NAME  "default_sys_config_back.txt"
 
 /**
  * @brief 定义当前用户的配置文件的名称

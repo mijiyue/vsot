@@ -42,12 +42,25 @@
 						<img src="help.png" id="" class="help-img" alt="help" /></td>
 					<td class="hidden"></td>
 				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PAGE_PRIOCHAN_ON">Enable Prio Chan</span>:</td>
+					<td><input type="checkbox" name="MCAST_ENABLE_PRIOCHAN_RW" value="ON" $%MCAST_ENABLE_PRIOCHAN_RW#$>
+						<img src="help.png" id="" class="help-img" alt="help" /></td>
+					<td class="hidden"></td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_PAGE_EMERCHAN_ON">Enable Emer Chan</span>:</td>
+					<td><input type="checkbox" name="MCAST_ENABLE_EMERCHAN_RW" value="ON" $%MCAST_ENABLE_EMERCHAN_RW#$>
+						<img src="help.png" id="" class="help-img" alt="help" /></td>
+					<td class="hidden"></td>
+				</tr>
 			</table>
 			<table class="tb threeColTable">
 				<tr>
-					<th width="20%" style="text-align:center"><span id="XSTR_LBL_GEN_INDEX">Index/Priority</span></th>
-					<th width="40%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME2">Name</span></th>
-					<th width="40%" style="text-align:center"><span id="XSTR_LBL_GEN_HOSTPORT">Host:port</span></th>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_INDEX">Index/Priority</span></th>
+					<th width="35%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME2">Name</span></th>
+					<th width="35%" style="text-align:center"><span id="XSTR_LBL_GEN_HOSTPORT">Host:port</span></th>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_WIRE_CHANNEL">Channel</span></th>
 				</tr>
 				<!$%MCAST_TabInit#$>
 				<!$%REPEAT(BEGIN,1,MCAST_Num_R)#$>
@@ -55,6 +68,16 @@
 					<td style="text-align:center">$%MCAST_IndexShow#$&nbsp;</td>
 					<td style="text-align:center"><input name="MCAST_NameShow($%MCAST_IndexShow#$)" type="text" class="text width10rem" value="$%MCAST_NameShow#$" maxlength="40"/></td>
 					<td style="text-align:center"><input name="MCAST_UrlShow($%MCAST_IndexShow#$)" type="text" class="text width10rem" value="$%MCAST_UrlShow#$" maxlength="40"/></td>
+					<td style="text-align:center">
+						<select name="MCAST_PrioChannel_R($%MCAST_IndexShow#$)" style="width:120px;">
+							<!$%MCAST_PrioChannelEntryInit#$> 
+							<!$%REPEAT(BEGIN, 1, MCAST_PrioEntryChannelLen_R)#$ >
+							<option value="$%MCAST_PrioChannel_R#$" $%MCAST_PrioChannelSelected_R#$ >$%MCAST_PrioChannel_R#$</option>
+							<!$%MCAST_PrioChannelIndexPlusPlus#$> 
+							<!$%REPEAT(END)#$ >
+						</select>
+						<img src="help.png" id="" class="help-img" alt="help" />
+					</td>
 				</tr>
 				<!$%MCAST_TabIndexPlusPlus#$> 
 				<!$%REPEAT(END)#$>
@@ -63,7 +86,7 @@
 				<tr>
 					<td width="33%"><input type="hidden" name="ReturnPage" value="/mcast.htm" /></td>
 					<td width="33%"><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
-					<td width="33%"><input type="hidden" name="CheckBoxManager" value="MCAST_ENABLE_PRIOTRITY_RW" /></td>
+					<td width="33%"><input type="hidden" name="CheckBoxManager" value="MCAST_ENABLE_PRIOTRITY_RW,MCAST_ENABLE_PRIOCHAN_RW,MCAST_ENABLE_EMERCHAN_RW" /></td>
 				</tr>
 			</table>
 		</div>
