@@ -430,6 +430,52 @@ STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *e
         }
     }
 
+/**
+ * @brief ate start process
+ */
+status_t imAppAteStartedProcess()
+{
+    gAppEventInfo.ateState = TRUE;
+    
+    return OK;
+}
+
+STATIC int32_t imAppAteStartEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMAPP_EVENT_ATE_START;
+
+    imCoreMsgSend(&msg);
+    
+    logInfo(imAppLogName, "%s: ate start !\n", __FUNCTION__);
+    return 0;
+}
+
+/**
+ * @brief ate exit process
+ */
+status_t imAppAteExitProcess()
+{
+    gAppEventInfo.ateState = FALSE;
+    
+    imLedStateUpdate(0);
+    
+    return OK;
+}
+
+STATIC int32_t imAppAteExitEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMAPP_EVENT_ATE_EXIT;
+
+    imCoreMsgSend(&msg);
+    
+    logInfo(imAppLogName, "%s: ate exit!\n", __FUNCTION__);
+    
     return 0;
 }
 
@@ -443,6 +489,8 @@ status_t imAppModuleInit()
     memset(&gAppEventInfo, 0, sizeof(imAppEventInfo_t));
     uEventCare(PFM_EVENT_REPORT_NAME, imAppPfmEventProcessCb, NULL);
     uEventCare(TR069_MSG_EVENT, imAppTr069EventProcessCb, NULL);
+    uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imAppAteStartEventProcess, NULL);
+    uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imAppAteExitEventProcess, NULL);
     gAppStateMachine = uFsmCreate();
 
     imAppCmd(gAppStateMachine);

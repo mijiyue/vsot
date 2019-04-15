@@ -63,6 +63,25 @@ status_t imLedStateUpdate(imLedType_e index);
  */
 status_t imLedStateSet(imLedType_e index, dmLedCtl_e action, dmLedColor_e color);
 
+/**
+ * @brief 系统启动完成需要处理的事情
+ */
+status_t imAppSystemStartedProcess();
+
+/**
+ * @brief ate start process
+ */
+status_t imAppAteStartedProcess();
+
+/**
+ * @brief ate exit process
+ */
+status_t imAppAteExitProcess();
+
+/**
+ * @brief exit cmd status process
+ */
+status_t imCmdInterruptedProcess();
 
 #ifdef __cplusplus
 }

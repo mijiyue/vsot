@@ -465,6 +465,39 @@ status_t imCmdEndProcess()
     return OK;
 }
 
+status_t imCmdInterruptedProcess()
+{
+    switch(gCmdInfo.state)
+    {
+        case IM_CMD_STATE_INPUT:
+        {
+            imRingToneStop(IM_TONE_CMD_INPUT);
+            imCmdEndProcess();
+            break;
+        }
+        case IM_CMD_STATE_READIP:
+        {
+            /*停止报IP*/
+            imCmdReadIpStopProcess();
+            break;
+        }
+        case IM_CMD_STATE_ECHO:
+        {
+            /*停止语音回环*/
+            imCmdVoiceEchoProcess(FALSE);
+            break;
+        }
+        case IM_CMD_STATE_NONE:
+        default:
+        {
+            imCmdEndProcess();
+            vSotInfo(imCmdLogName, "state=[%d] do not process");
+            break;
+        }
+    }
+
+}
+
 
 /**
  * @brief imCmd模块的初始化
