@@ -429,7 +429,7 @@ STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *e
             break;
         }
     }
-
+}
 /**
  * @brief ate start process
  */
