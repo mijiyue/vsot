@@ -357,8 +357,8 @@ textarea{
                 <input type="checkbox" name="SIP_ReqUriWithPort_RW" value="ON" $%SIP_ReqUriWithPort_RW#$ />
                 <img src="help.png" id="fv.sysConf.sip.line.n.EnableRport" class="help-img" alt="help" />
               </td>
-              <td><span id="XSTR_LBL_DND_ON">Enable DND</span>:</td>
-              <td>
+              <td id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_LBL_DND_ON">Enable DND</span>:</td>
+              <td id="dndSettings" style="display:none;" displaytoken="product">
                 <input type="checkbox" name="SIP_EnableDnd_RW" value="ON" $%SIP_EnableDnd_RW#$ />
                 <img src="help.png" id="fv.sysConf.sip.line.n.EnableDND" class="help-img" alt="help" />
               </td>
@@ -479,13 +479,13 @@ textarea{
               <td width="30%" class="hidden"></td>
             </tr>
             <tr>
-              <td><span id="XSTR_LBL_DND_ON">DND On Code</span>:</td>
-              <td>
+              <td id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_LBL_DND_ON">DND On Code</span>:</td>
+              <td id="dndSettings" style="display:none;" displaytoken="product">
                 <input type="text" class="text" name="SIP_ScDnDOn_RW" value="$%SIP_ScDnDOn_RW#$" maxlength="19" />
                 <img src="help.png" id="fv.sysConf.sip.line.n.DNDOnSvcCode" class="help-img" alt="help" />
               </td>
-              <td><span id="XSTR_LBL_DND_OFF">DND Off Code</span>:</td>
-              <td>
+              <td id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_LBL_DND_OFF">DND Off Code</span>:</td>
+              <td id="dndSettings" style="display:none;" displaytoken="product">
                 <input type="text" class="text" name="SIP_ScDnDOff_RW" value="$%SIP_ScDnDOff_RW#$" maxlength="19" />
                 <img src="help.png" id="fv.sysConf.sip.line.n.DNDOffSvcCode" class="help-img" alt="help" />
               </td>

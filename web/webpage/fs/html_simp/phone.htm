@@ -315,8 +315,8 @@ a:active {
                 </select>
                 <img src="help.png" id="fv.sysConf.call.port.1.LineDisplayFormat" class="help-img" alt="help" /></td>
 
-              <td><span id="XSTR_LBL_CONTACT_TYPE">Contact As White List Type</span>:</td>
-              <td><select name="CONTACT_AS_WhiteList_RW">
+              <td id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_LBL_CONTACT_TYPE">Contact As White List Type</span>:</td>
+              <td id="dndSettings" style="display:none;" displaytoken="product"><select name="CONTACT_AS_WhiteList_RW">
                   <option value="2" $%CONTACT_AS_WhiteList_RW(2)#$>DND White List</option>
                   <option value="3" $%CONTACT_AS_WhiteList_RW(3)#$>FWD White List</option>
                   <option value="1" $%CONTACT_AS_WhiteList_RW(1)#$>BOTH</option>
@@ -372,7 +372,7 @@ a:active {
       <div class="label" style="cursor:pointer" onclick="show(2)" id="dndSettings" style="display:none;" displaytoken="product">
       <span id="XSTR_LBL_DND_SETTINGS">DND Settings</span> >>
       </div>
-      <div class="OptDiv" id="dndSettings" style=" display:none;">
+      <div class="OptDiv" id="dndSettings" style=" display:none;" displaytoken="product">
         <table class="tb">
           <tr>
             <td width="25%"><span id="XSTR_LBL_DND_OPTION">DND Option</span>:</td>
@@ -475,8 +475,8 @@ a:active {
       <div class="OptDiv" id="responseSettings" style=" display:none;">
         <table class="tb">
           <tr>
-            <td width="25%" ><span id="XSTR_LBL_RESP_CODE_DND">DND Response Code</span>:</td>
-            <td width="25%" ><select name="CSE_DNDReturnCode_RW" class="width90">
+            <td width="25%" id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_LBL_RESP_CODE_DND">DND Response Code</span>:</td>
+            <td width="25%" id="dndSettings" style="display:none;" displaytoken="product"><select name="CSE_DNDReturnCode_RW" class="width90">
                 <option id="XSTR_OPT_NFOUND"      value="404" $%CSE_DNDReturnCode_RW(404)#$>404(Not Found)</option>
                 <option id="XSTR_OPT_UNAVAILABLE" value="480" $%CSE_DNDReturnCode_RW(480)#$>480(Temporarily Not Available) &nbsp;</option>
                 <option id="XSTR_OPT_BUSY"        value="486" $%CSE_DNDReturnCode_RW(486)#$>486(Busy Here)</option>

@@ -81,8 +81,8 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
 {
     { 0,       IM_CMD_TYPE_EXIT},
     { 1,       IM_CMD_TYPE_READ_IP},
-    { 2,       IM_CMD_TYPE_CHANGE_IP},
-    { 3,       IM_CMD_TYPE_VOICE_ECHO},
+    { 2,       IM_CMD_TYPE_VOICE_ECHO},
+    { 3,       IM_CMD_TYPE_CHANGE_IP},
     { ERROR,   IM_CMD_TYPE_EXIT},
 };
 
