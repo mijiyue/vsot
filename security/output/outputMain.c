@@ -50,7 +50,16 @@ STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
     return OK;
 }
 
-STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
+STATIC status_t imSecurityOutputResetTimeOutProcess(int32_t index, outputTriggerMode_e mode)
+{
+    imSecurityOutputResetTimeOutInform(index, mode);
+
+    gOutputInfo.outputTimerId[index] = 0;
+
+    return OK;
+}
+
+status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputRaiseInfo_t info;
     imOutputStatus_e triggerState = 0;
@@ -60,6 +69,12 @@ STATIC status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e 
         vSotDebug(imOutputLogName, "index=[%d] error\n", index);
         return ERROR;
     }
+
+    if (gOutputInfo.outputTimerId[index] > 0)
+    {
+        uTimerDel(gOutputInfo.outputTimerId[index]);
+    }
+    gOutputInfo.outputTimerId[index] = 0;
     
     triggerState = outputConfigGetOutputDefaultState(index);
     if (triggerState == gOutputInfo.outputStatus[index])
@@ -92,6 +107,12 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     char ringName[40];
     int32_t ringDuration;
     int32_t outputDuration;
+    
+    if (0>index || index>=outputConfigGetOutputNums())
+    {
+        vSotDebug(imOutputLogName, "index=[%d] error\n", index);
+        return ERROR;
+    }
     
     triggerState = outputConfigGetOutputDefaultState(index);
     triggerState = abs(triggerState-1);
@@ -149,7 +170,15 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
 
         /*起定时器复位*/
         outputDuration = outputConfigGetOutputDuration(index);
-        gOutputInfo.outputTimerId[index] = uTimerAddSec((void*)imSecurityOutputResetProcess, (void*)index, outputDuration);
+
+        if (gOutputInfo.outputTimerId[index] <= 0)
+        {
+            gOutputInfo.outputTimerId[index] = uTimerAddSec((void*)imSecurityOutputResetTimeOutProcess, (void*)index, outputDuration);
+        }
+        else
+        {
+            uTimerRefreshSec(gOutputInfo.outputTimerId[index], outputDuration);
+        }
     }
     
     /*上报通知action url*/
@@ -202,7 +231,8 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
                 }
                 else
                 {
-                    imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_INPUT);
+                    /*输入口恢复的时候，不恢复输出口的状态*/
+                    //imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_INPUT);
                 }
             }
             else
@@ -402,6 +432,21 @@ status_t imSecurityOutputTriggerByCallProcess(char *strState)
 
     return OK;
 }
+
+status_t imSecurityOutputResetByAte()
+{
+    int32_t i = 0;
+    int32_t outputNums = 0;
+    
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i<outputNums; i++)
+    {
+        imDeviceOutputStatusSet(i+1, gOutputInfo.outputStatus[i]);
+    }
+
+    return OK;
+}
+
 
 /**
  * @brief output模块的初始化

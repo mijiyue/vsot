@@ -310,6 +310,14 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "cmd time out";
         }
+        case IMAPP_EVENT_ATE_EXIT:
+        {
+            return "ate exit";
+        }
+        case IMAPP_EVENT_ATE_START:
+        {
+            return "ate start";
+        }
         default:
         {
             return "Invalid event ";

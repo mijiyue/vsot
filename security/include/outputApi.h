@@ -39,6 +39,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_URI,
     OUTPUT_TRIGGER_BY_INPUT,
     OUTPUT_TRIGGER_BY_CALL,
+    OUTPUT_TRIGGER_BY_ATE,
     
 }outputTriggerMode_e;
 
@@ -76,6 +77,15 @@ status_t imSecurityOutputResetByCallProcess();
  * @brief 通话状态触发输出口
  */
 status_t imSecurityOutputTriggerByCallProcess(char *strState);
+
+/**
+ * @brief ate 退出时，输出口状态恢复
+ */
+status_t imSecurityOutputResetByAte();
+
+status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e mode);
+
+status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode);
 
 /**
  * @brief output模块的初始化

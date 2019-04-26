@@ -60,7 +60,8 @@ typedef enum
     IM_SECURITY_EVENT_DTMF,         /*收到DTMF*/
     IM_SECURITY_EVENT_URI,          /*收到ActiveUri*/
     IM_SECURITY_EVENT_CALL,         /*收到通话状态变化的事件*/
-    
+    IM_SECURITY_EVENT_ATE_START,    /*ate 开始*/
+    IM_SECURITY_EVENT_ATE_EXIT,     /*ate 退出*/
 }imSecurityEventType_e;
 
 /**
@@ -70,6 +71,7 @@ typedef enum
 {
     IM_SECURITY_TIMER_INPUT = 0,   /*输入口定时器*/
     IM_SECURITY_TIMER_DTMF,
+    IM_SECURITY_TIMER_OUTPUT_RESET,  /*输出口复位*/
     
 }imSecurityTimerType_e;
 
@@ -105,12 +107,26 @@ typedef struct
 }imTamperChangedEvent_t;
 
 /**
- * @brief 输入口状态变化的相关信息
+ * @brief 输出口状态变化的相关信息
+ */
+typedef struct
+{
+    int32_t index;  /*发生变化的输出口编号，从0开始*/
+    outputTriggerMode_e mode;
+    
+}imOutputResetEvent_t;
+
+/**
+ * @brief 定时器超时
  */
 typedef struct
 {
     uint32_t timerId;
     imSecurityTimerType_e type;  /*定时器的类型*/
+    union
+    {
+        imOutputResetEvent_t outputReset;  /*输出口复位*/
+    }u;
     
 }imSecurityTimerEvent_t;
 
@@ -196,6 +212,8 @@ typedef struct
  */
 STATIC status_t imSecurityMsgSend(imSecurityMsg_t *msg);
 STATIC status_t imSecurityDtmfClearTimeoutProcess();
+STATIC status_t imSecurityAteStartedProcess();
+STATIC status_t imSecurityAteExitProcess();
 
 STATIC char *imsecurityLogName = "vsot.security.main";
 STATIC bool_t gsecurityInitialized = FALSE;
@@ -219,6 +237,27 @@ STATIC uMapString_t imSecutityCallStateMap2String[] =
     {CALL_STATE_ENDING,       "ENDING"},
     {-1, ""}, 
 };
+
+status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e mode)
+{
+    imSecurityMsg_t msg;
+
+    if (0>index || index>=outputConfigGetOutputNums())
+    {
+        vSotDebug(imsecurityLogName, "index=[%d] error\n", index);
+        return ERROR;
+    }
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_OUTPUT_RESET;
+    msg.u.timerExpire.u.outputReset.index = index;
+    msg.u.timerExpire.u.outputReset.mode = mode;
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
 
 bool_t imSecurityCheckRingNameIsValid(char *ringName)
 {
@@ -411,11 +450,23 @@ STATIC status_t imSecurityDtmfUpdateTimeOutProcess()
     
 }
 
-STATIC status_t imSecurityTimerExpireProcess(uint32_t timerId, imSecurityTimerType_e type)
+STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
 {
+    imSecurityTimerType_e type = 0;
+
+    if (NULL == expire)
+    {
+        return ERROR;
+    }
+
+    type = expire->type;
     if (IM_SECURITY_TIMER_DTMF == type)
     {
         imSecurityDtmfUpdateTimeOutProcess();
+    }
+    else if (IM_SECURITY_TIMER_OUTPUT_RESET == type)
+    {
+        imSecurityOutputResetProcess(expire->u.outputReset.index, expire->u.outputReset.mode);
     }
 
     return OK;
@@ -433,6 +484,8 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_URI:    return "active uri";
         case IM_SECURITY_EVENT_DTMF:   return "dtmf";
         case IM_SECURITY_EVENT_CALL:   return "call";
+        case IM_SECURITY_EVENT_ATE_EXIT:   return "ate exit";
+        case IM_SECURITY_EVENT_ATE_START:  return "ate start";
         default:  return "invalid event";
     }
 }
@@ -471,7 +524,7 @@ STATIC void imSecurityTaskCenter()
         }
         else if (IM_SECURITY_EVENT_TIMER == msg.event)
         {
-            imSecurityTimerExpireProcess(msg.u.timerExpire.timerId, msg.u.timerExpire.type);
+            imSecurityTimerExpireProcess(&msg.u.timerExpire);
         }
         else if (IM_SECURITY_EVENT_SMS == msg.event)
         {   
@@ -512,6 +565,14 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_DTMF == msg.event)
         {
             imSecurityDtmfUpdateProcess(msg.u.dtmfReceived.dtmf);
+        }
+        else if (IM_SECURITY_EVENT_ATE_START == msg.event)
+        {
+            imSecurityAteStartedProcess();
+        }
+        else if (IM_SECURITY_EVENT_ATE_EXIT == msg.event)
+        {
+            imSecurityAteExitProcess();
         }
         else
         {
@@ -748,6 +809,52 @@ STATIC int32_t imSecurityCallStateChangedCb(char * eventName, void * handle, int
     return 0;
 }
 
+/**
+ * @brief ate start process
+ */
+STATIC status_t imSecurityAteStartedProcess()
+{
+    return OK;
+}
+
+STATIC int32_t imSecurityAteStartEventCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_ATE_START;
+    
+    imSecurityMsgSend(&msg);
+
+    vSotDebug(imsecurityLogName, "ate start !");
+
+    return 0;
+}
+
+/**
+ * @brief ate exit process
+ */
+STATIC status_t imSecurityAteExitProcess()
+{
+    imSecurityOutputResetByAte();
+    
+    return OK;
+}
+
+STATIC int32_t imSecurityAteExitEventCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_ATE_EXIT;
+    
+    imSecurityMsgSend(&msg);
+
+    vSotDebug(imsecurityLogName, "ate exit !");
+
+    return 0;
+}
+
 
 /**
  * @brief security模块的初始化
@@ -783,7 +890,8 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
-
+    uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
+    uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
 
