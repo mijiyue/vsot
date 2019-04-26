@@ -153,9 +153,12 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
 
     if (state == gInputInfo.inputStatus[index])
     {
-        vSotDebug(imInputLogName, "state=[%d] not changed\n", state);
+        vSotInfo(imInputLogName, "state=[%d] not changed\n", state);
         return OK;
     }
+
+    vSotInfo(imInputLogName, "index=[%d], newstate=[%d] curState=[%d]\n",
+        index, state, gInputInfo.inputStatus[index]);
 
     gInputInfo.inputStatus[index] = state;
 
@@ -223,7 +226,7 @@ status_t inputModuleInit()
     for (i=0; i<inputNums; i++)
     {
         defaultState = inputConfigGetInputTriggerMode(i);
-        gInputInfo.inputStatus[i] = defaultState;
+        gInputInfo.inputStatus[i] = abs(1-defaultState);
     }
     
     gInputInitialized = TRUE;
