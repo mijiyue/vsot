@@ -354,12 +354,12 @@ function change_pro_key(obj, idx) {
                   <td><span id="XSTR_LBL_HKEY_DIAL_MODE">Call Switch Mode</span></td>
                   <td><select id="hotKeyMode" name="DSS_Key_DIALSWITCH_MODE_RW" onchange="AdvancSetDisplay()">
                     <option value="0" id="XSTR_LBL_HKEY_MODE_MS" $%DSS_Key_DIALSWITCH_MODE_RW(0)#$>Main-Secondary</option>
-                    <option value="1" id="XSTR_LBL_HKEY_MODE_DN" $%DSS_Key_DIALSWITCH_MODE_RW(1)#$>Day-Night</option>
+                    <option value="1" id="XSTR_LBL_HKEY_MODE_PERIOD" $%DSS_Key_DIALSWITCH_MODE_RW(1)#$>Time Period</option>
                     </select></td>
                 </tr>
                 <tr>
                   <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
-                    <span id="XSTR_LBL_CALL_SWITCH_TIME">Call The First Number Wait Time</span>
+                    <span id="XSTR_LBL_CALL_SWITCH_TIME">Call Switched Time</span>
                   </td>
                   <td style="border-color:#dcdcdc; border-width:1px; border-style:solid">
                     <input id="callWaitTime" type="text" name="DSS_Key_CALLWAITTIME_RW" class="shortinput" value="$%DSS_Key_CALLWAITTIME_RW#$" size="5" maxlength="2" />(5~50)<span id="XSTR_LBL_GEN_TSECOND">Second</span>
