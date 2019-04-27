@@ -224,6 +224,22 @@ status_t ipCameraStreamStop(ipCamera_t *camera, ipCameraStreamId_t streamId);
 #endif
 
 /**
+ * @brief 在指定的IP camera上，预使能一个stream流的发送
+ * @param camera IP camera的handle
+ * @param streamId 要使能的stream的ID
+ * @return 成功返回OK,失败返回ERROR
+ */
+status_t ipCameraStreamPreStart(ipCamera_t *camera, ipCameraStreamId_t streamId);
+
+/**
+ * @brief 在指定的IP camera上，将预使能的一个stream流得到发送
+ * @param camera IP camera的handle
+ * @param streamId 要使能的stream的ID
+ * @return 成功返回OK,失败返回ERROR
+ */
+status_t ipCameraStreamPlay(ipCamera_t *camera, ipCameraStreamId_t streamId);
+
+/**
  * @brief 销毁指定IP CAMERA上的一个stream
  * @param camera IP camera的handle
  * @param streamId 要销毁的Stream的ID
@@ -247,6 +263,24 @@ status_t ipCameraStreamModify(ipCamera_t *camera, ipCameraStreamId_t streamId, c
  * @return 成功返回stream 的relay 指针,失败返回NULL
  */
 mmRtpRelay_t *ipCameraStreamRelayGet(ipCamera_t *camera, ipCameraStreamId_t streamId);
+
+/**
+ * @brief 获得stream 的sps 信息
+ * @param camera IP camera的handle
+ * @param streamId 要使能的stream的ID
+ * @param sps 获取sps内容指针
+ * @return 成功返回sps大小 ,失败返回0
+ */
+int32_t ipCameraStreamSpsGet(ipCamera_t *camera, ipCameraStreamId_t streamId, char *sps);
+
+/**
+ * @brief 获得stream 的pps 信息
+ * @param camera IP camera的handle
+ * @param streamId 要使能的stream的ID
+ * @param pps 获取pps内容指针
+ * @return 成功返回pps大小 ,失败返回0
+ */
+int32_t ipCameraStreamPpsGet(ipCamera_t *camera, ipCameraStreamId_t streamId, char *pps);
 
 
 #ifdef __cplusplus

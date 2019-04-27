@@ -12,7 +12,6 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "ulist.h"
-#include "atePubDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,6 +19,7 @@ extern "C" {
 
 #define ATE_REASON_LEN_MAX  64
 #define ATE_MAC_MAX_LEN  24
+#define ATE_SERVER_ADDR_MAX_LEN  32
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -286,6 +286,7 @@ typedef status_t (*getWanSpeedCb)(char *valueBuf, int32_t maxLen);
 typedef status_t (*getLanSpeedCb)(char *valueBuf, int32_t maxLen);*/
 typedef status_t (*getScreenResolutionCb)(int32_t *width, int32_t *height);
 typedef status_t (*getNetConnectedTypeCb)(char *value, int32_t maxLen);
+typedef status_t (*getUpdateResultCb)();
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
@@ -299,6 +300,7 @@ typedef status_t (*configIdSetCb)(const char *value);
 
 /********** update ******************/
 typedef status_t (*updateCb)(const char *type, const char *url, const char *user, const char *pwd, const char *file);
+typedef bool_t (*updateNeedDisconnectCb)(const char *type);
 
 /******** door phone lock test *****************/
 typedef status_t (*lockToggleCb)();
@@ -366,6 +368,7 @@ status_t ateGetSysVersionCbRegister(getSysVersionCb);
 status_t ateGetPortSpeedCbRegister(getPortSpeedCb);/*获取网速*/
 void ateGetScreenResolutionCbRegister(getScreenResolutionCb);
 void ateGetNetConnectedTypeCbRegister(getNetConnectedTypeCb); 
+void ateGetUpdateResultCbRegister(getUpdateResultCb);
 
 status_t ateGetDevMacCbRegister(getDevMacCb);
 status_t ateSetDevMacCbRegister(setDevMacCb);
@@ -376,6 +379,7 @@ status_t ateConfigIdGetCbRegister(configIdGetCb);
 status_t ateConfigIdSetCbRegister(configIdSetCb);
 
 status_t ateUpdateCbRegister(updateCb);
+status_t ateUpdateNeedDisconnectCbRegister(updateNeedDisconnectCb func);
 
 status_t ateLockToggleCbRegister(lockToggleCb);
 

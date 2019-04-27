@@ -45,6 +45,7 @@ typedef enum
     DSS_APP_AUTOHEADSET,
     DSS_APP_AGENT,
     DSS_APP_ACTIONURL,
+    DSS_APP_MCASTLISTEN,
     
 }dsskeyAppType_e;
 
@@ -193,6 +194,15 @@ typedef enum
 }dsskeyHeadsetStatus_e;
 
 /**
+ * @brief 组播监听点灯定义的状态
+ */
+typedef enum
+{
+    DSS_KEY_MCAST_LISTEN_IDLE = 0,
+    DSS_KEY_MCAST_LISTEN_RTP,    
+}dsskeyMcastListenStatus_e;
+
+/**
  * @brief 自动耳机模式点灯定义的状态
  */
 typedef enum
@@ -251,6 +261,7 @@ typedef enum
     DSS_LED_AGENTSTATE,
     DSS_LED_ACTIONURL,
     DSS_LED_LINE,
+    DSS_LED_MCASTLISTEN,
     
     DSS_LED_MAX,
 }dsskeyLedType_e;
@@ -341,6 +352,7 @@ typedef struct
         dsskeyAutoHeadsetStatus_e autoHead; /*自动耳机模式*/
         dsskeyAgentStatus_e agentState;     /*agent状态*/
         dsskeyActionUrlResult_e actionUrl;   /*执行actionUrl的结果*/
+        dsskeyMcastListenStatus_e mcastListenState;      /*上报MCAST Listerning的状态*/
     }u;
     
 }dssAppChangedEvent_t;

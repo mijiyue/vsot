@@ -120,6 +120,15 @@ char *uStrStripDoubleQoute(char *str);
 char *uStrStripDoubleBrackets(char *str);
 
 /**
+ * @brief 去掉src的首尾标志位，!!!此函数直接修改str内容，确保str是可以写的
+ * @param  src 需要进行处理的字符串
+ * @param  headSign 起始标志
+ * @param  tailSign 结束标志
+ * @return 去掉首尾标志位后返回OK;不是以传入的标志位为起始和结束返回ERROR;
+ */
+status_t uStrStripHeadAndTailSign(char *src, char headSign, char tailSign);
+
+/**
  * @brief 将源字符串拷贝到指定长度的目的buffer中，当源字符串的长度大于等于目的
           buffer的长度时，拷贝源字符串的前destLen-1个字符，否则全部拷贝
  *

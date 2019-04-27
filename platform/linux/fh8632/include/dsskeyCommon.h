@@ -58,7 +58,7 @@ typedef enum
     //DSS_KEY_BWPB            = 18, /*broadsoft 电话本*/
     DSS_KEY_ACTIONURL       = 20,
     DSS_KEY_XML_BROWSER     = 21,
-    DSS_KEY_PTT             = 22,
+    DSS_KEY_MCAST_LISTENING = 22,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -81,18 +81,6 @@ typedef enum
 
 }dsskeyMemoryType_e;
 
-/**
- * @brief PTT的子类型
- */
-typedef enum
-{
-    PTT_FUNC_INVALID      = -1,
-    PTT_FUNC_NONE         = 0,
-    PTT_FUNC_INTERCOM     = 1, /*"i"*/
-    PTT_FUNC_SPEEDDIAL    = 2, /*"f"*/
-    PTT_FUNC_MULTICAST    = 3, /*"u"*/  /*ptt组播*/
-    
-}dsskeyPttType_e;
 
 /*
 * @brief 呼叫媒体类型
@@ -211,33 +199,6 @@ typedef struct
 
 }dsskeyMemory_t;
 
-/**
- * @brief 存储PttKey的信息
- */
-typedef struct
-{
-    dsskeyPttType_e subType;
-    
-    union
-    {
-        struct
-        {
-            dssLineId line;  
-            char number[DSS_NUMBER_LEN_MAX]; 
-            char secondNumber[DSS_NUMBER_LEN_MAX];
-            dsskeyCallMediaType_e media;
-        }memory;
-
-        struct
-        {
-            char addr[DSS_IP_LEN_MAX];  /* IP address:port */ 
-            char codec[DSS_CODEC_LEN_MAX];
-        }mcast;
-        
-    }param;
-
-}dsskeyPtt_t;
-
 
 /**
  * @brief 存储keyEvent的信息
@@ -334,6 +295,13 @@ typedef struct
     
 }dsskeyShareLine_t;
 
+typedef struct
+{
+    char addr[DSS_IP_LEN_MAX];
+    bool_t status;
+    bool_t isCandidate;     /* 通话绑定mcast listening时优先绑定此参数为true的dsskey */
+}dsskeyMcastListenInfo_t;
+
 typedef union
 {
     dsskeyLine_t       line;
@@ -350,8 +318,7 @@ typedef union
     dsskeyBwPb_t       bwPb;
     dsskeyActionUrl_t  actionUrl;
     dsskeyUrl_t        xmlBrowser;
-    dsskeyPtt_t        ptt;
-    
+    dsskeyMcastListenInfo_t  mcastListen;
 }dsskeyInfo_u;
 
 /**

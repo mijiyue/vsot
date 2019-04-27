@@ -85,6 +85,16 @@ typedef enum
     PM_INFO_CALL_INFO,
 }pmInfoType_e;
 
+typedef struct
+{
+    bool_t enable;      /* true/false */
+}pmCtlParam_t;
+
+typedef enum
+{
+    PM_CTL_CALL = 0,    /* 特定线路上是否允许指定号码的来电 */
+}pmCtlType_e;
+
 
 typedef struct
 {
@@ -139,6 +149,7 @@ typedef status_t (*pmSubscribeSendFunc)(pmSubscribe_t *param);
 typedef status_t (*pmUnsubscribeFunc)(pmUnsubscribe_t *param);
 typedef status_t (*pmCallRequestFunc)(void *, void *);
 typedef status_t (*pmInfoGetFunc)(pmInfoType_e, pmInfoParam_t *);
+typedef status_t (*pmCtlFunc)(int32_t, char *, pmCtlType_e, pmCtlParam_t *);
 
 typedef void *(*pmCreatHandleFunc)(int32_t);
 typedef void (*pmReleaseHandleFunc)(void *);
@@ -160,6 +171,7 @@ typedef struct
     pmPublishSendFunc publish;
     pmInfoGetFunc info;
     pmInviteRequestFunc invite;
+    pmCtlFunc ctl;
     
 //    pmBindCmChanFunc bindCmChan;
     pmCreatHandleFunc createHandle;
