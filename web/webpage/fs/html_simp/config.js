@@ -87,8 +87,7 @@ var config = {
     "dndSettings":"none",
     "vqSettings":"none",
     "sipHotspotSelector":[0],
-    "isShowFdmsInfo":1,
-    "isShowDtmfTone":"none"
+    "isShowFdmsInfo":1
 };
 
 function getConfig() {

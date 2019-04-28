@@ -30,13 +30,13 @@ textarea{
         </ul>
   </div>
   <div class="navbar">
-    <form method="post">
+    <form name="sipLineForm" method="post">
       <div class="label_f"> <span id="XSTR_LBL_LINE">SIP Line</span> <span style="visibility:hidden">
         <input type="hidden" name="SIP_PhoneLineTabIndex_R" value="$%SIP_PhoneLineTabIndex_R#$" />
         <input type="submit" name="DefaultLoad"  />
         <input type="hidden" name="ReturnPage" value="/lines.htm" />
         </span> <span>
-        <select name="SIP_PhoneLineEntry" onchange="sip_change()" class="shortinput">
+        <select tabindex="1"  id="SIP_PhoneLine" name="SIP_PhoneLineEntry" onchange="sip_change()" class="shortinput">
           <!$%SIP_PhoneLineEntryInit#$> 
           <!$%REPEAT(BEGIN, 1, SIP_PhoneLineEntryLen_R)#$ >
           <option value="$%SIP_PhoneLineIndex_R#$" $%SIP_Select_R#$>$%SIP_PhoneLineProtocol_R#$</option>
@@ -58,42 +58,42 @@ textarea{
 
               <td><span id="XSTR_LBL_ACTIVATE">Activate</span>:</td>
               <td>
-                <input tabindex="11" id="reg_ui" type="checkbox" value="ON" onclick="setRegChange()">
+                <input tabindex="2" id="reg_ui" type="checkbox" value="ON" onclick="setRegChange()">
                 <img src="help.png" id="fv.sysConf.sip.line.n.Activate" class="help-img" alt="help" />
               </td>
             </tr>            
             <tr>
               <td><span id="XSTR_LBL_GEN_USR_NAME2">SIP User</span>:</td>
               <td>
-                <input tabindex="1" type="text" class="text" value="$%SIP_PhoneNum_R#$" id="SIP_PhoneNum_R" name="SIP_PhoneNum_R" maxlength="39">
+                <input tabindex="3" type="text" class="text" value="$%SIP_PhoneNum_R#$" id="SIP_PhoneNum_R" name="SIP_PhoneNum_R" maxlength="39">
                 <img src="help.png" id="fv.sysConf.sip.line.n.SipName" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_SVR_AUTHENTICATION_USER">Authentication User</span>:</td>
               <td>
-			    <input tabindex="12" type="text" class="text" name="SIP_RegUser_R" value="$%SIP_RegUser_R#$" maxlength="80" width="170px">
+			    <input tabindex="6" type="text" class="text" name="SIP_RegUser_R" value="$%SIP_RegUser_R#$" maxlength="80" width="170px">
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegisterUser" class="help-img" alt="help" />
 			  </td>
             </tr>
             <tr>
               <td><span id="XSTR_LBL_LINE_DISP_NAME">Display Name</span>:</td>
               <td width="30%">
-                <input tabindex="2" type="text" class="text" name="SIP_DisPlayName_R" value="$%SIP_DisPlayName_R#$" maxlength="20" width="170px">
+                <input tabindex="4" type="text" class="text" name="SIP_DisPlayName_R" value="$%SIP_DisPlayName_R#$" maxlength="20" width="170px">
                 <img src="help.png" id="fv.sysConf.sip.line.n.DisplayName" class="help-img" alt="help" />
               </td>              
               <td><span id="XSTR_LBL_AUTH_PWD">Authentication Password</span>:</td>
               <td>
-                <input tabindex="13" type="password" class="text" name="SIP_RegPasswd_R" value="$%SIP_RegPasswd_R#$" onclick="if(value==defaultValue){value='';}" maxlength="39" width="170px">
+                <input tabindex="7" type="password" class="text" name="SIP_RegPasswd_R" value="$%SIP_RegPasswd_R#$" onclick="if(value==defaultValue){value='';}" maxlength="39" width="170px">
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegisterPswd" class="help-img" alt="help" />
               </td>
             </tr>  
             <tr>              
               <td width="20%"><span id="XSTR_LBL_LINE_REALM">Realm</span>:</td>
-              <td width="30%"><input tabindex="3" type="text" class="text" name="SIP_LocalDomain_R" id="SIP_LocalDomain_R" value="$%SIP_LocalDomain_R#$" maxlength="63">
+              <td width="30%"><input tabindex="5" type="text" class="text" name="SIP_LocalDomain_R" id="SIP_LocalDomain_R" value="$%SIP_LocalDomain_R#$" maxlength="63">
                 <input type="text" disabled="disabled" class="text" id="SIP_LocalDomain_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.realm" class="help-img" alt="help" /></td>
             
               <td><span id="XSTR_LBL_SERVER_NAME">Server Name</span>:</td>
               <td>
-                <input tabindex="14" type="text" class="text" name="SIP_Name_RW" value="$%SIP_Name_RW#$" maxlength="39" width="170px" />
+                <input tabindex="8" type="text" class="text" name="SIP_Name_RW" value="$%SIP_Name_RW#$" maxlength="39" width="170px" />
                 <img src="help.png" id="fv.sysConf.sip.line.n.ServerName" class="help-img" alt="help" />
               </td>
             </tr> 
@@ -108,23 +108,23 @@ textarea{
             </tr>            
             <tr>
               <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
-              <td><input tabindex="4" type="text" class="text" name="SIP_RegAddr_R" id="SIP_RegAddr_R" value="$%SIP_RegAddr_R#$" maxlength="39" width="170px">
+              <td><input tabindex="9" type="text" class="text" name="SIP_RegAddr_R" id="SIP_RegAddr_R" value="$%SIP_RegAddr_R#$" maxlength="39" width="170px">
                 <input type="text" disabled="disabled" class="text" id="SIP_RegAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterAddr" class="help-img" alt="help" /></td>  
               <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
-              <td><input tabindex="15" type="text" class="text" name="SIP_BackupAddr_R" id="SIP_BackupAddr_R" value="$%SIP_BackupAddr_R#$" maxlength="39" width="170px">
+              <td><input tabindex="13" type="text" class="text" name="SIP_BackupAddr_R" id="SIP_BackupAddr_R" value="$%SIP_BackupAddr_R#$" maxlength="39" width="170px">
                 <input type="text" disabled="disabled" class="text" id="SIP_BackupAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterAddr" class="help-img" alt="help" /></td>  
             </tr>
             <tr>
               <td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
-              <td><input tabindex="5" type="text" class="text" id="SIP_RegPort_R" name="SIP_RegPort_R" value="$%SIP_RegPort_R#$" maxlength="5" />
+              <td><input tabindex="10" type="text" class="text" id="SIP_RegPort_R" name="SIP_RegPort_R" value="$%SIP_RegPort_R#$" maxlength="5" />
                 <input type="text" disabled="disabled" class="text" id="SIP_RegPort_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterPort" class="help-img" alt="help" /></td>
               <td><span id="XSTR_LBL_SVR_PORT">Server Port</span>:</td>
-              <td><input tabindex="16" type="text" class="text" id="SIP_BackupPort_R" name="SIP_BackupPort_R" value="$%SIP_BackupPort_R#$" maxlength="5" />
+              <td><input tabindex="14" type="text" class="text" id="SIP_BackupPort_R" name="SIP_BackupPort_R" value="$%SIP_BackupPort_R#$" maxlength="5" />
                 <input type="text" disabled="disabled" class="text" id="SIP_BackupPort_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterPort" class="help-img" alt="help" /></td>
             </tr>
             <tr>            
               <td><span id="XSTR_LBL_PROTOCOL_TRANS">Transport Protocol</span>:</td>
-              <td><select name="SIP_Transport_RW" class="shortinput">
+              <td><select tabindex="11" name="SIP_Transport_RW" class="shortinput">
                 <option value="0" $%SIP_Transport_RW(0)#$>UDP</option>
                 <option value="1" $%SIP_Transport_RW(1)#$>TCP</option>
                 <option value="3" $%SIP_Transport_RW(3)#$>TLS</option>
@@ -132,7 +132,7 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.TransportProtocol" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_PROTOCOL_TRANS">Transport Protocol</span>:</td>
-              <td><select name="SIP_BackupTransport_RW" class="shortinput">
+              <td><select tabindex="15" name="SIP_BackupTransport_RW" class="shortinput">
                 <option value="0" $%SIP_BackupTransport_RW(0)#$>UDP</option>
                 <option value="1" $%SIP_BackupTransport_RW(1)#$>TCP</option>
                 <option value="3" $%SIP_BackupTransport_RW(3)#$>TLS</option>
@@ -143,13 +143,13 @@ textarea{
             <tr>
               <td><span id="XSTR_LBL_REG_EXP">Registration Expiration</span>:</td>
               <td>
-                <input tabindex="6" type="text" name="SIP_ExpireTime_RW" class="shortinput" value="$%SIP_ExpireTime_RW#$" maxlength="6" />
+                <input tabindex="12" type="text" name="SIP_ExpireTime_RW" class="shortinput" value="$%SIP_ExpireTime_RW#$" maxlength="6" />
                 <span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegistrationExpiration" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_REG_EXP">Registration Expiration</span>:</td>
               <td>
-                <input tabindex="17" type="text" name="SIP_BackupExpireTime_RW" class="shortinput" value="$%SIP_BackupExpireTime_RW#$" maxlength="6" />
+                <input tabindex="16" type="text" name="SIP_BackupExpireTime_RW" class="shortinput" value="$%SIP_BackupExpireTime_RW#$" maxlength="6" />
                 <span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegistrationExpiration" class="help-img" alt="help" />
               </td>
@@ -159,28 +159,28 @@ textarea{
             </tr>
             <tr>                      
               <td><span id="XSTR_LBL_SIP_SVR_ADDR">Proxy Server Address</span>:</td>
-              <td><input tabindex="7" type="text" class="text" name="SIP_ProxyAddr_R" id="SIP_ProxyAddr_R" value="$%SIP_ProxyAddr_R#$" width="170" maxlength="39">
+              <td><input tabindex="17" type="text" class="text" name="SIP_ProxyAddr_R" id="SIP_ProxyAddr_R" value="$%SIP_ProxyAddr_R#$" width="170" maxlength="39">
                 <input type="text" disabled="disabled" class="text" id="SIP_ProxyAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.ProxyAddr" class="help-img" alt="help" /></td>
               <td><span id="XSTR_LBL_BACKUP_PROXY_SERVERADDRESS">Backup Proxy Server Address</span>:</td>
               <td>
-                <input tabindex="18" type="text" class="text" value="$%SIP_BackupProxyAddr_R#$" name="SIP_BackupProxyAddr_R" width="170" maxlength="39">
+                <input tabindex="21" type="text" class="text" value="$%SIP_BackupProxyAddr_R#$" name="SIP_BackupProxyAddr_R" width="170" maxlength="39">
                 <img src="help.png" id="fv.sysConf.sip.line.n.BakProxyAddr" class="help-img" alt="help" />
               </td>
             </tr>
             <tr>
               <td><span id="XSTR_LBL_SIP_SVR_PORT">Proxy Server Port</span>:</td>
-              <td><input tabindex="8" type="text" class="text" name="SIP_ProxyPort_R" id="SIP_ProxyPort_R" value="$%SIP_ProxyPort_R#$" width="170" maxlength="5">
+              <td><input tabindex="18" type="text" class="text" name="SIP_ProxyPort_R" id="SIP_ProxyPort_R" value="$%SIP_ProxyPort_R#$" width="170" maxlength="5">
                 <input type="text" disabled="disabled" class="text" id="SIP_ProxyPort_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.ProxyPort" class="help-img" alt="help" /></td>
               <td><span id="XSTR_LBL_BACKUP_PROXY_SERVERPORT">Backup Proxy Server Port</span>:</td>
               <td>
-                <input tabindex="19" type="text" class="text" name="SIP_BackupProxyPort_R" value="$%SIP_BackupProxyPort_R#$" width="170" maxlength="5">
+                <input tabindex="22" type="text" class="text" name="SIP_BackupProxyPort_R" value="$%SIP_BackupProxyPort_R#$" width="170" maxlength="5">
                 <img src="help.png" id="fv.sysConf.sip.line.n.BakProxyPort" class="help-img" alt="help" />
               </td>
             </tr>           
             <tr>
               <td><span id="XSTR_LBL_SVR_PROXY_USER">Proxy User</span>:</td>
                 <td>
-				<input tabindex="9" type="text" class="text" name="SIP_ProxyUser_R" value="$%SIP_ProxyUser_R#$" maxlength="80" width="170">
+				<input tabindex="19" type="text" class="text" name="SIP_ProxyUser_R" value="$%SIP_ProxyUser_R#$" maxlength="80" width="170">
                 <img src="help.png" id="fv.sysConf.sip.line.n.ProxyUser" class="help-img" alt="help" />
 				</td>
               <td></td>
@@ -189,7 +189,7 @@ textarea{
             <tr>
               <td><span id="XSTR_LBL_PROXY_PSW">Proxy Password</span>:</td>
               <td>
-                <input tabindex="10" type="password" class="text" name="SIP_ProxyPasswd_R" width="170" value="$%SIP_ProxyPasswd_R#$" onclick="if(value==defaultValue){value='';}" maxlength="39">
+                <input tabindex="20" type="password" class="text" name="SIP_ProxyPasswd_R" width="170" value="$%SIP_ProxyPasswd_R#$" onclick="if(value==defaultValue){value='';}" maxlength="39">
                 <img src="help.png" id="fv.sysConf.sip.line.n.ProxyPswd" class="help-img" alt="help" />
               </td>
               <td></td>
@@ -299,7 +299,7 @@ textarea{
               <td id="isSupportLcd" style="display:none;" displaytoken="product"><span id="XSTR_LBL_VMSG_INTERVAL">Voice Message Subscribe Period</span>:</td>
               <td id="isSupportLcd" style="display:none;" displaytoken="product">
                 <input type="text" class="shortinput" name="SIP_SubscribeExpire_RW" value="$%SIP_SubscribeExpire_RW#$" maxlength="6" />
-                (60~65535)<span id="XSTR_LBL_GEN_TSECOND">second</span>
+                (60~999999)<span id="XSTR_LBL_GEN_TSECOND">second</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.SubExpire" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_HOTLINE_ON">Enable Hotline</span>:</td>
@@ -1176,8 +1176,8 @@ function help(event){
 }
 	
 function setDefaultFocus() {
-	document.sipForm.SIP_RegAddr_R.focus();
-	document.sipForm.SIP_RegAddr_R.select();
+	document.sipLineForm.SIP_PhoneLine.focus();
+	//document.sipLineForm.SIP_PhoneLine.select();
 }	
 
 function setDisplay() {
