@@ -27,9 +27,9 @@ typedef struct
     int32_t supportDoorNums;        /**< 支持的门锁的个数*/
     int32_t supportLedNums;         /**< 支持的LED 灯的个数*/
     char description[SYSINFO_DESCRIPTION_LEN];
-    char communityName[SYSINFO_FDMS_INFO_LEN_MAX];
-    char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];
-    char roomNumber[SYSINFO_FDMS_INFO_LEN_MAX];
+    char communityName[SYSINFO_FDMS_INFO_LEN_MAX];/**< 设备所在的社区名称*/
+    char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];  /**< 设备所在的楼栋号*/
+    char roomNumber[SYSINFO_FDMS_INFO_LEN_MAX];   /**< 设备所在的房间号*/
     
 }productConfig_t;
 
@@ -170,6 +170,57 @@ int32_t sysInfoGetCardReaderNums()
 int32_t sysInfoGetDoorNums()
 {
     return gSysInfoConfig.supportDoorNums;
+}
+
+/**
+ * @brief 获取设备所在的社区名称
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetCommunityName(char *buf, int32_t size)
+{
+    if (NULL==buf || size<=0)
+    {
+        return ERROR;
+    }
+    
+    snprintf(buf, size, "%s", gSysInfoConfig.communityName);
+    return OK;
+}
+
+/**
+ * @brief 获取设备所在的楼栋号
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetFloorNumber(char *buf, int32_t size)
+{
+    if (NULL==buf || size<=0)
+    {
+        return ERROR;
+    }
+    
+    snprintf(buf, size, "%s", gSysInfoConfig.floorNumber);
+    return OK;
+}
+
+/**
+ * @brief 获取设备所在的房间号
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetRoomNumber(char *buf, int32_t size)
+{
+    if (NULL==buf || size<=0)
+    {
+        return ERROR;
+    }
+    
+    snprintf(buf, size, "%s", gSysInfoConfig.roomNumber);
+    return OK;
 }
 
 /**

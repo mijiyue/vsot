@@ -49,6 +49,30 @@ int32_t sysInfoGetCardReaderNums();
 int32_t sysInfoGetDoorNums();
 
 /**
+ * @brief 获取设备所在的社区名称
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetCommunityName(char *buf, int32_t size);
+
+/**
+ * @brief 获取设备所在的楼栋号
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetFloorNumber(char *buf, int32_t size);
+
+/**
+ * @brief 获取设备所在的房间号
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetRoomNumber(char *buf, int32_t size);
+
+/**
  * @brief sysInfo模块初始化
  * @param void
  * @return OK/ERROR
