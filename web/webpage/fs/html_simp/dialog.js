@@ -271,7 +271,7 @@ function createButton() {
 }
 
 function createContent(filename) {
-	var content    = document.createElement("div");
+	var content = document.createElement("div");
 	var contentTxt = "";
 	
 	switch(gFlag) {

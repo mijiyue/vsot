@@ -28,7 +28,7 @@ var config = {
     "clearTable":"",
     "clearEtc":"none",
     "ringUpgrade":"",
-    "backPictureUpgrade":"",
+    "backPictureUpgrade":"none",
     "dsskeyIconsSetting":"none",
     "DnsDomain":"",
     "handsetVolume":"none",
@@ -87,7 +87,8 @@ var config = {
     "dndSettings":"none",
     "vqSettings":"none",
     "sipHotspotSelector":[0],
-    "isShowFdmsInfo":1
+    "isShowFdmsInfo":1,
+    "isShowDtmfTone":"none"
 };
 
 function getConfig() {
