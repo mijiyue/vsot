@@ -352,6 +352,13 @@ status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type)
     switch (type)
     {
         case CALL_BAN_OUTGOING:
+        case INFORM_UP_TO_MAX_CALL:
+        case LINE_UNAVAILABLE:
+        case INFORM_INVALID_CHAN:
+        case INFORM_OP_CANNOT_PROCESS:
+        case INFORM_NO_ENOUGHT_MEMORY:
+        case CALL_BAN_P2P:
+        case INFORM_INVALID_NUMINFO:
         {
             if (CALL_STATE_IDLE==state || CALL_STATE_DIALING==state)
             {
