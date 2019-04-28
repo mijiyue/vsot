@@ -92,7 +92,7 @@ XSTR_HLP_SETTING_LINE	Line configurations	线路设置	線路設定	Настро
 XSTR_HLP_SETTING_LINE1	Line1 configurations	线路1配置	線路1設定	Настройки л. 1	Linea1 configurazione	Line1 (hat) konfigürasyonları	Line1設定	Einstellungen Leitung 1	Lijn1 configuratie	הגדרות קו 1	Konfiguracja Linii 1	Configuration ligne 1	Configuración L1	Configuraciones de Línea 1	Настройка линия 1	Configuració L1	L1 Konfigurazioa	Configuración L1	Nastaviteve Linije 1	라인1 설정	Nastavení linky 1	Налаштування л. 1
 XSTR_HLP_SETTING_LINE2	Line2 configurations	线路2配置	線路2設定	Настройки л. 2	Linea2 configurazione	Line2 (hat) konfigürasyonları	Line2設定	Einstellungen Leitung 2	Lijn2 configuratie	הגדרות קו 2	Konfiguracja Linii 2	Configuration ligne 2	Configuración L2	Configuraciones de Línea 2	Настройка линия 2	Configuració L2	L2 Konfigurazioa	Configuración L2	Nastavitve Linije 2	라인2 설정	Nastavení linky 2	Налаштування л. 2
 XSTR_HLP_SETTING_NET	Network configuration	网络设置	網絡設定	Настройки сети	Configurazione rete	Network konfigürasyonları	ネットワーク設定	Netzwerkeinstellungen	Netwerk configuratie	הגדרות רשת	Konfiguracja sieci	Configuration réseau	Configuración de red	Configuración de red	Настройки на мрежата	Configuració de xarxa	Sare konfigurazioa	Configuración de rede	Nastavitve omrežja	네트워크 설정	Nastavení sítě	Налаштування мережі
-XSTR_HLP_SETTING_PHONE	Phone settings	电话设置	電話設定	Настройки телефона	Configurazione telefono	Telefon ayarları	電話機の設定	Telefon Einstellungen	Telefoon instellingen	הגדרות טלפון	Opcje telefonu	Paramètres téléphone	Configuración del teléfono	Configuraciones del teléfono	Настройки на телефона	Configuració del telèfon	Telefono konfigurazioa	Configuración do teléfono	Nastavitve Telefona	폰 설정	Nastavení telefonu	Налаштування телефону
+XSTR_HLP_SETTING_PHONE	Intercom settings	对讲设置	對講設置	домофон  настройки 																		
 XSTR_HLP_SETTING_REBOOT	Reboot	重新启动	重新啟動	Перезагрузить	Riavvio	Yeniden başlat	電話機の再起動	Neustarten	Reboot	טעינה	Restart	Redémarrer	Reiniciar	Reiniciar	Рестартирай	Reiniciar	Berrabiarazi	Reiniciar	Ponovni zagon	재시작	Restart	Перезавантажити
 XSTR_HLP_SETTING_RESET	Reset to factory default	恢复出厂设置	恢復出廠設置	Сбросить к заводским усановкам	Impostazioni di fabbrica	Fabrika ayarlarına dön	出荷時の設定に戻す	Auf Werkseinstellungen zurücksetzen	Reset naar fabrieksinstellingen	חזרה להגדרות יצרן	Domyślna konfiguracja	Restaurer paramètres d'usine	Volver a fábrica por defecto	Restaurar a valores de fábrica	Фабрични настройки	Tornar als valors per defecte	Fabrikako konfigurazioa berreskuratu	Restaurar valores de fábrica	Povrni na tovarniške nastavitve	공장 초기화	Tovární reset	Скинути до заводських налаштувань
 XSTR_HLP_SETTING_RING	Ring settings	铃声设置	鈴聲設定	Настройки звонка	Configurazione suonerie	Zil sesi ayarları	着信音設定	Klingelton einstellen	Bel instellingen	הגדרת צלצול	Opcje dzwonka	Paramètres sonnerie	Configuración de ring	Configuraciones de timbre	Настройки на звънене	Configurar el timbre	Soinu konfigurazioa	Configuración do timbre	Nastavitve Zvonenja	벨소리 설정	Nastavení zvonění	Налаштування дзвінка
@@ -412,7 +412,6 @@ XSTR_LBL_INFO_UP_TIME	Uptime	运行时间	執行時間	Время работы	U
 XSTR_LBL_INFO_ROM	ROM							ROM	ROM				ROM	ROM	ROM	ROM	ROM	ROM	ROM	ROM	ROM	ROM
 XSTR_LBL_INFO_RAM	RAM							RAM	RAM				RAM	RAM	RAM	RAM	RAM	RAM	RAM	RAM	RAM	RAM
 XSTR_LBL_INFORM_INTERVAL	INFORM Sending Period	通知发送周期	通知發送週期	Период отправки INFORM	Periodo invio INFORM	Bilgi Gönderme Periyodu	通知の配信間隔	Informationszeit	INFORM verzend periode		INFORM Sending Period	Délai de notification	Intervalo de Informes	Intervalo envío de Informes	Период на изпращане на INFORM	Interval d'Informes	Txosten tartea	Intervalo de informes	Obdobje pošiljanja INFORM	리포트 주기	Perioda posílání INFORM	Період відправки INFORM 
-XSTR_LBL_INTERCOM_SETTINGS	Intercom Settings	对讲设置	對講設定					Sprechstellen Einstellung	Intercom-instellingen				Ajustes de Intercom			Ajustes de Intercom	Interkom doikuntza	Axustes de Intercom	Interkom Nastavitve	인터컴 설정	Nastavení intecomu	Налаштування інтерком
 XSTR_LBL_INTERCOM_ON	Enable Intercom	对讲模式	接受對講請求	Включить Интерком	Abilita interfono	Dahili Telefon Sistemi Etkinleştir	インターコムを有効にする	Sprechstelle einschalten	Intercom : aan		Włącz Intercom	Activer l'Intercom	Habilitar intercom	Configuraciones de intercomunicador	Вкл. Intercom	Habilitar Intercom	Interkom aktibatu	Habilitar intercom	Omogoči Interkom	인터컴 사용	Povolit intercom	Увімкнути інтерком
 XSTR_LBL_INTERCOM_TONE_ON	Enable Intercom Tone	对讲模式提示音	接受對講請求提示音	Включить вызов интерком	Abilita tono interfono	Dahili Telefon Sistemi Tonunu Etkinleştir	インターコムのトーンを有効にする	Sprechstelle Rufton einschalten	Intercom toon : aan		Włącz ton interkomu	Activer tonalité Intercom	Habilitar tono de intercom	Habilitar tono de intercomunicador	Вкл. Intercom звук	Habilitar To d'Intercom	Interkom doinua aktibatu	Habilitar tono de intercom	Omogoči Ton Interkoma	인터컴 음 사용	Povolit hovor interkomem	Увімкнути виклик інтерком
 XSTR_LBL_IP_CHGD	IP Changed	IP地址改变	IP地址改變	IP изменён	IP cambiato	IP Değiştirildi	IP変更	IP verändert	IP gewijzigd		IP Zmienione	Adresse IP modifiée	Dirección IP ha cambiado	Dirección IP cambiado	Сменен IP	Direcció IP canviada	IP helbidea aldatu da	Dirección IP cambiou	IP spremenjen	IP 변경됨	IP byla změněna	IP змінено
@@ -769,7 +768,7 @@ XSTR_LBL_G729_LENGTH	G.729AB Payload Length	G.729AB载荷长度	G.729AB載荷長
 XSTR_LBL_G723_RATE	G.723.1 Bit Rate	G.723.1比特率	G.723.1位元速率	G.723.1 Bit Rate	G.723.1 Bit Rate		G.723.1ビット レート	G.723.1 Bitrate	G.723.1 Bit Rate			Bit rate G.723.1	Velocidad de bits G723.1	Velocidad de bits G723.1	G.723.1 Bit Rate	Velocitat de bits G.723.1	G.723.1 bit abiadura	Velocidade de bits G723.1	G.723.1 Bit Rate	G.723.1 Bit Rate	G.723.1 rychlost	G.723.1 Bit Rate
 XSTR_LBL_G722_TTS	G.722 Timestamps	G.722时间戳	G.722時間戳記	G.722 Timestamps	G.722 Timestamps		G.722　タイムスタンプ	G.722 Timestamps	G.722 Timestamps			Horodatage G.722	Marca de tiempo G.722	Marca de tiempo G.722	G.722 Timestamps	Marca de temps G.722	G722 Denbora seinalea	Marca de tempo G.722	G.722 Timestamps	G.722 Timestamps	G.722 čas.značky	G.722 Timestamps
 XSTR_LBL_DTMF_PLTYPE	DTMF Payload Type	DTMF载荷类型	DTMF載荷類型	Тип DTMF payload	DTMF Payload Type		DTMFペイロード タイプ	DTMF Payload Type	DTMF Payload Type			Type charge DTMF	Tipo de DTMF en Payload	Tipo de DTMF en Payload	DTMF Payload Type	Tipus de DTMF Payload	DTMF Payload mota	Tipo de DTMF en Playload	DTMF Payload Type	DTMF Payload 유형	DTMF vytížení	DTMF Payload Type
-XSTR_LBL_MWITONE_ON	Enable MWI Tone	开启语音留言拨号音	開啟語音留言撥號聲	Вкл. звук. оповещение гол. почты	Abilita tono MWI		MWIトーンを有効にする	MWI Ton aktivieren	Activeer MWI Tone			Activer son MWI	Habilitar tono en MWI	Habilitar tono en MWI	Вкл. MWI Tone	Habilitar to MWI	MWI tonua aktibatu	Habilitar tono en MWI	Omogoči MWI ton	MWI 음 사용	Povolit MWI tón	Увімкнути звук оповіщення голосової пошти
+XSTR_LBL_MWITONE_ON	Enable Voice Mail Tone	开启语音留言拨号音	開啟語音留言撥號聲	Вкл. звук. оповещение гол. почты	Abilita tono MWI		MWIトーンを有効にする	MWI Ton aktivieren	Activeer MWI Tone			Activer son MWI	Habilitar tono en MWI	Habilitar tono en MWI	Вкл. MWI Tone	Habilitar to MWI	MWI tonua aktibatu	Habilitar tono en MWI	Omogoči MWI ton	MWI 음 사용	Povolit MWI tón	Увімкнути звук оповіщення голосової пошти
 XSTR_LBL_HIDEDTMF	Hide DTMF	隐藏DTMF	隱藏DTMF	Скрывать DTMF	Nascondi DTMF		DTMFを隠す	DTMF Unterdrückung	Verberg DTMF			Cacher DTMF	Ocultar DTMF	Ocultar DTMF	Скрий DTMF	Ocultar DYMF	DTMF Ezkutatu	Ocultar DTMF	Skrij DTMF	DTMF 숨기기	Ztišit DTMF	Приховати DTMF
 XSTR_LBL_SIP_ACCOUNTS	SIP Accounts	SIP账号	SIP帳號	Аккаунты SIP	Account SIP		SIPアカウント	SIP-Accounts	SIP Accounts			Comptes SIP	Cuentas SIP	Cuentas SIP	SIP идентификация	Comptes SIP	SIP kontuak	Contas SIP	SIP računi	SIP 계정	SIP účty	Облікові записи SIP
 XSTR_LBL_ACCOUNT	Account	用户配置	使用者配置	Аккаунт	Account		アカウント	Account	Account			Compte	Perfil de usuario	Perfil de usuario	Потребителска идентификация	Compte	Kontua	Perfil de usuario	Račun	계정	Účty	Обліковий запис
@@ -1054,7 +1053,7 @@ XSTR_LBL_NOTE	Note	记录	記錄	Примечание	Nota			Notiz	Notitie				No
 XSTR_LBL_PREV_CALL	Prev. Call	上一通话	上一通話	Пред. вызов	Chiamata Prec.			Vorheriger Anruf	Vorige gesprek				Llamada Anterior	Llamada previa		Trucada prèvia	Aurreko deia	Chamada anterior	Prej. Klic	이전 통화	Před. Hovor	Поперед. виклик
 XSTR_LBL_VOLUME_DOWN	Volume Down	音量减	音量减	Увелич. громкость	Volume Giù			Lautstärke Leiser	Volume lager  				Bajar Volumen	Bajar volumen		Baixar volum	Bolumena jaitsi	Baixar volume	Nižaj Glasnost	볼륨 내림	Zeslabit	Збільшити гучність
 XSTR_LBL_VOLUME_UP	Volume Up	音量加	音量加	Уменьш. громкость	Volume Su			Lautstärke Lauter	Volume omhoog				Subir Volumen	Subir volumen		Pujar volum	Bolumena igo	Subir volume	Višaj Glasnost	볼륨 올림	Zesílit	Зменшити гучність
-XSTR_HLP_CLOG_MWI	MWI			Инд. голос. почты	MWI			MWI	MWI				MWI	MWI		MWI	MWI	MWI	MWI	MWI	MWI	Інд. голосової пошти
+XSTR_HLP_CLOG_MWI	Voice Mail			Инд. голос. почты	MWI			MWI	MWI				MWI	MWI		MWI	MWI	MWI	MWI	MWI	MWI	Інд. голосової пошти
 XSTR_LBL_SIP_STUN_TRVL	STUN NAT Traversal	STUN 穿透	STUN穿透	Преодоление NAT с пом. STUN	STUN NAT Traversal			STUN NAT Taversal	STUN NAT Traversal				Travesia NAT STUN	STUN NAT Traversal		STUN	STUN	STUN	STUN NAT Traversal	STUN NAT Traversal	STUN NAT Traversal	STUN NAT Traversal
 XSTR_LBL_APPLICATION	Application	应用	應用	Приложение	Applicazioni		応用	Anwendung	Toepassing				Aplicación	Aplicación		Aplicació	Aplikazio	Solicitude	Aplikacija	애플리케이션	Aplikace	Додаток
 XSTR_LBL_SRV_PORT_SET	Service Port Settings	服务器端口设置	服務器埠設定	Настройки служ. портов	Impostazioni Services Port			Service Port Einstellungen	Servicepoortinstellingen				Ajustes del puerto de Servicio	Configuraciones puerto de servicio		Configuració del port de servei	Zerbitzuaren portuaren ezarpenak	Configuración do porto de servizo	Nastavitve Service port	서비스 포트 설정	Nastavení portu služby	Налаштування служб. портів
@@ -1374,7 +1373,7 @@ SSL_CRF_MODE	Certificate mode	证书模块	證書模塊	Режим сертиф�
 HTTP_CRF_FILE	Certification File	证书文件	證書檔案	Файл сертификата	Certification File			Zertifizierungsdatei	Certificeringsbestand				Archivo de certificación	Archivo certificado		Arxiu de certificació	Ziurtagiriaren fitxategia	Ficheiro de certificación	Datoteka certifikata	인증 파일	Soubor certifikátu	Файл сертифікату
 PH_POWER_LED	Power LED	电源灯	電源燈	Индикатор питания	Power LED			Power LED	Activatie lampje				LED de encendido	LED encendido		LED d'encesa	Energia LED	LED de Potencia	LED indikator	전원 LED	Indikátor napájení	Індикатор живлення
 PH_POWER_LED_COMMON	Common	默认电源灯	默認電源燈	Общий	Common			verbreitet	Gemeenschappelijk				Común	Común		Comú	ohikoa	Común	Skupno	일반	Společné	Загальний
-PH_POWER_LED_SMS_MWI	SMS/MWI	未读信息	未讀資訊	SMS/MWI	SMS/MWI			SMS/MWI	SMS / MWI				SMS/MWI	SMS/MWI		SMS / MWI	SMS / MWI	SMS / MWI	SMS/MWI	SMS/MWI	SMS/MWI	SMS/MWI
+PH_POWER_LED_SMS_MWI	SMS/Voice Mail	未读信息	未讀資訊	SMS/Voice Mail	SMS/Voice Mail			SMS/MWI	SMS / MWI				SMS/MWI	SMS/MWI		SMS / MWI	SMS / MWI	SMS / MWI	SMS/MWI	SMS/MWI	SMS/MWI	SMS/MWI
 PH_POWER_LED_MIS_CALL	Missed call	未接来电	未接來電	Пропущенные выз.	Chiamate Perse			Verpasster Anruf	Gemiste oproep				Llamada perdida	Llamada perdida		Trucada perduda	Dei galdua	Chamada perdida	Zgrešen klic	부재중 통화 기록	Zmeškaný hov.	Пропущений виклик.
 PH_POWER_LED_TALK	Talk/Dial	通话/拨号	通話/撥號	Разговор	Parla/Digita			Sprechen/Wählen	Talk / Dial				Hablar / Marcar	Hablar/Discar		Parlar / Marcar	Hitz egin / Markatu	Falar / Marcar	Govori/Kliči	통화/다이얼	Hovor	Розмова
 PH_POWER_LED_RING	Ringing	振铃	振鈴	Вызов	Squillando			Klingeln	rinkelen				Timbrando	Timbrando		Timbrant	dei-	Timbre	Zvonjenje	벨울림	Vyzvánění	Виклик
@@ -1538,7 +1537,7 @@ XSTR_LBL_GEN_INPUT	Input	输入	輸入																	Input		Вхідний
 XSTR_LBL_GEN_OUTPUT	Output	输出	輸出																	Output		Вихідний
 XSTR_LBL_GEN_DELETE_OPTION	Rule Delete Option	规则删除	規則删除																	Rule Delete Option		Rule Delete Option
 XSTR_LBL_GEN_DELETE_INDEX	Index To Be Deleted	要删除序号	要删除序號																	Index To Be Deleted		Index To Be Deleted
-XSTR_LBL_CHGPORT_ENABLE	Enable Chgport	启用端口更新	啟用埠更新																	Chgport 사용		Enable Chgport
+XSTR_LBL_CHGPORT_ENABLE	Enable ChangePort	启用端口更新	啟用埠更新																	Chgport 사용		Enable Chgport
 XSTR_LBL_UREGISTER_AFTER_BOOT	Unregister On Boot	启动注销	啟動註銷																	부팅시 Unregister		Unregister On Boot
 XSTR_OPT_AUTOHEADSET	Auto Headset	自动耳机接听	自動耳機接聽																	자동 헤드셋		Автопідключення гарнітури
 XSTR_LBL_EXPANSION_ENABLE	Expand Board Enable	开启扩展版	開啟擴展版																	확장 보드		Розширити Board Enable
@@ -1634,7 +1633,7 @@ DEVICE_CERT_STATE_EXIST	existence	存在	存在
 DEVICE_CERT_STATE_NOEXIST	Non-existent	不存在	不存在																			
 XSTR_LBL_CERT_EXPORT	Export	导出	匯出																			
 XSTR_LBL_CERT_EXPORT_ALL	Export All	导出全部	匯出全部																			
-XSTR_LBL_CERT_FORWARD_CALLS	Forwarded Calls	前转来电	前轉來電																			
+XSTR_LBL_CERT_FORWARD_CALLS	Forwarded Calls	转移来电	轉移來電																			
 XSTR_LBL_RTP_ENCRYPTION	RTP Encryption(SRTP)	RTP加密模式	RTP加密模式																			
 XSTR_LBL_GEN_OPTIONAL	Optional	可选加密	可選加密																			
 XSTR_LBL_CALLNUM_FILTER	Call Number Filter	呼叫号码过滤	呼叫號碼過濾																			
@@ -1668,7 +1667,7 @@ XSTR_LBL_HIGH_LEVEL_TRG	High Level Trigger(Disconnect Trigger)	高电平触发�
 XSTR_LBL_INPUT_ACTION	Triggered Action	触发行为	觸發行為																			
 XSTR_LBL_INPUT_SENDSMS	Send SMS	发送短消息	發送短消息																			
 XSTR_LBL_INPUT_DSSKEY	Dss Key	快捷键	快捷鍵																			
-XSTR_LBL_INPUT_RING	Triggered Ringtone	触发零声	觸發鈴聲																			
+XSTR_LBL_INPUT_RING	Triggered Ringtone	触发铃声	觸發鈴聲																			
 XSTR_LBL_OUTPUT_SET	Output Settings	输出口设置	輸出口設置																			
 XSTR_LBL_DTMF_RING	Triggered By DTMF RingTone	DTMF触发铃声	DTMF觸發鈴聲																			
 XSTR_LBL_URI_RING	Triggered By URI Ringtone	URI触发铃声	URI觸發鈴聲																			
@@ -1676,8 +1675,8 @@ XSTR_LBL_SMS_RING	Triggered By SMS Ringtone	SMS触发铃声	SMS觸發鈴聲
 XSTR_LBL_OUTPUT	Output	输出口	輸出口																			
 XSTR_LBL_OUTPUT_DETECT	Enable Output	启用输出口	啟用輸出口																			
 XSTR_LBL_OUTPUT_STATE	Standard Status	标准状态	標準狀態																			
-XSTR_LBL_LOW_LEVEL	Low Level(NO:open)	低电平（NO:常开）	低電平（NO:常開）																			
-XSTR_LBL_HIGH_LEVEL	High Level(NC:closed)	高电平（NC:常闭）	高電平（NC:常閉）																			
+XSTR_LBL_LOW_LEVEL	NC:closed	NC:常闭	NC:常閉																			
+XSTR_LBL_HIGH_LEVEL	NO:open	NO:常开	NO:常開																			
 XSTR_LBL_OUTPUT_DUR	Output Duration	输出持续时间	輸出持續時間																			
 XSTR_LBL_REMOTE_DTMF_TRG	Trigger By DTMF	DTMF触发	DTMF觸發																			
 XSTR_LBL_TRG_CODE	DTMF Trigger Code	触发码	觸發碼																			
@@ -1714,8 +1713,8 @@ XSTR_LBL_TAMPER	Tamper	防拆	防拆
 XSTR_LBL_OUTPUT_TRIGGER_MODE	Output Trigger Mode	输出触发方式	輸出觸發方式																			
 XSTR_LBL_HKEY_DIAL_MODE	Dial Mode Select	拨号模式选择	撥號模式選擇																			
 XSTR_LBL_HKEY_MODE_MS	Main-Secondary	主次模式	主次模式																			
-XSTR_LBL_HKEY_MODE_DN	Day-Night	昼夜模式	晝夜模式																			
-XSTR_LBL_CALL_SWITCH_TIME	Call The First Number Wait Time	呼叫第一个号码的等待时间	呼叫第一個號碼的等待時間																			
+XSTR_LBL_HKEY_MODE_PERIOD	Time Period	时间段模式	時間段模式																			
+XSTR_LBL_CALL_SWITCH_TIME	Call Switched Time	呼叫切换时间	呼叫切換時間																			
 XSTR_LBL_DAY_START_TIME	First Number Start Time	号码1起始时间	號碼1起始時間																			
 XSTR_LBL_DAY_END_TIME	First Number End Time	号码1结束时间	號碼1結束時間																			
 XSTR_LBL_AUTOPRIVISION_NOW	Do you want to auto provision now?	确认要立即升级吗?	確認要立即陞級嗎？																			
@@ -1734,3 +1733,4 @@ XSTR_LBL_FIFTHWEEK	Fifth Week	第5周	第5周
 XSTR_LBL_SIXTHWEEK	Sixth Week	第6周	第6周																			
 XSTR_LBL_LASTWEEK	Last Week	最后1周	最後1周																			
 XSTR_LBL_ARP_LIFE	ARP Cache Life	ARP老化时间	ARP老化時間																			
+XSTR_LBL_HOOKFLASH_ON	Enable Hookflash	启用拍插簧产生flash	啟用拍插簧產生flash																			

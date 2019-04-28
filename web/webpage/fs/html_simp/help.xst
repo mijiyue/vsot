@@ -4,17 +4,17 @@ fv.sysConf.system.information.Network	描述:网络地址信息	Description:It s
 fv.sysConf.system.information.VQstatus	描述：显示话机通话语音质量信息	Description:It shows the information for voice quaility	描述:系統信息	설명: 음성 품질 정보를 보여줍니다.	Beschrijving: toont de informatie voor stemkwailiteit	
 fv.sysConf.system.information.SIP	描述:SIP账号注册信息	Description:It shows the registration status of SIP accounts.	描述:SIP帳號註冊資訊 	설명: SIP 계정의 등록 상태를 보여줍니다.	Beschrijving: toont de registratiestatus van SIP-accounts.	
 fv.sysConf.web.account.n.Name	描述:添加新的用户名
-合法值:字符串类型,只能包含数字,字母符号,最大长度20位	Description:Add new user name.
-Valid Value:Alphanumeric allowed. Up to 20 characters.	描述:添加新的用戶名
-合法值:字串類型，只能包含數字，英文字母，最大長度20bit	설명: 새로운 이름을 추가합니다.
-유효값: 영어, 숫자 최고 20자.	Beschrijving: nieuwe gebruikersnaam toevoegen.
-Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 20 tekens. 	
+合法值:字符串类型,只能包含数字,字母符号,最大长度39位	Description:Add new user name.
+Valid Value:Alphanumeric allowed. Up to 39 characters.	描述:添加新的用戶名
+合法值:字串類型，只能包含數字，英文字母，最大長度39bit	설명: 새로운 이름을 추가합니다.
+유효값: 영어, 숫자 최고 39자.	Beschrijving: nieuwe gebruikersnaam toevoegen.
+Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 39 tekens. 	
 fv.sysConf.web.account.n.Password	描述 : 填写密码
-合法值:字符串类型，只能包含数字，字母，符号，，最大长度30位	Description:New user's password.
-Valid Value:Alphanumeric allowed. Up to 30 characters.	描述:填寫密碼
-合法值:字串類型，只能包含數字，英文字母，最大長度30bit	설명: 새로운 사용자 비밀번호.
-유효값: 영어, 숫자 최고 30자.	Beschrijving: wachtwoord van nieuwe gebruiker.
-Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 30 tekens. 	
+合法值:字符串类型，只能包含数字，字母，符号，，最大长度39位	Description:New user's password.
+Valid Value:Alphanumeric allowed. Up to 39 characters.	描述:填寫密碼
+合法值:字串類型，只能包含數字，英文字母，最大長度39bit	설명: 새로운 사용자 비밀번호.
+유효값: 영어, 숫자 최고 39자.	Beschrijving: wachtwoord van nieuwe gebruiker.
+Geldige waarde: toegestaan ​​met alfanumeriek. Maximaal 39 tekens. 	
 fv.sysConf.web.account.n.Level	描述 :帐号类型
 合法值:有管理员和访客两种选择	Description:Account Type.
 Valid Value:There are 2 options: administrator and guest.	描述:帳號類型
@@ -522,8 +522,8 @@ fv.sysConf.sip.line.n.CallerIdType	描述:设置来电显示头域	Description:S
 fv.sysConf.sip.line.n.Respond182	描述:设置来电等待回应码(182)，开启后，兼容182回铃	Description:Set the call waiting response code (182), enable, and then return to the 182 bell.	描述:設定來電等待回應碼（182），開啟後，兼容182回鈴	설명: 대기 응답 코드 (182) 사용. 182 벨을 돌려줍니다.	Beschrijving: stel de responscode van de wachtende oproep in (182), schakel in en ga vervolgens terug naar de bel 182.	
 fv.sysConf.sip.line.n.SingleCodec	描述:使用单一编码响应呼叫，开启后，话机仅响应一种语音编码	Description:Using a single encoded response call, the machine responds only to one voice encoding.	描述:使用單一編碼響應呼叫，開啟後，話機僅響應一種語音編碼	설명: 싱글 엔코디드 응답 통화, 오직 하나의 음성 인코딩에 응답합니다.	Beschrijving: met één gecodeerde antwoordoproep reageert het apparaat slechts op één spraakcodering.	
 fv.sysConf.sip.line.n.BLFServer	描述:BLF服务器，与BLF list配合使用	Description:The BLF server is used in conjunction with the BLF list.	描述:BLF伺服器，與BLF list配合使用	설명: BLF 서버는 BLF 목록과 합께 사용됩니다.	Beschrijving: de BLF-server wordt gebruikt in combinatie met de BLF-lijst.	
-fv.sysConf.sip.line.n.FeatureSync	描述:开启Feature Sync，这是Broadsoft的功能	Description:Turn on Feature Sync, which is a Feature of Broadsoft.	描述:開啟Feature Sync，這是Broadsoft的功能	설명: 기능 동기화를 켭니다. Broadsoft 기능입니다.	Beschrijving: Schakel Functiesynchronisatie in, een functie van Broadsoft.	
-fv.sysConf.sip.line.n.EnableSCA	描述:开启SCA，这是Broadsoft的功能	Description:Enable SCA, which is a feature of Broadsoft.	描述:開啟SCA，這是Broadsoft的功能	설명: SCA를 사용합니다. Boardsoft 기능입니다.	Beschrijving: SCA inschakelen, wat een functie van Broadsoft is.	
+fv.sysConf.sip.line.n.FeatureSync	描述:开启Feature Sync	Description:Turn on Feature Sync	描述:開啟Feature Sync	설명: 기능 동기화를 켭니다	Beschrijving: Schakel Functiesynchronisatie in	
+fv.sysConf.sip.line.n.EnableSCA	描述:开启SCA	Description:Enable SCA	描述:開啟SCA	설명: SCA를 사용합니다.	Beschrijving: SCA inschakelen	
 fv.sysConf.sip.line.n.CallParkNum	描述:来电驻留号码。将通话在保持到配置的号码，记录下语音播报的号码，然后使用其他终端呼叫记录的号码，即可取回通话	Description:CallPark number. Keep the call to the configured number, record the number of voice broadcasts, and then use the number of other terminal call records to retrieve the call.	描述:來電駐留號碼。將通話在保持到配置的號碼，記錄下語音播報的號碼，然後使用其他終端呼叫記錄的號碼，即可取回通話	설명 : 통화 대기 번호. 구성된 번호로 전화를 누르고 음성 안내 번호를 녹음 한 다음 다른 터미널을 사용하여 녹음 된 번호로 전화를 검색하십시오	Beschrijving: CallPark-nummer. Behoud de oproep naar het geconfigureerde nummer, noteer het aantal spraakuitzendingen en gebruik vervolgens het aantal andere oproeprecords van de terminal om de oproep op te halen.	
 fv.sysConf.sip.line.n.ServerExpire	描述:使用服务器的超时时间	Description:Use the timeout of the server.	描述:使用服務器的超時時間	설명: 서버 타임아웃을 사용합니다.	Beschrijving: gebruik de time-out van de server.	
 fv.sysConf.sip.line.n.TLSVersion	描述:选择TLS版本	Description:Select the TLS version.	描述:選擇TLS版本	설명: TLS 버전을 선택합니다.	Beschrijving: Selecteer de TLS-versie.	
@@ -1007,7 +1007,7 @@ Valid Value:1~9,*,#,within 6 digits.	描述:鍵盤鎖密碼，輸入該密碼可
 合法值:支持數位和“*”“#”，最長6bit	설명: 잠금 해제할 비밀번호를 설정합니다.
 유효값: 6자 이내 숫자, *, #	Beschrijving: het configureert het wachtwoord voor het ontgrendelen van de telefoon.
 Geldige waarde: 1 ~ 9, *, #, binnen 6 cijfers. 	
-fv.sysConf.phone.EnableKeyLock	描述: 开机键盘锁，勾选开启后立即锁住键盘	Description:It enables or disables the phone lock feature.	描述:開機鍵盤鎖，勾選開啟後立即鎖住鍵盤 	설명: 폰 잠금 기능 사용함/사용안함	Beschrijving: hiermee schakelt u de functie voor telefoonblokkering in of uit.	
+fv.sysConf.phone.EnableKeyLock	描述: 是否开启键盘锁	Description:Whether to Open Keyboard Lock.	描述:是否開啟鍵盤鎖 	설명: 폰 잠금 기능 사용함/사용안함	Beschrijving: hiermee schakelt u de functie voor telefoonblokkering in of uit.	
 fv.sysConf.phonebook.cloud.Manage	描述: 远程电话本，可配置访问远程xml格式的联系人文件	Description: It shows the remote phone book that can configure access to contacts in remote XML format.	描述:遠程電話簿，可配置訪問遠程xml格式的連絡人檔案	설명 : 원격 xml 형식 연락처 파일에 접근하도록 합니다.	Beschrijving: het toont het externe telefoonboek dat de toegang tot contactpersonen in het externe XML-formaat kan configureren.	
 fv.sysConf.phone.ldap.1.Title	描述: LDAP显示名字，显示在联系人----LDAP中
 合法值:全键盘字符，可根据系统语言显示对应语言文字，最大长度为英文字符31位	Description:It configures the search criteria for LDAP contact names look up.
@@ -1153,12 +1153,12 @@ fv.note.SIP	描述:话机注册账号基本设置和sip账号功能高级设置	
 fv.note.sipHotspot	描述:热点功能设置。热点客户端作为热点server端的分机注册连接到热点server端后，当server端有来电时，客户端会同时响铃，可以代替server接听。server与客户端至近期可以使用热点短号互相拨打	Description:Hotspot feature settings. Hot client as the extension of a hot server end to connect to the hot server side, When the server side has an incoming call, the client will ring at the same time, and can replace server to answer. The server and the client can use the hot cornet to call each other.	描述:熱點功能設置。熱點用戶端作為熱點server端的分機註冊連接到熱點server端後，當server端有來電時，用戶端會同時響鈴，可以代替server接聽。server與用戶端至近期可以使用熱點短號互相撥打 	설명: Hotspot 기능 설정. 서버측에 수신통화가 있을 때 Hot 서버의 내선인 Hot 클라이언트는 Hot 서버측으로 연결하기 위해 종료하며 클라이언트는 동시에 벨이 울립니다. 그리고 서버를 응답으로 대체할 수 있습니다. 서버와 클라이언트는 각각 호출하기위한 코넷을 사용할 수 있습니다.	Beschrijving: Hotspot-functie-instellingen. Hot client als uitbreiding van een hot server-einde om verbinding te maken met de serverzijde. Wanneer de server een inkomende oproep heeft, rinkelt de client tegelijkertijd en kan de server worden vervangen door een antwoord. De server en de client kunnen de hete cornet gebruiken om elkaar te bellen.	
 fv.note.dialPlan	描述:收号规则，用户可以通过开启/关闭已有规则，或添加自定义的拨号规则，达到自己想要的拨号效果	Description:Rule number, the user can achieve the desired dialing effect by opening / closing the existing rule or by adding a custom dialing rule.	描述:收號規則，用戶可以通過開啟/關閉已有規則，或添加自定義的撥號規則，達到自己想要的撥號效果	설명: 규칙 번호. 사용자는 존재하는 룰을 열거나 닫음으로써 또는 커스텀 다이얼링 룰을 추가함으로써 원하는 다이얼링 효과를 달성할 수 있습니다.	Beschrijving: Regelnummer, de gebruiker kan het gewenste kieseffect bereiken door de bestaande regel te openen / sluiten of door een aangepaste kiesregel toe te voegen.	
 fv.note.basicSetting	描述:话机线路基本设定，包括STUN、证书文件	Description:Phone line basic settings, including STUN, certificate files.	描述:話機線路基本設定，包括STUN、證書檔案 	설명: 폰 라인 기본 설정. STUN, 인증서 파일을 포함하고 있습니다.	Beschrijving: basisinstellingen van de telefoonlijn, inclusief STUN, certificaatbestanden.	
-fv.note.features	描述:功能设定，设置话机功能，包括基本设置、提示音设置、DND设置、对讲设置、重拨设置、相应码设置、密码拨号设置、电源灯设置	Description:Function settings, you can set the phone features, including the basic settings, tone settings, DND settings, intercom settings, redial settings, the corresponding code settings, password dial settings, power light settings.	描述:功能設定，設定話機功能，包括基本設定、提示音設定、DND設定、對講設定、重撥設定、相應碼設定、密碼撥號設定、電源燈設定	설명: 기능 설정. 기본 설정, 음 설정, DND 설정, 인터컴 설정, 재다이얼 설정, 상응하는 코드 설정, 비밀 다이얼 설정, 전원 등 설정 등의 폰 기능을 설정할 수 있습니다.	Beschrijving: Functie-instellingen, u kunt de telefoonfuncties instellen, waaronder de basisinstellingen, tooninstellingen, DND-instellingen, intercominstellingen, instellingen voor opnieuw kiezen, de bijbehorende code-instellingen, wachtwoordkiezerinstellingen, voedingslampjesinstellingen.	
+fv.note.features	描述:功能设定，设置话机功能，包括基本设置、提示音设置、对讲设置、重拨设置、相应码设置、密码拨号设置、电源灯设置	Description:Function settings, you can set the phone features, including the basic settings, tone settings, intercom settings, redial settings, the corresponding code settings, password dial settings, power light settings.	描述:功能設定，設定話機功能，包括基本設定、提示音設定、對講設定、重撥設定、相應碼設定、密碼撥號設定、電源燈設定	설명: 기능 설정. 기본 설정, 음 설정, 인터컴 설정, 재다이얼 설정, 상응하는 코드 설정, 비밀 다이얼 설정, 전원 등 설정 등의 폰 기능을 설정할 수 있습니다.	Beschrijving: Functie-instellingen, u kunt de telefoonfuncties instellen, waaronder de basisinstellingen, tooninstellingen, intercominstellingen, instellingen voor opnieuw kiezen, de bijbehorende code-instellingen, wachtwoordkiezerinstellingen, voedingslampjesinstellingen.	
 fv.note.media	描述:媒体设置，可以设置语音编码、音量、铃声等	Description:Media settings, you can set the voice coding,volume,ringtones and so on.	描述:媒體設定，可以設定語音編碼、音量、鈴聲等	설명: 미디어 설정. 음성 코딩, 볼륨, 벨소리음 등을 설정할 수 있습니다.	Beschrijving: media-instellingen, u kunt de stemcodering, het volume, beltonen enzovoort instellen.	
 fv.note.mcast	描述:设置组播地址，和组播优先级	Description:Set the multicast address, and multicast priority.	描述:設定組播地址，和組播優先順序	설명: 멀티캐스트 주소와 멀티캐스트 우선순위를 설정할 수 있습니다.	Beschrijving: stel het multicast-adres en de multicast-prioriteit in.	
 fv.note.action	描述:Action URL设置，详细使用说明请参考文档，英文:http://www.fanvil.com/images /user/2014050801.pdf，中文:http://www.fanvil.com.cn /Templets/Default /UploadFiles /20170104/2017010457892217.pdf	Description:Action URL settings,for detailed instructions please refer to the document, English: http: //www.fanvil.com/images /user/2014050801.pdf, Chinese: http: //www.fanvil.com.cn /Templets/Default /UploadFiles /20170104 /2017010457892217.pdf.	描述:Action URL設定，詳細使用說明請參攷檔案，英文:http://www.fanvil.com/images /user/2014050801.pdf，中文:http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010457892217.pdf 	설명: Action URL 설정. 자세한 설명은 도큐멘트를 참조하세요. English: http://www.fanvil.com/images/user/2014050801.pdf, Chinese: http://www.fanvil.com.cn/Templets/Default/UploadFiles/20170104/2017010457892217.pdf	Beschrijving: actie-URL-instellingen, voor gedetailleerde instructies raadpleeg het document, Engels: http: //www.fanvil.com/images/user/2014050801.pdf, Chinees: http: //www.fanvil.com.cn/Templets / Default / UploadFiles /20170104/2017010457892217.pdf.	
 fv.note.time	描述:时间和日期设置，可以设置通过网络时间服务器获取时间，或者手动设置时间，选择时区和日期格式	Description:Time and date settings, you can set the time through the network time server, or manually set the time, select the time zone and date format.	描述:時間和日期設定，可以設定通過網路時間伺服器獲取時間，或者手動設置時間，選擇時區和日期格式	설명: 시간 & 날짜 설정. 네트워크 시간 서버 또는 수동으로 시간을 설정할 수 있습니다. 타임존과 날짜 형식을 선택하세요.	Omschrijving: Tijd- en datuminstellingen, u kunt de tijd instellen via de netwerktijdserver of handmatig de tijd instellen, de tijdzone en datumindeling selecteren.	
-fv.note.tone	描述:在此页面设置提示音	Description:Set a tone on this page.	描述:在此頁面設定提示音	설명: 이 페이지에서 음을 설정할 수 있습니다.	Beschrijving: een toon instellen op deze pagina.	
+fv.note.tone	Tone音：频率/持续时间。频率:范围在200~4000HZ。如果设置为0，表示没有频率的音，不播放，频率1+频率2：频率1和频率2叠加，频率1*频率2：频率1和频率2调制。持续时间范围在0~30000ms，如果设置为0，表示一直播放这个频率，直到tone被系统终止，如果是0/0，表示不播放，也不循环。Tone音组成：一个音最多可以由8个不同的音组成，可以用逗号（，）将每个音隔开	Tone:  cadence[,cadence] [,cadence]…Where cadence = Freq1[+Freq2][+Freq3][+Freq4]/Duration.Freq: The frequency of the tone:200~4000HZ，If it is set to 0Hz, it means the tone won’t be played.A tone is comprised of at most four different frequencies.Freq1+Freq2:The juxtaposition of two frequencies Freq1 and Freq2 without modulation.Freq1*Freq2: Freq1 is modulated by Freq2.Duration The time duration of the tone:0~30000ms.If it is set to 0ms, it means the tone will keep on playing until stopped by system,If it is set to 0/0,it means the tone is stopped.The composition of Tone: You can configure at most eight different cadences for one tone, and separate tones by commas.	Tone音：頻率/持續時間。頻率：範圍在200~4000HZ。如果設定為0，表示沒有頻率的音，不播放，頻率1+頻率2：頻率1和頻率2疊加，頻率1*頻率2：頻率1和頻率2調製。持續時間範圍在0~30000ms，如果設定為0，表示一直播放這個頻率，直到tone被系統終止，如果是0/0，表示不播放，也不迴圈。Tone音組成：一個音最多可以由8個不同的音組成，可以用逗號（，）將每個音隔開	토니: 주파수 /지속시간.주파수: 범위가 200 ~4000HZ입니다.0 으로 설정되면 주파수 1 + 주파수 1 + 주파수 2: 주파수 2, 주파수 2, 주파수 2: 주파수 2: 주파수 1, 주파수 2지속 시간 범위는 0 ~3000ms, 0으로 설정된다면 이 빈도가 계속 방영될 때까지 tone 이 시스템이 종료될 때까지 0 /0을 표시하면 재생되지 않는다고 한다.Tone 음성 구성: 한 음은 최대 8개의 다른 음으로 구성되어 있으며, 쉼표 (')를 각각 칸막이할 수 있다	Beschrijving: een toon instellen op deze pagina.	
 fv.note.phoneAdv	描述:设置话机的高级功能，例如背光灯、菜单密码、键盘锁等	Description:Set up the advanced functions of the phone, such as backlight, menu password, keyboard locks, etc.	描述:設定話機的高級功能，例如背光燈、選單密碼、鍵盤鎖等。	설명: 백라이트, 메뉴 비밀번호, 키보드 잠금 등의 폰 고급설정을 구성할 수 있습니다.	Beschrijving: Stel de geavanceerde functies van de telefoon in, zoals achtergrondverlichting, menuwachtwoord, toetsenbordvergrendeling, enz.	
 fv.note.contacts	描述:联系人界面，可以添加、删除联系人	Description:On the contact interface, you can add, delete contacts.	描述:連絡人介面，可以添加、删除連絡人 	설명: 연락처 인터페이스에서 연락처를 추가, 삭제할 수 있습니다.	Beschrijving: op de contactinterface kunt u contacten toevoegen, verwijderen.	
 fv.note.cloudPBook	描述:云电话本设置，英文文档--http://www.fanvil.com /images/user /2014050810.pdf，中文文档--http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	Description:Cloud phone book settings, English documents --http://www.fanvil.com /images/user /2014050810.pdf, Chinese documents, --http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	描述:雲電話本設定，英文檔案--http://www.fanvil.com /images/user /2014050810.pdf，中文檔案--http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf 	설명: 클라우드 폰북 설정. English documents --http://www.fanvil.com /images/user /2014050810.pdf, Chinese documents, --http://www.fanvil.com.cn /Templets/Default /UploadFiles/20170104 /2017010458227105.pdf	Beschrijving: Instellingen voor telefoonboek, Engelse documenten --http: //www.fanvil.com/images/user/2014050810.pdf, Chinese documenten, --http: //www.fanvil.com.cn/Templets/Default/ UploadFiles / 20170104 / 2017010458227105.pdf	
@@ -1223,27 +1223,6 @@ Specifications:side dsskey icon is 25*25 32bit png file; normal dsskey icon is 4
 
 規格:側鍵支持25*25 32bit png格式的檔案；快速鍵支持42*42 32bit png格式的檔案			
 fv.sysConf.system.upgrade.IconsList	描述: 当前自定义图标列表	Description:Currently applied icon list.	描述：當前自定義圖標清單			
-fv.secutityConf.basic.set.n.Serveraddress	描述：服务器地址支持IP:PORT或SIP号码。            警报触发时向服务器发送消息	Description:Server address support IP:PORT or SIP Number.                   Send message to the server when the alarm is triggered	描述：服務器地址支持IP:港口或SIP號碼。                                警報觸發時向服務器發送消息			
-fv.sysConf.cti.vimCti.Input1Url	描述:  输入口触发时上报的URL
-合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when input trigger.
-Valid Value:URL within 128 characters.	描述:輸入口觸發時上報的URL
-
-合法值:字串類型，最長128bit			
-fv.sysConf.cti.vimCti.Output1Url	描述:  输出口触发时上报的URL
-合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output trigger.
-Valid Value:URL within 128 characters.	描述:輸出口觸發時上報的URL
-
-合法值:字串類型，最長128bit			
-fv.sysConf.cti.vimCti.Output1RstUrl	描述:  输出口复位时上报的URL
-合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output reset.
-Valid Value:URL within 128 characters.	描述:輸出口復位時上報的URL
-
-合法值:字串類型，最長128bit			
-fv.sysConf.cti.vimCti.TamperUrl	描述:  防拆触发时上报的URL
-合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when tamper trigger.
-Valid Value:URL within 128 characters.	描述:防拆觸發時上報的URL
-
-合法值:字串類型，最長128bit			
 fv.note.rtcpXr	描述: RTCP XR相关配置	Description:config about RTCP XR	描述：RTCP XR相關配寘			
 fv.note.actionPlan	描述:联动计划，用户可以通过开启/关闭已有规则，或添加自定义的拨号规则，达到自己想要的拨号效果	Description:the user can achieve the desired dialing effect by opening / closing the existing rule or by adding a custom dialing rule.	描述：聯動計畫，用戶可以通過開啟/關閉已有規則，或添加自定義的撥號規則，達到自己想要的撥號效果			
 fv.sysConf.call.basic.actionPlanNum	描述:号码或者号码规则，支持 .(任意长度) *(任意一位) [-](范围)	Description: Number or Number Rules, Support. (Arbitrary Length)* (Arbitrary Bit) [-] (Range)	描述：號碼或者號碼規則，支持.（任意長度）*（任意一比特）[-]（範圍）			
@@ -1267,3 +1246,25 @@ fv.sysConf.net.arpCacheLife	描述: 设置ARP老化时间。如果系统没有�
 Valid Value:1~9999	描述:設定ARP老化時間。如果系統沒有問題，不要修改這個值
 
 合法值:1~9999			
+fv.sysConf.dm.EnableHookflash	描述：启用拍叉簧时产生flash key的功能	Description: Enable the function of generating flash key when tapping hook	描述：啟用拍叉簧產生flash key的功能			
+fv.secutityConf.basic.set.n.Serveraddress	描述：服务器地址支持IP:PORT或SIP号码。            警报触发时向服务器发送消息	Description:Server address support IP:PORT or SIP Number.                   Send message to the server when the alarm is triggered	描述：服務器地址支持IP:港口或SIP號碼。                                警報觸發時向服務器發送消息			
+fv.sysConf.cti.vimCti.Input1Url	描述:  输入口触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when input trigger.
+Valid Value:URL within 128 characters.	描述:輸入口觸發時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.Output1Url	描述:  输出口触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output trigger.
+Valid Value:URL within 128 characters.	描述:輸出口觸發時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.Output1RstUrl	描述:  输出口复位时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when output reset.
+Valid Value:URL within 128 characters.	描述:輸出口復位時上報的URL
+
+合法值:字串類型，最長128bit			
+fv.sysConf.cti.vimCti.TamperUrl	描述:  防拆触发时上报的URL
+合法值:字符串类型，最长128位	Description:It configures the action URL the IP phone sends when tamper trigger.
+Valid Value:URL within 128 characters.	描述:防拆觸發時上報的URL
+
+合法值:字串類型，最長128bit			

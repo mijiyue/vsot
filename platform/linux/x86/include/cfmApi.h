@@ -33,7 +33,6 @@ extern "C" {
 /**********cfm 模块定义的数组长度常量，可以和其它模块统一***************/
 #define PHONE_NUMBER_MAX_LENGTH   E164_LEN_MAX  /*最大的号码长度*/
 #define PHONE_NAME_MAX_LENGTH     64  /*最大的名字长度*/
-#define CFM_ALERT_INFO_LEN      64
 
 #define UI_MODULE_NAME_MAX_LEN  40  /*UI注册到CFM中时设置的名字的最大长度*/
 
@@ -269,6 +268,7 @@ typedef enum
     CALL_FEATURE_TYPE_TALK,
     CALL_FEATURE_TYPE_GROUPPAGING,
     CALL_FEATURE_TYPE_EASY_CONFCALL,
+    CALL_FEATURE_TYPE_MCAST,
 }cfmCallFeatureType_e;
 
 /*
@@ -407,8 +407,10 @@ typedef enum
     CALL_END_WITH_404,          /*呼叫号码不存在*/
     NET_UNAVALIABLE,            /*网络不通*/
 
-    CALL_VIDEO_DECODER_ERROR,  /*视频解码失败*/
-    CALL_VIDEO_ENCODER_ERROR,  /*视频编码失败*/
+    CALL_VIDEO_DECODER_ERROR,   /*视频解码失败*/
+    CALL_VIDEO_ENCODER_ERROR,   /*视频编码失败*/
+    CALL_REMOTE_REJECT_VIDEO,   /* 远端拒绝视频邀请 */
+    CALL_VIDEO_INVITE_FAILED,   /* 视频邀请失败 */
     
     BLOCK_XML_WHEN_CALL,       /*通话中禁止XML推送*/
     DOWNLOAD_FAILED,   /*xmlBrowser下载失败*/
@@ -643,8 +645,8 @@ typedef struct
 */
 typedef struct
 {   
-    char dialedNumber[PHONE_NUMBER_MAX_LENGTH];    /*用户输入的号码,呼出时会根据规则发生变化*/
-    char secondNumber[PHONE_NUMBER_MAX_LENGTH];    /*二次拨号的号码*/
+    char dialedNumber[E164_LEN_MAX];    /*用户输入的号码,呼出时会根据规则发生变化*/
+    char secondNumber[E164_LEN_MAX];    /*二次拨号的号码*/
     int32_t cursor;                                /*光标位置，ui同步用*/
     cfmCallMediaType_e mediaType;                  /*通话媒体类型*/                              
     int32_t line;                               /* 0, 1 ~ N*/
@@ -713,7 +715,7 @@ typedef struct
     呼出时，用户实际输入的号码保存在这里，将dialedNumber经过dial rule等处理后实际送出的号码保存到DialedNumber中。
     呼入时，从协议获得来电号码，会保存在这里。
     当协议中号码更新时，比如: PAI更新，也会更新该号码*/
-    char remoteNumber[PHONE_NUMBER_MAX_LENGTH]; 
+    char remoteNumber[E164_LEN_MAX]; 
     char displayName[PHONE_NAME_MAX_LENGTH];     /*协议上送过来的name，from或者pai中带的*/
     char callLogNumber[PHONE_NAME_MAX_LENGTH];  /*保存calllog时用到的号码, 将首次呼叫的号码存到此处，防止被转移后号码变了*/
     char callLogName[PHONE_NAME_MAX_LENGTH];    /*保存calllog时用到的名字，也就是callLogNumber对应的名字*/

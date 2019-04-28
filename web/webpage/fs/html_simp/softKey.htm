@@ -70,7 +70,7 @@ function getStr() {
 function checkValue() {
 	var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
 	for (var i=0; i<funKeyTypes.length; i++) {
-		if ((funKeyTypes[i].value==1 || funKeyTypes[i].value==22) && (memoryKeyValue == 0)) {
+		if ((funKeyTypes[i].value==1 || funKeyTypes[i].value==23) && (memoryKeyValue == 0)) {
 			if ($("FUN_Key_Value_Value1("+(i+1)+")").value.length == 0) {
 				alert("Value Cannot Be Empty!");
 				return false;
@@ -179,7 +179,7 @@ function tblDisplay(param, flag) {
 			keyValue.disabled = "";
 			titleValue.disabled	= "";
 		}
-	} else if (curType==4 || curType==7 || curType==16 || curType==21)
+	} else if (curType==4 || curType==7 || curType==16 || curType==21 || curType==22)
 	{
 		KEDiv.style.display	= "";
 		keyValue.disabled = "";
@@ -200,7 +200,7 @@ function tblDisplay(param, flag) {
               ActionURLSelector.disabled    = "";
               keyValue.disabled = "";
               titleValue.disabled	= "";
-    }else if (curType == 22) {
+    }else if (curType == 23) {
         PttDiv.style.display = "";
         PttSelector.disabled = "";
         lineSelector.disabled = "";
@@ -215,12 +215,12 @@ function tblDisplay(param, flag) {
         }
     }
     
-    if (curType == 22 && PttSelector.value == 14){
+    if (curType == 23 && PttSelector.value == 14){
         changePttLine(param);
     }
 
 
-    if(curType != 3 || curType != 22){
+    if(curType != 3 || curType != 23){
 
 		lineDiv.style.display = "";
 		LDDiv.style.display	= "none";
@@ -472,11 +472,12 @@ function setHideValue(hideObj,selObj) {
 									<option id="XSTR_LBL_URL" value="7">URL</option>
 									<option id="XSTR_LBL_SHARELINE" value="8">Share Line</option>
 									<option id="XSTR_LBL_BLFLIST" value="13">BLF List Key</option>
-									<option id="XSTR_LBL_MCAST" value="14">Multicast</option>
+                                    <option id="XSTR_LBL_MCAST_PAG" value="14">MCAST Paging</option>
 									<option id="XSTR_LBL_APPLICATION" value="16">Application</option>
 									<option id="XSTR_LBL_ACTION_URL" value="20">Action URL</option>
                                     <option id="XSTR_LBL_XML_BROWSER" value="21">XML Browser</option>
-                                    <option value="22">PTT</option>
+									<option id="XSTR_LBL_MCAST_LISTEN" value="22">MCAST Listening</option>
+                                    <!--option value="23">PTT</option-->
 								</select></td>
 							<td style="text-align:center"><input type="text" name="DSS_MemKey_Title_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_MemKey_Title_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="63" value="$%DSS_MemKey_Title_RW#$"/></td>
                             <input type="hidden" name="DSS_SoftKey_Value_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value_RW#$"></td>
@@ -1324,7 +1325,7 @@ function getDssKeyVal(i){
     var Value1= document.getElementById("FUN_Key_Value_Value1("+i+")").value;
     var Value2 = document.getElementById("FUN_Key_Value_Value2("+i+")").value;
     var value = "";
-    if (typeValue == 1 || typeValue == 22){
+    if (typeValue == 1 || typeValue == 23){
         if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
             if ("" != Value2){
                 value = Value1 + "|" + Value2;
@@ -1347,7 +1348,7 @@ function setDsskeyVal(){
         var MKValue= $(getStr("FUN_Key_SubType_MKSelector(",i,")")).value;
         var PttValue = $(getStr("FUN_Key_SubType_PttSelector(",i,")")).value;
         var value = document.getElementById("FUN_Key_Value_Value("+i+")").value;
-        if (typeValue == 1 || typeValue == 22){
+        if (typeValue == 1 || typeValue == 23){
             if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
                 var ValueArray = value.split("|");
                 if (ValueArray.length >1){

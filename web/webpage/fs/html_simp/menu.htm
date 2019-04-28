@@ -41,7 +41,7 @@ html {
 		<br />
 		<li id="callLog" style="display:none;" displaytoken="product"><a class="hide" href="calllog.htm" target="main" onclick="setTitle(5)"><span id="XSTR_HLP_CLOG">Call logs</span></a></li>
 		<br />
-		<li><a class="hide" href="funKey.htm" id="funKey" target="main" onclick="setTitle(6);"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
+		<li><a class="hide" href="funKey.htm" id="funkey" target="main" onclick="setTitle(6);"><span id="XSTR_WEB_TITLE_FUNCTIONKEY">Function Key</span></a></li>
 		<br />
         <li id="application" style="display:none;" displaytoken="product"><a class="hide" href="doorphone.htm" id="doorphone" target="main" onclick="setTitle(7);"><span id="XSTR_LBL_APPLICATION">Application</span></a></li>
 		<br id="appBr" style="display:none;" displaytoken="product"/>
@@ -57,6 +57,11 @@ html {
 
 <script language="javascript" type="text/javascript">
 var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
+var isShowFunKey= "$%SYS_SUPPORT_FUN_KEY_R#$";
+var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
+var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
+var isShowSotfKey = config["isShowSotfKey"];
+
 getConfig();
 
 if (userLv == 5)
@@ -68,7 +73,6 @@ if (userLv == 5)
     document.getElementById("menuPhone").href = "media.htm";
 }else { 
     document.getElementById("WebFilter").style.display = "";
-	document.getElementById("SecuritySettings").style.display = "";
 }
 
 if (config["isShowContact"] != 1) 
@@ -84,7 +88,32 @@ if (config["isShowContact"] != 1)
 }
 if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
 if (config["isShowDoorPhone"] != 1) document.getElementById("doorphone").href = "record.htm";
-if (config["isShowFunKey"] != 1) document.getElementById("funKey").href = "softKey.htm";
+
+if (isShowFunKey == 0)
+{
+    if (isShowSideKey == 0)
+    {
+        if (isShowExtKey == 0)
+        {
+            if (isShowSotfKey == 1)
+            {
+                document.getElementById("funkey").href = "softKey.htm";
+            }
+            else
+            {
+                document.getElementById("funkey").href = "globalKey.htm";
+            }
+        }
+        else
+        {
+            document.getElementById("funkey").href = "externConsolekeyset.htm";
+        }
+    }
+    else
+    {
+        document.getElementById("funkey").href = "sideKey.htm";
+    }
+}
 
 function unShow() { document.getElementById("unOperater").className = "unOperater"; }
 function show()   { document.getElementById("unOperater").className = ""; }
@@ -112,18 +141,14 @@ function setTitle(title) {
 	var isShowWifi= 0;
 	var isShowLAN= config["isShowLAN"];
 	var isShowVPN = config["isShowVPN"];
-	var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
 	var suppportLcd = 0;
 	var supportBlackList = config["supportBlackList"];
     var isShowContact = config["isShowContact"];
 	var isShowCloudPBook = config["isShowCloudPBook"];
 	var isShowFilter = config["isShowFilter"];
-    var isShowSotfKey = config["isShowSotfKey"];
 	var isShowActionPlan = config["isShowActionPlan"];
     var isShowRecord = config["isShowRecord"];
 	var isShowDoorPhone = config["isShowDoorPhone"];
-	var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
-	var isShowFunKey = config["isShowFunKey"];
 	var isShowDialPlan = config["isShowDialPlan"];
 	var isShowFdmsInfo = config["isShowFdmsInfo"];
 	
@@ -343,101 +368,154 @@ function setTitle(title) {
 			names = [];
 			names_href = [];
 			break;
-		case 6:
-			if (isShowFunKey == 0)
-			{
-				names[0] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
-				if (isShowExtKey == 0)
+        case 6:
+            if (isShowFunKey == 0)
+            {
+                if (isShowSideKey == 0)
 				{
-					if (isShowSideKey == 0)
+                    if (isShowExtKey == 0)
                     {
-            		    names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["softKey.htm","globalKey.htm"];
-                    }else
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-            		    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["softKey.htm","sideKey.htm","globalKey.htm"];
+                        if (isShowSotfKey == 1)
+                        {
+                            names[0] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                    	    names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["softKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                    	    names[0] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["globalKey.htm"];
+                        }									
                     }
-				}
-				else
-				{
-				    if (isShowSideKey == 0)
+                    else
                     {
-                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-               	        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-               	        names_href = ["softKey.htm","externConsolekeyset.htm","globalKey.htm"];
-                    }else
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-               	        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-               	        names_href = ["softKey.htm","sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
-                    }
-				}
-				break;
-			}
-			names[0] = getTranslateContent("XSTR_WEB_TITLE_FUNCTIONKEY", "Function Key");
-			if (isShowExtKey == 0){
-			    if (isShowSotfKey==1){
-                    if (isShowSideKey == 0)
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
-            		    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["funKey.htm","softKey.htm","globalKey.htm"];
-                    }else
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-                        names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
-            		    names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["funKey.htm","sideKey.htm","softKey.htm","globalKey.htm"];
-                    }									
-                }else
-                {
-                    if (isShowSideKey == 0)
-                    {
-                        names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-    			        names_href = ["funKey.htm","globalKey.htm"];
-                    }else
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-                        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-    			        names_href = ["funKey.htm","sideKey.htm","globalKey.htm"];
+                        if (isShowSotfKey == 1)
+                        {
+                            names[0] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                            names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[0] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["externConsolekeyset.htm","globalKey.htm"];
+                        }
                     }
                 }
-			}else
-			{
-                if (isShowSotfKey==1){
-                    if (isShowSideKey == 0)
-                    {
-                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-               	        names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
-               	        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-               	        names_href = ["funKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
-                    }else
-                    {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-               	        names[3] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
-               	        names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-               	        names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
-                    }				
-                }else
+                else
                 {
-                    if (isShowSideKey == 0)
+                    if (isShowExtKey == 0)
                     {
-                        names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-                        names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["funKey.htm","externConsolekeyset.htm","globalKey.htm"];
-                    }else
+                        if (isShowSotfKey == 1)
+                        {
+                            names[0] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                    	    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["sideKey.htm","softKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[0] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                    	    names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["sideKey.htm","globalKey.htm"];
+                        }									
+                    }
+                    else
                     {
-                        names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
-                        names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
-                        names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                        if (isShowSotfKey == 1)
+                        {
+                            names[0] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                            names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["sideKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[0] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                        }
                     }
                 }
-			}
+            }
+            else
+            {
+    			names[0] = getTranslateContent("XSTR_WEB_TITLE_FUNCTIONKEY", "Function Key");
+    			if (isShowExtKey == 0)
+				{
+                    if (isShowSotfKey==1)
+                    {
+                        if (isShowSideKey == 0)
+                        {
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                    	    names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","softKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                    	    names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","sideKey.htm","softKey.htm","globalKey.htm"];
+                        }									
+                    }
+                    else
+                    {
+                        if (isShowSideKey == 0)
+                        {
+                            names[1] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","sideKey.htm","globalKey.htm"];
+                        }
+                    }
+                }
+                else
+                {
+                    if (isShowSotfKey==1)
+                    {
+                        if (isShowSideKey == 0)
+                        {
+                            names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[2] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                            names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                        }
+                    	else
+                        {
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[3] = getTranslateContent("XSTR_WEB_TITLE_SOFTKEY", "Softkey");
+                            names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","softKey.htm","globalKey.htm"];
+                        }				
+                    }
+                    else
+                    {
+                        if (isShowSideKey == 0)
+                        {
+                            names[1] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[2] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                        }
+                        else
+                        {
+                            names[1] = getTranslateContent("XSTR_WEB_TITLE_SIDEKEY", "Side Key");
+                            names[2] = getTranslateContent("XSTR_LBL_EXT_KEY","EXT Key");
+                            names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                            names_href = ["funKey.htm","sideKey.htm","externConsolekeyset.htm","globalKey.htm"];
+                        }
+                    }
+                }
+            }
 			break;
 		case 7:
             if (isShowDoorPhone==1)

@@ -248,6 +248,24 @@ document.write("<script language='javascript' src='xmlUtil.js'></script>");
 var callsArray = null;
 var callsXMLHttp;
 function submitStyle(obj){
+    if (-1 == callStateCheck())
+    {
+        return ;
+    }
+
+    submitForm(obj);	
+}
+
+function submitForm(obj)
+{
+	document.getElementById("navbar").style.display = "none";
+	document.getElementById("showProcess").style.visibility = "visible";
+	window.setTimeout(function() { obj.submit(); }, 10);
+	unShowFrame();		
+}
+
+function callStateCheck()
+{
     var calls = 0;
 
     getCallInfo();
@@ -258,18 +276,15 @@ function submitStyle(obj){
         if (calls > 0)
         {
             createDialog("WARN", 25, null, 300, 150);
-            return;
+            return -1;
         }
     }
 
-	document.getElementById("navbar").style.display = "none";
-	document.getElementById("showProcess").style.visibility = "visible";
-	window.setTimeout(function() { obj.submit(); }, 10);
-	unShowFrame();		
+    return 0;
 }
 
 function getCallInfo() {
- /*   var callsAJax = new xAjax("GET", "callInfo.xml?now=" + new Date().getTime(), false);
+    var callsAJax = new xAjax("GET", "callInfo.xml?now=" + new Date().getTime(), false);
     callsAJax.send(null);
     callsXMLHttp = callsAJax.xmlHttp;
 
@@ -281,7 +296,7 @@ function getCallInfo() {
 				confirm(callsXMLHttp.readyState + "/" + callsXMLHttp.status + ": Fail to get calls, please refresh this page to try again!");
 			}
 		}
-	}*/
+	}
 }
 
 function removeMessyCode(str){

@@ -218,9 +218,11 @@ select#disable_codec option,select#enable_codec option{
 					<td><input type="text" name="DSP_HanddownTime_RW" class="shortinput" value="$%DSP_HanddownTime_RW#$" maxlength="4">(100~1000)<span id="XSTR_LBL_GEN_MS">millisecond</span>
 						<img src="help.png" id="fv.sysConf.call.port.1.AutoOnhookTime" class="help-img" alt="help" />
 					</td>
-					<td></td>
-					<td></td>
-                </tr>
+					<td><span id="XSTR_LBL_HOOKFLASH_ON">Enable Hookflash</span>:</td>
+					<td><input type="checkbox" name="DSP_EnableHookflash_RW" value="ON"$%DSP_EnableHookflash_RW#$>
+						<img src="help.png" id="fv.sysConf.dm.EnableHookflash" class="help-img" alt="help" />
+					</td>
+				</tr>
                 <tr>
                     <td id="dspEhsType" style="display:none;" displaytoken="product"><span id="XSTR_LBL_EHS_TYPE">EHS Type</span>:</td>
 					<td id="dspEhsType" style="display:none;" displaytoken="product">
@@ -336,15 +338,25 @@ select#disable_codec option,select#enable_codec option{
 		<div class="OptDiv" align="center">
 			<table class="tb threeColTable">
 				<tr>
-					<th width="25%" class="center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+					<th width="15%" class="center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
 					<th width="50%" class="center"><span id="XSTR_LBL_GEN_VALUE">Text</span></th>
-					<th width="25%" class="center"><span id="XSTR_LBL_RING_TYPE">Ring Type</span></th>
+					<th width="17.5%" class="center"><span id="XSTR_LBL_LINE">Line</span></th>
+					<th width="17.5%" class="center"><span id="XSTR_LBL_RING_TYPE">Ring Type</span></th>
 				</tr>
 				<!$%Dsp_AlertInfoIndexInit#$> 
 				<!$%REPEAT(BEGIN, 1, 10)#$>
 				<tr>
 					<td style="text-align:center;"><span id="XSTR_LBL_ALERT_INFO">Alert Info</span>&nbsp;$%Dsp_AlertInfoIndex_R#$</td>
 					<td style="text-align:center"><input type="text" name="Dsp_AlertInfo_Text_RW($%Dsp_AlertInfoIndex_R#$)" style="width:95%" maxlength="63" value="$%Dsp_AlertInfo_Text_RW#$" onkeydown="if(window.event.keyCode == 13)return false" class="width10rem"></td>
+					<td style="text-align:center">
+						<select name="Dsp_AlertInfo_Line_RW($%Dsp_AlertInfoIndex_R#$)" style="width:85%"  class="btninput_l">
+							<!$%XmlPHB_SipLineEntryInit#$>
+							<!$%REPEAT(BEGIN, 1, XmlPHB_SipLineEntryLen_R)#$ >
+							<option value="$%XmlPHB_SipLineShow#$" $%AlertInfoLineSelect_R#$>$%CSE_XmlPHB_SipLineProtocol_R#$</option>
+							<!$%XmlPHB_SipLineIndexPlusPlus#$>
+							<!$%REPEAT(END)#$>
+						</select>
+					</td>
 					<td style="text-align:center">
 						<select name="Dsp_AlertInfo_RingType_RW($%Dsp_AlertInfoIndex_R#$)" style="width:85%"  class="btninput_l">
 							<!$%AlertInfoRingTypeEntryInit#$> 
@@ -366,7 +378,7 @@ select#disable_codec option,select#enable_codec option{
 				<tr>
 					<td width="40%"><input type="hidden" name="ReturnPage" value="/media.htm" /></td>
 					<td width="60%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="saveCodec(codec_obj.enable_codec,codec_obj.DSP_CodecSets_RW)"/>
-                    <input type="hidden" name="CheckBoxManager" value="DSP_EnableVAD_RW,DSP_EnableMwiTone_RW,DSP_EnableDisplayMosaicFrames_RW,RTP_KEEP_ALIVE_RW,DSP_EnableGroupListenig_RW"></td>
+                    <input type="hidden" name="CheckBoxManager" value="DSP_EnableVAD_RW,DSP_EnableMwiTone_RW,DSP_EnableDisplayMosaicFrames_RW,RTP_KEEP_ALIVE_RW,DSP_EnableGroupListenig_RW,DSP_EnableHookflash_RW"></td>
 				</tr>
 			</table>
         

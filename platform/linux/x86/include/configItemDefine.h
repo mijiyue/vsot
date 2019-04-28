@@ -365,6 +365,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERTINFORING        "--Alert Info Ring--:"
 #define CONFIG_CFM_TEXT                 "Text               :"
 #define CONFIG_CFM_RING_TYPE            "Ring Type          :"
+#define CONFIG_CFM_ALERTINFO_LINE       "Line               :"
 
 /*action plan 配置相关*/
 #define CONFIG_CFM_ACTIONPLAN_PREFIX      "Action"
@@ -728,6 +729,7 @@ typedef enum configModuleSerialNumber_e{
 /*dm config module*/
 #define CONFIG_DM_MODULE                "<DEVICE MANAGER MODULE>"
 #define CONFIG_DM_ONHOOK_TIME           "Onhook Time        :"
+#define CONFIG_DM_ENABLE_HOOKFLASH      "Enable Hookflash   :"
 
 #define CONFIG_MM_MODULE_SERIAL_NUMBER  CONFIG_MM_MODULE_SN
 #define MM_CONF_TABLE_HEAD   "<MM CONFIG MODULE>"
@@ -1338,6 +1340,7 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_CONF_PRIORITY_ENABLE  "Enable Priority    :"
 #define MCAST_CONF_PRIO_CHAN_ENABLE "Enable Prio Chan   :"
 #define MCAST_CONF_EMER_CHAN_ENABLE "Enable Emer Chan   :"
+#define MCAST_CONF_MULTICAST_TONE   "Multicast Tone     :"
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
 #define MCAST_PREFIX            "MCAST"

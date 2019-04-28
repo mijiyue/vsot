@@ -368,6 +368,9 @@ typedef struct
      */
     void (*initByDefault)(void);
     bool_t isDyncList;
+    void (*dyncListNodeDefaultDeleteCb)(void);
+    void (*configModuleLockCb)(void);
+    void (*configModuleUnlockCb)(void);
     addr_t (*dataTableCopyCb)(int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
 }moduleConfigRegistry_t;
@@ -523,6 +526,12 @@ status_t configApplySave();
  * @return 如果更新成功，返回OK，否则返回ERROR
  */
 status_t configUpdateSysConfigFileToStorage(char *fileData,int32_t fileLen);
+
+/**
+ * @brief 更新存储设备中的default_device_config.txt文件
+ * @return 如果更新成功，返回OK，否则返回ERROR
+ */
+ status_t configUpdateDeviceConfigFileToStorage(char *fileData,int32_t fileLen);
 
 /**
  * @brief 获取所有配置的数据

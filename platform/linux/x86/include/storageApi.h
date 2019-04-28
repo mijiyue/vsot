@@ -30,6 +30,11 @@ extern "C" {
 #define DEFAULT_SYS_CONFIG_BACK_FILE_NAME  "default_sys_config_back.txt"
 
 /**
+ * @brief 定义设备配置文件的名称
+ */
+#define DEFAULT_DEVICE_CONFIG_FILE_NAME  "default_device_config.txt"
+
+/**
  * @brief 定义当前用户的配置文件的名称
  */
 #define DEFAULT_USER_CONFIG_FILE_NAME "default_user_config.txt"

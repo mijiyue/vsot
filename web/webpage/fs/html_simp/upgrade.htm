@@ -298,6 +298,8 @@
 getConfig();
 getHelpTxt();
 
+var autoUpgradeCheck = 1;
+
 function upgrade() {
 	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
 	ajax.send(null);
@@ -317,9 +319,10 @@ function sleep(delay)
 }
 var xmlHttpPost = null;
 
-function callBack() 
-{		
-	if (xmlHttpPost.readyState==4 && 0==postState)
+function callBack() {
+	
+	//if (xmlHttpPost.readyState == 4 && xmlHttpPost.status == 200)
+	if (xmlHttpPost.responseText == "Post and httpd have been started !")
 	{
 		mSubmit(FORM_SOFTWARE);
 		postState = 1;
@@ -328,14 +331,10 @@ function callBack()
 function postStateGet()
 {
 	/* Ê¹ÓÃtrue, false»á×èÈû */
-	var postAJax = new xAjax("POST", "/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match", true);
+	var postAJax = new xAjax("GET", "/html/postState.xml", true);
 	xmlHttpPost = postAJax.xmlHttp;
 	xmlHttpPost.onreadystatechange = callBack;
 	postAJax.send(null);
-	if (postState == 0)
-	{
-        setTimeout('postStateGet()',1000);
-    }
 }
 
 function fwUpgradeCheck() 
@@ -344,6 +343,11 @@ function fwUpgradeCheck()
     if (getUpgradeFileSizeByForm(form) <= 1024*1024)
     {
         createDialog("WARN", 13, null, 300, 150, "*.z");
+        return ;
+    }
+
+    if (-1 == callStateCheck())
+    {        
         return ;
     }
 
@@ -362,9 +366,10 @@ function fwUpgrade()
 {
 	var i=0;
     var callsAJax = new xAjax("GET", "SoftwareUpgrade_R.magicMark?now=" + new Date().getTime(), true);
+    autoUpgradeCheck = 0;
     callsAJax.send(null);
 
-    setTimeout('postStateGet()',1000);
+	setTimeout('submitForm(FORM_SOFTWARE)', 8000);
 }
 
 
@@ -405,6 +410,10 @@ var verInfoArray = null;
 var versionInfoXMLHttp;
 function showUpgradeBtn() {
 
+    if (0 == autoUpgradeCheck)
+    {
+        return;
+    }
     checkVersionInfo();
 
     var oldVersion = "$%CUS_CurrentVersion_R#$";	
@@ -467,8 +476,8 @@ function showUpgradeBtn() {
     }
     
 }
-//showUpgradeBtn();
-//setInterval(showUpgradeBtn, 2000);
+showUpgradeBtn();
+setInterval(showUpgradeBtn, 2000);
 
 function checkVersionInfo() {
 	var versionInfoAJax = new xAjax("GET", "versionInfo.xml?now=" + new Date().getTime(), true, getVersionInfoXML);

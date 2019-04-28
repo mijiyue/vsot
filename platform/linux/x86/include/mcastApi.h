@@ -10,14 +10,14 @@ extern "C"
 #endif
 
 /**
- * @brief ×é²¥³õÊ¼»¯½Ó¿Ú
- * @return ÎŞ
+ * @brief ç»„æ’­åˆå§‹åŒ–æ¥å£
+ * @return æ— 
  */
 void mcastInit();
 
 /**
- * @brief »ñÈ¡Ö§³ÖµÄ×î´ó×é²¥ÊıÁ¿
- * @return ×é²¥¸öÊı
+ * @brief è·å–æ”¯æŒçš„æœ€å¤§ç»„æ’­æ•°é‡
+ * @return ç»„æ’­ä¸ªæ•°
  */
 int mcastGetMaxNum();
 
