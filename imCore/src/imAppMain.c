@@ -94,6 +94,7 @@ typedef struct
     bool_t tamperTrigger;
     bool_t cmdState;
     bool_t ateState;
+    bool_t agingTest; /*老化测试*/
     
 }imAppEventInfo_t;
 
@@ -176,6 +177,7 @@ STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent)
     switch (keyEvent->key)
     {
         case KEY_DNDON:
+        {
             imAppCfmPortConfigValueGet(1, CONFIG_CFM_DND_MODE, &dndMode);
 
             if (DND_OFF == dndMode)
@@ -202,15 +204,20 @@ STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent)
             {
                 /* do nothing */
             }
+
             break;
+        }
         case KEY_DNDOFF:
+        {
             imAppCfmPortConfigValueGet(1, CONFIG_CFM_DND_MODE, &dndMode);
             
             if (dndMode != DND_OFF)
             {
                 ret = imAppCfmPortConfigValueSet(1, CONFIG_CFM_DND_MODE, DND_OFF);
             }
+            
             break;
+        }
         default:
             break;
     }
@@ -239,6 +246,10 @@ imCoreAppState_e imAppGetCurrentState()
     {
         return IMCORE_APP_STATE_CMD;
     }
+    else if (TRUE == gAppEventInfo.agingTest)
+    {
+        return IMCORE_APP_STATE_AGINGTEST;
+    }
     
     return IMCORE_APP_STATE_IDLE;
 }
@@ -248,6 +259,10 @@ void imAppSetCmdState(bool_t value)
     gAppEventInfo.cmdState = value;
 }
 
+void imAppSetAgingTestState(bool_t value)
+{
+    gAppEventInfo.agingTest = value;
+}
 
 status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
@@ -496,6 +511,7 @@ status_t imAppModuleInit()
     imAppCmd(gAppStateMachine);
     //imAppAte(gAppStateMachine);
     imAppIdle(gAppStateMachine);
+    imAppAgingTestEventCbRegister(gAppStateMachine);
 
     vSotDebug(imAppLogName, "imApp init finished!\n");
     return OK;

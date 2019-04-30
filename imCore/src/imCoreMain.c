@@ -356,6 +356,11 @@ STATIC void imCoreTaskCenter()
             {
                 imCmdInterruptedProcess();
             }
+
+            if (IMCORE_APP_STATE_AGINGTEST==imAppGetCurrentState() && CALL_STATE_INCOMING==msg.u.callInfo.state)
+            {
+                imAgingTestExitProcess();
+            }
             
             imCallInfoChangedProcess(msg.u.callInfo.chan, msg.u.callInfo.state);
         }
