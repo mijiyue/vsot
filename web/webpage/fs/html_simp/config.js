@@ -7,7 +7,6 @@ var config = {
     "supportBlackList":1,
     "isShowContact":0,
     "isShowCloudPBook":0,
-    "videoSettingsLabel":0,
     "AnsDialMode":1,
     "isShowFilter":1,
     "memoryKeyValue":0,
