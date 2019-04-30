@@ -80,7 +80,33 @@ status_t imRingToneStop(imToneType_e type);
  */
 status_t imRingTonePlayWithoutStop(imToneType_e type);
 
+/**
+ * @brief 开始老化测试
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imAgingTestStartProcess();
 
+/**
+ * @brief 退出老化测试
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imAgingTestExitProcess();
+
+/**
+ * @brief 老化测试模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imAgingTestModuleInit();
+
+/**
+ * @brief 老化测试模块的取消初始化函数
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imAgingTestModuleUnInit();
 
 
 /**

@@ -14,6 +14,7 @@
 #include "vSotBaseDefs.h"
 #include "ulist.h"
 #include "uString.h"
+#include "nmApi.h"
 #include "uMem.h"
 #include "configApi.h"
 #include "configItemDefine.h"
@@ -318,6 +319,23 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (call)
         {
             call->state = state;
+        }
+    }
+
+    if (CALL_STATE_DIALING==state || CALL_STATE_PREDIAL==state)
+    {
+        cfmCallInfo_t *callInfo = NULL;
+
+        getCallInfo(chan, &callInfo);
+        if (TRUE==nmDefaultMacCheck())
+        {
+            closeCall(chan);
+            imAgingTestStartProcess();
+        }
+        else if (callInfo && 0==strcmp(callInfo->dialedNumInfo.dialedNumber, "#*#*#"))
+        {
+            closeCall(chan);
+            imAgingTestStartProcess();
         }
     }
 

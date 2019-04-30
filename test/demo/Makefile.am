@@ -97,6 +97,10 @@ DEFS+=-DLIB_V2LIN
 
 LIBS=-lpthread -lrt -lm -ldl -lresolv
 
+if EMBED
+LIBS+=-lvmm -lmipi -ljxh62_mipi -lispcore -lisp -lfh_crypto_api -ldsp -ldci -ldbi -ladvapi -lacw_mpi
+endif
+
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/sysInfo/include \
