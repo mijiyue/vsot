@@ -44,6 +44,8 @@ AC_CONFIG_FILES([Makefile
                  imCti/include/Makefile
                  security/Makefile
                  security/include/Makefile
+                 imNcInstance/Makefile
+                 imNcInstance/include/Makefile
                  web/Makefile
                  web/include/Makefile
                  test/Makefile
