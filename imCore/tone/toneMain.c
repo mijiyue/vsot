@@ -28,11 +28,11 @@
 #define IM_TONE_FILE_STAR         "star.wav"
 #define IM_TONE_FILE_POUND        "pound.wav"
 #define IM_TONE_FILE_DOT          "dot.wav"
-#define IM_TONE_SMS               "sms.wav"
-#define IM_RING_NAME_DEFAULT      "error.wav"
-#define IM_TONE_FILE_BOOT         "boot.wav"
-#define IM_TONE_FILE_CMD_INPUT    "cmdInput.wav"
-#define IM_TONE_FILE_END          "end.wav"
+#define IM_TONE_SMS               "3.wav"
+#define IM_RING_NAME_DEFAULT      "4.wav"
+#define IM_TONE_FILE_BOOT         "5.wav"
+#define IM_TONE_FILE_CMD_INPUT    "6.wav"
+#define IM_TONE_FILE_END          "7.wav"
 
 STATIC imToneType_e gRingToneType = IM_TONE_NONE;
 STATIC char *imToneLogName = "vsot.imCore.toneMain";
@@ -44,7 +44,7 @@ STATIC uMapString_t toneTypeMap2RingName[] =
     { IM_TONE_TR069_CONN_SUCCESS, IM_TONE_SMS},
     { IM_TONE_CALL_END,           IM_TONE_FILE_END},
         
-    { ERROR,                      "error.wav"},
+    { ERROR,                      IM_RING_NAME_DEFAULT},
 };
  
 /**
