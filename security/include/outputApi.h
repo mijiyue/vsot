@@ -88,6 +88,11 @@ status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e m
 status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode);
 
 /**
+ * @brief 初始化输出口的电平状态
+ */
+void imSecurityOutputStatusInit();
+
+/**
  * @brief output模块的初始化
  * @param void
  * @param OK/ERROR

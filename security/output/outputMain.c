@@ -221,7 +221,7 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
-        if (outputConfigGetOutputByInputEnable(i))
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByInputEnable(i))
         {
             if (TRUE==outputConfigCheckOutputByInput(i, inputStr))
             {
@@ -263,7 +263,7 @@ status_t imSecurityOutputTriggerBySmsProcess(char *message)
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
-        if (outputConfigGetOutputSmsEnable(i))
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputSmsEnable(i))
         {
             if (TRUE==outputConfigCheckOutputSmsCode(i, message))
             {
@@ -316,7 +316,7 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
         return ERROR;
     }
 
-    if (0==outputConfigGetOutputUriEnable(index))
+    if (0==outputConfigGetOutputEnable(index) || 0==outputConfigGetOutputUriEnable(index))
     {
         vSotInfo(imOutputLogName, "index=[%d] not enable uri", index);
         return OK;
@@ -356,7 +356,7 @@ bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf)
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
-        if (outputConfigGetOutputDtmfEnable(i))
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputDtmfEnable(i))
         {
             if (TRUE==outputConfigCheckOutputDtmfCode(i, dtmfBuf))
             {
@@ -413,7 +413,7 @@ status_t imSecurityOutputTriggerByCallProcess(char *strState)
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
-        if (outputConfigGetOutputCallEnable(i))
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputCallEnable(i))
         {
             if (TRUE==outputConfigCheckOutputCallState(i, strState))
             {
@@ -447,6 +447,22 @@ status_t imSecurityOutputResetByAte()
     return OK;
 }
 
+void imSecurityOutputStatusInit()
+{
+    int32_t index = 0;
+    int32_t outputNums = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    imOutputStatus_e state = IM_OUTPUT_STATE_UNAVAILABLE;
+
+    outputNums = outputConfigGetOutputNums();
+    for (index = 0; index < outputNums; index++)
+    {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index+1, CONFIG_VSOT_OUTPUT_STATE);
+        state = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+        imDeviceOutputStatusSet(index+1, state);
+    }
+}
 
 /**
  * @brief output模块的初始化

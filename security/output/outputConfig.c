@@ -145,17 +145,37 @@ STATIC status_t outputConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    imOutputStatus_e outputState = IM_OUTPUT_STATE_UNAVAILABLE;
+
     if (dataTableIndex<0 || dataTableIndex>=gOutputConfDateTotalNum)
     {
         vSotInfo(outputConfigLogName, "index=[%d] error.", dataTableIndex);
         return ERROR;
     }
 
+    outputState = outputConfigGetOutputDefaultState(dataTableIndex);
+    
     if (TRUE==gOutputEnableChanged[dataTableIndex])
     {
+        if (gOutputConfig[dataTableIndex].outputEnable)
+        {
+            imSecurityOutputStateChangedProcess(outputState, dataTableIndex);
+        }
+        else
+        {
+        }
     }
     else if (TRUE==gOutputStateChanged[dataTableIndex])
     {
+        imDeviceOutputStatusSet(dataTableIndex+1, outputState);
+        
+        if (gOutputConfig[dataTableIndex].outputEnable)
+        {
+            imSecurityOutputStateChangedProcess(outputState, dataTableIndex);
+        }
+        else
+        {
+        }
     }
     else if (TRUE==gOutputByCallChanged[dataTableIndex])
     {
@@ -395,7 +415,7 @@ bool_t outputConfigCheckOutputCallState(int32_t index, char *state)
         return FALSE;
     }
     
-    if (strstr(gOutputConfig[index].callState, state))
+    if (uStrCaseStr(gOutputConfig[index].callState, state))
     {
         return TRUE;
     }
