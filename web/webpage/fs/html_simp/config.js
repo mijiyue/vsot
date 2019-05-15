@@ -16,7 +16,7 @@ var config = {
     "isShowIpv6_conf":1,
     "isShowScreenRecord":0,
     "dsskeyIconsShow":0,
-    "fileSizeMax_Ring":1024*1024,
+    "fileSizeMax_Ring":1024*500,
     "fileSizeMax_Cert":1024*10,
     "fileSizeMax_Icon":1024*10,
     "fileSizeMax_Pbook":1024*1024,
