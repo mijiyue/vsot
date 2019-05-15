@@ -229,7 +229,7 @@ STATIC uMapString_t imSecutityCallStateMap2String[] =
     {CALL_STATE_DIALING,      "DIALING"},
     {CALL_STATE_TRYING,       "TRYING"},
     {CALL_STATE_ALERTING,     "ALERTING"},
-    {CALL_STATE_RING,         "RING"},
+    {CALL_STATE_RING,         "RINGING"},
     {CALL_STATE_TALKING,      "TALKING"},
     {CALL_STATE_HOLDING,      "HOLDING"},
     {CALL_STATE_HELD,         "HELD"},
@@ -600,6 +600,8 @@ STATIC status_t imSecurityMsgSend(imSecurityMsg_t *msg)
 
 STATIC int32_t imSecuritySysStartProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
+    imSecurityOutputStatusInit();
+    
     gSystemIsStarted = 1;
     vSotDebug(imsecurityLogName, "phone start");
 
