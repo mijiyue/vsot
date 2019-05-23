@@ -406,7 +406,7 @@ STATIC bool_t imLedCheckAllLineRegisterError()
 
 STATIC status_t imLedStateInit()
 {
-    if (TRUE/*==nmIsNetworkAvailable()*/)
+    if (TRUE == nmIsNetworkAvailable())
     {
         gImLedInfo.netDisconnected = FALSE;
         gImLedInfo.ethernetDown = FALSE;
@@ -476,7 +476,6 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         vSotDebug(imLedLogName, "param invalid\n");
         return -1;
     }
-
     switch (pfmEvent->type)
     {
         case PFM_LINE_REG_STATE:
@@ -551,7 +550,7 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
         case PFM_IP_OBTAIN_FAILED:
         {
-            if (TRUE/*==nmIsNetworkAvailable()*/)
+            if (TRUE == nmIsNetworkAvailable())
             {
                 gImLedInfo.netDisconnected = FALSE;
             }
