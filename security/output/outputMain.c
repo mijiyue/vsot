@@ -472,6 +472,40 @@ status_t imSecurityOutputResetByAte()
     return OK;
 }
 
+status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
+{
+    int32_t index = 0;
+    int32_t outputNums = 0;
+    
+    if (NULL==dsskeyValue || 0==strlen(dsskeyValue))
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ERROR;
+    }
+
+    outputNums = outputConfigGetOutputNums();
+    for (index=0; index<outputNums; index++)
+    {
+        if (outputConfigGetOutputEnable(index))
+        {
+            if (TRUE == outputConfigCheckOutputByDsskey(index, dsskeyValue))
+            {
+                imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY);
+            }
+            else
+            {
+                vSotDebug(imOutputLogName, "dsskey=[%s] not process", dsskeyValue);
+            }
+        }
+        else
+        {
+            vSotDebug(imOutputLogName, "output[%d] not enable Dsskey", index);
+        }
+    }
+
+    return OK;
+}
+
 void imSecurityOutputStatusInit()
 {
     int32_t index = 0;

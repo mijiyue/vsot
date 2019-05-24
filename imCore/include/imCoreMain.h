@@ -17,6 +17,8 @@ extern "C"
 {
 #endif
 
+#define IM_EVENT_DSSKEY_EVENT "IM_EVENT_DSSKEY_EVENT"
+
 /**
  * @brief 收到按键事件的参数结构
  */

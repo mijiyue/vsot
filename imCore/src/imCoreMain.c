@@ -21,6 +21,7 @@
 #include "caApi.h"
 #include "configItemDefine.h"
 #include "configApi.h"
+#include "dsskeyApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +31,8 @@
 #define IMCORE_TASK_PRIORITY        104
 #define IMCORE_TASK_STACK_SIZE      10*1024
 #define IMCORE_MSG_NUM_MAX          128
+#define IMCORE_DSSKEY_STR_LEN       16
+#define IMCORE_DSSKEY_PREFIX        "dsskey"
 
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
@@ -143,14 +146,30 @@ STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
  */
 STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
+    int32_t num = 0;
+    int32_t dsskeyIndex = 0;
     imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
     cfmCallState_e curCallState = CALL_STATE_IDLE;
     SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
+    char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
 
     if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
     {
+        /* 通知安防模块dsskey键触发 */
+        num = dsskeySoftDsskeyGetNums();
+        
+        if (KEY_STATUS_RELEASED==status && keyType>=KEY_SOFTDSS_1 && keyType<(KEY_SOFTDSS_1+num))
+        {
+            dsskeyIndex = keyType - KEY_SOFTDSS_1;
+            snprintf(dsskeyStr, sizeof(dsskeyStr), "%s%d", IMCORE_DSSKEY_PREFIX, dsskeyIndex+1);                
+            uEventRaise(IM_EVENT_DSSKEY_EVENT, dsskeyStr, sizeof(dsskeyStr));
+        }
+        else
+        {
+            /* do nothing */
+        }
         return OK;
     }
     

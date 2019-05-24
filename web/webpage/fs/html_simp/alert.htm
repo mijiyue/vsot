@@ -59,10 +59,10 @@
                <td width="15%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
                <td width="15%"><input type="checkbox" name="VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" id="VSOT_InputSendSMS" value="ON" $%VSOT_InputSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
                <td width="20%"><span id="XSTR_LBL_INPUT_DSSKEY">DssKey</span>:
-                 <select name="VSOT_InputDssKey_RW($%InputNum_Index_R#$)" id="VSOT_InputAction">
+                 <select name="VSOT_InputDssKey_RW($%InputNum_Index_R#$)">
                  <option>None</option>
                  <!$%InputDssKeyInit#$>
-                 <!$%REPEAT(BEGIN, 1, InputDssKeyNum_R)#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DssKeyNum_R)#$>
                  <option $%VSOT_InputDsskeySelect_R#$>DssKey$%VSOT_InputDssKey_R#$</option>
                  <!$%InputDssKeyPlusPlus#$>
                  <!$%REPEAT(END)#$>
@@ -216,6 +216,20 @@
                  <input type="checkbox" name="VSOT_OutputByCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallState" value="ringing" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputCallStateValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_RINGING">Ringing</span>
                  <input type="checkbox" name="VSOT_OutputByCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallState" value="alerting" onclick="getTheCheckBoxValue(this.name,'VSOT_OutputCallStateValue$%OutputNum_Index_R#$')"/><span id="XSTR_LBL_ALERTING">Calling</span></td>
               <td><input type="hidden" name="VSOT_OutputCallState_RW($%OutputNum_Index_R#$)" id="VSOT_OutputCallStateValue$%OutputNum_Index_R#$" value="$%VSOT_OutputCallState_RW#$"><td>
+            </tr>
+            <tr>
+              <td></td>
+              <td><span id="XSTR_LBL_DSSKEY_TRG">Trigger By DssKey</span>:</td>
+              <td colspan="4">
+                 <select name="VSOT_OutputDsskey_RW($%OutputNum_Index_R#$)">
+                 <option>None</option>
+                 <!$%OutputDssKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DssKeyNum_R)#$>
+                 <option $%VSOT_OutputDsskeySelect_R#$>DssKey$%OutputDssKey_Index_R#$</option>
+                 <!$%OutputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select>
+              </td>
             </tr>
             <!$%OutputNum_IndexPlusPlus#$>
             <!$%REPEAT(END)#$>

@@ -30,6 +30,7 @@
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
 #define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "talking"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
+#define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "NONE"
 
 typedef struct 
 {
@@ -42,6 +43,7 @@ typedef struct
     int32_t smsEnable;          /**< 是否启用短消息触发*/
     char inputNo[OUTPUT_TRIGGER_VALUE_MAX];     /**< 使用哪一个输入口触发，空字符串表示没，如果有多个用,号分割*/
     char callState[OUTPUT_TRIGGER_VALUE_MAX];   /**< 使用哪种通话状态触发, 空字符串表示没有，如果有多个用,号分割*/
+    char dsskey[OUTPUT_TRIGGER_VALUE_MAX];      /**< 使用哪个dsskey触发, 空字符串表示没有*/
     char dtmfCode[OUTPUT_TRIGGER_CODE_MAX];     /**< DTMF触发码*/
     char dtmfReset[OUTPUT_TRIGGER_CODE_MAX];    /**< DTMF复位码*/
     char uriCode[OUTPUT_TRIGGER_CODE_MAX];      /**< Active URI触发码*/
@@ -66,6 +68,7 @@ STATIC bool_t gOutputStateChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputDurationChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByCallChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByInputChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputByDsskeyChanged[OUTPUT_NUMS_MAX];
 
 STATIC vSotOutputConfig_t gOutputConfig[OUTPUT_NUMS_MAX];
 STATIC int32_t gOutputConfDateTotalNum = 1;
@@ -87,6 +90,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_SMS_RESET,      (addr_t)gOutputConfig[0].smsReset,          CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerCodeErrorCheckCB,     NULL,          0},       
 {CONFIG_VSOT_OUTPUT_CALL_STATE,     (addr_t)gOutputConfig[0].callState,         CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_IN_ENABLE,      (addr_t)gOutputConfig[0].inputNo,           CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
+{CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE,  (addr_t)gOutputConfig[0].dsskey,            CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
+    
 };
 
 STATIC configErrNo_e outputStateErrorCheckCB(const char *value)
@@ -186,6 +191,9 @@ STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
     else if (TRUE==gOutputDurationChanged[dataTableIndex])
     {
     }
+    else if (TRUE==gOutputByDsskeyChanged[dataTableIndex])
+    {
+    }
     else
     {
     }
@@ -214,6 +222,7 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gOutputDurationChanged[dataTableIndex] = FALSE;
     gOutputByCallChanged[dataTableIndex] = FALSE;
     gOutputByInputChanged[dataTableIndex] = FALSE;
+    gOutputByDsskeyChanged[dataTableIndex] = FALSE;
 
     if (group->outputEnable != gOutputConfig[dataTableIndex].outputEnable)
     {
@@ -234,6 +243,10 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     else if (0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
     {
         gOutputByInputChanged[dataTableIndex] = TRUE;
+    }
+    else if (0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
+    {
+        gOutputByDsskeyChanged[dataTableIndex] = TRUE;
     }
     else
     {
@@ -279,6 +292,8 @@ STATIC void outputConfigInitByDefault()
         uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
         //uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].inputNo, sizeof(gOutputConfig[i].inputNo), OUTPUT_TRIGGER_INPUT_DEFAULT);     
+        uStrSafeCopy(gOutputConfig[i].dsskey, sizeof(gOutputConfig[i].dsskey), OUTPUT_TRIGGER_DSSKEY_DEFAULT);     
+
     }
 
     memset(gOutputEnableChanged, 0, sizeof(gOutputEnableChanged));
@@ -286,7 +301,7 @@ STATIC void outputConfigInitByDefault()
     memset(gOutputDurationChanged, 0, sizeof(gOutputDurationChanged));
     memset(gOutputByCallChanged, 0, sizeof(gOutputByCallChanged));
     memset(gOutputByInputChanged, 0, sizeof(gOutputByInputChanged));
-    
+    memset(gOutputByDsskeyChanged, 0, sizeof(gOutputByDsskeyChanged));
 }
 
 status_t outputConfigModuleInit(int32_t nums)
@@ -672,5 +687,38 @@ outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index)
     }
 
     return gOutputConfig[index].dtmfMode;
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了指定的dsskey触发
+ */
+bool_t outputConfigCheckOutputByDsskey(int32_t index, char *dsskeyStr)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL == dsskeyStr)
+    {
+        vSotInfo(outputConfigLogName, "param error\n", index);
+        return FALSE;
+    }
+
+    if (0 == strlen(gOutputConfig[index].dsskey))
+    {
+        return FALSE;
+    }
+    
+    if (0 == strcmp(gOutputConfig[index].dsskey, dsskeyStr))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+    
 }
 

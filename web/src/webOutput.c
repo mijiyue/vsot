@@ -18,6 +18,7 @@ STATIC char *imWebOutputLogName = "vsot.web.output";
 
 STATIC int32_t sgWebCurrentOutputIndex = 0;
 STATIC int32_t sgWebOutputRingTypeIndex = 0;
+STATIC int32_t sgWebOutputDssKeyIndex = 0;
 
 void webOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -212,7 +213,7 @@ RLSTATUS webOutputByInputWrite(environment *pEnv, void *pDest, void *pInputBuf, 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
@@ -454,7 +455,7 @@ RLSTATUS webOutputUriValueWrite(environment *pEnv,void *pObject,  void *pInputBu
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
@@ -627,7 +628,7 @@ RLSTATUS webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
@@ -635,6 +636,107 @@ RLSTATUS webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pInputBuf);
 
     return OK;
+}
+
+void webOutputByDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pValue[VSOT_VALUE_MAX_LEN];
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0, sizeof(itemValue));
+    memset(pValue, 0, sizeof(pValue));
+    
+    snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputDsskey, sgWebOutputDssKeyIndex+1);
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, sgWebCurrentOutputIndex+1, CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE);
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, itemValue, sizeof(itemValue));
+
+    if (0 == strcasecmp(pValue, itemValue))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+STATIC RLSTATUS webOutputActionWrite(char *itemName, char *value)
+{
+    char pValue[VSOT_VALUE_MAX_LEN];
+    
+    if (NULL==itemName || NULL==value)
+    {
+        return ERROR;
+    }
+
+    memset(pValue, 0, sizeof(pValue));
+
+    if (NULL != strstr(value, KVD_InputDsskey))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", value);
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "NONE");
+    }
+    
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);
+    return OK;
+}
+
+RLSTATUS webOutputByDsskeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    int32_t index = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char value[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0, sizeof(itemName));
+    memset(value, 0, sizeof(value));
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, value, sizeof(value)))
+    {
+        index = atoi(value);
+    }
+    else
+    {
+        return ERROR;
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE);
+    memset(value, 0, sizeof(value));
+    snprintf(value, sizeof(value), "%s", (char *)pInputBuf);
+
+    if (strlen(value) > 0)
+    {
+        uStrToLower(value);
+    }
+    else
+    {
+        /* do nothing */
+    }
+
+    return webOutputActionWrite(itemName, value);
+}
+
+
+void webOutputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebOutputDssKeyIndex = 0;
+}
+
+void webOutputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL != pOutputBuf)
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (sgWebOutputDssKeyIndex+1));
+    }
+}
+
+void webOutputDssKeyPlusRead()
+{
+    sgWebOutputDssKeyIndex++;
 }
 
 void webOutputRingTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
