@@ -156,7 +156,8 @@ void user_sysinit(void)
     rebootCbSet.productUninitFunc = sysUninit;
     rebootCbSet.productRebootFunc = sysReboot;
     vcoreRebootRegister(&rebootCbSet);
-    
+
+    nmDevModuleInit();
     imCoreModuleInit();
 
 

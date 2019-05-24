@@ -11,6 +11,7 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
                $(top_builddir)/security/libvsot_security.a \
+               $(top_builddir)/nm/libvsot_nmdev.a \
                $(top_builddir)/imCore/libvsot_imcore.a \
                $(top_builddir)/sysInfo/libvsot_sysInfo.a \
                $(top_builddir)/imCti/libvsot_imcti.a \
