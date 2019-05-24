@@ -671,6 +671,6 @@ outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index)
         return OUTPUT_DTMF_RESET_BY_DURATION;
     }
 
-    gOutputConfig[index].dtmfMode;
+    return gOutputConfig[index].dtmfMode;
 }
 
