@@ -81,7 +81,7 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
         vSotInfo(imOutputLogName, "index=[%d] triggedBy=[%d] not equal cur=[%d]\n", 
             index, gOutputInfo.triggerBy[index], mode);
         
-        return ERROR;
+        //return ERROR;
     }
 
     if (gOutputInfo.outputTimerId[index] > 0)

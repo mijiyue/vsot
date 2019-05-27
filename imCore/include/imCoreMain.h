@@ -91,6 +91,25 @@ typedef enum
     
 }imCoreEventType_e;
 
+/**
+ * @brief 定时器的类型
+ */
+typedef enum
+{
+    IMCORE_TIMER_CMDEXIT = 0, /*命令行模式*/
+    IMCORE_TIMER_READIP, /*报IP*/
+    
+}imCoreTimerType_e;
+
+/**
+ * @brief 定时器超时
+ */
+typedef struct
+{
+    uint32_t timerId;
+    imCoreTimerType_e type;  /*定时器的类型*/
+    
+}imCoreTimerEvent_t;
 
 
 /**
@@ -108,6 +127,7 @@ typedef struct
         imCallCurChangedEvent_t currentChanged; /*当前通话变了的事件参数*/
         imCallNotifyEvent_t callNotifyInfo;     /*call notify事件参数*/
         imCallDtmfRecv_t dtmfRecv;              /*收到DTMF事件*/
+        imCoreTimerEvent_t timerEvent;          /*定时器超时*/
     }u;
     
 }imCoreMsg_t;
@@ -231,6 +251,11 @@ status_t imCmdTimeOutProcess();
  * @brief 进入命令行模式的处理
  */
 status_t imCmdStartProcess();
+
+/**
+ * @brief 报IP结束
+ */
+void imCmdReadIpTimerProcess();
 
 /**
  * @brief 退出命令行模式

@@ -277,7 +277,7 @@ STATIC void outputConfigInitByDefault()
         uStrSafeCopy(gOutputConfig[i].smsReset, sizeof(gOutputConfig[i].smsReset), OUTPUT_TRIGGER_SMS_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), OUTPUT_TRIGGER_URI_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
-        uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
+        //uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].inputNo, sizeof(gOutputConfig[i].inputNo), OUTPUT_TRIGGER_INPUT_DEFAULT);     
     }
 
