@@ -20,7 +20,7 @@
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_RING_NAME_LEN          40
-#define OUTPUT_CONFIG_RING_DEFAULT  "default"
+#define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
 
 typedef struct 
 {
