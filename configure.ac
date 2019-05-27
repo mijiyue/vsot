@@ -34,6 +34,7 @@ AC_PROG_CC
 AC_CONFIG_FILES([Makefile
                  base/Makefile
                  base/include/Makefile
+                 nm/Makefile
                  imCore/Makefile
                  imCore/include/Makefile
                  sysInfo/Makefile
