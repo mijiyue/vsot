@@ -850,8 +850,8 @@ a:active {
 <script language="javascript" type="text/javascript">
 getConfig();
 getHelpTxt();
-var showAnsMode = config["AnsDialMode"];
 var isHeadset = "$%DSP_SupportedHeadset_R#$";
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
 translate();
 setDisplay();
 
@@ -969,10 +969,10 @@ allLedOptionChange();
 function setDisplay() {
      $("SIPPlanLabel").style.display="none";
 
-	if(showAnsMode==1){
-		$("defaultMode").style.display="";
-	} else {
+	if(isVideo==0){
 		$("defaultMode").style.display="none";
+	} else {
+		$("defaultMode").style.display="";
 	}
 	
     if(isHeadset==1){
