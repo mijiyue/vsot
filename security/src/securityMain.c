@@ -529,8 +529,11 @@ STATIC void imSecurityTaskCenter()
     /*等系统启动之后再执行*/
     while(0==gSystemIsStarted)
     {
-        taskDelay(10);
+        taskDelay(100);
     }
+
+    /*等系统启动完全*/
+    taskDelay(300);
     
     while (TRUE)
     {
