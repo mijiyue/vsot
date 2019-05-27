@@ -390,7 +390,17 @@ STATIC void imCoreTaskCenter()
         }
         else if (IMCMD_EVENT_TIMEOUT == msg.event)
         {
-            imCmdTimeOutProcess();
+            if (IMCORE_TIMER_CMDEXIT == msg.u.timerEvent.type)
+            {
+                imCmdTimeOutProcess();
+            }
+            else if (IMCORE_TIMER_READIP == msg.u.timerEvent.type)
+            {
+                imCmdReadIpTimerProcess();
+            }
+            else
+            {
+            }
         }
         else
         {

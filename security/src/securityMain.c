@@ -72,6 +72,7 @@ typedef enum
     IM_SECURITY_TIMER_INPUT = 0,   /*输入口定时器*/
     IM_SECURITY_TIMER_DTMF,
     IM_SECURITY_TIMER_OUTPUT_RESET,  /*输出口复位*/
+    IM_SECURITY_TIMER_CLEAR, /*清dtmfBuf*/
     
 }imSecurityTimerType_e;
 
@@ -307,7 +308,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
 
     memset(userStr, 0, sizeof(userStr));
-    cfmLineConfigGetRegisterUser(line, userStr, sizeof(userStr));
+    cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
 
     if (portStr)
     {
@@ -357,6 +358,8 @@ STATIC status_t imSecurityContentClearProcess()
 STATIC status_t imSecurityDtmfUpdateTimeOutInform()
 {
     imSecurityMsg_t msg;
+
+    gSecutityContext.dtmfUpdateTimerId = 0;
     
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_TIMER;
@@ -364,7 +367,20 @@ STATIC status_t imSecurityDtmfUpdateTimeOutInform()
     
     imSecurityMsgSend(&msg);
 
-    gSecutityContext.dtmfUpdateTimerId = 0;
+    return OK;
+}
+
+STATIC status_t imSecurityDtmfClearTimeOutInform()
+{
+    imSecurityMsg_t msg;
+
+    gSecutityContext.dtmfClearTimerId = 0;
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_CLEAR;
+    
+    imSecurityMsgSend(&msg);
 
     return OK;
 }
@@ -395,6 +411,7 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         }
         
         gSecutityContext.dtmfBuf[inputLen] = dtmf;
+        gSecutityContext.dtmfBuf[inputLen+1] = '\0';
 
         if (gSecutityContext.dtmfUpdateTimerId <= 0)
         {
@@ -433,12 +450,19 @@ STATIC status_t imSecurityDtmfUpdateTimeOutProcess()
 {
     bool_t dtmfMatch = FALSE;
     
-    dtmfMatch == imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
+    dtmfMatch = imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
     if (FALSE==dtmfMatch)
     {
         /*没匹配到5秒之后清空dtmfBuf*/
-        gSecutityContext.dtmfClearTimerId = uTimerAdd((void*)imSecurityDtmfClearTimeoutProcess, 
-            NULL, IM_SECURITY_DTMF_CLEAR_TIMEOUT);
+        if (gSecutityContext.dtmfClearTimerId > 0)
+        {
+            uTimerRefresh(gSecutityContext.dtmfClearTimerId, IM_SECURITY_DTMF_CLEAR_TIMEOUT);
+        }
+        else
+        {
+            gSecutityContext.dtmfClearTimerId = uTimerAdd((void*)imSecurityDtmfClearTimeOutInform, 
+                NULL, IM_SECURITY_DTMF_CLEAR_TIMEOUT);
+        }
     }
     else
     {
@@ -459,6 +483,8 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
         return ERROR;
     }
 
+    vSotInfo(imsecurityLogName, "timer type=[%d]\n", expire->type);
+
     type = expire->type;
     if (IM_SECURITY_TIMER_DTMF == type)
     {
@@ -467,6 +493,10 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     else if (IM_SECURITY_TIMER_OUTPUT_RESET == type)
     {
         imSecurityOutputResetProcess(expire->u.outputReset.index, expire->u.outputReset.mode);
+    }
+    else if (IM_SECURITY_TIMER_CLEAR == type)
+    {
+        imSecurityDtmfClearTimeoutProcess();
     }
 
     return OK;
@@ -499,8 +529,11 @@ STATIC void imSecurityTaskCenter()
     /*等系统启动之后再执行*/
     while(0==gSystemIsStarted)
     {
-        taskDelay(10);
+        taskDelay(100);
     }
+
+    /*等系统启动完全*/
+    taskDelay(300);
     
     while (TRUE)
     {
@@ -550,6 +583,8 @@ STATIC void imSecurityTaskCenter()
                 continue;
             }
 
+            vSotInfo(imsecurityLogName, "curState=[%d]  new state=[%d]", gSecutityContext.curState, state);
+            
             gSecutityContext.curState = state;
 
             /*检查是否需要输出口触发*/

@@ -50,11 +50,17 @@ STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
     return OK;
 }
 
-STATIC status_t imSecurityOutputResetTimeOutProcess(int32_t index, outputTriggerMode_e mode)
+STATIC status_t imSecurityOutputResetTimeOutProcess(int32_t index)
 {
-    imSecurityOutputResetTimeOutInform(index, mode);
+    if (0>index || index>=outputConfigGetOutputNums())
+    {
+        vSotDebug(imOutputLogName, "index=[%d] error\n", index);
+        return ERROR;
+    }
 
     gOutputInfo.outputTimerId[index] = 0;
+    
+    imSecurityOutputResetTimeOutInform(index, gOutputInfo.triggerBy[index]);
 
     return OK;
 }
@@ -68,6 +74,14 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     {
         vSotDebug(imOutputLogName, "index=[%d] error\n", index);
         return ERROR;
+    }
+
+    if (gOutputInfo.triggerBy[index] != mode)
+    {
+        vSotInfo(imOutputLogName, "index=[%d] triggedBy=[%d] not equal cur=[%d]\n", 
+            index, gOutputInfo.triggerBy[index], mode);
+        
+        //return ERROR;
     }
 
     if (gOutputInfo.outputTimerId[index] > 0)
@@ -88,6 +102,8 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     imDeviceOutputStatusSet(index+1, triggerState);
     gOutputInfo.outputStatus[index] = triggerState;
     gOutputInfo.triggerBy[index] = OUTPUT_TRIGGER_BY_NONE;
+
+    vSotInfo(imOutputLogName, "output[%d] reset by [%d], newstate=[%d]\n", index, mode, triggerState);
 
     /*上报通知action url*/
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
@@ -127,6 +143,8 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     imDeviceOutputStatusSet(index+1, triggerState);
     gOutputInfo.outputStatus[index] = triggerState;
     gOutputInfo.triggerBy[index] = mode;
+
+    vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
     
     memset(ringName, 0, sizeof(ringName));
     if (OUTPUT_TRIGGER_BY_SMS == mode)
@@ -163,9 +181,9 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
             uTimerRefreshSec(gOutputInfo.ringTimerId, ringDuration);
         }
     }
-
-    if ((OUTPUT_TRIGGER_BY_DTMF!=mode) 
-        || (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
+    
+    if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
+            || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index))))
     {
 
         /*起定时器复位*/
@@ -396,7 +414,7 @@ status_t imSecurityOutputResetByCallProcess()
     for (i=0; i<outputNums; i++)
     {
         if ((OUTPUT_TRIGGER_BY_DTMF==gOutputInfo.triggerBy[i])
-                &&(OUTPUT_DTMF_RESET_BY_CALL==outputConfigGetOutputDtmfResetMode(i)))
+                && (OUTPUT_DTMF_RESET_BY_CALL==outputConfigGetOutputDtmfResetMode(i)))
         {
             imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_DTMF);
         }
@@ -421,7 +439,14 @@ status_t imSecurityOutputTriggerByCallProcess(char *strState)
             }
             else
             {
-                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_CALL);
+                if (OUTPUT_TRIGGER_BY_CALL == gOutputInfo.triggerBy[i])
+                {
+                    imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_CALL);
+                }
+                else
+                {
+                    vSotInfo(imOutputLogName, "output[%d] not triggered by Call", i);
+                }
             }
         }
         else

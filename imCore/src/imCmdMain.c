@@ -88,7 +88,20 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
 
 STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent);
 
-STATIC void imCmdReadIpTimerProcess()
+STATIC status_t imCmdReadIpTimerOutCb()
+{
+    imCoreMsg_t msg;
+
+    gCmdReadNumTimerId = 0;
+    
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMCMD_EVENT_TIMEOUT;
+    msg.u.timerEvent.type = IMCORE_TIMER_READIP;
+
+    return imCoreMsgSend(&msg);
+}
+
+void imCmdReadIpTimerProcess()
 {
     char *tmpIpStr = NULL;
     char fullPath[FILE_PATH_LEN_MAX];
@@ -113,7 +126,7 @@ STATIC void imCmdReadIpTimerProcess()
         len = strlen(gCmdStrIp)-1;
         memmove(gCmdStrIp, gCmdStrIp+1, len);
         gCmdStrIp[len] = '\0';
-        gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerProcess, NULL, 700);
+        gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerOutCb, NULL, 700);
         
     }
     else
@@ -423,6 +436,7 @@ STATIC status_t imCmdTimeOutCb()
 
     memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCMD_EVENT_TIMEOUT;
+    msg.u.timerEvent.type = IMCORE_TIMER_CMDEXIT;
 
     return imCoreMsgSend(&msg);
 }
