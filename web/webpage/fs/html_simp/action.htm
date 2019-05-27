@@ -8,6 +8,7 @@
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 </head>
 
 <body onload="bodyOnload()">
@@ -69,12 +70,12 @@
 					<td ><input type="text" class="text" style="width:512px" name="AURL_CallTerminated_RW" value="$%AURL_CallTerminated_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.CallStopUrl" class="help-img" alt="help" /></td>
 				</tr>
-				<tr>
+				<tr id="dndSettings" style="display:none;" displaytoken="product">
 					<td><span id="XSTR_LBL_DND_IS_ON">DND Enabled</span>:</td>
 					<td ><input type="text" class="text" style="width:512px" name="AURL_OpenDND_RW" value="$%AURL_OpenDND_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.DNDOnUrl" class="help-img" alt="help" /></td>
 				</tr>
-				<tr>
+				<tr id="dndSettings" style="display:none;" displaytoken="product">
 					<td><span id="XSTR_LBL_DND_OFF">DND Disabled</span>:</td>
 					<td><input type="text" class="text" style="width:512px" name="AURL_CloseDND_RW" value="$%AURL_CloseDND_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.DNDOffUrl" class="help-img" alt="help" /></td>
@@ -124,12 +125,12 @@
 					<td ><span id="XSTR_LBL_CTRANS_ATTN">Attended Call Transfer</span></td>
 					<td ><input type="text" class="text" style="width:512px" name="AURL_ATransferCall_RW" value="$%AURL_ATransferCall_RW#$" maxlength="128"></td>
 				</tr> -->
-				<tr>
+				<tr id="callHoldSettings" style="display:none;" displaytoken="product">
 					<td ><span id="XSTR_HLP_CALL_HOLD">Call Hold</span>:</td>
 					<td ><input type="text" class="text" style="width:512px" name="AURL_Hold_RW" value="$%AURL_Hold_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.HoldOnUrl" class="help-img" alt="help" /></td>
 				</tr>
-				<tr>
+				<tr id="callHoldSettings" style="display:none;" displaytoken="product">
 					<td ><span id="XSTR_HLP_CALL_RESUME">Call Resume</span>:</td>
 					<td ><input type="text" class="text" style="width:512px" name="AURL_Unhold_RW" value="$%AURL_Unhold_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.HoldOffUrl" class="help-img" alt="help" /></td>
@@ -186,7 +187,7 @@
 					<td><img src="help.png" id="fv.sysConf.cti.NewMWIUrl" class="help-img" alt="help" /></td>
                 </tr>
                 -->
-                <tr>
+                <tr id="smsSettings" style="display:none;" displaytoken="product">
                     <td ><span id="XSTR_LBL_SMS">SMS</span>:</td>
                     <td ><input type="text" class="text" style="width:512px" name="AURL_SmsUrl_RW" value="$%AURL_SmsUrl_RW#$" maxlength="128"></td>
 					<td><img src="help.png" id="fv.sysConf.cti.NewSMSUrl" class="help-img" alt="help" /></td>
@@ -263,7 +264,7 @@ function bodyOnload()
 		document.getElementById("tamperUrl").style.display = "none";
 	}
 }
-
+getConfig();
 getHelpTxt();
 translate();
 </script>
