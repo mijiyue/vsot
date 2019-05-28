@@ -208,6 +208,13 @@ void pfmLineModuleInit();
  */
 void pfmLineModuleUninit();
 
+/**
+ * @brief 获取协议p2p的线路
+ * @param protocol 要检查的协议类型
+ * @retrun 返回线路
+ */
+int32_t pfmGetProtocolP2PLine(int32_t protocol);
+
 #ifdef __cplusplus
 }
 #endif
