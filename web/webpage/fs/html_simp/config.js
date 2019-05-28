@@ -85,6 +85,9 @@ var config = {
     "isSupportHandset":"none",
     "dndSettings":"none",
     "vqSettings":"none",
+    "callHoldSettings":"none",
+    "smsSettings":"none",
+    "RestrictIncomSettings":"none",
     "sipHotspotSelector":[0],
     "isShowFdmsInfo":1
 };
