@@ -27,6 +27,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_FLOOR_NUM      "Floor Number       :"
 #define CONFIG_VSOT_SYSINFO_ROOM_NUM       "Room Number        :"
 
+#define CONFIG_VSOT_SYSINFO_HARD_VERSION   "HardwareVersion   :"
+
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
 
