@@ -302,6 +302,7 @@ var autoUpgradeCheck = 1;
 
 function upgrade() {
 	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
+	autoUpgradeCheck = 0;
 	ajax.send(null);
 	xmlHttp = ajax.xmlHttp;
 }

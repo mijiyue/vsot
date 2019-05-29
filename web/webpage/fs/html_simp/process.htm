@@ -39,7 +39,7 @@ if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
     else if(isUpgrade == 1)
 	{
         rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
-	    timer = window.setTimeout("upgradeListener()", 1000);
+	    timer = window.setTimeout("upgradeListener()", 8000);
     }
 	else
     {
@@ -112,6 +112,7 @@ function upgradeListener() {
         if (100 == progress) 
         {
             rebootState.innerHTML = "<span id=''>Finish!</span>";
+			/*
             if (/msie/i.test(navigator.userAgent)) { 
             	document.getElementById("homeLink").click(); 
             } else {  
@@ -119,13 +120,14 @@ function upgradeListener() {
                e.initEvent('click', false, false);     
                setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
             }
+            */
         }
         else if (0 > progress)
         {
             if (mtResult <= 0 || mtResult == 2)
             {
                 rebootState.innerHTML = "<span id=''>Upgarde Failed!</span>";
-                window.setTimeout("document.getElementById('links').click()", 1500);
+                /*window.setTimeout("document.getElementById('links').click()", 1500);*/
             }
             else
             {
@@ -133,6 +135,11 @@ function upgradeListener() {
                 window.setTimeout("upgradeListener()", 500);
             }
         } 
+        else if (0 == progress)
+        {
+            rebootState.innerHTML = "<span id=''>Upgarding</span>...";
+            window.setTimeout("upgradeListener()", 500);
+        }
         else 
         {
             rebootState.innerHTML = "<span id=''>Upgarding</span>..." + progress + "%";
