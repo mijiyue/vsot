@@ -8,6 +8,7 @@
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <style>
 .text{
 	min-width:150px;
@@ -153,14 +154,12 @@
                 <img src="help.png" id="fv.sysConf.mm.WarningTone" class="help-img" alt="help" />
             </td>
           </tr>
-          <!--
-          <tr>
+          <tr id="recordToneSetting" style="display:none;" displaytoken="product">
             <td><span id="XSTR_LBL_RECORD_TONE">Record Tone</span>:</td>
             <td><input type="text" class="text" id="DSP_SignalRecordStr_RW" style="width:512px" name="DSP_SignalRecordStr_RW" value="$%DSP_SignalRecordStr_RW#$" maxlength="256" />
                 <img src="help.png" id="fv.sysConf.mm.RecordTone" class="help-img" alt="help" />
             </td>
           </tr>
-          -->
           <tr>
             <td><span id="XSTR_LBL_AUTO_ANSWER">Auto Answer Tone</span>:</td>
             <td><input type="text" class="text" id="DSP_SignalAutoAnswerStr_RW" style="width:512px" name="DSP_SignalAutoAnswerStr_RW" value="$%DSP_SignalAutoAnswerStr_RW#$" maxlength="256" />
@@ -188,6 +187,7 @@
 <script language="javascript1.5" type="text/javascript" defer="defer">
 getHelpTxt();
 translate();
+getConfig();
 
 change_option(document.getElementById("DSP_SingnalMode_RW"));
 function getId(obj){
