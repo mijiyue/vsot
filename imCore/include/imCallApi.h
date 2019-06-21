@@ -63,6 +63,14 @@ cfmCallState_e imCallCallInfoGetCallState(int32_t chan);
  */
 status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type);
 
+/**
+ * @brief 检查当前通话的号码是否绑定了memory key
+ * @param dsskeyIndex dsskey的下标
+ * @param chan 当前通话的chan信息
+ * @return TRUE/FALSE
+ */
+bool_t imCallDsskeyNumberBindCheck(int32_t dsskeyIndex, int32_t chan);
+
 #ifdef __cplusplus
 }
 #endif

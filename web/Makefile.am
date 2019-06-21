@@ -5,7 +5,8 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webTamper.c \
                         src/webOutput.c \
                         src/webActionUrl.c \
-                        src/webFdms.c
+                        src/webFdms.c \
+                        src/webFunckey.c
 
 
 DEFS+=-D__LINUX_OS__

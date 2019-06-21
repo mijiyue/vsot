@@ -10,6 +10,7 @@
 #include "webSecurity.h"
 #include "webActionUrl.h"
 #include "webFdms.h"
+#include "webFunckey.h"
 #include "webApi.h"
 #include "vSotBaseDefs.h"
 #include "rc_database.h"
@@ -123,6 +124,8 @@ status_t webModuleInit()
     DB_CreateEntry("FDMS_CommunityName_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCommunityNameRead, NULL, NULL, 0);
     DB_CreateEntry("FDMS_FloorNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webFloorNumberRead, NULL, NULL, 0);
     DB_CreateEntry("FDMS_RoomNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webRoomNumberRead, webFdmsInfoWrite, NULL, 0);
+
+    DB_CreateEntry("VSOT_FunMultiKeyConfig_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webMultiKeyConfigRead, webMultiKeyConfigWrite, NULL, 0);
 
     vSotDebug(imWebLogName, "web module init finished!");
     
