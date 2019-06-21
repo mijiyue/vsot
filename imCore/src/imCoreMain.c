@@ -18,6 +18,9 @@
 #include "pfmSoftkey.h"
 #include "dmApi.h"
 #include "vcoreReboot.h"
+#include "caApi.h"
+#include "configItemDefine.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +50,7 @@ STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallStat
         case CALL_STATE_TRYING:    return SOFTKEY_STATE_ALERTING;
         case CALL_STATE_ALERTING:  return SOFTKEY_STATE_ALERTING; 
         case CALL_STATE_RECEIVED:  return SOFTKEY_STATE_IDLE;
-        case CALL_STATE_RING:      return SOFTKEY_STATE_RING;
+        case CALL_STATE_RING:      return SOFTKEY_RING_CLICK;
         case CALL_STATE_HELD:
         case CALL_STATE_HOLDING:
         case CALL_STATE_TALKING:
@@ -105,6 +108,23 @@ STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
         {
             return SOFTKEY_DESKTOP_CLICK;
         }
+        case CALL_STATE_RING:
+        {
+            return SOFTKEY_RING_CLICK;
+        }
+        case CALL_STATE_TALKING:
+        case CALL_STATE_HOLDING:
+        case CALL_STATE_HELD:    
+        {
+            if (caInfoHaveRingCall() > 0)
+            {
+                return SOFTKEY_RING_CLICK;
+            }
+            else
+            {
+                return SOFTKEY_CALL_CLICK;
+            }
+        }
         default:
         {
             return SOFTKEY_CALL_CLICK;
@@ -125,6 +145,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
     imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
     cfmCallState_e curCallState = CALL_STATE_IDLE;
+    SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
 
@@ -140,13 +161,30 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 
     curAppState = imAppGetCurrentState();
     if (IMCORE_APP_STATE_IDLE == curAppState)
-    {
-        newKey = pfmSoftKeyGetProgramKey(keyType, status, imCallStateToSoftKeyState());
+    {        
+        softKeyState = imCallStateToSoftKeyState();
+        newKey = pfmSoftKeyGetProgramKey(keyType, status, softKeyState);
+
+        vSotInfo(imCoreLogName, "softKeyState=[%d], newKey=[%d].\n", softKeyState, newKey);
+        
         if (newKey != keyType)
         {
             if (newKey>=KEY_DSSKEY && newKey<=KEY_EXTERN_MAX)
             {
-                return dmKeyGenerateProcess(newKey, status);
+                int32_t index = 0;
+
+                index = newKey-KEY_SOFTDSS_1;
+                
+                if (SOFTKEY_CALL_CLICK==softKeyState && TRUE==imCallDsskeyNumberBindCheck(index+1, curCallChan))
+                {
+                    /* do nothing */
+                    vSotDebug(imCoreLogName, "current call number is bound memoryKey.\n");
+                    return OK;
+                }
+                else
+                {                    
+                    return dmKeyGenerateProcess(newKey, status);
+                }
             }
             else
             {
@@ -427,6 +465,34 @@ status_t imCoreMsgSend(imCoreMsg_t *msg)
 }
 
 /**
+ * @brief imCore配置初始化函数，隐藏用不到的配置项
+ * @param void
+ * @return OK/ERROR
+ */
+STATIC status_t imCoreConfigInit()
+{
+    /* pfm config */
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_SOFTKEY_MODE, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_SOFTKEY_EXIT_STYLE, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DESKTOP_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_TALKING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_RINGING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_ALERTING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_XALERTING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_CONFERENCE_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_WAITING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DIALERCFWD_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_ENDING_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DIALERPRE_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DIALERCALL_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DIALERXFER_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_DIALER_CLICK, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+    configItemLevelSet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_ANDROID_DIALERCONF_SOFTKEY, CONFIG_ITEM_ACCESS_NOT_EXPORT);
+
+    return OK;
+}
+
+/**
  * @brief imCore模块的初始化
  * @param void
  * @param OK/ERROR
@@ -447,7 +513,7 @@ status_t imCoreModuleInit()
     imAppModuleInit();
     imCallModuleInit();
     imLedModuleInit();
-
+    imCoreConfigInit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
     

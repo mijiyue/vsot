@@ -18,6 +18,7 @@
 #include "uMem.h"
 #include "configApi.h"
 #include "configItemDefine.h"
+#include "dsskeyCommon.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -778,6 +779,57 @@ STATIC status_t imCallUnRegisterToCfm()
     return cfmUiCbUnRegister(IMCALL_REGISTER_CFM_NAME);
 }
 
+/**
+ * @brief 根据chan获取对端号码，检查是否绑定了memory key
+ * @param dsskeyIndex dsskey的下标
+ * @param chan 当前通话的chan信息
+ * @return TRUE/FALSE
+ */
+bool_t imCallDsskeyNumberBindCheck(int32_t dsskeyIndex, int32_t chan)
+{
+    dssKeyType_e type = DSS_KEY_TYPE_INVALID;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char value[VSOT_VALUE_MAX_LEN];
+    char *remoteNumber = NULL;
+    dsskeyInfo_t dsskeyInfo;
+
+    remoteNumber = imCallCallInfoGetRemoteNumber(chan);
+
+    if (dsskeyIndex<=0 || dsskeyIndex>dsskeySoftDsskeyGetNums() || NULL==remoteNumber || 0==strlen(remoteNumber))
+    {
+        return FALSE;
+    }
+    
+    vSotDebug(imCallLogName, "dsskeyIndex=[%d], remoteNumber=[%s].\n", dsskeyIndex, remoteNumber);
+
+    memset(itemName, 0, sizeof(itemName));
+    memset(value, 0, sizeof(value));
+    memset(&dsskeyInfo, 0, sizeof(dsskeyInfo_t));
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", DSSKEY_SOFT_PREFIX,dsskeyIndex, CONFIG_DSS_KEY_TYPE);
+    configItemValueGetWithLen(CONFIG_DSSKEY_MODULE, CONFIG_DSS_SOFT_KEY_HEADER, itemName, value, sizeof(value));
+    type = atoi(value);
+    
+    if (DSS_KEY_MEMORY!=type && DSS_KEY_MCAST_PAGE!=type)
+    {
+        return FALSE;
+    }
+
+    memset(value, 0, sizeof(value));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", DSSKEY_SOFT_PREFIX,dsskeyIndex, CONFIG_DSS_KEY_VALUE);
+    configItemValueGetWithLen(CONFIG_DSSKEY_MODULE, CONFIG_DSS_SOFT_KEY_HEADER, itemName, value, sizeof(value));
+
+    dsskeyConfigValueParse(type, value, &dsskeyInfo);
+
+    if (0==strcmp(dsskeyInfo.u.memory.number, remoteNumber) || 0==strcmp(dsskeyInfo.u.memory.secondNumber, remoteNumber))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+}
 
 /**
  * @brief imCall模块的初始化，入口
