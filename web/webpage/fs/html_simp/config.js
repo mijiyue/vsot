@@ -87,7 +87,8 @@ var config = {
     "smsSettings":"none",
     "RestrictIncomSettings":"none",
     "sipHotspotSelector":[0],
-    "isShowFdmsInfo":1
+    "isShowFdmsInfo":1,
+    "isUpgradeByBase":1
 };
 
 function getConfig() {

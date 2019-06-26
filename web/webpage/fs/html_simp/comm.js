@@ -6,6 +6,18 @@ var isShowLAN = "$%SYS_SUPPORT_LAN_R#$";
 var isShowVPN = "$%SYS_SUPPORT_VPN_R#$";
 var ENCODE_BASE64_PREFIX = "$EP^%39]";
 
+var baseUpgradeFlag = 0;
+
+function softwareUpdateByBaseFlagSet(flag)
+{
+    baseUpgradeFlag = flag;
+}
+
+function softwareUpdateByBaseFlagGet()
+{
+    return baseUpgradeFlag;
+}
+
 function createPhoneTitleCell(names, names_href) {
 	var tab = document.getElementById("navUl");
 	
@@ -267,7 +279,12 @@ function submitForm(obj)
 function callStateCheck()
 {
     var calls = 0;
-
+    
+    if (1 == softwareUpdateByBaseFlagGet())
+    {
+        return 0;
+    }
+    
     getCallInfo();
 
     if (callsArray && callsArray[0])

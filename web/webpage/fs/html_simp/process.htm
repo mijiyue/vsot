@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
 <link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
 <script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
 <script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
 </head>
@@ -29,6 +30,7 @@ var counter = 0;
 var timer = null;
 var isReboot = "$%SYS_ISREBOOT_R#$";
 var isUpgrade = "$%SYS_ISUPGRADE_R#$";
+var isUpgradeByBase = config["isUpgradeByBase"];
 
 if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
 {
@@ -39,7 +41,14 @@ if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
     else if(isUpgrade == 1)
 	{
         rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
-	    timer = window.setTimeout("upgradeListener()", 8000);
+        if (0 == isUpgradeByBase)
+        {
+            timer = window.setTimeout("upgradeListener()", 1000);
+        }
+        else
+        {
+            timer = window.setTimeout("upgradeListener()", 7000);
+        }
     }
 	else
     {
@@ -112,22 +121,26 @@ function upgradeListener() {
         if (100 == progress) 
         {
             rebootState.innerHTML = "<span id=''>Finish!</span>";
-			/*
-            if (/msie/i.test(navigator.userAgent)) { 
-            	document.getElementById("homeLink").click(); 
-            } else {  
-               var e = document.createEvent('MouseEvent');     
-               e.initEvent('click', false, false);     
-               setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
-            }
-            */
+            if (0 == isUpgradeByBase)
+            {
+                if (/msie/i.test(navigator.userAgent)) { 
+                	document.getElementById("homeLink").click(); 
+                } else {  
+                   var e = document.createEvent('MouseEvent');     
+                   e.initEvent('click', false, false);     
+                   setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
+                }
+             }
         }
         else if (0 > progress)
         {
             if (mtResult <= 0 || mtResult == 2)
             {
                 rebootState.innerHTML = "<span id=''>Upgarde Failed!</span>";
-                /*window.setTimeout("document.getElementById('links').click()", 1500);*/
+                if (0 == isUpgradeByBase)
+                {
+                    window.setTimeout("document.getElementById('links').click()", 1500);
+                }
             }
             else
             {
@@ -135,7 +148,7 @@ function upgradeListener() {
                 window.setTimeout("upgradeListener()", 500);
             }
         } 
-        else if (0 == progress)
+        else if (0 == progress && 1==isUpgradeByBase)
         {
             rebootState.innerHTML = "<span id=''>Upgarding</span>...";
             window.setTimeout("upgradeListener()", 500);
