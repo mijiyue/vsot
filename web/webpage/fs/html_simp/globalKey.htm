@@ -147,6 +147,9 @@ function tblDisplay(param, flag) {
         MKDiv.style.display = "";
         lineSelector.disabled = "";
         titleValue.disabled = "";
+    } else if (curType == 3) {
+        KESelector.disabled	= "";
+        KEDiv.style.display	= "";
     } else if (curType==4 || curType==7 || curType==16 || curType==21 || curType==22)
     {
         KEDiv.style.display = "";
@@ -477,6 +480,7 @@ function change_pro_key(obj, idx) {
 									<input type="hidden" NAME="DSS_SoftKey_KeyeventSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_KEHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_KeyeventSubType_RW#$">
 									<select id="FUN_Key_SubType_KESelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_KEHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$, false); changeLine('$%DSS_SoftKeyIndex_R#$'); " class="width10rem">
                                         <option id="XSTR_LBL_GEN_NONE" value="20">None</option>
+                                        <option id="XSTR_LBL_HANDFREE" value='56'>Handfree</option>
                                     </select>
                                 </div>
                                 <div id="FUN_Key_SubType_codecDiv($%DSS_SoftKeyIndex_R#$)">
