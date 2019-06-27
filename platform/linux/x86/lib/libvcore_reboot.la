@@ -11,7 +11,7 @@ dlname='libvcore_reboot.so.0'
 library_names='libvcore_reboot.so.0.0.0 libvcore_reboot.so.0 libvcore_reboot.so'
 
 # The name of the static archive.
-old_library='libvcore_reboot.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

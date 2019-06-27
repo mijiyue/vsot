@@ -11,7 +11,7 @@ dlname='libsdev.so.0'
 library_names='libsdev.so.0.0.0 libsdev.so.0 libsdev.so'
 
 # The name of the static archive.
-old_library='libsdev.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

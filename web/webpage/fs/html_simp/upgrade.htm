@@ -19,7 +19,7 @@
             </ul>
     </div>
 	<div class="navbar" id="navbar">
-		<form name="FORM_SOFTWARE" method="post" enctype="multipart/form-data" action="/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match ">
+		<form id="FORM_SOFTWARE" name="FORM_SOFTWARE" method="post" enctype="multipart/form-data" action="">
 		<div class="label_f"><span id="XSTR_HLP_SETTING_UPGRADE">Software Upgrade</span><img src="help.png" id="fv.sysConf.system.upgrade.Softwareupgrade" class="help-img" alt="help" /></div>
 		<div class="OptDiv" align="center">
 			<table class="tb">
@@ -298,6 +298,7 @@
 getConfig();
 getHelpTxt();
 
+var isUpgradeByBase = config["isUpgradeByBase"];
 var autoUpgradeCheck = 1;
 
 function upgrade() {
@@ -307,70 +308,102 @@ function upgrade() {
 	xmlHttp = ajax.xmlHttp;
 }
 
-var postState = 0;
+var httpStatus = 0;
+var xmlHttpd = null;
+var interval;
+function getHttpdStateXml() {
+    if (xmlHttpd != null){
+        if (4 == xmlHttpd.readyState) {
+            if (200 == xmlHttpd.status) {
+                httpStatus = 1;
+            }
+        }
+    }
+}
 
-function sleep(delay)
+
+function checkHttpdStateInfo()
 {
-    var start = (new Date()).getTime();
-
-	while ((new Date()).getTime() - start < delay)
-	{
-		continue;
-	}
+    var postAJax = new xAjax("GET", "/html/httpdState.xml?now=" + new Date().getTime(), true, getHttpdStateXml);
+    postAJax.send(null);
+    xmlHttpd = postAJax.xmlHttp;
 }
-var xmlHttpPost = null;
-
-function callBack() {
-	
-	//if (xmlHttpPost.readyState == 4 && xmlHttpPost.status == 200)
-	if (xmlHttpPost.responseText == "Post and httpd have been started !")
-	{
-		mSubmit(FORM_SOFTWARE);
-		postState = 1;
-	}
-}
-function postStateGet()
+function upgradeSendCheck()
 {
-	/* Ê¹ÓÃtrue, false»á×èÈû */
-	var postAJax = new xAjax("GET", "/html/postState.xml", true);
-	xmlHttpPost = postAJax.xmlHttp;
-	xmlHttpPost.onreadystatechange = callBack;
-	postAJax.send(null);
+    checkHttpdStateInfo();
+    if(httpStatus)
+    {
+        clearInterval(interval);
+        mSubmit(FORM_SOFTWARE);
+    }
 }
-
 function fwUpgradeCheck() 
 {
     var form = document.FORM_SOFTWARE;
-    if (getUpgradeFileSizeByForm(form) <= 1024*1024)
-    {
-        createDialog("WARN", 13, null, 300, 150, "*.z");
-        return ;
-    }
-
-    if (-1 == callStateCheck())
-    {        
-        return ;
-    }
-
     var filePath = document.getElementById("imageFile").value;
     var filePathArr = filePath.split("\\");
     var selectedFileName = filePathArr[filePathArr.length - 1];
 
-    document.getElementById("navbar").style.display = "none";
-    document.getElementById("showProcess").style.visibility = "visible";
-    unShowFrame();
+    if (0 == isUpgradeByBase)
+    {
+        mSubmit(FORM_SOFTWARE);
+    }
+    else
+    {
+        if (-1 == callStateCheck())
+        {
+            return;
+        }
 
-    setTimeout('fwUpgrade()',10);
+        if (getUpgradeFileSizeByForm(form) <= 1024*1024)
+        {
+            createDialog("WARN", 13, null, 300, 150, "*.z");
+            return ;
+        }
+
+        document.getElementById("navbar").style.display = "none";
+        document.getElementById("showProcess").style.visibility = "visible";
+        unShowFrame();
+
+        setTimeout('fwUpgrade()',10);
+    }
+}
+
+function fwUpgradeInfoSet()
+{
+    if ("https:" == document.location.protocol)
+    {
+        //document.FORM_SOFTWARE.target = '_blank';
+        document.FORM_SOFTWARE.target = '_top';
+        document.FORM_SOFTWARE.action = 'http://' + document.location.host + ':80/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match ';
+    }
+    else
+    {
+        document.FORM_SOFTWARE.action = '/cgi-bin/ota-upgrade-cgi?page=upgrade_and_reboot&action=submit&name=not_match ';
+    }
 }
 
 function fwUpgrade() 
 {
-	var i=0;
-    var callsAJax = new xAjax("GET", "SoftwareUpgrade_R.magicMark?now=" + new Date().getTime(), true);
+    var i=0;
+    var langCookie = new xCookie();
+    var curLang = langCookie.getCookie("CUR_LANG") ? langCookie.getCookie("CUR_LANG") : 0;
+    //å°†å½“å‰ç½‘é¡µè¯­è¨€ã€åè®®ã€ç«¯å£é€šçŸ¥åˆ°XGUI
+    var callsAJax = new xAjax("GET", "SoftwareUpgrade_R("+ curLang + ";" + document.location.protocol + ";" + document.location.port + ").magicMark?now=" + new Date().getTime(), true);
+
     autoUpgradeCheck = 0;
     callsAJax.send(null);
-
-	setTimeout('submitForm(FORM_SOFTWARE)', 8000);
+    fwUpgradeInfoSet();
+    softwareUpdateByBaseFlagSet(1);
+    if ("https:" == document.location.protocol)
+    {
+        setTimeout('mSubmit(FORM_SOFTWARE)', 8000);
+    }
+    else
+    {
+        upgradeSendCheck();
+        interval = setInterval(upgradeSendCheck, 1500);
+    }
 }
 
 
@@ -411,7 +444,7 @@ var verInfoArray = null;
 var versionInfoXMLHttp;
 function showUpgradeBtn() {
 
-    if (0 == autoUpgradeCheck)
+    if (0 == autoUpgradeCheck && 1==isUpgradeByBase)
     {
         return;
     }
@@ -437,10 +470,10 @@ function showUpgradeBtn() {
             var table = document.getElementById("table");
             var infos = document.getElementById("tbody");
             table.removeChild(infos);
-            //´Ë´¦±ØÐë´´½¨tbody£¬·ñÔòÎÞ·¨¼ÓÈëµ½tableÖÐ
+            //æ­¤å¤„å¿…é¡»åˆ›å»ºtbodyï¼Œå¦åˆ™æ— æ³•åŠ å…¥åˆ°tableä¸­
             infos = document.createElement("tbody");
     
-            //Éú³ÉÐÂµÄtableÊý¾ÝÔªËØ²¢Ìí¼Óµ½tableÖÐ
+            //ç”Ÿæˆæ–°çš„tableæ•°æ®å…ƒç´ å¹¶æ·»åŠ åˆ°tableä¸­
             for (var i = 1; i < verInfoArray.length; i++) {
                 var tr = document.createElement("tr");
                 var td2 = document.createElement("td");

@@ -11,7 +11,7 @@ dlname='libvcore_curlclient.so.0'
 library_names='libvcore_curlclient.so.0.0.0 libvcore_curlclient.so.0 libvcore_curlclient.so'
 
 # The name of the static archive.
-old_library='libvcore_curlclient.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

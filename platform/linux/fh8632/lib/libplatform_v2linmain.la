@@ -11,7 +11,7 @@ dlname='libplatform_v2linmain.so.0'
 library_names='libplatform_v2linmain.so.0.0.0 libplatform_v2linmain.so.0 libplatform_v2linmain.so'
 
 # The name of the static archive.
-old_library='libplatform_v2linmain.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''
