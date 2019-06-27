@@ -11,7 +11,7 @@ dlname='libnmdevutils.so.0'
 library_names='libnmdevutils.so.0.0.0 libnmdevutils.so.0 libnmdevutils.so'
 
 # The name of the static archive.
-old_library='libnmdevutils.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

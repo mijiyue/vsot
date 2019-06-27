@@ -11,7 +11,7 @@ dlname='libplatform_utils.so.0'
 library_names='libplatform_utils.so.0.0.0 libplatform_utils.so.0 libplatform_utils.so'
 
 # The name of the static archive.
-old_library='libplatform_utils.a'
+old_library=''
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

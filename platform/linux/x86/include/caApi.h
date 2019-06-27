@@ -75,6 +75,13 @@ status_t caEdialRequest(caDialInfo_t *dialInfo);
  */
 void caDialingSelectionRequest(int32_t selecChan);
 
+/*
+* @brief 检查当前所有通话是否存在处于ring状态的通话
+* @param 无
+* @return 存在返回通话的chan，否则返回0
+*/
+int32_t caInfoHaveRingCall();
+
 #ifdef __cplusplus
 }
 #endif

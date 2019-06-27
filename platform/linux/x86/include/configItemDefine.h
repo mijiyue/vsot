@@ -304,6 +304,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_CONF_DTMF            "Conf DTMF Code     :"
 #define CONFIG_CFM_DIAL_SEARCH_DISABLE  "Disable Dial Search:"
 #define CONFIG_CFM_CALL_NUMBER_FILTER   "Call Number Filter :"
+#define CONFIG_CFM_AUTO_RESUME_CURRENT  "Auto Resume Current:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -620,6 +621,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_DIALER_CLICK         "Dailer  Click      :"
 #define CONFIG_PFM_CALL_CLICK           "Call    Click      :"
 #define CONFIG_PFM_DESKTOP_LONGPRESS    "Desktop Long Press :"
+#define CONFIG_PFM_RINGING_CLICK        "Ringing Click      :"
 #define CONFIG_PFM_SOFTKEY_MODE         "Softkey Mode       :"
 #define CONFIG_PFM_SOFTKEY_EXIT_STYLE   "SoftKey Exit Style :"
 
