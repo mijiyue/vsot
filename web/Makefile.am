@@ -6,6 +6,7 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webOutput.c \
                         src/webActionUrl.c \
                         src/webFdms.c \
+                        src/webCallConfig.c \
                         src/webFunckey.c
 
 

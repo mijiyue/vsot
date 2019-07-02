@@ -7,12 +7,14 @@
 #include "imCoreMain.h"
 #include "imCallApi.h"
 #include "imApi.h"
+#include "imCallConfig.h"
 
 #include "cfmApi.h"
 #include "caApi.h"
 #include "coreKeyDefs.h"
 #include "vSotBaseDefs.h"
 #include "ulist.h"
+#include "uTimer.h"
 #include "uString.h"
 #include "nmApi.h"
 #include "uMem.h"
@@ -59,6 +61,7 @@ typedef struct
 }imCallCallInfo_t;
 
 STATIC imCallCallInfo_t gImCallInfo;
+STATIC uint32_t gImCallTalkingTimerId = 0;
 
 STATIC char *imCallLogName = "vsot.imCore.CallMain";
 
@@ -288,6 +291,30 @@ STATIC status_t imCallInfoChangedInform(int32_t chan, cfmCallState_e state)
 }
 
 /**
+ * @brief talkingout定时器到达计时的回调函数
+ * @param 无
+ * @return 向主线程中的消息队列发送消息，异步处理，OK/ERROR
+ */
+STATIC status_t imCallTalkingTimeoutCb(int32_t chan)
+{
+    imCoreMsg_t msg;
+
+    gImCallTalkingTimerId = 0;
+
+    if (chan < 0)
+    {
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMCMD_EVENT_TIMEOUT;
+    msg.u.timerEvent.type = IMCORE_TIMER_TALKINGOUT;
+    msg.u.callInfo.chan = chan;
+
+    return imCoreMsgSend(&msg);
+}
+
+/**
  * @brief 收到CallInfo变化的处理
  * @param chan 变化的chan
  * @param state 通话状态
@@ -295,13 +322,14 @@ STATIC status_t imCallInfoChangedInform(int32_t chan, cfmCallState_e state)
 status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
 {
     int32_t pos = 0;
+    int32_t time = 0;
     imCallAttr_t *call = NULL;
 
     if (chan <= 0)
     {
         return ERROR;
     }
-    
+
     pos = imCallCallInfoGetCallPos(chan);
     if (pos < 0)
     {
@@ -353,7 +381,31 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
     }
-    
+    else if (CALL_STATE_TALKING == state)
+    {
+        time = imCallConfigGetTalkDurationValue();
+        if (gImCallTalkingTimerId > 0)
+        {
+            uTimerDel(gImCallTalkingTimerId);
+            gImCallTalkingTimerId = 0;
+        }
+
+        if (imCallConfigGetLimitTalkingEnable())
+        {
+            gImCallTalkingTimerId = uTimerAddSec(imCallTalkingTimeoutCb, (void *)chan, time);
+        }
+    }
+}
+
+/**
+ * @brief 收到call timeout后关闭通话
+ * @param chan信息
+ */
+status_t imCallTalkingTimeOutProcess(int32_t chan)
+{
+    closeCall(chan);
+
+    return OK;
 }
 
 /**
@@ -842,6 +894,7 @@ status_t imCallModuleInit()
     gImCallInfo.callList = uListInit(0);
     
     imCallRegisterToCfm();
+    imCallConfigModuleInit();
 
     vSotDebug(imCallLogName, "imCall init finished!\n");
     
@@ -856,6 +909,7 @@ status_t imCallModuleInit()
 status_t imCallModuleUnInit()
 {
     imCallUnRegisterToCfm();
+    imCallConfigModuleUninit();
 
     vSotDebug(imCallLogName, "imCall Uninit finished!\n");
     

@@ -33,6 +33,8 @@ extern "C" {
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
 
 /*call*/
+#define CONFIG_VSOT_IMCALL_LIST             "--CALL IM CONFIG-- :"
+#define CONFIG_VSOT_IMCALL_ALIAS            "vimCall"
 #define CONFIG_VSOT_CALL_TALKING_HANGUP     "Talking Auto HangUp:"  /*通话超时自动挂断*/
 #define CONFIG_VSOT_CALL_TAKING_DURATION    "Talking Duration   :"
 #define CONFIG_VSOT_CALL_CALLING_HANGUP     "Calling Auto HangUp:"

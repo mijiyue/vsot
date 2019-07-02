@@ -87,7 +87,7 @@ typedef enum
     IMAPP_EVENT_SYSTEM_STARTED,   /*收到系统启动完成的消息*/
     IMAPP_EVENT_ATE_START,        /*start ATE*/
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
-    IMCMD_EVENT_TIMEOUT,          /*命令行模式定时器超时*/
+    IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
     
 }imCoreEventType_e;
 
@@ -98,6 +98,7 @@ typedef enum
 {
     IMCORE_TIMER_CMDEXIT = 0, /*命令行模式*/
     IMCORE_TIMER_READIP, /*报IP*/
+    IMCORE_TIMER_TALKINGOUT,/*通话定时*/
     
 }imCoreTimerType_e;
 

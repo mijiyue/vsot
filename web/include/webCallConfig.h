@@ -1,0 +1,29 @@
+/**
+ * @file webCallConfig.h
+ * @brief web 通话超时挂断的API
+ * @author Tom 2019-06-11
+ */
+#ifndef _VSOT_WEB_CALLCONFIG_H_
+#define _VSOT_WEB_CALLCONFIG_H_
+
+#include "coreBaseTypes.h"
+#include "rc_options.h"
+#include "rc_environ.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#define IM_TALK_DURATION_VALUE_DEFAULT 120/*单位秒*/
+
+void webCallConfigTalkDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfigTalkDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webCallConfigLimitTalkRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfigLimitTalkWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

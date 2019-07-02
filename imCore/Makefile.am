@@ -4,6 +4,7 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
                            src/imCmdMain.c \
                            src/imCoreMain.c \
                            src/imAgingTest.c \
+                           src/imCallConfig.c \
                            led/ledMain.c \
                            led/ledConfig.c \
                            tone/toneMain.c

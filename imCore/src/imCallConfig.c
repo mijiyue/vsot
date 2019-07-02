@@ -1,0 +1,106 @@
+/**
+ * @file imCallConfig.c
+ * @brief imCall模块配置相关处理
+ * @author Tom 2019-06-12
+ */
+
+#include "imCallConfig.h"
+#include "configApi.h"
+#include "configItemDefine.h"
+#include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+#include "uString.h"
+#include "uMem.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+STATIC configErrNo_e TalkDurationValueErrorCheckCb(const char *value);
+
+STATIC char *imCallConfigLogName = "vsot.imCall.config";
+STATIC imCallConfig_t imCallConfig;
+STATIC int32_t imCallConfDateTotalNum = 1;
+
+STATIC configItem_t imCallConfigTable[] =
+{
+    /*name                                                   address                          type                     length           level                    error check                           dscp         group id  */
+    {CONFIG_VSOT_CALL_TALKING_HANGUP,      (addr_t)&imCallConfig.limitTalkDuration,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    checkBoxErrorCheckCB,                     NULL,          0},
+    {CONFIG_VSOT_CALL_TAKING_DURATION,     (addr_t)&imCallConfig.talkDuration,             CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    TalkDurationValueErrorCheckCb,            NULL,          0},
+
+};
+#define IM_CALL_CONFIG_ITEM_NUM (sizeof(imCallConfigTable)/sizeof(configItem_t))
+
+STATIC configErrNo_e TalkDurationValueErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(imCallConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=IM_TALK_DURATION_VALUE_MIN) && (atoi(value)<=IM_TALK_DURATION_VALUE_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC void callConfigInitByDefault()
+{
+    memset(&imCallConfig, 0, sizeof(imCallConfig_t));
+    imCallConfig.limitTalkDuration = 0;
+    imCallConfig.talkDuration = IM_TALK_DURATION_VALUE_DEFAULT;
+}
+
+status_t imCallConfigModuleInit()
+{
+    moduleConfigRegistry_t registry;
+    moduleAliasInfo_t moduleAlias;
+
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s",CONFIG_VSOT_IMCALL_LIST);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_IMCALL_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_CFM_MODULE);
+    uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_IMCALL_LIST);
+    uStrSafeCopy(registry.prefix, sizeof(registry.subModuleName), "");
+    
+    registry.dataTable = (addr_t)&imCallConfig;
+    registry.dataTableSize = sizeof(imCallConfig_t);
+    registry.dataTableTotal = &imCallConfDateTotalNum;
+    registry.itemTable = imCallConfigTable;
+    registry.itemTotal = IM_CALL_CONFIG_ITEM_NUM;
+    registry.groupTable = NULL;
+    registry.groupTotal = 0;
+
+    registry.initState = MODULE_CONFIG_INIT_NONE;
+    registry.initByDefault = callConfigInitByDefault;
+    
+    if (OK != moduleConfigRegister(&registry))
+    {
+        vSotInfo(imCallConfigLogName, "imCall config register error!\n");
+        return ERROR;
+    }
+    
+    return OK;
+}
+
+int32_t imCallConfigGetLimitTalkingEnable()
+
+{
+    return imCallConfig.limitTalkDuration;
+}
+
+int32_t imCallConfigGetTalkDurationValue()
+
+{
+    return imCallConfig.talkDuration;
+}
+
+status_t imCallConfigModuleUninit()
+{
+    return moduleConfigUnregister(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST);
+}
+
