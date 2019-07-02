@@ -436,6 +436,10 @@ STATIC void imCoreTaskCenter()
             {
                 imCmdReadIpTimerProcess();
             }
+            else if (IMCORE_TIMER_TALKINGOUT == msg.u.timerEvent.type)
+            {
+                imCallTalkingTimeOutProcess(msg.u.callInfo.chan);
+            }
             else
             {
             }

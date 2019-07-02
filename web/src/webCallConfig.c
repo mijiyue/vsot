@@ -1,0 +1,104 @@
+/**
+ * @file webCallConfig.c
+ * @brief vSot webCallConfig 设备定时挂断通话相关信息在网页上的接口
+ * @author Tom 2019-06-11
+ */
+
+#include "webCallConfig.h"
+#include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
+
+#include "nmApi.h"
+#include "cfmApi.h"
+#include "rcw_post.h"
+#include "webUnit.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+STATIC char *imWebCallConfigName = "vsot.web.callConfig";
+
+void webCallConfigTalkDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCallConfigName, "param error!");
+        return;
+    }
+
+    num = configItemValueGetInteger(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_TAKING_DURATION);
+    if (num < 0)
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", IM_TALK_DURATION_VALUE_DEFAULT);
+        vSotInfo(imWebCallConfigName, "input number get error!\n");
+        return;
+    }
+    snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", num);
+}
+
+RLSTATUS webCallConfigTalkDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_TAKING_DURATION, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+
+    return OK;
+}  
+
+void webCallConfigLimitTalkRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCallConfigName, "param error!");
+        return;
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CALL_TALKING_HANGUP, 0, CONFIG_VSOT_CALL_TALKING_HANGUP);
+    configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, itemName, itemValue,sizeof(itemValue));
+    num = atoi(itemValue);
+    if (1 == num)
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webCallConfigLimitTalkWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[VSOT_VALUE_MAX_LEN];
+
+    memset(pValue, 0 ,sizeof(pValue));
+
+    if (NULL == pInputBuf)
+    {
+        vSotInfo( imWebCallConfigName, "param error!");
+        return ERROR;
+    }
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_TALKING_HANGUP, pValue);
+    return OK;
+}
+

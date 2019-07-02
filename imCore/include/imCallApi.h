@@ -43,6 +43,12 @@ typedef struct
 }imDtmfInfo_t;
 
 /**
+ * @brief 收到call timeou后关闭通话
+ * @param chan信息
+ */
+status_t imCallTalkingTimeOutProcess(int32_t chan);
+
+/**
  * @brief 获得当前路通话对应的chan
  * @param 无
  * @return 当前通话的chan信息

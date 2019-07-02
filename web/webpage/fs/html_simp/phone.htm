@@ -350,6 +350,15 @@ a:active {
             <td><input type="checkbox" name="CSE_AutoResumeCurrent_RW" value="ON"$%CSE_AutoResumeCurrent_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.AutoResumeCurrent" class="help-img" alt="help" /></td>
           </tr>
+          <tr>
+            <td><span id="XSTR_LBL_TALK_DUR_LIMIT">Limit Talking Duration</span>:</td>
+            <td><input type="checkbox" name="CSG_LimitTalk_RW" value="ON"$%CSG_LimitTalk_RW#$ />
+              <img src="help.png" id="fv.sysConf.call.port.1.LimitTalkingDuration" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_TALK_DURATION">Talking Duration</span>:</td>
+            <td><input type="text" name="CSG_TalkDuration_RW" class="shortinput" value="$%CSG_TalkDuration_RW#$" maxlength="3" />
+              (20~600)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
+              <img src="help.png" id="fv.sysConf.call.port.1.TalkingDuration" class="help-img" alt="help" /></td>
+          </tr>
         </table>
       </div>
       <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_TONE_SETTINGS">Tone Settings</span> >></div>
@@ -835,7 +844,7 @@ a:active {
           <tr>
             <td style="text-align:center"><input type="hidden" name="ReturnPage" value="/phone.htm" />
               <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="save();" />
-              <input type="hidden" name="CheckBoxManager" value="CSE_EnableCallWaiting_RW,CSE_EnableCallTrans_RW,CSE_EnableSemiTran_RW,CSE_EnableThreeWay_RW,CSE_EnableAutoHanddown_RW,CSE_AutoHeadset_RW,CSE_EnableMuteMode_RW,CSE_EnableForceRing_RW,CSE_DefaultLine_RW,SIP_AutoSwitchLine_RW,SIP_EnableMultiLine_RW,CSE_EnableDialout_RW,CSE_EnableAnyCall_RW,CSE_EnableCallHistory_RW,CSE_EnableBlacklist_RW,CSE_EnableWhiteList_RW,CSE_EnableRestrictedOutList_RW,CSE_EnableP2P_RW,CSE_UpdateDialedCallerID_RW,CSE_DisablePowerLed_RW,CSE_EnablePredial_RW,CSE_CallWaitingTone_RW,CSE_DialDtmfTone_RW,CSE_TalkingDtmfTone_RW,CSE_EnableHoldingTone_RW,DND_SpaceEnable_RW,CSE_EnableIntercom_RW,CSE_IntercomMute_RW,CSE_IntercomTone_RW,CSE_IntercomBarge_RW,CSE_EnableCallCompletion_RW,CSE_EnableAutoRedial_RW,CSE_EnablePasswdDial_RW,CSE_EnableRecord_RW,CSE_EnableCountry_RW,CSE_EnableNumberPrivacy_RW,CSE_NumberPrivacyRule_RW,CSE_RedialEnterCallLog_RW,CSE_MissedCallPopup_RW,CSE_MwiPopup_RW,CSE_DevicePopup_RW,CSE_SmsPopup_RW,CSE_OtherPopup_RW,CSE_AutoResumeCurrent_RW"/></td>
+              <input type="hidden" name="CheckBoxManager" value="CSE_EnableCallWaiting_RW,CSE_EnableCallTrans_RW,CSE_EnableSemiTran_RW,CSE_EnableThreeWay_RW,CSE_EnableAutoHanddown_RW,CSE_AutoHeadset_RW,CSE_EnableMuteMode_RW,CSE_EnableForceRing_RW,CSE_DefaultLine_RW,SIP_AutoSwitchLine_RW,SIP_EnableMultiLine_RW,CSE_EnableDialout_RW,CSE_EnableAnyCall_RW,CSE_EnableCallHistory_RW,CSE_EnableBlacklist_RW,CSE_EnableWhiteList_RW,CSE_EnableRestrictedOutList_RW,CSE_EnableP2P_RW,CSE_UpdateDialedCallerID_RW,CSE_DisablePowerLed_RW,CSE_EnablePredial_RW,CSE_CallWaitingTone_RW,CSE_DialDtmfTone_RW,CSG_LimitTalk_RW,CSE_TalkingDtmfTone_RW,CSE_EnableHoldingTone_RW,DND_SpaceEnable_RW,CSE_EnableIntercom_RW,CSE_IntercomMute_RW,CSE_IntercomTone_RW,CSE_IntercomBarge_RW,CSE_EnableCallCompletion_RW,CSE_EnableAutoRedial_RW,CSE_EnablePasswdDial_RW,CSE_EnableRecord_RW,CSE_EnableCountry_RW,CSE_EnableNumberPrivacy_RW,CSE_NumberPrivacyRule_RW,CSE_RedialEnterCallLog_RW,CSE_MissedCallPopup_RW,CSE_MwiPopup_RW,CSE_DevicePopup_RW,CSE_SmsPopup_RW,CSE_OtherPopup_RW,CSE_AutoResumeCurrent_RW"/></td>
           </tr>
         </table>
       </div>
