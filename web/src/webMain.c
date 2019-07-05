@@ -108,6 +108,8 @@ status_t webModuleInit()
     DB_CreateEntry("URIRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webUriRingSelectRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_SMSRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webSmsRingSelectWrite, NULL, 0);
     DB_CreateEntry("SMSRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webSmsRingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_DsskeyRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDsskeyRingSelectWrite, NULL, 0);
+    DB_CreateEntry("DsskeyRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDsskeyRingSelectRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_OutputCallState_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputCallStateRead, webOutputCallStateWrite, NULL, 0);
     
     DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputByInputRead, webOutputByInputWrite, NULL, 0);

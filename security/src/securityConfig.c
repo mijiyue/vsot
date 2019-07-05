@@ -29,6 +29,7 @@ typedef struct
     char dtmfRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char uriRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char smsRing[OUTPUT_CONFIG_RING_NAME_LEN];
+    char dsskeyRing[OUTPUT_CONFIG_RING_NAME_LEN];
     
 }vSotSecurityConfig_t;
 
@@ -49,6 +50,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_OUTPUT_DTMF_RING,          (addr_t)gSecurityConfig.dtmfRing,        CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_URI_RING,           (addr_t)gSecurityConfig.uriRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_SMS_RING,           (addr_t)gSecurityConfig.smsRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_OUTPUT_DSSKEY_RING,        (addr_t)gSecurityConfig.dsskeyRing,      CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0}
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -118,6 +120,7 @@ STATIC void securityConfigInitByDefault()
     snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.smsRing, sizeof(gSecurityConfig.smsRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.dtmfRing, sizeof(gSecurityConfig.dtmfRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
+    snprintf(gSecurityConfig.dsskeyRing, sizeof(gSecurityConfig.dsskeyRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
 }
 
 status_t securityConfigModuleInit()
@@ -205,4 +208,12 @@ char *securityConfigGetOutputUriRingName(char *ringName, int32_t maxLen)
     return gSecurityConfig.uriRing;
 }
 
-
+char *securityConfigGetOutputDsskeyRingName(char *ringName, int32_t maxLen)
+{
+    if (ringName)
+    {
+        uStrSafeCopy(ringName, maxLen, gSecurityConfig.dsskeyRing);
+    }
+    
+    return gSecurityConfig.dsskeyRing;
+}

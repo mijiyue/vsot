@@ -55,6 +55,8 @@ RLSTATUS webUriRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, 
 void webUriRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 RLSTATUS webSmsRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 void webSmsRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+RLSTATUS webDsskeyRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webDsskeyRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 void webOutputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);

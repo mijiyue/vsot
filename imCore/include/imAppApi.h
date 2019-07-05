@@ -16,6 +16,12 @@ extern "C"
 {
 #endif
 
+#define IM_LED_BLINK_FAST_ON_DURATION 1000      //ms
+#define IM_LED_BLINK_FAST_OFF_DURATION 1000     //ms
+
+#define IM_LED_BLINK_SLOW_ON_DURATION 3000     //ms
+#define IM_LED_BLINK_SLOW_OFF_DURATION 3000    //ms
+
 /**
  * @brief 非通话的状态值
  */
@@ -45,6 +51,9 @@ typedef enum
     IM_LED_INDEX2,
     IM_LED_INDEX3,
     IM_LED_INDEX4,
+    IM_LED_DSSKEY1,
+    IM_LED_DSSKEY2,
+    IM_LED_DSSKEY3,
     
     IM_LED_MAX,
     

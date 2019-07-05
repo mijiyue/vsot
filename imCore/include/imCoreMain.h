@@ -11,6 +11,7 @@
 #include "coreBaseDefs.h"
 #include "cfmApi.h"
 #include "ufsm.h"
+#include "dsskeyApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -90,6 +91,7 @@ typedef enum
     IMAPP_EVENT_ATE_START,        /*start ATE*/
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
+    IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
     
 }imCoreEventType_e;
 
@@ -101,6 +103,7 @@ typedef enum
     IMCORE_TIMER_CMDEXIT = 0, /*命令行模式*/
     IMCORE_TIMER_READIP, /*报IP*/
     IMCORE_TIMER_TALKINGOUT,/*通话定时*/
+    IMCORE_TIMER_LED,    /*点灯*/
     
 }imCoreTimerType_e;
 
@@ -114,6 +117,27 @@ typedef struct
     
 }imCoreTimerEvent_t;
 
+/**
+ * @brief dsskey的led变化事件类型
+ */
+typedef enum
+{
+    IMCORE_LED_CALL_CHANGED,
+    IMCORE_LED_KEY_STATE_CHANGED,    
+    
+}imLedDsskeyEventType_e;
+
+/**
+ * @brief dsskey的led变化事件
+ */
+typedef struct
+{
+    int32_t keyIndex;
+    imLedDsskeyEventType_e type;
+    dsskeyCallStatus_e status;
+    dssAppChangedEvent_t *appChanged;
+    
+}imLedDsskeyEvent_t;
 
 /**
  * @brief imCore接收事件的参数定义 
@@ -131,6 +155,7 @@ typedef struct
         imCallNotifyEvent_t callNotifyInfo;     /*call notify事件参数*/
         imCallDtmfRecv_t dtmfRecv;              /*收到DTMF事件*/
         imCoreTimerEvent_t timerEvent;          /*定时器超时*/
+        imLedDsskeyEvent_t ledKeyEvent;         /*dsskey点灯事件*/
     }u;
     
 }imCoreMsg_t;

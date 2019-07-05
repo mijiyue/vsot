@@ -8,6 +8,7 @@
 #include "imAppApi.h"
 #include "imCallApi.h"
 #include "imCoreMain.h"
+#include "imLedApi.h"
 
 #include "cfmApi.h"
 #include "coreKeyDefs.h"
@@ -53,7 +54,7 @@ STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallStat
         case CALL_STATE_TRYING:    return SOFTKEY_STATE_ALERTING;
         case CALL_STATE_ALERTING:  return SOFTKEY_STATE_ALERTING; 
         case CALL_STATE_RECEIVED:  return SOFTKEY_STATE_IDLE;
-        case CALL_STATE_RING:      return SOFTKEY_RING_CLICK;
+        case CALL_STATE_RING:      return SOFTKEY_STATE_RING;
         case CALL_STATE_HELD:
         case CALL_STATE_HOLDING:
         case CALL_STATE_TALKING:
@@ -92,7 +93,7 @@ STATIC vCoreKey_e imCoreSoftkeyGetKeyValue(vCoreKey_e keyType, vCoreKeyStatus_e 
     return softkey.softkeyUnit[index].softkeyValue;
 }
 
-STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
+STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
 {
     cfmCallState_e callState = CALL_STATE_IDLE;
     cfmPhoneState_e phoneState = PHONE_STATE_IDLE;
@@ -181,7 +182,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     curAppState = imAppGetCurrentState();
     if (IMCORE_APP_STATE_IDLE == curAppState)
     {        
-        softKeyState = imCallStateToSoftKeyState();
+        softKeyState = imCallStateToProgramKeyState();
         newKey = pfmSoftKeyGetProgramKey(keyType, status, softKeyState);
 
         vSotInfo(imCoreLogName, "softKeyState=[%d], newKey=[%d].\n", softKeyState, newKey);
@@ -375,6 +376,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "ate start";
         }
+        case IMLED_EVENT_DSSKEY:
+        {
+            return "led dsskey";
+        }
         default:
         {
             return "Invalid event ";
@@ -458,6 +463,24 @@ STATIC void imCoreTaskCenter()
             else if (IMCORE_TIMER_TALKINGOUT == msg.u.timerEvent.type)
             {
                 imCallTalkingTimeOutProcess(msg.u.callInfo.chan);
+            }
+            else if (IMCORE_TIMER_LED == msg.u.timerEvent.type)
+            {
+                imLedLockCtrlTimeOutProcess();
+            }
+            else
+            {
+            }
+        }
+        else if (IMLED_EVENT_DSSKEY == msg.event)
+        {            
+            if (IMCORE_LED_CALL_CHANGED == msg.u.ledKeyEvent.type)
+            {
+                imLedKeyCallChangedProcess(msg.u.ledKeyEvent.keyIndex, msg.u.ledKeyEvent.status);
+            }
+            else if (IMCORE_LED_KEY_STATE_CHANGED == msg.u.ledKeyEvent.type)
+            {
+                imLedKeyStateChangedProcess(msg.u.ledKeyEvent.keyIndex, msg.u.ledKeyEvent.appChanged);
             }
             else
             {

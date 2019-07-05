@@ -881,6 +881,61 @@ void webSmsRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, c
     }
 }
 
+RLSTATUS webDsskeyRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    if (pInputBuf)
+    {
+        return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_DSSKEY_RING, (char *)pInputBuf);
+    }
+    else
+    {
+        return ERROR;
+    }    
+}
+
+void webDsskeyRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char value[VSOT_VALUE_MAX_LEN];
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebOutputLogName, "param invalid!\n");
+        return;
+    }
+    
+    fileList = pfmRingListGet();
+
+    if (NULL == fileList)
+    {
+        vSotInfo(imWebOutputLogName, "get ring file falied!\n");
+        return;
+    }
+    
+    memset(value, 0, sizeof(value));
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_DSSKEY_RING, value, sizeof(value));
+    
+    fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
+
+    if (fileName)
+    {
+        if (pfmRingNameCaseCmp(fileName, value))
+        {
+            snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0'; 
+        }
+
+    }
+    else
+    {
+        vSotInfo(imWebOutputLogName, "get ring name falied!\n");
+    }
+}
+
 void webOutputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char *fileName = NULL;
@@ -896,7 +951,7 @@ void webOutputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sb
     }
     else
     {
-        vSotInfo(imWebOutputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+        vSotInfo(imWebOutputLogName, "get ring name falied!\n");
     }
 }
 

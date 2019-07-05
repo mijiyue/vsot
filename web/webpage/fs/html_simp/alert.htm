@@ -132,6 +132,17 @@
                  <!$%REPEAT(END)#$>
                </select></td>
             </tr>
+            <tr>
+               <td colspan="2"><span id="XSTR_LBL_DSSKEY_RING">Triggered By Dsskey Ringtone</span>:</td>
+               <td><select name="VSOT_DsskeyRing_RW">
+                 <option>None</option>
+                 <!$%outputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
+                 <option $%DsskeyRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
+                 <!$%OutputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+            </tr>
             <!$%OutputIndexInit_R#$>
             <!$%REPEAT(BEGIN,1,OutputLen)#$>
             <tr>

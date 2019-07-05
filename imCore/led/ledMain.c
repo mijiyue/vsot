@@ -23,16 +23,11 @@
 #include "uEvent.h"
 #include "uMap.h"
 #include "uString.h"
+#include "dsskeyApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define IM_LED_BLINK_FAST_ON_DURATION 1000      //ms
-#define IM_LED_BLINK_FAST_OFF_DURATION 1000     //ms
-
-#define IM_LED_BLINK_SLOW_ON_DURATION 3000     //ms
-#define IM_LED_BLINK_SLOW_OFF_DURATION 3000    //ms
 
 typedef struct
 {
@@ -286,7 +281,9 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     /*只要有通话状态，就按通话的设置*/
     if (gImLedInfo.ring || gImLedInfo.hold || gImLedInfo.mute || gImLedInfo.inUsing)
     {
-        return DM_LED_CTL_OFF;
+        *action = DM_LED_CTL_OFF;
+        *color = DM_LED_COLOR_GREEN;
+        return OK;
     }
 
 #if 0
@@ -344,7 +341,7 @@ status_t imLedStateUpdate(imLedType_e index)
 
     if (index>IM_LED_NONE && index<=gImLedNums)
     {
-        action = imLedGetActionByState(index-1, &action, &color);
+        imLedGetActionByState(index-1, &action, &color);
         imLedCtrl(index, action, color);
         vSotDebug(imLedLogName, "action=[%s]", imLedActionToString(action));
     }
@@ -735,7 +732,8 @@ status_t imLedModuleInit()
     
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
-    
+    imLedDsskeyUiCallBackRegister();
+
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     
     return OK;
@@ -749,7 +747,7 @@ status_t imLedModuleInit()
 status_t imLedModuleUnInit()
 {
     imLedConfigModuleUnInit();
-    
+    imLedDsskeyUiCallBackUnRegister();
     vSotDebug(imLedLogName, "imLed Uninit finished!\n");
     
     return OK;

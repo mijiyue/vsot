@@ -63,7 +63,7 @@ var config = {
     "contrast":"",
     "PINtoLock":"",
     "FUN_Key_SubType_MKSelector":[1,2,3,4,5,6,9,10],
-    "FUN_Key_Type_Selector":[2,4,5,6,7,9,11],
+    "FUN_Key_Type_Selector":[2,5,6,7,9,11],
     "selectCustomSoftKey": [2, 11, 12],
     "POWER_LIGHT":"",
     "ProgrammableTitle":"",
