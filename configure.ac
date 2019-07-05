@@ -49,6 +49,8 @@ AC_CONFIG_FILES([Makefile
                  imNcInstance/include/Makefile
                  web/Makefile
                  web/include/Makefile
+                 ipScan/Makefile
+                 ipScan/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT

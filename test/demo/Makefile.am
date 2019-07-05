@@ -17,6 +17,7 @@ VSOT_LDADD= \
                $(top_builddir)/imCti/libvsot_imcti.a \
                $(top_builddir)/imDevice/libvsot_device.a \
                $(top_builddir)/imNcInstance/libvsot_imnc.a \
+               $(top_builddir)/ipScan/libvsot_ipscan.a \
                $(top_builddir)/web/libvsot_web.a \
                $(top_builddir)/base/libvsot_utils.a \
                $(PLATFORM_DIR_LIB)/lib/libmmi.a \
@@ -108,6 +109,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/imDevice/include \
+              -I$(top_srcdir)/ipScan/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/imNcInstance/include \

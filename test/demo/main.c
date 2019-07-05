@@ -32,6 +32,7 @@
 #include "logApi.h"
 #include "osaTask.h"
 #include "coreBaseTypes.h"
+#include "ipScanApi.h"
 
 #include <getopt.h>  
 #include <stdlib.h>
@@ -159,6 +160,7 @@ void user_sysinit(void)
 
     nmDevModuleInit();
     imCoreModuleInit();
+    ipScanModuleInit();
 
 
     configCompatibleProcess();
