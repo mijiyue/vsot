@@ -383,9 +383,9 @@ void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
 
     if(fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {
@@ -433,9 +433,9 @@ void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject
 
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {

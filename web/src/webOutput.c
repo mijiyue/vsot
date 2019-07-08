@@ -652,7 +652,7 @@ void webOutputByDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, sgWebCurrentOutputIndex+1, CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE);
     configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, itemValue, sizeof(itemValue));
 
-    if (0 == strcasecmp(pValue, itemValue))
+    if (0 == strcmp(pValue, itemValue))
     {
         snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
     }
@@ -793,9 +793,9 @@ void webDtmfRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
 
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {
@@ -826,12 +826,12 @@ void webUriRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, c
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_OUTPUT_URI_RING, temp);
     
     fileName = uListGet(fileList, sgWebOutputRingTypeIndex);
-
+vSotInfo(imWebOutputLogName, "%s:[%s][%s]!\n", __FUNCTION__, fileName, temp);
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {
@@ -865,9 +865,9 @@ void webSmsRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, c
 
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {
@@ -920,7 +920,7 @@ void webDsskeyRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject
 
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, value))
+        if (0 == strcmp(fileName, value))
         {
             snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
