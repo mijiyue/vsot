@@ -195,6 +195,7 @@ void webInputActionRead()
     index = sgWebCurrentInputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+    memset(webInputAction, 0, sizeof(webInputAction));
     configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, webInputAction, sizeof(webInputAction));
 }
 
@@ -238,7 +239,7 @@ RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBu
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
@@ -246,6 +247,7 @@ RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBu
 
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
+        memset(webInputSMS, 0, sizeof(webInputSMS));
         snprintf(webInputSMS, sizeof(webInputSMS), "%s", KVD_InputSendSms);
     }
     else
@@ -266,12 +268,13 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+    memset(webInputDssKey, 0, sizeof(webInputDssKey));
     snprintf(webInputDssKey, sizeof(webInputDssKey), "%s", (char *)pInputBuf);
     if (strlen(webInputDssKey) > 0)
     {
@@ -351,7 +354,7 @@ RLSTATUS webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
     
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
     {
         index = atoi( pTempString );
     }
@@ -380,9 +383,9 @@ void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
 
     if(fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {
@@ -430,9 +433,9 @@ void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject
 
     if (fileName)
     {
-        if (pfmRingNameCaseCmp(fileName, temp))
+        if (0 == strcmp(fileName, temp))
         {
-            sprintf((char *)pOutputBuf,"%s", kVD_SelectedString);
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
         }
         else
         {

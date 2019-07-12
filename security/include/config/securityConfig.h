@@ -32,6 +32,7 @@ int32_t securityConfigGetRingToneDuration();
 char *securityConfigGetOutputDtmfRingName(char *ringName, int32_t maxLen);
 char *securityConfigGetOutputSmsRingName(char *ringName, int32_t maxLen);
 char *securityConfigGetOutputUriRingName(char *ringName, int32_t maxLen);
+char *securityConfigGetOutputDsskeyRingName(char *ringName, int32_t maxLen);
 
 #ifdef __cplusplus
 }

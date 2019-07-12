@@ -15,6 +15,7 @@
 #include "uTimer.h"
 #include "uString.h"
 #include "configApi.h"
+#include "dmApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +32,7 @@ typedef struct
     outputTriggerMode_e triggerBy[OUTPUT_NUMS_MAX];
     uint32_t outputTimerId[OUTPUT_NUMS_MAX];
     uint32_t ringTimerId;
+    uint32_t ledTimerId;
     
 }imOutputContext_t;
 
@@ -38,6 +40,17 @@ typedef struct
 STATIC char *imOutputLogName = "vsot.output.main";
 STATIC bool_t gOutputInitialized = FALSE;
 STATIC imOutputContext_t gOutputInfo;
+
+STATIC status_t imSecurityOutputLedTimeOutProcess(int32_t index)
+{
+    gOutputInfo.ledTimerId = 0;
+
+    dmLedCtl(DM_LED_LOCK, DM_LED_CTL_OFF, DM_LED_COLOR_RED, 0, 0);
+
+    vSotDebug(imOutputLogName, "output index=[%d] led timeout \n", index);
+        
+    return OK;
+}
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
@@ -159,6 +172,10 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     {
         securityConfigGetOutputUriRingName(ringName, sizeof(ringName));
     }
+    else if (OUTPUT_TRIGGER_BY_DSSKEY == mode)
+    {
+        securityConfigGetOutputDsskeyRingName(ringName, sizeof(ringName));
+    }
     else
     {
         /*do nothing*/
@@ -183,9 +200,8 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     }
     
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
-            || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index))))
+            || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index))))
     {
-
         /*起定时器复位*/
         outputDuration = outputConfigGetOutputDuration(index);
 
@@ -197,8 +213,21 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
         {
             uTimerRefreshSec(gOutputInfo.outputTimerId[index], outputDuration);
         }
+
+        if (OUTPUT_TRIGGER_BY_DSSKEY == mode)
+        {
+            if (gOutputInfo.ledTimerId <= 0)
+            {
+                gOutputInfo.ledTimerId = uTimerAddSec((void*)imSecurityOutputLedTimeOutProcess, (void*)index, outputDuration);
+                dmLedCtl(DM_LED_LOCK, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_RED, 0, 0);
+            }
+            else
+            {
+                uTimerRefreshSec(gOutputInfo.ledTimerId, outputDuration);
+            }
+        }
     }
-    
+
     /*上报通知action url*/
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 1;
@@ -467,6 +496,40 @@ status_t imSecurityOutputResetByAte()
     for (i=0; i<outputNums; i++)
     {
         imDeviceOutputStatusSet(i+1, gOutputInfo.outputStatus[i]);
+    }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
+{
+    int32_t index = 0;
+    int32_t outputNums = 0;
+    
+    if (NULL==dsskeyValue || 0==strlen(dsskeyValue))
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ERROR;
+    }
+
+    outputNums = outputConfigGetOutputNums();
+    for (index=0; index<outputNums; index++)
+    {
+        if (outputConfigGetOutputEnable(index))
+        {
+            if (TRUE == outputConfigCheckOutputByDsskey(index, dsskeyValue))
+            {
+                imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY);
+            }
+            else
+            {
+                vSotDebug(imOutputLogName, "dsskey=[%s] not process", dsskeyValue);
+            }
+        }
+        else
+        {
+            vSotDebug(imOutputLogName, "output[%d] not enable Dsskey", index);
+        }
     }
 
     return OK;

@@ -8,6 +8,7 @@
 #include "imAppApi.h"
 #include "imCallApi.h"
 #include "imCoreMain.h"
+#include "imLedApi.h"
 
 #include "cfmApi.h"
 #include "coreKeyDefs.h"
@@ -21,6 +22,7 @@
 #include "caApi.h"
 #include "configItemDefine.h"
 #include "configApi.h"
+#include "dsskeyApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +32,8 @@
 #define IMCORE_TASK_PRIORITY        104
 #define IMCORE_TASK_STACK_SIZE      10*1024
 #define IMCORE_MSG_NUM_MAX          128
+#define IMCORE_DSSKEY_STR_LEN       16
+#define IMCORE_DSSKEY_PREFIX        "dsskey"
 
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
@@ -50,7 +54,7 @@ STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallStat
         case CALL_STATE_TRYING:    return SOFTKEY_STATE_ALERTING;
         case CALL_STATE_ALERTING:  return SOFTKEY_STATE_ALERTING; 
         case CALL_STATE_RECEIVED:  return SOFTKEY_STATE_IDLE;
-        case CALL_STATE_RING:      return SOFTKEY_RING_CLICK;
+        case CALL_STATE_RING:      return SOFTKEY_STATE_RING;
         case CALL_STATE_HELD:
         case CALL_STATE_HOLDING:
         case CALL_STATE_TALKING:
@@ -89,7 +93,7 @@ STATIC vCoreKey_e imCoreSoftkeyGetKeyValue(vCoreKey_e keyType, vCoreKeyStatus_e 
     return softkey.softkeyUnit[index].softkeyValue;
 }
 
-STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
+STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
 {
     cfmCallState_e callState = CALL_STATE_IDLE;
     cfmPhoneState_e phoneState = PHONE_STATE_IDLE;
@@ -143,14 +147,30 @@ STATIC SOFTKEY_STATE imCallStateToSoftKeyState()
  */
 STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 {
+    int32_t num = 0;
+    int32_t dsskeyIndex = 0;
     imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
     cfmCallState_e curCallState = CALL_STATE_IDLE;
     SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
+    char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
 
     if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
     {
+        /* 通知安防模块dsskey键触发 */
+        num = dsskeySoftDsskeyGetNums();
+        
+        if (KEY_STATUS_RELEASED==status && keyType>=KEY_SOFTDSS_1 && keyType<(KEY_SOFTDSS_1+num))
+        {
+            dsskeyIndex = keyType - KEY_SOFTDSS_1;
+            snprintf(dsskeyStr, sizeof(dsskeyStr), "%s%d", IMCORE_DSSKEY_PREFIX, dsskeyIndex+1);                
+            uEventRaise(IM_EVENT_DSSKEY_EVENT, dsskeyStr, sizeof(dsskeyStr));
+        }
+        else
+        {
+            /* do nothing */
+        }
         return OK;
     }
     
@@ -162,7 +182,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     curAppState = imAppGetCurrentState();
     if (IMCORE_APP_STATE_IDLE == curAppState)
     {        
-        softKeyState = imCallStateToSoftKeyState();
+        softKeyState = imCallStateToProgramKeyState();
         newKey = pfmSoftKeyGetProgramKey(keyType, status, softKeyState);
 
         vSotInfo(imCoreLogName, "softKeyState=[%d], newKey=[%d].\n", softKeyState, newKey);
@@ -356,6 +376,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "ate start";
         }
+        case IMLED_EVENT_DSSKEY:
+        {
+            return "led dsskey";
+        }
         default:
         {
             return "Invalid event ";
@@ -439,6 +463,24 @@ STATIC void imCoreTaskCenter()
             else if (IMCORE_TIMER_TALKINGOUT == msg.u.timerEvent.type)
             {
                 imCallTalkingTimeOutProcess(msg.u.callInfo.chan);
+            }
+            else if (IMCORE_TIMER_LED == msg.u.timerEvent.type)
+            {
+                imLedLockCtrlTimeOutProcess();
+            }
+            else
+            {
+            }
+        }
+        else if (IMLED_EVENT_DSSKEY == msg.event)
+        {            
+            if (IMCORE_LED_CALL_CHANGED == msg.u.ledKeyEvent.type)
+            {
+                imLedKeyCallChangedProcess(msg.u.ledKeyEvent.keyIndex, msg.u.ledKeyEvent.status);
+            }
+            else if (IMCORE_LED_KEY_STATE_CHANGED == msg.u.ledKeyEvent.type)
+            {
+                imLedKeyStateChangedProcess(msg.u.ledKeyEvent.keyIndex, msg.u.ledKeyEvent.appChanged);
             }
             else
             {

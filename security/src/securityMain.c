@@ -10,6 +10,7 @@
 #include "securityConfig.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
+#include "imCoreMain.h"
 #include "imCallApi.h"
 #include "imUtils.h"
 #include "uString.h"
@@ -26,6 +27,8 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "osaSem.h"
+#include "coreKeyDefs.h"
+#include "dsskeyCommon.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +48,7 @@
 #define IM_SECURITY_TASK_PRIORITY        104
 #define IM_SECURITY_TASK_STACK_SIZE      4*1024
 #define IM_SECURITY_MSG_NUM_MAX          32
+#define IM_SECURITY_DSSKEY_STR_LEN       16 
 
 
 /**
@@ -62,6 +66,7 @@ typedef enum
     IM_SECURITY_EVENT_CALL,         /*收到通话状态变化的事件*/
     IM_SECURITY_EVENT_ATE_START,    /*ate 开始*/
     IM_SECURITY_EVENT_ATE_EXIT,     /*ate 退出*/
+    IM_SECURITY_EVENT_DSSKEY,       /*收到Dsskey键*/
 }imSecurityEventType_e;
 
 /**
@@ -169,6 +174,14 @@ typedef struct
     
 }imSecurityUriEvent_t;
 
+/**
+ * @brief dsskey事件信息
+ */
+typedef struct
+{
+    char dsskeyStr[IM_SECURITY_DSSKEY_STR_LEN];
+    
+}imSecurityDsskeyEvent_t;
 
 /**
  * @brief imSecurity接收事件的参数定义 
@@ -187,7 +200,7 @@ typedef struct
         imSecurityUriEvent_t uriReceived;      /*收到active uri事件*/
         imSecurityDtmfEvent_t dtmfReceived;    /*收到DTMF事件*/
         imSecurityCallEvent_t callChanged;     /*通话状态发生变化*/
-        
+        imSecurityDsskeyEvent_t dsskeyReceived;/*收到dsskey事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -516,6 +529,7 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_CALL:   return "call";
         case IM_SECURITY_EVENT_ATE_EXIT:   return "ate exit";
         case IM_SECURITY_EVENT_ATE_START:  return "ate start";
+        case IM_SECURITY_EVENT_DSSKEY: return "dsskey";
         default:  return "invalid event";
     }
 }
@@ -608,6 +622,10 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_ATE_EXIT == msg.event)
         {
             imSecurityAteExitProcess();
+        }
+        else if (IM_SECURITY_EVENT_DSSKEY == msg.event)
+        {            
+            imSecurityOutputTriggerByDsskeyProcess(msg.u.dsskeyReceived.dsskeyStr);
         }
         else
         {
@@ -793,6 +811,28 @@ STATIC status_t imSecurityActiveUriReceivedCb(char * eventName, void * handle, i
     return OK;
 }
 
+STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    char *dsskeyStr = NULL;
+    imSecurityMsg_t msg;
+
+    dsskeyStr = (char *)eventParam;
+    if (NULL==dsskeyStr || 0==strlen(dsskeyStr))
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+            
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_DSSKEY;
+    uStrSafeCopy(msg.u.dsskeyReceived.dsskeyStr, sizeof(msg.u.dsskeyReceived.dsskeyStr), dsskeyStr);
+
+    vSotInfo(imsecurityLogName, "dsskeyStr=[%s]", dsskeyStr);
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
 
 STATIC int32_t imSecurityDtmfReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
@@ -927,6 +967,7 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
+    uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);

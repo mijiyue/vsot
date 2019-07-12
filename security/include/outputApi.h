@@ -40,7 +40,8 @@ typedef enum
     OUTPUT_TRIGGER_BY_INPUT,
     OUTPUT_TRIGGER_BY_CALL,
     OUTPUT_TRIGGER_BY_ATE,
-    
+    OUTPUT_TRIGGER_BY_DSSKEY,
+   
 }outputTriggerMode_e;
 
 /**
@@ -86,6 +87,11 @@ status_t imSecurityOutputResetByAte();
 status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e mode);
 
 status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode);
+
+/**
+ * @brief dsskey触发输出口
+ */
+status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue);
 
 /**
  * @brief 初始化输出口的电平状态

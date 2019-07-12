@@ -77,6 +77,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_DTMF_RING       "DTMF Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_SMS_RING        "SMS Trigger Ring   :"
 #define CONFIG_VSOT_OUTPUT_URI_RING        "URI Trigger Ring   :"
+#define CONFIG_VSOT_OUTPUT_DSSKEY_RING     "Dsskey Trigger Ring:"
 
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
@@ -110,6 +111,7 @@ extern "C" {
 
 #define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
+#define CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE  "Trigger By DssKey :"
 
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"
