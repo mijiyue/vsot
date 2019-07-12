@@ -12,7 +12,11 @@
 #include "configItemDefine.h"
 #include "uString.h"
 #include "propApi.h"
+#include "osa.h"
+#include "storageApi.h"
+#include "vcoreReboot.h"
 
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -24,6 +28,10 @@
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
 #define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM 下的用户分区，一般存放用户数据*/
 #define SYSINFO_ROM_SIZE_MAX 16
+#define SYSINFO_REBOOT_INFO_FILE_NAME "sys_reboot_info.txt" /*记录设备上次运行时间等重启信息*/
+#define SYSINFO_UPTIME_SIZE_MAX  64
+#define SYSINFO_REBOOT_INFO_SIZE_MAX  256
+
 
 STATIC char *sysInfoStatusLogName = "vsot.sysInfo.status";
 
@@ -116,6 +124,148 @@ STATIC unsigned long getFreeDiskSizes()
     return freeSize;
 }
 
+/**
+* @brief 将time_t值解析成格式化字符串
+* @param buf 用于保存解析后的值
+* @param bufSize buf的大小
+* @return OK/ERROR
+*/
+STATIC status_t sysInfoGetTimeStr(time_t time, char *buf, int32_t bufSize)
+{
+    time_t now;
+    struct tm *tm = NULL;
+
+    if (NULL == buf)
+    {
+        vSotWarn(sysInfoStatusLogName, "param error!\n");
+        return ERROR;
+    }
+
+    tm = localtime(&time);
+
+    if (tm)
+    {
+        snprintf(buf, bufSize, "%d-%02d-%02d %02d:%02d", tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, 
+            tm->tm_hour, tm->tm_min);
+
+        return OK;
+    }
+
+    return ERROR;
+}
+
+STATIC char *sysInfoGetRebootReasonByType(vcoreRebootType_e type)
+{
+    switch (type)
+    {
+        case VCORE_REBOOT_SYS: return "vcore sys";
+        case VCORE_REBOOT_PROCESS: return "vcore process";
+        case VCORE_REBOOT_DEVICE: return "vcore device";
+        default: return "invalid type";
+    }
+}
+
+status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
+{
+    int32_t sd = 0;
+    time_t startTime;
+    time_t endTime;
+    char startTimeStr[VSOT_VALUE_MAX_LEN] = {'\0'};
+    char endTimeStr[VSOT_VALUE_MAX_LEN] = {'\0'};
+    char inputInfo[SYSINFO_REBOOT_INFO_SIZE_MAX] = {'\0'};
+    char filePath[FILE_PATH_LEN_MAX] = {'\0'};
+    struct sysinfo info;
+    
+    sd = sOpen(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
+    if (ERROR == sd)
+    {
+        vSotInfo(sysInfoStatusLogName, "Can not creat or open %s.\n", SYSINFO_REBOOT_INFO_FILE_NAME);
+        return ERROR;
+    }
+
+    memset(&info, 0, sizeof(sysinfo));
+    memset(&startTime, 0, sizeof(startTime));
+    memset(&endTime, 0, sizeof(endTime));
+
+    if (-1 == sysinfo(&info))
+    {
+        vSotWarn(sysInfoStatusLogName, "get uptime error!\n");
+        return ERROR;
+    }
+        
+    /* 上次运行时间加在第一行，重启时间、重启原因插在第二行  */  
+    snprintf(inputInfo, sizeof(inputInfo), "0x%x\r\n", info.uptime);
+    sWrite(sd, 0, inputInfo, strlen(inputInfo));    
+    sClose(sd);
+    sd = 0;
+
+    sIoctl(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+
+    time(&endTime);
+    startTime = endTime - info.uptime;
+
+    memset(inputInfo, 0, sizeof(inputInfo));
+    if (endTime<0 || startTime<0)
+    {
+        snprintf(inputInfo, sizeof(inputInfo), "sed -i \"1a[error] [error] [%s]\" %s", startTimeStr, endTimeStr, sysInfoGetRebootReasonByType(type), filePath);
+    }
+    else
+    {
+        sysInfoGetTimeStr(startTime, startTimeStr, sizeof(startTimeStr));
+        sysInfoGetTimeStr(endTime, endTimeStr, sizeof(endTimeStr));
+        snprintf(inputInfo, sizeof(inputInfo), "sed -i \"1a[%s] [%s] [%s]\" %s", startTimeStr, endTimeStr, sysInfoGetRebootReasonByType(type), filePath);
+    }
+
+    if (system(inputInfo) < 0)
+    {
+        vSotWarn(sysInfoStatusLogName, "sed command execute failed!\n");
+        return ERROR;
+    }
+    
+    return OK;
+}
+
+STATIC status_t sysInfoLastUptimeGet(char *lastUptime, int32_t bufLen)
+{
+    int32_t sd = 0;
+    int32_t len = 0;
+    char *endPtr = NULL;
+    char timeBuf[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
+    
+    if (NULL==lastUptime || bufLen<=0)
+    {
+        vSotWarn(sysInfoStatusLogName, "params error!");
+        return ERROR;
+    }
+
+    sd = sOpen(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
+    if (ERROR == sd)
+    {
+         vSotInfo(sysInfoStatusLogName, "Can not creat or open %s.\n", SYSINFO_REBOOT_INFO_FILE_NAME);
+         return ERROR;
+    }
+
+    memset(lastUptime, 0, bufLen);
+    if (sReadLine(sd, timeBuf, sizeof(timeBuf)) > 0)
+    {
+        if (NULL==(endPtr=strchr(timeBuf, '\r')) && NULL==(endPtr=strchr(timeBuf, '\n')))
+        {
+            vSotDebug(sysInfoStatusLogName, "parsing info failed!");
+            return ERROR;
+        }
+
+        *endPtr = '\0';
+        snprintf(lastUptime, bufLen, "%s", timeBuf);
+    }
+    else
+    {
+        vSotDebug(sysInfoStatusLogName, "get last uptime error!");
+    }
+    
+    sClose(sd);
+    sd = 0;
+    return OK;
+}
 
 STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomPartition_e partition)
 {
@@ -205,7 +355,8 @@ status_t sysInfoStatusInit()
     memset(&sysCbRegistry, 0, sizeof(sysInfoGetCbRegistry_t));
     sysCbRegistry.ramCb = sysInfoRamInfoGet;
     sysCbRegistry.romCb = sysInfoRomInfoGet;
-
+    sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
+        
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
     
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");
