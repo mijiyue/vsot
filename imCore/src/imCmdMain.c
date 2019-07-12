@@ -28,7 +28,7 @@
 #define IM_CMD_EXIT_TIMEOUT   5     /*单位秒，进入命令行模式超时没有动作就退出命令行模式*/
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
 #define IM_CMD_DEFAULT_IP     "192.168.1.179"
-#define IM_CMD_IP_LEN_MAX     32
+#define IM_CMD_IP_LEN_MAX     64
 /**
  * @brief 命令行模式下可以处理的命令类型
  */
@@ -161,19 +161,46 @@ STATIC status_t imCmdReadIpStopProcess()
     
 }
 
+STATIC status_t imCmdUpdateCurrentIpString()
+{
+    memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+    
+    if (NM_IPV6_ONLY != configItemValueGetInteger(NET_MODULE_HEAD, "", NET_WAN_TYPE))
+    {
+        struct in_addr addr;
+        
+        memset(&addr, 0, sizeof(struct in_addr));
+        addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+        inet_ntoa_b(addr, gCmdStrIp);
+    }
+    else
+    {
+        sockIpAddr_t sockIpAddr;
+        sockInAddr_t *sockInAddr;
+        
+        sockInAddr = nmGetActiveNonVirtualIpv6(NULL);
+        if (sockInAddr)
+        {
+            sockIpAddr.ver = IPVER_IPV6;
+            memcpy(&(sockIpAddr.addr), sockInAddr, sizeof(sockInAddr_t));
+            sockIpAddrNtop(&sockIpAddr, gCmdStrIp, sizeof(gCmdStrIp));
+        }
+    }
+
+    vSotInfo(imCmdLogName, "ip=[%s]\n", gCmdStrIp);
+
+    return OK;
+    
+}
+
 STATIC status_t imCmdReadIpStartProcess()
 {
-    struct in_addr addr;
-
     if (IM_CMD_STATE_INPUT==gCmdInfo.state)
     {
         gCmdInfo.state = IM_CMD_STATE_READIP;
+
         /*报IP*/
-        memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
-        memset(&addr, 0, sizeof(struct in_addr));
-        addr.s_addr = nmGetActiveIp(NULL);
-        inet_ntoa_b(addr, gCmdStrIp);
-        vSotInfo(imCmdLogName, "ip=[%s]\n", gCmdStrIp);
+        imCmdUpdateCurrentIpString();
 
         if (strlen(gCmdStrIp))
         {

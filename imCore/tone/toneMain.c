@@ -28,6 +28,7 @@
 #define IM_TONE_FILE_STAR         "star.wav"
 #define IM_TONE_FILE_POUND        "pound.wav"
 #define IM_TONE_FILE_DOT          "dot.wav"
+#define IM_TONE_FILE_COLON        "colon.wav"
 #define IM_TONE_SMS               "3.wav"
 #define IM_RING_NAME_DEFAULT      "4.wav"
 #define IM_TONE_FILE_BOOT         "5.wav"
@@ -176,8 +177,15 @@ status_t imToneAlphanumRingPathGet(char alphanum, char *fullPath, int32_t size)
         case '.':
             snprintf(fileName, sizeof(fileName), "%s", IM_TONE_FILE_DOT);
             break;
+        case ':':
+            snprintf(fileName, sizeof(fileName), "%s", IM_TONE_FILE_COLON);
+            break;
         default:
             if (isdigit(alphanum))
+            {
+                snprintf(fileName, sizeof(fileName), "%c.wav", alphanum);
+            }
+            else
             {
                 snprintf(fileName, sizeof(fileName), "%c.wav", alphanum);
             }
