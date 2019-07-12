@@ -8,6 +8,7 @@
 #define _SYSINFO_API_H_
 
 #include "coreBaseTypes.h"
+#include "vcoreReboot.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -71,6 +72,13 @@ status_t sysInfoGetFloorNumber(char *buf, int32_t size);
  * @return OK/ERROR
  */
 status_t sysInfoGetRoomNumber(char *buf, int32_t size);
+
+/**
+ * @brief 更新设备上次运行时间、重启时间和原因
+ * @param void
+ * @return OK/ERROR
+ */
+status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type);
 
 /**
  * @brief sysInfo模块初始化
