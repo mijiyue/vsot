@@ -106,6 +106,11 @@ extern "C" {
 #define SDEV_TAB_LOCAL_DOORACCESS_NAME   "/tab/local/doorAccess"
 #define SDEV_TAB_LOCAL_REMOTEXML_NAME    "/tab/local/remoteXml"
 
+
+#define SDEV_TAB_HS_EXT_NAME            "sipHsExtTable"
+#define SDEV_TAB_HS_EXT_GROUP_NAME      "sipHsExtGroupTable"
+#define SDEV_TAB_HS_EXT_REF_GROUP_NAME  "sipHsExtRefGroupTable"
+
 #define SDEV_TAB_NET_NAME        "/tab/net"
 #define SDEV_TAB_NET_XML_NAME    "/tab/net/xml"
 #define SDEV_TAB_NET_LDAP_NAME   "/tab/net/ldap"
@@ -430,9 +435,12 @@ typedef struct
  *@brief 数据库ioctl的控制类型
  */
 typedef enum {
-    STORAGEDB_IOCTL_NET_PBOOK_MAX_NUM, /**< 设置网络电话本缓存最大条数 */
+    STORAGEDB_IOCTL_NET_PBOOK_MAX_NUM = 0, /**< 设置网络电话本缓存最大条数 */
     STORAGEDB_IOCTL_VACUUM, /**< 设置数据库文件在删除数据时是否自动变小，默认不变小 */
-    STORAGEDB_IOCTL_CLEAR,  /*清空对应的表或者数据库*/
+
+    /* 废弃的ioctl, 建议改用sDbClearTable接口 */
+    STORAGEDB_IOCTL_CLEAR,  /* 清空对应的表或者数据库 */
+
     STORAGEDB_IOCTL_DELETE, /*删除数据库文件*/
 }sDbIoctlCmd_e;
 /**

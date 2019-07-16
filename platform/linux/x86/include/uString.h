@@ -283,6 +283,16 @@ void uStrReplaceXml(char *columnValue, int32_t size, bool_t type);
  */
  char *uStrDynamicSafeNCat(char **buf, int32_t size, const char *data, int32_t len);
 
+/**
+ * @brief uStrUrlEncode 对字符串URL转义
+ *
+ * @param str 需要遍历的字符串
+ * @param size 字符串大小
+ * @param isValue 是不是对参数的替换值进行的转义
+ * @return: OK/ERROR
+ */
+status_t uStrUrlEncode(char* str, int32_t size, bool_t isValue);
+
 #ifdef __cplusplus
 }
 #endif

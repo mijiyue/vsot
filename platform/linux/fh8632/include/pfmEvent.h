@@ -195,7 +195,7 @@ typedef struct
 
 typedef struct
 {
-    char ip[PFM_IP_LEN_MAX];
+    char ip[IP_ADDRESS_LEN_MAX];
     pfmNetType_e netType;
     pfmNetMode_e netMode;
     bool_t  isEnable;

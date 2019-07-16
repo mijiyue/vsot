@@ -33,6 +33,8 @@ typedef enum {
     STORAGE_RESET_DOORACCESS,/**< 清一键开门的设置*/
     STORAGE_RESET_CALLBARRING,      /**< 清限制呼出名单*/
     STORAGE_RESET_GROUP,     /**< 清群组*/
+    STORAGE_RESET_HSMEXTENSION, /**< 清热点分机*/
+    STORAGE_RESET_HSMGROUP, /**< 清热点分组*/
 
     /*etc*/
     STORAGE_RESET_RING,      /**< 清铃声*/

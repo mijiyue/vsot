@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group"
+#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
 
 /**

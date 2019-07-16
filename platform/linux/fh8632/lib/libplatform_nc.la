@@ -11,7 +11,7 @@ dlname='libplatform_nc.so.0'
 library_names='libplatform_nc.so.0.0.0 libplatform_nc.so.0 libplatform_nc.so'
 
 # The name of the static archive.
-old_library=''
+old_library='libplatform_nc.a'
 
 # Linker flags that can not go in dependency_libs.
 inherited_linker_flags=''

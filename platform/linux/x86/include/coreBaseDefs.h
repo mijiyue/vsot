@@ -68,6 +68,8 @@ extern "C" {
 #define SDEV_DB_FILE_NAME "config.db"
 #define SDEV_DB_FILE_BACK_NAME "config_back.db"
 #define SDEV_DB_BACK_NAME "backup.db"
+#define SDEV_DB_HS_FILE_NAME "sipHs.db"
+#define SDEV_DB_HS_BACK_NAME "sipHsBak.db"
 /*sdevDbXmlNetPhoneBook*/
 #define SDEV_DB_XMLNPB_NAME "XmlNetPhoneBook"
 /*sdevDbldapPhoneBook*/
@@ -91,6 +93,12 @@ extern "C" {
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
 #define ALERT_INFO_LEN_MAX 64
+#define DISPLAY_INFO_LEN_MAX 64
+#define LANGUAGE_LEN_MAX 64
+#define TIME_ZONE_LEN_MAX 64
+#define SOFTKEY_CONFIG_LEN_MAX 256
+#define REASON_LEN_MAX 32
+#define TITLE_LEN_MAX 64
 
 #define TR069_URL_LEN_MAX 256
 #define TR069_USERNAME_LEN_MAX 256

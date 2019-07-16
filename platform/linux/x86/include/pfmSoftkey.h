@@ -14,9 +14,8 @@
 extern "C" {
 #endif
 
-#define MAX_SOFTKEY_NUMBER  30
+#define MAX_SOFTKEY_NUMBER  (30+20)  //softDsskey最大20
 #define MAX_SOFTKEY_LEN 32
-#define MAX_SOFTKEY_CONFIG_LEN  256
 
 typedef enum
 {

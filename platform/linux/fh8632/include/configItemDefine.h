@@ -925,6 +925,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_RESET_ETC_AGGR       "Reset ETC AGGR    :"
 #define CONFIG_PROP_DEFAULT_RING_NUMS    "Default Ring Nums :"
 
+#define CONFIG_PROP_HS_EXT_DEVICE_NUMS   "Hotspot Ext Nums  :"
+#define CONFIG_PROP_HS_GROUP_NUMS        "Hotspot Group Nums:"
+
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
 #define CONFIG_PROP_LED_BLINK_SLOW       "Led Blink Slow    :" /*3000/3000 表示亮灭时间，单位毫秒*/
@@ -1294,6 +1297,9 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_DEAL_WITH_180           "Enable Deal 180    :"
 #define SIP_REQUIRE_CHECK           "Require Check      :"
 #define SIP_KEEP_SINGLE_CONTACT     "Keep Single Contact:"
+#define SIP_TRANSACTION_TIMER_T1    "Session Timer T1   :"
+#define SIP_TRANSACTION_TIMER_T2    "Session Timer T2   :"
+#define SIP_TRANSACTION_TIMER_T4    "Session Timer T4   :"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1360,12 +1366,17 @@ typedef enum configModuleSerialNumber_e{
 #define HS_CONF_HOTSPOT_LISTEN_IP   "Listen IP          :"
 #define HS_CONF_HOTSPOT_LISTEN_PORT "Listen Port        :"
 #define HS_CONF_HOTSPOT_OWN_NAME    "Own Name           :"
-#define HS_CONF_HOTSPOT_CONNECT_MODE "Connect Mode       :"
+#define HS_CONF_HOTSPOT_CONNECT_MODE    "Connect Mode       :"
+#define HS_CONF_HOTSPOT_RING_MODE   "Ring Mode          :"
+#define HS_CONF_HOTSPOT_MAX_EXT     "Max Ext Num        :"
+#define HS_CONF_HOTSPOT_MANAGE_MODE "Enable Manage Mode :"
+#define HS_CONF_HOTSPOT_CONFIG_MODE "Enable Config Mode :"
 
 #define CONFIG_HS_LINE_SERIAL_NUMBER  CONFIG_HS_LINE_MODULE_SN
-#define HS_LINE_TABLE_HEAD  "--Line Conf List-- :"
-#define HS_PREFIX           "HS"
-#define HS_LINE_CONF_ENABLE "Enable             :"
+#define HS_LINE_TABLE_HEAD      "--Line Conf List-- :"
+#define HS_PREFIX               "HS"
+#define HS_LINE_CONF_ENABLE     "Enable             :"
+#define HS_LINE_EXT_PREFIX      "Ext Prefix         :"
 
 
 #define CONFIG_VPN_MODULE_SERIAL_NUMBER  CONFIG_VPN_MODULE_SN
@@ -1430,17 +1441,27 @@ typedef enum configModuleSerialNumber_e{
 #define RECORD_CONF_SERVER_ADDR     "Server Addr        :"
 #define RECORD_CONF_SERVER_PORT     "Server Port        :"
 
-#define CONFIG_UI_MAINTAIN_MODULE     "<UI MAINTAIN CONFIG MODULE>"
-#define CONFIG_TIMEOUT_TO_SCREENSAVER "Timeout To Screensaver :"
-#define CONFIG_USER_CHANGE_BG         "User Change Background :"
-#define CONFIG_USER_CHANGE_SUB_BG     "User Change Sub Background :"
-#define CONFIG_HEADSET_EHS            "EHS Headset type :"
-#define CONFIG_POPUP_MISSED_CALL      "Missed Call Popup      :"
-#define CONFIG_POPUP_MWI              "MWI Popup              :"
-#define CONFIG_POPUP_DEVICE_CONNECT   "Device Connect Popup   :"
-#define CONFIG_POPUP_SMS              "SMS Popup              :"
-#define CONFIG_POPUP_OTHER            "Other Popup            :"
-#define CONFIG_PORT_MIRROR_ENABLED    "Enable Port Mirror     :"
+#define CONFIG_UI_MAINTAIN_MODULE      "<UI MAINTAIN CONFIG MODULE>"
+#define CONFIG_TIMEOUT_TO_SCREENSAVER  "Timeout To Screensaver :"
+#define CONFIG_USER_CHANGE_BG          "User Change Background :"
+#define CONFIG_USER_CHANGE_SUB_BG      "User Change Sub Background :"
+#define CONFIG_HEADSET_EHS             "EHS Headset type :"
+#define CONFIG_POPUP_MISSED_CALL       "Missed Call Popup      :"
+#define CONFIG_POPUP_MWI               "MWI Popup              :"
+#define CONFIG_POPUP_DEVICE_CONNECT    "Device Connect Popup   :"
+#define CONFIG_POPUP_SMS               "SMS Popup              :"
+#define CONFIG_POPUP_OTHER             "Other Popup            :"
+#define CONFIG_PORT_MIRROR_ENABLED     "Enable Port Mirror     :"
+#define CONFIG_AUTO_CLOSE_LED_ENABLED  "Auto Close Led         :"
+#define CONFIG_IDLE_TIME_FONT_COLOR    "Idle Time Font Color   :"
+#define CONFIG_COMMON_TITLE_FONT_COLOR "Common Title Font Color:"
+#define CONFIG_SOFTKEY_FONT_COLOR      "Softkey Font Color     :"
+#define CONFIG_MENU_LIST_FONT_COLOR    "Menu List Font Color   :"
+#define CONFIG_SCROLL_BAR_COLOR        "Scroll Bar Color       :"
+#define CONFIG_WARN_THEME_COLOR        "Warn Theme Color       :"
+#define CONFIG_INFORM_THEME_COLOR      "Inform Theme Color     :"
+#define CONFIG_FUNKEY_LIST_FONT_COLOR  "Funkey List Font Color :"
+#define CONFIG_TALKING_FONT_COLOR      "Talking Font Color     :"
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
