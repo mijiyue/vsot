@@ -120,7 +120,7 @@ function connectSiphot(index){
           </tr>
           <tr>
             <td><span id="XSTR_LBL_HOTSPOT_MON_ADDR">Monitor Address</span>:</td>
-            <td><input type="text" class="text" name="SIP_HS_Addr_R" value="$%SIP_HS_Addr_R#$" maxlength="30"></td>
+            <td><input type="text" class="text" name="SIP_HS_Addr_R" value="$%SIP_HS_Addr_R#$" maxlength="47"></td>
             <td><img src="help.png" id="fv.sysConf.hotspot.ListenIP" class="help-img" alt="help" /></td>
           </tr>
           <!-- <tr>
@@ -134,7 +134,7 @@ function connectSiphot(index){
           </tr>
           <tr>
             <td><span id="XSTR_LBL_GEN_NAME">Name</span>:</td>
-            <td><input type="text" class="text" value="$%SIP_HS_NAME_R#$" name="SIP_HS_NAME_R" maxlength="40"></td>
+            <td><input type="text" class="text" value="$%SIP_HS_NAME_R#$" name="SIP_HS_NAME_R" maxlength="63"></td>
             <td><img src="help.png" id="fv.sysConf.hotspot.OwnName" class="help-img" alt="help" /></td>
           </tr>
         </table>  
@@ -147,8 +147,8 @@ function connectSiphot(index){
         <!$%SIP_HS_LINE_AMOUNT_R#$> 
         <!$%REPEAT(BEGIN,1,SIP_HS_LINE_AMOUNT_R)#$>
         <tr>
-          <td width="30%" class="width50"><span id="XSTR_LBL_LINE">Line</span> $%SIP_HS_LINE_INDEX#$:</td>
-          <td width="70%" class="width50">
+          <td width="20%" class="width50"><span id="XSTR_LBL_LINE">Line</span> $%SIP_HS_LINE_INDEX#$:</td>
+          <td width="20%" class="width50">
             <select name="SIP_HS_LINE_ENABLE($%SIP_HS_LINE_INDEX#$)">
               <option id="XSTR_LBL_GEN_DISABLED" value="0"$%SIP_HS_LINE_ENABLE(0)#$>Disabled</option>
               <option id="XSTR_LBL_GEN_ENABLED" value="1"$%SIP_HS_LINE_ENABLE(1)#$>Enabled</option>

@@ -143,13 +143,13 @@ textarea{
             <tr>
               <td><span id="XSTR_LBL_REG_EXP">Registration Expiration</span>:</td>
               <td>
-                <input tabindex="12" type="text" name="SIP_ExpireTime_RW" class="shortinput" value="$%SIP_ExpireTime_RW#$" maxlength="6" />
+                <input tabindex="12" type="text" name="SIP_ExpireTime_RW" class="shortinput" value="$%SIP_ExpireTime_RW#$" maxlength="10" />
                 <span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegistrationExpiration" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_REG_EXP">Registration Expiration</span>:</td>
               <td>
-                <input tabindex="16" type="text" name="SIP_BackupExpireTime_RW" class="shortinput" value="$%SIP_BackupExpireTime_RW#$" maxlength="6" />
+                <input tabindex="16" type="text" name="SIP_BackupExpireTime_RW" class="shortinput" value="$%SIP_BackupExpireTime_RW#$" maxlength="10" />
                 <span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
                 <img src="help.png" id="fv.sysConf.sip.line.n.RegistrationExpiration" class="help-img" alt="help" />
               </td>
@@ -926,7 +926,30 @@ textarea{
               <td><span id="XSTR_LBL_ENABLE_DEAL180">Enable Deal 180</span>:</td>
               <td><input type="checkbox" name="SIP_EnableDEAL180_RW" value="ON" $%SIP_EnableDEAL180_RW#$ /></td>
             </tr>
-            
+            <tr>
+              <td><span id="XSTR_LBL_SESSION_TIMER">Session Timer</span> T1:</td>
+              <td>
+                <input type="text" name="SIP_SessionTimerT1_RW" class="shortinput" value="$%SIP_SessionTimerT1_RW#$" maxlength="10" />
+                (500~10000)<span id="XSTR_LBL_GEN_MS">millisecond(s)</span>
+                <img src="help.png" id="fv.sysConf.sip.line.n.SessionTimerT1" class="help-img" alt="help" />
+              </td>
+              <td><span id="XSTR_LBL_SESSION_TIMER">Session Timer</span> T2:</td>
+              <td>
+                <input tabindex="16" type="text" name="SIP_SessionTimerT2_RW" class="shortinput" value="$%SIP_SessionTimerT2_RW#$" maxlength="6" />
+                (2000~40000)<span id="XSTR_LBL_GEN_MS">millisecond(s)</span>
+                <img src="help.png" id="fv.sysConf.sip.line.n.SessionTimerT2" class="help-img" alt="help" />
+              </td>
+             </tr>
+             <tr>
+              <td><span id="XSTR_LBL_SESSION_TIMER">Session Timer</span> T4:</td>
+              <td>
+                <input type="text" name="SIP_SessionTimerT4_RW" class="shortinput" value="$%SIP_SessionTimerT4_RW#$" maxlength="10" />
+                (2500~60000)<span id="XSTR_LBL_GEN_MS">millisecond(s)</span>
+                <img src="help.png" id="fv.sysConf.sip.line.n.SessionTimerT4" class="help-img" alt="help" />
+              </td>
+              <td></td>
+              <td></td>
+             </tr>
           </table>
         </div>
       </div>

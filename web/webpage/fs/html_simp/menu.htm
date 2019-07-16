@@ -77,14 +77,21 @@ if (userLv == 5)
 
 if (config["isShowContact"] != 1) 
 {
-	if (config["isShowCloudPBook"] != 1)
-	{
-		document.getElementById("contacts").href = "blacklist.htm";
-	}
-	else
-	{
-		document.getElementById("contacts").href = "cloudPBook.htm";
-	}
+    if (config["isShowCloudPBook"] != 1)
+    {
+        if (config["supportBlackList"] != 1)
+        {
+            document.getElementById("contacts").href = "webdial.htm";
+        }
+        else
+        {
+            document.getElementById("contacts").href = "blacklist.htm";
+        }
+    }
+    else
+    {
+        document.getElementById("contacts").href = "cloudPBook.htm";
+    }
 }
 if (config["isShowFilter"] != 1) document.getElementById("WebFilter").href = "security.htm";
 if (config["isShowDoorPhone"] != 1) document.getElementById("doorphone").href = "record.htm";
@@ -124,7 +131,14 @@ function phoneBookLabelShow()
 
     if (config["isShowContact"]!=1 && config["isShowCloudPBook"]!=1)
     {
-        titleName.innerHTML = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+        if (config["supportBlackList"]!=1)
+        {
+            titleName.innerHTML = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+        }
+        else
+        {
+            titleName.innerHTML = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+        }
     }
     else
     {
@@ -220,82 +234,82 @@ function setTitle(title) {
 			names[1] = getTranslateContent("XSTR_LBL_SIP_HOT", "SIP Hotspot");
 			if(isShowIAX2==1){
 			names[2] = getTranslateContent("XSTR_LBL_IAX2", "IAX2");
-			names[3] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
-    			if (isShowActionPlan==1){
-    			names[4] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
-                    if(supportBlackList==1){
-                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names[3] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
+                    if (isShowActionPlan==1){
+                    names[4] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                        if(supportBlackList==1){
+                        names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }else{
-                 	names[5] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
-                    names[6] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[7] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }else{
+                        names[5] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
+                        names[6] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[7] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }
-    			}else{                    
-                    if(supportBlackList==1){
-                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }
+                    }else{                    
+                        if(supportBlackList==1){
+                        names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }else{
-                 	names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
-                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }else{
+                        names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Call Firewall");
+                        names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","iaxset.htm","dialPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
+                        }
                     }
-				}
-			}
+                }
             else if (1==isShowDialPlan){
-			names[2] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
-                if (isShowActionPlan==1){
-    			names[3] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
-                    if(supportBlackList==1){
-                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                    names[2] = getTranslateContent("XSTR_WEB_TITLE_DIALPLAN", "Dial Plan");
+                    if (isShowActionPlan==1){
+                        names[3] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                        if(supportBlackList==1){
+                        names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","actionPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }else{
-                 	names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
-                    names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }else{
+                        names[4] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                        names[5] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[6] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }
-                }else{                    
-                    if(supportBlackList==1){
-                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[4] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }
+                    }else{                    
+                        if(supportBlackList==1){
+                        names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[4] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }else{
-                 	names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
-                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
-                    names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
+                        }else{
+                        names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                        names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        names[5] = getTranslateContent("XSTR_LBL_RTCP_XR", "RTCP-XR");
                     names_href = ["lines.htm","sipHotspot.htm","dialPlan.htm","callFirewall.htm","lineGSetting.htm","RTCP-XR.htm"];
-                    }
+                        }
+                        }
                 }
-			}
-            else
-            {
-                if (isShowActionPlan==1){
-                    names[2] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
-                    if(supportBlackList==1){
-                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                else
+                {
+                    if (isShowActionPlan==1){
+                        names[2] = getTranslateContent("XSTR_LBL_ACTION_PLAN", "Action Plan");
+                        if(supportBlackList==1){
+                        names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
                     names_href = ["lines.htm","sipHotspot.htm","actionPlan.htm","lineGSetting.htm"];
-                    }else{
-                    names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
-                    names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        }else{
+                        names[3] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                        names[4] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
                     names_href = ["lines.htm","sipHotspot.htm","actionPlan.htm","callFirewall.htm","lineGSetting.htm"];
-                    }
-                }else{                    
-                    if(supportBlackList==1){
-                    names[2] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        }
+                    }else{                    
+                        if(supportBlackList==1){
+                        names[2] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
                     names_href = ["lines.htm","sipHotspot.htm","lineGSetting.htm"];
-                    }else{
-                    names[2] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
-                    names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
+                        }else{
+                        names[2] = getTranslateContent("XSTR_LBL_FIRE_WALL", "Firewall");
+                        names[3] = getTranslateContent("XSTR_LBL_SETTINGS_CMN", "Basic Settings");
                     names_href = ["lines.htm","sipHotspot.htm","callFirewall.htm","lineGSetting.htm"];
+                        }
                     }
                 }
-			}
 			break;
 		case 3:		
 			if (userLv == 5) {
@@ -331,19 +345,19 @@ function setTitle(title) {
 			break;
 		case 4:
             if(isShowContact==1){
-            names[0] = getTranslateContent("XSTR_WEB_TITLE_CONTACTS", "Contacts");
-			names[1] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
-			    if(supportBlackList==1){
-       			names[2] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
-       			names[3] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
-       			names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-       			names_href = ["contacts.htm", "cloudPBook.htm", "blacklist.htm", "webdial.htm", "pBookAdv.htm"];
-			    }else{
-			    names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
-       			names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-       			names_href = ["contacts.htm", "cloudPBook.htm", "webdial.htm", "pBookAdv.htm"];
-			    }
-            }else{
+                names[0] = getTranslateContent("XSTR_WEB_TITLE_CONTACTS", "Contacts");
+                    names[1] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
+                    if(supportBlackList==1){
+                    names[2] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
+                    names[3] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+                    names[4] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                    names_href = ["contacts.htm", "cloudPBook.htm", "blacklist.htm", "webdial.htm", "pBookAdv.htm"];
+                    }else{
+                    names[2] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
+                    names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                    names_href = ["contacts.htm", "cloudPBook.htm", "webdial.htm", "pBookAdv.htm"];
+                    }
+                    }else{
             	if (isShowCloudPBook)
                 {
                     names[0] = getTranslateContent("XSTR_LBL_CPB", "Cloud Phonebook");
@@ -361,8 +375,8 @@ function setTitle(title) {
                     names[0] = getTranslateContent("XSTR_WEB_TITLE_CALLLIST", "Call List");
                     names[1] = getTranslateContent("XSTR_WEB_DIAL", "Web Dial");
                     names_href = ["blacklist.htm", "webdial.htm"];
+                    }
                 }
-            }
 			break;
 		case 5:
 			names = [];

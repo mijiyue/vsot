@@ -289,7 +289,7 @@ select#disable_codec option,select#enable_codec option{
 					</td>
              		
           		</tr>
-                <tr id="videoSettingsLabel_2" style="display:none;">
+                <tr id="displayMosaicFrames" style="display:none;" displaytoken="product">
             		<td><span id="XSTR_LBL_DIS_MOS">Display Mosaic Frames</span>:</td>
             		<td><input type="checkbox" name="DSP_EnableDisplayMosaicFrames_RW" value="ON"$%DSP_EnableDisplayMosaicFrames_RW#$>
 						<img src="help.png" id="" class="help-img" alt="help" />
@@ -419,12 +419,10 @@ function setDisplay() {
 		document.getElementById("videoCodecLabel").style.display="";
 		document.getElementById("videoSettingsLabel").style.display="";
 		document.getElementById("videoSettingsLabel_1").style.display="";
-		document.getElementById("videoSettingsLabel_2").style.display="";
 	} else {
 		document.getElementById("videoCodecLabel").style.display="none";
 		document.getElementById("videoSettingsLabel").style.display="none";
 		document.getElementById("videoSettingsLabel_1").style.display="none";
-		document.getElementById("videoSettingsLabel_2").style.display="none";
 	}
 
     if(isHeadset==1){
