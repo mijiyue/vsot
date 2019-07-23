@@ -327,15 +327,15 @@ function getImgBadFlag() {
 			if (200 == xmlHttp.status) {
 				if (xmlHttp.responseText.indexOf("NULL") == 0) {
 					var title = getTranslateContent("XSTR_HLP_SETTING_RESET", "Clear Configuration");
-					createDialog(title, 12, null, 300, 180);
+					createDialog(title, 12, null, 300, 180, null, null);
 				} else {
 					var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
-					createDialog(title, 7, null, 300, 130);
+					createDialog(title, 7, null, 300, 130, null, null);
 				}
 				xmlHttp = null;
 			} else {
 				var title = getTranslateContent("XSTR_HLP_SETTING_RESET", "Clear Configuration");
-				createDialog(title, 12, null, 300, 180);
+				createDialog(title, 12, null, 300, 180, null, null);
 				xmlHttp = null;
 			}
 		}

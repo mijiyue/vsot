@@ -52,7 +52,7 @@
 					<td ><input type="text" name="SYS_DownloadFailCheckTimes_RW" class="text" maxlength="4" value="$%SYS_DownloadFailCheckTimes_RW#$"></td>
 					<td><img src="help.png" id="fv.sysConf.ap.DownloadFailCheckTimes" class="help-img" alt="help" /></td>
 				</tr>
-			    <tr>
+			    <tr id="isShowContact" style="display:none;" displaytoken="product">
 					<td class="height5rem" ><span id="XSTR_LBL_CONTACT_INTERVAL">Update Contact Interval</span>:</td>
 					<td ><input type="text" name="SYS_UpdateContactInterval_RW" class="text" maxlength="4" value="$%SYS_UpdateContactInterval_RW#$">(0,>=5)minute(s)</td>
 					<td><img src="help.png" id="fv.sysConf.ap.UpdateContactInterval" class="help-img" alt="help" /></td>
@@ -329,6 +329,17 @@
 
 <script language="JavaScript" defer="defer">
 getConfig();
+var isShowContact= config["isShowContact"];
+
+if (isShowContact == 1)
+{
+    document.getElementById("isShowContact").style.display = "";
+}
+else
+{
+    document.getElementById("isShowContact").style.display = "none";
+}
+
 var isMdnsShow = "$%SYS_SupportedMdns_R#$";;
 var isShowV6_option= config["isShowIpv6_conf"];
 

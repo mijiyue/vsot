@@ -1,9 +1,6 @@
 var	names = new Array();
 var names_href = new Array();
 var userLv = 10;
-var isShowIAX2 = "$%SYS_SUPPORT_IAX2_R#$";
-var isShowLAN = "$%SYS_SUPPORT_LAN_R#$";
-var isShowVPN = "$%SYS_SUPPORT_VPN_R#$";
 var ENCODE_BASE64_PREFIX = "$EP^%39]";
 
 var baseUpgradeFlag = 0;

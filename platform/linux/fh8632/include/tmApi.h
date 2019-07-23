@@ -24,9 +24,6 @@ extern "C" {
 
 #define VCORE_TMSET_EVENT      "VCORE_TMSET_EVENT"
 
-#define TM_HOST_NAME_LEN_MAX  URL_LEN_MAX  /**< @brief SNTP server的地址最大长度 */ 
-#define TM_TIME_ZONE_LEN_MAX  64   /**< @brief 关闭夏令时功能 */ 
-
 /**
  * @brief 设置夏令时获取的方式
  */

@@ -89,6 +89,7 @@ var config = {
     "sipHotspotSelector":[0],
     "isShowFdmsInfo":1,
     "isUpgradeByBase":1,
+    "displayMosaicFrames":"none",
     "recordToneSetting":"none"
 };
 

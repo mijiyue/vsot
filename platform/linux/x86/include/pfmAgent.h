@@ -15,11 +15,6 @@ extern "C"
 {
 #endif
 
-#define PFM_AGENT_NUMBER_LEN    E164_LEN_MAX
-#define PFM_AGENT_USER_LEN      32
-#define PFM_AGENT_PASSWORD_LEN  32
-#define PFM_AGENT_REASON_LEN    32
-
 /**
  * @brief agent 的状态
  */
@@ -88,17 +83,15 @@ typedef enum
  * brief 获取agent number信息
  * @param buf 保存number信息的存储空间
  * @param size buf的大小
- * @return 返回agent的number信息
  */
-char *pfmAgentGetNumber(char *buf, int32_t size);
+void pfmAgentGetNumber(char *buf, int32_t size);
 
 /**
  * brief 获取agent user信息
  * @param buf 保存user信息的存储空间
  * @param size buf的大小
- * @return 返回agent的user信息
  */
-char *pfmAgentGetUser(char *buf, int32_t size);
+void pfmAgentGetUser(char *buf, int32_t size);
 
 /**
  * brief 获取agent password信息
@@ -136,9 +129,8 @@ pfmAgentSubState_e pfmAgentGetStatus();
  * brief 获取reason信息
  * @param buf 保存reason信息的存储空间
  * @param size buf的大小
- * @return 返回agent的reason信息
  */
-char *pfmAgentGetReason(char *buf, int32_t size);
+void pfmAgentGetReason(char *buf, int32_t size);
 
 /**
  * brief 获取Agent LogOff时是否要求清除通话记录

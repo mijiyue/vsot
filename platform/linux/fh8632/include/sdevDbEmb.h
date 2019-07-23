@@ -49,7 +49,7 @@ status_t sdevDbEmbCreate();
  */
 status_t sdevDbEmbDestroy();
 
-status_t sdevDbFileCheck(char *fileName, int32_t isCfgDbOpen, void *db);
+status_t sdevDbFileCheck(char *fileName, char *cmd);
 
 #ifdef __cplusplus
 }

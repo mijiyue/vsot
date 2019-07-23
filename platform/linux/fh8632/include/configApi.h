@@ -181,7 +181,7 @@ typedef enum
 		
 /* mmi errNo definition*/
     CONF_MMI_ADMIN_ACCOUNT_MAX,
-
+    CONF_NOT_APPLY_DURING_CALL,
 }configErrNo_e;
 
 typedef struct
@@ -638,6 +638,15 @@ configErrNo_e checkBoxErrorCheckCB(const char *value);
 int32_t testCharsInString(int32_t num, const char *sor,...);
 
 /**
+ * @brief 检查有符号整数的有效性
+ * @param value 字符形式的数字
+ * @param min 配置项有效的最小值
+ * @param max 配置项有效的最大值
+ * @return 合法返回CONF_OK，否则返回具体的错误码.
+ */ 
+configErrNo_e configIntegerValidationCheckCB(const char *value, int32_t min, int32_t max);
+
+/**
  * @brief 兼容V23平台的配置，外部挂载3.0平台各模块配置注册到config模块后，调用configCompatibleModuleInit接口，如果存在
  * V23配置文件，将V23配置文件的内容读取并设置到各模块
  */  
@@ -706,6 +715,8 @@ int32_t configModuleFirstSnGet();
  * @return 最后一个序列号值
  */
 int32_t configModuleLastSnGet();
+
+void configGetActiveCallsCbRegister(FUNCPTR func);
 
 #ifdef __cplusplus
 }

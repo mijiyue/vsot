@@ -20,9 +20,9 @@ extern "C" {
 
 
 typedef struct{
-    char phoneBookName[PHONEBOOK_ITEM_MIN_LEN];
-    char url[URL_LEN_MAX];
-    char userName[PHONEBOOK_ITEM_MIN_LEN];
+    char *phoneBookName;
+    char *url;
+    char *userName;
     char passwd[PHONEBOOK_ITEM_MIN_LEN];
     int sipLine;        /**<the line used to call,1,2,3...*/
     int bindLine;       /*查询线路。如果该配置线路未查询到将匹配所有设置为AUTO的线路*/
@@ -90,14 +90,14 @@ typedef struct
 {
     /*----General config----*/
 
-    char title[PHONEBOOK_ITEM_MIN_LEN];
-    char server[PHONEBOOK_ITEM_MIN_LEN];
+    char *title;
+    char *server;
     int32_t  port;
-    char base[PHONEBOOK_ITEM_MID_LEN];
+    char *base;
     int32_t  useSSL;            /* 0:not use, 1:ldaps, 2:start tls */
     int32_t  Anonymous;         /* discarded, because it is same as attribute authenticate(LDAP_AUTH_NONE) */
     ldapAuthenticate_e  authenticate; /**< ldapAuthenticate_e */
-    char username[PHONEBOOK_ITEM_MID_LEN];
+    char *username;
     char password[PHONEBOOK_ITEM_MIN_LEN];  
     
     /*configuration of C-serials，not used in D-serials*/
@@ -109,16 +109,16 @@ typedef struct
     int32_t sizeLimit;      /* the number limit of search result */
     
     /*----search config----*/    
-    char telAttr[PHONEBOOK_ITEM_MIN_LEN];
-    char mobileAttr[PHONEBOOK_ITEM_MIN_LEN];
-    char otherAttr[PHONEBOOK_ITEM_MIN_LEN];
-    char nameAttr[PHONEBOOK_ITEM_MIN_LEN];
-    char displayname[PHONEBOOK_ITEM_MIN_LEN];
-    char sortAttr[PHONEBOOK_ITEM_MIN_LEN];
+    char *telAttr;
+    char *mobileAttr;
+    char *otherAttr;
+    char *nameAttr;
+    char *displayname;
+    char *sortAttr;
 
     /* search filter */
-    char numberFilter[PHONEBOOK_ITEM_MID_LEN];
-    char nameFilter[PHONEBOOK_ITEM_MID_LEN];
+    char *numberFilter;
+    char *nameFilter;
 }ldapPhoneBook_t;
 
 
@@ -129,7 +129,9 @@ status_t setLdapPhoneBookNum(int32_t num);
 int32_t getLdapNetPhoneBookNum();
 
 status_t getXmlNetPhoneBookInfo(const char *netPhoneBookName, netPhoneBook_t *info);
+void xmlNetPhoneBookInfoFree(netPhoneBook_t *info);
 status_t getLdapPhoneBookInfo(const char *netPhoneBookName, ldapPhoneBook_t *info);
+void ldapPhoneBookInfoFree(ldapPhoneBook_t *info);
 
 status_t contactRegistryToConfigModule();
 status_t contactUnregistryFromConfigModule();
@@ -153,6 +155,9 @@ bool_t pfmContactConfigGetLdapIncomingSearchEnable();
  * @return TRUE/FALSE
  */
 bool_t pfmContactConfigGetLdapOutgoingSearchEnable();
+
+void pfmContactModuleSemInit(void);
+void pfmContactModuleSemUninit(void);
 
 #ifdef	__cplusplus
 }

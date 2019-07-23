@@ -337,18 +337,141 @@ function delItem(listname,listEntry) {
 }
 
 function addIncomingCallRestricted(flag) {
+    var contentTxt = "<div style='width:100%; text-align:center;'>"
+					   + "	<table>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<input type='text' id='addBlackList_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_BOL'>On Line</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addBlackList_Line' onmousedown='if(this.options.length>3){this.size=11}' onblur='this.size=1' onchange='this.size=1' style='width:125px; margin-left:15px;'>"
+                       + '                  <!$%DB_PhoneLineEntryInit#$> '
+                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
+                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
+                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
+                       + '           	    <!$%REPEAT(END)#$>'
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addBlackPhonePrefix' style='width:125px; margin-left:15px;'>"
+					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
+					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "	</table>"
+					   + "</div>";
 	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_IN", "Add Restricted<br>Incoming Number");
-	createDialog(title, flag, null, 280, 180);
+	createDialog(title, flag, null, 280, 310, null, contentTxt);
 }
 
 function addIncomingCallAllowed(flag) {
+    var contentTxt = "<div style='width:100%; text-align:center;'>"
+					   + "	<table>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<input type='text' id='addWhiteList_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_AOL'>On Line</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addWhiteList_Line' onmousedown='if(this.options.length>3){this.size=11}' onblur='this.size=1' onchange='this.size=1' style='width:125px; margin-left:15px;'>"
+                       + '                  <!$%DB_PhoneLineEntryInit#$> '
+                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
+                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
+                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
+                       + '           	    <!$%REPEAT(END)#$>'
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
+					   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
+					   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
+					   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addWhiteListPrefix' style='width:125px; margin-left:15px;'>"
+					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
+					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "	</table>"
+					   + "</div>";
 	var title = getTranslateContent("XSTR_FIRE_WALL_TYPE_V2", "Add Allowed<br>Incoming Number");
-	createDialog(title, flag, null, 280, 180);
+	createDialog(title, flag, null, 280, 330, null, contentTxt);
 }
 
 function addOutgoingCallRestricted(flag) {
+    var contentTxt = "<div style='width:100%; text-align:center;'>"
+					   + "	<table>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<input type='text' id='addRestrictOut_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_BOL'>On Line</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addRestrictOut_Line' onmousedown='if(this.options.length>3){this.size=11}' onblur='this.size=1' onchange='this.size=1' style='width:125px; margin-left:15px;'>"
+                       + '                  <!$%DB_PhoneLineEntryInit#$> '
+                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
+                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
+                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
+                       + '           	    <!$%REPEAT(END)#$>'
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "		<tr>"
+					   + "			<td style='text-align:right;' class='width50'>"
+					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
+					   + "			</td>"
+					   + "			<td class='width50'>"
+					   + "				<select id='addRestrictOutPrefix' style='width:125px; margin-left:15px;'>"
+					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
+					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
+					   + "				</select>"
+					   + "			</td>"
+					   + "		</tr>"
+					   + "	</table>"
+					   + "</div>";
 	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_OUT", "Add Restricted<br>Outgoing Number");
-	createDialog(title, flag, null, 280, 180);
+	createDialog(title, flag, null, 280, 310, null, contentTxt);
 }
 getHelpTxt();
 </script>

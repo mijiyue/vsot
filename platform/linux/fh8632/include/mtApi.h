@@ -165,6 +165,7 @@ typedef struct mtRequestInfo
 }mtRequestInfo_t;
 
 typedef mtUpdateResult_e (*fileUpdateFuncCb)(mtUpadateTaskContext_t *);
+typedef bool_t (*webFileUpdateFuncCb)(char *);
 
 const char *mtUpdateResultString(int32_t result);
 const char *mtFileUpdateTypeString(int32_t type);
@@ -226,6 +227,14 @@ status_t mtUrlParse(char *fullUrl, char *dstUrl, char *fileName, char *user, cha
 mtUpdateResult_e mtUpdateRequest(mtRequestInfo_t *requestInfo);
 
 /**
+ * @brief WEB请求mt进行升级的接口
+ * @param info 升级所需要的信息
+ * @return 返回升级的结果
+ */
+status_t mtWebUpdateRequest(char *info);
+
+
+/**
  * @brief 获取下载进度，范围(0到100)
  * @param void
  * @return 返回进度百分比，失败返回-1
@@ -240,6 +249,14 @@ int32_t mtUpdateProgressGet();
  * @return 返回ok or error
  */
 status_t mtUpdateFuncRegister(mtUpdateFileType_e fileType, char *fileName, fileUpdateFuncCb  fileUpdateFunc);
+
+/**
+ * @brief 产品可注册自己的网页本地升级函数
+ * @param fileUpdateFunc 升级函数
+ * @return 返回ok or error
+ */
+status_t mtWebUpdateFuncRegister(webFileUpdateFuncCb FileUpdateFunc);
+
 
 /**
  * @brief 计算内存中信息的Digest

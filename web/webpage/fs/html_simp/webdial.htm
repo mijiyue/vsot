@@ -46,7 +46,33 @@
 function dialCall() {
     var title = getTranslateContent("XSTR_LBL_GEN_DIAL", "Web Dial");
     var callInfo = { "callNum"  : null, "callLine" : 0 };
-    top.window.frames["main"].createDialog(title, 0, callInfo, 250, 300);
+    var contentTxt = "<div style='width:100%; text-align:center;'>"
+        + "  <table style='margin-left:30px;'>"
+        + "      <tr>"
+        + "          <td style='text-align:right;' class='width30'>"
+        + "              <span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
+        + "          </td>"
+        + "          <td class='width70'>"
+        + "              <input type='text' id='num' style='width:120px; text-align:center; margin-left:15px;'/>"
+        + "          </td>"
+        + "      </tr>"
+        + "      <tr>"
+        + "          <td style='text-align:right;' class='width30'>"
+        + "              <span id='XSTR_LBL_GEN_BOL'>Line</span>:"
+        + "          </td>"
+        + "          <td class='width70'>"
+        + "              <select name='lineGrp' onmousedown='if(this.options.length>3){this.size=11}' onblur='this.size=1' onchange='this.size=1' style='width:125px; margin-left:15px;'>"
+        + "                  <!$%DB_PhoneLineEntryInit#$> "
+        + "                  <!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >"
+        + "                  <option value='$%DB_PhoneLineIndex_R#$'>$%DB_PhoneLineProtocol_R#$</option>"
+        + "                  <!$%DB_PhoneLineIndexPlusPlus#$> "
+        + "                  <!$%REPEAT(END)#$>"
+        + "              </select>"
+        + "          </td>"
+        + "      </tr>"
+        + "  </table>"
+        + "</div>";
+    top.window.frames["main"].createDialog(title, 0, callInfo, 250, 300, null, contentTxt);
 }
 
 function answerCall() {

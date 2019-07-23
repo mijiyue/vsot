@@ -66,13 +66,13 @@ function getCSEIsModify()    { return cse_isModify; }
 function setCSEIdx(val)  { cse_idx = val; }
 function getCSEIdx()     { return cse_idx; }
 
-function createDialog(title, flag, infos, dw, dh, filename) {
+function createDialog(title, flag, infos, dw, dh, filename, text) {
 	gFlag  		  = flag;
 	dialogWidth   = dw;
 	dialogHeight  = dh;
 	
 	if (gFlag == WEBDIAL) {
-		buildFactory(title);
+		buildFactory(title,filename, text);
 
 		var dialNum = document.getElementById("num");
 		var lines   = document.getElementsByName("lineGrp");
@@ -98,7 +98,7 @@ function createDialog(title, flag, infos, dw, dh, filename) {
 			setPHBIsModify(true);
 		}
 
-		buildFactory(title);
+		buildFactory(title,filename, text);
 		
 		var ctcName = document.getElementById("addContact_Name");
 		ctcName.value = infos.cName;
@@ -128,7 +128,7 @@ function createDialog(title, flag, infos, dw, dh, filename) {
 			setPHBIsModify(true);
 		}
 		
-		buildFactory(title);
+		buildFactory(title,filename, text);
 		
 		var groupName = document.getElementById("addGroup_Name");
 		groupName.value = infos.gName;
@@ -137,7 +137,7 @@ function createDialog(title, flag, infos, dw, dh, filename) {
 			document.getElementById("addGroup_Ring").value = infos.gring;
 		}
 	}else {
-		buildFactory(title,filename);
+		buildFactory(title,filename, text);
 		switch(gFlag) {
 			case ADDBLACKLIST:
 				document.getElementById("addBlackList_Num").focus();
@@ -174,10 +174,10 @@ function createDialog(title, flag, infos, dw, dh, filename) {
 }
 
 //=====================dialog build===============================
-function buildFactory(title,filename) {
+function buildFactory(title,filename, text) {
 	var frame   = createFrame();
 	var bg      = createFrameBG();
-	var content = createContent(filename);
+	var content = createContent(filename, text);
 	var head    = createHead(title);
 	var buts    = createButton();
 	var dialog  = document.createElement("div");
@@ -270,39 +270,30 @@ function createButton() {
 	return buts;	
 }
 
-function createContent(filename) {
-	var content = document.createElement("div");
+function createContent(filename, text) {
+	var content    = document.createElement("div");
 	var contentTxt = "";
 	
 	switch(gFlag) {
 		case WEBDIAL:
-            contentTxt = "<div style='width:100%; text-align:center;'>"
-                       + "  <table style='margin-left:30px;'>"
-                       + "      <tr>"
-                       + "          <td style='text-align:right;' class='width30'>"
-                       + "              <span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
-                       + "          </td>"
-                       + "          <td class='width70'>"
-                       + "              <input type='text' id='num' style='width:120px; text-align:center; margin-left:15px;'/>"
-                       + "          </td>"
-                       + "      </tr>"
-                       + "      <tr>"
-                       + "          <td style='text-align:right;' class='width30'>"
-                       + "              <span id='XSTR_LBL_GEN_BOL'>Line</span>:"
-                       + "          </td>"
-                       + "          <td class='width70'>"
-                       + "              <select name='lineGrp' style='width:125px; margin-left:15px;'>"
-                       + "                  <!$%DB_PhoneLineEntryInit#$> "
-                       + "                  <!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >"
-                       + "                  <option value='$%DB_PhoneLineIndex_R#$'>$%DB_PhoneLineProtocol_R#$</option>"
-                       + "                  <!$%DB_PhoneLineIndexPlusPlus#$> "
-                       + "                  <!$%REPEAT(END)#$>"
-                       + "              </select>"
-                       + "          </td>"
-                       + "      </tr>"
-                       + "  </table>"
-                       + "</div>";
+		case ADDBLACKLIST:
+		case ADDCALLBARRING:
+		case ADDGROUP:
+		case ADDWHITELIST:
+		case ADDDOORPHONELIST:
+            contentTxt = text;
 			break;
+		case CTCDIALOG:
+            contentTxt = text
+				+ "			<td class='width50'>"
+                + "				<div style='border:1 solid #000; width:130px; max-height:75px; overflow:auto; margin-left:15px; background-color:#ffffff;'>"
+                + 					getGrpsStr()
+                + "				</div>"
+                + "			</td>"
+                + "		</tr>"
+                + "	</table>"
+                + "</div>";
+			break;		
 		case REBOOT:
 			contentTxt = "<div style='width:100%; text-align:center;'>"
 					   + "	<span id='XSTR_MSG_REBOOT_CFM'>Do you want to reboot ?</span>"
@@ -318,375 +309,85 @@ function createContent(filename) {
 					   + "	<span id='XSTR_MSG_FACTORY_RST'>This factory data reset will erase all data from your phone's internal storage,including: accounts settings, call history and contacts. Continue?</span>"
 					   + "</div>";
 			break;
-		case CTCDIALOG:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table style='margin-left:30px;'>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NAME'>Name</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addContact_Name' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_PB_PHONE'>Phone</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addContact_Tel1' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_PB_PHONE1'>Phone1</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addContact_Tel2' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_PB_PHONE2'>Phone2</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addContact_Tel3' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_BOL'>Line</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + '              <select id="addContact_Line" style="width:125px; margin-left:15px;">'
-                       + '                  <!$%DB_PhoneLineEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
-                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_PhoneLineProtocol_R#$</option>'
-                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-                       + '              </select>'
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_RING'>Ring</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + '              <select id="addContact_Ring" style="width:125px; margin-left:15px;">'					   
-                       + '                  <option value="Default">Default</option>'
-                       + '                  <!$%addPbkRingEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, addPbkRingLen_R)#$ >'
-                       + '                  <option value="$%addContact_Ring#$" >$%addPbkRingProtocol_R#$</option>'
-                       + '                  <!$%addPbkRingIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-                       + '              </select>'
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr style='height:70px;'>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span style='margin-top:0px;' id='XSTR_LBL_GROUP'>group</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<div style='border:1 solid #000; width:130px; max-height:75px; overflow:auto; margin-left:15px; background-color:#f00;'>"
-					   + 					getGrpsStr()
-					   + "				</div>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-		case ADDBLACKLIST:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addBlackList_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_BOL'>On Line</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addBlackList_Line' style='width:125px; margin-left:15px;'>"
-                       + '                  <!$%DB_PhoneLineEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
-                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
-                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addBlackPhonePrefix' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
-					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-		case ADDCALLBARRING:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addRestrictOut_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_BOL'>On Line</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addRestrictOut_Line' style='width:125px; margin-left:15px;'>"
-                       + '                  <!$%DB_PhoneLineEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
-                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
-                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addRestrictOutPrefix' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
-					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-		case ADDGROUP:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_GRP_NAME'>New Group Name</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addGroup_Name' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_RING'>Ring</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + '              <select id="addGroup_Ring" style="width:125px; margin-left:15px;">'					   
-                       + '                  <option>Default</option>'
-                       + '                  <!$%addPbkRingEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, addPbkRingLen_R)#$ >'
-                       + '                  <option value="$%addGroup_Ring#$" >$%addPbkRingProtocol_R#$</option>'
-                       + '                  <!$%addPbkRingIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-                       + '              </select>'
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;	
-			
-			case ADDWHITELIST:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUMBER'>Number</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addWhiteList_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_AOL'>On Line</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addWhiteList_Line' style='width:125px; margin-left:15px;'>"
-                       + '                  <!$%DB_PhoneLineEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, DB_PhoneLineEntryLen_R)#$ >'
-                       + '                  <option value="$%DB_PhoneLineIndex_R#$" >$%DB_BlackListLineProtocol_R#$</option>'
-                       + '                  <!$%DB_PhoneLineIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
-					   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
-					   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_NUM_PREFIX'>Number/Prefix</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addWhiteListPrefix' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_NUMBER' value='0'>Number</option>"
-					   + "					<option id='XSTR_LBL_GEN_PREFIX' value='1'>Prefix</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-			case CLEARSELCONF:	
-			contentTxt = "<div style='width:100%; text-align:left; font-size:14px;'>"
-					   + "	<span id='XSTR_MSG_FACTORY_RST'>This factory data reset will erase the data from your phone's internal storage. Continue?</span>"
-					   + "</div>";
-			break;
-			
-			case ADDDOORPHONELIST:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_DOORPHONE_TITLE'>Title</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addDoorphoneList_Name' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td class='width50'>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_DOORPHONE_NUMBER'>Number</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='text' id='addDoorphoneList_Num' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"					   
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_LINE'>Line</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addDoorphoneList_Line' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='' value='0'>IP Direct</option>"
-                       + '                  <!$%SIP_PhoneLineEntryInit#$> '
-                       + '                 	<!$%REPEAT(BEGIN, 1, SIP_PhoneLineEntryLen_R)#$ >'
-                       + '                  <option value="$%SIP_PhoneLineIndex_R#$" >$%SIP_PhoneLineProtocol_R#$</option>'
-                       + '                  <!$%SIP_PhoneLineIndexPlusPlus#$> '
-                       + '           	    <!$%REPEAT(END)#$>'
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_ACCESS_CODE'>Access Codec</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='password' id='addDoorphoneList_AccessCodec' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_PWD'>Password</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<input type='password' id='addDoorphoneList_Password' style='width:120px; text-align:center; margin-left:15px;'/>"
-					   + "			</td>"
-					   + "		</tr>"					   
-					   + "	</table>"
-					   + "</div>";
-			break;		
-			case CONTACTSADDWHITELIST:
-			case CLOUDPBOOKADDWHITELIST:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
-					   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
-					   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-			case CALLLOGADDWHITELIST:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<table>"
-					   + "		<tr>"
-					   + "			<td style='text-align:right;' class='width50'>"
-					   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
-					   + "			</td>"
-					   + "			<td class='width50'>"
-					   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
-					   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
-					   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
-					   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
-					   + "				</select>"
-					   + "			</td>"
-					   + "		</tr>"
-					   + "	</table>"
-					   + "</div>";
-			break;
-			case WARN:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_CERT_WARNING'>Please select </span>"+ filename+"!"
-					   + "</div>";
-			break;
-			case SECURITY:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "<span id='XSTR_LBL_UPDATE_CLIENT_ERROR_HEAD'>The selected file is </span>"+ filename +"<span id='XSTR_LBL_UPDATE_CLIENT_WARN_TAIL'> Certificate,Are you sure Upgrade?</span>"
-					   + "</div>";
-			break;
-			case RINGUPGRADE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span> 'wav'."
-					   + "</div>";
-			break;
-			case PICTUREUPGRADE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span> 'bmp'."
-					   + "</div>";
-			break;
-			case DSSICONUPGRADE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span>"+ filename+ "."
-					   + "</div>";
-			break;
-			case FILELARGE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_FILE_LARGE'>The upload size is too large and will not be uploaded.</span>"
-					   + "</div>";
-			break;
-			case NOTENOUGHSPACE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
-					   + "	<span id='XSTR_LBL_UPDATE_SYS_NOT_ENOUGH_SPACE'>System is not enough space, please delete other files if you want to continue upgrading files.</span>"
-					   + "</div>";
-			break;
-			case DELECTSOFTKEYPAGE:
-			contentTxt = "<div style='width:100%; text-align:center;'>"
+		case CLEARSELCONF:	
+		contentTxt = "<div style='width:100%; text-align:left; font-size:14px;'>"
+				   + "	<span id='XSTR_MSG_FACTORY_RST'>This factory data reset will erase the data from your phone's internal storage. Continue?</span>"
+				   + "</div>";
+		break;		
+		case CONTACTSADDWHITELIST:
+		case CLOUDPBOOKADDWHITELIST:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<table>"
+				   + "		<tr>"
+				   + "			<td style='text-align:right;' class='width50'>"
+				   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
+				   + "			</td>"
+				   + "			<td class='width50'>"
+				   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
+				   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
+				   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
+				   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
+				   + "				</select>"
+				   + "			</td>"
+				   + "		</tr>"
+				   + "	</table>"
+				   + "</div>";
+		break;
+		case CALLLOGADDWHITELIST:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<table>"
+				   + "		<tr>"
+				   + "			<td style='text-align:right;' class='width50'>"
+				   + "				<span id='XSTR_LBL_GEN_CTP'>WhiteList Type</span>:"
+				   + "			</td>"
+				   + "			<td class='width50'>"
+				   + "				<select id='addWhiteList_Type' style='width:125px; margin-left:15px;'>"
+				   + "					<option id='XSTR_LBL_GEN_ALL' value='0'>All</option>"
+				   + "					<option id='XSTR_LBL_TYPE_DND' value='1'>DND</option>"
+				   + "					<option id='XSTR_LBL_TYPE_FWD' value='2'>FWD</option>"
+				   + "				</select>"
+				   + "			</td>"
+				   + "		</tr>"
+				   + "	</table>"
+				   + "</div>";
+		break;
+		case WARN:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_CERT_WARNING'>Please select </span>"+ filename+"!"
+				   + "</div>";
+		break;
+		case SECURITY:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "<span id='XSTR_LBL_UPDATE_CLIENT_ERROR_HEAD'>The selected file is </span>"+ filename +"<span id='XSTR_LBL_UPDATE_CLIENT_WARN_TAIL'> Certificate,Are you sure Upgrade?</span>"
+				   + "</div>";
+		break;
+		case RINGUPGRADE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span> 'wav'."
+				   + "</div>";
+		break;
+		case PICTUREUPGRADE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span> 'bmp'."
+				   + "</div>";
+		break;
+		case DSSICONUPGRADE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_FILE_SUFFIX'>Please select a file with a suffix</span>"+ filename+ "."
+				   + "</div>";
+		break;
+		case FILELARGE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_FILE_LARGE'>The upload size is too large and will not be uploaded.</span>"
+				   + "</div>";
+		break;
+		case NOTENOUGHSPACE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
+				   + "	<span id='XSTR_LBL_UPDATE_SYS_NOT_ENOUGH_SPACE'>System is not enough space, please delete other files if you want to continue upgrading files.</span>"
+				   + "</div>";
+		break;
+		case DELECTSOFTKEYPAGE:
+		contentTxt = "<div style='width:100%; text-align:center;'>"
 				+ "	<span id=''>Are you sure to delete this page?</span>"
 				+ "</div>";
 			break;

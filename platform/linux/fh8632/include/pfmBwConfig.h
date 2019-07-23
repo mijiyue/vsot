@@ -14,7 +14,7 @@
 extern "C" {
 #endif
 
-#define PFM_BW_VALUE_LEN  64
+#define PFM_BW_VALUE_LEN TITLE_LEN_MAX
 #define PFM_BW_DIR_MAX_ITEMS  6
 #define PFM_BW_LOG_MAX_ITEMS  3
 
@@ -41,10 +41,10 @@ extern "C" {
  */
 typedef struct
 {
-    char title[PFM_BW_VALUE_LEN];
-    char url[URL_LEN_MAX];
-    char userName[PFM_BW_VALUE_LEN];
-    char password[PFM_BW_VALUE_LEN];
+    char *title;
+    char *url;
+    char *userName;
+    char password[PASSWORD_LEN_MAX];
     int32_t line;
 
 }pfmBwConfigData_t;
@@ -64,6 +64,8 @@ status_t pfmBwCallLogConfigInfoGet(const char *titleName, pfmBwConfigData_t *inf
  * @return OK/ERROR
  */
 status_t pfmBwDirectoryConfigInfoGet(const char *titleName, pfmBwConfigData_t *info);
+
+void pfmBwConfigInfoFree(pfmBwConfigData_t *info);
 
 /**
  * @brief 获得系统支持的bw directory的数量
