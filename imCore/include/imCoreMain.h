@@ -128,6 +128,16 @@ typedef enum
 }imLedDsskeyEventType_e;
 
 /**
+ * @brief 应用状态发生变化时上报的结构体类型
+ */
+typedef struct 
+{
+    dsskeyAppType_e type;
+    dsskeyMcastListenStatus_e mcastListenState;      /*上报MCAST Listerning的状态*/
+    
+}imLedDsskeyAppChangedEvent_t;
+
+/**
  * @brief dsskey的led变化事件
  */
 typedef struct
@@ -135,7 +145,7 @@ typedef struct
     int32_t keyIndex;
     imLedDsskeyEventType_e type;
     dsskeyCallStatus_e status;
-    dssAppChangedEvent_t *appChanged;
+    imLedDsskeyAppChangedEvent_t dssAppChangedEvent;
     
 }imLedDsskeyEvent_t;
 

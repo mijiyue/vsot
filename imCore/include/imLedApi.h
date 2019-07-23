@@ -1,6 +1,6 @@
 /**
  * @file imLedApi.h
- * @brief imCoreµãµÆÏà¹ØµÄAPI
+ * @brief imCoreç‚¹ç¯ç›¸å…³çš„API
  * @author Shawn 2019-06-13
  */
 #ifndef _IM_LED_API_H_
@@ -15,18 +15,18 @@ extern "C"
 #endif
 
 /**
- * @brief ÊÕµ½call notifyµÄ´¦Àí
- * @param chan notifyµÄchanĞÅÏ¢
- * @param type cfmÉÏ±¨µÄnotifyÀàĞÍ
+ * @brief æ”¶åˆ°call notifyçš„å¤„ç†
+ * @param chan notifyçš„chanä¿¡æ¯
+ * @param type cfmä¸ŠæŠ¥çš„notifyç±»å‹
  */
 status_t imLedKeyCallChangedProcess(int32_t keyIndex, dsskeyCallStatus_e status);
 
 /**
- * @brief ÊÕµ½call notifyµÄ´¦Àí
- * @param chan notifyµÄchanĞÅÏ¢
- * @param type cfmÉÏ±¨µÄnotifyÀàĞÍ
+ * @brief æ”¶åˆ°call notifyçš„å¤„ç†
+ * @param chan notifyçš„chanä¿¡æ¯
+ * @param type cfmä¸ŠæŠ¥çš„notifyç±»å‹
  */
-status_t imLedKeyStateChangedProcess(int32_t keyIndex, dssAppChangedEvent_t *appChanged);
+status_t imLedKeyStateChangedProcess(int32_t keyIndex, imLedDsskeyAppChangedEvent_t *appChanged);
 
 #ifdef __cplusplus
 }
