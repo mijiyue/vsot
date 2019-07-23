@@ -480,7 +480,7 @@ STATIC void imCoreTaskCenter()
             }
             else if (IMCORE_LED_KEY_STATE_CHANGED == msg.u.ledKeyEvent.type)
             {
-                imLedKeyStateChangedProcess(msg.u.ledKeyEvent.keyIndex, msg.u.ledKeyEvent.appChanged);
+                imLedKeyStateChangedProcess(msg.u.ledKeyEvent.keyIndex, &(msg.u.ledKeyEvent.dssAppChangedEvent));
             }
             else
             {

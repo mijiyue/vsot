@@ -1,6 +1,6 @@
 /**
  * @file ledDsskey.c
- * @brief 负责Dsskey LED灯的处理
+ * @brief 璐熻矗Dsskey LED鐏殑澶勭悊
  * @author Shawn 2019-06-13
  */
 
@@ -179,7 +179,7 @@ status_t imLedLockCtrlTimeOutProcess()
     return imLedDsskeyCtrl(IM_LED_DSSKEY2, DM_LED_CTL_OFF, DM_LED_COLOR_RED);
 }
 
-status_t imLedKeyStateChangedProcess(int32_t keyIndex, dssAppChangedEvent_t *appChanged)
+status_t imLedKeyStateChangedProcess(int32_t keyIndex, imLedDsskeyAppChangedEvent_t *appChanged)
 {
     imLedType_e ledType = IM_LED_NONE;
     dmLedCtl_e dmCmd = DM_LED_CTL_OFF;
@@ -203,7 +203,7 @@ status_t imLedKeyStateChangedProcess(int32_t keyIndex, dssAppChangedEvent_t *app
 
             timeout = IM_LED_BLINK_FAST_TIMES*(IM_LED_BLINK_FAST_ON_DURATION+IM_LED_BLINK_FAST_OFF_DURATION);
 
-            /* 收到action url事件，闪三次 */
+            /* 鏀跺埌action url浜嬩欢锛岄棯涓夋 */
             if (gLedLockTimerId <= 0)
             {
                 gLedLockTimerId = uTimerAdd((void*)imLedLockCtrlTimeOutCb, NULL, timeout);
@@ -218,7 +218,7 @@ status_t imLedKeyStateChangedProcess(int32_t keyIndex, dssAppChangedEvent_t *app
         }
         case DSS_APP_MCASTLISTEN:
         {
-            if (DSS_KEY_MCAST_LISTEN_RTP == appChanged->u.mcastListenState)
+            if (DSS_KEY_MCAST_LISTEN_RTP == appChanged->mcastListenState)
             {
                 dmCmd = DM_LED_CTL_ON;
                 color = DM_LED_COLOR_GREEN;
@@ -257,7 +257,12 @@ STATIC status_t imLedDsskeyStateChangedCb(int32_t keyIndex, dssAppChangedEvent_t
     msg.event = IMLED_EVENT_DSSKEY;
     msg.u.ledKeyEvent.keyIndex = keyIndex;
     msg.u.ledKeyEvent.type = IMCORE_LED_KEY_STATE_CHANGED;
-    msg.u.ledKeyEvent.appChanged = appChanged;
+    msg.u.ledKeyEvent.dssAppChangedEvent.type = appChanged->type;
+
+    if (DSS_APP_MCASTLISTEN == appChanged->type)
+    {
+        msg.u.ledKeyEvent.dssAppChangedEvent.mcastListenState = appChanged->u.mcastListenState;
+    }
     
     return imCoreMsgSend(&msg);
 
