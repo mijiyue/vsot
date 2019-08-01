@@ -30,8 +30,10 @@
 #define SYSINFO_ROM_SIZE_MAX 16
 #define SYSINFO_REBOOT_INFO_FILE_NAME "sys_reboot_info.txt" /*记录设备上次运行时间等重启信息*/
 #define SYSINFO_UPTIME_SIZE_MAX  64
+#define SYSINFO_UPTIME_VALUE_DEFAULT "0x00"
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
 
+char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
 STATIC char *sysInfoStatusLogName = "vsot.sysInfo.status";
 
@@ -230,14 +232,19 @@ STATIC status_t sysInfoLastUptimeGet(char *lastUptime, int32_t bufLen)
     int32_t sd = 0;
     int32_t len = 0;
     char *endPtr = NULL;
-    char timeBuf[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
     
     if (NULL==lastUptime || bufLen<=0)
     {
         vSotWarn(sysInfoStatusLogName, "params error!");
         return ERROR;
     }
-
+    
+    if (strlen(gSysInfoLastUptime) > 0)
+    {
+        snprintf(lastUptime, bufLen, "%s", gSysInfoLastUptime);
+        return OK;
+    }
+    
     sd = sOpen(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
     if (ERROR == sd)
     {
@@ -246,21 +253,28 @@ STATIC status_t sysInfoLastUptimeGet(char *lastUptime, int32_t bufLen)
     }
 
     memset(lastUptime, 0, bufLen);
-    if (sReadLine(sd, timeBuf, sizeof(timeBuf)) > 0)
+    memset(gSysInfoLastUptime, 0, sizeof(gSysInfoLastUptime));
+    
+    if (sReadLine(sd, gSysInfoLastUptime, sizeof(gSysInfoLastUptime)) > 0)
     {
-        if (NULL==(endPtr=strchr(timeBuf, '\r')) && NULL==(endPtr=strchr(timeBuf, '\n')))
+        if (NULL==(endPtr=strchr(gSysInfoLastUptime, '\r')) && NULL==(endPtr=strchr(gSysInfoLastUptime, '\n')))
         {
             vSotDebug(sysInfoStatusLogName, "parsing info failed!");
-            return ERROR;
+            uStrSafeCopy(gSysInfoLastUptime, sizeof(gSysInfoLastUptime), SYSINFO_UPTIME_VALUE_DEFAULT);
         }
-
-        *endPtr = '\0';
-        snprintf(lastUptime, bufLen, "%s", timeBuf);
+        else
+        {
+            *endPtr = '\0'; 
+        }
+               
     }
     else
     {
+        uStrSafeCopy(gSysInfoLastUptime, sizeof(gSysInfoLastUptime), SYSINFO_UPTIME_VALUE_DEFAULT);
         vSotDebug(sysInfoStatusLogName, "get last uptime error!");
     }
+    
+    snprintf(lastUptime, bufLen, "%s", gSysInfoLastUptime);
     
     sClose(sd);
     sd = 0;
