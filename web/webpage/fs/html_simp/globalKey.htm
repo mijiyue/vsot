@@ -295,6 +295,7 @@ function init_value_pro_key() {
     pro_key_value[1] = document.prgKeySettingForm["VSOT_FunMultiKeyConfig_RW1"].value.split(";");
     pro_key_value[2] = document.prgKeySettingForm["VSOT_FunMultiKeyConfig_RW2"].value.split(";");
     pro_key_value[3] = document.prgKeySettingForm["VSOT_FunMultiKeyConfig_RW3"].value.split(";");
+    pro_key_value[4] = document.prgKeySettingForm["VSOT_FunMultiKeyConfig_RW4"].value.split(";");
         
     for (var i=0; i<pro_key_value.length; i++) {
         for (var j=0; j<titles.length; j++) {
@@ -310,6 +311,9 @@ function init_pro_key() {
         ["none",    getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
     ];
     var derArray = [
+        ["none",    getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
+    ];
+    var ringArray = [
         ["accept",    getTranslateContent("XSTR_LBL_GEN_ANSWER", "Answer")],
         ["end",        getTranslateContent("XSTR_LBL_END", "End")],
     ];
@@ -324,16 +328,19 @@ function init_pro_key() {
     ];
     var dtpLen = dtpArray.length;
     var derLen = derArray.length;
+    var ringLen = ringArray.length;
     var callLen = callArray.length;
     var lpLen = lpArray.length;
     var dtpStr = "";
     var derStr = "";
+    var ringStr = "";
     var callStr = "";
     var lpStr = "";
     
-    for (var i=0; i<dtpLen; i++)    dtpStr     += "<option value='" + dtpArray[i][0]  + "'>" + dtpArray[i][1]  + "</option>";
-    for (var i=0; i<derLen; i++)     derStr     += "<option value='" + derArray[i][0]  + "'>" + derArray[i][1]  + "</option>";
-    for (var i=0; i<callLen; i++)     callStr += "<option value='" + callArray[i][0] + "'>" + callArray[i][1] + "</option>";
+    for (var i=0; i<dtpLen; i++)    dtpStr   += "<option value='" + dtpArray[i][0]  + "'>" + dtpArray[i][1]  + "</option>";
+    for (var i=0; i<derLen; i++)    derStr   += "<option value='" + derArray[i][0]  + "'>" + derArray[i][1]  + "</option>";
+    for (var i=0; i<ringLen; i++)   ringStr  += "<option value='" + ringArray[i][0] + "'>" + ringArray[i][1]  + "</option>";
+    for (var i=0; i<callLen; i++)   callStr  += "<option value='" + callArray[i][0] + "'>" + callArray[i][1] + "</option>";
     for (var i=0; i<lpLen; i++)     lpStr    += "<option value='" + lpArray[i][0]   + "'>" + lpArray[i][1]     + "</option>";
 
     if (isVideo==1 && isSupportLcd=="")
@@ -363,7 +370,8 @@ function init_pro_key() {
         dsskeyVal = "dss" + i;
 
         dtpStr  += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
-//      derStr  += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+        derStr  += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
+//      ringStr += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
         callStr += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
 //      lpStr   += "<option value='" + dsskeyVal + "'>" + dsskeyName + "</option>";
     }    
@@ -387,11 +395,16 @@ function init_pro_key() {
                 +  "</td>";
         content += "<td style='text-align:center;'>"
                 +  "<select id='" + keyId + 2 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 2)'>"
-                +  callStr
+                +  ringStr
                 +  "</select>"
                 +  "</td>";
         content += "<td style='text-align:center;'>"
                 +  "<select id='" + keyId + 3 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 3)'>"
+                +  callStr
+                +  "</select>"
+                +  "</td>";
+        content += "<td style='text-align:center;'>"
+                +  "<select id='" + keyId + 4 + "' name='" + keyId + i + "' style='width:120px' onchange='change_pro_key(this, 4)'>"
                 +  lpStr
                 +  "</select>"
                 +  "</td>";
@@ -575,6 +588,7 @@ function change_pro_key(obj, idx) {
         <input type="hidden" id="VSOT_FunMultiKeyConfig_RW1" name="VSOT_FunMultiKeyConfig_RW(1)" value="$%VSOT_FunMultiKeyConfig_RW(1)#$" >
         <input type="hidden" id="VSOT_FunMultiKeyConfig_RW2" name="VSOT_FunMultiKeyConfig_RW(2)" value="$%VSOT_FunMultiKeyConfig_RW(2)#$" >
         <input type="hidden" id="VSOT_FunMultiKeyConfig_RW3" name="VSOT_FunMultiKeyConfig_RW(3)" value="$%VSOT_FunMultiKeyConfig_RW(3)#$" >
+        <input type="hidden" id="VSOT_FunMultiKeyConfig_RW4" name="VSOT_FunMultiKeyConfig_RW(4)" value="$%VSOT_FunMultiKeyConfig_RW(4)#$" >
         <div class="table-container">        
             <!$%DssSoftKeyIndexInit_R#$>
             <!$%REPEAT(BEGIN,1,DssSoftKeyLen_R)#$>
@@ -590,6 +604,7 @@ function change_pro_key(obj, idx) {
                 <tr>
                     <th width="12%" class="center"><span id="XSTR_LBL_GEN_KEY">Key</span></th>
                     <th width="22%" class="center"><span id="XSTR_LBL_DESKTOP">Desktop</span></th>
+                    <th width="22%" class="center"><span id="XSTR_LBL_DIALER">Dialer</span></th>
                     <th width="22%" class="center"><span id="XSTR_OPT_RINGING">Ringing</span></th>
                     <th width="22%" class="center"><span id="XSTR_OPT_TALKING">Talking</span></th>
                     <th width="22%" class="center" nowrap="nowrap"><span id="XSTR_LBL_LPDESKTOP">Desktop Long Pressed</span></th>
