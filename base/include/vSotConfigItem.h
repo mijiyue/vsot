@@ -20,6 +20,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 #define CONFIG_VSOT_SYSINFO_LED_NUMS      "Led Nums          :"
+#define CONFIG_VSOT_SYSINFO_CAMERA_NUMS   "Camera Nums       :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 
@@ -31,6 +32,30 @@ extern "C" {
 
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
+
+/*camera config module*/
+#define CONFIG_VSOT_CAMM_MODULE             "<CAMERA CONFIG MODULE>"
+
+/*camera*/
+#define CONFIG_VSOT_CAMERA_LIST             "--CAMERA CONFIG-- :"
+#define CONFIG_VSOT_CAMERA_PREFIX           "Camera"
+#define CONFIG_VSOT_CAMERA_ALIAS            "Camera List"
+#define CONFIG_VSOT_CAMERA_WHITE_BALANCE    "White Balance      :"
+#define CONFIG_VSOT_CAMERA_AUTO_EXPOSURE    "Auto Exposure      :"
+#define CONFIG_VSOT_CAMERA_EXPOSURE_TIME    "Exposure Time      :"
+#define CONFIG_VSOT_CAMERA_EXPOSURE_GAIN    "Exposure Gain      :"
+#define CONFIG_VSOT_CAMERA_WIDE_DYNAMIC     "Wide Dynamic       :"
+#define CONFIG_VSOT_CAMERA_WIDE_RANGE       "Wide Range         :"
+#define CONFIG_VSOT_CAMERA_BRIGHTNESS       "Brightness Value   :"
+#define CONFIG_VSOT_CAMERA_CONTRAST_MODE    "Contrast Mode      :"
+#define CONFIG_VSOT_CAMERA_CONTRAST         "Contrast Value     :"
+#define CONFIG_VSOT_CAMERA_SATURATION_MODE  "Saturation Mode    :"
+#define CONFIG_VSOT_CAMERA_SATURATION       "Saturation Value   :"
+#define CONFIG_VSOT_CAMERA_SHARPNESS_MODE   "Sharpness Mode     :"
+#define CONFIG_VSOT_CAMERA_SHARPNESS        "Sharpness Value    :"
+#define CONFIG_VSOT_CAMERA_ENABLE_MIRROR    "Enable Mirror      :"
+#define CONFIG_VSOT_CAMERA_ROTATE           "Rotate             :"
+#define CONFIG_VSOT_CAMERA_TYPE             "Camera Type        :"
 
 /*call*/
 #define CONFIG_VSOT_IMCALL_LIST             "--CALL IM CONFIG-- :"

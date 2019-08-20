@@ -1,0 +1,227 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body>
+<div class="content">
+  <div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+  </div>
+  <div class="navbar">
+    <form method="post">
+      <div class="label_f"><span id="XSTR_LBL_CAMERA_SETTINGS">Camera Settings</span></div>
+      <div class="OptDiv" align="center">
+        <!$%CAMERA_IndexInit_R#$>
+        <!$%REPEAT(BEGIN,1,CAMERA_Len)#$>
+        <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_WHITE_BALANCE_MODE">White Balance Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_WhiteBalanceMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WhiteBalance">
+               <option value="0" id="XSTR_LBL_AUTOWH" $%CAMERA_WhiteBalanceSelect_R(0)#$>AWB Mode</option>
+               <option value="1" id="XSTR_LBL_LOCK" $%CAMERA_WhiteBalanceSelect_R(1)#$>LBW Mode</option>
+               <option value="2" id="XSTR_LBL_LAMP" $%CAMERA_WhiteBalanceSelect_R(2)#$>Incandescent Lamp Mode</option>
+               <option value="3" id="XSTR_LBL_WARM" $%CAMERA_WhiteBalanceSelect_R(3)#$>Warm Light Mode</option>
+               <option value="4" id="XSTR_LBL_NATURAL" $%CAMERA_WhiteBalanceSelect_R(4)#$>Natural Light Mode</option>
+               <option value="5" id="XSTR_LBL_FLUORE" $%CAMERA_WhiteBalanceSelect_R(5)#$>Fluorescent Lamp Mode</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.balance" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_IPC_EXPOSURE_MODE">Exposure Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_ExposureModeMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ExposureMode_RW" onchange="change_option(($%CAMERA_NumIndex_R#$),this)">
+               <option value="0" id="XSTR_LBL_AUTO" $%CAMERA_ExposureSelect_R(0)#$>AE Mode</option>
+               <option value="1" id="XSTR_LBL_TIMEM" $%CAMERA_ExposureSelect_R(1)#$>M-Exposure Time</option>
+               <option value="2" id="XSTR_LBL_GAIN" $%CAMERA_ExposureSelect_R(2)#$>M-Exposure Gain</option>
+               <option value="3" id="XSTR_LBL_ALLMANUAL" $%CAMERA_ExposureSelect_R(3)#$>M-All</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.exposure" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_EXPOSURE_TIME">Exposure Time</span>:</td>
+            <td><input type="text" id="CAMERA_ExposureTime_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_ExposureTime_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_ExposureTime_RW#$" maxlength="2">(0~15)
+              <img src="help.png" id="fv.sysConf.mm.camera.exposuretime" class="help-img" alt="help" />
+            <td><span id="XSTR_LBL_EXPOSURE_GAIN">Exposure Gain</span>:</td>
+            <td><input type="text" id="CAMERA_ExposureGain_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_ExposureGain_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_ExposureGain_RW#$" maxlength="3">(0~100)
+              <img src="help.png" id="fv.sysConf.mm.camera.exposuregain" class="help-img" alt="help" /></td>					
+          </tr>          
+          <tr>
+          <tr>
+            <td><span id="XSTR_LBL_BRIGHTNESS">Brightness</span>:</td>
+            <td><input type="text" name="CAMERA_Brightness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Brightness_RW#$" maxlength="3">(0~240)
+              <img src="help.png" id="fv.sysConf.mm.camera.brighness" class="help-img" alt="help" />					
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_CONTRAST_MODE">Contrast Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_ContrastMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ContrastMode">
+               <option value="0" id="XSTR_LBL_CONTRAST_MANUAL_MODE" $%CAMERA_ContrastModeSelect_R(0)#$>Manual Mode</option>
+               <option value="1" id="XSTR_LBL_CONTRAST_GAIN_MAPPING" $%CAMERA_ContrastModeSelect_R(1)#$>Mapping Mode</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.contrastmode" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_CONTRAST">Contrast</span>:</td>
+            <td><input type="text" name="CAMERA_Contrst_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Contrst_RW#$" maxlength="2">(0~40)
+              <img src="help.png" id="fv.sysConf.mm.camera.contrast" class="help-img" alt="help" /></td>					
+          </tr>
+          <tr>
+          <td width="25%"><span id="XSTR_LBL_SATURATION_MODE">Saturation Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_SaturationMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SaturationMode">
+               <option value="0" id="XSTR_LBL_SATURATION_MANUAL_MODE" $%CAMERA_SaturationModeSelect_R(0)#$>Manual Mode</option>
+               <option value="1" id="XSTR_LBL_SATURATION_GAIN_MAPPING" $%CAMERA_SaturationModeSelect_R(1)#$>Mapping Mode</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.saturationmode" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_SATURATION">Saturation</span>:</td>
+            <td><input type="text" name="CAMERA_Saturation_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Saturation_RW#$" maxlength="3">(0~200)
+              <img src="help.png" id="fv.sysConf.mm.camera.saturation" class="help-img" alt="help" />											
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_SHARPNESS_MODE">Sharpness Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_SharpnessMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SharpnessMode">
+               <option value="0" id="XSTR_LBL_SHARPNESS_MANUAL_MODE" $%CAMERA_SharpnessModeSelect_R(0)#$>Manual Mode</option>
+               <option value="1" id="XSTR_LBL_SHARPNESS_GAIN_MAPPING" $%CAMERA_SharpnessModeSelect_R(1)#$>Mapping Mode</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.sharpnessmode" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_SHARPNESS">Sharpness</span>:</td>
+            <td><input type="text" name="CAMERA_Sharpness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Sharpness_RW#$" maxlength="2">(0~50)
+              <img src="help.png" id="fv.sysConf.mm.camera.sharpness" class="help-img" alt="help" /></td>	
+          </tr> 
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_Digital_WDR">Wide Dynamic</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" onchange="change_option_get(($%CAMERA_NumIndex_R#$),this)">
+               <option value="0" id="XSTR_LBL_ENABLE" $%CAMERA_WideDynamiSelect_R(0)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_DISABLED" $%CAMERA_WideDynamiSelect_R(1)#$>Disabled</option>
+               <option value="2" id="XSTR_LBL_WDRAUTO" $%CAMERA_WideDynamiSelect_R(2)#$>Auto</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.DWDR" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_IPC_WDR">WDR</span>:</td>
+            <td><input type="text" id="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_WDR_RW#$" maxlength="2">(0~10)
+              <img src="help.png" id="fv.sysConf.mm.camera.range" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="isSupportLcd" style="display:none;" displaytoken="product">		
+            <td width="25%"><span id="XSTR_LBL_CAP_ROTATE">Rotate</span>:</td>
+            <td width="25%">
+            <select name="CAMERA_EnableRotate_RW($%CAMERA_NumIndex_R#$)" id="ipcCapRotate" class="camerainput">
+               <option value="0" id="XSTR_LBL_ROTATE" $%CAMERA_EnableRotateSelect_R(0)#$>45°</option>
+               <option value="1" id="XSTR_LBL_VERTICAL" $%CAMERA_EnableRotateSelect_R(1)#$>90°</option>
+               <option value="2" id="XSTR_LBL_HALF" $%CAMERA_EnableRotateSelect_R(2)#$>180°</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.rotate" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_IPC_MIRROR">mirror</span>:</td>
+            <td width="25%">
+            <select name="CAMERA_EnableMirror_RW($%CAMERA_NumIndex_R#$)" id="ipcCapMirror" class="camerainput">
+               <option value="0" id="XSTR_LBL_MIRROR_ENABLE" $%CAMERA_EnableMirrorSelect_R(0)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_MIRROR_DISABLED" $%CAMERA_EnableMirrorSelect_R(1)#$>Disabled</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.mirror" class="help-img" alt="help" /></td>  
+          </tr>
+        </table>
+          <tr class="hidden">
+            <td colspan="4">&nbsp;</td>
+          </tr>
+        <!$%CAMERA_Num_IndexPlusPlus#$>
+        <!$%REPEAT(END)#$>
+        <table class="tb">
+          <tr>
+            <td width="25%"><input type="hidden" name="ReturnPage" value="/camera.htm" /></td>
+            <td width="25%"><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+        </tr>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.camera">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+
+
+<script language="javascript1.5" type="text/javascript">
+getHelpTxt();
+translate();
+getConfig();
+
+function getId(param){
+    return window.document.getElementById(param);       
+}
+function change_option(index,obj){
+    if(obj.options[obj.selectedIndex].value=="0"){
+        getId("CAMERA_ExposureTime_RW(" + index +")").disabled="disabled";
+        getId("CAMERA_ExposureGain_RW(" + index +")").disabled="disabled";                               
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.backgroundColor="#F5F4EA";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.color="#A1A1A1";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.color="#A1A1A1";
+    }                                                 
+    else if(obj.options[obj.selectedIndex].value=="1"){
+        getId("CAMERA_ExposureTime_RW(" + index +")").disabled="";
+        getId("CAMERA_ExposureGain_RW(" + index +")").disabled="disabled";                             
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.backgroundColor="#FFFFFF";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.color="#1F4251";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.color="#A1A1A1";
+    }
+    else if(obj.options[obj.selectedIndex].value=="2"){
+        getId("CAMERA_ExposureTime_RW(" + index +")").disabled="disabled";
+        getId("CAMERA_ExposureGain_RW(" + index +")").disabled="";                             
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.backgroundColor="#F5F4EA";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.color="#A1A1A1";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.color="#1F4251";
+    }
+    else{
+        getId("CAMERA_ExposureTime_RW(" + index +")").disabled="";
+        getId("CAMERA_ExposureGain_RW(" + index +")").disabled="";                               
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.backgroundColor="#FFFFFF";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getId("CAMERA_ExposureTime_RW(" + index +")").style.color="#1F4251";
+        getId("CAMERA_ExposureGain_RW(" + index +")").style.color="#1F4251";
+    }
+}
+
+function getIds(param){
+    return window.document.getElementById(param);     
+}
+	function change_option_get(index,obj) {
+    if(obj.options[obj.selectedIndex].value=="0"){
+        getIds("CAMERA_WDR_RW(" + index +")").disabled="";                            
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.color="#1F4251";
+    }                                                 
+    else{
+        getIds("CAMERA_WDR_RW(" + index +")").disabled="disabled";                               
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.color="#A1A1A1";
+    }
+	}
+</script>
+</body>
+</html>
+
