@@ -1,0 +1,79 @@
+/**
+ * @file  cameraConfig.h
+ * @brief camera 配置提供的API
+ * @author Tom 2019-07-22
+ */
+
+#ifndef _CAMERA_CONFIG_H_
+#define _CAMERA_CONFIG_H_
+
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define CAMERA_CONFIG_VIDEO_PARAMETER_MIN    0
+#define CAMERA_CONFIG_HIDDEN_OPTIONS_MAX     1
+#define CAMERA_CONFIG_IMAGE_MODE_OPTIONS_MAX 1
+#define CAMERA_CONFIG_WHITE_BAKANCE_MAX      5
+#define CAMERA_CONFIG_AUTO_EXPOSURE_MAX      3
+#define CAMERA_CONFIG_EXPOSURE_TIME_MAX      15
+#define CAMERA_CONFIG_EXPOSURE_GAIN_MAX      100
+#define CAMERA_CONFIG_WDR_RANGE_MAX          10
+#define CAMERA_CONFIG_BRIGHTNESS_MAX         240
+#define CAMERA_CONFIG_CONTRAST_MAX           40
+#define CAMERA_CONFIG_SATURATION_MAX         200
+#define CAMERA_CONFIG_SHARPNESS_MAX          50
+#define CAMERA_CONFIG_BRIGHTNESS_DEFAULT     104
+#define CAMERA_CONFIG_CONTRAST_DEFAULT       17
+#define CAMERA_CONFIG_SATURATION_DEFAULT     96
+#define CAMERA_CONFIG_SHARPNESS_DEFAULT      6
+#define CAMERA_NUMS_MAX  (2)
+
+/*
+* @brief camera配置模块数据结构
+*/
+typedef struct 
+{
+    int32_t whiteBalance;  /*是否开启白平衡*/
+    int32_t autoExposure;  /*是否开启自动曝光*/
+    int32_t exposureTime;  /*曝光时间*/
+    int32_t exposureGain;  /*曝光增益*/
+    int32_t wideDynamic;   /*宽动态模式*/
+    int32_t wdrRange;      /*宽动态范围*/
+    int32_t brightness;    /*亮度数值*/
+    int32_t contrastMode;  /*对比度模式*/
+    int32_t contrast;      /*对比度数值*/
+    int32_t saturationMode;/*饱和度模式*/
+    int32_t saturation;    /*饱和度数值*/
+    int32_t sharpnessMode; /*锐度模式*/
+    int32_t sharpness;     /*锐度数值*/
+    int32_t mirrorMode;    /*镜像模式*/
+    int32_t rotate;        /*旋转*/
+    int32_t type;          /*摄像头类型 0为local 1为external*/
+
+}vSotCameraConfig_t;
+
+/*
+* @brief cameraConfig模块初始化
+* @param none
+* @return OK/ERROR
+*/
+status_t cameraConfigModuleInit(int32_t nums);
+
+/*
+* @brief 模块释放资源，取消初始化
+* @param none
+* @return OK/ERROR
+*/
+status_t cameraConfigModuleUninit();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+
+
+

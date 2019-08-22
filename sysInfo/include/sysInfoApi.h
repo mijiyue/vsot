@@ -22,6 +22,13 @@ extern "C" {
 int32_t sysInfoGetInputNums();
 
 /**
+ * @brief 获取系统支持的摄像头的个数
+ * @param void
+ * @return 返回支持的摄像头的个数
+ */
+int32_t sysInfoGetCameraNums();
+
+/**
  * @brief 获取产品支持的输出口的个数
  * @param void
  * @return 返回产品支持的输出口的个数

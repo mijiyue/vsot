@@ -26,6 +26,7 @@ typedef struct
     int32_t supportCardReaderNums;  /**< 支持的读卡器的个数*/
     int32_t supportDoorNums;        /**< 支持的门锁的个数*/
     int32_t supportLedNums;         /**< 支持的LED 灯的个数*/
+    int32_t supportcameraNums;      /**< 支持的camera 的个数*/
     char description[SYSINFO_DESCRIPTION_LEN];
     char communityName[SYSINFO_FDMS_INFO_LEN_MAX];/**< 设备所在的社区名称*/
     char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];  /**< 设备所在的楼栋号*/
@@ -49,6 +50,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_CARDREADER,     (addr_t)&gSysInfoConfig.supportCardReaderNums,   CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DOOR_NUMS,      (addr_t)&gSysInfoConfig.supportDoorNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LED_NUMS,       (addr_t)&gSysInfoConfig.supportLedNums,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_CAMERA_NUMS,    (addr_t)&gSysInfoConfig.supportcameraNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)gSysInfoConfig.floorNumber,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
@@ -68,6 +70,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportCardReaderNums = 1;
     gSysInfoConfig.supportDoorNums = 1;
     gSysInfoConfig.supportLedNums = 1;
+    gSysInfoConfig.supportcameraNums = 0;
 
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     
@@ -133,6 +136,16 @@ STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value)
 int32_t sysInfoGetInputNums()
 {
     return gSysInfoConfig.supportInputNuns;
+}
+
+/**
+ * @brief 获取系统支持的摄像头的个数
+ * @param void
+ * @return 返回支持的摄像头的个数
+ */
+int32_t sysInfoGetCameraNums()
+{
+    return gSysInfoConfig.supportcameraNums;
 }
 
 /**

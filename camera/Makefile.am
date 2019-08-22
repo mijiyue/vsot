@@ -1,0 +1,9 @@
+lib_LIBRARIES = libvsot_camera.a
+libvsot_camera_a_SOURCES = src/cameraMain.c \
+                           src/cameraConfig.c
+
+AM_CPPFLAGS = -I$(top_srcdir)/camera/include \
+              -I$(top_srcdir)/platform/linux/fh8632/include \
+              -I$(top_srcdir)/base/include
+
+SUBDIRS=include			  

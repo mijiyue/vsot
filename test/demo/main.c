@@ -33,6 +33,7 @@
 #include "osaTask.h"
 #include "coreBaseTypes.h"
 #include "ipScanApi.h"
+#include "cameraApi.h"
 
 #include <getopt.h>  
 #include <stdlib.h>
@@ -161,6 +162,7 @@ void user_sysinit(void)
     nmDevModuleInit();
     imCoreModuleInit();
     ipScanModuleInit();
+    cameraModuleInit();
 
 
     configCompatibleProcess();

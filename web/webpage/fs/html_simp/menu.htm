@@ -57,6 +57,7 @@ html {
 
 <script language="javascript" type="text/javascript">
 var userLv = "$%CUR_LOGON_USER_LEVEL_R#$";
+var isShowCameraKey= "$%CAMERA_Len#$";
 var isShowFunKey= "$%SYS_SUPPORT_FUN_KEY_R#$";
 var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
 var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
@@ -312,36 +313,67 @@ function setTitle(title) {
                 }
 			break;
 		case 3:		
-			if (userLv == 5) {
-				names[0] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
-				names[1] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
-				names[2] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
-				if (1 == suppportLcd)
-				{
-					names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-					names_href = ["media.htm", "mcast.htm", "time.htm", "phoneAdv.htm"];
-				}
-				else
-				{
-					names_href = ["media.htm", "mcast.htm", "time.htm"];
-				}
-			} else {
-				names[0] = getTranslateContent("XSTR_WEB_TITLE_FEATURES", "Features");
-				names[1] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
-				names[2] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
-				names[3] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
-				names[4] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
-				names[5] = getTranslateContent("XSTR_LBL_TONE", "Tone");
-				if (1 == suppportLcd)
-				{
-					names[6] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-					names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm", "phoneAdv.htm"];
-				}
-				else
-				{
-					names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm"];
-				}
-			}
+            if (userLv == 5) 
+            {
+                names[0] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
+                names[1] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
+                names[2] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
+                if (1 == suppportLcd)
+                {
+                    names[3] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                    names_href = ["media.htm", "mcast.htm", "time.htm", "phoneAdv.htm"];
+                }
+                else
+                {
+                    names_href = ["media.htm", "mcast.htm", "time.htm"];
+                }
+            } 
+            else 
+            {
+                if (isShowCameraKey > 0)
+                {
+                    names[0] = getTranslateContent("XSTR_WEB_TITLE_FEATURES", "Features");
+                    names[1] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
+                    names[2] = getTranslateContent("XSTR_LBL_GEN_CAMERA", "Camera Settings");
+                    names[3] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
+                    names[4] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
+                    names[5] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
+                    names[6] = getTranslateContent("XSTR_LBL_TONE", "Tone");
+                }
+                else
+                {
+                    names[0] = getTranslateContent("XSTR_WEB_TITLE_FEATURES", "Features");
+                    names[1] = getTranslateContent("XSTR_LBL_GEN_MEDIA", "Media Settings");
+                    names[2] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
+                    names[3] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
+                    names[4] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
+                    names[5] = getTranslateContent("XSTR_LBL_TONE", "Tone");
+                }
+                if (1 == suppportLcd)
+                {
+                    if (isShowCameraKey > 0)
+                    {
+                        names[7] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["phone.htm", "media.htm", "camera.htm", "mcast.htm", "action.htm", "time.htm", "tone.htm", "phoneAdv.htm"];
+                    } 
+                    else
+                    {
+                        names[6] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm", "time.htm", "tone.htm", "phoneAdv.htm"];
+                    }
+                }
+                else
+                {
+                    if (isShowCameraKey > 0)
+                    {
+                        names_href = ["phone.htm", "media.htm","camera.htm", "mcast.htm", "action.htm","time.htm","tone.htm"];
+                    }
+                    else
+                    {
+                        names_href = ["phone.htm", "media.htm", "mcast.htm", "action.htm","time.htm","tone.htm"];
+                    }
+                }
+            }
 			break;
 		case 4:
             if(isShowContact==1){
