@@ -11,7 +11,8 @@
 #include "vSotConfigItem.h"
 #include "configItemDefine.h"
 #include "configApi.h"
-
+#include "ulist.h"
+#include "uMem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,7 +20,250 @@
 
 STATIC char *cameraMainName = "vsot.cameraMain";
 STATIC bool_t gCameraMainInitialized = FALSE;
+STATIC ulist_t *gCameraCbRegistryList = NULL;
 
+status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+
+    if (moduleParam && moduleParam->onCameraWhiteBalanceModeSet)
+    {
+        return moduleParam->onCameraWhiteBalanceModeSet(mode);
+    }
+
+    return OK;
+}
+
+status_t cameraExposureInternalSet(int32_t devId, int32_t mode, int32_t time,int32_t gain)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+
+    if (moduleParam && moduleParam->onCameraExposureModeSet)
+    {
+        return moduleParam->onCameraExposureModeSet(mode, time, gain);
+    }
+
+    return OK;
+}
+
+status_t cameraBrightnessInternalSet(int32_t devId, int32_t BrightnessValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraBrightnessModeSet)
+    {
+        return moduleParam->onCameraBrightnessModeSet(BrightnessValue);
+    }
+
+    return OK;
+}
+
+status_t cameraContrastInternalSet(int32_t devId, int32_t mode, int32_t ContrastValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraContrastModeSet)
+    {
+        return moduleParam->onCameraContrastModeSet(mode, ContrastValue);
+    }
+
+    return OK;
+}
+
+status_t cameraSaturationInternalSet(int32_t devId, int32_t mode, int32_t SaturationValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraSaturationModeSet)
+    {
+        return moduleParam->onCameraSaturationModeSet(mode, SaturationValue);
+    }
+
+    return OK;
+}
+
+status_t cameraSharpnessInternalSet(int32_t devId, int32_t mode, int32_t SharpnessValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraSharpnessModeSet)
+    {
+        return moduleParam->onCameraSharpnessModeSet(mode, SharpnessValue);
+    }
+
+    return OK;
+
+}
+
+status_t cameraMirrorAndRotateInternalSet(int32_t devId, int32_t MirrorValue, int32_t RotateValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraMirrorAndRotateModeSet)
+    {
+        return moduleParam->onCameraMirrorAndRotateModeSet(MirrorValue, RotateValue);
+    }
+
+    return OK;
+}
+
+int32_t cameraMaxChannelGet(int32_t devId)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraMaxChannelGetCb)
+    {
+        return moduleParam->onCameraMaxChannelGetCb();
+    }
+
+    return 0;
+}
+
+status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onVideoRequestIDRCb)
+    {
+        return moduleParam->onVideoRequestIDRCb(chan);
+    }
+
+    return ERROR;
+}
+
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraH264StreamWithBlockGetCb)
+    {
+        return moduleParam->onCameraH264StreamWithBlockGetCb(chan, stream);
+    }
+
+    return ERROR;
+}
+
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraH264StreamGetCb)
+    {
+        return moduleParam->onCameraH264StreamGetCb(chan, stream);
+    }
+
+    return ERROR;
+}
+
+status_t cameraVideoStreamRelease(int32_t devId, int32_t chan)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraStreamReleaseCb)
+    {
+        return moduleParam->onCameraStreamReleaseCb(chan);
+    }
+
+    return ERROR;
+}
+
+status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraVideoStartCb)
+    {
+        return moduleParam->onCameraVideoStartCb(chan, conf);
+    }
+
+    return ERROR;
+}
+
+status_t cameraVideoStop(int32_t devId, int32_t chan)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraVideoStopCb)
+    {
+        return moduleParam->onCameraVideoStopCb(chan);
+    }
+    
+    return ERROR;
+}
+
+status_t cameraDefaultVideoCapabilityGet(int32_t devId, int32_t chan, videoConfInfo_t *conf)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onDefaultVideoCapabilityGetCb)
+    {
+        return moduleParam->onDefaultVideoCapabilityGetCb(chan, conf);
+    }
+    
+    return ERROR;
+}
+
+int32_t cameraAvailableChannelGet(int32_t devId)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraAvailableChannelGetCb)
+    {
+        return moduleParam->onCameraAvailableChannelGetCb();
+    }
+    
+    return -1;
+}
+
+
+int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    if (NULL == camCbRegistry )
+    {
+        logInfo(cameraMainName, "%s: failed: registry is NULL pointer!", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == gCameraCbRegistryList)
+    {
+        gCameraCbRegistryList = uListInit(FALSE);
+        if (NULL == gCameraCbRegistryList)
+        {
+            return ERROR;
+        }
+    }
+
+    moduleParam = (cameraCbRegistry_t *)uMalloc(sizeof(cameraCbRegistry_t));
+    if (NULL == moduleParam)
+    {
+        return ERROR;
+    }
+    
+    memcpy(moduleParam, camCbRegistry, sizeof(cameraCbRegistry_t));
+
+    return uListAppend(gCameraCbRegistryList, (addr_t)moduleParam) - 1;
+
+}
  status_t cameraModuleInit()
 {
     int32_t cameraNums = 0;
@@ -52,6 +296,9 @@ STATIC bool_t gCameraMainInitialized = FALSE;
     }
 
     cameraConfigModuleInit(cameraNums);
+
+    vRtspServerModuleInit();
+    onvifServerModuleInit();
 
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);

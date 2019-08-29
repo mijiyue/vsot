@@ -50,8 +50,6 @@ STATIC bool_t gSharpnessChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gMirrorModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gHorizonFlipChanged[CAMERA_NUMS_MAX];
 
-ulist_t *gCameraCbRegistryList = NULL;
-
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
 STATIC configItem_t gCameraConfigTable[] =
@@ -285,156 +283,6 @@ STATIC configErrNo_e cameraRotateErrorCheckCb(const char *value)
         return CONF_OK;
     }
     return CONF_EVAL_OUT_OF_RANGE;
-}
-
-void cameraCallBackUninit()
-{
-    cameraCbRegistry_t *cbRegistry = NULL;
-
-    while (!uListEol(gCameraCbRegistryList, 0))
-    {
-        cbRegistry = (cameraCbRegistry_t *)uListRemove(gCameraCbRegistryList, 0);
-        uFree(cbRegistry);
-    }
-
-    uListUninit(gCameraCbRegistryList);
-}
-
-/********** 外部注册接口 *****************/
-int32_t cameraSetParameterCbRegister(cameraCbRegistry_t *camCbRegistry)
-{
-    
-    cameraCbRegistry_t *moduleParam = NULL;
-
-    if (NULL == camCbRegistry )
-    {
-        logInfo(cameraConfigLogName, "%s: failed: registry is NULL pointer!", __FUNCTION__);
-        return ERROR;
-    }
-
-    if (NULL == gCameraCbRegistryList)
-    {
-        gCameraCbRegistryList = uListInit(FALSE);
-        if (NULL == gCameraCbRegistryList)
-        {
-            return ERROR;
-        }
-    }
-
-    moduleParam = (cameraCbRegistry_t *)uMalloc(sizeof(cameraCbRegistry_t));
-
-    if (NULL == moduleParam)
-    {
-        return ERROR;
-    }
-
-    moduleParam->onCameraWhiteBalanceModeSet = camCbRegistry->onCameraWhiteBalanceModeSet;
-    moduleParam->onCameraExposureModeSet = camCbRegistry->onCameraExposureModeSet;
-    moduleParam->onCameraBrightnessModeSet = camCbRegistry->onCameraBrightnessModeSet;
-    moduleParam->onCameraContrastModeSet = camCbRegistry->onCameraContrastModeSet;
-    moduleParam->onCameraSaturationModeSet = camCbRegistry->onCameraSaturationModeSet;
-    moduleParam->onCameraSharpnessModeSet = camCbRegistry->onCameraSharpnessModeSet;
-    moduleParam->onCameraMirrorAndRotateModeSet = camCbRegistry->onCameraMirrorAndRotateModeSet;
-
-    uListAppend(gCameraCbRegistryList, (addr_t)moduleParam);
-    
-    return OK;
-
-}
-
-/********* 内部调用接口 ******************/
-STATIC status_t cameraWhiteBanInternalSet(int32_t index, int32_t mode)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-
-    if (moduleParam && moduleParam->onCameraWhiteBalanceModeSet)
-    {
-        return moduleParam->onCameraWhiteBalanceModeSet(mode);
-    }
-
-    return OK;
-}
-
-STATIC status_t cameraExposureInternalSet(int32_t index, int32_t mode, int32_t time,int32_t gain)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-
-    if (moduleParam && moduleParam->onCameraExposureModeSet)
-    {
-        return moduleParam->onCameraExposureModeSet(mode, time, gain);
-    }
-
-    return OK;
-}
-
-STATIC status_t cameraBrightnessInternalSet(int32_t index, int32_t BrightnessValue)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-    if (moduleParam && moduleParam->onCameraBrightnessModeSet)
-    {
-        return moduleParam->onCameraBrightnessModeSet(BrightnessValue);
-    }
-
-    return OK;
-}
-
-STATIC status_t cameraContrastInternalSet(int32_t index, int32_t mode, int32_t ContrastValue)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-    if (moduleParam && moduleParam->onCameraContrastModeSet)
-    {
-        return moduleParam->onCameraContrastModeSet(mode, ContrastValue);
-    }
-
-    return OK;
-}
-
-STATIC status_t cameraSaturationInternalSet(int32_t index, int32_t mode, int32_t SaturationValue)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-    if (moduleParam && moduleParam->onCameraSaturationModeSet)
-    {
-        return moduleParam->onCameraSaturationModeSet(mode, SaturationValue);
-    }
-
-    return OK;
-}
-
-STATIC status_t cameraSharpnessInternalSet(int32_t index, int32_t mode, int32_t SharpnessValue)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-    if (moduleParam && moduleParam->onCameraSharpnessModeSet)
-    {
-        return moduleParam->onCameraSharpnessModeSet(mode, SharpnessValue);
-    }
-
-    return OK;
-
-}
-
-STATIC status_t cameraMirrorAndRotateInternalSet(int32_t index, int32_t MirrorValue, int32_t RotateValue)
-{
-    cameraCbRegistry_t *moduleParam = NULL;
-    
-    moduleParam = uListGet(gCameraCbRegistryList, index);
-    if (moduleParam && moduleParam->onCameraMirrorAndRotateModeSet)
-    {
-        return moduleParam->onCameraMirrorAndRotateModeSet(MirrorValue, RotateValue);
-    }
-
-    return OK;
 }
 
 STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
@@ -710,7 +558,6 @@ status_t cameraConfigModuleInit(int32_t nums)
 
 status_t cameraConfigModuleUninit()
 {
-    cameraCallBackUninit();
-    
     return moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
 }
+

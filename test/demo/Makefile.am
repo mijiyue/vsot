@@ -91,6 +91,11 @@ VSOT_LDADD= \
                $(EXTERNAL_DIR_LIB)/lib/libz.a \
                $(EXTERNAL_DIR_LIB)/lib/libexpat.a \
                $(EXTERNAL_DIR_LIB)/lib/libsqlite3.a \
+               $(EXTERNAL_DIR_LIB)/lib/libLiveRtspServer.a \
+               $(EXTERNAL_DIR_LIB)/lib/libliveMedia.a \
+               $(EXTERNAL_DIR_LIB)/lib/libgroupsock.a \
+               $(EXTERNAL_DIR_LIB)/lib/libBasicUsageEnvironment.a \
+               $(EXTERNAL_DIR_LIB)/lib/libUsageEnvironment.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_v2linmain.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_v2lin.a 
 
@@ -102,7 +107,7 @@ DEFS+=-DLIB_V2LIN
 LIBS=-lpthread -lrt -lm -ldl -lresolv
 
 if EMBED
-LIBS+=-lvmm -lmipi -ljxh62_mipi -lispcore -lisp -lfh_crypto_api -ldsp -ldci -ldbi -ladvapi -lacw_mpi
+LIBS+=-lvmm -lmipi -ljxh62_mipi -lispcore -lisp -lfh_crypto_api -ldsp -ldci -ldbi -ladvapi -lacw_mpi -lstdc++ -fPIC
 endif
 
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
