@@ -40,6 +40,8 @@ typedef struct
     dmLedColor_e ledNetColor;
     dmLedCtl_e ledRegCtl;        /*注册失败的提示，默认3快闪*/
     dmLedColor_e ledRegColor;
+    dmLedCtl_e ledBootCtl;        /*开机提示，默认3快闪*/
+    dmLedColor_e ledBootColor;
     
 }imLedConfigData_t;
 
@@ -147,6 +149,8 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledNetColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledRegCtl = DM_LED_CTL_BLINK_FAST;
         imLedConfData[i].ledRegColor = DM_LED_COLOR_RED;
+        imLedConfData[i].ledBootCtl = DM_LED_CTL_BLINK_FAST;
+        imLedConfData[i].ledBootColor = DM_LED_COLOR_RED;
         
     }
     
@@ -361,6 +365,26 @@ dmLedColor_e imLedConfigGetRegColor(int32_t index)
     }
 
     return imLedConfData[index].ledRegColor;
+}
+
+dmLedCtl_e imLedConfigGetBootAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledBootCtl;
+}
+
+dmLedColor_e imLedConfigGetBootColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
+    return imLedConfData[index].ledBootColor;
 }
 
 /**

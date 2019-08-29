@@ -14,6 +14,7 @@
 #include "vSotConfigItem.h"
 #include "configApi.h"
 #include "pfmEvent.h"
+#include "uTimer.h"
 //#include "pfmSms.h"
 //#include "pfmMwi.h"
 #include "pmProtocol.h"
@@ -29,6 +30,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define IM_LED_SYS_STARTUP_TIMEOUT  2000 /*单位毫秒*/
+
 typedef struct
 {
     bool_t ethernetDown;     /*网线没插入*/
@@ -42,6 +45,7 @@ typedef struct
     bool_t hold;       /*holding或者held状态*/
     bool_t ring;       /*来电*/
     bool_t mute;       /*talking mute*/
+    bool_t bootPrompt; /*开机提示*/
     
 }imLedEventInfo_t;
 
@@ -68,6 +72,13 @@ STATIC uMapValue_t imLedMapHardLed[] =
     {IM_LED_INDEX4,  DM_LED_HEADSET},
     {ERROR,          DM_LED_NONE},
 };
+
+STATIC void imLedSysStartupCompleted()
+{
+    gImLedInfo.bootPrompt = FALSE;
+    imLedStateUpdate(1);
+}
+
 
 /**
  * @brief 初始化通话相关的状态,均设置为FALSE
@@ -192,6 +203,20 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (NULL==color || NULL==action)
     {
         return ERROR;
+    }
+
+    if (gImLedInfo.bootPrompt)
+    {
+        value = imLedConfigGetBootAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetBootColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
     }
     
     if (gImLedInfo.ethernetDown || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
@@ -561,7 +586,8 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         case PFM_SYS_STARTED:
         {
             /*进入待机，快闪一次*/
-            imLedCtrl(1, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_RED);
+            gImLedInfo.bootPrompt = TRUE;
+            uTimerAdd((void*)imLedSysStartupCompleted, NULL, IM_LED_SYS_STARTUP_TIMEOUT);
             imLedStateInit();
             break;
         }
@@ -572,7 +598,7 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
     }
 
-    imLedStateUpdate(0);
+    imLedStateUpdate(1);
     
     return 0;
 }
@@ -697,7 +723,7 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     
     imLedWithCallStateUpdate();
     
-    imLedStateUpdate(0);
+    imLedStateUpdate(1);
 
     return 0;
 }
