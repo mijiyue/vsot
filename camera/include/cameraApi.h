@@ -14,6 +14,38 @@
 extern "C" {
 #endif
 
+/**
+ * @brief enc info
+ */
+typedef struct
+{
+    int32_t width;
+    int32_t height;
+    int32_t fps;
+    int32_t bitrate;
+    
+}videoConfInfo_t;
+
+typedef struct
+{
+	int32_t         type;
+	unsigned int    length;
+	unsigned char*  start;
+    
+}cameraStreamNalu_t;
+
+typedef struct
+{
+	unsigned int   chan;
+	unsigned char* start;
+	int32_t        frame_type;
+	unsigned int   length;
+	unsigned long long  time_stamp;
+	unsigned int        nalu_cnt;
+	cameraStreamNalu_t  nalu[20];
+    
+}cameraH264StreamInfo_t;
+
 status_t cameraModuleInit();
 status_t cameraModuleUnInit();
 
@@ -25,6 +57,19 @@ typedef status_t (*vSotCameraContrastSetCb)(int32_t mode, int32_t ContrastValue)
 typedef status_t (*vSotCameraSaturationSetCb)(int32_t mode, int32_t SaturationValue);
 typedef status_t (*vSotCameraSharpnessSetCb)(int32_t mode, int32_t SharpnessValue);
 typedef status_t (*vSotCameraMirrorAndRotateSetCb)(int32_t MirrorValue, int32_t RotateValue);
+
+typedef status_t (*vSotCameraParamInitCb)();
+typedef status_t (*vSotCameraParamUnInitCb)();
+typedef int32_t (*vSotCameraMaxChannelGetCb)();
+typedef int32_t (*vSotCameraAvailableChannelGetCb)();
+typedef status_t (*vSotCameraDefaultVideoCapabilityGetCb)(int32_t chan, videoConfInfo_t *conf);
+typedef status_t (*vSotCameraVideoStartCb)(int32_t chan, videoConfInfo_t *conf);
+typedef status_t (*vSotCameraVideoStopCb)(int32_t chan);
+typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t **stream);
+typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t **stream);
+typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan);
+typedef status_t (*vSotCameraVideoRequestIDR)();
+
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
 * 
@@ -38,8 +83,19 @@ typedef struct
     vSotCameraContrastSetCb onCameraContrastModeSet;
     vSotCameraSaturationSetCb onCameraSaturationModeSet;
     vSotCameraSharpnessSetCb onCameraSharpnessModeSet;
-
     vSotCameraMirrorAndRotateSetCb onCameraMirrorAndRotateModeSet;
+
+    vSotCameraParamInitCb onCameraParamInitCb;
+    vSotCameraParamUnInitCb onCameraParamUnInitCb;
+    vSotCameraMaxChannelGetCb onCameraMaxChannelGetCb;
+    vSotCameraAvailableChannelGetCb onCameraAvailableChannelGetCb;
+    vSotCameraDefaultVideoCapabilityGetCb onDefaultVideoCapabilityGetCb;
+    vSotCameraVideoStartCb onCameraVideoStartCb;
+    vSotCameraVideoStopCb onCameraVideoStopCb;
+    vSotCameraVideoH264StreamGetCb onCameraH264StreamGetCb;
+    vSotCameraVideoH264StreamWithBlockGetCb onCameraH264StreamWithBlockGetCb;
+    vSotCameraVideoStreamReleaseCb onCameraStreamReleaseCb;
+    vSotCameraVideoRequestIDR onVideoRequestIDRCb;
     
 }cameraCbRegistry_t;
 
@@ -48,7 +104,140 @@ typedef struct
  * @param cb 产品处理camera指令的回调函数
  * @return OK/ERROR 成功/失败
  */
-int32_t cameraSetParameterCbRegister(cameraCbRegistry_t *CamCbRegistry);
+int32_t cameraDevCbRegister(cameraCbRegistry_t *CamCbRegistry);
+
+/**
+ * @brief 设置摄像头镜像和反转
+ * @param devId 摄像头的编号，从0开始
+ * @param MirrorValue
+ * @param RotateValue
+ * @return OK/ERROR
+ */
+status_t cameraMirrorAndRotateInternalSet(int32_t devId, int32_t MirrorValue, int32_t RotateValue);
+
+/**
+ * @brief 设置摄像头锐度
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @param value 值
+ * @return OK/ERROR
+ */
+status_t cameraSharpnessInternalSet(int32_t devId, int32_t mode, int32_t value);
+
+/**
+ * @brief 设置摄像头饱和度
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @param value 值
+ * @return OK/ERROR
+ */
+status_t cameraSaturationInternalSet(int32_t devId, int32_t mode, int32_t value);
+
+/**
+ * @brief 设置摄像头对比度
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @param value 值
+ * @return OK/ERROR
+ */
+status_t cameraContrastInternalSet(int32_t devId, int32_t mode, int32_t value);
+
+/**
+ * @brief 设置摄像头亮度
+ * @param devId 摄像头的编号，从0开始
+ * @param value 值
+ * @return OK/ERROR
+ */
+status_t cameraBrightnessInternalSet(int32_t devId, int32_t value);
+
+/**
+ * @brief 设置摄像头曝光
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @return OK/ERROR
+ */
+status_t cameraExposureInternalSet(int32_t devId, int32_t mode, int32_t time,int32_t gain);
+
+/**
+ * @brief 设置摄像头白平衡
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @return OK/ERROR
+ */
+status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode);
+
+/**
+ * @brief 强制I帧
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @return OK/ERROR
+ */
+status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan);
+
+/**
+ * @brief 阻塞获取stream数据
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @return OK/ERROR
+ */
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream);
+
+/**
+ * @brief 非阻塞获取stream数据
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @return OK/ERROR
+ */
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream);
+
+/**
+ * @brief 释放获取的stream数据地址
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @return OK/ERROR
+ */
+status_t cameraVideoStreamRelease(int32_t devId, int32_t chan);
+
+/**
+ * @brief 启动视频捕获处理
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @param conf video分辨率等配置信息，传NULL表示用默认值
+ * @return OK/ERROR
+ */
+status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf);
+
+/**
+ * @brief 停止视频捕获处理
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @return OK/ERROR
+ */
+status_t cameraVideoStop(int32_t devId, int32_t chan);
+
+/**
+ * @brief 获取可用的通道号
+ * @param devId 摄像头的编号，从0开始
+ * @return 返回可用的通道chan，从0开始，-1表示没有可用的通道
+ */
+int32_t cameraAvailableChannelGet(int32_t devId);
+
+/**
+ * @brief 获取通道能力集
+ * @param devId 摄像头的编号，从0开始
+ * @return 返回camera设备支持的通道个数
+ */
+int32_t cameraMaxChannelGet(int32_t devId);
+
+/**
+ * @brief 获取指定通道的视频配置
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @param conf 保存获取到的video 编解码等配置
+ * @return OK/ERROR
+ */
+status_t cameraDefaultVideoCapabilityGet(int32_t devId, int32_t chan, videoConfInfo_t *conf);
+
 
 #ifdef __cplusplus
  }
