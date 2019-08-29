@@ -475,7 +475,7 @@ status_t imAppAteExitProcess()
 {
     gAppEventInfo.ateState = FALSE;
     
-    imLedStateUpdate(0);
+    imLedStateUpdate(1);
     
     return OK;
 }
