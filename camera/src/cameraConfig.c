@@ -520,6 +520,27 @@ STATIC void cameraConfigInitByDefault()
 
 }
 
+/**
+ * @brief 根据配置设置camera的参数
+ */
+STATIC status_t cameraConfigApply()
+{
+    int32_t i = 0;
+    
+    for (i=0; i<gCameraConfDateTotalNum; i++)
+    {
+        cameraWhiteBanInternalSet(i, gCameraConfig[i].whiteBalance);
+        cameraExposureInternalSet(i, gCameraConfig[i].autoExposure, gCameraConfig[i].exposureTime, gCameraConfig[i].exposureGain);
+        cameraBrightnessInternalSet(i, gCameraConfig[i].brightness);
+        cameraContrastInternalSet(i, gCameraConfig[i].contrastMode, gCameraConfig[i].contrast);
+        cameraSaturationInternalSet(i, gCameraConfig[i].saturationMode, gCameraConfig[i].saturation);
+        cameraSharpnessInternalSet(i, gCameraConfig[i].sharpnessMode, gCameraConfig[i].sharpness);
+        cameraMirrorAndRotateInternalSet(i, gCameraConfig[i].mirrorMode, gCameraConfig[i].rotate);
+    }
+
+    return OK;
+}
+
 status_t cameraConfigModuleInit(int32_t nums)
 {
     moduleConfigRegistry_t registry;
@@ -553,6 +574,9 @@ status_t cameraConfigModuleInit(int32_t nums)
         vSotInfo(cameraConfigLogName, "camera config register error!\n");
         return ERROR;
     }
+
+    cameraConfigApply();
+    
     return OK;
 }
 
