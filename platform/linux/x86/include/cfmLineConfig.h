@@ -139,18 +139,20 @@ int32_t cfmLineConfigCallerIdTypeGet(int32_t line);
 /**
  * @brief 获取对应线路上设置的pick up号码
  * @param line 线路
- * @param value 保存pick up号码的buf
+ * @param buf 保存pick up号码的buf
+ * @param size buf的存储空间大小
  * @return OK
  */
-status_t cfmLineConfigPickupNumGet(int32_t line, char *value);
+status_t cfmLineConfigPickupNumGet(int32_t line, char *buf, int32_t size);
 
 /**
  * @brief 获取对应线路上设置的call park号码
  * @param line 线路
- * @param value 保存call park号码的buf
+ * @param buf 保存call park号码的buf
+ * @param size buf存储空间大小, 单位:字节
  * @return OK
  */
-status_t cfmLineConfigCallParkNumGet(int32_t line, char *value);
+status_t cfmLineConfigCallParkNumGet(int32_t line, char *buf, int32_t size);
 
 /**
  * @brief 获取对应线路上是否开启不注册呼叫
@@ -337,6 +339,14 @@ int32_t cfmLineConfigIs3CXServer(int32_t line);
  * @return TRUE/FALSE
  */
 bool_t cfmLineConfigGetUseVPN(int32_t line);
+
+/**
+ * @brief 获取 协议线路是否启用了use inactive hold
+ * @param line 查询的线路对应的外线值
+ * @return TRUE/FALSE
+ */
+bool_t cfmLineConfigGetUseInactiveHold(int32_t line);
+
 
 #ifdef __cplusplus
 }

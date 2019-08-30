@@ -61,6 +61,7 @@ typedef enum configModuleSerialNumber_e{
 
     CONFIG_MCAST_MODULE_SN,
     CONFIG_MCAST_ADDR_MODULE_SN,
+    CONFIG_MCAST_DYNAMIC_SN,
 
     CONFIG_DSSKEY_MODULE_SN,
 
@@ -305,6 +306,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_DIAL_SEARCH_DISABLE  "Disable Dial Search:"
 #define CONFIG_CFM_CALL_NUMBER_FILTER   "Call Number Filter :"
 #define CONFIG_CFM_AUTO_RESUME_CURRENT  "Auto Resume Current:"
+#define CONFIG_CFM_AUTO_HANGUP_TIMEOUT  "Auto Hangup Timeout:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -415,6 +417,7 @@ typedef enum configModuleSerialNumber_e{
 #define EXPANDING_BOARD_ENABLE          "Expand Board Enable:"
 #define CONFIG_DSS_DEFAULT_PAGE         "DSS Home Page      :"
 #define CONFIG_SIDE_DSS_PAGE_NUM        "SideKey Page Num   :"
+#define CONFIG_DISPLAY_PARKED_INFO      "Display Parked Info:"
 #define CONFIG_DSS_DIAL_SWITCH_MODE     "DSS DIAL Switch Mode :"
 #define CONFIG_DSS_CALL_WAIT_TIME       "First Call Wait Time :"
 #define CONFIG_DSS_NUM1_START_TIME      "First Num Start Time :"
@@ -490,6 +493,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_BLOCK_XML_WHEN_CALL  "Block XML When Call:" /*通话中禁止XML推送*/
 #define CONFIG_PFM_XML_UPDATE_INTERVAL  "XML Update Interval:" /*XML网络电话本更新周期*/
 #define CONFIG_PFM_VQM_DISPLAY_ORDER    "Vqm Display Order  :" /*可以通过设定排列顺序，进行话机上的显示查看结果*/
+#define CONFIG_PFM_ENABLE_PUSH_XML_AUTH "Enable Push XML Auth:" /*使能推送xml时身份验证*/
+
 
 /*phone feature config subModule display&Input*/
 #define CONFIG_PFM_DISPLAY_INPUT_SERIAL_NUMBER  CONFIG_PFM_DISPLAY_INPUT_SN
@@ -732,6 +737,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DM_MODULE                "<DEVICE MANAGER MODULE>"
 #define CONFIG_DM_ONHOOK_TIME           "Onhook Time        :"
 #define CONFIG_DM_ENABLE_HOOKFLASH      "Enable Hookflash   :"
+#define CONFIG_DM_KEY_LONG_PRESS_TIME   "Key Long Press Time:"
+#define CONFIG_DM_KEY_LONG_LONG_PRESS_TIME "Key Long Long Press Time:"
 
 #define CONFIG_MM_MODULE_SERIAL_NUMBER  CONFIG_MM_MODULE_SN
 #define MM_CONF_TABLE_HEAD   "<MM CONFIG MODULE>"
@@ -858,6 +865,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NEW_MISSED_CALL_URL          "New Missed call Url:"
 #define CONFIG_CTI_NEW_MWI_URL                  "New MWI Url        :"
 #define CONFIG_CTI_NEW_SMS_URL                  "New SMS Url        :"
+#define CONFIG_CTI_WEB_AUTH_CHANGED             "Web Auth Changed Url:"
 
 
 /*CTI模块下自动化测试子模块*/
@@ -932,6 +940,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
 #define CONFIG_PROP_LED_BLINK_SLOW       "Led Blink Slow    :" /*3000/3000 表示亮灭时间，单位毫秒*/
 #define CONFIG_PROP_ACCOUNT_ADMIN_NUM    "Admin Account Nums:"
+#define CONFIG_PROP_GET_MAC_NUMBER       "Get Mac Number    :"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1090,6 +1099,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_SIP_INFO_DTMF_MODE  "SIP P2P Sip Info Dtmf Mode:"
 #define SIP_P2P_MISSED_CALL_LOG     "SIP P2P Missed Call Log   :"
 #define SIP_P2P_ENABLE_DND          "SIP P2P Enable DND        :"
+#define SIP_P2P_ENABLE_PREVIEW      "SIP P2P Enable Preview    :"
+#define SIP_P2P_PREVIEW_MODE        "SIP P2P Preview Mode      :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1135,7 +1146,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SIGNAL_RETRY_COUNTS     "Signal Retry Counts:"
 #define SIP_FIRST_PROXY_IP_ONLY     "First Proxy IP Only:"
 #define SIP_SIGNAL_ENC              "Signal Enc         :"
-#define SIP_SIGNAL_CRYPTO           "Signal Crypto      :"
+//#define SIP_SIGNAL_CRYPTO           "Signal Crypto      :"  T20780已废弃
 #define SIP_SIGNAL_KEY              "Signal Key         :"
 #define SIP_SIGCRYPTO_KEY           "SigCrypto Key      :"
 #define SIP_MEDIA_ENC               "Media Enc          :"
@@ -1265,6 +1276,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_MOH_SERVER              "Moh Server         :"
 #define SIP_USE_VPN                 "Use VPN            :"
 #define SIP_ENABLE_DND              "Enable DND         :"
+#define SIP_USE_INACTIVE_HOLD       "Inactive Hold      :"
 #define SIP_STRICT_RFC3311          "Strict RFC3311     :"
 #define SIP_UPDATE_REG_EXPIRE       "Update Reg Expire  :"
 #define SIP_ENABLE_SCA              "Enable SCA         :"
@@ -1356,6 +1368,9 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_ADDR_CONF_NAME    "Name               :"
 #define MCAST_ADDR_CONF_HOST    "Host               :"
 #define MCAST_ADDR_CONF_CHANNEL "Channel            :"
+
+#define MCAST_DYNAMIC_TABLE_HEAD    "--Mcast Dynamic--  :"
+#define MCAST_DYNAMIC_IDLE_EXPIRES  "Auto Exit Expires  :"
 
 
 #define CONFIG_HS_MODULE_SERIAL_NUMBER  CONFIG_HS_MODULE_SN
@@ -1492,6 +1507,7 @@ typedef enum configModuleSerialNumber_e{
 #define LOG_MODULE_ALIAS            "log"
 #define MCAST_MODULE_ALIAS          "mcast"
 #define MCAST_ADDR_ALIAS            "addr"
+#define MCAST_DYNAMIC_ALIAS         "dynamic"
 #define MM_MODULE_ALIAS             "mm"
 #define MM_AUDIO_IVR_ALIAS          "audioIvr"
 #define MM_VIDEO_IVR_ALIAS          "videoIvr"

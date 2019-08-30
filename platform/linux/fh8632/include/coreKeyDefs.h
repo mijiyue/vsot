@@ -233,21 +233,22 @@ typedef enum
     KEY_EXTERN_1 = 601,
     KEY_EXTERN_MAX = 900,  /*新扩展板最多支持60个按键，最多5个扩展板*/
 
-    KEY_INPUT1 = 901,   /* 行业输入口键值 */
+    KEY_INPUT1 = 901,      /* 行业输入口键值 */
     KEY_INPUT2 = 902,
     KEY_INPUT3 = 903,
     KEY_INPUT4 = 904,
     KEY_INPUT5 = 905,
     KEY_INPUT_MAX = 910,
-    KEY_SWITCH1 = 911,  /* 行业开门键键值 */
+    KEY_SWITCH1 = 911,     /* 行业开门键键值 */
     KEY_SWITCH2 = 912,
     KEY_SWITCH3 = 913,
     KEY_SWITCH4 = 914,
     KEY_SWITCH5 = 915,
     KEY_SWITCH_MAX = 920,
-    KEY_TAMPER = 921,   /* 行业防拆信号键值 */
+    KEY_TAMPER = 921,      /* 行业防拆信号键值 */
+    KEY_SENSITIVE = 922,   /* 行业感光信号键值 */
 
-    MAX_KEY_NUM = 921,
+    MAX_KEY_NUM = 922,
 }vCoreKey_e;
 
 typedef enum

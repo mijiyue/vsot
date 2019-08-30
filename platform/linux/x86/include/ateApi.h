@@ -119,6 +119,10 @@ typedef enum
     AUI_KEY_INFO_INFORM_END = 0x2000,    //按键测试时发送的按键信息最大值
     AUI_WIFI_TEST_START,            //wifi测试开始
     AUI_WIFI_TEST_FINISHED,         //wifi测试结束
+    AUI_SD_TEST_START,            //SD测试开始
+    AUI_SD_TEST_FINISHED,         //SD测试结束
+    AUI_RS485_TEST_START,            //RS485测试开始
+    AUI_RS485_TEST_FINISHED,         //RS485测试结束
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -178,7 +182,9 @@ typedef enum
     ATE_TOUCH_SCREEN_TEST_MODULE,
     ATE_BLUE_TOOTH_TEST_MODULE,
     ATE_EXPANSION_TEST_MODULE,      /* 扩展板测试 */
-    ATE_WIFI_TEST_MODULE
+    ATE_WIFI_TEST_MODULE,
+    ATE_SD_TEST_MODULE,
+    ATE_RS485_TEST_MODULE,
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -205,7 +211,7 @@ typedef union
     /* 根据需要添加特定参数类型定义 struct类型 */
     struct
     {
-        char peerBTMac[ATE_MAC_MAX_LEN];        /* 辅助测试蓝牙mac地址 */
+        char *peerBTMac;                        /* 辅助测试蓝牙mac地址 */
         char ipAddr[ATE_SERVER_ADDR_MAX_LEN];   /* 辅助测试话机的ip地址 */
     }bluetooth;
     struct

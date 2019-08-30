@@ -291,6 +291,7 @@ typedef struct
     char name[DSS_NAME_LEN_MAX];        /* blf list会带有name信息，要设置到dsskey上显示 */
     dsskeyBlfStatus_e status;
     char ext[DSS_NUMBER_LEN_MAX];       /*broadsoft BLFList 携带的分机号*/
+    char parkedInfo[DSS_NAME_LEN_MAX];
 }dsskeyAppBlf_t;
 
 /**

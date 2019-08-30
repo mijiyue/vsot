@@ -53,6 +53,7 @@ typedef enum {
     MM_PARAM_AUDIO_DEVICE_BIND = MM_PARAM_AUDIO_DEVICE_START, /*mmAudioDeviceBind_t*/  
     MM_PARAM_AUDIO_DEVICE_MIC_MUTE,
     MM_PARAM_AUDIO_DEVICE_SPK_SILENT,
+    MM_PARAM_AUDIO_DEVICE_STATUS_CHANGED,   /* 设备的状态发生改变，打开/关闭 */
     MM_PARAM_AUDIO_DEVICE_END,
     
     MM_PARAM_VIDEO_DEVICE_START,
@@ -929,6 +930,14 @@ status_t mmVideoDeviceDisplayFreeze(mmDevId_t devId, bool_t freeze);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmVideoDeviceCaptureFreeze(mmDevId_t devId, bool_t freeze);
+
+/**
+ * @brief 设备的打开或关闭状态改变
+ * @param devId 该device的ID
+ * @param turnOn TRUE为打开，FALSE为关闭
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmAudioDeviceStatusChanged(mmDevId_t devId, bool_t turnOn);
 
 /******************************** Record **************************************/
 

@@ -406,6 +406,12 @@ const char *propGetresetTableAggregate();
  */
 const char *propGetresetEtcAggregate();
 
+/**
+ * @brief 获取从mac服务器获取mac地址的数量
+ * @return 
+ */
+int32_t propGetMacNumber();
+
 #ifdef __cplusplus
 }
 #endif
