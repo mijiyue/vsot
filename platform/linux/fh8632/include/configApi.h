@@ -71,6 +71,7 @@ typedef enum
     DEFAULT_USER_CONFIG_TXT = 1,
     DEFAULT_USER_CONFIG_XML = 2,
     DEFAULT_USER_CONFIG_DOT = 3,
+    DEFAULT_NC_CONFIG_DOT = 4,
 }configFileType_e;
 
 /**
@@ -366,12 +367,12 @@ typedef struct
     /**
      * @brief 各模块提供的用于默认初始化的回调函数
      */
-    void (*initByDefault)(void);
+    void (*initByDefault)(int32_t groupId);
     bool_t isDyncList;
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
-    addr_t (*dataTableCopyCb)(int32_t index);
+    addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
 }moduleConfigRegistry_t;
 
@@ -539,6 +540,16 @@ status_t configUpdateSysConfigFileToStorage(char *fileData,int32_t fileLen);
  */
 int32_t configFileDataGet(char **dstBufAddr,configFileType_e fileType);
 
+
+/**
+ * @brief 按导出权限获取配置的数据
+ * @param dstBufAddr  存储配置内容的内存空间指针
+ * @param fileType  文件格式类型
+ * @param level  导出权限
+ * @return 如果成功将配置保存到存储器中，返回OK，否则返回ERROR
+ */
+int32_t configFileDataGetByLevel(char **dstBufAddr,configFileType_e fileType, configItemAccessLevel_e level);
+
 /**
  * @brief 将通过configItemValueSet接口修改的配置的值取消，放弃修改
  * @return 返回OK
@@ -628,6 +639,13 @@ configErrNo_e ipv6AddressErrorCheckCB(const char *pString);
  * @return 合法返回CONF_OK，否则返回具体的配置模块定义的错误码.
  */ 
 configErrNo_e checkBoxErrorCheckCB(const char *value);
+
+/**
+ * @brief 检查密码加密的配置项的值是否合法，只有0,1,2是合法的
+ * @param pString 需要检查的值
+ * @return 合法返回CONF_OK，否则返回具体的配置模块定义的错误码.
+ */
+configErrNo_e pswdEncryptionErrorCheckCB(const char *value);
 
 /**
  * @brief 检查参数中是否包含某些特定的非法字符

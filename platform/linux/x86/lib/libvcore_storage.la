@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/project/vcore_dsskey/build/linux/platform/lib'
+libdir='/home/fanvil/project/vcore/build/linux/platform/lib'

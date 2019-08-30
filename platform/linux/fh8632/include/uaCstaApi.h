@@ -56,7 +56,7 @@ int uaCstaConnectRetrieved(int cstaLine, int chan, const char *peerNumber, const
 int uaCstaConnectDiverted(int cstaLine, int chan, const char *peerNumber, const char *divertedTo, const char *hostUri);
 
 /*盲转/出席转/半出席转*/
-int uaCstaConnectTransfered(int cstaLine, int chan, const char *oldCall, const char *newCall, const char *hostUri);
+int uaCstaConnectTransfered(int cstaLine, int chan, const char *oldCall, int chan2, const char *newCall, const char *hostUri);
 /*转移成功*/
 int uaCstaConnectTransferSuccess(int cstaLine, int chan, const char *peerNumber, const char *hostUri);
 /*转移失败*/

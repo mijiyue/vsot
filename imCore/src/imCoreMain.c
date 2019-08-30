@@ -312,7 +312,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return OK;
                 }
             }
-            else if (KEY_MENU==keyType && KEY_STATUS_LONG_CLICKED==status)
+            else if (KEY_MENU==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
             {
                 imCmdStartProcess();
             }

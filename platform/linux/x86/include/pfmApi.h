@@ -224,6 +224,15 @@ int32_t pfmReadBufferFromUrl(char *url, char **buffer, int32_t maxSize);
 status_t pfmRemoteDbUpdate(remoteDbType_e type, int32_t index);
 
 /**
+ * @brief 执行数据库命令
+ * @param pb 网络phoneBook描述符，本地电话本传NULL
+ * @param cmdStr 命令
+ * @return OK/ERROR
+ */
+status_t pfmDbExec(sDB *pb, char *cmdStr);
+
+
+/**
  * @brief 数据库查询接口，支持分段查询及正则表达式
  * @param type 所查表的类型
  * @param groupType contact时为分组ID / xml电话本时为电话本编号(1开始)，不使用传-1

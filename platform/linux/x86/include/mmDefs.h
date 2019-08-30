@@ -35,8 +35,8 @@ extern "C" {
 #define MM_CODEC_MIME_LEN_MAX     32   /**< @brief 编码的MIME的最大长度 */
 #define MM_RESOLUTION_NAME_LEN_MAX 32  /**< @brief 分辨率名称的最大长度 */
 
-#define MM_H264_SPS_PPS_SIZE_MAX 64  /**< @brief SPS/PPS信息的长度 */
-#define MM_H264_SPS_PPS_SIZE_SCAN_LIMIT_MAX "63"  /**< @brief SPS/PPS解析时的读取长度 */
+#define MM_H264_SPS_PPS_SIZE_MAX 256  /**< @brief SPS/PPS信息的长度 */
+#define MM_H264_SPS_PPS_SIZE_SCAN_LIMIT_MAX "255"  /**< @brief SPS/PPS解析时的读取长度 */
 
 #define MM_SUPPORT_FXS_NUM_MAX        100
 #define MM_SUPPORT_IP_CAMERA_NUM_MAX  100

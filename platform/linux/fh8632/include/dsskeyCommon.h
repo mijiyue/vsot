@@ -18,16 +18,14 @@ extern "C"
 typedef int32_t dssLineId;
 typedef int32_t dssChanId;
 
-#define DSS_TITLE_LEN_MAX         64
-#define DSS_VALUE_LEN_MAX        192
-#define DSS_ICON_LEN_MAX          64
+#define DSS_TITLE_LEN_MAX TITLE_LEN_MAX
+#define DSS_VALUE_LEN_MAX VALUE_LEN_MAX
 
 #ifndef DSS_NUMBER_LEN_MAX
 #define DSS_NUMBER_LEN_MAX       E164_LEN_MAX
 #endif
 #define DSS_NAME_LEN_MAX         64
 #define DSS_CODEC_LEN_MAX        64
-#define DSS_IP_LEN_MAX           64
 
 #define BLF_TYPE_TAG_NCALL "bc"    /*busy lamp field /new call*/
 #define BLF_TYPE_TAG_BXFER "bb"   /* busy lamp field /blind transfer*/
@@ -119,6 +117,8 @@ typedef enum
     DSSKEY_CALL_FEATURE_TYPE_TALK,
     DSSKEY_CALL_FEATURE_TYPE_GROUPPAGING,
     DSSKEY_CALL_FEATURE_TYPE_EASY_CONFCALL,
+    DSSKEY_CALL_FEATURE_TYPE_PARK,
+    DSSKEY_CALL_FEATURE_TYPE_RETRIEVE,
 }dsskeyCallFeatureType_e;
 
 typedef enum
@@ -228,7 +228,7 @@ typedef struct
 typedef struct
 {
     dssLineId line;
-    char addr[DSS_IP_LEN_MAX];  /* IP address:port */ 
+    char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
     char codec[DSS_CODEC_LEN_MAX];
     
 }dsskeyMulticast_t;
@@ -262,20 +262,20 @@ typedef struct
 
 typedef struct
 {
-    char value[DSS_VALUE_LEN_MAX];
+    char value[VALUE_LEN_MAX];
     
 }dsskeyUrl_t;
 
 typedef struct
 {
     dsskeyActionUrlSubType_e subType;
-    char value[DSS_VALUE_LEN_MAX];
+    char value[VALUE_LEN_MAX];
     
 }dsskeyActionUrl_t;
 
 typedef struct
 {
-    char value[DSS_VALUE_LEN_MAX];
+    char value[VALUE_LEN_MAX];
     
 }dsskeyDtmf_t;
 
@@ -284,7 +284,7 @@ typedef struct
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
-    
+    char parkedPartyInfo[DSS_NAME_LEN_MAX]; /* 有通话parked到blflist号码上，优先显示被park的名字，其次是号码 */    
 }dsskeyBlfList_t;
 
 typedef struct
@@ -297,7 +297,7 @@ typedef struct
 
 typedef struct
 {
-    char addr[DSS_IP_LEN_MAX];
+    char addr[DOMAIN_LEN_MAX];
     bool_t status;
     bool_t isCandidate;     /* 通话绑定mcast listening时优先绑定此参数为true的dsskey */
 }dsskeyMcastListenInfo_t;

@@ -144,6 +144,20 @@ status_t rtspClientStart(rtspClient_t *rtsp);
  */
 status_t rtspClientStop(rtspClient_t *rtsp);
 
+/**
+ * @brief rtsp client功能初始化，需要产品在应用初始化时调用一次
+ * @param 无
+ * @return 无
+ */
+void rtspClientInit();
+
+/**
+ * @brief rtsp client功能销毁，需要产品在应用结束时调用一次
+ * @param 无
+ * @return 无
+ */
+void rtspClientUninit();
+
 
 #ifdef __cplusplus
 }

@@ -77,11 +77,17 @@ typedef struct
 }fwCheckResultInfo_t;
 
 /**
- * @brief 获取版本检测的结果
+ * @brief 获取版本检测的结果,需要调用firmwareResultInfoFree释放
  * @param void
  * @return 如果有有效的结果，返回结果地址，否则返回NULL
  */
-fwCheckResultInfo_t *firmwareCheckGetResult();
+fwCheckResultInfo_t *firmwareCheckGetResultInfo();
+
+/**
+ * @brief firmwareCheckGetResultInfo获取结果的释放接口
+ * @param void
+ */
+void firmwareResultInfoFree(fwCheckResultInfo_t *result);
 
 /**
  * @brief 版本检测的请求接口
@@ -90,6 +96,12 @@ fwCheckResultInfo_t *firmwareCheckGetResult();
  * 如果是previous，用之前的查询结果; 其他情况按出错处理
  */
 fwCheckResult_e firmwareCheckRequest(fwCheckRequestFrom_e from);
+
+/**
+ * @brief 版本检测状态的获取接口
+ * @return 返回firmware状态，如果是 ONGOING，需要careEvent监听异步结果上报;SUCCESS/PREVIOUS可直接调用firmwareCheckGetResultInfo获取结果
+ */
+fwCheckResult_e firmwareCheckStateGet();
 
 /**
  * @brief 版本检测模块初始化

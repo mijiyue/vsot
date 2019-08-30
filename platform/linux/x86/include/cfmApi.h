@@ -268,7 +268,8 @@ typedef enum
     CALL_FEATURE_TYPE_TALK,
     CALL_FEATURE_TYPE_GROUPPAGING,
     CALL_FEATURE_TYPE_EASY_CONFCALL,
-    CALL_FEATURE_TYPE_MCAST,
+    CALL_FEATURE_TYPE_PARK,
+    CALL_FEATURE_TYPE_RETRIEVE,
 }cfmCallFeatureType_e;
 
 /*
@@ -1859,6 +1860,14 @@ status_t cfmCallCompletionOk(int line, char *dialNumber);
  * @return OK/ERROR
  */
 status_t cfmCallCompletionCancel(int line, char *dialNumber);
+
+/**
+ * @brief 获取指定通话中指定media上active的媒体流使用的编码值
+ * @param chan 通话chan
+ * @param mediaType 通话媒体类型(CALL_MEDIA_TYPE_AUDIO/CALL_MEDIA_TYPE_VIDEO)
+ * @return 出错返回:MM_CODEC_INVALID，成功返回对应编码值(mmCodec_e)
+ */
+mmCodec_e getCallMediaCodec(int32_t chan, cfmCallMediaType_e mediaType);
 
 #ifdef __cplusplus
 }
