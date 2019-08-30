@@ -460,11 +460,13 @@ function selectNetMode(flag) {
 	document.getElementById('statictable').style.display = 'none';
 	var primaryDNS = document.getElementById("primaryDNS");
 	var secondaryDNS = document.getElementById("secondaryDNS");
-	
+    var domain = document.getElementById("dnsDomain");
+
 	if (flag == 1){
 		document.getElementById('statictable').style.display = '';
 		primaryDNS.disabled = false;
 		secondaryDNS.disabled = false;
+		domain.disabled = true;
 	} 		
 	else if (flag == 2){
 		document.getElementById('dhcptable').style.display   = '';
@@ -473,17 +475,43 @@ function selectNetMode(flag) {
         if(dnsState.value==1){
         	primaryDNS.disabled = true;
         	secondaryDNS.disabled = true;
+			domain.disabled = true;
         }else{
         	primaryDNS.disabled = false;
         	secondaryDNS.disabled = false;
+			domain.disabled = false;
         }
 	} 
 	else if (flag == 3){
 		document.getElementById('pppoetable').style.display  = '';
 		primaryDNS.disabled = false;
 		secondaryDNS.disabled = false;
+		domain.disabled = true;
 	}
 } 
+
+function reflashNetworkCfg()
+{
+    if(document.getElementById("Static").checked)
+    {
+        selectNetMode(1);
+    }
+ 
+    if(document.getElementById("DHCP").checked)
+    {
+        changeConfig();
+        changeConfig6();
+    }
+
+    if(document.getElementById("PPPoE").checked)
+    {
+        selectNetMode(3);
+    }
+
+    changeDNSval();
+    changeDNS6val();
+    changeNetworkType();
+}
 
 function selectNet6Mode(flag) {
 	//document.getElementById('pppoetable').style.display  = 'none';
@@ -685,11 +713,7 @@ function changeNetworkType(){
 			}
 		}
 	}
-    changeDNSval();
-    getHelpTxt();
-    changeConfig();
-    changeDNS6val();
-    changeConfig6();
-	changeNetworkType();
+getHelpTxt();
+reflashNetworkCfg();
 </script>
 </html>
