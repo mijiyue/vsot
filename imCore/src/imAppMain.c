@@ -474,7 +474,8 @@ STATIC int32_t imAppAteStartEventProcess(char * eventName, void * handle, int32_
 status_t imAppAteExitProcess()
 {
     gAppEventInfo.ateState = FALSE;
-    
+
+    imLedDsskeyStateUpdate(0);
     imLedStateUpdate(1);
     
     return OK;
