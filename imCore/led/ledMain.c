@@ -148,7 +148,7 @@ STATIC void imLedStateShow()
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
 }
 
-STATIC char *imLedActionToString(dmLedCtl_e action)
+char *imLedActionToString(dmLedCtl_e action)
 {
     switch (action)
     {
@@ -393,7 +393,7 @@ status_t imLedStateUpdate(imLedType_e index)
  */
 status_t imLedStateSet(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
 {
-    return imLedCtrl(index-1, action, color);
+    return imLedCtrl(index, action, color);
 }
 
 STATIC bool_t imLedCheckAllLineRegisterError()
@@ -758,7 +758,8 @@ status_t imLedModuleInit()
     
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
-    imLedDsskeyUiCallBackRegister();
+
+    imLedDsskeyInit();
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     

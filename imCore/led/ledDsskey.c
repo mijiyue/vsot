@@ -14,16 +14,53 @@
 #include "uMap.h"
 #include "uString.h"
 #include "dsskeyApi.h"
+#include "uTimer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define IM_LED_BLINK_FAST_TIMES 3
+#define IM_LED_BLINK_TIMES 3
 #define IM_LED_REGISTER_DSSKEY_NAME "vsot"
+#define IM_LED_DSSKEY_MAX 3
+#define IM_LED_BLINK_CYCLE_DURATION 1000
 
-STATIC uint32_t gLedLockTimerId = 0;
-STATIC char *imLedDsskeyLogName = "vsot.imCore.ledDsskey";
+typedef enum
+{
+    IM_DSSKEY_STATUS_DEFAULT,
+    IM_DSSKEY_STATUS_INUSING,
+    IM_DSSKEY_STATUS_ONGOING,
+    IM_DSSKEY_STATUS_RINGING,
+    IM_DSSKEY_STATUS_HOLD,
+    IM_DSSKEY_STATUS_ACTIONURL,
+    IM_DSSKEY_STATUS_MCASTLISTENRTP, 
+
+}imLedDsskeyEventStatus_e;
+
+typedef enum
+{
+    IM_LED_CTL_INVALID = -1,
+    IM_LED_CTL_OFF = 0,
+    IM_LED_CTL_ON,
+    IM_LED_CTL_BLINK_SLOW,
+    IM_LED_CTL_BLINK_FAST,
+    IM_LED_CTL_BLINK_THREE_TIMES, 
+    
+}imLedDsskeyCtl_e;
+
+typedef struct
+{
+    dmLedColor_e color;
+    imLedDsskeyCtl_e action; 
+    int32_t changeTimes;
+    
+}imLedDsskeyCtrl_t;
+
+STATIC int32_t gImLedDsskeyNums = 0;
+STATIC uint32_t gLedDsskeyTimerId = 0;
+
+STATIC imLedDsskeyEventStatus_e gLedDsskeyEventStatus[IM_LED_DSSKEY_MAX];
+STATIC imLedDsskeyCtrl_t gLedDsskeyCtrl[IM_LED_DSSKEY_MAX];
 
 STATIC uMapValue_t imLedDsskeyMapHardLed[] = 
 {
@@ -33,6 +70,19 @@ STATIC uMapValue_t imLedDsskeyMapHardLed[] =
     {IM_LED_DSSKEY3, DM_LED_DSSKEY3},
     {ERROR,          DM_LED_NONE},
 };
+
+STATIC uMapValue_t imLedDsskeyActionMap[] = 
+{
+    {IM_LED_CTL_OFF,        DM_LED_CTL_OFF},
+    {IM_LED_CTL_ON,         DM_LED_CTL_ON},
+    {IM_LED_CTL_BLINK_SLOW, DM_LED_CTL_BLINK_SLOW},
+    {IM_LED_CTL_BLINK_FAST, DM_LED_CTL_BLINK_FAST},
+    {ERROR,                 DM_LED_CTL_INVALID},
+};
+
+STATIC imLedDsskeyCtl_e ledBlinkStatus[IM_LED_DSSKEY_MAX] = {IM_LED_CTL_OFF};
+
+STATIC char *imLedDsskeyLogName = "vsot.imCore.ledDsskey";
 
 STATIC char *imLedDsskeyCallStateToString(dsskeyCallStatus_e status)
 {
@@ -50,20 +100,38 @@ STATIC char *imLedDsskeyCallStateToString(dsskeyCallStatus_e status)
     }
 }
 
-STATIC status_t imLedDsskeyCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
+/**
+ * @brief 初始化dsskey led的状态
+ * @param void
+ * @return OK/ERROR
+ */
+status_t imLedDsskeyStateInit()
+{
+    int32_t index = 0 ;
+
+    for (index=0; index<gImLedDsskeyNums; index++)
+    {
+        gLedDsskeyEventStatus[index] = IM_DSSKEY_STATUS_DEFAULT;
+    }
+      
+    return OK;
+}
+
+STATIC status_t imLedDsskeyCtrl(imLedType_e index, imLedDsskeyCtl_e action, dmLedColor_e color)
 {
     int32_t on = 0;
     int32_t off = 0;
     dmLedCtl_e dmCmd = DM_LED_CTL_OFF;
-    dmLedType_e dmType = DM_LED_NONE;    
+    dmLedType_e dmType = DM_LED_NONE;  
+    status_t ret = ERROR;
     
-    if (DM_LED_CTL_BLINK_FAST == action)
+    if (IM_LED_CTL_BLINK_FAST == action)
     {
         dmCmd = DM_LED_CTL_BLINK_CUSTOMIZED;
         on = IM_LED_BLINK_FAST_ON_DURATION;
         off = IM_LED_BLINK_FAST_OFF_DURATION;
     }
-    else if (DM_LED_CTL_BLINK_SLOW == action)
+    else if (IM_LED_CTL_BLINK_SLOW == action)
     {
         dmCmd = DM_LED_CTL_BLINK_CUSTOMIZED;
         on = IM_LED_BLINK_SLOW_ON_DURATION;
@@ -71,26 +139,32 @@ STATIC status_t imLedDsskeyCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor
     }   
     else
     {
-        dmCmd = action;
+        dmCmd = uMapValueById(imLedDsskeyActionMap, action);
     }
 
     dmType = uMapValueById(imLedDsskeyMapHardLed, index);
 
     if (DM_LED_NONE != dmType)
-    {
-        return dmLedCtl(dmType, dmCmd, color, on, off);
+    {   
+        ret = dmLedCtl(dmType, dmCmd, color, on, off);
     }
     else
     {
-        return ERROR;
+        ret = ERROR;
     }
+
+    if (ERROR==ret && IM_LED_DSSKEY1==index)
+    {
+        ret = imLedStateSet(IM_LED_INDEX1, dmCmd, color);
+    }
+
+    return ret;
 }
 
 status_t imLedKeyCallChangedProcess(int32_t keyIndex, dsskeyCallStatus_e status)
 {
+    imLedDsskeyEventStatus_e eventStatus = IM_DSSKEY_STATUS_DEFAULT;
     imLedType_e ledType = IM_LED_NONE;
-    dmLedCtl_e dmCmd = DM_LED_CTL_OFF;
-    dmLedColor_e color = DM_LED_COLOR_INVALID;
   
     if (keyIndex<0 || keyIndex>=dsskeySoftDsskeyGetNums())
     {
@@ -101,46 +175,47 @@ status_t imLedKeyCallChangedProcess(int32_t keyIndex, dsskeyCallStatus_e status)
     vSotDebug(imLedDsskeyLogName, "status=[%s],keyIndex=[%d]\n", imLedDsskeyCallStateToString(status), keyIndex);
 
     ledType = IM_LED_DSSKEY1 + keyIndex;
-
+    
     switch (status)
     {
         case DSS_CALL_STATE_IDLE:
         case DSS_CALL_REG_UNREGISTER:
         {
-            dmCmd = DM_LED_CTL_OFF;
-            color = DM_LED_COLOR_GREEN;
+            eventStatus = IM_DSSKEY_STATUS_DEFAULT;
             break;
         }
         case DSS_CALL_STATE_DIALING:
         case DSS_CALL_STATE_TALKING:
         {
-            dmCmd = DM_LED_CTL_ON;
-            color = DM_LED_COLOR_GREEN;
+            eventStatus = IM_DSSKEY_STATUS_INUSING;
             break;
         }
         case DSS_CALL_STATE_ONGOING:
+        {
+            eventStatus = IM_DSSKEY_STATUS_ONGOING;
+            break;
+        }
         case DSS_CALL_STATE_RING:
         {
-            dmCmd = DM_LED_CTL_BLINK_FAST;
-            color = DM_LED_COLOR_GREEN;
+            eventStatus = IM_DSSKEY_STATUS_RINGING;
             break;
         }
         case DSS_CALL_STATE_HOLD:
         {
-            dmCmd = DM_LED_CTL_BLINK_SLOW;
-            color = DM_LED_COLOR_GREEN;
+            eventStatus = IM_DSSKEY_STATUS_HOLD; 
             break;
         }
         default:
         {
-            dmCmd = DM_LED_CTL_OFF;
-            color = DM_LED_COLOR_GREEN;
-            vSotDebug(imLedDsskeyLogName, "status=[%d] not process\n", status);
+            eventStatus = IM_DSSKEY_STATUS_DEFAULT;
+            vSotDebug(imLedDsskeyLogName, "status=[%d] not process\n", eventStatus);
             break;
         }
     }
-
-    return imLedDsskeyCtrl(ledType, dmCmd, color);
+    
+    gLedDsskeyEventStatus[keyIndex] = eventStatus;
+    
+    return imLedDsskeyStateUpdate(ledType);
 }
 
 STATIC status_t imLedDsskeyCallStateChangedCb(int32_t keyIndex, dsskeyCallStatus_e status)
@@ -162,28 +237,87 @@ STATIC status_t imLedDsskeyCallStateChangedCb(int32_t keyIndex, dsskeyCallStatus
     return imCoreMsgSend(&msg);
 }
 
-STATIC status_t imLedLockCtrlTimeOutCb()
+STATIC status_t imLedDsskeyBlinkCtrlTimeOutCb()
 {
     imCoreMsg_t msg;
     
-    gLedLockTimerId = 0;
+    if (gLedDsskeyTimerId > 0)
+    {
+        uTimerDel(gLedDsskeyTimerId);
+        gLedDsskeyTimerId = 0;
+    }
+        
     memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMCMD_EVENT_TIMEOUT;
     msg.u.timerEvent.type = IMCORE_TIMER_LED;
     
     return imCoreMsgSend(&msg);
 }
-
-status_t imLedLockCtrlTimeOutProcess()
+    
+STATIC status_t imLedDsskeyBlinkCtrl()
 {
-    return imLedDsskeyCtrl(IM_LED_DSSKEY2, DM_LED_CTL_OFF, DM_LED_COLOR_RED);
+    int32_t index = 0;
+    bool_t blinkFlag = FALSE;
+
+    for (index=0; index<gImLedDsskeyNums; index++)
+    {            
+        if (IM_LED_CTL_BLINK_THREE_TIMES == gLedDsskeyCtrl[index].action)
+        {
+            /* 闪烁三次的处理 */
+            if (gLedDsskeyCtrl[index].changeTimes>1)
+            {
+                ledBlinkStatus[index] = (IM_LED_CTL_OFF==ledBlinkStatus[index] ? IM_LED_CTL_ON : IM_LED_CTL_OFF);
+                
+                imLedDsskeyCtrl(index+IM_LED_DSSKEY1, ledBlinkStatus[index], gLedDsskeyCtrl[index].color);
+                
+                gLedDsskeyCtrl[index].changeTimes--;
+                blinkFlag = TRUE;
+            }
+            else
+            {
+                ledBlinkStatus[index] = IM_LED_CTL_OFF;
+                memset(&gLedDsskeyCtrl[index], 0, sizeof(gLedDsskeyCtrl[index]));
+
+                gLedDsskeyEventStatus[index] = IM_DSSKEY_STATUS_DEFAULT;
+                imLedDsskeyCtrl(index+IM_LED_DSSKEY1, IM_LED_CTL_OFF, DM_LED_COLOR_GREEN);               
+            }
+        } 
+        vSotDebug(imLedDsskeyLogName, "led=[%d], action=[%d]", index, gLedDsskeyCtrl[index].action);
+    }    
+
+    if (gLedDsskeyTimerId > 0)
+    {
+        uTimerDel(gLedDsskeyTimerId);
+        gLedDsskeyTimerId = 0;
+    }
+ 
+    if (TRUE == blinkFlag)
+    {
+        gLedDsskeyTimerId = uTimerAdd(imLedDsskeyBlinkCtrlTimeOutCb, NULL, IM_LED_BLINK_CYCLE_DURATION);
+    }
+    else
+    {
+        imLedStateUpdate(IM_LED_INDEX1);
+    }
+
+    return OK;
+}
+
+status_t imLedDsskeyBlinkCtrlTimeOutProcess()
+{
+    status_t ret = ERROR;
+    
+    vSotWarn(imLedDsskeyLogName, "!\n");
+
+    imLedDsskeyBlinkCtrl();
+
+    return OK;
 }
 
 status_t imLedKeyStateChangedProcess(int32_t keyIndex, imLedDsskeyAppChangedEvent_t *appChanged)
 {
+    imLedDsskeyEventStatus_e status = IM_DSSKEY_STATUS_DEFAULT;
     imLedType_e ledType = IM_LED_NONE;
-    dmLedCtl_e dmCmd = DM_LED_CTL_OFF;
-    dmLedColor_e color = DM_LED_COLOR_INVALID;
 
     if (keyIndex<0 || keyIndex>=dsskeySoftDsskeyGetNums() || NULL==appChanged)
     {
@@ -194,53 +328,30 @@ status_t imLedKeyStateChangedProcess(int32_t keyIndex, imLedDsskeyAppChangedEven
     ledType = IM_LED_DSSKEY1 + keyIndex;
 
     vSotInfo(imLedDsskeyLogName, "type=[%d], keyIndex=[%d]\n", appChanged->type, keyIndex);
-
+    
     switch (appChanged->type)
     {
         case DSS_APP_ACTIONURL:
-        {         
-            int32_t timeout = 0;
-
-            timeout = IM_LED_BLINK_FAST_TIMES*(IM_LED_BLINK_FAST_ON_DURATION+IM_LED_BLINK_FAST_OFF_DURATION);
-
-            /* 收到action url事件，闪三次 */
-            if (gLedLockTimerId <= 0)
-            {
-                gLedLockTimerId = uTimerAdd((void*)imLedLockCtrlTimeOutCb, NULL, timeout);
-                dmCmd = DM_LED_CTL_BLINK_FAST;
-                color = DM_LED_COLOR_RED;
-            }
-            else
-            {
-                uTimerRefresh(gLedLockTimerId, timeout);
-            }
+        {       
+            status = IM_DSSKEY_STATUS_ACTIONURL;
             break;
         }
         case DSS_APP_MCASTLISTEN:
         {
-            if (DSS_KEY_MCAST_LISTEN_RTP == appChanged->mcastListenState)
-            {
-                dmCmd = DM_LED_CTL_ON;
-                color = DM_LED_COLOR_GREEN;
-            }
-            else
-            {
-                dmCmd = DM_LED_CTL_OFF;
-                color = DM_LED_COLOR_GREEN;
-            }
-            
+            status = IM_DSSKEY_STATUS_MCASTLISTENRTP;            
             break;
         }
         default:
         {
-            dmCmd = DM_LED_CTL_OFF;
-            color = DM_LED_COLOR_GREEN;
+            status = IM_DSSKEY_STATUS_DEFAULT;
             vSotDebug(imLedDsskeyLogName, "type=[%d] not process\n", appChanged->type);
             break;
         }
     }
 
-    return imLedDsskeyCtrl(ledType, dmCmd, color);
+    gLedDsskeyEventStatus[keyIndex] = status;
+        
+    return imLedDsskeyStateUpdate(ledType);
 }
 
 STATIC status_t imLedDsskeyStateChangedCb(int32_t keyIndex, dssAppChangedEvent_t *appChanged)
@@ -266,6 +377,171 @@ STATIC status_t imLedDsskeyStateChangedCb(int32_t keyIndex, dssAppChangedEvent_t
     
     return imCoreMsgSend(&msg);
 
+}
+
+/**
+ * @brief imLedDsskey的初始化API
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imLedDsskeyInit()
+{    
+    int32_t nums = 0;
+    
+    nums = dsskeySoftDsskeyGetNums();
+
+    if (0 >= nums)
+    {
+        vSotInfo(imLedDsskeyLogName, "dsskey led number=[%d] get error!\n", nums);
+        return OK;
+    }
+    else if (IM_LED_MAX < nums)
+    {
+        vSotInfo(imLedDsskeyLogName, "dsskey led number too much!\n");
+        nums = IM_LED_MAX;
+    }
+    else
+    {
+        /* do nothing */
+    }
+    
+    gImLedDsskeyNums = nums;
+    
+    imLedDsskeyStateInit();
+    imLedDsskeyStateUpdate(0);
+    imLedDsskeyUiCallBackRegister();
+
+    return OK;
+}
+
+/**
+ * @brief imLedDsskey的取消初始化函数
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imLedDsskeyUnInit()
+{
+    if (gLedDsskeyTimerId > 0)
+    {
+        uTimerDel(gLedDsskeyTimerId);
+        gLedDsskeyTimerId = 0;
+    }
+
+    return OK;
+}
+
+STATIC status_t imLedDsskeyGetActionByState(int32_t index, imLedDsskeyCtrl_t *ledDsskeyCtrl)
+{
+    imLedDsskeyEventStatus_e status = IM_DSSKEY_STATUS_DEFAULT;
+        
+    if (index<0 || index>=gImLedDsskeyNums || NULL==ledDsskeyCtrl)
+    {
+        vSotWarn(imLedDsskeyLogName, "params invalid\n");
+        return ERROR;    
+    }
+
+    memset(ledDsskeyCtrl, 0, sizeof(imLedDsskeyCtrl_t));
+    status = gLedDsskeyEventStatus[index];
+    /* 通话状态改变 */
+    switch (status)
+    {
+        case IM_DSSKEY_STATUS_INUSING:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_ON;
+            ledDsskeyCtrl->color = DM_LED_COLOR_GREEN;
+            break;
+        }
+        case IM_DSSKEY_STATUS_ONGOING:
+        case IM_DSSKEY_STATUS_RINGING:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_BLINK_FAST;
+            ledDsskeyCtrl->color = DM_LED_COLOR_GREEN;
+            break;
+        }
+        case IM_DSSKEY_STATUS_HOLD:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_BLINK_SLOW;
+            ledDsskeyCtrl->color = DM_LED_COLOR_GREEN;
+            break;
+        }
+        case IM_DSSKEY_STATUS_ACTIONURL:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_BLINK_THREE_TIMES;
+            ledDsskeyCtrl->color = DM_LED_COLOR_RED;
+            ledDsskeyCtrl->changeTimes = 2*IM_LED_BLINK_TIMES;
+            break;
+        }
+        case IM_DSSKEY_STATUS_MCASTLISTENRTP:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_ON;
+            ledDsskeyCtrl->color = DM_LED_COLOR_GREEN;
+            break;
+        }
+        default:
+        {
+            ledDsskeyCtrl->action = IM_LED_CTL_OFF;
+            ledDsskeyCtrl->color = DM_LED_COLOR_GREEN;
+            break;
+        }
+        
+    }
+    
+    vSotDebug(imLedDsskeyLogName, "action=[%d], color=[%d]\n", ledDsskeyCtrl->action, ledDsskeyCtrl->color);
+
+    return OK;
+}
+
+/**
+ * @brief 更新dsskey灯的状态
+ * @param void
+ * @retrun OK/ERROR
+ */
+status_t imLedDsskeyStateUpdate(imLedType_e type)
+{
+    int32_t index = 0;
+    bool_t blinkFlag = FALSE;
+    
+    if (type>=IM_LED_DSSKEY1 && type<(IM_LED_DSSKEY1+gImLedDsskeyNums))
+    {      
+        index = type-IM_LED_DSSKEY1;
+        memset(&gLedDsskeyCtrl[index], 0, sizeof(gLedDsskeyCtrl[index]));
+        imLedDsskeyGetActionByState(index, &gLedDsskeyCtrl[index]);
+
+        if (IM_LED_CTL_BLINK_THREE_TIMES == gLedDsskeyCtrl[index].action)
+        {
+            imLedDsskeyBlinkCtrl();
+        }
+        else
+        {
+            imLedDsskeyCtrl(type, gLedDsskeyCtrl[index].action, gLedDsskeyCtrl[index].color);
+        }        
+    }
+    else
+    {
+        for (index=0; index<gImLedDsskeyNums; index++)
+        {
+            memset(&gLedDsskeyCtrl[index], 0, sizeof(gLedDsskeyCtrl[index]));
+            imLedDsskeyGetActionByState(index, &gLedDsskeyCtrl[index]);
+        }
+        
+        /* 更新所有dsskey灯的状态 */
+        for (index=0; index<gImLedDsskeyNums; index++)
+        {            
+            if (IM_LED_CTL_BLINK_THREE_TIMES != gLedDsskeyCtrl[index].action)
+            {
+                imLedDsskeyCtrl(index+IM_LED_DSSKEY1, gLedDsskeyCtrl[index].action, gLedDsskeyCtrl[index].color);
+            }   
+            else
+            {
+                /* do nothing */
+            }
+            vSotDebug(imLedDsskeyLogName, "led=[%d], action=[%d]", index, gLedDsskeyCtrl[index].action);
+        }    
+
+        imLedDsskeyBlinkCtrl();
+    }
+    
+    return OK;
 }
 
 status_t imLedDsskeyUiCallBackRegister()
