@@ -408,7 +408,7 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         gSecutityContext.dtmfClearTimerId = 0;
     }
 
-    if ('#' == dtmf)
+    if (0)
     {
         /*收到#立即匹配，并清空dtmfBuf*/
         imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
