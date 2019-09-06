@@ -162,7 +162,96 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
 
 STATIC soap_status onvifServerSetSystemDateAndTimeProcess(struct soap *soap, struct _tds__SetSystemDateAndTime *request, struct _tds__SetSystemDateAndTimeResponse *response)
 {
+    int32_t value = 0;
+    int32_t timeZoneMun =0;
+    int tzValue;
+    char tzStr[40];
+    
+    memset(tzStr, 0, sizeof(tzStr));
+    
+    if (NULL == request || NULL == soap)
+    {
+        return SOAP_OK;
+    }
+    onvifLog("onvifSetSystemDateAndTime.\n");
+    
+    if (tt__SetDateTimeType__NTP == request->DateTimeType)
+    {
+        onvifLog("ntp.\n");
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "1");
+    }
+    else
+    {
+        onvifLog("manual.\n");
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
+        if (NULL == request->UTCDateTime)
+        {
+            onvifLog("param error!\n");
+            return SOAP_ERR;
+        }
+        else
+        {
+            tmSettingTimeManual(request->UTCDateTime->Date->Year, (request->UTCDateTime->Date->Month)-1, request->UTCDateTime->Date->Day, request->UTCDateTime->Time->Hour, request->UTCDateTime->Time->Minute, 0, 0);
+        }
+    }
+    
+    if (xsd__boolean__true_ == request->DaylightSavings)
+    {
+        onvifLog("enable dls.\n");
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_TYPE, "1");
+    }
+    else
+    {
+        onvifLog("disabled dls.\n");
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_TYPE, "0");
+    }
+    
+    if (NULL == request->TimeZone)
+    {
+        onvifLog("param error!\n");
+        return SOAP_ERR;
+    }
+    else
+    {
+        for(timeZoneMun = 0 ; timeZoneMun<41; timeZoneMun++)
+        {
+            tzValue = tmTzValueGetTzIndex(timeZoneMun);
+            tmTzDescGet(tzValue, tzStr, sizeof(tzStr));
+            if (0 == STRCMP(tzStr, request->TimeZone->TZ))
+            {
+                onvifLog("tzStr is %s.\n", tzStr);
+                configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_TIME_ZONE_NAME, request->TimeZone->TZ);
+            }
+            else
+            {
+                onvifLog("Parameters not supported.\n");
+            }
+        }
+    }
+    
+#if 0
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_SERVER, request->);
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SECOND_SNTP_SERVER, request->);
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_TIMEOUT, request->);
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_MIN_OFFSET, request->);
+    
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_LOCATION, request->); 0 1 2 3 4
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_RULE_MODE, request->); 1 2  0是置灰的
+    
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_START_MON, request->);0-11
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_START_WEEK, request->);0-6
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_START_WDAY, request->);0-6
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_START_HOUR, request->);0-23
+    
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_END_MON, request->);0-11
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_END_WEEK, request->);0-6
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_END_WDAY, request->);0-6
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_END_HOUR, request->);0-23
+        
+#endif
+    configApplySave();
     return SOAP_OK;
+
 }
 
 STATIC void getDateTime(struct tm *tmVal, struct tt__Date *date, struct tt__Time *time)
@@ -565,7 +654,99 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
 
 STATIC soap_status onvifServerSetNetworkInterfacesProcess(struct soap *soap, struct _tds__SetNetworkInterfaces *request, struct _tds__SetNetworkInterfacesResponse *response)
 {
+    char value[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(value, 0, sizeof(value));
+
+    if (NULL==request || NULL==soap)
+    {
+        return SOAP_OK;
+    }
+
+    onvifLog("onvifSetNetworkInterfaces.\n");
+
+    if (xsd__boolean__true_ == *(request->NetworkInterface->IPv4->Enabled))
+    {
+        onvifLog("IPV4Enabled.\n");
+        configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "0");
+        if (xsd__boolean__true_ == *(request->NetworkInterface->IPv4->DHCP))
+        {
+            onvifLog("DHCPEnabled.\n");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
+        #if 0
+            configItemValueSet(NET_MODULE_HEAD, "", NET_USE_VENDOR_CLID, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_AUTO_DNS, request->);
+            
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
+        #endif
+        }
+        else
+        {
+            onvifLog("Static IPv4 Set.\n");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE, "0");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_IP, request->NetworkInterface->IPv4->Manual->Address);
+        #if 0
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
+        #endif
+        }
+    }
+    else if (xsd__boolean__true_ == *(request->NetworkInterface->IPv6->Enabled))
+    {
+        configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "1");
+        if (xsd__boolean__true_ == *(request->NetworkInterface->IPv6->DHCP))
+        {
+            onvifLog("DHCP6Enabled.\n");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED, "1");
+        #if 0
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_AUTO_DNS, request->);
+            
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
+        #endif
+        }
+        else
+        {
+            onvifLog("Static IPV6 Set.\n");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_WAN_IP, (char *)request->NetworkInterface->IPv6->Manual->Address);
+            snprintf(value, sizeof(value), "%d", request->NetworkInterface->IPv6->Manual->PrefixLength);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_PREFIX, value);
+        #if 0
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_WAN_GATEWAY, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DHCP_AUTO_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_SECONDARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DOMAIN_NAME, request->);
+        #endif
+        }
+    }
+    else 
+    {
+    #if 0
+        if (xsd__boolean__true_ == *(request->pppoe))
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_USER, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_PASSWORD, request->);
+            
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
+        }
+        else
+        {
+
+        }
+    #endif
+    }
+    configApplySave();
     return SOAP_OK;
+
 }
 
 STATIC soap_status onvifServerCreateProfileProcess(struct soap *soap, struct _trt__CreateProfile *request, struct _trt__CreateProfileResponse *response)
