@@ -102,9 +102,9 @@
                   <!$%ActionPlan_NumTabInit#$> 
                   <!$%ActionPlan_NumTabLen_R#$>
                   <input name="ActionPlan_NumTabLen_R" value="$%ActionPlan_NumTabLen_R#$" type="hidden">
-                  <select name="ActionPlan_NumberEntry">
+                  <select name="ActionPlan_IndexEntry">
                     <!$%REPEAT(BEGIN,1,ActionPlan_NumTabLen_R)#$ >
-                    <option value="$%ActionPlan_Number_R#$" >$%ActionPlan_Number_R#$ &nbsp;</option>
+                    <option value="$%ActionPlan_NumTabIndex_R#$" >$%ActionPlan_Number_R#$ &nbsp;</option>
                     <!$%ActionPlan_NumTabIndexPlusPlus#$> 
                     <!$%REPEAT(END)#$>
                   </select></td>

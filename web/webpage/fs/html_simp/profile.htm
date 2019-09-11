@@ -114,7 +114,7 @@
               <select name="ACN_UserTabEntry">
                 <!$%ACN_UserTabInit#$> 
                 <!$%REPEAT(BEGIN,1,ACN_UserTabLen_R)#$ >
-                <option value="$%ACN_UserName_RW#$" >$%ACN_UserName_RW#$</option>
+                <option value="$%ACN_UserTabIndex_R#$" >$%ACN_UserName_RW#$</option>
                 <!$%ACN_UserTabIndexPlusPlus#$> 
                 <!$%REPEAT(END)#$>
               </select></td>
