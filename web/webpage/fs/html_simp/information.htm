@@ -275,7 +275,7 @@
 					else if (RegStatus >1 && RegStatus < 99 ) 	  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_STARTING", "Starting");
 					else if (RegStatus >= 100 && RegStatus < 200) tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_TRYING", "Trying");
 					else if (RegStatus == 200) 					  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_REGED", "Registered");
-					else if (RegStatus >= 400) 					  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_FAILED_BY", "Failed With") + RegStatus;
+					else if (RegStatus >= 400) 					  tbl_td.innerHTML = getTranslateContent("XSTR_LBL_GEN_FAILED_BY", "Failed With") + " " + RegStatus;
 				}
 				</script>
 				<!$%SIP_PhoneLineIndexPlusPlus#$> 
