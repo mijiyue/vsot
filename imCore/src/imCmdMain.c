@@ -347,7 +347,7 @@ STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
         configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
         configApplySave();
     }
-    else
+    //else
     {
         struct in_addr addr;
         
