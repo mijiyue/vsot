@@ -70,7 +70,7 @@ var config = {
     "ProgrammableBody":"",
     "dspEhsType":"none",
     "IlbcPayloadType":"",
-    "G_723_1_BitRate":"",
+    "G_723_1_BitRate":"none",
     "disableMuteforRing": "",
     "HciCapture":"none",
     "isShowDtmfCode":"none",
