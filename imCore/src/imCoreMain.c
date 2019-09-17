@@ -466,7 +466,7 @@ STATIC void imCoreTaskCenter()
             }
             else if (IMCORE_TIMER_LED == msg.u.timerEvent.type)
             {
-                imLedLockCtrlTimeOutProcess();
+                imLedDsskeyBlinkCtrlTimeOutProcess();
             }
             else
             {
