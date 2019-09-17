@@ -147,14 +147,20 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     triggerState = abs(triggerState-1);
     if (triggerState == gOutputInfo.outputStatus[index])
     {
-        /*do nothing*/
         vSotInfo(imOutputLogName, "state=[%d] already triggered!\n", triggerState);
-        return OK;
+
+        if (mode == gOutputInfo.triggerBy[index])
+        {
+            return OK;
+        }
+    }
+    else
+    {
+        /*设置输出口的状态*/
+        imDeviceOutputStatusSet(index+1, triggerState);
+        gOutputInfo.outputStatus[index] = triggerState;
     }
 
-    /*设置输出口的状态*/
-    imDeviceOutputStatusSet(index+1, triggerState);
-    gOutputInfo.outputStatus[index] = triggerState;
     gOutputInfo.triggerBy[index] = mode;
 
     vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
@@ -198,7 +204,13 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
             uTimerRefreshSec(gOutputInfo.ringTimerId, ringDuration);
         }
     }
-    
+
+    if (gOutputInfo.outputTimerId[index] > 0)
+    {
+        uTimerDel(gOutputInfo.outputTimerId[index]);
+        gOutputInfo.outputTimerId[index] = 0;
+    }
+
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
             || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index))))
     {
@@ -227,7 +239,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
             }
         }
     }
-
+    
     /*上报通知action url*/
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 1;
