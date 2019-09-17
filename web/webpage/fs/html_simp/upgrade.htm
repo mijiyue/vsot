@@ -510,13 +510,19 @@ function showUpgradeBtn() {
     }
     
 }
-showUpgradeBtn();
+firmwareCheckRequestSend();
 setInterval(showUpgradeBtn, 2000);
 
 function checkVersionInfo() {
 	var versionInfoAJax = new xAjax("GET", "versionInfo.xml?now=" + new Date().getTime(), true, getVersionInfoXML);
     versionInfoAJax.send(null);
     versionInfoXMLHttp = versionInfoAJax.xmlHttp;
+}
+
+function firmwareCheckRequestSend()
+{
+    var fwCheckAJax = new xAjax("GET", "SoftwareCheckRequest_R.magicMark?now=" + new Date().getTime(), true);
+    fwCheckAJax.send(null);
 }
 
 function getVersionInfoXML() {
