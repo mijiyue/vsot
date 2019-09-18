@@ -215,7 +215,7 @@ function tblDisplay(param, flag) {
         setSelector(PttCodeSelector,PttCodeValue);
     }
     
-    if(isVideo==1){
+    if(isVideo==1 || isVideo==2){
         mediaTd.style.display="";
     }
 }
@@ -305,7 +305,6 @@ function init_value_pro_key() {
     }
 }
 
-var isSupportLcd = config["isSupportLcd"];
 function init_pro_key() {
     var dtpArray = [
         ["none",    getTranslateContent("XSTR_LBL_GEN_NONE", "None")],
@@ -343,7 +342,7 @@ function init_pro_key() {
     for (var i=0; i<callLen; i++)   callStr  += "<option value='" + callArray[i][0] + "'>" + callArray[i][1] + "</option>";
     for (var i=0; i<lpLen; i++)     lpStr    += "<option value='" + lpArray[i][0]   + "'>" + lpArray[i][1]     + "</option>";
 
-    if (isVideo==1 && isSupportLcd=="")
+    if (isVideo==1 || isVideo==2)
     {
         dtpStr     += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
         callStr += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
@@ -676,7 +675,7 @@ function change_pro_key(obj, idx) {
 <script language="JavaScript" type="text/javascript">
 var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
 function setDisplay() {
-    if(isVideo==1){
+    if(isVideo==1 || isVideo==2){
             $("mediaLabel").style.display="";
         }
 }

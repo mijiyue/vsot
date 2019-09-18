@@ -90,6 +90,7 @@ var config = {
     "isShowFdmsInfo":1,
     "isUpgradeByBase":1,
     "displayMosaicFrames":"none",
+    "whiteListShow":"none",
     "recordToneSetting":"none"
 };
 

@@ -10,6 +10,7 @@
 <script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
 <script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <script type="text/javascript">
 $(function()
 {
@@ -116,8 +117,8 @@ $(function()
 		</div>
 	
     
-		<div class="label" id="dndSettings" style="display:none;" displaytoken="product"><span id="XSTR_FIRE_WALL_TYPE_V2">Allowed Incoming Calls</span></div>
-		<div class="OptDiv" align="center" id="dndSettings" style="display:none;" displaytoken="product">
+		<div class="label" id="whiteListShow" style="display:none;" displaytoken="product"><span id="XSTR_FIRE_WALL_TYPE_V2">Allowed Incoming Calls</span></div>
+		<div class="OptDiv" align="center" id="whiteListShow" style="display:none;" displaytoken="product">
 			<div style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
 				<form method="post">
 				<input type="hidden" name="ReturnPage" value="/blacklist.htm">
@@ -474,5 +475,6 @@ function addOutgoingCallRestricted(flag) {
 	createDialog(title, flag, null, 280, 310, null, contentTxt);
 }
 getHelpTxt();
+getConfig();
 </script>
 </html>

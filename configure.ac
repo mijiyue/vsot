@@ -19,6 +19,15 @@ AC_ARG_ENABLE([embed],
 esac],[embed=false])
 AM_CONDITIONAL([EMBED], [test x$embed = xtrue])
 
+AC_ARG_ENABLE([armv2],
+[  --enable-armv2    Turn on debugging],
+[case "${enableval}" in
+  yes) armv2=true ;;
+  no)  armv2=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-armv2]) ;;
+esac],[armv2=false])
+AM_CONDITIONAL([ARMV2], [test x$armv2 = xtrue])
+
 # Checks for programs.
 AC_PROG_AWK
 AC_PROG_CC

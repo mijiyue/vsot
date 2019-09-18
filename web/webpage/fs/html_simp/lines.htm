@@ -566,26 +566,6 @@ textarea{
               <td colspan="4"></td>
             </tr>
             <tr>
-              <td><span id="XSTR_LBL_SIP_ECRPT">SIP Encryption</span>:</td>
-              <td>
-                <input type="checkbox" name="SIP_EnableSignalEnc_RW" value="ON" $%SIP_EnableSignalEnc_RW#$ />
-                <img src="help.png" id="fv.sysConf.sip.line.n.Encryption" class="help-img" alt="help" />
-              </td>
-              <td><span id="XSTR_LBL_RTP_ENCRYPTION">RTP Encryption(SRTP)</span>:</td>
-              <td><select name="SIP_RTP_Encryption_RW" class="shortinput">
-                <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SIP_RTP_Encryption_RW(0)#$>Disabled</option>
-                <option id="XSTR_LBL_GEN_OPTIONAL" value="1" $%SIP_RTP_Encryption_RW(1)#$>Optional</option>
-                <option value="2" $%SIP_RTP_Encryption_RW(2)#$>Compulsory</option>
-                </select>
-                <img src="help.png" id="fv.sysConf.sip.line.n.RTPEncryption" class="help-img" alt="help" />
-              </td>
-              <!--<td><span id="XSTR_LBL_RTP_ECRPT">RTP Encryption</span>:</td>
-              <td>
-                <input type="checkbox" name="SIP_EnableRtpEnc_RW" value="ON" $%SIP_EnableRtpEnc_RW#$ />
-                <img src="help.png" id="fv.sysConf.sip.line.n.RTPEncryption" class="help-img" alt="help" />
-              </td>-->
-            </tr>
-            <tr>
               <td><span id="XSTR_LBL_STIMER_ON">Enable Session Timer</span>:</td>
               <td>
                 <input type="checkbox" name="SIP_EnableSessionTime_RW" value="ON" $%SIP_EnableSessionTime_RW#$ />
@@ -650,6 +630,26 @@ textarea{
                 <input type="checkbox" name="SIP_EnableBanAnonymousCall_RW" value="ON"$%SIP_EnableBanAnonymousCall_RW#$ />
                 <img src="help.png" id="fv.sysConf.sip.line.n.BanAnonymous" class="help-img" alt="help" />
               </td>
+            </tr>
+            <tr>
+              <!--td><span id="XSTR_LBL_SIP_ECRPT">SIP Encryption</span>:</td>   T20780
+              <td>
+                <input type="checkbox" name="SIP_EnableSignalEnc_RW" value="ON" $%SIP_EnableSignalEnc_RW#$ />
+                <img src="help.png" id="fv.sysConf.sip.line.n.Encryption" class="help-img" alt="help" />
+              </td-->
+              <td><span id="XSTR_LBL_RTP_ENCRYPTION">RTP Encryption(SRTP)</span>:</td>
+              <td><select name="SIP_RTP_Encryption_RW" class="shortinput">
+                <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SIP_RTP_Encryption_RW(0)#$>Disabled</option>
+                <option id="XSTR_LBL_GEN_OPTIONAL" value="1" $%SIP_RTP_Encryption_RW(1)#$>Optional</option>
+                <option value="2" $%SIP_RTP_Encryption_RW(2)#$>Compulsory</option>
+                </select>
+                <img src="help.png" id="fv.sysConf.sip.line.n.RTPEncryption" class="help-img" alt="help" />
+              </td>
+              <!--<td><span id="XSTR_LBL_RTP_ECRPT">RTP Encryption</span>:</td>
+              <td>
+                <input type="checkbox" name="SIP_EnableRtpEnc_RW" value="ON" $%SIP_EnableRtpEnc_RW#$ />
+                <img src="help.png" id="fv.sysConf.sip.line.n.RTPEncryption" class="help-img" alt="help" />
+              </td>-->
             </tr>
             <tr>
               <td colspan="4"></td>
@@ -1205,7 +1205,7 @@ function setDefaultFocus() {
 
 function setDisplay() {
 	//isVideo values is 1 or 0
-	if(isVideo==1){
+	if(isVideo==1 || isVideo==2){
 		document.getElementById("videoLabel").style.display="";
 	} else {
 		document.getElementById("videoLabel").style.display="none";

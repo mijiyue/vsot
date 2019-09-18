@@ -10,10 +10,10 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
                            led/ledConfig.c \
                            tone/toneMain.c
 
-AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/fh8632/include \
-              -I$(top_srcdir)/base/include \
+AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include/config \
-              -I$(top_srcdir)/imCore/include 
+              -I$(top_srcdir)/imCore/include \
+              -I$(top_srcdir)/platform/linux/fh8632/include
 
 
 SUBDIRS=include

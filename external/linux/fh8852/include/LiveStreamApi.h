@@ -1,0 +1,44 @@
+#ifndef _LIVE_STREAM_H264_API_H
+#define _LIVE_STREAM_H264_API_H
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+/**
+ * @brief 开始捕获
+ */
+typedef int32_t (*liveStreamCaptureStartCb)();
+
+/**
+ * @brief 停止捕获
+ */
+typedef int32_t (*liveStreamCaptureStopCb)();
+
+/**
+ * @brief 获取一帧数据
+ */
+typedef int32_t (*liveStreamGetNextFrameCb)(unsigned char *addr, int max, int fNeedIFrame, unsigned int *len);
+
+/**
+ * @brief 获取偏移量
+ */
+typedef int32_t (*liveStreamGetOffsetCb)();
+
+typedef struct
+{
+    liveStreamCaptureStartCb startStream;
+    liveStreamCaptureStopCb stopStream;
+    liveStreamGetNextFrameCb getNextFrame;
+    liveStreamGetOffsetCb getOffset;
+}liveStreamParam_t;
+
+void liveStreamCallBackRegister(liveStreamParam_t *param);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+
+

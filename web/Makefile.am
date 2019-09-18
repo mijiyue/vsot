@@ -20,10 +20,10 @@ DEFS+=-DWEBSOCKET_SUPPORT
 DEFS+=-DWEBSOCKET_TEST
 DEFS+=-D__POSIX_OS__
 
-AM_CPPFLAGS = -I$(top_srcdir)/platform/linux/fh8632/include \
-              -I$(top_srcdir)/base/include \
+AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCti/include \
-              -I$(top_srcdir)/web/include
+              -I$(top_srcdir)/web/include \
+              -I$(top_srcdir)/platform/linux/fh8632/include
 SUBDIRS=include
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
                          webpage/tools/timeZone_list.xls \

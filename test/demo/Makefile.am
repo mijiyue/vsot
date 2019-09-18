@@ -1,8 +1,13 @@
 bin_PROGRAMS = VSOT
 VSOT_SOURCES = main.c
 if EMBED
+if ARMV2
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8852
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8852
+else
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
+endif
 else
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/x86
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/x86
