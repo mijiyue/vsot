@@ -1,0 +1,4 @@
+<<VOIP CONFIG FILE>>Version:2.0000000000
+
+
+<<END OF FILE>>
