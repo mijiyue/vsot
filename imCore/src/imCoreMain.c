@@ -380,6 +380,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "led dsskey";
         }
+        case IMLED_EVENT_STATE_UPDATE:
+        {
+            return "led update";
+        }
         default:
         {
             return "Invalid event ";
@@ -485,6 +489,10 @@ STATIC void imCoreTaskCenter()
             else
             {
             }
+        }
+        else if (IMLED_EVENT_STATE_UPDATE == msg.event)
+        {
+            imLedStateUpdateProcess(msg.u.ledUpdateEvent.index, msg.u.ledUpdateEvent.action, msg.u.ledUpdateEvent.color);
         }
         else
         {

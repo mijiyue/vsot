@@ -76,7 +76,7 @@ STATIC uMapValue_t imLedMapHardLed[] =
 STATIC void imLedSysStartupCompleted()
 {
     gImLedInfo.bootPrompt = FALSE;
-    imLedStateUpdate(1);
+    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
 }
 
 
@@ -351,12 +351,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     
 }
 
-/**
- * @brief 更新灯的状态
- * @param index 灯的编号，从1开始
- * @retrun OK/ERROR
- */
-status_t imLedStateUpdate(imLedType_e index)
+status_t imLedStateUpdateByState(imLedType_e index)
 {
     int32_t action = 0;
     int32_t color = 0;
@@ -379,6 +374,24 @@ status_t imLedStateUpdate(imLedType_e index)
             imLedCtrl(i, action, color);
             vSotDebug(imLedLogName, "led=[%d], action=[%s]", i, imLedActionToString(action));
         }
+    }
+
+    return OK;
+}
+/**
+ * @brief 更新灯的状态
+ * @param index 灯的编号，从1开始
+ * @retrun OK/ERROR
+ */
+status_t imLedStateUpdateProcess(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
+{
+    if (action>=0 && color>=0)
+    {
+        imLedStateSet(index, action, color);
+    }
+    else
+    {
+        imLedStateUpdateByState(index);
     }
 
     return OK;
@@ -598,11 +611,28 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
     }
 
-    imLedStateUpdate(1);
+    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
     
     return 0;
 }
 
+status_t imLedStateUpdateNotify(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
+{
+    imCoreMsg_t msg;
+
+    if (index < IM_LED_NONE)
+    {
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMLED_EVENT_STATE_UPDATE;
+    msg.u.ledUpdateEvent.index = index;
+    msg.u.ledUpdateEvent.action = action;
+    msg.u.ledUpdateEvent.color = color;
+    
+    return imCoreMsgSend(&msg);
+}
 /**
  * @brief 根据通话状态设置灯的状态
  * @param chan 
@@ -723,7 +753,7 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     
     imLedWithCallStateUpdate();
     
-    imLedStateUpdate(1);
+    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
 
     return 0;
 }

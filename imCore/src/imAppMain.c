@@ -476,7 +476,7 @@ status_t imAppAteExitProcess()
     gAppEventInfo.ateState = FALSE;
 
     imLedDsskeyStateUpdate(0);
-    imLedStateUpdate(1);
+    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
     
     return OK;
 }

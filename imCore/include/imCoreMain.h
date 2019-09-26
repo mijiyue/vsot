@@ -12,6 +12,8 @@
 #include "cfmApi.h"
 #include "ufsm.h"
 #include "dsskeyApi.h"
+#include "imAppApi.h"
+#include "dmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -92,6 +94,7 @@ typedef enum
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
     IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
+    IMLED_EVENT_STATE_UPDATE,     /*LED更新事件*/
     
 }imCoreEventType_e;
 
@@ -149,6 +152,13 @@ typedef struct
     
 }imLedDsskeyEvent_t;
 
+typedef struct
+{
+    imLedType_e index;
+    dmLedCtl_e action;
+    dmLedColor_e color;
+    
+}imLedUpdateEvent_t;
 /**
  * @brief imCore接收事件的参数定义 
  */
@@ -166,6 +176,8 @@ typedef struct
         imCallDtmfRecv_t dtmfRecv;              /*收到DTMF事件*/
         imCoreTimerEvent_t timerEvent;          /*定时器超时*/
         imLedDsskeyEvent_t ledKeyEvent;         /*dsskey点灯事件*/
+        imLedUpdateEvent_t ledUpdateEvent;      /*更新灯状态的事件*/
+
     }u;
     
 }imCoreMsg_t;

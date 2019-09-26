@@ -21,6 +21,7 @@
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "dsskeyCommon.h"
+#include "uEvent.h"
 
 #include <stdio.h>
 #include <stdlib.h>

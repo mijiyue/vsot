@@ -155,7 +155,7 @@ STATIC status_t imLedDsskeyCtrl(imLedType_e index, imLedDsskeyCtl_e action, dmLe
 
     if (ERROR==ret && IM_LED_DSSKEY1==index)
     {
-        ret = imLedStateSet(IM_LED_INDEX1, dmCmd, color);
+        ret = imLedStateUpdateNotify(IM_LED_INDEX1, dmCmd, color);
     }
 
     return ret;
@@ -297,7 +297,7 @@ STATIC status_t imLedDsskeyBlinkCtrl()
     }
     else
     {
-        imLedStateUpdate(IM_LED_INDEX1);
+        imLedStateUpdateNotify(IM_LED_INDEX1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
     }
 
     return OK;
@@ -514,19 +514,21 @@ status_t imLedDsskeyStateUpdate(imLedType_e type)
         else
         {
             imLedDsskeyCtrl(type, gLedDsskeyCtrl[index].action, gLedDsskeyCtrl[index].color);
+
+            if (IM_LED_DSSKEY1 == type)
+            {
+                imLedStateUpdateNotify(IM_LED_INDEX1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);/* T23491 本机或对端挂断后灯灭，根据系统状态更新一下系统灯 */
+            }
         }        
     }
     else
-    {
-        for (index=0; index<gImLedDsskeyNums; index++)
-        {
-            memset(&gLedDsskeyCtrl[index], 0, sizeof(gLedDsskeyCtrl[index]));
-            imLedDsskeyGetActionByState(index, &gLedDsskeyCtrl[index]);
-        }
-        
+    {        
         /* 更新所有dsskey灯的状态 */
         for (index=0; index<gImLedDsskeyNums; index++)
-        {            
+        {        
+            memset(&gLedDsskeyCtrl[index], 0, sizeof(gLedDsskeyCtrl[index]));
+            imLedDsskeyGetActionByState(index, &gLedDsskeyCtrl[index]);
+
             if (IM_LED_CTL_BLINK_THREE_TIMES != gLedDsskeyCtrl[index].action)
             {
                 imLedDsskeyCtrl(index+IM_LED_DSSKEY1, gLedDsskeyCtrl[index].action, gLedDsskeyCtrl[index].color);
