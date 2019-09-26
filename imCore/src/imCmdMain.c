@@ -27,7 +27,7 @@
 
 #define IM_CMD_EXIT_TIMEOUT   5     /*单位秒，进入命令行模式超时没有动作就退出命令行模式*/
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
-#define IM_CMD_DEFAULT_IP     "192.168.1.179"
+#define IM_CMD_DEFAULT_IP     "192.168.1.128"
 #define IM_CMD_IP_LEN_MAX     64
 /**
  * @brief 命令行模式下可以处理的命令类型
