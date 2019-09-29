@@ -300,6 +300,7 @@ getHelpTxt();
 
 var isUpgradeByBase = config["isUpgradeByBase"];
 var autoUpgradeCheck = 1;
+var xmlHttp;
 
 function upgrade() {
 	var ajax = new xAjax("GET", "key==badImgCorrupt?now=" + new Date().getTime(), true, getImgBadFlag);
@@ -469,6 +470,12 @@ function showUpgradeBtn() {
 			
             var table = document.getElementById("table");
             var infos = document.getElementById("tbody");
+            
+            if (null==table || null==infos)
+            {
+                return;
+            }
+            
             table.removeChild(infos);
             //此处必须创建tbody，否则无法加入到table中
             infos = document.createElement("tbody");
@@ -511,6 +518,7 @@ function showUpgradeBtn() {
     
 }
 firmwareCheckRequestSend();
+showUpgradeBtn();
 setInterval(showUpgradeBtn, 2000);
 
 function checkVersionInfo() {

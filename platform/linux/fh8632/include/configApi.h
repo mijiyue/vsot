@@ -183,6 +183,9 @@ typedef enum
 /* mmi errNo definition*/
     CONF_MMI_ADMIN_ACCOUNT_MAX,
     CONF_NOT_APPLY_DURING_CALL,
+
+    /* volume errNo definition */
+    CONF_EVOLUME_SET_CONFLICT,
 }configErrNo_e;
 
 typedef struct
