@@ -528,6 +528,7 @@ typedef enum
     END_REASON_ANSWERED_BY_OTHER,   /* 同振时别人接听了来电，我们不记录未接 */
     END_REASON_NET_UNAVAILABLE,  /*网线没插入导致通话结束*/
     END_REASON_MAC_INVALID,  /*MAC地址非法*/
+    END_REASON_CALL_TIMEOUT,     /* 呼叫number1超时挂断 */
 
     REMOTE_END_404 = 404,    /*远端回404*/
     REMOTE_END_480 = 480,    /*远端回480*/
