@@ -607,7 +607,7 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         default:
         {
             vSotDebug(imLedLogName, "type=[%d] not process\n", pfmEvent->type);
-            return;
+            return 0;
         }
     }
 

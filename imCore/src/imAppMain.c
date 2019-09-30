@@ -287,6 +287,20 @@ status_t imAppSystemStartedProcess()
 }
 
 /*
+ * @brief 监听cfm上报的成功获取IP事件
+ * @return OK/ERROR
+ */
+STATIC status_t imAppIpObtainSuccessCb()
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMAPP_EVENT_IP_OBTAIN_SUCCESS;
+
+    return imCoreMsgSend(&msg);
+}
+
+/*
  * @brief 监听cfm上报的DTMF事件
  * @param chan 通话的chan
  * @param 收到的DTMF key
@@ -358,10 +372,14 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         {
             break;
         }
+        case PFM_IP_OBTAIN_SUCCESS:
+        {
+            imAppIpObtainSuccessCb();
+            break;
+        }
         case PFM_NET_CONNECTED:
         case PFM_NET_DISCONNECTED:
         case PFM_NET_IP_CHANGED:
-        case PFM_IP_OBTAIN_SUCCESS:
         case PFM_IP_OBTAIN_FAILED:
         {
             break;
@@ -444,6 +462,8 @@ STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *e
             break;
         }
     }
+
+    return 0;
 }
 /**
  * @brief ate start process
@@ -466,6 +486,11 @@ STATIC int32_t imAppAteStartEventProcess(char * eventName, void * handle, int32_
     
     logInfo(imAppLogName, "%s: ate start !\n", __FUNCTION__);
     return 0;
+}
+
+status_t imAppIpObtainSuccessProcess()
+{
+    return imCmdIpObtainSuccessProcess();
 }
 
 /**

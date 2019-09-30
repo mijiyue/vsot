@@ -80,6 +80,11 @@ status_t imLedStateSet(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
 status_t imAppSystemStartedProcess();
 
 /**
+ * @brief 系统成功获取IP后需要处理的事情
+ */
+status_t imAppIpObtainSuccessProcess();
+
+/**
  * @brief ate start process
  */
 status_t imAppAteStartedProcess();
