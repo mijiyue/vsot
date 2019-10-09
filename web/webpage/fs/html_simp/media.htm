@@ -92,10 +92,10 @@ select#disable_codec option,select#enable_codec option{
 						<img src="help.png" id="fv.sysConf.phone.volume.HandsetVol" class="help-img" alt="help" />
 					</td>
 					<td><span id="XSTR_LBL_RING_TYPE_DEF">Default Ring Type</span>:</td>
-					<td><select name="LBL_DEF_RingType_RW" id="LBL_DEF_RingType_RW">
+					<td><select name="LBL_DEF_RingType_RW" id="LBL_DEF_RingType_RW" onchange="changeConfig()">
 							<!$%LBL_DefRingTypeEntryInit#$> 
                				<!$%REPEAT(BEGIN, 1, DefRingTypeLen_R)#$ >
-          	   		 		<option $%DefRingType_Select_R#$>$%LBL_DefRingTypeProtocol_R#$</option>
+          	   		 		<option  id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%DefRingType_Select_R#$>$%LBL_DefRingTypeProtocol_R#$</option>
           	   		 		<!$%DefRingTypeIndexPlusPlus#$> 
           	   		 		<!$%REPEAT(END)#$>
                 		</select>
@@ -458,5 +458,19 @@ initCodec(codec_obj.disable_codec,codec_obj.enable_codec,allcodec,encodec);
 //document.getElementById("DSP_HS_VOL_OFFSET_RW").options[parseInt("$%DSP_HS_VOL_OFFSET_RW#$")-1].selected = true;
 //document.getElementById("DSP_HS_MIC_GAIN_RW").options[parseInt("$%DSP_HS_MIC_GAIN_RW#$")-1].selected = true;
 
+function changeConfig()
+{
+    var i = 0;
+    var en = document.getElementsByName("XSTR_LINERING");
+    for(i=0; i<en.length; i++)
+    {
+        if(en[i].value == "cn" || en[i].value == "en")
+        {
+            en[i].style.display = 'none';
+        }
+    }
+}
+
+changeConfig();
 </script>
 </html>
