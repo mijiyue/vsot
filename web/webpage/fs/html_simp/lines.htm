@@ -706,11 +706,11 @@ textarea{
                 <img src="help.png" id="fv.sysConf.sip.line.n.LocalPort" class="help-img" alt="help" />
               </td>
               <td><span id="XSTR_LBL_RING_TYPE">Ring Type</span>:</td>
-              <td><select name="SIP_LINE_RingType_RW" id="SIP_LINE_RingType_RW">
+              <td><select name="SIP_LINE_RingType_RW" id="SIP_LINE_RingType_RW" onchange="changeConfig()">
                 <option>Default</option>
                 <!$%RingTypeEntryInit#$>
                 <!$%REPEAT(BEGIN, 1, RingTypeNumber_R)#$ >
-                <option $%SIP_LineRingType_Select_R#$>$%CSE_RingTypeProtocol_R#$</option>
+                <option id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%SIP_LineRingType_Select_R#$>$%CSE_RingTypeProtocol_R#$</option>
                 <!$%RingTypeIndexPlusPlus#$>
                 <!$%REPEAT(END)#$>
               </select>
@@ -1092,6 +1092,19 @@ if (userLv == 5) {
 var sipState = "";
 var stun = "";
 var tbl_td = document.getElementById("sipreg");
+
+function changeConfig()
+{
+    var i = 0;
+    var en = document.getElementsByName("XSTR_LINERING");
+    for(i=0; i<en.length; i++)
+    {
+        if(en[i].value == "cn" || en[i].value == "en")
+        {
+            en[i].style.display = 'none';
+        }
+    }
+}
 function getSipState() {
     var callsXMLHttp;
     var RegStatus = "$%SIP_RegState_R#$";
@@ -1232,5 +1245,6 @@ if(document.getElementById("reg").checked){
 getConfig();
 getHelpTxt();
 translate();
+changeConfig();
 </script>
 </html>
