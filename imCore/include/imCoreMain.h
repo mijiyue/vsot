@@ -92,6 +92,7 @@ typedef enum
     IMAPP_EVENT_SYSTEM_STARTED,   /*收到系统启动完成的消息*/
     IMAPP_EVENT_ATE_START,        /*start ATE*/
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
+    IMAPP_EVENT_IP_OBTAIN_SUCCESS,/*收到系统上报的获取IP成功事件*/
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
     IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
     IMLED_EVENT_STATE_UPDATE,     /*LED更新事件*/
@@ -104,6 +105,7 @@ typedef enum
 typedef enum
 {
     IMCORE_TIMER_CMDEXIT = 0, /*命令行模式*/
+    IMCORE_TIMER_CMDWAITING,  /*命令行模式下等待获取动态IP*/
     IMCORE_TIMER_READIP, /*报IP*/
     IMCORE_TIMER_TALKINGOUT,/*通话定时*/
     IMCORE_TIMER_LED,    /*点灯*/

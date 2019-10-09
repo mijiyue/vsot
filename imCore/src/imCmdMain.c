@@ -56,7 +56,8 @@ typedef enum
     IM_CMD_STATE_INPUT,      /*等待命令输入状态*/
     IM_CMD_STATE_READIP,     /*报IP状态*/
     IM_CMD_STATE_ECHO,       /*语音回环状态*/
-    
+    IM_CMD_STATE_WAIT,       /*等待获取IP*/
+
     IM_CMD_STATE_MAX,
     
 }imCmdSubState_e;
@@ -76,6 +77,7 @@ STATIC char *imCmdLogName = "vsot.imCore.cmdMain";
 STATIC mmStreamId_t gStreamId = -1;
 STATIC char gCmdStrIp[IM_CMD_IP_LEN_MAX];
 STATIC uint32_t gCmdReadNumTimerId = 0;
+STATIC uint32_t gCmdWaitingTimerId = 0;
 STATIC imCmdInfo_t gCmdInfo;
 STATIC uMapValue_t imCmdCounterMapCmd[] =
 {
@@ -195,7 +197,7 @@ STATIC status_t imCmdUpdateCurrentIpString()
 
 STATIC status_t imCmdReadIpStartProcess()
 {
-    if (IM_CMD_STATE_INPUT==gCmdInfo.state)
+    if (IM_CMD_STATE_INPUT==gCmdInfo.state || IM_CMD_STATE_WAIT==gCmdInfo.state)
     {
         gCmdInfo.state = IM_CMD_STATE_READIP;
 
@@ -216,6 +218,26 @@ STATIC status_t imCmdReadIpStartProcess()
     {
         imRingTonePlayWithoutStop(IM_TONE_RING_ERROR);
         imCmdEndProcess();
+    }
+
+    return OK;
+}
+
+status_t imCmdIpObtainSuccessProcess()
+{
+    if (IM_CMD_STATE_WAIT == gCmdInfo.state)
+    {
+        if (gCmdWaitingTimerId > 0)
+        {
+            uTimerDel(gCmdWaitingTimerId);
+            gCmdWaitingTimerId = 0;
+        }
+        
+        imCmdReadIpStartProcess();
+    }
+    else
+    {
+        /* do nothing */
     }
 
     return OK;
@@ -329,6 +351,24 @@ STATIC status_t imCmdVoiceEchoProcess(bool_t on)
     return OK;
 }
 
+status_t imCmdWaitingTimeOutProcess()
+{
+    return imCmdEndProcess();
+}
+
+STATIC status_t imCmdWaitingTimeOutCb()
+{
+    imCoreMsg_t msg;
+
+    gCmdWaitingTimerId = 0;
+    
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMCMD_EVENT_TIMEOUT;
+    msg.u.timerEvent.type = IMCORE_TIMER_CMDWAITING;
+
+    return imCoreMsgSend(&msg);
+}
+
 STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
 {
     uint32_t ip = 0;
@@ -344,8 +384,12 @@ STATIC status_t imCmdChangeNetModeWithoutPwdProcess()
     else if (ip==inet_addr(IM_CMD_DEFAULT_IP))
     {
         /*默认静态IP，切为动态IP*/
+        gCmdInfo.state = IM_CMD_STATE_WAIT;
         configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
         configApplySave();
+        gCmdWaitingTimerId = uTimerAddSec((void *)imCmdWaitingTimeOutCb, NULL, IM_CMD_EXIT_TIMEOUT);
+
+        return OK;
     }
     //else
     {
@@ -387,7 +431,7 @@ status_t imCmdTimeOutProcess()
         case IM_CMD_TYPE_CHANGE_IP:
         {
             imCmdChangeNetModeWithoutPwdProcess();
-            if (IM_CMD_STATE_READIP != gCmdInfo.state)
+            if (IM_CMD_STATE_READIP!=gCmdInfo.state && IM_CMD_STATE_WAIT!=gCmdInfo.state)
             {
                 imCmdEndProcess();
             }
@@ -445,6 +489,15 @@ STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
             /*停止语音回环*/
             imCmdVoiceEchoProcess(FALSE);
             break;
+        }
+        case IM_CMD_STATE_WAIT:
+        {
+            if (gCmdWaitingTimerId > 0)
+            {
+                uTimerDel(gCmdWaitingTimerId);
+                gCmdWaitingTimerId = 0;
+            }
+            /* 不用加 break; */
         }
         case IM_CMD_STATE_NONE:
         default:
@@ -528,6 +581,7 @@ status_t imCmdInterruptedProcess()
             imCmdVoiceEchoProcess(FALSE);
             break;
         }
+        case IM_CMD_STATE_WAIT:
         case IM_CMD_STATE_NONE:
         default:
         {

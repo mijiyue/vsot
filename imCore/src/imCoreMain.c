@@ -454,6 +454,10 @@ STATIC void imCoreTaskCenter()
         {
             imAppAteExitProcess();
         }
+        else if (IMAPP_EVENT_IP_OBTAIN_SUCCESS == msg.event)
+        {
+            imAppIpObtainSuccessProcess();
+        }
         else if (IMCMD_EVENT_TIMEOUT == msg.event)
         {
             if (IMCORE_TIMER_CMDEXIT == msg.u.timerEvent.type)
@@ -471,6 +475,10 @@ STATIC void imCoreTaskCenter()
             else if (IMCORE_TIMER_LED == msg.u.timerEvent.type)
             {
                 imLedDsskeyBlinkCtrlTimeOutProcess();
+            }
+            else if (IMCORE_TIMER_CMDWAITING == msg.u.timerEvent.type)
+            {
+                imCmdWaitingTimeOutProcess();
             }
             else
             {
@@ -564,6 +572,7 @@ status_t imCoreModuleInit()
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     imAppModuleInit();
+    imCmdModuleInit();
     imCallModuleInit();
     imLedModuleInit();
     imCoreConfigInit();
