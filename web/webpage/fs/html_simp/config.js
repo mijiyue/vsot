@@ -79,6 +79,8 @@ var config = {
     "isShowFunKey":0,
     "isShowDialPlan":0,
     "isSupportLcd":"none",
+    "isSupportMirrorAndRotate":"none",
+    "isSupportWideDynamic":"none",
     "isSupportSoftKey":"none",
     "isSupportHandset":"none",
     "dndSettings":"none",
