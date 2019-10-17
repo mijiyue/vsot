@@ -96,10 +96,10 @@
             <td><input type="text" name="CAMERA_Sharpness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Sharpness_RW#$" maxlength="2">(0~50)
               <img src="help.png" id="fv.sysConf.mm.camera.sharpness" class="help-img" alt="help" /></td>	
           </tr> 
-          <tr>
+          <tr id="isSupportWideDynamic" style="display:none;" displaytoken="product">
             <td width="25%"><span id="XSTR_LBL_Digital_WDR">Wide Dynamic</span>:</td>
             <td width="25%">
-              <select name="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" onchange="change_option_get(($%CAMERA_NumIndex_R#$),this)">
+              <select name="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WideDynamic_RW" onchange="change_option_get(($%CAMERA_NumIndex_R#$),this)">
                <option value="0" id="XSTR_LBL_ENABLE" $%CAMERA_WideDynamiSelect_R(0)#$>Enable</option>
                <option value="1" id="XSTR_LBL_DISABLED" $%CAMERA_WideDynamiSelect_R(1)#$>Disabled</option>
                <option value="2" id="XSTR_LBL_WDRAUTO" $%CAMERA_WideDynamiSelect_R(2)#$>Auto</option>
@@ -109,7 +109,7 @@
             <td><input type="text" id="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_WDR_RW#$" maxlength="2">(0~10)
               <img src="help.png" id="fv.sysConf.mm.camera.range" class="help-img" alt="help" /></td>
           </tr>
-          <tr id="isSupportLcd" style="display:none;" displaytoken="product">		
+          <tr id="isSupportMirrorAndRotate" style="display:none;" displaytoken="product">		
             <td width="25%"><span id="XSTR_LBL_CAP_ROTATE">Rotate</span>:</td>
             <td width="25%">
             <select name="CAMERA_EnableRotate_RW($%CAMERA_NumIndex_R#$)" id="ipcCapRotate" class="camerainput">
@@ -156,6 +156,9 @@ getHelpTxt();
 translate();
 getConfig();
 
+var indexd = "$%CAMERA_NumIndex_R#$"-1;
+change_option(indexd,document.getElementById("CAMERA_ExposureMode_RW"));
+
 function getId(param){
     return window.document.getElementById(param);       
 }
@@ -201,6 +204,8 @@ function change_option(index,obj){
         getId("CAMERA_ExposureGain_RW(" + index +")").style.color="#1F4251";
     }
 }
+
+change_option_get(indexd,document.getElementById("CAMERA_WideDynamic_RW"));
 
 function getIds(param){
     return window.document.getElementById(param);     
