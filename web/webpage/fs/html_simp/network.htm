@@ -508,6 +508,16 @@ function reflashNetworkCfg()
         selectNetMode(3);
     }
 
+    if(document.getElementById("Static6").checked)
+    {
+        selectNet6Mode(1);
+    }
+ 
+    if(document.getElementById("DHCP6").checked)
+    {
+        selectNet6Mode(2);
+    }
+
     changeDNSval();
     changeDNS6val();
     changeNetworkType();
