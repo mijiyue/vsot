@@ -18,6 +18,26 @@
 #include <string.h>
 #include <stdio.h>
 
+#define IM_VIDEO_STREAM_NUMS_MAX  (2)
+
+typedef struct
+{
+    imVideoCodecType_e videoCodec;   /*编码格式*/
+    imVideoFrameRate_e frameRate;    /*帧率*/
+    imVideoBitRate_e bitRate;        /*码率*/
+    imVideoResolution_e resolution;  /*视频分辨率*/
+    imVideoH264Profile_e profile;    /*编码级别*/
+    int32_t IInterval;  /*I 帧间隔*/
+    
+}imVideoStreamConfigData_t;
+
+STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamResolutionErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamProfileErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamIFrameIntervalErrorCheckCB(const char *value);
+
 STATIC configErrNo_e cameraWhiteBalanceErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraAutoExposureErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraExposureTimeErrorCheckCb(const char *value);
@@ -73,6 +93,73 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 
 };
+
+STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
+STATIC int32_t gImVideoStreamConfigDataTotalNum = 2;
+/*保存码流信息*/
+STATIC configItem_t gImVideoStreamConfigTable[] =
+{
+          /*name                                     address                                       type                  length     level                         errorCheck                                 desc      groupId   */
+    {CONFIG_IM_VIDEO_STREAM_CODEC_TYPE,    (addr_t)&gImVideoStreamConfig[0].videoCodec,     CONFIG_ITEM_DATA_STRING,       100,        1,   (configItemErrorCheckCb)imVideoStreamCodecErrorCheckCB,           NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_FRAME_RATE,    (addr_t)&gImVideoStreamConfig[0].frameRate,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamFrameRateErrorCheckCB,       NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_BIT_RATE,      (addr_t)&gImVideoStreamConfig[0].bitRate,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitRateErrorCheckCB,         NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_RESOLUTION,    (addr_t)&gImVideoStreamConfig[0].resolution,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamResolutionErrorCheckCB,      NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_PROFILE,       (addr_t)&gImVideoStreamConfig[0].profile,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamProfileErrorCheckCB,         NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_INTERVAL,      (addr_t)&gImVideoStreamConfig[0].IInterval,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamIFrameIntervalErrorCheckCB,  NULL,        1},
+};
+
+STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<IM_VIDEO_CODEC_JPEG) || (atoi(value)>IM_VIDEO_CODEC_H265))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
+}
+
+STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<IM_VIDEO_FRAME_RATE_5_FPS) || (atoi(value)>=IM_VIDEO_FRAME_RATE_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    return CONF_OK;
+}
+
+
+STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<IM_VIDEO_BIT_RATE_10_KBPS) || (atoi(value)>=IM_VIDEO_BIT_RATE_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    return CONF_OK;
+}
+
+STATIC configErrNo_e imVideoStreamResolutionErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<=IM_VIDEO_RESOLUTION_INVALID) || (atoi(value)>=IM_VIDEO_RESOLUTION_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    return CONF_OK;
+}
+
+STATIC configErrNo_e imVideoStreamProfileErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<IM_VIDEO_H264_BASELINE) || (atoi(value)>=IM_VIDEO_H264_PROFILE_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
+}
+
+STATIC configErrNo_e imVideoStreamIFrameIntervalErrorCheckCB(const char *value)
+{
+    return CONF_OK;
+}
 
 STATIC configErrNo_e cameraWhiteBalanceErrorCheckCb(const char *value)
 {
@@ -466,6 +553,20 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     return OK;
 }
 
+STATIC status_t imVideoStreamConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    return OK;
+}
+
+STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
 
 STATIC configGroup_t cameraConfigGroupTable[] = 
 {
@@ -473,6 +574,16 @@ STATIC configGroup_t cameraConfigGroupTable[] =
     (configGroupModifyCb)cameraConfigGroupModifyCb, 
     (configGroupPreModifyCb)cameraConfigGroupPreModifyCb, 
     (configGroupPostModifyCb)cameraConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
+
+    {1, FALSE, 
+    (configGroupModifyCb)imVideoStreamConfigGroupModifyCb, 
+    (configGroupPreModifyCb)imVideoStreamConfigGroupPreModifyCb, 
+    (configGroupPostModifyCb)imVideoStreamConfigGroupPostModifyCb, 
     NULL,
     NULL,
     NULL,
@@ -541,6 +652,10 @@ STATIC status_t cameraConfigApply()
     return OK;
 }
 
+STATIC void imVideoStreamConfigInitByDefault()
+{
+}
+
 status_t cameraConfigModuleInit(int32_t nums)
 {
     moduleConfigRegistry_t registry;
@@ -576,6 +691,32 @@ status_t cameraConfigModuleInit(int32_t nums)
     }
 
     cameraConfigApply();
+
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_IM_VIDEO_STREAM_LIST);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_IM_VIDEO_STREAM_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_CAMM_MODULE);
+    uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_IM_VIDEO_STREAM_LIST);
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), CONFIG_IM_VIDEO_STREAM_PREFIX);
+
+    registry.dataTable = (addr_t)&gImVideoStreamConfig[0];
+    registry.dataTableSize = sizeof(imVideoStreamConfigData_t);
+    registry.dataTableTotal = &gImVideoStreamConfigDataTotalNum;
+    registry.itemTable = gImVideoStreamConfigTable;
+    registry.itemTotal = sizeof(gImVideoStreamConfigTable)/sizeof(configItem_t);
+    registry.groupTable = &cameraConfigGroupTable[1];
+    registry.groupTotal = sizeof(cameraConfigGroupTable[1])/sizeof(configGroup_t); ;
+    registry.initByDefault = imVideoStreamConfigInitByDefault;
+    registry.initState = MODULE_CONFIG_INIT_NONE;
+    
+    if (OK != moduleConfigRegister(&registry))
+    {
+        vSotInfo(cameraConfigLogName, "video config register error!\n");
+        return ERROR;
+    }
     
     return OK;
 }

@@ -58,6 +58,17 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_ROTATE           "Rotate             :"
 #define CONFIG_VSOT_CAMERA_TYPE             "Camera Type        :"
 
+/*video stream*/
+#define CONFIG_IM_VIDEO_STREAM_LIST         "--Video Stream-- :"
+#define CONFIG_IM_VIDEO_STREAM_PREFIX       "video"
+#define CONFIG_IM_VIDEO_STREAM_ALIAS        "videoStream"
+#define CONFIG_IM_VIDEO_STREAM_CODEC_TYPE   "VideoCodec       :"
+#define CONFIG_IM_VIDEO_STREAM_FRAME_RATE   "FrameRate        :"
+#define CONFIG_IM_VIDEO_STREAM_BIT_RATE     "BitRate          :"
+#define CONFIG_IM_VIDEO_STREAM_RESOLUTION   "Resolution       :"
+#define CONFIG_IM_VIDEO_STREAM_PROFILE      "Profile          :"
+#define CONFIG_IM_VIDEO_STREAM_INTERVAL     "I Frame Interval :"
+
 /*call*/
 #define CONFIG_VSOT_IMCALL_LIST             "--CALL IM CONFIG-- :"
 #define CONFIG_VSOT_IMCALL_ALIAS            "vimCall"
