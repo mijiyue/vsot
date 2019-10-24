@@ -14,6 +14,89 @@
 extern "C" {
 #endif
 
+/*视频编码格式*/
+typedef enum
+{
+    IM_VIDEO_CODEC_JPEG = 0,
+    IM_VIDEO_CODEC_MPEG4 = 1,
+    IM_VIDEO_CODEC_H264 = 2,
+    IM_VIDEO_CODEC_H265 = 3,
+        
+}imVideoCodecType_e;
+
+/*编码级别*/
+typedef enum
+{
+    IM_VIDEO_H264_BASELINE = 0, /*BaseLine*/
+    IM_VIDEO_H264_MAIN = 1,     /*Main*/
+    IM_VIDEO_H264_HIGH = 2,     /*High*/
+    IM_VIDEO_H264_EXTENDED = 3, /*Extended*/
+    
+    IM_VIDEO_H264_PROFILE_MAX,
+}imVideoH264Profile_e;
+
+/**
+ * @brief 视频编码比特率，单位为bps
+ */
+typedef enum
+{
+    IM_VIDEO_BIT_RATE_10_KBPS   = 10000,
+    IM_VIDEO_BIT_RATE_64_KBPS   = 64000,
+    IM_VIDEO_BIT_RATE_192_KBPS  = 192000,
+    IM_VIDEO_BIT_RATE_256_KBPS  = 256000,
+    IM_VIDEO_BIT_RATE_384_KBPS  = 384000,
+    IM_VIDEO_BIT_RATE_512_KBPS  = 512000,
+    IM_VIDEO_BIT_RATE_768_KBPS  = 768000,
+    IM_VIDEO_BIT_RATE_1_MBPS  = 1000000,
+    IM_VIDEO_BIT_RATE_1_6_MBPS  = 1600000,
+    IM_VIDEO_BIT_RATE_2_MBPS  = 2000000,
+    IM_VIDEO_BIT_RATE_3_MBPS  = 3000000,
+    IM_VIDEO_BIT_RATE_4_MBPS  = 4000000,
+    IM_VIDEO_BIT_RATE_5_MBPS  = 5000000,
+    IM_VIDEO_BIT_RATE_6_MBPS  = 6000000,
+    IM_VIDEO_BIT_RATE_8_MBPS  = 8000000,
+    IM_VIDEO_BIT_RATE_10_MBPS  = 10000000,
+    IM_VIDEO_BIT_RATE_12_MBPS  = 12000000,
+    IM_VIDEO_BIT_RATE_14_MBPS  = 14000000,
+    
+    IM_VIDEO_BIT_RATE_MAX,
+}imVideoBitRate_e;
+
+/**
+ * @brief 视频编码帧速率
+ */
+typedef enum
+{
+    IM_VIDEO_FRAME_RATE_5_FPS     = 5,
+    IM_VIDEO_FRAME_RATE_10_FPS    = 10,
+    IM_VIDEO_FRAME_RATE_15_FPS    = 15,
+    IM_VIDEO_FRAME_RATE_20_FPS    = 20,
+    IM_VIDEO_FRAME_RATE_24_FPS    = 24,
+    IM_VIDEO_FRAME_RATE_25_FPS    = 25,
+    IM_VIDEO_FRAME_RATE_30_FPS    = 30,
+    
+    IM_VIDEO_FRAME_RATE_MAX,
+}imVideoFrameRate_e;
+
+/**
+ * @brief 视频编码分辨率
+ */
+typedef enum
+{
+   IM_VIDEO_RESOLUTION_INVALID = -1,
+   IM_VIDEO_RESOLUTION_SQCIF,          /*128*96*/
+   IM_VIDEO_RESOLUTION_QCIF,           /*172*144*/
+   IM_VIDEO_RESOLUTION_QVGA,           /*320*240*/
+   IM_VIDEO_RESOLUTION_CIF,            /*352*288*/
+   IM_VIDEO_RESOLUTION_VGA,            /*640*480*/
+   IM_VIDEO_RESOLUTION_4CIF,           /*704*576*/
+   IM_VIDEO_RESOLUTION_720P,           /*1280*720*/
+   IM_VIDEO_RESOLUTION_1080P,          /*1920*1080*/
+
+   /* This must be last. */
+   IM_VIDEO_RESOLUTION_MAX
+}imVideoResolution_e;
+
 /**
  * @brief enc info
  */
