@@ -83,6 +83,24 @@
 						</script>
 					</td>
 				</tr>
+				
+				<tr id="webSysTimeInfo">
+					<td><span id="XSTR_LBL_SYS_TIME">System time</span>:</td>
+					<td id="sysTime"></td>
+					<script language="javascript" type="text/javascript">					
+                        var serverTime =  "$%TIM_SeverTime_R#$";				
+                        var timeSource =  "$%SYS_TimeSource_R#$";
+                        var timeArr = new Array;                        
+                        timeArr = serverTime.split(",");
+					    if (timeArr.length == 7)
+					    {
+					        var month = parseInt(timeArr[1]) + parseInt(1);
+					        document.getElementById("sysTime").innerHTML = timeArr[0] + "-" + month + "-" +
+							  timeArr[2] + " " + timeArr[3] + ":" + timeArr[4] + " (" + timeSource + ")";
+					    }
+					</script>
+				</tr>
+				
             </table>
         </div>
         <div class="label" id="sysNetwork" style="display:none;" displaytoken="product"><span id="XSTR_WZD_NET">Network</span><img src="help.png" id="fv.sysConf.system.information.Network" class="help-img" alt="help" /></div>

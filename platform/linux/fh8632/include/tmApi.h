@@ -46,6 +46,20 @@ typedef enum
 }dstRuleMode_e;
 
 /**
+ * @brief 设置时间的来源
+ */
+typedef enum
+{
+    TIME_SOURCE_SIP,   
+    TIME_SOURCE_SNTP,   
+    TIME_SOURCE_DHCP,   
+    TIME_SOURCE_MANUAL,  
+    TIME_SOURCE_VERSION,   
+    TIME_SOURCE_SYS,  
+    
+}tmSourceType_e;
+
+/**
  * @brief 同步SIP的时间，如果解析成功，就会进行设置(正常来说，解析部分不应该
  放在本模块，但因为历史原因及为了处理简单，将解析也放置在本模块了)。本模块因为
  要处理SNTP及SIP同步时间的优先级，所以不能让SIP模块直接解析完，通过OSA的接口进
@@ -249,6 +263,13 @@ typedef struct
  * @return OK/ERROR
  */
 status_t tmTimeCbRegister(tmCbRegistry_t *cbRegistry);
+
+/* 获取时间来源接口 */
+tmSourceType_e tmSettingSourceGet();
+
+/* 设置时间来源接口 */
+void tmSettingSourceSet(tmSourceType_e source);
+
 
 #ifdef __cplusplus
 }
