@@ -141,7 +141,9 @@ function tblDisplay(param, flag) {
         mediaSelector.style.display = "";
         mediaSelector.disabled = "";
         titleValue.disabled = "";
-
+        if(MKValue.value==25 || MKValue.value==26) {
+            keyValue2.disabled = "";
+        }
     } else if (curType == 2 || curType == 8) {
         MKDiv.style.display = "";
         lineSelector.disabled = "";
