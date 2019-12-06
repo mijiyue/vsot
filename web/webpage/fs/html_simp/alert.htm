@@ -69,11 +69,11 @@
                </select></td>
                <td width="5%"></td>
                <td width="15%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
-               <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW">
+               <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW" onchange="changeConfig()">
                  <option>NONE</option>
                  <!$%InputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
-                 <option $%InputRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
+                 <option  id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%InputRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
                  <!$%InputRingIndexPlusPlus#$>
                  <!$%REPEAT(END)#$>
                </select></td>
@@ -413,6 +413,21 @@ function setTheCheckBoxChecked()
         }
     }
 }
+
+function changeConfig()
+{
+    var i = 0;
+    var en = document.getElementsByName("XSTR_LINERING");
+    for(i=0; i<en.length; i++)
+    {
+        if(en[i].value == "cn" || en[i].value == "en")
+        {
+            en[i].style.display = 'none';
+        }
+    }
+}
+
+changeConfig();
 setTheCheckBoxChecked();
 getHelpTxt();
 translate();
