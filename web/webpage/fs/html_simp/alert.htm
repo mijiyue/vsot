@@ -70,7 +70,7 @@
                <td width="5%"></td>
                <td width="15%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
                <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW" onchange="changeConfig()">
-                 <option>NONE</option>
+                 <option>None</option>
                  <!$%InputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
                  <option  id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%InputRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
@@ -102,7 +102,7 @@
             <tr>
                <td colspan="2"><span id="XSTR_LBL_DTMF_RING">Triggered By DTMF RingTone</span>:</td>
                <td><select name="VSOT_DTMFRing_RW" id="VSOT_DTMFRing">
-                 <option>NONE</option>
+                 <option>None</option>
                  <!$%outputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
                  <option $%DTMFRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
@@ -113,7 +113,7 @@
             <tr>
                <td colspan="2"><span id="XSTR_LBL_URI_RING">Triggered By Active URI Ringtone</span>:</td>
                <td><select name="VSOT_URIRing_RW" id="VSOT_URIRing">
-                 <option>NONE</option>
+                 <option>None</option>
                  <!$%outputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
                  <option $%URIRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
@@ -124,7 +124,7 @@
             <tr>
                <td colspan="2"><span id="XSTR_LBL_SMS_RING">Triggered By SMS Ringtone</span>:</td>
                <td><select name="VSOT_SMSRing_RW" id="VSOT_SMSRing">
-                 <option>NONE</option>
+                 <option>None</option>
                  <!$%outputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, outputRingNum_R)#$>
                  <option $%SMSRing_Select_R#$>$%VSOT_outputRingType_R#$</option>
@@ -280,7 +280,7 @@
             <tr>
                <td width="25%"><span id="XSTR_LBL_ALERM_RING">Alarm Ringtone</span></td>
                <td width="25%"><select name="VSOT_AlermRing_RW" id="VSOT_AlermRing">
-                 <option>NONE</option>
+                 <option>None</option>
                  <!$%InputRingInit#$>
                  <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
                  <option $%AlermRing_Select_R#$>$%VSOT_InputRingType_R#$</option>
