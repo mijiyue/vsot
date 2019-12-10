@@ -53,6 +53,20 @@ STATIC configErrNo_e cameraSharpnessModeErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraSharpnessValueErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraMirrorErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraRotateErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraIRCutErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraIRSwapErrorCheckCb(const char *value);
+
+STATIC configErrNo_e cameraOsdColorModeErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdAlphaModeErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraEnableOsdTimeErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraEnableOsdTextErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTimePositionErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTextPositionErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTimeFormatErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTimeNormErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdWeekDispalyErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTextInfoErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value);
 
 STATIC char *cameraConfigLogName = "vsot.camera.config";
 
@@ -74,23 +88,36 @@ STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
 STATIC configItem_t gCameraConfigTable[] =
 {
-    /*name                                               address                          type                     length           level                    error check                         dscp         group id  */
-    {CONFIG_VSOT_CAMERA_WHITE_BALANCE,      (addr_t)&gCameraConfig[0].whiteBalance,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraWhiteBalanceErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_AUTO_EXPOSURE,      (addr_t)&gCameraConfig[0].autoExposure,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraAutoExposureErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_EXPOSURE_TIME,      (addr_t)&gCameraConfig[0].exposureTime,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraExposureTimeErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_EXPOSURE_GAIN,      (addr_t)&gCameraConfig[0].exposureGain,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraExposureGainErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_WIDE_DYNAMIC,       (addr_t)&gCameraConfig[0].wideDynamic,         CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraWideDynamicErrorCheckCb,       NULL,          0},
-    {CONFIG_VSOT_CAMERA_WIDE_RANGE,         (addr_t)&gCameraConfig[0].wdrRange,            CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraWdrRangeErrorCheckCb,          NULL,          0},
-    {CONFIG_VSOT_CAMERA_BRIGHTNESS,         (addr_t)&gCameraConfig[0].brightness,          CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraBrightnessValueErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_CAMERA_CONTRAST_MODE,      (addr_t)&gCameraConfig[0].contrastMode,        CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastModeErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_CONTRAST,           (addr_t)&gCameraConfig[0].contrast,            CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastValueErrorCheckCb,     NULL,          0},
-    {CONFIG_VSOT_CAMERA_SATURATION_MODE,    (addr_t)&gCameraConfig[0].saturationMode,      CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraSaturationModeErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_CAMERA_SATURATION,         (addr_t)&gCameraConfig[0].saturation,          CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraSaturationValueErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_CAMERA_SHARPNESS_MODE,     (addr_t)&gCameraConfig[0].sharpnessMode,       CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraSharpnessModeErrorCheckCb,     NULL,          0},
-    {CONFIG_VSOT_CAMERA_SHARPNESS,          (addr_t)&gCameraConfig[0].sharpness,           CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraSharpnessValueErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_CAMERA_ENABLE_MIRROR,      (addr_t)&gCameraConfig[0].mirrorMode,          CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraMirrorErrorCheckCb,            NULL,          0},
-    {CONFIG_VSOT_CAMERA_ROTATE,             (addr_t)&gCameraConfig[0].rotate,              CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    cameraRotateErrorCheckCb,            NULL,          0},
-    {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,       8,      CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    /*name                                               address                           type                                  length         level                         error check                         dscp         group id  */
+    {CONFIG_VSOT_CAMERA_WHITE_BALANCE,      (addr_t)&gCameraConfig[0].whiteBalance,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraWhiteBalanceErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_AUTO_EXPOSURE,      (addr_t)&gCameraConfig[0].autoExposure,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraAutoExposureErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_EXPOSURE_TIME,      (addr_t)&gCameraConfig[0].exposureTime,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraExposureTimeErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_EXPOSURE_GAIN,      (addr_t)&gCameraConfig[0].exposureGain,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraExposureGainErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_WIDE_DYNAMIC,       (addr_t)&gCameraConfig[0].wideDynamic,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraWideDynamicErrorCheckCb,       NULL,          0},
+    {CONFIG_VSOT_CAMERA_WIDE_RANGE,         (addr_t)&gCameraConfig[0].wdrRange,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraWdrRangeErrorCheckCb,          NULL,          0},
+    {CONFIG_VSOT_CAMERA_BRIGHTNESS,         (addr_t)&gCameraConfig[0].brightness,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraBrightnessValueErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_CONTRAST_MODE,      (addr_t)&gCameraConfig[0].contrastMode,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastModeErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_CONTRAST,           (addr_t)&gCameraConfig[0].contrast,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastValueErrorCheckCb,     NULL,          0},
+    {CONFIG_VSOT_CAMERA_SATURATION_MODE,    (addr_t)&gCameraConfig[0].saturationMode,      CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraSaturationModeErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_SATURATION,         (addr_t)&gCameraConfig[0].saturation,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraSaturationValueErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_SHARPNESS_MODE,     (addr_t)&gCameraConfig[0].sharpnessMode,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraSharpnessModeErrorCheckCb,     NULL,          0},
+    {CONFIG_VSOT_CAMERA_SHARPNESS,          (addr_t)&gCameraConfig[0].sharpness,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraSharpnessValueErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_ENABLE_MIRROR,      (addr_t)&gCameraConfig[0].mirrorMode,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraMirrorErrorCheckCb,            NULL,          0},
+    {CONFIG_VSOT_CAMERA_ROTATE,             (addr_t)&gCameraConfig[0].rotate,              CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraRotateErrorCheckCb,            NULL,          0},
+    {CONFIG_VSOT_CAMERA_IRCUT_MODE,         (addr_t)&gCameraConfig[0].ircut,               CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRCutErrorCheckCb,             NULL,          0},
+    {CONFIG_VSOT_CAMERA_IR_SWAP,            (addr_t)&gCameraConfig[0].irswap,              CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRSwapErrorCheckCb,            NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_COLOR,          (addr_t)&gCameraConfig[0].osdColor,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdColorModeErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_ALPHA,          (addr_t)&gCameraConfig[0].osdAlpha,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdAlphaModeErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TIME,           (addr_t)&gCameraConfig[0].osdTime,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTimeErrorCheckCb,     NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT,           (addr_t)&gCameraConfig[0].osdText,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTextErrorCheckCb,     NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_POSITION,  (addr_t)&gCameraConfig[0].osdTimePosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimePositionErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_POSITION,  (addr_t)&gCameraConfig[0].osdTextPosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextPositionErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_FORMAT,    (addr_t)&gCameraConfig[0].osdTimeFormat,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeFormatErrorCheckCb,     NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_NORM,      (addr_t)&gCameraConfig[0].osdTimeNorm,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeNormErrorCheckCb,       NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_WEEK_DISPALY,   (addr_t)&gCameraConfig[0].osdWeekDisplay,      CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdWeekDispalyErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_INFO,      (addr_t)&gCameraConfig[0].osdTestInfo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextInfoErrorCheckCb,       NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_FONT,      (addr_t)&gCameraConfig[0].osdTextFont,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextFontErrorCheckCb,       NULL,          0},
+    {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 
 };
 
@@ -100,12 +127,13 @@ STATIC int32_t gImVideoStreamConfigDataTotalNum = 2;
 STATIC configItem_t gImVideoStreamConfigTable[] =
 {
           /*name                                     address                                       type                  length     level                         errorCheck                                 desc      groupId   */
-    {CONFIG_IM_VIDEO_STREAM_CODEC_TYPE,    (addr_t)&gImVideoStreamConfig[0].videoCodec,     CONFIG_ITEM_DATA_STRING,       100,        1,   (configItemErrorCheckCb)imVideoStreamCodecErrorCheckCB,           NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_FRAME_RATE,    (addr_t)&gImVideoStreamConfig[0].frameRate,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamFrameRateErrorCheckCB,       NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_BIT_RATE,      (addr_t)&gImVideoStreamConfig[0].bitRate,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitRateErrorCheckCB,         NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_RESOLUTION,    (addr_t)&gImVideoStreamConfig[0].resolution,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamResolutionErrorCheckCB,      NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_PROFILE,       (addr_t)&gImVideoStreamConfig[0].profile,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamProfileErrorCheckCB,         NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_INTERVAL,      (addr_t)&gImVideoStreamConfig[0].IInterval,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamIFrameIntervalErrorCheckCB,  NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_CODEC_TYPE,    (addr_t)&gImVideoStreamConfig[0].videoCodec,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamCodecErrorCheckCB,            NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_FRAME_RATE,    (addr_t)&gImVideoStreamConfig[0].frameRate,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamFrameRateErrorCheckCB,        NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_BIT_RATE,      (addr_t)&gImVideoStreamConfig[0].bitRate,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitRateErrorCheckCB,          NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_RESOLUTION,    (addr_t)&gImVideoStreamConfig[0].resolution,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamResolutionErrorCheckCB,       NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_PROFILE,       (addr_t)&gImVideoStreamConfig[0].profile,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamProfileErrorCheckCB,          NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_INTERVAL,      (addr_t)&gImVideoStreamConfig[0].IInterval,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamIFrameIntervalErrorCheckCB,   NULL,        1},
+    
 };
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
@@ -158,6 +186,11 @@ STATIC configErrNo_e imVideoStreamProfileErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamIFrameIntervalErrorCheckCB(const char *value)
 {
+    if ((atoi(value)<CAMERA_CONFIG_VIDEO_PARAMETER_MIN) || (atoi(value)>=CAMERA_CONFIG_I_FRAME_INTERVAL_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
     return CONF_OK;
 }
 
@@ -359,6 +392,183 @@ STATIC configErrNo_e cameraMirrorErrorCheckCb(const char *value)
 }
 
 STATIC configErrNo_e cameraRotateErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraIRCutErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraIRSwapErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdColorModeErrorCheckCb(const char *value)
+{
+        if (NULL == value)
+        {
+            vSotInfo(cameraConfigLogName, "param error!");
+            return CONF_EVAL_OUT_OF_RANGE;
+        }
+        if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_OSD_COLOR_MAX))
+        {
+            return CONF_OK;
+        }
+        return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdAlphaModeErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraEnableOsdTimeErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraEnableOsdTextErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdTimePositionErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_AUTO_EXPOSURE_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdTextPositionErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_AUTO_EXPOSURE_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdTimeFormatErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_OSD_FORMAT_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdTimeNormErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdWeekDispalyErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraOsdTextInfoErrorCheckCb(const char *value)
+{
+    if (strlen(value) >= CAMERA_CONFIG_EXPOSURE_GAIN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value)
 {
     if (NULL == value)
     {
@@ -654,6 +864,22 @@ STATIC status_t cameraConfigApply()
 
 STATIC void imVideoStreamConfigInitByDefault()
 {
+
+    memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
+    gImVideoStreamConfig[0].videoCodec = 4;
+    gImVideoStreamConfig[0].frameRate = 30;
+    gImVideoStreamConfig[0].bitRate = 4000000;
+    gImVideoStreamConfig[0].resolution = 6;
+    gImVideoStreamConfig[0].profile = 77;
+    gImVideoStreamConfig[0].IInterval = 50;
+
+    gImVideoStreamConfig[1].videoCodec = 4;
+    gImVideoStreamConfig[1].frameRate = 25;
+    gImVideoStreamConfig[1].bitRate = 512000;
+    gImVideoStreamConfig[1].resolution = 4;
+    gImVideoStreamConfig[1].profile = 77;
+    gImVideoStreamConfig[1].IInterval = 50;
+
 }
 
 status_t cameraConfigModuleInit(int32_t nums)
