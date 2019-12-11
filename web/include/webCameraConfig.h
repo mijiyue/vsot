@@ -20,11 +20,43 @@ void webCameraNumIndexInit();
 void webCameraNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webCameraVideoStreamNumIndexInit();
+void webCameraVideoStreamNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraVideoStreamIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraVideoStreamNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void webCameraWDRRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraWDRWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCameraConfigContrastModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraConfigSaturationModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraConfigSharpnessModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webCameraConfigOsdColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdAlphaModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigEnableOsdTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigEnableOsdTextRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdTimePositionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdTextPositionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdWeekDisplayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdTimeNormRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdTextFontRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigOsdTimeFormatRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigIRCutModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraConfigIRSwapModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainVideoCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainEncodeProfileRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainEncFRateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainEncBitRateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainEncResolutionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+
+void webVideoEncInitIFrameIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraEncInitIFrameIntervalWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCameraTextInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraTextInfoWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCameraWDRRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraWDRWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCameraSharpnessRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraSharpnessWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCameraSaturationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -51,6 +83,23 @@ RLSTATUS webCameraContrastModeWrite(environment *pEnv,void *pObject,  void *pInp
 RLSTATUS webCameraSaturationModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webCameraSharpnessModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+RLSTATUS webCameraOsdColorModeModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdAlphaModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraEnableOsdTimeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraEnableOsdTextWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTimePositionModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTextPositionModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTimeWeekDisplayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTimeNormWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTextFontWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraOsdTimeFormatModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraIRCutModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraIRswapModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainVideoCodeModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainEncodeProfileModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainEncFrameRateModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainEncBitRateModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainEncResolutionModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 
 #ifdef __cplusplus

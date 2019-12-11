@@ -25,33 +25,53 @@ extern "C" {
 #define CAMERA_CONFIG_CONTRAST_MAX           40
 #define CAMERA_CONFIG_SATURATION_MAX         200
 #define CAMERA_CONFIG_SHARPNESS_MAX          50
+
+#define CAMERA_CONFIG_I_FRAME_INTERVAL_MAX   21
+#define CAMERA_CONFIG_OSD_COLOR_MAX          4
+#define CAMERA_CONFIG_OSD_FORMAT_MAX         9
+
 #define CAMERA_CONFIG_BRIGHTNESS_DEFAULT     104
 #define CAMERA_CONFIG_CONTRAST_DEFAULT       17
 #define CAMERA_CONFIG_SATURATION_DEFAULT     96
 #define CAMERA_CONFIG_SHARPNESS_DEFAULT      6
 #define CAMERA_NUMS_MAX  (2)
+#define CAMERA_TRIGGER_VALUE_MAX             100
+
 
 /*
 * @brief camera配置模块数据结构
 */
 typedef struct 
 {
-    int32_t whiteBalance;  /*是否开启白平衡*/
-    int32_t autoExposure;  /*是否开启自动曝光*/
-    int32_t exposureTime;  /*曝光时间*/
-    int32_t exposureGain;  /*曝光增益*/
-    int32_t wideDynamic;   /*宽动态模式*/
-    int32_t wdrRange;      /*宽动态范围*/
-    int32_t brightness;    /*亮度数值*/
-    int32_t contrastMode;  /*对比度模式*/
-    int32_t contrast;      /*对比度数值*/
-    int32_t saturationMode;/*饱和度模式*/
-    int32_t saturation;    /*饱和度数值*/
-    int32_t sharpnessMode; /*锐度模式*/
-    int32_t sharpness;     /*锐度数值*/
-    int32_t mirrorMode;    /*镜像模式*/
-    int32_t rotate;        /*旋转*/
-    int32_t type;          /*摄像头类型 0为local 1为external*/
+    int32_t whiteBalance;     /*是否开启白平衡*/
+    int32_t autoExposure;     /*是否开启自动曝光*/
+    int32_t exposureTime;     /*曝光时间*/
+    int32_t exposureGain;     /*曝光增益*/
+    int32_t wideDynamic;      /*宽动态模式*/
+    int32_t wdrRange;         /*宽动态范围*/
+    int32_t brightness;       /*亮度数值*/
+    int32_t contrastMode;     /*对比度模式*/
+    int32_t contrast;         /*对比度数值*/
+    int32_t saturationMode;   /*饱和度模式*/
+    int32_t saturation;       /*饱和度数值*/
+    int32_t sharpnessMode;    /*锐度模式*/
+    int32_t sharpness;        /*锐度数值*/
+    int32_t mirrorMode;       /*镜像模式*/
+    int32_t rotate;           /*旋转*/
+    int32_t ircut;            /*IR 切换*/
+    int32_t irswap;           /*IR 反序*/
+    int32_t osdColor;         /*osd红色*/
+    int32_t osdAlpha;         /*osd透明度*/
+    int32_t osdTime;          /*osd时间日期开关*/
+    int32_t osdText;          /*osd文本开关*/
+    int32_t osdTimePosition;  /*osd时间日期位置*/
+    int32_t osdTextPosition;  /*osd文本位置*/
+    int32_t osdTimeFormat;    /*osd时间GOSD格式*/
+    int32_t osdTimeNorm;      /*osd时间制式*/
+    int32_t osdWeekDisplay;   /*osd星期显示标志*/
+    int32_t osdTextFont ;     /*osd文本字体*/
+    int32_t type;             /*摄像头类型 0为local 1为external*/
+    char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
 
 }vSotCameraConfig_t;
 

@@ -17,20 +17,20 @@ extern "C" {
 /*视频编码格式*/
 typedef enum
 {
-    IM_VIDEO_CODEC_JPEG = 0,
+    IM_VIDEO_CODEC_JPEG = 3,
     IM_VIDEO_CODEC_MPEG4 = 1,
     IM_VIDEO_CODEC_H264 = 2,
-    IM_VIDEO_CODEC_H265 = 3,
+    IM_VIDEO_CODEC_H265 = 4,
         
 }imVideoCodecType_e;
 
 /*编码级别*/
 typedef enum
 {
-    IM_VIDEO_H264_BASELINE = 0, /*BaseLine*/
+    IM_VIDEO_H264_BASELINE = 66, /*BaseLine*/
     IM_VIDEO_H264_MAIN = 1,     /*Main*/
     IM_VIDEO_H264_HIGH = 2,     /*High*/
-    IM_VIDEO_H264_EXTENDED = 3, /*Extended*/
+    IM_VIDEO_H264_EXTENDED = 77, /*Extended*/
     
     IM_VIDEO_H264_PROFILE_MAX,
 }imVideoH264Profile_e;

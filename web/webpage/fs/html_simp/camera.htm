@@ -28,8 +28,8 @@
             <td width="25%"><span id="XSTR_LBL_WHITE_BALANCE_MODE">White Balance Mode</span>:</td>
             <td width="25%">
               <select name="CAMERA_WhiteBalanceMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WhiteBalance">
-               <option value="0" id="XSTR_LBL_AUTOWH" $%CAMERA_WhiteBalanceSelect_R(0)#$>AWB Mode</option>
-               <option value="1" id="XSTR_LBL_LOCK" $%CAMERA_WhiteBalanceSelect_R(1)#$>LBW Mode</option>
+               <option value="0" id="XSTR_LBL_AUTOWH" $%CAMERA_WhiteBalanceSelect_R(0)#$>Auto Mode</option>
+               <option value="1" id="XSTR_LBL_LOCK" $%CAMERA_WhiteBalanceSelect_R(1)#$>Lock Mode</option>
                <option value="2" id="XSTR_LBL_LAMP" $%CAMERA_WhiteBalanceSelect_R(2)#$>Incandescent Lamp Mode</option>
                <option value="3" id="XSTR_LBL_WARM" $%CAMERA_WhiteBalanceSelect_R(3)#$>Warm Light Mode</option>
                <option value="4" id="XSTR_LBL_NATURAL" $%CAMERA_WhiteBalanceSelect_R(4)#$>Natural Light Mode</option>
@@ -39,10 +39,10 @@
             <td width="25%"><span id="XSTR_LBL_IPC_EXPOSURE_MODE">Exposure Mode</span>:</td>
             <td width="25%">
               <select name="CAMERA_ExposureModeMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ExposureMode_RW" onchange="change_option(($%CAMERA_NumIndex_R#$),this)">
-               <option value="0" id="XSTR_LBL_AUTO" $%CAMERA_ExposureSelect_R(0)#$>AE Mode</option>
-               <option value="1" id="XSTR_LBL_TIMEM" $%CAMERA_ExposureSelect_R(1)#$>M-Exposure Time</option>
-               <option value="2" id="XSTR_LBL_GAIN" $%CAMERA_ExposureSelect_R(2)#$>M-Exposure Gain</option>
-               <option value="3" id="XSTR_LBL_ALLMANUAL" $%CAMERA_ExposureSelect_R(3)#$>M-All</option>
+               <option value="0" id="XSTR_LBL_AUTO" $%CAMERA_ExposureSelect_R(0)#$>Auto Mode</option>
+               <option value="1" id="XSTR_LBL_TIMEM" $%CAMERA_ExposureSelect_R(1)#$>Manual Exposure Time</option>
+               <option value="2" id="XSTR_LBL_GAIN" $%CAMERA_ExposureSelect_R(2)#$>Manual Exposure Gain</option>
+               <option value="3" id="XSTR_LBL_ALLMANUAL" $%CAMERA_ExposureSelect_R(3)#$>All Manual</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.exposure" class="help-img" alt="help" /></td>
           </tr>
@@ -55,17 +55,11 @@
               <img src="help.png" id="fv.sysConf.mm.camera.exposuregain" class="help-img" alt="help" /></td>					
           </tr>          
           <tr>
-          <tr>
-            <td><span id="XSTR_LBL_BRIGHTNESS">Brightness</span>:</td>
-            <td><input type="text" name="CAMERA_Brightness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Brightness_RW#$" maxlength="3">(0~240)
-              <img src="help.png" id="fv.sysConf.mm.camera.brighness" class="help-img" alt="help" />					
-          </tr>
-          <tr>
             <td width="25%"><span id="XSTR_LBL_CONTRAST_MODE">Contrast Mode</span>:</td>
             <td width="25%">
               <select name="CAMERA_ContrastMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ContrastMode">
                <option value="0" id="XSTR_LBL_CONTRAST_MANUAL_MODE" $%CAMERA_ContrastModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_CONTRAST_GAIN_MAPPING" $%CAMERA_ContrastModeSelect_R(1)#$>Mapping Mode</option>
+               <option value="1" id="XSTR_LBL_CONTRAST_GAIN_MAPPING" $%CAMERA_ContrastModeSelect_R(1)#$>Auto Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.contrastmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_CONTRAST">Contrast</span>:</td>
@@ -77,7 +71,7 @@
             <td width="25%">
               <select name="CAMERA_SaturationMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SaturationMode">
                <option value="0" id="XSTR_LBL_SATURATION_MANUAL_MODE" $%CAMERA_SaturationModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_SATURATION_GAIN_MAPPING" $%CAMERA_SaturationModeSelect_R(1)#$>Mapping Mode</option>
+               <option value="1" id="XSTR_LBL_SATURATION_GAIN_MAPPING" $%CAMERA_SaturationModeSelect_R(1)#$>Auto Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.saturationmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_SATURATION">Saturation</span>:</td>
@@ -89,7 +83,7 @@
             <td width="25%">
               <select name="CAMERA_SharpnessMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SharpnessMode">
                <option value="0" id="XSTR_LBL_SHARPNESS_MANUAL_MODE" $%CAMERA_SharpnessModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_SHARPNESS_GAIN_MAPPING" $%CAMERA_SharpnessModeSelect_R(1)#$>Mapping Mode</option>
+               <option value="1" id="XSTR_LBL_SHARPNESS_GAIN_MAPPING" $%CAMERA_SharpnessModeSelect_R(1)#$>Auto Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.sharpnessmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_SHARPNESS">Sharpness</span>:</td>
@@ -126,11 +120,215 @@
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.mirror" class="help-img" alt="help" /></td>  
           </tr>
+          <tr  id="isSupportIRCutAndSwap" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_IRCUT_MODE">IRCUT Mode</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_IRCut_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IRCut_Mode_RW">
+               <option value="0" id="XSTR_LBL_AUTOAMTIC" $%CAMERA_IRCutModeSelect_R(0)#$>Automatic</option>
+               <option value="1" id="XSTR_LBL_SYNC" $%CAMERA_IRCutModeSelect_R(1)#$>Sync</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.ircut" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_IRSWAP_MODE">IR Swap</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_IR_Swap_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IR_Swap_Mode_RW">
+               <option value="0" id="XSTR_LBL_IR_ENABLE" $%CAMERA_IRSwapSelect_R(0)#$>enable</option>
+               <option value="1" id="XSTR_LBL_IR_DISABLE" $%CAMERA_IRSwapSelect_R(1)#$>disable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.irswap" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_BRIGHTNESS">Brightness</span>:</td>
+            <td><input type="text" name="CAMERA_Brightness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Brightness_RW#$" maxlength="3">(0~240)
+              <img src="help.png" id="fv.sysConf.mm.camera.brighness" class="help-img" alt="help" />					
+          </tr>
+          </table>
+        <div class="label_f" id="DateFormat" style="display:none;" displaytoken="product"><span id="XSTR_LBL_OSD_SETTINGS">Osd Settings</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+          <tr>		
+            <td width="25%"><span id="XSTR_LBL_TIME_ENABLE">Osd Time</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineTime('$%CAMERA_NumIndex_R#$')";>
+               <option value="0" id="XSTR_LBL_OSD_TIME_ENABLE" $%CAMERA_EnableOsdTimeSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_OSD_TIME_DISABLED" $%CAMERA_EnableOsdTimeSelect_R(1)#$>Enable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdtime" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_TEXT_ENABLE">Osd Text</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineText('$%CAMERA_NumIndex_R#$')";>
+               <option value="0" id="XSTR_LBL_OSD_TEXT_ENABLE" $%CAMERA_EnableOsdTextSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_OSD_TEXT_DISABLED" $%CAMERA_EnableOsdTextSelect_R(1)#$>Enable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdtext" class="help-img" alt="help" /></td> 
+          </tr>  
+          <tr id="isSupportOsdcolor" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_OSD_COLOR">Osd Color</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_OsdColorMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OsdColorMode_RW" >
+               <option value="0" id="XSTR_LBL_BLACK" $%CAMERA_OsdColorSelect_R(0)#$>Black</option>
+               <option value="1" id="XSTR_LBL_WHITE" $%CAMERA_OsdColorSelect_R(1)#$>White</option>
+               <option value="2" id="XSTR_LBL_RED" $%CAMERA_OsdColorSelect_R(2)#$>Red</option>
+               <option value="3" id="XSTR_LBL_BLUE" $%CAMERA_OsdColorSelect_R(3)#$>Blue</option>
+               <option value="4" id="XSTR_LBL_GREEN" $%CAMERA_OsdColorSelect_R(4)#$>Green</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdcolor" class="help-img" alt="help" /></td>
+              <td width="25%"><span id="XSTR_LBL_OSD_ALPHA">Osd Alpha</span>:</td>
+            <td width="25%">           
+              <select name="CAMERA_OsdAlphaMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OsdAlphaMode_RW">
+               <option value="0" id="XSTR_LBL_ALPHA" $%CAMERA_OsdAlphaModeSelect_R(0)#$>Alpha</option>
+               <option value="1" id="XSTR_LBL_OPACITY" $%CAMERA_OsdAlphaModeSelect_R(1)#$>Opacity</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdalpha" class="help-img" alt="help" /></td>
+          </tr>      
+          <tr id="isSupportOsdTime" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_OSD_TIME_LOCATION">Time Position</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_TimePositionMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TimePositionMode_RW" >
+               <option value="0" id="XSTR_LBL_UPPERLEFT" $%CAMERA_OsdTimePositionSelect_R(0)#$>UpperLeft</option>
+               <option value="1" id="XSTR_LBL_UPPERRIGHT" $%CAMERA_OsdTimePositionSelect_R(1)#$>UpperRight</option>
+               <option value="2" id="XSTR_LBL_LOWERLEFT" $%CAMERA_OsdTimePositionSelect_R(2)#$>LowerLeft</option>
+               <option value="3" id="XSTR_LBL_LOWERRIGHT" $%CAMERA_OsdTimePositionSelect_R(3)#$>LowerRight</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.timelocation" class="help-img" alt="help" /></td> 
+            <td width="25%"><span id="XSTR_LBL_OSD_WEEK_DISPLY">Osd Week Display</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_TimeWeekDisplay_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TimeWeekDisplay_RW">
+               <option value="0" id="XSTR_LBL_TIME_OSD_ENABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_TIME_OSD_DISABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(1)#$>Enable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdweekdisplay" class="help-img" alt="help" /></td>
+          </tr>
+          <tr id="isSupportOsd" style="display:none;" displaytoken="product">		
+            <td width="25%"><span id="OSD_XSTR_LBL_TIME_NORM">12 Hours / 24 Hours</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_OsdTimeNorm_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OsdTimeNorm_RW">
+               <option value="0" id="XSTR_LBL_OSD_TIME_24_HOUR" $%CAMERA_OsdTimeNormSelect_R(0)#$>24-hour</option>
+               <option value="1" id="XSTR_LBL_OSD_TIME_12_HOUR" $%CAMERA_OsdTimeNormSelect_R(1)#$>12-hour</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdtimenorm" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_TIME_OSD_FORMAT">Osd Time Format</span>:</td>
+            <td width="25%">
+               <select name="CAMERA_OsdTimeFormatMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OsdTimeFormatMode_RW">
+               <option value="0" id="XSTR_LBL_GOSD_TIMEFMT0" $%CAMERA_OsdTimeFormatSelect_R(0)#$>YYYY-MM-DD</option>
+               <option value="1" id="XSTR_LBL_GOSD_TIMEFMT1" $%CAMERA_OsdTimeFormatSelect_R(1)#$>MM-DD-YYYY</option>
+               <option value="2" id="XSTR_LBL_GOSD_TIMEFMT2" $%CAMERA_OsdTimeFormatSelect_R(2)#$>DD-MM-YYYY</option>
+               <option value="3" id="XSTR_LBL_GOSD_TIMEFMT3" $%CAMERA_OsdTimeFormatSelect_R(3)#$>YYYY/MM/DD</option>
+               <option value="4" id="XSTR_LBL_GOSD_TIMEFMT4" $%CAMERA_OsdTimeFormatSelect_R(4)#$>MM/DD/YYYY</option>
+               <option value="5" id="XSTR_LBL_GOSD_TIMEFMT5" $%CAMERA_OsdTimeFormatSelect_R(5)#$>DD/MM/YYYY</option>
+               <option value="6" id="XSTR_LBL_GOSD_TIMEFMT6" $%CAMERA_OsdTimeFormatSelect_R(6)#$>YYYY-MM-DD-WW</option>
+               <option value="7" id="XSTR_LBL_GOSD_TIMEFMT7" $%CAMERA_OsdTimeFormatSelect_R(7)#$>MM-DD-YYYY-WW</option>
+               <option value="8" id="XSTR_LBL_GOSD_TIMEFMT8" $%CAMERA_OsdTimeFormatSelect_R(8)#$>DD-MM-YYYY-WW</option>
+               <option value="9" id="XSTR_LBL_GOSD_TIMEFMT9" $%CAMERA_OsdTimeFormatSelect_R(9)#$>MM/DD/YYYY-WW</option>
+              </select>
+			<img src="help.png" id="fv.sysConf.mm.camera.osdtimeformat" class="help-img" alt="help" /></td>              
+          </tr>
+          <tr id="isSupportOsdText" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_OSD_TEXT_LOCATION">Title Position</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_TextPositionMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TextPositionMode_RW" >
+               <option value="0" id="XSTR_LBL_UPPERLEFT" $%CAMERA_OsdTextPositionSelect_R(0)#$>UpperLeft</option>
+               <option value="1" id="XSTR_LBL_UPPERRIGHT" $%CAMERA_OsdTextPositionSelect_R(1)#$>UpperRight</option>
+               <option value="2" id="XSTR_LBL_LOWERLEFT" $%CAMERA_OsdTextPositionSelect_R(2)#$>LowerLeft</option>
+               <option value="3" id="XSTR_LBL_LOWERRIGHT" $%CAMERA_OsdTextPositionSelect_R(3)#$>LowerRight</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.textlocation" class="help-img" alt="help" /></td>
+            <td><span id="XSTR_LBL_TEXT_INFO">Title Message</span>:</td>
+            <td><input type="text" name="CAMERA_TextInfo_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TextInfo_RW" value="$%CAMERA_TextInfo_RW#$" class="shortinput" maxlength="12"></td>
+                          
+          </tr>
+          <tr id="isSupportOsdRelated" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_OSD_FONT">Font Size</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_OsdTextFont_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OsdTextFont_RW">
+               <option value="0" id="XSTR_LBL_TIME_OSD_TEXT_FONT0" $%CAMERA_OsdTextFontSelect_R(0)#$>16*16</option>
+               <option value="1" id="XSTR_LBL_TIME_OSD_TEXT_FONT1" $%CAMERA_OsdTextFontSelect_R(1)#$>32*32</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.osdtextfont" class="help-img" alt="help" /></td>  
+          </tr>
+         </table>
+      <div class="label_f" id="DateFormat" style="display:none;" displaytoken="product"><span id="XSTR_LBL_VIDEO_CODES">Video Codecs</span></div>
+		<div class="OptDiv" align="center">
+         <!$%CAMERA_Num_IndexPlusPlus#$>
+         <!$%REPEAT(END)#$>
+         <!$%CAMERA_Video_Stream_IndexInit_R#$>
+         <!$%REPEAT(BEGIN,1,CAMERA_Stream_Len)#$>
+         <table class="tb">
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_OSD_MAIN_VIDEO_CODE">Video Code</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainVideoCodeMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_MainVideoCodeMode_RW" >
+               <option value="4" id="XSTR_LBL_H264" $%CAMERA_MainVideoCodeSelect_R(4)#$>H264</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firvideocode" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_MAIN_ENCODE_PROFILE">Profile</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncodeProfileMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncodeProfileMode_RW" >
+               <option value="66" id="XSTR_LBL_BASE_LINE" $%CAMERA_MainEncodeProfileSelect_R(66)#$>Base Profile</option>
+               <option value="77" id="XSTR_LBL_MAIN" $%CAMERA_MainEncodeProfileSelect_R(77)#$>Main Profile</option>
+               <option value="77" id="XSTR_LBL_HIGH" $%CAMERA_MainEncodeProfileSelect_R(77)#$>High Profile</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencodeprofile" class="help-img" alt="help" /></td>              
+           </tr>
+           <tr>
+            <td width="25%"><span id="XSTR_LBL_ENC_FRATE">Frame Rate (fps)</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncFRateMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncFRateMode_RW">
+               <option value="5" id="XSTR_LBL_TIME_ENC_FRATE0" $%CAMERA_MainEncFRateSelect_R(5)#$>5</option>
+               <option value="10" id="XSTR_LBL_TIME_ENC_FRATE1" $%CAMERA_MainEncFRateSelect_R(10)#$>10</option>
+               <option value="15" id="XSTR_LBL_TIME_ENC_FRATE2" $%CAMERA_MainEncFRateSelect_R(15)#$>15</option>
+               <option value="20" id="XSTR_LBL_TIME_ENC_FRATE3" $%CAMERA_MainEncFRateSelect_R(20)#$>20</option>
+               <option value="24" id="XSTR_LBL_TIME_ENC_FRATE4" $%CAMERA_MainEncFRateSelect_R(24)#$>24</option>
+               <option value="25" id="XSTR_LBL_TIME_ENC_FRATE5" $%CAMERA_MainEncFRateSelect_R(25)#$>25</option>
+               <option value="30" id="XSTR_LBL_TIME_ENC_FRATE6" $%CAMERA_MainEncFRateSelect_R(30)#$>30</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencfrate" class="help-img" alt="help" /></td>            
+            <td width="25%"><span id="XSTR_LBL_ENC_BITRATE">BitRate</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncBitRateMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncBitRateMode_RW" >
+               <option value="10000" id="XSTR_LBL_ENCBITRATE0" $%CAMERA_MainEncBitRateSelect_R(10000)#$>10 Kbps</option>
+               <option value="64000" id="XSTR_LBL_ENCBITRATE1" $%CAMERA_MainEncBitRateSelect_R(64000)#$>64 Kbps</option>
+               <option value="192000" id="XSTR_LBL_ENCBITRATE2" $%CAMERA_MainEncBitRateSelect_R(192000)#$>192 Kbps</option>
+               <option value="256000" id="XSTR_LBL_ENCBITRATE3" $%CAMERA_MainEncBitRateSelect_R(256000)#$>256 Kbps</option>
+               <option value="384000" id="XSTR_LBL_ENCBITRATE4" $%CAMERA_MainEncBitRateSelect_R(384000)#$>384 Kbps</option>
+               <option value="512000" id="XSTR_LBL_ENCBITRATE5" $%CAMERA_MainEncBitRateSelect_R(512000)#$>512 Kbps</option>
+               <option value="768000" id="XSTR_LBL_ENCBITRATE6" $%CAMERA_MainEncBitRateSelect_R(768000)#$>768 Kbps</option>
+               <option value="1000000" id="XSTR_LBL_ENCBITRATE7" $%CAMERA_MainEncBitRateSelect_R(1000000)#$>1 Mbps</option>
+               <option value="3000000" id="XSTR_LBL_ENCBITRATE8" $%CAMERA_MainEncBitRateSelect_R(3000000)#$>3 Mbps</option>
+               <option value="4000000" id="XSTR_LBL_ENCBITRATE9" $%CAMERA_MainEncBitRateSelect_R(4000000)#$>4 Mbps</option>
+               <option value="5000000" id="XSTR_LBL_ENCBITRATE10" $%CAMERA_MainEncBitRateSelect_R(5000000)#$>5 Mbps</option>
+               <option value="6000000" id="XSTR_LBL_ENCBITRATE11" $%CAMERA_MainEncBitRateSelect_R(6000000)#$>6 Mbps</option>
+               <option value="8000000" id="XSTR_LBL_ENCBITRATE12" $%CAMERA_MainEncBitRateSelect_R(8000000)#$>8 Mbps</option>
+               <option value="10000000" id="XSTR_LBL_ENCBITRATE13" $%CAMERA_MainEncBitRateSelect_R(10000000)#$>10 Mbps</option>
+               <option value="12000000" id="XSTR_LBL_ENCBITRATE14" $%CAMERA_MainEncBitRateSelect_R(12000000)#$>12 Mbps</option>
+               <option value="14000000" id="XSTR_LBL_ENCBITRATE15" $%CAMERA_MainEncBitRateSelect_R(14000000)#$>14 Mbps</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencbitrate" class="help-img" alt="help" /></td>                        
+           </tr>
+           <tr>
+            <td width="25%"><span id="XSTR_LBL_ENC_RESOLUTION">Resolution</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncResolutionMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncResolutionMode_RW">
+               <option value="0" id="XSTR_LBL_SQCIF" $%CAMERA_MainEncResolutionSelect_R(0)#$>SQCIF</option>
+               <option value="1" id="XSTR_LBL_QCIF" $%CAMERA_MainEncResolutionSelect_R(1)#$>QCIF</option>
+               <option value="2" id="XSTR_LBL_QVGA" $%CAMERA_MainEncResolutionSelect_R(2)#$>QVGA</option>
+               <option value="3" id="XSTR_LBL_CIF" $%CAMERA_MainEncResolutionSelect_R(3)#$>CIF</option>
+               <option value="4" id="XSTR_LBL_VGA" $%CAMERA_MainEncResolutionSelect_R(4)#$>VGA</option>
+               <option value="5" id="XSTR_LBL_4CIF" $%CAMERA_MainEncResolutionSelect_R(5)#$>4CIF</option>
+               <option value="6" id="XSTR_LBL_720P" $%CAMERA_MainEncResolutionSelect_R(6)#$>720P</option>
+          <!-- <option value="7" id="XSTR_LBL_1080P" $%CAMERA_MainEncResolutionSelect_R(7)#$>1080P</option>  -->
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencresolution" class="help-img" alt="help" /></td> 
+            <td><span id="XSTR_LBL_ENC_INITQT">I Frame Interval</span>:</td>
+            <td><input type="text" name="CAMERA_EncInitIFrameInterval_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_EncInitIFrameInterval_RW" value="$%CAMERA_EncInitIFrameInterval_RW#$" class="shortinput" maxlength="2"></td 
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencinitqt" class="help-img" alt="help" /></td>                         
+           </tr>
         </table>
-          <tr class="hidden">
+           <tr class="hidden">
             <td colspan="4">&nbsp;</td>
           </tr>
-        <!$%CAMERA_Num_IndexPlusPlus#$>
+      </div>   
+        <!$%CAMERA_Stream_Num_IndexPlusPlus#$>
         <!$%REPEAT(END)#$>
         <table class="tb">
           <tr>
@@ -157,6 +355,44 @@ translate();
 getConfig();
 
 var indexd = "$%CAMERA_NumIndex_R#$"-1;
+changeLineTime(indexd);
+
+function changeLineTime(idx){
+    var timeLevel = document.getElementById("CAMERA_EnableOsdTime_RW(" + idx + ")").value;
+
+    if(timeLevel == 1) {
+ 	document.getElementById("isSupportOsdcolor").style.display = "none";
+ 	document.getElementById("isSupportOsdTime").style.display = "none";
+    document.getElementById("isSupportOsd").style.display = "none";
+    }
+    else
+    {
+    document.getElementById("isSupportOsdcolor").style.display = "";
+    document.getElementById("isSupportOsdTime").style.display = "";
+    document.getElementById("isSupportOsd").style.display = "";
+    }
+    
+ }
+
+changeLineText(indexd);
+
+function changeLineText(idx){
+    var textLevel = document.getElementById("CAMERA_EnableOsdText_RW(" + idx + ")").value;
+
+    if(textLevel == 1) {
+ 	document.getElementById("isSupportOsdcolor").style.display = "none";
+ 	document.getElementById("isSupportOsdText").style.display = "none";
+    document.getElementById("isSupportOsdRelated").style.display = "none";
+    }
+    else
+    {
+    document.getElementById("isSupportOsdcolor").style.display = "";
+    document.getElementById("isSupportOsdText").style.display = "";
+    document.getElementById("isSupportOsdRelated").style.display = "";
+    }
+    
+ }
+
 change_option(indexd,document.getElementById("CAMERA_ExposureMode_RW"));
 
 function getId(param){
