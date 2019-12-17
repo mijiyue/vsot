@@ -23,6 +23,7 @@
 #include "configItemDefine.h"
 #include "configApi.h"
 #include "dsskeyApi.h"
+#include "storageReset.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -315,6 +316,19 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             else if (KEY_MENU==keyType && KEY_STATUS_LONG_CLICKED==status)
             {
                 imCmdStartProcess();
+            }
+            else if (KEY_RESET == keyType)
+            {
+                if (KEY_STATUS_LONGLONG_CLICKED == status)
+                {
+                    storageReset(STORAGE_RESET_ALL);
+
+                    return OK;
+                }
+                else
+                {
+                    return OK;
+                }
             }
             else
             {
