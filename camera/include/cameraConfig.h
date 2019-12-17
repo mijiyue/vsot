@@ -29,6 +29,7 @@ extern "C" {
 #define CAMERA_CONFIG_I_FRAME_INTERVAL_MAX   21
 #define CAMERA_CONFIG_OSD_COLOR_MAX          4
 #define CAMERA_CONFIG_OSD_FORMAT_MAX         9
+#define CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT  ""
 
 #define CAMERA_CONFIG_BRIGHTNESS_DEFAULT     104
 #define CAMERA_CONFIG_CONTRAST_DEFAULT       17
@@ -74,6 +75,56 @@ typedef struct
     char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
 
 }vSotCameraConfig_t;
+
+
+/**
+ * @brief 视频编码分辨率
+ */
+typedef enum cameraVideoResolution_e
+{
+   CAMERA_VIDEO_RESOLUTION_INVALID = -1,
+   CAMERA_VIDEO_RESOLUTION_SQCIF,          /*128*96*/
+   CAMERA_VIDEO_RESOLUTION_QCIF,           /*172*144*/
+   CAMERA_VIDEO_RESOLUTION_QVGA,           /*320*240*/
+   CAMERA_VIDEO_RESOLUTION_CIF,            /*352*288*/
+   CAMERA_VIDEO_RESOLUTION_VGA,            /*640*480*/
+   CAMERA_VIDEO_RESOLUTION_4CIF,           /*704*576*/
+   CAMERA_VIDEO_RESOLUTION_720P,           /*1280*720*/
+   CAMERA_VIDEO_RESOLUTION_1080P,          /*1920*1080*/
+
+   /* This must be last. */
+   CAMERA_VIDEO_RESOLUTION_MAX
+} cameraVideoResolution_e;
+
+/**
+ * @brief 视频编码分辨率尺寸
+ */
+typedef enum cameraVideoSize_e
+{
+    CAMERA_VIDEO_SQCIF_WIDTH  = 128,
+    CAMERA_VIDEO_SQCIF_HEIGHT = 96,
+
+    CAMERA_VIDEO_QCIF_WIDTH   = 176,
+    CAMERA_VIDEO_QCIF_HEIGHT  = 144,
+
+    CAMERA_VIDEO_QVGA_WIDTH   = 320,
+    CAMERA_VIDEO_QVGA_HEIGHT  = 240,
+
+    CAMERA_VIDEO_CIF_WIDTH    = 352,
+    CAMERA_VIDEO_CIF_HEIGHT   = 288,
+
+    CAMERA_VIDEO_VGA_WIDTH    = 640,
+    CAMERA_VIDEO_VGA_HEIGHT   = 480,
+
+    CAMERA_VIDEO_4CIF_WIDTH   = 704,
+    CAMERA_VIDEO_4CIF_HEIGHT  = 576,
+
+    CAMERA_VIDEO_720P_WIDTH   = 1280,
+    CAMERA_VIDEO_720P_HEIGHT  = 720,
+
+    CAMERA_VIDEO_1080P_WIDTH  = 1920,
+    CAMERA_VIDEO_1080P_HEIGHT = 1080,
+}cameraVideoSize_e;
 
 /*
 * @brief cameraConfig模块初始化
