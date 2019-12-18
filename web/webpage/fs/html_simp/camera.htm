@@ -94,8 +94,8 @@
             <td width="25%"><span id="XSTR_LBL_Digital_WDR">Wide Dynamic</span>:</td>
             <td width="25%">
               <select name="CAMERA_WideDynamic_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_WideDynamic_RW" onchange="change_option_get(($%CAMERA_NumIndex_R#$),this)">
-               <option value="0" id="XSTR_LBL_ENABLE" $%CAMERA_WideDynamiSelect_R(0)#$>Enable</option>
-               <option value="1" id="XSTR_LBL_DISABLED" $%CAMERA_WideDynamiSelect_R(1)#$>Disabled</option>
+               <option value="0" id="XSTR_LBL_DISABLED" $%CAMERA_WideDynamiSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_WideDynamiSelect_R(1)#$>Enable</option>
                <option value="2" id="XSTR_LBL_WDRAUTO" $%CAMERA_WideDynamiSelect_R(2)#$>Auto</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.DWDR" class="help-img" alt="help" /></td>
@@ -115,8 +115,8 @@
             <td width="25%"><span id="XSTR_LBL_IPC_MIRROR">mirror</span>:</td>
             <td width="25%">
             <select name="CAMERA_EnableMirror_RW($%CAMERA_NumIndex_R#$)" id="ipcCapMirror" class="camerainput">
-               <option value="0" id="XSTR_LBL_MIRROR_ENABLE" $%CAMERA_EnableMirrorSelect_R(0)#$>Enable</option>
-               <option value="1" id="XSTR_LBL_MIRROR_DISABLED" $%CAMERA_EnableMirrorSelect_R(1)#$>Disabled</option>
+               <option value="0" id="XSTR_LBL_MIRROR_DISABLED" $%CAMERA_EnableMirrorSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_MIRROR_ENABLE" $%CAMERA_EnableMirrorSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.mirror" class="help-img" alt="help" /></td>  
           </tr>
@@ -131,8 +131,8 @@
             <td width="25%"><span id="XSTR_LBL_IRSWAP_MODE">IR Swap</span>:</td>
             <td width="25%">
               <select name="CAMERA_IR_Swap_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IR_Swap_Mode_RW">
-               <option value="0" id="XSTR_LBL_IR_ENABLE" $%CAMERA_IRSwapSelect_R(0)#$>enable</option>
-               <option value="1" id="XSTR_LBL_IR_DISABLE" $%CAMERA_IRSwapSelect_R(1)#$>disable</option>
+               <option value="0" id="XSTR_LBL_IR_DISABLE" $%CAMERA_IRSwapSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_IR_ENABLE" $%CAMERA_IRSwapSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.irswap" class="help-img" alt="help" /></td>
           </tr>
@@ -149,15 +149,15 @@
             <td width="25%"><span id="XSTR_LBL_TIME_ENABLE">Osd Time</span>:</td>
             <td width="25%">
               <select name="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineTime('$%CAMERA_NumIndex_R#$')";>
-               <option value="0" id="XSTR_LBL_OSD_TIME_ENABLE" $%CAMERA_EnableOsdTimeSelect_R(0)#$>Disabled</option>
-               <option value="1" id="XSTR_LBL_OSD_TIME_DISABLED" $%CAMERA_EnableOsdTimeSelect_R(1)#$>Enable</option>
+               <option value="0" id="XSTR_LBL_OSD_TIME_DISABLED" $%CAMERA_EnableOsdTimeSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_OSD_TIME_ENABLE" $%CAMERA_EnableOsdTimeSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdtime" class="help-img" alt="help" /></td>
             <td width="25%"><span id="XSTR_LBL_TEXT_ENABLE">Osd Text</span>:</td>
             <td width="25%">
               <select name="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineText('$%CAMERA_NumIndex_R#$')";>
-               <option value="0" id="XSTR_LBL_OSD_TEXT_ENABLE" $%CAMERA_EnableOsdTextSelect_R(0)#$>Disabled</option>
-               <option value="1" id="XSTR_LBL_OSD_TEXT_DISABLED" $%CAMERA_EnableOsdTextSelect_R(1)#$>Enable</option>
+               <option value="0" id="XSTR_LBL_OSD_TEXT_DISABLED" $%CAMERA_EnableOsdTextSelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_OSD_TEXT_ENABLE" $%CAMERA_EnableOsdTextSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdtext" class="help-img" alt="help" /></td> 
           </tr>  
@@ -193,8 +193,8 @@
             <td width="25%"><span id="XSTR_LBL_OSD_WEEK_DISPLY">Osd Week Display</span>:</td>
             <td width="25%">
               <select name="CAMERA_TimeWeekDisplay_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TimeWeekDisplay_RW">
-               <option value="0" id="XSTR_LBL_TIME_OSD_ENABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(0)#$>Disabled</option>
-               <option value="1" id="XSTR_LBL_TIME_OSD_DISABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(1)#$>Enable</option>
+               <option value="0" id="XSTR_LBL_TIME_OSD_DISABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(0)#$>Disabled</option>
+               <option value="1" id="XSTR_LBL_TIME_OSD_ENABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdweekdisplay" class="help-img" alt="help" /></td>
           </tr>
@@ -360,7 +360,7 @@ changeLineTime(indexd);
 function changeLineTime(idx){
     var timeLevel = document.getElementById("CAMERA_EnableOsdTime_RW(" + idx + ")").value;
 
-    if(timeLevel == 1) {
+    if(timeLevel == 0) {
  	document.getElementById("isSupportOsdcolor").style.display = "none";
  	document.getElementById("isSupportOsdTime").style.display = "none";
     document.getElementById("isSupportOsd").style.display = "none";
@@ -379,7 +379,7 @@ changeLineText(indexd);
 function changeLineText(idx){
     var textLevel = document.getElementById("CAMERA_EnableOsdText_RW(" + idx + ")").value;
 
-    if(textLevel == 1) {
+    if(textLevel == 0) {
  	document.getElementById("isSupportOsdcolor").style.display = "none";
  	document.getElementById("isSupportOsdText").style.display = "none";
     document.getElementById("isSupportOsdRelated").style.display = "none";

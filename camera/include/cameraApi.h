@@ -14,12 +14,14 @@
 extern "C" {
 #endif
 
+#define CAMERA_CONFIG_EXPOSURE_GAIN_MAX      100
+
 /*视频编码格式*/
 typedef enum
 {
-    IM_VIDEO_CODEC_JPEG = 3,
     IM_VIDEO_CODEC_MPEG4 = 1,
     IM_VIDEO_CODEC_H264 = 2,
+    IM_VIDEO_CODEC_JPEG = 3,
     IM_VIDEO_CODEC_H265 = 4,
         
 }imVideoCodecType_e;
@@ -28,8 +30,6 @@ typedef enum
 typedef enum
 {
     IM_VIDEO_H264_BASELINE = 66, /*BaseLine*/
-    IM_VIDEO_H264_MAIN = 1,     /*Main*/
-    IM_VIDEO_H264_HIGH = 2,     /*High*/
     IM_VIDEO_H264_EXTENDED = 77, /*Extended*/
     
     IM_VIDEO_H264_PROFILE_MAX,
@@ -106,7 +106,10 @@ typedef struct
     int32_t height;
     int32_t fps;
     int32_t bitrate;
-    
+    int32_t encType;
+    int32_t profile;
+    int32_t iFrameIntterval;
+
 }videoConfInfo_t;
 
 typedef struct
@@ -128,6 +131,26 @@ typedef struct
 	cameraStreamNalu_t  nalu[20];
     
 }cameraH264StreamInfo_t;
+
+
+/**
+ * @brief osd info
+ */
+typedef struct
+{
+    int32_t colour;
+    int32_t alpha;
+    int32_t timeMode;
+    int32_t textMode;
+    int32_t timePosition;
+    int32_t textPosition;
+    int32_t weekDisplay;
+    int32_t timeNorm;
+    int32_t osdFont;
+    int32_t timeFormat;
+    char testInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
+    
+}OsdConfInfo_t;
 
 status_t cameraModuleInit();
 status_t cameraModuleUnInit();
@@ -152,6 +175,10 @@ typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264Strea
 typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t **stream);
 typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan);
 typedef status_t (*vSotCameraVideoRequestIDR)();
+
+typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
+typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
+
 
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
@@ -179,7 +206,10 @@ typedef struct
     vSotCameraVideoH264StreamWithBlockGetCb onCameraH264StreamWithBlockGetCb;
     vSotCameraVideoStreamReleaseCb onCameraStreamReleaseCb;
     vSotCameraVideoRequestIDR onVideoRequestIDRCb;
-    
+
+    vSotCameraOsdParamSetCb onCameraOsdParamSetCb;
+    vSotCameraVideostreamParamSetCb onCamerastreamParamSetCb;
+        
 }cameraCbRegistry_t;
 
 /**
@@ -313,6 +343,14 @@ int32_t cameraAvailableChannelGet(int32_t devId);
 int32_t cameraMaxChannelGet(int32_t devId);
 
 /**
+ * @brief 设置osd相关的参数
+ * @param devId 摄像头的编号，从0开始
+ * @param osdConf osd相关配置的结构体
+ * @return OK/ERROR
+ */
+status_t cameraOsdConfigSet(int32_t devId, OsdConfInfo_t *osdConf);
+
+/**
  * @brief 获取指定通道的视频配置
  * @param devId 摄像头的编号，从0开始
  * @param chan 通道编号，从0开始
@@ -321,6 +359,14 @@ int32_t cameraMaxChannelGet(int32_t devId);
  */
 status_t cameraDefaultVideoCapabilityGet(int32_t devId, int32_t chan, videoConfInfo_t *conf);
 
+/**
+ * @brief 设置指定通道的视频配置
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @param conf 存有videostream配置 fps bitrate 等
+ * @return OK/ERROR
+ */
+status_t cameraVideostreamParamsSet(int32_t devId, int32_t chan, videoConfInfo_t *conf);
 
 #ifdef __cplusplus
  }

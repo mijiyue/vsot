@@ -123,6 +123,14 @@ STATIC configItem_t gCameraConfigTable[] =
 
 STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
 STATIC int32_t gImVideoStreamConfigDataTotalNum = 2;
+
+STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gFrameRateChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gBitRateChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gResolutionChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gProfileChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gIIntervalChanged[CAMERA_NUMS_MAX];
+
 /*保存码流信息*/
 STATIC configItem_t gImVideoStreamConfigTable[] =
 {
@@ -584,11 +592,37 @@ STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value)
 
 STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    OsdConfInfo_t osdConfig;
+
     if (dataTableIndex<0 || dataTableIndex>=gCameraConfDateTotalNum)
     {
         vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
         return ERROR;
     }
+        
+    memset(&osdConfig, 0, sizeof(OsdConfInfo_t));
+
+    osdConfig.colour = gCameraConfig[dataTableIndex].osdColor;
+    osdConfig.alpha = gCameraConfig[dataTableIndex].osdAlpha;
+    osdConfig.textMode = gCameraConfig[dataTableIndex].osdText;
+    osdConfig.timeMode = gCameraConfig[dataTableIndex].osdTime;
+    osdConfig.textPosition = gCameraConfig[dataTableIndex].osdTextPosition;
+    osdConfig.timePosition = gCameraConfig[dataTableIndex].osdTimePosition;
+    osdConfig.timeNorm = gCameraConfig[dataTableIndex].osdTimeNorm;
+    osdConfig.timeFormat = gCameraConfig[dataTableIndex].osdTimeFormat;
+    osdConfig.weekDisplay = gCameraConfig[dataTableIndex].osdWeekDisplay;
+    osdConfig.osdFont = gCameraConfig[dataTableIndex].osdTextFont;
+    uStrSafeCopy(osdConfig.testInfo, sizeof(osdConfig.testInfo), gCameraConfig[dataTableIndex].osdTestInfo);
+    
+    if (OK != cameraOsdConfigSet(dataTableIndex, &osdConfig))
+    {
+        vSotInfo(cameraConfigLogName, "cameraOsdConfigSet[%d]Set failed", dataTableIndex+1);
+    }
+    else
+    {
+        vSotInfo(cameraConfigLogName, "cameraOsdConfigSet[%d]Set ok", dataTableIndex+1);
+    }
+
 
     if (TRUE == gWhiteBalanceChanged[dataTableIndex])
     {
@@ -770,11 +804,141 @@ STATIC status_t imVideoStreamConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    imVideoStreamConfigData_t *group = (imVideoStreamConfigData_t *)groupCacheAddr;
+        
+    if (NULL == group)
+    {
+        vSotInfo(cameraConfigLogName, "video param error!\n");
+        return ERROR;
+    }
+    
+    gVideoCodecChanged[dataTableIndex] = FALSE;
+    gFrameRateChanged[dataTableIndex] = FALSE;
+    gBitRateChanged[dataTableIndex] = FALSE;
+    gResolutionChanged[dataTableIndex] = FALSE;
+    gProfileChanged[dataTableIndex] = FALSE;
+    gIIntervalChanged[dataTableIndex] = FALSE;
+    
+    if (group->videoCodec != gImVideoStreamConfig[dataTableIndex].videoCodec)
+    {
+        gVideoCodecChanged[dataTableIndex] = TRUE;
+    }
+    if (group->frameRate != gImVideoStreamConfig[dataTableIndex].frameRate)
+    {
+        gFrameRateChanged[dataTableIndex] = TRUE;
+    }
+    if (group->bitRate != gImVideoStreamConfig[dataTableIndex].bitRate)
+    {
+        gBitRateChanged[dataTableIndex] = TRUE;
+    }
+    if (group->resolution != gImVideoStreamConfig[dataTableIndex].resolution)
+    {
+        gResolutionChanged[dataTableIndex] = TRUE;
+    }
+    if (group->profile != gImVideoStreamConfig[dataTableIndex].profile)
+    {
+        gProfileChanged[dataTableIndex] = TRUE;
+    }
+    if (group->IInterval != gImVideoStreamConfig[dataTableIndex].IInterval)
+    {
+        gIIntervalChanged[dataTableIndex] = TRUE;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
     return OK;
 }
 
 STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    videoConfInfo_t config;
+    int32_t width = 0;
+    int32_t height = 0;
+    int32_t cameracont = 0;
+    int32_t total = 0;
+    int32_t chan = 0;
+    int32_t i = 0;
+
+    if (dataTableIndex<0 || dataTableIndex>=gImVideoStreamConfigDataTotalNum)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+    
+    memset(&config, 0, sizeof(videoConfInfo_t));
+
+    if ((TRUE == gVideoCodecChanged[dataTableIndex]) || (TRUE == gFrameRateChanged[dataTableIndex]) || (TRUE == gBitRateChanged[dataTableIndex])
+        || (TRUE == gProfileChanged[dataTableIndex]) || (TRUE == gResolutionChanged[dataTableIndex]) || (TRUE == gIIntervalChanged[dataTableIndex]))
+    {
+        switch (gImVideoStreamConfig[dataTableIndex].resolution)
+        {
+            case CAMERA_VIDEO_RESOLUTION_SQCIF:          /*128*96*/
+                width = CAMERA_VIDEO_SQCIF_WIDTH;
+                height = CAMERA_VIDEO_SQCIF_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_QCIF:           /*176*144*/
+                width = CAMERA_VIDEO_QCIF_WIDTH;
+                height = CAMERA_VIDEO_QCIF_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_QVGA:           /*320*240*/
+                width = CAMERA_VIDEO_QVGA_WIDTH;
+                height = CAMERA_VIDEO_QVGA_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_CIF:            /*352*288*/
+                width = CAMERA_VIDEO_CIF_WIDTH;
+                height = CAMERA_VIDEO_CIF_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_VGA:            /*640*480*/
+                width = CAMERA_VIDEO_VGA_WIDTH;
+                height = CAMERA_VIDEO_VGA_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_4CIF:           /*704*576*/
+                width = CAMERA_VIDEO_4CIF_WIDTH;
+                height = CAMERA_VIDEO_4CIF_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_720P:           /*1280*720*/
+                width = CAMERA_VIDEO_720P_WIDTH;
+                height = CAMERA_VIDEO_720P_HEIGHT;
+            break;
+            case CAMERA_VIDEO_RESOLUTION_1080P:          /*1920*1080*/
+                width = CAMERA_VIDEO_1080P_WIDTH;
+                height = CAMERA_VIDEO_1080P_HEIGHT;
+            break;
+            default:
+                width = CAMERA_VIDEO_VGA_WIDTH;
+                height = CAMERA_VIDEO_VGA_HEIGHT;
+            break;
+    }
+
+        config.profile = gImVideoStreamConfig[dataTableIndex].profile;
+        config.encType = gImVideoStreamConfig[dataTableIndex].videoCodec;
+        config.bitrate = gImVideoStreamConfig[dataTableIndex].bitRate;
+        config.fps = gImVideoStreamConfig[dataTableIndex].frameRate;
+        config.iFrameIntterval = gImVideoStreamConfig[dataTableIndex].IInterval;
+
+        for(i=0; i<gCameraConfDateTotalNum; i++)
+        {
+            total += cameraMaxChannelGet(i);
+            if(dataTableIndex >= total)
+            {
+                continue;
+            }
+            else
+            {
+                chan = total - dataTableIndex - 1;
+                if (OK !=cameraVideostreamParamsSet(i, chan, &config))
+                {
+                    vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set failed change is[%d]", dataTableIndex+1, chan);
+                }
+                else
+                {
+                    vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set ok change is[%d]", dataTableIndex+1, chan);
+                }
+            }
+        }
+    }
     return OK;
 }
 
@@ -824,6 +988,19 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].saturation = CAMERA_CONFIG_SATURATION_DEFAULT;
         gCameraConfig[i].sharpnessMode = 1;
         gCameraConfig[i].sharpness = CAMERA_CONFIG_SHARPNESS_DEFAULT;
+        gCameraConfig[i].ircut = 0;
+        gCameraConfig[i].irswap = 0;
+        gCameraConfig[i].osdColor = 0;
+        gCameraConfig[i].osdAlpha = 0;
+        gCameraConfig[i].osdText = 0;
+        gCameraConfig[i].osdTime = 0;
+        gCameraConfig[i].osdTimePosition = 0;
+        gCameraConfig[i].osdTextPosition = 0;
+        gCameraConfig[i].osdTimeFormat = 0;
+        gCameraConfig[i].osdTimeNorm = 0;
+        gCameraConfig[i].osdWeekDisplay = 0;
+        gCameraConfig[i].osdTextFont = 0;
+        uStrSafeCopy(gCameraConfig[i].osdTestInfo, sizeof(gCameraConfig[i].osdTestInfo), CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT);
     }
     memset(gWhiteBalanceChanged, 0, sizeof(gWhiteBalanceChanged));
     memset(gAutoExposureChanged, 0, sizeof(gAutoExposureChanged));
@@ -871,14 +1048,20 @@ STATIC void imVideoStreamConfigInitByDefault()
     gImVideoStreamConfig[0].bitRate = 4000000;
     gImVideoStreamConfig[0].resolution = 6;
     gImVideoStreamConfig[0].profile = 77;
-    gImVideoStreamConfig[0].IInterval = 50;
+    gImVideoStreamConfig[0].IInterval = 10;
 
     gImVideoStreamConfig[1].videoCodec = 4;
     gImVideoStreamConfig[1].frameRate = 25;
     gImVideoStreamConfig[1].bitRate = 512000;
     gImVideoStreamConfig[1].resolution = 4;
     gImVideoStreamConfig[1].profile = 77;
-    gImVideoStreamConfig[1].IInterval = 50;
+    gImVideoStreamConfig[1].IInterval = 10;
+    memset(gVideoCodecChanged, 0, sizeof(gVideoCodecChanged));
+    memset(gFrameRateChanged, 0, sizeof(gFrameRateChanged));
+    memset(gBitRateChanged, 0, sizeof(gBitRateChanged));
+    memset(gResolutionChanged, 0, sizeof(gResolutionChanged));
+    memset(gProfileChanged, 0, sizeof(gProfileChanged));
+    memset(gIIntervalChanged, 0, sizeof(gIIntervalChanged));
 
 }
 

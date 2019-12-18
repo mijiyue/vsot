@@ -116,6 +116,32 @@ status_t cameraMirrorAndRotateInternalSet(int32_t devId, int32_t MirrorValue, in
     return OK;
 }
 
+status_t cameraOsdConfigSet(int32_t devId, OsdConfInfo_t *osdConf)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraOsdParamSetCb)
+    {
+        return moduleParam->onCameraOsdParamSetCb(osdConf);
+    }
+
+    return OK;
+}
+
+status_t cameraVideostreamParamsSet(int32_t devId, int32_t chan, videoConfInfo_t *conf)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCamerastreamParamSetCb)
+    {
+        return moduleParam->onCamerastreamParamSetCb(chan, conf);
+    }
+
+    return OK;
+}
+
 int32_t cameraMaxChannelGet(int32_t devId)
 {
     cameraCbRegistry_t *moduleParam = NULL;
