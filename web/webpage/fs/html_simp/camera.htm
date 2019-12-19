@@ -330,6 +330,55 @@
       </div>   
         <!$%CAMERA_Stream_Num_IndexPlusPlus#$>
         <!$%REPEAT(END)#$>
+                
+		<form id="video_rtsp" method="post" style="display:none">
+		<div class="label"><span id="XSTR_LBL_RTSP_INFO">RTSP Information</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_RTSP_M_URL">Main Stream Url</span> :</td>
+					<td width="80%" id="RTSP_MAIN_URL_R" name="RTSP_MAIN_URL_R" value="$%VSOT_RTSP_MAIN_URL_R#$">$%VSOT_RTSP_MAIN_URL_R#$</td>
+					<td><input type="button" onclick="cameraShow(1)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
+				</tr>
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_RTSP_S_URL">Sub Stream Url</span> :</td>
+					<td width="80%" id="RTSP_SUB_URL_R" name="RTSP_SUB_URL_R" value="$%VSOT_RTSP_SUB_URL_R#$">$%VSOT_RTSP_SUB_URL_R#$</td>
+					<td><input type="button" onclick="cameraShow(2)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+
+		    <div id="camera_bg" style="display:none;"></div>
+    <div id="camera" style="display:none;">
+    	<div class="camera_wrap">
+            <div class="camera_operation">
+                <a href="#" onclick="doGo(this.title);return false;" class="camera_btn" id="camera_begin" style="display:none"><span>Open</span></a>
+                <a href="##" onclick="cameraHid()" class="camera_btn" style="float:right"><span><img src="close.png"a alt="close" style="height:25px;"/></span></a>
+            </div>
+            <div>
+                <OBJECT classid="clsid:9BE31822-FDAD-461B-AD51-BE1D1C159921" id="vlc"
+                        codebase="http://download.videolan.org/pub/videolan/vlc/0.8.6c/win32/axvlc.cab"
+                        width="600" height="480" id="vlc" events="True">
+                    <param name="MRL" value="" />
+                    <param name="Src" value="" />
+                    <param name="ShowDisplay" value="True" />
+                    <param name="AutoLoop" value="False" />
+                    <param name="AutoPlay" value="False" />
+                    <param name="Time" value="True"/>
+                    <EMBED pluginspage="http://www.videolan.org"
+                           type="application/x-vlc-plugin"
+                           version="VideoLAN.VLCPlugin.2"
+                           width="600"
+                           height="480"
+                           text="Waiting for video"
+                           name="vlc"
+                    ></EMBED>
+                </OBJECT>
+            </div>
+        </div>
+    </div>
+    
         <table class="tb">
           <tr>
             <td width="25%"><input type="hidden" name="ReturnPage" value="/camera.htm" /></td>
@@ -461,7 +510,138 @@ function getIds(param){
 
         getIds("CAMERA_WDR_RW(" + index +")").style.color="#A1A1A1";
     }
+}
+
+//仅适用于firefox浏览器是，并且安装有vlc插件，则返回true；
+function isInsalledFFVLC(){
+    var numPlugins=navigator.plugins.length;
+    for  (i=0;i<numPlugins;i++){
+        plugin=navigator.plugins[i];
+        if(plugin.name.indexOf("VideoLAN") > -1 || plugin.name.indexOf("VLC") > -1){
+            return true;
+        }
+    }
+    return false;
+}
+
+//判断操作系统类型并跳转
+function getOS(){
+	//获取用户代理
+	var ua = navigator.userAgent;
+	if (ua.indexOf("Windows NT 6.1") != -1 || ua.indexOf("Windows NT 6.0") != -1 || ua.indexOf("Windows NT 5.1") != -1)
+	location.href="http://ftp.stu.edu.tw/others/VideoLAN/vlc/2.2.4/win32/vlc-2.2.4-win32.exe";
+	if (ua.indexOf("iPhone") != -1) return "iPhone";
+	if (ua.indexOf("iPad") != -1) return "iPad";
+	if (ua.indexOf("Linux") != -1) {
+		var index = ua.indexOf("Android");
+		if (index != -1) {
+		//os以及版本
+		var os = ua.slice(index, index+13);
+
+		//手机型号
+		var index2 = ua.indexOf("Build");
+		var type = ua.slice(index1+1, index2);
+		return type + os;
+	} else {
+		return "Linux";
 	}
+	
+	return getTranslateContent("XSTR_LBL_UNKONWN_SYSTEM", "Unknown operating system");
+	}
+}
+
+//仅适用于IE浏览器是，并且安装有vlc插件，则返回true；
+function isInsalledIEVLC(){
+    var vlcObj = null;
+    var vlcInstalled= false;
+    try {
+        vlcObj = new ActiveXObject("VideoLAN.Vlcplugin.2");
+        if(vlcObj != null ){
+            vlcInstalled = true
+        }
+    } catch (e) {
+        vlcInstalled= false;
+    }
+    return vlcInstalled;
+}
+
+/* 浏览器检测 */
+function checkBrowser(){
+    var browser=navigator.appName
+    var b_version=navigator.appVersion
+    var version=parseFloat(b_version)
+    var warn=getTranslateContent("XSTR_LBL_VLC_NOT_INSTALLED", "VLC plug-in is not installed");
+    
+    if ( browser=="Netscape"  && version>=4) {
+        if(isInsalledFFVLC()){
+            /* alert("已装VLC插件"); */
+        }else if(isInsalledIEVLC()){
+            /* alert("已装VLC插件"); */
+		}else{
+            alert(warn);
+            getOS();
+        }
+    }else if(browser=="Microsoft Internet Explorer" && version>=4) {
+        if(isInsalledIEVLC()){
+            /* alert("已装VLC插件"); */
+        }else{
+            alert(warn);
+            getOS();
+        }
+    }
+}
+
+function getVLC(name){
+	if (window.document[name]){
+    	return window.document[name];
+    }
+    if (navigator.appName.indexOf("Microsoft Internet")==-1){
+        if (document.embeds && document.embeds[name])
+        return document.embeds[name];
+     }else{
+        return document.getElementById(name);
+     }
+}
+
+function cameraHid(){
+	var camera = document.getElementById("camera");
+	var cameraBg = document.getElementById("camera_bg");
+
+	getVLC("vlc").playlist.stop();
+
+	camera.style.display = "none";
+	cameraBg.style.display = "none";
+}
+
+function doGo(mrl){
+	var itemId = 0;
+    var vlc = getVLC("vlc");
+    itemId=vlc.playlist.add(mrl);
+    vlc.playlist.playItem(itemId);
+}
+
+function cameraShow(i){
+    var camera = document.getElementById("camera");
+    var cameraBg = document.getElementById("camera_bg");
+    var cameraUrl = null;
+
+    if(i == 1){
+        cameraUrl = document.getElementById("RTSP_MAIN_URL_R").innerText;
+    }else{
+        cameraUrl = document.getElementById("RTSP_SUB_URL_R").innerText;
+    }
+
+    var camera_begin = document.getElementById("camera_begin");
+
+    camera_begin.setAttribute("title",cameraUrl);
+    camera.style.display = "";
+    cameraBg.style.display = "";
+
+    checkBrowser();
+    camera_begin.onclick();
+}
+
+
 </script>
 </body>
 </html>

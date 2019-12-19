@@ -7,7 +7,10 @@
 #include "cameraApi.h"
 #include "logApi.h"
 #include "coreBaseTypes.h"
+#include "vSotBaseDefs.h"
 #include "uMem.h"
+#include "nmApi.h"
+#include "uString.h"
 
 #include "LiveStreamApi.h"
 #include "liveRtspServer.h"
@@ -15,8 +18,12 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <arpa/inet.h>
 
 #define RTSP_FRAME_MAX 32*1024
+#define RTSP_URL_LEN_MAX     128
+#define RTSP_PROTOCOL        "rtsp://"
+#define RTSP_URL_STREAM_TAIL "stream.live1"
 
 STATIC const char *rtspServerLogTag = "rtsp.server";
 STATIC char *gBuffer = NULL;
@@ -24,6 +31,31 @@ STATIC int32_t gOffset = 0;
 STATIC int32_t gIndex = 0;
 STATIC int32_t gBuffTotal = 0;
 STATIC int32_t gChan = -1;
+
+status_t imVideoRtspServerUrlGet(char *url, int32_t size, imVideoStreamID_e streamId)
+{
+    char strIp[IP_ADDRESS_LEN_MAX] = {'\0'};
+    char serverUrl[RTSP_URL_LEN_MAX] = {'\0'};
+    struct in_addr addr;
+
+    if (NULL == url)
+    {
+        vSotWarn(rtspServerLogTag, "param error!\n");
+        return ERROR;
+    }
+   
+    memset(&addr, 0, sizeof(struct in_addr));
+    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+    inet_ntoa_b(addr, strIp);
+
+    /* rtsp://172.16.10.104/stream.live1 */
+    snprintf(serverUrl, sizeof(serverUrl), "%s%s/%s", RTSP_PROTOCOL, strIp, RTSP_URL_STREAM_TAIL);
+    uStrSafeCopy(url, size, serverUrl);
+    
+    vSotDebug(rtspServerLogTag, "rtsp server url=[%s]\n", url);
+
+    return OK;
+}
 
 STATIC status_t imVideoCaptureStart()
 {
