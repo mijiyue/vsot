@@ -13,14 +13,59 @@
 #include "configApi.h"
 #include "ulist.h"
 #include "uMem.h"
+#include "osaMsg.h"
+#include "uEvent.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+
+#define CAMERA_TASK_NAME            "cameraTask"
+#define CAMERA_TASK_PRIORITY        104
+#define CAMERA_TASK_STACK_SIZE      10*1024
+#define CAMERA_MSG_NUM_MAX          32
+
 
 STATIC char *cameraMainName = "vsot.cameraMain";
 STATIC bool_t gCameraMainInitialized = FALSE;
 STATIC ulist_t *gCameraCbRegistryList = NULL;
+STATIC MSG_Q_ID gCameraMsgQ = NULL;
+
+
+/**
+ * @brief camera收到的事件类型
+ */
+typedef enum
+{
+    CAMERA_EVENT_IRCUT_DAYNIGHT,        /*ircut昼夜模式切换*/
+
+}cameraEventType_e;
+
+/**
+ * @brief IRCUT昼夜模式切换的相关信息
+ */
+typedef struct
+{
+    cameraIrcutStatus_e state;
+
+}ircutChangedEvent_t;
+
+
+/**
+ * @brief camera接收事件的参数定义
+ */
+typedef struct
+{
+    cameraEventType_e event;   /*camera收到的事件类型*/
+
+    union
+    {
+        ircutChangedEvent_t ircutChanged;    /*ircut模式切换*/
+    }u;
+
+}cameraMsg_t;
+
 
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 {
@@ -111,6 +156,19 @@ status_t cameraMirrorAndRotateInternalSet(int32_t devId, int32_t MirrorValue, in
     if (moduleParam && moduleParam->onCameraMirrorAndRotateModeSet)
     {
         return moduleParam->onCameraMirrorAndRotateModeSet(MirrorValue, RotateValue);
+    }
+
+    return OK;
+}
+
+status_t cameraIrcutDaynightInternalSet(int32_t devId, cameraIrcutStatus_e state)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraIrcutDaynightSet)
+    {
+        return moduleParam->onCameraIrcutDaynightSet(state);
     }
 
     return OK;
@@ -290,6 +348,77 @@ int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
     return uListAppend(gCameraCbRegistryList, (addr_t)moduleParam) - 1;
 
 }
+
+/**
+ * @brief 向主线程中的消息队列发送消息，异步处理
+ * @param msg 消息结构体
+ * @return OK/ERROR
+ */
+STATIC status_t cameraMsgSend(cameraMsg_t *msg)
+{
+    if (!gCameraMsgQ)
+    {
+        vSotWarn(cameraMainName, "msgQ is Null.\n");
+        return ERROR;
+    }
+
+    return msgQSend(gCameraMsgQ, (char *)msg, sizeof(cameraMsg_t), NO_WAIT, MSG_PRI_NORMAL);
+}
+
+STATIC char *cameraEventToString(cameraEventType_e event)
+{
+    switch(event)
+    {
+        case CAMERA_EVENT_IRCUT_DAYNIGHT:  return "ircut daynight";
+        default:  return "invalid event";
+    }
+}
+
+STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+
+    if (NULL == eventParam)
+    {
+        vSotWarn(cameraMainName, "param invalid\n");
+        return -1;
+    }
+
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_EVENT_IRCUT_DAYNIGHT;
+    msg.u.ircutChanged.state = *eventParam;
+
+    cameraMsgSend(&msg);
+
+    vSotDebug(cameraMainName, "state=[%d].\n", *eventParam);
+
+    return 0;
+
+}
+
+STATIC void cameraTaskCenter()
+{
+    cameraMsg_t msg;
+
+    while (TRUE)
+    {
+        memset(&msg, 0, sizeof(cameraMsg_t));
+
+        msgQReceive(gCameraMsgQ, (char *)&msg, sizeof(cameraMsg_t), WAIT_FOREVER);
+
+        vSotDebug(cameraMainName, "receive msg type=[%s]\n", cameraEventToString(msg.event));
+
+        if (CAMERA_EVENT_IRCUT_DAYNIGHT == msg.event)
+        {
+            cameraIrcutDaynightInternalSet(0, msg.u.ircutChanged.state);
+        }
+        else
+        {
+            vSotInfo(cameraMainName, "event error");
+        }
+
+    }
+}
  status_t cameraModuleInit()
 {
     int32_t cameraNums = 0;
@@ -326,6 +455,10 @@ int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
     vRtspServerModuleInit();
     onvifServerModuleInit();
 
+    gCameraMsgQ = msgQCreate(CAMERA_MSG_NUM_MAX, sizeof(cameraMsg_t), MSG_Q_FIFO);
+    taskSpawn(CAMERA_TASK_NAME, CAMERA_TASK_PRIORITY, 0, CAMERA_TASK_STACK_SIZE, (FUNCPTR)cameraTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    uEventCare(IM_VIDEO_IRCUT_DAYNIGHT_STATE, (EVENTPROCESS)cameraIrCutDaynightCb, NULL);
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

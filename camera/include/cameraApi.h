@@ -98,6 +98,11 @@ typedef enum
 }imVideoResolution_e;
 
 /**
+ * @brief camera上报给应用层的event名字定义
+ */
+#define IM_VIDEO_IRCUT_DAYNIGHT_STATE   "IM_VIDEO_IRCUT_DAYNIGHT_STATE"
+
+/**
  * @brief 码流类型
  */
 typedef enum {
@@ -143,6 +148,15 @@ typedef struct
     
 }cameraH264StreamInfo_t;
 
+/**
+ * @brief IR-CUR控制的GPIO的状态定义
+ */
+typedef enum
+{
+    IM_VIDEO_IRCUT_STATE_NIGHT = 0,    /**< IRCUT夜晚模式*/
+    IM_VIDEO_IRCUT_STATE_DAY = 1,   /**< IRCUT白天模式*/
+
+}cameraIrcutStatus_e;
 
 /**
  * @brief osd info
@@ -174,6 +188,7 @@ typedef status_t (*vSotCameraContrastSetCb)(int32_t mode, int32_t ContrastValue)
 typedef status_t (*vSotCameraSaturationSetCb)(int32_t mode, int32_t SaturationValue);
 typedef status_t (*vSotCameraSharpnessSetCb)(int32_t mode, int32_t SharpnessValue);
 typedef status_t (*vSotCameraMirrorAndRotateSetCb)(int32_t MirrorValue, int32_t RotateValue);
+typedef status_t (*vSotCameraIrcutDaynightSetCb)(cameraIrcutStatus_e state);
 
 typedef status_t (*vSotCameraParamInitCb)();
 typedef status_t (*vSotCameraParamUnInitCb)();
@@ -205,6 +220,8 @@ typedef struct
     vSotCameraSaturationSetCb onCameraSaturationModeSet;
     vSotCameraSharpnessSetCb onCameraSharpnessModeSet;
     vSotCameraMirrorAndRotateSetCb onCameraMirrorAndRotateModeSet;
+    vSotCameraIrcutDaynightSetCb onCameraIrcutDaynightSet;
+
 
     vSotCameraParamInitCb onCameraParamInitCb;
     vSotCameraParamUnInitCb onCameraParamUnInitCb;
