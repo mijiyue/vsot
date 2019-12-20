@@ -101,6 +101,8 @@ RLSTATUS webVideoMainEncFrameRateModeWrite(environment *pEnv,void *pObject,  voi
 RLSTATUS webVideoMainEncBitRateModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webVideoMainEncResolutionModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

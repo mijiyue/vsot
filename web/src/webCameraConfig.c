@@ -7,6 +7,7 @@
 #include "webCameraConfig.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
+#include "cameraApi.h"
 
 #include "nmApi.h"
 #include "cfmApi.h"
@@ -1849,4 +1850,25 @@ RLSTATUS webCameraExposureModeWrite(environment *pEnv,void *pObject,  void *pInp
     return OK;
 }
 
+void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+        
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, IM_VIDEO_MAIN_STREAM);
+}
+
+void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+        
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, IM_VIDEO_SUB_STREAM);
+}
 

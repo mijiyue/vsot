@@ -98,6 +98,17 @@ typedef enum
 }imVideoResolution_e;
 
 /**
+ * @brief 码流类型
+ */
+typedef enum {
+    IM_VIDEO_NONE_STREAM,
+    IM_VIDEO_MAIN_STREAM = 1,
+    IM_VIDEO_SUB_STREAM,
+    IM_MAX_VIDEO_STREAM_ID
+    
+}imVideoStreamID_e;
+
+/**
  * @brief enc info
  */
 typedef struct
