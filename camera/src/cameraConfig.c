@@ -125,11 +125,6 @@ STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
 STATIC int32_t gImVideoStreamConfigDataTotalNum = 2;
 
 STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gFrameRateChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gBitRateChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gResolutionChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gProfileChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gIIntervalChanged[CAMERA_NUMS_MAX];
 
 /*保存码流信息*/
 STATIC configItem_t gImVideoStreamConfigTable[] =
@@ -146,7 +141,7 @@ STATIC configItem_t gImVideoStreamConfigTable[] =
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<IM_VIDEO_CODEC_JPEG) || (atoi(value)>IM_VIDEO_CODEC_H265))
+    if ((atoi(value)<IM_VIDEO_CODEC_MPEG4) || (atoi(value)>IM_VIDEO_CODEC_H265))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -797,6 +792,11 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     return OK;
 }
 
+STATIC int32_t cameraConfigGroupTotalNumberGetCb()
+{
+    return gCameraConfDateTotalNum;
+}
+
 STATIC status_t imVideoStreamConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
     return OK;
@@ -813,55 +813,60 @@ STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t 
     }
     
     gVideoCodecChanged[dataTableIndex] = FALSE;
-    gFrameRateChanged[dataTableIndex] = FALSE;
-    gBitRateChanged[dataTableIndex] = FALSE;
-    gResolutionChanged[dataTableIndex] = FALSE;
-    gProfileChanged[dataTableIndex] = FALSE;
-    gIIntervalChanged[dataTableIndex] = FALSE;
-    
-    if (group->videoCodec != gImVideoStreamConfig[dataTableIndex].videoCodec)
+
+    do
     {
-        gVideoCodecChanged[dataTableIndex] = TRUE;
-    }
-    if (group->frameRate != gImVideoStreamConfig[dataTableIndex].frameRate)
-    {
-        gFrameRateChanged[dataTableIndex] = TRUE;
-    }
-    if (group->bitRate != gImVideoStreamConfig[dataTableIndex].bitRate)
-    {
-        gBitRateChanged[dataTableIndex] = TRUE;
-    }
-    if (group->resolution != gImVideoStreamConfig[dataTableIndex].resolution)
-    {
-        gResolutionChanged[dataTableIndex] = TRUE;
-    }
-    if (group->profile != gImVideoStreamConfig[dataTableIndex].profile)
-    {
-        gProfileChanged[dataTableIndex] = TRUE;
-    }
-    if (group->IInterval != gImVideoStreamConfig[dataTableIndex].IInterval)
-    {
-        gIIntervalChanged[dataTableIndex] = TRUE;
-    }
-    else
-    {
-        /*do nothing*/
-    }
+        if (group->videoCodec != gImVideoStreamConfig[dataTableIndex].videoCodec)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+        if (group->frameRate != gImVideoStreamConfig[dataTableIndex].frameRate)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+        if (group->bitRate != gImVideoStreamConfig[dataTableIndex].bitRate)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+        if (group->resolution != gImVideoStreamConfig[dataTableIndex].resolution)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+        if (group->profile != gImVideoStreamConfig[dataTableIndex].profile)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+        if (group->IInterval != gImVideoStreamConfig[dataTableIndex].IInterval)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
+        
+    }while(0);
 
     return OK;
 }
 
-STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
+STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
 {
     videoConfInfo_t config;
-    int32_t width = 0;
-    int32_t height = 0;
     int32_t cameracont = 0;
     int32_t total = 0;
     int32_t chan = 0;
     int32_t i = 0;
+    int32_t chanMax = 0;
 
-    if (dataTableIndex<0 || dataTableIndex>=gImVideoStreamConfigDataTotalNum)
+    if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
     {
         vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
         return ERROR;
@@ -869,77 +874,98 @@ STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
     
     memset(&config, 0, sizeof(videoConfInfo_t));
 
-    if ((TRUE == gVideoCodecChanged[dataTableIndex]) || (TRUE == gFrameRateChanged[dataTableIndex]) || (TRUE == gBitRateChanged[dataTableIndex])
-        || (TRUE == gProfileChanged[dataTableIndex]) || (TRUE == gResolutionChanged[dataTableIndex]) || (TRUE == gIIntervalChanged[dataTableIndex]))
+    switch (gImVideoStreamConfig[dataTableIndex].resolution)
     {
-        switch (gImVideoStreamConfig[dataTableIndex].resolution)
-        {
-            case CAMERA_VIDEO_RESOLUTION_SQCIF:          /*128*96*/
-                width = CAMERA_VIDEO_SQCIF_WIDTH;
-                height = CAMERA_VIDEO_SQCIF_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_QCIF:           /*176*144*/
-                width = CAMERA_VIDEO_QCIF_WIDTH;
-                height = CAMERA_VIDEO_QCIF_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_QVGA:           /*320*240*/
-                width = CAMERA_VIDEO_QVGA_WIDTH;
-                height = CAMERA_VIDEO_QVGA_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_CIF:            /*352*288*/
-                width = CAMERA_VIDEO_CIF_WIDTH;
-                height = CAMERA_VIDEO_CIF_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_VGA:            /*640*480*/
-                width = CAMERA_VIDEO_VGA_WIDTH;
-                height = CAMERA_VIDEO_VGA_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_4CIF:           /*704*576*/
-                width = CAMERA_VIDEO_4CIF_WIDTH;
-                height = CAMERA_VIDEO_4CIF_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_720P:           /*1280*720*/
-                width = CAMERA_VIDEO_720P_WIDTH;
-                height = CAMERA_VIDEO_720P_HEIGHT;
-            break;
-            case CAMERA_VIDEO_RESOLUTION_1080P:          /*1920*1080*/
-                width = CAMERA_VIDEO_1080P_WIDTH;
-                height = CAMERA_VIDEO_1080P_HEIGHT;
-            break;
-            default:
-                width = CAMERA_VIDEO_VGA_WIDTH;
-                height = CAMERA_VIDEO_VGA_HEIGHT;
-            break;
+        case CAMERA_VIDEO_RESOLUTION_SQCIF:          /*128*96*/
+            config.width = CAMERA_VIDEO_SQCIF_WIDTH;
+            config.height = CAMERA_VIDEO_SQCIF_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_QCIF:           /*176*144*/
+            config.width = CAMERA_VIDEO_QCIF_WIDTH;
+            config.height = CAMERA_VIDEO_QCIF_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_QVGA:           /*320*240*/
+            config.width = CAMERA_VIDEO_QVGA_WIDTH;
+            config.height = CAMERA_VIDEO_QVGA_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_CIF:            /*352*288*/
+            config.width = CAMERA_VIDEO_CIF_WIDTH;
+            config.height = CAMERA_VIDEO_CIF_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_VGA:            /*640*480*/
+            config.width = CAMERA_VIDEO_VGA_WIDTH;
+            config.height = CAMERA_VIDEO_VGA_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_4CIF:           /*704*576*/
+            config.width = CAMERA_VIDEO_4CIF_WIDTH;
+            config.height = CAMERA_VIDEO_4CIF_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_720P:           /*1280*720*/
+            config.width = CAMERA_VIDEO_720P_WIDTH;
+            config.height = CAMERA_VIDEO_720P_HEIGHT;
+        break;
+        case CAMERA_VIDEO_RESOLUTION_1080P:          /*1920*1080*/
+            config.width = CAMERA_VIDEO_1080P_WIDTH;
+            config.height = CAMERA_VIDEO_1080P_HEIGHT;
+        break;
+        default:
+            config.width = CAMERA_VIDEO_VGA_WIDTH;
+            config.height = CAMERA_VIDEO_VGA_HEIGHT;
+        break;
     }
 
-        config.profile = gImVideoStreamConfig[dataTableIndex].profile;
-        config.encType = gImVideoStreamConfig[dataTableIndex].videoCodec;
-        config.bitrate = gImVideoStreamConfig[dataTableIndex].bitRate;
-        config.fps = gImVideoStreamConfig[dataTableIndex].frameRate;
-        config.iFrameIntterval = gImVideoStreamConfig[dataTableIndex].IInterval;
+    config.profile = gImVideoStreamConfig[dataTableIndex].profile;
+    config.encType = gImVideoStreamConfig[dataTableIndex].videoCodec;
+    config.bitrate = gImVideoStreamConfig[dataTableIndex].bitRate;
+    config.fps = gImVideoStreamConfig[dataTableIndex].frameRate;
+    config.iFrameIntterval = gImVideoStreamConfig[dataTableIndex].IInterval;
 
-        for(i=0; i<gCameraConfDateTotalNum; i++)
+    for(i=0; i<gCameraConfDateTotalNum; i++)
+    {
+        chanMax = cameraMaxChannelGet(i);
+        total += chanMax;
+        if(dataTableIndex >= total)
         {
-            total += cameraMaxChannelGet(i);
-            if(dataTableIndex >= total)
+            continue;
+        }
+        else
+        {
+            chan = chanMax - (total - dataTableIndex);
+            if (OK !=cameraVideostreamParamsSet(i, chan, &config))
             {
-                continue;
+                vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set failed change is[%d], camera=[%d], total=[%d]", 
+                    dataTableIndex+1, chan, i, total);
             }
             else
             {
-                chan = total - dataTableIndex - 1;
-                if (OK !=cameraVideostreamParamsSet(i, chan, &config))
-                {
-                    vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set failed change is[%d]", dataTableIndex+1, chan);
-                }
-                else
-                {
-                    vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set ok change is[%d]", dataTableIndex+1, chan);
-                }
+                vSotInfo(cameraConfigLogName, "VideoStreamParam[%d]Set ok change is[%d], camera=[%d], total=[%d]", 
+                    dataTableIndex+1, chan, i, total);
             }
         }
     }
+    
     return OK;
+}
+
+STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+    
+    if ((TRUE == gVideoCodecChanged[dataTableIndex]))
+    {
+        imVideoStreamConfigSet(dataTableIndex);
+    }
+    
+    return OK;
+}
+
+STATIC int32_t imVideoStreamConfigGroupTotalNumberGetCb()
+{
+    return gImVideoStreamConfigDataTotalNum;
 }
 
 STATIC configGroup_t cameraConfigGroupTable[] = 
@@ -951,7 +977,7 @@ STATIC configGroup_t cameraConfigGroupTable[] =
     NULL,
     NULL,
     NULL,
-    NULL,
+    (configGroupTotalNumberGetCb)cameraConfigGroupTotalNumberGetCb,
     },
 
     {1, FALSE, 
@@ -961,7 +987,7 @@ STATIC configGroup_t cameraConfigGroupTable[] =
     NULL,
     NULL,
     NULL,
-    NULL,
+    (configGroupTotalNumberGetCb)imVideoStreamConfigGroupTotalNumberGetCb,
     },
 };
 
@@ -1039,29 +1065,37 @@ STATIC status_t cameraConfigApply()
     return OK;
 }
 
+STATIC status_t imVideoStreamConfigApply()
+{
+    int32_t i = 0;
+    
+    for (i=0; i<gImVideoStreamConfigDataTotalNum; i++)
+    {
+        imVideoStreamConfigSet(i);
+    }
+
+    return OK;
+}
+
 STATIC void imVideoStreamConfigInitByDefault()
 {
 
     memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
-    gImVideoStreamConfig[0].videoCodec = 4;
-    gImVideoStreamConfig[0].frameRate = 30;
-    gImVideoStreamConfig[0].bitRate = 4000000;
-    gImVideoStreamConfig[0].resolution = 6;
-    gImVideoStreamConfig[0].profile = 77;
-    gImVideoStreamConfig[0].IInterval = 10;
+    gImVideoStreamConfig[0].videoCodec = IM_VIDEO_CODEC_H264;
+    gImVideoStreamConfig[0].frameRate = IM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[0].bitRate = IM_VIDEO_BIT_RATE_4_MBPS;
+    gImVideoStreamConfig[0].resolution = IM_VIDEO_RESOLUTION_720P;
+    gImVideoStreamConfig[0].profile = IM_VIDEO_H264_BASELINE;
+    gImVideoStreamConfig[0].IInterval = 50;
 
-    gImVideoStreamConfig[1].videoCodec = 4;
-    gImVideoStreamConfig[1].frameRate = 25;
-    gImVideoStreamConfig[1].bitRate = 512000;
-    gImVideoStreamConfig[1].resolution = 4;
-    gImVideoStreamConfig[1].profile = 77;
-    gImVideoStreamConfig[1].IInterval = 10;
+    gImVideoStreamConfig[1].videoCodec = IM_VIDEO_CODEC_H264;
+    gImVideoStreamConfig[1].frameRate = IM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[1].bitRate = IM_VIDEO_BIT_RATE_512_KBPS;
+    gImVideoStreamConfig[1].resolution = IM_VIDEO_RESOLUTION_CIF;
+    gImVideoStreamConfig[1].profile = IM_VIDEO_H264_BASELINE;
+    gImVideoStreamConfig[1].IInterval = 50;
+    
     memset(gVideoCodecChanged, 0, sizeof(gVideoCodecChanged));
-    memset(gFrameRateChanged, 0, sizeof(gFrameRateChanged));
-    memset(gBitRateChanged, 0, sizeof(gBitRateChanged));
-    memset(gResolutionChanged, 0, sizeof(gResolutionChanged));
-    memset(gProfileChanged, 0, sizeof(gProfileChanged));
-    memset(gIIntervalChanged, 0, sizeof(gIIntervalChanged));
 
 }
 
@@ -1126,6 +1160,8 @@ status_t cameraConfigModuleInit(int32_t nums)
         vSotInfo(cameraConfigLogName, "video config register error!\n");
         return ERROR;
     }
+
+    imVideoStreamConfigApply();
     
     return OK;
 }

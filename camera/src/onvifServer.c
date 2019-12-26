@@ -13,7 +13,8 @@
 #include "vcoreReboot.h"
 #include "vSotBaseDefs.h"
 #include "configItemDefine.h"
-
+#include "configApi.h"
+#include "vSotConfigItem.h"
 
 #include "logApi.h"
 #include "uMap.h"
@@ -28,7 +29,7 @@
 
 STATIC char *onvifServerlogName = "onvif.server";
 
-STATIC status_t ipcGetInterfacesInfo(onvifInterfaceInfo_t *info)
+STATIC status_t onvifServerGetInterfacesInfo(onvifInterfaceInfo_t *info)
 {
     u_long localIp = 0;
     
@@ -41,7 +42,7 @@ STATIC status_t ipcGetInterfacesInfo(onvifInterfaceInfo_t *info)
     uStrSafeCopy(info->name, sizeof(info->name), nmGetActiveInterfaceName());
     uStrSafeCopy(info->token, sizeof(info->token), info->name);
 
-    if ((configItemValueGetInteger(NET_MODULE_HEAD, "", NET_DHCP_ENABLED)))
+    if (configItemValueGetInteger(NET_MODULE_HEAD, "", NET_DHCP_ENABLED))
     {
         info->ipv4.mode = ONVIF_NET_DHCP;
     }
@@ -75,7 +76,7 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
     if (ProbeMatches->ProbeMatch)
     {
         memset(&interfaceInfo, 0, sizeof(interfaceInfo));
-        ipcGetInterfacesInfo(&interfaceInfo);
+        onvifServerGetInterfacesInfo(&interfaceInfo);
         
         memset(magId, 0, sizeof(magId));
         snprintf(magId, sizeof(magId), "urn:uuid:2419d68a-2dd2-21b2-a205-%s", interfaceInfo.mac);
@@ -481,8 +482,171 @@ STATIC soap_status onvifServerSystemRebootProcess(struct soap *soap, struct _tds
     return SOAP_OK;
 }
 
+STATIC status_t onvifServerAddrConvert(char *src, char *newIP, char *dest, int32_t destLen)
+{
+    char *ptr = NULL;
+    char *addr = NULL;
+
+    if (NULL == src || NULL == dest)
+    {
+        return ERROR;
+    }
+    
+    if (NULL == newIP || 0 == strlen(newIP))
+    {
+        uStrSafeCopy(dest, destLen, src);
+        
+        return ERROR;
+    }
+    
+    ptr = strstr(src, "http://");
+    if (NULL == ptr)
+    {
+        uStrSafeCopy(dest, destLen, src);
+        
+        return ERROR;
+    }
+    else
+    {
+        addr = ptr + strlen("http://");
+        
+        ptr = strstr(addr, "/");
+        if (NULL == ptr)
+        {
+            snprintf(dest, destLen, "http://%s", newIP);
+        }
+        else
+        {
+            snprintf(dest, destLen, "http://%s%s", newIP, ptr);
+        }
+    }
+
+    return OK;
+    
+}
+
+STATIC status_t onvifServerGetDeviceInfo(onvifProbeInfo_t *probeInfo)
+{
+    status_t res = OK;
+    
+    return res;
+}
+
 STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _tds__GetCapabilities *request, struct _tds__GetCapabilitiesResponse *response)
 {
+    struct _tds__GetCapabilitiesResponse *res = NULL;
+    struct _tds__GetCapabilities newRequest;
+    struct soap *newSoap = NULL;
+    enum xsd__boolean flag = xsd__boolean__false_;
+    onvifProbeInfo_t probeInfo;
+
+    onvifLog("onvifServerGetCapabilitiesProcess.\n");
+
+    if (NULL == response || NULL == soap)
+    {
+        onvifLog("onvifServerGetCapabilitiesProcess param error.\n");
+        return SOAP_OK;
+    }
+    
+    memset(&probeInfo, 0, sizeof(probeInfo));
+    if (ERROR == onvifServerGetDeviceInfo(&probeInfo))
+    {
+        return SOAP_OK;
+    }
+
+    response->Capabilities = (struct tt__Capabilities *)soap_malloc(soap, sizeof(struct tt__Capabilities));
+    soap_default_tt__Capabilities(soap, response->Capabilities);
+    
+    response->Capabilities->Analytics = (struct tt__AnalyticsCapabilities*)soap_malloc(soap, sizeof(struct tt__AnalyticsCapabilities));
+    soap_default_tt__AnalyticsCapabilities(soap, response->Capabilities->Analytics);
+    response->Capabilities->Analytics->AnalyticsModuleSupport = xsd__boolean__false_;
+    response->Capabilities->Analytics->RuleSupport = xsd__boolean__false_;
+    response->Capabilities->Analytics->XAddr = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Analytics->XAddr, ONVIF_INFO_LENGTH, probeInfo.analyticsAddr);
+    
+    response->Capabilities->Device = (struct tt__DeviceCapabilities *)soap_malloc(soap, sizeof(struct tt__DeviceCapabilities));
+    soap_default_tt__DeviceCapabilities(soap, response->Capabilities->Device);
+    response->Capabilities->Device->XAddr = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Device->XAddr, ONVIF_INFO_LENGTH, probeInfo.deviceAddr);
+
+    response->Capabilities->Device->Network = (struct tt__NetworkCapabilities *)soap_malloc(soap, sizeof(struct tt__NetworkCapabilities));
+    response->Capabilities->Device->Network->IPFilter = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Device->Network->IPFilter) = xsd__boolean__false_;
+    response->Capabilities->Device->Network->ZeroConfiguration = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Device->Network->ZeroConfiguration) = xsd__boolean__false_;
+    response->Capabilities->Device->Network->IPVersion6 = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Device->Network->IPVersion6) = xsd__boolean__false_;
+    response->Capabilities->Device->Network->DynDNS = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Device->Network->DynDNS) = xsd__boolean__false_;
+    response->Capabilities->Device->Network->Extension = NULL;
+    
+    response->Capabilities->Device->System = (struct tt__SystemCapabilities *)soap_malloc(soap, sizeof(struct tt__SystemCapabilities));
+    response->Capabilities->Device->System->DiscoveryResolve = xsd__boolean__false_;
+    response->Capabilities->Device->System->DiscoveryBye = xsd__boolean__false_;
+    response->Capabilities->Device->System->RemoteDiscovery = xsd__boolean__false_;
+    response->Capabilities->Device->System->SystemBackup = xsd__boolean__false_;
+    response->Capabilities->Device->System->SystemLogging = xsd__boolean__false_;
+    response->Capabilities->Device->System->FirmwareUpgrade = xsd__boolean__false_;
+    response->Capabilities->Device->System->__sizeSupportedVersions = 0;
+    response->Capabilities->Device->System->SupportedVersions = (struct tt__OnvifVersion *)soap_malloc(soap, sizeof(struct tt__OnvifVersion));
+    response->Capabilities->Device->System->SupportedVersions->Major = 0;
+    response->Capabilities->Device->System->SupportedVersions->Minor = 0;
+    response->Capabilities->Device->System->Extension = NULL;
+    
+    response->Capabilities->Device->IO = (struct tt__IOCapabilities *)soap_malloc(soap, sizeof(struct tt__IOCapabilities));
+    response->Capabilities->Device->IO->InputConnectors = (int *)soap_malloc(soap, sizeof(int));
+    *(response->Capabilities->Device->IO->InputConnectors) = 0;
+    response->Capabilities->Device->IO->RelayOutputs = (int *)soap_malloc(soap, sizeof(int));
+    *(response->Capabilities->Device->IO->RelayOutputs) = 0;
+    response->Capabilities->Device->IO->Extension = NULL;
+
+    response->Capabilities->Device->Security = (struct tt__SecurityCapabilities *)soap_malloc(soap, sizeof(struct tt__SecurityCapabilities));
+    response->Capabilities->Device->Security->TLS1_x002e1 = xsd__boolean__false_;
+    response->Capabilities->Device->Security->TLS1_x002e2 = xsd__boolean__false_;
+    response->Capabilities->Device->Security->OnboardKeyGeneration = xsd__boolean__false_;
+    response->Capabilities->Device->Security->AccessPolicyConfig = xsd__boolean__false_;
+    response->Capabilities->Device->Security->X_x002e509Token = xsd__boolean__false_;
+    response->Capabilities->Device->Security->SAMLToken = xsd__boolean__false_;
+    response->Capabilities->Device->Security->KerberosToken = xsd__boolean__false_;
+    response->Capabilities->Device->Security->RELToken = xsd__boolean__false_;
+    response->Capabilities->Device->Security->Extension = NULL;
+    response->Capabilities->Device->Extension = NULL;
+    
+    response->Capabilities->Events = (struct tt__EventCapabilities *)soap_malloc(soap, sizeof(struct tt__EventCapabilities));
+    soap_default_tt__EventCapabilities(soap, response->Capabilities->Events);
+    response->Capabilities->Events->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Events->XAddr, ONVIF_INFO_LENGTH, probeInfo.eventAddr);
+
+    response->Capabilities->Events->WSSubscriptionPolicySupport = xsd__boolean__false_;
+    response->Capabilities->Events->WSPullPointSupport = xsd__boolean__false_;
+    response->Capabilities->Events->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;
+
+    response->Capabilities->Imaging = (struct tt__ImagingCapabilities *)soap_malloc(soap, sizeof(struct tt__ImagingCapabilities));
+    soap_default_tt__ImagingCapabilities(soap, response->Capabilities->Imaging);
+    response->Capabilities->Imaging->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Imaging->XAddr, ONVIF_INFO_LENGTH, probeInfo.imagingAddr);
+
+    response->Capabilities->Media = (struct tt__MediaCapabilities*)soap_malloc(soap, sizeof(struct tt__MediaCapabilities));
+    soap_default_tt__MediaCapabilities(soap, response->Capabilities->Media);
+    response->Capabilities->Media->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Media->XAddr, ONVIF_INFO_LENGTH, probeInfo.mediaAddr);
+    
+    response->Capabilities->Media->StreamingCapabilities = (struct tt__RealTimeStreamingCapabilities *)soap_malloc(soap, sizeof(struct tt__RealTimeStreamingCapabilities));
+    response->Capabilities->Media->StreamingCapabilities->RTPMulticast = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Media->StreamingCapabilities->RTPMulticast) = flag;
+    response->Capabilities->Media->StreamingCapabilities->RTP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORETCP) = flag;
+    response->Capabilities->Media->StreamingCapabilities->RTP_USCORERTSP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORERTSP_USCORETCP) = flag;
+    response->Capabilities->Media->Extension = NULL;
+
+    response->Capabilities->PTZ = (struct tt__PTZCapabilities *)soap_malloc(soap, sizeof(struct tt__PTZCapabilities));
+    soap_default_tt__PTZCapabilities(soap, response->Capabilities->PTZ);
+    response->Capabilities->PTZ->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->PTZ->XAddr, ONVIF_INFO_LENGTH, probeInfo.ptzAddr);
+    
+    response->Capabilities->Extension = NULL;
+
     onvifLog("onvifServerGetCapabilitiesProcess OK.\n");
     
     return SOAP_OK;
@@ -504,18 +668,17 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
 
 
     memset(&interfaceInfo, 0, sizeof(interfaceInfo));
-    if (ERROR == ipcGetInterfacesInfo(&interfaceInfo))
+    if (ERROR == onvifServerGetInterfacesInfo(&interfaceInfo))
     {
         return SOAP_OK;
     }
-    
     
     response->NetworkInterfaces = (struct tt__NetworkInterface *)soap_malloc(soap, sizeof(struct tt__NetworkInterface));
     if (response->NetworkInterfaces)
     {
         soap_default_tt__NetworkInterface(soap, response->NetworkInterfaces);
         response->__sizeNetworkInterfaces = 1;
-        response->NetworkInterfaces->token = (char *) soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
+        response->NetworkInterfaces->token = (char *)soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
         if (response->NetworkInterfaces->token)
         {
             uStrSafeCopy(response->NetworkInterfaces->token, ONVIF_TOKEN_LEN, interfaceInfo.token);
@@ -545,14 +708,14 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
             {
                 response->NetworkInterfaces->Link->AdminSettings->AutoNegotiation = xsd__boolean__false_;
                 response->NetworkInterfaces->Link->AdminSettings->Duplex = tt__Duplex__Full;
-                response->NetworkInterfaces->Link->AdminSettings->Speed = 10;
+                response->NetworkInterfaces->Link->AdminSettings->Speed = 100;
             }
             response->NetworkInterfaces->Link->OperSettings = (struct tt__NetworkInterfaceConnectionSetting *)soap_malloc(soap, sizeof(struct tt__NetworkInterfaceConnectionSetting));
             if (response->NetworkInterfaces->Link->OperSettings)
             {
                 response->NetworkInterfaces->Link->OperSettings->AutoNegotiation = xsd__boolean__false_;
                 response->NetworkInterfaces->Link->OperSettings->Duplex = tt__Duplex__Full;
-                response->NetworkInterfaces->Link->OperSettings->Speed = 10;
+                response->NetworkInterfaces->Link->OperSettings->Speed = 100;
             }
             
             response->NetworkInterfaces->Link->InterfaceType = 6;
@@ -603,8 +766,7 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
                 
             }
         }
-
-    #if 0
+        
         response->NetworkInterfaces->IPv6 = (struct tt__IPv6NetworkInterface *)soap_malloc(soap, sizeof(struct tt__IPv6NetworkInterface));
         if (response->NetworkInterfaces->IPv6)
         {
@@ -645,18 +807,51 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
             }
             
         }
-    #endif
     }
     
     return SOAP_OK;
 
 }
 
+STATIC status_t onvifServerPrefix2Netmask(int32_t prefixlen, char *netmask, int32_t len)
+{
+    if (NULL == netmask)
+    {
+        return ERROR;
+    }
+    
+    switch(prefixlen)
+    {
+        case 32:
+        {
+            uStrSafeCopy(netmask, len, "255.255.255.255");
+            break;
+        }
+        case 24:
+        {
+            uStrSafeCopy(netmask, len, "255.255.255.0");
+            break;
+        }
+        case 16:
+        {
+            uStrSafeCopy(netmask, len, "255.255.0.0");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(netmask, len, "255.0.0.0");
+            break;
+        }
+        
+    }
+
+    return OK;
+    
+}
+
 STATIC soap_status onvifServerSetNetworkInterfacesProcess(struct soap *soap, struct _tds__SetNetworkInterfaces *request, struct _tds__SetNetworkInterfacesResponse *response)
 {
     char value[VSOT_ITEM_NAME_MAX_LEN];
-
-    memset(value, 0, sizeof(value));
 
     if (NULL==request || NULL==soap)
     {
@@ -667,84 +862,50 @@ STATIC soap_status onvifServerSetNetworkInterfacesProcess(struct soap *soap, str
 
     if (xsd__boolean__true_ == *(request->NetworkInterface->IPv4->Enabled))
     {
-        onvifLog("IPV4Enabled.\n");
         configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "0");
         if (xsd__boolean__true_ == *(request->NetworkInterface->IPv4->DHCP))
         {
-            onvifLog("DHCPEnabled.\n");
             configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
-        #if 0
-            configItemValueSet(NET_MODULE_HEAD, "", NET_USE_VENDOR_CLID, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_AUTO_DNS, request->);
-            
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
-        #endif
+            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE, "0");
         }
         else
         {
-            onvifLog("Static IPv4 Set.\n");
             configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
             configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE, "0");
             configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_IP, request->NetworkInterface->IPv4->Manual->Address);
-        #if 0
-            configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
-        #endif
+            memset(value, 0, sizeof(value));
+            onvifServerPrefix2Netmask(request->NetworkInterface->IPv4->Manual->PrefixLength, value, sizeof(value));
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, value);
         }
     }
-    else if (xsd__boolean__true_ == *(request->NetworkInterface->IPv6->Enabled))
+
+    if (xsd__boolean__true_ == *(request->NetworkInterface->IPv6->Enabled))
     {
-        configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "1");
+        if (xsd__boolean__true_ == *(request->NetworkInterface->IPv4->Enabled))
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "2");
+        }
+        else
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "1");
+        }
+        
         if (xsd__boolean__true_ == *(request->NetworkInterface->IPv6->DHCP))
         {
-            onvifLog("DHCP6Enabled.\n");
             configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED, "1");
-        #if 0
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_AUTO_DNS, request->);
-            
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DOMAIN_NAME, request->);
-        #endif
         }
         else
         {
-            onvifLog("Static IPV6 Set.\n");
-            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED, "0");
             configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_WAN_IP, (char *)request->NetworkInterface->IPv6->Manual->Address);
+            memset(value, 0, sizeof(value));
             snprintf(value, sizeof(value), "%d", request->NetworkInterface->IPv6->Manual->PrefixLength);
             configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_PREFIX, value);
-        #if 0
-            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_WAN_GATEWAY, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DHCP_AUTO_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_SECONDARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_IPV6_DOMAIN_NAME, request->);
-        #endif
         }
     }
-    else 
-    {
-    #if 0
-        if (xsd__boolean__true_ == *(request->pppoe))
-        {
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_USER, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_PASSWORD, request->);
-            
-            configItemValueSet(NET_MODULE_HEAD, "", NET_PRIMARY_DNS, request->);
-            configItemValueSet(NET_MODULE_HEAD, "", NET_SECONDARY_DNS, request->);
-        }
-        else
-        {
-
-        }
-    #endif
-    }
+    
     configApplySave();
+    
     return SOAP_OK;
 
 }
@@ -754,8 +915,156 @@ STATIC soap_status onvifServerCreateProfileProcess(struct soap *soap, struct _tr
     return SOAP_OK;
 }
 
+STATIC status_t onvifServerGetProfileByCameraConfInfo(int32_t index, onvifProfilesInfo_t *profileInfo)
+{
+    return OK;
+}
+
 STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt__GetProfiles *request, struct _trt__GetProfilesResponse *response)
 {
+    struct tt__Profile *profilesPtr = NULL;
+    onvifProfilesInfo_t profiles;
+    int32_t size = 0;
+    int32_t i = 0;
+
+    onvifLog("onvifServerGetProfilesProcess.\n");
+
+    if (NULL==response || NULL==soap)
+    {
+        return SOAP_OK;
+    }
+    
+    size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
+    if (size <= 0)
+    {
+        return SOAP_OK;
+    }
+    
+    response->__sizeProfiles = size;
+    response->Profiles = (struct tt__Profile *)soap_malloc(soap, (sizeof(struct tt__Profile)*size));
+    profilesPtr = response->Profiles;
+    for (i=0; i<size; i++)
+    {
+        if (NULL == profilesPtr)
+        {
+            break;
+        }
+        
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetProfileByCameraConfInfo(i, &profiles))
+        {
+            continue;
+        }
+        
+        profilesPtr->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        uStrSafeCopy(profilesPtr->Name, ONVIF_INFO_LENGTH, profiles.name);
+
+        profilesPtr->VideoSourceConfiguration = (struct tt__VideoSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoSourceConfiguration));
+        if (profilesPtr->VideoSourceConfiguration)
+        {
+            profilesPtr->VideoSourceConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(profilesPtr->VideoSourceConfiguration->Name, ONVIF_INFO_LENGTH, profiles.videoSource.name);
+
+            profilesPtr->VideoSourceConfiguration->UseCount = profiles.videoSource.useCount;
+
+            profilesPtr->VideoSourceConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(profilesPtr->VideoSourceConfiguration->token, ONVIF_INFO_LENGTH, profiles.videoSource.token);
+
+            profilesPtr->VideoSourceConfiguration->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(profilesPtr->VideoSourceConfiguration->SourceToken, ONVIF_INFO_LENGTH, profiles.videoSource.sourceToken);
+
+            profilesPtr->VideoSourceConfiguration->Bounds = (struct tt__IntRectangle *)soap_malloc(soap, sizeof(struct tt__IntRectangle));;
+            if (profilesPtr->VideoSourceConfiguration->Bounds)
+            {
+                profilesPtr->VideoSourceConfiguration->Bounds->x = profiles.videoSource.boundX;
+                profilesPtr->VideoSourceConfiguration->Bounds->y = profiles.videoSource.boundY;
+                profilesPtr->VideoSourceConfiguration->Bounds->width = profiles.videoSource.boundW;
+                profilesPtr->VideoSourceConfiguration->Bounds->height = profiles.videoSource.boundH;
+            }
+            profilesPtr->VideoSourceConfiguration->Extension = NULL;
+            profilesPtr->VideoSourceConfiguration->ViewMode = NULL;
+        }
+        
+        profilesPtr->AudioSourceConfiguration = NULL;
+
+        profilesPtr->VideoEncoderConfiguration = (struct tt__VideoEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoEncoderConfiguration));
+        if (profilesPtr->VideoEncoderConfiguration)
+        {
+            profilesPtr->VideoEncoderConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(profilesPtr->VideoEncoderConfiguration->Name, ONVIF_INFO_LENGTH, profiles.videoEncoder.name);
+
+            profilesPtr->VideoEncoderConfiguration->UseCount = profiles.videoEncoder.useCount;
+
+            profilesPtr->VideoEncoderConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(profilesPtr->VideoEncoderConfiguration->token, ONVIF_INFO_LENGTH, profiles.videoEncoder.token);
+
+            profilesPtr->VideoEncoderConfiguration->Encoding = profiles.videoEncoder.encoding;
+
+            profilesPtr->VideoEncoderConfiguration->Resolution = (struct tt__VideoResolution *)soap_malloc(soap, sizeof(struct tt__VideoResolution));
+            if (profilesPtr->VideoEncoderConfiguration->Resolution)
+            {
+                profilesPtr->VideoEncoderConfiguration->Resolution->Width = profiles.videoEncoder.resolutionWidth;
+                profilesPtr->VideoEncoderConfiguration->Resolution->Height = profiles.videoEncoder.resolutionHeight;
+            }
+            
+            profilesPtr->VideoEncoderConfiguration->Quality = profiles.videoEncoder.quality;
+            profilesPtr->VideoEncoderConfiguration->RateControl = (struct tt__VideoRateControl *)soap_malloc(soap, sizeof(struct tt__VideoRateControl));
+            if (profilesPtr->VideoEncoderConfiguration->RateControl)
+            {
+                profilesPtr->VideoEncoderConfiguration->RateControl->FrameRateLimit = profiles.videoEncoder.frameRateLimit;
+                profilesPtr->VideoEncoderConfiguration->RateControl->EncodingInterval = profiles.videoEncoder.encodingInterval;
+                profilesPtr->VideoEncoderConfiguration->RateControl->BitrateLimit = profiles.videoEncoder.bitrateLimit;
+            }
+
+            if (ONVIF_CODEC_H264 == profiles.videoEncoder.encoding)
+            {
+                profilesPtr->VideoEncoderConfiguration->MPEG4 = NULL;
+                
+                profilesPtr->VideoEncoderConfiguration->H264 = (struct tt__H264Configuration *)soap_malloc(soap, sizeof(struct tt__H264Configuration));
+                if (profilesPtr->VideoEncoderConfiguration->H264)
+                {
+                    profilesPtr->VideoEncoderConfiguration->H264->GovLength = profiles.videoEncoder.govLength;
+                    profilesPtr->VideoEncoderConfiguration->H264->H264Profile = profiles.videoEncoder.profile;
+                }
+            }
+            else if (ONVIF_CODEC_MPEG4 == profiles.videoEncoder.encoding)
+            {
+                profilesPtr->VideoEncoderConfiguration->MPEG4 = (struct tt__Mpeg4Configuration *)soap_malloc(soap, sizeof(struct tt__Mpeg4Configuration));
+                if (profilesPtr->VideoEncoderConfiguration->MPEG4)
+                {
+                    profilesPtr->VideoEncoderConfiguration->MPEG4->GovLength = profiles.videoEncoder.govLength;
+                    profilesPtr->VideoEncoderConfiguration->MPEG4->Mpeg4Profile = profiles.videoEncoder.profile;
+                }
+
+                profilesPtr->VideoEncoderConfiguration->H264 = NULL;
+            }
+            else
+            {
+                profilesPtr->VideoEncoderConfiguration->MPEG4 = NULL;
+                profilesPtr->VideoEncoderConfiguration->H264 = NULL;
+            }
+            
+            profilesPtr->VideoEncoderConfiguration->Multicast = NULL;
+            profilesPtr->VideoEncoderConfiguration->SessionTimeout = 0;
+            
+        }
+        
+        profilesPtr->AudioEncoderConfiguration = NULL;
+        profilesPtr->VideoAnalyticsConfiguration = NULL;
+        profilesPtr->PTZConfiguration = NULL;
+        profilesPtr->MetadataConfiguration = NULL;
+        profilesPtr->Extension = NULL;
+        
+        profilesPtr->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        uStrSafeCopy(profilesPtr->token, ONVIF_INFO_LENGTH, profiles.token);
+        
+        profilesPtr->fixed = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+        *(profilesPtr->fixed) = xsd__boolean__false_;
+
+        profilesPtr++;
+        
+    }
+    
     return SOAP_OK;
 }
 
@@ -789,9 +1098,102 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationsProcess(struct soap *s
     return SOAP_OK;
 }
 
+STATIC status_t onvifServerGetProfileByVideoConfInfo(int32_t dev, int32_t index, onvifVideoEncoderInfo_t *profileInfo)
+{
+    return OK;
+}
+
 STATIC soap_status onvifServerGetVideoEncoderConfigurationsProcess(struct soap *soap, struct _trt__GetVideoEncoderConfigurations *request, struct _trt__GetVideoEncoderConfigurationsResponse *response)
 {
+    struct tt__VideoEncoderConfiguration *configurations = NULL;
+    onvifVideoEncoderInfo_t profiles;
+    int32_t size = 0;
+    int32_t i = 0;
+
     onvifLog("onvifServerGetVideoEncoderConfigurationsProcess.\n");
+
+    if (NULL == soap ||  NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
+    if (size <= 0)
+    {
+        return SOAP_OK;
+    }
+    
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__VideoEncoderConfiguration *)soap_malloc(soap, (size * sizeof(struct tt__VideoEncoderConfiguration)));
+    configurations = response->Configurations;
+    for(i=0; i<size; i++)
+    {
+        if (NULL == configurations)
+        {
+            break;
+        }
+        
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetProfileByVideoConfInfo(0, i, &profiles))
+        {
+            continue;
+        }
+
+        configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+
+        configurations->UseCount = profiles.useCount;
+
+        configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+
+        configurations->Encoding = profiles.encoding;
+
+        configurations->Resolution = (struct tt__VideoResolution *)soap_malloc(soap, sizeof(struct tt__VideoResolution));
+        if (configurations->Resolution)
+        {
+            configurations->Resolution->Height = profiles.resolutionHeight;
+            configurations->Resolution->Width = profiles.resolutionWidth;
+        }
+        
+        configurations->Quality = (float)profiles.quality;
+
+        configurations->RateControl = (struct tt__VideoRateControl *)soap_malloc(soap, sizeof(struct tt__VideoRateControl));
+        if (configurations->RateControl)
+        {
+            configurations->RateControl->FrameRateLimit = profiles.frameRateLimit;
+            configurations->RateControl->BitrateLimit = profiles.bitrateLimit;
+            configurations->RateControl->EncodingInterval = profiles.encodingInterval;
+        }
+
+        if (ONVIF_CODEC_H264 == profiles.encoding)
+        {
+            configurations->MPEG4 = NULL;
+            
+            configurations->H264 = (struct tt__H264Configuration *)soap_malloc(soap, sizeof(struct tt__H264Configuration));
+            if (configurations->H264)
+            {
+                configurations->H264->GovLength = profiles.govLength;
+                configurations->H264->H264Profile = profiles.profile;
+            }
+        }
+        else
+        {
+            configurations->MPEG4 = (struct tt__Mpeg4Configuration *)soap_malloc(soap, sizeof(struct tt__Mpeg4Configuration));
+            if (configurations->MPEG4)
+            {
+                configurations->MPEG4->GovLength = profiles.govLength;
+                configurations->MPEG4->Mpeg4Profile = profiles.profile;
+            }
+            
+            configurations->H264 = NULL;
+        }
+
+        configurations->Multicast = NULL;
+
+        configurations++;
+        
+    }
  
     return SOAP_OK;
 }
@@ -812,12 +1214,155 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationOptionsProcess(struct s
 }
 
 STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct soap *soap, struct _trt__GetVideoEncoderConfigurationOptions *request, struct _trt__GetVideoEncoderConfigurationOptionsResponse *response)
-{   
+{
+    onvifProfilesInfo_t *profiles = NULL;
+    ulist_t *profilesInfoList = NULL;
+    struct tt__VideoResolution *resolutionPtr = NULL;
+    int32_t size = 0;
+    int32_t i = 0;
+
+    onvifLog("onvifServerGetVideoEncoderConfigurationOptionsProcess.\n");
+
+    if (NULL == soap ||  NULL == response)
+    {
+        return SOAP_OK;
+    }
+    
+    size = uListSize(profilesInfoList);
+
+    if (request && request->ProfileToken && strlen(request->ProfileToken))
+    {
+        for (i=0; i<size; i++)
+        {
+            profiles = (onvifProfilesInfo_t *)uListGet(profilesInfoList, i);
+            if (NULL == profiles)
+            {
+                continue;
+            }
+
+            if (0==strcmp(profiles->token, request->ProfileToken))
+            {
+                break;
+            }
+
+            profiles = NULL;
+        }
+        
+    }
+
+    if (NULL == profiles)
+    {
+        profiles = (onvifProfilesInfo_t *)uListGet(profilesInfoList, 0);
+        if (NULL == profiles)
+        {
+            return SOAP_OK;
+        }
+    }
+
+    response->Options = (struct tt__VideoEncoderConfigurationOptions *)soap_malloc(soap, sizeof(struct tt__VideoEncoderConfigurationOptions));
+    if (response->Options)
+    {
+        response->Options->QualityRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
+        if (response->Options->QualityRange)
+        {
+            response->Options->QualityRange->Min = profiles->videoOptions.qualityRangeMin;
+            response->Options->QualityRange->Max = profiles->videoOptions.qualityRangeMax;
+        }
+
+        response->Options->JPEG = NULL;
+
+        response->Options->MPEG4 = NULL;
+
+        response->Options->H264 = (struct tt__H264Options *)soap_malloc(soap, sizeof(struct tt__H264Options));
+        if (response->Options->H264)
+        {
+            enum tt__H264Profile *profilePtr = NULL;
+            
+            size = profiles->videoOptions.h264.sizeResolution;
+            response->Options->H264->__sizeResolutionsAvailable = size;
+            
+            response->Options->H264->ResolutionsAvailable = (struct tt__VideoResolution *)soap_malloc(soap, (size*sizeof(struct tt__VideoResolution)));
+            resolutionPtr = response->Options->H264->ResolutionsAvailable;
+            for (i=0; i<size; i++)
+            {
+                if (resolutionPtr)
+                {
+                    //ipcVideoResolution2Integer(profiles->videoOptions.h264.resolutions[i], &(resolutionPtr->Width), &(resolutionPtr->Height));
+                }
+                
+                resolutionPtr++;
+            }
+
+            response->Options->H264->GovLengthRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
+            if (response->Options->H264->GovLengthRange)
+            {
+                response->Options->H264->GovLengthRange->Min = profiles->videoOptions.h264.govLengthRangeMin;
+                response->Options->H264->GovLengthRange->Max = profiles->videoOptions.h264.govLengthRangeMax;
+            }
+
+            response->Options->H264->FrameRateRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
+            if (response->Options->H264->FrameRateRange)
+            {
+                response->Options->H264->FrameRateRange->Min = profiles->videoOptions.h264.frameRateRangeMin;
+                response->Options->H264->FrameRateRange->Max = profiles->videoOptions.h264.frameRateRangeMax;
+            }
+
+            response->Options->H264->EncodingIntervalRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
+            if (response->Options->H264->EncodingIntervalRange)
+            {
+                response->Options->H264->EncodingIntervalRange->Min = profiles->videoOptions.h264.encodingIntervalMin;
+                response->Options->H264->EncodingIntervalRange->Max = profiles->videoOptions.h264.encodingIntervalMax;
+            }
+
+            size = profiles->videoOptions.h264.sizeProfile;
+            response->Options->H264->__sizeH264ProfilesSupported = size;
+            response->Options->H264->H264ProfilesSupported = (enum tt__H264Profile *)soap_malloc(soap, (size*sizeof(enum tt__H264Profile)));
+            profilePtr = response->Options->H264->H264ProfilesSupported;
+
+            for (i=0; i<size; i++)
+            {
+                if (profilePtr)
+                {
+                    *(profilePtr) = (enum tt__H264Profile)(profiles->videoOptions.h264.profiles[i]);
+                    profilePtr++;
+                }
+            }
+            
+        }
+        
+        response->Options->Extension = NULL;
+    }
+    
     return SOAP_OK;
 }
 
 STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt__GetStreamUri *request, struct _trt__GetStreamUriResponse *response)
-{    
+{
+    char uri[ONVIF_INFO_LENGTH];
+    
+    if (NULL == soap || NULL == response || NULL == request)
+    {
+        return SOAP_OK;
+    }
+
+    response->MediaUri = (struct tt__MediaUri *)soap_malloc(soap, sizeof(struct tt__MediaUri));
+    if (response->MediaUri)
+    {
+        response->MediaUri->Uri = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (response->MediaUri->Uri)
+        {
+            memset(uri, 0, sizeof(uri));
+            //if (OK == ipcGetStreamUriByToken(request->ProfileToken, uri, ONVIF_INFO_LENGTH))
+            {
+                uStrSafeCopy(response->MediaUri->Uri, ONVIF_INFO_LENGTH, uri);
+            }
+        }
+        
+        response->MediaUri->InvalidAfterConnect = xsd__boolean__false_;
+        response->MediaUri->InvalidAfterReboot = xsd__boolean__false_;
+        response->MediaUri->Timeout = -1;
+    }
+    
     return SOAP_OK;
 }
 

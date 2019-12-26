@@ -8,22 +8,22 @@ extern "C"
 /**
  * @brief 开始捕获
  */
-typedef int32_t (*liveStreamCaptureStartCb)();
+typedef int32_t (*liveStreamCaptureStartCb)(int streamId);
 
 /**
  * @brief 停止捕获
  */
-typedef int32_t (*liveStreamCaptureStopCb)();
+typedef int32_t (*liveStreamCaptureStopCb)(int streamId);
 
 /**
  * @brief 获取一帧数据
  */
-typedef int32_t (*liveStreamGetNextFrameCb)(unsigned char *addr, int max, int fNeedIFrame, unsigned int *len);
+typedef int32_t (*liveStreamGetNextFrameCb)(unsigned char *addr, int max, int fNeedIFrame, unsigned int *len, int streamId);
 
 /**
  * @brief 获取偏移量
  */
-typedef int32_t (*liveStreamGetOffsetCb)();
+typedef int32_t (*liveStreamGetOffsetCb)(int streamId);
 
 typedef struct
 {

@@ -226,40 +226,40 @@ status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan)
     return ERROR;
 }
 
-status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream)
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraH264StreamWithBlockGetCb)
     {
-        return moduleParam->onCameraH264StreamWithBlockGetCb(chan, stream);
+        return moduleParam->onCameraH264StreamWithBlockGetCb(chan, stream, index);
     }
 
     return ERROR;
 }
 
-status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream)
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraH264StreamGetCb)
     {
-        return moduleParam->onCameraH264StreamGetCb(chan, stream);
+        return moduleParam->onCameraH264StreamGetCb(chan, stream, index);
     }
 
     return ERROR;
 }
 
-status_t cameraVideoStreamRelease(int32_t devId, int32_t chan)
+status_t cameraVideoStreamRelease(int32_t devId, int32_t chan, int32_t index)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraStreamReleaseCb)
     {
-        return moduleParam->onCameraStreamReleaseCb(chan);
+        return moduleParam->onCameraStreamReleaseCb(chan, index);
     }
 
     return ERROR;

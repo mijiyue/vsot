@@ -125,7 +125,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/imNcInstance/include \
-              -I$(top_srcdir)/platform/linux/x86/include \
+              -I$(top_srcdir)/platform/linux/fh8852/include \
               -I$(top_srcdir)/web/include \
               -I$(EXTERNAL_DIR_LIB)/include 
 
