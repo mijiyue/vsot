@@ -130,21 +130,22 @@ typedef struct
 
 typedef struct
 {
-	int32_t         type;
-	unsigned int    length;
-	unsigned char*  start;
+    int32_t         type;
+    unsigned int    length;
+    unsigned char*  start;
     
 }cameraStreamNalu_t;
 
 typedef struct
 {
-	unsigned int   chan;
-	unsigned char* start;
-	int32_t        frame_type;
-	unsigned int   length;
-	unsigned long long  time_stamp;
-	unsigned int        nalu_cnt;
-	cameraStreamNalu_t  nalu[20];
+    unsigned int   chan;
+    unsigned char* start;
+    int32_t        frame_type;
+    unsigned int   length;
+    unsigned long long  time_stamp;
+    unsigned int        nalu_cnt;
+    cameraStreamNalu_t  nalu[20];
+    int32_t ref;
     
 }cameraH264StreamInfo_t;
 
@@ -197,9 +198,9 @@ typedef int32_t (*vSotCameraAvailableChannelGetCb)();
 typedef status_t (*vSotCameraDefaultVideoCapabilityGetCb)(int32_t chan, videoConfInfo_t *conf);
 typedef status_t (*vSotCameraVideoStartCb)(int32_t chan, videoConfInfo_t *conf);
 typedef status_t (*vSotCameraVideoStopCb)(int32_t chan);
-typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t **stream);
-typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t **stream);
-typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan);
+typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan, int32_t index);
 typedef status_t (*vSotCameraVideoRequestIDR)();
 
 typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
@@ -321,7 +322,7 @@ status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan);
  * @param chan 通道编号，从0开始
  * @return OK/ERROR
  */
-status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream);
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
 
 /**
  * @brief 非阻塞获取stream数据
@@ -329,7 +330,7 @@ status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264Str
  * @param chan 通道编号，从0开始
  * @return OK/ERROR
  */
-status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t **stream);
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
 
 /**
  * @brief 释放获取的stream数据地址
@@ -337,7 +338,7 @@ status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t
  * @param chan 通道编号，从0开始
  * @return OK/ERROR
  */
-status_t cameraVideoStreamRelease(int32_t devId, int32_t chan);
+status_t cameraVideoStreamRelease(int32_t devId, int32_t chan, int32_t index);
 
 /**
  * @brief 启动视频捕获处理
