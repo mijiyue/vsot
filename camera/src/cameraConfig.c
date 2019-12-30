@@ -23,10 +23,10 @@
 typedef struct
 {
     imVideoCodecType_e videoCodec;   /*编码格式*/
-    imVideoFrameRate_e frameRate;    /*帧率*/
-    imVideoBitRate_e bitRate;        /*码率*/
-    imVideoResolution_e resolution;  /*视频分辨率*/
-    imVideoH264Profile_e profile;    /*编码级别*/
+    mmVideoFrameRate_e frameRate;    /*帧率*/
+    mmVideoBitRate_e bitRate;        /*码率*/
+    mmVideoResolution_e resolution;  /*视频分辨率*/
+    mmVideoH264Profile_e profile;    /*编码级别*/
     int32_t IInterval;  /*I 帧间隔*/
     
 }imVideoStreamConfigData_t;
@@ -141,7 +141,7 @@ STATIC configItem_t gImVideoStreamConfigTable[] =
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<IM_VIDEO_CODEC_MPEG4) || (atoi(value)>IM_VIDEO_CODEC_H265))
+    if ((atoi(value)<IM_VIDEO_CODEC_JPEG) || (atoi(value)>IM_VIDEO_CODEC_H265))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -151,7 +151,7 @@ STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<IM_VIDEO_FRAME_RATE_5_FPS) || (atoi(value)>=IM_VIDEO_FRAME_RATE_MAX))
+    if ((atoi(value)<MM_VIDEO_FRAME_RATE_5_FPS) || (atoi(value)>=MM_VIDEO_FRAME_RATE_MAX))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -161,7 +161,7 @@ STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<IM_VIDEO_BIT_RATE_10_KBPS) || (atoi(value)>=IM_VIDEO_BIT_RATE_MAX))
+    if ((atoi(value)<MM_VIDEO_BIT_RATE_10_KBPS) || (atoi(value)>=MM_VIDEO_BIT_RATE_MAX))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -170,7 +170,7 @@ STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamResolutionErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<=IM_VIDEO_RESOLUTION_INVALID) || (atoi(value)>=IM_VIDEO_RESOLUTION_MAX))
+    if ((atoi(value)<=MM_VIDEO_RESOLUTION_INVALID) || (atoi(value)>=MM_VIDEO_RESOLUTION_MAX))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -179,7 +179,7 @@ STATIC configErrNo_e imVideoStreamResolutionErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamProfileErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<IM_VIDEO_H264_BASELINE) || (atoi(value)>=IM_VIDEO_H264_PROFILE_MAX))
+    if ((atoi(value)<MM_VIDEO_PROFILE_H264_BASELINE) || (atoi(value)>MM_VIDEO_PROFILE_H264_HIGH))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -865,6 +865,7 @@ STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
     int32_t chan = 0;
     int32_t i = 0;
     int32_t chanMax = 0;
+    mmVideoSize_t vsize;
 
     if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
     {
@@ -873,47 +874,10 @@ STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
     }
     
     memset(&config, 0, sizeof(videoConfInfo_t));
-
-    switch (gImVideoStreamConfig[dataTableIndex].resolution)
-    {
-        case CAMERA_VIDEO_RESOLUTION_SQCIF:          /*128*96*/
-            config.width = CAMERA_VIDEO_SQCIF_WIDTH;
-            config.height = CAMERA_VIDEO_SQCIF_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_QCIF:           /*176*144*/
-            config.width = CAMERA_VIDEO_QCIF_WIDTH;
-            config.height = CAMERA_VIDEO_QCIF_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_QVGA:           /*320*240*/
-            config.width = CAMERA_VIDEO_QVGA_WIDTH;
-            config.height = CAMERA_VIDEO_QVGA_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_CIF:            /*352*288*/
-            config.width = CAMERA_VIDEO_CIF_WIDTH;
-            config.height = CAMERA_VIDEO_CIF_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_VGA:            /*640*480*/
-            config.width = CAMERA_VIDEO_VGA_WIDTH;
-            config.height = CAMERA_VIDEO_VGA_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_4CIF:           /*704*576*/
-            config.width = CAMERA_VIDEO_4CIF_WIDTH;
-            config.height = CAMERA_VIDEO_4CIF_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_720P:           /*1280*720*/
-            config.width = CAMERA_VIDEO_720P_WIDTH;
-            config.height = CAMERA_VIDEO_720P_HEIGHT;
-        break;
-        case CAMERA_VIDEO_RESOLUTION_1080P:          /*1920*1080*/
-            config.width = CAMERA_VIDEO_1080P_WIDTH;
-            config.height = CAMERA_VIDEO_1080P_HEIGHT;
-        break;
-        default:
-            config.width = CAMERA_VIDEO_VGA_WIDTH;
-            config.height = CAMERA_VIDEO_VGA_HEIGHT;
-        break;
-    }
-
+    memset(&vsize, 0, sizeof(mmVideoSize_t));
+    cameraConvertResolutionToVsize(gImVideoStreamConfig[dataTableIndex].resolution, &vsize);
+    config.width = vsize.width;
+    config.height = vsize.height;
     config.profile = gImVideoStreamConfig[dataTableIndex].profile;
     config.encType = gImVideoStreamConfig[dataTableIndex].videoCodec;
     config.bitrate = gImVideoStreamConfig[dataTableIndex].bitRate;
@@ -1082,17 +1046,17 @@ STATIC void imVideoStreamConfigInitByDefault()
 
     memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
     gImVideoStreamConfig[0].videoCodec = IM_VIDEO_CODEC_H264;
-    gImVideoStreamConfig[0].frameRate = IM_VIDEO_FRAME_RATE_25_FPS;
-    gImVideoStreamConfig[0].bitRate = IM_VIDEO_BIT_RATE_4_MBPS;
-    gImVideoStreamConfig[0].resolution = IM_VIDEO_RESOLUTION_720P;
-    gImVideoStreamConfig[0].profile = IM_VIDEO_H264_BASELINE;
+    gImVideoStreamConfig[0].frameRate = MM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_4_MBPS;
+    gImVideoStreamConfig[0].resolution = MM_VIDEO_RESOLUTION_720P;
+    gImVideoStreamConfig[0].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[0].IInterval = 50;
 
     gImVideoStreamConfig[1].videoCodec = IM_VIDEO_CODEC_H264;
-    gImVideoStreamConfig[1].frameRate = IM_VIDEO_FRAME_RATE_25_FPS;
-    gImVideoStreamConfig[1].bitRate = IM_VIDEO_BIT_RATE_512_KBPS;
-    gImVideoStreamConfig[1].resolution = IM_VIDEO_RESOLUTION_CIF;
-    gImVideoStreamConfig[1].profile = IM_VIDEO_H264_BASELINE;
+    gImVideoStreamConfig[1].frameRate = MM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[1].bitRate = MM_VIDEO_BIT_RATE_512_KBPS;
+    gImVideoStreamConfig[1].resolution = MM_VIDEO_RESOLUTION_VGA;
+    gImVideoStreamConfig[1].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[1].IInterval = 50;
     
     memset(gVideoCodecChanged, 0, sizeof(gVideoCodecChanged));
@@ -1169,5 +1133,66 @@ status_t cameraConfigModuleInit(int32_t nums)
 status_t cameraConfigModuleUninit()
 {
     return moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
+}
+
+
+imVideoCodecType_e imVideoStreamCodecGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return IM_VIDEO_CODEC_H264;
+    }
+    
+    return gImVideoStreamConfig[index].videoCodec;
+}
+
+mmVideoFrameRate_e imVideoStreamFrameRateGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return -1;
+    }
+    
+    return gImVideoStreamConfig[index].frameRate;
+}
+
+mmVideoBitRate_e imVideoStreamBitrateGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return -1;
+    }
+    
+    return gImVideoStreamConfig[index].bitRate;
+}
+
+mmVideoResolution_e imVideoStreamResolutionGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return -1;
+    }
+    
+    return gImVideoStreamConfig[index].resolution;
+}
+
+mmVideoH264Profile_e imVideoStreamProfileGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return -1;
+    }
+    
+    return gImVideoStreamConfig[index].profile;
+}
+
+int32_t imVideoStreamIFrameIntervalGet(int32_t index)
+{
+    if (0>index || index >= IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        return -1;
+    }
+    
+    return gImVideoStreamConfig[index].IInterval;
 }
 

@@ -85,8 +85,8 @@ typedef struct
     char token[ONVIF_TOKEN_LEN];
     char name[ONVIF_TOKEN_LEN]; /*网口的名字，比如:eth0*/
     char mac[ONVIF_IP_LEN];     /*mac地址*/
-    onvifNetInfo_t ipv4;
-    onvifNetInfo_t ipv6;
+    onvifNetInfo_t ipV4;
+    onvifNetInfo_t ipV6;
     
 }onvifInterfaceInfo_t;
 
@@ -127,7 +127,7 @@ typedef struct
     onvifCodecType_e encoding; /*编码类型*/
     int32_t resolutionHeight;  /*分辨率高度*/
     int32_t resolutionWidth;   /*分辨率宽度*/
-    int32_t quality;
+    float quality;
     int32_t frameRateLimit;    /*帧速率*/
     int32_t bitrateLimit;      /*码率*/
     int32_t encodingInterval;  /**/
@@ -148,7 +148,7 @@ typedef struct
     int32_t sizeProfile; /*profiles 数组的大小*/
     int32_t profiles[ONVIF_H264_PROFILE_MAX];
     int32_t sizeResolution;  /*resolutions数组的大小*/
-    char resolutions[ONVIF_RESOLUTION_MAX][ONVIF_RESOLUTION_MAX];
+    int32_t resolutions[ONVIF_RESOLUTION_MAX];
 
 }onvifCodecOptions_t;
 
