@@ -30,6 +30,7 @@ typedef struct
     mmVideoResolution_e resolution;  /*视频分辨率*/
     mmVideoH264Profile_e profile;    /*编码级别*/
     int32_t IInterval;  /*I 帧间隔*/
+    imVideoBitrateControl_e bitrateControl; /*码率控制*/
     
 }imVideoStreamConfigData_t;
 
@@ -39,6 +40,7 @@ STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamResolutionErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamProfileErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamIFrameIntervalErrorCheckCB(const char *value);
+STATIC configErrNo_e imVideoStreamBitrateControlErrorCheckCB(const char *value);
 
 STATIC configErrNo_e cameraWhiteBalanceErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraAutoExposureErrorCheckCb(const char *value);
@@ -140,13 +142,13 @@ STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
 STATIC configItem_t gImVideoStreamConfigTable[] =
 {
           /*name                                     address                                       type                  length     level                         errorCheck                                 desc      groupId   */
-    {CONFIG_IM_VIDEO_STREAM_CODEC_TYPE,    (addr_t)&gImVideoStreamConfig[0].videoCodec,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamCodecErrorCheckCB,            NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_FRAME_RATE,    (addr_t)&gImVideoStreamConfig[0].frameRate,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamFrameRateErrorCheckCB,        NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_BIT_RATE,      (addr_t)&gImVideoStreamConfig[0].bitRate,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitRateErrorCheckCB,          NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_RESOLUTION,    (addr_t)&gImVideoStreamConfig[0].resolution,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamResolutionErrorCheckCB,       NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_PROFILE,       (addr_t)&gImVideoStreamConfig[0].profile,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamProfileErrorCheckCB,          NULL,        1},
-    {CONFIG_IM_VIDEO_STREAM_INTERVAL,      (addr_t)&gImVideoStreamConfig[0].IInterval,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamIFrameIntervalErrorCheckCB,   NULL,        1},
-    
+    {CONFIG_IM_VIDEO_STREAM_CODEC_TYPE,      (addr_t)&gImVideoStreamConfig[0].videoCodec,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamCodecErrorCheckCB,            NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_FRAME_RATE,      (addr_t)&gImVideoStreamConfig[0].frameRate,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamFrameRateErrorCheckCB,        NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_BIT_RATE,        (addr_t)&gImVideoStreamConfig[0].bitRate,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitRateErrorCheckCB,          NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_RESOLUTION,      (addr_t)&gImVideoStreamConfig[0].resolution,     CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamResolutionErrorCheckCB,       NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_PROFILE,         (addr_t)&gImVideoStreamConfig[0].profile,        CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamProfileErrorCheckCB,          NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_INTERVAL,        (addr_t)&gImVideoStreamConfig[0].IInterval,      CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamIFrameIntervalErrorCheckCB,   NULL,        1},
+    {CONFIG_IM_VIDEO_STREAM_BITRATE_CONTROL, (addr_t)&gImVideoStreamConfig[0].bitrateControl, CONFIG_ITEM_DATA_INT32,          8,        1,   (configItemErrorCheckCb)imVideoStreamBitrateControlErrorCheckCB,   NULL,        1},
 };
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
@@ -204,6 +206,16 @@ STATIC configErrNo_e imVideoStreamIFrameIntervalErrorCheckCB(const char *value)
         return CONF_EVAL_OUT_OF_RANGE;
     }
     
+    return CONF_OK;
+}
+
+STATIC configErrNo_e imVideoStreamBitrateControlErrorCheckCB(const char *value)
+{
+    if ((atoi(value)<IM_VIDEO_BITRATE_CONTROL_VBR) || (atoi(value)>=IM_VIDEO_BITRATE_CONTROL_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
     return CONF_OK;
 }
 
@@ -932,6 +944,12 @@ STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t 
             gVideoCodecChanged[dataTableIndex] = TRUE;
             break;
         }
+
+        if (group->bitrateControl != gImVideoStreamConfig[dataTableIndex].bitrateControl)
+        {
+            gVideoCodecChanged[dataTableIndex] = TRUE;
+            break;
+        }
         
     }while(0);
 
@@ -964,6 +982,7 @@ STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
     config.bitrate = gImVideoStreamConfig[dataTableIndex].bitRate;
     config.fps = gImVideoStreamConfig[dataTableIndex].frameRate;
     config.iFrameIntterval = gImVideoStreamConfig[dataTableIndex].IInterval;
+    config.bitrateControl = gImVideoStreamConfig[dataTableIndex].bitrateControl;
 
     for(i=0; i<gCameraConfDateTotalNum; i++)
     {
@@ -1140,6 +1159,7 @@ STATIC void imVideoStreamConfigInitByDefault()
     gImVideoStreamConfig[0].resolution = MM_VIDEO_RESOLUTION_720P;
     gImVideoStreamConfig[0].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[0].IInterval = 50;
+    gImVideoStreamConfig[0].bitrateControl = IM_VIDEO_BITRATE_CONTROL_VBR;
 
     gImVideoStreamConfig[1].videoCodec = IM_VIDEO_CODEC_H264;
     gImVideoStreamConfig[1].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
@@ -1147,7 +1167,7 @@ STATIC void imVideoStreamConfigInitByDefault()
     gImVideoStreamConfig[1].resolution = MM_VIDEO_RESOLUTION_VGA;
     gImVideoStreamConfig[1].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[1].IInterval = 50;
-    
+    gImVideoStreamConfig[1].bitrateControl = IM_VIDEO_BITRATE_CONTROL_VBR;
     memset(gVideoCodecChanged, 0, sizeof(gVideoCodecChanged));
 
 }

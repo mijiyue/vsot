@@ -331,6 +331,15 @@
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.firencinitqt" class="help-img" alt="help" /></td>                         
            </tr>
+           <tr>
+			<td width="25%"><span id="XSTR_LBL_ENC_BITRATE_CONTROL">Bitrate Control</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncBitrateControlMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncBitrateControlMode_RW">
+               <option value="0" id="XSTR_LBL_VBR" $%CAMERA_MainEncBitrateControlSelect_R(0)#$>VBR</option>
+               <option value="1" id="XSTR_LBL_CBR" $%CAMERA_MainEncBitrateControlSelect_R(1)#$>CBR</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencbitratecontrol" class="help-img" alt="help" /></td>
+          </tr>
         </table>
            <tr class="hidden">
             <td colspan="4">&nbsp;</td>

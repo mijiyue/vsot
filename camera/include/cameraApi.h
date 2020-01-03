@@ -27,6 +27,16 @@ typedef enum
     
 }imVideoCodecType_e;
 
+/**
+ * @brief 视频码率控制
+ */
+typedef enum
+{
+   IM_VIDEO_BITRATE_CONTROL_VBR,
+   IM_VIDEO_BITRATE_CONTROL_CBR,
+
+   IM_VIDEO_BITRATE_CONTROL_MAX,
+}imVideoBitrateControl_e;
 
 /**
  * @brief camera上报给应用层的event名字定义
@@ -45,6 +55,7 @@ typedef struct
     int32_t encType;
     int32_t profile;
     int32_t iFrameIntterval;
+    int32_t bitrateControl;
 
 }videoConfInfo_t;
 
