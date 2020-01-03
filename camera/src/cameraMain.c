@@ -162,14 +162,40 @@ status_t cameraMirrorAndRotateInternalSet(int32_t devId, int32_t MirrorValue, in
     return OK;
 }
 
-status_t cameraIrcutDaynightInternalSet(int32_t devId, cameraIrcutStatus_e state)
+status_t cameraIrcutInternalSet(int32_t devId, int32_t ircutMode)
 {
     cameraCbRegistry_t *moduleParam = NULL;
 
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
-    if (moduleParam && moduleParam->onCameraIrcutDaynightSet)
+    if (moduleParam && moduleParam->onCameraIrcutModeSet)
     {
-        return moduleParam->onCameraIrcutDaynightSet(state);
+        return moduleParam->onCameraIrcutModeSet(ircutMode);
+    }
+
+    return OK;
+}
+
+status_t cameraWideDynamicInternalSet(int32_t devId, int32_t dayMode, int32_t wdMode)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraWideDynamicModeSet)
+    {
+        return moduleParam->onCameraWideDynamicModeSet(dayMode, wdMode);
+    }
+
+    return OK;
+}
+
+status_t cameraDaynightInternalSet(int32_t devId, int32_t dayMode, int32_t wdMode)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraDaynightModeSet)
+    {
+        return moduleParam->onCameraDaynightModeSet(dayMode, wdMode);
     }
 
     return OK;
@@ -423,7 +449,7 @@ STATIC void cameraTaskCenter()
 
         if (CAMERA_EVENT_IRCUT_DAYNIGHT == msg.event)
         {
-            cameraIrcutDaynightInternalSet(0, msg.u.ircutChanged.state);
+            cameraIrcutInternalSet(0, msg.u.ircutChanged.state);
         }
         else
         {

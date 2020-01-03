@@ -136,7 +136,9 @@ typedef status_t (*vSotCameraContrastSetCb)(int32_t mode, int32_t ContrastValue)
 typedef status_t (*vSotCameraSaturationSetCb)(int32_t mode, int32_t SaturationValue);
 typedef status_t (*vSotCameraSharpnessSetCb)(int32_t mode, int32_t SharpnessValue);
 typedef status_t (*vSotCameraMirrorAndRotateSetCb)(int32_t MirrorValue, int32_t RotateValue);
-typedef status_t (*vSotCameraIrcutDaynightSetCb)(cameraIrcutStatus_e state);
+typedef status_t (*vSotCameraIrcutSetCb)(int32_t ircutMode);
+typedef status_t (*vSotCameraWideDynamicSetCb)(int32_t dayMode, int32_t wdMode);
+typedef status_t (*vSotCameraDaynightSetCb)(int32_t dayMode, int32_t wdMode);
 
 typedef status_t (*vSotCameraParamInitCb)();
 typedef status_t (*vSotCameraParamUnInitCb)();
@@ -168,7 +170,9 @@ typedef struct
     vSotCameraSaturationSetCb onCameraSaturationModeSet;
     vSotCameraSharpnessSetCb onCameraSharpnessModeSet;
     vSotCameraMirrorAndRotateSetCb onCameraMirrorAndRotateModeSet;
-    vSotCameraIrcutDaynightSetCb onCameraIrcutDaynightSet;
+    vSotCameraIrcutSetCb onCameraIrcutModeSet;
+    vSotCameraWideDynamicSetCb onCameraWideDynamicModeSet;
+    vSotCameraDaynightSetCb onCameraDaynightModeSet;
 
 
     vSotCameraParamInitCb onCameraParamInitCb;
@@ -255,6 +259,31 @@ status_t cameraExposureInternalSet(int32_t devId, int32_t mode, int32_t time,int
  * @return OK/ERROR
  */
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode);
+
+/**
+ * @brief 设置Ircut模式
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @return OK/ERROR
+ */
+status_t cameraIrcutInternalSet(int32_t devId, int32_t ircutMode);
+
+/**
+ * @brief 设置摄像头宽动态模式
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @return OK/ERROR
+ */
+status_t cameraWideDynamicInternalSet(int32_t devId, int32_t dayMode, int32_t wdMode);
+
+/**
+ * @brief 设置摄像头昼夜模式
+ * @param devId 摄像头的编号，从0开始
+ * @param mode 模式
+ * @return OK/ERROR
+ */
+status_t cameraDaynightInternalSet(int32_t devId, int32_t daymode, int32_t wdMode);
+
 
 /**
  * @brief 强制I帧
