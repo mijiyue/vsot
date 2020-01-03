@@ -34,6 +34,8 @@
 #define ONVIF_STREAM_TOKEN "VideoEncoderToken_"
 #define ONVIF_PROFILE_TOKEN "Profile_"
 
+STATIC int32_t gOnvifServerState = 0;
+
 STATIC char *onvifServerlogName = "onvif.server";
 
 STATIC int32_t onvifServerNetmask2PrefixLen(char *netmask)
@@ -1381,6 +1383,9 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
 {
     struct in_addr addr;
     char strIp[64];
+    char itemName[60];
+    char pwd[60];
+    char usr[60];
 
     if (NULL == url)
     {
@@ -1390,9 +1395,35 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
     memset(&addr, 0, sizeof(struct in_addr));
     addr.s_addr = nmGetActiveNonVirtualIp(NULL);
     inet_ntoa_b(addr, strIp);
+    
+    if (1==imCameraEnableRtspAuth(0))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        memset(usr, 0, sizeof(usr));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
 
-    /*rtsp://172.16.10.104/stream.live1*/
-    snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+        memset(itemName, 0, sizeof(itemName));
+        memset(pwd, 0, sizeof(pwd));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
+
+        /*rtsp://usr:pwd@172.16.10.104/stream.live1*/
+        snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+    }
+    else
+    {
+        if (1 == imCameraGetCameraType(0))
+        {
+            /*rtsp://172.16.10.104/user=admin&password=tlJwpbo6&channel=1&stream=1.sdp?real_stream*/
+            snprintf(url, size, "rtsp://%s/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
+        }
+        else
+        {
+            /*rtsp://172.16.10.104/stream.live1*/
+            snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+        }
+    }
     
     return OK;
 }
@@ -1503,10 +1534,38 @@ STATIC status_t onvifServerCbUnRegister()
     return OK;
 }
 
+status_t onvifServerRestart()
+{
+    if (0 == gOnvifServerState)
+    {
+        onvifServerTaskStart(ONVIF_SERVER_CONN_MAX, ONVIF_SERVER_PORT);
+        gOnvifServerState = 1;
+    }
+
+    return OK;
+}
+
+status_t onvifServerStop()
+{
+    if (1 == gOnvifServerState)
+    {
+        onvifServerTaskStop();
+        gOnvifServerState = 0;
+    }
+
+    return OK;
+}
+
 status_t onvifServerModuleInit()
 {
     onvifServerCbRegister();
-    onvifServerTaskStart(ONVIF_SERVER_CONN_MAX, ONVIF_SERVER_PORT);
+    if (0==imCameraEnableOnvif(0))
+    {
+        onvifLog("onvifServerModuleInit, onvif not enable.\n");
+        return OK;
+    }
+
+    onvifServerRestart();
     
     onvifLog("onvifServerModuleInit... OK.\n");
 
@@ -1515,7 +1574,8 @@ status_t onvifServerModuleInit()
 
 status_t onvifServerModuleUnInit()
 {
-    onvifServerTaskStop();
+    onvifServerStop();
+    
     onvifServerCbUnRegister();
     
     onvifLog("onvifServerEndProcess.\n");

@@ -77,6 +77,8 @@ typedef struct
     int32_t osdTextFont ;     /*osd文本字体*/
     int32_t type;             /*摄像头类型 0为local 1为external*/
     char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
+    int32_t enableOnvif;
+    int32_t rtspAuth;
 
 }vSotCameraConfig_t;
 
@@ -124,6 +126,10 @@ status_t cameraConfigModuleInit(int32_t nums);
 * @return OK/ERROR
 */
 status_t cameraConfigModuleUninit();
+
+int32_t imCameraEnableOnvif(int32_t devId);
+int32_t imCameraGetCameraType(int32_t devId);
+int32_t imCameraEnableRtspAuth(int32_t devId);
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index);
 mmVideoFrameRate_e imVideoStreamFrameRateGet(int32_t index);

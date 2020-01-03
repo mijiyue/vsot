@@ -8,6 +8,8 @@
 #include "cameraConfig.h"
 #include "logApi.h"
 #include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+#include "configItemDefine.h"
 #include "vSotBaseDefs.h"
 #include "uMem.h"
 #include "uString.h"
@@ -359,6 +361,11 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
 status_t vRtspServerModuleInit()
 {
     liveStreamParam_t liveStreamCb;
+    char itemName[60];
+    char pwd[60];
+    char usr[60];
+    char *usrName = NULL;
+    char *password = NULL;
     int i = 0;
 
     for (i=0; i<RTSP_STREAM_MAX; i++)
@@ -372,8 +379,28 @@ status_t vRtspServerModuleInit()
     liveStreamCb.getNextFrame = imVideoGetNextFrame;
 
     liveStreamCallBackRegister(&liveStreamCb);
+
+    if (1==imCameraEnableRtspAuth(0))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        memset(usr, 0, sizeof(usr));
+        memset(pwd, 0, sizeof(pwd));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
+    }
+    else
+    {
+        memset(usr, 0, sizeof(usr));
+        memset(pwd, 0, sizeof(pwd));
+    }
     
-    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    password = uStrGetCopy(pwd);
+    usrName = uStrGetCopy(usr);
+    
+    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, (int32_t)GET_HIGH32(usrName), (int32_t)GET_LOW32(usrName), 
+        (int32_t)GET_HIGH32(password), (int32_t)GET_LOW32(password), 0, 0, 0, 0, 0, 0);
     
     logInfo(rtspServerLogTag, "%s: init finished!\n", __FUNCTION__);
     

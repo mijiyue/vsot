@@ -276,36 +276,8 @@ typedef enum
     ONVIF_DATE_TIME_TYPE_NTP,
 }onvifDateTimeType_e;
 
-typedef ulist_t* (*onvifGetProfilesCb)();
-typedef status_t (*onvifGetStreamUriCb)(char *uri, int32_t streamId);
-typedef status_t (*onvifGetProbeInfoCb)(onvifProbeInfo_t *probeInfo);
-typedef status_t (*onvifGetInterfaceInfoCb)(onvifInterfaceInfo_t *info);
-typedef status_t (*onvifGetTimeZoneCb)(char *tz, int32_t tzLen);
-typedef onvifDateTimeType_e (*onvifGetDateTimeTypeCb)(void);
-typedef bool_t (*onvifGetDaylightSavingsCb)(void);
-
-status_t onvifGetProfilesCbRegister(onvifGetProfilesCb func);
-status_t onvifGetStreamUriCbRegister(onvifGetStreamUriCb func);
-status_t onvifGetProbeInfoCbRegister(onvifGetProbeInfoCb func);
-status_t onvifGetInterfacesInfoCbRegister(onvifGetInterfaceInfoCb func);
-status_t onvifGetTimeZoneCbRegister(onvifGetTimeZoneCb func);
-status_t onvifGetDateTimeTypeCbRegister(onvifGetDateTimeTypeCb func);
-status_t onvifGetDaylightSavingsCbRegister(onvifGetDaylightSavingsCb func);
-
-/**
- * @brief 扫描局域网中的 IP Camera
- * @param timeOut 探测超时时间
- * @param eth 指定在哪一个网口扫描，默认WAN口。传网口的IP地址即可
- * @return 返回扫描到的 onvifProbeInfo_t List
- */
-ulist_t *onvifClientProbeStart(int32_t timeOut, char *eth);
-
-status_t onvifClientGetStreamUriInfo(onvifProbeInfo_t *probeInfo, onvifProfilesInfo_t *profiles);
-status_t onvifClientGetVideoEncoderOptionInfo(onvifProbeInfo_t *probeInfo, onvifProfilesInfo_t *profiles);
-status_t onvifClientGetVideoEncoderConfigsInfo(onvifProbeInfo_t *probeInfo, onvifProfilesInfo_t *profiles);
-ulist_t *onvifClientGetProfiesInfo(onvifProbeInfo_t *probeInfo);
-status_t onvifClientGetCapabilitiesInfo(onvifProbeInfo_t *probeInfo);
-
+status_t onvifServerRestart();
+status_t onvifServerStop();
 
 status_t onvifServerModuleInit();
 status_t onvifServerModuleUnInit();
