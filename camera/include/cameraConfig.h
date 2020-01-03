@@ -25,7 +25,7 @@ extern "C" {
 #define CAMERA_CONFIG_EXPOSURE_GAIN_MAX      100
 #define CAMERA_CONFIG_WDR_RANGE_MAX          10
 #define CAMERA_CONFIG_BRIGHTNESS_MAX         240
-#define CAMERA_CONFIG_CONTRAST_MAX           40
+#define CAMERA_CONFIG_CONTRAST_MAX           100
 #define CAMERA_CONFIG_SATURATION_MAX         200
 #define CAMERA_CONFIG_SHARPNESS_MAX          50
 
@@ -64,6 +64,7 @@ typedef struct
     int32_t rotate;           /*旋转*/
     int32_t ircut;            /*IR 切换*/
     int32_t irswap;           /*IR 反序*/
+    int32_t daynightMode;     /*昼夜模式*/
     int32_t osdColor;         /*osd红色*/
     int32_t osdAlpha;         /*osd透明度*/
     int32_t osdTime;          /*osd时间日期开关*/

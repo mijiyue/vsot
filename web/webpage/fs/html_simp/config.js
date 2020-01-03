@@ -82,6 +82,7 @@ var config = {
     "isSupportMirrorAndRotate":"none",
     "isSupportWideDynamic":"none",
     "isSupportIRCutAndSwap":"none",
+    "isSupportImageSwitch":"none",
     "isSupportSoftKey":"none",
     "isSupportHandset":"none",
     "dndSettings":"none",
