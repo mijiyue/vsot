@@ -1858,7 +1858,7 @@ void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject
         return;
     }
         
-    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, IM_VIDEO_MAIN_STREAM);
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
 }
 
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1869,6 +1869,6 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
         return;
     }
         
-    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, IM_VIDEO_SUB_STREAM);
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
 }
 

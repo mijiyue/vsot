@@ -5,17 +5,16 @@
  */
 
 #include "cameraApi.h"
+#include "cameraConfig.h"
 #include "logApi.h"
 #include "coreBaseTypes.h"
 #include "vSotBaseDefs.h"
 #include "uMem.h"
-#include "nmApi.h"
 #include "uString.h"
 
 #include "LiveStreamApi.h"
 #include "liveRtspServer.h"
 
-#include <arpa/inet.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,28 +34,6 @@ typedef struct
 
 STATIC const char *rtspServerLogTag = "rtsp.server";
 STATIC rtspInfo_t rtspInfo[RTSP_STREAM_MAX];
-
-status_t imVideoRtspServerUrlGet(char *url, int32_t size, imVideoStreamID_e streamId)
-{
-    char strIp[IP_ADDRESS_LEN_MAX] = {'\0'};
-    char serverUrl[128] = {'\0'};
-    struct in_addr addr;
-
-    if (NULL == url)
-    {
-        vSotWarn(rtspServerLogTag, "param error!\n");
-        return ERROR;
-    }
-
-    memset(&addr, 0, sizeof(struct in_addr));
-    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
-    inet_ntoa_b(addr, strIp);
-
-    /* rtsp://172.16.10.104/stream.live1 */
-    snprintf(serverUrl, sizeof(serverUrl), "%s%s/%s%d", "rtsp://", strIp, "stream.live", streamId-1);
-    uStrSafeCopy(url, size, serverUrl);
-    return OK;
-}
 
 STATIC bool_t imVideoStreamIdIsValid(int32_t streamId)
 {
@@ -236,21 +213,71 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
         if (ret==OK)
         {
             info->streamNo = h264_stream.chan;
-            
-            for (i=0; i<h264_stream.nalu_cnt; i++)
-            {
-                if (NULL == h264_stream.nalu[i].start)
-                {
-                    continue;
-                }
-                
-                if (fMaxSize-offset >= h264_stream.nalu[i].length)
-                {
-                    memcpy(fTo+offset, h264_stream.nalu[i].start, h264_stream.nalu[i].length);
-                    readLen += h264_stream.nalu[i].length;
-                    offset += h264_stream.nalu[i].length;
 
-                    continue;
+            if (h264_stream.nalu_cnt > 0)
+            {
+                for (i=0; i<h264_stream.nalu_cnt; i++)
+                {
+                    if (NULL == h264_stream.nalu[i].start)
+                    {
+                        continue;
+                    }
+                    
+                    if (fMaxSize-offset >= h264_stream.nalu[i].length)
+                    {
+                        memcpy(fTo+offset, h264_stream.nalu[i].start, h264_stream.nalu[i].length);
+                        readLen += h264_stream.nalu[i].length;
+                        offset += h264_stream.nalu[i].length;
+
+                        continue;
+                    }
+                    else /*剩下的存到本地buffer里面*/
+                    {
+                        int32_t len = 0;
+                        
+                        if (offset < fMaxSize)
+                        {
+                            memcpy(fTo+offset, h264_stream.nalu[i].start, fMaxSize-offset);
+                            readLen += fMaxSize-offset;
+                            offset += fMaxSize-offset;
+                            len = fMaxSize-offset;
+                        }
+
+                        if (len < h264_stream.nalu[i].length)
+                        {
+                            if (info->buffTotal-info->offset >= h264_stream.nalu[i].length-len)
+                            {
+                                memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
+                                info->offset += h264_stream.nalu[i].length-len;
+                            }
+                            else
+                            {
+                                char *temPtr = NULL;
+                                temPtr = realloc(info->buffer, info->buffTotal+h264_stream.nalu[i].length-len);
+                                if (NULL == temPtr)
+                                {
+                                    /*realloc 失败后，原来地址不清，dothing*/
+                                }
+                                else
+                                {
+                                    info->buffer = temPtr;
+                                    info->buffTotal += h264_stream.nalu[i].length-len;
+                                    
+                                    memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
+                                    info->offset += h264_stream.nalu[i].length-len;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else if (NULL != h264_stream.start)
+            {
+                if (fMaxSize-offset >= h264_stream.length)
+                {
+                    memcpy(fTo+offset, h264_stream.start, h264_stream.length);
+                    readLen += h264_stream.length;
+                    offset += h264_stream.length;
                 }
                 else /*剩下的存到本地buffer里面*/
                 {
@@ -258,23 +285,23 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                     
                     if (offset < fMaxSize)
                     {
-                        memcpy(fTo+offset, h264_stream.nalu[i].start, fMaxSize-offset);
+                        memcpy(fTo+offset, h264_stream.start, fMaxSize-offset);
                         readLen += fMaxSize-offset;
                         offset += fMaxSize-offset;
                         len = fMaxSize-offset;
                     }
 
-                    if (len < h264_stream.nalu[i].length)
+                    if (len < h264_stream.length)
                     {
-                        if (info->buffTotal-info->offset >= h264_stream.nalu[i].length-len)
+                        if (info->buffTotal-info->offset >= h264_stream.length-len)
                         {
-                            memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
-                            info->offset += h264_stream.nalu[i].length-len;
+                            memcpy(info->buffer+info->offset, h264_stream.start+len, h264_stream.length-len);
+                            info->offset += h264_stream.length-len;
                         }
                         else
                         {
                             char *temPtr = NULL;
-                            temPtr = realloc(info->buffer, info->buffTotal+h264_stream.nalu[i].length-len);
+                            temPtr = realloc(info->buffer, info->buffTotal+h264_stream.length-len);
                             if (NULL == temPtr)
                             {
                                 /*realloc 失败后，原来地址不清，dothing*/
@@ -282,15 +309,20 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                             else
                             {
                                 info->buffer = temPtr;
-                                info->buffTotal += h264_stream.nalu[i].length-len;
+                                info->buffTotal += h264_stream.length-len;
                                 
-                                memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
-                                info->offset += h264_stream.nalu[i].length-len;
+                                memcpy(info->buffer+info->offset, h264_stream.start+len, h264_stream.length-len);
+                                info->offset += h264_stream.length-len;
                             }
                         }
                     }
                 }
             }
+            else
+            {
+                /*do nothing*/
+            }
+            
             cameraVideoStreamRelease(0, info->chan, info->streamNo++);
 
             break;

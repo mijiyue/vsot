@@ -1,6 +1,7 @@
 lib_LIBRARIES = libvsot_camera.a
 libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraConfig.c \
+                           src/cameraUtils.c \
                            src/onvifServer.c \
                            src/rtspServer.c 
 

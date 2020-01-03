@@ -8,6 +8,9 @@
 #define _CAMERA_CONFIG_H_
 
 #include "coreBaseTypes.h"
+#include "mmVideoTypes.h"
+#include "mmDefs.h"
+#include "cameraApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -78,25 +81,6 @@ typedef struct
 
 
 /**
- * @brief 视频编码分辨率
- */
-typedef enum cameraVideoResolution_e
-{
-   CAMERA_VIDEO_RESOLUTION_INVALID = -1,
-   CAMERA_VIDEO_RESOLUTION_SQCIF,          /*128*96*/
-   CAMERA_VIDEO_RESOLUTION_QCIF,           /*172*144*/
-   CAMERA_VIDEO_RESOLUTION_QVGA,           /*320*240*/
-   CAMERA_VIDEO_RESOLUTION_CIF,            /*352*288*/
-   CAMERA_VIDEO_RESOLUTION_VGA,            /*640*480*/
-   CAMERA_VIDEO_RESOLUTION_4CIF,           /*704*576*/
-   CAMERA_VIDEO_RESOLUTION_720P,           /*1280*720*/
-   CAMERA_VIDEO_RESOLUTION_1080P,          /*1920*1080*/
-
-   /* This must be last. */
-   CAMERA_VIDEO_RESOLUTION_MAX
-} cameraVideoResolution_e;
-
-/**
  * @brief 视频编码分辨率尺寸
  */
 typedef enum cameraVideoSize_e
@@ -139,6 +123,18 @@ status_t cameraConfigModuleInit(int32_t nums);
 * @return OK/ERROR
 */
 status_t cameraConfigModuleUninit();
+
+imVideoCodecType_e imVideoStreamCodecGet(int32_t index);
+mmVideoFrameRate_e imVideoStreamFrameRateGet(int32_t index);
+mmVideoBitRate_e imVideoStreamBitrateGet(int32_t index);
+mmVideoResolution_e imVideoStreamResolutionGet(int32_t index);
+mmVideoH264Profile_e imVideoStreamProfileGet(int32_t index);
+int32_t imVideoStreamIFrameIntervalGet(int32_t index);
+
+void cameraConvertResolutionToVsize(mmVideoResolution_e resolution, mmVideoSize_t* vsize);
+mmVideoResolution_e cameraConvertVsizeToResolution(mmVideoSize_t *vsize);
+float cameraGetH264LevelByVideoResolution(mmVideoResolution_e resolution);
+int onvifH264ProfileLevelGetByCameraConfig(mmVideoH264Profile_e profile);
 
 #ifdef __cplusplus
 }

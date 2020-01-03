@@ -6,7 +6,7 @@
 
 #include "cameraApi.h"
 #include "cameraConfig.h"
-
+#include "onvifServer.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "configItemDefine.h"
@@ -14,6 +14,7 @@
 #include "ulist.h"
 #include "uMem.h"
 #include "osaMsg.h"
+#include "osaTask.h"
 #include "uEvent.h"
 
 #include <stdio.h>
@@ -317,6 +318,18 @@ int32_t cameraAvailableChannelGet(int32_t devId)
     return -1;
 }
 
+status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraStreamOptionGetCb)
+    {
+        return moduleParam->onCameraStreamOptionGetCb(chan, param);
+    }
+    
+    return ERROR;
+}
 
 int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
 {
