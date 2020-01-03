@@ -10,3 +10,8 @@ status_t nmDevModuleInit()
     return OK;
 }
 
+uint32_t nmGetActiveNonVirtualGateway()
+{
+    return 0;
+}
+
