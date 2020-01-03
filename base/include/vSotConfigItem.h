@@ -36,11 +36,12 @@ extern "C" {
 
 /*camera config module*/
 #define CONFIG_VSOT_CAMM_MODULE             "<CAMERA CONFIG MODULE>"
+#define CONFIG_VSOT_CAMM_ALIAS              "vcamera"
 
 /*camera*/
 #define CONFIG_VSOT_CAMERA_LIST                 "--CAMERA CONFIG-- :"
 #define CONFIG_VSOT_CAMERA_PREFIX               "Camera"
-#define CONFIG_VSOT_CAMERA_ALIAS                "Camera List"
+#define CONFIG_VSOT_CAMERA_ALIAS                "cameraList"
 #define CONFIG_VSOT_CAMERA_WHITE_BALANCE        "White Balance      :"
 #define CONFIG_VSOT_CAMERA_AUTO_EXPOSURE        "Auto Exposure      :"
 #define CONFIG_VSOT_CAMERA_EXPOSURE_TIME        "Exposure Time      :"
@@ -70,7 +71,6 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_IRCUT_MODE           "Ircut Mode         :"
 #define CONFIG_VSOT_CAMERA_IR_SWAP              "IR Swap            :"
 #define CONFIG_VSOT_CAMERA_TYPE                 "Camera Type        :"
-
 
 /*video stream*/
 #define CONFIG_IM_VIDEO_STREAM_LIST         "--Video Stream-- :"

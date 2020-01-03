@@ -5,6 +5,11 @@
 #include "nmApi.h"
 #include "configApi.h"
 #include "vSotConfigItem.h"
+#include "vSotBaseDefs.h"
+#include "uParaJson.h"
+#include "nmApi.h"
+#include "uMem.h"
+#include "uString.h"
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -19,14 +24,98 @@
 #include <string.h>
 
 #define IP_SCAN_LISTEN_PORT         8002
+#define IP_SCAN_SEARCH_LISTEN_PORT  45679 
+#define IP_SCAN_BROADCAST_ADDR      "255.255.255.255"
 
 #define IPSCAN_RECVBUF_LEN_MAX    64
 #define IPSCAN_DEVICE_MAC_LEN_MAX    24
 #define IPSCAN_DEVICE_INFO_LEN_MAX    256
 #define IPSCAN_DEVICE_DESCRIPTION_LEN_MAX    40
+#define IPSCAN_MSG_LEN_MAX       1024
+#define IPSCAN_MSG_HEAD_FLAG     0xff
+#define IPSCAN_NET_INFO_LEN_MAX  64
+#define IPSCAN_USR_INFO_LEN_MAX  32
+#define IPSCAN_MSG_RET_OK        100
+#define IPSCAN_MSG_RET_ERROR     -1
+#define IPSCAN_TCP_MAX_CONN      10
+
+/**
+ * @brief json包中的字段名 
+ */
+#define IPSCAN_JSON_KEY_NAME               "Name"
+#define IPSCAN_JSON_KEY_SESSION_ID         "SessionID"
+#define IPSCAN_JSON_KEY_RET                "Ret"
+
+#define IPSCAN_JSON_KEY_NET_WORK           "NetWork"
+#define IPSCAN_JSON_KEY_NET_COMMON         "NetCommon"
+#define IPSCAN_JSON_KEY_DEVICE_TYPE        "DeviceType"
+#define IPSCAN_JSON_KEY_GATE_WAY           "GateWay"
+#define IPSCAN_JSON_KEY_HOST_IP            "HostIP"
+#define IPSCAN_JSON_KEY_HOST_NAME          "HostName"
+#define IPSCAN_JSON_KEY_HTTP_PORT          "HttpPort"
+#define IPSCAN_JSON_KEY_MAC                "MAC"
+#define IPSCAN_JSON_KEY_MAX_BPS            "MaxBps"
+#define IPSCAN_JSON_KEY_MON_MODE           "MonMode"
+#define IPSCAN_JSON_KEY_SN                 "SN"
+#define IPSCAN_JSON_KEY_SSL_PORT           "SSLPort"
+#define IPSCAN_JSON_KEY_SUBMASK            "Submask"
+#define IPSCAN_JSON_KEY_TCP_MAX_CONN       "TCPMaxConn"
+#define IPSCAN_JSON_KEY_TCP_PORT           "TCPPort"
+#define IPSCAN_JSON_KEY_TRANSFER_PLAN      "TransferPlan"
+
+#define IPSCAN_JSON_KEY_UDP_PORT           "UDPPort"
+#define IPSCAN_JSON_KEY_USE_HS_DOWNLOAD    "UseHSDownLoad"
+#define IPSCAN_JSON_KEY_VERSION            "Version"
+#define IPSCAN_JSON_KEY_BUILD_DATE         "BuildDate"
+#define IPSCAN_JSON_KEY_OTHERFUNCTION      "OtherFunction"
+
+#define IPSCAN_JSON_VALUE_DEFAULT          "Default"
+
+/**
+ * @brief 用于区分消息类型
+ */
+typedef enum{
+    MSG_SEARCH_REQ = 1530, /* 收到搜索包 */
+    MSG_SEARCH_RSP,        /* 回复搜索包 */
+    MSG_IP_SET_REQ,        /* 收到设置IP请求 */
+    MSG_IP_SET_RSP,        /* 回复IP设置结果 */
+    
+}msgId_e;
+
+typedef struct {
+    int32_t httpPort;
+    int32_t tcpMaxConn;
+    int32_t tcpPort;
+    int32_t udpPort;
+    char mac[IPSCAN_DEVICE_MAC_LEN_MAX];
+    char gateWay[IPSCAN_NET_INFO_LEN_MAX]; 
+    char hostIP[IPSCAN_NET_INFO_LEN_MAX]; 
+    char submask[IPSCAN_NET_INFO_LEN_MAX];
+    char userName[IPSCAN_USR_INFO_LEN_MAX];
+    char passWord[IPSCAN_USR_INFO_LEN_MAX];
+    
+}ipScanNetCommon_t;
+
+typedef struct {
+    unsigned char   flg;
+    unsigned char   version;
+    unsigned short  reserved;
+    unsigned int    sessionID;
+    unsigned int    sequenceNum;
+    unsigned char   totalPacket;
+    unsigned char   curPacket;
+    unsigned short  msgId;
+    unsigned int    dataLen;
+    
+}msgHead_t;
+
+typedef struct {
+    msgHead_t    msgHead;
+    char        *data;
+    
+}ipScanMsg_t;
 
 STATIC char *ipScanLogName = "vsot.ipScanMain";
-
 
 /*GBK字符表*/
 unsigned short u2gbk[] =
@@ -1366,10 +1455,232 @@ char* IpScanDeviceInfoToScanner()
 }
 
 /**
+ * @brief 组合消息头部
+ * @param msg 存储消息的结构体
+ * @param msgId 消息的ID
+ */
+STATIC status_t ipScanBuildMsgHeader(ipScanMsg_t *msg, msgId_e msgId)
+{
+    int32_t dataLen = 0;
+
+    if (NULL==msg || msgId<MSG_SEARCH_REQ || msgId>MSG_IP_SET_RSP)
+    {
+        vSotWarn(ipScanLogName, "param error, msgId=[%d]!\n", msgId);  
+        return ERROR;
+    }
+    
+    msg->msgHead.flg = 0xff;
+    msg->msgHead.version = 0;
+    msg->msgHead.reserved = 0xffee;
+    msg->msgHead.sessionID = 0;
+    msg->msgHead.totalPacket = 0;
+    msg->msgHead.curPacket = 0;
+    msg->msgHead.msgId = msgId;
+    dataLen = strlen(msg->data);
+    msg->msgHead.dataLen = dataLen;
+    
+    return OK;
+}
+
+STATIC status_t ipScanGetCurrentNetInfo(ipScanNetCommon_t *deviceInfo)
+{
+    uint32_t currentIp = 0;
+    uint32_t gateway = 0;
+    uint32_t activeNetmask = 0;
+    
+    if (NULL == deviceInfo)
+    {
+        vSotWarn(ipScanLogName, "param error!\n");  
+        return ERROR;
+    }
+        
+    if (NM_IPV6_ONLY != configItemValueGetInteger(NET_MODULE_HEAD, "", NET_WAN_TYPE))
+    {
+        /* 需要返回十六进制的格式 */
+        currentIp = nmGetActiveNonVirtualIp(&activeNetmask);
+        gateway = nmGetActiveNonVirtualGateway();
+        snprintf(deviceInfo->hostIP, IPSCAN_NET_INFO_LEN_MAX, "0x%08x", currentIp);
+        snprintf(deviceInfo->submask, IPSCAN_NET_INFO_LEN_MAX, "0x%08x", activeNetmask);
+        snprintf(deviceInfo->gateWay, IPSCAN_NET_INFO_LEN_MAX, "0x%08x", gateway);
+    }
+    else
+    {
+        uStrSafeCopy(deviceInfo->hostIP, IPSCAN_NET_INFO_LEN_MAX, "0x0");
+        uStrSafeCopy(deviceInfo->submask, IPSCAN_NET_INFO_LEN_MAX, "0x0");
+        uStrSafeCopy(deviceInfo->gateWay, IPSCAN_NET_INFO_LEN_MAX, "0x0");
+    }
+
+    return OK; 
+}
+
+ /**
+ * @brief 组合设置结果的信息
+ * @param buf 存储信息的buf
+ * @param result 传入的状态OK/ERROR
+ * @param msgId 消息的ID
+ * @return 消息的长度
+ */
+STATIC int32_t IpScanBuildMsgRet(char **buf, status_t result, msgId_e msgId)
+{
+    int32_t value = 0;
+    uint32_t msgDataLen = 0;
+    char *retBuf = NULL;
+    uPara_t *root = NULL;
+    ipScanMsg_t msg;
+
+    if (msgId<MSG_SEARCH_REQ || msgId>MSG_IP_SET_RSP)
+    {
+        vSotWarn(ipScanLogName, "param error, msgId=[%d]!\n", msgId);
+        return 0;
+    }
+
+    value = (OK==result ? IPSCAN_MSG_RET_OK : IPSCAN_MSG_RET_ERROR);
+    
+    uParaAddInt(&root, IPSCAN_JSON_KEY_RET, value);
+    uParaAddString(&root, IPSCAN_JSON_KEY_SESSION_ID, IPSCAN_JSON_VALUE_DEFAULT);
+
+    memset(&msg, 0, sizeof(ipScanMsg_t));
+    msg.data = uParaStringCreate(root);
+
+    if (NULL == msg.data)
+    {
+        uParaFree(root);
+        root = NULL;
+        return 0;
+    }
+    
+    ipScanBuildMsgHeader(&msg, msgId);
+    msgDataLen = msg.msgHead.dataLen;
+    retBuf = (char *)uMalloc(sizeof(msgHead_t)+msgDataLen);
+    if (NULL == retBuf)
+    {
+        uFree(msg.data);
+        msg.data = NULL;
+        return 0;
+    }
+
+    memcpy(retBuf, (char *)(&(msg.msgHead)), sizeof(msgHead_t));
+    memcpy(retBuf+sizeof(msgHead_t), msg.data, msgDataLen);
+
+    *buf = retBuf;
+    uParaFree(root);
+    root = NULL;
+    
+    return sizeof(msgHead_t)+msgDataLen;
+}
+
+/**
+ * @brief 组合回复给搜索包的信息
+ * @param responseMsg 存储信息的buf
+ * @return 消息的长度
+ */
+STATIC int32_t IpScanBuildSearchResponseMsg(char **responseMsg)
+{
+    uint32_t msgDataLen = 0;
+    int32_t len = 0;
+    char tmpBuf[IPSCAN_USR_INFO_LEN_MAX];
+    char *tmpBuff = NULL;
+    uPara_t *root = NULL;
+    uPara_t *subRoot = NULL;
+    ipScanMsg_t msg;
+    ipScanNetCommon_t deviceInfo;
+
+    if (NULL == responseMsg)
+    {
+        vSotWarn(ipScanLogName, "param error!\n");
+        return len;
+    }
+ 
+    memset(&msg, 0, sizeof(ipScanMsg_t));
+    memset(tmpBuf, 0, sizeof(tmpBuf));
+    memset(&deviceInfo, 0, sizeof(ipScanNetCommon_t));
+    ipScanGetCurrentNetInfo(&deviceInfo);    
+     
+    snprintf(tmpBuf, sizeof(tmpBuf), "%s.%s", IPSCAN_JSON_KEY_NET_WORK, IPSCAN_JSON_KEY_NET_COMMON);
+    uParaAddString(&root, IPSCAN_JSON_KEY_NAME, tmpBuf);
+    uParaAddObject(&root, tmpBuf, &subRoot);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_DEVICE_TYPE, 0);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_GATE_WAY, deviceInfo.gateWay);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_HOST_IP, deviceInfo.hostIP);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_SUBMASK, deviceInfo.submask);   
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_HOST_NAME, propGetDeviceModel());
+    memset(tmpBuf, 0, sizeof(tmpBuf));
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, tmpBuf, sizeof(tmpBuf));
+    deviceInfo.httpPort = atoi(tmpBuf);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_HTTP_PORT, deviceInfo.httpPort);
+    nmGetMacAddress(deviceInfo.mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_MAC, deviceInfo.mac);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_MAX_BPS, 0);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_MON_MODE, IPSCAN_JSON_VALUE_DEFAULT);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_SN, IPSCAN_JSON_VALUE_DEFAULT);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_SSL_PORT, 0);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_TCP_MAX_CONN, IPSCAN_TCP_MAX_CONN);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_TCP_PORT, deviceInfo.httpPort);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_TRANSFER_PLAN, IPSCAN_JSON_VALUE_DEFAULT);
+    uParaAddBool(&subRoot, IPSCAN_JSON_KEY_USE_HS_DOWNLOAD, FALSE);
+    uParaAddInt(&subRoot, IPSCAN_JSON_KEY_UDP_PORT, 0);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_VERSION, propGetSoftwareVersion());
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_BUILD_DATE, IPSCAN_JSON_VALUE_DEFAULT);
+    uParaAddString(&subRoot, IPSCAN_JSON_KEY_OTHERFUNCTION, IPSCAN_JSON_VALUE_DEFAULT);
+    uParaAddInt(&root, IPSCAN_JSON_KEY_RET, IPSCAN_MSG_RET_OK);
+    uParaAddString(&root, IPSCAN_JSON_KEY_SESSION_ID, IPSCAN_JSON_VALUE_DEFAULT);
+    msg.data = uParaStringCreate(root);
+    
+    if(NULL == msg.data)
+    {
+        vSotWarn(ipScanLogName, "create msg string error!\n");
+        goto RET_FREE;
+    }
+ 
+    ipScanBuildMsgHeader(&msg, MSG_SEARCH_RSP);
+    msgDataLen = msg.msgHead.dataLen;
+    tmpBuff = (char *)uMalloc(sizeof(msgHead_t) + msgDataLen);
+    
+    if (NULL == tmpBuff)
+    {
+        goto RET_FREE;
+    }
+     
+    memcpy(tmpBuff, (char *)(&(msg.msgHead)), sizeof(msgHead_t));
+    memcpy(tmpBuff+sizeof(msgHead_t), msg.data, msgDataLen);
+    
+    *responseMsg = tmpBuff;
+
+RET_FREE:
+
+    len = sizeof(msgHead_t)+msgDataLen;
+    
+    if(msg.data)
+    {
+        uFree(msg.data);
+        msg.data = NULL;
+        
+    }
+    else
+    {
+        len = 0;
+    }
+
+    if(root)
+    {
+        uParaFree(root);
+        root = NULL;
+    }
+    else
+    {
+        len = 0;
+    }
+
+    return len;    
+}
+
+/**
  * @brief 设置服务器地址与端口以及协议类型
  * @param serveraddr 服务器网络信息结构体
+ * @param port 端口
+ * @param broadcast 是否设置广播地址
  */
-void ipScanServeAddrInit(struct sockaddr_in *serverAddr)
+void ipScanServeAddrInit(struct sockaddr_in *serverAddr, int port, bool_t broadcast)
 {
     if (NULL == serverAddr)
     {
@@ -1377,10 +1688,123 @@ void ipScanServeAddrInit(struct sockaddr_in *serverAddr)
         return;
     }
     
-    serverAddr->sin_port = htons(IP_SCAN_LISTEN_PORT);
+    serverAddr->sin_port = htons(port);
     serverAddr->sin_family = AF_INET;
-    serverAddr->sin_addr.s_addr = htonl(INADDR_ANY);
+    
+    if (TRUE == broadcast)
+    {
+        serverAddr->sin_addr.s_addr = inet_addr(IP_SCAN_BROADCAST_ADDR);
+    }
+    else
+    {
+        serverAddr->sin_addr.s_addr = htonl(INADDR_ANY);
+    }
 } 
+
+/**
+ * @brief 获取点分十进制的ip格式
+ * @param ip 传入的十六进制字符串ip
+ * @return 点分十进制ip格式
+ */
+STATIC char *ipScanGetFormattedIpString(char *ip)
+{
+    unsigned long value = 0;
+    static char strIp[IPSCAN_NET_INFO_LEN_MAX];
+    struct in_addr addr;
+
+    if (ip)
+    {
+        sscanf(ip, "%x", &value);
+    }
+    else
+    {
+        vSotDebug(ipScanLogName, "param error!\n"); 
+        return NULL;
+    }
+    
+    memset(&addr, 0, sizeof(struct in_addr));
+    memset(strIp, 0, sizeof(strIp));
+    addr.s_addr = value;
+    inet_ntoa_b(addr, strIp);
+    
+    return strIp;
+}
+
+/**
+ * @brief 解析消息中的网络配置信息并设置到设备中
+ * @param msg 传入的消息参数
+ */
+STATIC status_t IpScanParseNetSetMsg(ipScanMsg_t *msg)
+{
+    status_t ret = ERROR;
+    char deviceMac[IPSCAN_NET_INFO_LEN_MAX] = {'\0'};
+    char defaultValue[IPSCAN_NET_INFO_LEN_MAX] = {'\0'};
+    char *mac = NULL;
+    char *hostIp = NULL;
+    char *gateway = NULL;
+    char *subMask = NULL;
+    
+    if (NULL==msg || NULL==msg->data)
+    {
+        vSotWarn(ipScanLogName, "param error!\n");
+        return ERROR;
+    }
+    
+    nmGetMacAddress(deviceMac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    mac = uParaGetString(msg->data, deviceMac, 1, IPSCAN_JSON_KEY_MAC);
+    
+    vSotDebug(ipScanLogName, "receive mac = [%s], device mac = [%s]\n", mac, deviceMac);
+
+    if (mac && 0==strcmp(mac, deviceMac))
+    {
+        /* 设置Ip */
+        configItemValueGetWithLen(NET_MODULE_HEAD, "", NET_WAN_IP, defaultValue, sizeof(defaultValue));
+        hostIp = uParaGetString(msg->data, defaultValue, 1, IPSCAN_JSON_KEY_HOST_IP);
+        if (hostIp)
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_IP, ipScanGetFormattedIpString(hostIp));
+        }
+
+        /* 设置网关 */
+        memset(defaultValue, 0, sizeof(defaultValue));
+        configItemValueGetWithLen(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, defaultValue, sizeof(defaultValue));
+        gateway = uParaGetString(msg->data, defaultValue, 1, IPSCAN_JSON_KEY_GATE_WAY);
+        if (gateway)
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, ipScanGetFormattedIpString(gateway));
+        }
+
+        /* 设置子网掩码 */
+        memset(defaultValue, 0, sizeof(defaultValue));
+        configItemValueGetWithLen(NET_MODULE_HEAD, "", NET_SUBNET_MASK, defaultValue, sizeof(defaultValue));
+        subMask = uParaGetString(msg->data, defaultValue, 1, IPSCAN_JSON_KEY_SUBMASK);
+        if (subMask)
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, ipScanGetFormattedIpString(subMask));
+        }
+        configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+        configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE, "0");
+        
+        ret = configApply();
+    }
+    else
+    {
+        /* do nothing */
+    }
+    
+RET_FREE:    
+    
+    uFree(mac);
+    mac = NULL;
+    uFree(hostIp);
+    hostIp = NULL;
+    uFree(gateway);
+    gateway = NULL;
+    uFree(subMask);
+    subMask = NULL;
+    
+    return ret;
+}
 
 /**
  * @brief ip扫描线程，创建套接字并监听接收客户发来的数据
@@ -1388,43 +1812,95 @@ void ipScanServeAddrInit(struct sockaddr_in *serverAddr)
 void ipScanTaskCenter(void *arg)
 {
     int32_t sockfd = 0;
+    int32_t searchSockfd = 0;
+    int32_t maxFd = 0;
+    int32_t bufDataLen = 0;
+    bool_t bBroadcast = TRUE;
     char recvBuf[IPSCAN_RECVBUF_LEN_MAX];
+    char recvMsgBuf[IPSCAN_MSG_LEN_MAX];
     char *sendBuf = NULL;
+    char *sendBuf2 = NULL;
+    char *sendBuf3 = NULL;
     char *startIndex = NULL;
     int32_t result = 0;
     int32_t ret = 0;
+    int32_t ret2 = 0;
     int32_t recvBytes = 0;
     fd_set readSet;
     char tag[24] = {"hip/1.0\nrequest: echo"}; 
     struct sockaddr_in serverAddr;
+    struct sockaddr_in serverAddr2;
+    struct sockaddr_in serverAddr3;
     socklen_t addrLen = sizeof(struct sockaddr_in);
     
     vSotInfo(ipScanLogName, "ipScanPthreadInit start!\n");
-    ipScanServeAddrInit(&serverAddr);
+    memset(&serverAddr, 0, addrLen);
+    memset(&serverAddr2, 0, addrLen);
+    memset(&serverAddr3, 0, addrLen);
+    ipScanServeAddrInit(&serverAddr, IP_SCAN_LISTEN_PORT, FALSE);
+    ipScanServeAddrInit(&serverAddr2, IP_SCAN_SEARCH_LISTEN_PORT, FALSE);
+    ipScanServeAddrInit(&serverAddr3, IP_SCAN_SEARCH_LISTEN_PORT, TRUE);
+
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     
     if (sockfd < 0)
     {
         vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
+    }
+
+    searchSockfd = socket(AF_INET, SOCK_DGRAM, 0);
+
+    if (searchSockfd < 0)
+    {
+        vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
+    }
+    else
+    {
+        setsockopt(searchSockfd, SOL_SOCKET, SO_BROADCAST|SO_REUSEADDR, (const char*)&bBroadcast, sizeof(bool_t));
+    }
+
+    if (sockfd<0 && searchSockfd<0)
+    {
         return;
     }
-    
-    if (bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0)
+
+    if (ret = bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0)
     {
         vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
         close(sockfd);
+    }
+
+    if (ret2 = bind(searchSockfd, (struct sockaddr*)&serverAddr2, sizeof(serverAddr2)) < 0)
+    {
+        vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
+        close(searchSockfd);
+    }
+
+    if (sockfd<0 && searchSockfd<0)
+    {
         return;
     }
     
-    sendBuf = IpScanDeviceInfoToScanner();
-
+    sendBuf = IpScanDeviceInfoToScanner();   
+    
     while(1)
     {
         memset(recvBuf, 0, sizeof(recvBuf));
         FD_ZERO(&readSet);
-        FD_SET(sockfd,&readSet);
+
+        if (sockfd >= 0)
+        {
+            FD_SET(sockfd,&readSet); 
+        }
+
+        if (searchSockfd >= 0)
+        {
+            FD_SET(searchSockfd,&readSet);    
+        }
         
-        ret = select(sockfd+1, &readSet, NULL, NULL, NULL);
+        maxFd = MAX(sockfd, searchSockfd);
+        
+        ret = select(maxFd+1, &readSet, NULL, NULL, NULL);
         if (ret <= 0)
         {
             vSotWarn(ipScanLogName, "%s: select timeout\n", __FUNCTION__);
@@ -1470,6 +1946,94 @@ void ipScanTaskCenter(void *arg)
                     }
                 }
             }
+            else if (FD_ISSET(searchSockfd, &readSet))
+            {
+                uint32_t dataLen = 0;
+                ipScanMsg_t msg;
+
+                memset(recvMsgBuf, 0, sizeof(recvMsgBuf));
+                recvBytes = recvfrom(searchSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, MSG_DONTWAIT, (struct sockaddr *)&serverAddr2, &addrLen);
+                
+                if (recvBytes < 0)
+                {
+                    vSotWarn(ipScanLogName, "%s: recvfrom failed\n", __FUNCTION__);
+                    continue;
+                }
+                else if (recvBytes == 0)
+                {
+                    vSotWarn(ipScanLogName, "%s: peer shutdown\n", __FUNCTION__);
+                    continue;
+                }
+                else
+                {
+                    memset(&msg, 0, sizeof(ipScanMsg_t));
+                    memcpy(&msg, recvMsgBuf, sizeof(msgHead_t)); /* 先拷贝头部 */
+
+                    vSotDebug(ipScanLogName,"msgId=[%d]\n",  msg.msgHead.msgId);
+
+                    /* 判断头部是否是i16V的格式 */
+                    if (IPSCAN_MSG_HEAD_FLAG == msg.msgHead.flg)
+                    { 
+                        result = 0;
+                        
+                        if (MSG_SEARCH_REQ == msg.msgHead.msgId)
+                        {                            
+                            bufDataLen=IpScanBuildSearchResponseMsg(&sendBuf2);
+                            sendBuf2 = (NULL==sendBuf2 ? "" : sendBuf2);
+                            result = sendto(searchSockfd, sendBuf2, bufDataLen, 0, (struct sockaddr *)&serverAddr3, addrLen);
+
+                            uFree(sendBuf2);
+                            sendBuf2 = NULL;
+
+                            vSotDebug(ipScanLogName, "bufDataLen=[%d]\n", bufDataLen);
+                        }
+                        else if (MSG_IP_SET_REQ == msg.msgHead.msgId)
+                        {
+                            dataLen = msg.msgHead.dataLen;
+                            msg.data = (char *)uMalloc(dataLen + 1);
+
+                            if (NULL == msg.data)
+                            {
+                               vSotDebug(ipScanLogName, "msg data null !\n");
+                               continue; 
+                            }
+                            
+                            memcpy(msg.data, recvMsgBuf+sizeof(msgHead_t), dataLen);
+                            
+                            /* 解析data,设置ip */
+                            result = IpScanParseNetSetMsg(&msg);
+                            
+                            /* 回复ip设置结果 */
+                            dataLen = IpScanBuildMsgRet(&sendBuf3, result, MSG_IP_SET_RSP);
+                            result = sendto(searchSockfd, sendBuf3, dataLen, 0, (struct sockaddr *)&serverAddr3, addrLen);
+
+                            uFree(sendBuf3);
+                            sendBuf3 = NULL;
+                            uFree(msg.data);
+                            msg.data = NULL;
+                        }
+                        else
+                        {
+                            vSotDebug(ipScanLogName,"message flg=[%d] error!\n", msg.msgHead.flg);
+                            
+                            /* do nothing */
+                        }
+                        
+                        if (result <= 0)
+                        {
+                            vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %d failed\n", serverAddr2);
+                        }
+                        else
+                        {
+                            vSotInfo(ipScanLogName,"EGS_MSG_RESPOND sendto %d success\n", serverAddr2);              
+                        }
+                    }
+                    else
+                    {
+                        vSotDebug(ipScanLogName,"message flg=[%x] error!\n", msg.msgHead.flg);
+                    }
+                }
+            }
             else
             {
                 continue;
@@ -1478,6 +2042,15 @@ void ipScanTaskCenter(void *arg)
     }
     close(sockfd);
     sockfd = -1;    
+    
+    close(searchSockfd);
+    searchSockfd = -1; 
+
+    if (sendBuf2)
+    {
+        uFree(sendBuf2);
+        sendBuf2 = NULL;
+    }
 }
 
 
@@ -1489,7 +2062,7 @@ void ipScanTaskCenter(void *arg)
 status_t ipScanModuleInit()
 {
 
-    taskSpawn("ipScanTask", 90, 0, 4*1024, (FUNCPTR)ipScanTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     vSotInfo(ipScanLogName, "ipScan init finished!\n");
     

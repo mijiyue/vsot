@@ -19,11 +19,13 @@
 #include <stdio.h>
 
 #define IM_VIDEO_STREAM_NUMS_MAX  (2)
+#define IM_VIDEO_FRAME_RATE_MIN   (1)
+#define IM_VIDEO_FRAME_RATE_DEFALUT MM_VIDEO_FRAME_RATE_25_FPS 
 
 typedef struct
 {
     imVideoCodecType_e videoCodec;   /*编码格式*/
-    mmVideoFrameRate_e frameRate;    /*帧率*/
+    int32_t frameRate;    /*帧率*/
     mmVideoBitRate_e bitRate;        /*码率*/
     mmVideoResolution_e resolution;  /*视频分辨率*/
     mmVideoH264Profile_e profile;    /*编码级别*/
@@ -151,7 +153,7 @@ STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<MM_VIDEO_FRAME_RATE_5_FPS) || (atoi(value)>=MM_VIDEO_FRAME_RATE_MAX))
+    if ((atoi(value)<IM_VIDEO_FRAME_RATE_MIN) || (atoi(value)>MM_VIDEO_FRAME_RATE_MAX))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -1046,14 +1048,14 @@ STATIC void imVideoStreamConfigInitByDefault()
 
     memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
     gImVideoStreamConfig[0].videoCodec = IM_VIDEO_CODEC_H264;
-    gImVideoStreamConfig[0].frameRate = MM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[0].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
     gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_4_MBPS;
     gImVideoStreamConfig[0].resolution = MM_VIDEO_RESOLUTION_720P;
     gImVideoStreamConfig[0].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[0].IInterval = 50;
 
     gImVideoStreamConfig[1].videoCodec = IM_VIDEO_CODEC_H264;
-    gImVideoStreamConfig[1].frameRate = MM_VIDEO_FRAME_RATE_25_FPS;
+    gImVideoStreamConfig[1].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
     gImVideoStreamConfig[1].bitRate = MM_VIDEO_BIT_RATE_512_KBPS;
     gImVideoStreamConfig[1].resolution = MM_VIDEO_RESOLUTION_VGA;
     gImVideoStreamConfig[1].profile = MM_VIDEO_PROFILE_H264_BASELINE;
@@ -1069,6 +1071,11 @@ status_t cameraConfigModuleInit(int32_t nums)
     moduleAliasInfo_t moduleAlias;
 
     gCameraConfDateTotalNum = nums;
+
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_CAMM_MODULE);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMM_ALIAS);
+    addModuleAlias(&moduleAlias);
 
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
