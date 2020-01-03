@@ -72,7 +72,8 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_IR_SWAP              "IR Swap            :"
 #define CONFIG_VSOT_CAMERA_TYPE                 "Camera Type        :"
 #define CONFIG_VSOT_CAMERA_DAYNIGHT_MODE        "Daynight Mode      :"
-
+#define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
+#define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
 
 /*video stream*/
 #define CONFIG_IM_VIDEO_STREAM_LIST         "--Video Stream-- :"

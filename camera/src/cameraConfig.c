@@ -126,6 +126,8 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_OSD_TEXT_INFO,      (addr_t)&gCameraConfig[0].osdTestInfo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextInfoErrorCheckCb,       NULL,          0},
     {CONFIG_VSOT_CAMERA_OSD_TEXT_FONT,      (addr_t)&gCameraConfig[0].osdTextFont,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextFontErrorCheckCb,       NULL,          0},
     {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraConfig[0].enableOnvif,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraConfig[0].rtspAuth,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 
 };
 
@@ -756,6 +758,15 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
         /*do nothing*/
     }
 
+    if (gCameraConfig[dataTableIndex].enableOnvif)
+    {
+        onvifServerRestart();
+    }
+    else
+    {
+        onvifServerStop();
+    }
+
 }
 
 
@@ -1062,6 +1073,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].osdWeekDisplay = 0;
         gCameraConfig[i].osdTextFont = 0;
         uStrSafeCopy(gCameraConfig[i].osdTestInfo, sizeof(gCameraConfig[i].osdTestInfo), CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT);
+        gCameraConfig[i].rtspAuth = 1;
     }
     memset(gWhiteBalanceChanged, 0, sizeof(gWhiteBalanceChanged));
     memset(gAutoExposureChanged, 0, sizeof(gAutoExposureChanged));
@@ -1217,6 +1229,35 @@ status_t cameraConfigModuleUninit()
     return moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
 }
 
+int32_t imCameraEnableOnvif(int32_t devId)
+{
+    if (0>devId || devId >= gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+    
+    return gCameraConfig[devId].enableOnvif;
+}
+
+int32_t imCameraGetCameraType(int32_t devId)
+{
+    if (0>devId || devId >= gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+    
+    return gCameraConfig[devId].type;
+}
+
+int32_t imCameraEnableRtspAuth(int32_t devId)
+{
+    if (0>devId || devId >= gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+    
+    return gCameraConfig[devId].rtspAuth;
+}
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index)
 {
