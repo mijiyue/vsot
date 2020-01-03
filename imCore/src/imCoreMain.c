@@ -140,6 +140,22 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
     
 }
 
+vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState)
+{
+    vCoreKeyStatus_e status = KEY_STATUS_RELEASED;
+
+    /* 平台不转义press状态的按键，但是vsot需要转义 */
+    if (KEY_STATUS_PRESSED == keyState)
+    {
+        status = KEY_STATUS_RELEASED;
+    }
+    else
+    {
+        status = keyState;
+    }
+    
+    return pfmSoftKeyGetProgramKey(key, status, softState);
+}
 /**
  * @brief 所有的按键都经过这里分发
  * @param keyType 按键值
@@ -184,7 +200,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     if (IMCORE_APP_STATE_IDLE == curAppState)
     {        
         softKeyState = imCallStateToProgramKeyState();
-        newKey = pfmSoftKeyGetProgramKey(keyType, status, softKeyState);
+        newKey = imCoreSoftKeyGetProgramKey(keyType, status, softKeyState);
 
         vSotInfo(imCoreLogName, "softKeyState=[%d], newKey=[%d].\n", softKeyState, newKey);
         
