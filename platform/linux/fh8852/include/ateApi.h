@@ -20,6 +20,7 @@ extern "C" {
 #define ATE_REASON_LEN_MAX  64
 #define ATE_MAC_MAX_LEN  24
 #define ATE_SERVER_ADDR_MAX_LEN  32
+#define ATE_DIGEST_HEX_STR 40
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -123,6 +124,11 @@ typedef enum
     AUI_SD_TEST_FINISHED,         //SD测试结束
     AUI_RS485_TEST_START,            //RS485测试开始
     AUI_RS485_TEST_FINISHED,         //RS485测试结束
+    AUI_AST_TEST_START,              //ast测试开始
+    AUI_AST_TEST_FINISHED,           //ast测试结束
+    AUI_VIDEO_PREVIEW_TEST_START,    //video preview测试开始
+    AUI_VIDEO_PREVIEW_TEST_FINISHED, //video preview测试结束
+
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -185,6 +191,10 @@ typedef enum
     ATE_WIFI_TEST_MODULE,
     ATE_SD_TEST_MODULE,
     ATE_RS485_TEST_MODULE,
+    ATE_AST_TEST_MODULE,
+    ATE_WRTTE_CERT_MODULE,
+    ATE_CHECK_CERT_MODULE,
+    ATE_VIDEO_PREVIEW_TEST_MODULE,
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -205,6 +215,16 @@ typedef enum
     
 }ateTestCmd_e;
 
+/* @brief ate 语音测试项目 */
+typedef enum
+{
+    ATE_AST_NONE,            /* 没有指定测试项目 */           
+    ATE_AST_SPK_TEST,        /* 测试spk */
+    ATE_AST_MAIN_MIC_TEST,   /* 测试mic */
+    ATE_AST_ECHO_TEST,       /* 测试耦合 */
+    
+}ateAstTestItem_e;
+
 /* @brief ate请求产品执行特定的命令所需传递/返回的参数 值-结果类型参数 */
 typedef union
 {
@@ -219,6 +239,27 @@ typedef union
         char ssid[USERNAME_LEN_MAX];
         char password[PASSWORD_LEN_MAX];
     }wifi;
+
+    struct
+    {
+        char deviceId[MAC_LEN_MAX];           /* 默认是设备的MAC地址 */
+        char callIp[ATE_SERVER_ADDR_MAX_LEN]; /* ip呼叫号码 */
+        ateAudioDev_e audioDev;               /* 目前固定值为ATE_ADEV_HANDFREE */
+        ateAstTestItem_e testItem;            /* 值为Spk/Main_Mic/Echo */
+    }ast;
+
+    struct
+    {
+        char mac[MAC_LEN_MAX];                  /* MAC地址 */
+        char url[URL_LEN_MAX];                  /* 文件下载地址 */
+        char digest[ATE_DIGEST_HEX_STR];        /* digest校验 */            
+        int32_t len;                            /* 文件长度 */
+    }cert;
+
+    struct
+    {
+        char url[URL_LEN_MAX];                   
+    }videoPreview;
 }ateTestParam_u;
 
 /*
@@ -412,6 +453,13 @@ status_t ateTestRequestCbRegister(ateTestRequestCb cb);
  * @return OK/ERROR ate处理成功/失败
  */
 status_t ateTestResultReport(ateTestResult_t *result);
+
+/**
+ * @brief ast测试时，结果上报的接口
+ * @param isBuild 是否建立通话
+ * @return OK/ERROR 
+ */
+status_t ateAstTestResultSend(bool_t isBuild, char *reason);
 
 
 #ifdef __cplusplus
