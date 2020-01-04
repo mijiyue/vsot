@@ -82,37 +82,6 @@ typedef struct
 
 }vSotCameraConfig_t;
 
-
-/**
- * @brief 视频编码分辨率尺寸
- */
-typedef enum cameraVideoSize_e
-{
-    CAMERA_VIDEO_SQCIF_WIDTH  = 128,
-    CAMERA_VIDEO_SQCIF_HEIGHT = 96,
-
-    CAMERA_VIDEO_QCIF_WIDTH   = 176,
-    CAMERA_VIDEO_QCIF_HEIGHT  = 144,
-
-    CAMERA_VIDEO_QVGA_WIDTH   = 320,
-    CAMERA_VIDEO_QVGA_HEIGHT  = 240,
-
-    CAMERA_VIDEO_CIF_WIDTH    = 352,
-    CAMERA_VIDEO_CIF_HEIGHT   = 288,
-
-    CAMERA_VIDEO_VGA_WIDTH    = 640,
-    CAMERA_VIDEO_VGA_HEIGHT   = 480,
-
-    CAMERA_VIDEO_4CIF_WIDTH   = 704,
-    CAMERA_VIDEO_4CIF_HEIGHT  = 576,
-
-    CAMERA_VIDEO_720P_WIDTH   = 1280,
-    CAMERA_VIDEO_720P_HEIGHT  = 720,
-
-    CAMERA_VIDEO_1080P_WIDTH  = 1920,
-    CAMERA_VIDEO_1080P_HEIGHT = 1080,
-}cameraVideoSize_e;
-
 /*
 * @brief cameraConfig模块初始化
 * @param none

@@ -77,22 +77,15 @@ STATIC char *cameraConfigLogName = "vsot.camera.config";
 
 STATIC bool_t gWhiteBalanceChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gAutoExposureChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gExposureTimeChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gExposureGainChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gBrightnessChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gContrastModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gContrastChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gSaturationModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gSaturationChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gSharpnessModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gSharpnessChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gMirrorModeChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gHorizonFlipChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideDynamicChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gIrcutModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gDaynightModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideRangeChanged[CAMERA_NUMS_MAX];
-
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
@@ -117,17 +110,17 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_IRCUT_MODE,         (addr_t)&gCameraConfig[0].ircut,               CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRCutErrorCheckCb,             NULL,          0},
     {CONFIG_VSOT_CAMERA_IR_SWAP,            (addr_t)&gCameraConfig[0].irswap,              CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRSwapErrorCheckCb,            NULL,          0},
     {CONFIG_VSOT_CAMERA_DAYNIGHT_MODE,      (addr_t)&gCameraConfig[0].daynightMode,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraDayNightModeErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_COLOR,          (addr_t)&gCameraConfig[0].osdColor,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdColorModeErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_ALPHA,          (addr_t)&gCameraConfig[0].osdAlpha,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdAlphaModeErrorCheckCb,      NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TIME,           (addr_t)&gCameraConfig[0].osdTime,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTimeErrorCheckCb,     NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TEXT,           (addr_t)&gCameraConfig[0].osdText,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTextErrorCheckCb,     NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TIME_POSITION,  (addr_t)&gCameraConfig[0].osdTimePosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimePositionErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TEXT_POSITION,  (addr_t)&gCameraConfig[0].osdTextPosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextPositionErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TIME_FORMAT,    (addr_t)&gCameraConfig[0].osdTimeFormat,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeFormatErrorCheckCb,     NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TIME_NORM,      (addr_t)&gCameraConfig[0].osdTimeNorm,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeNormErrorCheckCb,       NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_WEEK_DISPALY,   (addr_t)&gCameraConfig[0].osdWeekDisplay,      CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdWeekDispalyErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TEXT_INFO,      (addr_t)&gCameraConfig[0].osdTestInfo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextInfoErrorCheckCb,       NULL,          0},
-    {CONFIG_VSOT_CAMERA_OSD_TEXT_FONT,      (addr_t)&gCameraConfig[0].osdTextFont,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextFontErrorCheckCb,       NULL,          0},
+    {CONFIG_VSOT_CAMERA_OSD_COLOR,          (addr_t)&gCameraConfig[0].osdColor,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdColorModeErrorCheckCb,      NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_ALPHA,          (addr_t)&gCameraConfig[0].osdAlpha,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdAlphaModeErrorCheckCb,      NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TIME,           (addr_t)&gCameraConfig[0].osdTime,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTimeErrorCheckCb,     NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT,           (addr_t)&gCameraConfig[0].osdText,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTextErrorCheckCb,     NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_POSITION,  (addr_t)&gCameraConfig[0].osdTimePosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimePositionErrorCheckCb,   NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_POSITION,  (addr_t)&gCameraConfig[0].osdTextPosition,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextPositionErrorCheckCb,   NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_FORMAT,    (addr_t)&gCameraConfig[0].osdTimeFormat,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeFormatErrorCheckCb,     NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TIME_NORM,      (addr_t)&gCameraConfig[0].osdTimeNorm,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTimeNormErrorCheckCb,       NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_WEEK_DISPALY,   (addr_t)&gCameraConfig[0].osdWeekDisplay,      CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdWeekDispalyErrorCheckCb,    NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_INFO,      (addr_t)&gCameraConfig[0].osdTestInfo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextInfoErrorCheckCb,       NULL,          2},
+    {CONFIG_VSOT_CAMERA_OSD_TEXT_FONT,      (addr_t)&gCameraConfig[0].osdTextFont,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextFontErrorCheckCb,       NULL,          2},
     {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraConfig[0].enableOnvif,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraConfig[0].rtspAuth,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
@@ -615,11 +608,8 @@ STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value)
         vSotInfo(cameraConfigLogName, "param error!");
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
-    {
-        return CONF_OK;
-    }
-    return CONF_EVAL_OUT_OF_RANGE;
+    
+    return CONF_OK;
 }
 
 STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
@@ -667,7 +657,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "WhiteBalance[%d]ModeSet ok", dataTableIndex+1);
         }
     }
-    if ((TRUE == gAutoExposureChanged[dataTableIndex]) || (TRUE == gExposureTimeChanged[dataTableIndex]) || (TRUE == gExposureGainChanged[dataTableIndex]))
+    if (TRUE == gAutoExposureChanged[dataTableIndex])
     {
         if (OK != cameraExposureInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].autoExposure, gCameraConfig[dataTableIndex].exposureTime, gCameraConfig[dataTableIndex].exposureGain))
         {
@@ -689,7 +679,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Brightness[%d]Set ok", dataTableIndex+1);
         }
     }
-    if ((TRUE == gContrastChanged[dataTableIndex]) || (TRUE == gContrastModeChanged[dataTableIndex]))
+    if ((TRUE == gContrastChanged[dataTableIndex]))
     {
         if (OK != cameraContrastInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].contrastMode, gCameraConfig[dataTableIndex].contrast))
         {
@@ -700,7 +690,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Contrast[%d]Set ok", dataTableIndex+1);
         }
     }
-    if ((TRUE == gSaturationChanged[dataTableIndex]) || (TRUE == gSaturationModeChanged[dataTableIndex]))
+    if ((TRUE == gSaturationChanged[dataTableIndex]))
     {
         if (OK != cameraSaturationInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].saturationMode, gCameraConfig[dataTableIndex].saturation))
         {
@@ -711,7 +701,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Saturation[%d]Set ok", dataTableIndex+1);
         }
     }
-    if ((TRUE == gSharpnessChanged[dataTableIndex]) || (TRUE == gSharpnessModeChanged[dataTableIndex]))
+    if ((TRUE == gSharpnessChanged[dataTableIndex]))
     {
         if (OK != cameraSharpnessInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].sharpnessMode, gCameraConfig[dataTableIndex].sharpness))
         {
@@ -722,7 +712,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Sharpness[%d]Set ok", dataTableIndex+1);
         }
     }
-    if ((TRUE == gMirrorModeChanged[dataTableIndex]) || (TRUE == gHorizonFlipChanged[dataTableIndex]))
+    if ((TRUE == gMirrorModeChanged[dataTableIndex]))
     {
         if (OK != cameraMirrorAndRotateInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].mirrorMode, gCameraConfig[dataTableIndex].rotate))
         {
@@ -791,6 +781,8 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
         onvifServerStop();
     }
 
+    return OK;
+    
 }
 
 
@@ -811,17 +803,11 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
 
     gWhiteBalanceChanged[dataTableIndex] = FALSE;
     gAutoExposureChanged[dataTableIndex] = FALSE;
-    gExposureTimeChanged[dataTableIndex] = FALSE;
-    gExposureGainChanged[dataTableIndex] = FALSE;
     gBrightnessChanged[dataTableIndex] = FALSE;
-    gContrastModeChanged[dataTableIndex] = FALSE;
     gContrastChanged[dataTableIndex] = FALSE;
-    gSaturationModeChanged[dataTableIndex] = FALSE;
     gSaturationChanged[dataTableIndex] = FALSE;
-    gSharpnessModeChanged[dataTableIndex] = FALSE;
     gSharpnessChanged[dataTableIndex] = FALSE;
     gMirrorModeChanged[dataTableIndex] = FALSE;
-    gHorizonFlipChanged[dataTableIndex] = FALSE;
     gWideDynamicChanged[dataTableIndex] = FALSE;
     gIrcutModeChanged[dataTableIndex] = FALSE;
     gDaynightModeChanged[dataTableIndex] = FALSE;
@@ -836,11 +822,11 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->exposureTime != gCameraConfig[dataTableIndex].exposureTime)
     {
-        gExposureTimeChanged[dataTableIndex] = TRUE;
+        gAutoExposureChanged[dataTableIndex] = TRUE;
     }
     if (group->exposureGain != gCameraConfig[dataTableIndex].exposureGain)
     {
-        gExposureGainChanged[dataTableIndex] = TRUE;
+        gAutoExposureChanged[dataTableIndex] = TRUE;
     }
     if (group->brightness != gCameraConfig[dataTableIndex].brightness)
     {
@@ -848,7 +834,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->contrastMode != gCameraConfig[dataTableIndex].contrastMode)
     {
-        gContrastModeChanged[dataTableIndex] = TRUE;
+        gContrastChanged[dataTableIndex] = TRUE;
     }
     if (group->contrast != gCameraConfig[dataTableIndex].contrast)
     {
@@ -856,7 +842,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->saturationMode != gCameraConfig[dataTableIndex].saturationMode)
     {
-        gSaturationModeChanged[dataTableIndex] = TRUE;
+        gSaturationChanged[dataTableIndex] = TRUE;
     }
     if (group->saturation != gCameraConfig[dataTableIndex].saturation)
     {
@@ -864,7 +850,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->sharpnessMode != gCameraConfig[dataTableIndex].sharpnessMode)
     {
-        gSharpnessModeChanged[dataTableIndex] = TRUE;
+        gSharpnessChanged[dataTableIndex] = TRUE;
     }
     if (group->sharpness != gCameraConfig[dataTableIndex].sharpness)
     {
@@ -876,7 +862,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->rotate != gCameraConfig[dataTableIndex].rotate)
     {
-        gHorizonFlipChanged[dataTableIndex] = TRUE;
+        gMirrorModeChanged[dataTableIndex] = TRUE;
     }
     if (group->wideDynamic != gCameraConfig[dataTableIndex].wideDynamic)
     {
@@ -906,6 +892,54 @@ STATIC int32_t cameraConfigGroupTotalNumberGetCb()
 {
     return gCameraConfDateTotalNum;
 }
+
+
+STATIC status_t cameraConfigOsdGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t cameraConfigOsdGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    return OK;
+}
+
+STATIC status_t cameraConfigOsdGroupPostModifyCb(int32_t dataTableIndex)
+{
+    OsdConfInfo_t osdConfig;
+
+    if (dataTableIndex<0 || dataTableIndex>=gCameraConfDateTotalNum)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+        
+    memset(&osdConfig, 0, sizeof(OsdConfInfo_t));
+    osdConfig.colour = gCameraConfig[dataTableIndex].osdColor;
+    osdConfig.alpha = gCameraConfig[dataTableIndex].osdAlpha;
+    osdConfig.textMode = gCameraConfig[dataTableIndex].osdText;
+    osdConfig.timeMode = gCameraConfig[dataTableIndex].osdTime;
+    osdConfig.textPosition = gCameraConfig[dataTableIndex].osdTextPosition;
+    osdConfig.timePosition = gCameraConfig[dataTableIndex].osdTimePosition;
+    osdConfig.timeNorm = gCameraConfig[dataTableIndex].osdTimeNorm;
+    osdConfig.timeFormat = gCameraConfig[dataTableIndex].osdTimeFormat;
+    osdConfig.weekDisplay = gCameraConfig[dataTableIndex].osdWeekDisplay;
+    osdConfig.osdFont = gCameraConfig[dataTableIndex].osdTextFont;
+    uStrSafeCopy(osdConfig.testInfo, sizeof(osdConfig.testInfo), gCameraConfig[dataTableIndex].osdTestInfo);
+    
+    if (OK != cameraOsdConfigSet(dataTableIndex, &osdConfig))
+    {
+        vSotInfo(cameraConfigLogName, "cameraOsdConfigSet [%d] Set failed", dataTableIndex+1);
+    }
+    else
+    {
+        vSotInfo(cameraConfigLogName, "cameraOsdConfigSet [%d] Set ok", dataTableIndex+1);
+    }
+    
+    return OK;
+    
+}
+
 
 STATIC status_t imVideoStreamConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
@@ -1070,6 +1104,16 @@ STATIC configGroup_t cameraConfigGroupTable[] =
     NULL,
     (configGroupTotalNumberGetCb)imVideoStreamConfigGroupTotalNumberGetCb,
     },
+
+    {2, FALSE, 
+    (configGroupModifyCb)cameraConfigOsdGroupModifyCb, 
+    (configGroupPreModifyCb)cameraConfigOsdGroupPreModifyCb, 
+    (configGroupPostModifyCb)cameraConfigOsdGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
 };
 
 STATIC void cameraConfigInitByDefault()
@@ -1113,17 +1157,11 @@ STATIC void cameraConfigInitByDefault()
     }
     memset(gWhiteBalanceChanged, 0, sizeof(gWhiteBalanceChanged));
     memset(gAutoExposureChanged, 0, sizeof(gAutoExposureChanged));
-    memset(gExposureTimeChanged, 0, sizeof(gExposureTimeChanged));
-    memset(gExposureGainChanged, 0, sizeof(gExposureGainChanged));
     memset(gBrightnessChanged, 0, sizeof(gBrightnessChanged));
-    memset(gContrastModeChanged, 0, sizeof(gContrastModeChanged));
     memset(gContrastChanged, 0, sizeof(gContrastChanged));
-    memset(gSaturationModeChanged, 0, sizeof(gSaturationModeChanged));
     memset(gSaturationChanged, 0, sizeof(gSaturationChanged));
-    memset(gSharpnessModeChanged, 0, sizeof(gSharpnessModeChanged));
     memset(gSharpnessChanged, 0, sizeof(gSharpnessChanged));
     memset(gMirrorModeChanged, 0, sizeof(gMirrorModeChanged));
-    memset(gHorizonFlipChanged, 0, sizeof(gHorizonFlipChanged));
     memset(gWideDynamicChanged, 0, sizeof(gWideDynamicChanged));
     memset(gIrcutModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gDaynightModeChanged, 0, sizeof(gIrcutModeChanged));
@@ -1151,6 +1189,7 @@ STATIC status_t cameraConfigApply()
         cameraWideDynamicInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
         cameraDaynightInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
         cameraWideRangeInternalSet(i, gCameraConfig[i].wideDynamic, gCameraConfig[i].wdrRange);
+        cameraConfigOsdGroupPostModifyCb(i);
     }
 
     return OK;
@@ -1203,12 +1242,12 @@ status_t cameraConfigModuleInit(int32_t nums)
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMM_ALIAS);
     addModuleAlias(&moduleAlias);
 
-    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_CAMERA_LIST);
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMERA_ALIAS);
     addModuleAlias(&moduleAlias);
 
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_CAMM_MODULE);
     uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_CAMERA_LIST);
     uStrSafeCopy(registry.prefix, sizeof(registry.prefix), CONFIG_VSOT_CAMERA_PREFIX);
@@ -1222,15 +1261,15 @@ status_t cameraConfigModuleInit(int32_t nums)
     registry.groupTotal = sizeof(cameraConfigGroupTable)/sizeof(configGroup_t); ;
     registry.initByDefault = cameraConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
-
-
+    
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(cameraConfigLogName, "camera config register error!\n");
-        return ERROR;
     }
-
-    cameraConfigApply();
+    else
+    {
+        cameraConfigApply();
+    }
 
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
@@ -1255,10 +1294,11 @@ status_t cameraConfigModuleInit(int32_t nums)
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(cameraConfigLogName, "video config register error!\n");
-        return ERROR;
     }
-
-    imVideoStreamConfigApply();
+    else
+    {
+        imVideoStreamConfigApply();
+    }
     
     return OK;
 }
