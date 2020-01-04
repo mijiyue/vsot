@@ -20,6 +20,8 @@ extern "C" {
 #define IM_CTI_PARAM_code       "code"
 #define IM_CTI_PARAM_EGS        "egs&"
 #define IM_CTI_PARAM_DOOR_OPEN  "doorOpen="
+#define IM_CTI_PARAM_IRCUT_ON   "IRCUTON"
+#define IM_CTI_PARAM_IRCUT_OFF  "IRCUTOFF"
 
 /*
 * @brief imCti active uriÄ£¿é³õÊ¼»¯

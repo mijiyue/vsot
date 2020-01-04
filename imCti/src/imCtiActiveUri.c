@@ -15,6 +15,9 @@
 #include <string.h>
 #include <stdio.h>
 
+#define IM_CTI_IRCUT_ON    1
+#define IM_CTI_IRCUT_OFF   0
+
 STATIC status_t imCtiActiveUriParse(char *queryString);
 
 STATIC char *imCtiActiveUriLogName = "vsot.imCti.activeUri";
@@ -33,6 +36,7 @@ status_t imCtiActiveUriInit()
 STATIC status_t imCtiActiveUriParse(char *queryString)
 {
     int32_t len = 0;
+    int32_t ircutValue = 0;
     status_t ret = ERROR;
     char *keyValue = NULL;
     char string[MAX_IMCTI_URL_LEN];
@@ -52,6 +56,20 @@ STATIC status_t imCtiActiveUriParse(char *queryString)
         if (0 == strcmp(keyValue, IM_CTI_PARAM_VALUE_LOCK))
         {
             /* 通知doorCore开门 */
+            ret = OK;
+        }
+
+        if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))
+        {
+            ircutValue = IM_CTI_IRCUT_ON;
+            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));
+            ret = OK;
+        }
+
+        if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_OFF))
+        {
+            ircutValue = IM_CTI_IRCUT_OFF;
+            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));
             ret = OK;
         }
         goto RET_FREE;
