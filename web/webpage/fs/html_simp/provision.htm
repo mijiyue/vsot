@@ -274,7 +274,7 @@
 					</tr>
 					<tr>
 						<td ><span id="XSTR_LBL_INFORM_INTERVAL">"Inform" Sending Period</span>:</td>
-						<td ><input type="text" name="SYS_TR069PeriodInterval_RW" class="text" value ="$%SYS_TR069PeriodInterval_RW#$" maxlength="4">(1~9999)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span></td>
+						<td ><input type="text" name="SYS_TR069PeriodInterval_RW" class="text" value ="$%SYS_TR069PeriodInterval_RW#$" maxlength="6">(1~999999)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span></td>
 						<td><img src="help.png" id="fv.sysConf.tr069.PeriodixInterval" class="help-img" alt="help" /></td>
 					</tr>
 					<tr>
@@ -410,7 +410,7 @@ function show(lable) {
 }
 function autoPrivisionNow()
 {
-    var title = "WARN";
+    var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
     createDialog(title, 28, null, 300, 180);
 }
 display(document.getElementById("dhcpOptionSelect").value);

@@ -126,7 +126,7 @@ function ShowFrame() {
  */
 function mSubmit(obj, fileid, suffixStr, errorIndex, isSuffix, fileType)
 {
-    var title = "WARN";
+    var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
     var filesizeMax = 0;
     var fileSize = getUpgradeFileSizeByForm(obj);
 
@@ -210,7 +210,7 @@ function getUpgradeFileSizeByForm(form)
     
     for (var i = 0; i < tagElements.length; i++)
     {
-        if (tagElements[i].type.toLowerCase()=="file" && tagElements[i].files[0])
+        if (tagElements[i].type.toLowerCase()=="file" && typeof(tagElements[i].files)=="object" && tagElements[i].files[0])
         {
             return tagElements[i].files[0].size;
         }      
@@ -276,7 +276,8 @@ function submitForm(obj)
 function callStateCheck()
 {
     var calls = 0;
-    
+    var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
+
     if (1 == softwareUpdateByBaseFlagGet())
     {
         return 0;
@@ -289,7 +290,7 @@ function callStateCheck()
         calls = callsArray[0][0];
         if (calls > 0)
         {
-            createDialog("WARN", 25, null, 300, 150);
+            createDialog(title, 25, null, 300, 150);
             return -1;
         }
     }
@@ -409,7 +410,7 @@ function getErrorTranslate(id) {
 
 	var res = id;
 	var enumId = strId.getItem(id);
-	if (typeof(enumId) !== undefined) {
+	if (enumId !== undefined) {
 		var content = strList[enumId][curLang];
         if (content)
         {

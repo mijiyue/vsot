@@ -50,6 +50,7 @@
                         <option value="ko" $%CurLanguage(ko)#$>한국어</option>
                         <option value="cz" $%CurLanguage(cz)#$>česká</option>
                         <option value="ua" $%CurLanguage(ua)#$>Українська</option>
+                        <option value="pt" $%CurLanguage(pt)#$>Português</option>
 					</select></form> 
 				</td>
 				<td align="left" style="width:30%">
@@ -110,15 +111,25 @@ if (language == "en"){
 		}
 	}	
 }*/
-if (parseInt("$%ACC_TIP_TYPE_R#$") == 5) 	document.getElementById("errorMsg").style.display = "";
-else if (parseInt("$%ACC_TIP_TYPE_R#$") == 6) {
+var acc_tip_type ="$%ACC_TIP_TYPE_R#$";
+var acc_tip_time ="$%ACC_TIP_REMAINING_TIME_R#$";
+if (parseInt(acc_tip_type) == 5)
+{
+	document.getElementById("errorMsg").style.display = "";
+}
+else if (parseInt(acc_tip_type) == 6)
+{
   var errorMsg = document.getElementById("errorMsg");
   document.getElementById("logonButton").disabled="disabled";
   document.getElementById("username").focus();
-  errorMsg.innerHTML = "<p><span id='XSTR_LBL_ALERT_PHONE_BUSY'>Sorry, the phone is busy now, please try again later!</span></p>";
+  errorMsg.innerHTML = "<p><span id='XSTR_LBL_ALERT_PHONE_BUSY_HEAD'>Error input three times, please try again after </span>" + acc_tip_time + "<span id='XSTR_LBL_ALERT_PHONE_BUSY_TAIL'>s !</span></p>";
   errorMsg.style.display = "";
 }
-if (window.focus) 							self.focus();
+
+if (window.focus) 	
+{
+    self.focus();
+}
 
 //-----------------------multi-lang---------------------------------
 var gStrList = new Array();
@@ -218,10 +229,11 @@ function reqNonce() {
 
 function getNonce() {
 	if (xmlHttp != null) {
-		if (4 == xmlHttp.readyState) {
+		if (xmlHttp.responseText.length>0) 
+		{
 			if (200 == xmlHttp.status) {
 				var cookie = new xCookie();
-				var nonce = xmlHttp.responseText.substring(0, 16);
+				var nonce = xmlHttp.responseText;
 				cookie.setCookie("auth", nonce, 1);
 				encode(nonce);
 			} else {
@@ -236,10 +248,11 @@ function getNonce() {
 
 function getUnClickNonce(){
 if (xmlHttp != null) {
-		if (4 == xmlHttp.readyState) {
+		if (xmlHttp.responseText.length>0) 
+		{
 			if (200 == xmlHttp.status) {
 				var cookie = new xCookie();
-				var nonce = xmlHttp.responseText.substring(0, 16);
+				var nonce = xmlHttp.responseText;
 				cookie.setCookie("auth", nonce, 1);
 				unClickEncode(nonce);
 			} else {

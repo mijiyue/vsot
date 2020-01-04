@@ -108,10 +108,10 @@ textarea{
             </tr>            
             <tr>
               <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
-              <td><input tabindex="9" type="text" class="text" name="SIP_RegAddr_R" id="SIP_RegAddr_R" value="$%SIP_RegAddr_R#$" maxlength="39" width="170px">
+              <td><input tabindex="9" type="text" class="text" name="SIP_RegAddr_R" id="SIP_RegAddr_R" value="$%SIP_RegAddr_R#$" maxlength="255" width="170px">
                 <input type="text" disabled="disabled" class="text" id="SIP_RegAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterAddr" class="help-img" alt="help" /></td>  
               <td><span id="XSTR_LBL_SVR_ADDR">Server Address</span>:</td>
-              <td><input tabindex="13" type="text" class="text" name="SIP_BackupAddr_R" id="SIP_BackupAddr_R" value="$%SIP_BackupAddr_R#$" maxlength="39" width="170px">
+              <td><input tabindex="13" type="text" class="text" name="SIP_BackupAddr_R" id="SIP_BackupAddr_R" value="$%SIP_BackupAddr_R#$" maxlength="255" width="170px">
                 <input type="text" disabled="disabled" class="text" id="SIP_BackupAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.RegisterAddr" class="help-img" alt="help" /></td>  
             </tr>
             <tr>
@@ -159,11 +159,11 @@ textarea{
             </tr>
             <tr>                      
               <td><span id="XSTR_LBL_SIP_SVR_ADDR">Proxy Server Address</span>:</td>
-              <td><input tabindex="17" type="text" class="text" name="SIP_ProxyAddr_R" id="SIP_ProxyAddr_R" value="$%SIP_ProxyAddr_R#$" width="170" maxlength="39">
+              <td><input tabindex="17" type="text" class="text" name="SIP_ProxyAddr_R" id="SIP_ProxyAddr_R" value="$%SIP_ProxyAddr_R#$" width="170" maxlength="255">
                 <input type="text" disabled="disabled" class="text" id="SIP_ProxyAddr_Txt" style="display:none" /><img src="help.png" id="fv.sysConf.sip.line.n.ProxyAddr" class="help-img" alt="help" /></td>
               <td><span id="XSTR_LBL_BACKUP_PROXY_SERVERADDRESS">Backup Proxy Server Address</span>:</td>
               <td>
-                <input tabindex="21" type="text" class="text" value="$%SIP_BackupProxyAddr_R#$" name="SIP_BackupProxyAddr_R" width="170" maxlength="39">
+                <input tabindex="21" type="text" class="text" value="$%SIP_BackupProxyAddr_R#$" name="SIP_BackupProxyAddr_R" width="170" maxlength="255">
                 <img src="help.png" id="fv.sysConf.sip.line.n.BakProxyAddr" class="help-img" alt="help" />
               </td>
             </tr>
@@ -641,7 +641,7 @@ textarea{
               <td><select name="SIP_RTP_Encryption_RW" class="shortinput">
                 <option id="XSTR_LBL_GEN_DISABLED" value="0" $%SIP_RTP_Encryption_RW(0)#$>Disabled</option>
                 <option id="XSTR_LBL_GEN_OPTIONAL" value="1" $%SIP_RTP_Encryption_RW(1)#$>Optional</option>
-                <option value="2" $%SIP_RTP_Encryption_RW(2)#$>Compulsory</option>
+                <option id="XSTR_LBL_GEN_COMPULSORY" value="2" $%SIP_RTP_Encryption_RW(2)#$>Compulsory</option>
                 </select>
                 <img src="help.png" id="fv.sysConf.sip.line.n.RTPEncryption" class="help-img" alt="help" />
               </td>

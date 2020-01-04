@@ -291,6 +291,17 @@ function showWhitelistTbl(whitelistArray) {
 		+ "</table>";
 }
 
+function lineOptionTranslate(optionObj)
+{    
+	for (var i=0; i<optionObj.options.length; i++)
+	{	    
+        if (optionObj.options[i].value == -1)
+        {
+            optionObj.options[i].innerHTML = getTranslateContent("XSTR_LBL_GEN_ALL", "ALL");
+        }
+    }
+}
+
 function getWhitelist(arra) {
 	var res = "";
 	
@@ -377,6 +388,9 @@ function addIncomingCallRestricted(flag) {
 					   + "</div>";
 	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_IN", "Add Restricted<br>Incoming Number");
 	createDialog(title, flag, null, 280, 310, null, contentTxt);
+	
+    var optionObj = document.getElementById("addBlackList_Line");
+    lineOptionTranslate(optionObj);
 }
 
 function addIncomingCallAllowed(flag) {
@@ -431,6 +445,8 @@ function addIncomingCallAllowed(flag) {
 					   + "</div>";
 	var title = getTranslateContent("XSTR_FIRE_WALL_TYPE_V2", "Add Allowed<br>Incoming Number");
 	createDialog(title, flag, null, 280, 330, null, contentTxt);
+    var optionObj = document.getElementById("addWhiteList_Line");
+    lineOptionTranslate(optionObj);
 }
 
 function addOutgoingCallRestricted(flag) {
@@ -473,6 +489,8 @@ function addOutgoingCallRestricted(flag) {
 					   + "</div>";
 	var title = getTranslateContent("XSTR_LBL_CALL_RESTRICT_OUT", "Add Restricted<br>Outgoing Number");
 	createDialog(title, flag, null, 280, 310, null, contentTxt);
+    var optionObj = document.getElementById("addRestrictOut_Line");
+    lineOptionTranslate(optionObj);
 }
 getHelpTxt();
 getConfig();
