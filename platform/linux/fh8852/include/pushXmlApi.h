@@ -13,6 +13,8 @@ extern "C" {
 typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
 /* 发送http的body的回调函数 */
 typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
+/* 处理ExecuteItem的回调函数 */
+typedef status_t (*pushXmlExecuteProcessPtr)(char *item);
 
 typedef struct
 {
@@ -60,6 +62,12 @@ void pushXmlSysNcNameSet(char *sysNcName);
   *@return 无
   */
 void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttpSendMsgBodyCb httpSendMsgBody);
+
+/** 
+ * @brief 注册处理execute的回调函数
+ * @param func 回调函数
+ */
+void pushXmlExecuteProcessCbRegister(pushXmlExecuteProcessPtr func);
 
 #ifdef  __cplusplus
 }

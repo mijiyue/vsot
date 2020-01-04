@@ -142,7 +142,8 @@ typedef int (*mtHttpPostProcessHook_Ptr)(sockIpAddr_t *clientIp, char *fileName,
 typedef int (*mtHttpPostProcessSockHook_Ptr)(sockIpAddr_t *clientIp, mtHttpPostParam_t *post);
 typedef void (*mtHttpCloseSocketHook_Ptr)(int sock);
 typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
-
+typedef void (*mtSendDataRequestCb)(int32_t sock, char *data);
+typedef int32_t (*mtGetCttDataByFileName_ptr)(int32_t sock, mtSendDataRequestCb mtSendDataCb, char *data, int32_t len, char* name);
 /**
   *@brief mtHttp模块依赖于web的回调，需要在mtHttp初始化完成后，web初始化时注册所需回调
   *@param res200Func 回复200 OK的函数
@@ -287,6 +288,14 @@ status_t mtHttpSendMsgBodyCb(mtHttpSendMsgBodyRequestCb cb);
  * @return void
  */
 void mtHttpCloseSocket(int32_t sock);
+
+/*
+ * @brief 注册生成contact CSV、VCF、XML格式的数据的函数 
+ * @param func 生成contact CSV、VCF、XML格式的数据的函数 
+ * @return 无
+ */
+
+void mtGetCttDataByFileNameCbRegister(mtGetCttDataByFileName_ptr func);
 
 #ifdef  __cplusplus
 }

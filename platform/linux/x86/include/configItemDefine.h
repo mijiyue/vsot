@@ -176,6 +176,7 @@ typedef enum configModuleSerialNumber_e{
 #define NET_WIFI_HIDE_SSID              "WIFI Hide SSID     :"
 #define NET_WIFI_ENABLE                 "WIFI Enable        :"
 #define NET_WIFI_MODE                   "WIFI Mode          :"
+#define NET_WIFI_LOG_ENABLE             "WIFI Log Enable    :"
 
 #define MDNS_SUBMODULE_HEAD             "--MDNS Config--    :"
 #define CONFIG_AP_MDNS_ENABLE           "MDNS enable        :"
@@ -531,14 +532,25 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_BLF_LED              "--BLF LED--        :"
 #define CONFIG_PFM_BLF_IDLE_LED_COLOR   "BLF Idle Color     :"
 #define CONFIG_PFM_BLF_IDLE_LED_CTL     "BLF Idle Ctl       :"
+#define CONFIG_PFM_BLF_IDLE_TEXT        "BLF Idle Text      :"
 #define CONFIG_PFM_BLF_RING_LED_COLOR   "BLF Ring Color     :"
 #define CONFIG_PFM_BLF_RING_LED_CTL     "BLF Ring Ctl       :"
-#define CONFIG_PFM_BLF_USING_LED_COLOR  "BLF Using Color    :"
-#define CONFIG_PFM_BLF_USING_LED_CTL    "BLF Using Ctl      :"
+#define CONFIG_PFM_BLF_RING_TEXT        "BLF Ring Text      :"
+#define CONFIG_PFM_BLF_DIALING_LED_COLOR "BLF Dialing Color  :"
+#define CONFIG_PFM_BLF_DIALING_LED_CTL   "BLF Dialing Ctl    :"
+#define CONFIG_PFM_BLF_DIALING_TEXT      "BLF Dialing Text   :"
+#define CONFIG_PFM_BLF_TALKING_LED_COLOR "BLF Talking Color  :"
+#define CONFIG_PFM_BLF_TALKING_LED_CTL   "BLF Talking Ctl    :"
+#define CONFIG_PFM_BLF_TALKING_TEXT      "BLF Talking Text   :"
+#define CONFIG_PFM_BLF_HOLD_LED_COLOR   "BLF Hold Color     :"
+#define CONFIG_PFM_BLF_HOLD_LED_CTL     "BLF Hold Ctl       :"
+#define CONFIG_PFM_BLF_HOLD_TEXT        "BLF Hold Text      :"
 #define CONFIG_PFM_BLF_FAILED_LED_COLOR "BLF Failed Color   :"
 #define CONFIG_PFM_BLF_FAILED_LED_CTL   "BLF Failed Ctl     :"
+#define CONFIG_PFM_BLF_FAILED_TEXT      "BLF Failed Text    :"
 #define CONFIG_PFM_BLF_PARKED_LED_COLOR "BLF Parked Color   :"
 #define CONFIG_PFM_BLF_PARKED_LED_CTL   "BLF Parked Ctl     :"
+#define CONFIG_PFM_BLF_PARKED_TEXT      "BLF Parked Text    :"
 
 /*phone feature config subModule voice*/
 #define CONFIG_PFM_VOICE_SERIAL_NUMBER  CONFIG_PFM_VOICE_SN
@@ -772,6 +784,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_HTL_PORT_NUMBER       "HTL Port Number    :"
 #define CONFIG_RTP_PORT_QUANTITY        "RTP Port Quantity  :"
 #define CONFIG_RTP_KEEP_ALIVE           "RTP Keep Alive     :"
+#define CONFIG_RTP_RELAY                "RTP Relay          :"
 #define CONFIG_MM_RTCP_CNAME_USER       "RTCP CNAME User    :"
 #define CONFIG_MM_RTCP_CNAME_HOST       "RTCP CNAME Host    :"
 #define CONFIG_MM_SELECT_YOURTONE       "Select Your Tone   :"
@@ -919,6 +932,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_RINGS_SIZE           "Rings Size        :"
 #define CONFIG_PROP_REMOTE_IPCAMERA_NUMS "RemoteIPCameraNums:"
 #define CONFIG_PROP_ACTION_PLAN_NUMS     "Action Plan Nums  :"
+#define CONFIG_PROP_DIAL_PLAN_NUMS       "Dial Plan Nums    :"
 #define CONFIG_PROP_CONTACT_GROUP_NUMS   "Contact Group Nums:"
 #define CONFIG_PROP_POWER_CONSUMPTION    "Power Consumption :"
 #define CONFIG_PROP_SYSTEM_NAME          "System Name       :"
@@ -1023,6 +1037,10 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_KCT_DOWNTYPE      "Kct DownType       :"
 #define CONFIG_KCT_FWERRCODE     "Kct fwerrcode      :"
 #define CONFIG_KCT_URL           "Kct Url            :"
+
+#define CONFIG_MODULE_ALE "<ALE CONFIG MODULE>"
+#define CONFIG_ALE_ENABLE "Ale Enable         :"
+#define CONFIG_ALE_URL    "Ale Url            :"
 
 #define CONFIG_MODULE_FIRMWARE_CHECK    "<FIRMWARE CHECK MODULE>"
 #define CONFIG_FW_CHECK_ENABLE          "Enable Auto Upgrade:"
@@ -1312,6 +1330,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_TRANSACTION_TIMER_T1    "Session Timer T1   :"
 #define SIP_TRANSACTION_TIMER_T2    "Session Timer T2   :"
 #define SIP_TRANSACTION_TIMER_T4    "Session Timer T4   :"
+#define SIP_ENABLE_DNS_TTL          "Enable DNS TTL     :"
+#define SIP_UNAVAILABLE_MODE        "Unavailable Mode   :"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1538,6 +1558,7 @@ typedef enum configModuleSerialNumber_e{
 #define RPS_MODULE_ALIAS            "rps"
 #define DIGIUM_MODULE_ALIAS         "digium"
 #define KCT_MODULE_ALIAS            "kct"
+#define ALE_MODULE_ALIAS            "ale"
 
 #define PFM_MODULE_ALIAS            "phone"
 #define PFM_DATE_TIME_ALIAS         "date"

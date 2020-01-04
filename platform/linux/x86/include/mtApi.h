@@ -50,6 +50,17 @@ typedef enum mtUpdateForm
     MT_UPDATE_FROM_URL,
 }mtUpdateFrom_e;
 
+typedef enum mtUpdateType
+{
+    MT_UPDATE_TYPE_NONE,
+    MT_UPDATE_TYPE_FIRMWARE,
+    MT_UPDATE_TYPE_CONFIG,
+    MT_UPDATE_TYPE_CERTIFICATE,
+    MT_UPDATE_TYPE_BACKGROUND,
+    MT_UPDATE_TYPE_PHONEBOOK,
+    MT_UPDATE_TYPE_RINGTONE,
+}mtUpdateType_e;
+
 /**
  * @brief mt的升级返回结果
  */
@@ -143,7 +154,7 @@ typedef struct mtRequestInfo
     int32_t retryTimes;
     bool_t notifiedState[MT_STATE_MAX];
     int32_t fileSize;                       /*文件大小(Byte)*/
-    
+    mtUpdateType_e updateType;
     union
     {
         struct 

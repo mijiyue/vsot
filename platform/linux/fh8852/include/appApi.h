@@ -8,7 +8,9 @@
 #define _APP_API_H_
 
 #include "coreBaseTypes.h"
-#include "uEvent.h"
+#include "coreBaseDefs.h"
+#include <arpa/inet.h>
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,6 +21,7 @@ extern "C" {
 #define WEB_SCREEN_SHOT     "/cgi-bin/scnShot"
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
+#define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -28,6 +31,7 @@ typedef enum {
     APP_SCREEN_RECORD,
     APP_ACCESS_LIST,
     APP_NET_PING,
+    APP_EXPORT_FILE,
 }appType_e;
 
 typedef enum {
@@ -59,6 +63,12 @@ typedef struct {
     screentShotIPv6CompatibleCb compatibleCb;
 }appScreenShotParam_t;
 
+typedef enum {
+    APP_EXPORT_WLAN_LOG,
+}appExportFileType_e;
+
+typedef status_t (*fileExportCb)(int32_t sock, appExportFileType_e fileType);
+
 typedef struct{
   char  decision[8];    /* permit or deny */
   char  proto[8];
@@ -71,6 +81,35 @@ typedef struct{
   uint32_t destPortFrom;
   uint32_t destPortTo;
 } accessListConfigData_t;
+
+typedef enum
+{
+    eIpcOk = 0,
+    eIpcAuth,
+    eIpcError,
+}ipcStatus_e;
+
+typedef struct
+{
+    char *user;
+    char *pswd;
+    char *deviceMngmtUrl;
+    ipcStatus_e status;
+    ulist_t *streamUriList;
+}ipcInfo_t;
+
+typedef status_t (*appIpcInfoListGetCb)(ulist_t *ipcList);
+typedef status_t (*appIpcStreamUriGetCb)(ipcInfo_t *ipcInfo);
+
+/**
+* @brief webReg模块注册给mmi的onvif相关回调接口函数数据结构
+*/
+typedef struct 
+{
+    appIpcInfoListGetCb appIpcInfoListGet;
+    appIpcStreamUriGetCb appIpcStreamUriGet;
+
+}appOnvifCbRegistry_t;
 
 typedef void (*startWebCaptureIPv6CompatibleStartCb)(int32_t sock, const char *peerIp);
 typedef void (*startWebCapturePacketCb)(int32_t sock, int32_t peerIp);
@@ -102,6 +141,20 @@ typedef struct {
     stateNetPingCb stateGetCb;
 }appNetPingParam_t;
 
+
+/* 扩展板应用数据类型定义 */
+typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
+typedef int32_t (*appGetExpandConnectStateFuncPtr)(int32_t expandId);
+
+/**
+* @brief 扩展板模块注册给app的相关回调接口函数数据结构
+*/
+typedef struct 
+{
+    appGetExpandVersionFuncPtr getVersionFunc;
+    appGetExpandConnectStateFuncPtr getConnectStateFunc;
+}appExpandBoardCb_t;
+
 status_t appWatchDogStart();
 status_t appWatchDogStop();
 int32_t appWebCaptureStateGet(appType_e type);
@@ -117,6 +170,7 @@ status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
 status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
 status_t appRegisterNetPing(appNetPingParam_t *param);
+status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
 
 bool_t appIsRegistered(appType_e app);
 
@@ -146,6 +200,62 @@ status_t appSendHttpHeaderData(int32_t sock, char *pResponseLine, char *pContent
  * @return void
  */
 void appRequestCloseSocket(int32_t sock);
+
+/**
+ * @brief 删除ipcInfolist中的所有节点，free节点内容
+ * @param ipcInfoList 需要要free的list
+ */
+void appIpcInfoListFreeAllNode(ulist_t *ipcInfoList);
+
+/**
+ * @brief 删除streamUriList中的所有节点，free节点内容
+ * @param streamUriList 需要要free的list
+ */
+void appIpcStreamUriListFreeAllNode(ulist_t *streamUriList);
+
+/**
+* @brief 获取ipcameraInfo的list，ipcList需要创建好
+* @param ipcList 
+* @return OK/ERROR
+*/
+status_t appIpCameraInfoListGet(ulist_t *ipcList);
+
+/**
+* @brief 获取ipcamera的StreamUri，结果回填到ipcInfo_t的streamUriList中
+* @param ipcInfo 存放ipcamera信息的结构体
+* @return OK/ERROR
+*/
+status_t appIpCameraStreamUriGet(ipcInfo_t *ipcInfo);
+
+/**
+* @brief 提供给外部的注册接口，用来获取onvif稍描到的ipcamera信息
+* @param ipcCbRegistry 回调函数的结构体
+* @return OK/ERROR
+*/
+status_t appOnvifCbRegister(appOnvifCbRegistry_t *ipcCbRegistry);
+
+/**
+* @brief 提供给扩展板应用的回调注册接口，需要扩展板提供相关接口实现
+* @param cbRegistry 回调函数的结构体
+* @return OK/ERROR
+*/
+status_t appExpandBoardCbRegister(appExpandBoardCb_t *cbRegistry);
+
+/**
+* @brief 根据扩展板id获取其版本号
+* @param expandId 扩展板id
+* @param version 用于保存version信息的存储空间
+* @param size version存储空间的大小
+* @return OK/ERROR
+*/
+status_t appGetExpandVersion(int32_t expandId, char *version, int32_t size);
+
+/**
+* @brief 根据扩展板id获取其连接状态
+* @param expandId 扩展板id
+* @return TRUE/FALSE
+*/
+bool_t appGetExpandConnectState(int32_t expandId);
 
 /**
  * @brief APP初始化函数

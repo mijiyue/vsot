@@ -572,6 +572,17 @@ typedef enum
 }cfmLineSeizeState_e;
 
 /*
+* @brief 通话的保存形式
+*/
+typedef enum
+{
+    CFM_CALLLOG_SAVE_NONE = 0,
+    CFM_CALLLOG_SAVE_NOMAL = 1,
+    CFM_CALLLOG_SAVE_UPDATED = 2,
+    
+}cfmCallLogSaveType_e;
+
+/*
 * @brief cfm通话时间数据结构
 */
 typedef struct
@@ -766,6 +777,7 @@ typedef struct
     char *alertInfo;                          /*记录铃声名字,Alert-Info里携带的*/
 
     cfmCallEndReason_e endReason;             /*什么原因导致的sessionEnd*/
+    bool_t hiddenRemoteReason;          /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
 
     bool_t isSRTP;                              /*加密通话类型:None、SRTP等*/
     bool_t isHDAudio;

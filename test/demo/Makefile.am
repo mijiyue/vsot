@@ -26,6 +26,7 @@ VSOT_LDADD= \
                $(top_builddir)/camera/libvsot_camera.a \
                $(top_builddir)/web/libvsot_web.a \
                $(top_builddir)/base/libvsot_utils.a \
+               $(PLATFORM_DIR_LIB)/lib/libvcore_reset.a \
                $(PLATFORM_DIR_LIB)/lib/libmmi.a \
                $(PLATFORM_DIR_LIB)/lib/librtsp.a \
                $(PLATFORM_DIR_LIB)/lib/libipcameramma.a \
@@ -68,7 +69,6 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libmcast.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_config.a \
                $(PLATFORM_DIR_LIB)/lib/libsdev.a \
-               $(PLATFORM_DIR_LIB)/lib/libvcore_cttparse.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_vrpc.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_vbus.a \
                $(PLATFORM_DIR_LIB)/lib/libnmdev.a \

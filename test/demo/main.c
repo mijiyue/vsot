@@ -20,10 +20,7 @@
 #ifndef ANDROID
 #include "caApi.h"
 #include "sdevDbEmb.h"
-#include "sdevDbLdap.h"
 #endif
-#include "sdevDbXmlNetCtt.h"
-#include "sdevBwApi.h"
 #include "pfmBwConfig.h"
 
 #include "sdevFsApi.h"
@@ -82,11 +79,7 @@ void storageInit()
     #ifndef ANDROID
     sdevCmdRegister();
     sdevDbEmbCreate();
-    sdevldapPhoneBookCreate((ldapPhoneBookGetInfoPtr)getLdapPhoneBookInfo);
     #endif
-    sdevNetPhoneBookCreate((netPhoneBookGetInfoPtr)getXmlNetPhoneBookInfo);
-    sdevBwCallLogCreate((sdevBwConfInfoGetPtr)pfmBwCallLogConfigInfoGet);
-    sdevBwDirectoryCreate((sdevBwConfInfoGetPtr)pfmBwDirectoryConfigInfoGet);
 }
 
 void user_sysinit(void)

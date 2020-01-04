@@ -8,7 +8,6 @@
 #define _STORAGE_RESET_H_
 
 #include "coreBaseTypes.h"
-#include "storageApi.h"
 
 #ifdef __cplusplus
 extern "C"

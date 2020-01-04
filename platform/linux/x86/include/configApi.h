@@ -184,8 +184,12 @@ typedef enum
     CONF_MMI_ADMIN_ACCOUNT_MAX,
     CONF_NOT_APPLY_DURING_CALL,
 
-    /* volume errNo definition */
+/* volume errNo definition */
     CONF_EVOLUME_SET_CONFLICT,
+
+/* option is used*/
+    CONF_EOPTION_USED,
+
 }configErrNo_e;
 
 typedef struct

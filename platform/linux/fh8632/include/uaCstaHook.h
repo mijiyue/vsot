@@ -21,13 +21,13 @@ typedef void (*CSTA_FWD_ALWAYS_SET)(int cstaLine, char *destination, int status)
 typedef int (*CSTA_MWI_STAT_GET)(int cstaLine);
 typedef void (*CSTA_MWI_STAT_SET)(int cstaLine, int status);
 
-typedef int (*CSTA_MAKE_CALL)(int cstaLine, char *destNum,  int doNotPrompt);
+typedef int (*CSTA_MAKE_CALL)(int cstaLine, char *destNum,  int doNotPrompt, unsigned int callId);
 typedef void (*CSTA_CALL_HANG_UP)(int chan);
 typedef void (*CSTA_ANSWER_CALL)(int chan);
 typedef void (*CSTA_HOLD_CALL)(int chan);
 typedef void (*CSTA_RETRIEVE_CALL)(int chan);
 typedef void (*CSTA_DEFLECT_CALL)(int chan, char *divertNum);
-typedef int (*CSTA_CONSULT_CALL)(int cstaLine, int chan, char *destNum);
+typedef int (*CSTA_CONSULT_CALL)(int cstaLine, int chan, char *destNum, unsigned int callId);
 typedef void (*CSTA_TRANSFER_CALL)(int fromChan, int toChan);
 typedef void (*CSTA_BLIND_TRANSFER_CALL)(int chan, char *transferNum);
 typedef int (*CSTA_GEN_DIGIT)(int chan, char *digits);

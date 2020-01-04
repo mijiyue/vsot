@@ -65,7 +65,7 @@ function rebootStateListener() {
 	window.clearTimeout(timer);
 	counter++;
 	if (counter <= 10) {
-		rebootState.innerHTML = "<span id='XSTR_LBL_ALERT_REBOOTING'>Phone in rebooting</span>..." + (counter*10) + "%";
+		rebootState.innerHTML = "<span id='XSTR_LBL_ALERT_REBOOTING'>Phone is rebooting</span>..." + (counter*10) + "%";
 		if (10 == counter) {
 			rebootState.innerHTML = "<span id='XSTR_MSG_REBOOT_END'>Reboot Finish!</span>";
 			if (/msie/i.test(navigator.userAgent)) { 

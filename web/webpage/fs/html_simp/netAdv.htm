@@ -51,23 +51,23 @@
 		<div class="OptDiv" align="center">
 			<table class="tb">
 				<tr>
-					<td width="25%"><span id="XSTR_ENABLE_CDP_ON">Enable CDP</span>:</td>
+					<td width="25%"><span id="XSTR_LBL_ENABLE">Enable</span> CDP:</td>
 					<td width="25%"><input type="checkbox" name="CDP_EnableCDP_RW" value="ON" $%CDP_EnableCDP_RW#$></td>
-					<td width="25%"><span id="XSTR_CDP_REFRESH_TIME">Packet Interval:(1~3600)</span>:</td>
+					<td width="25%"><span id="XSTR_CDP_REFRESH_TIME">Packet Interval</span>:(1~3600)</td>
 					<td width="25%"><input type="text" name="CDP_RefreshTime_RW" class="shortinput" value="$%CDP_RefreshTime_RW#$" maxlength="4"></td>
 				</tr>
 			</table>
 		</div>
 
-		<div class="label"><span id="XSTR_LBL_DHCP_VLAN_SETTINGS">DHCP VLAN Settings</span></div>
+		<div class="label">DHCP VLAN <span id="XSTR_HLP_SETTING">Settings</span></div>
 		<div class="OptDiv" align="center">
 			<table class="tb">
 				<tr>
 					<td width="30%"><span id="XSTR_LBL_OPT_VAL">Option Value</span>:</td>
 					<td  width="70%">
 						<select name="QOS_EnableDHCPVLAN_RW" id="dhcpVlanOptionSelect" class="text" onchange ="display(this.value)">
-							<option id="XSTR_LBL_GEN_CUST_VLAN_OPT" value="132" $%QOS_EnableDHCPVLAN_RW(132)#$>Custom Option</option>
-							<option id="XSTR_LBL_GEN_VLAN_DISABLED" value="0" $%QOS_EnableDHCPVLAN_RW(0)#$>Disabled</option>
+							<option id="XSTR_LBL_GEN_CUST_OPT" value="132" $%QOS_EnableDHCPVLAN_RW(132)#$>Custom Option</option>
+							<option id="XSTR_LBL_GEN_DISABLED" value="0" $%QOS_EnableDHCPVLAN_RW(0)#$>Disabled</option>
 						</select>
 						<img src="help.png" id="fv.sysConf.net.DHCPVlanOption" class="help-img" alt="help" />
 					</td>
@@ -75,7 +75,7 @@
 				<tr>
 					<td width="25%"><span id="XSTR_LBL_ENABLE_DHCP_VLAN_ON">DHCP Option Vlan(128-254)</span>:</td>
 					<td width="25%">
-						<input type="text" id="dhcpVlanOptionCustom" name="QOS_EnableDHCPVLAN_RW" class="textinput" value="$%QOS_EnableDHCPVLAN_RW#$" maxlength="3">
+						<input type="text" id="dhcpVlanOptionCustom" name="QOS_DHCPOptionVlan_RW" class="textinput" value="$%QOS_DHCPOptionVlan_RW#$" maxlength="3">
 					</td>
 					<td width="25%" class="hidden"></td>
 					<td width="25%" class="hidden"></td>
@@ -421,24 +421,29 @@ function changeEAPMode(obj,dstObj){
 	dstObj.options[obj.selectedIndex].selected=true;
 }
 
+var dhcpVlan =  "$%QOS_EnableDHCPVLAN_RW#$";
 function display(flag) {
-	var dhcpCustom = document.getElementById('dhcpVlanOptionCustom');
-
-	if ( 0 == flag){
-		dhcpCustom.value    = flag;
-		dhcpCustom.style.backgroundColor = "#F5F4EA";
-		dhcpCustom.style.border          = "1px solid #7F9DB9";
-		dhcpCustom.style.color           = "#A1A1A1";
-		//dhcpCustom.disabled				 = 'disabled';
-	}
-	else if (132 == flag){
-		dhcpCustom.disabled = '';
-		dhcpCustom.style.backgroundColor = "#fff";
-		dhcpCustom.style.color="#1F4251";
-	}
+    var dhcpCustom = document.getElementById('dhcpVlanOptionCustom');
+    
+    if ( 0 == flag)
+    {
+        if (0 == document.getElementById("dhcpVlanOptionSelect").value)
+        {            
+            dhcpCustom.value    = flag;
+            dhcpCustom.style.backgroundColor = "#F5F4EA";
+            dhcpCustom.style.border          = "1px solid #7F9DB9";
+            dhcpCustom.style.color           = "#A1A1A1";
+            //dhcpCustom.disabled				 = 'disabled';
+        }
+    }
+    else if (132 == flag){
+        dhcpCustom.disabled = '';
+        dhcpCustom.style.backgroundColor = "#fff";
+        dhcpCustom.style.color="#1F4251";
+    }
 }
-
-display(document.getElementById("dhcpVlanOptionCustom").value);
+document.getElementById("dhcpVlanOptionCustom").value = dhcpVlan;
+display(dhcpVlan);
 
 </script>
 </html>

@@ -293,6 +293,27 @@ void uStrReplaceXml(char *columnValue, int32_t size, bool_t type);
  */
 status_t uStrUrlEncode(char* str, int32_t size, bool_t isValue);
 
+/**
+ * @brief 检查元字符串是否以bom格式头开始，是则去掉bom，否则返回原字符串 (目前只支持UTF-8)
+ *
+ * @param  s 需要进行处理的字符串
+ *
+ * @return 经过处理的字符串
+ *
+*/
+char *uStrBomCheckAndDelete(char *s);
+
+/**
+ * @brief 从源字符串中获取ip和port,源字符串ipv4的格式是点分十进制,ipv6的格式是冒分十六进制、0位压缩或者内嵌IPv4地址;
+ *         有端口时表示为ipv4:port和[ipv6]:port
+ * @param src 字符串源地址
+ * @param destIp 获取到的ip字符串地址
+ * @param destsize destIp这个buffer的最大长度
+ * @param destPort 获取到的端口地址,若字符串中没有端口时认为端口为0
+ * @return 成功OK，失败ERROR
+ */
+status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *destPort);
+
 #ifdef __cplusplus
 }
 #endif
