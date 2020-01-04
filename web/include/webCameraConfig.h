@@ -108,6 +108,10 @@ RLSTATUS webVideoMainEncBitrateControlModeWrite(environment *pEnv,void *pObject,
 void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+
 #ifdef __cplusplus
 }
 #endif
