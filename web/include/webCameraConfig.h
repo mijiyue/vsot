@@ -49,6 +49,7 @@ void webVideoConfigMainEncodeProfileRead(environment *pEnv, void *pOutputBuf, vo
 void webVideoConfigMainEncFRateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webVideoConfigMainEncBitRateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webVideoConfigMainEncResolutionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoConfigMainEncBitrateControlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 void webVideoEncInitIFrameIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -102,6 +103,7 @@ RLSTATUS webVideoMainEncodeProfileModeWrite(environment *pEnv,void *pObject,  vo
 RLSTATUS webVideoMainEncFrameRateModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webVideoMainEncBitRateModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webVideoMainEncResolutionModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webVideoMainEncBitrateControlModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
