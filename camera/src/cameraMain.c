@@ -201,6 +201,19 @@ status_t cameraDaynightInternalSet(int32_t devId, int32_t dayMode, int32_t wdMod
     return OK;
 }
 
+status_t cameraWideRangeInternalSet(int32_t devId, int32_t mode, int32_t value)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraWideRangeSet)
+    {
+        return moduleParam->onCameraWideRangeSet(mode, value);
+    }
+
+    return OK;
+}
+
 status_t cameraOsdConfigSet(int32_t devId, OsdConfInfo_t *osdConf)
 {
     cameraCbRegistry_t *moduleParam = NULL;

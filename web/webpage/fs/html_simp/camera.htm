@@ -522,7 +522,7 @@ function getIds(param){
     return window.document.getElementById(param);     
 }
 	function change_option_get(index,obj) {
-    if(obj.options[obj.selectedIndex].value=="0"){
+    if(obj.options[obj.selectedIndex].value=="1"){
         getIds("CAMERA_WDR_RW(" + index +")").disabled="";                            
 
         getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#FFFFFF";

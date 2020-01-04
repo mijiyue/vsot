@@ -91,6 +91,7 @@ STATIC bool_t gHorizonFlipChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideDynamicChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gIrcutModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gDaynightModeChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gWideRangeChanged[CAMERA_NUMS_MAX];
 
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -765,6 +766,17 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Daynight[%d]Set ok", dataTableIndex+1);
         }
     }
+    if (TRUE == gWideRangeChanged[dataTableIndex])
+    {
+        if (OK != cameraWideRangeInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].wideDynamic, gCameraConfig[dataTableIndex].wdrRange))
+        {
+            vSotInfo(cameraConfigLogName, "WideRange[%d]Set failed", dataTableIndex+1);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "WideRange[%d]Set ok", dataTableIndex+1);
+        }
+    }
     else
     {
         /*do nothing*/
@@ -813,6 +825,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gWideDynamicChanged[dataTableIndex] = FALSE;
     gIrcutModeChanged[dataTableIndex] = FALSE;
     gDaynightModeChanged[dataTableIndex] = FALSE;
+    gWideRangeChanged[dataTableIndex] = FALSE;
     if (group->whiteBalance != gCameraConfig[dataTableIndex].whiteBalance)
     {
         gWhiteBalanceChanged[dataTableIndex] = TRUE;
@@ -876,6 +889,10 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     if (group->daynightMode != gCameraConfig[dataTableIndex].daynightMode)
     {
         gDaynightModeChanged[dataTableIndex] = TRUE;
+    }
+    if (group->wdrRange != gCameraConfig[dataTableIndex].wdrRange)
+    {
+        gWideRangeChanged[dataTableIndex] = TRUE;
     }
     else
     {
@@ -1110,6 +1127,7 @@ STATIC void cameraConfigInitByDefault()
     memset(gWideDynamicChanged, 0, sizeof(gWideDynamicChanged));
     memset(gIrcutModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gDaynightModeChanged, 0, sizeof(gIrcutModeChanged));
+    memset(gWideRangeChanged, 0, sizeof(gWideRangeChanged));
 
 }
 
@@ -1132,6 +1150,7 @@ STATIC status_t cameraConfigApply()
         cameraIrcutInternalSet(i, gCameraConfig[i].ircut);
         cameraWideDynamicInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
         cameraDaynightInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
+        cameraWideRangeInternalSet(i, gCameraConfig[i].wideDynamic, gCameraConfig[i].wdrRange);
     }
 
     return OK;
