@@ -69,6 +69,8 @@ extern "C" {
 #define SDEV_ETC_DEFAULT_CERT_SIPS_NAME          "/etc/default/cert/sips"
 #define SDEV_ETC_DEFAULT_CERT_CLIENT_NAME        "/etc/default/cert/client"     /* 设备自己的证书 */
 #define SDEV_ETC_DEFAULT_CERT_CA_NAME            "/etc/default/cert/ca"         /* 用于产生设备证书的ca证书和密钥 */
+#define SDEV_ETC_DEFAULT_CERT_CLIENT_CUSTOM_NAME "/etc/default/cert/client/custom"  /* 客户自定义设备证书存放目录，优先使用此证书 */
+
 #define SDEV_ETC_DEFAULT_MMISET_FRAMEWORK_NAME   "/etc/default/mmiset/framework"
 #define SDEV_ETC_DEFAULT_MMISET_LANGUAGE_NAME    "/etc/default/mmiset/language"
 #define SDEV_ETC_DEFAULT_MMISET_MENU_NAME        "/etc/default/mmiset/menu"
