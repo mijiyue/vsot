@@ -23,7 +23,7 @@ extern "C" {
 #define SOCKADDR_LEN        sizeof(SOCKADDR_IN)
 #define PSOCKADDR           struct sockaddr*
 
-#define DOMAIN_LEN_MAX  64
+#define DOMAIN_LEN_MAX  256
 #define URL_LEN_MAX 512
 #define FILE_PATH_LEN_MAX  256
 #define FILE_NAME_LEN_MAX  64

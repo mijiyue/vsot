@@ -436,7 +436,7 @@ typedef struct
     uint16_t localRtcpPort;   /**< @brief 接收RTCP的端口，主机字节序*/
     uint16_t remoteRtpPort;   /**< @brief 发送RTP的目的端口，主机字节序*/
     uint16_t remoteRtcpPort;  /**< @brief 发送RTCP的目的端口，主机字节序*/
-        
+    bool_t   rtpRelay;
 }mmRtpParam_t;
 
 /**

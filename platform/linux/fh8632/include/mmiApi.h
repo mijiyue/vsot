@@ -15,6 +15,8 @@ extern "C"
 #endif
 
 typedef status_t (*webModuleInitCb)();
+typedef void (*mmiGetLdapSearchCmd_ptr)(int32_t ldapIndex, char *cmd, int32_t cmdLen, char *url, int32_t urlLen);
+
 
 /**
  * @brief 向网页发送文件内容

@@ -46,6 +46,7 @@ typedef enum
     DSS_APP_AGENT,
     DSS_APP_ACTIONURL,
     DSS_APP_MCASTLISTEN,
+    DSS_APP_DTMF,
     
 }dsskeyAppType_e;
 
@@ -100,6 +101,7 @@ typedef enum
     DSS_APP_BLF_LIST_CLEAR, /*BLF List清除状态，不需要点灯提示*/
     DSS_APP_BLF_LIST_FINISH,    /* BLF List一次Notify中的所有内容解析完毕事件 */
     DSS_APP_BLF_RESET,      /* blf订阅的服务器重启了，需要重新订阅一次 */
+    DSS_APP_BLF_DIALING,      
     DSS_APP_BLF_MAX,
     
 }dsskeyBlfStatus_e;
@@ -213,6 +215,15 @@ typedef enum
 }dsskeyAutoHeadsetStatus_e;
 
 /**
+ * @brief dtmf的状态
+ */
+typedef enum
+{
+    DSS_KEY_DTMF_START = 0,
+    DSS_KEY_DTMF_STOP,    
+}dsskeyDtmfStatus_e;
+
+/**
  * @brief agent的状态
  */
 typedef enum
@@ -262,6 +273,7 @@ typedef enum
     DSS_LED_ACTIONURL,
     DSS_LED_LINE,
     DSS_LED_MCASTLISTEN,
+    DSS_LED_DTMF,
     
     DSS_LED_MAX,
 }dsskeyLedType_e;
@@ -293,6 +305,15 @@ typedef struct
     char ext[DSS_NUMBER_LEN_MAX];       /*broadsoft BLFList 携带的分机号*/
     char parkedInfo[DSS_NAME_LEN_MAX];
 }dsskeyAppBlf_t;
+
+/**
+ * @brief dtmf 子类型的结构体
+ */
+typedef struct
+{
+    char value[VALUE_LEN_MAX];
+    int32_t state;
+}dsskeyAppDtmf_t;
 
 /**
  * @brief presence子类型的结构体定义
@@ -354,6 +375,7 @@ typedef struct
         dsskeyAgentStatus_e agentState;     /*agent状态*/
         dsskeyActionUrlResult_e actionUrl;   /*执行actionUrl的结果*/
         dsskeyMcastListenStatus_e mcastListenState;      /*上报MCAST Listerning的状态*/
+        dsskeyAppDtmf_t dtmf;              /*上报dtmf的状态*/
     }u;
     
 }dssAppChangedEvent_t;

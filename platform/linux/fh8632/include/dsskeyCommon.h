@@ -57,6 +57,7 @@ typedef enum
     DSS_KEY_ACTIONURL       = 20,
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
+    DSS_KEY_BLFLIST_SWITCH  = 23,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -276,6 +277,7 @@ typedef struct
 typedef struct
 {
     char value[VALUE_LEN_MAX];
+    int32_t state;
     
 }dsskeyDtmf_t;
 
