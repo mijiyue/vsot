@@ -109,11 +109,8 @@ VSOT_LDADD= \
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
 
-LIBS=-lpthread -lrt -lm -ldl -lresolv
+LIBS=-lpthread -lrt -lm -ldl -lresolv -lstdc++ -fPIC
 
-if EMBED
-LIBS+=-lvmm -lmipi -ljxh62_mipi -lispcore -lisp -lfh_crypto_api -ldsp -ldci -ldbi -ladvapi -lacw_mpi -lstdc++ -fPIC
-endif
 
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include \
