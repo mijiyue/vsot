@@ -604,11 +604,11 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
     
     response->Capabilities->Media->StreamingCapabilities = (struct tt__RealTimeStreamingCapabilities *)soap_malloc(soap, sizeof(struct tt__RealTimeStreamingCapabilities));
     response->Capabilities->Media->StreamingCapabilities->RTPMulticast = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
-    *(response->Capabilities->Media->StreamingCapabilities->RTPMulticast) = flag;
+    *(response->Capabilities->Media->StreamingCapabilities->RTPMulticast) = xsd__boolean__true_;
     response->Capabilities->Media->StreamingCapabilities->RTP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
-    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORETCP) = flag;
+    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORETCP) = xsd__boolean__true_;
     response->Capabilities->Media->StreamingCapabilities->RTP_USCORERTSP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
-    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORERTSP_USCORETCP) = flag;
+    *(response->Capabilities->Media->StreamingCapabilities->RTP_USCORERTSP_USCORETCP) = xsd__boolean__false_;
     response->Capabilities->Media->Extension = NULL;
 
     response->Capabilities->PTZ = (struct tt__PTZCapabilities *)soap_malloc(soap, sizeof(struct tt__PTZCapabilities));
