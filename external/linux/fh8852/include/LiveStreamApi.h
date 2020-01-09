@@ -8,7 +8,7 @@ extern "C"
 /**
  * @brief 开始捕获
  */
-typedef int32_t (*liveStreamCaptureStartCb)(int streamId);
+typedef int32_t (*liveStreamCaptureStartCb)(int streamId, int *fps);
 
 /**
  * @brief 停止捕获

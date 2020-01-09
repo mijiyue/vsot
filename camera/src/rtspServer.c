@@ -67,7 +67,7 @@ STATIC status_t imRtspInfoInit(int32_t streamId)
     return OK;
 }
 
-STATIC status_t imVideoCaptureStart(int32_t streamId)
+STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
 {
     videoConfInfo_t conf;
     int32_t chan = 0;
@@ -113,6 +113,11 @@ STATIC status_t imVideoCaptureStart(int32_t streamId)
         rtspInfo[streamId].chan = chan;
         rtspInfo[streamId].streamNo = -1;
         res = OK;
+
+        if (fps)
+        {
+            *fps = conf.fps;
+        }
     }
 
     logInfo(rtspServerLogTag, "%s: streamId=[%d] VideoStart res=[%d]!\n", __FUNCTION__, streamId, res);
@@ -180,20 +185,23 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
             logDebug(rtspServerLogTag, "cameraVideoRequestIFrame ok. \n");
         }
     }
-    
+
+    offset = 0;
+    readLen = 0;
+    count = 0;
     if (info->offset > 0)
     {
+        logDebug(rtspServerLogTag, "offset > 0 fMaxSize=[%d]\n", fMaxSize);
         if (fMaxSize >= info->offset)
         {
             memcpy(fTo, info->buffer+info->index, info->offset);
             readLen = info->offset;
-            *len = readLen;
 
             info->offset = 0;
             info->buffer[0] = '\0';
             info->index = 0;
             
-            return readLen;
+            offset = readLen;
         }
         else
         {
@@ -205,10 +213,7 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
             return fMaxSize;
         }
     }
-
-    offset = 0;
-    readLen = 0;
-    count = 0;
+    
     do
     {
         ret = cameraH264StreamGetWithBlock(0, info->chan, &h264_stream, info->streamNo);
@@ -220,7 +225,7 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
             {
                 for (i=0; i<h264_stream.nalu_cnt; i++)
                 {
-                    if (NULL == h264_stream.nalu[i].start)
+                    if (NULL == h264_stream.nalu[i].start || 0==h264_stream.nalu[i].length)
                     {
                         continue;
                     }
@@ -235,27 +240,28 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                     }
                     else /*剩下的存到本地buffer里面*/
                     {
-                        int32_t len = 0;
+                        int32_t lenth = 0;
                         
                         if (offset < fMaxSize)
                         {
                             memcpy(fTo+offset, h264_stream.nalu[i].start, fMaxSize-offset);
                             readLen += fMaxSize-offset;
                             offset += fMaxSize-offset;
-                            len = fMaxSize-offset;
+                            lenth = fMaxSize-offset;
                         }
 
-                        if (len < h264_stream.nalu[i].length)
+                        if (lenth < h264_stream.nalu[i].length)
                         {
-                            if (info->buffTotal-info->offset >= h264_stream.nalu[i].length-len)
+                            if (info->buffTotal-info->offset >= h264_stream.nalu[i].length-lenth)
                             {
-                                memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
-                                info->offset += h264_stream.nalu[i].length-len;
+                                memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+lenth, h264_stream.nalu[i].length-lenth);
+                                info->offset += h264_stream.nalu[i].length-lenth;
+                                offset += h264_stream.nalu[i].length-lenth;
                             }
                             else
                             {
                                 char *temPtr = NULL;
-                                temPtr = realloc(info->buffer, info->buffTotal+h264_stream.nalu[i].length-len);
+                                temPtr = realloc(info->buffer, info->buffTotal+h264_stream.nalu[i].length-lenth);
                                 if (NULL == temPtr)
                                 {
                                     /*realloc 失败后，原来地址不清，dothing*/
@@ -263,10 +269,11 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                                 else
                                 {
                                     info->buffer = temPtr;
-                                    info->buffTotal += h264_stream.nalu[i].length-len;
+                                    info->buffTotal += h264_stream.nalu[i].length-lenth;
                                     
-                                    memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+len, h264_stream.nalu[i].length-len);
-                                    info->offset += h264_stream.nalu[i].length-len;
+                                    memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+lenth, h264_stream.nalu[i].length-lenth);
+                                    info->offset += h264_stream.nalu[i].length-lenth;
+                                    offset += h264_stream.nalu[i].length-lenth;
                                 }
                             }
                         }
@@ -283,27 +290,28 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                 }
                 else /*剩下的存到本地buffer里面*/
                 {
-                    int32_t len = 0;
+                    int32_t lenth = 0;
                     
                     if (offset < fMaxSize)
                     {
                         memcpy(fTo+offset, h264_stream.start, fMaxSize-offset);
                         readLen += fMaxSize-offset;
                         offset += fMaxSize-offset;
-                        len = fMaxSize-offset;
+                        lenth = fMaxSize-offset;
                     }
 
-                    if (len < h264_stream.length)
+                    if (lenth < h264_stream.length)
                     {
-                        if (info->buffTotal-info->offset >= h264_stream.length-len)
+                        if (info->buffTotal-info->offset >= h264_stream.length-lenth)
                         {
-                            memcpy(info->buffer+info->offset, h264_stream.start+len, h264_stream.length-len);
-                            info->offset += h264_stream.length-len;
+                            memcpy(info->buffer+info->offset, h264_stream.start+lenth, h264_stream.length-lenth);
+                            info->offset += h264_stream.length-lenth;
+                            offset += h264_stream.length-lenth;
                         }
                         else
                         {
                             char *temPtr = NULL;
-                            temPtr = realloc(info->buffer, info->buffTotal+h264_stream.length-len);
+                            temPtr = realloc(info->buffer, info->buffTotal+h264_stream.length-lenth);
                             if (NULL == temPtr)
                             {
                                 /*realloc 失败后，原来地址不清，dothing*/
@@ -311,10 +319,11 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                             else
                             {
                                 info->buffer = temPtr;
-                                info->buffTotal += h264_stream.length-len;
+                                info->buffTotal += h264_stream.length-lenth;
                                 
-                                memcpy(info->buffer+info->offset, h264_stream.start+len, h264_stream.length-len);
-                                info->offset += h264_stream.length-len;
+                                memcpy(info->buffer+info->offset, h264_stream.start+lenth, h264_stream.length-lenth);
+                                info->offset += h264_stream.length-lenth;
+                                offset += h264_stream.length-lenth;
                             }
                         }
                     }
@@ -351,7 +360,6 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
     return readLen;
     
 }
-
 
 /**
  * @brief rtsp server模块初始化处理
