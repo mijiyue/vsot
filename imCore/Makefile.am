@@ -13,6 +13,7 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include/config \
               -I$(top_srcdir)/imCore/include \
+              -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/platform/linux/fh8852/include
 
 
