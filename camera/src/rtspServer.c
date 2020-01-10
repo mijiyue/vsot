@@ -32,6 +32,7 @@ typedef struct
     int32_t buffTotal; /*buffer总大小*/
     char *buffer;
     int32_t streamNo;
+    int32_t state;
 }rtspInfo_t;
 
 STATIC const char *rtspServerLogTag = "rtsp.server";
@@ -45,6 +46,21 @@ STATIC bool_t imVideoStreamIdIsValid(int32_t streamId)
     }
     
     return TRUE;
+}
+
+STATIC int32_t imVideoStreamIdleChanGet()
+{
+    int32_t i = 0;
+    
+    for (i=0; i<RTSP_STREAM_MAX; i++)
+    {
+        if (0 == rtspInfo[i].state)
+        {
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 STATIC status_t imRtspInfoInit(int32_t streamId)
@@ -63,6 +79,7 @@ STATIC status_t imRtspInfoInit(int32_t streamId)
     rtspInfo[streamId].index = 0;
     rtspInfo[streamId].chan = -1;
     rtspInfo[streamId].streamNo = -1;
+    rtspInfo[streamId].state = 0;
     
     return OK;
 }
@@ -72,55 +89,52 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
     videoConfInfo_t conf;
     int32_t chan = 0;
     status_t res = ERROR;
-    
-    if (FALSE == imVideoStreamIdIsValid(streamId))
-    {
-        logInfo(rtspServerLogTag, "%s: streamId=[%d] error.\n", __FUNCTION__, streamId);
-        return res;
-    }
 
-    if (rtspInfo[streamId].chan >= 0)
+    do
     {
-        logInfo(rtspServerLogTag, "%s: streamId=[%d] already inuse, chan=[%d]!\n", 
-            __FUNCTION__, streamId, rtspInfo[streamId].chan);
-        return res;
-    }
-    
-    chan = streamId;
-
-    memset(&conf, 0, sizeof(videoConfInfo_t));
-    if (ERROR ==cameraDefaultVideoCapabilityGet(0, streamId, &conf))
-    {
-        logInfo(rtspServerLogTag, "%s: streamId=[%d] get video capability get error!\n", 
-            __FUNCTION__, streamId);
-        return res;
-    }
-
-    if (NULL == rtspInfo[streamId].buffer)
-    {
-        rtspInfo[streamId].buffer = uMalloc(RTSP_FRAME_MAX);
-        if (NULL == rtspInfo[streamId].buffer)
+        chan = imVideoStreamIdleChanGet();
+        if (chan < 0)
         {
-            logInfo(rtspServerLogTag, "%s: streamId=[%d] malloc error!\n", __FUNCTION__, streamId);
-            return res;
+            logInfo(rtspServerLogTag, "%s: streamId=[%d] chan=[%d] get error.\n", __FUNCTION__, streamId, chan);
+            break;
         }
-        rtspInfo[streamId].buffTotal = RTSP_FRAME_MAX;
-    }
-    
-    if (OK == cameraVideoStart(0, chan, &conf))
-    {
-        imRtspInfoInit(streamId);
-        rtspInfo[streamId].chan = chan;
-        rtspInfo[streamId].streamNo = -1;
-        res = OK;
-
-        if (fps)
+        
+        memset(&conf, 0, sizeof(videoConfInfo_t));
+        if (ERROR ==cameraDefaultVideoCapabilityGet(0, streamId, &conf))
         {
-            *fps = conf.fps;
+            logInfo(rtspServerLogTag, "%s: streamId=[%d] get video capability get error!\n", 
+                __FUNCTION__, streamId);
+            break;
         }
-    }
 
-    logInfo(rtspServerLogTag, "%s: streamId=[%d] VideoStart res=[%d]!\n", __FUNCTION__, streamId, res);
+        if (NULL == rtspInfo[chan].buffer)
+        {
+            rtspInfo[chan].buffer = uMalloc(RTSP_FRAME_MAX);
+            if (NULL == rtspInfo[chan].buffer)
+            {
+                logInfo(rtspServerLogTag, "%s: streamId=[%d] chan=[%d] malloc error!\n", __FUNCTION__, streamId, chan);
+                break;
+            }
+            rtspInfo[chan].buffTotal = RTSP_FRAME_MAX;
+        }
+
+        if (OK == cameraVideoStart(0, streamId, &conf))
+        {
+            imRtspInfoInit(chan);
+            rtspInfo[chan].state = 1;
+            rtspInfo[chan].chan = streamId;
+            rtspInfo[chan].streamNo = -1;
+            res = chan;
+
+            if (fps)
+            {
+                *fps = conf.fps;
+            }
+        }
+        
+    }while(0);
+    
+    logInfo(rtspServerLogTag, "%s: streamId=[%d], chan=[%d] VideoStart res=[%d]!\n", __FUNCTION__, streamId, chan, res);
     
     return res;
     
