@@ -86,6 +86,7 @@ STATIC bool_t gWideDynamicChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gIrcutModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gDaynightModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideRangeChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gCallStreamChanged[CAMERA_NUMS_MAX];
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
@@ -124,6 +125,7 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraConfig[0].enableOnvif,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraConfig[0].rtspAuth,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraConfig[0].callStream,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 
 };
 
@@ -612,6 +614,34 @@ STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value)
     return CONF_OK;
 }
 
+STATIC status_t imVideoCallStreamConfigSet(int32_t index)
+{
+    char value[VSOT_VALUE_MAX_LEN] = {'\0'};
+    
+    if (index<0 || index>=IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", index);
+        return ERROR;
+    }
+
+    snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].bitRate);
+    configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_BIT_RATE, value);
+
+    memset(value, 0, sizeof(value));
+    snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].resolution);
+    configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_RESOLUTION, value);
+
+    memset(value, 0, sizeof(value));
+    snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].frameRate);
+    configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_FRAME_RATE, value);
+
+    memset(value, 0, sizeof(value));
+    snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].videoCodec);
+    configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_CODEC_SETS, value);
+
+    return configApply();
+}
+
 STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
     OsdConfInfo_t osdConfig;
@@ -767,6 +797,17 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "WideRange[%d]Set ok", dataTableIndex+1);
         }
     }
+    if (TRUE == gCallStreamChanged[dataTableIndex])
+    {
+        if (OK != imVideoCallStreamConfigSet(dataTableIndex))
+        {
+            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set failed", dataTableIndex+1);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set ok", dataTableIndex+1);
+        }
+    }
     else
     {
         /*do nothing*/
@@ -812,6 +853,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gIrcutModeChanged[dataTableIndex] = FALSE;
     gDaynightModeChanged[dataTableIndex] = FALSE;
     gWideRangeChanged[dataTableIndex] = FALSE;
+    gCallStreamChanged[dataTableIndex] = FALSE;
     if (group->whiteBalance != gCameraConfig[dataTableIndex].whiteBalance)
     {
         gWhiteBalanceChanged[dataTableIndex] = TRUE;
@@ -879,6 +921,10 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     if (group->wdrRange != gCameraConfig[dataTableIndex].wdrRange)
     {
         gWideRangeChanged[dataTableIndex] = TRUE;
+    }
+    if (group->callStream != gCameraConfig[dataTableIndex].callStream)
+    {
+        gCallStreamChanged[dataTableIndex] = TRUE;
     }
     else
     {
@@ -1064,6 +1110,8 @@ STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
 
 STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    int32_t callStreamIndex = 0;
+    
     if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
     {
         vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
@@ -1073,6 +1121,12 @@ STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
     if ((TRUE == gVideoCodecChanged[dataTableIndex]))
     {
         imVideoStreamConfigSet(dataTableIndex);
+        
+        callStreamIndex = gCameraConfig[0].callStream;
+        if (dataTableIndex == callStreamIndex)
+        {
+            imVideoCallStreamConfigSet(callStreamIndex);
+        }
     }
     
     return OK;
@@ -1166,6 +1220,7 @@ STATIC void cameraConfigInitByDefault()
     memset(gIrcutModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gDaynightModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gWideRangeChanged, 0, sizeof(gWideRangeChanged));
+    memset(gCallStreamChanged, 0, sizeof(gCallStreamChanged));
 
 }
 

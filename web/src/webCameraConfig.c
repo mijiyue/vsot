@@ -2017,6 +2017,62 @@ RLSTATUS webCameraExposureModeWrite(environment *pEnv,void *pObject,  void *pInp
     return OK;
 }
 
+void webCameraCallStreamRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    int32_t index = 0;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    index = gWebCameraNumsIndex+1;
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_CALL_STREAM);
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCameraCallStreamWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int32_t index = 1;
+    sbyte pTempString[VSOT_VALUE_MAX_LEN];
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_CALL_STREAM);
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf);
+    return OK;
+}
+
 void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (NULL == pOutputBuf)

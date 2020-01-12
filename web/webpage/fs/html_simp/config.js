@@ -95,7 +95,8 @@ var config = {
     "isUpgradeByBase":1,
     "displayMosaicFrames":"none",
     "whiteListShow":"none",
-    "recordToneSetting":"none"
+    "recordToneSetting":"none",
+    "isCameraDevice":1,
 };
 
 function getConfig() {

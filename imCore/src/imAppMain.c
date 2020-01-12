@@ -35,7 +35,6 @@
 #define IM_APP_TIME_PART_LEN_MAX     8
 #define IM_APP_CALENDRA_SPLIT_FLAG   '-'
 #define IM_APP_TIME_SPLIT_FLAG       ':'
-#define IM_APP_UPDATE_AUTOPROVISION_START  1 
 #define IM_APP_XML_VALUE_LEN_MAX     64
 
 typedef enum
@@ -126,6 +125,7 @@ typedef struct imAppXmlExecuteCmd
 STATIC char *imAppLogName = "vsot.imCore.appMain";
 STATIC imAppEventInfo_t gAppEventInfo;
 STATIC uStatemachine_t *gAppStateMachine = NULL;
+STATIC pushXmlUpdateCb gPushXmlUpdateCb = NULL;
 
 STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *Name, int value);
 STATIC void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *value);
@@ -553,6 +553,11 @@ STATIC int32_t imAppAteExitEventProcess(char * eventName, void * handle, int32_t
     return 0;
 }
 
+status_t imAppPushXmlUpdateRegister(pushXmlUpdateCb func)
+{
+    gPushXmlUpdateCb = func;
+    return OK;
+}
 /**
  * @brief 版本升级
  * @param url 传入的url字符串(格式举例: "http://172.16.10.31:45678/ipcImage.z")
@@ -560,7 +565,6 @@ STATIC int32_t imAppAteExitEventProcess(char * eventName, void * handle, int32_t
 STATIC void imAppXmlExecuteUpdate(char *url)
 {
     char tempUrl[URL_LEN_MAX] = {0};
-    char cmdStr[URL_LEN_MAX] = {0};
     char *pValueStr = NULL;
     
     if (NULL==url || 0==strlen(url))
@@ -584,11 +588,12 @@ STATIC void imAppXmlExecuteUpdate(char *url)
     }
 
     uStrSafeCopy(tempUrl, sizeof(tempUrl), pValueStr);
-    snprintf(cmdStr, sizeof(cmdStr), "apPost %d -u %s", IM_APP_UPDATE_AUTOPROVISION_START, tempUrl);
-    
-    otaUpgradeStatePut(cmdStr, FALSE);
-    taskDelay(10);
-    exit(0);        
+
+    if (gPushXmlUpdateCb)
+    {
+        gPushXmlUpdateCb(tempUrl);
+    }
+           
 }
 /**
  * @brief 设置系统时间
