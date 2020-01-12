@@ -1258,7 +1258,7 @@ STATIC status_t imVideoStreamConfigApply()
     {
         imVideoStreamConfigSet(i);
     }
-
+    imVideoCallStreamConfigSet(gCameraConfig[0].callStream);
     return OK;
 }
 
