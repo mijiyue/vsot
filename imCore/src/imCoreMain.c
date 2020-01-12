@@ -219,8 +219,15 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return OK;
                 }
                 else
-                {                    
-                    return dmKeyGenerateProcess(newKey, status);
+                {  
+                    vCoreKeyRaiseInfo_t keyInfo;
+
+                    memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
+                    keyInfo.key = newKey;
+                    keyInfo.keyStatus = status;
+                    uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+                   
+                    return OK;
                 }
             }
             else
