@@ -1,0 +1,34 @@
+/**
+ * @file  imPushXmlApi.h
+ * @brief imPushXml提供的API
+ * @author Shawn 2020-01-12
+ */
+
+#ifndef _IM_PUSHXML_API_H_
+#define _IM_PUSHXML_API_H_
+
+#include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef status_t (*pushXmlUpdateCb)(char *url);
+
+/**
+ * @brief push xml版本升级的注册函数
+ * @param func 产品注册的升级函数
+ * @return OK/ERROR
+ */ 
+status_t imPushXmlUpdateRegister(pushXmlUpdateCb func);
+
+status_t imPushXmlModuleInit();
+status_t imPushXmlModuleUnInit();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+

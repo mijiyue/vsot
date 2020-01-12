@@ -1,1 +1,1 @@
-SUBDIRS = base nm imCore sysInfo imDevice web imCti security imNcInstance ipScan camera test
+SUBDIRS = base nm imCore sysInfo imDevice web imCti security imNcInstance ipScan camera imPushXml test
