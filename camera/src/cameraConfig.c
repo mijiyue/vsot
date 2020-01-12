@@ -489,7 +489,7 @@ STATIC configErrNo_e cameraOsdAlphaModeErrorCheckCb(const char *value)
         vSotInfo(cameraConfigLogName, "param error!");
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_ALPHA_MAX))
     {
         return CONF_OK;
     }
