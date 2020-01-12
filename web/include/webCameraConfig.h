@@ -85,6 +85,8 @@ RLSTATUS webCameraContrastModeWrite(environment *pEnv,void *pObject,  void *pInp
 RLSTATUS webCameraSaturationModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webCameraSharpnessModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webCameraDaynightModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCameraCallStreamWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCameraCallStreamRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 RLSTATUS webCameraOsdColorModeModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webCameraOsdAlphaModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);

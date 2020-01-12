@@ -79,6 +79,7 @@ typedef struct
     char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
     int32_t enableOnvif;
     int32_t rtspAuth;
+    int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
 
 }vSotCameraConfig_t;
 

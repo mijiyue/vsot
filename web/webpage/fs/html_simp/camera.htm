@@ -156,8 +156,20 @@
                <option value="1" id="XSTR_LBL_TIME_OSD_ENABLE_ONVIF" $%CAMERA_EnableOnvif_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.enableonvif" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_IPC_CALL_STREAM">Call Stream</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_CallStream_RW($%CAMERA_NumIndex_R#$)">
+               <option value="0" id="XSTR_LBL_MAIN_STREAM" $%CAMERA_CallStreamSelect_R(0)#$>Main Stream</option>
+               <option value="1" id="XSTR_LBL_SUB_STREAM" $%CAMERA_CallStreamSelect_R(1)#$>Sub Stream</option>
+              </select>
           </tr>
-          </tr>
+          <tr>
+            <td><span id="XSTR_LBL_H_264_TYPE">H.264 Payload Type</span>:</td>
+    		<td><input type="text" name="DSP_h264PayloadType" value="$%DSP_h264PayloadType#$" class="shortinput" maxlength="3" size="8" />(96~127)
+				<img src="help.png" id="" class="help-img" alt="help" />
+			</td>
+     		
+  		  </tr>
           </table>
         <div class="label_f" id="DateFormat" style="display:none;" displaytoken="product"><span id="XSTR_LBL_OSD_SETTINGS">Osd Settings</span></div>
 		<div class="OptDiv" align="center">

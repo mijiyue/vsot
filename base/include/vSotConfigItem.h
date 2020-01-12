@@ -74,6 +74,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_DAYNIGHT_MODE        "Daynight Mode      :"
 #define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
+#define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
 
 /*video stream*/
 #define CONFIG_IM_VIDEO_STREAM_LIST             "--Video Stream-- :"
