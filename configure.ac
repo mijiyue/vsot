@@ -56,6 +56,8 @@ AC_CONFIG_FILES([Makefile
                  security/include/Makefile
                  imNcInstance/Makefile
                  imNcInstance/include/Makefile
+                 imPushXml/Makefile
+                 imPushXml/include/Makefile
                  web/Makefile
                  web/include/Makefile
                  ipScan/Makefile

@@ -59,6 +59,7 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_ap.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_ota.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_mt.a \
+               $(top_builddir)/imPushXml/libvsot_impushxml.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_firmwareCheck.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_curlclient.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_curlservice.a \
@@ -122,6 +123,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/imNcInstance/include \
+              -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/platform/linux/fh8852/include \
               -I$(top_srcdir)/web/include \
               -I$(EXTERNAL_DIR_LIB)/include 

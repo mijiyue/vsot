@@ -41,15 +41,6 @@ typedef enum
     
 }imToneType_e;
 
-typedef status_t (*pushXmlUpdateCb)(char *url);
-
-/**
- * @brief push xml版本升级的注册函数
- * @param func 产品注册的升级函数
- * @return OK/ERROR
- */ 
-status_t imAppPushXmlUpdateRegister(pushXmlUpdateCb func);
-
 /**
  * @brief 获取数字字符完整铃声文件路径的API
  * @param alphanum IP/字母数
