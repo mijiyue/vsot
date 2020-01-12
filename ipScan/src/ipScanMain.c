@@ -38,6 +38,8 @@
 #define IPSCAN_MSG_RET_OK        100
 #define IPSCAN_MSG_RET_ERROR     -1
 #define IPSCAN_TCP_MAX_CONN      10
+#define CMD_LEN                  64
+#define DESTRY_LEN               20
 
 /**
  * @brief json包中的字段名 
@@ -1827,19 +1829,22 @@ void ipScanTaskCenter(void *arg)
     int32_t ret2 = 0;
     int32_t recvBytes = 0;
     fd_set readSet;
-    char tag[24] = {"hip/1.0\nrequest: echo"}; 
+    char tag[24] = {"hip/1.0\nrequest: echo"};
+    char desStr[10];
+    char serverIp[DESTRY_LEN];
     struct sockaddr_in serverAddr;
-    struct sockaddr_in serverAddr2;
-    struct sockaddr_in serverAddr3;
+    struct sockaddr_in anyServerAddr;
+    struct sockaddr_in broadcastAddr;
     socklen_t addrLen = sizeof(struct sockaddr_in);
+    uint32_t addr[4] = {0};
+    char cmdStr1[CMD_LEN];
+    char cmdStr2[CMD_LEN];
     
     vSotInfo(ipScanLogName, "ipScanPthreadInit start!\n");
     memset(&serverAddr, 0, addrLen);
-    memset(&serverAddr2, 0, addrLen);
-    memset(&serverAddr3, 0, addrLen);
+    memset(&anyServerAddr, 0, addrLen);
     ipScanServeAddrInit(&serverAddr, IP_SCAN_LISTEN_PORT, FALSE);
-    ipScanServeAddrInit(&serverAddr2, IP_SCAN_SEARCH_LISTEN_PORT, FALSE);
-    ipScanServeAddrInit(&serverAddr3, IP_SCAN_SEARCH_LISTEN_PORT, TRUE);
+    ipScanServeAddrInit(&anyServerAddr, IP_SCAN_SEARCH_LISTEN_PORT, FALSE);
 
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     
@@ -1870,7 +1875,7 @@ void ipScanTaskCenter(void *arg)
         close(sockfd);
     }
 
-    if (ret2 = bind(searchSockfd, (struct sockaddr*)&serverAddr2, sizeof(serverAddr2)) < 0)
+    if (ret2 = bind(searchSockfd, (struct sockaddr*)&anyServerAddr, sizeof(anyServerAddr)) < 0)
     {
         vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
         close(searchSockfd);
@@ -1927,7 +1932,6 @@ void ipScanTaskCenter(void *arg)
                     startIndex = strstr(recvBuf, tag);
                     if (startIndex != NULL)
                     {
-        
                         result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr *)&serverAddr, addrLen);
     
                         if (result <= 0)
@@ -1952,7 +1956,7 @@ void ipScanTaskCenter(void *arg)
                 ipScanMsg_t msg;
 
                 memset(recvMsgBuf, 0, sizeof(recvMsgBuf));
-                recvBytes = recvfrom(searchSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, MSG_DONTWAIT, (struct sockaddr *)&serverAddr2, &addrLen);
+                recvBytes = recvfrom(searchSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, MSG_DONTWAIT, (struct sockaddr *)&anyServerAddr, &addrLen);
                 
                 if (recvBytes < 0)
                 {
@@ -1975,17 +1979,37 @@ void ipScanTaskCenter(void *arg)
                     if (IPSCAN_MSG_HEAD_FLAG == msg.msgHead.flg)
                     { 
                         result = 0;
+                        memset(&broadcastAddr, 0, addrLen);
+                        ipScanServeAddrInit(&broadcastAddr, IP_SCAN_SEARCH_LISTEN_PORT, TRUE);
                         
                         if (MSG_SEARCH_REQ == msg.msgHead.msgId)
-                        {                            
+                        {
+                            if (0 == nmGetActiveNonVirtualIp(NULL))
+                            {
+                                memset(desStr, 0 ,sizeof(desStr));
+                                configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
+                                if (0 != strcmp(desStr, "3915"))
+                                {
+                                    continue;
+                                }
+                                else
+                                {
+                                    snprintf(serverIp, DESTRY_LEN, "%s", (char *)inet_ntoa(anyServerAddr.sin_addr));
+                                    sscanf(serverIp, "%d.%d.%d.%d", &addr[0], &addr[1], &addr[2], &addr[3]);
+                                    snprintf(cmdStr1, CMD_LEN, "ifconfig eth0 %d.%d.%d.%d netask 255.255.255.0 ", addr[0], addr[1], addr[2], addr[3]+1);
+                                    snprintf(cmdStr2, CMD_LEN, "route add default gw %d.%d.%d.1", addr[0], addr[1], addr[2]);
+                                    system(cmdStr1);
+                                    system(cmdStr2);
+                                }
+                            }
+
                             bufDataLen=IpScanBuildSearchResponseMsg(&sendBuf2);
-                            sendBuf2 = (NULL==sendBuf2 ? "" : sendBuf2);
-                            result = sendto(searchSockfd, sendBuf2, bufDataLen, 0, (struct sockaddr *)&serverAddr3, addrLen);
-
-                            uFree(sendBuf2);
-                            sendBuf2 = NULL;
-
-                            vSotDebug(ipScanLogName, "bufDataLen=[%d]\n", bufDataLen);
+                            if (sendBuf2)
+                            {
+                                result = sendto(searchSockfd, sendBuf2, bufDataLen, 0, (struct sockaddr *)&broadcastAddr, addrLen);
+                                uFree(sendBuf2);
+                                sendBuf2 = NULL;
+                            }
                         }
                         else if (MSG_IP_SET_REQ == msg.msgHead.msgId)
                         {
@@ -2005,10 +2029,13 @@ void ipScanTaskCenter(void *arg)
                             
                             /* 回复ip设置结果 */
                             dataLen = IpScanBuildMsgRet(&sendBuf3, result, MSG_IP_SET_RSP);
-                            result = sendto(searchSockfd, sendBuf3, dataLen, 0, (struct sockaddr *)&serverAddr3, addrLen);
+                            if (sendBuf3)
+                            {
+                                result = sendto(searchSockfd, sendBuf3, dataLen, 0, (struct sockaddr *)&broadcastAddr, addrLen);
+                                uFree(sendBuf3);
+                                sendBuf3 = NULL;
+                            }
 
-                            uFree(sendBuf3);
-                            sendBuf3 = NULL;
                             uFree(msg.data);
                             msg.data = NULL;
                         }
@@ -2021,11 +2048,7 @@ void ipScanTaskCenter(void *arg)
                         
                         if (result <= 0)
                         {
-                            vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %d failed\n", serverAddr2);
-                        }
-                        else
-                        {
-                            vSotInfo(ipScanLogName,"EGS_MSG_RESPOND sendto %d success\n", serverAddr2);              
+                            vSotDebug(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %d failed\n", anyServerAddr);
                         }
                     }
                     else
