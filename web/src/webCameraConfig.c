@@ -63,11 +63,7 @@ void webCameraIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, 
 
 void webCameraVideoStreamNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t num = 0;
-    num = 2;
-        sprintf((char *)pOutputBuf, "%d", 2);
-
-    vSotDebug(imWebCameraConfigName, "videoStreamNum=[%d]\n", num);
+    sprintf((char *)pOutputBuf, "%d", configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST));
 }
 
 

@@ -163,7 +163,7 @@ typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264Strea
 typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
 typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan, int32_t index);
 typedef status_t (*vSotCameraVideoRequestIDR)();
-
+typedef int32_t (*vSotCameraVideoMjpegStreamGetCb)(char *path, char **data);
 typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
 typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
 typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfigOptions_t *param);
@@ -202,6 +202,7 @@ typedef struct
     vSotCameraOsdParamSetCb onCameraOsdParamSetCb;
     vSotCameraVideostreamParamSetCb onCamerastreamParamSetCb;
     vSotCameraStreamOptionGetCb onCameraStreamOptionGetCb;
+    vSotCameraVideoMjpegStreamGetCb onCameraMjpegStreamGetCb;
         
 }cameraCbRegistry_t;
 
@@ -328,6 +329,15 @@ status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264Str
  * @return OK/ERROR
  */
 status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+
+/**
+ * @brief 阻塞获取mjpeg数据
+ * @param devId 摄像头编号，从0开始
+ * @param path 图像完整路径(路径+完整文件名)
+ * @param 获取的数据，需要用cameraVideoStreamRelease释放
+ * @return 返回获取到的数据长度
+ */
+int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, char **data);
 
 /**
  * @brief 释放获取的stream数据地址
