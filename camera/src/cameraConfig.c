@@ -1187,11 +1187,11 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].wdrRange = 0;
         gCameraConfig[i].type = 0;
         gCameraConfig[i].brightness = CAMERA_CONFIG_BRIGHTNESS_DEFAULT;
-        gCameraConfig[i].contrastMode = 1;
+        gCameraConfig[i].contrastMode = 0;
         gCameraConfig[i].contrast = CAMERA_CONFIG_CONTRAST_DEFAULT;
-        gCameraConfig[i].saturationMode = 1;
+        gCameraConfig[i].saturationMode = 0;
         gCameraConfig[i].saturation = CAMERA_CONFIG_SATURATION_DEFAULT;
-        gCameraConfig[i].sharpnessMode = 1;
+        gCameraConfig[i].sharpnessMode = 0;
         gCameraConfig[i].sharpness = CAMERA_CONFIG_SHARPNESS_DEFAULT;
         gCameraConfig[i].ircut = 0;
         gCameraConfig[i].irswap = 0;

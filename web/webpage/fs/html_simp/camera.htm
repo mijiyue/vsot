@@ -57,37 +57,37 @@
           <tr>
             <td width="25%"><span id="XSTR_LBL_CONTRAST_MODE">Contrast Mode</span>:</td>
             <td width="25%">
-              <select name="CAMERA_ContrastMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ContrastMode">
-               <option value="0" id="XSTR_LBL_CONTRAST_MANUAL_MODE" $%CAMERA_ContrastModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_CONTRAST_GAIN_MAPPING" $%CAMERA_ContrastModeSelect_R(1)#$>Auto Mode</option>
+              <select name="CAMERA_ContrastMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_ContrastMode_RW" onchange="change_option_get1(($%CAMERA_NumIndex_R#$),this)">
+               <option value="0" id="XSTR_LBL_CONTRAST_AUTO_MODE" $%CAMERA_ContrastModeSelect_R(0)#$>Auto Mode</option>
+               <option value="1" id="XSTR_LBL_CONTRAST_MANUAL_MODE" $%CAMERA_ContrastModeSelect_R(1)#$>Manual Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.contrastmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_CONTRAST">Contrast</span>:</td>
-            <td><input type="text" name="CAMERA_Contrst_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Contrst_RW#$" maxlength="2">(0~100)
+            <td><input type="text" id="CAMERA_Contrst_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_Contrst_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Contrst_RW#$" maxlength="2">(0~100)
               <img src="help.png" id="fv.sysConf.mm.camera.contrast" class="help-img" alt="help" /></td>					
           </tr>
           <tr>
           <td width="25%"><span id="XSTR_LBL_SATURATION_MODE">Saturation Mode</span>:</td>
             <td width="25%">
-              <select name="CAMERA_SaturationMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SaturationMode">
-               <option value="0" id="XSTR_LBL_SATURATION_MANUAL_MODE" $%CAMERA_SaturationModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_SATURATION_GAIN_MAPPING" $%CAMERA_SaturationModeSelect_R(1)#$>Auto Mode</option>
+              <select name="CAMERA_SaturationMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SaturationMode_RW" onchange="change_option_get2(($%CAMERA_NumIndex_R#$),this)">
+               <option value="0" id="XSTR_LBL_SATURATION_AUTO_MODE" $%CAMERA_SaturationModeSelect_R(0)#$>Auto Mode</option>
+               <option value="1" id="XSTR_LBL_SATURATION_MANUAL_MODE" $%CAMERA_SaturationModeSelect_R(1)#$>Manual Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.saturationmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_SATURATION">Saturation</span>:</td>
-            <td><input type="text" name="CAMERA_Saturation_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Saturation_RW#$" maxlength="3">(0~200)
+            <td><input type="text" id="CAMERA_Saturation_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_Saturation_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Saturation_RW#$" maxlength="3">(0~200)
               <img src="help.png" id="fv.sysConf.mm.camera.saturation" class="help-img" alt="help" />											
           </tr>
           <tr>
             <td width="25%"><span id="XSTR_LBL_SHARPNESS_MODE">Sharpness Mode</span>:</td>
             <td width="25%">
-              <select name="CAMERA_SharpnessMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SharpnessMode">
-               <option value="0" id="XSTR_LBL_SHARPNESS_MANUAL_MODE" $%CAMERA_SharpnessModeSelect_R(0)#$>Manual Mode</option>
-               <option value="1" id="XSTR_LBL_SHARPNESS_GAIN_MAPPING" $%CAMERA_SharpnessModeSelect_R(1)#$>Auto Mode</option>
+              <select name="CAMERA_SharpnessMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_SharpnessMode_RW" onchange="change_option_get3(($%CAMERA_NumIndex_R#$),this)">
+               <option value="0" id="XSTR_LBL_SHARPNESS_AUTO_MODE" $%CAMERA_SharpnessModeSelect_R(0)#$>Auto Mode</option>
+               <option value="1" id="XSTR_LBL_SHARPNESS_MANUAL_MODE" $%CAMERA_SharpnessModeSelect_R(1)#$>Manual Mode</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.sharpnessmode" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_SHARPNESS">Sharpness</span>:</td>
-            <td><input type="text" name="CAMERA_Sharpness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Sharpness_RW#$" maxlength="2">(0~50)
+            <td><input type="text" id="CAMERA_Sharpness_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_Sharpness_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_Sharpness_RW#$" maxlength="2">(0~50)
               <img src="help.png" id="fv.sysConf.mm.camera.sharpness" class="help-img" alt="help" /></td>	
           </tr> 
           <tr id="isSupportWideDynamic" style="display:none;" displaytoken="product">
@@ -564,6 +564,72 @@ function getIds(param){
     }
 }
 
+change_option_get1(indexd,document.getElementById("CAMERA_ContrastMode_RW"));
+
+function getId1(param){
+    return window.document.getElementById(param);
+}
+function change_option_get1(index,obj) {
+    if(obj.options[obj.selectedIndex].value=="1"){
+        getId1("CAMERA_Contrst_RW(" + index +")").disabled="";
+
+        getId1("CAMERA_Contrst_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getId1("CAMERA_Contrst_RW(" + index +")").style.color="#1F4251";
+    }
+    else{
+        getId1("CAMERA_Contrst_RW(" + index +")").disabled="disabled";
+
+        getId1("CAMERA_Contrst_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getId1("CAMERA_Contrst_RW(" + index +")").style.color="#A1A1A1";
+    }
+}
+
+change_option_get2(indexd,document.getElementById("CAMERA_SaturationMode_RW"));
+
+function getId2(param){
+    return window.document.getElementById(param);
+}
+function change_option_get2(index,obj) {
+    if(obj.options[obj.selectedIndex].value=="1"){
+        getId2("CAMERA_Saturation_RW(" + index +")").disabled="";
+
+        getId2("CAMERA_Saturation_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getId2("CAMERA_Saturation_RW(" + index +")").style.color="#1F4251";
+    }
+    else{
+        getId2("CAMERA_Saturation_RW(" + index +")").disabled="disabled";
+
+        getId2("CAMERA_Saturation_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getId2("CAMERA_Saturation_RW(" + index +")").style.color="#A1A1A1";
+    }
+}
+
+change_option_get3(indexd,document.getElementById("CAMERA_SharpnessMode_RW"));
+
+function getId3(param){
+    return window.document.getElementById(param);
+}
+function change_option_get3(index,obj) {
+    if(obj.options[obj.selectedIndex].value=="1"){
+        getId3("CAMERA_Sharpness_RW(" + index +")").disabled="";
+
+        getId3("CAMERA_Sharpness_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getId3("CAMERA_Sharpness_RW(" + index +")").style.color="#1F4251";
+    }
+    else{
+        getId3("CAMERA_Sharpness_RW(" + index +")").disabled="disabled";
+
+        getId3("CAMERA_Sharpness_RW(" + index +")").style.backgroundColor="#F5F4EA";
+
+        getId3("CAMERA_Sharpness_RW(" + index +")").style.color="#A1A1A1";
+    }
+}
+
 //仅适用于firefox浏览器是，并且安装有vlc插件，则返回true；
 function isInsalledFFVLC(){
     var numPlugins=navigator.plugins.length;
@@ -692,7 +758,6 @@ function cameraShow(i){
     checkBrowser();
     camera_begin.onclick();
 }
-
 
 </script>
 </body>
