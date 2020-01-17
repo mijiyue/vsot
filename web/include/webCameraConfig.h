@@ -49,6 +49,11 @@ void webVideoConfigMainEncFRateRead(environment *pEnv, void *pOutputBuf, void *p
 void webVideoConfigMainEncBitRateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webVideoConfigMainEncResolutionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webVideoConfigMainEncBitrateControlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoResolutionInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoResolutionNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoResolutionIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webVideoResolutionIndexPlusRead();
+void webVideoResolutionNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 void webVideoEncInitIFrameIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

@@ -23,6 +23,7 @@ STATIC char *imWebCameraConfigName = "vsot.web.cameraConfig";
 
 STATIC int32_t gWebCameraNumsIndex = 0;
 STATIC int32_t gWebCameraVideoStreamNumsIndex = 0;
+STATIC int32_t gWebCameraResolutionIndex = 0;
 
 
 void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -945,11 +946,11 @@ void webVideoConfigMainEncResolutionRead(environment *pEnv, void *pOutputBuf, vo
 {
     int32_t num = 0;
     int32_t index = 0;
-    sbyte4 receivedOption = 0;
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
     char itemValue[VSOT_VALUE_MAX_LEN];
     char pTempString[VSOT_VALUE_MAX_LEN];
-
+    mmVideoResolution_e resolutionValue = MM_VIDEO_RESOLUTION_INVALID;
+    
     memset(itemName, 0 ,sizeof(itemName));
     memset(itemValue, 0 ,sizeof(itemValue));
     memset(pTempString, 0, sizeof(pTempString));
@@ -964,19 +965,106 @@ void webVideoConfigMainEncResolutionRead(environment *pEnv, void *pOutputBuf, vo
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_IM_VIDEO_STREAM_PREFIX, index, CONFIG_IM_VIDEO_STREAM_RESOLUTION);
     configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST, itemName, itemValue, sizeof(itemValue));
     num = atoi(itemValue);
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+
+    *((sbyte *)pOutputBuf) = '\0';
+    resolutionValue = cameraVideoResolutionValueGetByIndex(0, gWebCameraVideoStreamNumsIndex, gWebCameraResolutionIndex);
+
+    if (num == resolutionValue)
     {
-        receivedOption = atoi( pTempString );
-        *((sbyte *)pOutputBuf) = '\0';
-        if (receivedOption == num)
-        {
-            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
-        }
+        sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+    }
+}
+
+void webVideoResolutionInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebCameraResolutionIndex = 0;
+}
+
+void webVideoResolutionNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    cameraStreamConfigOptions_t param;
+
+    memset(&param, 0, sizeof(cameraStreamConfigOptions_t));
+    cameraVideoStreamConfigOptionGet(0, gWebCameraVideoStreamNumsIndex, &param);
+    
+    num = param.u.h264Opt.sizeResolution;
+    if (0 <= num)
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
     }
     else
     {
-        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
     }
+}
+
+void webVideoResolutionIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    mmVideoResolution_e resolutionValue = MM_VIDEO_RESOLUTION_INVALID;
+    
+    resolutionValue = cameraVideoResolutionValueGetByIndex(0, gWebCameraVideoStreamNumsIndex, gWebCameraResolutionIndex);
+    sprintf((char *)pOutputBuf, "%d", resolutionValue); 
+}
+
+void webVideoResolutionIndexPlusRead()
+{
+    gWebCameraResolutionIndex++;
+}
+
+void webVideoResolutionNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    mmVideoResolution_e resolution = MM_VIDEO_RESOLUTION_INVALID;
+    char tmp[8] = {'\0'};
+    
+    resolution = cameraVideoResolutionValueGetByIndex(0, gWebCameraVideoStreamNumsIndex, gWebCameraResolutionIndex);
+
+    switch (resolution)
+    {
+        case MM_VIDEO_RESOLUTION_SQCIF:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "SQCIF");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_QCIF:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "QCIF");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_QVGA:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "QVGA");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_CIF:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "CIF");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_VGA:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "VGA");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_4CIF:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "4CIF");
+            break;
+        }
+        case MM_VIDEO_RESOLUTION_720P:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "720P");
+            break;
+        }
+        default:
+            uStrSafeCopy(tmp, sizeof(tmp), "invalid");
+            break;
+    }
+    
+    uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, tmp);
+
+    return;
 }
 
 void webVideoConfigMainEncBitrateControlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
