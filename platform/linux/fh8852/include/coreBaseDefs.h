@@ -26,7 +26,7 @@ extern "C" {
 #define DOMAIN_LEN_MAX  256
 #define URL_LEN_MAX 512
 #define FILE_PATH_LEN_MAX  256
-#define FILE_NAME_LEN_MAX  64
+#define FILE_NAME_LEN_MAX  128
 #define E164_LEN_MAX  40  /* max telephone number length */
 
 #define USERNAME_LEN_MAX 200

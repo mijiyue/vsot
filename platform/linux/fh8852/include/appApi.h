@@ -32,6 +32,8 @@ typedef enum {
     APP_ACCESS_LIST,
     APP_NET_PING,
     APP_EXPORT_FILE,
+    
+    APP_TYPE_END,
 }appType_e;
 
 typedef enum {
@@ -256,6 +258,14 @@ status_t appGetExpandVersion(int32_t expandId, char *version, int32_t size);
 * @return TRUE/FALSE
 */
 bool_t appGetExpandConnectState(int32_t expandId);
+
+/**
+ * @brief app处理socket被关闭情况
+ * @param sock
+ * @return void
+ */
+status_t appProcessSocketBeClosed(int32_t sock);
+
 
 /**
  * @brief APP初始化函数

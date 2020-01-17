@@ -387,6 +387,17 @@ void tr069EsightSetParamFlagClear(void);
  */
 void tr069EsightLibConfigChange(void);
 
+/**
+ * @brief 网页Account添加一个，tr069添加一个Account list节点，做到tr069与网页同步
+ */
+status_t tr069AccountSyncAdd(void);
+
+/**
+ * @brief 网页Account删除一个，tr069删除一个Account list节点，做到tr069与网页同步
+ * @param num 删除第几个
+ */
+status_t tr069AccountSyncDelete(int32_t num);
+
 #ifdef __cplusplus
 }
 #endif
