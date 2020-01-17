@@ -1277,7 +1277,7 @@ STATIC void imVideoStreamConfigInitByDefault()
     gImVideoStreamConfig[1].videoCodec = IM_VIDEO_CODEC_H264;
     gImVideoStreamConfig[1].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
     gImVideoStreamConfig[1].bitRate = MM_VIDEO_BIT_RATE_512_KBPS;
-    gImVideoStreamConfig[1].resolution = MM_VIDEO_RESOLUTION_VGA;
+    gImVideoStreamConfig[1].resolution = MM_VIDEO_RESOLUTION_CIF;
     gImVideoStreamConfig[1].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[1].IInterval = 50;
     gImVideoStreamConfig[1].bitrateControl = IM_VIDEO_BITRATE_CONTROL_VBR;

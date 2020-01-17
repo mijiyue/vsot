@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "mmVideoTypes.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -410,6 +411,14 @@ status_t cameraVideostreamParamsSet(int32_t devId, int32_t chan, videoConfInfo_t
  */
 status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param);
 
+/**
+ * @brief 根据下标取video分辨率的值
+ * @param devId 摄像头的编号，从0开始
+ * @param chan 通道编号，从0开始
+ * @param resoIndex 从0开始
+ * @return OK/ERROR
+ */
+mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex);
 #ifdef __cplusplus
  }
 #endif

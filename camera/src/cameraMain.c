@@ -383,6 +383,33 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
     return ERROR;
 }
 
+mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex)
+{
+    cameraStreamConfigOptions_t streamOptions;
+
+    memset(&streamOptions, 0, sizeof(streamOptions));
+    if (OK == cameraVideoStreamConfigOptionGet(devId, chan, &streamOptions))
+    {
+        int32_t index = 0;
+        int32_t size = 0;
+
+        size = streamOptions.u.h264Opt.sizeResolution;
+ 
+        if (resoIndex>=0 && resoIndex<size)
+        {
+            return streamOptions.u.h264Opt.resolutions[resoIndex];
+        }
+        else
+        {
+            return MM_VIDEO_RESOLUTION_CIF;
+        }
+    }
+    else
+    {
+        return MM_VIDEO_RESOLUTION_CIF;
+    }
+}
+
 int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
 {
     cameraCbRegistry_t *moduleParam = NULL;
