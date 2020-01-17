@@ -229,7 +229,7 @@ function reqNonce() {
 
 function getNonce() {
 	if (xmlHttp != null) {
-		if (xmlHttp.responseText.length>0) 
+		if (4 == xmlHttp.readyState) 
 		{
 			if (200 == xmlHttp.status) {
 				var cookie = new xCookie();
@@ -248,7 +248,7 @@ function getNonce() {
 
 function getUnClickNonce(){
 if (xmlHttp != null) {
-		if (xmlHttp.responseText.length>0) 
+		if (4 == xmlHttp.readyState) 
 		{
 			if (200 == xmlHttp.status) {
 				var cookie = new xCookie();

@@ -39,7 +39,7 @@ struct curlClient
   curlClientUserCb userCb;
   void *userHandle;
   struct curl_slist *headerList;
-  
+  struct curl_slist *resolveList;
 };
 
 void curlSerivceInit();

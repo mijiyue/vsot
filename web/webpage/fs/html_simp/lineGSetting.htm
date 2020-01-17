@@ -164,7 +164,23 @@
                         </select>
                     </td>
                     <td><img src="help.png" id="fv.sysConf.sip.line.n.DTMFInfoMode" class="help-img" alt="help" /></td>
-				</tr>
+				</tr>				
+                <tr>
+                  <td><span id="XSTR_LBL_ENABLE_PREVIEW">Enable Preview</span>:</td>
+                  <td>
+                    <input type="checkbox" name="SIP_P2pEnablePreview_RW" value="ON" $%SIP_P2pEnablePreview_RW#$ />
+                  </td>
+                    <td><img src="help.png" id="fv.sysConf.sip.p2p.EnablePreview" class="help-img" alt="help" /></td>
+                </tr>
+				<tr>
+                  <td><span id="XSTR_LBL_PREVIEW_MODE">Preview Mode</span>:</td>
+                  <td><select name="SIP_P2pPreview_Mode_RW" class="shortinput">
+                      <option value="0" $%SIP_P2pPreview_Mode_RW(0)#$>Preview18x</option>
+                      <option value="1" $%SIP_P2pPreview_Mode_RW(1)#$>Preview2xx</option>
+                    </select> 
+                  </td>
+                    <td><img src="help.png" id="fv.sysConf.sip.p2p.PreviewMode" class="help-img" alt="help" /></td>
+				</tr>				
 				<tr>
 					<td class="hidden"></td>
 					<td class="hidden"></td>
@@ -172,7 +188,7 @@
 				<tr>
 					<td><input type="hidden" name="ReturnPage" value="/lineGSetting.htm"></td>
 					<td><input type="submit" lang="XSTR_LBL_GEN_APPLY" class="btninput" name="DefaultSubmit" value="Apply" ></td>
-					<td><input type="hidden" name="CheckBoxManager" value="SIP_P2pAutoAnswer_RW"/></td>
+					<td><input type="hidden" name="CheckBoxManager" value="SIP_P2pAutoAnswer_RW,SIP_P2pEnablePreview_RW"/></td>
 					<td class="hidden"></td>
 				</tr>
 			</table>

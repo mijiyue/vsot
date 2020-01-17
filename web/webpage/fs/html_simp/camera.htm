@@ -123,15 +123,15 @@
             <td width="25%"><span id="XSTR_LBL_ENABLE_IRCUT">Enable IRCUT</span>:</td>
             <td width="25%">
               <select name="CAMERA_IRCut_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IRCut_Mode_RW">
-               <option value="0" id="XSTR_LBL_IRCUT_DISABLE" $%CAMERA_IRCutModeSelect_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_IRCUT_ENABLE" $%CAMERA_IRCutModeSelect_R(1)#$>Enable</option>
+               <option value="0" id="XSTR_LBL_DISABLE" $%CAMERA_IRCutModeSelect_R(0)#$>Disable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_IRCutModeSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.ircut" class="help-img" alt="help" /></td>
             <td width="25%" id="isSupportIRCutSwap" style="display:none;" displaytoken="product"><span id="XSTR_LBL_IRSWAP_MODE">IR Swap</span>:</td>
             <td width="25%" id="isSupportIRCutSwap" style="display:none;" displaytoken="product">
               <select name="CAMERA_IR_Swap_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IR_Swap_Mode_RW">
                <option value="0" id="XSTR_LBL_IR_DISABLE" $%CAMERA_IRSwapSelect_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_IR_ENABLE" $%CAMERA_IRSwapSelect_R(1)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_IRSwapSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.irswap" class="help-img" alt="help" /></td>
           </tr>
@@ -152,7 +152,7 @@
             <td width="25%">
               <select name="CAMERA_OnvifEnable_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OnvifEnable_RW">
                <option value="0" id="XSTR_LBL_TIME_OSD_DISABLE_ONVIF" $%CAMERA_EnableOnvif_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_TIME_OSD_ENABLE_ONVIF" $%CAMERA_EnableOnvif_R(1)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableOnvif_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.enableonvif" class="help-img" alt="help" /></td>
             <td width="25%"><span id="XSTR_LBL_IPC_CALL_STREAM">Call Stream</span>:</td>
@@ -185,14 +185,14 @@
             <td width="25%">
               <select name="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdTime_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineTime('$%CAMERA_NumIndex_R#$')";>
                <option value="0" id="XSTR_LBL_OSD_TIME_DISABLED" $%CAMERA_EnableOsdTimeSelect_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_OSD_TIME_ENABLE" $%CAMERA_EnableOsdTimeSelect_R(1)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableOsdTimeSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdtime" class="help-img" alt="help" /></td>
             <td width="25%"><span id="XSTR_LBL_TEXT_ENABLE">Osd Text</span>:</td>
             <td width="25%">
               <select name="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_EnableOsdText_RW($%CAMERA_NumIndex_R#$)" onchange="changeLineText('$%CAMERA_NumIndex_R#$')";>
                <option value="0" id="XSTR_LBL_OSD_TEXT_DISABLED" $%CAMERA_EnableOsdTextSelect_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_OSD_TEXT_ENABLE" $%CAMERA_EnableOsdTextSelect_R(1)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableOsdTextSelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdtext" class="help-img" alt="help" /></td> 
           </tr>  
@@ -225,7 +225,7 @@
             <td width="25%">
               <select name="CAMERA_TimeWeekDisplay_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_TimeWeekDisplay_RW">
                <option value="0" id="XSTR_LBL_TIME_OSD_DISABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(0)#$>Disable</option>
-               <option value="1" id="XSTR_LBL_TIME_OSD_ENABLE_WEEK_DISPLY" $%CAMERA_EnableOsdWeekDisplaySelect_R(1)#$>Enable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableOsdWeekDisplaySelect_R(1)#$>Enable</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.osdweekdisplay" class="help-img" alt="help" /></td>
           </tr>

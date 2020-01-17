@@ -307,7 +307,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_DIAL_SEARCH_DISABLE  "Disable Dial Search:"
 #define CONFIG_CFM_CALL_NUMBER_FILTER   "Call Number Filter :"
 #define CONFIG_CFM_AUTO_RESUME_CURRENT  "Auto Resume Current:"
-#define CONFIG_CFM_AUTO_HANGUP_TIMEOUT  "Auto Hangup Timeout:"
+#define CONFIG_CFM_OUTGOING_ALERTING_TIME  "Auto Hangup Timeout:"
+#define CONFIG_CFM_ALERT_TIMEOUT        "Alert Timeout      :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
