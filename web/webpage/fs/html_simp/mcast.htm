@@ -92,6 +92,46 @@
 		</div>
 		</form>
 	</div>
+
+
+	<div class="navbar">
+		<div class="label"><span id="XSTR_LBL_MCAST_DYNAMIC">MCAST Dynamic</span></div>
+		<div class="OptDiv" align="center">
+		    <form method="post">
+			<table class="tb">
+				<tr>
+					<td><span id="XSTR_LBL_AUTO_EXIT_EXPIRES">Auto Exit Expires</span>:</td>
+                    <td><input type="input" class="text" name="MCAST_AutoExitExpires_RW" value="$%MCAST_AutoExitExpires_RW#$" maxlength="39"/></td>
+					<td width="33%"></td>
+				</tr>
+				<tr>
+					<td width="33%"><input type="hidden" name="ReturnPage" value="/mcast.htm" /></td>
+					<td width="33%"><input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+				</tr>
+			</table>
+		    </form>
+			<table class="tb threeColTable">
+				<tr>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+					<th width="15%" style="text-align:center"><span id="XSTR_LBL_PRIORITY">Priority</span></th>
+					<th width="30%" style="text-align:center"><span id="XSTR_WEB_TITLE_MCAST">mcast</span> Ip</th>
+					<th width="40%" style="text-align:center"><span id="XSTR_LBL_PORT">port</span></th>
+				</tr>
+				<!$%MCAST_DynamicTabInit#$>
+				<!$%REPEAT(BEGIN,1,MCAST_DynamicNum_R)#$>
+				<tr>
+					<td style="text-align:center">$%MCAST_DynamicIndexShow#$&nbsp;</td>
+					<td style="text-align:center">$%MCAST_DynamicPriorityShow#$&nbsp;</td>
+					<td style="text-align:center">$%MCAST_DynamicIpShow#$&nbsp;</td>
+					<td style="text-align:center">$%MCAST_DynamicPortShow#$&nbsp;</td>
+				</tr>
+				<!$%MCAST_DynamicTabIndexPlusPlus#$> 
+				<!$%REPEAT(END)#$>
+			</table>
+		</div>
+	</div>
+
+	
 </div>
 <div id="helpBox"></div>
 <div class="note-wrap" id="fv.note.mcast">
