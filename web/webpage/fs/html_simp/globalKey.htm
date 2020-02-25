@@ -221,6 +221,13 @@ function tblDisplay(param, flag) {
     }
 }
 
+function dsskeySelect(keyIndex){
+    var lineSelector= $(getStr("DSS_SoftKey_Line_Selector(",keyIndex,")"));
+	var lineValue = $(getStr("FUN_Key_Line_Hide(",keyIndex,")"));
+
+    setSelector(lineSelector,lineValue); 
+}
+
 function memoryKeyType(){
     var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
     var memoryKeySubtype = document.getElementsByClassName("dssMemoryKeySubtype");
@@ -345,9 +352,9 @@ function init_pro_key() {
 
     if (isVideo==1 || isVideo==2)
     {
-        dtpStr     += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
-        callStr += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
-        lpStr     += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+//        dtpStr     += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+//        callStr += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
+//        lpStr     += "<option value='" + "note" + "'>" + getTranslateContent("XSTR_LBL_NOTE", "Note")  + "</option>";
     }
 
     /* 添加softDsskey显示 */
@@ -523,9 +530,9 @@ function change_pro_key(obj, idx) {
                                   </select>
                                 </div>
                             </td>
-                            <td style="text-align:center"><input type="hidden" name="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%FUN_Key_Line_RW#$" >
+                            <td style="text-align:center"><input type="hidden" name="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKeyLine_Select_R#$" >
                                 <div id="FUN_Key_Line($%DSS_SoftKeyIndex_R#$)">
-                                    <select id="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)"  NAME="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem functionLine">
+                                    <select id="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)"  NAME="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)'),this);dsskeySelect('$%DSS_SoftKeyIndex_R#$');" class="width10rem functionLine">
                                         <!$%DSS_SoftLineEntryInit#$>
                                         <!$%REPEAT(BEGIN, 1, FunKeyLineEntryLen_R)#$>
                                         <option value="$%DSS_SoftKey_Line_Selector#$" $%DSS_SoftKeyLine_Select_R#$>$%DSS_SoftKeyLineProtocol_R#$</option>
