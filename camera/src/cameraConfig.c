@@ -635,10 +635,6 @@ STATIC status_t imVideoCallStreamConfigSet(int32_t index)
     snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].frameRate);
     configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_FRAME_RATE, value);
 
-    memset(value, 0, sizeof(value));
-    snprintf(value, sizeof(value), "%d", gImVideoStreamConfig[index].videoCodec);
-    configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_CODEC_SETS, value);
-
     return configApply();
 }
 
