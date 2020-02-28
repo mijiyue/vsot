@@ -169,7 +169,7 @@ STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value)
 {
-    if ((atoi(value)<MM_VIDEO_BIT_RATE_10_KBPS) || (atoi(value)>=MM_VIDEO_BIT_RATE_MAX))
+    if ((atoi(value)<MM_VIDEO_BIT_RATE_10_KBPS) || (atoi(value)>MM_VIDEO_BIT_RATE_MAX))
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
