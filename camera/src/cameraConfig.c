@@ -596,7 +596,7 @@ STATIC configErrNo_e cameraOsdWeekDispalyErrorCheckCb(const char *value)
 
 STATIC configErrNo_e cameraOsdTextInfoErrorCheckCb(const char *value)
 {
-    if (strlen(value) >= CAMERA_CONFIG_EXPOSURE_GAIN_MAX)
+    if (strlen(value) <= CAMERA_CONFIG_VIDEO_PARAMETER_MIN || strlen(value) >= CAMERA_CONFIG_EXPOSURE_GAIN_MAX)
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -1197,7 +1197,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].irswap = 0;
         gCameraConfig[i].daynightMode = 0;
         gCameraConfig[i].osdColor = 0;
-        gCameraConfig[i].osdAlpha = 0;
+        gCameraConfig[i].osdAlpha = 255;
         gCameraConfig[i].osdText = 0;
         gCameraConfig[i].osdTime = 0;
         gCameraConfig[i].osdTimePosition = 0;
