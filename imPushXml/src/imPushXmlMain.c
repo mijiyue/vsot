@@ -102,6 +102,7 @@ STATIC void imPushXmlExecuteUpdate(char *url)
  */
 STATIC void imPushXmlExecuteTimeSet(char *timeValue)
 {
+    bool_t sntpEnabled = FALSE;
     char calendarStr[IM_PUSH_XML_TIME_LEN] = {'\0'};
     char timeStr[IM_PUSH_XML_TIME_LEN] = {'\0'};
     char calendar[IM_TIME_SPLIT_NUM][IM_TIME_PART_LEN_MAX];
@@ -170,12 +171,16 @@ STATIC void imPushXmlExecuteTimeSet(char *timeValue)
     vSotDebug(imPushXmlLogName, "time info: year = [%s], month = [%s], day = [%s], hour = [%s], minute = [%s], second = [%s]\n", calendar[0], calendar[1], calendar[2], time[0], time[1], time[2]);
     
     /* 手动设置时间取消钩选sntp */
-    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
+    sntpEnabled = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE);
+    if (TRUE == sntpEnabled)
+    {
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
+        configApplySave();
+    }
 
     /* 通过push xml设置时间，不需要通过配置的接口，直接设置就行，并且不需要计算时区，DST */    
     tmSettingTimeManual(atoi(calendar[0]), atoi(calendar[1])-1, atoi(calendar[2]), atoi(time[0]), atoi(time[1]), atoi(time[2]), 0);
     uEventRaise(VCORE_TMSET_EVENT, NULL, 0); 
-    configApplySave();
 }
 
 STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value)
