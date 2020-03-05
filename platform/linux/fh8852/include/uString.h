@@ -11,6 +11,8 @@
 
 #define ENCODE_BASE64_PREFIX "$EP^%39]"
 
+#define IP_LIST_MAX_LEN  512
+#define IP_LIST_BREAK  ','
 
 #ifdef __cplusplus
 extern "C" {
@@ -313,6 +315,18 @@ char *uStrBomCheckAndDelete(char *s);
  * @return 成功OK，失败ERROR
  */
 status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *destPort);
+
+/**
+ * @ brief 检查字符串列表中是否包含关键字
+ *   比如strList为"1,12, 45 ,3",key为"45",分隔符为','.
+ *   严格匹配的情况下，虽然有相同字符串"45"，但是前后有空格，结果为FALSE；非严格匹配会忽略前后空格，结果为TRUE
+ * @ param strList 字符串列表
+ * @ param key 关键字
+ * @ param splitChar 分隔符
+ * @ param strictMatch 在strList中，需不需要对分隔符前后的空格匹配，TRUE是需要匹配空格，FALSE是忽略前后空格。
+ * @ return 包含返回TRUE，不包含返回FALSE
+ */
+bool_t uStrListMatchKey(char *strList, char *key, char splitChar, bool_t strictMatch);
 
 #ifdef __cplusplus
 }

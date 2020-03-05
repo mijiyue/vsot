@@ -58,6 +58,7 @@ typedef enum
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
     DSS_KEY_BLFLIST_SWITCH  = 23,
+    DSS_KEY_PTT             = 24,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -80,6 +81,18 @@ typedef enum
 
 }dsskeyMemoryType_e;
 
+/**
+ * @brief PTT的子类型
+ */
+typedef enum
+{
+    PTT_FUNC_INVALID      = -1,
+    PTT_FUNC_NONE         = 0,
+    PTT_FUNC_INTERCOM     = 1, /*"i"*/
+    PTT_FUNC_SPEEDDIAL    = 2, /*"f"*/
+    PTT_FUNC_MULTICAST    = 3, /*"u"*/  /*ptt组播*/
+    
+}dsskeyPttType_e;
 
 /*
 * @brief 呼叫媒体类型
@@ -199,6 +212,33 @@ typedef struct
     }u;
 
 }dsskeyMemory_t;
+
+/**
+ * @brief 存储PttKey的信息
+ */
+typedef struct
+{
+    dsskeyPttType_e subType;
+    
+    union
+    {
+        struct
+        {
+            dssLineId line;  
+            char number[DSS_NUMBER_LEN_MAX]; 
+            char secondNumber[DSS_NUMBER_LEN_MAX];
+            dsskeyCallMediaType_e media;
+        }memory;
+
+        struct
+        {
+            char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
+            char codec[DSS_CODEC_LEN_MAX];
+        }mcast;
+        
+    }param;
+
+}dsskeyPtt_t;
 
 
 /**
@@ -321,6 +361,7 @@ typedef union
     dsskeyActionUrl_t  actionUrl;
     dsskeyUrl_t        xmlBrowser;
     dsskeyMcastListenInfo_t  mcastListen;
+    dsskeyPtt_t        ptt;
 }dsskeyInfo_u;
 
 /**
