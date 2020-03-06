@@ -28,6 +28,18 @@ typedef struct _ctiVar_t
 */
 status_t cfmActionUrlVarParseUrl(char *url, char *newUrl, int32_t maxLen, int32_t chan, int32_t line, char *value);
 
+/*
+* @brief 从用户配置的url中查找变量，用实际值替换 (可以指定分隔符)
+* @param url  需要替换变量的url
+* @param splitChar 分割符
+* @param newUrl 替换变量后的url
+* @param maxLen newUrl的大小
+* @param chan 通道
+* @param line 线路
+* @param value 默认值
+*/
+status_t cfmActionUrlVarReplace(char *url, char splitChar, char *newUrl, int32_t maxLen, int32_t chan, int32_t line, char *value);
+
 #ifdef __cplusplus
 }
 #endif

@@ -113,8 +113,8 @@ typedef struct
 
 }appOnvifCbRegistry_t;
 
-typedef void (*startWebCaptureIPv6CompatibleStartCb)(int32_t sock, const char *peerIp);
-typedef void (*startWebCapturePacketCb)(int32_t sock, int32_t peerIp);
+typedef status_t (*startWebCaptureIPv6CompatibleStartCb)(int32_t sock, const char *peerIp);
+typedef status_t (*startWebCapturePacketCb)(int32_t sock, int32_t peerIp);
 typedef void (*stopWebCapturePacketCb)();
 typedef status_t (*accessListFilterStartCb)(appAccessListDirType_e dir, accessListConfigData_t *data, int32_t listNum);
 typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);

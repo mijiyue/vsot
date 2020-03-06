@@ -270,9 +270,10 @@ var httpPort = "$%NET_HttpPort_RW#$";
 var httpsPort = "$%NET_HttpsPort_RW#$";
 function webPingStart(){	
     var pingIp = document.getElementById("SYS_Ping_Addr_RW").value;
+    var title = getTranslateContent("XSTR_LBL_GEN_WARNING", "Warning");
     if (0 == pingIp.length)
     {
-        createDialog("Warning", 31, null, 300, 150, null);
+        createDialog(title, 31, null, 300, 150, null);
         return ;
     }
 
@@ -414,7 +415,7 @@ function capture_start(){
 
 function capture_submit(name){
 	document.form3.type.value=name;
-	location.reload();//?????F????stop???
+	//location.reload();//?????F????stop???
 	document.form3.submit();
 	document.form3.btn_1.disabled="";
 	document.form3.btn_6.disabled="disabled";

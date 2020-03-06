@@ -144,8 +144,8 @@ vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState,
 {
     vCoreKeyStatus_e status = KEY_STATUS_RELEASED;
 
-    /* 平台不转义press状态的按键，但是vsot需要转义 */
-    if (KEY_STATUS_PRESSED == keyState)
+    /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
+    if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
     {
         status = KEY_STATUS_RELEASED;
     }

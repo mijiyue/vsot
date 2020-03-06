@@ -18,16 +18,12 @@ extern "C" {
 #include "coreBaseDefs.h"
 #include "osaSocket.h"
 
-
-#define MT_CLIENT_IP_ADDR_BREAK  ','
-#define MT_CLIENT_IP_ADDR_MAX_LEN  512
 typedef enum
 {
     MT_HTTP_GET_SYNC_AUTO_RSP = 0,
     MT_HTTP_GET_SYNC_SELF_RSP,
     MT_HTTP_GET_ASYNC,
 }mtHttpGetType_e;
-
 
 /**
  *@brief type0类型的http GET处理函数
@@ -156,9 +152,6 @@ typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
 typedef void (*mtSendDataRequestCb)(int32_t sock, char *data);
 typedef int32_t (*mtGetCttDataByFileName_ptr)(int32_t sock, mtSendDataRequestCb mtSendDataCb, char *data, int32_t len, char* name);
 
-typedef status_t (*mtHttpSockBeClosedFuncPtr)(int32_t sock);
-
-typedef int32_t (*mtHttpSockMapFuncPtr)(int32_t sock);
 
 /**
   *@brief mtHttp模块依赖于web的回调，需要在mtHttp初始化完成后，web初始化时注册所需回调
@@ -172,8 +165,7 @@ void mtHttpWebCbRegister(mtHttpRespone200Func_Ptr res200Func, \
                                   mtHttpResponeSendMsgHeaderFunc_Ptr resMsgHdrFunc, \
                                   mtHttpResponeSendMsgBodyFunc_Ptr resMsgBodyFunc, \
                                   mtHttpResponeNoResourceMessageFunc_Ptr resNoMsgFunc, \
-                                  mtHttpCloseSocketHook_Ptr closeSockFunc, \
-                                  mtHttpSockMapFuncPtr sockMapFunc);
+                                  mtHttpCloseSocketHook_Ptr closeSockFunc);
 
 
 /**
@@ -315,7 +307,6 @@ void mtHttpCloseSocket(int32_t sock);
 void mtGetCttDataByFileNameCbRegister(mtGetCttDataByFileName_ptr func);
 status_t mtHttpProcessWillCloseSocket(int32_t sock);
 
-void mtHttpSocketBeClosedCbRegister(mtHttpSockBeClosedFuncPtr cb);
 
 #ifdef  __cplusplus
 }
