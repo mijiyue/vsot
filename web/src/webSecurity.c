@@ -47,30 +47,26 @@ RLSTATUS webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
 void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    struct in_addr addr;
-    char number[40];
-    char macStr[40];
-    char ipStr[40];
-    char desStr[40];
-    int32_t line = 0;
-    
-    line = cfmFirstVaildLineGet();
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebTamperLogName, "param error!");
+        return;
+    }
+        
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, (char *)pOutputBuf, kMagicMarkupBufferSize);    
+}
 
-    memset(ipStr, 0, sizeof(ipStr));
-    memset(&addr, 0, sizeof(struct in_addr));
-    addr.s_addr = nmGetActiveIp(NULL);
-    snprintf(ipStr, sizeof(ipStr), "%s", inet_ntoa(addr));
-
-    memset(macStr, 0, sizeof(macStr));
-    nmGetMacAddress(macStr, NM_MAC_ADDR_CHAR_WITH_COLON);
-
-    memset(desStr, 0, sizeof(desStr));
-    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
-
-    memset(number, 0, sizeof(number));
-    cfmLineConfigGetRegisterNumber(line, number, sizeof(number));
-
-    sprintf((char *)pOutputBuf, "Alarm_Info:Description=%s;SIP User=%s;Mac=%s;IP=%s;port=Input",
-        desStr, number, macStr, ipStr);
+RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{    
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -11, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 

@@ -29,6 +29,7 @@
 #include "osaSem.h"
 #include "coreKeyDefs.h"
 #include "dsskeyCommon.h"
+#include "cfmActionUrlVar.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,7 +50,9 @@
 #define IM_SECURITY_TASK_STACK_SIZE      4*1024
 #define IM_SECURITY_MSG_NUM_MAX          32
 #define IM_SECURITY_DSSKEY_STR_LEN       16 
-
+#define IM_SECURITY_MESSAGE_TRIGGER      "$trigger"
+#define IM_SECURITY_MESSAGE_MAC          "$mac"
+#define IM_SECURITY_MESSAGE_SPLIT        ';'
 
 /**
  * @brief imSecurity收到的事件类型
@@ -293,9 +296,10 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName)
     return TRUE;
 }
 
-
 status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char *portStr)
 {
+    int32_t chan = 0;
+    char value[SECURITY_MSG_CONFIG_LEN];
     char message[IM_SECURITY_SMS_LEN];
     struct in_addr addr;
     char userStr[40];
@@ -303,34 +307,44 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     char ipStr[40];
     char desStr[40];
 
-    if (NULL==prefix || 0==strlen(prefix))
+    if (NULL == prefix)
     {
-        vSotDebug(imsecurityLogName, "prefix error\n");
-        return ERROR;
-    }
+        memset(value, 0, sizeof(value));
+        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, value, sizeof(value));    
 
-    memset(ipStr, 0, sizeof(ipStr));
-    memset(&addr, 0, sizeof(struct in_addr));
-    addr.s_addr = nmGetActiveIp(NULL);
-    snprintf(ipStr, sizeof(ipStr), "%s", inet_ntoa(addr));
+        if (portStr && strstr(value, IM_SECURITY_MESSAGE_TRIGGER))
+        {
+            uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER, portStr);
+        }
 
-    memset(macStr, 0, sizeof(macStr));
-    nmGetMacAddress(macStr, NM_MAC_ADDR_CHAR_WITH_COLON);
-
-    memset(desStr, 0, sizeof(desStr));
-    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
-
-    memset(userStr, 0, sizeof(userStr));
-    cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
-
-    if (portStr)
-    {
+        if (NULL != strstr(value, IM_SECURITY_MESSAGE_MAC))
+        {
+            memset(macStr, 0, sizeof(macStr));
+            nmGetMacAddress(macStr, NM_MAC_ADDR_CHAR_WITH_COLON);
+            uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_MAC, macStr);
+        }
+        
+        chan = imCallCallInfoGetCurrentChan();
         memset(message, 0, sizeof(message));
-        snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s;port=%s", 
-            prefix, desStr, userStr, macStr, ipStr, portStr);
+        cfmActionUrlVarReplace(value, IM_SECURITY_MESSAGE_SPLIT, message, sizeof(message)-1, chan, line, NULL);       
     }
     else
     {
+        /* 防拆报警指令保持原状，客户有需求再改 */
+        memset(ipStr, 0, sizeof(ipStr));
+        memset(&addr, 0, sizeof(struct in_addr));
+        addr.s_addr = nmGetActiveIp(NULL);
+        snprintf(ipStr, sizeof(ipStr), "%s", inet_ntoa(addr));
+
+        memset(macStr, 0, sizeof(macStr));
+        nmGetMacAddress(macStr, NM_MAC_ADDR_CHAR_WITH_COLON);
+
+        memset(desStr, 0, sizeof(desStr));
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
+
+        memset(userStr, 0, sizeof(userStr));
+        cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
+
         memset(message, 0, sizeof(message));
         snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s", 
                 prefix, desStr, userStr, macStr, ipStr);

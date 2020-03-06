@@ -65,7 +65,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
     memset(indexStr, 0, sizeof(indexStr));
     snprintf(indexStr, sizeof(indexStr), "Input%d", index);
     
-    return imSecuritySmsSendRequest("Alarm_Info", line, number, indexStr);
+    return imSecuritySmsSendRequest(NULL, line, number, indexStr);
     
 }
 
