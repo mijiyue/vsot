@@ -56,7 +56,7 @@ function getStr() {
 function checkValue() {
     var funKeyTypes = document.getElementsByClassName("DSS_SoftKey_Type_RW");
     for (var i=0; i<funKeyTypes.length; i++) {
-        if ((funKeyTypes[i].value==1 || funKeyTypes[i].value==23) && (memoryKeyValue == 0)) {
+        if ((funKeyTypes[i].value==1 || funKeyTypes[i].value==24) && (memoryKeyValue == 0)) {
             if ($("FUN_Key_Value_Value1("+(i+1)+")").value.length == 0) {
                 alert("Value Cannot Be Empty!");
                 return false;
@@ -90,7 +90,6 @@ function tblDisplay(param, flag) {
     var mediaTd = $(getStr("mediaTd(",param,")"));
     var mediaSelector= $(getStr("FUN_Key_MediaType_Selector(",param,")"));
     var titleValue= $(getStr("FUN_MemKey_Title_Value(",param,")"));
-    var PttSubtypeSelector = $(getStr("FUN_Key_SubType_PttSubTypeSelector(",param,")"));
 
     var typeValue= $(getStr("FUN_Key_Type_Hide(",param,")"));
     var lineValue = $(getStr("FUN_Key_Line_Hide(",param,")"));
@@ -124,7 +123,6 @@ function tblDisplay(param, flag) {
     lineSelector.disabled = "disabled";
     keyValue.disabled = "disabled";
     mediaSelector.disabled = "disabled";
-    PttSubtypeSelector.disable="disable";
     PttSelector.disabled = "disabled";
     PttCodeSelector.disabled = "disabled";
     keyValue2.disabled = "disabled";
@@ -170,7 +168,7 @@ function tblDisplay(param, flag) {
         ActionURLSelector.disabled = "";
         keyValue.disabled = "";
         titleValue.disabled = "";
-    }else if (curType == 23) {
+    }else if (curType == 24) {
         PttDiv.style.display = "";
         PttSelector.disabled = "";
         lineSelector.disabled = "";
@@ -189,12 +187,37 @@ function tblDisplay(param, flag) {
 	    KEDiv.style.display = "";
 	}
     
-    if (curType == 23 && PttSelector.value == 14){
-        changePttLine(param);
-    }
+	if (curType == 24)
+	{
+	  if (PttSelector.value == 14)
+	  {
+	      changePttLine(param);
+	  }
+	  else 
+	  {
+	      for (var index=0; index<lineSelector.length; index++) 
+	      {
+	    	  if(lineSelector.options[index].value == '-1')
+	          {
+			      if (PttSelector.value == 25){
+	                 lineSelector.options[index].style.display = "none";
+					 if (lineSelector.value == -1)
+					 {
+	                     lineSelector.value = 1;
+					 }
+	        	     setHideValue($("FUN_Key_Line_Hide("+param+")"),lineSelector);
+			      }else{
+	                 lineSelector.options[index].style.display = "";
+	        	     setHideValue($("FUN_Key_Line_Hide("+param+")"),lineSelector);
+				  }
+	    	  }
+	      }
+	  }
+	}
 
 
-    if(curType != 3 || curType != 23){
+
+    if(curType != 3 && curType != 24){
 
         lineDiv.style.display = "";
         LDDiv.style.display = "none";
@@ -204,28 +227,20 @@ function tblDisplay(param, flag) {
 
     if(flag){
         setSelector(typeSelector,typeValue);
-        setSelector(lineSelector,lineValue);
+        //setSelector(lineSelector,lineValue);
         setSelector(MKSelector,MKValue);
 		setSelector(KESelector,KEValue);
-        setSelector(codecSelector,codecValue);
+        //setSelector(codecSelector,codecValue);
         setSelector(ActionURLSelector,ActionURLValue);
         setSelector(mediaSelector,mediaValue);
-        setSelector(LDSelector,LDValue);
-        setSelector(XMLSelector,XMLValue);
+        //setSelector(LDSelector,LDValue);
+        //setSelector(XMLSelector,XMLValue);
         setSelector(PttSelector,PttValue);
-        setSelector(PttCodeSelector,PttCodeValue);
     }
     
     if(isVideo==1 || isVideo==2){
         mediaTd.style.display="";
     }
-}
-
-function dsskeySelect(keyIndex){
-    var lineSelector= $(getStr("DSS_SoftKey_Line_Selector(",keyIndex,")"));
-	var lineValue = $(getStr("FUN_Key_Line_Hide(",keyIndex,")"));
-
-    setSelector(lineSelector,lineValue); 
 }
 
 function memoryKeyType(){
@@ -474,7 +489,7 @@ function change_pro_key(obj, idx) {
                                     <option id="XSTR_LBL_ACTION_URL" value="20">Action URL</option>
                                     <option id="XSTR_LBL_XML_BROWSER" value="21">XML Browser</option>
                                     <option id="XSTR_LBL_MCAST_LISTEN" value="22">MCAST Listening</option>
-                                    <!--option value="23">PTT</option-->
+                                    <option value="24">PTT</option>
                                 </select></td>
                             <td style="text-align:center"><input type="text" name="DSS_MemKey_Title_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_MemKey_Title_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="63" value="$%DSS_MemKey_Title_RW#$"/></td>
                             <input type="hidden" name="DSS_SoftKey_Value_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Value_Value($%DSS_SoftKeyIndex_R#$)" class="normalText width10rem" style="width:100px" maxlength="31" value="$%DSS_SoftKey_Value_RW#$"></td>
@@ -489,7 +504,7 @@ function change_pro_key(obj, idx) {
                                     <option value="92">BLF/AXFER</option>
                                     <option value="93">BLF/CONF</option>
                                     <option value="23">Presence</option>
-                                    <option value="24">MWI</option>
+                                    <option value="24">Voice Mail</option>
                                     <option id="XSTR_LBL_SDIAL"    value="25" >Speed Dial</option>
                                     <option id="XSTR_LBL_INTERCOM" value="26">Intercom</option>
                                     <option id="XSTR_LBL_CALLPARK" value="27">Call Park</option>
@@ -506,11 +521,6 @@ function change_pro_key(obj, idx) {
                                 <div id="FUN_Key_SubType_codecDiv($%DSS_SoftKeyIndex_R#$)">
                                     <input type="hidden" NAME="DSS_SoftKey_CodecSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_codecHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_CodecSubType_RW#$" >
                                     <select id="FUN_Key_SubType_codecSelector($%DSS_SoftKeyIndex_R#$)" name="multicastSelect" style="text-align:left" onchange="setHideValue($('FUN_Key_SubType_codecHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay($%DSS_SoftKeyIndex_R#$, false);"  class="width10rem">
-                                        <!$%FUN_Key_SubType_Init#$>
-                                        <!$%REPEAT(BEGIN, 1, FUN_Key_SubTypeLen_R)#$>
-                                        <option value="$%FUN_Key_SubTypeProtocol_R#$">$%FUN_Key_SubTypeProtocol_R#$</option>
-                                        <!$%FUN_Key_SubTypeIndexPlusPlus#$>
-                                        <!$%REPEAT(END)#$>
                                     </select>
                                 </div>
                                 <div id="FUN_Key_SubType_ActionDiv($%DSS_SoftKeyIndex_R#$)">
@@ -523,7 +533,6 @@ function change_pro_key(obj, idx) {
                                 <div id="FUN_Key_SubType_PttDiv($%DSS_SoftKeyIndex_R#$)">
                                   <input type="hidden" NAME="DSS_SoftKey_PttSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_PttHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_PttSubType_RW#$" >
                                   <select id="FUN_Key_SubType_PttSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_PttHide($%DSS_SoftKeyIndex_R#$)'),this);tblDisplay('$%DSS_SoftKeyIndex_R#$',false); changePttLine('$%DSS_SoftKeyIndex_R#$');getDssKeyVal('$%DSS_SoftKeyIndex_R#$')" class="width10rem" >
-                                        <option id="XSTR_LBL_GEN_NONE" value="21">None</option>
                                         <option id="XSTR_LBL_SDIAL" value="25">Speed Dial</option>
                                         <option id="XSTR_LBL_INTERCOM" value="26">Intercom</option>
                                         <option id="XSTR_LBL_MCAST" value="14">Multicast</option>
@@ -532,42 +541,22 @@ function change_pro_key(obj, idx) {
                             </td>
                             <td style="text-align:center"><input type="hidden" name="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKeyLine_Select_R#$" >
                                 <div id="FUN_Key_Line($%DSS_SoftKeyIndex_R#$)">
-                                    <select id="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)"  NAME="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)'),this);dsskeySelect('$%DSS_SoftKeyIndex_R#$');" class="width10rem functionLine">
-                                        <!$%DSS_SoftLineEntryInit#$>
-                                        <!$%REPEAT(BEGIN, 1, FunKeyLineEntryLen_R)#$>
-                                        <option value="$%DSS_SoftKey_Line_Selector#$" $%DSS_SoftKeyLine_Select_R#$>$%DSS_SoftKeyLineProtocol_R#$</option>
-                                        <!$%DSS_SoftLineIndexPlusPlus#$>
-                                        <!$%REPEAT(END)#$>
+                                    <select id="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)"  NAME="DSS_SoftKey_Line_Selector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_Line_Hide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem functionLine">
                                     </select>
                                 </div>
                                 <div id="FUN_Key_SubType_LDDiv($%DSS_SoftKeyIndex_R#$)">
                                     <input type="hidden" NAME="DSS_SoftKey_LdapSubType_RW($%DSS_SoftKeyIndex_R#$)"  id="FUN_Key_SubType_LDHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_LdapSubType_RW#$" >
                                     <select id="FUN_Key_SubType_LDSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_LDHide($%DSS_SoftKeyIndex_R#$)'),this)"  class="width10rem">
-                                        <!$%FUN_Key_LDAP_EntryInit#$>
-                                        <!$%REPEAT(BEGIN, 1, FUN_LDAP_EntryLen_R)#$ >
-                                        <option value="$%FUN_Key_LDAP_Tab_R#$">$%FUN_Key_LdapProtocol_RW#$</option>
-                                        <!$%FUN_Key_LDAP_IndexPlusPlus#$>
-                                        <!$%REPEAT(END)#$ >
                                     </select>
                                 </div>
                                 <div id="FUN_Key_SubType_XMLDiv($%DSS_SoftKeyIndex_R#$)">
                                     <input type="hidden" NAME="DSS_SoftKey_XmlSubType_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_XMLHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_XmlSubType_RW#$" >
                                     <select id="FUN_Key_SubType_XMLSelector($%DSS_SoftKeyIndex_R#$)" onchange="setHideValue($('FUN_Key_SubType_XMLHide($%DSS_SoftKeyIndex_R#$)'),this)" class="width10rem">
-                                        <!$%FUN_Key_XML_EntryInit#$>
-                                        <!$%REPEAT(BEGIN, 1, XML_EntryLen_R)#$ >
-                                        <option value="$%FUN_Key_XML_Tab_R#$">$%FUN_Key_XmlProtocol_RW#$</option>
-                                        <!$%FUN_Key_XML_IndexPlusPlus#$>
-                                        <!$%REPEAT(END)#$ >
                                     </select>
                                 </div>
                                    <div id="FUN_Key_SubType_PttSubTypeDiv($%DSS_SoftKeyIndex_R#$)">
-                                <input type="hidden" NAME="DSS_SoftKey_PttSubTypeValue_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_PttSubTypeValue_RW#$" >
-                                <select id="FUN_Key_SubType_PttSubTypeSelector($%DSS_SoftKeyIndex_R#$)" name="PttMulticastSelect" onchange="setHideValue($('FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)'),this);"  class="width10rem">
-                                  <!$%FUN_Key_SubType_Init#$>
-                                  <!$%REPEAT(BEGIN, 1, FUN_Key_SubTypeLen_R)#$>
-                                  <option value="$%FUN_Key_SubTypeProtocol_R#$">$%FUN_Key_SubTypeProtocol_R#$</option>
-                                  <!$%FUN_Key_SubTypeIndexPlusPlus#$>
-                                  <!$%REPEAT(END)#$>
+	                                <input type="hidden" NAME="DSS_SoftKey_PttSubTypeValue_RW($%DSS_SoftKeyIndex_R#$)" id="FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)" VALUE="$%DSS_SoftKey_PttSubTypeValue_RW#$" >
+	                                <select id="FUN_Key_SubType_PttSubTypeSelector($%DSS_SoftKeyIndex_R#$)" name="PttMulticastSelect" onchange="setHideValue($('FUN_Key_SubType_PttSubTypeHide($%DSS_SoftKeyIndex_R#$)'),this);"  class="width10rem">
                                 </select>
                                 </div>
                             </td>
@@ -681,14 +670,64 @@ function change_pro_key(obj, idx) {
 </body>
 
 <script language="JavaScript" type="text/javascript">
-var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
-function setDisplay() {
-    if(isVideo==1 || isVideo==2){
-            $("mediaLabel").style.display="";
-        }
-}
 
-setDisplay();
+var dssSubTypeArray = null;
+var dssLineArray = null;
+var dssLdapArray = null;
+var dssXmlArray = null;
+var ctcAJax = new xAjax("GET", "dsskeyOption.xml?now=" + new Date().getTime(), true, getDssOptionXML);
+ctcAJax.send(null);
+var dssOptionHttp = ctcAJax.xmlHttp;
+function getDssOptionXML() {
+	if (dssOptionHttp != null){
+		if (4 == dssOptionHttp.readyState) {
+			if (200 == dssOptionHttp.status) {
+				var xmlDoc = loadXML(dssOptionHttp.responseText);
+				dssSubTypeArray = setXML2Array(xmlDoc, "subType", new Array("value"));
+				dssLineArray = setXML2Array(xmlDoc, "line", new Array("value", "protocol"));
+				dssLdapArray = setXML2Array(xmlDoc, "sLdap", new Array("value", "protocol"));
+				dssXmlArray = setXML2Array(xmlDoc, "sXml", new Array("value", "protocol"));
+                dsskeyOptionAdd();
+			} else if (0 != dssOptionHttp.status && dssOptionHttp != null){
+				confirm(dssOptionHttp.readyState + "/" + dssOptionHttp.status + ": Fail to get contacts, please refresh this page to try again!");
+			}
+		}
+	}
+}
+function dsskeyOptionAdd()
+{
+    var dsskeyNums = "$%DssSoftKeyLen_R#$";
+    for (var i=1; i<=dsskeyNums; i++)
+    {
+        for (var j=0; j<dssSubTypeArray.length; j++)
+        {
+            document.getElementById("FUN_Key_SubType_codecSelector("+i+")").options.add(new Option(dssSubTypeArray[j][0], dssSubTypeArray[j][0]));
+            document.getElementById("FUN_Key_SubType_PttSubTypeSelector("+i+")").options.add(new Option(dssSubTypeArray[j][1], dssSubTypeArray[j][0]));
+        }
+        for (var j=0; j<dssLineArray.length; j++)
+        {
+            document.getElementById("DSS_SoftKey_Line_Selector("+i+")").options.add(new Option(dssLineArray[j][1], dssLineArray[j][0]));
+        }
+        for (var j=0; j<dssLdapArray.length; j++)
+        {
+            document.getElementById("FUN_Key_SubType_LDSelector("+i+")").options.add(new Option(dssLdapArray[j][1], dssLdapArray[j][0]));
+        }
+        for (var j=0; j<dssXmlArray.length; j++)
+        {
+            document.getElementById("FUN_Key_SubType_XMLSelector("+i+")").options.add(new Option(dssXmlArray[j][1], dssXmlArray[j][0]));
+        }	
+		dsskeySelect(i);
+    }
+
+	memoryKeyType();	
+    changePttCodeValue();
+    changeCodesValue();
+    setDisplay();
+    translate();
+    
+    lineDisplay();
+    valLength();
+}
 
 function show(lable) {
     var show_div = new Array("softKeySettings", "ProgrammableBody", "advancedSettings");
@@ -698,22 +737,6 @@ function show(lable) {
         if (i == lable) document.getElementById( show_div[i] ).style.display = "";
     }
 }
-
-function changeCodesValue(){
-    var multicastSelects = document.getElementsByName("multicastSelect");
-    for(var i = 0; i < multicastSelects.length ; i++){
-        var optionsArr = new Array();
-        for(var j = 0; j < multicastSelects[i].length; j++){
-            var optionValue = multicastSelects[i].options[j].value;
-            var value = getCodecValue(optionValue);
-            multicastSelects[i].options[j].innerHTML = value;
-        }
-    }
-}
-
-changeCodesValue();
-
-memoryKeyType();
 
 function changePttCodeValue(){
     var multicastSelects = document.getElementsByName("PttMulticastSelect");
@@ -727,7 +750,44 @@ function changePttCodeValue(){
     }
 }
 
-changePttCodeValue();
+function dsskeySelect(keyIndex)
+{
+	var codecSelector= $(getStr("FUN_Key_SubType_codecSelector(",keyIndex,")"));
+    var lineSelector= $(getStr("DSS_SoftKey_Line_Selector(",keyIndex,")"));
+    var LDSelector= $(getStr("FUN_Key_SubType_LDSelector(",keyIndex,")"));
+    var XMLSelector= $(getStr("FUN_Key_SubType_XMLSelector(",keyIndex,")"));
+    var PttCodecSelector= $(getStr("FUN_Key_SubType_PttSubTypeSelector(",keyIndex,")"));
+
+	var codecValue= $(getStr("FUN_Key_SubType_codecHide(",keyIndex,")"));
+	var lineValue = $(getStr("FUN_Key_Line_Hide(",keyIndex,")"));
+	var LDValue= $(getStr("FUN_Key_SubType_LDHide(",keyIndex,")"));
+	var XMLValue= $(getStr("FUN_Key_SubType_XMLHide(",keyIndex,")"));
+	var PttCodecValue= $(getStr("FUN_Key_SubType_PttSubTypeHide(",keyIndex,")"));
+
+    setSelector(codecSelector,codecValue);
+    setSelector(lineSelector,lineValue);
+    setSelector(LDSelector,LDValue);
+    setSelector(XMLSelector,XMLValue);    
+    setSelector(PttCodecSelector,PttCodecValue);
+	tblDisplay(keyIndex, true);
+}
+function changeCodesValue(){
+    var multicastSelects = document.getElementsByName("multicastSelect");
+    for(var i = 0; i < multicastSelects.length ; i++){
+        var optionsArr = new Array();
+        for(var j = 0; j < multicastSelects[i].length; j++){
+            var optionValue = multicastSelects[i].options[j].value;
+            var value = getCodecValue(optionValue);
+            multicastSelects[i].options[j].innerHTML = value;
+        }
+    }
+}
+var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
+function setDisplay() {
+    if(isVideo==1 || isVideo==2){
+            $("mediaLabel").style.display="";
+        }
+}
 
 function changeLength(obj){
     var thisId = obj.id;
@@ -758,7 +818,6 @@ function changeLine(idx){
     var lineSelect = document.getElementById("DSS_SoftKey_Line_Selector(" + idx + ")");
     var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
     var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
-    var PttSelect = document.getElementById("FUN_Key_SubType_PttSubTypeSelector(" + idx + ")");
     ldapSelect.disabled = "";
     xmlSelect.disabled = false;
 
@@ -781,6 +840,7 @@ function changePttLine(idx){
     var ldapSelect = document.getElementById("FUN_Key_SubType_LDSelector(" + idx + ")");
     var xmlSelect = document.getElementById("FUN_Key_SubType_XMLSelector(" + idx + ")");
     var PttSelect = document.getElementById("FUN_Key_SubType_PttSubTypeSelector(" + idx + ")");
+
     if (14 == subTypeValue){
         commonLine.style.display = "none";
         ldapLine.style.display = "none";
@@ -803,7 +863,7 @@ function getDssKeyVal(i){
     var Value1= document.getElementById("FUN_Key_Value_Value1("+i+")").value;
     var Value2 = document.getElementById("FUN_Key_Value_Value2("+i+")").value;
     var value = "";
-    if (typeValue == 1 || typeValue == 23){
+    if (typeValue == 1 || typeValue == 24){
         if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
             if ("" != Value2){
                 value = Value1 + "|" + Value2;
@@ -826,7 +886,7 @@ function setDsskeyVal(){
         var MKValue= $(getStr("FUN_Key_SubType_MKSelector(",i,")")).value;
         var PttValue = $(getStr("FUN_Key_SubType_PttSelector(",i,")")).value;
         var value = document.getElementById("FUN_Key_Value_Value("+i+")").value;
-        if (typeValue == 1 || typeValue == 23){
+        if (typeValue == 1 || typeValue == 24){
             if (MKValue == 25 || MKValue == 26 || PttValue == 25 || PttValue ==26){
                 var ValueArray = value.split("|");
                 if (ValueArray.length >1){
@@ -855,8 +915,13 @@ function getVal(obj){
 }
 function lineDisplay(){
     for(var i=1; i<$%DSS_SoftKeyIndex_R#$; i++){
+		var typeValue = document.getElementById("FUN_Key_Type_Hide(" + i + ")").value;
         changeLine(i);
-        changePttLine(i)
+
+		if (24 == typeValue)
+		{
+            changePttLine(i);
+		}
     }
 }
 
@@ -874,7 +939,6 @@ function displayOff(id){
 }
 
 function AdvancSetDisplay(){
-    var keyNum = parseInt("$%DSSKeyLen#$");
     var hotKeyMode = getId("hotKeyMode");
     var callSwitch = getId("callWaitTime");
     var dayStartTime = getId("dayStartTime");
@@ -897,11 +961,8 @@ function AdvancSetDisplay(){
 AdvancSetDisplay();
 
 setDsskeyVal();
-lineDisplay();
-valLength();
 
 getHelpTxt();
 getConfig();
-translate();
 </script>
 </html>

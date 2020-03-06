@@ -11,6 +11,137 @@
 <script language="javascript" type="text/javascript" src="help.js"></script>
 </head>
 
+<script language="javascript" type="text/javascript">
+function formatZero(num, len) {
+    if(String(num).length > len) return num;
+    return (Array(len).join(0) + num).slice(-len);
+}
+function getDateSeperator(Seperator)
+{
+    var showSeperator;
+
+    switch(parseInt(Seperator))
+	{
+		case 0:
+		    showSeperator = "/";
+			break;
+		case 1:
+		    showSeperator = "-";
+			break;
+		case 2:
+		    showSeperator = ".";
+			break;
+		case 3:
+		    showSeperator = " ";
+			break;
+		default:
+		    showSeperator = "-";
+			break;
+	}
+	return showSeperator;    
+}
+
+function getActiveWeek(weekValue)
+{
+    var showWeek;
+
+    switch(parseInt(weekValue))
+	{
+		case 0:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W0_ABR", "SUN");
+			break;
+		case 1:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W1_ABR", "MON");
+			break;
+		case 2:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W2_ABR", "TUE");
+			break;
+		case 3:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W3_ABR", "WED");
+			break;
+		case 4:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W4_ABR", "THU");
+			break;
+		case 5:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W5_ABR", "FRI");
+			break;
+		case 6:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W6_ABR", "SAT");
+			break;
+		default:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W0_ABR", "SUN");
+			break;
+	}
+	return showWeek;    
+}
+
+function getActiveMonth(activeMonth)
+{
+    var showMonth;
+
+    switch(parseInt(activeMonth))
+	{
+		case 0:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M01_ABR", "JAN");
+			break;
+		case 1:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M02_ABR", "FEB");
+			break;
+		case 2:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M03_ABR", "MAR");
+			break;
+		case 3:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M04_ABR", "APR");
+			break;
+		case 4:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M05_ABR", "MAY");
+			break;
+		case 5:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M06_ABR", "JUN");
+			break;
+		case 6:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M07_ABR", "JUL");
+			break;
+		case 7:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M08_ABR", "AUG");
+			break;
+		case 8:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M09_ABR", "SEP");
+			break;
+		case 9:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M10_ABR", "OCT");
+			break;
+		case 10:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M11_ABR", "NOV");
+			break;
+		case 11:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M12_ABR", "DEC");
+			break;
+		default:
+		    showMonth = getTranslateContent("XSTR_LBL_DT_M01_ABR", "JAN");
+			break;
+	}
+	return showMonth;    
+}
+
+function getActiveDay(day)
+{
+    var language = "$%CurLanguage#$";
+    var showDay;
+
+    if (language=="cn" || language=="tc")
+	{
+		showDay = day + "日";
+	}
+    else
+    {
+        showDay = day;
+    }
+	return showDay;
+}
+
+</script>
+
 <body>
 <div class="content">
 	<div class="nav" id="nav">
@@ -90,13 +221,95 @@
 					<script language="javascript" type="text/javascript">					
                         var serverTime =  "$%TIM_SeverTime_R#$";				
                         var timeSource =  "$%SYS_TimeSource_R#$";
+                        var dateFormat =  "$%TIM_DateFormatValue_RW#$";				
+                        var seperatorValue =  "$%TIM_DateSeperatorValue_RW#$";
+                        var enable12Hour =  "$%TIM_Enable12Hour_RW#$";
+						var seperator = getDateSeperator(seperatorValue);
                         var timeArr = new Array;                        
+                        var mYear;
+						var date = "";
+						var hour = "";	
+					    var time = "";					
+						
                         timeArr = serverTime.split(",");
 					    if (timeArr.length == 7)
 					    {
 					        var month = parseInt(timeArr[1]) + parseInt(1);
-					        document.getElementById("sysTime").innerHTML = timeArr[0] + "-" + month + "-" +
-							  timeArr[2] + " " + timeArr[3] + ":" + timeArr[4] + " (" + timeSource + ")";
+	
+					        if (enable12Hour == "CHECKED")
+					        {								
+							    if (parseInt(timeArr[3]) > 12)
+							    {
+                                    hour = parseInt(timeArr[3])-12;
+                                    time = formatZero(hour, 2) + ":" + formatZero(timeArr[4], 2) + " PM";
+								}
+								else if (parseInt(timeArr[3]) == 12)
+							    {
+                                    hour = parseInt(timeArr[3]);
+                                    time = formatZero(hour, 2) + ":" + formatZero(timeArr[4], 2) + " PM";
+								}
+								else
+							    {
+                                    hour = parseInt(timeArr[3]);
+                                    time = formatZero(hour, 2) + ":" + formatZero(timeArr[4], 2) + " AM";
+								}
+							}
+							else
+					        {
+                                hour = parseInt(timeArr[3]); 
+								time = formatZero(hour, 2) + ":" + formatZero(timeArr[4], 2);
+							}
+
+                            if (parseInt(timeArr[0])>=parseInt(2000) && parseInt(timeArr[0])<parseInt(2010))
+                            {
+                                mYear = "0" + (parseInt(timeArr[0]) - parseInt(2000));
+                            }
+                            else if (parseInt(timeArr[0]) >= parseInt(2010))
+                            {
+                                mYear = parseInt(timeArr[0]) - parseInt(2000);
+                            }
+                            else
+                            {
+                                mYear = timeArr[0];
+                            }
+
+						    switch(parseInt(dateFormat))
+                         	{
+                         		case 0:
+                         		    date = time + " " + getActiveDay(timeArr[2]) + " " + getActiveMonth(timeArr[1]) + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 2:
+                         		    date = time + " " + getActiveMonth(timeArr[1]) + " " + getActiveDay(timeArr[2]) + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 4:
+                         		    date = time + " " + getActiveWeek(timeArr[6]) + " " + getActiveDay(timeArr[2]) + " " + getActiveMonth(timeArr[1]) + " (" + timeSource + ")";
+                         			break;
+                         		case 6:
+                         		    date = time + " " + getActiveWeek(timeArr[6]) + " " + getActiveMonth(timeArr[1]) + " " + getActiveDay(timeArr[2]) + " (" + timeSource + ")";
+                         			break;
+                         		case 8:
+                         		    date = time + " " + timeArr[2] + seperator + month + seperator + mYear + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 9:
+                         		    date = time + " " + timeArr[2] + seperator + month + seperator + timeArr[0] + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 10:
+                         		    date = time + " " + month + seperator + timeArr[2] + seperator + mYear + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 11:
+                         		    date = time + " " + month + seperator + timeArr[2] + seperator + timeArr[0] + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 12:
+                         		    date = time + " " + mYear + seperator + month + seperator + timeArr[2] + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		case 13:
+                         		    date = time + " " + timeArr[0] + seperator + month + seperator + timeArr[2] + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         		default:
+                         		    date = time + " " + getActiveDay(timeArr[2]) + " " + getActiveMonth(timeArr[1]) + " " + getActiveWeek(timeArr[6]) + " (" + timeSource + ")";
+                         			break;
+                         	}
+					        document.getElementById("sysTime").innerHTML = date;
 					    }
 					</script>
 				</tr>
@@ -122,7 +335,7 @@
                     <!$%IF(ELSE,CUS_WanMode_R=1)#$> 
                     DHCP 
                     <!$%IF(ELSE)#$> 
-                    Static IP 
+                    <span id="XSTR_LBL_STATIC_IP">Static IP</span>
                     <! $%IF(END)#$></td>
                 </tr>
                 <tr>

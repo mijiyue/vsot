@@ -34,7 +34,7 @@ var config = {
     "HeadsetVolume":"none",
     "TimeSynchronizedviaDHCP":"",
     "TimeSynchronizedviaDHCPv6":"",
-    "DateFormat":"none",
+    "DateFormat":"",
     "DaylightSavingTimeSettings":"",
     "ScreenConfiguration":"",
     "LCDMenuPasswordSettings":"",
