@@ -16,7 +16,7 @@ RLSTATUS webRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf,
 void webServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-
+RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

@@ -21,6 +21,7 @@
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_RING_NAME_LEN          40
 #define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
+#define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger"
 
 typedef struct 
 {
@@ -30,13 +31,15 @@ typedef struct
     char uriRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char smsRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char dsskeyRing[OUTPUT_CONFIG_RING_NAME_LEN];
-    
+    char alarmInfoMsg[SECURITY_MSG_CONFIG_LEN];
+
 }vSotSecurityConfig_t;
 
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
+STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value);
 
 STATIC char *securityConfigLogName = "vsot.security.config";
 
@@ -50,7 +53,8 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_OUTPUT_DTMF_RING,          (addr_t)gSecurityConfig.dtmfRing,        CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_URI_RING,           (addr_t)gSecurityConfig.uriRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_SMS_RING,           (addr_t)gSecurityConfig.smsRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_OUTPUT_DSSKEY_RING,        (addr_t)gSecurityConfig.dsskeyRing,      CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0}
+{CONFIG_VSOT_OUTPUT_DSSKEY_RING,        (addr_t)gSecurityConfig.dsskeyRing,      CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SECURITY_ALARM_MESSAGE,    (addr_t)gSecurityConfig.alarmInfoMsg,    CONFIG_ITEM_DATA_CHAR,    SECURITY_MSG_CONFIG_LEN,        CONFIG_ITEM_ACCESS_NORMAL,   securityAlarmInfoMsgErrorCheckCB,      NULL,          0}
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -76,6 +80,16 @@ STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
 {
     if (strlen(value) >= OUTPUT_CONFIG_RING_NAME_LEN)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    return CONF_OK;
+}
+
+STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= SECURITY_MSG_CONFIG_LEN)
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
@@ -121,6 +135,7 @@ STATIC void securityConfigInitByDefault()
     snprintf(gSecurityConfig.smsRing, sizeof(gSecurityConfig.smsRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.dtmfRing, sizeof(gSecurityConfig.dtmfRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.dsskeyRing, sizeof(gSecurityConfig.dsskeyRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
+    snprintf(gSecurityConfig.alarmInfoMsg, sizeof(gSecurityConfig.alarmInfoMsg), "%s", SECURITY_CONFIG_ALARM_MSG_DEFAULT);
 }
 
 status_t securityConfigModuleInit()
@@ -217,3 +232,14 @@ char *securityConfigGetOutputDsskeyRingName(char *ringName, int32_t maxLen)
     
     return gSecurityConfig.dsskeyRing;
 }
+
+char *securityConfigGetAlarmInfoMsg(char *msg, int32_t msgLen)
+{
+    if (msg)
+    {
+        uStrSafeCopy(msg, msgLen, gSecurityConfig.alarmInfoMsg);
+    }
+
+    return gSecurityConfig.alarmInfoMsg;
+}
+

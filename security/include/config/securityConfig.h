@@ -13,6 +13,8 @@ extern "C"
 {
 #endif
 
+#define SECURITY_MSG_CONFIG_LEN      (256)
+
 /**
  * @brief security config 初始化
  * @param void

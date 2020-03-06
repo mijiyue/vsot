@@ -133,6 +133,7 @@ extern "C" {
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
 #define CONFIG_VSOT_SECURITY_ALARM_SERVER  "Alarm Server Addr  :"
 #define CONFIG_VSOT_SECURITY_RING_DURATION "Ringtone Duration  :"
+#define CONFIG_VSOT_SECURITY_ALARM_MESSAGE "Alarm Info Message :"
 #define CONFIG_VSOT_OUTPUT_DTMF_RING       "DTMF Trigger Ring  :"
 #define CONFIG_VSOT_OUTPUT_SMS_RING        "SMS Trigger Ring   :"
 #define CONFIG_VSOT_OUTPUT_URI_RING        "URI Trigger Ring   :"
