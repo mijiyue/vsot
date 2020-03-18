@@ -596,7 +596,7 @@ STATIC configErrNo_e cameraOsdWeekDispalyErrorCheckCb(const char *value)
 
 STATIC configErrNo_e cameraOsdTextInfoErrorCheckCb(const char *value)
 {
-    if (strlen(value) <= CAMERA_CONFIG_VIDEO_PARAMETER_MIN || strlen(value) >= CAMERA_CONFIG_EXPOSURE_GAIN_MAX)
+    if (strlen(value) >= CAMERA_CONFIG_EXPOSURE_GAIN_MAX)
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
