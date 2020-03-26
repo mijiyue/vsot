@@ -94,7 +94,7 @@ void webVideoEncInitIFrameIntervalRead(environment *pEnv, void *pOutputBuf, void
     int32_t num = 0;
     
     memset(itemName, 0 ,sizeof(itemName));  
-    index = gWebCameraNumsIndex+1;
+    index = gWebCameraVideoStreamNumsIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_IM_VIDEO_STREAM_PREFIX, index, CONFIG_IM_VIDEO_STREAM_INTERVAL);
     num = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST, itemName);
