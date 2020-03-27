@@ -41,6 +41,9 @@ extern "C" {
 #define CAMERA_CONFIG_SHARPNESS_DEFAULT      6
 #define CAMERA_NUMS_MAX  (2)
 #define CAMERA_TRIGGER_VALUE_MAX             100
+#define CAMERA_CONFIG_OPACITY_DEFAULT        255
+#define CAMERA_CONFIG_WHITE_DEFAULT          1
+#define CAMERA_CONFIG_FONT_DEFAULT           1
 
 
 /*

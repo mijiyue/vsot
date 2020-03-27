@@ -1192,8 +1192,8 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].ircut = 0;
         gCameraConfig[i].irswap = 0;
         gCameraConfig[i].daynightMode = 0;
-        gCameraConfig[i].osdColor = 0;
-        gCameraConfig[i].osdAlpha = 255;
+        gCameraConfig[i].osdColor = CAMERA_CONFIG_WHITE_DEFAULT;
+        gCameraConfig[i].osdAlpha = CAMERA_CONFIG_OPACITY_DEFAULT;
         gCameraConfig[i].osdText = 0;
         gCameraConfig[i].osdTime = 0;
         gCameraConfig[i].osdTimePosition = 0;
@@ -1201,7 +1201,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].osdTimeFormat = 0;
         gCameraConfig[i].osdTimeNorm = 0;
         gCameraConfig[i].osdWeekDisplay = 0;
-        gCameraConfig[i].osdTextFont = 0;
+        gCameraConfig[i].osdTextFont = CAMERA_CONFIG_FONT_DEFAULT;
         uStrSafeCopy(gCameraConfig[i].osdTestInfo, sizeof(gCameraConfig[i].osdTestInfo), CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT);
         gCameraConfig[i].rtspAuth = 1;
     }
