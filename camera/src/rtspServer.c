@@ -375,6 +375,31 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
     
 }
 
+STATIC int32_t imVideoGetUsrAndPwd(char *usr, int usrLen, char *pwd, int pwdLen)
+{
+    char itemName[60];
+
+    if (NULL == usr || NULL == pwd)
+    {
+        return -1;
+    }
+
+    if (1==imCameraEnableRtspAuth(0))
+    {
+        memset(itemName, 0, sizeof(itemName));
+
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, usrLen);
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, pwdLen);
+
+        return 0;
+    }
+
+    return -1;
+
+}
+
 /**
  * @brief rtsp server模块初始化处理
  * @param void
@@ -399,30 +424,11 @@ status_t vRtspServerModuleInit()
     liveStreamCb.startStream = imVideoCaptureStart;
     liveStreamCb.stopStream = imVideoCaptureStop;
     liveStreamCb.getNextFrame = imVideoGetNextFrame;
+    liveStreamCb.getUsrAndPwd = imVideoGetUsrAndPwd;
 
     liveStreamCallBackRegister(&liveStreamCb);
 
-    if (1==imCameraEnableRtspAuth(0))
-    {
-        memset(itemName, 0, sizeof(itemName));
-        memset(usr, 0, sizeof(usr));
-        memset(pwd, 0, sizeof(pwd));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
-    }
-    else
-    {
-        memset(usr, 0, sizeof(usr));
-        memset(pwd, 0, sizeof(pwd));
-    }
-    
-    password = uStrGetCopy(pwd);
-    usrName = uStrGetCopy(usr);
-    
-    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, (int32_t)GET_HIGH32(usrName), (int32_t)GET_LOW32(usrName), 
-        (int32_t)GET_HIGH32(password), (int32_t)GET_LOW32(password), 0, 0, 0, 0, 0, 0);
+    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     logInfo(rtspServerLogTag, "%s: init finished!\n", __FUNCTION__);
     

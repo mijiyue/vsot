@@ -25,12 +25,18 @@ typedef int32_t (*liveStreamGetNextFrameCb)(unsigned char *addr, int max, int fN
  */
 typedef int32_t (*liveStreamGetOffsetCb)(int streamId);
 
+/**
+ * @brief 获取用户名密码
+ */
+typedef int32_t (*liveStreamGetUsrAndPwdCb)(char *usr, int usrLen, char *pwd, int pwdLen);
+
 typedef struct
 {
     liveStreamCaptureStartCb startStream;
     liveStreamCaptureStopCb stopStream;
     liveStreamGetNextFrameCb getNextFrame;
     liveStreamGetOffsetCb getOffset;
+    liveStreamGetUsrAndPwdCb getUsrAndPwd;
 }liveStreamParam_t;
 
 void liveStreamCallBackRegister(liveStreamParam_t *param);
