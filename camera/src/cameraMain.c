@@ -266,14 +266,14 @@ status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan)
     return ERROR;
 }
 
-status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index)
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraH264StreamWithBlockGetCb)
     {
-        return moduleParam->onCameraH264StreamWithBlockGetCb(chan, stream, index);
+        return moduleParam->onCameraH264StreamWithBlockGetCb(chan, stream, index, handle);
     }
 
     return ERROR;
@@ -292,14 +292,14 @@ int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, char **data)
     return 0;
 }
 
-status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index)
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraH264StreamGetCb)
     {
-        return moduleParam->onCameraH264StreamGetCb(chan, stream, index);
+        return moduleParam->onCameraH264StreamGetCb(chan, stream, index, handle);
     }
 
     return ERROR;
@@ -331,14 +331,14 @@ status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf)
     return ERROR;
 }
 
-status_t cameraVideoStop(int32_t devId, int32_t chan)
+status_t cameraVideoStop(int32_t devId, int32_t chan, int32_t handle)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraVideoStopCb)
     {
-        return moduleParam->onCameraVideoStopCb(chan);
+        return moduleParam->onCameraVideoStopCb(chan, handle);
     }
     
     return ERROR;

@@ -159,9 +159,9 @@ typedef int32_t (*vSotCameraMaxChannelGetCb)();
 typedef int32_t (*vSotCameraAvailableChannelGetCb)();
 typedef status_t (*vSotCameraDefaultVideoCapabilityGetCb)(int32_t chan, videoConfInfo_t *conf);
 typedef status_t (*vSotCameraVideoStartCb)(int32_t chan, videoConfInfo_t *conf);
-typedef status_t (*vSotCameraVideoStopCb)(int32_t chan);
-typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
-typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+typedef status_t (*vSotCameraVideoStopCb)(int32_t chan, int32_t handle);
+typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
+typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
 typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan, int32_t index);
 typedef status_t (*vSotCameraVideoRequestIDR)();
 typedef int32_t (*vSotCameraVideoMjpegStreamGetCb)(char *path, char **data);
@@ -321,7 +321,7 @@ status_t cameraVideoRequestIFrame(int32_t devId, int32_t chan);
  * @param chan 通道编号，从0开始
  * @return OK/ERROR
  */
-status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
 
 /**
  * @brief 非阻塞获取stream数据
@@ -329,7 +329,7 @@ status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264Str
  * @param chan 通道编号，从0开始
  * @return OK/ERROR
  */
-status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index);
+status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
 
 /**
  * @brief 阻塞获取mjpeg数据
@@ -353,7 +353,7 @@ status_t cameraVideoStreamRelease(int32_t devId, int32_t chan, int32_t index);
  * @param devId 摄像头的编号，从0开始
  * @param chan 通道编号，从0开始
  * @param conf video分辨率等配置信息，传NULL表示用默认值
- * @return OK/ERROR
+ * @return 返回函数调用的唯一标示 handle
  */
 status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf);
 
@@ -361,9 +361,10 @@ status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf);
  * @brief 停止视频捕获处理
  * @param devId 摄像头的编号，从0开始
  * @param chan 通道编号，从0开始
+ * @param handle 函数调用的唯一标示
  * @return OK/ERROR
  */
-status_t cameraVideoStop(int32_t devId, int32_t chan);
+status_t cameraVideoStop(int32_t devId, int32_t chan, int32_t handle);
 
 /**
  * @brief 获取可用的通道号

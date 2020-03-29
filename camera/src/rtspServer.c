@@ -17,9 +17,9 @@
 #include "LiveStreamApi.h"
 #include "liveRtspServer.h"
 
-#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define RTSP_FRAME_MAX 32*1024
 #define RTSP_STREAM_MAX 5
@@ -33,6 +33,8 @@ typedef struct
     char *buffer;
     int32_t streamNo;
     int32_t state;
+    int32_t handle;
+    
 }rtspInfo_t;
 
 STATIC const char *rtspServerLogTag = "rtsp.server";
@@ -80,6 +82,7 @@ STATIC status_t imRtspInfoInit(int32_t streamId)
     rtspInfo[streamId].chan = -1;
     rtspInfo[streamId].streamNo = -1;
     rtspInfo[streamId].state = 0;
+    rtspInfo[streamId].handle = -1;
     
     return OK;
 }
@@ -89,6 +92,7 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
     videoConfInfo_t conf;
     int32_t chan = 0;
     status_t res = ERROR;
+    int32_t handle = 0;
 
     do
     {
@@ -118,12 +122,14 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
             rtspInfo[chan].buffTotal = RTSP_FRAME_MAX;
         }
 
-        if (OK == cameraVideoStart(0, streamId, &conf))
+        handle = cameraVideoStart(0, streamId, &conf);
+        if (handle > 0)
         {
             imRtspInfoInit(chan);
             rtspInfo[chan].state = 1;
             rtspInfo[chan].chan = streamId;
             rtspInfo[chan].streamNo = -1;
+            rtspInfo[chan].handle = handle;
             res = chan;
 
             if (fps)
@@ -134,7 +140,8 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
         
     }while(0);
     
-    logInfo(rtspServerLogTag, "%s: streamId=[%d], chan=[%d] VideoStart res=[%d]!\n", __FUNCTION__, streamId, chan, res);
+    logInfo(rtspServerLogTag, "%s: streamId=[%d], chan=[%d] VideoStart res=[%d], handle=[%d]!\n", 
+        __FUNCTION__, streamId, chan, res, handle);
     
     return res;
     
@@ -157,7 +164,7 @@ STATIC status_t imVideoCaptureStop(int32_t streamId)
         return OK;
     }
     
-    res = cameraVideoStop(0, rtspInfo[streamId].chan);
+    res = cameraVideoStop(0, rtspInfo[streamId].chan, rtspInfo[streamId].handle);
     imRtspInfoInit(streamId);
 
     logInfo(rtspServerLogTag, "%s: streamId=[%d] VideoStop res=[%d]!\n", __FUNCTION__, streamId, res);
@@ -230,7 +237,7 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
     
     do
     {
-        ret = cameraH264StreamGetWithBlock(0, info->chan, &h264_stream, info->streamNo);
+        ret = cameraH264StreamGetWithBlock(0, info->chan, &h264_stream, info->streamNo, info->handle);
         if (ret==OK)
         {
             info->streamNo = h264_stream.chan;

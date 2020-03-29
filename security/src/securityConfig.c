@@ -159,7 +159,7 @@ status_t securityConfigModuleInit()
     registry.itemTable = gsecurityConfigTable;
     registry.itemTotal = sizeof(gsecurityConfigTable)/sizeof(configItem_t);
     registry.groupTable = securityConfigGroupTable;
-    registry.groupTotal = sizeof(securityConfigGroupTable)/sizeof(configGroup_t); ;
+    registry.groupTotal = sizeof(securityConfigGroupTable)/sizeof(configGroup_t);
     registry.initByDefault = securityConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
     
@@ -168,7 +168,7 @@ status_t securityConfigModuleInit()
         vSotInfo(securityConfigLogName, "security config register error!\n");
         return ERROR;
     }
-	
+
     return OK;
 }
 
