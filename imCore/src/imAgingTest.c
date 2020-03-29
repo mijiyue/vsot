@@ -16,6 +16,7 @@
 #include "cameraApi.h"
 #include "uMem.h"
 
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +64,7 @@ STATIC pthread_t gStreamThread = 0;
 
 STATIC char *imAgingTestLogName = "vsot.imCore.agingTest";
 STATIC bool_t agingTestState = FALSE;
-
+STATIC int32_t gHandle = 0;
 
 STATIC void *fhVideoIspProcess()
 {
@@ -90,7 +91,7 @@ STATIC void *fhVideoIspProcess()
     while (TRUE == gRunning)
     {
         memset(&h264_stream, 0, sizeof(cameraH264StreamInfo_t));
-        ret = cameraH264StreamGetWithBlock(0, IM_VIDEO_CHAN_0, &h264_stream, index);
+        ret = cameraH264StreamGetWithBlock(0, IM_VIDEO_CHAN_0, &h264_stream, index, gHandle);
         if (ret == OK)
         {
             index = h264_stream.chan;
@@ -138,8 +139,8 @@ static int fhVideoCatchStart()
 {
     int32_t ret = 0;
 
-    ret = cameraVideoStart(0, IM_VIDEO_CHAN_0, NULL);
-    if (ret != OK)
+    gHandle = cameraVideoStart(0, IM_VIDEO_CHAN_0, NULL);
+    if (gHandle <= 0)
     {
         dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_GREEN, 0, 0);
         vSotInfo(imAgingTestLogName, "imVideoCatchStart failed with %d\n", ret);
@@ -168,7 +169,7 @@ STATIC status_t imVideoCatchStop()
         pthread_join(gStreamThread, NULL);
     }
 
-    ret = cameraVideoStop(0, IM_VIDEO_CHAN_0);
+    ret = cameraVideoStop(0, IM_VIDEO_CHAN_0, gHandle);
     if (ret != OK)
     {
         vSotInfo(imAgingTestLogName, "imVideoCatchStop failed with %d\n", ret);
@@ -177,7 +178,8 @@ STATIC status_t imVideoCatchStop()
     {
         vSotInfo(imAgingTestLogName, "imVideoCatchStop successd with %d\n", ret);
     }
-
+    gHandle = -1;
+    
     return OK;
 }
 

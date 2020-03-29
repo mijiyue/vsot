@@ -193,6 +193,20 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT2_RST_URL       "Output2 RstUrl     :"
 #define CONFIG_VSOT_TAMPER_URL            "Tamper  Url        :"
 
+/*egs globle*/
+#define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"
+#define CONFIG_EGS_ALIAS         "egsConf"
+
+#define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
+#define CONFIG_EGS_DOOR_LOCK_MODE         "Door Lock Mode     :"
+#define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
+#define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
+#define CONFIG_EGS_ENABLE_ACCESS_TABLE    "Enable Access Table:"
+#define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
+#define CONFIG_EGS_OPEN_DURATION          "Opening Duration   :"
+#define CONFIG_EGS_LOCAL_PASSWOED         "Local Password     :"       
+
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
