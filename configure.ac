@@ -62,6 +62,8 @@ AC_CONFIG_FILES([Makefile
                  web/include/Makefile
                  ipScan/Makefile
                  ipScan/include/Makefile
+                 egs/Makefile
+                 egs/include/Makefile
                  camera/Makefile
                  camera/include/Makefile
                  test/Makefile

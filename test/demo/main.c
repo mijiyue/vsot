@@ -22,7 +22,7 @@
 #include "sdevDbEmb.h"
 #endif
 #include "pfmBwConfig.h"
-
+#include "egsApi.h"
 #include "sdevFsApi.h"
 #include "storageApi.h"
 #include "uTimer.h"
@@ -156,7 +156,7 @@ void user_sysinit(void)
     imCoreModuleInit();
     ipScanModuleInit();
     cameraModuleInit();
-
+    egsMoudleInit();
 
     configCompatibleProcess();
     
