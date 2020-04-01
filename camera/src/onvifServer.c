@@ -20,6 +20,7 @@
 #include "uString.h"
 #include "ulist.h"
 #include "nmApi.h"
+#include "uEvent.h"
 
 #include "onvifApi.h"
 #include "stdsoap2.h"
@@ -1556,6 +1557,15 @@ status_t onvifServerStop()
     return OK;
 }
 
+STATIC int32_t onvifServerGetNetworkSatusEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    onvifServerRestart();
+    uEventClear("NM_EVENT_NET_CONNECTED", onvifServerGetNetworkSatusEventProcess, NULL);
+
+    return 0;
+}
+
+
 status_t onvifServerModuleInit()
 {
     onvifServerCbRegister();
@@ -1565,8 +1575,15 @@ status_t onvifServerModuleInit()
         return OK;
     }
 
-    onvifServerRestart();
-    
+    if (TRUE != nmIsNetworkAvailable())
+    {
+        uEventCare("NM_EVENT_NET_CONNECTED", (EVENTPROCESS)onvifServerGetNetworkSatusEventProcess, NULL);
+    }
+    else
+    {
+        onvifServerRestart();
+    }
+
     onvifLog("onvifServerModuleInit... OK.\n");
 
     return OK;
