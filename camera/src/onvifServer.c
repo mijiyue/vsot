@@ -738,7 +738,7 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
                 
             }
         }
-        
+#if 0    
         response->NetworkInterfaces->IPv6 = (struct tt__IPv6NetworkInterface *)soap_malloc(soap, sizeof(struct tt__IPv6NetworkInterface));
         if (response->NetworkInterfaces->IPv6)
         {
@@ -779,6 +779,7 @@ STATIC soap_status onvifServerGetNetworkInterfacesProcess(struct soap *soap, str
             }
             
         }
+#endif
     }
     
     return SOAP_OK;
