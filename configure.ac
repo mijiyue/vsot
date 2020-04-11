@@ -8,8 +8,12 @@ AM_INIT_AUTOMAKE([-Wall foreign subdir-objects])
 AC_CONFIG_SRCDIR([test/demo/main.c])
 AC_CONFIG_HEADERS([config.h])
 
-AC_PROG_RANLIB
+AC_CONFIG_MACRO_DIRS([m4])
+#AC_PROG_RANLIB
+m4_ifdef([AM_PROG_AR], [AM_PROG_AR])
 AM_PROG_AR
+LT_INIT([disable-static])
+AC_PROG_LIBTOOL
 AC_ARG_ENABLE([embed],
 [  --enable-embed    Turn on debugging],
 [case "${enableval}" in
@@ -62,6 +66,9 @@ AC_CONFIG_FILES([Makefile
                  web/include/Makefile
                  ipScan/Makefile
                  ipScan/include/Makefile
+                 egs/Makefile
+                 egs/include/Makefile
+                 onvif/Makefile
                  camera/Makefile
                  camera/include/Makefile
                  test/Makefile
