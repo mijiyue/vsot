@@ -57,6 +57,7 @@ typedef struct
     char deviceAddr[ONVIF_ENDPOINT_LEN];
     char imagingAddr[ONVIF_ENDPOINT_LEN];
     char ptzAddr[ONVIF_ENDPOINT_LEN];
+    char ioAddr[ONVIF_ENDPOINT_LEN];
     
 }onvifProbeInfo_t;
 
