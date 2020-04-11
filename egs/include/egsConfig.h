@@ -8,10 +8,17 @@
 #define _EGS_CONFIG_API_H
 
 #include "coreBaseTypes.h"
+#include "egsApi.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+cardReaderMode_e egsConfigCardReaderStatusGet(int32_t index);
+int32_t egsConfigFixedPwdLenGet();
+char *egsConfigRemoteDialPwdGet(char *pwd, int32_t lenMax);
+char *egsConfigRemoteCallPwdGet(char *pwd, int32_t lenMax);
+char *egsConfigLocalPwdGet(char *pwd, int32_t lenMax);
 
 /**
  * @brief egs config模块初始化接口

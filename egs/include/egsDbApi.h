@@ -15,38 +15,6 @@
 extern "C" {
 #endif
 
-#define EGS_USERNAME_MAX_LEN       40
-#define EGS_ACCESSCODE_MAX_LEN     40
-#define EGS_CARD_ID_MAX_LEN        40
-#define EGS_COMMENT_MAX_LEN        64
-#define EGS_DEPARTMENT_MAX_LEN     64
-#define EGS_NUMBER_MAX_LEN         40
-#define EGS_PROFILE_MAX_LEN        64
-
-typedef enum
-{
-    EGS_CARD_NORMAL,
-    EGS_CARD_ADD,
-    EGS_CARD_DEL,
-    EGS_CARD_OPEN,
-    
-}egsCardType_e;
-
-typedef enum
-{
-    EGS_CARD_VALID,
-    EGS_CARD_INVALID,
-    
-}egsCardStatus_e;
-
-typedef enum
-{
-    EGS_ACCESS_SOURCE_WEB,
-    EGS_ACCESS_SOURCE_MANUAL,
-    EGS_ACCESS_SOURCE_AP,
-    
-}egsAccessSource_e;
-
 typedef enum
 {
     EGS_ACCESS_EXEC_SUCCESS = 0,
@@ -75,7 +43,7 @@ typedef struct
     int32_t id;
     int32_t profileId;
     int32_t doubleAuth;
-    egsAccessSource_e source;
+    doorOpenType_e source;
     egsCardStatus_e status;
     uint32_t issuingTime;
     char userName[EGS_USERNAME_MAX_LEN];
@@ -114,6 +82,13 @@ typedef struct
 }doorLogsInfo_t;
 
 extern sDB *sDbPtr;
+
+/**
+ * @brief 打开数据库
+ * @param void
+ * @return OK/ERROR
+ */
+status_t egsOpenDatabase();
 
 status_t egsProfileDbInit();
 status_t egsSubSearchInfoFree(subSearchInfo_t *subSearch);
