@@ -99,7 +99,7 @@
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.DWDR" class="help-img" alt="help" /></td>
             <td><span id="XSTR_LBL_IPC_WDR">WDR</span>:</td>
-            <td><input type="text" id="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_WDR_RW#$" maxlength="2">(0~10)
+            <td><input type="text" id="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" name="CAMERA_WDR_RW($%CAMERA_NumIndex_R#$)" class="shortinput" value="$%CAMERA_WDR_RW#$" maxlength="2">(0~4)
               <img src="help.png" id="fv.sysConf.mm.camera.range" class="help-img" alt="help" /></td>
           </tr>
           <tr id="isSupportMirrorAndRotate" style="display:none;" displaytoken="product">		
@@ -544,18 +544,18 @@ function getIds(param){
 }
 	function change_option_get(index,obj) {
     if(obj.options[obj.selectedIndex].value=="1"){
-        getIds("CAMERA_WDR_RW(" + index +")").disabled="";                            
-
-        getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#FFFFFF";
-
-        getIds("CAMERA_WDR_RW(" + index +")").style.color="#1F4251";
-    }                                                 
-    else{
-        getIds("CAMERA_WDR_RW(" + index +")").disabled="disabled";                               
+        getIds("CAMERA_WDR_RW(" + index +")").disabled="disabled";
 
         getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#F5F4EA";
 
         getIds("CAMERA_WDR_RW(" + index +")").style.color="#A1A1A1";
+    }                                                 
+    else{
+        getIds("CAMERA_WDR_RW(" + index +")").disabled="";
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.backgroundColor="#FFFFFF";
+
+        getIds("CAMERA_WDR_RW(" + index +")").style.color="#1F4251";
     }
 }
 
