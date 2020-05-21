@@ -18,7 +18,7 @@
 #include <stdlib.h>
 
 #define EGS_PROFILE_LIST_NUMS_MAX  10
-#define EGS_PROFILE_TABLE_NAME_STR  SDEV_TAB_LOCAL_DOORACCESS_NAME
+#define EGS_PROFILE_TABLE_NAME_STR  "accessProfile"
 #define EGS_PROFILE_COLUMN_NUM  6
 
 #define EGS_PROFILE_INT_ID      "ID"

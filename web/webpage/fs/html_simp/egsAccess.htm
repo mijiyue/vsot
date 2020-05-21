@@ -1,0 +1,846 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<style type="text/css">
+a:link {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:visited {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:hover {
+	color:#FF0000;
+}
+</style>
+<script language="javascript" type="text/javascript">
+
+var tipsDelete 	 = getTranslateContent("XSTR_TIPS_DELETE", 'Tip:Click the Delete button, and all the selected entries are removed!');
+var confirmAccessClear = getTranslateContent("XSTR_TIPS_ACTBL_CLR", "Are you sure to delete all access lists?");
+var confirmACardClear = getTranslateContent("XSTR_WARNING_ACARD_CLR", "Are you sure to delete all admin card lists?");
+var tipsAccCode = getTranslateContent("XSTR_TIPS_AC_CODE","Tip:Dial door phone with the Phone Number and match the Access Code, which enables remote call to open door.<br/>&nbsp&nbsp&nbsp&nbsp&nbsp Enter the Access code from keypad, which enables local authentication code to open the door.");
+var tipsDualAuth = getTranslateContent("XSTR_TIPS_DUAL_AUTH","Tip: if enable double authentication, you must swipe the card and match the local authentication code to open the door.");
+var tipsLocation = getTranslateContent("XSTE_TIPS_LOCATION","Tip: Dial the Location number,door phone will automatically call the corresponding Phone Number and switch to the Forward Number after timeout.");
+var searchValueNULL = getTranslateContent("XSTR_SEARCH_VALUE_NULL","The search value is null.");
+
+function del_all_confirm(formIndex) 
+{	
+	var confirmStr;
+	if(formIndex == 1){
+		confirmStr = confirmAccessClear;
+		if(confirm(confirmStr)) 
+    	{
+         	document.forms[formIndex].DefaultDoorDeleteAll.click();
+    	} 
+	}
+	else{
+		confirmStr = confirmACardClear;
+		if(confirm(confirmStr)) 
+    	{
+         	document.forms[formIndex].CardDeleteAll.click();
+    	} 
+	}
+
+} 
+
+function change_AdminCardpage (val){
+	var curPageVal = parseInt(document.getElementById("EGS_AdminCardPageIndex").value);
+	var maxPageVal = parseInt(document.getElementById("EGS_AdminCardPageNum_R").value);
+	if(val>0 && curPageVal<maxPageVal)
+	{
+		curPageVal = curPageVal + 1;
+	}
+	else if(val<0 && curPageVal>1)
+	{
+		curPageVal = curPageVal - 1;
+	}
+	if(val != 0)
+	{
+		document.getElementById("EGS_AdminCardPageIndex").value = curPageVal;
+	}
+	document.forms[2].DefaultLoad.click();
+}
+function Profile_change(obj){
+	document.forms[3].DefaultLoad.click();
+}
+function isChina(s){/*any chinese return true*/
+	 var patrn=/[\u4E00-\u9FA5]|[\uFE30-\uFFA0]/gi;
+	 if(!patrn.exec(s)){
+	 	return false;
+	 }
+	 else{
+	 	return true;
+	 }
+ }
+function upperCase(name,len){ 
+	var phbinput = document.acListAdd.elements[name];
+	var va=phbinput.value;
+	var l=va.length;
+	if(isChina(va)){
+	 if(l>len){	
+			va=va.substring(0,len);
+			document.acListAdd.elements[name].value=va;
+		}
+	}
+}
+
+function show(lable){
+	var show_div=new Array("doorAccessTal","card_reader","adminCardTbl");
+	for( var i = 0 ; i < show_div.length ; i++){
+		if(i==lable){
+			document.getElementById(show_div[i]).style.display="";
+		}else{
+			document.getElementById(show_div[i]).style.display="none";
+		}
+	}
+}
+var dispDoorCardTbl = 1;
+var dispAdminCardTbl = 1;
+/*function lblShow(index)
+{
+	var show_div=new Array("doorAccessTal","adminCardTbl");
+	
+	switch(index){
+		case 0:
+			if(dispDoorCardTbl == 0){
+				document.getElementById(show_div[index]).style.display="";
+				dispDoorCardTbl = 1;
+			}
+			else{
+				document.getElementById(show_div[index]).style.display="none";
+				dispDoorCardTbl = 0;
+			}	
+			break;
+		case 1:
+			if(dispAdminCardTbl == 0){
+				document.getElementById(show_div[index]).style.display="";
+				dispAdminCardTbl = 1;
+			}
+			else{
+				document.getElementById(show_div[index]).style.display="none";
+				dispAdminCardTbl = 0;
+			}	
+			break;		
+	}	
+}
+*/
+function cardStateChange(){
+	document.getElementById("cardStateSubmit").click();
+}
+</script>
+</head>
+<body>	
+<div class="content">
+  <div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+  </div>
+  <div class="navbar" id="navbar">
+	<div class="label_f" ><span id="XSTR_LBL_IMPORT_ACTBL">Import Door Access Table</span></div>
+	<form name="formImportAcList" method="post" action="" enctype="multipart/form-data">
+		<div class="OptDiv" align="center">
+			<table  class="data_tb" align="center">
+				<tr>		
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;" width="13%"><span id="XSTR_LBL_FILE_SELECT">Select File</span></td>
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;" width="70%">
+						<input type="file" size="20" name="EGSTABLE" id="EGSTABLE" value="Put Filename Here" onchange="show_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" id = "show_file" name="show_file" disabled="disabled"/>
+						<input type="button" value="Browse" size="30" lang="XSTR_LBL_BROWSE" class="btninput_l lit_btninput" onclick="EGSTABLE.click();"/>
+						(accessList.csv)
+						<input type="button" value="Update" name="WebUpdate" lang="XSTR_LBL_UPDATE" class="btninput_l lit_btninput" onclick="mSubmit(forms[0]);">
+					</td>
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;"></td>
+				</tr>
+			</table>
+		</div>
+	</form>
+    <div class="label_f" href="#" style="cursor:pointer" ><span id="XSTR_LBL_ACTBL">Door Access Table</span> >></div>
+	<form action="" method="post" name="doorAccessForm" id="doorAccessForm">
+	<span style="visibility:hidden; display:none" >
+		<input type="submit" value="Load" name="DefaultLoad" class="btninput">
+		<input type="hidden" name="ReturnPage" value="/egsAccess.htm">
+	</span>
+	<div class="OptDiv" align="center" id="doorAccessTal">	
+		<table class="data_tb" align="center">
+			<tr>		
+				<td style="background:#EEF6F8;border:0px">
+					<span id="XSTR_SEARCH_TYPE">Search Type</span>
+					<select type="select" id="EGS_SearchType_RW">
+						<option value="0" id="XSTR_SEARCH_TYPE_NAME"  selected>Name</option>
+						<option value="1" id="XSTR_SEARCH_TYPE_ID" >ID</option>
+						<option value="2" id="XSTR_SEARCH_TYPE_NUMBER" >Number</option>
+					</select>
+					<span id="XSTR_SEARCH_VALUE">Search Value</span>
+					<input type="text" style="width:75px" id="EGS_AccessSearchValue_RW" value=""/>
+					<input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_SEARCH" value="Search" onclick="ShowSearch();"  style="width:auto"/>
+				</td>
+				<td class="bgWhite" style="text-align:right;background:#EEF6F8;border:0px" width="auto">
+					<a href="/cgi-bin/accessUser?type=csv"><span id="XSTR_LBL_ACTBL_SAVE">Right Click here to Save Door Access Table</span></a>
+				</td>
+			</tr>
+		</table>
+        <table class="data_tb" align="center">
+            <tr class="height13rem" style="background-color:#dcdcdc;">					
+                <td> 
+                   <span style="display:block;text-align:justify;">
+                    <span id="XSTR_LBL_TOTAL">Total</span>:
+                    <input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:30px" name="EGS_AccessCount_R" value="$%EGS_AccessCount_R#$" />
+                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
+                    <span id="XSTR_LBL_PAGE">Page</span>:
+                    <select name="EGS_AccIDTabEntry" id="EGS_AccIDTabEntry" size="1" style="border:none;width:45px" onchange="change_page(0);" class="width5rem">
+                        <!$%AccessPageIndex_Init#$> 
+                        <!$%AccessPageNum_R#$> 
+                        <!$%REPEAT(BEGIN,1,AccessPageNum_R)#$>
+                        <option value="$%AccessPageIndex_Show#$" $%AccessPageSelect_R#$>$%AccessPageIndex_Show#$</option>
+                        <!$%AccessPageIndexPlus#$> 
+                        <!$%REPEAT(END)#$>
+                    </select>
+                    <input type="hidden" name="AccessPageNum_R" id="AccessPageNum_R" value="$%AccessPageNum_R#$"/>
+                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>
+                </span></td>
+                <td>
+                  <span style="display:block;text-align:right;">
+                    <span style="display:none"><input name="DefaultDoorDeleteAll" type="submit" class="btninput" id="" value="Delete All" /></span>
+                    <input name="DefaultDelete" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="getChecked()" />   
+                    <input type="button" class="btninput_l lit_btninput"  value="Delete All" lang="XSTR_LBL_GEN_DEL_ALL" onclick="del_all_confirm(1)" />
+                </span></td>
+            </tr> 
+			<tr><td colspan="2" style="height:1px;"></td></tr>
+        </table>
+		<div class="table-container">
+		<table class="data_tb" align="center">
+            <thead>
+                <tr>
+                    <th class="center" width="2%">
+                        <input type="checkbox" name="all_selected" id="all_selected" onclick="checkAll(this)" />
+                        <input type="hidden" name="EGS_SelectCheckBox_Sets" value="$%EGS_SelectCheckBox_Sets#$"/>
+                    </th>
+                    <th class="center" width="2%"><span id="XSTR_LBL_GEN_IDX">ID</span></th>
+                    <th class="center" width="6%"><span id="XSTR_LBL_USERAME">userName</span></th>
+                    <th class="center" width="8%"><span id="XSTR_LBL_CADRID">cardId</span></th>
+                    <th class="center" width="6%"><span id="XSTR_LBL_DEPARTMENT">department</span></th>
+                    <th class="center" width="8%"><span id="XSTR_LBL_NUMBER">number</span></th>
+                    <th class="center" width="8%"><span id="XSTR_LBL_SUBNUMBER">subNumber</span></th>
+                    <th class="center" width="9%"><span id="XSTR_LBL_SECNUMBER">secNumber</span></th>
+                    <th class="center" width="7%"><span id="XSTR_LBL_PASSWORD">password</span></th>
+                    <th class="center" width="6%"><span id="XSTR_LBL_OTHER">other</span></th> 
+                    <th class="center" width="9%"><span id="XSTR_LBL_DOUBLE_AUTH">doubleAuth</span></th>
+                    <th class="center" width="11%"><span id="XSTR_LBL_ISSUING">issuing</span></th>
+                    <th class="center" width="6%"><span id="XSTR_LBL_SOURCE">source</th>           
+                    <th class="center" width="6%"><span id="XSTR_LBL_PROILE">profile</span></th>         
+                    <th class="center" width="5%"><span id="XSTR_LBL_STATUS">status</span></th> 
+                </tr>
+            </thead>
+            <tbody id="doorAccessTb">
+            </tbody>
+		</table>
+		</div>
+	</div>
+	</form>
+    
+    <div class="label_f"><span id="XSTR_LBL_AC_RULE_ADD">Add Access Rule<span></div>
+		<form action="" method="post" name="acListAdd" id="acListAdd">		  
+		  <div class="OptDiv" align="center">			
+			<table class="tb" >
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_USERAME">User Name</span></td>
+					<td width="30%">
+					     <input type="hidden" name="EGS_AccessId" value=""/>
+						 <input type="text" id="accessUserName" class="text" maxlength="19" name="EGS_AccessUserName_W"/>
+						 <span width="5%">&#9733 </span>
+					</td>
+                    <td><span id="XSTR_LBL_PASSWORD">Password</span></td>					
+					<td>
+						<input id="accessPsasword" maxlength="19" class="text" name="EGS_Password_W" />				
+					</td>		
+				</tr>
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_CADRID">Card Id</td>
+					<td><input id="accessCardId" maxlength="10" class="text" name="EGS_AccCardID_W" /></td>	
+					
+                    <td><span id="XSTR_LBL_NUMBER">Number</span></td>
+					<td><input id="accessNumber" maxlength="19" class="text" name="EGS_Number_W" /></td>	
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_STATUS">Status</span></td>
+					<td>
+						<select name="EGS_Status_W" id="accessState">
+							<option value="0" id="XSTR_LBL_DISABLE" $%EGS_DoorState(0)#$>Disable</option>
+							<option value="1" id="XSTR_LBL_ENABLE" $%EGS_DoorState(1)#$>Enable</option>
+						</select> 
+					</td>				
+					<td><span id="XSTR_LBL_SECNUMBER">SecNumber</span></td>
+					<td><input maxlength="19" class="text" name="EGS_SecNumber_W" id="accessSecNumber"/></td>					
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_DEPARTMENT">Department</span></td>
+					<td><input type="text" class="text" maxlength="19" name="EGS_AccessDept_W" id="accessDepartment"/></td>	
+					<td><span id="XSTR_LBL_SUBNUMBER">SubNumber</span></td>
+					<td>
+						<input type="text" class="text" maxlength="11" name="EGS_SubNumber_W" id="accessubNumber" />			
+					</td>	  	
+				</tr>				
+				<tr>
+					<td><span id="XSTR_LBL_SOURCE">Source</span></td>
+					<td><input type="text" class="text" maxlength="19" name="EGS_Source_W" id="accessSource"/></td>
+                    
+                    <td width="20%"><span id="XSTR_LBL_DOUBLE_AUTH">Double Auth</span></td>
+					<td width="30%">
+						<select name="EGS_DualAuth_W" id="accessDoubleAuth">
+							<option value="0" id="XSTR_LBL_DISABLE" $%EGS_DualAuth(0)#$>Disable</option>
+							<option value="1" id="XSTR_LBL_ENABLE" $%EGS_DualAuth(1)#$>Enable</option>
+						</select> 					
+					</td>
+				</tr>
+				<tr>
+					<td><span id="XSTR_LBL_OTHER">Other Info</span></td>
+					<td><input type="text" class="text" maxlength="15" name="EGS_AccessOther_W" id="accessOtherInfo"/></td>
+                	<td><span id="XSTR_LBL_PROILE">Profile</span></td>
+					<td>
+						<select name="EGS_AccessProfile_W" id="accessProfile">
+							<option value="0" id="XSTR_LBL_GEN_NONE" $%EGS_AccessProfile(0)#$>None</option>
+							<option value="1" id="XSTR_LBL_TIME_PROFILE1" $%EGS_AccessProfile(1)#$>Profile1</option>
+							<option value="2" id="XSTR_LBL_TIME_PROFILE2" $%EGS_AccessProfile(2)#$>Profile2</option>
+							<option value="3" id="XSTR_LBL_TIME_PROFILE3" $%EGS_AccessProfile(3)#$>Profile3</option>
+							<option value="4" id="XSTR_LBL_TIME_PROFILE4" $%EGS_AccessProfile(4)#$>Profile4</option>
+						</select>
+					</td>
+				</tr>
+					
+				<tr>
+					<td colspan="4" style="padding-top:8px;text-align:center">
+						<input type="submit" style="margin-right:20px;" class="btninput_l lit_btninput" lang="XSTR_LBL_L_ADD" value="Add" name="Add" />
+						<input type="submit" style="margin-left:10px;" class="btninput_l lit_btninput" lang="XSTR_LBL_L_MODIFY" value="Modify" name="DefaultModify" onclick="getCheckedModify()"/>
+						<input type="hidden" name="AccessModify_R" id="AccessModify_R" value="$%AccessModify_R#$"/>
+					</td>
+				</tr>
+			</table>
+		  </div>
+		</form>
+		<div class="label_f"><span id="XSTR_LBL_PRO_SETTING">Profile Setting</div>
+		<form name="formTimeTbl" method="post" action="">		  
+            <div class="OptDiv" align="center">	
+			  <table class="data_tb" align="center">
+                <tr>
+					<td class="bgWhite" style="border:none;background-color:#EEF6F8;text-align:center" width="25%"><span id="XSTR_LBL_TIME_PROFILE">Profile</span></td> 
+					<td class="bgWhite" style="border:none;background-color:#EEF6F8;text-align:center" width="25%">
+						<div>
+							<span style="visibility:hidden;display:none;">
+								<input type="hidden" name="EGS_ProfileTabIndex_R" value="$%EGS_ProfileTabIndex_R#$">
+								<input type="submit" value="Load" name="DefaultLoad" class="btninput">
+								<input type="hidden" name="ReturnPage" value="/egsAccess.htm">
+							</span>
+							<select size=1 name="Profile_Entry" onchange="Profile_change(this)" style="width:120px" class="width10rem">
+								<!$%EGS_ProfileEntryInit#$> 
+								<!$%EGS_ProfileEntryLen_R#$> 
+								<!$%REPEAT(BEGIN,1,EGS_ProfileEntryLen_R)#$ >	
+									<!$%EGS_ProfileTab_R#$> 
+									<! $%IF(BEGIN,EGS_ProfileTab_R=1)#$> 
+										<option value="$%EGS_ProfileTab_R#$" id="XSTR_LBL_TIME_PROFILE1" $%EGS_ProfileSelect_R#$ >Profile 1</option>
+									<!$%IF(ELSE,EGS_ProfileTab_R=2)#$>
+										<option value="$%EGS_ProfileTab_R#$" id="XSTR_LBL_TIME_PROFILE2" $%EGS_ProfileSelect_R#$ >Profile 2</option>
+									<!$%IF(ELSE,EGS_ProfileTab_R=3)#$>
+										<option value="$%EGS_ProfileTab_R#$" id="XSTR_LBL_TIME_PROFILE3" $%EGS_ProfileSelect_R#$ >Profile 3</option>	
+									<!$%IF(ELSE,EGS_ProfileTab_R=4)#$>
+										<option value="$%EGS_ProfileTab_R#$" id="XSTR_LBL_TIME_PROFILE4" $%EGS_ProfileSelect_R#$ >Profile 4</option>											
+									<! $%IF(END)#$>																
+								<!$%EGS_ProfileIndexPlusPlus#$> 
+								<!$%REPEAT(END)#$ >
+							</select>
+						</div> 
+					</td>				  
+					<td class="bgWhite" style="border:none;background-color:#EEF6F8;text-align:center" width="25%"><span id="XSTR_LBL_PRO_NAME">Profile Name</span></td>
+					<td class="bgWhite" style="border:none;background-color:#EEF6F8;text-align:center" width="25%">
+						<input type="text" class="text" name="EGS_Profile_TITLE_R" value="$%EGS_Profile_TITLE_R#$" size="19" maxlength="19" >
+					</td>					
+				</tr>
+              </table>  
+              <div class="table-container" align="center">
+                <table class="data_tb fourColTable width200" align="center">    
+                    <tr>
+                        <th width="25%" class="center"><span id="XSTR_LBL_WEEKDAY">Weekday</span></th>
+                        <th width="25%" class="center"><span id="XSTR_LBL_STATUE">Statue</th>
+                        <th width="25%" class="center"><span id="XSTR_LBL_START_TIME">Start Time</span>(00:00-23:59)</th>
+                        <th width="25%" class="center"><span id="XSTR_LBL_END_TIME">End Time</span>(00:00-23:59)</th>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W0">Sunday</span></td>
+                        <td class="center">
+                            <select name="EGS_SunStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_SunStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_SunStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_SunFrom_RW" value="$%EGS_SunFrom_RW#$" size="5" maxlength="5"></td> 
+                        <td class="center"><input type="text" class="shortinput" name="EGS_SunTo_RW" value="$%EGS_SunTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W1">Monday</span></td>
+                        <td class="center">
+                            <select name="EGS_MonStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_MonStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_MonStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_MonFrom_RW" value="$%EGS_MonFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_MonTo_RW" value="$%EGS_MonTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W2">Tuesday</span></td>
+                        <td class="center">
+                            <select name="EGS_TueStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_TueStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_TueStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_TueFrom_RW" value="$%EGS_TueFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_TueTo_RW" value="$%EGS_TueTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W3">Wednesday</span></td>
+                        <td class="center">
+                            <select name="EGS_WedStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_WedStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_WedStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_WedFrom_RW" value="$%EGS_WedFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_WedTo_RW" value="$%EGS_WedTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W4">Thursday</span></td>
+                        <td class="center">
+                            <select name="EGS_ThuStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_ThuStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_ThuStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_ThuFrom_RW" value="$%EGS_ThuFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_ThuTo_RW" value="$%EGS_ThuTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W5">Friday</span></td>
+                        <td class="center">
+                            <select name="EGS_FriStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_FriStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_FriStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_FriFrom_RW" value="$%EGS_FriFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_FriTo_RW" value="$%EGS_FriTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                    <tr>
+                        <td class="center"><span id="XSTR_LBL_DT_W6">Saturday</span></td>
+                        <td class="center">
+                            <select name="EGS_SatStatus_RW">
+                                <option value="0" id="XSTR_LBL_NO" $%EGS_SatStatus_RW(0)#$>No</option>
+                                <option value="1" id="XSTR_LBL_YES" $%EGS_SatStatus_RW(1)#$>Yes</option>
+                            </select></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_SatFrom_RW" value="$%EGS_SatFrom_RW#$" size="5" maxlength="5"></td>
+                        <td class="center"><input type="text" class="shortinput" name="EGS_SatTo_RW" value="$%EGS_SatTo_RW#$" size="5" maxlength="5" /></td>
+                    </tr>
+                </table>
+              </div>
+			<div style="width:100%">
+			<input class="btninput" style="display:block; margin:0 auto" type="submit" name="DefaultAdd" value="Apply" lang="XSTR_LBL_GEN_APPLY">
+			</div>
+          </div>  
+		</form>
+	
+
+	<div class="label_f" href="#" style="cursor:pointer" onclick="lblShow(1)"><span id="XSTR_LBL_ACARD_TBL">Administrator Table</span> >></div>		
+	<form action="" method="post" name="adminCardForm" id="adminCardForm">
+		<span style="visibility:hidden; display:none" >
+			<input type="submit" value="Load" name="DefaultLoad" class="btninput">
+			<input type="hidden" name="ReturnPage" value="/egsAccess.htm">
+		</span>
+		<div class="OptDiv" align="center" id="adminCardTbl">				
+			<table  class="data_tb" align="center">
+				<tr>		
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;" width="13%">	
+						<span id="XSTR_LBL_ACARD_ADD">Add Admin Card</span>
+					</td>					
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;" width="55%">
+						<input type="text" maxlength="10" size="22" class="text width10rem" name="EGS_ICCard_ID" value="$%EGS_ICCard_ID#$" />
+						<select name="EGS_ICCard_Type" style="width:75px" class="width13rem">
+							<option value="1" id="XSTR_LBL_ACARD_ISSUER" $%EGS_ICCard_Type(1)#$>Issuer</option>
+							<option value="2" id="XSTR_LBL_ACARD_REVO" $%EGS_ICCard_Type(2)#$>Revocation</option>
+							<option value="3" id="XSTR_LBL_ACARD_OPEN" $%EGS_ICCard_Type(3)#$>Open</option>
+						  </select>
+						<input type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_L_ADD" value="Add" name="AddCard" />
+					</td>
+					<td class="bgWhite" style="background:#EEF6F8;border:0px;"></td>
+				</tr>
+			</table>
+            <table class="data_tb" align="center">
+                <tr class="height13rem" style="background-color:#dcdcdc;">					
+                    <td> 
+                       <span style="display:block;text-align:justify;">
+                        <span id="XSTR_LBL_TOTAL">Total</span>:
+                        <input class="bgWhite width5rem" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:30px" name="EGS_CardTotalCount_R" value="$%EGS_CardTotalCount_R#$" />
+                        <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_AdminCardpage(-1);" style="width:auto"/>
+                        <span id="XSTR_LBL_PAGE">Page</span>:
+                        <select name="EGS_AdminCardPageIndex" id="EGS_AdminCardPageIndex" size="1" style="border:none;width:45px" onchange="change_AdminCardpage(0);" class="width5rem">
+                            <!$%EGS_AdminCardPageIndex_Init#$> 
+                            <!$%EGS_AdminCardPageNum_R#$> 
+                            <!$%REPEAT(BEGIN,1,EGS_AdminCardPageNum_R)#$>
+                            <option value="$%EGS_AdminCardPageIndex_Show#$" $%EGS_AdminCardPageSelect_R#$>$%EGS_AdminCardPageIndex_Show#$</option>
+                            <!$%EGS_AdminCardPageIndexPlus#$> 
+                            <!$%REPEAT(END)#$>
+                        </select>
+                        <input type="hidden" name="EGS_AdminCardPageNum_R" id="EGS_AdminCardPageNum_R" value="$%EGS_AdminCardPageNum_R#$"/>
+                        <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_AdminCardpage(1);"  style="width:auto"/>
+                    </span></td>
+                    <td>
+                      <span style="display:block;text-align:right;">
+                        <input name="CardDelete" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="getAdminListCheck()" />
+                        <input type="button" class="btninput_l lit_btninput"  value="Delete All" lang="XSTR_LBL_GEN_DEL_ALL" onclick="del_all_confirm(4)" />
+                        <span style="display:none"><input name="CardDeleteAll" type="submit" class="btninput" id="" value="Delete All" /></span>
+                    </span></td>
+                </tr> 
+                <tr><td colspan="2" style="height:1px;"></td></tr>
+            </table>
+			<div class="table-container">
+			<table class="data_tb fiveColTable width200" align="center">
+				<tr>
+					<th class="center" width="6%">
+						<input type="checkbox" name="all_selected" id="all_selected" onclick="adminListCheckAll(this)" />
+						<input type="hidden" name="EGS_AdminCardCBox_Sets" value="$%EGS_AdminCardCBox_Sets#$"/>
+					</th>
+					<th class="center" width="8%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+					<th class="center" width="30%">ID</th>
+					<th class="center" width="40%"><span id="XSTR_LBL_DCARD_ISSUE_TIME">Issuing Date</span></th>
+					<th class="center" width="16%"><span id="XSTR_LBL_DLOG_TYPE">Type</span></th> 
+				</tr>	
+			</table>
+			<table class="data_tb data_tb_even fiveColTable width200" align="center">
+				<input type="hidden" name="EGS_AdminCardTabEntry" id="EGS_AdminCardTabEntry" value="$%EGS_AdminCardTabIndex(0)#$" />
+					<!$%EGS_AdminCardTabInit#$> 
+					<!$%REPEAT(BEGIN,1,EGS_AdminCardTabLen_R)#$>
+					<tr class="height5rem">
+						<td class="center" width="6%">
+							<input type="checkbox" name="" id="$%EGS_AdminCardId#$" /> 
+						</td>
+						<td id="EGS_AdminId" style="display: none;">$%EGS_AdminId#$</td>
+						<td class="center" width="8%">$%EGS_AdminCardId#$</td>
+						<td class="center" width="26%">$%EGS_AdminCardID_RW#$</td>
+						<td class="center" width="40%">$%EGS_AdminCardDate_RW#$</td>
+						<td class="center" width="16%"><!$%EGS_AdminCardType_RW#$> 
+							<! $%IF(BEGIN,EGS_AdminCardType_RW=0)#$> 
+								<span id="XSTR_LBL_ACARD_ISSUER">Issuer</span>
+							<!$%IF(ELSE)#$> 
+								<span id="XSTR_LBL_ACARD_REVO">Revocation</span>
+							<! $%IF(END)#$>
+						</td>
+					</tr>
+				<!$%REPEAT(END)#$>	
+				<tr><td class="bgWhite" colspan="5" style="height:1px;border:0px;background:#EEF6F8;"></td></tr>					
+			</table>
+			</div>		
+		</div>
+	</form>
+	<div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
+	</div>
+	<div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+	</div>
+</div>
+<script type="text/javascript">
+var gDCArray = null;
+var rowsPerPage = 20;
+
+var dcAJax  = new xAjax("GET", "egsAccess.xml?now=" + new Date().getTime(), true, getDCXML);
+dcAJax.send(null);
+var dcXMLHttp   = dcAJax.xmlHttp;
+
+function getDCXML() {
+	if (dcXMLHttp != null){
+		if (4 == dcXMLHttp.readyState) {
+			if (200 == dcXMLHttp.status) {                                         
+				gDCArray = setXML2Array(loadXML(dcXMLHttp.responseText), "record", new Array("ID", "userName", "cardId", "department", "number", "subNumber", "secNumber", "password", "other", "doubleAuth", "issuing", "source", "profile", "status",  "infoid"));
+				setPages();
+				sortAccessByName();
+				showDoorAccessTb(1);
+			} else if (0 != dcXMLHttp.status && dcXMLHttp != null){
+				confirm(dcXMLHttp.readyState + "/" + dcXMLHttp.status + ": Fail to get DoorAccessList, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function change_page (val){
+	var obj = document.getElementById("EGS_AdminCardPageIndex");
+	var tmp = parseInt(obj.value) + val;
+	if (tmp > 0 && tmp <= obj.length) obj.value = tmp;
+	
+	showDoorAccessTb(obj.value);
+}
+
+function setPages() {
+	var pages = Math.ceil(gDCArray.length / rowsPerPage);
+	var objPages = document.getElementById("EGS_AdminCardPageIndex").options;
+	
+	while (objPages.length > 0) {objPages.remove(0)};
+	
+	for (var i=1; i<=pages; i++) {
+		objPages.add(new Option(i,i));
+	}
+}
+
+function sortAccessByName()
+{
+	gDCArray.sort(function(x, y){return x[1].localeCompare(y[1]);});	
+}
+
+function showDoorAccessTb(pageIdx)
+{
+	var start = (pageIdx - 1) * rowsPerPage;
+	var end =  (pageIdx * rowsPerPage > gDCArray.length ? gDCArray.length : pageIdx * rowsPerPage);
+	document.getElementById("doorAccessTb").innerHTML = 
+		getDoorAccessList(gDCArray, start, end);
+}
+function getDoorAccessList(acLists, start, end)
+{
+	var id = 0;
+	var res = "";
+    
+    res += "<tr></tr>";	
+	for (var i=start; i<end; i++) {
+        var auth = (acLists[i][9] == 0 ? getTranslateContent("XSTR_LBL_DISABLE", "Disable") : getTranslateContent("XSTR_LBL_ENABLE", "Enable"));
+        var profile = (acLists[i][12] == 0 ? getTranslateContent("XSTR_LBL_GEN_NONE", "None") : getTranslateContent("XSTR_LBL_TIME_PROFILE", "Profile") + acLists[i][12]);   
+        var status = (acLists[i][13] == 0 ? getTranslateContent("XSTR_LBL_ENABLE", "Enable") : getTranslateContent("XSTR_LBL_DISABLE", "Disable"));
+	    
+        res += "<tr>";
+		res += "<td class='center'><input type='checkbox' name='dc_chkboxs' id='" + acLists[i][0] + "' value='" + acLists[i][0] + "' onclick='checkon(" + acLists[i][0] + ","+ i +")'/></td>";
+		res += "<td class='center' name='AcsId'>"+ (i+1) +"</td>";
+        res += "<td class='center' name='AceUserName'>" + acLists[i][1] + "</td>";
+		res += "<td class='center' name='AceCardId'>" + acLists[i][2] + "</td>";
+		res += "<td class='center' name='AceDepartment'>" + acLists[i][3] + "</td>";
+		res += "<td class='center' name='AceNumber'>" + acLists[i][4] + "</td>"; 
+		res += "<td class='center' name='AceSubNumber'>" + acLists[i][5] + "</td>";
+		res += "<td class='center' name='AceSecNumber'>" + acLists[i][6] + "</td>";		
+		res += "<td class='center' name='AcePassword'>" + acLists[i][7] + "</td>";
+		res += "<td class='center' name='AceOther'>" + acLists[i][8] + "</td>";  
+  		res += "<td class='center' name='AceDoubleAuth' lang'" + acLists[i][9] + "'>" + auth + "</td>";  
+		res += "<td class='center' name='AceIssuing'>" + acLists[i][10] + "</td>";
+		res += "<td class='center' name='AceSource'>" + acLists[i][11] + "</td>";		
+		res += "<td class='center' name='AceProfile' lang'" + acLists[i][12] + "'>" + profile + "</td>";          
+		res += "<td class='center' name='AceStatus' lang='" + acLists[i][13] + "'>" + status + "</td>";
+		res += "<td style='display: none;' class='center' name='AceInfoid'>" + acLists[i][14] + "</td>";
+		res += "</tr>";
+	}
+	return res;
+}
+
+function ShowSearch()
+{
+	var searchType = document.getElementById("EGS_SearchType_RW");
+	var searchValue = document.getElementById("EGS_AccessSearchValue_RW");
+	var acLists = gDCArray;
+	var index = 0;
+	var count = 0;
+	var res = "";
+
+	if (searchValue.value == '')
+	{
+		alert(searchValueNULL);
+		return;
+	}
+
+	if (searchType.value == 0)
+	{
+		index = 1;
+	}
+    else if (searchType.value == 1)
+	{
+		index = 2;
+	}
+	else if (searchType.value == 2)
+	{
+		index = 4;
+	}
+	
+    res += "<tr></tr>";	
+	for (var i=0; i<acLists.length; i++) {	
+
+		if (acLists[i][index].indexOf(searchValue.value) == -1)
+		{
+			continue;
+		}
+		
+        var auth = (acLists[i][9] == 0 ? getTranslateContent("XSTR_LBL_DISABLE", "Disable") : getTranslateContent("XSTR_LBL_ENABLE", "Enable"));
+        var profile = (acLists[i][12] == 0 ? getTranslateContent("XSTR_LBL_GEN_NONE", "None") : getTranslateContent("XSTR_LBL_TIME_PROFILE", "Profile") + acLists[i][0]);   
+        var status = (acLists[i][13] == 0 ? getTranslateContent("XSTR_LBL_ENABLE", "Enable") : getTranslateContent("XSTR_LBL_DISABLE", "Disable"));
+	    
+        res += "<tr>";
+		res += "<td class='center'><input type='checkbox' name='dc_chkboxs' id='" + acLists[i][0] + "' value='" + acLists[i][0] + "' onclick='checkon(" + acLists[i][0] + ","+ i +")'/></td>";
+		res += "<td class='center' name='AcsId'>"+ (i+1) +"</td>";
+        res += "<td class='center' name='AceUserName'>" + acLists[i][1] + "</td>";
+		res += "<td class='center' name='AceCardId'>" + acLists[i][2] + "</td>";
+		res += "<td class='center' name='AceDepartment'>" + acLists[i][3] + "</td>";
+		res += "<td class='center' name='AceNumber'>" + acLists[i][4] + "</td>"; 
+		res += "<td class='center' name='AceSubNumber'>" + acLists[i][5] + "</td>";
+		res += "<td class='center' name='AceSecNumber'>" + acLists[i][6] + "</td>";		
+		res += "<td class='center' name='AcePassword'>" + acLists[i][7] + "</td>";
+		res += "<td class='center' name='AceOther'>" + acLists[i][8] + "</td>";  
+  		res += "<td class='center' name='AceDoubleAuth' lang'" + acLists[i][9] + "'>" + auth + "</td>";  
+		res += "<td class='center' name='AceIssuing'>" + acLists[i][10] + "</td>";
+		res += "<td class='center' name='AceSource'>" + acLists[i][11] + "</td>";		
+		res += "<td class='center' name='AceProfile' lang'" + acLists[i][12] + "'>" + profile + "</td>";          
+		res += "<td class='center' name='AceStatus' lang='" + acLists[i][13] + "'>" + status + "</td>";
+		res += "<td class='center' name='AceInfoid'>" + acLists[i][14] + "</td>";
+		res += "</tr>";
+
+		count++;
+	}
+
+	document.getElementById("doorAccessTb").innerHTML = res;
+}
+</script>	
+<script language="javascript" type="text/javascript" defer="defer">	
+ShowFrame();
+translate();
+
+function checkon(id,index){
+	var form = document.forms[2];
+    var objSelect=document.getElementById("EGS_AccIDTabEntry"); 
+    objSelect.selectedIndex = 0;    
+	if(document.getElementById(id).checked){ 
+        var card = document.getElementsByName("AceCardId")[index].innerText;
+
+		form["EGS_AccessId"].value = id;
+		form["EGS_AccessUserName_W"].value = document.getElementsByName("AceUserName")[index].innerText;
+		form["EGS_AccessDept_W"].value = document.getElementsByName("AceDepartment")[index].innerText;
+		form["EGS_Number_W"].value = document.getElementsByName("AceNumber")[index].innerText;
+		form["EGS_SubNumber_W"].value = document.getElementsByName("AceSubNumber")[index].innerText;
+		form["EGS_SecNumber_W"].value = document.getElementsByName("AceSecNumber")[index].innerText;
+		form["EGS_Password_W"].value = document.getElementsByName("AcePassword")[index].innerText;
+		form["EGS_AccessOther_W"].value = document.getElementsByName("AceOther")[index].innerText;
+		form["EGS_Source_W"].value = document.getElementsByName("AceSource")[index].innerText;
+		form["EGS_AccCardID_W"].value = card;
+  		form["EGS_DualAuth_W"].value = document.getElementsByName("AceDoubleAuth")[index].lang;      
+		form["EGS_AccessProfile_W"].value = document.getElementsByName("AceProfile")[index].lang;
+		form["EGS_Status_W"].value = document.getElementsByName("AceStatus")[index].lang;
+ 		
+		
+		for (i=0; i<objSelect.options.length; i++){
+		  if (objSelect.options[i].value == card)
+		  {
+		     objSelect.options[i].selected = true;
+		  }
+		}
+	} else if(form["EGS_AccessId"].value == id){
+		clear_groups();
+	}
+}
+
+function checkAll(obj){
+	var t = obj.checked;
+	var form = document.getElementById("doorAccessForm");
+	var checkboxlength = form.elements.length;
+	var tmp ="";
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			e.checked =t;
+			tmp = e;
+		}		
+	}
+	if(t && tmp != ""){
+		tmp.checked = false;
+		tmp.click();
+	}else{
+		clear_groups();
+	}
+}
+function getChecked(){
+	var form = document.getElementById("doorAccessForm");
+	form.EGS_SelectCheckBox_Sets.value = "";
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			if(e.checked){
+				if(e.name != "all_selected"){
+					form.EGS_SelectCheckBox_Sets.value += document.getElementsByName("AceInfoid")[e.id - 1].innerText +";";
+				}
+			}
+		}
+	}
+}
+
+function getCheckedModify(){
+	var form = document.getElementById("doorAccessForm");
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			if(e.checked){
+				if(e.name != "all_selected"){
+					document.getElementById('AccessModify_R').value += document.getElementsByName("AceInfoid")[e.id - 1].innerText +";";
+				}
+			}
+		}
+	}
+}
+
+function clear_groups(){
+var form = document.forms[2];
+	form["EGS_AccessId"].value = "";
+	form["EGS_AccessUserName_W"].value = "";
+	form["EGS_AccessDept_W"].value = "";
+    form["EGS_Number_W"].value = "";
+	form["EGS_SubNumber_W"].value = "";
+	form["EGS_SecNumber_W"].value = "";
+	form["EGS_Password_W"].value = "";
+	form["EGS_AccessOther_W"].value = "";
+    form["EGS_Source_W"].value = ""; 
+	form["EGS_AccCardID_W"].value = "";
+	form["EGS_Status_W"].value = 0;
+	form["EGS_AccessProfile_W"].value = 0;
+	form["EGS_DualAuth_W"].value = 0;
+	
+}	
+/*======================================================*/
+
+function adminListCheckAll(obj){
+	var t = obj.checked;
+	var form = document.getElementById("adminCardForm");
+	var checkboxlength = form.elements.length;
+	var tmp ="";
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			e.checked =t;
+			tmp = e;
+		}		
+	}
+	if(t && tmp != ""){
+		tmp.checked = false;
+		tmp.click();
+	}
+}
+function getAdminListCheck(){
+	var form = document.getElementById("adminCardForm");
+	form.EGS_AdminCardCBox_Sets.value = "";
+	var id = document.getElementById("EGS_AdminId")		
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			if(e.checked){
+				if(e.name != "all_selected"){
+					form.EGS_AdminCardCBox_Sets.value += id.innerText +";";
+				}
+			}
+		}
+	}
+}
+
+</script>
+
+</body>
+</html>

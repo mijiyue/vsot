@@ -18,6 +18,7 @@
 #include "osaSem.h"
 #include "coreKeyDefs.h"
 #include "uMem.h"
+#include "mtHttp.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +30,7 @@
 #define EGS_TASK_STACK_SIZE      4*1024
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (1500) /*单位毫秒*/
+#define ESG_ACCESS_URI_PREFIX   "/cgi-bin/accessUser"
 
 /**
  * @brief egs收到的事件类型
@@ -616,6 +618,7 @@ status_t egsMoudleInit()
     uEventCare("EGS_CARD_SWIPE_INFORM", (EVENTPROCESS)egsCardSwipeReceivedCb, NULL);
     
     gEgsInitialized = TRUE;
+    mtAddHttpGetFunc(NULL,ESG_ACCESS_URI_PREFIX,(FUNCPTR)HttpGetAccessTableData,MT_HTTP_GET_SYNC_SELF_RSP);
     logInfo(egsMainLogName, "egs init finished.");
 
     return OK;

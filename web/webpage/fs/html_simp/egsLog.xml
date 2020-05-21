@@ -1,0 +1,15 @@
+<?xml version="1.0"?>			
+<egsLog>               
+$%FreeAlldoorEsg#$
+$%REPEAT(BEGIN,1,CUS_DoorInfoTabLen_R)#$
+<record>
+<door>$%AccessLogDoor#$</door>
+<result>$%AccessLogResult#$</result>
+<time>$%AccessLogTime#$</time>
+<name>$%AccessLogName#$</name>
+<id>$%AccessLogId#$</id>
+<type>$%AccessLogType#$</type>
+</record>
+$%REPEAT(END)#$
+</egsLog>
+

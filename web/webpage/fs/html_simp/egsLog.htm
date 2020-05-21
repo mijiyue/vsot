@@ -1,0 +1,198 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<style type="text/css">
+th, td {
+	text-align:center;
+}
+a:link {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:visited {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:hover {
+	color:#FF0000;
+}
+</style>
+<script language="javascript" type="text/javascript">
+
+var confirmLogClear = getTranslateContent("XSTR_WARNING_DLOG_CLR", "Are you sure to delete all door log?");
+
+function del_all_confirm() 
+{
+    if(confirm(confirmLogClear)) 
+    {
+         document.forms[0].DefaultDeleteAll.click();
+    } 
+} 
+function change_page (val){
+	var curPageVal = parseInt(document.getElementById("CUS_LogPageIndex").value);
+	var maxPageVal = parseInt(document.getElementById("CUS_LogPageNum_R").value);
+	if(val>0 && curPageVal<maxPageVal)
+	{
+		curPageVal = curPageVal + 1;
+	}
+	else if(val<0 && curPageVal>1)
+	{
+		curPageVal = curPageVal - 1;
+	}
+	if(val != 0)
+	{
+		document.getElementById("CUS_LogPageIndex").value = curPageVal;
+	}
+	document.forms[0].DefaultLoad.click();
+}
+</script>
+</head>
+<body>
+<div class="content" >
+	<div class="navbar">
+	<form method="post">
+		<span style="visibility:hidden; display:none" >
+		<input type="submit" value="Load" name="DefaultLoad" class="btninput">
+		<input type="hidden" name="ReturnPage" value="/egsLog.htm"></span>
+		<div class="label_f"><span id="XSTR_LBL_DOOR_LOG">Door Open Log</span></div>
+		<div class="OptDiv bgWhite" style="z-index:50; width:800px; background:#EEF6F8; padding-top:5px;" id="operateNav">
+			<table class='data_tb' action="" align="center">
+				<tr class="height13rem"><td width="73%">					
+					<span style="display:block;text-align:justify;">
+						<span id="XSTR_LBL_TOTAL">Total</span>:
+						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:45px" name="EGS_LogCount_R" value="$%EGS_LogCount_R#$" />
+						<span id="XSTR_LBL_PAGE" style=" margin:5px">Page</span>:				
+						<select name="CUS_LogPageIndex" id="CUS_LogPageIndex" size="1" onchange="change_page(0);">
+							<!$%CUS_LogPageIndex_Init#$> 
+							<!$%CUS_LogPageNum_R#$> 
+							<!$%REPEAT(BEGIN,1,CUS_LogPageNum_R)#$>
+							<option value="$%CUS_LogPageIndex_Show#$" $%CUS_LogPageSelect_R#$>$%CUS_LogPageIndex_Show#$</option>
+							<!$%CUS_LogPageIndexPlus#$> 
+							<!$%REPEAT(END)#$>
+						</select>
+						<input type="hidden" name="CUS_LogPageNum_R" id="CUS_LogPageNum_R" value="$%CUS_LogPageNum_R#$"/>
+						<br class="display_none"/>
+						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
+						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			
+						<input type="button" class="btninput_l lit_btninput mr width13rem mt" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" style="width:80px" onclick="del_all_confirm()" />			
+						<span style="display:none"><input name="DefaultDeleteAll" type="submit" class="btninput" id="" value="Delete All"/></span>										
+					</span></td>
+					<td>
+					<br class="display_none" style="margin-top:1rem" />
+					<span style="text-align:right" class="block pt"><a href="/cgi-bin/doorlog?type=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
+				</tr>
+				<tr><td colspan="6" style="height:1px;"></td></tr>
+			</table>
+			<div class="table-container">
+			<table class='data_tb sevenColTable width200' action="" align="center">
+				<tr>
+					<th class="center" width="5%"><span id="XSTR_LBL_DLOG_DOOR">Door</span></th>	
+					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_RESULT">Result</span></th>		  
+					<th class="center" width="20%"><span id="XSTR_LBL_DLOG_TIME">Time</span></th>
+					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_NAME">Access Name</span></th>
+					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_NUM">Access ID</span></th>
+					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_TYPE">Type</span></th>
+				</tr>	
+			</table>
+		
+			<div id="logTb" align="center" class="width200 overflowY" style="overflow-y: auto;height: 400px; width: 800px;">
+			</div>
+			</div>
+		</div>
+	</form>
+	</div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+translate();
+window.onscroll = function() {
+	viewSuspend(document.getElementById("operateNav"));
+}
+</script>
+<script type="text/javascript">
+var gLOGArray = null;
+
+var logAJax  = new xAjax("GET", "egsLog.xml?now=" + new Date().getTime(), true, getLOGXML);
+logAJax.send(null);
+var logXMLHttp   = logAJax.xmlHttp;
+
+function getLOGXML() {
+	if (logXMLHttp != null){
+		if (4 == logXMLHttp.readyState) {
+			if (200 == logXMLHttp.status) {
+				gLOGArray = setXML2Array(loadXML(logXMLHttp.responseText), "record", new Array("door", "result", "time", "name", "id", "type"));
+				showLogTb();
+			} else if (0 != logXMLHttp.status && logXMLHttp != null){
+				confirm(logXMLHttp.readyState + "/" + logXMLHttp.status + ": Fail to get LogList, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showLogTb()
+{		
+	document.getElementById("logTb").innerHTML = "<table class='data_tb data_tb_even sevenColTable width100 center'>"
+		+getlogList(gLOGArray)
+		+"</table>";
+}
+
+function getlogList(egsLogs)
+{
+	var id = 0;
+	var res = "";
+	
+	for (var i=0; i<gLOGArray.length; i++) {
+		res += "<tr>";
+		res += "<td width='5%'>" + egsLogs[i][0] + "</td>";
+		if(parseInt(egsLogs[i][1]) == 0 || parseInt(egsLogs[i][1]) == 3){
+			res += "<td width='15%'><span id='XSTR_DLOGOPT_SUCCESS'>Success</span></td>";
+		}else{
+			res += "<td width='15%'><span id='XSTR_DLOGOPT_FAIL'>Fail</span></td>";	
+		}
+		
+		res += "<td width='20%'>" + egsLogs[i][2] + "</td>";
+		res += "<td width='15%'>" + egsLogs[i][3] + "</td>";
+		res += "<td width='15%'>" + egsLogs[i][4] + "</td>";
+		switch (parseInt(egsLogs[i][5])){
+			case 0:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_REMOTE'>Local Pwd</span></td>";
+				break;
+			case 1:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_VALCARD'>Remote Pwd</span></td>";
+				break;
+			case 2:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_TEMPCARD'>Card</span></td>";
+				break;
+			case 3:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_INVCARD'>Access Code</span></td>";
+				break;
+			case 4:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_ILLCARD'>Active URI</span></td>";
+				break;
+			case 5:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_INDOOR'>TR069</span></td>";
+				break;
+			case 6:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_WRESET'>Web</span></td>";
+				break;
+			default:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_LOCAL'>Error</span></td>";
+		}
+		res += "</tr>";
+	}
+	
+	return res;
+}
+</script>	
+</html>
