@@ -22,6 +22,7 @@ extern "C" {
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
+#define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -32,6 +33,7 @@ typedef enum {
     APP_ACCESS_LIST,
     APP_NET_PING,
     APP_EXPORT_FILE,
+    APP_SNAP_SHOT,
     
     APP_TYPE_END,
 }appType_e;
@@ -157,6 +159,9 @@ typedef struct
     appGetExpandConnectStateFuncPtr getConnectStateFunc;
 }appExpandBoardCb_t;
 
+typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
+
+
 status_t appWatchDogStart();
 status_t appWatchDogStop();
 int32_t appWebCaptureStateGet(appType_e type);
@@ -266,6 +271,12 @@ bool_t appGetExpandConnectState(int32_t expandId);
  */
 status_t appProcessSocketBeClosed(int32_t sock);
 
+/**
+* @brief 提供给外部的注册接口，用来处理http抓图
+* @param snapShotFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
 
 /**
  * @brief APP初始化函数

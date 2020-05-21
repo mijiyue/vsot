@@ -14,7 +14,7 @@ typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine, 
 /* 发送http的body的回调函数 */
 typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
 /* 处理ExecuteItem的回调函数 */
-typedef status_t (*pushXmlExecuteProcessPtr)(char *item);
+typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf);
 
 typedef struct
 {
