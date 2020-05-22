@@ -81,17 +81,17 @@
 			<table class="tb">
 				<tr>
 					<td width="30%"><span id="XSTR_LBL_L2TP_SVR_ADDR">L2TP Server Address</span>:</td>
-					<td width="60%"><input type="text" name="VPN_L2TPIP_R" class="text" value="$%VPN_L2TPIP_R#$" maxlength="40"></td>
+					<td width="60%"><input type="text" name="VPN_L2TPIP_R" class="text" value="$%VPN_L2TPIP_R#$" maxlength="47"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.L2TPServerAddress" class="help-img" alt="help" /></td>
 				</tr>
 				<tr>
 					<td><span id="XSTR_LBL_LINE_AUTH_NAME">Authentication Username</span>:</td>
-					<td><input type="text" name="VPN_L2TPUser_R" class="text" value="$%VPN_L2TPUser_R#$" maxlength="40"></td>
+					<td><input type="text" name="VPN_L2TPUser_R" class="text" value="$%VPN_L2TPUser_R#$" maxlength="199"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.L2TPUserName" class="help-img" alt="help" /></td>
 				</tr>
 				<tr>
 					<td><span id="XSTR_LBL_AUTH_PWD">Authentication Password</span>:</td>
-					<td><input type="password" name="VPN_L2TPPasswd_R" class="text" value="$%VPN_L2TPPasswd_R#$" maxlength="40"></td>
+					<td><input type="password" name="VPN_L2TPPasswd_R" class="text" value="$%VPN_L2TPPasswd_R#$" maxlength="199"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.L2TPPassword" class="help-img" alt="help" /></td>
 				</tr>
 				<tr class="hidden">
@@ -106,17 +106,17 @@
 				<tr>
 				<tr>
 					<td width="30%"><span id="XSTR_LBL_PPTP_SVR_ADDR">PPTP Server Address</span>:</td>
-					<td width="60%"><input type="text" name="VPN_PPTPIP_R" class="text" value="$%VPN_PPTPIP_R#$" maxlength="40"></td>
+					<td width="60%"><input type="text" name="VPN_PPTPIP_R" class="text" value="$%VPN_PPTPIP_R#$" maxlength="47"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.PPTPServerAddress" class="help-img" alt="help" /></td>
 				</tr>
 				<tr>
 					<td><span id="XSTR_LBL_LINE_AUTH_NAME">Authentication Username</span>:</td>
-					<td><input type="text" name="VPN_PPTPUser_R" class="text" value="$%VPN_PPTPUser_R#$" maxlength="40"></td>
+					<td><input type="text" name="VPN_PPTPUser_R" class="text" value="$%VPN_PPTPUser_R#$" maxlength="199"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.PPTPUserName" class="help-img" alt="help" /></td>
 				</tr>
 				<tr>
 					<td><span id="XSTR_LBL_AUTH_PWD">Authentication Password</span>:</td>
-					<td><input type="password" name="VPN_PPTPPasswd_R" class="text" value="$%VPN_PPTPPasswd_R#$" maxlength="40"></td>
+					<td><input type="password" name="VPN_PPTPPasswd_R" class="text" value="$%VPN_PPTPPasswd_R#$" maxlength="199"></td>
 					<td><img src="help.png" id="fv.sysConf.vpn.PPTPPassword" class="help-img" alt="help" /></td>
 				</tr>
 				<tr class="hidden">
@@ -137,98 +137,53 @@
 		    </table>
 		</form>
 	
-		<div class="label" id="vpnFileTitle"><span id="XSTR_LBL_OPENVPN_FILES">OpenVPN Files</span><img src="help.png" id="fv.sysConf.network.vpn.openVpnFiles" class="help-img" alt="help" /></div>
-		<div class="OptDiv" id="vpnFile">
-        	<div class="table-container">
-			<table class="tb fiveColTable width200">
-            	<tr class="">
-                	<td width="30%"><span id="XSTR_LBL_FILE_TYPE">File Type</span></td>
-					<td width="20%"><span id="XSTR_LBL_FILE_NAME">File Name</span></td>
-					<td width="20%"><span id="XSTR_LBL_FILE_SIZE">File Size</span></td>
-                </tr>
-				<tr class="heighterTD">
-					<td width="30%"><span id="XSTR_LBL_OPENVPN_CFG">OpenVPN Configuration file</span>:</td>
-					<td width="20%"><span style="color:#1F4251; line-height:24px;">client.ovpn</span></td>
-					<td width="20%"><span id="vpnCrtSz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span></td>					
-                    <form name="FORM_CLIENT_OVPN" method="POST" enctype="multipart/form-data">
-                        <td width="10%" class="width50">
-                            <input type="file" id="clientOvpn" name="ETC"  style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
-                            <input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
+        <div class="label" id="vpnFileTitle"><span id="XSTR_LBL_OPENVPN_FILES">OpenVPN Files</span>
+            <img src="help.png" id="fv.sysConf.network.vpn.openVpnFiles" class="help-img" alt="help" /></div>
+        <div class="label_f" id="vpnFile">                              
+                <form name="FORM_OVPN_CERT" method="POST" enctype="multipart/form-data">
+            	<table class="tb">
+                    <tr>
+                        <td><span style="font-weight:normal"><span id="LOAD_OVPN_FILE">Load OpenVPN File</span></td>
+                        <td>
+                        	<input type="file" id="openVpn" name="OPENVPN" onchange="show_file.value=this.value;" style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
+                       		<input type="text" id="showFile" name="show_file" disabled="disabled"/>
+                        	<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="OPENVPN.click();"/>
+                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput" onclick="mSubmit(FORM_OVPN_CERT,'openVpn', 'key;crt;ovpn;tar.gz', 27, 'TRUE', 'fileSizeMax_Cert');"/>
+                        </td>	
+                    </tr>
+                </table>
+			</form>
+        </div>
+		<div class="label" id="vpnFileListTitle"><span id="SSL_PERMISSION_LIST">Certificates List</span><img src="help.png" id="fv.sysConf.security.security.CertificatesList" class="help-img" alt="help" /></div>
+		<div class="OptDiv"  id="vpnFileList">
+                <table class="tb tb_center threeColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index ID</th>
+                        <th style="width:50%;"><span id="XSTR_LBL_FILE_NAME">File Name</th>
+                        <th style="width:45%;"><span id="XSTR_LBL_FILE_SIZE">File Size</th>
+                    </tr>                  
+                    <!$%CSE_EtcFileList_Init#$>
+                    <!$%CSE_OpenVpnCtfInfo_R#$>
+                    <!$%REPEAT(BEGIN, 1, Etc_FIleListNum_R)#$ >
+                    <tr>
+                        <td style="text-align:center;width:5%"><input type='checkbox' name='ovpnChb' value="$%USER_EtcFileName#$"/></td>
+                        <td style="text-align:center;width:50%">$%USER_EtcFileName#$</td>
+                        <td style="text-align:center;width:45%">$%USER_EtcFileSize#$</td>
+                    </tr>
+                    <!$%CSE_EtcFileList_IndexPlusPlus#$>
+                    <!$%REPEAT(END)#$ >
+                    <!$%CSE_EtcFileList_UnInit#$>                    
+                </table>                    
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td colspan="3"></td>
+                        <td style="text-align:right; padding-right:20px;"><form method="post"><input type="hidden" name="OVPN_FILE_DELETE_W" id="OVPN_FILE_DELETE_W" />
+	    				    <input type="submit" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput" onclick="delItem('ovpnChb','OVPN_FILE_DELETE_W')"/>
+						    </form>
                         </td>
-                        <td width="10%" class="width50">
-                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput_l lit_btninput" onclick="mSubmit(FORM_CLIENT_OVPN, 'clientOvpn', 'client.ovpn', 13, 'FLASE', 'fileSizeMax_Cert');">
-                        </td>
-                    </form>			
-					<td width="15%">
-						<form name="FORM_DEL_CLIENT_OVPN" method="post">
-						<input type="hidden" name="ETC_FILE_DELETE_W" value="client.ovpn" />
-						<input type="button" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="mSubmit(FORM_DEL_CLIENT_OVPN);"/>
-						</form>
-					</td>
-				</tr>
-				<tr class="heighterTD">
-					<td><span id="XSTR_LBL_OPENVPN_ROOT_CA">CA Root Certification</span>:</td>
-					<td><span style="color:#1F4251; line-height:24px;">ca.crt</span></td>
-					<td><span id="caCrtSz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span></td>							
-                    <form name="FORM_CA_CRT" method="POST" enctype="multipart/form-data">
-                        <td width="10%" class="width50">
-                            <input type="file" id="caCrt" name="ETC"  style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
-                            <input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
-                        </td>
-                        <td width="10%" class="width50">
-                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput_l lit_btninput" onclick="mSubmit(FORM_CA_CRT, 'caCrt', 'ca.crt', 13, 'FLASE', 'fileSizeMax_Cert');">
-                        </td>
-                    </form>					
-					<td>
-						<form name="FORM_DEL_CA_CRT" method="post">
-						<input type="hidden" name="ETC_FILE_DELETE_W" value="ca.crt" />
-						<input type="button" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="mSubmit(FORM_DEL_CA_CRT);"/>
-						</form>
-					</td>
-				</tr>
-				<tr class="heighterTD">
-					<td><span id="XSTR_LBL_OPENVPN_CLIENT">Client Certification</span>:</td>
-					<td><span style="color:#1F4251; line-height:24px;">client.crt</span></td>
-					<td><span id="clientCrtSz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span></td>								
-                    <form name="FORM_CLIENT_CRT" method="POST" enctype="multipart/form-data">
-                        <td width="10%" class="width50">
-                            <input type="file" id="clientCrt" name="ETC"  style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
-                            <input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
-                        </td>
-                        <td width="10%" class="width50">
-                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput_l lit_btninput" onclick="mSubmit(FORM_CLIENT_CRT, 'clientCrt', 'client.crt', 13, 'FLASE', 'fileSizeMax_Cert');">
-                        </td>
-                    </form>				
-					<td>
-						<form name="FORM_DEL_CLIENT_CRT" method="post">
-						<input type="hidden" name="ETC_FILE_DELETE_W" value="client.crt" />
-						<input type="button" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="mSubmit(FORM_DEL_CLIENT_CRT);"/>
-						</form>
-					</td>
-				</tr>
-				<tr class="heighterTD">
-					<td><span id="XSTR_LBL_OPENVPN_CKEY">Client Key</span>:</td>
-					<td><span style="color:#1F4251; line-height:24px;">client.key</span></td>
-					<td><span id="vpnKeySz" style="color:#1F4251; line-height:24px;"><span id="XSTR_LBL_GEN_NOT_AVAIL">N/A</span></span></td>									
-                    <form name="FORM_CLIENT_KEY" method="POST" enctype="multipart/form-data">
-                        <td width="10%" class="width50">
-                            <input type="file" id="clientKey" name="ETC"  style="position:absolute;filter:Alpha(opacity=0);opacity:0;width:80px;" hidefocus />
-                            <input type="button" lang="XSTR_LBL_GEN_SELECT" value="Select" class="btninput_l lit_btninput" onclick="ETC.click();"/>
-                        </td>
-                        <td width="10%" class="width50">
-                            <input type="button" lang="XSTR_LBL_GEN_UPLOAD" value="Upload" class="btninput_l lit_btninput" onclick="mSubmit(FORM_CLIENT_KEY, 'clientKey', 'client.key', 13, 'FLASE', 'fileSizeMax_Cert');">
-                        </td>
-                    </form>			
-					<td>
-						<form name="FORM_DEL_CLIENT_KEY" method="post">
-						<input type="hidden" name="ETC_FILE_DELETE_W" value="client.key" />
-						<input type="button" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="mSubmit(FORM_DEL_CLIENT_KEY);"/>
-						</form>
-					</td>
-				</tr>
-			</table>
-            </div>
-		</div>
+                    </tr>
+                </table>                
+        </div>
 	</div>
 	<div id="showProcess" class="showProcess"> 
 		<font class="font1" style=" font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
@@ -245,35 +200,28 @@
 
 <script language="javascript" type="text/javascript">
 getConfig();
-//var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
-var vpnCrtSz    = "$%VPN_clientOvpn_R#$",
-	caCrtSz     = "$%VPN_caCrtshow_R#$",
-	clientCrtSz = "$%VPN_clientCrt_R#$",
-	vpnKeySz    = "$%VPN_clientKey_R#$";
-if(vpnCrtSz > 0)	document.getElementById("vpnCrtSz").innerHTML = vpnCrtSz + " Bytes";
-if(caCrtSz > 0)	    document.getElementById("caCrtSz").innerHTML = caCrtSz + " Bytes";
-if(clientCrtSz > 0)	document.getElementById("clientCrtSz").innerHTML = clientCrtSz + " Bytes";
-if(vpnKeySz > 0)	document.getElementById("vpnKeySz").innerHTML = vpnKeySz + " Bytes";
-var userLevel = "10";
+var userLevel = "$%CUR_LOGON_USER_LEVEL_R#$";
+
 document.getElementById("vpnFileTitle").style.display = "none";
 document.getElementById("vpnFile").style.display = "none";
+document.getElementById("vpnFileListTitle").style.display = "none";
+document.getElementById("vpnFileList").style.display = "none";
 if(userLevel == 10) {
 	document.getElementById("vpnFileTitle").style.display = "";
 	document.getElementById("vpnFile").style.display = "";
+	document.getElementById("vpnFileListTitle").style.display = "";
+	document.getElementById("vpnFileList").style.display = "";
 }
 
-var str = "$%OPENVPN_CONFIG_LIST_R#$";
-var arr = new Array();
-arr = str.split(",");
-var len = arr.length;
-for(var i=0; i<len; i++) {
-	if(arr[i]) {
-		var tmp = new Array();
-		tmp = arr[i].split(":");
-		if (tmp[0] == "ca.crt")				document.getElementById("caCrtSz").innerHTML 		= tmp[1] + " Bytes";
-		else if (tmp[0] == "client.crt")	document.getElementById("clientCrtSz").innerHTML 	= tmp[1] + " Bytes";
-		else if (tmp[0] == "client.key") 	document.getElementById("vpnKeySz").innerHTML 		= tmp[1] + " Bytes";
-		else if (tmp[0] == "client.ovpn")	document.getElementById("vpnCrtSz").innerHTML 		= tmp[1] + " Bytes";
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].value + ";";			
+		}
+
 	}
 }
 getHelpTxt();
