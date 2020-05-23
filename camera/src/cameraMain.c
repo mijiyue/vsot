@@ -5,6 +5,7 @@
  */
 
 #include "cameraApi.h"
+#include "cameraMain.h"
 #include "cameraConfig.h"
 #include "onvifServer.h"
 #include "vSotBaseDefs.h"
@@ -27,12 +28,23 @@
 #define CAMERA_TASK_STACK_SIZE      10*1024
 #define CAMERA_MSG_NUM_MAX          32
 
+/**
+ * @brief 通话的相关信息
+ */
+typedef struct
+{
+    int32_t changedChan;          /**< 变化的通话chan*/
+    cfmCallState_e changedState;  /**< 变化的通话状态*/
+    int32_t currentChan;          /**< 当前通话chan */
+    cfmCallState_e currentState;  /**< 当前通话的状态 */
+}cameraCallInfo_t;
 
-STATIC char *cameraMainName = "vsot.cameraMain";
-STATIC bool_t gCameraMainInitialized = FALSE;
-STATIC ulist_t *gCameraCbRegistryList = NULL;
-STATIC MSG_Q_ID gCameraMsgQ = NULL;
-
+typedef struct
+{
+    int32_t index; /**< 输入口编号，从1开始*/
+    int32_t trigger;  /*0是复位，1是触发*/
+    
+}cameraInputInfo_t;
 
 /**
  * @brief camera收到的事件类型
@@ -40,6 +52,8 @@ STATIC MSG_Q_ID gCameraMsgQ = NULL;
 typedef enum
 {
     CAMERA_EVENT_IRCUT_DAYNIGHT,        /*ircut昼夜模式切换*/
+    CAMERA_CAPTURE_EVENT_INPUT,        /*输入口触发抓拍*/
+    CAMERA_CAPTURE_EVENT_CALL,         /*通话状态触发抓拍*/
 
 }cameraEventType_e;
 
@@ -52,6 +66,24 @@ typedef struct
 
 }ircutChangedEvent_t;
 
+/**
+ * @brief 输入口状态变化的相关信息
+ */
+typedef struct
+{
+    int32_t index;  /*发生变化的输入口编号，从0开始*/
+    int32_t state;
+
+}cameraCaptureInputChangedEvent_t;
+
+/**
+ * @brief callChanged事件信息
+ */
+typedef struct
+{
+    cfmCallState_e state;
+
+}cameraCaptureCallEvent_t;
 
 /**
  * @brief camera接收事件的参数定义
@@ -63,10 +95,16 @@ typedef struct
     union
     {
         ircutChangedEvent_t ircutChanged;    /*ircut模式切换*/
+        cameraCaptureInputChangedEvent_t inputChanged;   /*输入口状态变化*/
+        cameraCaptureCallEvent_t callChanged;   /*通话状态发生变化*/
     }u;
 
 }cameraMsg_t;
 
+STATIC char *cameraMainName = "vsot.cameraMain";
+STATIC bool_t gCameraMainInitialized = FALSE;
+STATIC ulist_t *gCameraCbRegistryList = NULL;
+STATIC MSG_Q_ID gCameraMsgQ = NULL;
 
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 {
@@ -446,7 +484,7 @@ int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
  * @param msg 消息结构体
  * @return OK/ERROR
  */
-STATIC status_t cameraMsgSend(cameraMsg_t *msg)
+status_t cameraMsgSend(cameraMsg_t *msg)
 {
     if (!gCameraMsgQ)
     {
@@ -462,8 +500,72 @@ STATIC char *cameraEventToString(cameraEventType_e event)
     switch(event)
     {
         case CAMERA_EVENT_IRCUT_DAYNIGHT:  return "ircut daynight";
+        case CAMERA_CAPTURE_EVENT_INPUT:   return "cameracapture by input";
+        case CAMERA_CAPTURE_EVENT_CALL:    return "cameracapture by call state";
         default:  return "invalid event";
     }
+}
+
+STATIC int32_t cameraCaptureCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+    cameraCallInfo_t *info = NULL;
+
+    info = (cameraCallInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(cameraMainName, "param invalid\n");
+        return -1;
+    }
+
+    if (TRUE != cameraConfigGetCaptureCallEnable())
+    {
+        vSotDebug(cameraMainName, "%s call triger not enable", __FUNCTION__);
+        return 0;
+    }
+    
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_CAPTURE_EVENT_CALL;
+    msg.u.callChanged.state = info->currentState;
+    
+    cameraMsgSend(&msg);
+
+    return 0;
+
+}
+
+STATIC int32_t cameraCaptureTriggerByInputProcessCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+    cameraInputInfo_t *info = NULL;
+
+    info = (cameraInputInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        return -1;
+    }
+
+    if (0 == info->trigger)
+    {
+        vSotDebug(cameraMainName, "%s input reset", __FUNCTION__);
+        return 0;
+    }
+
+    if (TRUE != cameraConfigGetCaptureByInputEnable())
+    {
+        vSotDebug(cameraMainName, "%s input triger not enable", __FUNCTION__);
+        return 0;
+    }
+    
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_CAPTURE_EVENT_INPUT;
+    msg.u.inputChanged.index = info->index;
+    msg.u.inputChanged.state = info->trigger;
+
+    cameraMsgSend(&msg);
+
+    return 0;
+
 }
 
 STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
@@ -503,6 +605,14 @@ STATIC void cameraTaskCenter()
         if (CAMERA_EVENT_IRCUT_DAYNIGHT == msg.event)
         {
             cameraIrcutInternalSet(0, msg.u.ircutChanged.state);
+        }
+        else if (CAMERA_CAPTURE_EVENT_INPUT == msg.event)
+        {
+            cameraCaptureTriggerByInputProcess(msg.u.inputChanged.index);
+        }
+        else if (CAMERA_CAPTURE_EVENT_CALL == msg.event)
+        {
+            cameraCaptureTriggerByCallProcess(msg.u.callChanged.state);
         }
         else
         {
@@ -546,11 +656,14 @@ STATIC void cameraTaskCenter()
 
     vRtspServerModuleInit();
     onvifServerModuleInit();
-
+    
     gCameraMsgQ = msgQCreate(CAMERA_MSG_NUM_MAX, sizeof(cameraMsg_t), MSG_Q_FIFO);
     taskSpawn(CAMERA_TASK_NAME, CAMERA_TASK_PRIORITY, 0, CAMERA_TASK_STACK_SIZE, (FUNCPTR)cameraTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     uEventCare(IM_VIDEO_IRCUT_DAYNIGHT_STATE, (EVENTPROCESS)cameraIrCutDaynightCb, NULL);
+    uEventCare("IM_EVENT_CALL_CHANGED", (EVENTPROCESS)cameraCaptureCallStateChangedCb, NULL);
+    uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
+    
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 
@@ -572,7 +685,7 @@ STATIC void cameraTaskCenter()
     }
 
     cameraConfigModuleUninit();
-
+    
     gCameraMainInitialized = FALSE;
     vSotDebug(cameraMainName, "cameraMain uninit finished!\n");
 

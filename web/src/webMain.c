@@ -43,6 +43,11 @@ status_t webModuleInit()
     DB_CreateEntry("InputNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("InputNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIndexPlusRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputEnableRead, webInputEnableWrite, NULL, 0);
+
+    DB_CreateEntry("Camera_InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexPlusRead, NULL, NULL, 0);
     
     DB_CreateEntry("VSOT_InputModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputModeRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webInputModeWrite, NULL, 0);
@@ -140,9 +145,13 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_TalkDuration_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigTalkDurationRead, webCallConfigTalkDurationWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexInit, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Len", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Num_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumsRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotIndexPlusRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_Video_Stream_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Video_Stream_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexInit, NULL, NULL, 0);
@@ -229,6 +238,11 @@ status_t webModuleInit()
     DB_CreateEntry("CameraResolution_Value_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CameraResolutionIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webVideoResolutionIndexPlusRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_ResolutionName_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoResolutionNameRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotByInputRead, webCameraSnapshotByInputWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotCallStateRead, webCameraSnapshotCallStateWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotServerUrl_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotServerUrlRead, webCameraSnapshotServerUrlWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotUserNameRead, webCameraSnapshotUserNameWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotPasswordRead, webCameraSnapshotPasswordWrite, NULL, 0);
 
     vSotDebug(imWebLogName, "web module init finished!");
     

@@ -22,9 +22,10 @@
 STATIC char *imWebCameraConfigName = "vsot.web.cameraConfig";
 
 STATIC int32_t gWebCameraNumsIndex = 0;
+STATIC int32_t gWebCameraSnapshotNumsIndex = 0;
 STATIC int32_t gWebCameraVideoStreamNumsIndex = 0;
 STATIC int32_t gWebCameraResolutionIndex = 0;
-
+STATIC int32_t gWebCameraCurrentInputIndex = 0;
 
 void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -49,6 +50,48 @@ void webCameraNumIndexInit()
     return;
 }
 
+void webCameraSnapshotNumIndexInit()
+{
+    gWebCameraSnapshotNumsIndex = 0;
+    return;
+}
+
+void webCameraInputIndexInit()
+{
+    gWebCameraCurrentInputIndex = 0;
+}
+
+void webCameraInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS);
+    if (num < 0)
+    {
+        vSotError(imWebCameraConfigName, "get input number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebCameraConfigName, "num=[%d]\n", num);
+
+}
+
+void webCameraInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (gWebCameraCurrentInputIndex+1));
+}
+
+void webCameraInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebCameraCurrentInputIndex++;
+}
+
+
 void webCameraNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (NULL != pOutputBuf)
@@ -57,9 +100,22 @@ void webCameraNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     }
 }
 
+void webCameraSnapshotNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL != pOutputBuf)
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (gWebCameraSnapshotNumsIndex+1));
+    }
+}
+
 void webCameraIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     gWebCameraNumsIndex++;
+}
+
+void webCameraSnapshotIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebCameraSnapshotNumsIndex++;
 }
 
 void webCameraVideoStreamNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -755,25 +811,20 @@ void webCameraConfigDaynightModeRead(environment *pEnv, void *pOutputBuf, void *
 void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
-    int32_t index = 0;
     sbyte4 receivedOption = 0;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
     char itemValue[VSOT_VALUE_MAX_LEN];
     char pTempString[VSOT_VALUE_MAX_LEN];
 
-    memset(itemName, 0 ,sizeof(itemName));
     memset(itemValue, 0 ,sizeof(itemValue));
     memset(pTempString, 0, sizeof(pTempString));
-
-    index = gWebCameraNumsIndex+1;
 
     if (NULL == pOutputBuf)
     {
         vSotInfo(imWebCameraConfigName, "param error!");
         return;
     }
-    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_ENABLE_ONVIF);
-    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, itemValue, sizeof(itemValue));
+    
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, itemValue, sizeof(itemValue));
     num = atoi(itemValue);
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
     {
@@ -1781,19 +1832,7 @@ RLSTATUS webCameraDaynightModeWrite(environment *pEnv,void *pObject,  void *pInp
 
 RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    int32_t index = 1;
-    sbyte pTempString[VSOT_VALUE_MAX_LEN];
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
-
-    memset(pTempString, 0, sizeof(pTempString));
-    memset(itemName, 0, sizeof(itemName));
-
-    if ( OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
-    {
-        index = atoi( pTempString );
-    }
-    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_ENABLE_ONVIF);
-    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf);
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, (char *)pInputBuf);
     return OK;
 }
 
@@ -2088,25 +2127,20 @@ RLSTATUS webCameraExposureModeWrite(environment *pEnv,void *pObject,  void *pInp
 void webCameraCallStreamRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
-    int32_t index = 0;
     sbyte4 receivedOption = 0;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
     char itemValue[VSOT_VALUE_MAX_LEN];
     char pTempString[VSOT_VALUE_MAX_LEN];
-
-    memset(itemName, 0 ,sizeof(itemName));
+    
     memset(itemValue, 0 ,sizeof(itemValue));
     memset(pTempString, 0, sizeof(pTempString));
-
-    index = gWebCameraNumsIndex+1;
 
     if (NULL == pOutputBuf)
     {
         vSotInfo(imWebCameraConfigName, "param error!");
         return;
     }
-    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_CALL_STREAM);
-    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, itemValue, sizeof(itemValue));
+    
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STREAM, itemValue, sizeof(itemValue));
     num = atoi(itemValue);
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
     {
@@ -2125,19 +2159,7 @@ void webCameraCallStreamRead(environment *pEnv, void *pOutputBuf, void *pObject,
 
 RLSTATUS webCameraCallStreamWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    int32_t index = 1;
-    sbyte pTempString[VSOT_VALUE_MAX_LEN];
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
-
-    memset(pTempString, 0, sizeof(pTempString));
-    memset(itemName, 0, sizeof(itemName));
-    
-    if ( OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
-    {
-        index = atoi( pTempString );
-    }
-    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_CALL_STREAM);
-    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf);
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STREAM, (char *)pInputBuf);
     return OK;
 }
 
@@ -2161,5 +2183,86 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
     }
         
     imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
+}
+
+void webCameraSnapshotByInputRead(environment * pEnv, void * pOutputBuf, void * pObject, sbyte * pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_INPUT_ENABLE, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotByInputWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_INPUT_ENABLE, pInputBuf);
+
+    return OK;
+}
+
+void webCameraSnapshotCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STATE, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotCallStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STATE, pInputBuf);
+
+    return OK;
+}
+
+void webCameraSnapshotServerUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_URL, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotServerUrlWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_URL, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
+void webCameraSnapshotUserNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_USER_NAME, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotUserNameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_USER_NAME, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
+void webCameraSnapshotPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_PASSWORD, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_PASSWORD, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 

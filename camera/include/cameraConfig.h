@@ -45,6 +45,21 @@ extern "C" {
 #define CAMERA_CONFIG_WHITE_DEFAULT          1
 #define CAMERA_CONFIG_FONT_DEFAULT           1
 
+/*
+* @brief camera全局配置模块数据结构
+*/
+typedef struct 
+{
+    int32_t enableOnvif;
+    int32_t onvifAuth;
+    int32_t rtspAuth;
+    int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
+    char snapInputNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个输入口触发，空字符串表示没有启用*/
+    char snapState[CAMERA_TRIGGER_VALUE_MAX];  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/
+    char snapUrl[URL_LEN_MAX];               /*服务器的url*/
+    char snapUser[USERNAME_LEN_MAX];           /*服务器的用户名*/
+    char snapPwd[PASSWORD_LEN_MAX];           /*服务器的密码*/
+}vSotCameraGlobal_t;
 
 /*
 * @brief camera配置模块数据结构
@@ -81,10 +96,7 @@ typedef struct
     int32_t osdTextFont ;     /*osd文本字体*/
     int32_t type;             /*摄像头类型 0为local 1为external*/
     char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
-    int32_t enableOnvif;
-    int32_t rtspAuth;
-    int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
-
+    
 }vSotCameraConfig_t;
 
 /*
@@ -104,6 +116,7 @@ status_t cameraConfigModuleUninit();
 int32_t imCameraEnableOnvif(int32_t devId);
 int32_t imCameraGetCameraType(int32_t devId);
 int32_t imCameraEnableRtspAuth(int32_t devId);
+int32_t imCameraEnableOnvifAuth(int32_t devId);
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index);
 mmVideoFrameRate_e imVideoStreamFrameRateGet(int32_t index);
@@ -116,6 +129,15 @@ void cameraConvertResolutionToVsize(mmVideoResolution_e resolution, mmVideoSize_
 mmVideoResolution_e cameraConvertVsizeToResolution(mmVideoSize_t *vsize);
 float cameraGetH264LevelByVideoResolution(mmVideoResolution_e resolution);
 int onvifH264ProfileLevelGetByCameraConfig(mmVideoH264Profile_e profile);
+
+bool_t cameraConfigGetCaptureByInputEnable();
+bool_t cameraConfigCheckCaptureByInput(char *input);
+bool_t cameraConfigGetCaptureCallEnable();
+bool_t cameraConfigCheckCaptureCallState(char *state);
+
+char *cameraConfigGetSnapshotUrl(char *url, int32_t len);
+char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len);
+char *cameraConfigGetSnapshotUsername(char *usr, int32_t len);
 
 #ifdef __cplusplus
 }
