@@ -17,8 +17,18 @@ extern "C"
 #endif
 
 void webCameraNumIndexInit();
+void webCameraSnapshotNumIndexInit();
+
+void webCameraInputIndexInit();
+void webCameraInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void webCameraNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraSnapshotNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void webCameraIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraSnapshotIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 void webCameraVideoStreamNumIndexInit();
@@ -117,6 +127,22 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
 
 void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotByInputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotByInputWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotCallStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotServerUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotServerUrlWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotUserNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotUserNameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 
 
 #ifdef __cplusplus

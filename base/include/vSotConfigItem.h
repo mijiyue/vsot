@@ -74,9 +74,17 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_IR_SWAP              "IR Swap            :"
 #define CONFIG_VSOT_CAMERA_TYPE                 "Camera Type        :"
 #define CONFIG_VSOT_CAMERA_DAYNIGHT_MODE        "Daynight Mode      :"
+
 #define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
+#define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
+
+#define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
+#define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
+#define CONFIG_VSOT_CAMERA_SERVER_URL           "Snapshot Server Url:"
+#define CONFIG_VSOT_CAMERA_USER_NAME            "Snapshot Username  :"
+#define CONFIG_VSOT_CAMERA_PASSWORD             "Snapshot Password  :"
 
 /*video stream*/
 #define CONFIG_IM_VIDEO_STREAM_LIST             "--Video Stream-- :"

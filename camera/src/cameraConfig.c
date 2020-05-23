@@ -72,6 +72,11 @@ STATIC configErrNo_e cameraOsdTimeNormErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraOsdWeekDispalyErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraOsdTextInfoErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraCaptureTriggerErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraCaptureServerUrlErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraCaptureUserNameErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraCapturePasswordErrorCheckCb(const char *value);
+
 
 STATIC char *cameraConfigLogName = "vsot.camera.config";
 
@@ -86,7 +91,25 @@ STATIC bool_t gWideDynamicChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gIrcutModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gDaynightModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideRangeChanged[CAMERA_NUMS_MAX];
-STATIC bool_t gCallStreamChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gCallStreamChanged = FALSE;
+STATIC bool_t gCaptureByInputChanged = FALSE;
+STATIC bool_t gCaptureByCallChanged = FALSE;
+
+STATIC vSotCameraGlobal_t gCameraGlobal;
+STATIC int32_t gCameraGlobalTotalNum = 1;
+STATIC configItem_t gCameraGlobalTable[] =
+{
+    {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraGlobal.enableOnvif,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)gCameraGlobal.snapInputNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)gCameraGlobal.snapState,           CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)gCameraGlobal.snapUrl,             CONFIG_ITEM_DATA_CHAR,                URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
+    {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)gCameraGlobal.snapUser,            CONFIG_ITEM_DATA_CHAR,           USERNAME_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)gCameraGlobal.snapPwd,             CONFIG_ITEM_DATA_CHAR,           PASSWORD_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
+
+};
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
@@ -123,9 +146,6 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_OSD_TEXT_INFO,      (addr_t)&gCameraConfig[0].osdTestInfo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextInfoErrorCheckCb,       NULL,          2},
     {CONFIG_VSOT_CAMERA_OSD_TEXT_FONT,      (addr_t)&gCameraConfig[0].osdTextFont,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdTextFontErrorCheckCb,       NULL,          2},
     {CONFIG_VSOT_CAMERA_TYPE,               (addr_t)&gCameraConfig[0].type,                CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraConfig[0].enableOnvif,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraConfig[0].rtspAuth,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraConfig[0].callStream,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 
 };
 
@@ -614,6 +634,46 @@ STATIC configErrNo_e cameraOsdTextFontErrorCheckCb(const char *value)
     return CONF_OK;
 }
 
+STATIC configErrNo_e cameraCaptureTriggerErrorCheckCb(const char *value)
+{
+    if (strlen(value) >= CAMERA_TRIGGER_VALUE_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+
+STATIC configErrNo_e cameraCaptureServerUrlErrorCheckCb(const char *value)
+{
+    if (strlen(value) >= URL_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+
+STATIC configErrNo_e cameraCaptureUserNameErrorCheckCb(const char *value)
+{
+    if (strlen(value) >= USERNAME_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+
+STATIC configErrNo_e cameraCapturePasswordErrorCheckCb(const char *value)
+{
+    if (strlen(value) >= PASSWORD_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+
 STATIC status_t imVideoCallStreamConfigSet(int32_t index)
 {
     char value[VSOT_VALUE_MAX_LEN] = {'\0'};
@@ -636,6 +696,74 @@ STATIC status_t imVideoCallStreamConfigSet(int32_t index)
     configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_VIDEO_FRAME_RATE, value);
 
     return configApply();
+}
+
+STATIC status_t cameraConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
+{
+    if (TRUE == gCallStreamChanged)
+    {
+        if (OK != imVideoCallStreamConfigSet(gCameraGlobal.callStream))
+        {
+            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set failed", gCameraGlobal.callStream);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set ok", gCameraGlobal.callStream);
+        }
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    if (gCameraGlobal.enableOnvif)
+    {
+        onvifServerRestart();
+    }
+    else
+    {
+        onvifServerStop();
+    }
+
+    return OK;
+    
+}
+
+STATIC status_t cameraConfigGlobalGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    vSotCameraGlobal_t *group = (vSotCameraGlobal_t *)groupCacheAddr;
+
+    if (NULL == group)
+    {
+        vSotInfo(cameraConfigLogName, "param error!\n");
+        return ERROR;
+    }
+
+    gCallStreamChanged = FALSE;
+    gCaptureByInputChanged = FALSE;
+    gCaptureByCallChanged = FALSE;
+
+    if (group->callStream != gCameraGlobal.callStream)
+    {
+        gCallStreamChanged = TRUE;
+    }
+    
+    if (0 != strcasecmp(group->snapInputNo, gCameraGlobal.snapInputNo))
+    {
+        gCaptureByInputChanged = TRUE;
+    }
+
+    if (0 != strcasecmp(group->snapState, gCameraGlobal.snapState))
+    {
+        gCaptureByCallChanged = TRUE;
+    }
+    
+    return OK;
 }
 
 STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
@@ -793,30 +921,6 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "WideRange[%d]Set ok", dataTableIndex+1);
         }
     }
-    if (TRUE == gCallStreamChanged[dataTableIndex])
-    {
-        if (OK != imVideoCallStreamConfigSet(dataTableIndex))
-        {
-            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set failed", dataTableIndex+1);
-        }
-        else
-        {
-            vSotInfo(cameraConfigLogName, "Call Stream[%d]Set ok", dataTableIndex+1);
-        }
-    }
-    else
-    {
-        /*do nothing*/
-    }
-
-    if (gCameraConfig[dataTableIndex].enableOnvif)
-    {
-        onvifServerRestart();
-    }
-    else
-    {
-        onvifServerStop();
-    }
 
     return OK;
     
@@ -849,7 +953,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gIrcutModeChanged[dataTableIndex] = FALSE;
     gDaynightModeChanged[dataTableIndex] = FALSE;
     gWideRangeChanged[dataTableIndex] = FALSE;
-    gCallStreamChanged[dataTableIndex] = FALSE;
+    
     if (group->whiteBalance != gCameraConfig[dataTableIndex].whiteBalance)
     {
         gWhiteBalanceChanged[dataTableIndex] = TRUE;
@@ -917,10 +1021,6 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     if (group->wdrRange != gCameraConfig[dataTableIndex].wdrRange)
     {
         gWideRangeChanged[dataTableIndex] = TRUE;
-    }
-    if (group->callStream != gCameraConfig[dataTableIndex].callStream)
-    {
-        gCallStreamChanged[dataTableIndex] = TRUE;
     }
     else
     {
@@ -1106,8 +1206,6 @@ STATIC status_t imVideoStreamConfigSet(int32_t dataTableIndex)
 
 STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
-    int32_t callStreamIndex = 0;
-    
     if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
     {
         vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
@@ -1118,10 +1216,9 @@ STATIC status_t imVideoStreamConfigGroupPostModifyCb(int32_t dataTableIndex)
     {
         imVideoStreamConfigSet(dataTableIndex);
         
-        callStreamIndex = gCameraConfig[0].callStream;
-        if (dataTableIndex == callStreamIndex)
+        if (dataTableIndex == gCameraGlobal.callStream)
         {
-            imVideoCallStreamConfigSet(callStreamIndex);
+            imVideoCallStreamConfigSet(gCameraGlobal.callStream);
         }
     }
     
@@ -1132,6 +1229,19 @@ STATIC int32_t imVideoStreamConfigGroupTotalNumberGetCb()
 {
     return gImVideoStreamConfigDataTotalNum;
 }
+
+STATIC configGroup_t cameraConfigGlobalGroupTable[] = 
+{
+    {0, FALSE, 
+    (configGroupModifyCb)cameraConfigGroupModifyCb, 
+    (configGroupPreModifyCb)cameraConfigGroupPreModifyCb, 
+    (configGroupPostModifyCb)cameraConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    (configGroupTotalNumberGetCb)cameraConfigGroupTotalNumberGetCb,
+    },
+};
 
 STATIC configGroup_t cameraConfigGroupTable[] = 
 {
@@ -1165,6 +1275,13 @@ STATIC configGroup_t cameraConfigGroupTable[] =
     NULL,
     },
 };
+
+STATIC void cameraConfigGlobalInitByDefault()
+{
+    memset(&gCameraGlobal, 0, sizeof(vSotCameraGlobal_t));
+    gCameraGlobal.rtspAuth = 1;
+    gCameraGlobal.enableOnvif = 0;
+}
 
 STATIC void cameraConfigInitByDefault()
 {
@@ -1203,7 +1320,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].osdWeekDisplay = 0;
         gCameraConfig[i].osdTextFont = CAMERA_CONFIG_FONT_DEFAULT;
         uStrSafeCopy(gCameraConfig[i].osdTestInfo, sizeof(gCameraConfig[i].osdTestInfo), CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT);
-        gCameraConfig[i].rtspAuth = 1;
+        
     }
     memset(gWhiteBalanceChanged, 0, sizeof(gWhiteBalanceChanged));
     memset(gAutoExposureChanged, 0, sizeof(gAutoExposureChanged));
@@ -1216,7 +1333,6 @@ STATIC void cameraConfigInitByDefault()
     memset(gIrcutModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gDaynightModeChanged, 0, sizeof(gIrcutModeChanged));
     memset(gWideRangeChanged, 0, sizeof(gWideRangeChanged));
-    memset(gCallStreamChanged, 0, sizeof(gCallStreamChanged));
 
 }
 
@@ -1254,7 +1370,7 @@ STATIC status_t imVideoStreamConfigApply()
     {
         imVideoStreamConfigSet(i);
     }
-    imVideoCallStreamConfigSet(gCameraConfig[0].callStream);
+    imVideoCallStreamConfigSet(gCameraGlobal.callStream);
     return OK;
 }
 
@@ -1293,6 +1409,25 @@ status_t cameraConfigModuleInit(int32_t nums)
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMM_ALIAS);
     addModuleAlias(&moduleAlias);
 
+    memset(&registry, 0, sizeof(moduleConfigRegistry_t));
+    uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_CAMM_MODULE);
+    uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), "");
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
+    registry.dataTable = (addr_t)&gCameraGlobal;
+    registry.dataTableSize = sizeof(vSotCameraGlobal_t);
+    registry.dataTableTotal = &gCameraGlobalTotalNum;
+    registry.itemTable = gCameraGlobalTable;
+    registry.itemTotal = sizeof(gCameraGlobalTable)/sizeof(configItem_t);
+    registry.groupTable = cameraConfigGlobalGroupTable;
+    registry.groupTotal = sizeof(cameraConfigGlobalGroupTable)/sizeof(configGroup_t);
+    registry.initByDefault = cameraConfigGlobalInitByDefault;
+    registry.initState = MODULE_CONFIG_INIT_NONE;
+    
+    if (OK != moduleConfigRegister(&registry))
+    {
+        vSotInfo(cameraConfigLogName, "camera global config register error!\n");
+    }
+
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_CAMERA_LIST);
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMERA_ALIAS);
@@ -1309,7 +1444,7 @@ status_t cameraConfigModuleInit(int32_t nums)
     registry.itemTable = gCameraConfigTable;
     registry.itemTotal = sizeof(gCameraConfigTable)/sizeof(configItem_t);
     registry.groupTable = cameraConfigGroupTable;
-    registry.groupTotal = sizeof(cameraConfigGroupTable)/sizeof(configGroup_t); ;
+    registry.groupTotal = sizeof(cameraConfigGroupTable)/sizeof(configGroup_t);
     registry.initByDefault = cameraConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
     
@@ -1338,7 +1473,7 @@ status_t cameraConfigModuleInit(int32_t nums)
     registry.itemTable = gImVideoStreamConfigTable;
     registry.itemTotal = sizeof(gImVideoStreamConfigTable)/sizeof(configItem_t);
     registry.groupTable = &cameraConfigGroupTable[1];
-    registry.groupTotal = sizeof(cameraConfigGroupTable[1])/sizeof(configGroup_t); ;
+    registry.groupTotal = sizeof(cameraConfigGroupTable[1])/sizeof(configGroup_t);
     registry.initByDefault = imVideoStreamConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
     
@@ -1356,7 +1491,11 @@ status_t cameraConfigModuleInit(int32_t nums)
 
 status_t cameraConfigModuleUninit()
 {
-    return moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
+    moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, "");
+    moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
+    moduleConfigUnregister(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST);
+
+    return OK;
 }
 
 int32_t imCameraEnableOnvif(int32_t devId)
@@ -1366,7 +1505,7 @@ int32_t imCameraEnableOnvif(int32_t devId)
         return 0;
     }
     
-    return gCameraConfig[devId].enableOnvif;
+    return gCameraGlobal.enableOnvif;
 }
 
 int32_t imCameraGetCameraType(int32_t devId)
@@ -1381,12 +1520,12 @@ int32_t imCameraGetCameraType(int32_t devId)
 
 int32_t imCameraEnableRtspAuth(int32_t devId)
 {
-    if (0>devId || devId >= gCameraConfDateTotalNum)
-    {
-        return 0;
-    }
-    
-    return gCameraConfig[devId].rtspAuth;
+    return gCameraGlobal.rtspAuth;
+}
+
+int32_t imCameraEnableOnvifAuth(int32_t devId)
+{
+    return gCameraGlobal.onvifAuth;
 }
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index)
@@ -1447,5 +1586,113 @@ int32_t imVideoStreamIFrameIntervalGet(int32_t index)
     }
     
     return gImVideoStreamConfig[index].IInterval;
+}
+
+char *cameraConfigGetSnapshotUrl(char *url, int32_t len)
+{
+    if (url)
+    {
+        snprintf(url, len, gCameraGlobal.snapUrl);
+    }
+
+    return gCameraGlobal.snapUrl;
+}
+
+char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len)
+{
+    if (pwd)
+    {
+        snprintf(pwd, len, gCameraGlobal.snapPwd);
+    }
+
+    return gCameraGlobal.snapPwd;
+}
+
+char *cameraConfigGetSnapshotUsername(char *usr, int32_t len)
+{
+    if (usr)
+    {
+        snprintf(usr, len, gCameraGlobal.snapUser);
+    }
+
+    return gCameraGlobal.snapUser;
+}
+
+/**
+ * @brief 没有配置表示不启用
+ */
+bool_t cameraConfigGetCaptureByInputEnable()
+{
+    if (0==strlen(gCameraGlobal.snapInputNo))
+    {
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/**
+ * @brief 获取抓拍是否启用了指定的输入口触发
+ */
+bool_t cameraConfigCheckCaptureByInput(char *input)
+{
+    if (NULL==input || 0==strlen(input))
+    {
+        return FALSE;
+    }
+
+    if (0==strlen(gCameraGlobal.snapInputNo))
+    {
+        return FALSE;
+    }
+
+    if (strstr(gCameraGlobal.snapInputNo, input))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+
+}
+
+/**
+ * @brief 没有配置表示不启用
+ */
+bool_t cameraConfigGetCaptureCallEnable()
+{
+    if (0==strlen(gCameraGlobal.snapState))
+    {
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/**
+ * @brief 获取指定的输出口是否启用了指定的通话状态触发
+ */
+bool_t cameraConfigCheckCaptureCallState(char *state)
+{
+    if (NULL==state || 0==strlen(state))
+    {
+        return FALSE;
+    }
+
+    if (0==strlen(gCameraGlobal.snapState))
+    {
+        return FALSE;
+    }
+
+    if (uStrCaseStr(gCameraGlobal.snapState, state))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+
 }
 

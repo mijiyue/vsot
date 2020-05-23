@@ -18,6 +18,17 @@ extern "C" {
 #define CAMERA_CONFIG_EXPOSURE_GAIN_MAX      100
 #define CAMERA_CAPABILITY_MAX  10
 
+/**
+ * @brief 抓拍的触发条件
+ */
+typedef enum
+{
+    CAPTURE_TRIGGER_BY_NONE = 0,
+    CAPTURE_TRIGGER_BY_INPUT,
+    CAPTURE_TRIGGER_BY_CALL,
+   
+}captureTriggerMode_e;
+
 /*视频编码格式*/
 typedef enum
 {
