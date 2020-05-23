@@ -2,6 +2,7 @@
 
 #define ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap) soap_receiver_fault_subcode(soap, "ter:ActionNotSupported", "The Action Not Implemented", "The requested action is not implemented by the device.")
 
+static onvifSvrSoapAuthInfoFuncPtr                           wsddSetAuthInfo                          = NULL;
 static onvifSvrWsddProbeFuncPtr                              wsddProbeCb                              = NULL;
 static onvifSvrTdsGetServicesFuncPtr                         tdsGetServicesCb                         = NULL;
 static onvifSvrTdsGetServiceCapabilitiesFuncPtr              tdsGetServiceCapabilitiesCb              = NULL;
@@ -60,6 +61,11 @@ static onvifSvrTrtGetOSDOptionsFuncPtr                       trtGetOSDOptionsCb 
 static onvifSvrTrtSetOSDFuncPtr                              trtSetOSDCb                              = NULL;
 static onvifSvrTrtCreateOSDFuncPtr                           trtCreateOSDCb                           = NULL;
 static onvifSvrTrtDeleteOSDFuncPtr                           trtDeleteOSDCb                           = NULL;
+
+void onvifSvrSetAuthInfoFuncRegister(onvifSvrSoapAuthInfoFuncPtr func)
+{
+    wsddSetAuthInfo = func;
+}
 
 void onvifSvrWsddProbeFuncRegister(onvifSvrWsddProbeFuncPtr func)
 {
@@ -349,6 +355,16 @@ void onvifSvrTrtCreateOSDFuncRegister(onvifSvrTrtCreateOSDFuncPtr func)
 void onvifSvrTrtDeleteOSDFuncRegister(onvifSvrTrtDeleteOSDFuncPtr func)
 {
     trtDeleteOSDCb = func;
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tds__SetSoapAuthInfo(struct soap *soap)
+{
+    if (NULL == wsddSetAuthInfo)
+    {
+        return 0;
+    }
+
+    return wsddSetAuthInfo(soap);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 SOAP_ENV__Fault(struct soap *soap, char *faultcode, char *faultstring, char *faultactor, struct SOAP_ENV__Detail *detail, struct SOAP_ENV__Code *SOAP_ENV__Code, struct SOAP_ENV__Reason *SOAP_ENV__Reason, char *SOAP_ENV__Node, char *SOAP_ENV__Role, struct SOAP_ENV__Detail *SOAP_ENV__Detail)

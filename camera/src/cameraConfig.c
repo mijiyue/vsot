@@ -1233,13 +1233,13 @@ STATIC int32_t imVideoStreamConfigGroupTotalNumberGetCb()
 STATIC configGroup_t cameraConfigGlobalGroupTable[] = 
 {
     {0, FALSE, 
-    (configGroupModifyCb)cameraConfigGroupModifyCb, 
-    (configGroupPreModifyCb)cameraConfigGroupPreModifyCb, 
-    (configGroupPostModifyCb)cameraConfigGroupPostModifyCb, 
+    (configGroupModifyCb)cameraConfigGlobalGroupModifyCb, 
+    (configGroupPreModifyCb)cameraConfigGlobalGroupPreModifyCb, 
+    (configGroupPostModifyCb)cameraConfigGlobalGroupPostModifyCb, 
     NULL,
     NULL,
     NULL,
-    (configGroupTotalNumberGetCb)cameraConfigGroupTotalNumberGetCb,
+    NULL,
     },
 };
 

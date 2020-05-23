@@ -45,6 +45,30 @@ STATIC int32_t gOnvifServerState = 0;
 
 STATIC char *onvifServerlogName = "onvif.server";
 
+STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
+{
+    char itemName[64];
+    char username[64];
+    char password[64];
+    int32_t result = 0;
+
+    if (1==imCameraEnableOnvifAuth(0))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+        result = soap_wsse_add_UsernameTokenDigest(soap, NULL, username, password);
+    }
+    
+    return result;
+    
+}
+
 STATIC int32_t onvifServerNetmask2PrefixLen(char *netmask)
 {
     int32_t prefixlen = 0;
@@ -3189,6 +3213,7 @@ STATIC soap_status onvifServerDeleteOSDProcess(struct soap *soap, struct _trt__D
 
 STATIC status_t onvifServerCbRegister()
 {
+    onvifSvrSetAuthInfoFuncRegister((onvifSvrSoapAuthInfoFuncPtr)onvifServerSetAuthInfo);
     onvifSvrWsddProbeFuncRegister((onvifSvrWsddProbeFuncPtr)onvifSvrWsddProbeFunc);
     onvifSvrTdsGetServicesFuncRegister((onvifSvrTdsGetServicesFuncPtr)onvifServerGetServicesProcess);
     onvifSvrTdsGetServiceCapabilitiesFuncRegister((onvifSvrTdsGetServiceCapabilitiesFuncPtr)onvifServerGetServiceCapabilitiesProcess);

@@ -51,6 +51,13 @@ extern void onvifSoapFree(struct soap *soap);
  ******************************************************************************/
 
 /**
+ * @brief 设置认证的回调定义
+ * @return 0/1
+ */
+typedef int (*onvifSvrSoapAuthInfoFuncPtr)(struct soap *soap);
+
+
+/**
  * @brief 服务端Probe回掉函数定义
  * @param request 请求消息
  * @param response 响应消息
@@ -574,6 +581,8 @@ typedef soap_status (*onvifSvrTrtCreateOSDFuncPtr)(struct soap *soap, struct _tr
  * @return soap_status
  */
 typedef soap_status (*onvifSvrTrtDeleteOSDFuncPtr)(struct soap *soap, struct _trt__DeleteOSD *request, struct _trt__DeleteOSDResponse *response);
+
+void onvifSvrSetAuthInfoFuncRegister(onvifSvrSoapAuthInfoFuncPtr func);
 
 /**
  * @brief 服务端Probe回掉函数注册
