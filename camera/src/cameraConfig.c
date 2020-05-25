@@ -1280,6 +1280,7 @@ STATIC void cameraConfigGlobalInitByDefault()
 {
     memset(&gCameraGlobal, 0, sizeof(vSotCameraGlobal_t));
     gCameraGlobal.rtspAuth = 1;
+    gCameraGlobal.onvifAuth = 1;
     gCameraGlobal.enableOnvif = 0;
 }
 

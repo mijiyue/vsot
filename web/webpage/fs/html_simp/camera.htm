@@ -162,6 +162,21 @@
                <option value="1" id="XSTR_LBL_SUB_STREAM" $%CAMERA_CallStreamSelect_R(1)#$>Sub Stream</option>
               </select>
           </tr>
+          <tr> 
+            <td width="25%"><span id="XSTR_LBL_ONVIF_AUTH_ENABLE">Enable Onvif Auth</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_OnvifEnableAuth_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_OnvifEnableAuth_RW">
+               <option value="0" id="XSTR_LBL_DISABLE_AUTH_ONVIF" $%CAMERA_EnableOnvifAuth_R(0)#$>Disable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableOnvifAuth_R(1)#$>Enable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.enableonvifauth" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_RTSP_AUTH_ENABLE">Enable Rtsp Auth</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_RtspEnableAuth_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_RtspEnableAuth_RW">
+               <option value="0" id="XSTR_LBL_DISABLE_AUTH_RTSP" $%CAMERA_EnableRtspAuth_R(0)#$>Disable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableRtspAuth_R(1)#$>Enable</option>
+              </select>
+          </tr>
           <tr>
             <td><span id="XSTR_LBL_H_264_TYPE">H.264 Payload Type</span>:</td>
     		<td><input type="text" name="DSP_h264PayloadType" value="$%DSP_h264PayloadType#$" class="shortinput" maxlength="3" size="8" />(96~127)
