@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<timePlan>  
+$%TM_PlanList_Init#$
+$%REPEAT(BEGIN, 1, TM_PlanListNum_R)#$
+<timePlanList>  
+<id>$%TM_PlanId_R#$</id>
+<type>$%TM_PlanType_R#$</type>
+<mode>$%TM_PlanMode_R#$</mode>
+<number>$%TM_PlanNumber_R#$</number>
+<line>$%TM_PlanLine_R#$</line>
+<period>$%TM_PlanPeriod_R#$</period>
+<time>$%TM_PlanEffectiveTime_R#$</time>
+</timePlanList>  
+$%TM_PlanIndexPlusPlus#$
+$%REPEAT(END)#$
+</timePlan>
