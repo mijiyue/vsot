@@ -338,7 +338,8 @@ function setTitle(title) {
                     names[3] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
                     names[4] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
                     names[5] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
-                    names[6] = getTranslateContent("XSTR_LBL_TONE", "Tone");
+					names[6] = getTranslateContent("XSTR_WEB_TIME_PLAN", "TimePlan");
+                    names[7] = getTranslateContent("XSTR_LBL_TONE", "Tone");
                 }
                 else
                 {
@@ -347,14 +348,15 @@ function setTitle(title) {
                     names[2] = getTranslateContent("XSTR_WEB_TITLE_MCAST", "MCAST");
                     names[3] = getTranslateContent("XSTR_WEB_TITLE_ACTION", "Action");
                     names[4] = getTranslateContent("XSTR_WEB_TITLE_TIME", "Time/Date");
-                    names[5] = getTranslateContent("XSTR_LBL_TONE", "Tone");
+					names[5] = getTranslateContent("XSTR_WEB_TIME_PLAN", "TimePlan");
+                    names[6] = getTranslateContent("XSTR_LBL_TONE", "Tone");
                 }
                 if (1 == suppportLcd)
                 {
                     if (isShowCameraKey > 0)
                     {
-                        names[7] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
-                        names_href = ["phone.htm", "media.htm", "camera.htm", "mcast.htm", "action.htm", "time.htm", "tone.htm", "phoneAdv.htm"];
+                        names[8] = getTranslateContent("XSTR_LBL_GEN_ADVANCED", "Advanced");
+                        names_href = ["phone.htm", "media.htm", "camera.htm", "mcast.htm", "action.htm", "time.htm", "timePlan.htm", "tone.htm", "phoneAdv.htm"];
                     } 
                     else
                     {
@@ -366,7 +368,7 @@ function setTitle(title) {
                 {
                     if (isShowCameraKey > 0)
                     {
-                        names_href = ["phone.htm", "media.htm","camera.htm", "mcast.htm", "action.htm","time.htm","tone.htm"];
+                        names_href = ["phone.htm", "media.htm","camera.htm", "mcast.htm", "action.htm","time.htm","timePlan.htm","tone.htm"];
                     }
                     else
                     {

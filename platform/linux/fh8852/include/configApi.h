@@ -189,7 +189,11 @@ typedef enum
 
 /* option is used*/
     CONF_EOPTION_USED,
-
+    
+/* Time_Plan Module errNo definition */
+    CONF_ETIMEPLAN_UP_TO_MAX,
+    CONF_ETIMEPLAN_ALREADY_EXIST,
+    
 }configErrNo_e;
 
 typedef struct

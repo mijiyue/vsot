@@ -1,0 +1,443 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript">
+$(function()
+{
+    var $check_all = $("#tmPlan_check_all");	
+    $check_all.prop("checked",false);    
+    $check_all.click(function()
+    {
+        var $checkboxs_black = $("input[name='tpChb']");
+        $checkboxs_black.prop("checked",this.checked);	
+        	
+        $checkboxs_black.click(function()
+        {
+            $checkboxs_black.each(function()
+            {
+                if(this.checked == false)
+                {
+                    $check_all.prop("checked",false);
+                }	
+            });		
+        });
+    });
+})
+
+</script>
+</head>
+<body>
+<div class="content">
+	<div class="navbar">
+		<form method="post" id="timePlan_addForm">
+		<div class="label_f"><span id="XSTR_WEB_TIME_PLAN">Time Plan</span> <span id="XSTR_LBL_GEN_ADD">Add</span>:</div>
+		<div class="OptDiv" align="center">
+			<table class="tb">
+			<tr>
+				<td width="30%"><span id="XSTR_LBL_GEN_TYPE">Type</span>:</td>
+				<td width="70%">
+					<select name="TM_Plan_Type_RW" id="TM_Plan_Type_RW" class="text" onchange="tpTypeOnchange()">
+						<option id="XSTR_WEB_TM_PLAN_REBOOT" value="1"  $%TM_Plan_Type_RW(1)#$>Timed reboot</option>
+						<option id="XSTR_WEB_TM_PLAN_UPDATA" value="2"  $%TM_Plan_Type_RW(2)#$>Timed updata</option>
+						<option id="XSTR_WEB_TM_PLAN_FORWARD" value="3"  $%TM_Plan_Type_RW(3)#$>Timed forward</option>
+						<option id="XSTR_WEB_TM_PLAN_ECHO_TEST" value="4"  $%TM_Plan_Type_RW(4)#$>Timed echo test</option>
+					</select>
+				</td>
+				<td><img src="help.png" id="" class="help-img" alt="help" /></td>
+			</tr>
+			<tr id="tmPlan_fNum" style="display:none;">
+				<td><span id="XSTR_WEB_FORWARD_NUMBER">Forward Number</span>:</td>
+				<td><input type="text" name="TM_Plan_FwdNum_RW" value="$%TM_Plan_FwdNum_RW#$" class="text" maxLength="39" style="width:250px;" ></td>
+				<td><img src="help.png" id="fv.sysConf.phone.date.SNTPServer" class="help-img" alt="help" /></td>
+			</tr>
+			<tr id="tmPlan_line" style="display:none;">
+				<td><span id="XSTR_LBL_GEN_BOL">Line</span>:</td>
+				<td><select name="TM_Plan_Line_RW" id="TM_Plan_Line_RW">
+				    <!$%SIP_PhoneLineEntryInit#$> 
+                    <!$%REPEAT(BEGIN, 1, SIP_PhoneLineEntryLen_R)#$ >
+                    <option value="$%SIP_PhoneLineIndex_R#$">$%SIP_PhoneLineProtocol_R#$</option>
+                    <!$%SIP_PhoneLineIndexPlusPlus#$> 
+                    <!$%REPEAT(END)#$>
+              </select></td>
+				<td><img src="help.png" id="fv.sysConf.phone.date.SNTPServer" class="help-img" alt="help" /></td>
+			</tr>
+            <tr class="hidden">
+              <td colspan="4">&nbsp;</td>
+            </tr>	
+			<tr>
+				<td width="30%"><span id="XSTR_WEB_TM_PLAN_REPEAT">repeat</span>:</td>
+				<td width="70%">
+					<select name="TPLAN_Repeat_mode_RW" id="TPLAN_Repeat_mode_RW" class="text" onchange="repeatOnchange()">
+							<option value="0" id="XSTR_LBL_NOREPETITION" $%TPLAN_Repeat_mode_RW(0)#$>No repetition</option>
+							<option value="1" id="XSTR_WEB_DAILY"  $%TPLAN_Repeat_mode_RW(1)#$>Daily</option>
+							<option value="2" id="XSTR_LBL_DST_WEEKLY"  $%TPLAN_Repeat_mode_RW(2)#$>Weekly</option>
+							<option value="3" id="XSTR_LBL_MONTHLY" $%TPLAN_Repeat_mode_RW(3)#$>Monthly</option>
+					</select>
+				</td>
+				<td><img src="help.png" id="" class="help-img" alt="help" /></td>
+			</tr>		
+			<tr id="tmPlan_Repeat_M" style="display:none;">
+				<td><span id="XSTR_LBL_MONTHLY">Monthly</span>:</td>
+				<td>
+                   <div id="tmPlanMonthlyDiv" style="border:1 solid #000; width:150px; max-height:200px; overflow:auto; background-color:#ffffff;"></div>
+				</td>
+			</tr>
+			<tr id="tmPlan_Repeat_W" style="display:none;">
+				<td><span id="XSTR_LBL_DST_WEEKLY">Weekly</span>:</td>
+				<td>
+                   <div style="border:1 solid #000; width:150px; max-height:200px; overflow:auto; background-color:#ffffff;">                   
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="0"/>
+    				 		<label><span id="XSTR_LBL_DT_W0">Sunday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="1" />
+    				 		<label><span id="XSTR_LBL_DT_W1">Monday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="2" />
+    				 		<label><span id="XSTR_LBL_DT_W2">Tuesday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="3" />
+    				 		<label><span id="XSTR_LBL_DT_W3">Wednesday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="4" />
+    				 		<label><span id="XSTR_LBL_DT_W4">Thursday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="5" />
+    				 		<label><span id="XSTR_LBL_DT_W5">Friday</span></label>
+    				 	</div>
+    				 	<div style="margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;">
+    				 		<input type="checkbox" name="tPlanWeekBoxs" id="6" />
+    				 		<label><span id="XSTR_LBL_DT_W6">Saturday</span></label>
+    				 	</div>    				 
+                   </div>
+				</td>
+			</tr>
+			</table>
+		</div>
+		<div style="margin-left:30px;" id="tmPlan_Repeat_D" style="display:none;">
+			<tr>
+				<td style="width:30%;"><span id="XSTR_WEB_EFFECTIVE_TIME" style="height:20px;color:#1F4251;font-size:12px;margin-left:2px;font-weight:400;">Effective time</span>:</td>
+				<td style="width:10%;"><input id="TM_PLAN_BEGIN_H" type="number" value="0" min="0" max="23" maxlength="2" style="width:32px;margin-left:20%"/>:</td>
+				<td style="width:10%;"><input id="TM_PLAN_BEGIN_M" type="number" value="0" min="0" max="59" maxlength="2" style="width:32px;"/> - </td>
+				<td style="width:10%;"><input id="TM_PLAN_END_H" type="number" value="0" min="0" max="23" maxlength="2" style="width:32px;"/>:</td>
+				<td style="width:10%;"><input id="TM_PLAN_END_M" type="number" value="0" min="0" max="59" maxlength="2" style="width:32px;"/></td>
+				<td style="width:30%;"><img src="help.png" id="" class="help-img" alt="help" /></td>
+			</tr>
+		</div>
+        <table class="tb">
+            <tr>
+                <td width="30%"><input type="hidden" name="ReturnPage" value="/timePlan.htm"></td>
+                <input type="hidden" name="TM_PLAN_mBox_sets_W" id="mBox_sets" />                
+                <input type="hidden" name="TM_PLAN_wBox_sets_W" id="wBox_sets" />              
+                <input type="hidden" name="TM_PLAN_Daily_Start_W" id="startTime" />              
+                <input type="hidden" name="TM_PLAN_Daily_End_W" id="endTime" />
+                <td width="70%"><input type="submit" name="DefaultAdd" value="Add" lang="" onclick="addTimePlan()" class="btninput"></td>
+            </tr>
+        </table>
+		</form>
+	
+        <div class="label"><span id="XSTR_WEB_TIME_PLAN">Time Plan</span> <span id="XSTR_LBL_LIST">List</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsList" class="help-img" alt="help" /></div>
+		<div class="OptDiv">
+                <table class="tb tb_center fourColTable">
+                    <tr style="background:#999;" class="bgWhite">
+                        <th style="width:3%;"><input type="checkbox" id="tmPlan_check_all"/></th>
+                        <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+                        <th style="width:15%;"><span id="XSTR_LBL_GEN_TYPE">Type</th>
+                        <th style="width:15%;"><span id="XSTR_LBL_GEN_NUMBER">Number</th>
+                        <th style="width:7%;"><span id="XSTR_LBL_GEN_BOL">Line</th>
+                        <th style="width:35%;"><span id="XSTR_WEB_TM_PLAN_REPEAT">Repetition period</th>
+                        <th style="width:20%;"><span id="XSTR_WEB_EFFECTIVE_TIME">Effective time</th>
+                    </tr>   
+				    <tbody id="timePlanTbl"></tbody>  
+                </table>                  
+                <table class="tb tb_center">  
+                    <tr style="background:#CCC;" class="bgWhite">
+                        <td style="width:70%;"></td>
+                        <td style="padding-right:20px;width:25%;">
+                          <form method="post">
+                            <input type="hidden" name="TM_PLAN_DELETE_W" id="TM_PLAN_DELETE_W" />
+                            <input type="hidden" name="ReturnPage" value="/upgrade.htm" />
+	    				    <input type="submit" name="DefaultDelete" lang="XSTR_LBL_GEN_DEL" value="Delete" class="btninput_l lit_btninput" onclick="delItem('tpChb','TM_PLAN_DELETE_W')"/>
+						  </form>
+                        </td>
+                    </tr>
+                </table>
+         </div>	
+	</div>
+</div>
+
+
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.time">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+function getId(idStr) { return document.getElementById(idStr);}
+
+var timePlanAJax = new xAjax("GET", "timePlanList.xml?now=" + new Date().getTime(), true, getTimePlanXML);
+timePlanAJax.send(null);
+var timePlanXMLHttp = timePlanAJax.xmlHttp;
+
+function getTimePlanXML() {
+	if (timePlanXMLHttp != null)
+	{
+		if (4 == timePlanXMLHttp.readyState)
+		{
+			if (200 == timePlanXMLHttp.status)
+			{
+				showTimePlanList(setXML2Array(loadXML(timePlanXMLHttp.responseText), "timePlanList", new Array("id", "type", "mode", "number", "line", "period", "time")));
+			}
+			else if (0 != timePlanXMLHttp.status && timePlanXMLHttp != null)
+			{
+				confirm(timePlanXMLHttp.readyState + "/" + timePlanXMLHttp.status + ": Fail to get timePlan, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showTimePlanList(tPlanArray)
+{
+    document.getElementById("timePlanTbl").innerHTML = "<table class='tb data_tb_even sevenColTable'>"
+		+ getTimePlanlist(tPlanArray)
+		+ "</table>";
+}
+
+function getTimePlanlist(arra) {
+	var res = "";
+	for (var i=0; i<arra.length; i++) {
+        var type = getTimePlanTypeByValue(arra[i][1]);			
+		var line = "";
+        if (arra[i][4].length>0)
+        {
+    		if(arra[i][4]==-1){
+    			line = "ALL";
+    		}else{
+    			line = "SIP" + arra[i][4];
+    		}
+        }
+		var period = getTimePlanPeriodStr(arra[i][2], arra[i][5]);
+		
+		res += "<tr>";
+		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='tpChb' id='"+(i+1)+"' /></td>";
+		res += "<td style='text-align:center;width:5%'>"+ (i+1) +"</td>";
+		res += "<td style='text-align:center;width:15%'>" + type + "</td>";
+		res += "<td style='text-align:center;width:15%'>" + arra[i][3] + "</td>";
+		res += "<td style='text-align:center;width:7%'>" + line + "</td>";
+		res += "<td style='text-align:center;width:35%'>" + period + "</td>";
+		res += "<td style='text-align:center;width:20%'>" + arra[i][6] + "</td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+function getTimePlanTypeByValue(value)
+{
+    if (1 == value)
+    {
+        return getTranslateContent("XSTR_WEB_TM_PLAN_REBOOT", "Reboot");
+    }
+    else if (2 == value)
+    {
+        return getTranslateContent("XSTR_WEB_TM_PLAN_UPDATA", "Updata");
+    }
+    else if (3 == value)
+    {
+        return getTranslateContent("XSTR_WEB_TM_PLAN_FORWARD", "Forward");
+    }
+	else if (4 == value)
+    {
+        return getTranslateContent("XSTR_WEB_TM_PLAN_ECHO_TEST", "Echo Test");
+    }
+}
+
+function getActiveWeek(weekValue)
+{
+    var showWeek;
+
+    switch(parseInt(weekValue))
+	{
+		case 0:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W0_ABR", "SUN");
+			break;
+		case 1:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W1_ABR", "MON");
+			break;
+		case 2:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W2_ABR", "TUE");
+			break;
+		case 3:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W3_ABR", "WED");
+			break;
+		case 4:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W4_ABR", "THU");
+			break;
+		case 5:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W5_ABR", "FRI");
+			break;
+		case 6:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W6_ABR", "SAT");
+			break;
+		default:
+		    showWeek = getTranslateContent("XSTR_LBL_DT_W0_ABR", "SUN");
+			break;
+	}
+	return showWeek;    
+}
+
+function getTimePlanPeriodStr(mode, period)
+{
+    if (1 == mode)
+    {
+        return getTranslateContent("XSTR_WEB_DAILY", "Daily");
+    }
+    else if (2 == mode)
+    {
+        var week = period.split(";");
+        var weekDayStr = "";
+
+        for (var i=0; i<week.length; i++)
+        {
+            weekDayStr += getActiveWeek(week[i]) + ";";
+        }
+        return getTranslateContent("XSTR_LBL_DST_WEEKLY", "Weekly") + "(" + weekDayStr + ")";
+    }
+    else if (3 == mode)
+    {
+        return getTranslateContent("XSTR_LBL_MONTHLY", "Monthly") + "(" + period + ")";
+    }
+    else
+    {
+        return getTranslateContent("XSTR_LBL_NOREPETITION", "No repetition") + "(" + period + ")";
+    }
+}
+
+function delItem(listname,listEntry) {
+	var chboxs = document.getElementsByName(listname);
+	var len = chboxs.length;
+	var listEntery = document.getElementById(listEntry); 
+	for (var i=0; i<len; i++) {
+		
+		if(chboxs[i].checked) {
+			listEntery.value += chboxs[i].id + ";";
+		}
+	}
+}
+function tmPlanMonthDivAdd()
+{
+	var div  = document.getElementById("tmPlanMonthlyDiv");
+    var strs   = "";
+	
+	for (var i=1; i<=31; i++)
+	{  
+		strs += "<div style='background-color:#d3d3d3;'>"
+			 + "	<div style='margin-left:1px; margin-right:1px; background-color:white; text-align:left;width:150px;'>"
+			 + "		<input type='checkbox' name='tmPlanMonBoxs' id='" + i + "'/>"
+			 + "		<label>" + i + "</label>"
+			 + "	</div>"
+			 + "</div>";
+	} 
+	div.innerHTML = strs;
+}
+function repeatOnchange()
+{
+	var mode = getId("TPLAN_Repeat_mode_RW");
+	var daily = getId("tmPlan_Repeat_D");
+	var weekly = getId("tmPlan_Repeat_W");
+	var monthly = getId("tmPlan_Repeat_M");
+    
+	if (mode.value == 1)	
+	{
+		daily.style.display = "";
+		weekly.style.display = "none";
+		monthly.style.display = "none";
+	}
+	else if (mode.value == 2)
+	{
+		daily.style.display = "";
+		weekly.style.display = "";
+		monthly.style.display = "none";
+	}
+	else if (mode.value == 3)
+	{
+		daily.style.display = "";
+		weekly.style.display = "none";
+		monthly.style.display = "";
+	}
+	else
+	{
+		daily.style.display = "";
+		weekly.style.display = "none";
+		monthly.style.display = "";
+	}
+}
+
+function tpTypeOnchange()
+{
+	var type = getId("TM_Plan_Type_RW");
+	var fNum = getId("tmPlan_fNum");
+	var line = getId("tmPlan_line");
+
+    if (3 == type.value)
+    {
+		fNum.style.display = "";
+		line.style.display = "";
+    }
+    else
+    {
+		fNum.style.display = "none";
+		line.style.display = "none";
+    }
+}
+
+function addTimePlan()
+{
+    var startHour = getId("TM_PLAN_BEGIN_H").value;
+    var startMin = getId("TM_PLAN_BEGIN_M").value;
+    var endHour = getId("TM_PLAN_END_H").value;
+    var endMin = getId("TM_PLAN_END_M").value;
+    var str;
+
+    getId("startTime").value = startHour + ":" + startMin;
+    getId("endTime").value = endHour + ":" + endMin;
+
+    str = getCheckId("tmPlanMonBoxs");
+    if (str[str.length-1] == ";")
+    {
+        str = str.substring(0,str.length-1);
+    }
+    getId("mBox_sets").value = str;
+
+	str = getCheckId("tPlanWeekBoxs");
+    if (str[str.length-1] == ";")
+    {
+        str = str.substring(0,str.length-1);
+    }
+    getId("wBox_sets").value = str;
+}
+
+tpTypeOnchange();
+tmPlanMonthDivAdd();
+repeatOnchange();
+translate();
+</script>
+</html>

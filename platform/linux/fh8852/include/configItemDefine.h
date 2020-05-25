@@ -49,6 +49,7 @@ typedef enum configModuleSerialNumber_e{
     CONFIG_PFM_BW_CALLLOG_SN,
     CONFIG_PFM_LDAP_SN,
     CONFIG_PFM_XML_CONTACT_SN,
+    CONFIG_PFM_TIME_PLAN_SN,
 
     CONFIG_DM_MODULE_SN,
 
@@ -712,6 +713,16 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_XML_AUTH             "Auth               :"
 #define CONFIG_PFM_XML_PHONEBOOK_GROUPS "Phonebook Groups   :"
 
+#define CONFIG_PFM_TIMEPLAN             "--Time Plan List--  :"
+#define CONFIG_PFM_TIMEPLAN_PREFIX      "TimePlan"
+#define CONFIG_PFM_TIMEPLAN_TYPE        "Type                :"
+#define CONFIG_PFM_TIMEPLAN_REPEAT      "Repeat              :"
+#define CONFIG_PFM_TIMEPLAN_REPEATDATE  "Repeat Date         :"
+#define CONFIG_PFM_TIMEPLAN_STARTTIME   "Start Time          :"
+#define CONFIG_PFM_TIMEPLAN_ENDTIME     "End Time            :"
+#define CONFIG_PFM_TIMEPLAN_EXTRA       "Extra               :"
+#define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
+#define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
 
 #define CONFIG_ANDROID_MODULE               "<ANDROID CONFIG MODULE>"
 #define CONFIG_ANDROID_DIALERCONF_SOFTKEY   "DialerConf Softkey :"
@@ -880,7 +891,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NEW_MWI_URL                  "New MWI Url        :"
 #define CONFIG_CTI_NEW_SMS_URL                  "New SMS Url        :"
 #define CONFIG_CTI_WEB_AUTH_CHANGED             "Web Auth Changed Url:"
-
+#define CONFIG_CTI_ECHO_TEST_URL                "Echo Test Url      :"
 
 /*CTI模块下自动化测试子模块*/
 #define CONFIG_CTI_AT_NUMBER  CONFIG_CTI_AT_SN
@@ -1183,6 +1194,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_FWD_NUM                 "Fwd Number         :"
 #define SIP_FWD_NUMBER              "FWD Number         :"
 #define SIP_ALWAYS_FWD_NUM          "Always FWD Num     :"
+#define SIP_ALWAYS_FWD_NUM_COPY     "Always FWD Num Copy:"
 #define SIP_BUSY_FWD_NUM            "Busy FWD Num       :"
 #define SIP_NOANSWER_FWD_NUM        "NoAnswer FWD Num   :"
 #define SIP_FWD_DELAY               "Fwd Delay          :"
@@ -1576,10 +1588,12 @@ typedef enum configModuleSerialNumber_e{
 #define PFM_SCREEN_SAVER_ALIAS      "screenSaver"
 #define PFM_SOFTKEY_ALIAS           "softkey"
 #define PFM_VOLUME_ALIAS            "volume"
+#define PFM_TIMEPLAN_ALIAS          "timePlan"
 
 #define TR069_MODULE_ALIAS          "tr069"
 #define DM_MODULE_ALIAS             "dm"
 #define ATE_MODULE_ALIAS            "ate"
 #define RECORD_MODULE_ALIAS         "record"
+
 #endif
 

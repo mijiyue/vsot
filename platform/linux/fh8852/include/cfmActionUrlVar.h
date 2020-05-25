@@ -40,6 +40,9 @@ status_t cfmActionUrlVarParseUrl(char *url, char *newUrl, int32_t maxLen, int32_
 */
 status_t cfmActionUrlVarReplace(char *url, char splitChar, char *newUrl, int32_t maxLen, int32_t chan, int32_t line, char *value);
 
+void ctiVariableRegister(ctiVar_t *table, size_t size);
+void ctiVariableUnregister(ctiVar_t *table, size_t size);
+
 #ifdef __cplusplus
 }
 #endif
