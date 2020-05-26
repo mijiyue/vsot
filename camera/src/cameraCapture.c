@@ -93,7 +93,7 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
     snprintf(url, sizeof(url), "%s/%s", serverUrl, fileName);
 
     #if 1
-    serverFd = curlClientWriteOpen(serverUrl, 20, username, password, NULL, NULL, NULL);
+    serverFd = curlClientWriteOpen(url, 20, username, password, NULL, NULL, NULL);
     if (serverFd < 0)
     {
         vSotInfo(cameraCaptureName, "%s: serverFd error.", __FUNCTION__);
