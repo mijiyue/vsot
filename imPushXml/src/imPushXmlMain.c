@@ -14,6 +14,7 @@
 #include "configApi.h"
 #include "uEvent.h"
 #include "configItemDefine.h"
+#include "cameraApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +23,7 @@
 #define IM_PUSH_XML_CMD         "cmd:"
 #define IM_PUSH_XML_TIMESET     "timeSet"
 #define IM_PUSH_XML_UPDATE      "update"
+#define IM_PUSH_XML_SNAPSHOT    "snapshot"
 #define IM_PUSH_XML_TIME_LEN      16
 #define IM_CALENDAR_TIME_LEN_MAX  32
 #define IM_TIME_SPLIT_NUM         3
@@ -30,7 +32,7 @@
 #define IM_TIME_SPLIT_FLAG        ':'
 #define IM_PUSH_XML_VALUE_LEN_MAX 64
 
-typedef void (*imPushXmlExecuteFuncPtr) (char *value); 
+typedef void (*imPushXmlExecuteFuncPtr) (char *value, char **retBuf);
 
 /**
  * @brief push xml执行命令的相关信息
@@ -45,13 +47,15 @@ typedef struct imPushXmlExecuteCmd
 STATIC char *imPushXmlLogName = "vsot.imPushXml.main";
 STATIC pushXmlUpdateCb gPushXmlUpdateCb = NULL;
 
-STATIC void imPushXmlExecuteTimeSet(char *timeStr);
-STATIC void imPushXmlExecuteUpdate(char *url);
+STATIC void imPushXmlExecuteTimeSet(char *timeStr, char **retBuf);
+STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf);
+STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf);
 
 STATIC imPushXmlExecuteCmd_t imPushXmlExecuteCmds[] = 
 {
-    {IM_PUSH_XML_TIMESET, imPushXmlExecuteTimeSet},
-    {IM_PUSH_XML_UPDATE,  imPushXmlExecuteUpdate},
+    {IM_PUSH_XML_TIMESET,  imPushXmlExecuteTimeSet},
+    {IM_PUSH_XML_UPDATE,   imPushXmlExecuteUpdate},
+    {IM_PUSH_XML_SNAPSHOT, imPushXmlExecuteSnapShot},
 };
 
 status_t imPushXmlUpdateRegister(pushXmlUpdateCb func)
@@ -59,11 +63,12 @@ status_t imPushXmlUpdateRegister(pushXmlUpdateCb func)
     gPushXmlUpdateCb = func;
     return OK;
 }
+
 /**
  * @brief 版本升级
  * @param url 传入的url字符串(格式举例: "http://172.16.10.31:45678/ipcImage.z")
  */
-STATIC void imPushXmlExecuteUpdate(char *url)
+STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf)
 {
     char tempUrl[URL_LEN_MAX] = {0};
     char *pValueStr = NULL;
@@ -100,7 +105,7 @@ STATIC void imPushXmlExecuteUpdate(char *url)
  * @brief 设置系统时间
  * @param timeValue 传入的时间字符串(格式举例: "2019-10-29 16:39:00")
  */
-STATIC void imPushXmlExecuteTimeSet(char *timeValue)
+STATIC void imPushXmlExecuteTimeSet(char *timeValue, char **retBuf)
 {
     bool_t sntpEnabled = FALSE;
     char calendarStr[IM_PUSH_XML_TIME_LEN] = {'\0'};
@@ -183,7 +188,38 @@ STATIC void imPushXmlExecuteTimeSet(char *timeValue)
     uEventRaise(VCORE_TMSET_EVENT, NULL, 0); 
 }
 
-STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value)
+STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf)
+{
+    char *pValueStr = NULL;
+    char valueBuf[32] = {'\0'};
+    char *tempPtr = NULL;
+
+    if (NULL == snapshotStr || 0 == strlen(snapshotStr))
+    {
+        vSotWarn(imPushXmlLogName, "param error!\n");
+        return;
+    }
+
+    pValueStr = uStrStripCrlf(snapshotStr);
+    if (NULL == pValueStr)
+    {
+        vSotWarn(imPushXmlLogName, "param error!\n");
+        return;
+    }
+
+    pValueStr = uStrStripDoubleQoute(pValueStr);
+    if (NULL == pValueStr)
+    {
+        vSotWarn(imPushXmlLogName, "param error!\n");
+        return;
+    }
+
+    cameraCaptureTriggerWithData(CAPTURE_TRIGGER_BY_HTTPAPI, atoi(pValueStr), retBuf);
+
+    vSotInfo(imPushXmlLogName, "imPushXmlExecuteSnapShot end snapshotStr=[%s]!\n", snapshotStr);
+}
+
+STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value, char **retBuf)
 {
     int32_t size = 0;
     int32_t i = 0;
@@ -198,7 +234,7 @@ STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value)
     {
         if (0 == strcasecmp(imPushXmlExecuteCmds[i].cmd, cmd))
         {
-            imPushXmlExecuteCmds[i].executeFunc(value);
+            imPushXmlExecuteCmds[i].executeFunc(value, retBuf);
             return OK;
         }
     }
@@ -210,9 +246,9 @@ STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value)
  * @brief push xml的执行函数
  * @param item 传入的执行内容字符串(格式举例: URI="cmd:timeSet" time="2019-10-29 16:39:00")
  */
-STATIC status_t imPushXmlExecuteProcess(char *item)
+STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
 {
-    char cmd[8] = {'\0'};
+    char cmd[16] = {'\0'};
     char value[IM_PUSH_XML_VALUE_LEN_MAX] = {'\0'};
     char *pDQouteEnd = NULL;
     char *pCmdStr = NULL;
@@ -222,7 +258,6 @@ STATIC status_t imPushXmlExecuteProcess(char *item)
         vSotWarn(imPushXmlLogName, "param error!\n");
         return ERROR;
     }
-        vSotInfo(imPushXmlLogName, "item=[%s]\n", item);
 
     if (NULL != (pCmdStr=strcasestr(item, IM_PUSH_XML_CMD)))
     {
@@ -248,7 +283,8 @@ STATIC status_t imPushXmlExecuteProcess(char *item)
 
         vSotWarn(imPushXmlLogName, "cmd=[%s], value=[%s]\n", cmd, value);
 
-        imPushXmlExecuteCmd(cmd, value);
+        imPushXmlExecuteCmd(cmd, value, retBuf);
+
     }
     else
     {

@@ -57,6 +57,7 @@ typedef enum
 
 }cameraEventType_e;
 
+
 /**
  * @brief IRCUT昼夜模式切换的相关信息
  */
@@ -82,6 +83,7 @@ typedef struct
 typedef struct
 {
     cfmCallState_e state;
+    int32_t chan;
 
 }cameraCaptureCallEvent_t;
 
@@ -527,6 +529,7 @@ STATIC int32_t cameraCaptureCallStateChangedCb(char * eventName, void * handle, 
     memset(&msg, 0, sizeof(cameraMsg_t));
     msg.event = CAMERA_CAPTURE_EVENT_CALL;
     msg.u.callChanged.state = info->currentState;
+    msg.u.callChanged.chan = info->changedChan;
     
     cameraMsgSend(&msg);
 
@@ -612,7 +615,7 @@ STATIC void cameraTaskCenter()
         }
         else if (CAMERA_CAPTURE_EVENT_CALL == msg.event)
         {
-            cameraCaptureTriggerByCallProcess(msg.u.callChanged.state);
+            cameraCaptureTriggerByCallProcess(msg.u.callChanged.state, msg.u.callChanged.chan);
         }
         else
         {
