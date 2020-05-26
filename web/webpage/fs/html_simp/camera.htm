@@ -423,11 +423,11 @@
     <!$%REPEAT(BEGIN,1,CAMERA_Len)#$>
         <table class="tb">
           <tr>
-              <td width="25%"><span id="XSTR_LBL_OUTPUT_TRIGGER_MODE">Snapshot Trigger Mode</span>:</td>
+              <td width="25%"><span id="XSTR_LBL_SNAPSHOT_TRIGGER_MODE">Snapshot Trigger Mode</span>:</td>
           </tr>
           <tr>
               <td></td>
-              <td><span id="XSTR_LBL_INPUT_TRG">Triggered By Input</span>:</td>
+              <td><span id="XSTR_LBL_SNAPSHOT_INPUT_TRG">Snapshot By Input</span>:</td>
               <td colspan="4">
               <!$%Camera_InputIndexInit_R#$>
               <!$%REPEAT(BEGIN,1,CameraInputLen)#$>
@@ -440,21 +440,25 @@
           </tr>
           <tr>
               <td></td>
-              <td><span id="XSTR_LBL_CALL_STATE_TRG">Triggered By Call State</span>:</td>
+              <td><span id="XSTR_LBL_SNAPSHOT_CALL_TRG">Snapshot By State</span>:</td>
               <td colspan="4">
               <input type="checkbox" name="VSOT_SnapshotByCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallState" value="talking" onclick="getTheCheckBoxValue1(this.name,'VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$')"/><span id="XSTR_LBL_TALKING">Talking</span>
               <input type="checkbox" name="VSOT_SnapshotByCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallState" value="ringing" onclick="getTheCheckBoxValue1(this.name,'VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$')"/><span id="XSTR_LBL_RINGING">Ringing</span>
               <input type="checkbox" name="VSOT_SnapshotByCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallState" value="alerting" onclick="getTheCheckBoxValue1(this.name,'VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$')"/><span id="XSTR_LBL_ALERTING">Calling</span></td>
               <td><input type="hidden" name="VSOT_SnapshotCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$" value="$%VSOT_SnapshotCallState_RW#$"><td>
           </tr>
+          </table>
+          <table class="tb">
           <tr>
-              <td><span id="XSTR_LBL_SERVER_URL">Server Url</span>:</td>
-              <td><input type="text" name="VSOT_SnapshotServerUrl_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotServerUrl_RW" value="$%VSOT_SnapshotServerUrl_RW#$" class="shortinput" maxlength="64"></td>
+              <td width="25%"><span id="XSTR_LBL_SERVER_URL">Server Url</span>:</td>
+              <td><input type="text" class="text" style="width:512px" name="VSOT_SnapshotServerUrl_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotServerUrl_RW" value="$%VSOT_SnapshotServerUrl_RW#$" class="shortinput" maxlength="64"></td>
           </tr>
+          </table>
+          <table class="tb">
           <tr>
-              <td><span id="XSTR_LBL_GEN_USR_NAME2">Username</span>:</td>
+              <td width="25%"><span id="XSTR_LBL_GEN_USR_NAME2">Username</span>:</td>
               <td><input type="text" name="VSOT_SnapshotUserName_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotUserName_RW" value="$%VSOT_SnapshotUserName_RW#$" class="shortinput" maxlength="64"></td>
-              <td><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
+              <td width="25%"><span id="XSTR_LBL_GEN_PWD">Password</span>:</td>
               <td><input type="password" name="VSOT_SnapshotPassword_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotPassword_RW" value="$%VSOT_SnapshotPassword_RW#$" class="shortinput" maxlength="64"></td>
           </table>
           <!$%CAMERA_Snapshot_Num_IndexPlusPlus#$>
@@ -512,6 +516,43 @@
 
 
 <script language="javascript1.5" type="text/javascript">
+var cameraNum = "$%CAMERA_Num_R#$";
+
+setTheCheckBoxChecked1();
+
+function setTheCheckBoxChecked1()
+{
+    for (var p=1; p<=cameraNum; p++)
+    {
+        var checkBox = new Array;
+        var checkboxValueArray = new Array;
+        checkBox[0] = document.getElementsByName("VSOT_SnapshotInput_RW("+p+")");
+        checkBox[1] = document.getElementsByName("VSOT_SnapshotByCallState_RW("+p+")");
+        checkboxValueArray[0] = document.getElementById("VSOT_SnapshotByInputValue"+p).value.split(";");
+        checkboxValueArray[1] = document.getElementById("VSOT_SnapshotCallStateValue"+p).value.split(";");
+        for (var i=0;i<checkBox[0].length;i++)
+        {
+            for (var j= 0; j< checkboxValueArray[0].length; j++)
+            {
+                if (checkBox[0][i].value == checkboxValueArray[0][j])
+                {
+                    checkBox[0][i].checked = true;
+                }
+            }
+        }
+        for (var i=0;i<checkBox[1].length;i++)
+        {
+            for (var j= 0; j< checkboxValueArray[1].length; j++)
+            {
+                if (checkBox[1][i].value == checkboxValueArray[1][j])
+                {
+                    checkBox[1][i].checked = true;
+                }
+            }
+        }
+    }
+}
+
 getHelpTxt();
 translate();
 getConfig();
@@ -818,6 +859,21 @@ function cameraShow(i){
 
     checkBrowser();
     camera_begin.onclick();
+}
+
+function getTheCheckBoxValue1(checkBoxName,id)
+{
+    var checkBox = document.getElementsByName(checkBoxName);
+    var checkBoxValue = "";
+    for (var i = 0; i < checkBox.length; i++)
+    {
+        if(checkBox[i].checked)
+        {
+            checkBoxValue = checkBoxValue + checkBox[i].value+";";
+        }
+    }
+    checkBoxValue = checkBoxValue.substring(0,checkBoxValue.length-1);
+    document.getElementById(id).value = checkBoxValue;
 }
 
 </script>

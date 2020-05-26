@@ -26,6 +26,8 @@ typedef enum
     CAPTURE_TRIGGER_BY_NONE = 0,
     CAPTURE_TRIGGER_BY_INPUT,
     CAPTURE_TRIGGER_BY_CALL,
+    CAPTURE_TRIGGER_BY_HTTPAPI,
+
    
 }captureTriggerMode_e;
 
@@ -431,6 +433,10 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
  * @return OK/ERROR
  */
 mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex);
+
+status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData);
+
+
 #ifdef __cplusplus
  }
 #endif
