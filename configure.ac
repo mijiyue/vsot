@@ -32,6 +32,15 @@ AC_ARG_ENABLE([armv2],
 esac],[armv2=false])
 AM_CONDITIONAL([ARMV2], [test x$armv2 = xtrue])
 
+AC_ARG_ENABLE([ssc325],
+[  --enable-ssc325    Turn on debugging],
+[case "${enableval}" in
+  yes) ssc325=true ;;
+  no)  ssc325=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssc325]) ;;
+esac],[ssc325=false])
+AM_CONDITIONAL([SSC325], [test x$ssc325 = xtrue])
+
 # Checks for programs.
 AC_PROG_AWK
 AC_PROG_CC

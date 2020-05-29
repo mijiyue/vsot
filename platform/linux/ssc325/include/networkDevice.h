@@ -1,0 +1,170 @@
+/**
+ * @file nmApi.h
+ *
+ * @brief Network Manager(NM)?????????????
+ *
+ * @author Chrissie 2015-7-27
+ */
+#ifndef _NETWORK_DEVICE_H_
+#define _NETWORK_DEVICE_H_
+
+#include "nmApi.h"
+#include "ulist.h"
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct networkDeviceInfo_t
+{   
+    bool_t routerModeSupported;
+    //bool_t staticSuppoted;
+    //bool_t dhcpSuppoted;
+    //bool_t pppoeSuppoted;
+    
+    bool_t l2tpSuppoted;
+    bool_t pptpSuppoted;
+    bool_t openVpnSuppoted;
+
+    bool_t lldpSuppoted;
+    bool_t vlanSuppoted;
+    bool_t dot1xSuppoted;
+}networkDeviceInfo_t;
+
+typedef struct nmQosProfile_t{
+    bool_t  vlanEnabled;        /* eanbled WAN port VLAN */
+    int32_t vlanId;             /* vlan ID*/
+
+    int32_t lanPortVlanType;       /*lan vlan policy*/
+    int32_t lanPortVlanEnabled;    /* eanble LAN Port VLAN */
+    int32_t lanPortVlanId;         /* LAN port vlan ID*/
+    
+    int32_t voice8021pValue;    /* voice priority (0 - 7)*/
+    int32_t data8021pValue;     /* signalling priority */
+    int32_t video8021pValue;    /* video priority */
+    int32_t lan8021pValue;
+
+    int32_t dscpEnabled;        /* enable dscp */
+    int32_t voiceDscp;          /* voice dscp */
+    int32_t dataDscp;           /* signalling dscp */
+    int32_t videoDscp;          /* video dscp */
+
+    //int32_t lldpTxEnabled;
+    //int32_t lldpRxEnabled ;
+    //int32_t lldpTimerDuration;
+
+}nmQosProfile_t;
+
+typedef struct nmDot1xProfile_t{
+    nmDot1xMode_e dot1xMode;
+    char *identity;
+    char *password;
+
+}nmDot1xProfile_t;
+
+typedef struct nmVpnProfile_t{
+    nmVpnType_e vpnType;
+    nmOpenvpnType_e openvpnType;
+    int32_t  enableNat;
+    char *key;               //???
+    char *name;
+    char *server;
+    char *username;
+    char *password;
+    ulist_t *dnsServers;   //char *dnsServers[];
+    ulist_t *searchDomains;//char *searchDomains[];
+    ulist_t *routes;       //char *routes[];
+    bool_t mppe; //???  //默认为TRUE
+    char *l2tpSecret;// = "";     // 9
+    int32_t l2tpNegotiateDNS;
+    char *ipsecIdentifier;// = "";// 10
+    char *ipsecSecret;// = "";    // 11
+    char *ipsecUserCert;// = "";  // 12
+    char *ipsecCaCert;// = "";    // 13
+    char *ipsecServerCert;// = "";// 14
+    bool_t saveLogin;  //默认为FALSE
+}nmVpnProfile_t;
+
+typedef struct nmVpnResults_t{
+    nmLinkProperties_t *linkProperties;
+
+    //nmInetAddress_t serverAddress;
+
+    /**
+     * Vendor specific information (from RFC 2132).
+     */
+    //char *vendorInfo;
+    //char *tftp;
+    //char *customOpt;
+    //int32_t leaseDuration;
+}nmVpnResults_t;
+
+/*nmQosProfile_t *nmQosProfileMalloc();
+void nmQosProfileFree(nmQosProfile_t *profile);
+status_t nmQosCurrentProfileGet(nmQosProfile_t *profile);
+nmDot1xProfile_t *nmDot1xProfileMalloc();
+void nmDot1xProfileFree(nmDot1xProfile_t *profile);
+status_t nmDot1xCurrentProfileGet(nmDot1xProfile_t *profile);*/
+
+
+char *nmDevNicFullNameGet();
+char *nmDevWifiNicFullNameGet();
+void nmDevLowLevelInit();
+void nmDevMiddleLevelInit();
+
+status_t nmDevVlanInit();
+status_t nmDevVlanUninit();
+status_t nmDevVlanStart(const nmQosProfile_t *profile);
+int16_t nmDevVlanIdGet();
+status_t nmDevVlanSop();
+
+status_t nmDevLldpInit(char *ifaceName);
+status_t nmDevLldpPacketSend(char *dataBuf, int32_t dataLen);
+status_t nmDevLldpPacketRecvCbRegister(nmLldpRxCb cb);
+void nmDevLldpPacketRecvTaskHandle();
+
+status_t nmDevDot1xInit();
+status_t nmDevDot1xUninit();
+void nmDevDot1xStart(const nmDot1xProfile_t *profile);
+void nmDevDot1xStop();
+status_t nmDevGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+
+void nmDevHighLevelInit();
+void nmDevRouterModeInit();
+void nmDevBridgeInit();
+
+status_t nmDevMacAddrGet(char *mac);
+status_t nmDevMacCheckCodeGet(char *buf);
+status_t nmDevMacAddrObtain();
+status_t nmDevMacAddrSave(char *macBuf);
+status_t nmDevMacCheckCodeSave(char *buf);
+status_t nmDevMacTimeInfoSave(char *time);
+
+uint32_t nmDevProductIdGet();
+uint32_t nmDevCapabilitiesGet(networkDeviceInfo_t *cap);
+
+void nmDevVpnNatEnable(uint32_t ip, uint32_t mask, nmVpnProfile_t *profile);
+void nmDevVpnNatDisable();
+void nmDevVpnCmdsGet(ulist_t *cmd, nmVpnProfile_t *profile, nmLinkProperties_t *egress);
+void nmDevVpnCmdsExecute(ulist_t *cmds, ulist_t *deamons);
+void nmDevVpnClearState();
+status_t nmDevVpnGetState();
+status_t nmDevVpnParametersGet(nmVpnResults_t *result);
+
+bool_t nmDevCdpInit(char *iface);
+status_t nmDevCdpPackageSend(char *buffer, int32_t len);
+int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
+
+#if 0
+void  pppoeConnect();
+bool_t  pppoeSessionStatus();
+void  pppoeDisConnect();
+uint32_t gwGetActiveIp(uint32_t *netmask);
+#endif
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -1,0 +1,86 @@
+#ifndef PUSH_XML_API_H
+#define PUSH_XML_API_H
+
+#include "expat.h"  /* XML */
+
+#ifdef  __cplusplus
+extern "C" {
+#endif
+#define PUSH_XML_URL_PATH       "/xmlService"
+#define PUSH_XML_EVENT           "PUSH_XML_EVENT"
+
+/* 发送http头的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
+/* 发送http的body的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
+/* 处理ExecuteItem的回调函数 */
+typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf);
+
+typedef struct
+{
+    int32_t sock;       /* http收发数据的socket */
+    char *data;         /* http post数据内容 */
+    char *urlPath;      /* http url除去协议前缀和ip+port一直到参数为止中间的数据 */
+}pushXmlHttpPost_t;
+
+typedef enum {
+     PUSH_XML_BEEP = 0, 
+     PUSH_XML_KEY,
+}pushXmlEventType_e;
+
+/* pushXml上报事件结构体 */
+typedef struct{
+     pushXmlEventType_e pushXmlEventType; /* 事件类型 */
+     char keyName[24];                    /* 按键名称 */
+}pushXmlEvent_t;
+
+typedef struct xmlExecuteCmd
+{
+    char *cmd;
+    VOIDFUNCPTR executeFunc;
+    bool_t needReboot;
+}xmlExecuteCmd_t;
+
+/**
+ * @brief pushXml对httpPost进行处理并响应处理结果
+ * @param postWithSock 需要处理的数据
+ * @return OK/ERROR 
+ */
+status_t pushXmlConfigProcess(pushXmlHttpPost_t *postWithSock);
+
+/**
+ * @brief 设置pushXml下系统信息标识符
+ * @param ncName 系统信息标识符
+ * @return void
+ */
+void pushXmlInfoNcNameSet(char *ncName);
+
+/**
+ * @brief 设置pushXml下的配置的名字
+ * @param sysNcName 配置的名字
+ * @return void
+ */
+void pushXmlSysNcNameSet(char *sysNcName);
+
+/**
+  *@brief 向pushXml注册回调函数
+  *@param httpSendMsgHeader 发送http头的函数
+  *@param httpSendMsgBody   发送http的body的函数
+  *@return 无
+  */
+void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttpSendMsgBodyCb httpSendMsgBody);
+
+/** 
+ * @brief 注册处理execute的回调函数
+ * @param func 回调函数
+ */
+void pushXmlExecuteProcessCbRegister(pushXmlExecuteProcessPtr func);
+
+void pushXmlExecuteProcessCbUnregister(pushXmlExecuteProcessPtr func);
+
+#ifdef  __cplusplus
+}
+#endif
+
+#endif /* PUSH_XML_API_H */
+
