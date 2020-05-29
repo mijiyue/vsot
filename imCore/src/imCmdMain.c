@@ -541,6 +541,25 @@ status_t imCmdStartProcess()
     return OK;
 }
 
+status_t imReadIPStartProcess()
+{   
+    vSotInfo(imCmdLogName, "readip start!\n");
+
+    if (IM_CMD_STATE_NONE != gCmdInfo.state)
+    {
+        vSotInfo(imCmdLogName, "imCmd already started!\n");
+        return ERROR;
+    }
+
+    gCmdInfo.counter = 0;
+    gCmdInfo.timerId = 0;
+    imAppSetCmdState(TRUE);
+    gCmdInfo.state = IM_CMD_STATE_INPUT;
+    imCmdReadIpStartProcess();
+    
+    return OK;
+}
+
 status_t imCmdEndProcess()
 {
     vSotInfo(imCmdLogName, "imCmd exit!\n");

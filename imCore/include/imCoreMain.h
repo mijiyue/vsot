@@ -305,6 +305,11 @@ status_t imCmdTimeOutProcess();
 status_t imCmdStartProcess();
 
 /**
+ * @brief 不进命令行，报IP
+ */
+status_t imReadIPStartProcess();
+
+/**
  * @brief 报IP结束
  */
 void imCmdReadIpTimerProcess();
