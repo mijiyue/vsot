@@ -1,0 +1,299 @@
+/**
+ * @file appApi.h
+ * @brief APP 用于给网页提供一些小的应用接口，这些应用的功能需要产品来实现
+ * @author Chrissie 2016-4-16
+ */
+ 
+#ifndef _APP_API_H_
+#define _APP_API_H_
+
+#include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+#include <arpa/inet.h>
+#include "ulist.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define WEB_PACKETS_CAPTURE "/cgi-bin/WebCapture"
+#define WEB_HCI_CAPTURE     "/cgi-bin/WebHciCapture"
+#define WEB_SCREEN_SHOT     "/cgi-bin/scnShot"
+#define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
+#define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
+#define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
+#define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
+
+typedef enum {
+    APP_WATCH_DOG,
+    APP_SCREEN_SHOT,
+    APP_PACKET_CAPTURE,
+    APP_PACKET_HCICAPTURE,
+    APP_SCREEN_RECORD,
+    APP_ACCESS_LIST,
+    APP_NET_PING,
+    APP_EXPORT_FILE,
+    APP_SNAP_SHOT,
+    
+    APP_TYPE_END,
+}appType_e;
+
+typedef enum {
+    APP_SCREEN_SHOT_MAIN,
+    APP_SCREEN_SHOT_SUB,
+}appScreenShotType_e;
+
+typedef enum {
+    ACCESS_LIST_DIR_INPUT = 0,
+    ACCESS_LIST_DIR_OUTPUT,
+}appAccessListDirType_e;
+
+typedef struct {
+    appType_e type;
+    void *param;
+}appNode_t;
+
+typedef status_t (*watchDogCtrlCb)(bool_t enabled);
+
+typedef struct {
+    watchDogCtrlCb cb;
+}appWatchDogParam_t;
+
+typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type);
+typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type);
+
+typedef struct {
+    screentShotCb cb;
+    screentShotIPv6CompatibleCb compatibleCb;
+}appScreenShotParam_t;
+
+typedef enum {
+    APP_EXPORT_WLAN_LOG,
+}appExportFileType_e;
+
+typedef status_t (*fileExportCb)(int32_t sock, appExportFileType_e fileType);
+
+typedef struct{
+  char  decision[8];    /* permit or deny */
+  char  proto[8];
+  char srcAddr[20];
+  char srcMask[20];
+  char destAddr[20];
+  char destMask[20];
+  uint32_t srcPortFrom;
+  uint32_t srcPortTo;
+  uint32_t destPortFrom;
+  uint32_t destPortTo;
+} accessListConfigData_t;
+
+typedef enum
+{
+    eIpcOk = 0,
+    eIpcAuth,
+    eIpcError,
+}ipcStatus_e;
+
+typedef struct
+{
+    char *user;
+    char *pswd;
+    char *deviceMngmtUrl;
+    ipcStatus_e status;
+    ulist_t *streamUriList;
+}ipcInfo_t;
+
+typedef status_t (*appIpcInfoListGetCb)(ulist_t *ipcList);
+typedef status_t (*appIpcStreamUriGetCb)(ipcInfo_t *ipcInfo);
+
+/**
+* @brief webReg模块注册给mmi的onvif相关回调接口函数数据结构
+*/
+typedef struct 
+{
+    appIpcInfoListGetCb appIpcInfoListGet;
+    appIpcStreamUriGetCb appIpcStreamUriGet;
+
+}appOnvifCbRegistry_t;
+
+typedef status_t (*startWebCaptureIPv6CompatibleStartCb)(int32_t sock, const char *peerIp);
+typedef status_t (*startWebCapturePacketCb)(int32_t sock, int32_t peerIp);
+typedef void (*stopWebCapturePacketCb)();
+typedef status_t (*accessListFilterStartCb)(appAccessListDirType_e dir, accessListConfigData_t *data, int32_t listNum);
+typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
+typedef int32_t (*stateWebCapturePacketCb)();
+
+typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
+typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+typedef void (*stopNetPingCb)();
+typedef int32_t (*stateNetPingCb)();
+
+typedef struct {
+    startWebCapturePacketCb startCb;
+    stopWebCapturePacketCb stopCb;
+    stateWebCapturePacketCb stateCb;
+    startWebCaptureIPv6CompatibleStartCb compatibleStartCb;
+}appPacketCaptureParam_t;
+
+typedef struct {
+    accessListFilterStartCb  accessListFilterStartCb;
+    accessListFilterstopCb   accessListFilterStopCb;
+}appAccessListParam_t;
+
+typedef struct {
+    startNetPingCb startCb;
+    stopNetPingCb stopCb;
+    stateNetPingCb stateGetCb;
+}appNetPingParam_t;
+
+
+/* 扩展板应用数据类型定义 */
+typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
+typedef int32_t (*appGetExpandConnectStateFuncPtr)(int32_t expandId);
+
+/**
+* @brief 扩展板模块注册给app的相关回调接口函数数据结构
+*/
+typedef struct 
+{
+    appGetExpandVersionFuncPtr getVersionFunc;
+    appGetExpandConnectStateFuncPtr getConnectStateFunc;
+}appExpandBoardCb_t;
+
+typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
+
+
+status_t appWatchDogStart();
+status_t appWatchDogStop();
+int32_t appWebCaptureStateGet(appType_e type);
+
+status_t appNetPingStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+status_t appNetPingStop();
+int32_t appNetPingStateGet();
+
+status_t appRegisterAccessList(appAccessListParam_t *param);
+status_t appRegisterWatchDog(appWatchDogParam_t *param);
+status_t appRegisterScreenShot(appScreenShotParam_t *param);
+status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
+status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
+status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
+status_t appRegisterNetPing(appNetPingParam_t *param);
+status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
+
+bool_t appIsRegistered(appType_e app);
+
+/**
+ * @brief 将获取到的数据发送到网页
+ * @param sock
+ * @param data 要发送的数据
+ * @param len 要发送的长度
+ * @return OK/ERROR
+ */
+status_t appSendHttpBodyData(int32_t sock, char *data, int32_t len);
+
+/**
+ * @brief 将消息头发送到web client
+ * @pram sock
+ * @param pResponseLine
+ * @param pContentType content信息
+ * @param pContentLength content的长度
+ * @param pExtra 额外信息
+ * @return OK/ERROR
+ */
+status_t appSendHttpHeaderData(int32_t sock, char *pResponseLine, char *pContentType, char *pContentLength, char *pExtra);
+
+/**
+ * @brief 关闭socket
+ * @param sock
+ * @return void
+ */
+void appRequestCloseSocket(int32_t sock);
+
+/**
+ * @brief 删除ipcInfolist中的所有节点，free节点内容
+ * @param ipcInfoList 需要要free的list
+ */
+void appIpcInfoListFreeAllNode(ulist_t *ipcInfoList);
+
+/**
+ * @brief 删除streamUriList中的所有节点，free节点内容
+ * @param streamUriList 需要要free的list
+ */
+void appIpcStreamUriListFreeAllNode(ulist_t *streamUriList);
+
+/**
+* @brief 获取ipcameraInfo的list，ipcList需要创建好
+* @param ipcList 
+* @return OK/ERROR
+*/
+status_t appIpCameraInfoListGet(ulist_t *ipcList);
+
+/**
+* @brief 获取ipcamera的StreamUri，结果回填到ipcInfo_t的streamUriList中
+* @param ipcInfo 存放ipcamera信息的结构体
+* @return OK/ERROR
+*/
+status_t appIpCameraStreamUriGet(ipcInfo_t *ipcInfo);
+
+/**
+* @brief 提供给外部的注册接口，用来获取onvif稍描到的ipcamera信息
+* @param ipcCbRegistry 回调函数的结构体
+* @return OK/ERROR
+*/
+status_t appOnvifCbRegister(appOnvifCbRegistry_t *ipcCbRegistry);
+
+/**
+* @brief 提供给扩展板应用的回调注册接口，需要扩展板提供相关接口实现
+* @param cbRegistry 回调函数的结构体
+* @return OK/ERROR
+*/
+status_t appExpandBoardCbRegister(appExpandBoardCb_t *cbRegistry);
+
+/**
+* @brief 根据扩展板id获取其版本号
+* @param expandId 扩展板id
+* @param version 用于保存version信息的存储空间
+* @param size version存储空间的大小
+* @return OK/ERROR
+*/
+status_t appGetExpandVersion(int32_t expandId, char *version, int32_t size);
+
+/**
+* @brief 根据扩展板id获取其连接状态
+* @param expandId 扩展板id
+* @return TRUE/FALSE
+*/
+bool_t appGetExpandConnectState(int32_t expandId);
+
+/**
+ * @brief app处理socket被关闭情况
+ * @param sock
+ * @return void
+ */
+status_t appProcessSocketBeClosed(int32_t sock);
+
+/**
+* @brief 提供给外部的注册接口，用来处理http抓图
+* @param snapShotFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
+
+/**
+ * @brief APP初始化函数
+ * @param 无
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t appModuleInit();
+
+/**
+ * @brief APP模块取消初始化
+ * @param void
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t appModuleUnInit();
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
