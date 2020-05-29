@@ -24,6 +24,7 @@ typedef struct
 {
     int32_t limitTalkDuration; /*是否开启通话超时挂断*/
     int32_t talkDuration;      /*通话时间*/
+    int32_t enableTamperAlarm; /*防拆检测和手柄检测开关*/
 
 }imCallConfig_t;
 

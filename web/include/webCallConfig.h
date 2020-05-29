@@ -21,6 +21,9 @@ void webCallConfigTalkDurationRead(environment *pEnv, void *pOutputBuf, void *pO
 RLSTATUS webCallConfigTalkDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webCallConfigLimitTalkRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCallConfigLimitTalkWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCallConfigEnableTamperAlarmRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfigEnableTamperAlarmWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 
 #ifdef __cplusplus
 }

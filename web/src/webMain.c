@@ -143,6 +143,8 @@ status_t webModuleInit()
 
     DB_CreateEntry("CSG_LimitTalk_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigLimitTalkRead, webCallConfigLimitTalkWrite, NULL, 0);
     DB_CreateEntry("CSG_TalkDuration_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigTalkDurationRead, webCallConfigTalkDurationWrite, NULL, 0);
+    DB_CreateEntry("CSG_EnableTamperAlarmSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableTamperAlarmRead, NULL, NULL, 0);
+    DB_CreateEntry("CSG_EnableTamperAlarm_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableTamperAlarmWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);

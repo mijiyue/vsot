@@ -98,6 +98,7 @@ var config = {
     "whiteListShow":"none",
     "recordToneSetting":"none",
     "isCameraDevice":1,
+    "enableTamperAlarm":"none",
 };
 
 function getConfig() {

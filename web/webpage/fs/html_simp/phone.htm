@@ -368,6 +368,16 @@ a:active {
             <td><input type="checkbox" name="CSE_EnablePushXMLAuth_RW" value="ON"$%CSE_EnablePushXMLAuth_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.EnablePushXMLAuth" class="help-img" alt="help" /></td>
           </tr>
+          <tr>
+          <td id="enableTamperAlarm" style="display:none;" displaytoken="product"><span id="XSTR_LBL_TA_ENABLE">Enable tamper Alarm</span>:</td>
+          <td id="enableTamperAlarm" style="display:none;" displaytoken="product" width="25%">
+              <select name="CSG_EnableTamperAlarm_RW" id="CSG_EnableTamperAlarm_RW">
+                   <option value="0" id="XSTR_LBL_TAMPER_OFF" $%CSG_EnableTamperAlarmSelect_R(0)#$>Off</option>
+                   <option value="1" id="XSTR_LBL_ENABLE_TAMPER" $%CSG_EnableTamperAlarmSelect_R(1)#$>Enable Tamper Alarm</option>
+                   <option value="2" id="XSTR_LBL_ENABLE_HANDSET" $%CSG_EnableTamperAlarmSelect_R(2)#$>Enable Handset</option>
+              </select>
+          <img src="help.png" id="fv.sysConf.call.port.1.EnableTamperAlarm" class="help-img" alt="help" /></td>
+          </tr>
         </table>
       </div>
       <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_TONE_SETTINGS">Tone Settings</span> >></div>
