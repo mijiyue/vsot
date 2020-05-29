@@ -507,6 +507,14 @@ status_t imCallDtmfReceivedProcess(int32_t chan, vCoreKey_e dtmf)
 
 STATIC cfmAudioDev_e imCallGetVolumeMode()
 {
+    cfmAudioDev_e mode = 0;
+
+    mode = getPhoneAudioDevMode();
+    if (AUDIO_DEV_NONE != mode)
+    {
+        return mode;
+    }
+    
     return AUDIO_DEV_HANDFREE;
 }
 

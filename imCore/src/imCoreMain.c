@@ -340,10 +340,15 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             {
                 imCmdStartProcess();
             }
+            else if (KEY_VOLUME_DOWN==keyType && KEY_STATUS_LONG_CLICKED==status)
+            {
+                imReadIPStartProcess();
+            }
             else if (KEY_RESET == keyType)
             {
                 if (KEY_STATUS_LONGLONG_CLICKED == status)
                 {
+                    vSotInfo(imCoreLogName, " reset now.......\n");
                     storageReset(STORAGE_RESET_ALL);
 
                     return OK;
