@@ -162,6 +162,11 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
         {
             if (info)
             {
+                if (NULL != strstr(info->u.callInfo.numer, ":"))
+                {
+                    uStrReplaceKey(info->u.callInfo.numer, sizeof(info->u.callInfo.numer), ":", "_");
+                }
+
                 uStrSafeCopy(number, sizeof(number), info->u.callInfo.numer);
             }
 
