@@ -28,7 +28,13 @@ typedef int32_t (*liveStreamGetOffsetCb)(int streamId);
 /**
  * @brief 获取用户名密码
  */
-typedef int32_t (*liveStreamGetUsrAndPwdCb)(char *usr, int usrLen, char *pwd, int pwdLen);
+typedef int32_t (*liveStreamGetUsrAndPwdCb)(int index, char *usr, int usrLen, char *pwd, int pwdLen);
+
+/**
+ * @brief 获取管理员账户的数量
+ */
+typedef int32_t (*liveStreamGetAccountNumCb)();
+
 
 typedef struct
 {
@@ -37,6 +43,7 @@ typedef struct
     liveStreamGetNextFrameCb getNextFrame;
     liveStreamGetOffsetCb getOffset;
     liveStreamGetUsrAndPwdCb getUsrAndPwd;
+    liveStreamGetAccountNumCb getAccountNum;
 }liveStreamParam_t;
 
 void liveStreamCallBackRegister(liveStreamParam_t *param);

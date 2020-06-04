@@ -382,9 +382,10 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
     
 }
 
-STATIC int32_t imVideoGetUsrAndPwd(char *usr, int usrLen, char *pwd, int pwdLen)
+STATIC int32_t imVideoGetUsrAndPwd(int index, char *usr, int usrLen, char *pwd, int pwdLen)
 {
     char itemName[60];
+    int32_t level = 0;
 
     if (NULL == usr || NULL == pwd)
     {
@@ -394,17 +395,36 @@ STATIC int32_t imVideoGetUsrAndPwd(char *usr, int usrLen, char *pwd, int pwdLen)
     if (1==imCameraEnableRtspAuth(0))
     {
         memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_LEVEL);
+        level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
 
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, usrLen);
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, pwdLen);
+        if (10 == level)
+        {
+            memset(itemName, 0, sizeof(itemName));
+            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_NAME);
+            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, usrLen);
 
-        return 0;
+            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_PASSWORD);
+            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, pwdLen);
+
+            return 0;
+        }
+        else
+        {
+            return -1;
+        }
     }
 
     return -1;
 
+}
+
+STATIC int32_t imVideoGetAccountNum()
+{
+    int32_t accountNum = 0;
+    accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
+
+    return accountNum;
 }
 
 /**
@@ -432,6 +452,7 @@ status_t vRtspServerModuleInit()
     liveStreamCb.stopStream = imVideoCaptureStop;
     liveStreamCb.getNextFrame = imVideoGetNextFrame;
     liveStreamCb.getUsrAndPwd = imVideoGetUsrAndPwd;
+    liveStreamCb.getAccountNum = imVideoGetAccountNum;
 
     liveStreamCallBackRegister(&liveStreamCb);
 
