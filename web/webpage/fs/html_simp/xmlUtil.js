@@ -1,8 +1,11 @@
 function xAjax(method, url, async, hookFun) {
 	this.xmlHttp = window.ActiveXObject ? new ActiveXObject("Microsoft.XMLHTTP") : new XMLHttpRequest();
 	
-	if (this.xmlHttp != null) {
-		this.xmlHttp.onreadystatechange = hookFun;
+    if (this.xmlHttp != null) {
+        if (hookFun)
+        {
+            this.xmlHttp.onreadystatechange = hookFun;
+        }
 		this.xmlHttp.open(method, url, async);
 		if (method == "POST") {
 			this.xmlHttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
