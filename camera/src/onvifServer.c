@@ -51,22 +51,37 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
     char username[64];
     char password[64];
     int32_t result = 0;
+    int32_t accountNum = 0;
+    int32_t i = 1;
+    int32_t level = 0;
 
     if (1==imCameraEnableOnvifAuth(0))
     {
-        memset(itemName, 0, sizeof(itemName));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+        accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
 
-        memset(itemName, 0, sizeof(itemName));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+        for(i = 1; i <= accountNum; i++)
+        {
+            memset(itemName, 0, sizeof(itemName));
+            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_LEVEL);
+            level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
 
-        result = soap_wsse_add_UsernameTokenDigest(soap, NULL, username, password);
+            if (10 == level)
+            {
+                memset(itemName, 0, sizeof(itemName));
+                snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_NAME);
+                configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+                memset(itemName, 0, sizeof(itemName));
+                snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_PASSWORD);
+                configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+                result = soap_wsse_add_UsernameTokenDigest(soap, NULL, username, password);
+            }
+        }
     }
-    
+
     return result;
-    
+
 }
 
 STATIC int32_t onvifServerNetmask2PrefixLen(char *netmask)
