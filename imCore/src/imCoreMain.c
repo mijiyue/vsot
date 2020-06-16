@@ -7,6 +7,7 @@
 #include "imApi.h"
 #include "imAppApi.h"
 #include "imCallApi.h"
+#include "imCallConfig.h"
 #include "imCoreMain.h"
 #include "imLedApi.h"
 
@@ -143,6 +144,26 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
 vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState)
 {
     vCoreKeyStatus_e status = KEY_STATUS_RELEASED;
+    imCallTamperReuse_e type = 0;
+
+    if (KEY_TAMPER == key)
+    {
+        type = imCallConfigGetTamperReuseType();
+        if (IMCALL_TAMPER_TAMPER == type)
+        {
+            return KEY_TAMPER;
+        }
+        else if (IMCALL_TAMPER_HANDSET == type)
+        {
+            vCoreKeyRaiseInfo_t keyInfo;
+
+            memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
+            keyInfo.key = KEY_HANDSET;
+            keyInfo.keyStatus = keyState;
+            uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+            return OK;
+        }
+    }
 
     /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
     if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
@@ -245,7 +266,10 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         }
         else
         {
-            return OK;
+            if (KEY_STATUS_LONG_CLICKED != status)
+            {
+                return OK;
+            }
         }
     }
     else if (KEY_VOLUME_UP==keyType)
