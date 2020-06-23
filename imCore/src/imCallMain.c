@@ -526,7 +526,7 @@ STATIC imCallVolumeType imCallGetVolumeType()
     curChan = imCallCallInfoGetCurrentChan();
     curState = imCallCallInfoGetCallState(curChan);
     
-    if (CALL_STATE_RING==curState)
+    if (CALL_STATE_RING==curState || CALL_STATE_IDLE==curState)
     {
         return IM_VOLUME_RING;
     }
@@ -620,12 +620,11 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
     cfmAudioDev_e mode = imCallGetVolumeMode();
     imCallVolumeType type = imCallGetVolumeType();
     char value[24];
-
-    memset(value, 0, sizeof(value));
-    snprintf(value, sizeof(value), "%d", volume);
     
     if (IM_VOLUME_RING == type)
     {
+        memset(value, 0, sizeof(value));
+        snprintf(value, sizeof(value), "%d", volume);
         switch(mode)
         {
             case AUDIO_DEV_HEADSET:
@@ -644,6 +643,13 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
     }
     else if (IM_VOLUME_TALK == type)
     {
+        if (0==volume)
+        {
+            volume=1;
+        }
+        
+        memset(value, 0, sizeof(value));
+        snprintf(value, sizeof(value), "%d", volume);
         switch(mode)
         {
             case AUDIO_DEV_HEADSET:
@@ -684,11 +690,11 @@ status_t imCallVolumeKeyProcess(bool_t on)
         volume--;
     }
 
-    if (volume>0 && volume <=9)
+    if (volume>=0 && volume <=9)
     {
         if (OK == imCallSetOutputVolume(volume))
         {
-            return configApply();
+            return configApplySave();
         }
     }
 
