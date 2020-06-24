@@ -21,6 +21,7 @@ extern "C" {
 #define ATE_MAC_MAX_LEN  24
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
+
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -176,6 +177,7 @@ typedef enum
     ATE_KEYPAD_TEST_MODULE,
     ATE_LCD_TEST_MODULE,
     ATE_LED_TEST_MODULE,
+    ATE_LED_FCT_TEST_MODULE,
     ATE_VOICE_TEST_MODULE,
     ATE_IPCALL_TEST_MODULE,
     ATE_USB_TEST_MODULE,
