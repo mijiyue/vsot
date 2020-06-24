@@ -50,38 +50,57 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
     char itemName[64];
     char username[64];
     char password[64];
-    int32_t result = 0;
     int32_t accountNum = 0;
     int32_t i = 1;
     int32_t level = 0;
+    _wsse__Security *wsse = NULL;
+    struct _wsse__UsernameToken *token = NULL;
 
     if (1==imCameraEnableOnvifAuth(0))
     {
-        accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
-
-        for(i = 1; i <= accountNum; i++)
+        if (soap->header)
         {
-            memset(itemName, 0, sizeof(itemName));
-            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_LEVEL);
-            level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
-
-            if (10 == level)
+            if (soap->header->wsse__Security)
             {
-                memset(itemName, 0, sizeof(itemName));
-                snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_NAME);
-                configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+                wsse = soap->header->wsse__Security;
+                if (wsse->UsernameToken)
+                {
+                    token = wsse->UsernameToken;
 
-                memset(itemName, 0, sizeof(itemName));
-                snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_PASSWORD);
-                configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+                    accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
 
-                result = soap_wsse_add_UsernameTokenDigest(soap, NULL, username, password);
+                    for(i = 1; i <= accountNum; i++)
+                    {
+                        memset(itemName, 0, sizeof(itemName));
+                        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_LEVEL);
+                        level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
+
+                        if (10 == level)
+                        {
+                            memset(itemName, 0, sizeof(itemName));
+                            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_NAME);
+                            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+                            memset(itemName, 0, sizeof(itemName));
+                            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_PASSWORD);
+                            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+                            if (0 == strcmp(token->Username, username))
+                            {
+                                return soap_wsse_verify_Password(soap, password);
+                            }
+                        }
+                    }
+                    return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+                }
             }
         }
+        return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
     }
-
-    return result;
-
+    else
+    {
+        return SOAP_OK;
+    }
 }
 
 STATIC int32_t onvifServerNetmask2PrefixLen(char *netmask)
