@@ -100,14 +100,17 @@ extern "C" {
 
 
 /*call*/
-#define CONFIG_VSOT_IMCALL_LIST              "--CALL IM CONFIG-- :"
-#define CONFIG_VSOT_IMCALL_ALIAS             "vimCall"
-#define CONFIG_VSOT_CALL_TALKING_HANGUP      "Talking Auto HangUp:"  /*通话超时自动挂断*/
-#define CONFIG_VSOT_CALL_TAKING_DURATION     "Talking Duration   :"
-#define CONFIG_VSOT_CALL_CALLING_HANGUP      "Calling Auto HangUp:"
-#define CONFIG_VSOT_CALL_CALLING_DURATION    "Calling Duration   :"  /*呼叫超时自动挂断*/
-#define CONFIG_VSOT_CALL_VOICE_PLAY          "Dialing Voice Play :"  /*拨号时报号码*/
-#define CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM "Enable Tamper Alarm:"  /*防拆检测和手柄检测开关*/
+#define CONFIG_VSOT_IMCALL_LIST                    "--CALL IM CONFIG-- :"
+#define CONFIG_VSOT_IMCALL_ALIAS                   "vimCall"
+#define CONFIG_VSOT_CALL_TALKING_HANGUP            "Talking Auto HangUp:"  /*通话超时自动挂断*/
+#define CONFIG_VSOT_CALL_TAKING_DURATION           "Talking Duration   :"
+#define CONFIG_VSOT_CALL_CALLING_HANGUP            "Calling Auto HangUp:"
+#define CONFIG_VSOT_CALL_CALLING_DURATION          "Calling Duration   :"  /*呼叫超时自动挂断*/
+#define CONFIG_VSOT_CALL_VOICE_PLAY                "Dialing Voice Play :"  /*拨号时报号码*/
+#define CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM       "Enable Tamper Alarm:"  /*防拆检测和手柄检测开关*/
+#define CONFIG_VSOT_CALL_ENABLE_LINEIN             "Enable Linein      :"  /*外接mic收音的使能开关*/
+#define CONFIG_VSOT_CALL_ENABLE_LINEOUT            "Enable Lineout     :"  /*内置和外接喇叭放音的使能开关*/
+#define CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET "Lineout Trigger State Set:" /*lineout触发状态设置*/
 
 /*app*/
 #define CONFIG_VSOT_APP_ENABLE_READIP       "Enable Read IP     :"
