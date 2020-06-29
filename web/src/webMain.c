@@ -145,6 +145,11 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_TalkDuration_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigTalkDurationRead, webCallConfigTalkDurationWrite, NULL, 0);
     DB_CreateEntry("CSG_EnableTamperAlarmSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableTamperAlarmRead, NULL, NULL, 0);
     DB_CreateEntry("CSG_EnableTamperAlarm_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableTamperAlarmWrite, NULL, 0);
+    DB_CreateEntry("CSG_EnableLineinSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableLineinRead, NULL, NULL, 0);
+    DB_CreateEntry("CSG_EnableLinein_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableLineinWrite, NULL, 0);
+    DB_CreateEntry("CSG_EnableLineoutSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableLineoutRead, NULL, NULL, 0);
+    DB_CreateEntry("CSG_EnableLineout_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableLineoutWrite, NULL, 0);
+    DB_CreateEntry("CSG_LineoutTriggerStateSets_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigLineoutTriggerStateRead, webCallConfigLineoutTriggerStateWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);

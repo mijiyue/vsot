@@ -99,6 +99,9 @@ var config = {
     "recordToneSetting":"none",
     "isCameraDevice":1,
     "enableTamperAlarm":"none",
+    "enableLinein":"none",
+    "enableLineout":"none",
+    "isSupportLineout":0
 };
 
 function getConfig() {

@@ -297,7 +297,67 @@ select#disable_codec option,select#enable_codec option{
                     <td></td>
                     <td></td>
 		  		</tr>
+                <tr>
+                  <td id="enableLinein" style="display:none;" displaytoken="product" width="25%"><span id="XSTR_LBL_ENABLE_LINEIN">Enable Line-in</span>:</td>
+                  <td id="enableLinein" style="display:none;" displaytoken="product" width="25%">
+                    <select name="CSG_EnableLinein_RW" id="CSG_EnableLinein_RW">
+                      <option value="0" id="XSTR_LBL_LINEIN_DISABLED" $%CSG_EnableLineinSelect_R(0)#$>Disable</option>
+                      <option value="1" id="XSTR_LBL_ENABLE" $%CSG_EnableLineinSelect_R(1)#$>Enable</option>
+                    </select>
+                    <img src="help.png" id="fv.sysConf.call.port.1.EnableLinein" class="help-img" alt="help" /></td>
+               </tr>
+               </tr>
+                <tr>
+                  <td id="enableLineout" style="display:none;" displaytoken="product" width="25%"><span id="XSTR_LBL_ENABLE_LINEOUT">Enable Line-out</span>:</td>
+                  <td id="enableLineout" style="display:none;" displaytoken="product" width="25%">
+                    <select name="CSG_EnableLineout_RW" id="CSG_EnableLineout_RW" onchange="changeLineout()";>
+                      <option value="0" id="XSTR_LBL_LINEOUT_DISABLED" $%CSG_EnableLineoutSelect_R(0)#$>Disable</option>
+                      <option value="1" id="XSTR_LBL_ENABLE" $%CSG_EnableLineoutSelect_R(1)#$>Enable</option>
+                    </select>
+                    <img src="help.png" id="fv.sysConf.call.port.1.EnableLineout" class="help-img" alt="help" /></td>
+               </tr>
         	</table>
+
+            <input type="hidden" id="CSG_LineoutTriggerStateSets_SELECT_R" name="CSG_LineoutTriggerStateSets_SELECT_R" value="$%CSG_LineoutTriggerStateSets_SELECT_R#$" />
+            <input type="hidden" id="CSG_LineoutTriggerStateSets_RW0" name="CSG_LineoutTriggerStateSets_RW" value="$%CSG_LineoutTriggerStateSets_RW#$" >
+            <div class="OptDiv" align="center">
+			<table class="tb">
+			</table>
+				<tr>
+					<td>
+						<select hidden="hidden" name="selectLineoutTriggerState" onchange="saveLineoutTriggerState(enable_state);lineoutTriggerStateSet(selectLineoutTriggerState,disable_state,enable_state);" class="text">
+						</select>
+					</td>
+				</tr>
+
+             <table class="tb fourColTable" border="0" align="center" style="width:100% !important;table-layout:auto;">
+                <tr id="isSupportLineoutTriggerState" style="display:none;" displaytoken="product" class="height5rem">
+                <td width="25%"><span id="XSTR_LBL_LINEOUT_TRIGGER_STATE">Lineout Trigger State</span></td>
+                </tr>
+                <tr id="isSupportLineoutDisplayState" style="display:none;" displaytoken="product" class="height5rem">
+                    <td width="25%" style="text-align:center; background-color:#E1E1E1;" class="bgWhite"><span id="XSTR_LBL_STATE_DISABLED">Disabled State</span></td>
+                        <td width="25%"></td>
+                        <td width="25%" style="text-align:center; background-color:#E1E1E1;" class="bgWhite"><span id="XSTR_LBL_STATE_ENABLED">Enabled State</span></td>
+                        <td width="25%"></td>
+                    </tr>
+                    <tr id="isSupportLineoutEnableAndDisable" style="display:none;" displaytoken="product" class="height8rem">
+                        <td><select id="disable_state" name="disable_state" multiple="multiple" style=" width:100%; background-color:#FFFFFF" size="7"></select></td>
+                        <td>
+                           <table border="0" class="center">
+                               <tr><td><input style="width:30px" type="button" value="&#8594;" onclick="move_list_item1(disable_state,enable_state)" class="width5rem"/></td></tr>
+                               <tr><td><input style="width:30px" type="button" value="&#8592;" onclick="move_list_item1(enable_state,disable_state)" class="width5rem"/></td></tr>
+                           </table>
+                        </td>
+                        <td><select id="enable_state" name="enable_state" multiple="multiple" style=" width:100%; background-color:#FFFFFF" size="7"></select></td>
+                        <td>
+                            <table border="0" class="center">
+                                <tr><td><input style="width:30px" type="button" value="&#8593;" onclick="raise_list_item(enable_state, -1)" class="width5rem"/></td></tr>
+                                <tr><td><input style="width:30px" type="button" value="&#8595;" onclick="raise_list_item(enable_state, 1)" class="width5rem"/></td></tr>
+                            </table>
+                        </td>
+                   </tr>
+            </table>
+            </div>
       </div>
       </div>
       
@@ -377,7 +437,7 @@ select#disable_codec option,select#enable_codec option{
 			<table class="tb">
 				<tr>
 					<td width="40%"><input type="hidden" name="ReturnPage" value="/media.htm" /></td>
-					<td width="60%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="saveCodec(codec_obj.enable_codec,codec_obj.DSP_CodecSets_RW)"/>
+					<td width="60%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput" onclick="saveCodecAndLineoutState()"/>
                     <input type="hidden" name="CheckBoxManager" value="DSP_EnableVAD_RW,DSP_EnableMwiTone_RW,DSP_EnableDisplayMosaicFrames_RW,RTP_KEEP_ALIVE_RW,DSP_EnableGroupListenig_RW,DSP_EnableHookflash_RW"></td>
 				</tr>
 			</table>
@@ -411,8 +471,15 @@ var isVideo = "$%SYS_SUPPORT_VIDEO_R#$";
 var isHeadset = "$%DSP_SupportedHeadset_R#$";
 var isOpusShow = "$%DSP_SupportedOpus_R#$";
 var isCameraDevice = config["isCameraDevice"];
+var isSupportLineout = config["isSupportLineout"];
 translate();
 setDisplay();
+
+var state_show = getTranslateContent("XSTR_LBL_RINGING", "Ringing")  + "," + getTranslateContent("XSTR_LBL_CALL_TALKING", "Talking(Calling)") + "," +
+				 getTranslateContent("XSTR_LBL_SIP_TALKING", "Talking(Sip)") + "," + getTranslateContent("XSTR_LBL_INTERCOM_TALKING", "Talking(Intercom)") + "," +
+				 getTranslateContent("XSTR_LBL_MCAST_TALKING", "Talking(Mcast)") + ",";
+
+var state_values = "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),";
 
 function setDisplay() {
 	//isVideo values is 1 or 0
@@ -454,10 +521,132 @@ var codec_obj = document.mediaForm;
 var allcodec = "$%DSP_AllCodecSets_R#$";;
 var encodec = codec_obj.DSP_CodecSets_RW.value;
 
+var lable = new Array();
+lable[0] = 0;
+document.mediaForm.selectLineoutTriggerState.selectedIndex = document.mediaForm.CSG_LineoutTriggerStateSets_SELECT_R.value;
+
 initCodec(codec_obj.disable_codec,codec_obj.enable_codec,allcodec,encodec);
+lineoutTriggerStateSet(document.mediaForm.selectLineoutTriggerState,document.mediaForm.disable_state,document.mediaForm.enable_state);
+
+function lineoutTriggerStateSet(obj, dislist, enlist) {
+	var index = obj.selectedIndex;
+	dislist.options.length = 0;
+	enlist.options.length  = 0;
+	var raw			= getRwItem(obj.value);
+	var raw_en		= raw[1].slice(0,raw[1].length-1);
+	var raw_all		= raw[0].slice(0,raw[0].length-1);
+	var raw_show	= raw[3].slice(0,raw[3].length-1);
+	var raw_en_show = raw[1].slice(0,raw[1].length-1);
+	lable[0] = raw[2];
+	var k = 0;
+	if (raw_en != ""){
+		for (var i in raw_all) {
+			for (var j in raw_en) {
+				if (raw_all[i] == raw_en[j]) {
+					if (raw_all[i] == "None") {
+						var varItem = new Option(raw_show[i], raw_all[i]);
+						dislist.options.add(varItem);
+					} else {
+						raw_en_show[j] = raw_show[i];
+					}
+					break;
+				}
+				if (raw_en.length-1 == j) {
+					var varItem = new Option(raw_show[i], raw_all[i]);
+					dislist.options.add(varItem);
+				}
+			}
+		}
+		for (var j in raw_en) {
+			if (raw_en[j] == "None") {
+				var varItem = new Option("None", raw_en[j]);
+				enlist.options.add(varItem);
+			} else {
+				var varItem = new Option(raw_en_show[j], raw_en[j]);
+				enlist.options.add(varItem);
+			}
+		}
+	} else {
+		for (var j in raw_all) {
+			var varItem = new Option(raw_show[j], raw_all[j]);
+			dislist.options.add(varItem);
+		}
+	}
+}
+
+function getRwItem(expression){
+	var tmp = new Array();
+	tmp = getRwItemValues(state_values,state_show,0);
+	return tmp;
+}
+function getRwItemValues(values, show, lable){
+	var tmp = new Array();
+	tmp[0]  = values.split(",");
+	tmp[1]  = (document.getElementById("CSG_LineoutTriggerStateSets_RW" + lable).value).split(",");
+	tmp[2]  = lable;
+	tmp[3]  = show.split(",");
+	return tmp;
+}
+
+function move_list_item1(src,dst) {
+	for(index=0;index<src.length;index++){
+		if(src.options[index].selected==false)
+			continue;
+		var text=src.options[index].text;
+		var value=src.options[index].value;
+		var varItem = new Option(text,value);
+		dst.options.add(varItem);
+		src.remove(index--);
+	}
+}
+
+function saveCodecAndLineoutState(){
+	saveCodec(codec_obj.enable_codec,codec_obj.DSP_CodecSets_RW);
+	saveLineoutTriggerState(enable_state);
+}
+
+function saveLineoutTriggerState(obj) {
+	var select_enable_list;
+	var tmp = new Array();
+	var len = obj.length;
+	for (var i=0; i<len; i++) {
+		tmp[i] = obj.options[i].value;
+		if (i == len-1) tmp[i] = tmp[i] + ",";
+	}
+	select_enable_list = tmp.join(",");
+	eval("document.getElementById('CSG_LineoutTriggerStateSets_RW" + lable[0] + "').value = select_enable_list;");
+	document.mediaForm.CSG_LineoutTriggerStateSets_SELECT_R.value = document.mediaForm.selectLineoutTriggerState.selectedIndex;
+}
 
 //document.getElementById("DSP_HS_VOL_OFFSET_RW").options[parseInt("$%DSP_HS_VOL_OFFSET_RW#$")-1].selected = true;
 //document.getElementById("DSP_HS_MIC_GAIN_RW").options[parseInt("$%DSP_HS_MIC_GAIN_RW#$")-1].selected = true;
+changeLineout();
+
+function changeLineout(){
+    var lineoutLevel = document.getElementById("CSG_EnableLineout_RW").value;
+
+    if(lineoutLevel == 0) {
+        document.getElementById("isSupportLineoutTriggerState").style.display = "none";
+        document.getElementById("isSupportLineoutDisplayState").style.display = "none";
+		document.getElementById("isSupportLineoutEnableAndDisable").style.display = "none";
+    }
+    else
+    {
+        if (isSupportLineout == 1)
+        {
+            document.getElementById("isSupportLineoutTriggerState").style.display = "";
+            document.getElementById("isSupportLineoutDisplayState").style.display = "";
+	        document.getElementById("isSupportLineoutEnableAndDisable").style.display = "";
+        }
+		else
+        {
+            document.getElementById("isSupportLineoutTriggerState").style.display = "none";
+            document.getElementById("isSupportLineoutDisplayState").style.display = "none";
+	        document.getElementById("isSupportLineoutEnableAndDisable").style.display = "none";
+        }
+    }
+
+ }
 
 function changeConfig()
 {
