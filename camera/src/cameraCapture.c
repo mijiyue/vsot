@@ -130,10 +130,18 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     char timeStr[64];
     time_t now;
     struct tm tmNow;
+    int32_t maxChan = 0, chan = 0;
 
     vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
 
-    if (OK != cameraVideoStart(0, 2, NULL))
+    if ((maxChan = cameraMaxChannelGet(0)) == 0)
+    {
+        vSotInfo(cameraCaptureName, "%s: get maxChan error.", __FUNCTION__);
+        return ERROR;
+    }
+    chan = maxChan - 1;
+
+    if (OK != cameraVideoStart(0, chan, NULL))
     {
         vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;
@@ -187,8 +195,8 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
     cameraCaptureDataUploadProcess(data, totalLen, fileName);
 
-    cameraVideoStreamRelease(0, 2, 0);
-    cameraVideoStop(0, 2, 0);
+    cameraVideoStreamRelease(0, chan, 0);
+    cameraVideoStop(0, chan, 0);
     
     return OK;
 
