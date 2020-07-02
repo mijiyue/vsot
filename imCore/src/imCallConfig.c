@@ -30,7 +30,7 @@ STATIC configItem_t imCallConfigTable[] =
     {CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM,       (addr_t)&imCallConfig.enableTamperAlarm,        CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEIN,             (addr_t)&imCallConfig.enableLinein,             CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEOUT,            (addr_t)&imCallConfig.enableLineout,            CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
-    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)&imCallConfig.lineoutTriggerStateSet,   CONFIG_ITEM_DATA_CHAR,    IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)imCallConfig.lineoutTriggerStateSet,   CONFIG_ITEM_DATA_CHAR,    IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
 
 };
 #define IM_CALL_CONFIG_ITEM_NUM (sizeof(imCallConfigTable)/sizeof(configItem_t))
@@ -94,7 +94,7 @@ STATIC void callConfigInitByDefault()
     imCallConfig.talkDuration = IM_TALK_DURATION_VALUE_DEFAULT;
     imCallConfig.enableTamperAlarm = 1;
     imCallConfig.enableLinein = 0;
-    imCallConfig.enableLineout = 1;
+    imCallConfig.enableLineout = 0;
     uStrSafeCopy(imCallConfig.lineoutTriggerStateSet, sizeof(imCallConfig.lineoutTriggerStateSet), IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT);
 }
 

@@ -110,7 +110,7 @@ extern "C" {
 #define CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM       "Enable Tamper Alarm:"  /*防拆检测和手柄检测开关*/
 #define CONFIG_VSOT_CALL_ENABLE_LINEIN             "Enable Linein      :"  /*外接mic收音的使能开关*/
 #define CONFIG_VSOT_CALL_ENABLE_LINEOUT            "Enable Lineout     :"  /*内置和外接喇叭放音的使能开关*/
-#define CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET "Lineout Trigger State Set:" /*lineout触发状态设置*/
+#define CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET "Lineout State      :"  /*lineout触发状态设置*/
 
 /*app*/
 #define CONFIG_VSOT_APP_ENABLE_READIP       "Enable Read IP     :"
