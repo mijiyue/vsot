@@ -21,6 +21,7 @@ extern "C" {
 #define ATE_MAC_MAX_LEN  24
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
+
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -144,6 +145,8 @@ typedef enum
     ATE_ADEV_HANDSET,
     ATE_ADEV_BLUETOOTH,
     ATE_ADEV_IVR,
+    ATE_ADEV_LINE_IN,
+    ATE_ADEV_LINE_OUT,
     ATE_ADEV_MAX,
 }ateAudioDev_e;
 
@@ -260,6 +263,16 @@ typedef union
     {
         char url[URL_LEN_MAX];                   
     }videoPreview;
+
+    struct
+    {
+        bool_t isFct;           /* 测试类型是否为fct */
+    }led;
+
+    struct
+    {
+        bool_t isFct;           /* 测试类型是否为fct */
+    }ipcall;
 }ateTestParam_u;
 
 /*
