@@ -138,6 +138,58 @@ void webCameraVideoStreamNumIndexRead(environment *pEnv, void *pOutputBuf, void 
     }
 }
 
+void webCameraVideoStreamNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL != pOutputBuf)
+    {
+        switch (gWebCameraVideoStreamNumsIndex)
+        {
+            case 0:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (0));
+                break;
+            }
+            case 1:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (1));
+                break;
+            }
+            case 2:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (0));
+                break;
+            }
+            case 3:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (1));
+                break;
+            }
+            default:
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (0));
+                break;
+        }
+    }
+}
+
+void webCameraVideoStreamCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    static int count = 0;
+    
+    if (NULL != pOutputBuf)
+    {
+        if (count <= 1)
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (4));
+        }
+        else
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
+        }      
+    }
+    count++;
+}
+
+
 void webCameraVideoStreamIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     gWebCameraVideoStreamNumsIndex++;
@@ -2262,6 +2314,29 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
         
     imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
 }
+
+void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+        
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
+}
+
+void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+        
+    imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
+}
+
 
 void webCameraSnapshotByInputRead(environment * pEnv, void * pOutputBuf, void * pObject, sbyte * pArgs)
 {

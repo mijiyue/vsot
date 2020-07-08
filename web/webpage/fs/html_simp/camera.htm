@@ -307,16 +307,25 @@
          <!$%CAMERA_Video_Stream_IndexInit_R#$>
          <!$%REPEAT(BEGIN,1,CAMERA_Stream_Len)#$>
          <table class="tb">
-          <tr>
-            <td width="25%"><span id="XSTR_LBL_MAIN_VIDEO_STREAM">Video Stream</span>$%CAMERA_Video_Stream_NumIndex_R#$:</td>            
+          <tr id="isH256Display1($%CAMERA_Video_Stream_NumIndex_R#$)" style="display:">
+            <td width="25%">H26$%CAMERA_Video_Stream_Code_R#$<span id="XSTR_LBL_MAIN_VIDEO_STREAM">Video Stream</span>$%CAMERA_Video_Stream_Num_R#$:</td>            
            </tr>
-          <tr>
+<!--      <tr>
             <td width="25%"><span id="XSTR_LBL_OSD_MAIN_VIDEO_CODE">Video Code</span>:</td>
             <td width="25%">
-              <select name="CAMERA_MainVideoCodeMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_MainVideoCodeMode_RW" >
+              <select name="CAMERA_MainVideoCodeMode_RW(1)" id="CAMERA_MainVideoCodeMode_RW" >
                <option value="2" id="XSTR_LBL_H264" $%CAMERA_MainVideoCodeSelect_R(2)#$>H264</option>
               </select>
-              <img src="help.png" id="fv.sysConf.mm.camera.firvideocode" class="help-img" alt="help" /></td>
+              <img src="help.png" id="fv.sysConf.mm.camera.firvideocode" class="help-img" alt="help" /></td>  
+-->
+           <tr id="isH256Display2($%CAMERA_Video_Stream_NumIndex_R#$)" style="display:">
+			<td width="25%"><span id="XSTR_LBL_ENC_BITRATE_CONTROL">Bitrate Control</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MainEncBitrateControlMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_MainEncBitrateControlMode_RW" >
+               <option value="0" id="XSTR_LBL_VBR" $%CAMERA_MainEncBitrateControlSelect_R(0)#$>VBR</option>
+               <option value="1" id="XSTR_LBL_CBR" $%CAMERA_MainEncBitrateControlSelect_R(1)#$>CBR</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.firencbitratecontrol" class="help-img" alt="help" /></td>
             <td width="25%"><span id="XSTR_LBL_MAIN_ENCODE_PROFILE">Profile</span>:</td>
             <td width="25%">
               <select name="CAMERA_MainEncodeProfileMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncodeProfileMode_RW" >
@@ -326,7 +335,7 @@
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.firencodeprofile" class="help-img" alt="help" /></td>              
            </tr>
-           <tr>
+           <tr id="isH256Display3($%CAMERA_Video_Stream_NumIndex_R#$)" style="display:">
             <td width="25%"><span id="XSTR_LBL_ENC_FRATE">Frame Rate (fps)</span>:</td>
             <td width="25%">
               <select name="CAMERA_MainEncFRateMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncFRateMode_RW">
@@ -361,7 +370,7 @@
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.firencbitrate" class="help-img" alt="help" /></td>                        
            </tr>
-           <tr>
+           <tr id="isH256Display4($%CAMERA_Video_Stream_NumIndex_R#$)" style="display:">
             <td width="25%"><span id="XSTR_LBL_ENC_RESOLUTION">Resolution</span>:</td>
             <td width="25%">
               <select name="CAMERA_MainEncResolutionMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncResolutionMode_RW">
@@ -376,15 +385,6 @@
             <td><input type="text" name="CAMERA_EncInitIFrameInterval_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_EncInitIFrameInterval_RW" value="$%CAMERA_EncInitIFrameInterval_RW#$" class="shortinput" maxlength="2"></td 
               <img src="help.png" id="fv.sysConf.mm.camera.firencinitqt" class="help-img" alt="help" /></td>                         
            </tr>
-           <tr>
-			<td width="25%"><span id="XSTR_LBL_ENC_BITRATE_CONTROL">Bitrate Control</span>:</td>
-            <td width="25%">
-              <select name="CAMERA_MainEncBitrateControlMode_RW($%CAMERA_Video_Stream_NumIndex_R#$)" id="CAMERA_FirEncBitrateControlMode_RW">
-               <option value="0" id="XSTR_LBL_VBR" $%CAMERA_MainEncBitrateControlSelect_R(0)#$>VBR</option>
-               <option value="1" id="XSTR_LBL_CBR" $%CAMERA_MainEncBitrateControlSelect_R(1)#$>CBR</option>
-              </select>
-              <img src="help.png" id="fv.sysConf.mm.camera.firencbitratecontrol" class="help-img" alt="help" /></td>
-          </tr>
         </table>
            <tr class="hidden">
             <td colspan="4">&nbsp;</td>
@@ -403,14 +403,24 @@
 		<div class="OptDiv" align="center">
 			<table class="tb">
 				<tr>
-					<td width="20%"><span id="XSTR_LBL_RTSP_M_URL">Main Stream Url</span> :</td>
-					<td width="80%" id="RTSP_MAIN_URL_R" name="RTSP_MAIN_URL_R" value="$%VSOT_RTSP_MAIN_URL_R#$">$%VSOT_RTSP_MAIN_URL_R#$</td>
+					<td width="21%"><span id="XSTR_LBL_RTSP_H264_M_URL">H264 Main Stream Url</span> :</td>
+					<td width="79%" id="RTSP_H264_MAIN_URL_R" name="RTSP_H264_MAIN_URL_R" value="$%VSOT_RTSP_H264_MAIN_URL_R#$">$%VSOT_RTSP_H264_MAIN_URL_R#$</td>
 					<td><input type="button" onclick="cameraShow(1)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
 				</tr>
 				<tr>
-					<td width="20%"><span id="XSTR_LBL_RTSP_S_URL">Sub Stream Url</span> :</td>
-					<td width="80%" id="RTSP_SUB_URL_R" name="RTSP_SUB_URL_R" value="$%VSOT_RTSP_SUB_URL_R#$">$%VSOT_RTSP_SUB_URL_R#$</td>
+					<td width="21%"><span id="XSTR_LBL_RTSP_H264_S_URL">H264 Sub Stream Url</span> :</td>
+					<td width="79%" id="RTSP_H264_SUB_URL_R" name="RTSP_H264_SUB_URL_R" value="$%VSOT_RTSP_H264_SUB_URL_R#$">$%VSOT_RTSP_H264_SUB_URL_R#$</td>
 					<td><input type="button" onclick="cameraShow(2)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
+				</tr>
+				<tr>
+				    <td id="isSupportH265Url" style="display:none;" displaytoken="product" width="21%"><span id="XSTR_LBL_RTSP_H265_M_URL">H265 Main Stream Url</span> :</td>
+					<td width="79%" id="RTSP_H265_MAIN_URL_R" name="RTSP_H265_MAIN_URL_R" value="$%VSOT_RTSP_H265_MAIN_URL_R#$">$%VSOT_RTSP_H265_MAIN_URL_R#$</td>
+					<td><input type="button" onclick="cameraShow(3)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
+				</tr>
+				<tr>
+				    <td id="isSupportH265Url" style="display:none;" displaytoken="product" width="21%"><span id="XSTR_LBL_RTSP_H265_S_URL">H265 Sub Stream Url</span> :</td>
+					<td width="79%" id="RTSP_H265_SUB_URL_R" name="RTSP_H265_SUB_URL_R" value="$%VSOT_RTSP_H265_SUB_URL_R#$">$%VSOT_RTSP_H265_SUB_URL_R#$</td>
+					<td><input type="button" onclick="cameraShow(4)" lang="XSTR_LBL_IP_CAMERA_PREVIEW" value="preview" /></td>
 				</tr>
 			</table>
 		</div>
@@ -558,8 +568,9 @@ translate();
 getConfig();
 
 var indexd = "$%CAMERA_NumIndex_R#$"-1;
+var isSupportH265 = config["isSupportH265"];
 changeLineTime(indexd);
-
+H265Show();
 function changeLineTime(idx){
     var timeLevel = document.getElementById("CAMERA_EnableOsdTime_RW(" + idx + ")").value;
 
@@ -732,6 +743,31 @@ function change_option_get3(index,obj) {
     }
 }
 
+function H265Show(){
+    if(isSupportH265 == 1)
+    {
+        document.getElementById("isH256Display1(3)").style.display = "none";
+        document.getElementById("isH256Display2(3)").style.display = "none";
+        document.getElementById("isH256Display3(3)").style.display = "none";
+        document.getElementById("isH256Display4(3)").style.display = "none";
+        document.getElementById("isH256Display1(4)").style.display = "none";
+        document.getElementById("isH256Display2(4)").style.display = "none";
+        document.getElementById("isH256Display3(4)").style.display = "none";
+        document.getElementById("isH256Display4(4)").style.display = "none";
+    }
+    else 
+    {
+        document.getElementById("isH256Display1(3)").style.display = "";
+        document.getElementById("isH256Display2(3)").style.display = "";
+        document.getElementById("isH256Display3(3)").style.display = "";
+        document.getElementById("isH256Display4(3)").style.display = "";
+        document.getElementById("isH256Display1(4)").style.display = "";
+        document.getElementById("isH256Display2(4)").style.display = "";
+        document.getElementById("isH256Display3(4)").style.display = "";
+        document.getElementById("isH256Display4(4)").style.display = "";
+    }
+    
+ }
 //仅适用于firefox浏览器是，并且安装有vlc插件，则返回true；
 function isInsalledFFVLC(){
     var numPlugins=navigator.plugins.length;
@@ -846,11 +882,14 @@ function cameraShow(i){
     var cameraUrl = null;
 
     if(i == 1){
-        cameraUrl = document.getElementById("RTSP_MAIN_URL_R").innerText;
+        cameraUrl = document.getElementById("RTSP_H264_MAIN_URL_R").innerText;
+    }else if(i == 2){
+        cameraUrl = document.getElementById("RTSP_H264_SUB_URL_R").innerText;
+    }else if(i == 3){
+        cameraUrl = document.getElementById("RTSP_H265_MAIN_URL_R").innerText;
     }else{
-        cameraUrl = document.getElementById("RTSP_SUB_URL_R").innerText;
-    }
-
+        cameraUrl = document.getElementById("RTSP_H265_SUB_URL_R").innerText;		
+    	}
     var camera_begin = document.getElementById("camera_begin");
 
     camera_begin.setAttribute("title",cameraUrl);
@@ -876,6 +915,7 @@ function getTheCheckBoxValue1(checkBoxName,id)
     document.getElementById(id).value = checkBoxValue;
 }
 
+	
 </script>
 </body>
 </html>

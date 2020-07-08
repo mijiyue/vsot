@@ -101,7 +101,9 @@ var config = {
     "enableTamperAlarm":"none",
     "enableLinein":"none",
     "enableLineout":"none",
-    "isSupportLineout":0
+    "isSupportH265Url":"",
+    "isSupportLineout":0,
+    "isSupportH265":0
 };
 
 function getConfig() {
