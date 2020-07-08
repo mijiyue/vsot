@@ -3095,9 +3095,20 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
         memset(pwd, 0, sizeof(pwd));
         snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
         configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
+        if (1 == index || 2 == index)
+        {
+            /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/
+            snprintf(url, size, "rtsp://%s:%s@%s/h264/stream.live%d", usr, pwd, strIp, index-1);
 
-        /*rtsp://usr:pwd@172.16.10.104/stream.live1*/
-        snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+        }
+        else if (3 == index || 4 == index)
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/h265/stream.live%d", usr, pwd, strIp, index-3);
+        }
+        else
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+        }
     }
     else
     {
@@ -3108,8 +3119,22 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
         }
         else
         {
-            /*rtsp://172.16.10.104/stream.live1*/
-            snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+            if (1 == index || 2 == index)
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/h264/stream.live%d", strIp, index-1);
+
+            }
+            else if (3 == index || 4 == index)
+            {
+                snprintf(url, size, "rtsp://%s/h265/stream.live%d", strIp, index-3);
+            }
+            else
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+            }
+                
         }
     }
     

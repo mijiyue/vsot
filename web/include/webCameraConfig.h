@@ -33,8 +33,10 @@ void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
 
 void webCameraVideoStreamNumIndexInit();
 void webCameraVideoStreamNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraVideoStreamNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraVideoStreamIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webCameraVideoStreamNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCameraVideoStreamCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 void webCameraWDRRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraWDRWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
@@ -124,6 +126,9 @@ RLSTATUS webVideoMainEncBitrateControlModeWrite(environment *pEnv,void *pObject,
 
 void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);

@@ -161,9 +161,11 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_Snapshot_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotIndexPlusRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_Video_Stream_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Video_Stream_Num_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Video_Stream_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexInit, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Stream_Len", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumsRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Stream_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Video_Stream_Code_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamCodeRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_WhiteBalanceSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigWhiteBalanceModeRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_ExposureSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigExposureModeRead, NULL, NULL, 0);
@@ -240,8 +242,10 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_TextInfo_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraTextInfoRead, webCameraTextInfoWrite, NULL, 0);
     DB_CreateEntry("CAMERA_EncInitIFrameInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webVideoEncInitIFrameIntervalRead, webCameraEncInitIFrameIntervalWrite, NULL, 0);
 
-    DB_CreateEntry("VSOT_RTSP_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspMainStreamUrlRead, NULL, NULL, 0);
-    DB_CreateEntry("VSOT_RTSP_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspSubStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspMainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspSubStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265MainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265SubStreamUrlRead, NULL, NULL, 0);    
     DB_CreateEntry("CAMERA_OsdAlphaValue_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraOsdAlphaValueRead, webCameraOsdAlphaValueWrite, NULL, 0);
 
     DB_CreateEntry("CameraResolutionInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionInit, NULL, NULL, 0);

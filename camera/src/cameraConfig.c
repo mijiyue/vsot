@@ -150,7 +150,7 @@ STATIC configItem_t gCameraConfigTable[] =
 };
 
 STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
-STATIC int32_t gImVideoStreamConfigDataTotalNum = 2;
+STATIC int32_t gImVideoStreamConfigDataTotalNum = 4;
 
 STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
 
