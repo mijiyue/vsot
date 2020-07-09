@@ -164,18 +164,23 @@ vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState,
             return OK;
         }
     }
-
-    /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
-    if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
-    {
-        status = KEY_STATUS_RELEASED;
-    }
-    else
-    {
-        status = keyState;
-    }
     
-    return pfmSoftKeyGetProgramKey(key, status, softState);
+    if (KEY_ARROW_UP==keyState || KEY_ARROW_DOWN==keyState || KEY_ARROW_LEFT==keyState || KEY_ARROW_RIGHT==keyState)
+    {
+        /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
+        if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
+        {
+            status = KEY_STATUS_RELEASED;
+        }
+        else
+        {
+            status = keyState;
+        }
+        
+        return pfmSoftKeyGetProgramKey(key, status, softState);
+    }
+    return key;
+
 }
 /**
  * @brief 所有的按键都经过这里分发
@@ -375,6 +380,12 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     vSotInfo(imCoreLogName, " reset now.......\n");
                     storageReset(STORAGE_RESET_ALL);
 
+                    return OK;
+                }
+                else if (KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())
+                {
+                    dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+                    imAgingTestStartProcess();
                     return OK;
                 }
                 else
