@@ -95,23 +95,28 @@ STATIC void *fhVideoIspProcess()
         if (ret == OK)
         {
             index = h264_stream.chan;
-
-            for (i=0; i<h264_stream.nalu_cnt; i++)
+            if (h264_stream.nalu_cnt > 0)
             {
-                len = h264_stream.nalu[i].length;
-
-                if ((readTotal+len) >= YUV_MAX_LEN)
+                for (i=0; i<h264_stream.nalu_cnt; i++)
                 {
-                    ftruncate(fileno(yuv_file), 0);
-                    fseek(yuv_file, 0, SEEK_SET);
-                    readTotal = 0;
+                    len = h264_stream.nalu[i].length;
+                
+                    if ((readTotal+len) >= YUV_MAX_LEN)
+                    {
+                        ftruncate(fileno(yuv_file), 0);
+                        fseek(yuv_file, 0, SEEK_SET);
+                        readTotal = 0;
+                    }
+                    if (h264_stream.nalu[i].start)
+                    {
+                        fwrite(h264_stream.nalu[i].start, 1, len, yuv_file);
+                        readTotal += len;
+                    }
                 }
-
-                if (h264_stream.nalu[i].start)
-                {
-                    fwrite(h264_stream.nalu[i].start, 1, len, yuv_file);
-                    readTotal += len;
-                }
+            }
+            else if (NULL != h264_stream.start)
+            {
+                fwrite(h264_stream.start, 1, h264_stream.length, yuv_file);
             }
 
             cameraVideoStreamRelease(0, IM_VIDEO_CHAN_0, index++);
