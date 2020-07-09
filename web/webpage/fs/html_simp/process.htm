@@ -52,8 +52,16 @@ if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
     }
 	else
     {
-	    rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
-	    window.setTimeout("document.getElementById('links').click()", 1000);
+        if (0 == isUpgradeByBase && page == "/upgrade.htm")
+        {
+            rebootState.innerHTML = "<span id='XSTR_MSG_DOWNLOAD_SUCCESSFUL'>Download successful! Please don't do any operation!</span>";
+            timer = window.setTimeout("rebootStateListener()", 7500);
+        }
+        else
+        {
+            rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
+	        window.setTimeout("document.getElementById('links').click()", 1000);
+        }
     }
 }else
 {
