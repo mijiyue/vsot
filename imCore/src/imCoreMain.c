@@ -165,7 +165,7 @@ vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState,
         }
     }
     
-    if (KEY_ARROW_UP==keyState || KEY_ARROW_DOWN==keyState || KEY_ARROW_LEFT==keyState || KEY_ARROW_RIGHT==keyState)
+    if (KEY_ARROW_UP==key || KEY_ARROW_DOWN==key || KEY_ARROW_LEFT==key || KEY_ARROW_RIGHT==key)
     {
         /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
         if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
