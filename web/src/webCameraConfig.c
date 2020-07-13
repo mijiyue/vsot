@@ -181,10 +181,15 @@ void webCameraVideoStreamCodeRead(environment *pEnv, void *pOutputBuf, void *pOb
         {
             snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (4));
         }
+        else if (count == 2)
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
+        }   
         else
         {
             snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
-        }      
+            count = -1;
+        }
     }
     count++;
 }
