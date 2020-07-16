@@ -286,6 +286,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
     int result = 0;
     unsigned long tmpSize = 0;
     struct statfs buf;
+    int romSize = 0;
 
     if (NULL==total && NULL==memfree)
     {
@@ -300,7 +301,15 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
         {
             if (total)
             {
-                *total = (unsigned long)(SYSINFO_ROM_SIZE_MAX * 1024);
+                romSize = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_ROM_SIZE);
+                if (romSize >= 0)
+                {
+                    *total = (unsigned long)(romSize * 1024);
+                }
+                else
+                {
+                    vSotDebug(sysInfoStatusLogName, "get romsize error!");
+                }
             }
 
             if (memfree)

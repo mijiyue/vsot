@@ -30,6 +30,7 @@ extern "C" {
 
 #define CONFIG_VSOT_SYSINFO_HARD_VERSION   "HardwareVersion   :"
 #define CONFIG_VSOT_SYSINFO_PRODUCT_ID     "ProductId         :"
+#define CONFIG_VSOT_SYSINFO_ROM_SIZE       "RomSize           :"
 
 #define CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC   "Wide Dynamic      :"
 
