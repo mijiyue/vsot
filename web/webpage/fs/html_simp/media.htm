@@ -175,6 +175,16 @@ select#disable_codec option,select#enable_codec option{
                     <td id="headsetMicGainInput" style="display:none"><input type="text" name="DSP_HeadsetMicGain_RW" class="shortinput" value="$%DSP_HeadsetMicGain_RW#$" maxlength="1" />(1~9)
 						<img src="help.png" id="fv.sysConf.phone.volume.HeadsetMicVol" class="help-img" alt="help" />
 					</td>
+           		</tr>		
+				<tr id="HandsetMicGain" style="display:none" displaytoken="product">
+                    <td><span id="XSTR_LBL_HANDSET_MIC">Handset Mic Gain</span>:</td>
+                    <td><input type="text" name="DSP_HandsetMicGain_RW" class="shortinput" value="$%DSP_HandsetMicGain_RW#$" maxlength="1" />(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HandsetMicVol" class="help-img" alt="help" />
+					</td>
+                    <td><span id="XSTR_LBL_HANDFREE_MIC">HandFree Mic Gain</span>:</td>
+                    <td><input type="text" name="DSP_HandfreeHwMicGain_RW" class="shortinput" value="$%DSP_HandfreeHwMicGain_RW#$" maxlength="1" />(1~9)
+						<img src="help.png" id="fv.sysConf.phone.volume.HandfreeMicVol" class="help-img" alt="help" />
+					</td>
            		</tr>
                 <tr id="opusShowControl" style="display:none">
                     <td><span id="XSTR_LBL_OPUS_PLTYPE">OPUS Payload Type</span>:</td>
