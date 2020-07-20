@@ -103,7 +103,8 @@ var config = {
     "enableLineout":"none",
     "isSupportH265Url":"",
     "isSupportLineout":0,
-    "isSupportH265":0
+    "isSupportH265":0,
+    "HandsetMicGain":""
 };
 
 function getConfig() {

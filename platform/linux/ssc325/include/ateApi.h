@@ -145,7 +145,6 @@ typedef enum
     ATE_ADEV_HANDSET,
     ATE_ADEV_BLUETOOTH,
     ATE_ADEV_IVR,
-    ATE_ADEV_LINE_IN,
     ATE_ADEV_LINE_OUT,
     ATE_ADEV_MAX,
 }ateAudioDev_e;
