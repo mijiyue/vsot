@@ -276,7 +276,6 @@
             <tr>
                 <td width="25%"><span id="XSTR_LBL_ALARM_RESET_CMD">Reset command</span></td>
                 <td width="25%"><input type="text" name="VSOT_TamperReset_RW" id="VSOT_TamperResetValue" value="$%VSOT_TamperReset_RW#$" class="text" maxlength="15"></td>
-                <td width="25%"><input type="submit" lang="XSTR_LBL_GEN_RESET" class="btninput_l lit_btninput" name="TamResetSubmit" id="TamResetSubmit" value="Reset"/></td>
             </tr>
             <tr>
                <td width="25%"><span id="XSTR_LBL_ALERM_RING">Alarm Ringtone</span></td>
@@ -299,9 +298,21 @@
                 <input type="hidden" name="CheckBoxManager" value="VSOT_TamperAlarm_RW"/>
                 <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
             </tr>
-          </table>     
+          </table>
         </div>
      </form>
+	 <form method="post" action="">
+      <div class="label_f" id="tamperReset" style="cursor:pointer;"><span id="XSTR_LBL_BIC_RESET">Tamper Alarm Reset</span></div>
+      <div class="OptDiv">
+      <table class="tb">
+        <tr>
+          <td width="25%"><span id="XSTR_LBL_ALARM_RESET">Reset Alarm Status</span></td>
+          <td id="enableResetAlarm" style="display:none;" displaytoken="product" width="25%"><input type="text" name="VSOT_TamperStatusReset_RW" id="VSOT_TamperStatusResetValue" value="$%VSOT_TamperStatusReset_RW#$" class="text" maxlength="15"></td>
+          <td><input type="submit" lang="XSTR_LBL_GEN_RESET" class="btninput" name="DefaultSubmit" id="DefaultSubmit" value="Reset"/></td>
+        </tr>
+      </table>
+      </div>
+    </form>
      <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
   </div>
 </div>
