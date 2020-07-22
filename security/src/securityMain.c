@@ -30,6 +30,7 @@
 #include "coreKeyDefs.h"
 #include "dsskeyCommon.h"
 #include "cfmActionUrlVar.h"
+#include "imDeviceApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
