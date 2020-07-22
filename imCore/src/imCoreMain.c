@@ -25,6 +25,7 @@
 #include "configApi.h"
 #include "dsskeyApi.h"
 #include "storageReset.h"
+#include "imDeviceApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -144,26 +145,6 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
 vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState)
 {
     vCoreKeyStatus_e status = KEY_STATUS_RELEASED;
-    imCallTamperReuse_e type = 0;
-
-    if (KEY_TAMPER == key)
-    {
-        type = imCallConfigGetTamperReuseType();
-        if (IMCALL_TAMPER_TAMPER == type)
-        {
-            return KEY_TAMPER;
-        }
-        else if (IMCALL_TAMPER_HANDSET == type)
-        {
-            vCoreKeyRaiseInfo_t keyInfo;
-
-            memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
-            keyInfo.key = KEY_HANDSET;
-            keyInfo.keyStatus = keyState;
-            uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
-            return OK;
-        }
-    }
     
     if (KEY_ARROW_UP==key || KEY_ARROW_DOWN==key || KEY_ARROW_LEFT==key || KEY_ARROW_RIGHT==key)
     {
@@ -198,6 +179,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
+    imCallTamperReuse_e type = 0;
 
     if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
     {
@@ -261,6 +243,31 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 keyType = newKey;
             }
         }
+    }
+
+    if (KEY_TAMPER == keyType)
+    {
+        type = imCallConfigGetTamperReuseType();
+        if (IMCALL_TAMPER_TAMPER == type)
+        {
+            if (status==KEY_STATUS_PRESSED)
+            {
+                imDeviceTamperStatusNotify(IM_TAMPER_STATE_ON);
+                return OK;
+            }
+        }
+        else if (IMCALL_TAMPER_HANDSET == type)
+        {
+            vCoreKeyRaiseInfo_t keyInfo;
+
+            memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
+            keyInfo.key = KEY_HANDSET;
+            keyInfo.keyStatus = status;
+            uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+            return OK;
+        }
+
+        return OK;
     }
 
     if (KEY_VOLUME_DOWN==keyType)

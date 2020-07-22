@@ -67,8 +67,8 @@ STATIC status_t tamperConfigGroupPostModifyCb(int32_t dataTableIndex)
             /*原先是关的，现在开启，需要检查防拆状态*/
             if (IM_TAMPER_STATE_ON == imDeviceTamperStatusGet())
             {
-                imSecurityTamperStateUpdate(IM_TAMPER_STATE_UNAVAILABLE);
-                imSecurityTamperStateChangedProcess(IM_TAMPER_STATE_ON);
+                //imSecurityTamperStateUpdate(IM_TAMPER_STATE_UNAVAILABLE);
+                //imSecurityTamperStateChangedProcess(IM_TAMPER_STATE_ON);
             }
         }
         else

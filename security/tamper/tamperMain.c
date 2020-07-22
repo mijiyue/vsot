@@ -92,6 +92,16 @@ STATIC status_t imSecurityTamperResetProcess()
 {
     int32_t trigger = 0;
 
+    if (IM_TAMPER_STATE_ON != gTamperInfo.tamperStatus)
+    {
+        vSotDebug(tamperLogName, "not in tamper\n");
+        return OK;
+    }
+    
+    gTamperInfo.tamperStatus = IM_TAMPER_STATE_OFF;
+
+    vSotInfo(tamperLogName, "tamper reset process");
+
     /*stop ring*/
     if (TRUE==gTamperInfo.isRing)
     {
@@ -167,7 +177,7 @@ status_t imSecurityTamperResetBySmsProcess(char *message)
 status_t imSecurityTamperResetRequest()
 {
     /*stop Tone*/
-    return OK;
+    return imSecurityTamperResetProcess();
 }
 
 status_t imSecurityTamperStateUpdate(imTamperStatus_e state)
