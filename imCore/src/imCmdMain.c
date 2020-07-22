@@ -16,6 +16,7 @@
 #include "mmRtpRelay.h"
 #include "uTimer.h"
 #include "uMap.h"
+#include "mtApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,7 +58,6 @@ typedef enum
     IM_CMD_STATE_READIP,     /*报IP状态*/
     IM_CMD_STATE_ECHO,       /*语音回环状态*/
     IM_CMD_STATE_WAIT,       /*等待获取IP*/
-
     IM_CMD_STATE_MAX,
     
 }imCmdSubState_e;
@@ -79,6 +79,7 @@ STATIC char gCmdStrIp[IM_CMD_IP_LEN_MAX];
 STATIC uint32_t gCmdReadNumTimerId = 0;
 STATIC uint32_t gCmdWaitingTimerId = 0;
 STATIC imCmdInfo_t gCmdInfo;
+STATIC char voipStr[8] = "voip";
 STATIC uMapValue_t imCmdCounterMapCmd[] =
 {
     { 0,       IM_CMD_TYPE_EXIT},
@@ -449,6 +450,107 @@ status_t imCmdTimeOutProcess()
     return OK;
     
 }
+
+STATIC status_t imCmdUpgradeFileNameGet(char *cmd, int32_t len)
+{
+    DIR *dir = NULL;
+    struct dirent *ptr = NULL;
+    int32_t length = 0;
+
+    dir = opendir("/mnt/udisk");
+    if (dir)
+    {
+        while((ptr = readdir(dir)) != NULL)
+        {
+            if (0==strncmp(voipStr, ptr->d_name, strlen(voipStr)))
+            {
+                length = strlen(ptr->d_name);
+                if (*(ptr->d_name + length-1) == 'z' && *(ptr->d_name + length-2) == '.')
+                {
+                    snprintf(cmd, len, "/mnt/udisk/%s", ptr->d_name);
+                    break;
+                }
+            }
+        }
+        
+        closedir(dir);
+    }
+
+    dir = opendir("/mnt/sd");
+    if (dir)
+    {
+        while((ptr = readdir(dir)) != NULL)
+        {
+            if (0==strncmp(voipStr, ptr->d_name, strlen(voipStr)))
+            {
+                length = strlen(ptr->d_name);
+                if (*(ptr->d_name + length-1) == 'z' && *(ptr->d_name + length-2) == '.')
+                {
+                    snprintf(cmd, len, "/mnt/sd/%s", ptr->d_name);
+                    break;
+                }
+            }
+        }
+        
+        closedir(dir);
+    }
+    
+    return OK;
+    
+}
+
+STATIC status_t imCmdUpdateRequest()
+{
+    mtUpdateResult_e ret = MT_UPDATE_RESULT_NONE;
+    mtRequestInfo_t requestInfo;
+    char fileName[128];
+    int32_t fd = 0;
+    
+    memset(fileName, 0, sizeof(fileName));
+    imCmdUpgradeFileNameGet(fileName, sizeof(fileName));
+    if (strlen(fileName) && -1 != access(fileName, F_OK))
+    {
+        fd = open(fileName, O_RDONLY);
+        if (fd >= 0)
+        {
+            memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
+            requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
+            requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
+            requestInfo.from = MT_UPDATE_FROM_FD;
+            requestInfo.fileType = MT_FILE_UPDATE_ETC;
+            requestInfo.fileName = fileName;
+            requestInfo.digest = NULL;
+            requestInfo.key = NULL;
+            requestInfo.requestParam.fromFd.fd = fd;
+            requestInfo.requestParam.fromFd.boundary = NULL;
+            ret = mtUpdateRequest(&requestInfo);
+            if (ret != MT_UPDATE_RESULT_OK)
+            {
+                vSotDebug(imCmdLogName, "file[%s] mtUpdateRequest error!\n", fileName);
+                return ERROR;
+            }
+            else
+            {
+                return OK;
+            }
+            
+        }
+        else
+        {
+            vSotDebug(imCmdLogName, "file[%s] open error!\n", fileName);
+            return ERROR;
+        }
+    }
+    else
+    {
+        vSotDebug(imCmdLogName, "file[%s] is not exist!\n", fileName);
+        return ERROR;
+    }
+    
+    return ERROR;
+    
+}
+
 /* 参数 */
 STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
 {
@@ -464,16 +566,24 @@ STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         case IM_CMD_STATE_INPUT:
         {
             imRingToneStop(IM_TONE_CMD_INPUT);
-            
-            if (gCmdInfo.timerId > 0)
+
+            if (0==gCmdInfo.counter && KEY_ARROW_RIGHT==keyEvent->key)
             {
-                gCmdInfo.counter++;
-                uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
+                imCmdEndProcess();
+                imCmdUpdateRequest();
             }
             else
             {
-                imCmdEndProcess();
-                vSotInfo(imCmdLogName, "timer error, check...\n");
+                if (gCmdInfo.timerId > 0)
+                {
+                    gCmdInfo.counter++;
+                    uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
+                }
+                else
+                {
+                    imCmdEndProcess();
+                    vSotInfo(imCmdLogName, "timer error, check...\n");
+                }
             }
             
             break;
