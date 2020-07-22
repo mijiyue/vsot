@@ -17,7 +17,8 @@
 #include "uTimer.h"
 #include "uMap.h"
 #include "mtApi.h"
-
+#include <dirent.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -517,7 +518,7 @@ STATIC status_t imCmdUpdateRequest()
             requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
             requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
             requestInfo.from = MT_UPDATE_FROM_FD;
-            requestInfo.fileType = MT_FILE_UPDATE_ETC;
+            requestInfo.fileType = MT_FILE_UPDATE_SYS;
             requestInfo.fileName = fileName;
             requestInfo.digest = NULL;
             requestInfo.key = NULL;
@@ -567,7 +568,7 @@ STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         {
             imRingToneStop(IM_TONE_CMD_INPUT);
 
-            if (0==gCmdInfo.counter && KEY_ARROW_RIGHT==keyEvent->key)
+            if (0==gCmdInfo.counter && KEY_ARROW_LEFT==keyEvent->key)
             {
                 imCmdEndProcess();
                 imCmdUpdateRequest();
