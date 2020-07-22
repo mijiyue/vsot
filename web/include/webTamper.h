@@ -20,6 +20,8 @@ RLSTATUS webTamperCodeWrite(environment *pEnv, void *pObject, void *pInputBuf, s
 void webTamperResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webTamperResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 RLSTATUS webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webTamperStatusResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webTamperStatusResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
 
 #ifdef __cplusplus

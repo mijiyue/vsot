@@ -3,6 +3,7 @@
 #include "vSotConfigItem.h"
 #include "ulist.h"
 #include "webUnit.h"
+#include "tamperApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,4 +88,25 @@ RLSTATUS webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBu
     return OK;
 }
 
+void webTamperStatusResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    return OK;
+}
+
+RLSTATUS webTamperStatusResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    int32_t num = 0;
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ENABLE);
+
+    if (1 == num)
+    {
+        imSecurityTamperResetRequest();
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    return OK;
+}
 
