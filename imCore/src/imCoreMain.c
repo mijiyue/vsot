@@ -312,6 +312,21 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             return OK;
         }
     }
+    else if (KEY_RESET == keyType)
+    {
+        if (KEY_STATUS_LONGLONG_CLICKED == status)
+        {
+            vSotInfo(imCoreLogName, " reset now.......\n");
+            storageReset(STORAGE_RESET_ALL);
+            system("reboot");
+
+            return OK;
+        }
+        else
+        {
+            //do nothing
+        }
+    }
     
     if (keyType>=KEY_SOFT1 && keyType<=KEY_SOFT10)
     {
@@ -382,14 +397,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             }
             else if (KEY_RESET == keyType)
             {
-                if (KEY_STATUS_LONGLONG_CLICKED == status)
-                {
-                    vSotInfo(imCoreLogName, " reset now.......\n");
-                    storageReset(STORAGE_RESET_ALL);
-
-                    return OK;
-                }
-                else if (KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())
+                if (KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())
                 {
                     dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
                     imAgingTestStartProcess();
