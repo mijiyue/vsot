@@ -52,16 +52,8 @@ if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
     }
 	else
     {
-        if (0 == isUpgradeByBase && page == "/upgrade.htm")
-        {
-            rebootState.innerHTML = "<span id='XSTR_MSG_DOWNLOAD_SUCCESSFUL'>Download successful! Please don't do any operation!</span>";
-            timer = window.setTimeout("rebootStateListener()", 7500);
-        }
-        else
-        {
-            rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
-	        window.setTimeout("document.getElementById('links').click()", 1000);
-        }
+        rebootState.innerHTML = "<span id='XSTR_MSG_PROCESSING'>Processing</span>...";
+        window.setTimeout("document.getElementById('links').click()", 1000);
     }
 }else
 {
@@ -129,14 +121,16 @@ function upgradeListener() {
         if (100 == progress) 
         {
             rebootState.innerHTML = "<span id=''>Finish!</span>";
-            
-            if (/msie/i.test(navigator.userAgent)) { 
-            	document.getElementById("homeLink").click(); 
-            } else {  
-               var e = document.createEvent('MouseEvent');     
-               e.initEvent('click', false, false);     
-               setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);     
-            }
+
+            window.setTimeout("rebootStateListener()", 5500);
+
+//            if (/msie/i.test(navigator.userAgent)) {
+//            	document.getElementById("homeLink").click();
+//            } else {
+//               var e = document.createEvent('MouseEvent');
+//               e.initEvent('click', false, false);
+//               setTimeout(document.getElementById("homeLink").dispatchEvent(e), 10);
+//           }
         }
         else if (0 > progress)
         {
