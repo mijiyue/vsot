@@ -8,6 +8,7 @@ $%REPEAT(BEGIN, 1, TM_PlanListNum_R)#$
 <mode>$%TM_PlanMode_R#$</mode>
 <number>$%TM_PlanNumber_R#$</number>
 <line>$%TM_PlanLine_R#$</line>
+<extra>$%TM_PlanExtra_R#$</extra>
 <period>$%TM_PlanPeriod_R#$</period>
 <time>$%TM_PlanEffectiveTime_R#$</time>
 </timePlanList>  

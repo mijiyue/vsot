@@ -51,6 +51,7 @@ $(function()
 						<option id="XSTR_WEB_TM_PLAN_UPDATA" value="2"  $%TM_Plan_Type_RW(2)#$>Timed updata</option>
 						<option id="XSTR_WEB_TM_PLAN_FORWARD" value="3"  $%TM_Plan_Type_RW(3)#$>Timed forward</option>
 						<option id="XSTR_WEB_TM_PLAN_ECHO_TEST" value="4"  $%TM_Plan_Type_RW(4)#$>Timed echo test</option>
+                        <option id="XSTR_WEB_TM_PLAN_PLAY_AUDIO" value="6"  $%TM_Plan_Type_RW(6)#$>Timed play audio</option>
 					</select>
 				</td>
 				<td><img src="help.png" id="" class="help-img" alt="help" /></td>
@@ -71,6 +72,16 @@ $(function()
               </select></td>
 				<td><img src="help.png" id="fv.sysConf.phone.date.SNTPServer" class="help-img" alt="help" /></td>
 			</tr>
+            <tr id="tmPlan_Audio" style="display:none;">
+                <td><span id="XSTR_LBL_AUDIO_SETTINGS">Audio Type</span>:</td>
+                <td><select name="TM_Plan_Audio_RW" id="TM_Plan_Audio_RW">
+                    <!$%LBL_DefRingTypeEntryInit#$>
+                    <!$%REPEAT(BEGIN, 1, DefRingTypeLen_R)#$ >
+                    <option id="XSTR_LBL_RING_T$%LBL_DefRingTypeProtocol_R#$" value="$%LBL_DefRingTypeProtocol_R#$">$%LBL_DefRingTypeProtocol_R#$</option>
+                    <!$%DefRingTypeIndexPlusPlus#$>
+                    <!$%REPEAT(END)#$>
+                </select></td>
+            </tr>
             <tr class="hidden">
               <td colspan="4">&nbsp;</td>
             </tr>	
@@ -157,11 +168,10 @@ $(function()
                     <tr style="background:#999;" class="bgWhite">
                         <th style="width:3%;"><input type="checkbox" id="tmPlan_check_all"/></th>
                         <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
-                        <th style="width:15%;"><span id="XSTR_LBL_GEN_TYPE">Type</th>
-                        <th style="width:15%;"><span id="XSTR_LBL_GEN_NUMBER">Number</th>
-                        <th style="width:7%;"><span id="XSTR_LBL_GEN_BOL">Line</th>
-                        <th style="width:35%;"><span id="XSTR_WEB_TM_PLAN_REPEAT">Repetition period</th>
-                        <th style="width:20%;"><span id="XSTR_WEB_EFFECTIVE_TIME">Effective time</th>
+                        <th style="width:23%;"><span id="XSTR_LBL_GEN_TYPE">Type</th>
+                        <th style="width:23%;"><span id="XSTR_LBL_SPECIAL_CFG">Special configure</th>
+                        <th style="width:23%;"><span id="XSTR_WEB_TM_PLAN_REPEAT">Repetition period</th>
+                        <th style="width:23%;"><span id="XSTR_WEB_EFFECTIVE_TIME">Effective time</th>
                     </tr>   
 				    <tbody id="timePlanTbl"></tbody>  
                 </table>                  
@@ -205,7 +215,7 @@ function getTimePlanXML() {
 		{
 			if (200 == timePlanXMLHttp.status)
 			{
-				showTimePlanList(setXML2Array(loadXML(timePlanXMLHttp.responseText), "timePlanList", new Array("id", "type", "mode", "number", "line", "period", "time")));
+				showTimePlanList(setXML2Array(loadXML(timePlanXMLHttp.responseText), "timePlanList", new Array("id", "type", "mode", "number", "line", "extra", "period", "time")));
 			}
 			else if (0 != timePlanXMLHttp.status && timePlanXMLHttp != null)
 			{
@@ -235,16 +245,32 @@ function getTimePlanlist(arra) {
     			line = "SIP" + arra[i][4];
     		}
         }
-		var period = getTimePlanPeriodStr(arra[i][2], arra[i][5]);
-		
+
+		if (6 == arra[i][1])
+		{
+		    var extra = getAudioStrValue(arra[i][5]);
+		}
+		else
+		{
+		    var extra = arra[i][5];
+		}
+
+		var period = getTimePlanPeriodStr(arra[i][2], arra[i][6]);
+
 		res += "<tr>";
 		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='tpChb' id='"+(i+1)+"' /></td>";
 		res += "<td style='text-align:center;width:5%'>"+ (i+1) +"</td>";
-		res += "<td style='text-align:center;width:15%'>" + type + "</td>";
-		res += "<td style='text-align:center;width:15%'>" + arra[i][3] + "</td>";
-		res += "<td style='text-align:center;width:7%'>" + line + "</td>";
-		res += "<td style='text-align:center;width:35%'>" + period + "</td>";
-		res += "<td style='text-align:center;width:20%'>" + arra[i][6] + "</td>";
+		res += "<td style='text-align:center;width:23%'>" + type + "</td>";
+		if (line && arra[i][3])
+		{
+		    res += "<td style='text-align:center;width:23%'>" + line + "&nbsp;&nbsp;&nbsp" + arra[i][3] + "</td>";
+		}
+		else
+		{
+		    res += "<td style='text-align:center;width:23%'>" + extra + "</td>";
+		}
+		res += "<td style='text-align:center;width:23%'>" + period + "</td>";
+		res += "<td style='text-align:center;width:23%'>" + arra[i][7] + "</td>";
 		res += "</tr>";
 	}
 	
@@ -267,6 +293,10 @@ function getTimePlanTypeByValue(value)
 	else if (4 == value)
     {
         return getTranslateContent("XSTR_WEB_TM_PLAN_ECHO_TEST", "Echo Test");
+    }
+    else if (6 == value)
+    {
+        return getTranslateContent("XSTR_WEB_TM_PLAN_PLAY_AUDIO", "Play Audio");
     }
 }
 
@@ -329,6 +359,12 @@ function getTimePlanPeriodStr(mode, period)
     {
         return getTranslateContent("XSTR_LBL_NOREPETITION", "No repetition") + "(" + period + ")";
     }
+}
+
+function getAudioStrValue(audio)
+{
+    var value = "XSTR_LBL_RING_T"+audio;
+    return getTranslateContent(value, audio);
 }
 
 function delItem(listname,listEntry) {
@@ -396,17 +432,39 @@ function tpTypeOnchange()
 	var type = getId("TM_Plan_Type_RW");
 	var fNum = getId("tmPlan_fNum");
 	var line = getId("tmPlan_line");
+	var audio = getId("tmPlan_Audio");
+	var display = "$%TM_Plan_Type_Support_RW#$";
+	var obj = document.getElementById("TM_Plan_Type_RW");
+	var i = obj.options.length-1;
+	var value = 0;
 
     if (3 == type.value)
     {
 		fNum.style.display = "";
 		line.style.display = "";
+		audio.style.display = "none";
+    }
+    else if (6 == type.value)
+    {
+		audio.style.display = "";
+		fNum.style.display = "none";
+		line.style.display = "none";
     }
     else
     {
 		fNum.style.display = "none";
 		line.style.display = "none";
     }
+
+    for (i; i >= 0; i --)
+    {
+        value = obj.options[i].value;
+        if (0 == display[value-1])
+        {
+            obj.options.remove(i);
+        }
+    }
+
 }
 
 function addTimePlan()
