@@ -233,6 +233,9 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_MainEncResolutionMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncResolutionModeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_MainEncBitrateControlMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncBitrateControlModeWrite, NULL, 0);
 
+
+    DB_CreateEntry("CAMERA_ExposureTime_I10V_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureTimeRead, webCameraExposureTimeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureGain_I10V_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureGainRead, webCameraExposureGainWrite, NULL, 0);
     DB_CreateEntry("CAMERA_ExposureTime_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureTimeRead, webCameraExposureTimeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_ExposureGain_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureGainRead, webCameraExposureGainWrite, NULL, 0);
     DB_CreateEntry("CAMERA_Brightness_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraBrightnessRead, webCameraBrightnessWrite, NULL, 0);
