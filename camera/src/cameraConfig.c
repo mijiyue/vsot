@@ -910,7 +910,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
             vSotInfo(cameraConfigLogName, "Daynight[%d]Set ok", dataTableIndex+1);
         }
     }
-    if (TRUE == gWideRangeChanged[dataTableIndex])
+    if (TRUE == gWideRangeChanged[dataTableIndex] || TRUE == gWideDynamicChanged[dataTableIndex])
     {
         if (OK != cameraWideRangeInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].wideDynamic, gCameraConfig[dataTableIndex].wdrRange))
         {
