@@ -270,6 +270,26 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         return OK;
     }
 
+    if (KEY_SENSITIVE == keyType)
+    {
+        if (KEY_STATUS_RELEASED == status)
+        {
+            int32_t ioStatus = 1;
+            uEventRaise("IM_EVENT_DETECTION_LIGHT_CHANGED", &ioStatus, sizeof(ioStatus));
+        }
+        else if (KEY_STATUS_PRESSED == status)
+        {
+            int32_t ioStatus = 0;
+            uEventRaise("IM_EVENT_DETECTION_LIGHT_CHANGED", &ioStatus, sizeof(ioStatus));
+        }
+        else
+        {
+            /*do nothing*/
+        }
+        
+        return OK;
+    }
+
     if (KEY_VOLUME_DOWN==keyType)
     {
         if (KEY_STATUS_RELEASED==status)
