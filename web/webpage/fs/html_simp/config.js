@@ -104,6 +104,7 @@ var config = {
     "isSupportH265Url":"",
     "isSupportLineout":0,
     "isSupportH265":0,
+    "isSupportFillLight":"none",
     "HandsetMicGain":""
 };
 

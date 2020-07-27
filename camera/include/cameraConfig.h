@@ -81,6 +81,7 @@ typedef struct
     int32_t sharpness;        /*锐度数值*/
     int32_t mirrorMode;       /*镜像模式*/
     int32_t rotate;           /*旋转*/
+    int32_t fillLight;        /*补光灯*/
     int32_t ircut;            /*IR 切换*/
     int32_t irswap;           /*IR 反序*/
     int32_t daynightMode;     /*昼夜模式*/
@@ -117,7 +118,12 @@ int32_t imCameraEnableOnvif(int32_t devId);
 int32_t imCameraGetCameraType(int32_t devId);
 int32_t imCameraEnableRtspAuth(int32_t devId);
 int32_t imCameraEnableOnvifAuth(int32_t devId);
-
+int32_t imCameraGetIrcutMode(int32_t devId);
+int32_t imCameraGetFillLightMode(int32_t devId);
+int32_t imCameraGetDayNightMode(int32_t devId);
+status_t cameraIrcutConfigChangedProcess(int32_t devId, cameraIrcutStatus_e mode);
+status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMode_e mode);
+status_t cameraFillLightConfigChangedProcess(int32_t devId, int32_t mode);
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index);
 mmVideoFrameRate_e imVideoStreamFrameRateGet(int32_t index);
 mmVideoBitRate_e imVideoStreamBitrateGet(int32_t index);

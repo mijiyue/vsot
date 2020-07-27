@@ -60,6 +60,7 @@ STATIC configErrNo_e cameraRotateErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraIRCutErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraIRSwapErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraDayNightModeErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraFillLightErrorCheckCb(const char *value);
 
 STATIC configErrNo_e cameraOsdColorModeErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraOsdAlphaModeErrorCheckCb(const char *value);
@@ -91,6 +92,7 @@ STATIC bool_t gWideDynamicChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gIrcutModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gDaynightModeChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gWideRangeChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gFillLightChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gCallStreamChanged = FALSE;
 STATIC bool_t gCaptureByInputChanged = FALSE;
 STATIC bool_t gCaptureByCallChanged = FALSE;
@@ -131,9 +133,10 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_SHARPNESS,          (addr_t)&gCameraConfig[0].sharpness,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_ENABLE_MIRROR,      (addr_t)&gCameraConfig[0].mirrorMode,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraMirrorErrorCheckCb,            NULL,          0},
     {CONFIG_VSOT_CAMERA_ROTATE,             (addr_t)&gCameraConfig[0].rotate,              CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraRotateErrorCheckCb,            NULL,          0},
-    {CONFIG_VSOT_CAMERA_IRCUT_MODE,         (addr_t)&gCameraConfig[0].ircut,               CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRCutErrorCheckCb,             NULL,          0},
+    {CONFIG_VSOT_CAMERA_IRCUT_MODE,         (addr_t)&gCameraConfig[0].ircut,               CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_IR_SWAP,            (addr_t)&gCameraConfig[0].irswap,              CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraIRSwapErrorCheckCb,            NULL,          0},
-    {CONFIG_VSOT_CAMERA_DAYNIGHT_MODE,      (addr_t)&gCameraConfig[0].daynightMode,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraDayNightModeErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_CAMERA_DAYNIGHT_MODE,      (addr_t)&gCameraConfig[0].daynightMode,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_FILL_LIGHT,         (addr_t)&gCameraConfig[0].fillLight,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_OSD_COLOR,          (addr_t)&gCameraConfig[0].osdColor,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdColorModeErrorCheckCb,      NULL,          2},
     {CONFIG_VSOT_CAMERA_OSD_ALPHA,          (addr_t)&gCameraConfig[0].osdAlpha,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraOsdAlphaModeErrorCheckCb,      NULL,          2},
     {CONFIG_VSOT_CAMERA_OSD_TIME,           (addr_t)&gCameraConfig[0].osdTime,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraEnableOsdTimeErrorCheckCb,     NULL,          2},
@@ -457,6 +460,22 @@ STATIC configErrNo_e cameraIRCutErrorCheckCb(const char *value)
     {
         return CONF_OK;
     }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraFillLightErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
@@ -879,14 +898,7 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
     }
     if (TRUE == gIrcutModeChanged[dataTableIndex])
     {
-        if (OK != cameraIrcutInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].ircut))
-        {
-            vSotInfo(cameraConfigLogName, "Ircut[%d]Set failed", dataTableIndex+1);
-        }
-        else
-        {
-            vSotInfo(cameraConfigLogName, "Ircut[%d]Set ok", dataTableIndex+1);
-        }
+        cameraIrcutConfigChangedProcess(dataTableIndex, gCameraConfig[dataTableIndex].ircut);
     }
     if (TRUE == gWideDynamicChanged[dataTableIndex])
     {
@@ -901,14 +913,11 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
     }
     if (TRUE == gDaynightModeChanged[dataTableIndex])
     {
-        if (OK != cameraDaynightInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].daynightMode, gCameraConfig[dataTableIndex].wideDynamic))
-        {
-            vSotInfo(cameraConfigLogName, "Daynight[%d]Set failed", dataTableIndex+1);
-        }
-        else
-        {
-            vSotInfo(cameraConfigLogName, "Daynight[%d]Set ok", dataTableIndex+1);
-        }
+        cameraDayNightModeConfigChangedProcess(dataTableIndex, gCameraConfig[dataTableIndex].daynightMode);
+    }
+    if (TRUE == gFillLightChanged[dataTableIndex])
+    {
+        cameraFillLightConfigChangedProcess(dataTableIndex, gCameraConfig[dataTableIndex].fillLight);
     }
     if (TRUE == gWideRangeChanged[dataTableIndex] || TRUE == gWideDynamicChanged[dataTableIndex])
     {
@@ -953,6 +962,7 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gIrcutModeChanged[dataTableIndex] = FALSE;
     gDaynightModeChanged[dataTableIndex] = FALSE;
     gWideRangeChanged[dataTableIndex] = FALSE;
+    gFillLightChanged[dataTableIndex] = FALSE;
     
     if (group->whiteBalance != gCameraConfig[dataTableIndex].whiteBalance)
     {
@@ -1013,6 +1023,10 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     if (group->ircut != gCameraConfig[dataTableIndex].ircut)
     {
         gIrcutModeChanged[dataTableIndex] = TRUE;
+    }
+    if (group->fillLight != gCameraConfig[dataTableIndex].fillLight)
+    {
+        gFillLightChanged[dataTableIndex] = TRUE;
     }
     if (group->daynightMode != gCameraConfig[dataTableIndex].daynightMode)
     {
@@ -1309,6 +1323,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].sharpness = CAMERA_CONFIG_SHARPNESS_DEFAULT;
         gCameraConfig[i].ircut = 0;
         gCameraConfig[i].irswap = 0;
+        gCameraConfig[i].fillLight = 0;
         gCameraConfig[i].daynightMode = 0;
         gCameraConfig[i].osdColor = CAMERA_CONFIG_WHITE_DEFAULT;
         gCameraConfig[i].osdAlpha = CAMERA_CONFIG_OPACITY_DEFAULT;
@@ -1353,11 +1368,12 @@ STATIC status_t cameraConfigApply()
         cameraSaturationInternalSet(i, gCameraConfig[i].saturationMode, gCameraConfig[i].saturation);
         cameraSharpnessInternalSet(i, gCameraConfig[i].sharpnessMode, gCameraConfig[i].sharpness);
         cameraMirrorAndRotateInternalSet(i, gCameraConfig[i].mirrorMode, gCameraConfig[i].rotate);
-        cameraIrcutInternalSet(i, gCameraConfig[i].ircut);
         cameraWideDynamicInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
-        cameraDaynightInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
         cameraWideRangeInternalSet(i, gCameraConfig[i].wideDynamic, gCameraConfig[i].wdrRange);
         cameraConfigOsdGroupPostModifyCb(i);
+        cameraDayNightModeConfigChangedProcess(i, gCameraConfig[i].daynightMode);
+        cameraFillLightConfigChangedProcess(i, gCameraConfig[i].fillLight);
+        cameraIrcutConfigChangedProcess(i, gCameraConfig[i].ircut);
     }
 
     return OK;
@@ -1517,6 +1533,36 @@ int32_t imCameraGetCameraType(int32_t devId)
     }
     
     return gCameraConfig[devId].type;
+}
+
+int32_t imCameraGetIrcutMode(int32_t devId)
+{
+    if (0>devId || devId>=gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+
+    return gCameraConfig[devId].ircut;
+}
+
+int32_t imCameraGetFillLightMode(int32_t devId)
+{
+    if (0>devId || devId>=gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+
+    return gCameraConfig[devId].fillLight;
+}
+
+int32_t imCameraGetDayNightMode(int32_t devId)
+{
+    if (0>devId || devId>=gCameraConfDateTotalNum)
+    {
+        return 0;
+    }
+
+    return gCameraConfig[devId].daynightMode;
 }
 
 int32_t imCameraEnableRtspAuth(int32_t devId)

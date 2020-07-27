@@ -101,8 +101,31 @@ typedef enum
 {
     IM_VIDEO_IRCUT_STATE_NIGHT = 0,    /**< IRCUT夜晚模式*/
     IM_VIDEO_IRCUT_STATE_DAY = 1,   /**< IRCUT白天模式*/
+    IM_VIDEO_IRCUT_STATE_SYNC = 2,  /**< IRCUT同步模式*/
 
 }cameraIrcutStatus_e;
+
+/**
+ * @brief daynight mode
+ */
+typedef enum
+{
+    IM_DAY_NIGHT_STATUS_UNAVALIABLE = -1,  /*初始状态*/
+    IM_DAY_NIGHT_STATUS_DAY = 0,      /*白天*/
+    IM_DAY_NIGHT_STATUS_NIGHT = 1,    /*晚上*/
+
+}cameraDayNightStatus_e;
+
+/**
+ * @brief daynight mode
+ */
+typedef enum
+{
+    IM_DAY_NIGHT_MODE_DAY = 0,      /*白天*/
+    IM_DAY_NIGHT_MODE_NIGHT = 1,    /*晚上*/
+    IM_DAY_NIGHT_MODE_AUTO = 2,     /*自动*/
+
+}cameraDayNightMode_e;
 
 /**
  * @brief osd info
@@ -165,6 +188,7 @@ typedef status_t (*vSotCameraIrcutSetCb)(int32_t ircutMode);
 typedef status_t (*vSotCameraWideDynamicSetCb)(int32_t dayMode, int32_t wdMode);
 typedef status_t (*vSotCameraDaynightSetCb)(int32_t dayMode, int32_t wdMode);
 typedef status_t (*vSotCameraWideRangeSetCb)(int32_t mode, int32_t WideDynamicValue);
+typedef status_t (*vSotCameraFillLightStateSetCb)(int32_t state);
 
 typedef status_t (*vSotCameraParamInitCb)();
 typedef status_t (*vSotCameraParamUnInitCb)();
@@ -200,6 +224,7 @@ typedef struct
     vSotCameraWideDynamicSetCb onCameraWideDynamicModeSet;
     vSotCameraDaynightSetCb onCameraDaynightModeSet;
     vSotCameraWideRangeSetCb onCameraWideRangeSet;
+    vSotCameraFillLightStateSetCb onCameraFillLightStateSet;
 
     vSotCameraParamInitCb onCameraParamInitCb;
     vSotCameraParamUnInitCb onCameraParamUnInitCb;

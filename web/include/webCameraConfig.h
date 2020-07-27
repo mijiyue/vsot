@@ -66,7 +66,7 @@ void webVideoResolutionNumRead(environment *pEnv, void *pOutputBuf, void *pObjec
 void webVideoResolutionIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webVideoResolutionIndexPlusRead();
 void webVideoResolutionNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-
+void webCameraConfigFillLightRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 void webVideoEncInitIFrameIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraEncInitIFrameIntervalWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
@@ -126,6 +126,7 @@ RLSTATUS webVideoMainEncBitrateControlModeWrite(environment *pEnv,void *pObject,
 
 void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraFillLightWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

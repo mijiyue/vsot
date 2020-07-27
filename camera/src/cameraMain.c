@@ -54,7 +54,7 @@ typedef enum
     CAMERA_EVENT_IRCUT_DAYNIGHT,        /*ircut昼夜模式切换*/
     CAMERA_CAPTURE_EVENT_INPUT,        /*输入口触发抓拍*/
     CAMERA_CAPTURE_EVENT_CALL,         /*通话状态触发抓拍*/
-
+    CAMERA_EVENT_DETECTION_LIGHT,      /*感光检测*/
 }cameraEventType_e;
 
 
@@ -87,6 +87,12 @@ typedef struct
 
 }cameraCaptureCallEvent_t;
 
+typedef struct
+{
+    int32_t state;
+
+}cameraDetectionLightChangedEvent_t;
+
 /**
  * @brief camera接收事件的参数定义
  */
@@ -99,6 +105,7 @@ typedef struct
         ircutChangedEvent_t ircutChanged;    /*ircut模式切换*/
         cameraCaptureInputChangedEvent_t inputChanged;   /*输入口状态变化*/
         cameraCaptureCallEvent_t callChanged;   /*通话状态发生变化*/
+        cameraDetectionLightChangedEvent_t detectionChanged; /*感光检测*/
     }u;
 
 }cameraMsg_t;
@@ -107,6 +114,8 @@ STATIC char *cameraMainName = "vsot.cameraMain";
 STATIC bool_t gCameraMainInitialized = FALSE;
 STATIC ulist_t *gCameraCbRegistryList = NULL;
 STATIC MSG_Q_ID gCameraMsgQ = NULL;
+STATIC int32_t gDetectionLightStatus = -1;
+STATIC cameraDayNightMode_e gDayNightStatus = -1;
 
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 {
@@ -210,6 +219,19 @@ status_t cameraIrcutInternalSet(int32_t devId, int32_t ircutMode)
     if (moduleParam && moduleParam->onCameraIrcutModeSet)
     {
         return moduleParam->onCameraIrcutModeSet(ircutMode);
+    }
+
+    return OK;
+}
+
+status_t cameraFillLightStateSet(int32_t devId, int32_t state)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraFillLightStateSet)
+    {
+        return moduleParam->onCameraFillLightStateSet(state);
     }
 
     return OK;
@@ -504,6 +526,7 @@ STATIC char *cameraEventToString(cameraEventType_e event)
         case CAMERA_EVENT_IRCUT_DAYNIGHT:  return "ircut daynight";
         case CAMERA_CAPTURE_EVENT_INPUT:   return "cameracapture by input";
         case CAMERA_CAPTURE_EVENT_CALL:    return "cameracapture by call state";
+        case CAMERA_EVENT_DETECTION_LIGHT: return "detection light";
         default:  return "invalid event";
     }
 }
@@ -593,6 +616,209 @@ STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * 
 
 }
 
+STATIC int32_t cameraDetectionLightChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+
+    if (NULL == eventParam)
+    {
+        vSotDebug(cameraMainName, "param invalid\n");
+        return -1;
+    }
+
+    if (gDetectionLightStatus == *eventParam)
+    {
+        vSotDebug(cameraMainName, "already state=[%d], not process\n", *eventParam);
+        return 0;
+    }
+
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_EVENT_DETECTION_LIGHT;
+    msg.u.detectionChanged.state = *eventParam;
+
+    cameraMsgSend(&msg);
+
+    vSotDebug(cameraMainName, "state=[%d].\n", *eventParam);
+
+    return 0;
+
+}
+
+STATIC status_t cameraDetectionLightChangedProcess(int32_t state)
+{
+    int32_t devId = 0;
+    int32_t fillLightState = 0;
+
+    if (state) /*白天*/
+    {
+        /*如果ir-cut是自动模式，关IR-CUR*/
+        if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
+        {
+            cameraIrcutInternalSet(devId, 0);
+        }
+        
+        /*设置补光灯的状态*/
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            fillLightState = 0;
+            cameraFillLightStateSet(devId, fillLightState);
+        }
+        
+
+        /*设置昼夜状态为白天*/
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            gDayNightStatus = IM_DAY_NIGHT_STATUS_DAY;
+            cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_DAY, 0);
+        }
+        
+    }
+    else
+    {
+        /*如果ir-cut是自动模式，开IR-CUR*/
+        if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
+        {
+            cameraIrcutInternalSet(devId, 1);
+        }
+
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            /*设置补光灯的状态*/
+            fillLightState = 1;
+            cameraFillLightStateSet(devId, fillLightState);
+        }
+        
+        /*设置昼夜状态为夜晚*/
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            gDayNightStatus = IM_DAY_NIGHT_STATUS_NIGHT;
+            cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_NIGHT, 0);
+        }
+        
+    }
+
+    gDetectionLightStatus = state;
+
+    return OK;
+    
+}
+
+STATIC status_t cameraIrcutRequestProcess(int32_t devId, int32_t status)
+{
+    cameraIrcutInternalSet(devId, status);
+}
+
+
+status_t cameraIrcutConfigChangedProcess(int32_t devId, cameraIrcutStatus_e mode)
+{
+    if (IM_VIDEO_IRCUT_STATE_SYNC != mode)
+    {
+        cameraIrcutInternalSet(devId, mode);
+    }
+    else
+    {
+        if (IM_DAY_NIGHT_STATUS_DAY == gDayNightStatus)
+        {
+            cameraIrcutInternalSet(devId, 1);
+        }
+        else if (IM_DAY_NIGHT_STATUS_NIGHT == gDayNightStatus)
+        {
+            cameraIrcutInternalSet(devId, 0);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+
+    return OK;
+    
+}
+
+status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMode_e mode)
+{
+    int32_t fillLightState = 0;
+
+    if (IM_DAY_NIGHT_MODE_DAY == mode) /*白天*/
+    {
+        /*如果ir-cut是自动模式，关IR-CUR*/
+        if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
+        {
+            cameraIrcutInternalSet(devId, 0);
+        }
+        
+        /*设置补光灯的状态*/
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            fillLightState = 0;
+            cameraFillLightStateSet(devId, fillLightState);
+        }
+
+        /*设置昼夜状态为白天*/
+        gDayNightStatus = IM_DAY_NIGHT_STATUS_DAY;
+        cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_DAY, 0);
+        
+    }
+    else if (IM_DAY_NIGHT_MODE_NIGHT == mode)
+    {
+        /*如果ir-cut是自动模式，开IR-CUR*/
+        if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
+        {
+            cameraIrcutInternalSet(devId, 1);
+        }
+        
+        /*设置补光灯的状态*/
+        if (2 == imCameraGetDayNightMode(devId))
+        {
+            fillLightState = 1;
+            cameraFillLightStateSet(devId, fillLightState);
+        }
+
+        /*设置昼夜状态为夜晚*/
+        gDayNightStatus = IM_DAY_NIGHT_STATUS_NIGHT;
+        cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_NIGHT, 0);
+    }
+    else
+    {
+        /*说明有感光处理, 用感光的更新一下*/
+        if (-1 != gDetectionLightStatus)
+        {
+            cameraDetectionLightChangedProcess(gDetectionLightStatus);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+
+    return OK;
+}
+
+status_t cameraFillLightConfigChangedProcess(int32_t devId, int32_t mode)
+{
+    if (2 != mode)
+    {
+        cameraIrcutInternalSet(devId, mode);
+    }
+    else
+    {
+        if (IM_DAY_NIGHT_STATUS_DAY == gDayNightStatus)
+        {
+            cameraIrcutInternalSet(devId, 1);
+        }
+        else if (IM_DAY_NIGHT_STATUS_NIGHT == gDayNightStatus)
+        {
+            cameraIrcutInternalSet(devId, 0);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+
+    return OK;
+}
+
 STATIC void cameraTaskCenter()
 {
     cameraMsg_t msg;
@@ -607,7 +833,7 @@ STATIC void cameraTaskCenter()
 
         if (CAMERA_EVENT_IRCUT_DAYNIGHT == msg.event)
         {
-            cameraIrcutInternalSet(0, msg.u.ircutChanged.state);
+            cameraIrcutRequestProcess(0, msg.u.ircutChanged.state);
         }
         else if (CAMERA_CAPTURE_EVENT_INPUT == msg.event)
         {
@@ -616,6 +842,10 @@ STATIC void cameraTaskCenter()
         else if (CAMERA_CAPTURE_EVENT_CALL == msg.event)
         {
             cameraCaptureTriggerByCallProcess(msg.u.callChanged.state, msg.u.callChanged.chan);
+        }
+        else if (CAMERA_EVENT_DETECTION_LIGHT == msg.event)
+        {
+            cameraDetectionLightChangedProcess(msg.u.detectionChanged.state);
         }
         else
         {
@@ -663,9 +893,11 @@ STATIC void cameraTaskCenter()
     gCameraMsgQ = msgQCreate(CAMERA_MSG_NUM_MAX, sizeof(cameraMsg_t), MSG_Q_FIFO);
     taskSpawn(CAMERA_TASK_NAME, CAMERA_TASK_PRIORITY, 0, CAMERA_TASK_STACK_SIZE, (FUNCPTR)cameraTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
+    /*外部通知切换 IR-CUT*/
     uEventCare(IM_VIDEO_IRCUT_DAYNIGHT_STATE, (EVENTPROCESS)cameraIrCutDaynightCb, NULL);
     uEventCare("IM_EVENT_CALL_CHANGED", (EVENTPROCESS)cameraCaptureCallStateChangedCb, NULL);
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
+    uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
     
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);

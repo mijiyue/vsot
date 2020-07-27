@@ -125,6 +125,7 @@
               <select name="CAMERA_IRCut_Mode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_IRCut_Mode_RW">
                <option value="0" id="XSTR_LBL_DISABLE" $%CAMERA_IRCutModeSelect_R(0)#$>Disable</option>
                <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_IRCutModeSelect_R(1)#$>Enable</option>
+               <option value="2" id="XSTR_LBL_SYNC" $%CAMERA_IRCutModeSelect_R(2)#$>Sync</option>
               </select>
               <img src="help.png" id="fv.sysConf.mm.camera.ircut" class="help-img" alt="help" /></td>
             <td width="25%" id="isSupportIRCutSwap" style="display:none;" displaytoken="product"><span id="XSTR_LBL_IRSWAP_MODE">IR Swap</span>:</td>
@@ -141,6 +142,7 @@
 			  <select name="CAMERA_DaynightMode_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_DaynightMode_RW">
 			   <option value="0" id="XSTR_LBL_DAYNIGHT_NIGHT" $%CAMERA_DaynightModeSelect_R(0)#$>Night Mode</option>
 			   <option value="1" id="XSTR_LBL_DAYNIGHT_DAY" $%CAMERA_DaynightModeSelect_R(1)#$>Day Mode</option>
+			   <option value="2" id="" $%CAMERA_DaynightModeSelect_R(2)#$>Auto</option>
 			  </select>
 			  <img src="help.png" id="fv.sysConf.mm.camera.image" class="help-img" alt="help" /></td>
 			<td><span id="XSTR_LBL_BRIGHTNESS">Brightness</span>:</td>
@@ -183,6 +185,16 @@
 				<img src="help.png" id="" class="help-img" alt="help" />
 			</td>
   		  </tr>
+          <tr id="isSupportFillLight" style="display:none;" displaytoken="product">
+            <td width="25%"><span id="XSTR_LBL_FILL_LIGHT">Fill Light</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_FillLight_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_FillLight_RW">
+               <option value="0" id="XSTR_LBL_DISABLE" $%CAMERA_FillLightSelect_R(0)#$>Disable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_FillLightSelect_R(1)#$>Enable</option>
+			   <option value="2" id="" $%CAMERA_FillLightSelect_R(2)#$>Auto</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.filllight" class="help-img" alt="help" /></td>
+          </tr>
           </table>
           <tr>
             <td colspan="4" class="center">
