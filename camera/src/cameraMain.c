@@ -649,7 +649,9 @@ STATIC status_t cameraDetectionLightChangedProcess(int32_t state)
     int32_t devId = 0;
     int32_t fillLightState = 0;
 
-    if (state) /*白天*/
+    vSotDebug(cameraMainName, "state=[%d]\n", state);
+
+    if (0==state) /*白天*/
     {
         /*如果ir-cut是自动模式，关IR-CUR*/
         if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
@@ -658,7 +660,7 @@ STATIC status_t cameraDetectionLightChangedProcess(int32_t state)
         }
         
         /*设置补光灯的状态*/
-        if (2 == imCameraGetDayNightMode(devId))
+        if (2 == imCameraGetFillLightMode(devId))
         {
             fillLightState = 0;
             cameraFillLightStateSet(devId, fillLightState);
@@ -681,7 +683,7 @@ STATIC status_t cameraDetectionLightChangedProcess(int32_t state)
             cameraIrcutInternalSet(devId, 1);
         }
 
-        if (2 == imCameraGetDayNightMode(devId))
+        if (2 == imCameraGetFillLightMode(devId))
         {
             /*设置补光灯的状态*/
             fillLightState = 1;
@@ -741,14 +743,14 @@ status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMod
 
     if (IM_DAY_NIGHT_MODE_DAY == mode) /*白天*/
     {
-        /*如果ir-cut是自动模式，关IR-CUR*/
+        /*如果ir-cut是自动模式，开IR-CUR*/
         if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
         {
-            cameraIrcutInternalSet(devId, 0);
+            cameraIrcutInternalSet(devId, 1);
         }
         
         /*设置补光灯的状态*/
-        if (2 == imCameraGetDayNightMode(devId))
+        if (2 == imCameraGetFillLightMode(devId))
         {
             fillLightState = 0;
             cameraFillLightStateSet(devId, fillLightState);
@@ -761,14 +763,14 @@ status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMod
     }
     else if (IM_DAY_NIGHT_MODE_NIGHT == mode)
     {
-        /*如果ir-cut是自动模式，开IR-CUR*/
+        /*如果ir-cut是自动模式，关IR-CUR*/
         if (IM_VIDEO_IRCUT_STATE_SYNC == imCameraGetIrcutMode(devId))
         {
-            cameraIrcutInternalSet(devId, 1);
+            cameraIrcutInternalSet(devId, 0);
         }
         
         /*设置补光灯的状态*/
-        if (2 == imCameraGetDayNightMode(devId))
+        if (2 == imCameraGetFillLightMode(devId))
         {
             fillLightState = 1;
             cameraFillLightStateSet(devId, fillLightState);
@@ -798,17 +800,17 @@ status_t cameraFillLightConfigChangedProcess(int32_t devId, int32_t mode)
 {
     if (2 != mode)
     {
-        cameraIrcutInternalSet(devId, mode);
+        cameraFillLightStateSet(devId, mode);
     }
     else
     {
         if (IM_DAY_NIGHT_STATUS_DAY == gDayNightStatus)
         {
-            cameraIrcutInternalSet(devId, 1);
+            cameraFillLightStateSet(devId, 0);
         }
         else if (IM_DAY_NIGHT_STATUS_NIGHT == gDayNightStatus)
         {
-            cameraIrcutInternalSet(devId, 0);
+            cameraFillLightStateSet(devId, 1);
         }
         else
         {
