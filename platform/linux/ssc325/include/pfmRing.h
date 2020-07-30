@@ -52,6 +52,11 @@ void pfmRingListShow();
  */
 ulist_t * pfmRingListGet();
 
+int32_t pfmRingGetAvailableRingNum();
+
+status_t pfmRingGetAvailableRingNameByIndex(int32_t index, char *buf, int32_t size);
+
+
 /**
  * @brief PFM ringTone 模块初始化
  * @param 无

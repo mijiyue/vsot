@@ -1377,6 +1377,16 @@ status_t playRing(const char *ringName);
 status_t cfmPlayRing(const char *ringName);
 
 /*
+* @brief 播放指定的ring，指定次数；0表示无限循环
+* @param ringName，如果是1-99，会播放普通的铃声,
+* 如果是其它字符串,会当做wav铃声的名字去播放，并且是要带路径的。
+* 对应使用默认铃声又不知道路径的，可以将ringName设为NULL，此时会默认使用默认铃声
+* @param playTimes 播放铃声次数；>0:播放指定次数，<=0:非法
+* @return OK/ERROR
+*/
+status_t cfmPlayRingWithTimes(const char *ringName, int32_t playTimes);
+
+/*
 * @brief 停止上一次播放的ring。
 * @param 无
 * @return OK/ERROR
