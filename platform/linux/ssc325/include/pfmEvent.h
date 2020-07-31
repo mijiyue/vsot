@@ -58,6 +58,13 @@ typedef enum
     
 }pfmSmsSendType_e;
 
+typedef enum
+{
+    PFM_RING_RESULT_SUCCESS = 0,
+    PFM_RING_RESULT_FAILED,
+}pfmRingResult_e;
+
+
 /**
  * @brief pfm监听的event类型
  */
@@ -107,6 +114,7 @@ typedef enum
     PFM_AUTOREDIAL_REQUEST,   /* autoredial 弹框倒计时重播 */
     PFM_CALL_COMPLETION_FAILED,  /* callcompletion 监听失败 */      
     PFM_CALL_COMPLETION_IDLE,   /* callcompletion 对方话机是idle状态 */
+    PFM_RING_RESULT,        /* 铃声播放结束，结果通知 */
 }pfmEventType_e;
 
 
@@ -298,6 +306,12 @@ typedef struct
     cfmCallMediaType_e mediaType;           /* 呼叫媒体类型 */
 }pfmCallCompletion_t;
 
+typedef struct
+{
+    char *ringPath;     /* 播放铃声的名称，非内置铃声则是播放铃声的完整路径 */
+    pfmRingResult_e result; /* 铃声播放结束，播放的结果 */
+}pfmRingResultInfo_t;
+
 /**
  * @brief pfm上报给UI的event事件结构体
  * 对于配置变了，只上报是什么配置变了，具体的配置值需要UI自己取
@@ -335,6 +349,7 @@ typedef struct
         char forwardTo[PFM_NUMBER_LEN_MAX];     /* 通话前转的目的方号码 */
         pfmEventUsbStatus_e usbStatus;
         int32_t netStormLv;
+        pfmRingResultInfo_t ringResult;
     }u;
     
 }pfmEventChanged_t;

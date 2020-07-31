@@ -23,6 +23,7 @@ extern "C" {
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
 #define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
+#define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -34,6 +35,7 @@ typedef enum {
     APP_NET_PING,
     APP_EXPORT_FILE,
     APP_SNAP_SHOT,
+    APP_AUDIO_PLAY,
     
     APP_TYPE_END,
 }appType_e;
@@ -161,6 +163,8 @@ typedef struct
 
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
+typedef int32_t (*appAudioPlayCb)(char *query);
+
 
 status_t appWatchDogStart();
 status_t appWatchDogStop();
@@ -277,6 +281,13 @@ status_t appProcessSocketBeClosed(int32_t sock);
 * @return TRUE/FALSE
 */
 status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
+
+/**
+* @brief 提供给外部的注册接口，用来处理http音频播放
+* @param audioPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisteraAudioPlay(appAudioPlayCb audioPlayFunc);
 
 /**
  * @brief APP初始化函数

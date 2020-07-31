@@ -258,6 +258,13 @@ typedef enum
     VIDEO_WINDOW_MODE_UNSHARED,
 }mmVideoWindowMode_e;
 
+typedef enum
+{
+    MM_RING_RESULT_SUCCESS = 0,
+    MM_RING_RESULT_FAILED,
+}mmRingResult_e;
+
+
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct
 {
@@ -365,6 +372,11 @@ typedef void (*mmStreamIntraFrameRequestCb)(mmStreamId_t streamId);
 typedef void (*mmStreamVideoNotifyCb)(mmStreamId_t streamId, int32_t reason);
 
 /**
+ * @brief 铃声播放结束结果通知回调，应用注册回调到mm模块
+ */
+typedef void (*mmRingResultNotifyCb)(const char *ringName, mmRingResult_e result);
+
+/**
  * @brief 媒体流相关操作的回调函数
  */
 typedef struct mmStreamOps_t {
@@ -387,7 +399,12 @@ typedef struct mmDeviceOps_t{
     int32_t (*attach)(mmDevId_t devId, int32_t streamId);
     int32_t (*detach)(mmDevId_t devId, int32_t streamId);
     int32_t (*change)(mmDevId_t newDevId);
+
+    /* on为TRUE时，无限循环播放；on为FALSE时，停止播放 */
     int32_t (*ring)(mmDevId_t devId, const char *ringName, bool_t on);
+    
+    /* on为TRUE时 times>0播放指定次数后自动停止循环, times<=0非法；on为FALSE时，忽略times参数 */
+    int32_t (*loopRing)(mmDevId_t devId, const char *ringName, bool_t on, int32_t times);   
     int32_t (*volume)(mmDevId_t devId, mmVolumeType_e type, mmVolumeLevel_e level);
 }mmDeviceOps_t;
 
@@ -816,9 +833,10 @@ status_t mmDeviceVolumeSet(mmDevId_t devId, mmVolumeType_e type, mmVolumeLevel_e
  * @brief 在某个device的播放ring
  * @param devId 需要播放ring的device的ID
  * @param ringName 需要播放的ring的name
+ * @param playTimes 循环播放的次数；<=0无限循环；>0播放指定次数
  * @return 成功返回OK，失败返回ERROR
  */
-status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName);
+status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName, int32_t playTimes);
 
 /**
  * @brief 在某个device的停止播放ring
@@ -826,6 +844,23 @@ status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmDeviceRingStop(mmDevId_t devId);
+
+/**
+ * @brief 供应用注册铃声播放结束后的结果通知的回调函数
+ * @param cb 应用注册的回调函数
+ * @return 成功返回OK, 失败返回ERROR
+ */
+status_t mmRingResultCbRegister(mmRingResultNotifyCb cb);
+
+/**
+ * @brief DSP铃声播放结果通知MM接口
+ * @param dspId 播放铃声的dsp ID
+ * @param name 播放的铃声
+ * @param result 铃声播放结果
+ * @return 无
+ */
+void mmRingResultInform(mmDspId_t dspId, const char *name, mmRingResult_e result);
+
 
 /**
  * @brief 在某个device的播放tone
