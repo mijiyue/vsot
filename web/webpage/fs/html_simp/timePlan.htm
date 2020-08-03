@@ -72,15 +72,38 @@ $(function()
               </select></td>
 				<td><img src="help.png" id="fv.sysConf.phone.date.SNTPServer" class="help-img" alt="help" /></td>
 			</tr>
-            <tr id="tmPlan_Audio" style="display:none;">
+            <tr id="tmPlan_Audio_Path" style="display:none;">
+                <td><span id="XSTR_LBL_AUDIO_PATH">Audio Path</span>:</td>
+                <td><select name="TM_Plan_Audio_Path_RW" id="TM_Plan_Path_RW" onchange="tpAudioPathOnchange()">
+                    <option id="XSTR_WEB_RING_PATH_LOCAL" value="0"  $%TM_Plan_Audio_Path_RW(0)#$>Local</option>
+                    <option id="XSTR_WEB_RING_PATH_SD" value="1"  $%TM_Plan_Audio_Path_RW(1)#$>SD</option>
+                    <option id="XSTR_WEB_RING_PATH_UDISK" value="2"  $%TM_Plan_Audio_Path_RW(2)#$>U Disk</option>
+                </select></td>
+            </tr>
+            <tr id="tmPlan_Audio_Type" style="display:none;">
                 <td><span id="XSTR_LBL_AUDIO_SETTINGS">Audio Type</span>:</td>
-                <td><select name="TM_Plan_Audio_RW" id="TM_Plan_Audio_RW">
-                    <!$%LBL_DefRingTypeEntryInit#$>
+                <td><select name="TM_Plan_Local_Audio_RW" id="TM_Plan_Local_Audio">
+                    <!$%LBL_DefRingTypeEntryInit#$> 
                     <!$%REPEAT(BEGIN, 1, DefRingTypeLen_R)#$ >
                     <option id="XSTR_LBL_RING_T$%LBL_DefRingTypeProtocol_R#$" value="$%LBL_DefRingTypeProtocol_R#$">$%LBL_DefRingTypeProtocol_R#$</option>
-                    <!$%DefRingTypeIndexPlusPlus#$>
+                    <!$%DefRingTypeIndexPlusPlus#$> 
                     <!$%REPEAT(END)#$>
-                </select></td>
+                </select>
+                <select name="TM_Plan_SD_Audio_RW" id="TM_Plan_SD_Audio" style="display:none;">
+                    <!$%LBL_SDRingTypeEntryInit#$> 
+                    <!$%REPEAT(BEGIN, 1, SDRingTypeLen_R)#$ >
+                    <option id="XSTR_LBL_RING_T$%LBL_SDRingTypeProtocol_R#$" value="$%LBL_SDRingTypeProtocol_R#$">$%LBL_SDRingTypeProtocol_R#$</option>
+                    <!$%SDRingTypeIndexPlusPlus#$> 
+                    <!$%REPEAT(END)#$>
+                </select>
+                <select name="TM_Plan_UDisk_Audio_RW" id="TM_Plan_UDisk_Audio" style="display:none;">
+                    <!$%LBL_UDiskRingTypeEntryInit#$> 
+                    <!$%REPEAT(BEGIN, 1, SDRingTypeLen_R)#$ >
+                    <option id="XSTR_LBL_RING_T$%LBL_SDRingTypeProtocol_R#$" value="$%LBL_SDRingTypeProtocol_R#$">$%LBL_SDRingTypeProtocol_R#$</option>
+                    <!$%SDRingTypeIndexPlusPlus#$> 
+                    <!$%REPEAT(END)#$>
+                </select>
+                </td>
             </tr>
             <tr class="hidden">
               <td colspan="4">&nbsp;</td>
@@ -245,25 +268,26 @@ function getTimePlanlist(arra) {
     			line = "SIP" + arra[i][4];
     		}
         }
-
-		if (6 == arra[i][1])
-		{
-		    var extra = getAudioStrValue(arra[i][5]);
-		}
-		else
-		{
-		    var extra = arra[i][5];
-		}
-
+		var extra = arra[i][5];
 		var period = getTimePlanPeriodStr(arra[i][2], arra[i][6]);
-
+		
 		res += "<tr>";
 		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='tpChb' id='"+(i+1)+"' /></td>";
 		res += "<td style='text-align:center;width:5%'>"+ (i+1) +"</td>";
 		res += "<td style='text-align:center;width:23%'>" + type + "</td>";
-		if (line && arra[i][3])
+		if (3 == arra[i][1])
 		{
-		    res += "<td style='text-align:center;width:23%'>" + line + "&nbsp;&nbsp;&nbsp" + arra[i][3] + "</td>";
+			res += "<td style='text-align:center;width:23%'>" + line + "&nbsp;&nbsp;&nbsp" + arra[i][3] + "</td>";
+		}
+		else if(6 == arra[i][1])
+		{
+			var sign = extra.split('&');
+			var path;
+			var audio;
+
+			audio = getAudioStrValue(sign[0], sign[1]);
+			
+			res += "<td style='text-align:center;width:23%'>" + audio + "</td>";
 		}
 		else
 		{
@@ -361,10 +385,26 @@ function getTimePlanPeriodStr(mode, period)
     }
 }
 
-function getAudioStrValue(audio)
+function getAudioStrValue(path, audio)
 {
-    var value = "XSTR_LBL_RING_T"+audio;
-    return getTranslateContent(value, audio);
+	var value = "XSTR_LBL_RING_T"+audio;
+	var audioStr = getTranslateContent(value, audio);
+	var pathStr;
+	
+	if (0 == path)
+	{
+		pathStr = getTranslateContent("XSTR_WEB_RING_PATH_LOCAL", "Local");
+	}
+	else if (1 == path)
+	{
+		pathStr = getTranslateContent("XSTR_WEB_RING_PATH_SD", "SD");
+	}
+	else if (2 == path)
+	{	
+		pathStr = getTranslateContent("XSTR_WEB_RING_PATH_UDISK", "UDisk");
+	}
+	 
+	return pathStr + "&nbsp;&nbsp;&nbsp" + audioStr;
 }
 
 function delItem(listname,listEntry) {
@@ -432,21 +472,24 @@ function tpTypeOnchange()
 	var type = getId("TM_Plan_Type_RW");
 	var fNum = getId("tmPlan_fNum");
 	var line = getId("tmPlan_line");
-	var audio = getId("tmPlan_Audio");
+	var path = getId("tmPlan_Audio_Path");
+	var audio = getId("tmPlan_Audio_Type");
 	var display = "$%TM_Plan_Type_Support_RW#$";
 	var obj = document.getElementById("TM_Plan_Type_RW");
 	var i = obj.options.length-1;
 	var value = 0;
-
+	
     if (3 == type.value)
     {
 		fNum.style.display = "";
 		line.style.display = "";
 		audio.style.display = "none";
+		path.style.display = "none";
     }
     else if (6 == type.value)
-    {
+	{
 		audio.style.display = "";
+		path.style.display = "";
 		fNum.style.display = "none";
 		line.style.display = "none";
     }
@@ -455,17 +498,17 @@ function tpTypeOnchange()
 		fNum.style.display = "none";
 		line.style.display = "none";
 		audio.style.display = "none";
+		path.style.display = "none";
     }
-
-    for (i; i >= 0; i --)
-    {
-        value = obj.options[i].value;
-        if (0 == display[value-1])
-        {
-            obj.options.remove(i);
-        }
-    }
-
+	
+	for (i; i >= 0; i --)
+	{
+		value = obj.options[i].value;
+		if (0 == display[value-1])
+		{
+			obj.options.remove(i);
+		}
+	}
 }
 
 function addTimePlan()
@@ -492,6 +535,33 @@ function addTimePlan()
         str = str.substring(0,str.length-1);
     }
     getId("wBox_sets").value = str;
+}
+
+function tpAudioPathOnchange()
+{
+	var audioPath = getId("TM_Plan_Path_RW").value;
+	var local = getId("TM_Plan_Local_Audio");
+	var SD = getId("TM_Plan_SD_Audio");
+	var USB = getId("TM_Plan_UDisk_Audio");
+	
+	if (0 == audioPath)
+	{
+		local.style.display = "";
+		SD.style.display = "none";
+		USB.style.display = "none";
+	}
+	else if(1 == audioPath)
+	{
+		local.style.display = "none";
+		SD.style.display = "";
+		USB.style.display = "none";
+	}
+	else if (2 == audioPath)
+	{
+		local.style.display = "none";
+		SD.style.display = "none";
+		USB.style.display = "";
+	}
 }
 
 tpTypeOnchange();
