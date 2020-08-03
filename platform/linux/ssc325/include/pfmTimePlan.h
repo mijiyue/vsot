@@ -3,7 +3,6 @@
 
 #include "coreBaseDefs.h"
 #include "coreBaseTypes.h"
-#include "pfmTimePlanConfig.h"
 #include "uTimePlan.h"
 
 #ifdef __cplusplus
@@ -22,6 +21,17 @@ extern "C" {
  */
 typedef status_t (*pfmTimePlanCbPtr) (int32_t uniqueId, char *timePlanParam, void *param);
 
+/* timePlan执行的操作类型 */
+typedef enum
+{
+    PFM_TIMEPLAN_AUTO_REBOOT  =1,   /* 自动重启 */
+    PFM_TIMEPLAN_AUTO_UPGRADE,      /* 自动升级 */
+    PFM_TIMEPLAN_AUTO_AFWD,         /* 自动前转 */
+    PFM_TIMEPLAN_AUTO_ECHO_TEST,
+    PFM_TIMEPLAN_AUTO_AUDIO = 6,
+    PFM_TIMEPLAN_TYPE_MAX,
+}pfmTimePlanType_e;
+
 typedef struct
 {
     pfmTimePlanType_e planType; /* timePlan的操作类型 */
@@ -31,7 +41,8 @@ typedef struct
     void *eParam;               /* timePlan结束时传入的自定义参数 */
 }pfmTimePlanProc_t;
 
-
+typedef struct pfmTimePlanConfig pfmTimePlanConfig_t;
+    
 /**
  * @ brief timePlan模块初始化
  */

@@ -35,6 +35,7 @@
 #define IM_TONE_FILE_CMD_INPUT    "6.wav"
 #define IM_TONE_FILE_END          "7.wav"
 
+STATIC char gRingName[128];
 STATIC imToneType_e gRingToneType = IM_TONE_NONE;
 STATIC char *imToneLogName = "vsot.imCore.toneMain";
 STATIC uMapString_t toneTypeMap2RingName[] =
@@ -208,6 +209,11 @@ char *imToneRingNameGetByType(imToneType_e type)
 }
 
 status_t imRingTonePlay(imToneType_e type, char *name, char *path)
+{
+    return imRingTonePlayWithTimes(type, name, path, 0);
+}
+
+status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times)
 {  
     status_t ret = ERROR;
     char fullPath[FILE_PATH_LEN_MAX];
@@ -215,8 +221,8 @@ status_t imRingTonePlay(imToneType_e type, char *name, char *path)
     char *pathStr = NULL;
     char *nameStr = NULL;
 
-    vSotDebug(imToneLogName, "curRingType=[%s], newRingType=[%s], newRing=[%s], path=[%s]\n",
-        imCoreRingType2String(gRingToneType), imCoreRingType2String(type), NULL==name?"":name, NULL==path?"":path);
+    vSotDebug(imToneLogName, "curRingType=[%s], newRingType=[%s], newRing=[%s], path=[%s], times=[%d]\n",
+        imCoreRingType2String(gRingToneType), imCoreRingType2String(type), NULL==name?"":name, NULL==path?"":path, times);
     
     if (IM_TONE_NONE != gRingToneType)
     {
@@ -262,10 +268,19 @@ status_t imRingTonePlay(imToneType_e type, char *name, char *path)
     }
     else
     {
+        if (times <= 0)
+        {
+            cfmPlayRing(pathStr);
+        }
+        else
+        {
+            cfmPlayRingWithTimes(pathStr, times);
+        }
+        
         gRingToneType = type;
-        cfmPlayRing(pathStr);
+        uStrSafeCopy(gRingName, sizeof(gRingName), pathStr);
 
-        vSotDebug(imToneLogName, "play ring ringName=[%s]\n", pathStr);
+        vSotDebug(imToneLogName, "play ring ringName=[%s], times=[%d]\n", pathStr, times);
     }
     
     return OK;
@@ -305,6 +320,21 @@ status_t imRingTonePlayWithoutStop(imToneType_e type)
     
     uTimerAddSec((void *)imRingToneStop, (void*)type, IM_CORE_ERROR_TIMEOUT);
 
+    return OK;
+}
+
+status_t imRingToneEndNotify(char *name, int32_t result)
+{
+    if (NULL == name)
+    {
+        return ERROR;
+    }
+    
+    if (0==strcmp(gRingName, name))
+    {
+        gRingToneType = IM_TONE_NONE;
+    }
+    
     return OK;
 }
 
