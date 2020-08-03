@@ -15,6 +15,8 @@
 #include "uEvent.h"
 #include "configItemDefine.h"
 #include "cameraApi.h"
+#include "imApi.h"
+#include "uMem.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -24,6 +26,7 @@
 #define IM_PUSH_XML_TIMESET     "timeSet"
 #define IM_PUSH_XML_UPDATE      "update"
 #define IM_PUSH_XML_SNAPSHOT    "snapshot"
+#define IM_PUSH_XML_AUDIOPLAY   "audio_play"
 #define IM_PUSH_XML_TIME_LEN      16
 #define IM_CALENDAR_TIME_LEN_MAX  32
 #define IM_TIME_SPLIT_NUM         3
@@ -31,6 +34,9 @@
 #define IM_CALENDRA_SPLIT_FLAG    '-'
 #define IM_TIME_SPLIT_FLAG        ':'
 #define IM_PUSH_XML_VALUE_LEN_MAX 64
+
+#define IM_AUDIO_PLAY_CMD_NUM  3
+#define IM_AUDIO_PLAY_CMD_LEN  64
 
 typedef void (*imPushXmlExecuteFuncPtr) (char *value, char **retBuf);
 
@@ -51,11 +57,86 @@ STATIC void imPushXmlExecuteTimeSet(char *timeStr, char **retBuf);
 STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf);
 STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf);
 
+/*"1.wav" action="start" times="1"*/
+STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
+{
+    char valueStr[IM_AUDIO_PLAY_CMD_NUM][IM_AUDIO_PLAY_CMD_LEN];
+    char ringPath[128];
+    char *resPtr = NULL;
+    char *nameStr = NULL;
+    char *actionStr = NULL;
+    char *timeStr = NULL;
+    char *tempPtr = NULL;
+    int32_t times = 0;
+    int32_t nums = 0;
+
+    resPtr = uMalloc(IM_AUDIO_PLAY_CMD_LEN);
+    *retBuf = resPtr;
+
+    if (NULL==value || 0==strlen(value))
+    {
+        uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "ERROR");
+        logInfo(imPushXmlLogName, "%s: vaule  error!\n", __FUNCTION__);
+        return OK;
+    }
+    
+    memset(&valueStr, 0, IM_AUDIO_PLAY_CMD_NUM*IM_AUDIO_PLAY_CMD_LEN);
+    nums = uStrListGet(value, valueStr, IM_AUDIO_PLAY_CMD_NUM, IM_AUDIO_PLAY_CMD_LEN, ' ');
+    if ((IM_AUDIO_PLAY_CMD_NUM!=nums))
+    {
+        uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "ERROR");
+        logInfo(imPushXmlLogName, "%s: vaule=[%s] pares error!\n", __FUNCTION__, value);
+        return OK;
+    }
+
+    tempPtr = strstr(valueStr[1], "=");
+    if (tempPtr)
+    {
+        actionStr = uStrStripDoubleQoute(tempPtr+1);
+        if (0==strcmp(actionStr, "start"))
+        {
+            nameStr = uStrStripDoubleQoute(valueStr[0]);
+
+            tempPtr = strstr(valueStr[2], "=");
+            if (tempPtr)
+            {
+                timeStr = uStrStripDoubleQoute(tempPtr+1);
+                times = atoi(timeStr);
+            }
+            else
+            {
+                times = 0;
+            }
+
+            imRingTonePlayWithTimes(IM_TONE_RING, nameStr, NULL, times);
+            
+        }
+        else
+        {
+            imRingToneStop(IM_TONE_RING);
+        }
+
+        uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "OK");
+        logInfo(imPushXmlLogName, "%s: vaule=[%s] ok\n", __FUNCTION__, value);
+        return OK;
+        
+    }
+    else
+    {
+        uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "ERROR");
+        logInfo(imPushXmlLogName, "%s: vaule=[%s] action error!\n", __FUNCTION__, value);
+        return OK;
+    }
+
+    return OK;
+}
+
 STATIC imPushXmlExecuteCmd_t imPushXmlExecuteCmds[] = 
 {
     {IM_PUSH_XML_TIMESET,  imPushXmlExecuteTimeSet},
     {IM_PUSH_XML_UPDATE,   imPushXmlExecuteUpdate},
     {IM_PUSH_XML_SNAPSHOT, imPushXmlExecuteSnapShot},
+    {IM_PUSH_XML_AUDIOPLAY, imPushXmlExecuteAudioPlay},
 };
 
 status_t imPushXmlUpdateRegister(pushXmlUpdateCb func)

@@ -37,6 +37,7 @@ typedef enum
     IM_TONE_CALL_END,           /*ban outgoing */
     IM_TONE_RING_ERROR,         /*播放error.wav*/
     IM_TONE_ERROR,              /*播放error Tone*/
+    IM_TONE_RING,               /*播放指定铃声文件*/
     IM_TONE_MAX
     
 }imToneType_e;
@@ -65,6 +66,10 @@ char *imToneRingNameGetByType(imToneType_e type);
  * @return OK/ERROR
  */
 status_t imRingTonePlay(imToneType_e type, char *ringName, char *path);
+
+status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times);
+
+status_t imRingToneEndNotify(char *name, int32_t res);
 
 /**
  * @brief imCore提供给外界停止ring和tone的API
