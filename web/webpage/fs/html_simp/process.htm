@@ -36,6 +36,10 @@ if (page == "/config.htm" || page == "/upgrade.htm" || page == "/reboot.htm")
 {
     if(isReboot == 1)
 	{
+        if (page == "/upgrade.htm")
+        {
+            rebootState.innerHTML = "<span id='XSTR_MSG_DOWNLOAD_SUCCESSFUL'>Download successful! Please don't do any operation!</span>";
+        }
 	    timer = window.setTimeout("rebootStateListener()", 3500);
     }
     else if(isUpgrade == 1)
@@ -120,7 +124,7 @@ function upgradeListener() {
     {
         if (100 == progress) 
         {
-            rebootState.innerHTML = "<span id=''>Finish!</span>";
+            rebootState.innerHTML = "<span id='XSTR_MSG_DOWNLOAD_SUCCESSFUL'>Download successful! Please don't do any operation!</span>";
 
             window.setTimeout("rebootStateListener()", 5500);
 
