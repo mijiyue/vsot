@@ -1271,6 +1271,11 @@ void webVideoResolutionNameRead(environment *pEnv, void *pOutputBuf, void *pObje
             uStrSafeCopy(tmp, sizeof(tmp), "720P");
             break;
         }
+        case MM_VIDEO_RESOLUTION_1080P:
+        {
+            uStrSafeCopy(tmp, sizeof(tmp), "1080P");
+            break;
+        }
         default:
             uStrSafeCopy(tmp, sizeof(tmp), "invalid");
             break;
