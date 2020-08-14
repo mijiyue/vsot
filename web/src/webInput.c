@@ -116,6 +116,47 @@ RLSTATUS webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
     return OK;
 }
 
+void webInputDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DURATION);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+    sprintf((char *)pOutputBuf, "%d", num);
+}
+
+RLSTATUS webInputDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DURATION);
+
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
 void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];

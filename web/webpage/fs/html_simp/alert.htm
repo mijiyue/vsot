@@ -55,6 +55,9 @@
                  <option value="0" id="XSTR_LBL_LOW_LEVEL_TRG" $%VSOT_InputModeSelect_R(0)#$>Low Level Trigger(Close Trigger)</option>
                  <option value="1" id="XSTR_LBL_HIGH_LEVEL_TRG" $%VSOT_InputModeSelect_R(1)#$>High Level Trigger(Disconnect Trigger)</option>
                </select></td> 
+               <td width="20%"><span id="XSTR_LBL_INPUT_DUR">Input Duration</span>:</td>
+               <td width="20%"><input type="text" class="shortinput" name="VSOT_InputDur_RW($%InputNum_Index_R#$)" id="VSOT_InputDur" value="$%VSOT_InputDur_RW#$" size="4" maxlength="4">(1~3600)s</td>
+               <td width="20%"></td>
              </tr>
              <tr>
                <td width="15%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
@@ -68,7 +71,6 @@
                  <!$%InputDssKeyPlusPlus#$>
                  <!$%REPEAT(END)#$>
                </select></td>
-               <td width="5%"></td>
                <td width="15%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
                <td width="25%"><select name="VSOT_InputRing_RW($%InputNum_Index_R#$)" id="VSOT_InputRing_RW" onchange="changeConfig()">
                  <option>None</option>
