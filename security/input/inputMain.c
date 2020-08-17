@@ -38,6 +38,7 @@ typedef struct
 STATIC char *imInputLogName = "vsot.input.main";
 STATIC bool_t gInputInitialized = FALSE;
 STATIC imInputContext_t gInputInfo;
+STATIC int32_t gInputTimerId = 0;
 
 STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 {
@@ -137,6 +138,21 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     return OK;
 }
 
+STATIC status_t inputDurationTimeoutCb(int32_t index)
+{
+    char inputStr[32];
+    bool_t inputTrigger = TRUE;
+
+    gInputTimerId = 0;
+    imSecurityInputTriggerProcess(index);
+    
+    /*输出口处理*/
+    memset(inputStr, 0, sizeof(inputStr));
+    snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+    imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
+
+}
+
 /**
  * @brief DM模块上报输入口的状态发生变化的处理
  */
@@ -144,6 +160,7 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
 {
     char inputStr[32];
     bool_t inputTrigger = FALSE;
+    int32_t InputDuration = 0;
     
     if (0>index || index>=inputConfigGetInputNums())
     {
@@ -161,17 +178,51 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
         index, state, gInputInfo.inputStatus[index]);
 
     gInputInfo.inputStatus[index] = state;
-
-    /*输入口处理*/
-    if (state == inputConfigGetInputTriggerMode(index))
-    {
-        inputTrigger = TRUE;
-        imSecurityInputTriggerProcess(index);
+    InputDuration = inputConfigGetInputDuration(index);
+    if (InputDuration == 0)
+    {       
+        /*输入口处理*/
+        if (state == inputConfigGetInputTriggerMode(index))
+        {
+            inputTrigger = TRUE;
+            imSecurityInputTriggerProcess(index);
+        }
+        else
+        {
+            inputTrigger = FALSE;
+            imSecurityInputResetProcess(index);
+        }
+        /*输出口处理*/
+        memset(inputStr, 0, sizeof(inputStr));
+        snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+        imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
     }
     else
     {
-        inputTrigger = FALSE;
-        imSecurityInputResetProcess(index);
+        if (state == inputConfigGetInputTriggerMode(index))
+        {
+            inputTrigger = TRUE;
+            if (gInputTimerId > 0)
+            {
+                uTimerRefresh(gInputTimerId, InputDuration);
+            }
+            else
+            {
+                gInputTimerId = uTimerAddSec(inputDurationTimeoutCb, (void *)index ,InputDuration);
+            }
+        }
+        else
+        {
+            if (gInputTimerId>0) 
+            {
+                uTimerDel(gInputTimerId); 
+                gInputTimerId=0; 
+            } 
+            else 
+            {
+                imSecurityInputResetProcess(index); 
+            }
+        }
     }
 
     /*输出口处理*/

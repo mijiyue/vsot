@@ -20,10 +20,13 @@
 
 #define INPUT_TRIGGER_VALUE_MAX 100
 #define INPUT_TRIGGER_RING_DEFAULT  "default"
+#define IM_INPUT_DURATION_MAX 3600
+#define IM_INPUT_DURATION_MIN 0
 
 typedef struct 
 {
     int32_t inputEnable;         /**< 是否启用输入口触发*/
+    int32_t inputDuration;       /**< 输入信号持续时间*/
     imInputStatus_e inputMode;   /**< 输入口触发方式*/
     char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
     char inputRing[INPUT_TRIGGER_VALUE_MAX];     /**< 铃声名字*/
@@ -35,6 +38,8 @@ typedef struct
  */
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value);
 STATIC configErrNo_e inputActionErrorCheckCB(const char *value);
+STATIC configErrNo_e inputDurationErrorCheckCB(const char *value);
+
 
 STATIC char *inputConfigLogName = "vsot.input.config";
 STATIC bool_t gInputEnableChanged[INPUT_NUMS_MAX];
@@ -48,8 +53,10 @@ STATIC configItem_t gInputConfigTable[] =
            /*name                        address                                type                       length                         level                    error check                dscp         group id  */
 {CONFIG_VSOT_INPUT_ENABLE,    (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_INPUT_MODE,      (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_INPUT_DURATION,  (addr_t)&gInputConfig[0].inputDuration,    CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,  inputDurationErrorCheckCB,       NULL,          0},
 {CONFIG_VSOT_INPUT_ACTION,    (addr_t)gInputConfig[0].inputAction,      CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
 {CONFIG_VSOT_INPUT_RING,      (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
+
 };
 
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value)
@@ -70,6 +77,16 @@ STATIC configErrNo_e inputActionErrorCheckCB(const char *value)
     }
 
     return CONF_OK;
+}
+
+STATIC configErrNo_e inputDurationErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=IM_INPUT_DURATION_MIN) && (atoi(value)<=IM_INPUT_DURATION_MAX))
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
 }
 
 STATIC status_t inputConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -198,6 +215,7 @@ STATIC void inputConfigInitByDefault()
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
         gInputConfig[i].inputEnable = 1;
+        gInputConfig[i].inputDuration = 0;
         snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
     }
 
@@ -356,4 +374,16 @@ char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen)
     
     return gInputConfig[index].inputRing;
 }
+
+int32_t inputConfigGetInputDuration(int32_t index)
+{
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return 0;
+    }
+    
+    return gInputConfig[index].inputDuration;
+}
+
 

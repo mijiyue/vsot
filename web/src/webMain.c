@@ -43,6 +43,7 @@ status_t webModuleInit()
     DB_CreateEntry("InputNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("InputNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIndexPlusRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputEnableRead, webInputEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_InputDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputDurationRead, webInputDurationWrite, NULL, 0);    
 
     DB_CreateEntry("Camera_InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexInit, NULL, NULL, 0);
     DB_CreateEntry("CameraInputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumsRead, NULL, NULL, 0);
