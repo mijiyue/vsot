@@ -1,22 +1,26 @@
 bin_PROGRAMS = VSOT
 VSOT_SOURCES = main.c
-if EMBED
-if ARMV2
+
+if SSD20X
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/ssd20x
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/ssd20x
+endif
+
 if SSC325
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/ssc325
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/ssc325
-else
+endif
+
+if FH8852
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8852
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8852
 endif
-else
+
+if FH8632
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
 endif
-else
-EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/x86
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/x86
-endif
+
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
@@ -132,7 +136,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/onvif/include \
               -I$(top_srcdir)/egs/include \
-              -I$(top_srcdir)/platform/linux/fh8852/include \
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
               -I$(top_srcdir)/web/include \
               -I$(EXTERNAL_DIR_LIB)/include 
 

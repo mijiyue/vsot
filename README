@@ -2,6 +2,27 @@ This is vSot, providing all industry features for all series of Fanvil Industry 
 
 
 ******************Building VSOT ***********************************
+编译SSD20X的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/ssd20x
+ $ ../../../configure --host=arm-linux-gnueabihf  --enable-ssd20x --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
+
+编译SSC325的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/ssc325
+ $ ../../../configure --host=arm-buildroot-linux-uclibcgnueabihf  --enable-ssc325 --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
+ 
+编译FH8852的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/fh8852
+ $ ../../../configure --host=arm-fullhanv2-linux-uclibcgnueabi  --enable-fh8852 --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
+
 Linux:
  $ autoreconf --install
  $ cd bulid/linux/x86

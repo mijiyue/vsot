@@ -9,7 +9,7 @@ libvsot_egs_a_SOURCES = src/egsMain.c \
 
 AM_CPPFLAGS = -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/base/include \
-              -I$(top_srcdir)/external/linux/fh8852/include \
-              -I$(top_srcdir)/platform/linux/fh8852/include
+              -I$(top_srcdir)/external/linux/$(CHIP)/include \
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include
 
 SUBDIRS =include
