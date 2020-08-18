@@ -1,0 +1,36 @@
+/**
+ * @file cfmActionUrlVar.h 
+ * @brief 处理cti action url中变量
+ * @author Tony 创建于 2015年10月19日12:05:12
+ */
+
+#ifndef _CFM_ACTION_URL_VAR_H_
+#define _CFM_ACTION_URL_VAR_H_
+
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define CTI_MAX_VAR_NAME_LEN   32
+#define CTI_MAX_VAR_VALUE_LEN  128
+
+typedef struct _ctiVar_t
+{
+    char varName[CTI_MAX_VAR_NAME_LEN];
+    FUNCPTR varValueGet;
+}ctiVar_t;
+
+/*
+* @brief 根据url中指定的变量名称，查找变量表，找到之后用实际值替换变量
+*
+*/
+status_t cfmActionUrlVarParseUrl(char *url, char *newUrl, int32_t maxLen, int32_t chan, int32_t line, char *value);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+

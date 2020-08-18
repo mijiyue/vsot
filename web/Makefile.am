@@ -26,7 +26,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/imDevice/include \
-              -I$(top_srcdir)/platform/linux/fh8852/include
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include
 SUBDIRS=include
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
                          webpage/tools/timeZone_list.xls \

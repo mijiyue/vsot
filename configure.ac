@@ -14,32 +14,56 @@ m4_ifdef([AM_PROG_AR], [AM_PROG_AR])
 AM_PROG_AR
 LT_INIT([disable-static])
 AC_PROG_LIBTOOL
-AC_ARG_ENABLE([embed],
-[  --enable-embed    Turn on debugging],
-[case "${enableval}" in
-  yes) embed=true ;;
-  no)  embed=false ;;
-  *) AC_MSG_ERROR([bad value ${enableval} for --enable-embed]) ;;
-esac],[embed=false])
-AM_CONDITIONAL([EMBED], [test x$embed = xtrue])
 
-AC_ARG_ENABLE([armv2],
-[  --enable-armv2    Turn on debugging],
+AC_ARG_ENABLE([fh8632],
+[  --enable-fh8632    Build fh8632],
 [case "${enableval}" in
-  yes) armv2=true ;;
-  no)  armv2=false ;;
-  *) AC_MSG_ERROR([bad value ${enableval} for --enable-armv2]) ;;
-esac],[armv2=false])
-AM_CONDITIONAL([ARMV2], [test x$armv2 = xtrue])
+  yes) fh8632=true ;;
+  no)  fh8632=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-fh8632]) ;;
+esac],[fh8632=false])
+AM_CONDITIONAL([FH8632], [test x$fh8632 = xtrue])
+
+AC_ARG_ENABLE([fh8852],
+[  --enable-fh8852    Build fh8852],
+[case "${enableval}" in
+  yes) fh8852=true ;;
+  no)  fh8852=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-fh8852]) ;;
+esac],[fh8852=false])
+AM_CONDITIONAL([FH8852], [test x$fh8852 = xtrue])
 
 AC_ARG_ENABLE([ssc325],
-[  --enable-ssc325    Turn on debugging],
+[  --enable-ssc325    Build ssc325],
 [case "${enableval}" in
   yes) ssc325=true ;;
   no)  ssc325=false ;;
   *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssc325]) ;;
 esac],[ssc325=false])
 AM_CONDITIONAL([SSC325], [test x$ssc325 = xtrue])
+
+AC_ARG_ENABLE([ssd20x],
+[  --enable-ssd20x    Build ssd20x],
+[case "${enableval}" in
+  yes) ssd20x=true ;;
+  no)  ssd20x=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssd20x]) ;;
+esac],[ssd20x=false])
+AM_CONDITIONAL([SSD20X], [test x$ssd20x = xtrue])
+
+if test "x$fh8632" = "xtrue"; then
+    CHIP=fh8632
+elif test "x$fh8852" = "xtrue"; then
+    CHIP=fh8852
+elif test "x$ssc325" = "xtrue"; then
+    CHIP=ssc325
+elif test "x$ssd20x" = "xtrue"; then
+    CHIP=ssd20x
+else
+    CHIP=x86
+fi
+
+AC_SUBST([CHIP])
 
 # Checks for programs.
 AC_PROG_AWK

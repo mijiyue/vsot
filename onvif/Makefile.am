@@ -27,5 +27,5 @@ DEFS+=-DWITH_NO_C_LOCALE
 
 AM_CPPFLAGS = -I$(top_srcdir)/onvif/include \
               -I$(top_srcdir)/base/include \
-              -I$(top_srcdir)/platform/linux/fh8852/include \
-              -I$(top_srcdir)/external/linux/fh8852/include 
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/external/linux/$(CHIP)/include 

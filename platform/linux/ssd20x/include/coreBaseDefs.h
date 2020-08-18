@@ -1,0 +1,324 @@
+/**
+ * @file coreBaseDefs.h
+ * @brief 定义一些常用的宏
+ *
+ * @author 2015-5-12 
+ */
+
+#ifndef _CORE_BASE_DEFS_H_
+#define _CORE_BASE_DEFS_H_
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*因为视频流时，RTP包会很大，参考T2693*/
+#define PDU_BUFF_SIZE       5120
+
+/*音频流或者转发的RTP包不是特别大时，使用该长度*/
+#define PDU_BUFF_LIMITED_SIZE 1024
+
+#define SOCKADDR_IN         struct sockaddr_in
+#define SOCKADDR_LEN        sizeof(SOCKADDR_IN)
+#define PSOCKADDR           struct sockaddr*
+
+#define DOMAIN_LEN_MAX  256
+#define URL_LEN_MAX 512
+#define FILE_PATH_LEN_MAX  256
+#define FILE_NAME_LEN_MAX  128
+#define E164_LEN_MAX  40  /* max telephone number length */
+
+#define USERNAME_LEN_MAX 200
+#define PASSWORD_LEN_MAX 200
+#define BOUNDARY_LEN_MAX    512
+
+#define USER_AGENT_LEN_MAX 256
+
+/*根据规范最大可为64位，电信用了32位，我们也沿用32位*/
+#define SERIAL_NUMBER_LEN_MAX   32 + 8 /*多定义8位，防止strcpy时出错*/
+
+#define MODEL_LEN_MAX            32
+#define SERIES_LEN_MAX           32
+#define VENDOR_LEN_MAX           64
+
+#define POWER_CONSUMPTION_LEN_MAX 32
+#define SYSTEM_NAME_LEN_MAX       16
+#define VERSION_TITLE_LEN_MAX     16
+
+#define HTTP_USER_AGENT_LEN_MAX   USER_AGENT_LEN_MAX
+
+
+#define VERSION_LEN_MAX          32
+#define BUILD_DATE_LEN_MAX       32
+
+#define HOST_NAME_LEN_MAX        32
+
+#define CALL_GENERIC_PARAM_LEN_MAX  256
+
+#define VENDOR_MAC_RANGE_LEN_MAX    256
+
+
+#define GET_HIGH32(x)                   (0xffffffff & ((unsigned long)(x) >> 32))
+#define GET_LOW32(x)                    (0xffffffff & (unsigned long)(x))
+#define ASSEMBLE_32_TO_64(high, low)    (((unsigned long)(high) << 32) | (unsigned int)(low))
+
+/*sdevDbEmb*/
+#define SDEV_DB_EMB_NAME "sqlite3"
+#define SDEV_DB_FILE_NAME "config.db"
+#define SDEV_DB_FILE_BACK_NAME "config_back.db"
+#define SDEV_DB_BACK_NAME "backup.db"
+#define SDEV_DB_HS_FILE_NAME "sipHs.db"
+#define SDEV_DB_HS_BACK_NAME "sipHsBak.db"
+/*sdevDbXmlNetPhoneBook*/
+#define SDEV_DB_XMLNPB_NAME "XmlNetPhoneBook"
+/*sdevDbldapPhoneBook*/
+#define SDEV_DB_LDAPNPB_NAME "ldapPhoneBook"
+
+#define SDEV_DB_GROUPS_NAME "groups"
+
+/* contact模块相关 */
+#define PHONEBOOK_ITEM_MIN_LEN 64
+#define PHONEBOOK_ITEM_MID_LEN 128
+#define PHONEBOOK_ITEM_MAX_LEN 256
+
+#define PHONEBOOK_GROUP_NUM_MAX 20
+
+#define CODEC_SETS_LEN_MAX 128
+#define CODEC_NAME_LEN_MAX 20
+#define NAME_LEN_MAX 64
+#define IP_ADDRESS_LEN_MAX 48
+#define IPV6_PREFIX_LEN_MAX 4
+#define MAC_LEN_MAX 24
+#define PROMPT_LEN_MAX 16
+#define PARAMETER_KEY_LEN_MAX 32
+#define AREA_CODE_LEN_MAX 8
+#define WAN_MODE_LEN_MAX 40
+#define ALERT_INFO_LEN_MAX 64
+#define DISPLAY_INFO_LEN_MAX 64
+#define LANGUAGE_LEN_MAX 64
+#define TIME_ZONE_LEN_MAX 64
+#define SOFTKEY_CONFIG_LEN_MAX 256
+#define REASON_LEN_MAX 32
+#define VALUE_LEN_MAX 192
+#define TITLE_LEN_MAX 64
+#define ICON_LEN_MAX 64
+#define CRYPTO_KEY_LEN_MAX 80
+#define PARK_MODE_LEN_MAX 20
+#define SERVICE_CODE_LEN_MAX 20
+#define LOG_LEVEL_LEN_MAX 8
+#define LOG_STYLE_LEN_MAX 128
+#define LOG_OUTPUT_DEVICE_LEN_MAX 128
+#define LOG_FILE_SIZE_LEN_MAX 16
+#define BASE64_KEY_LEN_MAX 80
+#define TR069_URL_LEN_MAX 256
+#define TR069_USERNAME_LEN_MAX 256
+#define TR069_PASSWORD_LEN_MAX 256
+
+#if 0
+
+/*应该放在DSSKEY模块*/
+//#define DSSKEY_LENGTH       64 /*DSS Key value 的最大长度*//*C系列*/
+#define DSSKEY_LENGTH       128 /*DSS Key value 的最大长度*//*D系列*/
+
+/* defines */
+#define MAX_URI_INPUT       100               
+
+/*HTL*/
+#define PDU_BUFF_SIZE       1024
+
+/*应该定义一个全局的URL的最大长度*/
+#ifdef ACTION_URL
+#define MAX_ACTION_URL_LEN  128               
+#endif
+
+
+
+/*数据结构的定义，还是应该放在某个模块中合适*/
+/*GWAPP+TELE*/
+typedef struct
+{
+    char ipordomain[40];
+    int32_t port;
+}addrIporDomain_PARAM,*PaddrIporDomain_PARAM;
+
+/*GWAPP+TELE+GWSIPAPP+MMI*/
+typedef struct 
+{
+    uint32_t len;                        /* number length */ 
+    uint8_t number[E164_LEN_MAX+1];  /* unsinged chars of the number */
+}NUMBER_T, *PNUMBER_T;
+
+/*只有tele用，考虑放到CM中*/
+typedef struct 
+{
+    uint32_t len;                        /* number length */ 
+    uint8_t number[MAX_URI_INPUT+1];    /* unsinged chars of the number */
+}URI_NUMBER_T;
+
+/*主要是rtp协商的时候用到了，可以考虑放到MM*/
+typedef struct
+{
+    uint32_t ip;
+    uint32_t port;
+}ADDR_PARAM, *PADDR_PARAM;
+/*只有rcw和tele任务用到了，没有太大必要*/
+typedef struct
+{
+    int8_t taskName[20];
+    int32_t pri;
+    int32_t stack;
+}TASK_PARAM, *PTASK_PARAM;
+
+/*CM*/
+/*
+typedef struct
+{
+    MSG_Q_ID    queue;
+    uint16_t      type;
+    uint16_t      value;
+    int32_t      chan;
+}MSG_PARAM, *PMSG_PARAM;*/
+
+
+
+
+/*PM*/
+#define NONE_PROTOCOL 0
+#define H323_PROTOCOL 1
+#define SIP_PROTOCOL 2
+#define LIFELINE_PROTOCOL 3
+#define IAX2_PROTOCOL    4
+#define MCAST_PROTOCOL   6
+
+/*SLA*/
+#define PEER_IDLE       0
+#define PEER_RING       1
+#define PEER_USING      2
+#define PEER_FAILED     3
+#define PEER_SUCCESS    4
+#define PEER_HOLDING       5  
+
+/*SCA*/
+/*broadsoft shared call appearance的状态*/
+#define SCA_IDLE            1
+#define SCA_SEIZED          2
+#define SCA_PROGRESSING     3
+#define SCA_ALERTING        4
+#define SCA_ACTIVE          5
+#define SCA_HELD            6
+#define SCA_HELD_PRIVATE    7
+#define SCA_BRIDGE_ACTIVE   8
+#define SCA_BRIDGE_HELD     9
+
+
+
+/*NOT USED*/
+#define CM_RUM_UPDATING_FLAG "CM_RUM_RECOVERY_MODE"
+#define CM_RUM_UPDATING_FLAG_LEN 20
+
+
+
+#define CONFIG_CALL_NONE            0      /* 不发起呼叫 */
+#define CONFIG_CALL_IP              1      /* 点到点呼叫 */
+#define CONFIG_CALL_PORT            2     /*  本地端口呼叫*/
+
+    
+
+/*telephone event service??*/
+#define TELE_EVENT_NONE             0
+#define TELE_EVENT_DIALING        1
+#define TELE_EVENT_WAITING       2
+#define TELE_EVENT_ALERTING     3
+#define TELE_EVENT_CLOSE     4
+#define TELE_EVENT_BUSY  5
+#define TELE_EVENT_RUNNING  6
+
+
+/*sip or mm?*/
+#define  CALL_SENDRECV_START            0
+#define  CALL_IVR                                   1
+#define  CALL_RECEIVEONLY                   2
+#define  CALL_SENDONLY                        3
+#define  CALL_CHANGE                            5
+
+
+/*config*/
+#if 0
+typedef struct
+{
+    char *name;
+    int      addr;
+    int      type;
+    int      maxValuelen;
+    int      flag;                     /* flag  
+                                          读控制表示当前级别，范围为1-9
+                                          设置为1，正常模式
+                                          设置为2-8，保存到flash 但不倒出
+                                          (注:设置为7，保存到Flash,而且清配置时不会被清除)
+                                          
+                                          设置为9， 不倒出也不保存到FLASH 
+                                        */
+} confTable;
+#define END_LINE_FLAG
+#define CONF_MODULE_HEAD_LEN 30
+#define CONF_ITEM_NAME_LEN 20
+
+
+#define CONF_ITEM_CHAR          1
+#define CONF_ITEM_INTEGER       2 
+#define CONF_ITEM_IP            3    
+#define CONF_ITEM_ULONG         4  
+#define CONF_ITEM_USHORT        5
+#define CONF_ITEM_HOST_IP       6
+#define CONF_ITEM_LIST          7
+#define CONF_ITEM_FUNC          8
+#define CONF_ITEM_PASSWORD      9   /*该类型的配置项和CONF_ITEM_CHAR类似，唯一不同的是在配置文件导出时，用6个'*'代替显示*/
+
+#define CONF_ITEM_FUNC_VAR     100
+
+
+/* read  为空时候，表示这次是一个写调用，设置
+
+    如果read 有值，表示是一个读调用，要读字符串出来
+*/
+typedef  void  (*CONF_FUNC_PTR)(char  *read,char *addr,int len);
+typedef  void  (*CONF_FUNC_PTR_VAR)(char  *read,char *addr,int len,int id);
+#endif
+
+
+/*AP*/
+#if 0
+#define AUTOPROVISON_EVENT_NONE         0
+#define AUTOPROVISON_EVENT_INPUT        1
+#define AUTPPROVISION_EVENT_LOGIN       2
+#endif
+
+
+/*TR069*/
+#if 0
+#define SIU_TR069_SUBTYPE_ACS_ADDR 0
+#define SIU_TR069_SUBTYPE_ACS_CONN 1
+#define SIU_TR069_SUBTYPE_AUTH 2
+#define SIU_TR069_SUBTYPE_AUTH_RESULT 3
+#define SIU_TR069_SUBTYPE_CONFIG 4
+#define SIU_TR069_SUBTYPE_FIRMWARE 5
+
+#define ACS_SERVER_CTC            0
+#define ACS_SERVER_COMMON    1
+#endif
+
+#if 0
+#ifdef IMP_VP
+#define NO_DATA_FLASH
+#endif
+#endif
+
+
+#endif
+
+#ifdef __cplusplus
+}
+#endif /* __cplusplus */
+
+#endif /* _CORE_BASE_DEFS_H_ */
