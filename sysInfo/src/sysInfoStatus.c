@@ -27,6 +27,7 @@
 #define SYSINFO_MTD_PATH     "/proc/mounts"   /*文件系统描述文件*/
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
 #define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM 下的用户分区，一般存放用户数据*/
+#define SYSINFO_PA3_ROM_DIR_USER "/userdata"  /*ROM For PA3 userdata*/
 #define SYSINFO_ROM_SIZE_MAX 16
 #define SYSINFO_REBOOT_INFO_FILE_NAME "sys_reboot_info.txt" /*记录设备上次运行时间等重启信息*/
 #define SYSINFO_UPTIME_SIZE_MAX  64
@@ -338,7 +339,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             break;
         }
         case SYS_ROM_DIR_USER:
-            result = statfs(SYSINFO_ROM_DIR_USER,&buf);
+            result = statfs(SYSINFO_PA3_ROM_DIR_USER,&buf);
             if(result >= 0)
             {
                 if (total)
@@ -353,6 +354,25 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
                     *memfree = (tmpSize >> 10);
                 }
             }
+            else
+            {
+                result = statfs(SYSINFO_ROM_DIR_USER,&buf);
+                if(result >= 0)
+                {
+                    if (total)
+                    {
+                        tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
+                        *total = (tmpSize >> 10);
+                    }
+
+                    if (memfree)
+                    {
+                        tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
+                        *memfree = (tmpSize >> 10);
+                    }
+                }
+            }
+            
             
             break;
         case SYS_ROM_DIR_MAX:
