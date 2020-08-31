@@ -30,7 +30,8 @@ STATIC configItem_t imCallConfigTable[] =
     {CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM,       (addr_t)&imCallConfig.enableTamperAlarm,        CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEIN,             (addr_t)&imCallConfig.enableLinein,             CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEOUT,            (addr_t)&imCallConfig.enableLineout,            CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
-    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)imCallConfig.lineoutTriggerStateSet,   CONFIG_ITEM_DATA_CHAR,    IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)imCallConfig.lineoutTriggerStateSet,    CONFIG_ITEM_DATA_CHAR,     IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,      CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_AEC_DISABLE,               (addr_t)&imCallConfig.disableAEC,               CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,    checkBoxErrorCheckCB,                     NULL,          0},
 
 };
 #define IM_CALL_CONFIG_ITEM_NUM (sizeof(imCallConfigTable)/sizeof(configItem_t))

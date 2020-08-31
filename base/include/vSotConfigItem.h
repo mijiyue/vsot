@@ -77,6 +77,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_DAYNIGHT_MODE        "Daynight Mode      :"
 #define CONFIG_VSOT_CAMERA_FILL_LIGHT           "Fill Light Mode    :"
 
+
 #define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
 #define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
@@ -113,6 +114,8 @@ extern "C" {
 #define CONFIG_VSOT_CALL_ENABLE_LINEIN             "Enable Linein      :"  /*外接mic收音的使能开关*/
 #define CONFIG_VSOT_CALL_ENABLE_LINEOUT            "Enable Lineout     :"  /*内置和外接喇叭放音的使能开关*/
 #define CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET "Lineout State      :"  /*lineout触发状态设置*/
+#define CONFIG_VSOT_CALL_AEC_DISABLE               "Disable AEC        :"  /*AEC使能开关*/
+
 
 /*app*/
 #define CONFIG_VSOT_APP_ENABLE_READIP       "Enable Read IP     :"
