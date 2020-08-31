@@ -29,6 +29,8 @@ void webCallConfigEnableLineoutRead(environment *pEnv, void *pOutputBuf, void *p
 RLSTATUS webCallConfigEnableLineoutWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCallConfigLineoutTriggerStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCallConfigLineoutTriggerStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void ReadAECState(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS WriteAECState(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 
 #ifdef __cplusplus

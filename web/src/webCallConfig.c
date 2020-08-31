@@ -250,3 +250,46 @@ RLSTATUS webCallConfigLineoutTriggerStateWrite(environment *pEnv,void *pObject, 
     configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (char *)pInputBuf);
     return OK;
 }
+
+void ReadAECState(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_AEC_DISABLE, pValue);
+    if(ATOI(pValue))
+    {
+        uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize,kVD_CheckBoxChecked); 
+    }    
+    else
+    {
+        *((sbyte *)pOutputBuf) = '\0'; 
+    }
+          
+    return;
+}
+
+RLSTATUS WriteAECState(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , kVD_CheckBoxOn))
+    {
+        pValue[0] = '1';
+    }
+    else
+    {
+        pValue[0] = '0';
+
+    }
+
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_AEC_DISABLE, pValue);
+
+    return OK;
+}
+

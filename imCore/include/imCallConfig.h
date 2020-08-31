@@ -37,6 +37,7 @@ typedef struct
     imCallTamperReuse_e enableTamperAlarm; /*防拆检测和手柄检测开关*/
     int32_t enableLinein;         /*外接mic收音的使能开关*/
     int32_t enableLineout;        /*内置和外接喇叭放音的使能开关*/
+    int32_t disableAEC;          /*AEC回声消除*/
     char lineoutTriggerStateSet[IM_LINEOUT_TRIGGER_SATE_VALUE_MAX]; /*lineout触发状态设置*/
 
 }imCallConfig_t;
