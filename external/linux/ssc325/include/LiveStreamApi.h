@@ -8,7 +8,7 @@ extern "C"
 /**
  * @brief 开始捕获
  */
-typedef int32_t (*liveStreamCaptureStartCb)(int streamId);
+typedef int32_t (*liveStreamCaptureStartCb)(int streamId, int *fps);
 
 /**
  * @brief 停止捕获
@@ -25,12 +25,25 @@ typedef int32_t (*liveStreamGetNextFrameCb)(unsigned char *addr, int max, int fN
  */
 typedef int32_t (*liveStreamGetOffsetCb)(int streamId);
 
+/**
+ * @brief 获取用户名密码
+ */
+typedef int32_t (*liveStreamGetUsrAndPwdCb)(int index, char *usr, int usrLen, char *pwd, int pwdLen);
+
+/**
+ * @brief 获取管理员账户的数量
+ */
+typedef int32_t (*liveStreamGetAccountNumCb)();
+
+
 typedef struct
 {
     liveStreamCaptureStartCb startStream;
     liveStreamCaptureStopCb stopStream;
     liveStreamGetNextFrameCb getNextFrame;
     liveStreamGetOffsetCb getOffset;
+    liveStreamGetUsrAndPwdCb getUsrAndPwd;
+    liveStreamGetAccountNumCb getAccountNum;
 }liveStreamParam_t;
 
 void liveStreamCallBackRegister(liveStreamParam_t *param);
