@@ -67,6 +67,8 @@ STATIC uint32_t gImCallTalkingTimerId = 0;
 STATIC char *imCallLogName = "vsot.imCore.CallMain";
 
 
+STATIC imCallCbRegistry_t imCallCbStruct = {0};
+
 /**
  * @brief 获取指定call在caInfo中的位置
  * @param chan 查找的call对应的chan信息
@@ -315,6 +317,30 @@ STATIC status_t imCallTalkingTimeoutCb(int32_t chan)
     return imCoreMsgSend(&msg);
 }
 
+
+void imCallCbRegister(imCallCbRegistry_t *imCallCb)
+{
+    if (imCallCb)
+    {
+        if (imCallCb->onLineOutEnable)
+        {
+            imCallCbStruct.onLineOutEnable = imCallCb->onLineOutEnable;
+        }
+    }
+}
+
+/**
+ * @brief 开启line out通道
+ * @param on 是否开启line out通道
+ */
+STATIC void lineOutEnable(bool_t on)
+{
+    if (imCallCbStruct.onLineOutEnable)
+    {
+    	imCallCbStruct.onLineOutEnable(on);
+    }
+}
+
 /**
  * @brief 收到CallInfo变化的处理
  * @param chan 变化的chan
@@ -370,7 +396,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     }
 
     imCallInfoChangedInform(chan, state);
-    
+
     if (CALL_STATE_IDLE == state)
     {
         imCallCallInfoDelCallByChan(chan);
@@ -381,9 +407,15 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         }
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
+        if (imCallConfigGetEnableLineout())
+        {
+            lineOutEnable(FALSE);
+        }
     }
     else if (CALL_STATE_TALKING == state)
     {
+        cfmCallInfo_t *callInfo = NULL;
+
         time = imCallConfigGetTalkDurationValue();
         if (gImCallTalkingTimerId > 0)
         {
@@ -395,6 +427,61 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         {
             gImCallTalkingTimerId = uTimerAddSec(imCallTalkingTimeoutCb, (void *)chan, time);
         }
+
+        if (imCallConfigGetEnableLineout())
+        {
+            addr_t pLineoutTriggerState = imCallConfigGetLineoutTriggerStateSet();			
+            getCallInfo(chan, &callInfo);
+            if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pLineoutTriggerState, "Talking(Intercom)"))) 
+            {
+                lineOutEnable(TRUE);
+            }
+            else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pLineoutTriggerState, "Talking(Mcast)")))
+            {
+                lineOutEnable(TRUE);
+            }
+            else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
+            {
+                if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Sip)")))
+                {
+                    lineOutEnable(TRUE);
+                }
+                else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Calling)")))
+                {
+                    lineOutEnable(TRUE);
+                }
+                else
+                {
+                    lineOutEnable(FALSE);
+                }
+            }
+        }
+    }
+    else if (CALL_STATE_RING == state)
+    {
+        if (imCallConfigGetEnableLineout())
+        {
+            addr_t pLineoutTriggerState = imCallConfigGetLineoutTriggerStateSet();
+            if (strstr(pLineoutTriggerState, "Ringing"))
+            {
+                lineOutEnable(TRUE);
+            }
+            else
+            {
+                lineOutEnable(FALSE);
+            }
+        }
+    }
+    else if ((CALL_STATE_INCOMING == state) || (CALL_STATE_PREDIAL == state) || (CALL_STATE_DIALING == state) ||
+        (CALL_STATE_TRYING == state) || (CALL_STATE_ALERTING == state) || (CALL_STATE_RECEIVED == state))
+    {
+        if (imCallConfigGetEnableLineout())
+        {
+            lineOutEnable(FALSE);
+        }
+    }
+    else
+    {/*Do nothing*/
     }
 }
 

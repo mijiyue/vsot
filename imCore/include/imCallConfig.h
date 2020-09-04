@@ -58,6 +58,9 @@ status_t imCallConfigModuleUninit();
 
 int32_t imCallConfigGetLimitTalkingEnable();
 int32_t imCallConfigGetTalkDurationValue();
+int32_t imCallConfigGetEnableLineout();
+addr_t imCallConfigGetLineoutTriggerStateSet();
+
 
 #ifdef __cplusplus
 }
