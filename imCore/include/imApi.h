@@ -43,6 +43,26 @@ typedef enum
 }imToneType_e;
 
 /**
+ * @brief 开关line out通道
+ */
+typedef void (*imCallLineOutEnableCb)(bool_t);
+
+/**
+* @brief 注册给imCall的回调接口函数数据结构
+* 
+*/
+typedef struct 
+{
+    imCallLineOutEnableCb onLineOutEnable;
+}imCallCbRegistry_t;
+
+/**
+* @brief 注册回调函数
+*
+*/
+void imCallCbRegister(imCallCbRegistry_t *imCallCb);
+
+/**
  * @brief 获取数字字符完整铃声文件路径的API
  * @param alphanum IP/字母数
  * @param fullPath 获取铃声文件完整路径的存储区

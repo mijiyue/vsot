@@ -149,6 +149,16 @@ imCallTamperReuse_e imCallConfigGetTamperReuseType()
     return imCallConfig.enableTamperAlarm;
 }
 
+int32_t imCallConfigGetEnableLineout()
+{
+    return imCallConfig.enableLineout;
+}
+
+addr_t imCallConfigGetLineoutTriggerStateSet()
+{
+    return &imCallConfig.lineoutTriggerStateSet;
+}
+
 status_t imCallConfigModuleUninit()
 {
     return moduleConfigUnregister(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST);
