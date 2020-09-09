@@ -136,6 +136,7 @@ typedef enum nmIpConnectType_e{
     NM_IPV4_ONLY = 0,
     NM_IPV6_ONLY,
     NM_IPV4_AND_IPV6,
+    NM_IP_TYPE_NONE,
 }nmIpConnectType_e;
 
 
@@ -325,6 +326,12 @@ bool_t gatewayErrorCheckCB(uint32_t ip, uint32_t mask, uint32_t gateway);//传�
  */
 void nmEthernetStormLevelReport(int32_t netStormLv);
 
+/**
+ * @brief 根据网络类型，获取配置项的值
+ * @param itemName 配置项名字
+ * @return 配置项的值
+ */
+int32_t nmConfigGetInteger(nmNetType_e netType, const char *itemName);
 
 #ifdef __cplusplus
 }

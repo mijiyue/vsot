@@ -16,6 +16,8 @@ typedef enum configModuleSerialNumber_e{
     CONFIG_NM_MODULE_SN,
     CONFIG_NM_LAN_SUBMODULE_SN,
     CONFIG_NM_WIFI_SUBMODULE_SN,
+    CONFIG_NM_MOBILE_SN,
+    CONFIG_NM_GLOBAL_SN,
     
     CONFIG_MM_MODULE_SN,
     CONFIG_MM_PHONE_MODULE_SN,
@@ -156,6 +158,10 @@ typedef enum configModuleSerialNumber_e{
 #define NET_DHCP_OPTION                 "DHCP Option        :"
 #define NET_DHCPV6_OPTION               "DHCPv6 Option      :"
 #define NET_OPTION_120                  "Dhcp Option 120    :"
+#define NET_SAVE_DHCP_OPTION            "Save DHCP Opion    :"
+
+#define NET_GLOBAL_HEAD                 "--Net Global--     :"
+#define NET_NETWORK_PRIORITY            "Net Priority       :"
 
 #define CONFIG_NM_LAN_SERIAL_NUMBER     CONFIG_NM_LAN_SUBMODULE_SN
 #define NET_LAN_SUBMODULE_HEAD          "--Lan Config--     :"
@@ -170,17 +176,23 @@ typedef enum configModuleSerialNumber_e{
 #define NET_WIFI_SUBMODULE_HEAD         "--WIFI Config--    :"
 #define NET_WIFI_CLIENT_SUBMODULE_HEAD  "--WIFI Client--    :"
 #define NET_WIFI_ENABLE                 "WIFI Enable        :"
-#define NET_WIFI_CHANNEL                "WIFI Channel       :"
-#define NET_WIFI_ENCRYPTION             "WIFI Encryption    :"
-#define NET_WIFI_PASSWORD               "WIFI Password      :"
-#define NET_WIFI_SSID                   "WIFI SSID          :"
-#define NET_WIFI_HIDE_SSID              "WIFI Hide SSID     :"
-#define NET_WIFI_ENABLE                 "WIFI Enable        :"
-#define NET_WIFI_MODE                   "WIFI Mode          :"
 #define NET_WIFI_LOG_ENABLE             "WIFI Log Enable    :"
+
+#define NET_WIFI_LIST_SUBMODULE_HEAD    "--WIFI List--      :"
+#define NM_WIFI_PREFIX                  "Item"
+#define NET_WIFI_NAME                   "WIFI Name          :"
+#define NET_WIFI_SSID                   "WIFI SSID          :"
+#define NET_WIFI_SECURE_MODE            "Secure Mode        :"
+#define NET_WIFI_ENCRYPTION             "WIFI Encryption    :"
+#define NET_WIFI_USERNAME               "WIFI User Name     :"
+#define NET_WIFI_PASSWORD               "WIFI Password      :"
+
+#define NET_MOBILE_CONFIG_HEAD          "--Mobile Config--  :"
+#define NET_MOBILE_ENABLE               "Mobile Enable      :"
 
 #define MDNS_SUBMODULE_HEAD             "--MDNS Config--    :"
 #define CONFIG_AP_MDNS_ENABLE           "MDNS enable        :"
+
 
 /*qos config module*/
 #define CONFIG_QOS_MODULE_SERIAL_NUMBER  CONFIG_QOS_MODULE_SN
@@ -309,7 +321,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_CALL_NUMBER_FILTER   "Call Number Filter :"
 #define CONFIG_CFM_AUTO_RESUME_CURRENT  "Auto Resume Current:"
 #define CONFIG_CFM_OUTGOING_ALERTING_TIME  "Auto Hangup Timeout:"
-#define CONFIG_CFM_ALERT_TIMEOUT        "Alert Timeout      :"
+#define CONFIG_CFM_ALERT_TIMEOUT        "Call Timeout       :"
+#define CONFIG_CFM_RING_TIMEOUT         "Ring Timeout       :"
+#define CONFIG_CFM_RING_PRIORITY        "Ring Priority      :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -385,6 +399,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ACTIONPLAN_PASSWORD    "Password     :"
 #define CONFIG_CFM_ACTIONPLAN_URL         "Url          :"
 #define CONFIG_CFM_ACTIONPLAN_USERAGENT   "UserAgent    :"
+#define CONFIG_CFM_ACTIONPLAN_ACT         "Act          :"
 
 /*call feature config subModule line feature*/
 #define CONFIG_CFM_LINE_FEATURE_LIST    "--Line FeatureList--:"
@@ -425,6 +440,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSS_CALL_WAIT_TIME       "First Call Wait Time :"
 #define CONFIG_DSS_NUM1_START_TIME      "First Num Start Time :"
 #define CONFIG_DSS_NUM1_END_TIME        "First Num End Time   :"
+#define CONFIG_DSS_LONG_PRESS_ACTION    "DSS Long Press Action:"
 
 #define CONFIG_DSS_PAGE_EXTERN1         "Extern1 Page Belong :"
 #define CONFIG_DSS_PAGE_EXTERN2         "Extern2 Page Belong :"
@@ -497,7 +513,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_XML_UPDATE_INTERVAL  "XML Update Interval:" /*XML网络电话本更新周期*/
 #define CONFIG_PFM_VQM_DISPLAY_ORDER    "Vqm Display Order  :" /*可以通过设定排列顺序，进行话机上的显示查看结果*/
 #define CONFIG_PFM_ENABLE_PUSH_XML_AUTH "Enable Push XML Auth:" /*使能推送xml时身份验证*/
-
+#define CONFIG_PFM_PICKUP_VISUAL_ALERT  "Pickup Visual Alert:"  /* 显示抢接提示窗口 */
+#define CONFIG_PFM_PICKUP_VUDIO_ALERT   "Pickup Audio Alert :"  /* 播放抢接提示音 */
+#define CONFIG_PFM_PICKUP_TONETYPE      "Pickup Ring Type   :"  /* 抢接铃声类型 */
 
 /*phone feature config subModule display&Input*/
 #define CONFIG_PFM_DISPLAY_INPUT_SERIAL_NUMBER  CONFIG_PFM_DISPLAY_INPUT_SN
@@ -791,6 +809,8 @@ typedef enum configModuleSerialNumber_e{
 //#define CONFIG_MM_VIDEO_DISPLAYMOSAIC   "Video DisplayMosaic:"
 #define CONFIG_MM_H264_PAYLOAD_TYPE     "H264 Payload Type  :"
 #define CONFIG_MM_RESV_AUDIO_BAND       "Resv Audio Band    :"
+#define CONFIG_MM_H265_PAYLOAD_TYPE     "H265 Payload Type  :"
+
 #define CONFIG_MM_HTL_START_PORT        "HTL Start Port     :"
 #define CONFIG_MM_TRP_INITIAL_PORT      "RTP Initial Port   :"
 #define CONFIG_MM_HTL_PORT_NUMBER       "HTL Port Number    :"
@@ -841,6 +861,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MODULE_CTI   "<CTI CONFIG MODULE>"
 #define CONFIG_CTI_ENABLED_ACTIVE_URI           "Enabled Active Uri :"
 #define CONFIG_CTI_ENABLED_ACTION_URL           "Enabled Action Url :"
+#define CONFIG_CTI_ACTION_URL_REPORT_TYPE       "Action Url Type    :"
 #define CONFIG_CTI_ACTION_EVENT_LEVEL           "Action Event Level :"
 #define CONFIG_CTI_ACTIVE_URI_IP                "Active Uri IP      :"
 #define CONFIG_CTI_START_REBOOT_URL             "Start Reboot Url   :"
@@ -909,6 +930,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SUPPORT_VIDEO        "Support Video     :"
 #define CONFIG_PROP_SUPPORT_ROUTE_MODE   "Support Route Mode:"
 #define CONFIG_PROP_SUPPORT_WIFI         "Support Wifi      :"
+#define CONFIG_PROP_SUPPORT_MOBILE       "Support Mobile    :"
 #define CONFIG_PROP_SUPPORT_MDNS         "Support Mdns      :"
 #define CONFIG_PROP_SUPPORT_DB           "Support DB        :"
 #define CONFIG_PROP_SUPPORT_NEDB         "Support NEDB      :"
@@ -967,6 +989,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_LED_BLINK_SLOW       "Led Blink Slow    :" /*3000/3000 表示亮灭时间，单位毫秒*/
 #define CONFIG_PROP_ACCOUNT_ADMIN_NUM    "Admin Account Nums:"
 #define CONFIG_PROP_GET_MAC_NUMBER       "Get Mac Number    :"
+#define CONFIG_PROP_WIFI_NUMS            "Wifi Nums         :"
+#define CONFIG_PROP_NET_PRIORITY         "Net Priority      :"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1097,6 +1121,7 @@ typedef enum configModuleSerialNumber_e{
 #define TR069_STUN_LOCAL_PORT      "STUN Local Port    :"
 #define TR069_HEARTBEAT_INTERVAL   "Heartbeat Interval :"
 #define TR069_HEARTBEAT_RESP_TIMEOUT "Heart Resp Timeout :"
+#define TR069_STATUS_MSG_SIZE      "Status Msg Size    :"
 
 #define CONFIG_SIP_MODULE_SERIAL_NUMBER  CONFIG_SIP_MODULE_SN
 #define SIP_CONF_TABLE_HEAD         "<SIP CONFIG MODULE>"
@@ -1121,6 +1146,9 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_STRICY_UA_MATCH         "Strict UA Match    :"
 #define SIP_ENABLE_UACSTA           "CSTA Enable        :"
 #define SIP_NOTIFY_REBOOT           "Notify Reboot      :"
+#define SIP_KAREL_HARD_CODE_PSWD    "Karel HardCodePaswd:"
+#define SIP_ENABLE_MSG_DUMP         "Enable Message Dump:"
+
 
 #define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
 #define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"
@@ -1131,6 +1159,13 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_ENABLE_DND          "SIP P2P Enable DND        :"
 #define SIP_P2P_ENABLE_PREVIEW      "SIP P2P Enable Preview    :"
 #define SIP_P2P_PREVIEW_MODE        "SIP P2P Preview Mode      :"
+#define SIP_P2P_ENABLE_AUTH_REMOTE  "SIP P2P Enable Auth UAC   :"
+#define SIP_P2P_AUTH_REALM          "SIP P2P Auth Realm        :"
+#define SIP_P2P_AUTH_USER           "SIP P2P Auth User         :"
+#define SIP_P2P_AUTH_PWD            "SIP P2P Auth Password     :"
+#define SIP_P2P_USE_VPN             "SIP P2P Use VPN           :"
+#define SIP_P2P_CALL_ID_FORMAT      "SIP P2P Call-ID Format    :"
+
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1157,19 +1192,23 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_REGISTER_PWD            "Register Pwd       :"
 #define SIP_REGISTER_PSWD           "Register Pswd      :"
 #define SIP_REGISTER_TTL            "Register TTL       :"
+#define SIP_NEED_REGISTER_ON        "Need Reg On        :"
 #define SIP_ENABLE_REG              "Enable Reg         :"
 #define SIP_BACKUP_ADDR             "Backup Addr        :"
 #define SIP_BACKUP_PORT             "Backup Port        :"
 #define SIP_BACKUP_TRANSPORT        "Backup Transport   :"
 #define SIP_BACKUP_TTL              "Backup TTL         :"
 #define SIP_BACKUP_MODE             "Backup Mode        :"
+#define SIP_BACKUP_NEED_REGISTER_ON "Backup Need Reg On :"
 #define SIP_PROXY_ADDR              "Proxy Addr         :"
 #define SIP_PROXY_PORT              "Proxy Port         :"
 #define SIP_PROXY_USER              "Proxy User         :"
 #define SIP_PROXY_PWD               "Proxy Pwd          :"
 #define SIP_PROXY_PSWD              "Proxy Pswd         :"
+#define SIP_PROXY_NEED_REGISTER_ON  "Proxy Need Reg On  :"
 #define SIP_BAKPROXY_ADDR           "BakProxy Addr      :"
 #define SIP_BAKPROXY_PORT           "BakProxy Port      :"
+#define SIP_BAKPROXY_NEED_REGISTER_ON  "BakProxy Need Reg On:"
 #define SIP_ENABLE_FAILBCK          "Enable Failback    :"
 #define SIP_FAILBACK_INTERVAL       "Failback Interval  :"
 #define SIP_SIGNAL_FAILBACK         "Signal Failback    :"
@@ -1345,6 +1384,10 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_TRANSACTION_TIMER_T4    "Session Timer T4   :"
 #define SIP_ENABLE_DNS_TTL          "Enable DNS TTL     :"
 #define SIP_UNAVAILABLE_MODE        "Unavailable Mode   :"
+#define SIP_TCP_USE_RETRY_TIMER     "TCP Use Retry Timer:"
+#define SIP_ENABLE_AUTH_REMOTE      "Enable Auth UAC    :"
+#define SIP_DNS_USE_ADDITIONAL      "DNS Use Additional :"
+#define SIP_CALL_ID_FORMAT          "Call-ID Format     :"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1510,6 +1553,24 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_INFORM_THEME_COLOR      "Inform Theme Color     :"
 #define CONFIG_FUNKEY_LIST_FONT_COLOR  "Funkey List Font Color :"
 #define CONFIG_TALKING_FONT_COLOR      "Talking Font Color     :"
+#define CONFIG_DESKTOP_TIME_DISPLAY    "Desktop Time Display   :"
+#define CONFIG_PLAY_BOOTUP_TONE        "Play Boot Up Tone      :"
+#define CONFIG_APP_ICON_DISPLAY        "App Icon Display       :"
+#define CONFIG_SIDEKEY_LABEL_LENTH     "Sidekey Label Length   :"
+#define CONFIG_DISPLAY_PROVISION_PROMPT  "Display Provision prompt :"
+
+#define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
+#define CONFIG_BT_ENABLED                "Bluetooth Enabled:"
+#define CONFIG_BLUETOOTH_ADAPTER_NAME    "Bluetooth Adapter Name:"
+#define CONFIG_BT_LAST_CONNECTED_ADDR    "BT Last Connected Addr:"
+#define CONFIG_BT_AUDIO_CODEC            "BT Audio Codec:"
+#define CONFIG_BLUETOOTH_RING_MODE       "Bluetooth Ring Mode:"
+#define CONFIG_CONTACT_EDIT_IME          "Contact Edit Ime:"
+
+#define FDMS_CONF_TABLE_HEAD             "<FDMS CONFIG MODULE>"
+#define FDMS_CONF_COMMUNITY_NAME         "Community Name     :"
+#define FDMS_CONF_FLOOR_NUMBER           "Floor Number       :"
+#define FDMS_CONF_ROOM_NUMBER            "Room Number        :"
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
@@ -1558,6 +1619,8 @@ typedef enum configModuleSerialNumber_e{
 #define NET_OPTION_ALIAS            "opt"
 #define NET_LAN_ALIAS               "lan"
 #define NET_WIFI_ALIAS              "wifi"
+#define NET_WIFI_LIST               "wifiList"
+#define NET_MOBILE_ALIAS            "mobile"
 #define DOT1X_MODULE_ALIAS          "dot1x"
 #define DOT1X_SSL_ALIAS             "sslMode"
 #define QOS_MODULE_ALIAS            "qos"
@@ -1596,4 +1659,3 @@ typedef enum configModuleSerialNumber_e{
 #define RECORD_MODULE_ALIAS         "record"
 
 #endif
-

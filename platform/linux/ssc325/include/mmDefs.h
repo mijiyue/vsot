@@ -31,12 +31,16 @@ extern "C" {
 #define MM_MAXIPV6_ADDR_LEN 16     /**< @brief ipv6地址的长度，字节为单位 */
 
 #define MM_CODEC_NAME_LEN_MAX     20   /**< @brief 编码名称的最大长度 */
-#define MM_CODEC_DESC_LEN_MAX     128  /**< @brief 编码FMTP的最大长度 */
+#define MM_CODEC_DESC_LEN_MAX     256  /**< @brief 编码FMTP的最大长度 */
 #define MM_CODEC_MIME_LEN_MAX     32   /**< @brief 编码的MIME的最大长度 */
 #define MM_RESOLUTION_NAME_LEN_MAX 32  /**< @brief 分辨率名称的最大长度 */
 
 #define MM_H264_SPS_PPS_SIZE_MAX 256  /**< @brief SPS/PPS信息的长度 */
 #define MM_H264_SPS_PPS_SIZE_SCAN_LIMIT_MAX "255"  /**< @brief SPS/PPS解析时的读取长度 */
+
+#define MM_VPS_SIZE_MAX     (MM_H264_SPS_PPS_SIZE_MAX)
+#define MM_SPS_SIZE_MAX     (MM_H264_SPS_PPS_SIZE_MAX)
+#define MM_PPS_SIZE_MAX     (MM_H264_SPS_PPS_SIZE_MAX)
 
 #define MM_SUPPORT_FXS_NUM_MAX        100
 #define MM_SUPPORT_IP_CAMERA_NUM_MAX  100
@@ -202,7 +206,8 @@ typedef enum
     MM_CODEC_H263 = MM_VIDEO_CODEC_SATRT,  /**< @brief  H.263 */
     MM_CODEC_H264,                         /**< @brief  H.264 */      
     //MM_CODEC_MPEG4,
-    MM_VIDEO_CODEC_END = MM_CODEC_H264,
+    MM_CODEC_H265,
+    MM_VIDEO_CODEC_END = MM_CODEC_H265,
     
     /* This must be last. */
     MM_MAX_CODECS
@@ -330,6 +335,7 @@ typedef struct {
 typedef struct {
     mmVideoH264Profile_e profile;   /**< @brief H.264编码的profile*/ 
     mmH264Level_e level;   /**< @brief  H.264编码的level*/ 
+    mmH265Level_e maxRecvLevel; /* 解码的level大于默认level时才设置 */
     mmVideoBitRate_e br;  /**< @brief  H.264编码的目标速率*/ 
     mmH264PacketizationMode_e packetizationMode;  /**< @brief H.26的封包模式*/ 
     int32_t spsLen;  /**< @brief SPS信息的长度*/ 
@@ -337,6 +343,28 @@ typedef struct {
     unsigned char sps[MM_H264_SPS_PPS_SIZE_MAX];  /**< @brief SPS信息*/ 
     unsigned char pps[MM_H264_SPS_PPS_SIZE_MAX];  /**< @brief PPS信息*/ 
 } mmCodecH264_t;
+
+/**
+ * @brief H.265编码的参数
+ */
+typedef struct {
+    int32_t space;      /**< @brief H.265编码的profile space，值为0~3，当前只能是0，其他值为以后扩展使用 */ 
+    mmVideoH265Profile_e profile;    /**< @brief H.265编码的profile id，值为0~31，默认为1 */
+    bool_t tierFlag;    /**< @brief H.265编码的tier flag */ 
+    mmH265Level_e level;/**< @brief H.265编码的level id，默认为3.1 */ 
+    int32_t br;     /* 远端支持的最大比特率，dsp编码的目标速率 */
+    
+    mmH265Level_e maxRecvLevel; /* 解码的level大于默认level时才设置 */
+    
+    int32_t vpsLen;     /**< @brief VPS信息的长度*/ 
+    int32_t spsLen;     /**< @brief SPS信息的长度*/ 
+    int32_t ppsLen;     /**< @brief PPS信息的长度*/ 
+    int32_t seiLen;     /**< @brief SEI信息的长度*/
+    unsigned char *vps; /**< @brief VPS信息，可以有多个vps数据，用0x00 0x00 0x00 0x01分隔*/ 
+    unsigned char *sps; /**< @brief SPS信息，可以有多个sps数据，用0x00 0x00 0x00 0x01分隔*/ 
+    unsigned char *pps; /**< @brief PPS信息，可以有多个pps数据，用0x00 0x00 0x00 0x01分隔*/ 
+    unsigned char *sei; /**< @brief SEI信息，可以有多个SEI数据，用0x00 0x00 0x00 0x01分隔*/
+} mmCodecH265_t;
 
 /**
  * @brief 媒体流中发送和接收DTMF的相关参数
@@ -381,9 +409,12 @@ typedef struct
     mmVideoBitRate_e encTargetBitrate; /**< @brief 编码的目标码流速率 */  
     mmVideoFrameRate_e encTargetFramerate; /**< @brief 编码目标帧速率 */  
     bool_t mosaicFrameDrop; /**< @brief 是否丢弃接收到的不完整的视频包 */  
-    union{
+    union
+    {
         mmCodecH264_t h264; /**< @brief H.264编码的相关参数 */  
+        mmCodecH265_t h265;
     }codec; /**< @brief 视频流的编码参数 */  
+    
     mmVideoWindow_t window; /**< @brief 视频流显示窗口的参数 */  
 } mmVideoStream_t;
 
@@ -511,6 +542,19 @@ typedef struct
     mmZrtpParam_t zrtp; /**< @brief ZRTP相关参数 */ 
     mmDscpParam_t dscp; /**< @brief DSCP相关参数 */ 
 }mmStreamParam_t;
+
+
+typedef struct
+{
+    int32_t clock_rate;           /**< rtp clock rate*/
+    char  bits_per_sample;      /* in case of continuous audio data */
+    int32_t normal_bitrate;       /*in bit/s */
+    char *mime_type;            /**<actually the submime, ex: pcm, pcma, gsm*/
+    int32_t channels;             /**< number of channels of audio */
+    char *send_fmtp;            /* various format parameters for the outgoing stream */
+    void *user_data;
+    int32_t payloadNum;           /*rfc payload number or user set payload number*/
+}mmPayloadType_t;
 
 #ifdef __cplusplus
 }

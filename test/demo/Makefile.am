@@ -84,6 +84,7 @@ VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libplatform_vbus.a \
                $(PLATFORM_DIR_LIB)/lib/libnmdev.a \
                $(PLATFORM_DIR_LIB)/lib/libnmdevutils.a \
+               $(PLATFORM_DIR_LIB)/lib/libarping.a \
                $(PLATFORM_DIR_LIB)/lib/libdhcp.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_uacsta.a \
                $(PLATFORM_DIR_LIB)/lib/libvcore_ncinstance.a \
