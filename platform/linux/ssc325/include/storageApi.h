@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "osaTask.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -150,7 +151,8 @@ typedef enum sIoctlCmd{
     STORAGE_IOCTL_FILE_PATH_CLEAR,      /*清空对应的目录*/
     STORAGE_IOCTL_PATH_BFREE_GET,       /*获取目录空间剩余大小*/
     STORAGE_IOCTL_PATH_BLOCKS_GET,      /*获取目录空间总大小*/
-    
+    STORAGE_IOCTL_FILE_NAME_GET,        /*获取文件名列表，参数类型sIoctlFileNameArg_t*/
+
     STORAGE_IOCTL_INVALID,              /* 最后一个，用于表示无效IOCTL */
 }sIoctlCmd_e;
 
@@ -778,6 +780,11 @@ typedef struct
  */
 status_t storageModuleInit();
 
+typedef struct
+{
+    char *pattern;    //文件名或通配符，多个用'|'分隔
+    ulist_t *fileList;
+}sIoctlFileNameArg_t;
 
 #ifdef __cplusplus
 }

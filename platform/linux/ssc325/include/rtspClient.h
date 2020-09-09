@@ -9,7 +9,7 @@
 
 #include "curlService.h"
 #include "mmDefs.h"
-
+#include "osaSocket.h"
 #include "coreBaseTypes.h"
 
 #ifdef __cplusplus
@@ -40,29 +40,61 @@ typedef enum {
 /**
  * @brief  RTSP Client 当前的状态
  */
-typedef enum {
-    RTSP_NONE,
+typedef enum 
+{
+    RTSP_TERMINATED,
     RTSP_INIT,
-    RTSP_READY,
-    RTSP_PLAYING,
-    RTSP_RECORDING
 }rtspState_e;
+
+/**
+ * @brief  RTSP Stream状态
+ */
+typedef enum 
+{
+    RTSPC_SESSION_INIT,
+    RTSPC_SESSION_READY,
+    RTSPC_SESSION_PLAYING,
+    RTSPC_SESSION_RECORDING
+}rtspClientSessionState_e;
+
+typedef enum
+{
+    RTSPC_REQ_IDLE,
+    RTSPC_REQ_SEND,
+    RTSPC_REQ_SUCCESS,
+    RTSPC_REQ_FAILED,
+}rtspClientReqState_e;
 
 /**
  * @brief 每个RTSP码流可以获取到的媒体参数，每个参数的含义，可以参考MM模块的定义。
  */
 typedef struct
-{  
-    int32_t connectionAddr;     /* sdp connection address, 主机字节序 */
-    mmCodec_e codec;      
+{     
+    char connectionAddr[SOCK_IP_MAX_LEN];
+
+    uint16_t rtpPort;
+    uint16_t rtcpPort;
+    
+    mmStreamType_e type;
+    char *mime;
     int32_t payloadType;
-    int32_t bandWidth;
+    int32_t ptime;
     mmVideoSize_t encVsize; 
     mmVideoFrameRate_e framerate;
-    union{
-        mmCodecH264_t h264;
-    }codecParam;    
+
+    char *fmtp;
+
+    /* 以下是对应media的控制信息 */
+    char *controlUri;       /* 媒体控制uri，每个媒体唯一一个 */
+    rtspRequest_e curRequest;
+    rtspClientReqState_e reqState;
+    uint16_t clientRtpPort;     /* client接收rtsp服务器媒体rtp的端口 */
+    uint16_t clientRtcpPort;    /* client接收rtsp服务器媒体rtcp的端口 */
+    char *session;
+    rtspClientSessionState_e state;
+    int32_t timerId;
 }rtspMediaParam_t;
+
 
 /**
  * @brief RTSP 客户端的数据结构
@@ -74,10 +106,10 @@ typedef struct
     rtspState_e state; /**< @brief 状态 */ 
     char *uri; /**< @brief 需要操作的媒体流的URI */ 
     SEM_ID synSem; /**< @brief 用于实现阻塞调用的同步锁  */ 
-    uint32_t timerId; /**< @brief 用于维持ipCamera的播放  */ 
-    curlClient_t *curlClient; /**< @brief 用于实现RTSP协议的CURL client的hanlde*/ 
-    int32_t serverIp; /**< @brief RTSP server的IP  */ 
-    uint16_t serverRtpPort; /**< @brief RTSP session的所使用的端口  */ 
+    //uint32_t timerId; /**< @brief 用于维持ipCamera的播放  */ 
+    curlClient_t *curlClient; /**< @brief 用于实现RTSP协议的CURL client的handle*/ 
+    //int32_t serverIp; /**< @brief RTSP server的IP  */ 
+    //uint16_t serverRtpPort; /**< @brief RTSP session的所使用的端口  */ 
     char *session; /**< @brief RTSP session的ID  */ 
     
     char *url; /**< @brief 用于和服务器交互的URL */ 
@@ -86,7 +118,15 @@ typedef struct
     char *userAgent; /**< @brief User Agent */ 
     uint16_t clientPort; /**< @brief 接收RTSP服务器发送的媒体流的端口 */ 
 
-    rtspMediaParam_t media; /**< @brief RTSP获取的ipcamera媒体能力 */
+    char *aggregateControlUrl;  /* 控制所有session的url */
+    char *contentBase;
+    char *contentLocation;
+    
+    //rtspMediaParam_t media; /**< @brief RTSP获取的ipcamera媒体能力 */
+    int32_t bandWidth;
+    
+    rtspMediaParam_t *audio;
+    rtspMediaParam_t *video;
 }rtspClient_t;
 
 
@@ -103,6 +143,10 @@ rtspClient_t *rtspClientNew();
  */
 status_t rtspClientDestroy(rtspClient_t *rtsp);
 
+void rtspMediaParamCopy(rtspMediaParam_t *dst, rtspMediaParam_t *src);
+
+void rtspMediaParamFree(rtspMediaParam_t *media);
+
 /**
  * @brief 以下几个API用于设置RTSP client的一些运行参数
  * @param rtsp RTSP client的handle
@@ -110,7 +154,7 @@ status_t rtspClientDestroy(rtspClient_t *rtsp);
  */
 status_t rtspClientSetUrl(rtspClient_t *rtsp, char *url);
 status_t rtspClientSetUserAgent(rtspClient_t *rtsp, char *userAgent);
-status_t rtspClientSetClientPort(rtspClient_t *rtsp, uint16_t clientPort);
+status_t rtspClientSetClientPort(rtspClient_t *rtsp, mmStreamType_e type, uint16_t clientPort);
 status_t rtspClientSetUserPasswd(rtspClient_t *rtsp, char *user, char *passwd);
 
 
@@ -118,10 +162,9 @@ status_t rtspClientSetUserPasswd(rtspClient_t *rtsp, char *user, char *passwd);
  * @brief 获取该RTSP client的媒体参数，阻塞函数
  * @param rtsp RTSP client的handle
  * @param media 解析后的媒体参数
- * @param reuseConn curl建立的tcp连接是否允许重用
  * @return 成功返回OK,失败返回ERROR
  */
-status_t rtspClientGetMediaParam(rtspClient_t *rtsp, rtspMediaParam_t *media, bool_t reuseConn);
+status_t rtspClientGetMediaParam(rtspClient_t *rtsp, mmStreamType_e type, rtspMediaParam_t *media);
 
 /**
  * @brief 用于初始化RTSP session

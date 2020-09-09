@@ -10,6 +10,7 @@
 
 #include "configItemDefine.h"
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -194,6 +195,12 @@ typedef enum
     CONF_ETIMEPLAN_UP_TO_MAX,
     CONF_ETIMEPLAN_ALREADY_EXIST,
     
+/* Wifi Module errNo definition */
+    CONF_EWIFI_UP_TO_MAX_CALL,
+    CONF_EWIFI_ALREADY_EXIST,
+    CONF_EWIFI_DIGITMAP,
+    CONF_EWIFI_UNUSABLE,
+
 }configErrNo_e;
 
 typedef struct
@@ -385,6 +392,7 @@ typedef struct
     void (*configModuleUnlockCb)(void);
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
+    status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
 }moduleConfigRegistry_t;
 
 
@@ -746,6 +754,12 @@ int32_t configModuleFirstSnGet();
 int32_t configModuleLastSnGet();
 
 void configGetActiveCallsCbRegister(FUNCPTR func);
+
+/**
+ * @brief 判断配置模块注册时是否有prefix，是则认为是list形式
+ * @return TRUE/FALSE
+ */
+bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
 
 #ifdef __cplusplus
 }

@@ -124,8 +124,23 @@ typedef struct {
     int32_t bandWidthMax;
     mmVideoFrameRate_e framerateMax;
     mmCodecH264_t h264Max;
-    
+    mmCodecH265_t h265Max;
 }ipCameraCapability_t;
+
+typedef struct
+{
+    mmCodec_e codec;
+    mmVideoResolution_e resolution;
+    int32_t bandWidthMax;
+    mmVideoFrameRate_e framerateMax;
+    
+    union
+    {
+        mmCodecH264_t h264;
+        mmCodecH265_t h265;
+    }codecParam;
+}ipCameraStreamParam_t;
+
 
 /**
  * @brief IP camera可支持的访问码流描述
@@ -133,7 +148,8 @@ typedef struct {
 typedef struct
 {
     char *url; /**< @brief 用来访问IP camera的一个stream */
-    rtspMediaParam_t *param; /**< @brief 通过url获取到的该stream的媒体参数 */
+    //rtspMediaParam_t *param; /**< @brief 通过url获取到的该stream的媒体参数 */
+    ipCameraStreamParam_t *streamParam;
 }ipCameraEntry_t;
 
 /**
@@ -184,7 +200,7 @@ status_t ipCameraDestroy(ipCamera_t *camera);
  * @brief 以下几个API，用于设置IP camera的一些参数
  * @return 成功返回OK,失败返回ERROR
  */
-status_t ipCameraAddUrl(ipCamera_t *camera, const char *url, const rtspMediaParam_t *param);
+status_t ipCameraAddUrl(ipCamera_t *camera, const char *url, const ipCameraStreamParam_t *param);
 status_t ipCameraDeleteUrl(ipCamera_t *camera, const char *url);
 status_t ipCameraSetPortGetCb(ipCamera_t *camera, mmRtpRelayPortGetCb portGetCb);
 status_t ipCameraSetUserAgent(ipCamera_t *camera, const char *userAgent);

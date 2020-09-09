@@ -15,7 +15,7 @@
 
 #include "mmVideoTypes.h"
 #include "mmAudioTypes.h"
-#include "mmDefs.h"
+#include "mmCommon.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -463,7 +463,8 @@ typedef struct
     mmVideoFrameRate_e framerateMax; /**< @brief 支持的最高帧速率*/
     mmCodecH264_t h264Max; /**< @brief 支持的H.264的最高参数*/
 
-
+    mmCodecH265_t h265Cap;  /* H265支持的最大能力集 */
+    
     bool_t supportRecord[MM_STREAM_TYPE_MAX]; /**< @brief 是否支持录音    */
     bool_t supportPlayRecord[MM_STREAM_TYPE_MAX];  /**< @brief 是否支持播放录音*/
     
@@ -626,11 +627,29 @@ status_t mmStreamDestroy(mmStreamId_t streamId);
 status_t mmStreamParamInitWithFmtp(mmDevId_t devId, mmStreamParam_t *param, mmCodec_e codec, char *fmtp);
 
 /**
- * @brief 克隆一个已有的stream Param
- * @param streamId 需要克隆的stream 的ID
+ * @brief 通过远端offer/answer fmtp更新已经初始化过的stream Param
+ * @param devId 媒体设备类型
+ * @param param 需要更新的的stream param结构
+ * @param codec 该fmtp所对应的codec
+ * @param fmtp 用来更新的fmtp字符串
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmStreamParamUpdateWithCapabilityFmtp(mmDevId_t devId, mmStreamParam_t *param, mmCodec_e codec, char *fmtp);
+
+/**
+ * @brief 获取指定stream上的Param数据；返回动态分配的mmStreamParam_t数据；
+ * @param streamId 需要获取参数的stream 的ID
+ * @return 返回新的stream Param结构的指针
+ */
+mmStreamParam_t *mmStreamGetParam(mmStreamId_t streamId);
+
+/**
+ * @brief mmStreamParam_t数据拷贝接口，动态分配内存会重新分配空间保存
+ * @param dst 目的数据地址
+ * @param src 原数据地址
  * @return 返回新克隆的stream Param结构的指针
  */
-mmStreamParam_t *mmStreamParamClone(mmStreamId_t streamId);
+void mmStreamParamCopy(mmStreamParam_t *dst, mmStreamParam_t *src);
 
 /**
  * @brief 分配一个新的stream Param结构
@@ -646,36 +665,6 @@ mmStreamParam_t *mmStreamParamCreate();
 status_t mmStreamParamDestroy(mmStreamParam_t *sp);
 
 /***************************** Media Config ***********************************/
-
-/**
- * @brief 用于生成srtp的明文的秘钥
- * @param octKey 用于存放秘钥的buffer，要大于等于MM_SRTP_KEY_LEN_MAX
- * @param octKeyLen 用于存放生成的秘钥的长度
- * @return 成功返回OK,失败返回ERROR
- */
-status_t mmSrtpKeyGenerate(uint8_t *octKey, int32_t *octKeyLen);
-
-/**
- * @brief 通过Codec枚举值，获取该codec的mime描述
- * @param codec 本模块定义的codec的枚举值ID
- * @return 成功返回对应的名称，失败返回NULL
- */
-char *mmCodecToString(mmCodec_e codec);
-
-/**
- * @brief 将视频大小转换成分辨率
- * @param vsize mm定义的视频大小参数
- * @return 返回对应mm定义的分辨率
- */
-mmVideoResolution_e mmConvertVsizeToResolution(mmVideoSize_t *vsize);
-
-/**
- * @brief 通过video的size，获取分辨率的名称
- * @param width 视频图像的宽
- * @param height 视频图像的高
- * @return 成功返回对应的名称，失败返回NULL
- */
-char *mmVideoResolutionToString(int32_t width, int32_t height);
 
 /**
  * @brief 根据提供的参数，生成FMTP(工具类函数)
@@ -1150,6 +1139,7 @@ mmDirType_e mmDevSupportedDirectionGet(mmDevId_t devId);
  */
 mmDirType_e mmDevDirectionGet(mmDevId_t devId);
 
+mmCodecH265_t *mmDevH265CapabilityGet(mmDevId_t devId);
 
 /**
  * @brief 通多device ID获取该device的字符串描述
@@ -1199,11 +1189,6 @@ mmDspId_t mmDspRegister(const mmDspParam_t *param);
  */
 status_t mmDspUnRegister(mmDspId_t dspId);
 
-/**
- * @brief 获取编码的rtp时钟频率
- * @return rtp时钟频率
- */
-int32_t mmRtpClockRateGet(mmCodec_e codec);
 
 /******************************** Module **************************************/
 /**

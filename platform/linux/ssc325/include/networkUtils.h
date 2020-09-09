@@ -124,7 +124,30 @@ void networkUtilsFdmpSetMasterIp(char *masterIp);
 
 void networkUtilsArpCacheTimeSet(int32_t time);
 void networkUtilsMtuValueSet(int32_t mtu);
+void networkUtilsSetIpv6Disable(bool_t disable);
+void networkUtilsRemoveDefaultRoute(const char *ifname);
+void networkUtilsRemoveDefaultRoute6(const char *ifname);
+status_t networkUtilsAddDefaultRoute(const char *ifname, const char *ipStr);
+status_t networkUtilsAddDefaultRoute6(const char *ifname, const char *ipStr);
 
+status_t networkUtilsIpConflictMonitorStop(const char *ifaceName);
+
+status_t networkUtilsIpConflictMonitorStart(const char *ifaceName, char *ipAddr);
+
+void networkUtilsGetPppoePrimaryDns(const char *ifaceName, char *buf, int32_t size);
+
+void networkUtilsGetPppoeSecondaryDns(const char *ifaceName, char *buf, int32_t size);
+
+/* 返回的list为动态分配空间创建的，需要调用者释放资源 */
+ulist_t *networkUtilsGetDhcpV6Dns(const char *ifaceName);
+void networkUtilsGetDhcpv6Domain(const char *ifaceName, char *buf, int32_t size);
+
+
+void networkUtilsGetDhcpPrimaryDns(const char *ifaceName, char *buf, int32_t size);
+void networkUtilsGetDhcpSecondaryDns(const char *ifaceName, char *buf, int32_t size);
+void networkUtilsGetDhcpDomain(const char *ifaceName, char *buf, int32_t size);
+
+void networkUtilsInit();
 
 #ifdef __cplusplus
 }
