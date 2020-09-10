@@ -35,6 +35,8 @@ typedef struct
     char roomNumber[SYSINFO_FDMS_INFO_LEN_MAX];   /**< 设备所在的房间号*/
     char hardVersion[SYSINFO_FDMS_INFO_LEN_MAX]; /*硬件版本号*/
     char productId[SYSINFO_FDMS_INFO_LEN_MAX];   /*PID*/
+    int32_t spkType;
+    int32_t audioType;
     
 }productConfig_t;
 
@@ -63,7 +65,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)gSysInfoConfig.roomNumber,               CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)gSysInfoConfig.hardVersion,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)gSysInfoConfig.productId,                CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-
+{CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
