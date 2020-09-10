@@ -21,6 +21,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 #define CONFIG_VSOT_SYSINFO_LED_NUMS      "Led Nums          :"
 #define CONFIG_VSOT_SYSINFO_CAMERA_NUMS   "Camera Nums       :"
+#define CONFIG_VSOT_SYSINFO_SPK_TYPE      "SPK Type          :"
+#define CONFIG_VSOT_SYSINFO_AUDIO_TYPE    "Audio Type        :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 
