@@ -263,7 +263,7 @@ void webCallConfigSpeakerSelectModeRead(environment *pEnv, void *pOutputBuf, voi
     {
         receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
-        if (10 == num || 20 == num || 30 == num)
+        if (1 == num || 2 == num || 3 == num)
         {
             sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
         }
