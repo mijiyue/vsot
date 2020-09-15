@@ -239,6 +239,92 @@ RLSTATUS webCallConfigEnableLineoutWrite(environment *pEnv,void *pObject,  void 
     return OK;
 }
 
+void webCallConfigSpeakerSelectModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCallConfigName, "param error!");
+        return;
+    }
+
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SPK_TYPE, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (10 == num || 20 == num || 30 == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            num = 0;
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCallConfigSpeakerSelectModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SPK_TYPE, (char *)pInputBuf);
+    return OK;
+}
+
+void webCallConfigSpeakerPowerValueRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCallConfigName, "param error!");
+        return;
+    }
+
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SPK_TYPE, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCallConfigSpeakerPowerValueWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SPK_TYPE, (char *)pInputBuf);
+    return OK;
+}
+
 void webCallConfigLineoutTriggerStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     configItemValueGet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (char *)pOutputBuf);

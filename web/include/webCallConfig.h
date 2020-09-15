@@ -31,6 +31,10 @@ void webCallConfigLineoutTriggerStateRead(environment *pEnv, void *pOutputBuf, v
 RLSTATUS webCallConfigLineoutTriggerStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void ReadAECState(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS WriteAECState(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCallConfigSpeakerSelectModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfigSpeakerSelectModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCallConfigSpeakerPowerValueRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfigSpeakerPowerValueWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 
 #ifdef __cplusplus

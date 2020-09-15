@@ -152,6 +152,10 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_EnableLineoutSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableLineoutRead, NULL, NULL, 0);
     DB_CreateEntry("CSG_EnableLineout_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableLineoutWrite, NULL, 0);
     DB_CreateEntry("CSG_LineoutTriggerStateSets_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigLineoutTriggerStateRead, webCallConfigLineoutTriggerStateWrite, NULL, 0);
+    DB_CreateEntry("CSG_SPKSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerSelectModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CSG_SPK_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigSpeakerSelectModeWrite, NULL, 0);
+    DB_CreateEntry("CSG_EXT_SPK_POWERSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerPowerValueRead, NULL, NULL, 0);
+    DB_CreateEntry("CSG_EXT_SPK_POWER_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigSpeakerPowerValueWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);
