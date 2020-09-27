@@ -37,6 +37,7 @@ typedef enum
     IM_VOLUME_NONE = 0,
     IM_VOLUME_RING,
     IM_VOLUME_TALK,
+    IM_VOLUME_TONE,
     
 }imCallVolumeType;
 
@@ -613,13 +614,17 @@ STATIC imCallVolumeType imCallGetVolumeType()
     curChan = imCallCallInfoGetCurrentChan();
     curState = imCallCallInfoGetCallState(curChan);
     
-    if (CALL_STATE_RING==curState || CALL_STATE_IDLE==curState)
+    if (CALL_STATE_RING==curState || CALL_STATE_INCOMING==curState || CALL_STATE_RECEIVED==curState)
     {
         return IM_VOLUME_RING;
     }
+    else if CALL_STATE_TALKING==curState || CALL_STATE_HOLDING==curState || CALL_STATE_HELD==curState || CALL_STATE_TRANSFERRING==curState)
+    {
+        return IM_VOLUME_TALK ;
+    }
     else
     {
-        return IM_VOLUME_TALK;
+        return IM_VOLUME_TONE;      
     }
 }
 
@@ -696,6 +701,44 @@ STATIC int32_t imCallGetOutputVolume()
                 break;
             }
         }
+    }
+    else if(IM_VOLUME_TONE == type)
+    {
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_TONE_VOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            case AUDIO_DEV_HANDSET:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDSET_TONE_VOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_TONE_VOL, value))
+                {
+                    return (int)strtol(value, NULL, 10);
+                }
+                
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+
     }
     
     return 0;
