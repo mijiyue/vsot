@@ -126,7 +126,7 @@ STATIC void *fhVideoIspProcess()
         else
         {
             vSotInfo(imAgingTestLogName, "FH_VPSS_GetChnFrame failed with %d.", ret);
-            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_GREEN, 0, 0);
+            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_SLOW, DM_LED_COLOR_GREEN, 0, 0);
         }
 
         usleep(10000);
@@ -147,7 +147,7 @@ static int fhVideoCatchStart()
     gHandle = cameraVideoStart(0, IM_VIDEO_CHAN_0, NULL);
     if (gHandle <= 0)
     {
-        dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_GREEN, 0, 0);
+        dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_SLOW, DM_LED_COLOR_GREEN, 0, 0);
         vSotInfo(imAgingTestLogName, "imVideoCatchStart failed with %d\n", ret);
         return -1;
     }
@@ -201,9 +201,7 @@ status_t imAgingTestStartProcess()
         vSotInfo(imAgingTestLogName, "already aging Test, not process.\n");
         return OK;
     }
-    
-    imRingTonePlay(IM_TONE_INPUT_TRIGGER, imToneRingNameGetByType(IM_TONE_INPUT_TRIGGER), NULL);
-
+    cfmPlayTone(TONE_DIALING);
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
     {
         fhVideoCatchStart();
@@ -225,8 +223,7 @@ status_t imAgingTestExitProcess()
         return OK;
     }
     
-    imRingToneStop(IM_TONE_INPUT_TRIGGER);
-
+    cfmStopTone(TONE_DIALING);
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
     {
         imVideoCatchStop();
