@@ -618,7 +618,7 @@ STATIC imCallVolumeType imCallGetVolumeType()
     {
         return IM_VOLUME_RING;
     }
-    else if CALL_STATE_TALKING==curState || CALL_STATE_HOLDING==curState || CALL_STATE_HELD==curState || CALL_STATE_TRANSFERRING==curState)
+    else if (CALL_STATE_TALKING==curState || CALL_STATE_HOLDING==curState || CALL_STATE_HELD==curState || CALL_STATE_TRANSFERRING==curState)
     {
         return IM_VOLUME_TALK ;
     }

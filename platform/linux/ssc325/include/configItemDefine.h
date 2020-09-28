@@ -580,12 +580,15 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_GENERAL_MICVOL       "General Mic Vol    :"
 #define CONFIG_PFM_HANDSET_VOL          "Handset Vol        :"
 #define CONFIG_PFM_HANDSET_MIC_VOL      "Handset Mic Vol    :"
+#define CONFIG_PFM_HANDSET_TONE_VOL     "Handset Tone Vol   :"
 #define CONFIG_PFM_HEADSET_VOL          "Headset Vol        :"
 #define CONFIG_PFM_HEADSET_MIC_VOL      "Headset Mic Vol    :"
 #define CONFIG_PFM_HEADSET_RINGVOL      "Headset Ring Vol   :"
+#define CONFIG_PFM_HEADSET_TONE_VOL     "Headset Tone Vol   :"
 #define CONFIG_PFM_HANDFREE_VOL         "HandFree Vol       :"
 #define CONFIG_PFM_HANDFREE_MIC_VOL     "HandFree Mic Vol   :"
 #define CONFIG_PFM_HANDFREE_RING_VOL    "HandFree Ring Vol  :"
+#define CONFIG_PFM_HANDFREE_TONE_VOL    "HandFree Tone Vol  :"
 
 /*phone feature config subModule date time*/
 #define CONFIG_PFM_TIME_SERIAL_NUMBER  CONFIG_PFM_TIME_SN
