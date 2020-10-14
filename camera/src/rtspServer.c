@@ -22,7 +22,7 @@
 #include <string.h>
 
 #define RTSP_FRAME_MAX 32*1024
-#define RTSP_STREAM_MAX 5
+#define RTSP_STREAM_MAX 4
 
 typedef struct 
 {
