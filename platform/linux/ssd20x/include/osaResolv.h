@@ -15,9 +15,18 @@ uint32_t osaGetIpFromName(char *name);
 
 typedef enum
 {
-    QUERY_ADDRESS = 0, 
-    QUERY_SRV, 
-    QUERY_NAPTR, 
+    QUERY_IP_A = 0, /* 只发起ipv4域名解析 */
+    QUERY_IP_AAAA,  /* 只发起ipv6域名解析 */
+    QUERY_IP_BOTH,  /* 会发起ipv4和ipv6域名解析，优先ipv4 */
+}queryIPMode_e;
+
+typedef enum
+{
+    QUERY_ADDRESS = 0,  /* 域名地址查询 */
+    QUERY_SRV,          /* DNS SRV查询 */
+    QUERY_NAPTR,        /* DNS NAPTR查询 */
+    
+    QUERY_TYPE_END,
 }queryType_e;
 
 typedef struct
@@ -74,23 +83,31 @@ typedef struct resolvInfo
     }info;
 }resolvInfo_t;
 
-resolvInfo_t *osaResolvDomain(const char *domain, queryType_e type, resHints_t *hints);
-void osaResolvInfoFree(resolvInfo_t *resolvInfo);
-
-typedef enum
+/* SRV查询服务类型 */
+/*typedef enum
 {
     SERV_NONE = 0, 
     SERV_SIP, 
-}serviceName_e;
+    SERV_LDAP,
+}serviceName_e;*/
 
+    
+/* 域名解析结果 */
 typedef struct
 {
     int32_t ttl;
     uint16_t port;
+    char service[16];      /* NAPTR answer service，用于标识域名的引用类型和传输协议，例如:SIP+D2T */
     sockIpAddr_t ipAddr;
 }hostInfo_t;
 
-ulist_t *osaGetHostByName(const char *domain, queryType_e queryType, serviceName_e serviceName);
+resolvInfo_t *osaResolvDomain(const char *domain, queryType_e type, resHints_t *hints);
+void osaResolvInfoFree(resolvInfo_t *resolvInfo);
+
+ulist_t *hostInfoListGet(const char *domain, resolvInfo_t *resolvInfo);
+
+/* 返回域名解析获得的所有ip信息，按优先级排序存储 */
+ulist_t *osaGetHostByName(const char *domain, queryType_e queryType);
 void osaFreeHostInfoList(ulist_t *hostInfoList);
 
 #ifdef __cplusplus

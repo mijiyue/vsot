@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "osaTask.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -147,7 +148,8 @@ typedef enum sIoctlCmd{
     STORAGE_IOCTL_FILE_PATH_CLEAR,      /*清空对应的目录*/
     STORAGE_IOCTL_PATH_BFREE_GET,       /*获取目录空间剩余大小*/
     STORAGE_IOCTL_PATH_BLOCKS_GET,      /*获取目录空间总大小*/
-    
+    STORAGE_IOCTL_FILE_NAME_GET,        /*获取文件名列表，参数类型sIoctlFileNameArg_t*/
+
     STORAGE_IOCTL_INVALID,              /* 最后一个，用于表示无效IOCTL */
 }sIoctlCmd_e;
 
@@ -424,6 +426,38 @@ typedef struct searchInfo{
     subSearchInfo_t *subSearch; /**< 指向子条件 */
 }searchInfo_t;
 
+struct subDelCondition;
+typedef struct subDelCondition subDelCondition_t;
+typedef searchType_e deleteType_e;
+typedef subSearchType_e subDelType_e;
+/**
+ *@brief 删除子条件
+ */
+struct subDelCondition{
+    subDelType_e subType; /**< 当前与其它条件关系 AND/OR */
+    deleteType_e type; /**< 当前条件类型 */
+    char targetColumn[MAX_DB_ITEM_LEN]; /**< search结果为此列的值 */
+    char tableName[MAX_DB_ITEM_LEN]; /**< 当前条件作用的表 */
+    char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
+    char columnValue[MAX_DB_ITEM_LEN]; /**< 当前条件约束值 */
+    bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
+    char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
+    subDelCondition_t *next; /**< 指向下一个子条件 */
+};
+
+/**
+ *@brief 删除条件
+ */
+typedef struct
+{
+    deleteType_e type; /**< 当前条件类型 */
+    char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
+    char columnValue[URL_LEN_MAX]; /**< 当前条件约束值 */
+    bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
+    char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
+    subDelCondition_t *subCondition; /**< 指向子条件 */
+}deleteCondition_t;
+
 /**
  *@brief 存储字段名和对应字段值
  */
@@ -502,6 +536,14 @@ typedef int32_t (*sdevDbAddRowFuncptr)(void *db, const char *tableName, int colu
  */
 typedef status_t (*sdevDbDeleteRowFuncptr)(void *db, const char *tableName, int id);
 /**
+ *@brief 删除特定条件的数据
+ *@param db 数据库指针
+ *@param tableName 表名
+ *@param deleteInfo 删除条件
+ *@return OK/ERROR
+ */
+typedef status_t (*sdevDbDeleteWithConditionsFuncPtr)(void *db, const char *tableName, deleteCondition_t *deleteCondition);
+/**
  *@brief 获取指定id的行，行的值回填到columnValList参数
  *@param db 数据库指针
  *@param tableName 要查找数据的表名
@@ -568,7 +610,7 @@ typedef status_t (*sdevDbLoadDataFuncptr)(void *db, const char *tableName);
  */
  typedef status_t (*sdevDbTableNameMapFuncptr)(const char *tableName, char *devName, int32_t len);
 
-typedef status_t (*sdebDbUpdateFuncptr)(void *db, void *dstDb, const char *dstTableName, int32_t index);
+typedef int32_t (*sdebDbUpdateFuncptr)(void *db, const char *tableName);
 
 typedef struct sdevDbFuncptr
 {
@@ -580,6 +622,7 @@ typedef struct sdevDbFuncptr
     sdevDbFreeResultFuncptr freeResult;
     sdevDbAddRowFuncptr addRow;
     sdevDbDeleteRowFuncptr deleteRow;
+    sdevDbDeleteWithConditionsFuncPtr deleteWithConditions;
     sdevDbGetRowFuncptr getRow;
     sdevDbSetRowFuncptr setRow;
     sdevDbGetRowsTotalFuncptr getRowsTotal;
@@ -651,6 +694,16 @@ int32_t sDbAddRow(sDB *sdb, const char *tableName, int column, columnValue_t *co
  *@return OK/ERROR
  */
 status_t sDbDeleteRow(sDB *sdb, const char *tableName, int id);
+
+/**
+ *@brief 删除特定条件的数据
+ *@param sdb sDB数据库指针
+ *@param tableName 表名
+ *@param deleteInfo 删除条件
+ *@return OK/ERROR
+ */
+status_t sDbDeleteWithConditions(sDB *sdb, const char *tableName, deleteCondition_t *deleteCondition);
+
 /**
  *@brief 获取指定id的行，行的值回填到columnValList参数
  *@param sdb sDB数据库指针
@@ -718,9 +771,9 @@ status_t sDbLoadData(sDB *sdb, const char *tableName);
  *@param dstDb 保存sdb数据的数据库
  *@param dstTableName dstDb中对应的表名
  *@param index 同一类型多个实例的数据库索引，例如remote xml phonebook 1~N
- *@return OK/ERROR
+ *@return 电话本条数
  */
-status_t sDbUpdate(sDB *sdb, sDB *dstDb, const char *dstTableName, int32_t index);
+int32_t sDbUpdate(sDB *sdb, const char *tableName);
 
 /**
  *@brief 向storage模块注册Db设备
@@ -766,6 +819,11 @@ typedef struct
  */
 status_t storageModuleInit();
 
+typedef struct
+{
+    char *pattern;    //文件名或通配符，多个用'|'分隔
+    ulist_t *fileList;
+}sIoctlFileNameArg_t;
 
 #ifdef __cplusplus
 }

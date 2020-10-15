@@ -1811,10 +1811,10 @@ RET_FREE:
 /**
  * @brief ip扫描线程，创建套接字并监听接收客户发来的数据
  */
-void ipScanTaskCenter(void *arg)
+void ipScanTaskCenter(bool_t isIpc)
 {
-    int32_t sockfd = 0;
-    int32_t searchSockfd = 0;
+    int32_t sockfd = -1;
+    int32_t searchSockfd = -1;
     int32_t maxFd = 0;
     int32_t bufDataLen = 0;
     bool_t bBroadcast = TRUE;
@@ -1826,7 +1826,6 @@ void ipScanTaskCenter(void *arg)
     char *startIndex = NULL;
     int32_t result = 0;
     int32_t ret = 0;
-    int32_t ret2 = 0;
     int32_t recvBytes = 0;
     fd_set readSet;
     char tag[24] = {"hip/1.0\nrequest: echo"};
@@ -1841,52 +1840,55 @@ void ipScanTaskCenter(void *arg)
     char cmdStr2[CMD_LEN];
     
     vSotInfo(ipScanLogName, "ipScanPthreadInit start!\n");
-    memset(&serverAddr, 0, addrLen);
-    memset(&anyServerAddr, 0, addrLen);
-    ipScanServeAddrInit(&serverAddr, IP_SCAN_LISTEN_PORT, FALSE);
-    ipScanServeAddrInit(&anyServerAddr, IP_SCAN_SEARCH_LISTEN_PORT, FALSE);
-
-    sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     
+    memset(&serverAddr, 0, addrLen);
+    ipScanServeAddrInit(&serverAddr, IP_SCAN_LISTEN_PORT, FALSE);
+    sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     if (sockfd < 0)
-    {
-        vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
-    }
-
-    searchSockfd = socket(AF_INET, SOCK_DGRAM, 0);
-
-    if (searchSockfd < 0)
     {
         vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
     }
     else
     {
-        setsockopt(searchSockfd, SOL_SOCKET, SO_BROADCAST|SO_REUSEADDR, (const char*)&bBroadcast, sizeof(bool_t));
-    }
-
-    if (sockfd<0 && searchSockfd<0)
-    {
-        return;
-    }
-
-    if (ret = bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0)
-    {
-        vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
-        close(sockfd);
-    }
-
-    if (ret2 = bind(searchSockfd, (struct sockaddr*)&anyServerAddr, sizeof(anyServerAddr)) < 0)
-    {
-        vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
-        close(searchSockfd);
-    }
-
-    if (sockfd<0 && searchSockfd<0)
-    {
-        return;
+        if (bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0)
+        {
+            vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
+            close(sockfd);
+            sockfd = -1;
+        }
+        else
+        {
+            sendBuf = IpScanDeviceInfoToScanner(); 
+        }
     }
     
-    sendBuf = IpScanDeviceInfoToScanner();   
+    
+    if (isIpc)
+    {
+        memset(&anyServerAddr, 0, addrLen);
+        ipScanServeAddrInit(&anyServerAddr, IP_SCAN_SEARCH_LISTEN_PORT, FALSE);
+        
+        searchSockfd = socket(AF_INET, SOCK_DGRAM, 0);
+        if (searchSockfd < 0)
+        {
+            vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
+        }
+        else
+        {
+            setsockopt(searchSockfd, SOL_SOCKET, SO_BROADCAST|SO_REUSEADDR, (const char*)&bBroadcast, sizeof(bool_t));
+            if (bind(searchSockfd, (struct sockaddr*)&anyServerAddr, sizeof(anyServerAddr)) < 0)
+            {
+                vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
+                close(searchSockfd);
+                searchSockfd = -1;
+            }
+        }
+    }
+
+    if (sockfd<0 && searchSockfd<0)
+    {
+        return;
+    }
     
     while(1)
     {
@@ -1896,14 +1898,14 @@ void ipScanTaskCenter(void *arg)
         if (sockfd >= 0)
         {
             FD_SET(sockfd,&readSet); 
+            maxFd = sockfd;
         }
 
         if (searchSockfd >= 0)
         {
-            FD_SET(searchSockfd,&readSet);    
+            FD_SET(searchSockfd,&readSet);  
+            maxFd = MAX(sockfd, searchSockfd);
         }
-        
-        maxFd = MAX(sockfd, searchSockfd);
         
         ret = select(maxFd+1, &readSet, NULL, NULL, NULL);
         if (ret <= 0)
@@ -1913,7 +1915,7 @@ void ipScanTaskCenter(void *arg)
         }
         else
         {
-            if (FD_ISSET(sockfd, &readSet))
+            if (sockfd>=0 && FD_ISSET(sockfd, &readSet))
             {
                 recvBytes = recvfrom(sockfd, recvBuf, sizeof(recvBuf), MSG_DONTWAIT, (struct sockaddr *)&serverAddr, &addrLen);
                 if (recvBytes < 0)
@@ -1950,7 +1952,7 @@ void ipScanTaskCenter(void *arg)
                     }
                 }
             }
-            else if (FD_ISSET(searchSockfd, &readSet))
+            else if (searchSockfd>=0 && FD_ISSET(searchSockfd, &readSet))
             {
                 uint32_t dataLen = 0;
                 ipScanMsg_t msg;
@@ -2079,13 +2081,12 @@ void ipScanTaskCenter(void *arg)
 
 /**
  * @brief ipScan模块的初始化
- * @param void
+ * @param 是否是ipCamera
  * @return OK/ERROR
  */
-status_t ipScanModuleInit()
+status_t ipScanModuleInit(bool_t isIpCamera)
 {
-
-    taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, isIpCamera, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     vSotInfo(ipScanLogName, "ipScan init finished!\n");
     

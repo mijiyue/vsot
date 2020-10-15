@@ -15,6 +15,7 @@ extern "C"
 #endif
 
 #define VCORE_REBOOT_EVENT      "VCORE_REBOOT_EVENT"
+#define VCORE_WILL_REBOOT_EVENT      "VCORE_WILL_REBOOT_EVENT"
 
 typedef enum
 {

@@ -26,6 +26,8 @@
 #define DM_EVENT_WIFI_LINK_DOWN     "DM_EVENT_WIFI_LINK_DOWN"
 #define DM_EVENT_WIFI_DONGLE_UP     "DM_EVENT_WIFI_DONGLE_UP"
 #define DM_EVENT_WIFI_DONGLE_DOWN   "DM_EVENT_WIFI_DONGLE_DOWN"
+#define DM_EVENT_MOBILE_LINK_UP     "DM_EVENT_MOBILE_LINK_UP"
+#define DM_EVENT_MOBILE_LINK_DOWN   "DM_EVENT_MOBILE_LINK_DOWN"
 #define DM_EVENT_HEADSET_PLUG_IN    "DM_EVENT_HEADSET_PLUG_IN"
 #define DM_EVENT_HEADSET_POLL_OUT   "DM_EVENT_HEADSET_POLL_OUT"
 #define DM_EVENT_BLUETOOTH_ON       "DM_EVENT_BLUETOOTH_ON"
@@ -49,6 +51,7 @@ typedef enum
     DM_DEVICE_LAN_ETH,
     DM_DEVICE_WIFI,
     DM_DEVICE_LED,
+    DM_DEVICE_NET_MOBILE,
     
     DM_DEVICE_BLUETOOTH,
     DM_DEVICE_USB,
@@ -111,6 +114,16 @@ typedef enum
     DM_WIFI_LINK_CONNECTED,
     DM_WIFI_LINK_DISCONNECTED,
 }dmWifiLinkStatus_e;
+
+/**
+ * @brief 移动网络连接状态
+ */
+typedef enum
+{
+    DM_MOBILE_LINK_NOT_AVAILABLE = -1,
+    DM_MOBILE_LINK_CONNECTED,
+    DM_MOBILE_LINK_DISCONNECTED,
+}dmMobileLinkStatus_e;
 
 typedef enum
 {
@@ -324,6 +337,11 @@ typedef dmEthLinkStatus_e (*dmEthLinkStatusGetCb)();
 typedef dmWifiLinkStatus_e (*dmWifiLinkStatusGetCb)();
 
 /**
+ * @brief 需要设备提供的查询移动网络连接状态的回调函数
+ */
+typedef dmMobileLinkStatus_e (*dmMobileLinkStatusGetCb)();
+
+/**
  * @brief 需要设备提供的查询耳机插拔状态的回调函数
  */
 typedef dmHeadsetInsertionStatus_e (*dmHeadsetInsertionStatusGetCb)();
@@ -370,6 +388,7 @@ typedef struct dmNotifyParam_t{
         dmEthLinkStatus_e ethLink;
         dmEthLinkStatus_e ethLanLink;
         dmWifiLinkStatus_e wifiLink;
+        dmMobileLinkStatus_e mobileLinkStatus;
         dmBluetoothStatue_e bluetooth;
         dmUsbStatus_e usb;
     }param;
@@ -523,6 +542,13 @@ status_t dmEthLinkNotifyProcess(dmEthLinkStatus_e ethLink);
  * @return 成功返回OK，否则返回ERROR
  */
 status_t dmWifiLinkNotifyProcess(dmWifiLinkStatus_e wifiLink);
+
+/**
+ * @brief 设备通知DM模块移动网络是否连接的接口，可以由dmCoreNotifyProcess来代替
+ * @param status 移动网络连接的状态
+ * @return 成功返回OK，否则返回ERROR
+ */
+status_t dmMobileLinkNotifyProcess(dmMobileLinkStatus_e status);
 
 /**
  * @brief 设备通知DM模块耳机插拔事件的接口，可以由dmCoreNotifyProcess来代替

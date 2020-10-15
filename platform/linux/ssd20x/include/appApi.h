@@ -22,6 +22,9 @@ extern "C" {
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
+#define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
+#define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
+#define WEB_APP_DIAGNOSTICS_CLOSE_MSG     "WEB_APP_DIAGNOSTICS_CLOSE_MSG"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -32,6 +35,9 @@ typedef enum {
     APP_ACCESS_LIST,
     APP_NET_PING,
     APP_EXPORT_FILE,
+    APP_SNAP_SHOT,
+    APP_AUDIO_PLAY,
+    APP_TRACEROUTE,
     
     APP_TYPE_END,
 }appType_e;
@@ -66,7 +72,8 @@ typedef struct {
 }appScreenShotParam_t;
 
 typedef enum {
-    APP_EXPORT_WLAN_LOG,
+    APP_EXPORT_WLAN_LOG,           //wifilog导出
+    APP_EXPORT_DEBUGINFO,   //一键导出调试信息
 }appExportFileType_e;
 
 typedef status_t (*fileExportCb)(int32_t sock, appExportFileType_e fileType);
@@ -143,6 +150,11 @@ typedef struct {
     stateNetPingCb stateGetCb;
 }appNetPingParam_t;
 
+typedef struct {
+    startNetPingCb startCb;
+    stopNetPingCb stopCb;
+    stateNetPingCb stateGetCb;
+}appNetTracerouteParam_t;
 
 /* 扩展板应用数据类型定义 */
 typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
@@ -157,6 +169,11 @@ typedef struct
     appGetExpandConnectStateFuncPtr getConnectStateFunc;
 }appExpandBoardCb_t;
 
+typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
+
+typedef int32_t (*appAudioPlayCb)(char *query);
+
+
 status_t appWatchDogStart();
 status_t appWatchDogStop();
 int32_t appWebCaptureStateGet(appType_e type);
@@ -165,6 +182,10 @@ status_t appNetPingStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pin
 status_t appNetPingStop();
 int32_t appNetPingStateGet();
 
+status_t appTracerouteStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+status_t appTracerouteStop();
+int32_t appTracerouteStateGet();
+
 status_t appRegisterAccessList(appAccessListParam_t *param);
 status_t appRegisterWatchDog(appWatchDogParam_t *param);
 status_t appRegisterScreenShot(appScreenShotParam_t *param);
@@ -172,6 +193,7 @@ status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
 status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
 status_t appRegisterNetPing(appNetPingParam_t *param);
+status_t appRegisterTraceroute(appNetTracerouteParam_t *param);
 status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
 
 bool_t appIsRegistered(appType_e app);
@@ -266,6 +288,19 @@ bool_t appGetExpandConnectState(int32_t expandId);
  */
 status_t appProcessSocketBeClosed(int32_t sock);
 
+/**
+* @brief 提供给外部的注册接口，用来处理http抓图
+* @param snapShotFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
+
+/**
+* @brief 提供给外部的注册接口，用来处理http音频播放
+* @param audioPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisteraAudioPlay(appAudioPlayCb audioPlayFunc);
 
 /**
  * @brief APP初始化函数

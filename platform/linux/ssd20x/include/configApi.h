@@ -10,6 +10,7 @@
 
 #include "configItemDefine.h"
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -123,12 +124,16 @@ typedef enum
     CONF_ENO_MORE_MEMORY,
     CONF_EMODULE_NOT_FOUND,
     CONF_EITEM_NOT_FOUND,
-    CONF_EITEM_INDEX,  
+    CONF_EITEM_INDEX, 
+
+    CONF_EGROUP_INDEX,
     
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
     CONF_EVAL_ILLEGAL,
+
+    CONF_EHAVE_ACTIVE_CALL,
    
 /* SIP Module errNo definition */
     CONF_ESIP_FWD_NUM_EQUAL_PHONE_NUM,
@@ -193,6 +198,7 @@ typedef enum
 /* Time_Plan Module errNo definition */
     CONF_ETIMEPLAN_UP_TO_MAX,
     CONF_ETIMEPLAN_ALREADY_EXIST,
+    CONF_ETIMEPLAN_DATE_DEFECT,
     
 /* Wifi Module errNo definition */
     CONF_EWIFI_UP_TO_MAX_CALL,
@@ -200,6 +206,11 @@ typedef enum
     CONF_EWIFI_DIGITMAP,
     CONF_EWIFI_UNUSABLE,
 
+    /* ip camera err */
+    CONF_EIPCAMERA_NAME_CONFLICT,
+    CONF_EIPCAMERA_INVALID_NAME,
+    CONF_EIPCAMERA_FULL,
+    CONF_EIPCAMERA_CREATE_FAILED,
 }configErrNo_e;
 
 typedef struct
@@ -386,11 +397,13 @@ typedef struct
      */
     void (*initByDefault)(int32_t groupId);
     bool_t isDyncList;
+    bool_t groupDeleteEventNotRaise;     /*是否上报配置组删除事件*/
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
+    status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
 }moduleConfigRegistry_t;
 
 

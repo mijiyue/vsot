@@ -12,6 +12,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "ulist.h"
+#include "coreKeyDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,6 +22,8 @@ extern "C" {
 #define ATE_MAC_MAX_LEN  24
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
+#define ATE_TIME_STR_MAX_LEN  24
+
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
 */
@@ -132,6 +135,10 @@ typedef enum
     AUI_WIFI_TX_TEST_FINISHED,       //WIFI耦合发射测试结束
     AUI_WIFI_RX_TEST_START,          //WIFI耦合接收开始
     AUI_WIFI_RX_TEST_FINISHED,       //WIFI耦合接收结束
+    AUI_RS232_TEST_START,            //RS232测试开始
+    AUI_RS232_TEST_FINISHED,         //RS232测试结束
+    AUI_RTC_TEST_START,              //RTC测试开始
+    AUI_RTC_TEST_FINISHED,           //RTC测试结束
     
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
@@ -148,6 +155,7 @@ typedef enum
     ATE_ADEV_HANDSET,
     ATE_ADEV_BLUETOOTH,
     ATE_ADEV_IVR,
+    ATE_ADEV_LINE_OUT,
     ATE_ADEV_MAX,
 }ateAudioDev_e;
 
@@ -201,6 +209,8 @@ typedef enum
     ATE_VIDEO_PREVIEW_TEST_MODULE,
     ATE_WIFI_TX_TEST_MODULE,
     ATE_WIFI_RX_TEST_MODULE,
+    ATE_RS232_TEST_MODULE,
+    ATE_RTC_TEST_MODULE,
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -239,6 +249,13 @@ typedef enum
     GREED_FIELD_GF,   
 }ateGreedField_e;
 
+/* @brief 抓图通过复用视频预览实现 */
+typedef enum
+{
+    ATE_VIDEO_PREVIEW,
+    ATE_SNAP_SHORT,
+}ateVideoPreviewMode_e;
+
 /* @brief ate请求产品执行特定的命令所需传递/返回的参数 值-结果类型参数 */
 typedef union
 {
@@ -272,7 +289,9 @@ typedef union
 
     struct
     {
-        char url[URL_LEN_MAX];                   
+        char url[URL_LEN_MAX]; 
+        ateVideoPreviewMode_e mode;
+        bool_t isFct;
     }videoPreview;
 
     struct
@@ -283,6 +302,28 @@ typedef union
         uint32_t bandWidth;             /* 信道带宽 */
         ateGreedField_e greedField;     /* 物理层头部前导码 */
     }wifiCoupling;
+
+    struct
+    {
+        bool_t isFct;           /* 测试类型是否为fct */
+    }led;
+
+    struct
+    {
+        bool_t isFct;           /* 测试类型是否为fct */
+    }ipcall;
+
+    struct
+    {
+        bool_t isFct;           /* 测试类型是否为fct */        
+        ulist_t *keyPointList;  
+    }touchScreen;
+
+    struct
+    {
+        bool_t isFct;                       /* 测试类型是否为fct */      
+        char time[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
+    }rtc;
 }ateTestParam_u;
 
 /*
@@ -357,6 +398,7 @@ typedef status_t (*getLanSpeedCb)(char *valueBuf, int32_t maxLen);*/
 typedef status_t (*getScreenResolutionCb)(int32_t *width, int32_t *height);
 typedef status_t (*getNetConnectedTypeCb)(char *value, int32_t maxLen);
 typedef status_t (*getUpdateResultCb)();
+typedef status_t (*getTouchScreenSensorIdCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
@@ -396,6 +438,9 @@ typedef status_t (*touchScreenTestPointGetCb)(ulist_t *testPointList);
  * @return OK/ERROR 请求执行成功/失败
  */
 typedef status_t (*ateTestRequestCb)(ateTestType_e type, ateTestCmd_e cmd, ateTestParam_u *param);
+
+/*****************key process************/
+typedef status_t (*ateKeyProcessCb)(ateTestType_e type, vCoreKeyRaiseInfo_t *keyInfo);
 
 /************ callback register *******************/
 status_t ateUiInfoCbRegister(ateUiInfoCb);
@@ -502,6 +547,20 @@ status_t wifiRxResultMsgSend(int32_t rx, int32_t fcsErr, int32_t plcpErr);
  * @return OK/ERROR 
  */
 status_t wifiCouplingResultSend(ateTestType_e testType, ateTestCmd_e cmd, bool_t sucess, char *reason);
+
+/**
+ * @brief 注册按键处理函数
+ * @param 回调函数
+ * @return OK/ERROR
+ */
+status_t ateKeyProcessCbRegister(ateKeyProcessCb cb);
+
+/**
+ * @brief 停止循环测试线程
+ * @param 无
+ * @return 无
+ */
+void ateLoopTestThreadStop();
 
 #ifdef __cplusplus
 }

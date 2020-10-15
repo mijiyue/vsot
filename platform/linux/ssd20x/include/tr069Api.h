@@ -180,6 +180,11 @@ void stopTR069Session(void *param);
 void tr069Init();
 
 /**
+ * @brief 创建tr069任务函数
+ */
+status_t tr069TaskSpawn(void);
+
+/**
  * @brief tr069lib配置初始化
  */
 void tr069ConfigProcess();

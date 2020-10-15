@@ -8,6 +8,7 @@
 #define _U_STRING_H_
 
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #define ENCODE_BASE64_PREFIX "$EP^%39]"
 
@@ -228,7 +229,7 @@ void uStrToLower(char *word);
 int32_t uStrListGet(const char *string, char *stringList, int32_t arrayNumber, int32_t length, char splitChar);
 
 /**
- * @brief 将字符串中的对应的关键字用特定的值替换掉
+ * @brief 将字符串中的对应的关键字用特定的值替换掉,关键字区分大小写
  * @param  src  存储关键字，同时也是用于存储替换后信息的字符指针
  * @param  size 参数src的存储大小
  * @param  key  要替换的关键字
@@ -236,6 +237,16 @@ int32_t uStrListGet(const char *string, char *stringList, int32_t arrayNumber, i
  * @return 无
  */
 void uStrReplaceKey(char *src, int32_t size, const char *key, const char *value);
+
+/**
+ * @brief 将字符串中的对应的关键字用特定的值替换掉,关键字不区分大小写
+ * @param  src  存储关键字，同时也是用于存储替换后信息的字符指针
+ * @param  size 参数src的存储大小
+ * @param  key  要替换的关键字
+ * @param  value 替换关键字的信息
+ * @return 无
+ */
+void uStrCaseReplaceKey(char *src, int32_t size, const char *key, const char *value);
 
 /**
  * @brief 查找字符串是否全部由指定字符c组成
@@ -327,6 +338,28 @@ status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *d
  * @ return 包含返回TRUE，不包含返回FALSE
  */
 bool_t uStrListMatchKey(char *strList, char *key, char splitChar, bool_t strictMatch);
+
+/**
+ * @brief 对源字符串进行url解码;
+ * @param src 源字符串
+ * @return 无
+ */
+void uStrUrlDecode(char *str);
+
+/**
+ * @brief 分解字符串
+ * @param string 待分解字符串
+ * @param delim 分隔符字符串
+ * @return 分解后的字符串list
+ */
+ulist_t *uStrSep(const char *string, const char *delim);
+
+/**
+ * @brief 检查字符串是否是合法的ip地址或者域名形式;
+ * @param str 域名字符串
+ * @return TRUE/FALSE
+ */
+bool_t uStrIsValidIPOrDomain(char *str);
 
 #ifdef __cplusplus
 }

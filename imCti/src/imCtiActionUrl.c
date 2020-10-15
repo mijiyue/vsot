@@ -35,7 +35,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type)
         return;
     }
 
-    cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "");
+    cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
     ctiActionUrlWithoutParseMsgSend(newUrl);
 
     vSotDebug(imCtiActionUrlLogName, "action url message send.\n");

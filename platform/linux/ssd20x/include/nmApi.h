@@ -333,6 +333,21 @@ void nmEthernetStormLevelReport(int32_t netStormLv);
  */
 int32_t nmConfigGetInteger(nmNetType_e netType, const char *itemName);
 
+/**
+ * @brief 获取实质的网络连接信息
+ * @networkType 网络类型
+ * @return 获取到的连接信息
+ */
+nmLinkProperties_t *nmGetNonVirtualLinkProperties(nmNetType_e networkType);
+
+/**
+ * @brief 获取网络连接信息
+ * @networkType 网络类型
+ * @linkProperties 值结果参数，获取到的信息
+ * @return OK/ERROR
+ */
+nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType);
+
 #ifdef __cplusplus
 }
 #endif

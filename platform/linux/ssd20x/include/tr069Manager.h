@@ -14,6 +14,7 @@ typedef struct
 {
     tr069MsgType_e type;    /* tr069的消息类型 */
     int code;               /* 特定消息携带的acs返回的特定码，例如8801、8805，电信可能会用到 */
+    uint32_t msgId;
 }tr069Msg_t;
 
 
@@ -39,33 +40,24 @@ bool_t tr069EsightDownloadRebootFlagGet(void);
 void tr069EsightDownloadRebootFlagSet(bool_t flag);
 
 /**
- * @brief 获取TR069记录的消息总数量
- * @return 总的消息个数
+ * @brief 获取TR069最新消息的ID
+ * @return 消息ID，0表示无效
  */
-int tr069GetMsgTotal();
-
+uint32_t tr069GetFirstMsgId(void);
 
 /**
- * @brief 获取TR069记录的最后一个消息
- * @return TR069消息结构体，里面记录了消息的具体信息
+ * @brief 通过ID获取TR069消息
+ * @param msgId 消息ID
+ * @param offset 消息ID偏移量
+ * @return tr069消息，NULL表示信息不存在，获取后需自行释放
  */
-tr069Msg_t *tr069GetTheLastMsg();
-
-
-/**
- * @brief 获取TR069记录中指定的消息信息
- * @param index 指定消息在记录中的顺序，0~N
- * @return TR069消息结构体，里面记录了消息的具体信息
- */
-tr069Msg_t *tr069GetMsgByIndex(int index);
-
+tr069Msg_t *tr069MsgGetById(uint32_t msgId, int32_t offset);
 
 /**
  * @brief TR069启动接口，负责TR069配置和任务的初始化和启动工作
  * @return 无
  */
 void tr069ManagerInit();
-
 
 #endif
 

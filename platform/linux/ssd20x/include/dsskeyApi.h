@@ -22,8 +22,10 @@ extern "C"
 #endif
 
 #define DSS_UI_NAME_LEN_MAX      64
+#define DSS_PARKED_INFO_LEN_MAX  136
 #define DSSKEY_FUNCPAGE_CHANGED_REPORT_NAME   "DSSKEY_FUNCPAGE_CHANGED_REPORT_NAME"
 #define DSSKEY_SIDEPAGE_CHANGED_REPORT_NAME   "DSSKEY_SIDEPAGE_CHANGED_REPORT_NAME"
+#define  DSSKEY_URL_RESULT_EVEVT "DSSKEY_URL_RESULT_EVEVT"
 
 /******************************** UI 回调注册接口 **********************/
 
@@ -48,6 +50,7 @@ typedef enum
     DSS_APP_MCASTLISTEN,
     DSS_APP_DTMF,
     DSS_APP_AFWD,
+    DSS_APP_LED_POLL,
     
 }dsskeyAppType_e;
 
@@ -102,7 +105,8 @@ typedef enum
     DSS_APP_BLF_LIST_CLEAR, /*BLF List清除状态，不需要点灯提示*/
     DSS_APP_BLF_LIST_FINISH,    /* BLF List一次Notify中的所有内容解析完毕事件 */
     DSS_APP_BLF_RESET,      /* blf订阅的服务器重启了，需要重新订阅一次 */
-    DSS_APP_BLF_DIALING,      
+    DSS_APP_BLF_DIALING,
+    DSS_APP_BLF_DND,
     DSS_APP_BLF_MAX,
     
 }dsskeyBlfStatus_e;
@@ -290,6 +294,12 @@ typedef enum
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
+typedef enum
+{
+    DSS_DISPLAY_PICKUP,
+    DSS_CENCEL_PICKUP,
+}dsskeyDisplayType_e;
+
 typedef union
 {
     dsskeyCallStatus_e call;
@@ -305,7 +315,6 @@ typedef union
     dsskeyAfwdStatus_e afwd;
 }dsskeyLedStatus_u;
 
-
 /**
  * @brief blf 子类型的结构体
  */
@@ -315,8 +324,12 @@ typedef struct
     char number[DSS_NUMBER_LEN_MAX];    /*号码线路暂时未上报，因为有按键索引，UI可以从配置取*/
     char name[DSS_NAME_LEN_MAX];        /* blf list会带有name信息，要设置到dsskey上显示 */
     dsskeyBlfStatus_e status;
+    dsskeyBlfStatus_e realStatus;
+    int32_t allStatus;
     char ext[DSS_NUMBER_LEN_MAX];       /*broadsoft BLFList 携带的分机号*/
-    char parkedInfo[DSS_NAME_LEN_MAX];
+    char parkedInfo[DSS_PARKED_INFO_LEN_MAX];
+    dssParkedInfo_t dssParkInfo;
+    dssPickUpInfo_t pickUpInfo;
 }dsskeyAppBlf_t;
 
 /**
@@ -378,6 +391,14 @@ typedef struct
 }dsskeyAppAfwd_t;
 
 /**
+ * @brief LedPoll 子类型的结构体
+ */
+typedef struct
+{
+    int32_t keyIndex;
+}dsskeyAppLedPoll_t;
+
+/**
  * @brief 应用状态发生变化时上报的结构体类型
  */
 typedef struct
@@ -400,6 +421,7 @@ typedef struct
         dsskeyMcastListenStatus_e mcastListenState;      /*上报MCAST Listerning的状态*/
         dsskeyAppDtmf_t dtmf;              /*上报dtmf的状态*/
         dsskeyAppAfwd_t afwd;              /*上报afwd的状态*/
+        dsskeyAppLedPoll_t ledPoll;        /*上报ledPoll*/
     }u;
     
 }dssAppChangedEvent_t;
@@ -427,6 +449,34 @@ typedef struct
     
 }dssKeyLineSeizeEvent_t;
 
+/**
+ * @brief dsskey设置的URL类型
+ */
+typedef enum
+{
+    URL_ACTION_TYPE_OPENDOOR = 0,
+    URL_ACTION_TYPE_INVALID,
+}dsskeyUrlType_e;
+
+/**
+ * @brief URL返回的结果类型
+ */
+typedef enum
+{
+    URL_RESULT_TYPE_SUCCESS = 0,
+    URL_RESULT_TYPE_FAIL,
+    URL_RESULT_TYPE_INVALID,
+}dsskeyUrlResult_e;
+
+/**
+ * @brief URL返回的结果信息
+ */
+typedef struct
+{
+    int32_t keyIndex;
+    dsskeyUrlType_e type;
+    dsskeyUrlResult_e result;
+}dsskeyUrlResult_t;
 
 /*虽然这个回调函数没有用到，但是这个函数的第二个参数太大，需要修改，如果确认没有用到，需要去掉*/
 typedef status_t (*dsskeyKeyStateChangedCb)(int32_t keyIndex, dssAppChangedEvent_t *appChanged);
@@ -441,6 +491,7 @@ typedef status_t (*dsskeyXmlPbProcessCb)(int32_t keyIndex, int32_t xmlIndex);
 typedef status_t (*dsskeyBwPbProcessCb)(int32_t keyIndex, int32_t bwIndex);
 typedef status_t (*dsskeyXmlBrowserProcessCb)(int32_t keyIndex, char *url);
 typedef status_t (*dsskeyLineRegStateChangedCb)(int32_t keyIndex, dsskeyLineStatus_e status);
+typedef status_t (*dsskeyDisplayCb)(int32_t keyIndex, dsskeyDisplayType_e type, void *param);
 
 
 typedef struct 
@@ -459,6 +510,7 @@ typedef struct
     dsskeyBwPbProcessCb onBwPbProcess;           /**<上报UI访问broadsoft contacts*/
     dsskeyXmlBrowserProcessCb onXmlBrowserProcess; /**<上报UI处理XML Browser按键, 解析失败需处理返回值，弹框提示*/
     dsskeyLineRegStateChangedCb onLineRegChanged;/* 上报line注册状态改变 */
+    dsskeyDisplayCb onDisplay;                    /* 上报UI需显示的信息 */
 }dsskeyUiCbRegistry_t;
 
 
@@ -484,9 +536,10 @@ status_t dsskeyUiCallBackUnRegister(const char *moduleName);
  * @param dssNumber 号码
  * @param dssName 获取到的dsskey配置的名字
  * @param maxLen dssName参数的长度
+ * @param chan 通话的chan
  * @return OK/ERROR
  */
-status_t dsskeyGetContactName(dssLineId line, char *dssNumber, char *dssName, int32_t maxLen);
+status_t dsskeyGetContactName(dssLineId line, char *dssNumber, char *dssName, int32_t maxLen, int32_t chan);
 
 
 /******************** 初始化、取消初始化相关的接口  ***********************/
@@ -520,6 +573,36 @@ dmLedColor_e dsskeyLedColorGetByAppStatus(dsskeyLedType_e ledType, int32_t appSt
  * @return DM_LED_CTL_INVALID:表示获取失败，否则返回DM定义的led显示方式(DM_LED_CTL_ON/DM_LED_CTL_OFF...)
  */
 dmLedCtl_e dsskeyLedCtlGetByAppStatus(dsskeyLedType_e ledType, int32_t appStatus);
+
+/**
+ * @brief dssKey模块提供对外接口，用于抢接订阅号码的来电
+ * @param pickUpInfo 抢接信息
+ * @return OK/ERROR
+ */
+status_t dsskeyCallActionPickUp(dssPickUpInfo_t *pickUpInfo);
+
+/**
+* @brief 查看指定index和id的dssKey url是否处于忙碌状态
+* @param id 
+* @return 成功:keyIndex 失败:-1
+*/
+int32_t dsskeyUrlBusyIndexInfoExist(int32_t id);
+
+/**
+* @brief 设置指定index和id的dssKey url处于忙碌状态
+* @param index dsskey索引
+* @param id id号
+* @return 无
+*/
+void dsskeyUrlBusyIndexInfoAdd(int32_t index, int32_t id);
+
+/**
+* @brief 设置指定index和id的dssKey url处于空闲状态
+* @param index dsskey索引
+* @param id id号，为-1时表示任意id
+* @return 无
+*/
+void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
 
 #ifdef __cplusplus
 }
