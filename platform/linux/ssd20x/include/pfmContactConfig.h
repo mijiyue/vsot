@@ -156,6 +156,13 @@ bool_t pfmContactConfigGetLdapIncomingSearchEnable();
  */
 bool_t pfmContactConfigGetLdapOutgoingSearchEnable();
 
+/**
+ * @brief 获取网络联系人支持的最大条数
+ * @param void
+ * @return 最大条数
+ */
+int32_t netContactNumsSupportGet();
+
 void pfmContactModuleSemInit(void);
 void pfmContactModuleSemUninit(void);
 

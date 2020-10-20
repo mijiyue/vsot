@@ -22,6 +22,7 @@ extern "C" {
 
 #define DB_CALLLOG_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLLOG_NAME
 #define CALLLOG_COLUMN_NUM  14
+#define MAX_CALLLOGS_SEARCH_NUM 100     /*每次查询通话记录的最大数量*/
 
 #define CALLLOG_INT_ID "ID"
 #define CALLLOG_CHAR_CONTACTNAME "contactname"
@@ -186,6 +187,17 @@ typedef struct
 int32_t getNetCallLogNum(sDB *pb, const char *param);
 
 /**
+*@brief 获取数据库中指定类型和指定行数的信息
+*@param rowIndex 指定第几行
+*@param searchType 通话记录类型
+*@param sort search结果排序
+*@param sortByColumn 当排序类型有效时，必须在此指定有效的列名，结果会按此列的升序/降序排列
+*@param info 存储获取的信息
+*@return OK/ERROR
+*/
+status_t getCallLogInfoByIndexWithSearchInfo(int32_t rowIndex, callLogSearchType_e searchType, searchSort_e sort, char *sortByColumn, pfmCallLogInfo_t *info);
+
+/**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
  *@param info 存储获取的信息
@@ -322,6 +334,18 @@ void pfmCallLogModuleUnInit();
  *@return 返回搜索到的Info需要调用者手动释放
  */
 pfmSearchResult_t *callLogSearch(callLogSearchInfo_t *info,sDB *pb, const char *param);
+
+/**
+ *@brief 分页搜索通话记录
+ *@param searchType 通话记录类型
+ *@param page 从第几页开始返回结果, 从1开始
+ *@param pagecount 表示的是一页的最大个数.小于等于0查全部联系人
+ *@param targetColumn search结果为此列的值
+ *@param sort 查询结果排序方式
+ *@param sortByColumn 查询结果排序的依据
+ *return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
+ */
+pfmSearchResult_t *getCallLogInfoByPage(callLogSearchType_e searchType, int32_t page, int32_t pagecount, char *targetColumn, searchSort_e sort, char *sortByColumn);
 
 #ifdef __cplusplus
 }

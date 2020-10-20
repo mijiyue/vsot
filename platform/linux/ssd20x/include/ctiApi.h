@@ -44,6 +44,7 @@ void ctiActionUrlWithoutParseMsgSend(char *url);
 * @brief 如果是特殊格式的url，其它模块可以自己解析
 */
 status_t ctiActiveUriProcessFuncRegister(ctiActiveUriProcessCb func);
+void ctiActiveUriProcessFuncUnregister(ctiActiveUriProcessCb func);
 
 #ifdef __cplusplus
 }

@@ -25,9 +25,9 @@ nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType)
     return NM_STATE_CONNECTED;
 }
 
-status_t nmLinkPropertiesGet(nmNetType_e networkType, nmLinkProperties_t *linkProperties)
+nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType)
 {
-    return OK;
+    return NULL;
 }
 
 status_t nmNoneVirtualLinkPropertiesGet(nmNetType_e networkType, nmLinkProperties_t *linkProperties)

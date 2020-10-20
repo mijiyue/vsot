@@ -327,7 +327,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
         
         chan = imCallCallInfoGetCurrentChan();
         memset(message, 0, sizeof(message));
-        cfmActionUrlVarReplace(value, IM_SECURITY_MESSAGE_SPLIT, message, sizeof(message)-1, chan, line, NULL);       
+        cfmActionUrlVarReplace(value, IM_SECURITY_MESSAGE_SPLIT, message, sizeof(message)-1, chan, line, NULL, TRUE);       
     }
     else
     {

@@ -281,6 +281,17 @@ bool_t uParaUrlCheck(const char *url);
 */
 bool_t uParaUrlParse(const char *url, urlPara_t **urlPara);
 
+/**
+ * @brief:  url拼接
+ *
+ * @para：  urlPara  待拼接的URL参数的指针
+ *          url 存放由urlPara拼接后的字符串
+ *          urlLen url的大小 
+ * @return  拼接成功则返回TRUE，否则返回FALSE
+ *
+*/
+status_t uParaUrlCompose(urlPara_t *urlPara, char *url, int32_t urlLen);
+
 #ifdef __cplusplus
 }
 #endif

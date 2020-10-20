@@ -132,6 +132,7 @@ struct mtUpadateTaskContext
     char boundary[BOUNDARY_LEN_MAX];        /*边界*/
     int32_t *progress;                      /*进度百分比  0~100*/
     int32_t fileSize;                       /*文件大小(Byte)*/
+    bool_t mtRunning;
 
     mtEventInformableCheckCb informCheck;
     mtUpdateResult_e updateResult;          /*更新的结果*/   

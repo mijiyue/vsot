@@ -16,10 +16,10 @@ extern "C"
 
 /**
  * @brief imScan模块的初始化
- * @param void
+ * @param 是否是ipCamera
  * @return OK
  */
-status_t ipScanModuleInit();
+status_t ipScanModuleInit(bool_t isIpCamera);
 
 #ifdef __cplusplus
 }
