@@ -568,7 +568,7 @@ STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         {
             imRingToneStop(IM_TONE_CMD_INPUT);
 
-            if (0==gCmdInfo.counter && KEY_ARROW_LEFT==keyEvent->key)
+            if (0==gCmdInfo.counter && KEY_ARROW_UP==keyEvent->key)
             {
                 imCmdEndProcess();
                 imCmdUpdateRequest();
