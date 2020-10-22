@@ -604,6 +604,11 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
             imLedStateInit();
             break;
         }
+	case PFM_IP_CONFLICT:
+        {
+            gImLedInfo.ipConflict = pfmEventGetIpConfictState();
+            break;
+        }
         default:
         {
             vSotDebug(imLedLogName, "type=[%d] not process\n", pfmEvent->type);
