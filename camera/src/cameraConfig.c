@@ -1355,7 +1355,7 @@ STATIC void cameraConfigInitByDefault()
 /**
  * @brief 根据配置设置camera的参数
  */
-STATIC status_t cameraConfigApply()
+status_t cameraConfigApply()
 {
     int32_t i = 0;
     
@@ -1379,7 +1379,7 @@ STATIC status_t cameraConfigApply()
     return OK;
 }
 
-STATIC status_t imVideoStreamConfigApply()
+status_t imVideoStreamConfigApply()
 {
     int32_t i = 0;
     
@@ -1471,7 +1471,7 @@ status_t cameraConfigModuleInit(int32_t nums)
     }
     else
     {
-        cameraConfigApply();
+        /*cameraConfigApply();*/
     }
 
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
@@ -1500,7 +1500,7 @@ status_t cameraConfigModuleInit(int32_t nums)
     }
     else
     {
-        imVideoStreamConfigApply();
+        /*imVideoStreamConfigApply();*/
     }
     
     return OK;

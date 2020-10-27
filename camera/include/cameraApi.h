@@ -461,6 +461,18 @@ mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t 
 
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData);
 
+/**
+ * @brief  配置camera
+ * @return OK/ERROR
+ */
+status_t cameraConfigApply();
+
+/**
+ * @brief  配置stream
+ * @return OK/ERROR
+ */
+status_t imVideoStreamConfigApply();
+
 
 #ifdef __cplusplus
  }
