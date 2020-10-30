@@ -341,14 +341,14 @@ status_t cameraH264StreamGetWithBlock(int32_t devId, int32_t chan, cameraH264Str
     return ERROR;
 }
 
-int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, char **data)
+int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, cameraH264StreamInfo_t *stream, int32_t handle)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraMjpegStreamGetCb)
     {
-        return moduleParam->onCameraMjpegStreamGetCb(path, data);
+        return moduleParam->onCameraMjpegStreamGetCb(path, stream, handle);
     }
 
     return 0;
