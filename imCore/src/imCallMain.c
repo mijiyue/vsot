@@ -967,6 +967,31 @@ STATIC status_t imCallRegisterToCfm()
 }
 
 /**
+ * @brief imCall向cfm注册自己的回调接口
+ * @param 无
+ * @return OK/ERROR
+ */
+STATIC status_t imCallRegisterToCfm2()
+{
+    cfmUiCbRegistry_t imRegistry;
+
+    memset(&imRegistry, 0, sizeof(imRegistry));
+    strcpy(imRegistry.moduleName, IMCALL_REGISTER_CFM_NAME);
+    imRegistry.onCallInfoChanged = imCallInfoChangedCb;
+    imRegistry.onKeyEventNotify = NULL;
+    imRegistry.onCurrentCallChanged = imCallCurrentCallChangedCb;
+
+    imRegistry.onAudioDeviceModeChanged = NULL;
+    imRegistry.onVideoDeviceModeChanged = NULL;
+    imRegistry.onCallNotify = imCallNotifyCb;
+    imRegistry.onCallreceived = NULL;
+    imRegistry.onDTMFReceived = imCallDtmfReceivedCb;
+    imRegistry.onConfInfoChanged = NULL;
+    
+    return cfmUiCbRegister(&imRegistry);
+}
+
+/**
  * @brief imCall取消注册到CFM
  * @param 无
  * @return OK/ERROR
@@ -1039,6 +1064,24 @@ status_t imCallModuleInit()
     gImCallInfo.callList = uListInit(0);
     
     imCallRegisterToCfm();
+    imCallConfigModuleInit();
+
+    vSotDebug(imCallLogName, "imCall init finished!\n");
+    
+    return OK;
+}
+
+/**
+ * @brief xgui进行imCall模块的初始化，入口
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCallModuleExtInit()
+{
+    memset(&gImCallInfo, 0, sizeof(imCallCallInfo_t));
+    gImCallInfo.callList = uListInit(0);
+    
+    imCallRegisterToCfm2();
     imCallConfigModuleInit();
 
     vSotDebug(imCallLogName, "imCall init finished!\n");

@@ -142,6 +142,13 @@ status_t imAgingTestModuleUnInit();
 status_t imCoreModuleInit();
 
 /**
+ * @brief xgui进行imCore模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCoreModuleExtInit();
+
+/**
  * @brief imCore模块的取消初始化函数
  * @param void
  * @param OK/ERROR
