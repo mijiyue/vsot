@@ -1397,7 +1397,7 @@ STATIC void imVideoStreamConfigInitByDefault()
     memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
     gImVideoStreamConfig[0].videoCodec = IM_VIDEO_CODEC_H264;
     gImVideoStreamConfig[0].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
-    gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_4_MBPS;
+    gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_3_MBPS;
     gImVideoStreamConfig[0].resolution = MM_VIDEO_RESOLUTION_720P;
     gImVideoStreamConfig[0].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[0].IInterval = 50;
