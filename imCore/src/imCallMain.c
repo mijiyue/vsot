@@ -800,7 +800,30 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
             }
         }
     }
-    
+    else if(IM_VOLUME_TONE == type)
+    {
+        memset(value, 0, sizeof(value));
+        snprintf(value, sizeof(value), "%d", volume);
+        switch(mode)
+        {
+            case AUDIO_DEV_HEADSET:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HEADSET_TONE_VOL, value);
+            }
+            case AUDIO_DEV_HANDSET:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDSET_TONE_VOL, value);
+            }
+            case AUDIO_DEV_HANDFREE:
+            {
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_TONE_VOL, value);
+            }
+            default:
+            {
+                return ERROR;
+            }
+        }
+    }
     return ERROR;
     
 }
