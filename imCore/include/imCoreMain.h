@@ -240,6 +240,13 @@ status_t imCallCurrentChanChangedProcess(int32_t chan);
 status_t imCallModuleInit();
 
 /**
+ * @brief xgui进行imCore模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCallModuleExtInit();
+
+/**
  * @brief imCall模块的取消初始化函数
  * @param void
  * @param OK/ERROR

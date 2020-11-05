@@ -315,6 +315,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             return OK;
         }
     }
+
     else if (KEY_MUTE==keyType)
     {
         if (KEY_STATUS_RELEASED==status)
@@ -686,6 +687,38 @@ status_t imCoreModuleInit()
     imAppModuleInit();
     imCmdModuleInit();
     imCallModuleInit();
+    imLedModuleInit();
+    imCoreConfigInit();
+    /*不用cfm处理可编程键*/
+    setCallControllerState(FALSE);
+    
+    gImCoreInitialized = TRUE;
+    vSotDebug(imCoreLogName, "imCore init finished!\n");
+    
+    return OK;
+}
+
+/**
+ * @brief xgui进行imCore模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t imCoreModuleExtInit()
+{
+    if (TRUE == gImCoreInitialized)
+    {
+        vSotDebug(imCoreLogName, "imCore already init!\n");
+        return OK;
+    }
+    
+    gImCoreMsgQ = msgQCreate(IMCORE_MSG_NUM_MAX, sizeof(imCoreMsg_t), MSG_Q_FIFO);
+
+    taskSpawn(IMCORE_TASK_NAME, IMCORE_TASK_PRIORITY, 0, IMCORE_TASK_STACK_SIZE, (FUNCPTR)imCoreTaskCenter, 
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    
+    imAppModuleInit();
+    imCmdModuleInit();
+    imCallModuleExtInit();
     imLedModuleInit();
     imCoreConfigInit();
     /*不用cfm处理可编程键*/
