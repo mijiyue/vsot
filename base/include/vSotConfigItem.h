@@ -84,6 +84,8 @@ extern "C" {
 #define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
+#define CONFIG_VSOT_CAMERA_MODE                 "Camera Mode        :"
+
 
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
