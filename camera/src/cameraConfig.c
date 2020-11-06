@@ -22,18 +22,6 @@
 #define IM_VIDEO_FRAME_RATE_MIN   (1)
 #define IM_VIDEO_FRAME_RATE_DEFALUT MM_VIDEO_FRAME_RATE_25_FPS 
 
-typedef struct
-{
-    imVideoCodecType_e videoCodec;   /*编码格式*/
-    int32_t frameRate;    /*帧率*/
-    mmVideoBitRate_e bitRate;        /*码率*/
-    mmVideoResolution_e resolution;  /*视频分辨率*/
-    mmVideoH264Profile_e profile;    /*编码级别*/
-    int32_t IInterval;  /*I 帧间隔*/
-    imVideoBitrateControl_e bitrateControl; /*码率控制*/
-    
-}imVideoStreamConfigData_t;
-
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamBitRateErrorCheckCB(const char *value);
@@ -101,6 +89,7 @@ STATIC vSotCameraGlobal_t gCameraGlobal;
 STATIC int32_t gCameraGlobalTotalNum = 1;
 STATIC configItem_t gCameraGlobalTable[] =
 {
+    {CONFIG_VSOT_CAMERA_MODE,               (addr_t)&gCameraGlobal.cameraMode,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NOT_EXPORT, NULL,                               NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraGlobal.enableOnvif,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
@@ -818,6 +807,14 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
         vSotInfo(cameraConfigLogName, "cameraOsdConfigSet[%d]Set ok", dataTableIndex+1);
     }
 
+    if (OK != cameraCapConfigSet(dataTableIndex))
+    {
+        vSotInfo(cameraConfigLogName, "cameraCapConfigSet[%d]Set failed", dataTableIndex+1);
+    }
+    else
+    {
+        vSotInfo(cameraConfigLogName, "cameraCapConfigSet[%d]Set ok", dataTableIndex+1);
+    }
 
     if (TRUE == gWhiteBalanceChanged[dataTableIndex])
     {
@@ -1515,6 +1512,11 @@ status_t cameraConfigModuleUninit()
     return OK;
 }
 
+int32_t imCameraMode()
+{   
+    return gCameraGlobal.cameraMode;
+}
+
 int32_t imCameraEnableOnvif(int32_t devId)
 {
     if (0>devId || devId >= gCameraConfDateTotalNum)
@@ -1741,5 +1743,15 @@ bool_t cameraConfigCheckCaptureCallState(char *state)
         return FALSE;
     }
 
+}
+
+vSotCameraConfig_t *imCameraConfigGet()
+{
+    return gCameraConfig;
+}
+
+imVideoStreamConfigData_t *imVideoStreamConfigGet()
+{
+    return gImVideoStreamConfig;
 }
 

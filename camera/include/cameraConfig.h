@@ -50,6 +50,7 @@ extern "C" {
 */
 typedef struct 
 {
+    int32_t cameraMode;          /*用与区分camera 类型，0 表示本身是camera，1 表示是外接的ipcamera*/
     int32_t enableOnvif;
     int32_t onvifAuth;
     int32_t rtspAuth;
@@ -99,6 +100,19 @@ typedef struct
     char osdTestInfo[CAMERA_CONFIG_EXPOSURE_GAIN_MAX];   /*osd文本内容*/
     
 }vSotCameraConfig_t;
+
+typedef struct
+{
+    imVideoCodecType_e videoCodec;   /*编码格式*/
+    int32_t frameRate;    /*帧率*/
+    mmVideoBitRate_e bitRate;        /*码率*/
+    mmVideoResolution_e resolution;  /*视频分辨率*/
+    mmVideoH264Profile_e profile;    /*编码级别*/
+    int32_t IInterval;  /*I 帧间隔*/
+    imVideoBitrateControl_e bitrateControl; /*码率控制*/
+    
+}imVideoStreamConfigData_t;
+
 
 /*
 * @brief cameraConfig模块初始化

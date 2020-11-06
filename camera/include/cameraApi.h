@@ -19,6 +19,42 @@ extern "C" {
 #define CAMERA_CAPABILITY_MAX  10
 
 /**
+ * @brief ipcamera power ctrl
+ */
+typedef void (*ipcPowerCtrlCb)(bool_t);
+
+/**
+ * @brief ipcamera network ctrl
+ */
+typedef void (*ipcLanModeCtrlCb)(int32_t);
+
+typedef enum
+{
+    IPC_STATUS_NONE,
+    IPC_STATUS_INITIALIZING,
+    IPC_STATUS_REBOOTING,
+    IPC_STATUS_CONNECT_FAIL,
+    IPC_STATUS_CONNECT_SUCCESS,
+    IPC_STATUS_MAX,
+}ipcStatus_e;
+
+/**
+* @brief 注册给ipcamera的回调接口函数数据结构
+* 
+*/
+typedef struct 
+{
+    ipcPowerCtrlCb ipcPowerCtrl;
+    ipcLanModeCtrlCb ipcLanModeCtrl;
+}ipcCtrlCbRegistry_t;
+
+
+typedef enum {
+    CAMERA_LOCAL,
+    CAMERA_EXTERNAL,
+}cameraType_e;
+
+/**
  * @brief 抓拍的触发条件
  */
 typedef enum
@@ -203,6 +239,7 @@ typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan, int32_t index);
 typedef status_t (*vSotCameraVideoRequestIDR)();
 typedef int32_t (*vSotCameraVideoMjpegStreamGetCb)(char *path, char **data);
 typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
+typedef status_t (*vSotCameraCapParamSetCb)(void);
 typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
 typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfigOptions_t *param);
 
@@ -239,6 +276,7 @@ typedef struct
     vSotCameraVideoRequestIDR onVideoRequestIDRCb;
 
     vSotCameraOsdParamSetCb onCameraOsdParamSetCb;
+    vSotCameraCapParamSetCb onCameraCapParamSetCb;
     vSotCameraVideostreamParamSetCb onCamerastreamParamSetCb;
     vSotCameraStreamOptionGetCb onCameraStreamOptionGetCb;
     vSotCameraVideoMjpegStreamGetCb onCameraMjpegStreamGetCb;
@@ -472,6 +510,18 @@ status_t cameraConfigApply();
  * @return OK/ERROR
  */
 status_t imVideoStreamConfigApply();
+
+/**
+ * @brief 注册回调函数
+ *
+ */
+void ipcCtrlCbRegister(ipcCtrlCbRegistry_t *ipcCtrlCb);
+
+/**
+ * @brief 获取ipc状态
+ *
+ */
+int32_t ipcStatusGet();
 
 
 #ifdef __cplusplus

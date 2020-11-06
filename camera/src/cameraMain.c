@@ -117,6 +117,15 @@ STATIC MSG_Q_ID gCameraMsgQ = NULL;
 STATIC int32_t gDetectionLightStatus = -1;
 STATIC cameraDayNightMode_e gDayNightStatus = -1;
 
+bool_t cameraIsLocalIpc()
+{
+    if (imCameraMode() && CAMERA_LOCAL==imCameraGetCameraType(0))
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 {
     cameraCbRegistry_t *moduleParam = NULL;
@@ -284,6 +293,19 @@ status_t cameraOsdConfigSet(int32_t devId, OsdConfInfo_t *osdConf)
     if (moduleParam && moduleParam->onCameraOsdParamSetCb)
     {
         return moduleParam->onCameraOsdParamSetCb(osdConf);
+    }
+
+    return OK;
+}
+
+status_t cameraCapConfigSet(int32_t devId)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraCapParamSetCb)
+    {
+        return moduleParam->onCameraCapParamSetCb();
     }
 
     return OK;
@@ -889,7 +911,14 @@ STATIC void cameraTaskCenter()
 
     cameraConfigModuleInit(cameraNums);
 
-    vRtspServerModuleInit();
+    if (imCameraMode())/*接的ipcamera外设*/
+    {
+        ipcLocalInit();
+    }
+    else
+    {
+        vRtspServerModuleInit();       
+    }
     onvifServerModuleInit();
     
     gCameraMsgQ = msgQCreate(CAMERA_MSG_NUM_MAX, sizeof(cameraMsg_t), MSG_Q_FIFO);
@@ -900,7 +929,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_EVENT_CALL_CHANGED", (EVENTPROCESS)cameraCaptureCallStateChangedCb, NULL);
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
-    
+
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 
