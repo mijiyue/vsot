@@ -2489,3 +2489,37 @@ RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *
     }
 }
 
+void webCameraModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    num = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, CONFIG_VSOT_CAMERA_MODE);
+    
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+
+
+RLSTATUS webCameraModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int8_t pValue[8];
+    memset(pValue, 0, sizeof(pValue));
+    
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        sprintf(pValue, "%s", "1");
+    }
+    else
+    {
+        sprintf(pValue, "%s", "0");
+    }
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, CONFIG_VSOT_CAMERA_MODE, pValue);
+    return OK;
+}
+
+
