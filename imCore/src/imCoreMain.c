@@ -717,7 +717,6 @@ status_t imCoreModuleExtInit()
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     imAppModuleInit();
-    imCmdModuleInit();
     imCallModuleExtInit();
     imLedModuleInit();
     imCoreConfigInit();

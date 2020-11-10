@@ -317,6 +317,11 @@ status_t imCmdStartProcess();
 status_t imReadIPStartProcess();
 
 /**
+ * @brief 进入语音回环模式
+ */
+status_t imCmdExtVoiceEchoProcess(bool_t on);
+
+/**
  * @brief 报IP结束
  */
 void imCmdReadIpTimerProcess();
