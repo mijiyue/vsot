@@ -353,6 +353,22 @@ STATIC status_t imCmdVoiceEchoProcess(bool_t on)
     return OK;
 }
 
+status_t imCmdExtVoiceEchoProcess(bool_t on)
+{
+    if (TRUE==on)
+    {
+        gCmdInfo.state = IM_CMD_STATE_ECHO; 
+        imCmdVoiceEchoStart();
+    }
+    else
+    {
+        /*结束语音回环*/
+        imCmdVoiceEchoStop();
+        imCmdEndProcess();
+    }
+    
+    return OK;
+}
 status_t imCmdWaitingTimeOutProcess()
 {
     return imCmdEndProcess();
