@@ -16,6 +16,8 @@ extern "C"
 {
 #endif
 
+#define WEB_VSOT_CAMERA_LEN   15
+
 void webCameraNumIndexInit();
 void webCameraSnapshotNumIndexInit();
 
@@ -156,6 +158,10 @@ RLSTATUS webCameraSnapshotUserNameWrite(environment *pEnv,void *pObject,  void *
 void webCameraSnapshotPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webCameraTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 #ifdef __cplusplus
