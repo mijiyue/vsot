@@ -124,13 +124,14 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
 STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCaptureInfo_t *info)
 {
     char number[64];
-    int32_t totalLen = 0;
-    char *data = NULL;
+    int32_t ret = 0;
+    cameraH264StreamInfo_t stream;
     char fileName[64];
     char timeStr[64];
     time_t now;
     struct tm tmNow;
     int32_t maxChan = 0, chan = 0;
+    int32_t handle = 0;
 
     vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
 
@@ -141,14 +142,14 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     }
     chan = maxChan - 1;
 
-    if (OK != cameraVideoStart(0, chan, NULL))
+    if ((handle = cameraVideoStart(0, chan, NULL)) <= 0)
     {
         vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;
     }
     
-    totalLen = cameraMjpegStreamGetWithBlock(0, NULL, &data);
-    if (0==totalLen || NULL==data)
+    ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
+    if (ret != OK)
     {
         vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
         return ERROR;
@@ -193,10 +194,10 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", &tmNow);
     snprintf(fileName, sizeof(fileName), "%s_%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr, number);
 
-    cameraCaptureDataUploadProcess(data, totalLen, fileName);
+    cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
 
-    cameraVideoStreamRelease(0, chan, 0);
-    cameraVideoStop(0, chan, 0);
+    cameraVideoStreamRelease(0, chan, stream.chan);
+    cameraVideoStop(0, chan, handle);
     
     return OK;
 
@@ -204,35 +205,36 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData)
 {
-    int32_t totalLen = 0;
-    char *data = NULL;
+    int32_t ret = 0;
+    cameraH264StreamInfo_t stream;
     char *tempPtr = NULL;
+    int32_t handle = 0;
 
     vSotInfo(cameraCaptureName, "%s start chan = %d.\n", __FUNCTION__, chan);
 
-    if (OK != cameraVideoStart(0, 2, NULL))
+    if ((handle = cameraVideoStart(0, 2, NULL)) <= 0)
     {
         vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;
     }
 
-    totalLen = cameraMjpegStreamGetWithBlock(0, NULL, &data);
+    ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
 
-    if (0==totalLen || NULL==data)
+    if (ret != OK)
     {
         vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
         return ERROR;
     }
 
-    tempPtr = uMalloc(totalLen);
+    tempPtr = uMalloc(stream.length);
     if (tempPtr)
     {
-        memcpy(tempPtr, data, totalLen);
+        memcpy(tempPtr, stream.start, stream.length);
         *captureData = tempPtr;
     }
 
-    cameraVideoStreamRelease(0, 2, 0);
-    cameraVideoStop(0, 2, 0);
+    cameraVideoStreamRelease(0, 2, stream.chan);
+    cameraVideoStop(0, 2, handle);
 
     return OK;
 

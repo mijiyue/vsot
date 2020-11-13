@@ -237,7 +237,7 @@ typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264Strea
 typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
 typedef status_t (*vSotCameraVideoStreamReleaseCb)(int32_t chan, int32_t index);
 typedef status_t (*vSotCameraVideoRequestIDR)();
-typedef int32_t (*vSotCameraVideoMjpegStreamGetCb)(char *path, char **data);
+typedef int32_t (*vSotCameraVideoMjpegStreamGetCb)(char *path, cameraH264StreamInfo_t *stream, int32_t handle);
 typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
 typedef status_t (*vSotCameraCapParamSetCb)(void);
 typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
@@ -414,7 +414,7 @@ status_t cameraH264StreamGet(int32_t devId, int32_t chan, cameraH264StreamInfo_t
  * @param 获取的数据，需要用cameraVideoStreamRelease释放
  * @return 返回获取到的数据长度
  */
-int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, char **data);
+int32_t cameraMjpegStreamGetWithBlock(int32_t devId, char *path, cameraH264StreamInfo_t *stream, int32_t handle);
 
 /**
  * @brief 释放获取的stream数据地址
