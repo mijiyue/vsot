@@ -805,7 +805,7 @@ status_t rtspServerDestroy(rtspServerContext_t *serverContext)
     serverContext->valid = 0;
     while(serverContext->state != RTSP_SERVER_STATE_IDLE)
     {
-        taskDelay(5);
+        usleep(20*1000);
     }
 
     uListUninit(serverContext->sessionList);
