@@ -192,7 +192,9 @@ typedef enum
     MM_CODEC_iLBC,                /**< @brief  ILBC */
     MM_CODEC_AMR,                 /**< @brief  AMR */
     MM_CODEC_OPUS,
-    /* --------------------------------------------------------------------------
+    MM_CODEC_MPA,
+    MM_CODEC_MPA_ROBUST,
+   /* --------------------------------------------------------------------------
     ** Wideband voice codecs.
     */
     MM_CODEC_G722,          /* G.722 - 64 kbps (wideband), mode1 => 64 kbps audio */

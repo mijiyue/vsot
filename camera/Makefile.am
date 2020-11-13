@@ -1,5 +1,7 @@
 lib_LIBRARIES = libvsot_camera.a
-libvsot_camera_a_SOURCES = src/cameraMain.c \
+
+if SSD20X
+libvsot_camera_a_SOURCES =src/cameraMain.c \
                            src/cameraConfig.c \
                            src/cameraUtils.c \
                            src/onvifServer.c \
@@ -18,6 +20,15 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            local/src/ipcRtspProtocol.c \
                            local/src/ipcRtspMain.c \
                            local/src/ipcMain.c
+else
+libvsot_camera_a_SOURCES = src/cameraMain.c \
+                           src/cameraConfig.c \
+                           src/cameraUtils.c \
+                           src/onvifServer.c \
+                           src/rtspServer.c \
+                           src/cameraCapture.c 
+endif
+
 AM_CPPFLAGS = -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/camera/local/include \
               -I$(top_srcdir)/base/include \

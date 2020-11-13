@@ -813,6 +813,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_H264_PAYLOAD_TYPE     "H264 Payload Type  :"
 #define CONFIG_MM_RESV_AUDIO_BAND       "Resv Audio Band    :"
 #define CONFIG_MM_H265_PAYLOAD_TYPE     "H265 Payload Type  :"
+#define CONFIG_MM_MPA_ROBUST_PAYLOAD_TYPE  "Mpa-robust Payload Type:"
 
 #define CONFIG_MM_HTL_START_PORT        "HTL Start Port     :"
 #define CONFIG_MM_TRP_INITIAL_PORT      "RTP Initial Port   :"

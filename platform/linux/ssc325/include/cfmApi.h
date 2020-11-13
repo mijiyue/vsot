@@ -112,6 +112,10 @@ extern "C" {
 * @brief CFM对外广播VIDEO DEV CHANGED的事件名称
 */
 #define CFM_BROADCAST_EVENT_VIDEO_DEV_CHANGED "CFM_BROADCAST_EVENT_VIDEO_DEV_CHANGED"
+/**
+* @brief CFM对外广播HOOK STATE CHANGED的事件名称
+*/
+#define CFM_KEY_HOOK_STATE_CHANGED "CFM_KEY_HOOK_STATE_CHANGED"
 
 /*自动重拨的枚举值*/
 typedef enum
