@@ -117,6 +117,15 @@ typedef struct
     char *accept;
 }pmUnsubscribe_t;
 
+typedef struct
+{
+    int32_t line;   /* instance:0~N */
+    char *number;
+    char *event;
+    char *contentType;
+    char *body;
+}pmNotify_t;
+
 typedef union
 {
     struct
@@ -150,11 +159,13 @@ typedef status_t (*pmUnsubscribeFunc)(pmUnsubscribe_t *param);
 typedef status_t (*pmCallRequestFunc)(void *, void *);
 typedef status_t (*pmInfoGetFunc)(pmInfoType_e, pmInfoParam_t *);
 typedef status_t (*pmCtlFunc)(int32_t, char *, pmCtlType_e, pmCtlParam_t *);
+typedef status_t (*pmNotifyFunc)(pmNotify_t *param);
 
 typedef void *(*pmCreatHandleFunc)(int32_t);
 typedef void (*pmReleaseHandleFunc)(void *);
 typedef void *(*pmDupHandleFunc)(void *);
 typedef void (*pmBindCmChanFunc)(void *, int32_t);
+
 
 #if 0
 typedef status_t (*pmGetInformation)(pmInfoType_e, pmInfoParam_t *);
@@ -172,6 +183,7 @@ typedef struct
     pmInfoGetFunc info;
     pmInviteRequestFunc invite;
     pmCtlFunc ctl;
+    pmNotifyFunc notify;
     
 //    pmBindCmChanFunc bindCmChan;
     pmCreatHandleFunc createHandle;
