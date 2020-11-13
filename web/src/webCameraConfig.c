@@ -14,6 +14,7 @@
 #include "rcw_post.h"
 #include "webUnit.h"
 #include "rc_database.h"
+#include "uMap.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,6 +27,15 @@ STATIC int32_t gWebCameraSnapshotNumsIndex = 0;
 STATIC int32_t gWebCameraVideoStreamNumsIndex = 0;
 STATIC int32_t gWebCameraResolutionIndex = 0;
 STATIC int32_t gWebCameraCurrentInputIndex = 0;
+
+STATIC uMapString_t gCameraStatusMap[] = {
+      { IPC_STATUS_NONE,            "No Camera" },    /*根据配置去取值*/
+      { IPC_STATUS_INITIALIZING,    "Initializing" },
+      { IPC_STATUS_REBOOTING,       "Rebooting" },
+      { IPC_STATUS_CONNECT_FAIL,    "Fail" }, 
+      { IPC_STATUS_CONNECT_SUCCESS, "Success" }, 
+      { ERROR,                      "Error"  }, 
+};
 
 void webCameraNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -2489,37 +2499,75 @@ RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *
     }
 }
 
-void webCameraModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webCameraTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
-    num = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, CONFIG_VSOT_CAMERA_MODE);
-    
-    if (1 == num)
+	int32_t index = 1;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
     {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+	
+	snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_TYPE);
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
     }
     else
     {
-        sprintf((char *)pOutputBuf, "%s", "\0");
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
     }
 }
 
 
-RLSTATUS webCameraModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    int8_t pValue[8];
-    memset(pValue, 0, sizeof(pValue));
-    
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+	int32_t index = 1;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+	char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+	snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_TYPE);
+    if (ERROR ==  configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
-        sprintf(pValue, "%s", "1");
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
     }
     else
     {
-        sprintf(pValue, "%s", "0");
+        return OK;
     }
-    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, CONFIG_VSOT_CAMERA_MODE, pValue);
-    return OK;
+	
+}
+
+void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t num = 0;
+    int32_t status = 0;
+	
+    memset(itemName, 0 ,sizeof(itemName));  
+
+    status = ipcStatusGet();
+
+	memcpy((char *)pOutputBuf, uMapStringById(gCameraStatusMap, status), WEB_VSOT_CAMERA_LEN);
 }
 
 

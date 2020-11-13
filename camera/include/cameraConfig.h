@@ -44,6 +44,8 @@ extern "C" {
 #define CAMERA_CONFIG_OPACITY_DEFAULT        255
 #define CAMERA_CONFIG_WHITE_DEFAULT          1
 #define CAMERA_CONFIG_FONT_DEFAULT           1
+#define CAMERA_SNAP_USER_PWD_MAX             40
+
 
 /*
 * @brief camera全局配置模块数据结构
