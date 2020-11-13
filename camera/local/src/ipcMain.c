@@ -11,10 +11,13 @@
 static char *ipcMainLogTag = "ipc.main";
 static char ipcLanIp[20];
 static int32_t ipcCurBrand = IPC_XM;
+static bool_t ipcActive = FALSE;
 static int32_t ipcStatus = IPC_STATUS_NONE;
 static int32_t ipcNeedReboot = 0;
 static rtspServerContext_t *ipcRtspContext = NULL;
 static ipcCtrlCbRegistry_t ipcCtrlCbInfo;
+
+static void ipcDeviceSearch();
 
 void ipcCtrlCbRegister(ipcCtrlCbRegistry_t *ipcCtrlCb)
 {
@@ -62,7 +65,7 @@ uint32_t ipcLanGet(uint32_t *mask)
     return addr;
 }
 
-static void ipcChangeProcess()
+static void ipcConnectProcess()
 {
     int groupNum;
     char itemName[40];
@@ -75,7 +78,7 @@ static void ipcChangeProcess()
     if (firstFind && groupNum>0)
     {
         firstFind = 0;
-        configGroupDelete(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, 1);
+        configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
     }
 
     groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
@@ -123,6 +126,20 @@ static void ipcChangeProcess()
     }
 }
 
+static void ipcDisconnectProcess()
+{
+    int groupNum;
+
+    groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
+    if ( groupNum>0)
+    {
+        configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
+        configApply();
+        logInfo(ipcMainLogTag, "ipCamera url clear.");
+    }
+}
+
+
 static uint32_t ipcLanIPGenerate()
 {
     uint32_t  wanIp,lanIp;
@@ -144,17 +161,27 @@ static uint32_t ipcLanIPGenerate()
     return inet_addr(ipcLanIp);
 }
 
-static void ipcNetInit()
-{    
-    if (ipcCtrlCbInfo.ipcLanModeCtrl)
+static void ipcNetCtrl(int bridge)
+{ 
+    if (bridge)
     {
-        ipcCtrlCbInfo.ipcLanModeCtrl(LAN_MODE_ROUTE);
+        if (ipcCtrlCbInfo.ipcLanModeCtrl)
+        {
+            ipcCtrlCbInfo.ipcLanModeCtrl(LAN_MODE_BRIDGE);
+        }
     }
-    ipcLanIPGenerate();
-    networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", "0.0.0.0");
+    else
+    {
+        if (ipcCtrlCbInfo.ipcLanModeCtrl)
+        {
+            ipcCtrlCbInfo.ipcLanModeCtrl(LAN_MODE_ROUTE);
+        }
+        ipcLanIPGenerate();
+        networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", "0.0.0.0");
+    }
 }
 
-void ipcPowerCtrl(int on)
+static void ipcPowerCtrl(int on)
 {
     if (ipcCtrlCbInfo.ipcPowerCtrl)
     {
@@ -162,60 +189,57 @@ void ipcPowerCtrl(int on)
     }
 }
 
-static int32_t ipcMjpegGet(char *path, char **data)
+static void ipcAdvancedNetworkClose()
 {
-    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
-    {
-        return 0;
-    }
-    return 0;
-}
+    int close = 0;
+    char pValue[20];
 
-static status_t ipcOsdSetProcess(OsdConfInfo_t *osdConf)
-{
-    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_QOS_MODULE, "", CONFIG_QOS_VLAN_ENABLE, pValue);
+    if (atoi(pValue))
     {
-        return OK;
+        close = 1;
+        configItemValueSet(CONFIG_QOS_MODULE, "", CONFIG_QOS_VLAN_ENABLE, "0");
     }
-    uAsyncCall((FUNCPTR)ipcWriteOSDConfig, NULL);
-    return OK;
-}
-
-static status_t ipcCapSetProcess()
-{
-    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
-    {
-        return OK;
-    }
-    uAsyncCall((FUNCPTR)ipcWriteCaptureConfig, NULL);
-    return OK;
-}
-
-static status_t ipcEncSetProcess(int32_t chan, videoConfInfo_t *arguments)
-{
-    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
-    {
-        return OK;
-    }
-    uAsyncCall((FUNCPTR)ipcWriteEncodeConfig, NULL);
-    return OK;
-}
-
-static void ipcRegister()
-{
-    cameraCbRegistry_t registry;
     
-    memset(&registry, 0, sizeof(cameraCbRegistry_t));
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_QOS_MODULE, "", CONFIG_QOS_CDP_ENABLE, pValue);
+    if (atoi(pValue))
+    {
+        close = 1;
+        configItemValueSet(CONFIG_QOS_MODULE, "", CONFIG_QOS_CDP_ENABLE, "0");
+    }
+    
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_QOS_MODULE, "", CONFIG_QOS_LLDP_TRANSMIT, pValue);
+    if (atoi(pValue))
+    {
+        close = 1;
+        configItemValueSet(CONFIG_QOS_MODULE, "", CONFIG_QOS_LLDP_TRANSMIT, "0");
+    }
+    
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_QOS_MODULE, "", CONFIG_QOS_LLDP_LERAN_POLICY, pValue);
+    if (atoi(pValue))
+    {
+        close = 1;
+        configItemValueSet(CONFIG_QOS_MODULE, "", CONFIG_QOS_LLDP_LERAN_POLICY, "0");
+    }
 
-    registry.onCameraOsdParamSetCb = ipcOsdSetProcess;
-    registry.onCameraCapParamSetCb = ipcCapSetProcess;
-    registry.onCamerastreamParamSetCb = ipcEncSetProcess;
-    registry.onCameraMjpegStreamGetCb = ipcMjpegGet;
-    
-    cameraDevCbRegister(&registry);
-    
-    return OK;
+    memset(pValue, 0, sizeof(pValue));
+    configItemValueGet(CONFIG_QOS_MODULE, "", CONFIG_QOS_DIFFSERV_ENABLE, pValue);
+    if (atoi(pValue))
+    {
+        close = 1;
+        configItemValueSet(CONFIG_QOS_MODULE, "", CONFIG_QOS_DIFFSERV_ENABLE, "0");
+    }
+
+    if (close)
+    {
+        configApply();
+    }
 }
+
 
 static void ipcRtspServerStart()
 {
@@ -264,6 +288,102 @@ static void ipcRtspServerStart()
     rtspServerExecute(ipcRtspContext);
 }
 
+static void ipcRtspServerStop()
+{
+    if (ipcRtspContext)
+    {
+        rtspServerDestroy(ipcRtspContext);
+        ipcRtspContext = NULL;
+    }
+}
+
+static int ipcTypeCheck()
+{
+    if (CAMERA_EXTERNAL==imCameraGetCameraType(0) && ipcActive)
+    {
+        ipcActive = FALSE;
+        ipcDisconnectProcess();
+        while(IPC_STATUS_NONE != ipcStatusGet())
+        {
+            usleep(20*1000);
+        }
+        ipcPowerCtrl(0);
+        ipcNetCtrl(1);
+        logInfo(ipcMainLogTag, "%s close ipc success", __FUNCTION__);
+        return 1;
+    }
+    else if (CAMERA_LOCAL==imCameraGetCameraType(0) && !ipcActive)
+    {
+        ipcAdvancedNetworkClose();
+        ipcActive = TRUE;
+        ipcPowerCtrl(1);
+        ipcNetCtrl(0);
+        taskSpawn(IPC_TASK_NAME, 254, 0, 64*1024, (FUNCPTR)ipcDeviceSearch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        logInfo(ipcMainLogTag, "%s open ipc success", __FUNCTION__);
+        return 1;
+    }
+    return 0;
+}
+
+static int32_t ipcMjpegGet(char *path, char **data)
+{
+    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    {
+        return 0;
+    }
+    return 0;
+}
+
+static status_t ipcOsdSetProcess(OsdConfInfo_t *osdConf)
+{
+    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    {
+        return OK;
+    }
+    uAsyncCall((FUNCPTR)ipcWriteOSDConfig, NULL);
+    return OK;
+}
+
+static status_t ipcCapSetProcess()
+{
+    if (ipcTypeCheck())
+    {
+        return OK;
+    }
+    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    {
+        return OK;
+    }
+    uAsyncCall((FUNCPTR)ipcWriteCaptureConfig, NULL);
+    return OK;
+}
+
+static status_t ipcEncSetProcess(int32_t chan, videoConfInfo_t *arguments)
+{
+    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    {
+        return OK;
+    }
+    uAsyncCall((FUNCPTR)ipcWriteEncodeConfig, NULL);
+    return OK;
+}
+
+static void ipcRegister()
+{
+    cameraCbRegistry_t registry;
+    
+    memset(&registry, 0, sizeof(cameraCbRegistry_t));
+
+    registry.onCameraOsdParamSetCb = ipcOsdSetProcess;
+    registry.onCameraCapParamSetCb = ipcCapSetProcess;
+    registry.onCamerastreamParamSetCb = ipcEncSetProcess;
+    registry.onCameraMjpegStreamGetCb = ipcMjpegGet;
+    
+    cameraDevCbRegister(&registry);
+    
+    return OK;
+}
+
 static void ipcDeviceSearch()
 {
     int ret = USR_MSG_OK;
@@ -273,7 +393,7 @@ static void ipcDeviceSearch()
     loadIpCameraDefaultConfig();
     ipcStatusSet(IPC_STATUS_INITIALIZING);
     
-    while(IPC_STATUS_NONE != ipcStatusGet())
+    while(ipcActive)
     {
         ret = ipcSearchDevice();
         if(ret != USR_MSG_OK) 
@@ -327,7 +447,7 @@ static void ipcDeviceSearch()
                 {
                     logInfo(ipcMainLogTag, "%s set time fail", __FUNCTION__);
                 }
-                ipcChangeProcess();
+                ipcConnectProcess();
                 ipcStatusSet(IPC_STATUS_CONNECT_SUCCESS);    
                 ipcRtspServerStart();
                 logInfo(ipcMainLogTag, "%s search success", __FUNCTION__);
@@ -335,19 +455,21 @@ static void ipcDeviceSearch()
             sleep(10);
         }
     }    
+    ipcRtspServerStop();
+    ipcStatusSet(IPC_STATUS_NONE);
 }
-
 
 void ipcLocalInit()
 {
+    ipcRegister();
     if (CAMERA_EXTERNAL == imCameraGetCameraType(0))
     {
         logInfo(ipcMainLogTag, "ipc without init!\n");
         return ;
     }
+    ipcActive = TRUE;
     ipcPowerCtrl(1);
-    ipcNetInit();
-    ipcRegister();
-    taskSpawn("ipcInit", 254, 0, 64*1024, (FUNCPTR)ipcDeviceSearch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ipcNetCtrl(0);
+    taskSpawn(IPC_TASK_NAME, 254, 0, 64*1024, (FUNCPTR)ipcDeviceSearch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
