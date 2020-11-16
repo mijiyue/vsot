@@ -119,6 +119,8 @@ extern "C" {
 #define CONFIG_VSOT_CALL_ENABLE_LINEOUT            "Enable Lineout     :"  /*内置和外接喇叭放音的使能开关*/
 #define CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET "Lineout State      :"  /*lineout触发状态设置*/
 #define CONFIG_VSOT_CALL_AEC_DISABLE               "Disable AEC        :"  /*AEC使能开关*/
+#define CONFIG_VSOT_CALL_ENABLE_INTERSPK                "Enable Internal Speaker:"  /*3W喇叭放音的使能开关*/
+#define CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET     "Internal Speaker State :"  /*3W喇叭触发状态设置*/
 
 
 /*app*/

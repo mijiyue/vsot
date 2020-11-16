@@ -60,6 +60,11 @@ typedef enum
     IM_EXTERNAL_SPK_4_30,
 }imSpkType_e;
 /**
+ * @brief 喇叭通道
+ */
+typedef void (*imCallInterSpkEnableCb)(bool_t);
+
+/**
 * @brief 注册给imCall的回调接口函数数据结构
 * 
 */
@@ -70,6 +75,7 @@ typedef struct
 {
     imCallSpkTypeChangedCb onSpkTypeChange;
     imCallLineOutEnableCb onLineOutEnable;
+    imCallInterSpkEnableCb onInterSpkEnable;
 }imCallCbRegistry_t;
 
 /**

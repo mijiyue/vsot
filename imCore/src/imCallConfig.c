@@ -31,6 +31,8 @@ STATIC configItem_t imCallConfigTable[] =
     {CONFIG_VSOT_CALL_ENABLE_LINEIN,             (addr_t)&imCallConfig.enableLinein,             CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEOUT,            (addr_t)&imCallConfig.enableLineout,            CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)imCallConfig.lineoutTriggerStateSet,    CONFIG_ITEM_DATA_CHAR,     IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,      CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_ENABLE_INTERSPK,           (addr_t)&imCallConfig.enableInterSpk,           CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET,(addr_t)imCallConfig.interSpkTriggerStateSet,   CONFIG_ITEM_DATA_CHAR,     IM_INTERSPK_TRIGGER_SATE_VALUE_MAX,     CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_AEC_DISABLE,               (addr_t)&imCallConfig.disableAEC,               CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,    checkBoxErrorCheckCB,                     NULL,          0},
 
 };
@@ -97,6 +99,9 @@ STATIC void callConfigInitByDefault()
     imCallConfig.enableLinein = 0;
     imCallConfig.enableLineout = 0;
     uStrSafeCopy(imCallConfig.lineoutTriggerStateSet, sizeof(imCallConfig.lineoutTriggerStateSet), IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT);
+    imCallConfig.enableInterSpk = 0;
+    uStrSafeCopy(imCallConfig.interSpkTriggerStateSet, sizeof(imCallConfig.interSpkTriggerStateSet), IM_INTERSPK_TRIGGER_STATE_SET_DEFAULT);
+
 }
 
 status_t imCallConfigModuleInit()
@@ -157,6 +162,15 @@ int32_t imCallConfigGetEnableLineout()
 addr_t imCallConfigGetLineoutTriggerStateSet()
 {
     return &imCallConfig.lineoutTriggerStateSet;
+}
+
+int32_t imCallConfigGetEnableInterSpk()
+{
+    return imCallConfig.enableInterSpk;
+}
+addr_t imCallConfigGetInterSpkTriggerStateSet()
+{
+    return &imCallConfig.interSpkTriggerStateSet;
 }
 
 status_t imCallConfigModuleUninit()
