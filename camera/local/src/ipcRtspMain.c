@@ -1,3 +1,5 @@
+#include "ipcConfig.h"
+#include "ipcMain.h"
 #include "ipcRtsp.h"
 #include "logApi.h"
 #include "ulist.h"
@@ -299,7 +301,10 @@ STATIC rtspSessionInfo_t *rtspServerSessionCreate(rtspServerContext_t *serverCon
     sessionInfo->sessionId = uIdGetModuleAvailableUniqueId(serverContext->name);
     sessionInfo->clientSocket = clientSocket;
     uStrSafeCopy(sessionInfo->clientIp, SERVER_IP_LEN, clientIp);
-
+    if (strcmp(serverContext->serverMUrl, serverContext->exIpCameraMUrl) == 0)
+    {
+        sessionInfo->sameRtspUrl = 1;
+    }
     logDebug(rtspServerLogTag, "%s Success sessionId=%d.", __FUNCTION__, sessionInfo->sessionId);
     
     return sessionInfo;
@@ -367,6 +372,12 @@ STATIC int32_t rtspServerMsgParse(rtspServerContext_t *serverContext, rtspSessio
             else if (strcmp(method, RTSP_METHOD_STR_SET_PARAMETER) == 0) 
             {
                 code = RTSP_METHOD_SET_PARAMETER;
+            }
+
+            if (NULL==strstr(uri, serverContext->serverMUrl) && NULL==strstr(uri, serverContext->serverSUrl))
+            {
+                logInfo(rtspServerLogTag, "%s session%d url[%s] error", __FUNCTION__, sessionInfo->sessionId, uri);
+                return statusChange;
             }
         }
         if (code == RTSP_ERROR)
@@ -531,7 +542,6 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
         /*read ipCamera*/
         if (serverContext->serverType == SERVER_TYPE_EX_IPCAMERA)
         {
-            memset(buffer, 0, RTSP_BUFFERSIZE+1);
             size = 0;
             ret = tcpRead(sessionInfo->exSocket, buffer, RTSP_BUFFERSIZE, &size);
             if (ret == OK)
@@ -551,7 +561,6 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
         }
 
         /*read client*/
-        memset(buffer, 0, RTSP_BUFFERSIZE+1);
         size = 0;
         ret = tcpRead(sessionInfo->clientSocket, buffer, RTSP_BUFFERSIZE, &size);
         if (ret == OK)
@@ -751,12 +760,30 @@ rtspServerContext_t *rtspServerContextNew(char *name, char *serverIp,
     serverContext->serverPort = serverPort;
     uStrSafeCopy(serverContext->serverUser, USERNAME_LEN_MAX, user);
     uStrSafeCopy(serverContext->serverPwd, PASSWORD_LEN_MAX, password);
+    uStrSafeCopy(serverContext->serverMUrl, RTSP_URL_LEN, FANVIL_RTSP_M_URL);
+    uStrSafeCopy(serverContext->serverMBaseUrl, RTSP_URL_LEN, FANVIL_RTSP_M_BASE_URL);
+    uStrSafeCopy(serverContext->serverSUrl, RTSP_URL_LEN, FANVIL_RTSP_S_URL);
+    uStrSafeCopy(serverContext->serverSBaseUrl, RTSP_URL_LEN, FANVIL_RTSP_S_BASE_URL);
     serverContext->serverType = serverType;
     uStrSafeCopy(serverContext->exIpCameraIp, SERVER_IP_LEN, exIpCameraIp);
     serverContext->exIpCameraPort = exIpCameraPort;
+    if (IPC_XM == ipcCurBrandGet())
+    {
+        uStrSafeCopy(serverContext->exIpCameraMUrl, RTSP_URL_LEN, XM_RTSP_M_URL);
+        uStrSafeCopy(serverContext->exIpCameraMBaseUrl, RTSP_URL_LEN, XM_RTSP_M_BASE_URL);
+        uStrSafeCopy(serverContext->exIpCameraSUrl, RTSP_URL_LEN, XM_RTSP_S_URL);
+        uStrSafeCopy(serverContext->exIpCameraSBaseUrl, RTSP_URL_LEN, XM_RTSP_S_BASE_URL);
+    }
+    else
+    {
+        uStrSafeCopy(serverContext->exIpCameraMUrl, RTSP_URL_LEN, FANVIL_RTSP_M_URL);
+        uStrSafeCopy(serverContext->serverMBaseUrl, RTSP_URL_LEN, FANVIL_RTSP_M_BASE_URL);
+        uStrSafeCopy(serverContext->exIpCameraSUrl, RTSP_URL_LEN, FANVIL_RTSP_S_URL);
+        uStrSafeCopy(serverContext->serverSBaseUrl, RTSP_URL_LEN, FANVIL_RTSP_S_BASE_URL);
+    }
     serverContext->sessionList = uListInit(TRUE);
     uIdRegisterUniqueIdModule(name, 0, serverContext->maxSessionNum+1);
-    logInfo(rtspServerLogTag, "%s Success ! name=%s. ", __FUNCTION__, name);
+    logInfo(rtspServerLogTag, "%s Success ! name=%s. ", __FUNCTION__, name);    
     return serverContext;
 }
 
@@ -819,5 +846,35 @@ status_t rtspServerDestroy(rtspServerContext_t *serverContext)
     logInfo(rtspServerLogTag, "%s Success !", __FUNCTION__);
     return OK;
 
+}
+
+void rtspServerShow(rtspServerContext_t *serverContext)
+{
+    if (NULL == serverContext)
+    {
+        logInfo(rtspServerLogTag, "%s NULL !", __FUNCTION__);
+        return ;
+    }
+
+    logInfo(rtspServerLogTag, "valid=%d", serverContext->valid);
+    logInfo(rtspServerLogTag, "name=%s", serverContext->name);
+    logInfo(rtspServerLogTag, "state=%d", serverContext->state);
+    logInfo(rtspServerLogTag, "maxSessionNum=%d", serverContext->maxSessionNum);
+    logInfo(rtspServerLogTag, "serverIp=%s", serverContext->serverIp);
+    logInfo(rtspServerLogTag, "serverPort=%d", serverContext->serverPort);
+    logInfo(rtspServerLogTag, "serverUser=%s", serverContext->serverUser);
+    logInfo(rtspServerLogTag, "serverPwd=%s", serverContext->serverPwd);
+    logInfo(rtspServerLogTag, "serverMUrl=%s", serverContext->serverMUrl);
+    logInfo(rtspServerLogTag, "serverMBaseUrl=%s", serverContext->serverMBaseUrl);
+    logInfo(rtspServerLogTag, "serverSUrl=%s", serverContext->serverSUrl);
+    logInfo(rtspServerLogTag, "serverSBaseUrl=%s", serverContext->serverSBaseUrl);
+    logInfo(rtspServerLogTag, "listenSocket=%d", serverContext->listenSocket);
+    logInfo(rtspServerLogTag, "serverType=%d", serverContext->serverType);
+    logInfo(rtspServerLogTag, "exIpCameraIp=%s", serverContext->exIpCameraIp);
+    logInfo(rtspServerLogTag, "exIpCameraPort=%d", serverContext->exIpCameraPort);
+    logInfo(rtspServerLogTag, "exIpCameraMUrl=%s", serverContext->exIpCameraMUrl);
+    logInfo(rtspServerLogTag, "exIpCameraMBaseUrl=%s", serverContext->exIpCameraMBaseUrl);
+    logInfo(rtspServerLogTag, "exIpCameraSUrl=%s", serverContext->exIpCameraSUrl);
+    logInfo(rtspServerLogTag, "exIpCameraSBaseUrl=%s", serverContext->exIpCameraSBaseUrl);
 }
 

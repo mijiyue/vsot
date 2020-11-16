@@ -81,11 +81,7 @@ static void ipcConnectProcess()
         configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
     }
 
-    groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
-    /*main*/
-    memset(url, 0, sizeof(url));
-    ipcGetRequestUrl(VIDEO_MAIN_STREAM, url);
-    
+    groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);    
     if (groupNum <= 0)
     {
         configGroupAdd(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
@@ -94,31 +90,32 @@ static void ipcConnectProcess()
         configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, "auto");
     }
 
+    /*main*/
     memset(itemName, 0, sizeof(itemName));
     memset(temp, 0, sizeof(temp));
     sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 1);
     configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
+    memset(url, 0, sizeof(url));
+    ipcGetRequestUrl(VIDEO_MAIN_STREAM, url);
     if (strcmp(temp, url) != 0)
     {
         configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)url);
         changed = 1;
     }
 
-#if 0
     /*sub*/
-    memset(url, 0, sizeof(url));
-    ipcGetRequestUrl(VIDEO_SUB_STREAM1, url);
-    
     memset(itemName, 0, sizeof(itemName));
     memset(temp, 0, sizeof(temp));
     sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 2);
     configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
+    memset(url, 0, sizeof(url));
+    ipcGetRequestUrl(VIDEO_SUB_STREAM1, url);
     if (strcmp(temp, url) != 0)
     {
         configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)url);
         changed = 1;
     }
-#endif
+
     if (changed)
     {
         logInfo(ipcMainLogTag, "ipCamera update ");
