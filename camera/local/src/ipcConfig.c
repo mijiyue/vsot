@@ -1,5 +1,6 @@
 #include "ipcInternal.h"
 #include "ipcConfig.h"
+#include "ipcMain.h"
 
 IPC_CONFIG_DATA_T ipcConfData;
 
@@ -296,15 +297,23 @@ int ipcGetRequestUrl(int streamId, char *url)
 
     switch(streamId){
         case VIDEO_MAIN_STREAM:
-            if(ipcBrand == IPC_XM || ipcBrand == IPC_FANVIL) {
-                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s/user=%s&password=%s&channel=1&stream=0.sdp?real_stream",\
-                        ipcConfData.assChan.ip, ipcConfData.account.username, ipcConfData.account.password);
+            if(ipcBrand == IPC_XM) 
+            {
+                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s%s",ipcConfData.assChan.ip, XM_RTSP_M_URL);
+            } 
+            else if (ipcBrand == IPC_FANVIL) 
+            {
+                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s%s",ipcConfData.assChan.ip, FANVIL_RTSP_M_URL);
             }
             break;
         case VIDEO_SUB_STREAM1:
-            if(ipcBrand == IPC_XM || ipcBrand == IPC_FANVIL) {
-                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s/user=%s&password=%s&channel=1&stream=1.sdp?real_stream",\
-                        ipcConfData.assChan.ip, ipcConfData.account.username, ipcConfData.account.password);
+            if(ipcBrand == IPC_XM) 
+            {
+                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s%s",ipcConfData.assChan.ip, XM_RTSP_S_URL);
+            } 
+            else if (ipcBrand == IPC_FANVIL) 
+            {
+                snprintf(url,MAX_RTSP_URL_LEN,"rtsp://%s%s",ipcConfData.assChan.ip, FANVIL_RTSP_S_URL);
             }
             break;
         default:

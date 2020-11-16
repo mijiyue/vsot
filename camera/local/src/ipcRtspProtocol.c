@@ -424,6 +424,30 @@ void ipcClientBufferConvert(rtspServerContext_t *serverContext, rtspSessionInfo_
             uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->exIpCameraIp, serverContext->serverIp); 
         }
 
+        if (!sessionInfo->sameRtspUrl)
+        {
+            pKeyIndex = strstr(outBuf,  serverContext->exIpCameraMUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->exIpCameraMUrl, serverContext->serverMUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->exIpCameraMBaseUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->exIpCameraMBaseUrl, serverContext->serverMBaseUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->exIpCameraSUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->exIpCameraSUrl, serverContext->serverSUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->exIpCameraSBaseUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->exIpCameraSBaseUrl, serverContext->serverSBaseUrl); 
+            }
+        }
+
         pointerDestination = strstr(outBuf, "destination=");
         if (pointerDestination)
         {
@@ -561,10 +585,34 @@ void ipcServerBufferConvert(rtspServerContext_t *serverContext, rtspSessionInfo_
             uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->serverIp, serverContext->exIpCameraIp);  
         }
 
-        pKeyIndex = strstr(outBuf,  serverContext->exIpCameraIp);
+        pKeyIndex = strstr(outBuf,  sessionInfo->clientIp);
         if (pKeyIndex)
         {
             uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, sessionInfo->clientIp, serverContext->serverIp);
+        }
+
+        if (!sessionInfo->sameRtspUrl)
+        {
+            pKeyIndex = strstr(outBuf,  serverContext->serverMUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->serverMUrl, serverContext->exIpCameraMUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->serverMBaseUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->serverMBaseUrl, serverContext->exIpCameraMBaseUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->serverSUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->serverSUrl, serverContext->exIpCameraSUrl); 
+            }
+            pKeyIndex = strstr(outBuf,  serverContext->serverSBaseUrl);
+            if (pKeyIndex)
+            {
+                uStrReplaceKey(outBuf, RTSP_BUFFERSIZE, serverContext->serverSBaseUrl, serverContext->exIpCameraSBaseUrl); 
+            }
         }
 
         pointerDestination = strstr(outBuf, "destination=");

@@ -13,6 +13,7 @@ extern "C" {
 #define SERVER_NAME_LEN 64
 #define SERVER_IP_LEN   16
 #define RTSP_BUFFERSIZE 2048
+#define RTSP_URL_LEN    128
 
 
 /**
@@ -126,10 +127,18 @@ typedef struct
     uint16_t serverPort;                /**< @brief 服务器端口 */      
     char serverUser[USERNAME_LEN_MAX];  /**< @brief 服务器 用户名*/
     char serverPwd[PASSWORD_LEN_MAX];   /**< @brief 服务器 密码*/
+    char serverMUrl[RTSP_URL_LEN];
+    char serverMBaseUrl[RTSP_URL_LEN];
+    char serverSUrl[RTSP_URL_LEN];
+    char serverSBaseUrl[RTSP_URL_LEN];
     int32_t listenSocket;               /**< @brief 监听套接字 */
     rtspServerType_e serverType;        /**< @brief 服务器类型 */ 
     char exIpCameraIp[SERVER_IP_LEN];   /**< @brief ipCamera ip地址 点分格式*/
     uint16_t exIpCameraPort;            /**< @brief ipCamera 端口*/
+    char exIpCameraMUrl[RTSP_URL_LEN];
+    char exIpCameraMBaseUrl[RTSP_URL_LEN];
+    char exIpCameraSUrl[RTSP_URL_LEN];
+    char exIpCameraSBaseUrl[RTSP_URL_LEN];
     ulist_t *sessionList;               /**< @brief 接受的所有会话列表*/
 }rtspServerContext_t;
 
@@ -139,6 +148,7 @@ typedef struct
 typedef struct
 {
     int32_t valid;                        /**< @brief 标记是否可用*/
+    int32_t sameRtspUrl;                  /**< @brief 摄像头与主机的rtsp url 是否相同  */ 
     int32_t sessionId;                    /**< @brief 会话标记*/
     rtspSessionState_e curState;          /**< @brief 当前状态*/
     int32_t rtpOverRtsp;                  /**< @brief tcp rtp*/

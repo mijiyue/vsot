@@ -36,7 +36,7 @@ typedef enum
     IPC_STATUS_CONNECT_FAIL,
     IPC_STATUS_CONNECT_SUCCESS,
     IPC_STATUS_MAX,
-}ipcStatus_e;
+}localIpcStatus_e;
 
 /**
 * @brief 注册给ipcamera的回调接口函数数据结构
