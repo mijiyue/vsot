@@ -327,6 +327,18 @@ void imCallCbRegister(imCallCbRegistry_t *imCallCb)
         {
             imCallCbStruct.onLineOutEnable = imCallCb->onLineOutEnable;
         }
+        if (imCallCb->onSpkTypeChange)
+        {
+            imCallCbStruct.onSpkTypeChange = imCallCb->onSpkTypeChange;
+        }
+    }
+}
+
+void imSpkTypeChangeProcess(imSpkType_e type)
+{
+    if (imCallCbStruct.onSpkTypeChange)
+    {
+    	imCallCbStruct.onSpkTypeChange(type);
     }
 }
 

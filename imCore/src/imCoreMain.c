@@ -180,7 +180,6 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     vCoreKey_e newKey = 0;
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
-
     if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
     {
         /* 通知安防模块dsskey键触发 */
@@ -422,6 +421,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 {
                     dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
                     imAgingTestStartProcess();
+                    imSpkTypeChangeProcess(IM_EXTERNAL_SPK_8_15);
                     return OK;
                 }
                 else
@@ -512,7 +512,6 @@ STATIC void imCoreTaskCenter()
     cfmCallState_e state = CALL_STATE_IDLE;
     int32_t curChan = 0;
     imCoreMsg_t msg;
-
     while (TRUE)
     {
         memset(&msg, 0, sizeof(imCoreMsg_t));
