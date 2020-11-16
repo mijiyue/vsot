@@ -46,13 +46,29 @@ typedef enum
  * @brief 开关line out通道
  */
 typedef void (*imCallLineOutEnableCb)(bool_t);
+typedef void (*imCallSpkTypeChangedCb)(imSpkType_e);
 
+typedef enum
+{
+    IM_DEFAULT_SPK,
+    IM_EXTERNAL_SPK_8_5,
+    IM_EXTERNAL_SPK_8_10,
+    IM_EXTERNAL_SPK_8_15,
+    IM_EXTERNAL_SPK_4_10,
+    IM_EXTERNAL_SPK_4_15,
+    IM_EXTERNAL_SPK_4_20,
+    IM_EXTERNAL_SPK_4_30,
+}imSpkType_e;
 /**
 * @brief 注册给imCall的回调接口函数数据结构
 * 
 */
+void imSpkTypeChangeProcess(imSpkType_e type);
+
+
 typedef struct 
 {
+    imCallSpkTypeChangedCb onSpkTypeChange;
     imCallLineOutEnableCb onLineOutEnable;
 }imCallCbRegistry_t;
 
