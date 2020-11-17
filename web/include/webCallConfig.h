@@ -37,6 +37,10 @@ void webCallConfigSpeakerPowerValueRead(environment *pEnv, void *pOutputBuf, voi
 RLSTATUS webCallConfigSpeakerPowerValueWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCameraModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCallConfig3wSpakerTriggerStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCallConfig3wSpakerTriggerStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webCallConfigEnable3wSpakerWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCallConfigEnable3wSpakerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 #ifdef __cplusplus
