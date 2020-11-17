@@ -379,3 +379,56 @@ RLSTATUS WriteAECState(environment *pEnv, void *pDest, void *pInputBuf, sbyte *p
     return OK;
 }
 
+void webCallConfig3wSpakerTriggerStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET, (char *)pOutputBuf);
+    return;
+}
+
+RLSTATUS webCallConfig3wSpakerTriggerStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET, (char *)pInputBuf);
+    return OK;
+}
+
+RLSTATUS webCallConfigEnable3wSpakerWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_ENABLE_INTERSPK, (char *)pInputBuf);
+    return OK;
+}
+
+void webCallConfigEnable3wSpakerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCallConfigName, "param error!");
+        return;
+    }
+
+    configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_ENABLE_INTERSPK, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
