@@ -331,6 +331,10 @@ void imCallCbRegister(imCallCbRegistry_t *imCallCb)
         {
             imCallCbStruct.onSpkTypeChange = imCallCb->onSpkTypeChange;
         }
+        if (imCallCb->onInterSpkEnable)
+        {
+            imCallCbStruct.onInterSpkEnable= imCallCb->onInterSpkEnable;
+        }
     }
 }
 
@@ -350,7 +354,16 @@ STATIC void lineOutEnable(bool_t on)
 {
     if (imCallCbStruct.onLineOutEnable)
     {
-    	imCallCbStruct.onLineOutEnable(on);
+        imCallCbStruct.onLineOutEnable(on);
+    }
+}
+
+
+STATIC void interSpkEnable(bool_t on)
+{
+    if (imCallCbStruct.onInterSpkEnable)
+    {
+        imCallCbStruct.onInterSpkEnable(on);
     }
 }
 
@@ -409,7 +422,6 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     }
 
     imCallInfoChangedInform(chan, state);
-
     if (CALL_STATE_IDLE == state)
     {
         imCallCallInfoDelCallByChan(chan);
@@ -420,6 +432,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         }
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
+        
         if (imCallConfigGetEnableLineout())
         {
             lineOutEnable(FALSE);
@@ -469,6 +482,34 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
                 }
             }
         }
+        if (imCallConfigGetEnableInterSpk())
+        {
+            addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
+            getCallInfo(chan, &callInfo);
+            if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pInterSpkTriggerState, "Talking(Intercom)"))) 
+            {
+                interSpkEnable(TRUE);
+            }
+            else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pInterSpkTriggerState, "Talking(Mcast)")))
+            {
+                interSpkEnable(TRUE);
+            }
+            else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
+            {
+                if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Sip)")))
+                {
+                    interSpkEnable(TRUE);
+                }
+                else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Calling)")))
+                {
+                    interSpkEnable(TRUE);
+                }
+                else
+                {
+                    interSpkEnable(FALSE);
+                }
+            }
+        }
     }
     else if (CALL_STATE_RING == state)
     {
@@ -484,6 +525,19 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
                 lineOutEnable(FALSE);
             }
         }
+        if (imCallConfigGetEnableInterSpk())
+        {
+            addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
+            if (strstr(pInterSpkTriggerState, "Ringing"))
+            {
+                interSpkEnable(TRUE);
+            }
+            else
+            {
+                interSpkEnable(FALSE);
+            }
+        }
+
     }
     else if ((CALL_STATE_INCOMING == state) || (CALL_STATE_PREDIAL == state) || (CALL_STATE_DIALING == state) ||
         (CALL_STATE_TRYING == state) || (CALL_STATE_ALERTING == state) || (CALL_STATE_RECEIVED == state))

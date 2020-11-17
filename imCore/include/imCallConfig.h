@@ -18,6 +18,8 @@ extern "C" {
 #define IM_TALK_DURATION_VALUE_MIN     20
 #define IM_LINEOUT_TRIGGER_SATE_VALUE_MAX    100
 #define IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
+#define IM_INTERSPK_TRIGGER_SATE_VALUE_MAX    100
+#define IM_INTERSPK_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
 
 typedef enum
 {
@@ -37,8 +39,10 @@ typedef struct
     imCallTamperReuse_e enableTamperAlarm; /*防拆检测和手柄检测开关*/
     int32_t enableLinein;         /*外接mic收音的使能开关*/
     int32_t enableLineout;        /*内置和外接喇叭放音的使能开关*/
+    int32_t enableInterSpk;        /*3W/5W喇叭放音的使能开关*/
     int32_t disableAEC;          /*AEC回声消除*/
     char lineoutTriggerStateSet[IM_LINEOUT_TRIGGER_SATE_VALUE_MAX]; /*lineout触发状态设置*/
+    char interSpkTriggerStateSet[IM_INTERSPK_TRIGGER_SATE_VALUE_MAX]; /*3W喇叭触发状态设置*/
 
 }imCallConfig_t;
 
@@ -60,6 +64,8 @@ int32_t imCallConfigGetLimitTalkingEnable();
 int32_t imCallConfigGetTalkDurationValue();
 int32_t imCallConfigGetEnableLineout();
 addr_t imCallConfigGetLineoutTriggerStateSet();
+int32_t imCallConfigGetEnableInterSpk();
+addr_t imCallConfigGetInterSpkTriggerStateSet();
 
 
 #ifdef __cplusplus
