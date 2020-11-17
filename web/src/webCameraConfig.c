@@ -2570,4 +2570,36 @@ void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 	memcpy((char *)pOutputBuf, uMapStringById(gCameraStatusMap, status), WEB_VSOT_CAMERA_LEN);
 }
 
+void ReadCameraType(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+	int32_t index = 1;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+
+	snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_CAMERA_PREFIX, index, CONFIG_VSOT_CAMERA_TYPE);
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, pOutputBuf, sizeof(itemValue));
+}
+
+void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    
+    memset(itemValue, 0 ,sizeof(itemValue));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_MODE, pOutputBuf, sizeof(itemValue));
+}
 
