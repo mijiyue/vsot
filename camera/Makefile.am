@@ -26,7 +26,8 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraUtils.c \
                            src/onvifServer.c \
                            src/rtspServer.c \
-                           src/cameraCapture.c 
+                           src/cameraCapture.c \
+			   src/ipc.c
 endif
 
 AM_CPPFLAGS = -I$(top_srcdir)/camera/include \
