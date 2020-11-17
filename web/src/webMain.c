@@ -278,6 +278,8 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_ConnectSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraTypeRead, NULL, NULL, 0);
     DB_CreateEntry("IpCamera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraTypeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_Status_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraStatusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Type_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadCameraType, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Mode_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadCameraMode, NULL, NULL, 0);
 
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 

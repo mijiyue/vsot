@@ -162,6 +162,9 @@ void webCameraTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
 RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void ReadCameraType(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 
 
 #ifdef __cplusplus
