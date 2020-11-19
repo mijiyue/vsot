@@ -1,7 +1,6 @@
 /**
  * @file webCallConfig.c
- * @brief vSot webCallConfig 设备定时挂断通话相关信息在网页上的接口
- * @author Tom 2019-06-11
+ * @brief vSot webCallConfig 设备定时挂断通话相关信息在网页上的接�? * @author Tom 2019-06-11
  */
 
 #include "webCallConfig.h"
@@ -263,7 +262,7 @@ void webCallConfigSpeakerSelectModeRead(environment *pEnv, void *pOutputBuf, voi
     {
         receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
-        if (1 == num || 2 == num || 3 == num)
+        if (1 == num || 2 == num || 3 == num || 4 == num || 5 == num || 6 == num || 7 == num)
         {
             sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
         }
