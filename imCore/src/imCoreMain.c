@@ -420,8 +420,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 if (KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())
                 {
                     dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
-                    imAgingTestStartProcess();
                     imSpkTypeChangeProcess(IM_EXTERNAL_SPK_8_15);
+                    imAgingTestStartProcess();
                     return OK;
                 }
                 else
