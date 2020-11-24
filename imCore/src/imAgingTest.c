@@ -248,6 +248,11 @@ STATIC void imAgingTestKeyProcess(imCoreKeyEvent_t *keyEvent)
     vSotInfo(imAgingTestLogName, " recv key=[%d]\n", keyEvent->key);
 
     imAgingTestExitProcess();
+    if(0 == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_TONE_VOL, "3"))
+    {
+        configApplySave();
+    }
+    imSpkTypeChangeProcess(IM_DEFAULT_SPK);
 }
 
 
