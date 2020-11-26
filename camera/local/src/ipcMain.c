@@ -10,6 +10,7 @@
 
 static char *ipcMainLogTag = "ipc.main";
 static char ipcLanIp[20];
+static char ipcLanGateway[20];
 static int32_t ipcCurBrand = IPC_XM;
 static bool_t ipcActive = FALSE;
 static int32_t ipcStatus = IPC_STATUS_NONE;
@@ -146,14 +147,17 @@ static uint32_t ipcLanIPGenerate()
     if (wanIp == 0)
     {
         uStrSafeCopy(ipcLanIp, 20, "10.10.10.10");
+        uStrSafeCopy(ipcLanGateway, 20, "10.10.10.1");
     }
     else if (ntohl(wanIp) < ntohl(inet_addr("128.0.0.0")))
     {
         uStrSafeCopy(ipcLanIp, 20, "192.168.10.10");
+        uStrSafeCopy(ipcLanGateway, 20, "192.168.10.1");
     }
     else
     {
         uStrSafeCopy(ipcLanIp, 20, "10.10.10.10");
+        uStrSafeCopy(ipcLanGateway, 20, "10.10.10.1");
     }
     return inet_addr(ipcLanIp);
 }
@@ -174,7 +178,7 @@ static void ipcNetCtrl(int bridge)
             ipcCtrlCbInfo.ipcLanModeCtrl(LAN_MODE_ROUTE);
         }
         ipcLanIPGenerate();
-        networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", "0.0.0.0");
+        networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", ipcLanGateway);
     }
 }
 
