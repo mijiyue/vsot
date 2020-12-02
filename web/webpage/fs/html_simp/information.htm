@@ -177,13 +177,13 @@ function getActiveDay(day)
 					<td>
 						<div style="float:left;" id="romDiv">
 							ROM:
-							<span name="memSize" title="Free ROM Sizes"></span><span name="memSize" title="Total ROM Sizes"></span>(M)
+							<span id="romSize" title="Free ROM Sizes"></span><span id="romSizeMax" title="Total ROM Sizes"></span>(M)
 							<img src="warning.png" onmouseout="HideTip(romTip)" style="display:none;" onmousemove="ShowTip(event, romTip, null);" id="romWarn"/>
 							&nbsp;&nbsp;&nbsp;&nbsp;
 						</div>
 						<div style="float:left;" id="ramDiv">
 							RAM:
-							<span name="memSize" title="Free RAM Sizes"></span><span title="Total RAM Sizes" name="memSize"></span>(M)
+							<span id="ramSize" title="Free RAM Sizes"></span><span title="Total RAM Sizes" id="ramSizeMax"></span>(M)
 							<img src="warning.png" onmouseout="HideTip(ramTip)" style="display:none;" onmousemove="ShowTip(event, ramTip, null);" id="ramWarn"/>
 						</div>
 						<script language="javascript" type="text/javascript">
@@ -196,12 +196,15 @@ function getActiveDay(day)
 						var freeRam = parseFloat(ramInfo[0])/1024;
 						var totalRam = parseFloat(ramInfo[1])/1024;
 											
-						var spans = document.getElementsByName("memSize");
+						var romSize = document.getElementById("romSize");
+						var romSizeMax = document.getElementById("romSizeMax");
+						var ramSize = document.getElementById("ramSize");
+						var ramSizeMax = document.getElementById("ramSizeMax");
 						
-						spans.item(0).innerHTML = Math.round(freeRom*10)/10 + "/";
-                        spans.item(1).innerHTML = Math.round(totalRom*10)/10;
-                        spans.item(2).innerHTML = Math.round(freeRam*10)/10 + "/";
-                        spans.item(3).innerHTML = Math.round(totalRam*10)/10;
+						romSize.innerHTML = Math.round(freeRom*10)/10 + "/";
+                        romSizeMax.innerHTML = Math.round(totalRom*10)/10;
+                        ramSize.innerHTML = Math.round(freeRam*10)/10 + "/";
+                        ramSizeMax.innerHTML = Math.round(totalRam*10)/10;
 						
 						if ((parseFloat(ramInfo[0])) < 512) {
 							document.getElementById("ramWarn").style.display = "";
