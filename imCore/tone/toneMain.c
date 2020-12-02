@@ -34,6 +34,7 @@
 #define IM_TONE_FILE_BOOT         "5.wav"
 #define IM_TONE_FILE_CMD_INPUT    "6.wav"
 #define IM_TONE_FILE_END          "7.wav"
+#define IM_RING_NAME_1KHZ_0DB     "1khz_0db.wav"
 
 STATIC char gRingName[128];
 STATIC imToneType_e gRingToneType = IM_TONE_NONE;
@@ -45,6 +46,7 @@ STATIC uMapString_t toneTypeMap2RingName[] =
     { IM_TONE_RING_ERROR,         IM_RING_NAME_DEFAULT},
     { IM_TONE_TR069_CONN_SUCCESS, IM_TONE_SMS},
     { IM_TONE_CALL_END,           IM_TONE_FILE_END},
+    { IM_TONE_RING_1KHZ_0DB,      IM_RING_NAME_1KHZ_0DB},
         
     { ERROR,                      IM_RING_NAME_DEFAULT},
 };
@@ -86,6 +88,7 @@ STATIC char* imCoreRingType2String(imToneType_e type)
         case IM_TONE_ERROR:          return "error tone";
         case IM_TONE_READ_IP:        return "read ip";
         case IM_TONE_RING_ERROR:     return "error.wav";
+        case IM_TONE_RING_1KHZ_0DB:  return "1khz_0db.wav";
         default: return "unknown";
     }
 
