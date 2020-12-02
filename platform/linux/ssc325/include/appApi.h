@@ -24,6 +24,7 @@ extern "C" {
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
 #define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
 #define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
+#define WEB_VIDEO_PLAY     "/cgi-bin/video"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -36,6 +37,7 @@ typedef enum {
     APP_EXPORT_FILE,
     APP_SNAP_SHOT,
     APP_AUDIO_PLAY,
+    APP_VIDEO_PLAY,
     
     APP_TYPE_END,
 }appType_e;
@@ -164,6 +166,7 @@ typedef struct
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
 typedef int32_t (*appAudioPlayCb)(int32_t socket, char *query);
+typedef int32_t (*appVideoPlayCb)(int32_t socket, const char *clientIp, char *query);
 
 
 status_t appWatchDogStart();
@@ -288,6 +291,13 @@ status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
 * @return TRUE/FALSE
 */
 status_t appRegisteraAudioPlay(appAudioPlayCb audioPlayFunc);
+
+/**
+* @brief 提供给外部的注册接口，用来处理http视频播放
+* @param videoPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterVideoPlay(appVideoPlayCb videoPlayFunc);
 
 /**
  * @brief APP初始化函数
