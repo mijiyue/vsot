@@ -195,13 +195,28 @@ status_t imAgingTestStartProcess()
     char remoteIp[64];
     char temp1[64];
     char temp2[64];
+    char *nameStr = NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    status_t ret = ERROR;
 
     if (TRUE==agingTestState)
     {
         vSotInfo(imAgingTestLogName, "already aging Test, not process.\n");
         return OK;
     }
-    cfmPlayTone(TONE_DIALING);
+
+    nameStr = imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB);
+    memset(fullPath, 0, sizeof(fullPath));
+    ret = pfmRingNameCheck(nameStr, fullPath);
+    if (ret == OK)
+    {
+        imRingTonePlay(IM_TONE_RING_1KHZ_0DB, nameStr, fullPath);
+    }
+    else
+    {
+        cfmPlayTone(TONE_DIALING);
+    }
+
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
     {
         fhVideoCatchStart();
@@ -217,13 +232,26 @@ status_t imAgingTestStartProcess()
 
 status_t imAgingTestExitProcess()
 {
+    char fullPath[FILE_PATH_LEN_MAX];
+    status_t ret = ERROR;
+
     if (FALSE==agingTestState)
     {
         vSotInfo(imAgingTestLogName, "no need stop aging Test.\n");
         return OK;
     }
     
-    cfmStopTone(TONE_DIALING);
+    memset(fullPath, 0, sizeof(fullPath));
+    ret = pfmRingNameCheck(imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB), fullPath);
+    if (ret == OK)
+    {
+        imRingToneStop(IM_TONE_RING_1KHZ_0DB);
+    }
+    else
+    {
+        cfmStopTone();
+    }
+
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
     {
         imVideoCatchStop();
@@ -248,7 +276,7 @@ STATIC void imAgingTestKeyProcess(imCoreKeyEvent_t *keyEvent)
     vSotInfo(imAgingTestLogName, " recv key=[%d]\n", keyEvent->key);
 
     imAgingTestExitProcess();
-    if(0 == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_TONE_VOL, "3"))
+    if(0 == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, "3"))
     {
         configApplySave();
     }
