@@ -281,8 +281,7 @@ status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
  */
 status_t imAppSystemStartedProcess()
 {
-    imRingTonePlayWithoutStop(IM_TONE_BOOT);
-    
+    imRingTonePlayWithTimes(IM_TONE_BOOT, imToneRingNameGetByType(IM_TONE_BOOT), NULL, 1);
     return OK;
 }
 
