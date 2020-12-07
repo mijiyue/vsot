@@ -25,6 +25,7 @@ extern "C" {
 #define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
 #define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
 #define WEB_VIDEO_PLAY     "/cgi-bin/video"
+#define WEB_APP_DIAGNOSTICS_CLOSE_MSG     "WEB_APP_DIAGNOSTICS_CLOSE_MSG"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -37,6 +38,7 @@ typedef enum {
     APP_EXPORT_FILE,
     APP_SNAP_SHOT,
     APP_AUDIO_PLAY,
+    APP_TRACEROUTE,
     APP_VIDEO_PLAY,
     
     APP_TYPE_END,
