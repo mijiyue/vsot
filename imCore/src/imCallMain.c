@@ -359,11 +359,11 @@ STATIC void lineOutEnable(bool_t on)
 }
 
 
-STATIC void interSpkEnable(bool_t on)
+STATIC void interSpkEnable(imInterSpkOps_e ops)
 {
     if (imCallCbStruct.onInterSpkEnable)
     {
-        imCallCbStruct.onInterSpkEnable(on);
+        imCallCbStruct.onInterSpkEnable(ops);
     }
 }
 
@@ -445,7 +445,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
         
         lineOutEnable(FALSE);
-        interSpkEnable(FALSE);
+        interSpkEnable(IM_INTERSPK_OFF);
 
         imAppStateComeBackIdle();
     }
@@ -499,25 +499,25 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             getCallInfo(chan, &callInfo);
             if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pInterSpkTriggerState, "Talking(Intercom)"))) 
             {
-                interSpkEnable(TRUE);
+                interSpkEnable(IM_INTERSPK_SW_ON);
             }
             else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pInterSpkTriggerState, "Talking(Mcast)")))
             {
-                interSpkEnable(TRUE);
+                interSpkEnable(IM_INTERSPK_SW_ON);
             }
             else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
             {
                 if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Sip)")))
                 {
-                    interSpkEnable(TRUE);
+                    interSpkEnable(IM_INTERSPK_SW_ON);
                 }
                 else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Calling)")))
                 {
-                    interSpkEnable(TRUE);
+                    interSpkEnable(IM_INTERSPK_SW_ON);
                 }
                 else
                 {
-                    interSpkEnable(FALSE);
+                    interSpkEnable(IM_INTERSPK_SW_OFF);
                 }
             }
         }

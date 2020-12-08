@@ -60,10 +60,18 @@ typedef enum
     IM_EXTERNAL_SPK_4_20,
     IM_EXTERNAL_SPK_4_30,
 }imSpkType_e;
+
+typedef enum
+{
+    IM_INTERSPK_OFF,
+    IM_INTERSPK_SW_ON,
+    IM_INTERSPK_SW_OFF,
+    IM_INTERSPK_MAX,
+} imInterSpkOps_e;
 /**
  * @brief 喇叭通道
  */
-typedef void (*imCallInterSpkEnableCb)(bool_t);
+typedef void (*imCallInterSpkEnableCb)(imInterSpkOps_e);
 
 /**
 * @brief 注册给imCall的回调接口函数数据结构
