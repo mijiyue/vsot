@@ -17,8 +17,27 @@ static int32_t ipcStatus = IPC_STATUS_NONE;
 static int32_t ipcNeedReboot = 0;
 static rtspServerContext_t *ipcRtspContext = NULL;
 static ipcCtrlCbRegistry_t ipcCtrlCbInfo;
+static SEM_ID ipcConfSem = NULL;
 
 static void ipcDeviceSearch();
+
+void ipcConfSetLock()
+{
+    if (ipcConfSem == NULL)
+    {
+        ipcConfSem = semCCreate(SEM_Q_FIFO, SEM_FULL);
+    }
+    semTake(ipcConfSem, WAIT_FOREVER);
+}
+
+void ipcConfSetUnlock()
+{
+    if (ipcConfSem)
+    {
+        semGive(ipcConfSem);
+    }
+}
+
 
 void ipcCtrlCbRegister(ipcCtrlCbRegistry_t *ipcCtrlCb)
 {
@@ -344,6 +363,33 @@ static int32_t ipcMjpegGet(char *path, char **data)
     return 0;
 }
 
+static status_t ipcStreamOptionGet(int32_t chan, cameraStreamConfigOptions_t *param)
+{
+    if (chan == 0)
+    {
+        if (ipcCurBrandGet() == IPC_XM)
+        {
+            param->u.h264Opt.sizeResolution = 1;
+            param->u.h264Opt.resolutions[0] = MM_VIDEO_RESOLUTION_720P;
+        }
+    }
+    else
+    {
+        if (ipcCurBrandGet() == IPC_XM)
+        {
+            param->u.h264Opt.sizeResolution = 2;
+            param->u.h264Opt.resolutions[0] = MM_VIDEO_RESOLUTION_4CIF;
+            param->u.h264Opt.resolutions[1] = MM_VIDEO_RESOLUTION_CIF;
+        }
+    }
+    return OK;
+}
+
+static int32_t ipcMaxChannelGet()
+{
+    return 2;
+}
+
 static status_t ipcOsdSetProcess(OsdConfInfo_t *osdConf)
 {
     if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
@@ -388,7 +434,8 @@ static void ipcRegister()
     registry.onCameraCapParamSetCb = ipcCapSetProcess;
     registry.onCamerastreamParamSetCb = ipcEncSetProcess;
     registry.onCameraMjpegStreamGetCb = ipcMjpegGet;
-    
+    registry.onCameraStreamOptionGetCb = ipcStreamOptionGet;
+    registry.onCameraMaxChannelGetCb = ipcMaxChannelGet;
     cameraDevCbRegister(&registry);
     
     return OK;
