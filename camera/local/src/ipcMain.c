@@ -127,13 +127,22 @@ static void ipcConnectProcess()
 static void ipcDisconnectProcess()
 {
     int groupNum;
+    char itemName[40];
+    char temp[URL_LEN_MAX];
 
     groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
-    if ( groupNum>0)
+    if (groupNum>0 && strlen(ipcLanIp))
     {
-        configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
-        configApply();
-        logInfo(ipcMainLogTag, "ipCamera url clear.");
+        memset(itemName, 0, sizeof(itemName));
+        memset(temp, 0, sizeof(temp));
+        sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 1);
+        configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
+        if (strstr(temp, ipcLanIp))
+        {
+            configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
+            configApply();
+            logInfo(ipcMainLogTag, "ipCamera url clear.");
+        }
     }
 }
 
