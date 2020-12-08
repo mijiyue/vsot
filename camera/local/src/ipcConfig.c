@@ -218,6 +218,7 @@ int ipcWriteEncodeConfig()
 {
     int ret = USR_MSG_ERROR;
 
+    ipcConfSetLock();
     switch(ipcCurBrandGet()) {
         case IPC_XM: {
             ret = ipcWriteEncodeConfig_XM();
@@ -230,6 +231,7 @@ int ipcWriteEncodeConfig()
         default:
             break;
     }
+    ipcConfSetUnlock();
     return ret;
 }
 
@@ -237,6 +239,7 @@ int ipcWriteCaptureConfig()
 {
     int ret = USR_MSG_ERROR;
 
+    ipcConfSetLock();
     switch(ipcCurBrandGet()) {
         case IPC_XM: {
             ret = ipcWriteCaptureConfig_XM();
@@ -249,6 +252,7 @@ int ipcWriteCaptureConfig()
         default:
             break;
     }
+    ipcConfSetUnlock();
     return ret;
 }
 
@@ -256,6 +260,7 @@ int ipcWriteOSDConfig()
 {
     int ret = USR_MSG_ERROR;
 
+    ipcConfSetLock();
     switch(ipcCurBrandGet()) {
         case IPC_XM: {
             ret = ipcWriteOSDConfig_XM();
@@ -268,6 +273,7 @@ int ipcWriteOSDConfig()
         default:
             break;
     }
+    ipcConfSetUnlock();
     return ret;
 }
 

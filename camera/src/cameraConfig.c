@@ -1108,6 +1108,12 @@ STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t 
         vSotInfo(cameraConfigLogName, "video param error!\n");
         return ERROR;
     }
+
+    if (dataTableIndex<0 || dataTableIndex>=IM_VIDEO_STREAM_NUMS_MAX)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
     
     gVideoCodecChanged[dataTableIndex] = FALSE;
 

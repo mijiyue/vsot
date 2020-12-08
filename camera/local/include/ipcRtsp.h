@@ -156,13 +156,13 @@ typedef struct
     char clientIp[SERVER_IP_LEN];         /**< @brief 客户端ip 点分格式*/
     uint16_t clientRtpPort;               /**< @brief 客户端rtp端口*/
     uint16_t ipcRtpPort;                  /**< @brief ipcamera rtp使用的端口*/    
-    char outBuffer[RTSP_BUFFERSIZE+1];    /**< @brief 发给客户端的数据*/
+    char *outBuffer;                      /**< @brief 发给客户端的数据*/
     int32_t outSize;                      /**< @brief 发给客户端的数据大小*/
 
     int32_t exSocket;                     /**< @brief 连接外部ipcamera的套接字*/
     uint16_t sendtoClientUsingPort;       /**< @brief 发给客户端 本地使用的端口*/
     uint16_t sendtoIpcUsingPort;          /**< @brief 发给ipcamera 本地使用的端口*/
-    char exOutBuffer[RTSP_BUFFERSIZE+1];  /**< @brief 发给外部ipcamera的数据*/
+    char *exOutBuffer;                    /**< @brief 发给外部ipcamera的数据*/
     int32_t exOutSize;                    /**< @brief 发给外部ipcamera数据大小*/
 
     mmRtpRelay_t *relay;

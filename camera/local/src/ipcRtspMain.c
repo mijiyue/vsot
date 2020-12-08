@@ -324,8 +324,6 @@ STATIC int32_t rtspServerMsgParse(rtspServerContext_t *serverContext, rtspSessio
         char ver[32];
 
         memset(method, 0, sizeof(method));
-        memset(uri, 0, sizeof(uri));
-        memset(ver, 0, sizeof(ver));
 
         if ((sscanf(buffer, " %31s %511s %31s\r\n", method, uri, ver)) == 3)
         {
@@ -384,7 +382,8 @@ STATIC int32_t rtspServerMsgParse(rtspServerContext_t *serverContext, rtspSessio
         {
             if (sessionInfo->rtpOverRtsp)
             {
-                memcpy(sessionInfo->exOutBuffer, buffer, size);
+                /*memcpy(sessionInfo->exOutBuffer, buffer, size);*/
+                sessionInfo->exOutBuffer = buffer;
                 sessionInfo->exOutSize=size;
                 return statusChange;
             }
@@ -402,13 +401,11 @@ STATIC int32_t rtspServerMsgParse(rtspServerContext_t *serverContext, rtspSessio
         char describe[32];
 
         memset(status, 0, sizeof(status));
-        memset(ver, 0, sizeof(ver));
-        memset(describe, 0, sizeof(describe));
         if (strncmp(buffer, "RTSP", 4) != 0)
         {            
             if (sessionInfo->rtpOverRtsp)
             {
-                memcpy(sessionInfo->outBuffer, buffer, size);
+                sessionInfo->outBuffer = buffer;
                 sessionInfo->outSize=size;
                 return statusChange;
             }
@@ -502,15 +499,13 @@ STATIC int32_t rtspServerMsgParse(rtspServerContext_t *serverContext, rtspSessio
     {
         if (READ_MSG_IPCAMERA == msgType)
         {
-            memset(sessionInfo->outBuffer, 0, RTSP_BUFFERSIZE);
-            memcpy(sessionInfo->outBuffer, buffer, size);
+            sessionInfo->outBuffer = buffer;
             sessionInfo->outSize = size;
             ipcClientBufferConvert(serverContext, sessionInfo);
         }
         else
         {
-            memset(sessionInfo->exOutBuffer, 0, RTSP_BUFFERSIZE);
-            memcpy(sessionInfo->exOutBuffer, buffer, size);
+            sessionInfo->exOutBuffer = buffer;
             sessionInfo->exOutSize = size;
             ipcServerBufferConvert(serverContext, sessionInfo);
         }
@@ -548,7 +543,6 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
             {
                 if (size > 0)
                 {
-                    /*printf(">>>>>>> read ipc %d:\n%s\n", size, buffer);*/
                     buffer[size] = '\0';
                     statusChange = rtspServerMsgParse(serverContext, sessionInfo, buffer, size, READ_MSG_IPCAMERA);
                 }
@@ -560,29 +554,9 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
             }
         }
 
-        /*read client*/
-        size = 0;
-        ret = tcpRead(sessionInfo->clientSocket, buffer, RTSP_BUFFERSIZE, &size);
-        if (ret == OK)
-        {   
-            if (size > 0)
-            {
-                /*printf(">>>>>>> read client %d:\n%s\n", size, buffer);*/
-                buffer[size] = '\0';
-                statusChange = rtspServerMsgParse(serverContext, sessionInfo, buffer, size, READ_MSG_CLIENT);
-            }
-        }
-        else
-        {
-            logInfo(rtspServerLogTag, "%s session=%d client read error.", 
-                __FUNCTION__, sessionInfo->sessionId);
-            goto DISCONNECT;
-        }
-
         /*write client*/
         if (sessionInfo->outSize > 0)
         {
-            /*printf(">>>>>>> write client %d:\n%s\n",sessionInfo->outSize, sessionInfo->outBuffer);*/
             ret = tcpWrite(sessionInfo->clientSocket, sessionInfo->outBuffer, sessionInfo->outSize);
             if (ret == OK)
             {
@@ -596,10 +570,27 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
             }
         }
 
+        /*read client*/
+        size = 0;
+        ret = tcpRead(sessionInfo->clientSocket, buffer, RTSP_BUFFERSIZE, &size);
+        if (ret == OK)
+        {   
+            if (size > 0)
+            {
+                buffer[size] = '\0';
+                statusChange = rtspServerMsgParse(serverContext, sessionInfo, buffer, size, READ_MSG_CLIENT);
+            }
+        }
+        else
+        {
+            logInfo(rtspServerLogTag, "%s session=%d client read error.", 
+                __FUNCTION__, sessionInfo->sessionId);
+            goto DISCONNECT;
+        }
+
         /*write ipCamera*/
         if (sessionInfo->exOutSize > 0)
         {                
-            /*printf(">>>>>>> write ipc %d:\n%s\n",sessionInfo->exOutSize, sessionInfo->exOutBuffer);*/
             ret = tcpWrite(sessionInfo->exSocket, sessionInfo->exOutBuffer, sessionInfo->exOutSize);
             if (ret == OK)
             {
