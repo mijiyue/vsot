@@ -8,6 +8,7 @@
 #include "imAppApi.h"
 #include "imApi.h"
 #include "imCallApi.h"
+#include "imCallConfig.h"
 
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
@@ -24,6 +25,7 @@
 
 #define IM_APP_OUTPUT_MAX 10
 #define IM_APP_INPUT_MAX  10
+#define IM_APP_ECHO_START_TIMEOUT 4
 
 typedef enum
 {
@@ -95,6 +97,7 @@ typedef struct
     bool_t cmdState;
     bool_t ateState;
     bool_t agingTest; /*老化测试*/
+    bool_t echoState; /*local line in echo state*/
     
 }imAppEventInfo_t;
 
@@ -236,6 +239,18 @@ STATIC void imAppIdle(uStatemachine_t *imAppStateMachine)
     uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppIdleKeyProcess); 
 }
 
+status_t imAppStateComeBackIdle()
+{
+    imCoreMsg_t msg;
+
+    vSotInfo(imAppLogName, "%s : state machine come back idle.\n", __FUNCTION__);
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMAPP_EVENT_COMEBACK_IDLE;
+
+    imCoreMsgSend(&msg);
+    return OK;
+}
+
 imCoreAppState_e imAppGetCurrentState()
 {
     if (TRUE == gAppEventInfo.ateState)
@@ -250,6 +265,10 @@ imCoreAppState_e imAppGetCurrentState()
     {
         return IMCORE_APP_STATE_AGINGTEST;
     }
+    else if (TRUE == gAppEventInfo.echoState)
+    {
+        return IMCORE_APP_STATE_LINEIN_ECHO;
+    }
     
     return IMCORE_APP_STATE_IDLE;
 }
@@ -257,11 +276,21 @@ imCoreAppState_e imAppGetCurrentState()
 void imAppSetCmdState(bool_t value)
 {
     gAppEventInfo.cmdState = value;
+
+    if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)
+    {
+        imAppStateComeBackIdle();
+    }
 }
 
 void imAppSetAgingTestState(bool_t value)
 {
     gAppEventInfo.agingTest = value;
+}
+
+void imAppSetLineInEchoState(bool_t value)
+{
+    gAppEventInfo.echoState = value;
 }
 
 status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
@@ -274,6 +303,37 @@ status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     keyEvent.status = status;
 
     return uFsmExecute(gAppStateMachine, IMCALL_EVENT_KEY, curAppState, &keyEvent); 
+}
+
+STATIC void *imAppLineInEchoStart()
+{
+    uFsmExecute(gAppStateMachine, IMAPP_EVENT_SYSTEM_STARTED, imAppGetCurrentState(), NULL);
+}
+
+status_t imAppLineInEchoProcess(imCoreMsg_t msg)
+{
+    switch (msg.event)
+    {
+        case IMAPP_EVENT_SYSTEM_STARTED:
+        {
+            uTimerAddSec((void *)imAppLineInEchoStart, NULL, IM_APP_ECHO_START_TIMEOUT);
+            break;
+        }
+        case IMCALL_EVENT_CONFIG_CHANGED:
+        case IMAPP_EVENT_ATE_START:
+        case IMAPP_EVENT_COMEBACK_IDLE:
+        {
+            uFsmExecute(gAppStateMachine, msg.event, imAppGetCurrentState(), NULL);
+            break;
+        }
+        case IMCALL_EVENT_CALL_CHANGED:
+        {
+            uFsmExecute(gAppStateMachine, msg.event, imAppGetCurrentState(), (void *)&msg);
+            break;
+        }
+    }
+
+    return OK;
 }
 
 /**
@@ -507,6 +567,10 @@ status_t imAppAteExitProcess()
     imLedDsskeyStateUpdate(0);
     imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
     
+    if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)
+    {
+        imAppStateComeBackIdle();
+    }
     return OK;
 }
 
@@ -522,6 +586,75 @@ STATIC int32_t imAppAteExitEventProcess(char * eventName, void * handle, int32_t
     logInfo(imAppLogName, "%s: ate exit!\n", __FUNCTION__);
     
     return 0;
+}
+
+STATIC void imAppLineInEchoStartCb(void *arg)
+{
+    int32_t val = imCallConfigGetEnableLinein();
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+    logInfo(imAppLogName, "%s: line in val = [%d] : curCallState = [%d].\n", __FUNCTION__, val, curCallState);
+
+    if ((val == IMAPP_LINEIN_LOCAL_PLAYBACK || val == IMAPP_LINEIN_ALL) && (curCallState == CALL_STATE_IDLE))
+    {
+        logInfo(imAppLogName, "%s: line in voice echo start.\n", __FUNCTION__);
+        imCoreSetEnableLineIn(TRUE);            /*使能line in*/
+        imLineInVoiceEcho(TRUE);                /*开启回环*/
+        imAppSetLineInEchoState(TRUE);          /*进入line in echo 状态*/
+    }
+}
+
+STATIC void imAppLineInEchoStopUnconditional(void *arg)
+{
+    logInfo(imAppLogName, "%s: line in voice echo stop.\n", __FUNCTION__);
+    imLineInVoiceEcho(FALSE);
+    imAppSetLineInEchoState(FALSE);
+}
+
+STATIC void imAppLineInEchoStopCb(void *arg)
+{
+    int32_t val = imCallConfigGetEnableLinein();
+    if (val == IMAPP_LINEIN_DISABLE || val == IMAPP_LINEIN_TALKING)
+    {
+        imAppLineInEchoStopUnconditional(NULL);
+    }
+}
+
+STATIC void imAppLineInEchoCallChangeCb(imCoreMsg_t *msg)
+{
+    if(msg != NULL && msg->event == IMCALL_EVENT_CALL_CHANGED)
+    {
+        if (msg->u.callInfo.state == CALL_STATE_INCOMING)
+        {
+            imAppLineInEchoStopUnconditional(NULL);
+        }
+    }
+}
+
+STATIC void imAppLineInEchoKeyCb(imCoreKeyEvent_t *keyEvent)
+{
+    if (KEY_ARROW_LEFT == keyEvent->key && KEY_STATUS_PRESSED == keyEvent->status)
+    {
+        logInfo(imAppLogName, "%s: stop echo when key left pressed.\n", __FUNCTION__);
+        imAppLineInEchoStopUnconditional(NULL);
+    }
+}
+
+STATIC void imAppLineInEcho(uStatemachine_t *imAppStateMachine)
+{
+    if (NULL == imAppStateMachine)
+    {
+        vSotError(imAppLogName, "imAppCmd imAppStateMachine get error.\n");
+        return;
+    }
+
+    uFsmAdd(imAppStateMachine, IMAPP_EVENT_SYSTEM_STARTED, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_CONFIG_CHANGED, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoStopCb);
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_CONFIG_CHANGED, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_CALL_CHANGED, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoCallChangeCb);
+    uFsmAdd(imAppStateMachine, IMAPP_EVENT_ATE_START, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoStopUnconditional);
+    uFsmAdd(imAppStateMachine, IMAPP_EVENT_COMEBACK_IDLE, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoKeyCb);
 }
 
 /**
@@ -541,6 +674,7 @@ status_t imAppModuleInit()
     imAppCmd(gAppStateMachine);
     //imAppAte(gAppStateMachine);
     imAppIdle(gAppStateMachine);
+    imAppLineInEcho(gAppStateMachine);
     imAppAgingTestEventCbRegister(gAppStateMachine);
 
     vSotDebug(imAppLogName, "imApp init finished!\n");

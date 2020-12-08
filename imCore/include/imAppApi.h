@@ -31,6 +31,7 @@ typedef enum
     IMCORE_APP_STATE_CMD,
     IMCORE_APP_STATE_ATE,
     IMCORE_APP_STATE_AGINGTEST,
+    IMCORE_APP_STATE_LINEIN_ECHO,
     
 }imCoreAppState_e;
 
@@ -101,6 +102,7 @@ status_t imCmdInterruptedProcess();
 
 void imAppSetCmdState(bool_t value);
 void imAppSetAgingTestState(bool_t value);
+void imAppSetLineInEchoState(bool_t value);
 void imAppAgingTestEventCbRegister(uStatemachine_t *imAppStateMachine);
 
 #ifdef __cplusplus

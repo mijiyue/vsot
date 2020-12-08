@@ -63,6 +63,7 @@ status_t imCallConfigModuleUninit();
 int32_t imCallConfigGetLimitTalkingEnable();
 int32_t imCallConfigGetTalkDurationValue();
 int32_t imCallConfigGetEnableLineout();
+int32_t imCallConfigGetEnableLinein();
 addr_t imCallConfigGetLineoutTriggerStateSet();
 int32_t imCallConfigGetEnableInterSpk();
 addr_t imCallConfigGetInterSpkTriggerStateSet();
