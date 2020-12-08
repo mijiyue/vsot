@@ -88,11 +88,13 @@ typedef enum
     IMCALL_EVENT_CALL_NOTIFY,     /*收到call notify*/
     IMCALL_EVENT_CURRENT_CHANGED, /*当前通话变了*/
     IMCALL_EVENT_DTMF_RECEIVED,   /*收到DTMF事件*/
+    IMCALL_EVENT_CONFIG_CHANGED,  /*imCallConfig changed*/
 
     IMAPP_EVENT_SYSTEM_STARTED,   /*收到系统启动完成的消息*/
     IMAPP_EVENT_ATE_START,        /*start ATE*/
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
     IMAPP_EVENT_IP_OBTAIN_SUCCESS,/*收到系统上报的获取IP成功事件*/
+    IMAPP_EVENT_COMEBACK_IDLE,    /*状态机回到IDLE状态*/
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
     IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
     IMLED_EVENT_STATE_UPDATE,     /*LED更新事件*/
@@ -184,6 +186,13 @@ typedef struct
     
 }imCoreMsg_t;
 
+typedef enum
+{
+    IMAPP_LINEIN_DISABLE = 0,                   /*禁止*/
+    IMAPP_LINEIN_TALKING,                       /*仅通话开启line in*/
+    IMAPP_LINEIN_LOCAL_PLAYBACK,                /*仅语音回环开启line in*/
+    IMAPP_LINEIN_ALL,                           /*通话与语音回环都开启line in*/
+}imAppLineInState_e;
 
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
@@ -258,6 +267,8 @@ status_t imCallModuleUnInit();
 
 status_t imAppKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status);
 
+status_t imAppLineInEchoProcess(imCoreMsg_t msg);
+
 /**
  * @brief 系统启动完成需要处理的事情
  */
@@ -269,6 +280,28 @@ status_t imAppSystemStartedProcess();
  * @return 无
  */
 void imAppCmd(uStatemachine_t *imAppStateMachine);
+
+/**
+* @brief 状态机回到IDLE状态
+* @param 无
+* @return 无
+**/
+status_t imAppStateComeBackIdle();
+
+/**
+ * @brief 是否开启line in语音回环
+ * @param TRUE/FALSE
+ * @param 无
+ **/
+status_t imLineInVoiceEcho(bool_t on);
+
+/**
+ * @brief 设置是否使能line in
+ * @param TRUE/FALSE
+ * @param 无
+ **/
+status_t imCoreSetEnableLineIn(bool_t stat);
+
 /**
  * @brief imApp模块的初始化
  * @param void

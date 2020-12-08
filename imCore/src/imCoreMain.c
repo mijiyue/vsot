@@ -41,6 +41,7 @@
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
 STATIC MSG_Q_ID gImCoreMsgQ = NULL;
+STATIC bool_t gImCoreEnableLineIn = FALSE;
 
 STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallState)
 {
@@ -477,6 +478,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "dtmf received";
         }
+        case IMCALL_EVENT_CONFIG_CHANGED:
+        {
+            return "line in config changed";
+        }
         case IMAPP_EVENT_SYSTEM_STARTED:
         {
             return "system started";
@@ -492,6 +497,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         case IMAPP_EVENT_ATE_START:
         {
             return "ate start";
+        }
+        case IMAPP_EVENT_COMEBACK_IDLE:
+        {
+            return "state machine comeback idle";
         }
         case IMLED_EVENT_DSSKEY:
         {
@@ -523,6 +532,8 @@ STATIC void imCoreTaskCenter()
         msgQReceive(gImCoreMsgQ, (char *)&msg, sizeof(imCoreMsg_t), WAIT_FOREVER);
 
         vSotDebug(imCoreLogName, "receive msg type= %s;\n", imCoreEventToString(msg.event));
+
+        imAppLineInEchoProcess(msg);
         
         if (IMCALL_EVENT_KEY == msg.event)
         {
@@ -558,6 +569,10 @@ STATIC void imCoreTaskCenter()
         {
             imCallDtmfReceivedProcess(msg.u.dtmfRecv.chan, msg.u.dtmfRecv.dtmf);
         }
+        else if (IMCALL_EVENT_CONFIG_CHANGED == msg.event)
+        {
+
+        }
         else if (IMAPP_EVENT_SYSTEM_STARTED == msg.event)
         {
             imAppSystemStartedProcess();
@@ -573,6 +588,10 @@ STATIC void imCoreTaskCenter()
         else if (IMAPP_EVENT_IP_OBTAIN_SUCCESS == msg.event)
         {
             imAppIpObtainSuccessProcess();
+        }
+        else if (IMAPP_EVENT_COMEBACK_IDLE == msg.event)
+        {
+
         }
         else if (IMCMD_EVENT_TIMEOUT == msg.event)
         {
@@ -751,6 +770,17 @@ status_t imCoreModuleUnInit()
     gImCoreInitialized = FALSE;
     vSotDebug(imCoreLogName, "imCore uninit finished!\n");
     
+    return OK;
+}
+
+status_t imCoreGetEnableLineIn()
+{
+    return gImCoreEnableLineIn;
+}
+
+status_t imCoreSetEnableLineIn(bool_t stat)
+{
+    gImCoreEnableLineIn = stat;
     return OK;
 }
 

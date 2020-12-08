@@ -11,6 +11,7 @@
 #include "vSotConfigItem.h"
 #include "uString.h"
 #include "uMem.h"
+#include "imCoreMain.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -72,6 +73,13 @@ STATIC status_t imCallConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t imCallConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMCALL_EVENT_CONFIG_CHANGED;
+
+    imCoreMsgSend(&msg);
+
     return OK;
 }
 
@@ -157,6 +165,11 @@ imCallTamperReuse_e imCallConfigGetTamperReuseType()
 int32_t imCallConfigGetEnableLineout()
 {
     return imCallConfig.enableLineout;
+}
+
+int32_t imCallConfigGetEnableLinein()
+{
+    return imCallConfig.enableLinein;
 }
 
 addr_t imCallConfigGetLineoutTriggerStateSet()

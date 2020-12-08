@@ -178,6 +178,12 @@ status_t imCoreModuleExtInit();
  */
 status_t imCoreModuleUnInit();
 
+/**
+ * @brief 获取line in使能情况
+ * @param void
+ * @param TRUE/FALSE
+ **/
+status_t imCoreGetEnableLineIn();
 
 #ifdef __cplusplus
 }

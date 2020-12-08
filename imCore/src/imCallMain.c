@@ -377,10 +377,21 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     int32_t pos = 0;
     int32_t time = 0;
     imCallAttr_t *call = NULL;
+    int32_t val = 0;
 
     if (chan <= 0)
     {
         return ERROR;
+    }
+
+    val = imCallConfigGetEnableLinein();
+    if (val == IMAPP_LINEIN_TALKING || val == IMAPP_LINEIN_ALL)
+    {
+        imCoreSetEnableLineIn(TRUE);
+    }
+    else
+    {
+        imCoreSetEnableLineIn(FALSE);
     }
 
     pos = imCallCallInfoGetCallPos(chan);
@@ -435,6 +446,8 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         
         lineOutEnable(FALSE);
         interSpkEnable(FALSE);
+
+        imAppStateComeBackIdle();
     }
     else if (CALL_STATE_TALKING == state)
     {

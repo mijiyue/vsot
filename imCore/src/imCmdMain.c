@@ -321,6 +321,18 @@ STATIC status_t imCmdVoiceEchoStop()
     return OK;
 }
 
+status_t imLineInVoiceEcho(bool_t on)
+{
+    if (on == TRUE)
+    {
+        return imCmdVoiceEchoStart();
+    }
+    else
+    {
+        return imCmdVoiceEchoStop();
+    }
+}
+
 STATIC status_t imCmdVoiceEchoProcess(bool_t on)
 {
     if (TRUE==on)
