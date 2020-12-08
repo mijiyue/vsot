@@ -433,10 +433,8 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
         
-        if (imCallConfigGetEnableLineout())
-        {
-            lineOutEnable(FALSE);
-        }
+        lineOutEnable(FALSE);
+        interSpkEnable(FALSE);
     }
     else if (CALL_STATE_TALKING == state)
     {
