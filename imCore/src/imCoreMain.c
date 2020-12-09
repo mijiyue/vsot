@@ -250,7 +250,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         type = imCallConfigGetTamperReuseType();
         if (IMCALL_TAMPER_TAMPER == type)
         {
-            if (status==KEY_STATUS_PRESSED)
+            if ((status==KEY_STATUS_PRESSED) || (status==KEY_STATUS_RELEASED))
             {
                 imDeviceTamperStatusNotify(IM_TAMPER_STATE_ON);
                 return OK;
