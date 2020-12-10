@@ -29,7 +29,7 @@ STATIC int32_t gWebCameraResolutionIndex = 0;
 STATIC int32_t gWebCameraCurrentInputIndex = 0;
 
 STATIC uMapString_t gCameraStatusMap[] = {
-      { IPC_STATUS_NONE,            "No Camera" },    /*根据配置去取值*/
+      { IPC_STATUS_NONE,            "N/A" },    /*根据配置去取值*/
       { IPC_STATUS_INITIALIZING,    "Initializing" },
       { IPC_STATUS_REBOOTING,       "Rebooting" },
       { IPC_STATUS_CONNECT_FAIL,    "Fail" }, 
