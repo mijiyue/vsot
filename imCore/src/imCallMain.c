@@ -440,12 +440,11 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (0 == imCallCallInfoGetActiveCallNum())
         {
             imCallCallInfoSetCurrentChan(-1);
+            lineOutEnable(FALSE);
+            interSpkEnable(IM_INTERSPK_OFF);
         }
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
-        
-        lineOutEnable(FALSE);
-        interSpkEnable(IM_INTERSPK_OFF);
 
         imAppStateComeBackIdle();
     }
