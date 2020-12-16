@@ -442,11 +442,10 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             imCallCallInfoSetCurrentChan(-1);
             lineOutEnable(FALSE);
             interSpkEnable(IM_INTERSPK_OFF);
+            imAppStateComeBackIdle();
         }
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
-
-        imAppStateComeBackIdle();
     }
     else if (CALL_STATE_TALKING == state)
     {
