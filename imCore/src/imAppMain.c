@@ -25,7 +25,8 @@
 
 #define IM_APP_OUTPUT_MAX 10
 #define IM_APP_INPUT_MAX  10
-#define IM_APP_ECHO_START_TIMEOUT 4
+#define IM_APP_ECHO_START_TIMEOUT 6
+#define IM_APP_ECHO_ONIDLE_TIMEOUT 1
 
 typedef enum
 {
@@ -310,6 +311,12 @@ STATIC void *imAppLineInEchoStart()
     uFsmExecute(gAppStateMachine, IMAPP_EVENT_SYSTEM_STARTED, imAppGetCurrentState(), NULL);
 }
 
+STATIC void *imAppLineInEchoOnIdle()
+{
+    uFsmExecute(gAppStateMachine, IMAPP_EVENT_COMEBACK_IDLE, imAppGetCurrentState(), NULL);
+}
+
+
 status_t imAppLineInEchoProcess(imCoreMsg_t msg)
 {
     switch (msg.event)
@@ -321,9 +328,13 @@ status_t imAppLineInEchoProcess(imCoreMsg_t msg)
         }
         case IMCALL_EVENT_CONFIG_CHANGED:
         case IMAPP_EVENT_ATE_START:
-        case IMAPP_EVENT_COMEBACK_IDLE:
         {
             uFsmExecute(gAppStateMachine, msg.event, imAppGetCurrentState(), NULL);
+            break;
+        }
+        case IMAPP_EVENT_COMEBACK_IDLE:
+        {
+            uTimerAddSec((void *)imAppLineInEchoOnIdle, NULL, IM_APP_ECHO_ONIDLE_TIMEOUT);
             break;
         }
         case IMCALL_EVENT_CALL_CHANGED:
@@ -593,18 +604,19 @@ STATIC void imAppLineInEchoStartCb(void *arg)
     int32_t val = imCallConfigGetEnableLinein();
     int32_t curCallChan = imCallCallInfoGetCurrentChan();
     cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+
     logInfo(imAppLogName, "%s: line in val = [%d] : curCallState = [%d].\n", __FUNCTION__, val, curCallState);
 
     if ((val == IMAPP_LINEIN_LOCAL_PLAYBACK || val == IMAPP_LINEIN_ALL) && (curCallState == CALL_STATE_IDLE))
     {
         logInfo(imAppLogName, "%s: line in voice echo start.\n", __FUNCTION__);
         imCoreSetEnableLineIn(TRUE);            /*使能line in*/
-        imLineInVoiceEcho(TRUE);                /*开启回环*/
         imAppSetLineInEchoState(TRUE);          /*进入line in echo 状态*/
+        imLineInVoiceEcho(TRUE);                /*开启回环*/
     }
 }
 
-STATIC void imAppLineInEchoStopUnconditional(void *arg)
+void imAppLineInEchoStopUnconditional(void *arg)
 {
     logInfo(imAppLogName, "%s: line in voice echo stop.\n", __FUNCTION__);
     imLineInVoiceEcho(FALSE);

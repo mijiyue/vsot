@@ -1,1 +1,1 @@
-include_HEADERS = imApi.h
+include_HEADERS = imApi.h imAppApi.h

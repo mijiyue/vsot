@@ -383,6 +383,7 @@ status_t imCmdExtVoiceEchoProcess(bool_t on)
 }
 status_t imCmdWaitingTimeOutProcess()
 {
+
     return imCmdEndProcess();
 }
 
@@ -711,7 +712,6 @@ status_t imCmdEndProcess()
 
     gCmdInfo.state = IM_CMD_STATE_NONE;
     gCmdInfo.counter = 0;
-    
     imAppSetCmdState(FALSE);
     
     return OK;
@@ -748,7 +748,7 @@ status_t imCmdInterruptedProcess()
             break;
         }
     }
-
+	return OK;
 }
 
 

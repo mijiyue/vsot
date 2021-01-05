@@ -38,8 +38,6 @@ typedef enum
 imCoreAppState_e imAppGetCurrentState();
 
 
-
-
 /*----------------  led相关 ---------------*/
 
 /**
@@ -104,6 +102,7 @@ void imAppSetCmdState(bool_t value);
 void imAppSetAgingTestState(bool_t value);
 void imAppSetLineInEchoState(bool_t value);
 void imAppAgingTestEventCbRegister(uStatemachine_t *imAppStateMachine);
+void imAppLineInEchoStopUnconditional(void *arg);
 
 #ifdef __cplusplus
 }
