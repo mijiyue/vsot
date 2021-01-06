@@ -10,6 +10,8 @@
 #include "coreKeyDefs.h"
 #include "dmApi.h"
 #include "ufsm.h"
+#include "imApi.h"
+
 
 #ifdef __cplusplus
 extern "C"
@@ -22,18 +24,6 @@ extern "C"
 #define IM_LED_BLINK_SLOW_ON_DURATION 3000     //ms
 #define IM_LED_BLINK_SLOW_OFF_DURATION 3000    //ms
 
-/**
- * @brief 非通话的状态值
- */
-typedef enum
-{
-    IMCORE_APP_STATE_IDLE = 0,
-    IMCORE_APP_STATE_CMD,
-    IMCORE_APP_STATE_ATE,
-    IMCORE_APP_STATE_AGINGTEST,
-    IMCORE_APP_STATE_LINEIN_ECHO,
-    
-}imCoreAppState_e;
 
 imCoreAppState_e imAppGetCurrentState();
 

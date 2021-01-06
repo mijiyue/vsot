@@ -88,6 +88,21 @@ typedef struct
 }imCallCbRegistry_t;
 
 /**
+ * @brief 非通话的状态值
+ */
+typedef enum
+{
+    IMCORE_APP_STATE_IDLE = 0,
+    IMCORE_APP_STATE_CMD,
+    IMCORE_APP_STATE_ATE,
+    IMCORE_APP_STATE_AGINGTEST,
+    IMCORE_APP_STATE_LINEIN_ECHO,
+    
+}imCoreAppState_e;
+
+#define IM_EVENT_DSSKEY_EVENT "IM_EVENT_DSSKEY_EVENT"
+
+/**
 * @brief 注册回调函数
 *
 */
