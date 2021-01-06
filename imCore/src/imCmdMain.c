@@ -166,15 +166,25 @@ STATIC status_t imCmdReadIpStopProcess()
 }
 
 STATIC status_t imCmdUpdateCurrentIpString()
-{
+{   
     memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
     
     if (NM_IPV6_ONLY != configItemValueGetInteger(NET_MODULE_HEAD, "", NET_WAN_TYPE))
     {
+        nmLinkProperties_t * property = NULL;
+        nmNetType_e nmType = NM_NET_TYPE_ETHERNET;
         struct in_addr addr;
-        
         memset(&addr, 0, sizeof(struct in_addr));
-        addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+        for(;nmType < NM_NET_TYPE_MAX; nmType++)
+        {
+            property = nmGetNonVirtualLinkProperties(nmType);
+            if(property && property->mLinkAddress.address.addr.s_addr)
+            {
+                addr.s_addr = property->mLinkAddress.address.addr.s_addr;
+                break;
+            }
+        }
+        
         inet_ntoa_b(addr, gCmdStrIp);
     }
     else
@@ -383,6 +393,7 @@ status_t imCmdExtVoiceEchoProcess(bool_t on)
 }
 status_t imCmdWaitingTimeOutProcess()
 {
+
     return imCmdEndProcess();
 }
 
@@ -711,7 +722,6 @@ status_t imCmdEndProcess()
 
     gCmdInfo.state = IM_CMD_STATE_NONE;
     gCmdInfo.counter = 0;
-    
     imAppSetCmdState(FALSE);
     
     return OK;
@@ -748,7 +758,7 @@ status_t imCmdInterruptedProcess()
             break;
         }
     }
-
+	return OK;
 }
 
 
