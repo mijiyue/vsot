@@ -636,7 +636,9 @@ STATIC void imAppLineInEchoCallChangeCb(imCoreMsg_t *msg)
 {
     if(msg != NULL && msg->event == IMCALL_EVENT_CALL_CHANGED)
     {
-        if (msg->u.callInfo.state == CALL_STATE_INCOMING)
+        if (msg->u.callInfo.state == CALL_STATE_INCOMING
+            || msg->u.callInfo.state == CALL_STATE_DIALING
+            || msg->u.callInfo.state == CALL_STATE_TRYING)
         {
             imAppLineInEchoStopUnconditional(NULL);
         }
