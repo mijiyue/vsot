@@ -1,0 +1,111 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+</head>
+
+<body>
+<div class="content">
+  <div class="nav" id="nav">
+            <ul id="navUl">
+            </ul>
+  </div>
+  <div class="navbar">
+    <form method="post">
+      <div class="label_f"><span id="XSTR_LBL_LED_SETTINGS">The Power Light</span></div>
+      <div class="OptDiv" align="center">
+      <table class="tb">
+      <tr>
+		<td width="25%"><span id="XSTR_LBL_IN_CALL">In Using(Priority goes from high to low)</span></td>
+        <td width="25%">
+        </td>
+		<td width="25%"><span id="XSTR_LBL_DEF_LIGHT">Default Light(Priority goes from high to low)</span></td>
+        <td width="25%">
+        </td>
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_RING">Ring</span>:</td>
+            <td width="25%">
+              <select name="LED_In_Ring_RW" id="LED_In_Ring_RW">
+               <option value="0" id="XSTR_LBL_OFF" $%LED_In_Ring_R(0)#$>OFF</option>
+               <option value="1" id="XSTR_LBL_ON" $%LED_In_Ring_R(1)#$>ON</option>
+               <option value="2" id="XSTR_LBL_SLOWBLINK" $%LED_In_Ring_R(2)#$>Slowblink</option>
+               <option value="3" id="XSTR_LBL_FASTBLINK" $%LED_In_Ring_R(3)#$>Fastblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_NETWORK_ABNORMAL">Network Abnormal</span>:</td>
+            <td width="25%">
+              <select name="LED_In_Network_RW" id="LED_In_Network_RW">
+               <option value="0" id="XSTR_LBL_OFF" $%LED_In_Net_R(0)#$>OFF</option>
+               <option value="1" id="XSTR_LBL_ON" $%LED_In_Net_R(1)#$>ON</option>
+               <option value="2" id="XSTR_LBL_SLOWBLINK" $%LED_In_Net_R(2)#$>Slowblink</option>
+               <option value="3" id="XSTR_LBL_FASTBLINK" $%LED_In_Net_R(3)#$>Fastblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.led.net" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="25%"><span id="XSTR_LBL_IN_USING">In Using</span>:</td>
+            <td width="25%">
+              <select name="LED_In_Using_RW" id="LED_In_Using_RW">
+               <option value="0" id="XSTR_LBL_OFF" $%LED_In_Using_R(0)#$>OFF</option>
+               <option value="1" id="XSTR_LBL_ON" $%LED_In_Using_R(1)#$>ON</option>
+               <option value="2" id="XSTR_LBL_SLOWBLINK" $%LED_In_Using_R(2)#$>Slowblink</option>
+               <option value="3" id="XSTR_LBL_FASTBLINK" $%LED_In_Using_R(3)#$>Fastblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.led.using" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_SIP_FAIL">SIP Register Fail</span>:</td>
+            <td width="25%">
+              <select name="LED_In_Sip_Fail_RW" id="LED_In_Sip_Fail_RW">
+               <option value="0" id="XSTR_LBL_OFF" $%LED_In_Sip_Fail_R(0)#$>OFF</option>
+               <option value="1" id="XSTR_LBL_ON" $%LED_In_Sip_Fail_R(1)#$>ON</option>
+               <option value="2" id="XSTR_LBL_SLOWBLINK" $%LED_In_Sip_Fail_R(2)#$>Slowblink</option>
+               <option value="3" id="XSTR_LBL_FASTBLINK" $%LED_In_Sip_Fail_R(3)#$>Fastblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.led.sip.fail" class="help-img" alt="help" /></td>
+          </tr>
+          <tr>
+            <td width="25%"></td>
+            <td width="25%">
+            </td>
+            <td width="25%"><span id="XSTR_LBL_SIP_SUCCESS">SIP Register Success</span>:</td>
+            <td width="25%">
+              <select name="LED_In_Sip_Sus_RW" id="LED_In_Sip_Sus_RW">
+               <option value="0" id="XSTR_LBL_OFF" $%LED_In_Sip_Sus_R(0)#$>OFF</option>
+               <option value="1" id="XSTR_LBL_ON" $%LED_In_Sip_Sus_R(1)#$>ON</option>
+               <option value="2" id="XSTR_LBL_SLOWBLINK" $%LED_In_Sip_Sus_R(2)#$>Slowblink</option>
+               <option value="3" id="XSTR_LBL_FASTBLINK" $%LED_In_Sip_Sus_R(3)#$>Fastblink</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.led.sip.sus" class="help-img" alt="help" /></td>
+          </tr>
+        
+          <tr>
+            <td colspan="4" class="center">
+            <input type="hidden" name="ReturnPage" value="/ledConfiguration.htm" />
+            <input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+          </tr>             
+</table>
+      </div>
+    </form>
+
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.led">
+    <div class="note-top">
+        <span>NOTE</span>
+    </div>
+    <div id="noteContent" class="note-body"></div>
+</div>
+    <script language="javascript" type="text/javascript" defer="defer">
+    getConfig();
+    getHelpTxt();
+    translate();
+	
+</script>
+</body>
+</html>
+

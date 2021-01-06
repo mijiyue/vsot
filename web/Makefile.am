@@ -8,7 +8,8 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webFdms.c \
                         src/webCallConfig.c \
                         src/webFunckey.c \
-                        src/webCameraConfig.c
+                        src/webCameraConfig.c \
+                        src/webLed.c
 
 
 DEFS+=-D__LINUX_OS__
