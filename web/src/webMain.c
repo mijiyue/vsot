@@ -13,6 +13,7 @@
 #include "webFunckey.h"
 #include "webCallConfig.h"
 #include "webCameraConfig.h"
+#include "webLed.h"
 #include "webApi.h"
 #include "vSotBaseDefs.h"
 #include "rc_database.h"
@@ -209,6 +210,12 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_MainEncBitRateSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncBitRateRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_MainEncResolutionSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncResolutionRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_MainEncBitrateControlSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncBitrateControlRead, NULL, NULL, 0);
+    
+    DB_CreateEntry("LED_In_Using_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInUsingRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Ring_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInRingRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Net_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInNetErrorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Sip_Fail_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigSipFailRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Sip_Sus_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigSipSuccessRead, NULL, NULL, 0);
 
 
     DB_CreateEntry("CAMERA_ContrastMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraContrastModeWrite, NULL, 0);
@@ -236,6 +243,12 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
     DB_CreateEntry("CAMERA_CallStream_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraCallStreamWrite, NULL, 0);
     DB_CreateEntry("CAMERA_FillLight_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraFillLightWrite, NULL, 0);
+    
+    DB_CreateEntry("LED_In_Ring_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInRingModeWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Using_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInUsingModeWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Network_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInNetErrorModeWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Sip_Fail_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSipFailModeWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Sip_Sus_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSipSuccessModeWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_MainVideoCodeMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainVideoCodeModeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_MainEncodeProfileMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncodeProfileModeWrite, NULL, 0);
