@@ -86,8 +86,8 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
     int32_t len = 0;
     
     serverUrl = cameraConfigGetSnapshotUrl(NULL, 0);
-    username = cameraConfigGetSnapshotPassword(NULL, 0);
-    password = cameraConfigGetSnapshotUsername(NULL, 0);
+    password = cameraConfigGetSnapshotPassword(NULL, 0);
+    username = cameraConfigGetSnapshotUsername(NULL, 0);
 
     memset(url, 0, sizeof(url));
     snprintf(url, sizeof(url), "%s/%s", serverUrl, fileName);
