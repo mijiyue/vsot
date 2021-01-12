@@ -423,6 +423,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (TRUE==nmDefaultMacCheck())
         {
             closeCall(chan);
+            taskDelay(1);
             imAgingTestStartProcess();
         }
         else if (callInfo && 0==strcmp(callInfo->dialedNumInfo.dialedNumber, "#*#*#"))
