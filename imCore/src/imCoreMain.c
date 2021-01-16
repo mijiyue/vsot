@@ -26,6 +26,7 @@
 #include "dsskeyApi.h"
 #include "storageReset.h"
 #include "imDeviceApi.h"
+#include "pfmCallLog.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -428,6 +429,32 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     }
                     imAgingTestStartProcess();
                     return OK;
+                }
+                else
+                {
+                    return OK;
+                }
+            }
+            else if (KEY_REDIAL == keyType)
+            {
+                if (KEY_STATUS_RELEASED == status)
+                {
+                    pfmCallLogInfo_t *callLog = NULL;
+                    cfmDialedNumInfo_t numInfo = {0};
+            
+                    callLog = pfmRedialInfoGet();
+                    if (NULL == callLog)
+                    {
+                        logDebug(imCoreLogName, "%s: getCallLogLastInfo ERROR.\n", __FUNCTION__);
+                        return ERROR;
+                    }
+                    cfmNumInfoInitByNone(&numInfo);
+                    numInfo.line = callLog->line;
+                    numInfo.cursor = strlen(callLog->number);
+                    numInfo.mediaType = CALL_MEDIA_TYPE_DEFAULT;
+                    snprintf(numInfo.dialedNumber, sizeof(numInfo.dialedNumber), "%s", callLog->number);
+                    uFree(callLog);
+                    return makeCall(&numInfo);
                 }
                 else
                 {
