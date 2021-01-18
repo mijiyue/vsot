@@ -295,8 +295,7 @@ RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBu
     {
         *(char *)webInputSMS = '\0';
     }
-    
-    webInputActionWrite(itemName);
+ 
     return OK;
 }
 
@@ -305,6 +304,8 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     sbyte pTempString[20];
     int32_t index = 1;
     char itemName[40];
+    char pValue[WEB_INPUT_SMS_VALUE_MAX];
+    memset(pValue, 0, WEB_INPUT_SMS_VALUE_MAX);
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
@@ -321,20 +322,13 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     {
         uStrToLower(webInputDssKey);
     }
-    webInputActionWrite(itemName);
-    return OK;
-}
 
-RLSTATUS webInputActionWrite( sbyte * itemName)
-{
-    char pValue[WEB_INPUT_SMS_VALUE_MAX];
-    memset(pValue, 0, WEB_INPUT_SMS_VALUE_MAX);
-   
     if (NULL != uStrCaseStr(webInputSMS, KVD_InputSendSms))
     {
         if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey))
         {
             sprintf(pValue, "%s;%s", webInputSMS, webInputDssKey);
+            memset(webInputSMS, 0, sizeof(webInputSMS));
         }
         else
         {
@@ -349,7 +343,7 @@ RLSTATUS webInputActionWrite( sbyte * itemName)
     {
         sprintf(pValue, "%s", "NONE");
     }
-    
+
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pValue);
     return OK;
 }
