@@ -327,6 +327,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             }
             else if (CALL_STATE_IDLE==curCallState || CALL_STATE_RING==curCallState)
             {
+                return phoneSilent(!getPhoneSilentState());
             }
         }
         else
