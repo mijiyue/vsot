@@ -17,6 +17,7 @@
 #include "cameraApi.h"
 #include "imApi.h"
 #include "uMem.h"
+#include "securityApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -382,6 +383,7 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
  */
 status_t imPushXmlModuleInit()
 {
+    securityStateInit();
     pushXmlExecuteProcessCbRegister(imPushXmlExecuteProcess);
     
     vSotDebug(imPushXmlLogName, "imPushXml init finished!\n");

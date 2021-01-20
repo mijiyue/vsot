@@ -554,7 +554,7 @@ STATIC void imSecurityTaskCenter()
     cfmCallState_e state = CALL_STATE_IDLE;
     int32_t curChan = 0;
     imSecurityMsg_t msg;
-
+    
     /*等系统启动之后再执行*/
     while(0==gSystemIsStarted)
     {
@@ -945,6 +945,158 @@ STATIC int32_t imSecurityAteExitEventCb(char * eventName, void * handle, int32_t
     vSotDebug(imsecurityLogName, "ate exit !");
 
     return 0;
+}
+
+STATIC status_t infoInputDeviceNumber(char *dotName, char *buf, int32_t size)
+{
+    if (buf)
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS, buf, size);
+        return OK;
+    }
+
+    return ERROR;
+}
+
+STATIC status_t infoInputDeviceState(char *dotName, char *buf, int32_t size)
+{
+    int32_t i =0;
+    int32_t num = 0;
+    int32_t inputNums = 0;
+    char inPutNum[5] = {0};
+    imInputStatus_e inputStatue = -1;
+
+    if (NULL == buf || NULL == dotName)
+    {
+        return ERROR;
+    }
+
+    inputNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS);
+    
+    for(i=0; i<=inputNums; i++)
+    {
+        sprintf(inPutNum, "%d", i);
+        if (NULL != uStrCaseStr(dotName, inPutNum))
+        {
+            num = atoi(inPutNum);
+        }
+    }
+    
+    inputStatue = imDeviceInputStatusGet(num);
+    
+    switch (inputStatue)
+    {
+        case IM_INPUT_STATE_LOW:
+        {
+            uStrSafeCopy(buf, size, "low");
+            break;
+        }
+        case IM_INPUT_STATE_HIGH:
+        {
+            uStrSafeCopy(buf, size, "high");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(buf, size, "fail");
+            break;
+        }
+     }
+    return OK;
+}
+
+STATIC status_t infoOutputDeviceNumber(char *dotName, char *buf, int32_t size)
+{
+    if (buf)
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS, buf, size);
+        return OK;
+    }
+    
+    return ERROR;
+}
+
+STATIC status_t infoOutputDeviceState(char *dotName, char *buf, int32_t size)
+{
+    int32_t i =0;
+    int32_t num = 0; 
+    int32_t outputNums = 0;
+    char outPutNum[5] = {0};
+    imOutputStatus_e outputStatue = -1;
+
+    outputNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
+    
+    for(i=0; i<=outputNums; i++)
+    {
+        sprintf(outPutNum, "%d", i);
+        if (NULL != uStrCaseStr(dotName, outPutNum))
+        {
+            num = atoi(outPutNum);
+        }
+    }
+    outputStatue = imDeviceOutputStatusGet(num);
+
+    switch (outputStatue)
+    {
+        case IM_OUTPUT_STATE_LOW:
+        {
+            uStrSafeCopy(buf, size, "low");
+            break;
+        }
+        case IM_OUTPUT_STATE_HIGH:
+        {
+            uStrSafeCopy(buf, size, "high");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(buf, size, "fail");
+            break;
+        }
+     }
+    return OK;
+}
+
+STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
+{
+    imTamperStatus_e tamperState = -1;
+
+    tamperState = imDeviceTamperStatusGet();
+    switch (tamperState)
+    {
+        case IM_TAMPER_STATE_OFF:
+        {
+            uStrSafeCopy(buf, size, "off");
+            break;
+        }
+        case IM_TAMPER_STATE_ON:
+        {
+            uStrSafeCopy(buf, size, "on");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(buf, size, "fail");
+            break;
+        }
+     }
+    return OK;
+}
+
+/**
+ * @brief security输入输出等口的状态获取
+ * @param void
+ * @param OK/ERROR
+ */
+status_t securityStateInit()
+{
+    infoNcRegister("info.io.input.$N", infoInputDeviceNumber);
+    infoNcRegister("info.io.input.$N.Status", infoInputDeviceState);
+    infoNcRegister("info.io.output.$N", infoOutputDeviceNumber);
+    infoNcRegister("info.io.output.$N.Status", infoOutputDeviceState);
+    infoNcRegister("info.io.TamperStatus", infoTamperDeviceState);
+    
+    return OK;
 }
 
 
