@@ -55,6 +55,13 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
 status_t securityModuleInit();
 
 /**
+ * @brief security输入输出等口的状态获取
+ * @param void
+ * @param OK/ERROR
+ */
+status_t securityStateInit();
+
+/**
  * @brief security模块的取消初始化函数
  * @param void
  * @param OK/ERROR
