@@ -208,6 +208,11 @@ status_t imCoreModuleUnInit();
  **/
 status_t imCoreGetEnableLineIn();
 
+/**
+ * @brief 设置老化测试标志位，并且控制灯的配置
+ */
+void imLedSetLedInfoAgingState(bool_t setValue);
+
 #ifdef __cplusplus
 }
 #endif

@@ -120,13 +120,12 @@ STATIC void *fhVideoIspProcess()
             }
 
             cameraVideoStreamRelease(0, IM_VIDEO_CHAN_0, index++);
-
-            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_SLOW, DM_LED_COLOR_GREEN, 0, 0);
         }
         else
         {
             vSotInfo(imAgingTestLogName, "FH_VPSS_GetChnFrame failed with %d.", ret);
-            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_SLOW, DM_LED_COLOR_GREEN, 0, 0);
+            dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_OFF, DM_LED_COLOR_GREEN, 0, 0);
         }
 
         usleep(10000);
@@ -225,6 +224,9 @@ status_t imAgingTestStartProcess()
     imAppSetAgingTestState(TRUE);
 
     agingTestState = TRUE;
+
+    imLedSetLedInfoAgingState(TRUE);
+
     vSotInfo(imAgingTestLogName, "aging Test start success.\n");
     
     return OK;
@@ -260,6 +262,8 @@ status_t imAgingTestExitProcess()
     imAppSetAgingTestState(FALSE);
 
     agingTestState = FALSE;
+
+    imLedSetLedInfoAgingState(FALSE);
     vSotInfo(imAgingTestLogName, "aging Test exit success.\n");
     
     return OK;
