@@ -812,3 +812,11 @@ status_t imCoreSetEnableLineIn(bool_t stat)
     return OK;
 }
 
+vCoreKey_e imAppLineInEchoGetKey(vCoreKey_e keyType, vCoreKeyStatus_e keyStatus)
+{
+    SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
+
+    softKeyState = imCallStateToProgramKeyState();
+    return imCoreSoftKeyGetProgramKey(keyType, keyStatus, softKeyState);
+}
+
