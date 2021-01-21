@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <unistd.h>
 #include "ipcConfig.h"
 #include "ipcRtsp.h"
 #include "coreBaseTypes.h"
@@ -7,6 +8,11 @@
 #include "logApi.h"
 #include "networkUtils.h"
 #include "ipcMain.h"
+#include <time.h>
+#include "ipcMain.h"
+#include <string.h>
+#include <stdlib.h>
+#include "ulist.h"
 
 static char *ipcMainLogTag = "ipc.main";
 static char ipcLanIp[20];
@@ -18,6 +24,8 @@ static int32_t ipcNeedReboot = 0;
 static rtspServerContext_t *ipcRtspContext = NULL;
 static ipcCtrlCbRegistry_t ipcCtrlCbInfo;
 static SEM_ID ipcConfSem = NULL;
+
+ulist_t *ipcReleaseStreamList = NULL;
 
 static void ipcDeviceSearch();
 
@@ -354,12 +362,74 @@ static int ipcTypeCheck()
     return 0;
 }
 
-static int32_t ipcMjpegGet(char *path, char **data)
+static int32_t ipcMjpegGet(char *path, cameraH264StreamInfo_t *stream, int32_t handle)
 {
-    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    char cmd[256];
+    int32_t fd = 0;
+    char *pictureBuf = NULL;
+    int32_t pictureSize = 0;
+
+    if (stream == NULL)
     {
+        logInfo(ipcMainLogTag,"%s stream is NULL .",__FUNCTION__);
         return 0;
     }
+
+    if (IPC_STATUS_CONNECT_SUCCESS != ipcStatusGet())
+    {
+        logInfo(ipcMainLogTag,"%s ipc Can't capture.",__FUNCTION__);
+        return 0;
+    }
+
+    memset(cmd, 0, sizeof(cmd));
+
+    if (ipcCurBrandGet() == IPC_XM)
+    {
+        sprintf(cmd, "http://%s/webcapture.jpg?command=snap&channel=0", ipcIpGet());
+    }
+    else
+    {
+        //功能未实现
+        /*
+        if (strlen(ipcGetUserName()) > 0)
+        {
+            sprintf(cmd, "http://%s:%s@%s/cgi-bin/snapShot?channel=%d", ipcGetUserName(), ipcGetUserPasswd(), ipcIpGet(), ipcMaxChannelGet());
+        }
+        else
+        {
+        sprintf(cmd, "http://%s/cgi-bin/snapShot?channel=%d", ipcIpGet(), ipcMaxChannelGet());
+        }
+        */
+        return 0;
+    }
+
+    fd = curlClientReadOpen(cmd, 5, NULL, NULL, NULL, NULL);
+    if (fd > 0)
+    {
+        pictureSize = uSocketReadWithoutSize(fd, &pictureBuf);
+        close(fd);
+        fd = 0;
+    }
+    else
+    {
+        logInfo(ipcMainLogTag, "%s open the fd failure", __FUNCTION__);
+        return 0;
+    }
+
+    if (pictureSize > 0)
+    {
+        stream->chan = pictureBuf;
+        stream->start = pictureBuf;
+        stream->length = pictureSize;
+
+        uListAppend(ipcReleaseStreamList, pictureBuf);
+    }
+    else
+    {
+        logInfo(ipcMainLogTag, "%s pictureSize is zero", __FUNCTION__);
+        return 0;
+    }
+
     return 0;
 }
 
@@ -423,11 +493,56 @@ static status_t ipcEncSetProcess(int32_t chan, videoConfInfo_t *arguments)
     uAsyncCall((FUNCPTR)ipcWriteEncodeConfig, NULL);
     return OK;
 }
+static status_t ipcStreamRelease(int32_t chan, int32_t index)
+{
+    char *ipcTempPtr = NULL;
+    int32_t temp = 0;
+    int32_t pos = 0;
+
+    if (index == NULL)
+    {
+        return ERROR;
+    }
+
+    temp = uListSize(ipcReleaseStreamList);
+    if (temp > 0)
+    {
+        while (!uListEol(ipcReleaseStreamList, pos))
+        {
+            ipcTempPtr = (char *)uListGet(ipcReleaseStreamList, pos);
+            if (ipcTempPtr != NULL)
+            {
+                if (index == ipcTempPtr)
+                {
+                    uFree(ipcTempPtr);
+                    ipcTempPtr=NULL;
+                    uListRemove(ipcReleaseStreamList,pos);
+                    return 0;
+                }
+                else
+                {
+                    pos++;
+                }
+            }
+            else
+            {
+                pos++;
+            }
+        }
+    }
+    else
+    {
+        logInfo(ipcMainLogTag, "%s ipcReleaseStreamList is NULL", __FUNCTION__);
+        return ERROR;
+    }
+}
 
 static void ipcRegister()
 {
-    cameraCbRegistry_t registry;
-    
+    cameraCbRegistry_t registry;  
+
+    ipcReleaseStreamList=uListInit(0);
+
     memset(&registry, 0, sizeof(cameraCbRegistry_t));
 
     registry.onCameraOsdParamSetCb = ipcOsdSetProcess;
@@ -436,6 +551,8 @@ static void ipcRegister()
     registry.onCameraMjpegStreamGetCb = ipcMjpegGet;
     registry.onCameraStreamOptionGetCb = ipcStreamOptionGet;
     registry.onCameraMaxChannelGetCb = ipcMaxChannelGet;
+    registry.onCameraStreamReleaseCb = ipcStreamRelease;
+
     cameraDevCbRegister(&registry);
     
     return OK;
@@ -519,6 +636,7 @@ static void ipcDeviceSearch()
 void ipcLocalInit()
 {
     ipcRegister();
+
     if (CAMERA_EXTERNAL == imCameraGetCameraType(0))
     {
         logInfo(ipcMainLogTag, "ipc without init!\n");
