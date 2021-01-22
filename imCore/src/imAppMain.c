@@ -645,11 +645,62 @@ STATIC void imAppLineInEchoCallChangeCb(imCoreMsg_t *msg)
     }
 }
 
+STATIC status_t imAppLineInEchoVolumeProcess(bool_t on)
+{
+    int32_t volume = 0;
+    char vol[2];
+
+    volume = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_VOL);
+
+    if (TRUE == on)
+    {
+        volume++;
+    }
+    else
+    {
+        volume--;
+    }
+
+    if (volume>=0 && volume <=9)
+    {
+        memset(vol, 0, sizeof(vol));
+        snprintf(vol, sizeof(vol), "%d", volume);
+        if (OK == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_VOL, vol))
+        {
+            return configApplySave();
+        }
+    }
+
+    return OK;
+}
+
+
 STATIC void imAppLineInEchoKeyCb(imCoreKeyEvent_t *keyEvent)
 {
-    if (KEY_ARROW_LEFT == keyEvent->key && KEY_STATUS_PRESSED == keyEvent->status)
+    vCoreKey_e newKey = keyEvent->key;
+    int32_t volume = 0;
+
+    if (keyEvent == NULL)
     {
-        logInfo(imAppLogName, "%s: stop echo when key left pressed.\n", __FUNCTION__);
+        return;
+    }
+
+    newKey = imAppLineInEchoGetKey(keyEvent->key, keyEvent->status);
+    if (newKey != keyEvent->key)
+    {
+        if (newKey == KEY_VOLUME_DOWN && keyEvent->status == KEY_STATUS_RELEASED)
+        {
+            imAppLineInEchoVolumeProcess(FALSE);
+        }
+        else if (newKey == KEY_VOLUME_UP && keyEvent->status == KEY_STATUS_RELEASED)
+        {
+            imAppLineInEchoVolumeProcess(TRUE);
+        }
+    }
+
+    if (newKey != KEY_VOLUME_DOWN && newKey != KEY_VOLUME_UP && keyEvent->status == KEY_STATUS_RELEASED)
+    {
+        logInfo(imAppLogName, "%s: stop echo when another key pressed.\n", __FUNCTION__);
         imAppLineInEchoStopUnconditional(NULL);
     }
 }
