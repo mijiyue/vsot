@@ -1169,7 +1169,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_AUTH_PWD            "SIP P2P Auth Password     :"
 #define SIP_P2P_USE_VPN             "SIP P2P Use VPN           :"
 #define SIP_P2P_CALL_ID_FORMAT      "SIP P2P Call-ID Format    :"
-
+#define SIP_P2P_ENABLE_SESSION_TIMER "SIP P2P Session Timer     :"
+#define SIP_P2P_SESSION_TIMEOUT     "SIP P2P S Timer Expires   :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
