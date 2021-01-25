@@ -806,6 +806,7 @@ typedef struct
 
     cfmAutoRedial_e autoRedial; /* autoredial的状态 */
     bool_t callCompletion;      /* 上报是否有callCompletion */
+    bool_t closed;          /* 本路通话是否已经close */
 }cfmCallInfo_t;
 
 /**

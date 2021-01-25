@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/linux/vcore/build/ssc325//platform/lib'
+libdir='/home/linux/test/vcore/build/ssc325//platform/lib'

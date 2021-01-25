@@ -272,6 +272,13 @@ typedef enum
     PACKET_RTCP,
 }mmPacketType_e;
 
+/* 媒体流的数据源类型定义 */
+typedef enum
+{
+    MM_MEDIA_SRC_DEVICE = 0,    /* 媒体源为设备采集 */
+    MM_MEDIA_SRC_FILE,          /* 媒体源为特定文件 */
+}mmMediaSource_e;
+
 typedef struct
 {
     char *packetSrc;    /**< @brief 数据包起始地址*/
@@ -526,6 +533,9 @@ typedef struct
  */
 typedef struct
 {
+    mmMediaSource_e source;
+    char *mediaFile;
+    
     mmCodec_e codec;  /**< @brief 媒体流所用的codec */
     mmCodecInfo_t codecInfo; /**< @brief 媒体流编码所用的codec,其中codecInfo.codecParam[0].codec为默认最高优先级codec */
     mmDirType_e direction; /**< @brief 媒体流的方向 */ 
