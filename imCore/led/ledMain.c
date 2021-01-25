@@ -46,6 +46,7 @@ typedef struct
     bool_t ring;       /*来电*/
     bool_t mute;       /*talking mute*/
     bool_t bootPrompt; /*开机提示*/
+    bool_t agingtestMark; /*老化测试标志   */
     
 }imLedEventInfo_t;
 
@@ -146,6 +147,7 @@ STATIC void imLedStateShow()
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMessage?"message":"not message");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMwi?"newMwi":"not newMwi");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.agingtestMark?"agingtestMark":"not agingtestMark");
 }
 
 char *imLedActionToString(dmLedCtl_e action)
@@ -203,6 +205,12 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (NULL==color || NULL==action)
     {
         return ERROR;
+    }
+    if (gImLedInfo.agingtestMark)
+    {
+        *action = DM_LED_CTL_INVALID;
+        *color = DM_LED_COLOR_INVALID;
+        return OK;
     }
 
     if (gImLedInfo.bootPrompt)
@@ -349,6 +357,19 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     
     return OK;
     
+}
+
+void imLedSetLedInfoAgingState(bool_t setValue)
+{
+    gImLedInfo.agingtestMark = setValue;
+    if(setValue)
+    {
+        imLedStateSet(IM_LED_INDEX1,DM_LED_CTL_BLINK_SLOW,DM_LED_COLOR_GREEN);
+    }
+    else
+    {
+        imLedStateUpdateNotify(IM_LED_INDEX1,DM_LED_CTL_INVALID,DM_LED_COLOR_INVALID);
+    }
 }
 
 status_t imLedStateUpdateByState(imLedType_e index)
