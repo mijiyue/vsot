@@ -42,7 +42,7 @@
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
 STATIC MSG_Q_ID gImCoreMsgQ = NULL;
-STATIC bool_t gImCoreEnableLineIn = FALSE;
+STATIC lineInAndAecState_e gImCoreSetLineIn = LINEIN_DISABLE_ONLY;
 
 STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallState)
 {
@@ -803,12 +803,17 @@ status_t imCoreModuleUnInit()
 
 status_t imCoreGetEnableLineIn()
 {
-    return gImCoreEnableLineIn;
+    return gImCoreSetLineIn == LINEIN_DISABLE_ONLY ? FALSE : TRUE;
 }
 
-status_t imCoreSetEnableLineIn(bool_t stat)
+status_t imCoreGetDisableAec()
 {
-    gImCoreEnableLineIn = stat;
+    return gImCoreSetLineIn == LINEIN_ENABLE_AEC_DISABLE ? TRUE : FALSE;
+}
+
+status_t imCoreSetEnableLineIn(lineInAndAecState_e stat)
+{
+    gImCoreSetLineIn = stat;
     return OK;
 }
 

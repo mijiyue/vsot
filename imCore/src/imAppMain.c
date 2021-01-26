@@ -610,7 +610,7 @@ STATIC void imAppLineInEchoStartCb(void *arg)
     if ((val == IMAPP_LINEIN_LOCAL_PLAYBACK || val == IMAPP_LINEIN_ALL) && (curCallState == CALL_STATE_IDLE))
     {
         logInfo(imAppLogName, "%s: line in voice echo start.\n", __FUNCTION__);
-        imCoreSetEnableLineIn(TRUE);            /*使能line in*/
+        imCoreSetEnableLineIn(LINEIN_ENABLE_AEC_DISABLE);            /*使能line in,关闭AEC*/
         imAppSetLineInEchoState(TRUE);          /*进入line in echo 状态*/
         imLineInVoiceEcho(TRUE);                /*开启回环*/
     }
