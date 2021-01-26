@@ -193,6 +193,13 @@ typedef enum
     IMAPP_LINEIN_ALL,                           /*通话与语音回环都开启line in*/
 }imAppLineInState_e;
 
+typedef enum
+{
+    LINEIN_DISABLE_ONLY,                        /*关闭line in*/
+    LINEIN_ENABLE_ONLY,                         /*开启line in*/
+    LINEIN_ENABLE_AEC_DISABLE,                  /*开启line in同时关闭AEC*/
+}lineInAndAecState_e;
+
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
  * @param msg 消息结构体
@@ -299,7 +306,7 @@ status_t imLineInVoiceEcho(bool_t on);
  * @param TRUE/FALSE
  * @param 无
  **/
-status_t imCoreSetEnableLineIn(bool_t stat);
+status_t imCoreSetEnableLineIn(lineInAndAecState_e stat);
 
 /**
  * @brief imApp模块的初始化

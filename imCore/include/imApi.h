@@ -213,6 +213,13 @@ status_t imCoreGetEnableLineIn();
  */
 void imLedSetLedInfoAgingState(bool_t setValue);
 
+/**
+ * @brief 是否关闭AEC
+ * @param void
+ * @param 关闭:TRUE/不关闭:FALSE
+ **/
+status_t imCoreGetDisableAec();
+
 #ifdef __cplusplus
 }
 #endif

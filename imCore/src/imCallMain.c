@@ -387,11 +387,11 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     val = imCallConfigGetEnableLinein();
     if (val == IMAPP_LINEIN_TALKING || val == IMAPP_LINEIN_ALL)
     {
-        imCoreSetEnableLineIn(TRUE);
+        imCoreSetEnableLineIn(LINEIN_ENABLE_ONLY);
     }
     else
     {
-        imCoreSetEnableLineIn(FALSE);
+        imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
     }
 
     pos = imCallCallInfoGetCallPos(chan);
