@@ -139,6 +139,8 @@ typedef enum
     AUI_RS232_TEST_FINISHED,         //RS232测试结束
     AUI_RTC_TEST_START,              //RTC测试开始
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
+    AUI_4G_TEST_START,               //4g模块测试开始
+    AUI_4G_TEST_FINISHED,            //4g模块测试结束
     
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
@@ -211,6 +213,7 @@ typedef enum
     ATE_WIFI_RX_TEST_MODULE,
     ATE_RS232_TEST_MODULE,
     ATE_RTC_TEST_MODULE,
+    ATE_4G_TEST_MODULE,
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -324,6 +327,11 @@ typedef union
         bool_t isFct;                       /* 测试类型是否为fct */      
         char time[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
     }rtc;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];   
+    }test4G;
 }ateTestParam_u;
 
 /*
@@ -484,6 +492,7 @@ status_t ateGetPortSpeedCbRegister(getPortSpeedCb);/*获取网速*/
 void ateGetScreenResolutionCbRegister(getScreenResolutionCb);
 void ateGetNetConnectedTypeCbRegister(getNetConnectedTypeCb); 
 void ateGetUpdateResultCbRegister(getUpdateResultCb);
+void ateGetTouchScreenSensorIdCbRegister(getTouchScreenSensorIdCb func);
 
 status_t ateGetDevMacCbRegister(getDevMacCb);
 status_t ateSetDevMacCbRegister(setDevMacCb);

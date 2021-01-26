@@ -442,6 +442,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSS_NUM1_START_TIME      "First Num Start Time :"
 #define CONFIG_DSS_NUM1_END_TIME        "First Num End Time   :"
 #define CONFIG_DSS_LONG_PRESS_ACTION    "DSS Long Press Action:"
+#define CONFIG_DSS_AUTO_BLF_LIST        "Auto BLF List        :"
 
 #define CONFIG_DSS_PAGE_EXTERN1         "Extern1 Page Belong :"
 #define CONFIG_DSS_PAGE_EXTERN2         "Extern2 Page Belong :"
@@ -1521,6 +1522,9 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_USERNAME      "Username           :"
 #define IPCAMERA_CONF_PASSWORD      "Password           :"
 #define IPCAMERA_CONF_USERAGENT     "User Agent         :"
+#define IPCAMERA_CONF_IP            "Ip                 :"
+#define IPCAMERA_CONF_PORT          "Port               :"
+#define IPCAMERA_CONF_BRAND         "Brand              :"
 #define IPCAMERA_CONF_STREAM_NUM    "Concurrent streams :"
 #define IPCAMERA_CONF_URL1          "URL1               :"
 #define IPCAMERA_CONF_URL2          "URL2               :"
