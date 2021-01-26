@@ -51,6 +51,7 @@ typedef enum
     DSS_APP_DTMF,
     DSS_APP_AFWD,
     DSS_APP_LED_POLL,
+    DSS_APP_AUTO_BLFLIST,
     
 }dsskeyAppType_e;
 

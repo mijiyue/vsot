@@ -58,7 +58,6 @@ typedef enum
     DSS_KEY_ACTIONURL       = 20,
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
-    DSS_KEY_BLFLIST_SWITCH  = 23,
     DSS_KEY_PTT             = 24,
     DSS_KEY_TYPE_MAX,
     
@@ -354,6 +353,7 @@ typedef struct
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
+    bool_t isAuto;
     dssParkedInfo_t parkedPartyInfo; 
 }dsskeyBlfList_t;
 
@@ -401,7 +401,6 @@ typedef struct
     dsskeyInfo_u u;
     
 }dsskeyInfo_t;
-
 
 
 /****************** 解析函数 **************************/

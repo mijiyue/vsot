@@ -165,6 +165,14 @@ typedef enum
     CALLLOG_SORT_TIME_ASC,  //按时间升序
     CALLLOG_SORT_TIME_DESC,  //按时间降序
 }callLogSearchSort_e;
+
+typedef enum
+{
+    CACHE_LAST_OUT_CALLLOG,
+    CACHE_LAST_MISSED_CALLLOG,
+    CACHE_CALLLOG_TYPE_MAX,
+}pfmCallLogCacheType_e;
+
 typedef struct
 {
     callLogSearchTypes_e curType; /*<当前搜索的类型，全局/号码/名称/别名/已接未接/来电时间等 */
@@ -346,6 +354,33 @@ pfmSearchResult_t *callLogSearch(callLogSearchInfo_t *info,sDB *pb, const char *
  *return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
  */
 pfmSearchResult_t *getCallLogInfoByPage(callLogSearchType_e searchType, int32_t page, int32_t pagecount, char *targetColumn, searchSort_e sort, char *sortByColumn);
+
+/**
+ *@brief 获取redial时的信息
+ *@param callLog 要更新的calllog,为NULL时会清空redial信息结构体
+ *return 无
+ */
+void pfmRedialInfoUpdate(pfmCallLogInfo_t *callLog);
+
+/**
+ *@brief 获取redial时的信息
+ *return 成功redial信息结构体，需要调用者手动释放内存，失败返回NULL
+ */
+pfmCallLogInfo_t *pfmRedialInfoGet();
+
+/**
+ *@brief 更新缓存的callLog信息
+ *@param type 需要更新缓存的callLog类型
+ *@param callLog 要更新的calllog,为NULL时会清空redial信息结构体
+ *return 无
+ */
+void pfmCacheCallInfoUpdate(pfmCallLogCacheType_e type, pfmCallLogInfo_t *callLog);
+
+/**
+ *@brief 获取回拨时的信息
+ *return 获取到的回拨信息结构体，需要调用者手动释放内存，失败返回NULL
+ */
+pfmCallLogInfo_t *pfmCallBackInfoGet();
 
 #ifdef __cplusplus
 }

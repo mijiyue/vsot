@@ -64,6 +64,9 @@ extern "C" {
 #define SDEV_ETC_USER_RECORD_NAME "/etc/user/record"
 #define SDEV_ETC_USER_SYSLOG_NAME "/etc/user/syslog"
 
+#define SDEV_ETC_UDISK_RING_NAME   "/etc/uDisk/ring"
+#define SDEV_ETC_SD_RING_NAME   "/etc/sd/ring"
+
 #define SDEV_ETC_DEFAULT_CERT_DEFALUT_NAME       "/etc/default/cert/default"
 #define SDEV_ETC_DEFAULT_CERT_PERMISSION_NAME    "/etc/default/cert/permission"
 #define SDEV_ETC_DEFAULT_CERT_HTTPS_NAME         "/etc/default/cert/https"
@@ -163,6 +166,15 @@ typedef enum
     STORAGE_CMD_INVALID,
     
 }sSysCmdType_e;
+
+typedef enum
+{
+    STORAGE_AUDIO_PATH_LOCAL,        
+    STORAGE_AUDIO_PATH_SD,
+    STORAGE_AUDIO_PATH_UDISK,
+    STORAGE_AUDIO_PATH_INVALID,
+    
+}sAudioPathType_e;
 
 /**
  *@brief 系统命令参数结构体
