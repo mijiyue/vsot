@@ -570,6 +570,37 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
             }
         }
 
+        if (statusChange)
+        {
+            logInfo(rtspServerLogTag, "%s session %d curState=%s .", 
+                    __FUNCTION__, sessionInfo->sessionId, rtspSessionStateString(sessionInfo->curState));
+            if (RTSP_STATE_TEARDOWN == sessionInfo->curState)
+            {
+                logInfo(rtspServerLogTag, "%s session %d teardown.", 
+                    __FUNCTION__, sessionInfo->sessionId);
+                goto DISCONNECT;
+            }
+            else if (RTSP_STATE_READY == sessionInfo->curState)
+            {
+                if (sessionInfo->relay)
+                {
+                    mmRtpRelayDelete(sessionInfo->relay);
+                    sessionInfo->relay = NULL;
+                }
+                if (!sessionInfo->rtpOverRtsp)
+                {
+                    sessionInfo->relay = rtspServerRtpRelayGet(serverContext, sessionInfo);
+                    if (NULL == sessionInfo->relay)
+                    {
+                        logInfo(rtspServerLogTag, "%s session %d rtp relay get error.", 
+                            __FUNCTION__, sessionInfo->sessionId);
+                        goto DISCONNECT;
+                    }
+                }
+            }
+            statusChange = 0;
+        }
+
         /*read client*/
         size = 0;
         ret = tcpRead(sessionInfo->clientSocket, buffer, RTSP_BUFFERSIZE, &size);
@@ -601,37 +632,6 @@ STATIC void rtspSesseionProcess(rtspServerContext_t *serverContext, rtspSessionI
                 logInfo(rtspServerLogTag, "%s session %d ipCamera write error.", 
                     __FUNCTION__, sessionInfo->sessionId);
                 goto DISCONNECT;
-            }
-        }
-
-        
-        if (statusChange)
-        {
-            logInfo(rtspServerLogTag, "%s session %d curState=%s .", 
-                    __FUNCTION__, sessionInfo->sessionId, rtspSessionStateString(sessionInfo->curState));
-            if (RTSP_STATE_TEARDOWN == sessionInfo->curState)
-            {
-                logInfo(rtspServerLogTag, "%s session %d teardown.", 
-                    __FUNCTION__, sessionInfo->sessionId);
-                goto DISCONNECT;
-            }
-            else if (RTSP_STATE_READY == sessionInfo->curState)
-            {
-                if (sessionInfo->relay)
-                {
-                    mmRtpRelayDelete(sessionInfo->relay);
-                    sessionInfo->relay = NULL;
-                }
-                if (!sessionInfo->rtpOverRtsp)
-                {
-                    sessionInfo->relay = rtspServerRtpRelayGet(serverContext, sessionInfo);
-                    if (NULL == sessionInfo->relay)
-                    {
-                        logInfo(rtspServerLogTag, "%s session %d rtp relay get error.", 
-                            __FUNCTION__, sessionInfo->sessionId);
-                        goto DISCONNECT;
-                    }
-                }
             }
         }
     }
