@@ -326,6 +326,7 @@ status_t imAppLineInEchoProcess(imCoreMsg_t msg)
             uTimerAddSec((void *)imAppLineInEchoStart, NULL, IM_APP_ECHO_START_TIMEOUT);
             break;
         }
+        case IMCALL_EVENT_CALL_CHANGED:
         case IMCALL_EVENT_CONFIG_CHANGED:
         case IMAPP_EVENT_ATE_START:
         {
@@ -335,11 +336,6 @@ status_t imAppLineInEchoProcess(imCoreMsg_t msg)
         case IMAPP_EVENT_COMEBACK_IDLE:
         {
             uTimerAddSec((void *)imAppLineInEchoOnIdle, NULL, IM_APP_ECHO_ONIDLE_TIMEOUT);
-            break;
-        }
-        case IMCALL_EVENT_CALL_CHANGED:
-        {
-            uFsmExecute(gAppStateMachine, msg.event, imAppGetCurrentState(), (void *)&msg);
             break;
         }
     }
@@ -632,19 +628,6 @@ STATIC void imAppLineInEchoStopCb(void *arg)
     }
 }
 
-STATIC void imAppLineInEchoCallChangeCb(imCoreMsg_t *msg)
-{
-    if(msg != NULL && msg->event == IMCALL_EVENT_CALL_CHANGED)
-    {
-        if (msg->u.callInfo.state == CALL_STATE_INCOMING
-            || msg->u.callInfo.state == CALL_STATE_DIALING
-            || msg->u.callInfo.state == CALL_STATE_TRYING)
-        {
-            imAppLineInEchoStopUnconditional(NULL);
-        }
-    }
-}
-
 STATIC status_t imAppLineInEchoVolumeProcess(bool_t on)
 {
     int32_t volume = 0;
@@ -716,7 +699,7 @@ STATIC void imAppLineInEcho(uStatemachine_t *imAppStateMachine)
     uFsmAdd(imAppStateMachine, IMAPP_EVENT_SYSTEM_STARTED, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
     uFsmAdd(imAppStateMachine, IMCALL_EVENT_CONFIG_CHANGED, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoStopCb);
     uFsmAdd(imAppStateMachine, IMCALL_EVENT_CONFIG_CHANGED, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
-    uFsmAdd(imAppStateMachine, IMCALL_EVENT_CALL_CHANGED, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoCallChangeCb);
+    uFsmAdd(imAppStateMachine, IMCALL_EVENT_CALL_CHANGED, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoStopUnconditional);
     uFsmAdd(imAppStateMachine, IMAPP_EVENT_ATE_START, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoStopUnconditional);
     uFsmAdd(imAppStateMachine, IMAPP_EVENT_COMEBACK_IDLE, IMCORE_APP_STATE_IDLE, (ufsmMethodCb)imAppLineInEchoStartCb);
     uFsmAdd(imAppStateMachine, IMCALL_EVENT_KEY, IMCORE_APP_STATE_LINEIN_ECHO, (ufsmMethodCb)imAppLineInEchoKeyCb);
