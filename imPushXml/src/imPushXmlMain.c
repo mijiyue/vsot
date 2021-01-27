@@ -333,7 +333,7 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
     char value[IM_PUSH_XML_VALUE_LEN_MAX] = {'\0'};
     char *pDQouteEnd = NULL;
     char *pCmdStr = NULL;
-    
+    status_t ret = ERROR;
     if (NULL==item || 0==strlen(item))
     {
         vSotWarn(imPushXmlLogName, "param error!\n");
@@ -364,15 +364,15 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
 
         vSotWarn(imPushXmlLogName, "cmd=[%s], value=[%s]\n", cmd, value);
 
-        imPushXmlExecuteCmd(cmd, value, retBuf);
-
+        ret = imPushXmlExecuteCmd(cmd, value, retBuf);
+          
     }
     else
     {
         /* do nothing */
     }
-
-    return OK;
+    return ret;
+    
 }
 
 /**
