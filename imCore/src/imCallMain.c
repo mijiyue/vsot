@@ -549,13 +549,40 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         }
 
     }
-    else if ((CALL_STATE_INCOMING == state) || (CALL_STATE_PREDIAL == state) || (CALL_STATE_DIALING == state) ||
-        (CALL_STATE_TRYING == state) || (CALL_STATE_ALERTING == state) || (CALL_STATE_RECEIVED == state))
+    else if ((CALL_STATE_INCOMING == state) || (CALL_STATE_PREDIAL == state) || (CALL_STATE_DIALING == state) || (CALL_STATE_RECEIVED == state))
     {
         if (imCallConfigGetEnableLineout())
         {
             lineOutEnable(FALSE);
         }
+    }
+    else if ((CALL_STATE_ALERTING == state) || (CALL_STATE_TRYING == state) )
+    {
+        addr_t plineoutTriggerState = imCallConfigGetLineoutTriggerStateSet();
+        if (imCallConfigGetEnableLineout())
+        {
+            if(strstr(plineoutTriggerState, "Talking(Calling)"))
+            {
+                lineOutEnable(TRUE);
+            }
+            else
+            {
+                lineOutEnable(FALSE);
+            }
+        }
+        if (imCallConfigGetEnableInterSpk())
+        {
+            addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
+            if (strstr(plineoutTriggerState, "Talking(Calling)"))
+            {
+                interSpkEnable(TRUE);
+            }
+            else
+            {
+                interSpkEnable(FALSE);
+            }
+        }
+        
     }
     else
     {/*Do nothing*/
