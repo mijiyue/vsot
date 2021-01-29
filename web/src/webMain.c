@@ -106,6 +106,7 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_OutputTrigBySMS_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsEnableRead, webOutputSmsEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputSMSCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsCodeRead, webOutputSmsCodeWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputSMSReset_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsResetRead, webOutputSmsResetWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputTrigByCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputCallEnableRead, webOutputCallEnableWrite, NULL, 0);
 
     DB_CreateEntry("VSOT_DTMFRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDtmfRingSelectWrite, NULL, 0);
     DB_CreateEntry("outputRingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputRingTabInit, NULL, NULL, 0);
@@ -119,8 +120,8 @@ status_t webModuleInit()
     DB_CreateEntry("SMSRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webSmsRingSelectRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_DsskeyRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDsskeyRingSelectWrite, NULL, 0);
     DB_CreateEntry("DsskeyRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDsskeyRingSelectRead, NULL, NULL, 0);
-    DB_CreateEntry("VSOT_OutputCallState_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputCallStateRead, webOutputCallStateWrite, NULL, 0);
-    
+    DB_CreateEntry("CSG_CallingTriggerStateSets_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputConfigCallStateRead, webOutputConfigCallStateWrite, NULL, 0);
+
     DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputByInputRead, webOutputByInputWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDsskey_RW", NULL, kDTinteger, kWriteAccess, 0, 0, NULL, NULL, webOutputByDsskeyWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputByDsskeyRead, NULL, NULL, 0);
@@ -153,6 +154,7 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_EnableLineoutSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnableLineoutRead, NULL, NULL, 0);
     DB_CreateEntry("CSG_EnableLineout_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableLineoutWrite, NULL, 0);
     DB_CreateEntry("CSG_LineoutTriggerStateSets_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigLineoutTriggerStateRead, webCallConfigLineoutTriggerStateWrite, NULL, 0);
+
     DB_CreateEntry("CSG_SPKSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerSelectModeRead, NULL, NULL, 0);
     DB_CreateEntry("CSG_SPK_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigSpeakerSelectModeWrite, NULL, 0);
     DB_CreateEntry("CSG_EXT_SPK_POWERSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerPowerValueRead, NULL, NULL, 0);

@@ -28,7 +28,7 @@
 #define OUTPUT_TRIGGER_URI_RESET_DEFAULT  "OUT1_CLR"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
-#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "talking"
+#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking,Talking(Calling),Talking(Intercom),"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
 #define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "NONE"
 
@@ -41,6 +41,7 @@ typedef struct
     outputDtmfResetBy_e dtmfMode; /**< DTMF触发后的重置方式*/
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
     int32_t smsEnable;          /**< 是否启用短消息触发*/
+    int32_t callEnable;         /**< 是否启用通话状态触发*/
     char inputNo[OUTPUT_TRIGGER_VALUE_MAX];     /**< 使用哪一个输入口触发，空字符串表示没，如果有多个用,号分割*/
     char callState[OUTPUT_TRIGGER_VALUE_MAX];   /**< 使用哪种通话状态触发, 空字符串表示没有，如果有多个用,号分割*/
     char dsskey[OUTPUT_TRIGGER_VALUE_MAX];      /**< 使用哪个dsskey触发, 空字符串表示没有*/
@@ -91,7 +92,7 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_CALL_STATE,     (addr_t)gOutputConfig[0].callState,         CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_IN_ENABLE,      (addr_t)gOutputConfig[0].inputNo,           CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE,  (addr_t)gOutputConfig[0].dsskey,            CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
-    
+{CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,       CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},    
 };
 
 STATIC configErrNo_e outputStateErrorCheckCB(const char *value)
@@ -284,13 +285,14 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].dtmfEnable = 1;
         gOutputConfig[i].uriEnable = 1;
         gOutputConfig[i].smsEnable = 1;
+        gOutputConfig[i].callEnable = 0;
         uStrSafeCopy(gOutputConfig[i].dtmfCode, sizeof(gOutputConfig[i].dtmfCode), OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].dtmfReset, sizeof(gOutputConfig[i].dtmfReset), OUTPUT_TRIGGER_DTMF_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].smsCode, sizeof(gOutputConfig[i].smsCode), OUTPUT_TRIGGER_SMS_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].smsReset, sizeof(gOutputConfig[i].smsReset), OUTPUT_TRIGGER_SMS_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), OUTPUT_TRIGGER_URI_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
-        //uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
+        uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].inputNo, sizeof(gOutputConfig[i].inputNo), OUTPUT_TRIGGER_INPUT_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].dsskey, sizeof(gOutputConfig[i].dsskey), OUTPUT_TRIGGER_DSSKEY_DEFAULT);     
 
