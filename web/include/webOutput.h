@@ -64,6 +64,10 @@ void webOutputCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, 
 RLSTATUS webOutputCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 void webOutputByDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputByDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webOutputConfigCallStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputConfigCallStateWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webOutputCallEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
 void webOutputRingIndexPlusRead();
 

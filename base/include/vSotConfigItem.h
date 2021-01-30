@@ -193,6 +193,8 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_SMS_ENABLE     "Trigger By SMS    :"
 #define CONFIG_VSOT_OUTPUT_SMS_TRIGGER    "SMS Trigger Code  :"
 #define CONFIG_VSOT_OUTPUT_SMS_RESET      "SMS Reset Code    :"
+#define CONFIG_VSOT_OUTPUT_CALL_ENABLE    "Call Trigger Enable:"
+
 
 #define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
