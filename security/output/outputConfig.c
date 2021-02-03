@@ -397,13 +397,14 @@ int32_t outputConfigGetOutputDuration(int32_t index)
  */
 int32_t outputConfigGetOutputCallEnable(int32_t index)
 {
+
     if (0>index || index>=gOutputConfDateTotalNum)
     {
         vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
         return 0;
     }
     
-    if (0==strlen(gOutputConfig[index].callState))
+    if (0==gOutputConfig[index].callEnable)
     {
         return 0;
     }
