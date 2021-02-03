@@ -118,6 +118,15 @@ typedef struct {
 }ipScanMsg_t;
 
 STATIC char *ipScanLogName = "vsot.ipScanMain";
+STATIC char IPSCAN_UID[64];
+typedef enum
+{
+    IPSCAN_AUTH_FAILED = -3,
+    IPSCAN_ID_FAILED = -2,
+    IPSCAN_ERROR = -1, 
+    IPSCAN_OK,
+    IPSCAN_IP_CHANGE,
+}ipScanState_e;
 
 /*GBK字符表*/
 unsigned short u2gbk[] =
@@ -1808,6 +1817,360 @@ RET_FREE:
     return ret;
 }
 
+
+int ipScanAccountCheck(char *UID, char *auth)
+{
+    int i=0, len=0;
+    char cmd[84];
+    char md5Str[40];
+    int num = 0;
+
+    if (NULL==UID || NULL==auth)
+    {
+        return 0;
+    }
+    num = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
+    while (i < num)
+    {
+        char itemName[40];
+        int32_t accessLevel = 0;
+        char accountName[40],accountPassword[40];
+
+        memset(accountName,0,sizeof(accountName));
+        memset(accountPassword,0,sizeof(accountPassword));
+        sprintf(itemName, "%s%d %s", MMI_ACCOUNT_PREFIX, i+1, MMI_ACCOUNT_LEVEL);
+        accessLevel = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
+        if (accessLevel == 10)
+        {
+            memset(itemName, 0, sizeof(itemName));
+            sprintf(itemName, "%s%d %s", MMI_ACCOUNT_PREFIX, i+1, MMI_ACCOUNT_NAME);
+            configItemValueGet(MMI_CONF_TABLE_HEAD,MMI_ACCOUNT_TABLE_HEAD,itemName,accountName);
+            memset(itemName, 0, sizeof(itemName));
+            sprintf(itemName, "%s%d %s", MMI_ACCOUNT_PREFIX, i+1, MMI_ACCOUNT_PASSWORD);
+            configItemValueGet(MMI_CONF_TABLE_HEAD,MMI_ACCOUNT_TABLE_HEAD,itemName,accountPassword);
+
+            memset(cmd, 0, sizeof(cmd));
+            memset(md5Str, 0, sizeof(md5Str));
+            len = snprintf(cmd, sizeof(cmd), "%s:%s:%s", accountName, accountPassword, UID);
+            mtGetHEXDigestByMemory(cmd, len, md5Str);
+            if (strcasecmp(auth, md5Str) == 0)
+            {
+                return 1;
+            }            
+        }
+        i++;
+    }
+    return 0;
+}
+
+
+static int ipScanUpdateProcess(char *buf)
+{
+    char *start=NULL,*end=NULL;
+    char id[64];
+    char auth[40];
+    char ip[20];
+    char netMask[20];
+    char gateway[20];
+    char description[40];
+    int dhcp = -1;
+    int ret = IPSCAN_OK;
+    int32_t enableDhcp = 0, pppoeOn = 0;
+
+    if (NULL == buf)
+    {
+        return IPSCAN_ERROR;
+    }
+    
+    /*id*/
+    memset(id, 0, sizeof(id));
+    start = strcasestr(buf, "Id:");
+    if (start)
+    {
+        end = strcasestr(start, "Authentication:");
+        if (end)
+        {
+            *end = '\0';
+            uStrSafeCopy(id, sizeof(id), start+strlen("Id:"));
+            *end = 'A';
+            uStrStripCrlf(id);
+        }
+    }
+    if (strcmp(IPSCAN_UID, id))
+    {
+        vSotDebug(ipScanLogName,"%s id fail\n", __FUNCTION__);
+        return IPSCAN_ID_FAILED;
+    }
+
+    /*auth*/
+    memset(auth, 0, sizeof(auth));
+    start = strcasestr(buf, "Authentication:");
+    if (start)
+    {
+        end = strcasestr(start, "IPaddress:");
+        if (end)
+        {
+            *end = '\0';
+            uStrSafeCopy(auth, sizeof(auth), start+strlen("Authentication:"));
+            *end = 'I';
+            uStrStripCrlf(auth);
+        }
+    }
+
+    if (strlen(auth)==0 || ipScanAccountCheck(IPSCAN_UID,auth)==0)
+    {
+        vSotDebug(ipScanLogName,"%s auth fail\n", __FUNCTION__);
+        return IPSCAN_AUTH_FAILED;
+    }
+    
+    /*ip*/
+    memset(ip, 0, sizeof(ip));
+    start = strcasestr(buf, "IPaddress:");
+    if (start)
+    {
+        end = strcasestr(start, "SubnetMask:");
+        if (end)
+        {
+            *end = '\0';
+            uStrSafeCopy(ip, sizeof(ip), start+strlen("IPaddress:"));
+            *end = 'S';
+            uStrStripCrlf(ip);
+        }
+    }
+
+    /*netmask*/
+    memset(netMask, 0, sizeof(netMask));
+    start = strcasestr(buf, "SubnetMask:");
+    if (start)
+    {
+        end = strcasestr(start, "Gateway:");
+        if (end)
+        {
+            *end = '\0';
+            uStrSafeCopy(netMask, sizeof(netMask), start+strlen("SubnetMask:"));
+            *end = 'G';
+            uStrStripCrlf(netMask);
+        }
+    }
+
+    /*gateway*/
+    memset(gateway, 0, sizeof(gateway));
+    start = strcasestr(buf, "Gateway:");
+    if (start)
+    {
+        end = strcasestr(start, "DHCP:");
+        if (end)
+        {
+            *end = '\0';
+            uStrSafeCopy(gateway, sizeof(gateway), start+strlen("Gateway:"));
+            *end = 'D';
+            uStrStripCrlf(gateway);
+        }
+    }
+
+    /*dhcp*/
+    start = strcasestr(buf, "DHCP:");
+    if (start)
+    {
+        dhcp = strtol(start+strlen("DHCP:"),NULL,10);
+    }
+
+    /*description*/
+    memset(description, 0, sizeof(description));
+    start = strcasestr(buf, "description:");
+    if (start)
+    {
+        uStrSafeCopy(description, sizeof(description), start+strlen("description:"));
+        uStrStripCrlf(description);
+    }
+    #if 0
+    printf("-> %s\n", __FUNCTION__);
+    printf("-> ip=%s\n", ip);
+    printf("-> netMask=%s\n", netMask);
+    printf("-> gateway=%s\n", gateway);
+    printf("-> description=%s\n", description);
+    printf("-> dhcp=%d\n", dhcp);
+    #endif
+    pppoeOn = configItemValueGetInteger(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE);
+    if (pppoeOn)
+    {
+        ret = IPSCAN_ERROR;
+        return ret;
+    }
+    enableDhcp = nmConfigGetInteger(nmGetActiveNetworkType(), NET_DHCP_ENABLED);
+    if (dhcp != -1)
+    {
+        if ((dhcp == 1) && (enableDhcp == 0))
+        {
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
+            configApply();
+            ret = IPSCAN_IP_CHANGE;
+        }
+        else if (dhcp == 0)
+        {
+            if (ip)
+            {
+                configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_IP, ip);
+            }
+            if (gateway)
+            {
+                configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, gateway);
+            }
+            if (netMask)
+            {
+                configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, netMask);
+            }
+            configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+            configApply();
+            ret = IPSCAN_IP_CHANGE;
+        }
+    }
+    
+    return ret;
+}
+
+static char *ipScanSendBufGenerate(char *head, char *id, char *result)
+{
+    char *resBuf = NULL;
+    char desBuf[IPSCAN_DEVICE_DESCRIPTION_LEN_MAX];
+    int offset = 0;
+    ipScanNetCommon_t deviceInfo;
+    int32_t enableDhcp;
+    int32_t ret = -1;
+    char mac[IPSCAN_DEVICE_MAC_LEN_MAX];
+    int32_t netmask,gateway,activeIp;
+    struct in_addr inetAddr;
+
+    if (head == NULL)
+    {
+        return NULL;
+    }
+    resBuf = uMalloc(IPSCAN_MSG_LEN_MAX);
+    if (resBuf == NULL)
+    {
+        return NULL;
+    }
+    memset(desBuf, 0, sizeof(desBuf));
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desBuf, sizeof(desBuf));
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+
+    activeIp = nmGetActiveNonVirtualIp(&netmask);
+    gateway = nmGetCurrentDefaultGateway();
+
+    enableDhcp = nmConfigGetInteger(nmGetActiveNetworkType(), NET_DHCP_ENABLED);
+
+    offset = snprintf(resBuf, IPSCAN_MSG_LEN_MAX, "%s", head);
+    
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX, "mac-address: %ssw-version: %sserial-number: %sdisplay: 1description: %s",
+        mac, propGetSoftwareVersion(), propGetDeviceModel(), desBuf);
+    inetAddr.s_addr = activeIp;
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "IPaddress: %s",inet_ntoa(inetAddr));
+    inetAddr.s_addr = netmask;
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "SubnetMask: %s",inet_ntoa(inetAddr));
+    inetAddr.s_addr = gateway;
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Gateway: %s",inet_ntoa(inetAddr));
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "DHCP: %d",enableDhcp);
+
+    if (NULL == id)
+    {
+        sprintf(IPSCAN_UID, "%016ld", tickGet());
+        offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Id: %s", IPSCAN_UID);
+    }
+    else
+    {
+        offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Id: %s", id);
+    }
+
+    if (result)
+    {
+        offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Result: %s", result);
+    }
+    return resBuf;
+}
+
+static int ipScanIpCheck(struct sockaddr_in *addr)
+{
+    uint32_t activeNetmask;
+    uint32_t activeIp=nmGetActiveNonVirtualIp(&activeNetmask);
+
+    if ((activeIp&activeNetmask) == (addr->sin_addr.s_addr&activeNetmask))
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+
+static int ipScanSocketInit()
+{
+    int fd;
+    int opt=1;
+    struct sockaddr_in addr;
+    
+    fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd == ERROR)
+    {
+        printf("%s socket error\n", __FUNCTION__);
+        return ERROR;
+    }
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    addr.sin_port = htons(IP_SCAN_LISTEN_PORT);
+    setsockopt(fd, SOL_SOCKET, SO_BROADCAST|SO_REUSEADDR, (const char*)&opt, sizeof(opt));
+    if (bind (fd, (struct sockaddr *)&addr, sizeof(struct sockaddr))<0)
+    {
+        printf("%s bind error\n", __FUNCTION__);
+        close(fd);
+        return ERROR;
+    }
+
+    return fd;
+}
+
+
+static int ipScanSendResponse(int32_t sockfd, char *sendBuf, struct sockaddr_in *pServerAddr)
+{
+    struct sockaddr_in broadcastAddr;
+    socklen_t addrLen = sizeof(struct sockaddr_in);
+    int32_t result = 0;
+
+    if (ipScanIpCheck(pServerAddr) == 0)
+    {
+        memset(&broadcastAddr, 0, addrLen);
+        ipScanServeAddrInit(&broadcastAddr, IP_SCAN_LISTEN_PORT+1, TRUE);
+        result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr *)&broadcastAddr, addrLen);
+        if (result <= 0)
+        {
+            vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %s failed\n", inet_ntoa(broadcastAddr.sin_addr));
+        }
+        else
+        {
+            vSotInfo(ipScanLogName,"EGS_MSG_RESPOND sendto %s success\n", inet_ntoa(broadcastAddr.sin_addr));
+    
+        }
+    }
+    else
+    {
+        result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr*)pServerAddr, addrLen);
+        if (result <= 0)
+        {
+            vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %s failed\n", inet_ntoa(pServerAddr->sin_addr));
+        }
+        else
+        {
+            vSotInfo(ipScanLogName,"EGS_MSG_RESPOND sendto %s success\n", inet_ntoa(pServerAddr->sin_addr));
+    
+        }
+    }
+    return result;
+}
+
+
 /**
  * @brief ip扫描线程，创建套接字并监听接收客户发来的数据
  */
@@ -1818,7 +2181,7 @@ void ipScanTaskCenter(bool_t isIpc)
     int32_t maxFd = 0;
     int32_t bufDataLen = 0;
     bool_t bBroadcast = TRUE;
-    char recvBuf[IPSCAN_RECVBUF_LEN_MAX];
+    char recvBuf[IPSCAN_MSG_LEN_MAX];
     char recvMsgBuf[IPSCAN_MSG_LEN_MAX];
     char *sendBuf = NULL;
     char *sendBuf2 = NULL;
@@ -1828,7 +2191,13 @@ void ipScanTaskCenter(bool_t isIpc)
     int32_t ret = 0;
     int32_t recvBytes = 0;
     fd_set readSet;
-    char tag[24] = {"hip/1.0\nrequest: echo"};
+    char echoTag[24] = {"hip/1.0\nrequest: echo"};
+    char echoHead[] = {"hip/1.0Response: EchoStatus: 200 ok"};
+    char updateTag[] = {"hip/1.0\nrequest: update"};
+    char updateHead[] = {"hip/1.0Response: UpdateStatus: 200 ok"};
+    char resultIdFail[] = {"Random Numbers are inconsistent"};
+    char resultFail[] = {"failed"};
+    char resultSuccess[] = {"success"};
     char desStr[10];
     char serverIp[DESTRY_LEN];
     struct sockaddr_in serverAddr;
@@ -1838,31 +2207,14 @@ void ipScanTaskCenter(bool_t isIpc)
     uint32_t addr[4] = {0};
     char cmdStr1[CMD_LEN];
     char cmdStr2[CMD_LEN];
+    int32_t needRespond = 0;
     
     vSotInfo(ipScanLogName, "ipScanPthreadInit start!\n");
     
     memset(&serverAddr, 0, addrLen);
     ipScanServeAddrInit(&serverAddr, IP_SCAN_LISTEN_PORT, FALSE);
-    sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sockfd < 0)
-    {
-        vSotWarn(ipScanLogName, "%s: sockfd create failed.\n", __FUNCTION__);
-    }
-    else
-    {
-        if (bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0)
-        {
-            vSotWarn(ipScanLogName, "%s: bind failed.\n", __FUNCTION__);
-            close(sockfd);
-            sockfd = -1;
-        }
-        else
-        {
-            sendBuf = IpScanDeviceInfoToScanner(); 
-        }
-    }
-    
-    
+    sockfd = ipScanSocketInit();
+
     if (isIpc)
     {
         memset(&anyServerAddr, 0, addrLen);
@@ -1895,6 +2247,23 @@ void ipScanTaskCenter(bool_t isIpc)
         memset(recvBuf, 0, sizeof(recvBuf));
         FD_ZERO(&readSet);
 
+        if (TRUE != nmIsNetworkAvailable())
+        {
+            taskDelay(10);
+            continue;
+        }
+        if (needRespond)
+        {
+            sockfd = ipScanSocketInit();
+            if (sockfd > 0)
+            {
+                sendBuf = ipScanSendBufGenerate(updateHead, IPSCAN_UID, resultSuccess);
+                ipScanSendResponse(sockfd, sendBuf, &serverAddr);
+                uFree(sendBuf);
+                sendBuf = NULL;
+                needRespond = 0;
+            }
+        }
         if (sockfd >= 0)
         {
             FD_SET(sockfd,&readSet); 
@@ -1931,24 +2300,62 @@ void ipScanTaskCenter(bool_t isIpc)
                 else
                 {
                     vSotInfo(ipScanLogName,"recvBuf:%s\n", recvBuf);
-                    startIndex = strstr(recvBuf, tag);
-                    if (startIndex != NULL)
+                    if (0 == strncmp(echoTag, recvBuf, strlen(echoTag)))
                     {
-                        result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr *)&serverAddr, addrLen);
-    
-                        if (result <= 0)
+                        sendBuf = ipScanSendBufGenerate(echoHead, NULL, NULL);
+                    }
+                    else if (0 == strncmp(updateTag, recvBuf, strlen(updateTag)))
+                    {
+                        if (strlen(IPSCAN_UID) == 0)
                         {
-                            vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %d failed\n", serverAddr);
+                            sendBuf = ipScanSendBufGenerate(updateHead, NULL, resultIdFail);
                         }
                         else
                         {
-                            vSotInfo(ipScanLogName,"EGS_MSG_RESPOND sendto %d success\n", serverAddr);
-               
+                            ret = ipScanUpdateProcess(recvBuf);
+                            if (ret == IPSCAN_ID_FAILED)
+                            {
+                                sendBuf = ipScanSendBufGenerate(updateHead, IPSCAN_UID, resultIdFail);
+                            }
+                            else if (ret == IPSCAN_AUTH_FAILED)
+                            {
+                                sendBuf = ipScanSendBufGenerate(updateHead, IPSCAN_UID, resultFail);
+                            }
+                            else if (ret == IPSCAN_IP_CHANGE)
+                            {
+                                close(sockfd);
+                                sockfd = -1;
+                                if (TRUE == nmIsNetworkAvailable())
+                                {
+                                    sockfd = ipScanSocketInit();
+                                    if (sockfd < 0)
+                                    {
+                                        vSotWarn(ipScanLogName, "%s: sockfd failed.\n", __FUNCTION__);
+                                    }
+                                    else
+                                    {
+                                        sendBuf = ipScanSendBufGenerate(updateHead, IPSCAN_UID, resultSuccess);
+                                    }
+                                }
+                                else
+                                {
+                                    needRespond = 1;
+                                }
+                            }
+                            else if (ret == IPSCAN_ERROR)
+                            { /* do nothing*/ }
+                            else
+                            {
+                                sendBuf = ipScanSendBufGenerate(updateHead, IPSCAN_UID, resultSuccess);
+                            }
                         }
                     }
-                    else
+                    
+                    if (sendBuf)
                     {
-                        /*do nothing*/
+                        ipScanSendResponse(sockfd, sendBuf, &serverAddr);
+                        uFree(sendBuf);
+                        sendBuf = NULL;
                     }
                 }
             }
