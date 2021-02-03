@@ -324,6 +324,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERT_TIMEOUT        "Call Timeout       :"
 #define CONFIG_CFM_RING_TIMEOUT         "Ring Timeout       :"
 #define CONFIG_CFM_RING_PRIORITY        "Ring Priority      :"
+#define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
+#define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
