@@ -224,6 +224,12 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state);
  */
 status_t imCallVolumeKeyProcess(bool_t on);
 
+/*
+ * @brief 处理Ring和Talking音量循环键
+ * @return OK/ERROR
+ */
+status_t imCallVolumeCircleKeyProcess();
+
 /**
  * @brief 通话中按键的处理
  * @param keyType 按键类型
