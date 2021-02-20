@@ -19,7 +19,7 @@
 #include <stdio.h>
 
 
-#define OUTPUT_CONFIG_DURATION_MIN  1   /*单位秒*/
+#define OUTPUT_CONFIG_DURATION_MIN  0   /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_TRIGGER_SMS_CODE_DEFAULT   "ALERT=OUT1_SOS"
