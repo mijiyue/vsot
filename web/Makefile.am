@@ -9,7 +9,9 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webCallConfig.c \
                         src/webFunckey.c \
                         src/webCameraConfig.c \
-                        src/webLed.c
+                        src/webLed.c \
+                        src/webEgs.c
+
 
 
 DEFS+=-D__LINUX_OS__
@@ -27,7 +29,9 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/imDevice/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include
+              -I$(top_srcdir)/egs/include \
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include 
+
 SUBDIRS=include
 nobase_dist_pkgdata_DATA=webpage/fs/1.mmiset \
                          webpage/tools/timeZone_list.xls \

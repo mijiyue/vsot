@@ -15,6 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+#define EGS_LOCAL_PWD_MAX_LEN   24
+
 typedef struct
 {
     keypadDialMode_e keypadMode;

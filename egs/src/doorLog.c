@@ -17,9 +17,11 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define DOOR_LOGS_TABLE_NAME_STR  SDEV_TAB_LOCAL_DOORACCESS_NAME
+#define DOOR_LOGS_TABLE_NAME_STR  "accesslogs"
 #define DOOR_LOGS_COLUMN_NUM  8
 #define DOOR_LOGS_LIST_NUMS_MAX  20000
+#define DOOR_LOGS_TABLE_NUMS_MAX  20
+
 
 #define DOOR_LOGS_INT_ID       "ID"
 #define DOOR_LOGS_INT_NO       "no"
@@ -149,6 +151,46 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
     
     return id;
     
+}
+
+/**
+ *@brief 取数据库中的数据。
+ *@param searchType 以哪种目的查询
+ *@return 从数据库中取到的信息
+ */
+egsSearchResult_t * getDoorLogsInfoGetBySearchType(egsSearchType_e searchType)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = 0;
+
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = searchType;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_DESC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, DOOR_LOGS_INT_TIME);
+    searchInfo.limitNums = DOOR_LOGS_TABLE_NUMS_MAX;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(doorLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    status = sDbSearch(sDbPtr, DOOR_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(doorLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    return (egsSearchResult_t*)searchResult;
 }
 
 /**

@@ -50,7 +50,8 @@ html {
         <li id="deviceLog" style="display:none;" displaytoken="product"><a class="hide" href="websocket.htm" target="main" onclick="setTitle(9);"><span id="XSTR_WEB_DEVICELOG">Device Log</span></a></li>
         <br />
         <li id="SecuritySettings" style="display:none;" displaytoken="product"><a class="hide" href="alert.htm" target="main" onclick="setTitle(10);"><span id="XSTR_WEB_ALERT">Security Settings</span></a></li>
-	</ul>
+        <br />
+        <li><a class="hide" href="egsAccess.htm" target="main" onclick="setTitle(11)"><span id="XSTR_EGS_ACCESS">EGS access</span></a></li>
 </div>
 <div id="unOperater"></div>
 </body>
@@ -610,6 +611,12 @@ function setTitle(title) {
             names = [];
             names_href = [];
             break;
+        case 11:
+			names[0] = getTranslateContent("", "EGS Access");
+			names[1] = getTranslateContent("", "EGS Logs");
+			names[2] = getTranslateContent("", "EGS Setting");
+			names_href = ["egsAccess.htm","egsLog.htm","egsSet.htm"];
+			break;
 		default:
 			if (userLv == 5) {
 				names[0] = getTranslateContent("XSTR_LBL_GEN_INFO", "Information");

@@ -81,7 +81,32 @@ typedef struct
     
 }doorLogsInfo_t;
 
+typedef enum
+{
+    GET_EGS_INFO,                    /* 所有信息  */
+    GET_EGS_NAME,                    /* 根据名字  */
+    GET_EGS_NUMBER,                  /* 根据号码  */
+    GET_EGS_SEC_NUMBER,
+    GET_EGS_CARD_ID,
+    GET_EGS_END
+}egsSearchType_e;
+
+/**
+ * @brief 为了快速查询数据库，
+ * PFM把数据库中所有的数据都取出来，
+ * 让调用者自己去解析
+ */
+typedef struct
+{
+    char **table;   /*按行列排列的数据*/
+    int32_t row;    /*数据库中的行数目*/
+    int32_t column; /*数据库中的列数目*/
+    char *erroMsg;  /*如果失败，存放失败原因*/  
+}egsSearchResult_t;
+
+
 extern sDB *sDbPtr;
+
 
 /**
  * @brief 打开数据库
@@ -115,6 +140,21 @@ egsAccessResult_e accessUsrInfoGetByIndex(int32_t rowIndex, accessUsrInfo_t *inf
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
 egsAccessResult_e accessUsrInfoGetByCallNumber(char *number, accessUsrInfo_t *info);
+
+/**
+ *@brief 取数据库中的数据。
+ *@param searchType 以哪种目的查询
+ *@return 从数据库中取到的信息
+ */
+egsSearchResult_t * getInfoBySearchType(egsSearchType_e searchType);
+
+
+/**
+ *@brief 释放由contactSearch函数返回的结构体
+ *@param contactSearchResult contactSearch返回的结构体地址
+ */
+void freeSearchResult(egsSearchResult_t *searchResult, sDB *pb);
+
 
 /**
  * @brief 根据位置号获取访问列表信息
@@ -183,6 +223,13 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info);
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
 egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo);
+
+/**
+ *@brief 取数据库中的数据。
+ *@param searchType 以哪种目的查询
+ *@return 从数据库中取到的信息
+ */
+egsSearchResult_t *GetegsCardInfoBySearchType(egsSearchType_e searchType);
 
 /**
  * @brief 添加卡信息

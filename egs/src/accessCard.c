@@ -18,7 +18,7 @@
 #include <stdlib.h>
 
 #define EGS_CARD_LIST_NUMS_MAX  20
-#define EGS_CARD_TABLE_NAME_STR  SDEV_TAB_LOCAL_DOORACCESS_NAME
+#define EGS_CARD_ID_TABLE_NAME_STR  "accessCard"
 #define EGS_CARD_COLUMN_NUM  7
 
 #define EGS_CARD_INT_ID      "ID"
@@ -41,7 +41,7 @@ int32_t egsCardListTotalGet()
 {
     int32_t ret = -1;
 
-    ret = sDbGetRowsTotal(sDbPtr, EGS_CARD_TABLE_NAME_STR);
+    ret = sDbGetRowsTotal(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR);
     if (0 > ret)
     {
         logError(egsCardLogName, "egsCardListTotalGet error.");
@@ -81,7 +81,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     searchInfo.offset = rowIndex;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status)
     {
         logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -148,6 +148,49 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
 }
 
 /**
+ *@brief 取数据库中的数据。
+ *@param searchType 以哪种目的查询
+ *@return 从数据库中取到的信息
+ */
+egsSearchResult_t * GetegsCardInfoBySearchType(egsSearchType_e searchType)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = 0;
+   
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = searchType;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_CARD_INT_ISSUING);
+    searchInfo.limitNums = EGS_CARD_LIST_NUMS_MAX;
+    
+     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+     if (NULL == searchResult)
+     {
+         logInfo(egsCardLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+         return EGS_ACCESS_EXEC_ERROR;
+     }
+     
+    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+
+   logDebug(egsCardLogName, "GetegsCardInfoBySearchType %d.", searchResult->column);
+
+    return (egsSearchResult_t*)searchResult;
+}
+
+/**
  * @brief 根据卡号获取卡信息
  * @param cardId 卡号
  * @param cardInfo 保存获取到的卡信息，可以为NULL
@@ -175,7 +218,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", cardId);
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status || EGS_CARD_COLUMN_NUM != searchResult.column)
     {
         logError(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -299,7 +342,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->otherInfo);
     
     sDbBeginTransaction(sDbPtr);
-    ret = sDbAddRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, column, columnValueList);
+    ret = sDbAddRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
         logError(egsCardLogName, "egsCardInfoAdd error.");
@@ -358,7 +401,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->otherInfo);
 
     sDbBeginTransaction(sDbPtr);
-    status = sDbSetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, info->id, column, columnValueList);
+    status = sDbSetRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, info->id, column, columnValueList);
     uFree(columnValueList);
     sDbEndTransaction(sDbPtr);
     
@@ -385,7 +428,7 @@ egsAccessResult_e egsCardInfoDelAll()
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbClearTable(sDbPtr, EGS_CARD_TABLE_NAME_STR);
+    status = sDbClearTable(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR);
     if (OK != status)
     {
         logError(egsCardLogName, "egsCardInfoDelAll error.");
@@ -408,7 +451,7 @@ egsAccessResult_e egsCardInfoDelById(int32_t id)
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbDeleteRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id);
+    status = sDbDeleteRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, id);
     if (OK != status)
     {
         logError(egsCardLogName, "egsCardInfoDelById id=[%d]error.", id);

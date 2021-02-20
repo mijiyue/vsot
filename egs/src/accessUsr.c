@@ -12,14 +12,18 @@
 #include "storageApi.h"
 #include "uString.h"
 #include "uMem.h"
+#include "pfmApi.h"
+#include "pfmContact.h"
+#include "mtHttp.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
-#define EGS_AEECSS_USER_TABLE_NAME_STR  SDEV_TAB_LOCAL_DOORACCESS_NAME
+#define EGS_AEECSS_USER_TABLE_NAME_STR  "accessUser"
 #define EGS_ACCESS_USER_COLUMN_NUM  14
 #define EGS_ACCESS_USER_LIST_NUMS_MAX  2000
+#define EGS_ACCESS_USER_TABLE_NUMS_MAX  25
 
 #define EGS_USER_INT_ID         "ID"
 #define EGS_USER_INT_PROFILE    "profile"
@@ -46,6 +50,7 @@ typedef enum
 }accessSearchType_e;
 
 STATIC char *accessUsrLogName = "egs.accessUsr";
+STATIC egsSearchResult_t *exportSearchResult = NULL;
 
 /**
  * @brief 获取访问列表的总数目
@@ -90,7 +95,7 @@ egsAccessResult_e accessUsrInfoGetByIndex(int32_t rowIndex, accessUsrInfo_t *inf
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_DESC;
+    searchInfo.sort = SORT_ASC;
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_USER_INT_ISSUING);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
@@ -188,6 +193,60 @@ egsAccessResult_e accessUsrInfoGetByIndex(int32_t rowIndex, accessUsrInfo_t *inf
     
     return id;
     
+}
+
+/**
+ *@brief 取数据库中的数据。
+ *@param searchType 以哪种目的查询
+ *@return 从数据库中取到的信息
+ */
+egsSearchResult_t * getInfoBySearchType(egsSearchType_e searchType)
+{
+     searchInfo_t searchInfo;
+     sDbResult_t *searchResult;
+     status_t status = ERROR;
+     
+     memset(&searchInfo, 0, sizeof(searchInfo_t));
+     searchInfo.type = searchType;
+     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+     searchInfo.sort = SORT_ASC;
+     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_USER_INT_ISSUING);
+     searchInfo.limitNums = EGS_ACCESS_USER_TABLE_NUMS_MAX;
+     
+     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+     if (NULL == searchResult)
+     {
+         logInfo(accessUsrLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+         return EGS_ACCESS_EXEC_ERROR;
+     }
+     status = sDbSearch(sDbPtr, EGS_AEECSS_USER_TABLE_NAME_STR, &searchInfo, searchResult);
+     if (OK != status)
+     {
+         logInfo(accessUsrLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+         sDbFreeResult(sDbPtr, searchResult);
+         return EGS_ACCESS_EXEC_ERROR;
+     }
+     return (egsSearchResult_t*)searchResult;
+}
+
+
+/**
+ *@brief 释放由contactSearch函数返回的结构体
+ *@param contactSearchResult contactSearch返回的结构体地址
+ */
+void freeSearchResult(egsSearchResult_t *searchResult, sDB *pb)
+{
+    if (NULL == searchResult)
+    {
+        logWarn(accessUsrLogName, "%s: param error\n", __FUNCTION__);
+        return;
+    }
+    
+    sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
+
+    uFree(searchResult);
+    searchResult = NULL;
 }
 
 /**
@@ -559,6 +618,7 @@ egsAccessResult_e accessUsrInfoSetById(accessUsrInfo_t *info, int32_t id)
     snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->cardId);
     uStrSafeCopy(columnValueList[12].columnName, MAX_DB_ITEM_LEN, EGS_USER_CHAR_OTHER);
     snprintf(columnValueList[12].columnValue, URL_LEN_MAX, "%s", info->otherInfo);
+    info->id = id;
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_AEECSS_USER_TABLE_NAME_STR, info->id, column, columnValueList);
@@ -576,7 +636,138 @@ egsAccessResult_e accessUsrInfoSetById(accessUsrInfo_t *info, int32_t id)
     
 }
 
+/**
+ *@brief 生成contact CSV格式的数据
+ *@param data 数据写入地址
+ *@param len 数据最大长度
+ *@return 生成的数据的长度
+ */
+static int32_t getEgsCsvData(int32_t sock, mtSendDataRequestCb egsSendDataCb, char *data, int32_t len)
+{
+    int32_t num = 0;
+    int32_t fnum = 0;
+    int32_t offset = 0;
+    int32_t i = 0;
+    char  *pData = NULL;
+    
+    if (NULL != data)
+    {
+        offset += snprintf(data, len-offset, "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"\n","userName","cardId","department","number","subNumber","secNumber","password","other","doubleAuth","issuing","source","profile","status");
+    }
+    
+    pData = (char *)uMalloc(1024);
 
+    if (NULL == pData)
+    {
+        logError(accessUsrLogName, "pData uMalloc Error!!!\n");
+        return ERROR;
+    }
+
+    memset(pData, 0, 1024);
+
+    snprintf(pData, MAX_SEARCH_RES_NUM, "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"\n","userName","cardId","department","number","subNumber","secNumber","password","other","doubleAuth","issuing","source","profile","status");
+
+    if (egsSendDataCb && 0!=sock)
+    {
+        egsSendDataCb(sock, pData);
+    }
+
+   
+   if(exportSearchResult != NULL)
+   {
+       freeSearchResult(exportSearchResult, NULL);
+   }
+   exportSearchResult = NULL;
+  
+   exportSearchResult = getInfoBySearchType(GET_EGS_INFO);
+
+   memset(pData, 0, sizeof(pData));
+
+   fnum = accessUsrListTotalGet();
+
+   for(i=0; i<fnum; i++)
+   {
+       num = i * exportSearchResult->column;
+       snprintf(pData, MAX_SEARCH_RES_NUM, "\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%d\",\"%d\",\"%d\",\"%d\" \n", 
+                   exportSearchResult->table[num+6], exportSearchResult->table[num+12], exportSearchResult->table[num+7],
+                   exportSearchResult->table[num+8], exportSearchResult->table[num+9], exportSearchResult->table[num+10],
+                   exportSearchResult->table[num+11], exportSearchResult->table[num+13], exportSearchResult->table[num+3],
+                   atoi(exportSearchResult->table[num+5]), atoi(exportSearchResult->table[num+2]), atoi(exportSearchResult->table[num+1]),
+                   atoi(exportSearchResult->table[num+4]));
+       
+       
+       if (egsSendDataCb && 0!=sock)
+       {
+           egsSendDataCb(sock, pData);
+       }
+
+   }
+   uFree(pData);
+   pData = NULL;
+   return 0;
+}
+
+
+static status_t HttpEgsSendData(int32_t sock, char *data)
+{
+    mtHttpSendMsgBody(sock, data, strlen(data));
+}
+
+int32_t HttpGetDataByFileName(int32_t sock, mtSendDataRequestCb egsSendDataCb, char *data, int32_t len, char *name)
+{
+    int32_t offset = 0;
+
+    if (strstr(name, "csv"))
+    {
+        offset = getEgsCsvData(sock, egsSendDataCb, data, len);
+    }
+    else if (strstr(name, "vcf"))
+    {
+        
+    }
+    else if (strstr(name, "xml"))
+    {
+        
+    }
+
+    return offset;
+}
+
+int HttpGetAccessTableData(int32_t socket, const char *clientIp, char *query)
+{
+    char extraHeaderInfo[100] = {0};
+    char strLength[32] = {0};
+    char fileExten[12] = {0};
+
+    logDebug(accessUsrLogName, "it is HttpGetAccessTableData.");
+    if (NULL == query)
+    {
+        logError(accessUsrLogName, "HttpGetCttData: param error.");
+        goto uploadError;
+    }
+    
+    if (strstr(query, "csv"))
+    {
+        uStrSafeCopy(fileExten, 12, "csv");
+    }
+    else
+    {
+        goto uploadError;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=accessList.%s", fileExten);
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    
+    HttpGetDataByFileName(socket, (mtSendDataRequestCb)HttpEgsSendData, NULL, 0, query);
+
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+    return 1;
+        
+    uploadError:
+        return 0;
+
+    }
 
 /**
  * @brief 删除所有访问列表信息
