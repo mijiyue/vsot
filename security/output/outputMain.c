@@ -216,28 +216,31 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     {
         /*起定时器复位*/
         outputDuration = outputConfigGetOutputDuration(index);
-
-        if (gOutputInfo.outputTimerId[index] <= 0)
+        if(outputDuration >0)
         {
-            gOutputInfo.outputTimerId[index] = uTimerAddSec((void*)imSecurityOutputResetTimeOutProcess, (void*)index, outputDuration);
-        }
-        else
-        {
-            uTimerRefreshSec(gOutputInfo.outputTimerId[index], outputDuration);
-        }
-
-        if (OUTPUT_TRIGGER_BY_DSSKEY == mode)
-        {
-            if (gOutputInfo.ledTimerId <= 0)
+             if (gOutputInfo.outputTimerId[index] <= 0)
             {
-                gOutputInfo.ledTimerId = uTimerAddSec((void*)imSecurityOutputLedTimeOutProcess, (void*)index, outputDuration);
-                dmLedCtl(DM_LED_LOCK, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_RED, 0, 0);
+                gOutputInfo.outputTimerId[index] = uTimerAddSec((void*)imSecurityOutputResetTimeOutProcess, (void*)index, outputDuration);
             }
             else
             {
-                uTimerRefreshSec(gOutputInfo.ledTimerId, outputDuration);
+                uTimerRefreshSec(gOutputInfo.outputTimerId[index], outputDuration);
+            }
+
+            if (OUTPUT_TRIGGER_BY_DSSKEY == mode)
+            {
+                if (gOutputInfo.ledTimerId <= 0)
+                {
+                    gOutputInfo.ledTimerId = uTimerAddSec((void*)imSecurityOutputLedTimeOutProcess, (void*)index, outputDuration);
+                    dmLedCtl(DM_LED_LOCK, DM_LED_CTL_BLINK_FAST, DM_LED_COLOR_RED, 0, 0);
+                }
+                else
+                {
+                    uTimerRefreshSec(gOutputInfo.ledTimerId, outputDuration);
+                }
             }
         }
+       
     }
     
     /*上报通知action url*/
