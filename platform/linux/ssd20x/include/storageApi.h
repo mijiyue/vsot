@@ -116,6 +116,7 @@ extern "C" {
 #define SDEV_TAB_HS_EXT_NAME            "sipHsExtTable"
 #define SDEV_TAB_HS_EXT_GROUP_NAME      "sipHsExtGroupTable"
 #define SDEV_TAB_HS_EXT_REF_GROUP_NAME  "sipHsExtRefGroupTable"
+#define SDEV_TAB_HS_EXT_LINE_NUM_NAME   "sipHsExtLineNumberTable"
 
 #define SDEV_TAB_NET_NAME        "/tab/net"
 #define SDEV_TAB_NET_XML_NAME    "/tab/net/xml"

@@ -3,6 +3,7 @@
 
 #include "coreBaseDefs.h"
 #include "coreBaseTypes.h"
+#include "pfmTimePlanConfig.h"
 #include "uTimePlan.h"
 
 #ifdef __cplusplus
@@ -10,79 +11,66 @@ extern "C" {
 #endif
 
 /**
- * @brief timeplanÖ¸¶¨´¦Àíº¯Êı»Øµ÷,Ë²Ê±ĞÔ²Ù×÷·µ»ØERROR,ÑÓ³ÙĞÔ·µ»ØOK£»
- *        ×¢Òâ:1¡¢Õâ¸ö»Øµ÷ÊÇÔÚÏß³ÌËøÀïÃæÖ´ĞĞµÄ£¬»Øµ÷º¯ÊıĞèÒª×¢Òâ¼ÓËøË³Ğò£¬±ÜÃâËÀËø
- *        2¡¢µ±´¦Àí½á¹û²»ÄÜÁ¢¿Ì·µ»ØÊ±£¬ĞèÒªµ÷ÓÃpfmTimePlanProcessFinishº¯Êı
- *        ±ÈÈç:µ±Ö´ĞĞ¿ªÊ¼²Ù×÷Ê±Ê§°Ü£¬Ò»¶ÎÊ±¼äÒÔºóÖØĞÂ¿ªÊ¼£¬Ö´ĞĞ³É¹¦£¬´ËÊ±ĞèÒªµ÷ÓÃpfmTimePlanProcessFinish
- * @param uniqueId Î¨Ò»id£¬pfmTimePlanProcessFinishµÄ²ÎÊı
- * @param extra timePlanParam timePlanÄÚ²¿´«³öµÄ²ÎÊı
- * @param param ×¢²áº¯ÊıÊ±µÄ¶¨ÖÆ²ÎÊı
+ * @brief timeplanæŒ‡å®šå¤„ç†å‡½æ•°å›è°ƒ,ç¬æ—¶æ€§æ“ä½œè¿”å›ERROR,å»¶è¿Ÿæ€§è¿”å›OKï¼›
+ *        æ³¨æ„:1ã€è¿™ä¸ªå›è°ƒæ˜¯åœ¨çº¿ç¨‹é”é‡Œé¢æ‰§è¡Œçš„ï¼Œå›è°ƒå‡½æ•°éœ€è¦æ³¨æ„åŠ é”é¡ºåºï¼Œé¿å…æ­»é”
+ *        2ã€å½“å¤„ç†ç»“æœä¸èƒ½ç«‹åˆ»è¿”å›æ—¶ï¼Œéœ€è¦è°ƒç”¨pfmTimePlanProcessFinishå‡½æ•°
+ *        æ¯”å¦‚:å½“æ‰§è¡Œå¼€å§‹æ“ä½œæ—¶å¤±è´¥ï¼Œä¸€æ®µæ—¶é—´ä»¥åé‡æ–°å¼€å§‹ï¼Œæ‰§è¡ŒæˆåŠŸï¼Œæ­¤æ—¶éœ€è¦è°ƒç”¨pfmTimePlanProcessFinish
+ * @param uniqueId å”¯ä¸€idï¼ŒpfmTimePlanProcessFinishçš„å‚æ•°
+ * @param extra timePlanParam timePlanå†…éƒ¨ä¼ å‡ºçš„å‚æ•°
+ * @param param æ³¨å†Œå‡½æ•°æ—¶çš„å®šåˆ¶å‚æ•°
  * @return OK/ERROR
  */
 typedef status_t (*pfmTimePlanCbPtr) (int32_t uniqueId, char *timePlanParam, void *param);
 
-/* timePlanÖ´ĞĞµÄ²Ù×÷ÀàĞÍ */
-typedef enum
-{
-    PFM_TIMEPLAN_AUTO_REBOOT  =1,   /* ×Ô¶¯ÖØÆô */
-    PFM_TIMEPLAN_AUTO_UPGRADE,      /* ×Ô¶¯Éı¼¶ */
-    PFM_TIMEPLAN_AUTO_AFWD,         /* ×Ô¶¯Ç°×ª */
-    PFM_TIMEPLAN_AUTO_ECHO_TEST,
-    PFM_TIMEPLAN_AUTO_AUDIO = 6,
-    PFM_TIMEPLAN_TYPE_MAX,
-}pfmTimePlanType_e;
-
 typedef struct
 {
-    pfmTimePlanType_e planType; /* timePlanµÄ²Ù×÷ÀàĞÍ */
-    pfmTimePlanCbPtr startCb;   /* timePlan¿ªÊ¼µ÷ÓÃµÄ»Øµ÷ */
-    void *sParam;               /* timePlan¿ªÊ¼Ê±´«ÈëµÄ×Ô¶¨Òå²ÎÊı */
-    pfmTimePlanCbPtr endCb;     /* timePlan½áÊøµ÷ÓÃµÄ»Øµ÷ */
-    void *eParam;               /* timePlan½áÊøÊ±´«ÈëµÄ×Ô¶¨Òå²ÎÊı */
+    pfmTimePlanType_e planType; /* timePlançš„æ“ä½œç±»å‹ */
+    pfmTimePlanCbPtr startCb;   /* timePlanå¼€å§‹è°ƒç”¨çš„å›è°ƒ */
+    void *sParam;               /* timePlanå¼€å§‹æ—¶ä¼ å…¥çš„è‡ªå®šä¹‰å‚æ•° */
+    pfmTimePlanCbPtr endCb;     /* timePlanç»“æŸè°ƒç”¨çš„å›è°ƒ */
+    void *eParam;               /* timePlanç»“æŸæ—¶ä¼ å…¥çš„è‡ªå®šä¹‰å‚æ•° */
 }pfmTimePlanProc_t;
-
-typedef struct pfmTimePlanConfig pfmTimePlanConfig_t;
     
 /**
- * @ brief timePlanÄ£¿é³õÊ¼»¯
+ * @ brief timePlanæ¨¡å—åˆå§‹åŒ–
  */
 void pfmTimePlanMoudleInit();
 
 /**
- * @ brief timePlanÄ£¿éÈ¡Ïû³õÊ¼»¯
+ * @ brief timePlanæ¨¡å—å–æ¶ˆåˆå§‹åŒ–
  */
 void pfmTimePlanMoudleUnInit();
 
 /**
- * @ brief timePlanÔö¼ÓÒ»¸öÅäÖÃ
- * @ param timePlanConfig ÅäÖÃ±£´æµÄĞÅÏ¢
+ * @ brief timePlanå¢åŠ ä¸€ä¸ªé…ç½®
+ * @ param timePlanConfig é…ç½®ä¿å­˜çš„ä¿¡æ¯
  * @ return timePlanId
  */
 status_t pfmTimePlanAddProcess(pfmTimePlanConfig_t *timePlanConfig);
 
 /**
- * @ brief timePlanÉ¾³ıÄ³¸öÅäÖÃ
+ * @ brief timePlanåˆ é™¤æŸä¸ªé…ç½®
  * @ param uniqueId
- * @ return ÎŞ
+ * @ return æ— 
  */
 void pfmTimePlanConfigDelProcess(int32_t uniqueId);
 
 /**
- * @ brief ×¢²á´¦Àíº¯ÊıµÄ»Øµ÷
- * @ param proc »Øµ÷º¯Êı
- * @ return ÎŞ
+ * @ brief æ³¨å†Œå¤„ç†å‡½æ•°çš„å›è°ƒ
+ * @ param proc å›è°ƒå‡½æ•°
+ * @ return æ— 
  */
 void pfmTimePlanFuncRegister(pfmTimePlanProc_t *proc);
 
 /**
- * @ brief ×¢Ïú´¦Àíº¯ÊıµÄ»Øµ÷
- * @ param planType ÀàĞÍ£¬Èç¹û´«ÈëPFM_TIMEPLAN_TYPE_MAX£¬Ôò×¢ÏúËùÓĞ»Øµ÷
- * @ return ÎŞ
+ * @ brief æ³¨é”€å¤„ç†å‡½æ•°çš„å›è°ƒ
+ * @ param planType ç±»å‹ï¼Œå¦‚æœä¼ å…¥PFM_TIMEPLAN_TYPE_MAXï¼Œåˆ™æ³¨é”€æ‰€æœ‰å›è°ƒ
+ * @ return æ— 
  */
 void pfmTimePlanFuncUnregister(pfmTimePlanType_e planType);
 
 /**
- * @brief timePlan´¦ÀíÍê³ÉÒÔºó£¬ĞèÒªµ÷ÓÃµÄº¯Êı
+ * @brief timePlanå¤„ç†å®Œæˆä»¥åï¼Œéœ€è¦è°ƒç”¨çš„å‡½æ•°
  */
 void pfmTimePlanProcessFinish(uint32_t uniqueId);
 
