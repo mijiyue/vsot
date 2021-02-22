@@ -24,6 +24,8 @@ void webOutputDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, s
 RLSTATUS webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webInputDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webInputDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webDescriptionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webDescriptionWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webOutputByInputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputByInputWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 void webOutputDtmfEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

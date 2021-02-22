@@ -2156,7 +2156,7 @@ static int ipScanSendResponse(int32_t sockfd, char *sendBuf, struct sockaddr_in 
     }
     else
     {
-        result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr*)pServerAddr, addrLen);
+	 result = sendto(sockfd, sendBuf, strlen(sendBuf), 0, (struct sockaddr*)pServerAddr, addrLen);
         if (result <= 0)
         {
             vSotInfo(ipScanLogName,"Error: EGS_MSG_RESPOND sendto %s failed\n", inet_ntoa(pServerAddr->sin_addr));

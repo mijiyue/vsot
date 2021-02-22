@@ -157,6 +157,16 @@ RLSTATUS webInputDurationWrite(environment *pEnv, void *pObject, void *pInputBuf
     }
 }
 
+void webDescriptionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, (char *)pOutputBuf);
+}
+
+RLSTATUS webDescriptionWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    return configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, (char *)pInputBuf);
+}
+
 void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];
