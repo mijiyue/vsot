@@ -281,6 +281,13 @@ typedef enum
     PACKET_RTCP,
 }mmPacketType_e;
 
+/* 媒体流的数据源类型定义 */
+typedef enum
+{
+    MM_MEDIA_SRC_DEVICE = 0,    /* 媒体源为设备采集 */
+    MM_MEDIA_SRC_FILE,          /* 媒体源为特定文件 */
+}mmMediaSource_e;
+
 typedef struct
 {
     char *packetSrc;    /**< @brief 数据包起始地址*/
@@ -482,6 +489,10 @@ typedef struct
         uint32_t v4;                     /**< @brief ipv4, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief ipv6, 主机字节序*/
     }remoteAddr;              /**< @brief 发送RTP/RTCP的目的地址，主机字节序*/
+    union{
+        uint32_t v4;                     /**< @brief ipv4, 主机字节序*/
+        uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief ipv6, 主机字节序*/
+    }localAddr;              /**< @brief 发送RTP/RTCP的目的地址，主机字节序*/
     uint16_t localRtpPort;    /**< @brief 接收RTP的端口，主机字节序*/
     uint16_t localRtcpPort;   /**< @brief 接收RTCP的端口，主机字节序*/
     uint16_t remoteRtpPort;   /**< @brief 发送RTP的目的端口，主机字节序*/
@@ -543,6 +554,9 @@ typedef struct
  */
 typedef struct
 {
+    mmMediaSource_e source;
+    char *mediaFile;
+    
     mmCodec_e codec;  /**< @brief 媒体流所用的codec */
     mmCodecInfo_t codecInfo; /**< @brief 媒体流编码所用的codec,其中codecInfo.codecParam[0].codec为默认最高优先级codec */
     mmDirType_e direction; /**< @brief 媒体流的方向 */ 

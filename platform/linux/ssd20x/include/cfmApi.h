@@ -425,6 +425,7 @@ typedef enum
     DOWNLOAD_FAILED,            /*xmlBrowser下载失败*/
 
     CALL_ACTION_PLAN_RTSP_FAILED, /* 通话时关联action plan rtsp，但是执行action时失败了 */
+    NO_LINE_AVAILABLE,  /* 没有可用线路 */
 }cfmNotifyType_e;
 
 typedef enum
@@ -812,6 +813,9 @@ typedef struct
 
     cfmAutoRedial_e autoRedial; /* autoredial的状态 */
     bool_t callCompletion;      /* 上报是否有callCompletion */
+
+    char *calledNumber;     /* 来电时协议上呼叫的号码；例如: to字段中的username */
+    char *calledDisplayName;/* 来电时协议上呼叫的uri中的displayname；例如：to字段中的displayname */
 }cfmCallInfo_t;
 
 /**
@@ -1922,6 +1926,45 @@ status_t cfmCallCompletionCancel(int line, char *dialNumber);
  * @return 出错返回:MM_CODEC_INVALID，成功返回对应编码值(mmCodec_e)
  */
 mmCodec_e getCallMediaCodec(int32_t chan, cfmCallMediaType_e mediaType);
+
+/**
+ * @brief 检测line是否可以呼出（包括ip通话）
+ * @param line 需要检测的线路
+ * @retrun TRUE/FALSE
+ */
+bool_t cfmLineCallOutCheck(int32_t line);
+
+/**
+ * @brief 在指定通话上添加一个rtp监听流，将通话的语音/视频转发给指定地址和端口
+ * @param chan 通话chan
+ * @param streamType 通话媒体类型(CALL_MEDIA_TYPE_AUDIO/CALL_MEDIA_TYPE_VIDEO)
+ * @param listenCodec 监听流发送的rtp编码类型
+ * @param listenHost 监听流发送的rtp的目的地址
+ * @param listenPort 监听流发送的rtp的目的端口
+ * @return -1:添加失败; >=0添加成功，返回创建的stream id
+ */
+mmStreamId_t addListenStream(int32_t chan, cfmCallMediaType_e streamType, mmStreamId_t callStreamId, mmCodec_e listenCodec, int32_t payload, char *listenHost, uint16_t listenPort);
+
+/**
+ * @brief 播放指定音乐文件转换为rtp发送到指定地址和端口
+ * @param musicFile 播放的音乐文件
+ * @param codec 创建的stream发送的rtp编码类型
+ * @param playDev 本地播放音乐的设备
+ * @param dstAddr 创建的stream流远端地址
+ * @param dstPort 创建的stream流远端端口
+ * @param playToLocal 是否同时本地播放
+ * @return -1:添加失败; >=0添加成功，返回创建的stream id
+ */
+mmStreamId_t playMusicToStream(const char *musicFile, mmCodec_e codec, cfmAudioDev_e playDev, const char *dstAddr, uint16_t dstPort, bool_t playToLocal);
+
+/**
+ * @brief 设置播放音乐文件给远端时是否本地播放
+ * @param streamId 已经创建好的播放音乐文件的stream流id
+ * @param playToLocal 是否同时本地播放
+ * @param playDev 本地播放音乐的设备; 只在playToLocal为真时有效；
+ * @return OK/ERROR
+ */
+status_t setPlayMusicToStreamPlayToLocal(mmStreamId_t streamId, bool_t playToLocal, cfmAudioDev_e playDev);
 
 #ifdef __cplusplus
 }

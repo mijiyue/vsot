@@ -1480,6 +1480,7 @@ typedef enum configModuleSerialNumber_e{
 #define HS_CONF_HOTSPOT_OWN_NAME    "Own Name           :"
 #define HS_CONF_HOTSPOT_CONNECT_MODE    "Connect Mode       :"
 #define HS_CONF_HOTSPOT_RING_MODE   "Ring Mode          :"
+#define HS_CONF_HOTSPOT_GROUP_MODE  "Group Call Mode    :"
 #define HS_CONF_HOTSPOT_MAX_EXT     "Max Ext Num        :"
 #define HS_CONF_HOTSPOT_MANAGE_MODE "Enable Manage Mode :"
 #define HS_CONF_HOTSPOT_CONFIG_MODE "Enable Config Mode :"

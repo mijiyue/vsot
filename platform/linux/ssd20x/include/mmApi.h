@@ -670,6 +670,13 @@ mmStreamParam_t *mmStreamParamCreate();
  */
 status_t mmStreamParamDestroy(mmStreamParam_t *sp);
 
+/**
+ * @brief 获取指定stream当前的direction属性
+ * @param streamId 需要获取参数的stream 的ID
+ * @return 返回stream当前的direction属性值
+ */
+mmDirType_e mmStreamDirectionGet(mmStreamId_t streamId);
+
 /***************************** Media Config ***********************************/
 
 /**
@@ -812,6 +819,20 @@ mmVideoResolution_e mmVideoResolutionCapabilityGetByIndex(mmDevId_t devId, int32
  * @return 返回该媒体设备能支持的视频编码分辨率的个数
  */
 int32_t mmVideoResolutionCapabilityGetCount(mmDevId_t devId);
+
+/**
+ * @brief 检查codec是否是语音编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsAudio(mmCodec_e codec);
+
+/**
+ * @brief 检查codec是否是视频编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsVideo(mmCodec_e codec);
 
 /******************************** Device **************************************/
 
