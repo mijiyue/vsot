@@ -316,7 +316,17 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             return OK;
         }
     }
-
+    if (KEY_VOLUME_CIRCLE==keyType)
+    {   
+        if (KEY_STATUS_RELEASED==status)
+        {   
+             return imCallVolumeCircleKeyProcess();
+        }
+        else
+        {
+            return OK;
+        }
+    }
     else if (KEY_MUTE==keyType)
     {
         if (KEY_STATUS_RELEASED==status)

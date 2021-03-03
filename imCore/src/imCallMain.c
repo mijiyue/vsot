@@ -958,6 +958,37 @@ status_t imCallVolumeKeyProcess(bool_t on)
     
 }
 
+status_t imCallVolumeCircleKeyProcess()
+{
+    int32_t volume = 0;
+    volume = imCallGetOutputVolume();
+    imCallVolumeType type = imCallGetVolumeType();
+    if (volume >= 9)
+    {
+        if(IM_VOLUME_RING == type||IM_VOLUME_TONE == type)
+        {
+            volume = 0;
+        }
+        else
+        {
+            volume = 1;
+        }
+    }
+    else
+    {
+        volume++;
+    }
+    if (volume>=0 && volume <=9)
+    {
+        if (OK == imCallSetOutputVolume(volume))
+        {
+            return configApplySave();
+        }
+    }
+    
+    return OK; 
+}
+
 /**
  * @brief 通话中按键的处理
  * @param keyType 按键类型
