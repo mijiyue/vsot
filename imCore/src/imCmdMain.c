@@ -285,21 +285,24 @@ STATIC status_t imCmdVoiceEchoStart()
 
     memset(&param, 0, sizeof(mmStreamParam_t));
     param.type = MM_STREAM_AUDIO;
-    param.codec = MM_CODEC_G729;
+    param.codec = MM_CODEC_OPUS;
     param.codecInfo.codecNum = 1;
-    param.codecInfo.codecParam[0].codec = MM_CODEC_G729;
-    param.codecInfo.codecParam[0].ingressPt = 18;
-    param.codecInfo.codecParam[0].egressPt = 18;
+    param.codecInfo.codecParam[0].codec = MM_CODEC_OPUS;
+    param.codecInfo.codecParam[0].ingressPt = 107;
+    param.codecInfo.codecParam[0].egressPt = 107;
     param.media.audio.ptime = 20;
     param.rtp.ver = MM_IPV4;
     param.rtp.localRtpPort = 40000;
     param.rtp.localRtcpPort = 40000 + 1;
-    param.ingressPt = 18;
+    param.ingressPt = 107;
     param.rtp.remoteAddr.v4 = htonl(inet_addr("127.0.0.1"));
     param.rtp.remoteRtpPort = 40000;
     param.rtp.remoteRtcpPort = 40000 + 1;
-    param.egressPt = 18;
+    param.egressPt = 107;
     param.direction = MM_DIR_SENDRECV;
+    param.media.audio.dtmf.mode = MM_DTMF_2833;
+    param.media.audio.dtmf.ingressPt = 101;
+    param.media.audio.dtmf.egressPt = 101;
     
     gStreamId = mmStreamCreate(&param);
     if (OK == setPhoneAudioDevMode(AUDIO_DEV_HANDFREE))
