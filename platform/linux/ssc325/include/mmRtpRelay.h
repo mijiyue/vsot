@@ -47,26 +47,31 @@ typedef struct mmRtpRelayParam_t{
     mmRtpRelayPortGetCb portGetCb; /**< @brief 用于动态分配端口的回调函数 */
     mmRtpRelayPacketListen relayPacketListenCb;  /**< @brief 处理relay收到的数据包 */
     void *portGetHandle;
+    uint16_t listenPort;
 
     bool_t  isDscpActive; /**< @brief 是否使能DSCP */ 
     int32_t dscpValue; /**< @brief DSCP的value */ 
-    
+
+    /* local一定是用rtprelay监听端口和socket发送给local port */
     bool_t sendtoLocal; /**< @brief 该中转的媒体流是否需要发给本地DSP */ 
     uint8_t sendtoLocalPt; /**< @brief payload type ,0 表示不用转换 */ 
     uint16_t sendtoDisplayLocalPort; /**< @brief 用于接收该中转的媒体流的本地DSP端口 */ 
-    
+
     uint8_t sendtoRemotePt; /**< @brief payload type ,0 表示不用转换 */ 
     mmRtpRelaySend2RemoteType_e sendtoRemoteType; /**< @brief 发送给远端的方式，可以提供端口，也可以提供已经创建好的socket的ID */ 
     uint16_t sendtoRemoteUsingPort; /**< @brief 发给远端所使用的端口，根据这个端口创建socket */ 
     int32_t sendRtp2RemoteUsingSock;  /**< @brief 发给远端RTP所使用的socket的ID */  
     int32_t sendRtcp2RemoteUsingSock; /**< @brief 发给远端RTCP所使用的socket的ID */   
+    
     mmIpVer_e sendtoRemoteAddrVer;  /**< @brief 远端的地址版本 ipv4/ipv6 */ 
     union{
         uint32_t v4;                     /**< @brief 远端地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 远端地址, 主机字节序*/
     }sendtoRemoteAddr;
-    
     uint16_t sendtoRemotePort; /**< @brief 远端的端口 */ 
+
+    mmDirType_e sendtoRemoteDir;
+    
     mmIpVer_e sourceAddrVer; /**< @brief 源的地址版本 ipv4/ipv6 */ 
     union{
         uint32_t v4;                     /**< @brief 源地址, 主机字节序*/
@@ -78,6 +83,7 @@ typedef struct mmRtpRelayParam_t{
         uint32_t v4;                     /**< @brief 接收源地址rtp包要绑定的本地IPv4地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 接收源地址rtp包要绑定的本地IPv6地址, 主机字节序*/
     }recvSourceBindLocalAddr;
+    
     union{
         uint32_t v4;                     /**< @brief 发送给远端地址rtp包要绑定的本地IPv4地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 发送给远端地址rtp包要绑定的本地IPv6地址, 主机字节序*/

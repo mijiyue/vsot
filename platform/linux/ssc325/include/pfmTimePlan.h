@@ -39,6 +39,7 @@ typedef struct
     void *sParam;               /* timePlan开始时传入的自定义参数 */
     pfmTimePlanCbPtr endCb;     /* timePlan结束调用的回调 */
     void *eParam;               /* timePlan结束时传入的自定义参数 */
+    pfmTimePlanCbPtr addCb;     /* timePlan娣诲姞鏃堕渶瑕佹墽琛岀殑鍥炶皟 */
 }pfmTimePlanProc_t;
 
 typedef struct pfmTimePlanConfig pfmTimePlanConfig_t;

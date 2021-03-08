@@ -112,6 +112,8 @@ typedef struct {
 }ipCameraConfig_t;
 #endif
 
+typedef mmRtpRelay_t *(*ipCameraRtpRelayGenerateFuncPtr)(mmStreamParam_t *streamParam);
+
 /**
  * @brief IP camera的能力级参数，可以参考mmDspParam_t的注释描述
  */
@@ -179,6 +181,7 @@ typedef struct
     ulist_t *entries; /**< @brief 支持的不同的url，及该url相关的参数 */
     ipCameraCapability_t *cap; /**< @brief 根据所有entry的参数，组合出的能力级参数 */
     ulist_t *stream; /**< @brief 创建的所有的码流 ipCameraStream_t*/
+    ipCameraRtpRelayGenerateFuncPtr rtpRelayGenerateCb;
 }ipCamera_t;
  
 /**

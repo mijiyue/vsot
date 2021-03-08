@@ -95,6 +95,7 @@ typedef status_t (*ncSetFuncPtr)(char *dotName, char *value);
 typedef status_t (*ncGetFuncPtr)(char *dotName, char *buf, int32_t size);
 typedef status_t (*ncMapFuncPtr)(char *inputDotName, char *mapDotName, char *realDotName, int32_t size);
 typedef status_t (*ncDelFuncPtr)(char *dotName);
+typedef int32_t (*ncAddFuncPtr)(char *dotName);
 
 typedef struct ncElement_t ncElement_t;
 
@@ -111,6 +112,7 @@ struct ncElement_t
     ncSetFuncPtr setFunc;       /*element值设置函数*/
     ncGetFuncPtr getFunc;       /*element值读函数*/
     ncDelFuncPtr delFunc;       /*element的删除函数*/
+    ncAddFuncPtr addFunc;       /*element的添加函数*/
 };
 
 
@@ -287,6 +289,22 @@ status_t ncOutputToFd(ncHandle_t *ncHandle, int32_t fd, ncFileFormat_e dstFormat
 * @param errCode 错误码
 */
 void ncSetError(ncErr_e errCode);
+
+/**
+ * @brief 根据点分路径增加索引,(顺序添加，如果索引存在就直接返回节点指针)
+ * @param name 要添加的nc的名字
+ * @return 新添加的节点指针
+ */
+ncElement_t *ncAddInstance(char *dotName);
+
+/**
+ * @brief 根据点分路径增加索引并设置值(顺序添加，如果索引存在就直接设值)
+ * @param name 要添加的nc的名字
+ * @param value 要设置的参数值
+ * @return OK/ERROR
+ */
+status_t ncSetValueByAddInstance(char *dotName, char *value);
+
 
 #ifdef __cplusplus
 }
