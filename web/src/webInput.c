@@ -507,3 +507,61 @@ void webInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, s
 {
     sgWebCurrentInputIndex++;
 }
+
+void webInputNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_NAME);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pOutputBuf);
+}
+
+RLSTATUS webInputNameWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    sbyte pTempString[32];
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(pTempString, 0 ,sizeof(pTempString));
+
+    if (OK == WCTOOLS_RetrieveArgument (pArgs, 0, pTempString, 32))
+    {
+        index = atoi(pTempString);
+    }
+
+//    snprintf(pTempString, sizeof(pTempString), "IO_INPUT_AREA_RW(%d)", index);
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_NAME);
+    return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pInputBuf);
+}
+
+void webInputRestCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+
+    index = sgWebCurrentInputIndex+1;
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_RES_CODE);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pOutputBuf);
+}
+
+RLSTATUS webInputRestCodeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    sbyte pTempString[32];
+
+    if (OK == WCTOOLS_RetrieveArgument (pArgs, 0, pTempString, 32))
+    {
+        index = atoi(pTempString);
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_RES_CODE);
+    return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pInputBuf);
+}
+
+

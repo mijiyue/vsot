@@ -172,6 +172,8 @@ extern "C" {
 #define CONFIG_VSOT_INPUT_ACTION          "Trigger Action    :"
 #define CONFIG_VSOT_INPUT_RING            "Trigger Ringtone  :"
 #define CONFIG_VSOT_INPUT_DURATION        "Input Duration    :" 
+#define CONFIG_VSOT_INPUT_DEVICE_NAME     "Name              :"
+#define CONFIG_VSOT_INPUT_DEVICE_RES_CODE "Reset Code         :"
 
 /*security output*/
 #define CONFIG_VSOT_OUTPUT_ALIAS          "voutput"

@@ -35,6 +35,14 @@ status_t inputModuleInit();
  */
 status_t inputModuleUnInit();
 
+/**
+ * @brief 输入口复位码校验并处理，如果成功则关闭提示音，失败什么也不做
+ * @param index 输入口索引
+ * @param code 用户输入的复位码
+ * @return TRUE/FALSE 是否校验成功
+ */
+bool_t inputResetCodeVerificationProc(int32_t index, char *code);
+
 
 #ifdef __cplusplus
 }

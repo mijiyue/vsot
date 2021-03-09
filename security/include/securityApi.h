@@ -14,6 +14,7 @@ extern "C"
 #endif
 
 #define SECURITY_SERVER_ADDR_LEN  128
+#define INPUT_DEVICE_NAME_LEN 128
 
 #define IM_SECURITY_INPUT_TRIGGER    "IM_SECURITY_INPUT_TRIGGER"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
@@ -26,6 +27,7 @@ typedef struct
 {
     int32_t index; /**< 输入口编号，从1开始*/
     int32_t trigger;  /*0是复位，1是触发*/
+    char deviceName[INPUT_DEVICE_NAME_LEN]; /*设备名字*/
 }imInputRaiseInfo_t;
 
 /**
