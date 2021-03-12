@@ -390,6 +390,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERTINFO_LINE       "Line               :"
 
 /*action plan 配置相关*/
+#define CONFIG_CFM_ACTIONPLAN_URL_PREFIX  "URL"
 #define CONFIG_CFM_ACTIONPLAN_PREFIX      "Action"
 #define CONFIG_CFM_ACTIONPLAN_LIST        "--Action Plan List--:"
 #define CONFIG_CFM_ACTIONPLAN_NUMBER      "Number       :"
@@ -738,6 +739,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PFM_TIMEPLAN             "--Time Plan List--  :"
 #define CONFIG_PFM_TIMEPLAN_PREFIX      "TimePlan"
+#define CONFIG_PFM_TIMEPLAN_NAME        "Name                :"
 #define CONFIG_PFM_TIMEPLAN_TYPE        "Type                :"
 #define CONFIG_PFM_TIMEPLAN_REPEAT      "Repeat              :"
 #define CONFIG_PFM_TIMEPLAN_REPEATDATE  "Repeat Date         :"
@@ -829,6 +831,10 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIGNAL_STANDARD       "Signal Standard    :"
 #define CONFIG_MM_SIDE_TONE_GAIN        "Sidetone GAIN      :"
 #define CONFIG_MM_REMOTR_PLAY_DTMF      "Play Egress DTMF   :"
+
+#define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
+#define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
+#define CONFIG_MM_USE_LOCAL_IP_CAMERA_INDEX   "Local IP Cam Index :"
 
 #define CONFIG_MM_SIGNAL_DIAL_TONE      "Dial Tone          :"
 #define CONFIG_MM_SIGNAL_RINGBACK_TONE  "Ringback Tone      :"
@@ -970,8 +976,11 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_MESSAGE_NUMS         "Message Nums      :"
 #define CONFIG_PROP_RINGS_NUMS           "Rings Nums        :"
 #define CONFIG_PROP_RINGS_SIZE           "Rings Size        :"
-#define CONFIG_PROP_REMOTE_IPCAMERA_NUMS "RemoteIPCameraNums:"
+#define CONFIG_PROP_REMOTE_IPCAMERA_NUMS "Remote IP Cameras :"
+#define CONFIG_PROP_LOCAL_IPCAMERA_NUMS  "Local IP Cameras  :"
+#define CONFIG_PROP_IPCAMERA_URL_NUMS    "IP Camera Url Nums:"
 #define CONFIG_PROP_ACTION_PLAN_NUMS     "Action Plan Nums  :"
+#define CONFIG_PROP_ACTION_PLAN_URL_NUMS "Action Plan Urls  :"
 #define CONFIG_PROP_DIAL_PLAN_NUMS       "Dial Plan Nums    :"
 #define CONFIG_PROP_CONTACT_GROUP_NUMS   "Contact Group Nums:"
 #define CONFIG_PROP_POWER_CONSUMPTION    "Power Consumption :"
@@ -1496,10 +1505,14 @@ typedef enum configModuleSerialNumber_e{
 #define VPN_CONF_PPTP_USER_NAME     "PPTP User Name     :"
 #define VPN_CONF_PPTP_PASSWORD      "PPTP Password      :"
 
-#define IPCAMERA_LOCAL_CONF_TABLE_HEAD    "<IPCAMERA LOCAL CONFIG MODULE>"
+#define IPCAMERA_LOCAL_CONF_TABLE_HEAD  "<IPCAMERA LOCAL CONFIG MODULE>"
+#define IPCAMERA_LOCAL_WORK_MODE    "Default Work Mode  :"
 
 #define CONFIG_IPCAMERA_SERIAL_NUMBER  CONFIG_IPCAMERA_MODULE_SN
+#define IPCAMERA_CONF_PREFIX        "IP Camera"
 #define IPCAMERA_CONF_TABLE_HEAD    "<IPCAMERA CONFIG MODULE>"
+#define IPCAMERA_CONF_LIST_HEAD     "--Camera List--    :"
+
 #define IPCAMERA_CONF_NAME          "Name               :"
 #define IPCAMERA_CONF_USERNAME      "Username           :"
 #define IPCAMERA_CONF_PASSWORD      "Password           :"
@@ -1509,7 +1522,7 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_URL2          "URL2               :"
 #define IPCAMERA_CONF_URL3          "URL3               :"
 #define IPCAMERA_CONF_URL4          "URL4               :"
-
+#define IPCAMERA_CONF_URL           "URL"
 
 
 #define APP_CONF_TABLE_HEAD   "<APP CONFIG MODULE>"
@@ -1604,6 +1617,7 @@ typedef enum configModuleSerialNumber_e{
 #define DSSKEY_SIDE_ALIAS           "dssSide"
 
 #define IPCAMERA_LOCAL_MODULE_ALIAS "locaIpCamera"
+#define IPCAMERA_LIST_ALIAS         "camera"
 #define IPCAMERA_MODULE_ALIAS       "ipCamera"
 #define LOG_MODULE_ALIAS            "log"
 #define MCAST_MODULE_ALIAS          "mcast"

@@ -252,11 +252,6 @@ typedef enum
     MM_REQUEST_INTRA_FRAME_MAX
 } mmRequestIntraFrameWay_e;
 
-typedef enum
-{
-    VIDEO_WINDOW_MODE_SHARED = 0,
-    VIDEO_WINDOW_MODE_UNSHARED,
-}mmVideoWindowMode_e;
 
 typedef enum
 {
@@ -264,6 +259,12 @@ typedef enum
     MM_RING_RESULT_FAILED,
 }mmRingResult_e;
 
+
+typedef enum
+{
+    MM_IP_CAMERA_TYPE_REMOTE = 0,
+    MM_IP_CAMERA_TYPE_LOCAL,
+}mmIpCameraType_e;
 
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct
@@ -430,13 +431,17 @@ typedef int32_t (*mmSignalConfiguationCb)(mmSignalStandard_t *sig);
  */
 typedef struct
 {
-
     bool_t handsetSuppoted; /**< @brief 是否支持手柄    */ 
     bool_t headsetSuppoted; /**< @brief 是否支持耳机    */
     bool_t handsfreeSuppoted; /**< @brief 是否支持免提    */
+    
     bool_t frontCameraSupported; /**< @brief @brief 是否支持前置摄像头    */
     bool_t backCameraSupported; /**< @brief 是否支持后置摄像头    */
-
+    
+    bool_t usbCameraSupported;      /* 是否支持USB摄像头 */
+    bool_t usbCameraSupportAudio;   /* USB摄像头是否支持语音 */
+    int32_t usbCameraNumber;        /* 支持的camera数量 */
+    
     mmVideoWindowMode_e supportSharedWin;  /**< @brief 是否支持共享window,默认共享  */
 
     bool_t fxsSupported; /**< @brief 是否支持FXS    */
@@ -445,6 +450,7 @@ typedef struct
     bool_t ipCameraSupported; /**< @brief 是否支持IP camera    */
     bool_t ipCameraSupportAudio; /**< @brief IP camera是否支持语音    */
     int32_t ipCameraNumber; /**< @brief 支持的IP camera的数量    */
+    mmIpCameraType_e ipCameraType;  /* ipcamera的类型，用途(local/remote) */
 
     bool_t audioIvrSupported; /**< @brief 是否语音IVR   */
     int32_t audioIvrNumber; /**< @brief 支持的语音IVR的数量    */
@@ -1139,7 +1145,34 @@ mmDirType_e mmDevSupportedDirectionGet(mmDevId_t devId);
  */
 mmDirType_e mmDevDirectionGet(mmDevId_t devId);
 
+/**
+ * @brief 获取dev支持的H265能力
+ * @param devId device的ID
+ * @return 返回H265的能力集
+ */
 mmCodecH265_t *mmDevH265CapabilityGet(mmDevId_t devId);
+
+/**
+ * @brief 获取dev支持的dsp是否还有能力支持更多的stream，超过dsp能力时则返回FALSE;
+ * @param dev device的ID
+ * @return TRUE/FALSE
+ */
+bool_t mmDspHaveMoreCapability(mmDevId_t dev);
+
+/**
+ * @brief 获取dev支持的dsp空余的stream资源数量;
+ * @param dev device的ID
+ * @return 空余stream数量
+ */
+int32_t mmDspGetAvailableCapability(mmDevId_t dev);
+
+/**
+ * @brief 获取dev对应dsp支持的特定类型stream数量;
+ * @param dev device的ID
+ * @param streamType 媒体类型
+ * @return 支持的stream数量
+ */
+int32_t mmDspGetSupportedStreamNumMax(mmDevId_t dev, mmStreamType_e streamType);
 
 /**
  * @brief 通多device ID获取该device的字符串描述

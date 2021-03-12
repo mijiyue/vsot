@@ -308,6 +308,8 @@ typedef enum
     VIDEO_DEV_NONE = 0,
     VIDEO_DEV_FRONT_CAMERA = 10,
     VIDEO_DEV_BACK_CAMERA,
+    VIDEO_DEV_USB_CAMERA,
+    VIDEO_DEV_IP_CAMERA,
     VIDEO_DEV_MAX,
 }cfmVideoDev_e;
 
@@ -416,9 +418,13 @@ typedef enum
     CALL_VIDEO_ENCODER_ERROR,   /*视频编码失败*/
     CALL_REMOTE_REJECT_VIDEO,   /* 远端拒绝视频邀请 */
     CALL_VIDEO_INVITE_FAILED,   /* 视频邀请失败 */
+    CALL_VIDEO_IPCAMERA_UNAVAILABLE,    /* IP Camera不可用 */
+    CALL_VIDEO_USBCAMERA_UNAVAILABLE,   /* USB Camera不可用 */
     
-    BLOCK_XML_WHEN_CALL,       /*通话中禁止XML推送*/
-    DOWNLOAD_FAILED,   /*xmlBrowser下载失败*/
+    BLOCK_XML_WHEN_CALL,        /*通话中禁止XML推送*/
+    DOWNLOAD_FAILED,            /*xmlBrowser下载失败*/
+
+    CALL_ACTION_PLAN_RTSP_FAILED, /* 通话时关联action plan rtsp，但是执行action时失败了 */
 }cfmNotifyType_e;
 
 typedef enum
@@ -776,17 +782,17 @@ typedef struct
     mmDevId_t videoDev;
 
     
-    cfmRecordInfo_t record;                       /*录音状态, 录音文件名, 录音时长等*/
+    cfmRecordInfo_t record; /*录音状态, 录音文件名, 录音时长等*/
     
-    char *alertInfo;                          /*记录铃声名字,Alert-Info里携带的*/
+    char *alertInfo;        /*记录铃声名字,Alert-Info里携带的*/
 
-    cfmCallEndReason_e endReason;             /*什么原因导致的sessionEnd*/
-    bool_t hiddenRemoteReason;          /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
+    cfmCallEndReason_e endReason;   /*什么原因导致的sessionEnd*/
+    bool_t hiddenRemoteReason;      /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
 
-    bool_t isSRTP;                              /*加密通话类型:None、SRTP等*/
+    bool_t isSRTP;          /*加密通话类型:None、SRTP等*/
     bool_t isHDAudio;
     bool_t isHDVideo;
-    bool_t isIvr;                                    /*IVR状态*/
+    bool_t isIvr;           /* Audio IVR状态 */
     bool_t isTel;
     bool_t isInactive;      /* holding下是否远端也hold了，处于inactive状态 */
     int32_t xferBindChan;   /*与本路建立转移绑定关系的通话chan*/
@@ -794,11 +800,11 @@ typedef struct
     int32_t confBindChan;   /*与本路建立三方绑定关系的通话chan*/
     bool_t isPrivateHold;   /* shared call appearance支持privatehold */
 
-    cfmDeviceInfo_t deviceInfo;   /*通话对端的设备类型信息*/
+    cfmDeviceInfo_t deviceInfo;     /*通话对端的设备类型信息*/
 
     cfmPreviewState_e previewState; /* 2xx模式下区分状态处理的视频预览状态 */
     
-    cfmCallHoldReason_e holdReason;  /*通话hold的原因*/
+    cfmCallHoldReason_e holdReason; /*通话hold的原因*/
 
     void *negotiateMI;   /* media协商结果 */
     bool_t isNewCall;    /* 当前通话的建立是否是一个新的, hold/resume/videostart/videostop都不是 */

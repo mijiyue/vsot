@@ -16,11 +16,32 @@ typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyL
 /* 处理ExecuteItem的回调函数 */
 typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf);
 
+typedef enum
+{
+    PUSH_XML_SOURCE_HTTP,
+    PUSH_XML_SOURCE_SIP,
+}pushXmlSource_e;
+
+typedef union
+{
+    struct
+    {
+        int32_t socket;
+        char *urlPath;
+    }http;
+
+    struct
+    {
+        int32_t line;
+        char *number;
+    }sip;
+}pushXmlSourceInfo_t;
+
 typedef struct
 {
-    int32_t sock;       /* http收发数据的socket */
+    pushXmlSource_e source;
+    pushXmlSourceInfo_t info;
     char *data;         /* http post数据内容 */
-    char *urlPath;      /* http url除去协议前缀和ip+port一直到参数为止中间的数据 */
 }pushXmlHttpPost_t;
 
 typedef enum {

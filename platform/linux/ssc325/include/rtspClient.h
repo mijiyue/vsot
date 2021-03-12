@@ -42,7 +42,7 @@ typedef enum {
  */
 typedef enum 
 {
-    RTSP_TERMINATED,
+    RTSP_TERMINATED = 0,
     RTSP_INIT,
 }rtspState_e;
 
@@ -117,6 +117,7 @@ typedef struct
     char *password; /**< @brief 用于认证的密码 */ 
     char *userAgent; /**< @brief User Agent */ 
     uint16_t clientPort; /**< @brief 接收RTSP服务器发送的媒体流的端口 */ 
+    uint16_t bindLocalPort; /**< @brief 建立rtsp连接所绑定/使用的本地起始端口，如果绑定失败会继续尝试其后N个端口（由CURLOPT_LOCALPORTRANGE配置） */
 
     char *aggregateControlUrl;  /* 控制所有session的url */
     char *contentBase;
@@ -174,18 +175,34 @@ status_t rtspClientGetMediaParam(rtspClient_t *rtsp, mmStreamType_e type, rtspMe
 status_t rtspClientPrepare(rtspClient_t *rtsp);
 
 /**
- * @brief 用于使能，即让RTSP server开始发送媒体流
+ * @brief 用于使能，即让RTSP server开始发送特定媒体的媒体流
  * @param rtsp RTSP client的handle
+ * @param type 请求发送媒体数据的媒体类型
  * @return 成功返回OK,失败返回ERROR
  */
-status_t rtspClientStart(rtspClient_t *rtsp);
+status_t rtspClientStreamPlay(rtspClient_t *rtsp, mmStreamType_e type);
 
 /**
- * @brief 用于结束，即让RTSP server停止发送媒体流
+ * @brief 用于结束rtsp特定媒体的数据发送，即让RTSP server停止发送媒体流
+ * @param rtsp RTSP client的handle
+ * @param type 请求停止发送媒体数据的媒体类型
+ * @return 成功返回OK,失败返回ERROR
+ */
+status_t rtspClientStreamStop(rtspClient_t *rtsp, mmStreamType_e type);
+
+/**
+ * @brief 用于使能，即让RTSP server开始发送所有支持的媒体流
  * @param rtsp RTSP client的handle
  * @return 成功返回OK,失败返回ERROR
  */
-status_t rtspClientStop(rtspClient_t *rtsp);
+status_t rtspClientStreamPlayAll(rtspClient_t *rtsp);
+
+/**
+ * @brief 用于结束所有rtsp支持的媒体流，即让RTSP server停止发送媒体流
+ * @param rtsp RTSP client的handle
+ * @return 成功返回OK,失败返回ERROR
+ */
+status_t rtspClientStreamStopAll(rtspClient_t *rtsp);
 
 /**
  * @brief rtsp client功能初始化，需要产品在应用初始化时调用一次

@@ -42,6 +42,7 @@ extern "C" {
 #define MM_SPS_SIZE_MAX     (MM_H264_SPS_PPS_SIZE_MAX)
 #define MM_PPS_SIZE_MAX     (MM_H264_SPS_PPS_SIZE_MAX)
 
+#define MM_SUPPORT_USB_CAMERA_NUM_MAX 10
 #define MM_SUPPORT_FXS_NUM_MAX        100
 #define MM_SUPPORT_IP_CAMERA_NUM_MAX  100
 #define MM_SUPPORT_IVR_DEVICE_NUM_MAX 100
@@ -54,6 +55,9 @@ extern "C" {
          
 #define MM_IS_DEVICE_PHONE( devId )   \
          (( (devId) >= MM_DEV_AUDIO_HANDSET ) && ( (devId) <= MM_DEV_VIDEO_BACK_CAMERA ))
+
+#define MM_IS_DEVICE_USB_CAMERA(devId) \
+         (( (devId) >= MM_DEV_VIDEO_USB_CAMERA_START ) && ( (devId) <= MM_DEV_VIDEO_USB_CAMERA_END ))
 
 #define MM_IS_DEVICE_FXS( devId )   \
          (( (devId) >= MM_DEV_AUDIO_FXS_START ) && ( (devId) < MM_DEV_AUDIO_FXS_END ))
@@ -86,11 +90,16 @@ typedef enum mmDevId_t{
     MM_DEV_AUDIO_HEADSET    = 1,
     MM_DEV_AUDIO_HANDSFREE  = 2,
     
-    MM_DEV_VIDEO_FRONT_CAMERA = 3,
-    MM_DEV_VIDEO_BACK_CAMERA  = 4, 
+    MM_DEV_VIDEO_FRONT_CAMERA = 3,  /* 内置摄像头，前置 */
+    MM_DEV_VIDEO_BACK_CAMERA  = 4,  /* 内置摄像头，后置 */
+    
+    MM_DEV_VIDEO_USB_CAMERA_START,  /* USB摄像头 */
+    MM_DEV_VIDEO_USB_CAMERA1 = MM_DEV_VIDEO_USB_CAMERA_START, 
+    MM_DEV_VIDEO_USB_CAMERA2,
+    MM_DEV_VIDEO_USB_CAMERA_END = MM_DEV_VIDEO_USB_CAMERA_START+MM_SUPPORT_USB_CAMERA_NUM_MAX,
 
-    MM_DEV_AUDIO_HANDSET_SPK = 5,
-    MM_DEV_AUDIO_HEADSET_SPK = 6,
+    MM_DEV_AUDIO_HANDSET_SPK,
+    MM_DEV_AUDIO_HEADSET_SPK,
 
     MM_DEV_AUDIO_FXS_START,
     MM_DEV_AUDIO_FXS1 = MM_DEV_AUDIO_FXS_START,
@@ -401,10 +410,18 @@ typedef struct
     }codec; /**< @brief 音频流的编码参数 */ 
 } mmAudioStream_t;
 
+typedef enum
+{
+    VIDEO_WINDOW_MODE_SHARED = 0,
+    VIDEO_WINDOW_MODE_UNSHARED,
+}mmVideoWindowMode_e;
+    
 /**
  * @brief 视频媒体流显示所要用到的显示窗口的handle
  */
-typedef struct {
+typedef struct 
+{
+    mmVideoWindowMode_e shareMode;
     void *localWindowId; /**< @brief  capture window to preview local pictures */
     void *remoteWindowId; /**< @brief  display window to show remote pictures */
 } mmVideoWindow_t;
@@ -567,6 +584,16 @@ typedef struct
     void *user_data;
     int32_t payloadNum;           /*rfc payload number or user set payload number*/
 }mmPayloadType_t;
+
+/* @brief 本地摄像头选择的设备类型 */
+typedef enum
+{
+    MM_NATIVE_CAMERA_MIPI = 0,  /* 内置摄像头 */
+    MM_NATIVE_CAMERA_USB,       /* USB摄像头 */
+    MM_NATIVE_CAMERA_IP,        /* IP camera */
+
+    MM_NATIVE_CAMERA_MAX,       /* 总是最后一个 */
+}mmNativeCameraType_e;
 
 #ifdef __cplusplus
 }
