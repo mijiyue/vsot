@@ -15,6 +15,7 @@ extern "C"
 #endif
 
 #define INPUT_TRIGGER_VALUE_MAX     104
+#define INPUT_DEVICE_RESETCODE_LEN     40
 
 /**
  * @brief input config 初始化
@@ -37,6 +38,7 @@ levelStatus_e inputConfigGetInputTriggerMode(int32_t index);
 int32_t inputConfigCheckInputActionWithDsskey(int32_t index);
 bool_t inputConfigCheckInputActionWithSms(int32_t index);
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen);
+char *inputConfigGetInputResetCode(int32_t index, char *resetCode, int32_t maxLen);
 
 #ifdef __cplusplus
 }

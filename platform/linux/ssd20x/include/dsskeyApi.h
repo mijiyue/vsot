@@ -53,6 +53,7 @@ typedef enum
     DSS_APP_LED_POLL,
     DSS_APP_AUTO_BLFLIST,
     
+    DSS_APP_HS_CLIENT,
 }dsskeyAppType_e;
 
 typedef enum
@@ -291,7 +292,7 @@ typedef enum
     DSS_LED_MCASTLISTEN,
     DSS_LED_DTMF,
     DSS_LED_AFWD,
-    
+    DSS_LED_HS_CLIENT,
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
@@ -399,6 +400,26 @@ typedef struct
     int32_t keyIndex;
 }dsskeyAppLedPoll_t;
 
+typedef enum
+{
+    DSSKEY_HS_CLIENT_UNREGISTERED = 0,
+    DSSKEY_HS_CLIENT_REGISTERED,
+    DSSKEY_HS_CLIENT_IDLE,
+    DSSKEY_HS_CLIENT_OUTGOING,
+    DSSKEY_HS_CLIENT_INCOMING,
+    DSSKEY_HS_CLIENT_ESTABLISHED,
+}dsskeyHsClientStatus_e;
+
+typedef struct
+{
+    int32_t extId;
+    int32_t line;
+    dsskeyHsClientStatus_e status;
+    char name[DSS_NAME_LEN_MAX];
+    char localNum[DSS_NUMBER_LEN_MAX];
+    char remoteNum[DSS_NUMBER_LEN_MAX];
+}dsskeyHsClientInfo_t;
+
 /**
  * @brief 应用状态发生变化时上报的结构体类型
  */
@@ -423,6 +444,7 @@ typedef struct
         dsskeyAppDtmf_t dtmf;              /*上报dtmf的状态*/
         dsskeyAppAfwd_t afwd;              /*上报afwd的状态*/
         dsskeyAppLedPoll_t ledPoll;        /*上报ledPoll*/
+        dsskeyHsClientInfo_t hsClient;
     }u;
     
 }dssAppChangedEvent_t;
@@ -604,6 +626,8 @@ void dsskeyUrlBusyIndexInfoAdd(int32_t index, int32_t id);
 * @return 无
 */
 void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
+
+status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
 
 #ifdef __cplusplus
 }

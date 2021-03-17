@@ -816,6 +816,7 @@ typedef struct
 
     char *calledNumber;     /* 来电时协议上呼叫的号码；例如: to字段中的username */
     char *calledDisplayName;/* 来电时协议上呼叫的uri中的displayname；例如：to字段中的displayname */
+    bool_t closed;          /* 本路通话是否已经close */
 }cfmCallInfo_t;
 
 /**
@@ -1965,6 +1966,16 @@ mmStreamId_t playMusicToStream(const char *musicFile, mmCodec_e codec, cfmAudioD
  * @return OK/ERROR
  */
 status_t setPlayMusicToStreamPlayToLocal(mmStreamId_t streamId, bool_t playToLocal, cfmAudioDev_e playDev);
+
+/*
+* @brief 获取指定通话上的所有video stream id，并返回数量
+* @param chan 通话chan;
+* @param idList 存储每个video stream的id值；
+* @return 返回video stream id的数量
+*/
+int32_t cfmGetCallVideoStreamId(int32_t chan, ulist_t *idList);
+
+void cfmStreamIdListFree(ulist_t *streamIdList);
 
 #ifdef __cplusplus
 }
