@@ -39,6 +39,10 @@ RLSTATUS webInputRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf
 void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 void webInputRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webTamperRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webInputNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputNameWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+void webInputRestCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputRestCodeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
 void webTypeTabIndexPlusRead();
 void webInputDssKeyPlusRead();
 

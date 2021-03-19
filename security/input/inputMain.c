@@ -26,6 +26,7 @@
 #include <math.h>
 
 #define IM_SECURITY_OUTPUT_INPUT_PREFIX  "input"
+#define INPUT_DEVICE_RESETCODE_LEN 40
 
 typedef struct
 {
@@ -100,6 +101,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 1;
     info.index = index+1;
+    inputConfigGetInputDeviceName(index, info.deviceName, sizeof(info.deviceName));
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
 
     memset(ringName, 0, sizeof(ringName));
@@ -136,6 +138,29 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
     
     return OK;
+}
+
+bool_t inputResetCodeVerificationProc(int32_t index, char *code)
+{
+    char resetCode[INPUT_DEVICE_RESETCODE_LEN] = {'\0'};
+    
+    if (NULL == code)
+    {
+        return FALSE;
+    }
+
+    if (NULL==inputConfigGetInputResetCode(index-1, resetCode, INPUT_DEVICE_RESETCODE_LEN))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcmp(resetCode, code))
+    {
+        imRingToneStop(IM_TONE_INPUT_TRIGGER);
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 STATIC status_t inputDurationTimeoutCb(int32_t index)
