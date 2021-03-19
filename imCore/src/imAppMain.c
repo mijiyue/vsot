@@ -18,6 +18,7 @@
 #include "configItemDefine.h"
 #include "configApi.h"
 #include "pmProtocol.h"
+#include "vSotConfigItem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -348,7 +349,10 @@ status_t imAppLineInEchoProcess(imCoreMsg_t msg)
  */
 status_t imAppSystemStartedProcess()
 {
-    imRingTonePlayWithTimes(IM_TONE_BOOT, imToneRingNameGetByType(IM_TONE_BOOT), NULL, 1);
+    if(configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE)==0)
+    {
+        imRingTonePlayWithTimes(IM_TONE_BOOT, imToneRingNameGetByType(IM_TONE_BOOT), NULL, 1);
+    }
     return OK;
 }
 

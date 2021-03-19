@@ -24,6 +24,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_SPK_TYPE      "SPK Type          :"
 #define CONFIG_VSOT_SYSINFO_AUDIO_TYPE    "Audio Type        :"
 #define CONFIG_VSOT_SYSINFO_LINE_IN       "Line In           :"
+#define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 
