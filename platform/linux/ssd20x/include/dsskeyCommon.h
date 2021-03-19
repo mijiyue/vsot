@@ -59,6 +59,7 @@ typedef enum
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
     DSS_KEY_PTT             = 24,
+    DSS_KEY_HS_CLIENT       = 25,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -372,6 +373,12 @@ typedef struct
     bool_t isCandidate;     /* 通话绑定mcast listening时优先绑定此参数为true的dsskey */
 }dsskeyMcastListenInfo_t;
 
+typedef struct
+{
+    char number[DSS_NUMBER_LEN_MAX];
+    dssLineId line;
+}dsskeyHsClient_t;
+
 typedef union
 {
     dsskeyLine_t       line;
@@ -390,6 +397,7 @@ typedef union
     dsskeyUrl_t        xmlBrowser;
     dsskeyMcastListenInfo_t  mcastListen;
     dsskeyPtt_t        ptt;
+    dsskeyHsClient_t   hsClient;
 }dsskeyInfo_u;
 
 /**

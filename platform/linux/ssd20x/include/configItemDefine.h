@@ -546,6 +546,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_POWER_HOLD           "Hold               :"
 #define CONFIG_PFM_POWER_MUTE           "Mute               :"
 #define CONFIG_PFM_POWER_MISSED_CALL    "Missed Call        :"
+#define CONFIG_PFM_POWER_SAVING         "Powser Saving      :"
 
 #define CONFIG_PFM_LINE_LED             "--Line LED--       :"
 #define CONFIG_PFM_LINE_IDLE_LED_COLOR  "Line Idle Color    :"
@@ -746,7 +747,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_EXTRA       "Extra               :"
 #define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
 #define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
-
+#define CONFIG_PFM_TIMEPLAN_BACKUP      "Backup              :"
+ 
 #define CONFIG_ANDROID_MODULE               "<ANDROID CONFIG MODULE>"
 #define CONFIG_ANDROID_DIALERCONF_SOFTKEY   "DialerConf Softkey :"
 #define CONFIG_ANDROID_DIDLE_SOFTKEY        "DIdle Softkey      :"
@@ -923,6 +925,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NEW_SMS_URL                  "New SMS Url        :"
 #define CONFIG_CTI_WEB_AUTH_CHANGED             "Web Auth Changed Url:"
 #define CONFIG_CTI_ECHO_TEST_URL                "Echo Test Url      :"
+#define CONFIG_CTI_RECV_SIP_MSG_URL             "Recv Sip Msg Url   :"
 
 /*CTI模块下自动化测试子模块*/
 #define CONFIG_CTI_AT_NUMBER  CONFIG_CTI_AT_SN
@@ -996,6 +999,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PROP_HS_EXT_DEVICE_NUMS   "Hotspot Ext Nums  :"
 #define CONFIG_PROP_HS_GROUP_NUMS        "Hotspot Group Nums:"
+#define CONFIG_PROP_HS_CONCURRENT_CALLS  "Hotspot Concurrent Calls:"
 
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
@@ -1587,6 +1591,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_APP_ICON_DISPLAY        "App Icon Display       :"
 #define CONFIG_SIDEKEY_LABEL_LENTH     "Sidekey Label Length   :"
 #define CONFIG_DISPLAY_PROVISION_PROMPT  "Display Provision prompt :"
+#define CONFIG_POWER_SAVING            "Power Saving           :"
+#define CONFIG_TIMEOUT_TO_POWER_SAVING "Timeout To Power Saving:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"

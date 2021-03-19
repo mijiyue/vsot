@@ -15,6 +15,7 @@ extern "C"
 
 #define SECURITY_SERVER_ADDR_LEN      128
 #define OUTPUT_CONFIG_RING_NAME_LEN   40
+#define INPUT_DEVICE_NAME_LEN         128
 
 #define INPUT_DEVICE_TRIGGER    "INPUT_DEVICE_TRIGGER"
 #define OUTPUT_DEVICE_TRIGGER   "OUTPUT_DEVICE_TRIGGER"
@@ -50,6 +51,7 @@ typedef struct
 {
     int32_t index; /**< 输入口编号，从1开始*/
     int32_t trigger;  /*0是复位，1是触发*/
+    char deviceName[INPUT_DEVICE_NAME_LEN];
 }inputRaiseInfo_t;
 
 /**
@@ -97,7 +99,7 @@ bool_t IODeviceCheckRingNameIsValid(char *ringName);
 /**
  * @brief 发送短消息的接口
  */
-status_t IODeviceSmsSendRequest(char *prefix, int32_t line, char *number, char *portStr);
+status_t IODeviceSmsSendRequest(IODeviceType_e deviceType, int32_t index, char *prefix, int32_t line, char *number, char *portStr);
 
 /**
  * @brief 输入口状态改变

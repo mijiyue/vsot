@@ -8,13 +8,15 @@
 
 #include "coreBaseTypes.h"
 #include "imDeviceApi.h"
+#include "coreKeyDefs.h"
+
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#define INPUT_NUMS_MAX  (5)
+#define INPUT_NUMS_MAX  (KEY_INPUT_MAX-KEY_INPUT1+1)
 
 /**
  * @brief DM模块上报输入口的状态发生变化的处理
