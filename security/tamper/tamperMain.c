@@ -26,6 +26,9 @@ typedef struct
     
 }imTamperContext_t;
 
+#define IM_SECURITY_TAMPER_URI_PREFIX    "tamper"
+#define IM_SECURITY_TAMPER_URI_RESET     "Tamper_Reset"  
+
 STATIC char *tamperLogName = "vsot.tamper.main";
 STATIC bool_t gTamperInitialized = FALSE;
 STATIC imTamperContext_t gTamperInfo;
@@ -178,6 +181,42 @@ status_t imSecurityTamperResetRequest()
 {
     /*stop Tone*/
     return imSecurityTamperResetProcess();
+}
+
+status_t imSecurityTamperResetByUriProcess(char *message)
+{
+    char *ptr = NULL;
+    char *pMsg = NULL;
+   
+    if (NULL==message || 0==strlen(message))
+    {
+        vSotDebug(tamperLogName, "param error");
+        return ERROR;
+    }
+
+    ptr = strstr(message, IM_SECURITY_TAMPER_URI_PREFIX);
+    if (NULL == ptr)
+    {
+        vSotInfo(tamperLogName, "message parse error");
+        return ERROR;
+    }
+
+    pMsg = strchr(ptr, '=');
+    if (NULL==pMsg)
+    {
+        vSotInfo(tamperLogName, "message value parse error");
+        return ERROR;
+    }
+    
+    if (0 == strcmp(pMsg+1,IM_SECURITY_TAMPER_URI_RESET))
+    {
+       imSecurityTamperResetProcess();
+    }
+    else
+    {
+       vSotDebug(tamperLogName, "message=[%s] not process", pMsg); 
+    }
+    return OK;
 }
 
 status_t imSecurityTamperStateUpdate(imTamperStatus_e state)

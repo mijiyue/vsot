@@ -33,6 +33,12 @@ status_t imSecurityTamperResetBySmsProcess(char *message);
 status_t imSecurityTamperResetRequest();
 
 /**
+ * @brief url请求防拆复位
+ */
+status_t imSecurityTamperResetByUriProcess(char *message);
+
+
+/**
  * @brief 更新防拆的状态
  */
 status_t imSecurityTamperStateUpdate(imTamperStatus_e state);
