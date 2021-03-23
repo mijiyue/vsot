@@ -621,6 +621,7 @@ void imAppLineInEchoStopUnconditional(void *arg)
     logInfo(imAppLogName, "%s: line in voice echo stop.\n", __FUNCTION__);
     imLineInVoiceEcho(FALSE);
     imAppSetLineInEchoState(FALSE);
+    imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);   /*关闭line in*/
 }
 
 STATIC void imAppLineInEchoStopCb(void *arg)

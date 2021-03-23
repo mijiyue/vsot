@@ -443,6 +443,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             imCallCallInfoSetCurrentChan(-1);
             lineOutEnable(FALSE);
             interSpkEnable(IM_INTERSPK_OFF);
+            imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
             imAppStateComeBackIdle();
         }
         
