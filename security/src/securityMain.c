@@ -599,6 +599,7 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_URI == msg.event)
         {
             imSecurityOutputTriggerByUriProcess(msg.u.uriReceived.content);
+            imSecurityTamperResetByUriProcess(msg.u.uriReceived.content);
         }
         else if (IM_SECURITY_EVENT_CALL == msg.event)
         {
