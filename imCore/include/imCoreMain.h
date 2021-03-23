@@ -229,6 +229,8 @@ status_t imCallVolumeKeyProcess(bool_t on);
  * @return OK/ERROR
  */
 status_t imCallVolumeCircleKeyProcess();
+status_t imCallVolumeCircleLongKeyProcess();
+
 
 /**
  * @brief 通话中按键的处理
