@@ -959,6 +959,19 @@ status_t imCallVolumeKeyProcess(bool_t on)
     
 }
 
+status_t imCallVolumeCircleLongKeyProcess()
+{
+    int32_t volume = 1;
+
+    if (OK == imCallSetOutputVolume(volume))
+    {
+        return configApplySave();
+    }
+
+    return OK; 
+}
+
+
 status_t imCallVolumeCircleKeyProcess()
 {
     int32_t volume = 0;

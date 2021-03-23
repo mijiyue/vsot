@@ -317,10 +317,14 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         }
     }
     if (KEY_VOLUME_CIRCLE==keyType)
-    {   
+    {
         if (KEY_STATUS_RELEASED==status)
         {   
-             return imCallVolumeCircleKeyProcess();
+            return imCallVolumeCircleKeyProcess();
+        }
+        else if(KEY_STATUS_LONG_CLICKED==status)
+        {
+            return imCallVolumeCircleLongKeyProcess();
         }
         else
         {
