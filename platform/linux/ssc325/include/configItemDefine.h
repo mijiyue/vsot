@@ -326,6 +326,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_RING_PRIORITY        "Ring Priority      :"
 #define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
 #define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
+#define CONFIG_CFM_AUTO_ANSWER_TONE     "Auto Answer Tone   :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -1517,6 +1518,9 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_USERNAME      "Username           :"
 #define IPCAMERA_CONF_PASSWORD      "Password           :"
 #define IPCAMERA_CONF_USERAGENT     "User Agent         :"
+#define IPCAMERA_CONF_IP            "Ip                 :"
+#define IPCAMERA_CONF_PORT          "Port               :"
+#define IPCAMERA_CONF_BRAND         "Brand              :"
 #define IPCAMERA_CONF_STREAM_NUM    "Concurrent streams :"
 #define IPCAMERA_CONF_URL1          "URL1               :"
 #define IPCAMERA_CONF_URL2          "URL2               :"
