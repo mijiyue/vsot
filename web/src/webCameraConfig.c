@@ -2557,6 +2557,55 @@ RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 	
 }
 
+RLSTATUS webNativeCameraModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{ 
+    if (ERROR ==  configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_NATIVE_CAMERA_TYPE, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
+void webNativeCameraModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    int32_t index = 1;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(MM_CONF_TABLE_HEAD,  MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_NATIVE_CAMERA_TYPE, itemValue, sizeof(itemValue));
+
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
 void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];
