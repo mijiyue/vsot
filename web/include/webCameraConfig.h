@@ -161,6 +161,9 @@ RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *
 void webCameraTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webNativeCameraModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webNativeCameraModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void ReadCameraType(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
