@@ -228,7 +228,6 @@ extern "C" {
 #define CONFIG_EGS_DOOR_LOCK_MODE         "Door Lock Mode     :"
 #define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
-#define CONFIG_EGS_ENABLE_ACCESS_TABLE    "Enable Access Table:"
 #define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
 #define CONFIG_EGS_OPEN_DURATION          "Opening Duration   :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"

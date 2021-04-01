@@ -30,7 +30,9 @@
 #define EGS_TASK_STACK_SIZE      4*1024
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (1500) /*单位毫秒*/
-#define ESG_ACCESS_URI_PREFIX   "/cgi-bin/accessUser"
+#define EGS_ACCESS_CARD_EXPORT      "/cgi-bin/accessCard"
+#define EGS_ACCESS_PWD_EXPORT       "/cgi-bin/accessCard"
+#define ESG_ACCESS_PROFILE_EXPORT   "/cgi-bin/accessProfile"
 
 /**
  * @brief egs收到的事件类型
@@ -108,7 +110,6 @@ typedef struct
     uint32_t dtmfUpdateTimerId;
     cfmCallDirection_e direction;
     char dtmfBuf[EGS_DTMF_MAX_LEN];
-    accessUsrInfo_t userInfo;
 }egsContext_t;
 
 STATIC MSG_Q_ID gEgsMsgQ = NULL;
@@ -161,15 +162,6 @@ STATIC status_t egsDtmfClearTimeoutProcess()
 STATIC status_t egsDtmfUpdateTimeOutProcess()
 {
     bool_t dtmfMatch = FALSE;
-    
-    if (strncmp(gEgsContext.dtmfBuf, gEgsContext.userInfo.accessCode, strlen(gEgsContext.dtmfBuf)))
-    {
-        /*开门成功*/
-    }
-    else
-    {
-        /*开门失败*/
-    }
     
     egsDtmfClearTimeoutProcess();
     
@@ -235,7 +227,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfRecvInfo_t *dtmfInfo)
         logDebug(egsMainLogName, "dtmf by pass");
         return OK;
     }
-    
+    #if 0
     if (gEgsContext.userInfo.id <= 0)
     {
         gEgsContext.direction = dtmfInfo->direction;
@@ -309,7 +301,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfRecvInfo_t *dtmfInfo)
         }
         
     }
-    
+    #endif
     return OK;
 }
 
@@ -331,7 +323,7 @@ STATIC bool_t egsDoorIndexValidCheck(int32_t doorIndex)
     return TRUE;
 }
 
-doorOpenResult_e egsDoorOpenRequest(int32_t doorIndex, doorOpenType_e type, accessUsrInfo_t *usrInfo)
+doorOpenResult_e egsDoorOpenRequest(int32_t doorIndex, doorOpenType_e type)
 {
     if (FALSE == egsDoorIndexValidCheck(doorIndex))
     {
@@ -345,109 +337,85 @@ STATIC status_t egsCardSwipeReceivedProcess(int32_t cardReaderIndex, char *cardI
 {
     cardReaderMode_e mode = 0;
     egsAccessResult_e dbRes = 0;
-    egsCardInfo_t admininfo;
-    accessUsrInfo_t usrInfo;
-    egsCardInform_t cardInform;
+    egsCardInfo_t cardInfo;
     int32_t doorIndex = 0;
 
-    memset(&cardInform, 0, sizeof(egsCardInform_t));
-    memset(&admininfo, 0, sizeof(admininfo));
-    dbRes = egsCardInfoGetByCardId(cardId, &admininfo);
-
-    mode = egsConfigCardReaderStatusGet(cardReaderIndex);
+    memset(&cardInfo, 0, sizeof(egsCardInfo_t));
+    dbRes = egsCardInfoGetByCardId(cardId, &cardInfo);
+    mode = egsConfigCardReaderStatusGet();
     if (CARD_READER_MODE_DEL == mode)
     {
-        if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
+        if (dbRes != EGS_ACCESS_EXEC_SUCCESS)
         {
-            /*管理卡，不能删*/
-            cardInform.cardIndex = cardReaderIndex;
-            cardInform.type = EGS_CARD_DEL_FAIL;
+            /*
+            卡不存在 删卡失败处理
+            */
+        }
+        else if (cardInfo.type != EGS_CARD_NORMAL)
+        {
+            /*
+            管理卡，不能删处理
+            */
         }
         else
         {
-            memset(&usrInfo, 0, sizeof(usrInfo));
-            dbRes = accessUsrInfoGetByCardId(cardId, &usrInfo);
-            if (EGS_ACCESS_EXEC_SUCCESS != dbRes)
-            {
-                /*卡不存在，删除失败*/
-                cardInform.cardIndex = cardReaderIndex;
-                cardInform.type = EGS_CARD_DEL_FAIL;
-            }
-            else
-            {
-                dbRes = accessUsrInfoDelById(usrInfo.id);
-                if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
-                {
-                    /*删除成功*/
-                    cardInform.cardIndex = cardReaderIndex;
-                    cardInform.type = EGS_CARD_DEL_SUCCESS;
-                }
-                else
-                {
-                    /*删除失败*/
-                    cardInform.cardIndex = cardReaderIndex;
-                    cardInform.type = EGS_CARD_DEL_FAIL;
-                }
-            }
+            egsCardInfoDelById(cardInfo.id);
+            /*
+            删除成功处理
+            */
         }
     }
     else if (CARD_READER_MODE_ADD == mode)
     {
         if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
         {
-            /*管理卡，不能加*/
-            cardInform.cardIndex = cardReaderIndex;
-            cardInform.type = EGS_CARD_ADD_FAIL;
+            /*
+            已存在不能添加
+            或者是修改当前卡信息
+            */
         }
         else
         {
-            memset(&usrInfo, 0, sizeof(usrInfo));
-            uStrSafeCopy(usrInfo.cardId, sizeof(usrInfo.cardId), cardId);
-            time(&(usrInfo.issuingTime));
-            usrInfo.source = EGS_ACCESS_SOURCE_MANUAL;
-            usrInfo.status = EGS_CARD_VALID;
-
-            dbRes = accessUsrInfoAdd(&usrInfo);
-            if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
-            {
-                /*添加成功*/
-                cardInform.cardIndex = cardReaderIndex;
-                cardInform.type = EGS_CARD_ADD_SUCCESS;
-            }
-            else if (EGS_ACCESS_EXISTING == dbRes)
-            {
-                /*卡重复*/
-                cardInform.cardIndex = cardReaderIndex;
-                cardInform.type = EGS_CARD_ADD_FAIL;
-            }
-            else
-            {
-                /*添加失败*/
-                cardInform.cardIndex = cardReaderIndex;
-                cardInform.type = EGS_CARD_ADD_FAIL;
-            }
+            time_t now; 
+            
+            memset(&cardInfo, 0, sizeof(egsCardInfo_t));
+            cardInfo.type = EGS_CARD_NORMAL;
+            cardInfo.status = EGS_TABLE_VALID;
+            time(&now);
+            cardInfo.issuingTime = now;
+            uStrSafeCopy(cardInfo.cardId, EGS_CARD_ID_MAX_LEN, cardId);
+            egsCardInfoAdd(&cardInfo);
         }
     }
     else if (CARD_READER_MODE_NORNAL)
     {
-        if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
+        if (EGS_ACCESS_EXEC_SUCCESS != dbRes)
         {
-            /*管理卡，不能开门*/
+            /*
+            刷卡失败
+            */
         }
         else
         {
-            doorOpenResult_e openRes = 0;
-            
-            memset(&usrInfo, 0, sizeof(usrInfo));
-            dbRes = accessUsrInfoGetByCardId(cardId, &usrInfo);
-            if (EGS_ACCESS_EXEC_SUCCESS != dbRes)
+            if (cardInfo.type == EGS_CARD_ADD)
             {
-                /*卡不存在，开门失败*/
+                egsConfigCardReaderStatusSet(CARD_READER_MODE_ADD);
+                /*
+                起定时器，定时退出
+                */
+            }
+            else if (cardInfo.type == EGS_CARD_DEL)
+            {
+                egsConfigCardReaderStatusSet(CARD_READER_MODE_DEL);
+                /*
+                起定时器，定时退出
+                */
             }
             else
             {
-                doorIndex = egsDoorIndexGetByCardIndex(cardReaderIndex);
-                openRes = egsDoorOpenRequest(doorIndex, DOOR_OPEN_TYPE_CARD, &usrInfo);
+                /*
+                开门判断处理
+                */
             }
         }
     }
@@ -618,7 +586,9 @@ status_t egsMoudleInit()
     uEventCare("EGS_CARD_SWIPE_INFORM", (EVENTPROCESS)egsCardSwipeReceivedCb, NULL);
     
     gEgsInitialized = TRUE;
-    mtAddHttpGetFunc(NULL,ESG_ACCESS_URI_PREFIX,(FUNCPTR)HttpGetAccessTableData,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,EGS_ACCESS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,EGS_ACCESS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,ESG_ACCESS_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     logInfo(egsMainLogName, "egs init finished.");
 
     return OK;
@@ -642,3 +612,4 @@ status_t egsMoudleUnInit()
     
     return OK;
 }
+

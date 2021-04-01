@@ -23,6 +23,7 @@ extern "C" {
 #define EGS_PROFILE_MAX_LEN        64
 #define EGS_LOCAL_PWD_MAX_LEN      12
 #define EGS_DTMF_MAX_LEN           (40)
+#define EGS_EXTRA_DATA_LEN         64
 
 typedef enum
 {
@@ -54,16 +55,22 @@ typedef enum
     EGS_CARD_NORMAL,
     EGS_CARD_ADD,
     EGS_CARD_DEL,
-    EGS_CARD_SUPER,
     
 }egsCardType_e;
 
 typedef enum
 {
-    EGS_CARD_VALID,
-    EGS_CARD_INVALID,
-    
-}egsCardStatus_e;
+    EGS_TABLE_VALID,
+    EGS_TABLE_INVALID,
+    EGS_TABLE_TIME_PROFILE,
+}egsTableStatus_e;
+
+typedef enum
+{
+    EGS_PWD_LOCAL,
+    EGS_PWD_REMOTE,
+}egsPwdType_e;
+
 
 typedef enum
 {
@@ -100,59 +107,7 @@ typedef enum
 {
     DOOR_OPEN_SUCCESS,  /*开门成功*/
     DOOR_OPEN_FAILED,   /*开门失败*/
-    DOOR_AUTH_SUCCESS,  /*双重认证的情况*/
-    DOOR_AUTH_FAILED,   /*双重认证的情况*/
-
 }doorOpenResult_e;
-
-typedef enum
-{
-    FAIL_REASON_DOUBLE_AUTH, 
-
-}doorFailReason_e;
-
-typedef enum
-{
-    EGS_INFORM_KEY_EVENT,
-    EGS_INFORM_CARD_EVENT,
-    EGS_INFORM_DOOR_OPEN,
-    
-}egsInformType_e;
-
-typedef enum
-{
-    EGS_CARD_DEL_SUCCESS,
-    EGS_CARD_DEL_FAIL,
-    EGS_CARD_ADD_SUCCESS,
-    EGS_CARD_ADD_FAIL, 
-    
-}egsCardInform_e;
-
-typedef struct
-{
-    int32_t cardIndex;  /*读卡器索引*/
-    egsCardInform_e type;
-    
-}egsCardInform_t;
-
-typedef struct
-{
-    int32_t index; /*门索引*/
-    doorOpenResult_e result;
-    
-}egsDoorOpenInform_t;
-
-typedef struct
-{
-    egsInformType_e eventType;
-    
-    union
-    {
-        egsCardInform_t card;
-        egsDoorOpenInform_t doorOpen;
-    }u;
-    
-}egsEventInform_t;
 
 /**
  * @brief 收到DTMF事件

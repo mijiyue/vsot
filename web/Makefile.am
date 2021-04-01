@@ -9,8 +9,7 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webCallConfig.c \
                         src/webFunckey.c \
                         src/webCameraConfig.c \
-                        src/webLed.c \
-                        src/webEgs.c
+                        src/webLed.c 
 
 
 

@@ -132,7 +132,7 @@ void AdminCardIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     
     if(cardSearchResult == NULL)
     {
-        cardSearchResult = GetegsCardInfoBySearchType(GET_EGS_INFO);
+        cardSearchResult = egsCardInfoGetBySearchType(TYPE_ALL);
     }
     sprintf((char*)pOutputBuf, "%d", index);
 }
@@ -251,7 +251,7 @@ void AccessLogDoorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
 
     if(doorLogSearchResult == NULL)
     {
-        doorLogSearchResult = getDoorLogsInfoGetBySearchType(GET_EGS_INFO);
+        doorLogSearchResult = doorLogsInfoGetBySearchType(TYPE_ALL);
     }
     if(doorLogSearchResult)
     {

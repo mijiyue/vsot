@@ -17,17 +17,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define EGS_PROFILE_LIST_NUMS_MAX  10
-#define EGS_PROFILE_TABLE_NAME_STR  "accessProfile"
-#define EGS_PROFILE_COLUMN_NUM  6
-
-#define EGS_PROFILE_INT_ID      "ID"
-#define EGS_PROFILE_INT_ACTIVE  "active"
-#define EGS_PROFILE_CHAR_NAME   "name"
-#define EGS_PROFILE_CHAR_DATE   "date"
-#define EGS_PROFILE_CHAR_STIME  "stime"
-#define EGS_PROFILE_CHAR_ETIME  "etime"
-
 STATIC char *egsProfileLogName = "egs.accessProfile";
 
 /**
@@ -65,7 +54,7 @@ egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
     if (NULL == info)
     {
         logError(egsProfileLogName, "param error.");
-        return ERROR;
+        return EGS_ACCESS_INVALID_INFO;
     }
         
     status = sDbGetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id, &column, &columnValueList);
@@ -76,32 +65,28 @@ egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
             uFree(columnValueList);
         }
         logError(egsProfileLogName, "sDbGetRow error.");
-        return ERROR;
+        return EGS_ACCESS_EXEC_ERROR;
     }
 
     for (i = 0; i < column; i++)
     {
-        if (0 == strcasecmp("ID", columnValueList[i].columnName))
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, columnValueList[i].columnName))
         {
             info->id = atoi(columnValueList[i].columnValue);
         }
-        else if (0 == strcasecmp(EGS_PROFILE_INT_ACTIVE, columnValueList[i].columnName))
-        {
-            info->active = atoi(columnValueList[i].columnValue);
-        }
-        else if (0 == strcasecmp(EGS_PROFILE_CHAR_NAME, columnValueList[i].columnName))
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, columnValueList[i].columnName))
         {
             uStrSafeCopy(info->name, sizeof(info->name), columnValueList[i].columnValue);
         }
-        else if (0 == strcasecmp(EGS_PROFILE_CHAR_DATE, columnValueList[i].columnName))
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, columnValueList[i].columnName))
         {
             uStrSafeCopy(info->date, sizeof(info->date), columnValueList[i].columnValue);
         }
-        else if (0 == strcasecmp(EGS_PROFILE_CHAR_STIME, columnValueList[i].columnName))
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, columnValueList[i].columnName))
         {
             uStrSafeCopy(info->sTime, sizeof(info->sTime), columnValueList[i].columnValue);
         }
-        else if (0 == strcasecmp(EGS_PROFILE_CHAR_ETIME, columnValueList[i].columnName))
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, columnValueList[i].columnName))
         {
             uStrSafeCopy(info->eTime, sizeof(info->eTime), columnValueList[i].columnValue);
         }
@@ -109,7 +94,7 @@ egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
     
     uFree(columnValueList);
     
-    return OK;
+    return EGS_ACCESS_EXEC_SUCCESS;
 }
 
 /**
@@ -138,16 +123,14 @@ egsAccessResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
         return EGS_ACCESS_EXEC_ERROR;
     }
     
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_INT_ACTIVE);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->active);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_NAME);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%s", info->name);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_DATE);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->date);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_STIME);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->sTime);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_ETIME);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->eTime);
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%s", info->date);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->sTime);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->eTime);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, info->id, column, columnValueList);
@@ -181,6 +164,14 @@ STATIC egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
+    maxNums = EGS_PROFILE_LIST_NUMS_MAX;
+    curNums = egsProfileListTotalGet();
+    if (curNums >= maxNums)
+    {
+        logInfo(egsProfileLogName, "%s: profile list full, total=[%d].\n", __FUNCTION__, curNums);
+        return EGS_ACCESS_FULL;
+    }
+
     column = EGS_PROFILE_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
@@ -189,16 +180,14 @@ STATIC egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_INT_ACTIVE);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->active);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_NAME);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%s", info->name);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_DATE);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->date);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_STIME);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->sTime);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_PROFILE_CHAR_ETIME);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->eTime);
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%s", info->date);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->sTime);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->eTime);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);
@@ -220,23 +209,35 @@ STATIC egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     
 }
 
-status_t egsProfileDbInit()
+int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
 {
-    egsProfileInfo_t info;
-    int32_t maxSize = 0;
-    int32_t i = 0;
+    char extraHeaderInfo[100] = {0};
+    char strLength[32] = {0};
+    char fileExten[12] = {0};
 
-    maxSize = EGS_PROFILE_LIST_NUMS_MAX;
-    for (i=0; i<maxSize; i++)
+    logDebug(egsProfileLogName, "%s.", __FUNCTION__);
+    if (NULL == query)
     {
-        memset(&info, 0, sizeof(egsProfileInfo_t));
-        info.active = 0;
-        uStrSafeCopy(info.sTime, sizeof(info.sTime), "00:00");
-        uStrSafeCopy(info.eTime, sizeof(info.eTime), "00:00");
-
-        egsProfileInfoAdd(&info);
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+    }
+    
+    if (strstr(query, "csv"))
+    {
+        uStrSafeCopy(fileExten, 12, "csv");
+    }
+    else
+    {
+        return 0;
     }
 
-    return OK;
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=accessProfile.%s", fileExten);
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+    /*
+    send data
+    */
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return 0;
 }
+
 

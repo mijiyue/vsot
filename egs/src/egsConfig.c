@@ -4,7 +4,7 @@
  * @author Candy 2020-03-30
  */
 #include "egsConfig.h"
-
+#include "egsApi.h"
 #include "logApi.h"
 #include "configApi.h"
 #include "configItemDefine.h"
@@ -15,16 +15,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-
-#define EGS_LOCAL_PWD_MAX_LEN   24
-
 typedef struct
 {
     keypadDialMode_e keypadMode;
     doorLockMode_e doorLockMode;  /*单稳态或者双稳态*/
     cardReaderMode_e cardReadMode;
     int32_t enableCardReader;
-    int32_t enableAccessTable;
     int32_t enableOpenLog;
     int32_t openDuration;  /*单位秒*/
     int32_t fixedCodeLen;
@@ -42,9 +38,7 @@ STATIC configItem_t gEgsConfigTable[] =
                 /*name                             address                                type                   length                             flag*/
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_DOOR_LOCK_MODE,       (addr_t)&gEgsConfig.doorLockMode,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_CARD_READER_MODE,     (addr_t)&gEgsConfig.cardReadMode,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_FLASH_LEVEL,   NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ENABLE_ACCESS_TABLE,  (addr_t)&gEgsConfig.enableAccessTable,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_DOOR_LOG,      (addr_t)&gEgsConfig.enableOpenLog,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_OPEN_DURATION,        (addr_t)&gEgsConfig.openDuration,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FIXED_CODE_LEN,       (addr_t)&gEgsConfig.fixedCodeLen,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -92,7 +86,6 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.doorLockMode = DOOR_LOCK_MODE_BISTABLE;
     gEgsConfig.cardReadMode = CARD_READER_MODE_NORNAL;
     gEgsConfig.enableCardReader = 1;
-    gEgsConfig.enableAccessTable = 1;
     gEgsConfig.enableOpenLog = 1;
     gEgsConfig.openDuration = 5;
     
@@ -140,9 +133,14 @@ status_t egsConfigUnInit()
     return moduleConfigUnregister(CONFIG_EGS_MODULE, "");
 }
 
-cardReaderMode_e egsConfigCardReaderStatusGet(int32_t index)
+cardReaderMode_e egsConfigCardReaderStatusGet()
 {
     return gEgsConfig.cardReadMode;
+}
+
+void egsConfigCardReaderStatusSet(int mode)
+{
+    gEgsConfig.cardReadMode = mode;
 }
 
 int32_t egsConfigFixedPwdLenGet()

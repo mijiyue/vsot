@@ -3,7 +3,7 @@ libvsot_egs_a_SOURCES = src/egsMain.c \
                         src/egsDb.c \
                         src/egsConfig.c \
                         src/doorLog.c \
-                        src/accessUsr.c \
+                        src/accessPwd.c \
                         src/accessProfile.c \
                         src/accessCard.c 
 
