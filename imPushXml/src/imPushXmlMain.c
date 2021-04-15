@@ -109,12 +109,12 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
                 times = 0;
             }
 
-            imRingTonePlayWithTimes(IM_TONE_RING, nameStr, NULL, times);
+            imRingTonePlayWithReason(IM_TONE_RING, nameStr, NULL, times, CFM_RING_REASON_HTTP_API);
             
         }
         else
         {
-            imRingToneStop(IM_TONE_RING);
+            imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_HTTP_API);
         }
 
         uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "OK");

@@ -1,0 +1,269 @@
+#include "imCoreMain.h"
+#include "imCallApi.h"
+#include "vSotBaseDefs.h"
+#include "cfmApi.h"
+#include "mmApi.h"
+#include "pfmEvent.h"
+#include "uEvent.h"
+#include "osaMsg.h"
+#include "osaTask.h"
+#include "osaSem.h"
+
+#define IMRING_TASK_NAME            "imRingTask"
+#define IMRING_TASK_PRIORITY        104
+#define IMRING_TASK_STACK_SIZE      10*1024
+#define IMRING_MSG_NUM_MAX          128
+#define IMRING_FILE_SIZE            128
+
+
+typedef struct imRingInfo
+{
+    char data1[IMRING_FILE_SIZE];
+    char data2[IMRING_FILE_SIZE];
+    char *cur_name;
+    int cur_times;
+    cfmRingReason_e cur_reason;
+    char *restore_name;
+    int restore_times;
+    cfmRingReason_e restore_reason;
+    int is_start;
+    int need_restore;
+}imRingInfo_t;
+
+STATIC char *imRingLogName = "vsot.imCore.ringMain";
+STATIC imRingInfo_t gImRingInfo;
+const char reason_priority_tab[8][2] = {{CFM_RING_REASON_DEFAULT,     1},
+                                        {CFM_RING_REASON_INCOMING,    9},
+                                        {CFM_RING_REASON_TIMEPLAN,    7},
+                                        {CFM_RING_REASON_AUDITION,    4},
+                                        {CFM_RING_REASON_ACTIVE_URI,  6},
+                                        {CFM_RING_REASON_HTTP_API,    5},
+                                        {CFM_RING_REASON_ATE,         2},
+                                        {CFM_RING_REASON_DSSKEY,      8},
+                                        {CFM_RING_REASON_IO,          3}};
+
+STATIC int imRingCheckPriority(cfmRingReason_e src, cfmRingReason_e dst)
+{
+    int i = 0;
+    char src_priority = 0;
+    char dst_priority = 0;
+
+    for (i = 0; i < sizeof(reason_priority_tab) / sizeof(reason_priority_tab[0]); i++)
+    {
+        if (reason_priority_tab[i][0] == src)
+        {
+            src_priority = reason_priority_tab[i][1];
+        }
+        if (reason_priority_tab[i][0] == dst)
+        {
+            dst_priority = reason_priority_tab[i][1];
+        }
+
+        if (src_priority != 0 && dst_priority != 0)
+        {
+            break;
+        }
+    }
+
+    return dst_priority - src_priority;
+}
+
+STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
+{
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+
+    if (curCallState != CALL_STATE_IDLE)    /*这里应该检查声卡是不是空闲状态*/
+    {
+        return ERROR;
+    }
+
+    if (imRingInfo->need_restore == TRUE && imRingInfo->is_start == FALSE)
+    {
+        imRingInfo->need_restore = FALSE;
+        if (imRingInfo->restore_name != NULL && strlen(imRingInfo->restore_name) != 0)
+        {
+            vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
+                imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+        }
+    }
+    return OK;
+}
+
+STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
+{
+    if (imRingInfo == NULL)
+    {
+        return ERROR;
+    }
+
+    imRingInfo->is_start = TRUE;
+    uStrSafeCopy(imRingInfo->cur_name, IMRING_FILE_SIZE, ring_path);
+    imRingInfo->cur_times = times;
+    imRingInfo->cur_reason = reason;
+
+    vSotInfo(imRingLogName, "cur_name = [%s] : cur_times = [%d] : cur_reason = [%d].\n",
+        imRingInfo->cur_name, imRingInfo->cur_times, imRingInfo->cur_reason);
+    return OK;
+}
+
+STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
+{
+    char *temp = NULL;
+
+    if (imRingInfo == NULL || imRingInfo->is_start == FALSE)
+    {
+        return ERROR;
+    }
+
+    imRingInfo->need_restore = TRUE;            /*把当前铃声转移成需要恢复的*/
+    imRingInfo->is_start = FALSE;               /*所以状态变成需要恢复且没有正在播放*/
+
+    temp = imRingInfo->restore_name;
+    imRingInfo->restore_name = imRingInfo->cur_name;
+    imRingInfo->restore_times = imRingInfo->cur_times;
+    imRingInfo->restore_reason = imRingInfo->cur_reason;
+    imRingInfo->cur_name = temp;
+
+    mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);   /*确保当前真的没有正在播放*/
+
+    vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
+        imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+    return OK;
+}
+
+STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
+{
+    if (imRingInfo == NULL)
+    {
+        return ERROR;
+    }
+
+    if (imRingInfo->need_restore)
+    {
+        if ((reason != imRingInfo->cur_reason && reason == imRingInfo->restore_reason))
+        {
+            vSotInfo(imRingLogName, "clean need restore ring.\n");
+            imRingInfo->need_restore = FALSE;
+        }
+    }
+
+    if (reason == imRingInfo->cur_reason || strcmp(ring_path, imRingInfo->cur_name) == 0)
+    {
+        vSotInfo(imRingLogName, "stop current ring.\n");
+        imRingInfo->is_start = FALSE;
+    }
+
+    imRingRestore(imRingInfo);
+    return OK;
+}
+
+STATIC status_t imRingInterruptProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
+{
+    if (imRingInfo == NULL)
+    {
+        return ERROR;
+    }
+    vSotInfo(imRingLogName, "Interrupt.\n");
+
+    imRingTransferProcess(imRingInfo);
+    imRingStartProcess(imRingInfo, ring_path, times, reason);
+    return OK;
+}
+
+STATIC int32_t imRingStopWithEvent(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+{
+    pfmEventChanged_t *pfmEvent = (pfmEventChanged_t *)eventParam;
+    if (PFM_RING_RESULT != pfmEvent->type)
+    {
+        return ERROR;
+    }
+    vSotInfo(imRingLogName, "receive ring stop event.\n");
+
+    imRingStopProcess(&gImRingInfo, pfmEvent->u.ringResult.ringPath, 0, -1);
+    return OK;
+}
+
+STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes, cfmRingReason_e reason)
+{
+    if (ringName == NULL)
+    {
+        return FALSE;
+    }
+    vSotInfo(imRingLogName, "ring_name = [%s] : play_times = [%d] : reason = [%d].\n", ringName, playTimes, reason);
+
+    if (gImRingInfo.is_start)                       /*当前正在播铃声*/
+    {
+        if (imRingCheckPriority(gImRingInfo.cur_reason, reason))
+        {
+            imRingInterruptProcess(&gImRingInfo, ringName, playTimes, reason);
+        }
+        else
+        {
+            vSotWarn(imRingLogName, "High priority ring is playing.\n");
+            return FALSE;
+        }
+    }
+    else                                            /*当前没有播铃声*/
+    {
+        imRingStartProcess(&gImRingInfo, ringName, playTimes, reason);
+    }
+
+    return TRUE;
+}
+
+STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
+{
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+    if (curCallState != CALL_STATE_IDLE && gImRingInfo.cur_reason == CFM_RING_REASON_INCOMING)
+    {
+        /*
+         *通话响铃有三种情况
+         *手动接听:直接开始响铃,经过imRing打断当前铃声播放,cur_reason=INCOMING
+         *自动接听:不响铃,但是立刻接听会停止当前播放,并且不经过imRing
+         *静音模式:不响铃,并且不立刻接听,但是仍然需要停止当前播放
+         *所以,当手动接听cur_reason == INCOMING时不能停,否则会把来电铃声停了;
+         *但只有这一个条件,挂断电话的时候也停不了,得再加上curCallState != CALL_STATE_IDLE
+         *其他情况,cur_reason != INCOMING,会往下执行transfer,在挂断时恢复
+         */
+        return FALSE;
+    }
+
+    vSotInfo(imRingLogName, "stop reason = [%d].\n", reason);
+
+    imRingStopProcess(&gImRingInfo, "", 0, reason);
+    if (gImRingInfo.is_start)
+    {
+        if (imRingCheckPriority(gImRingInfo.cur_reason, reason) < 0)
+        {
+            vSotWarn(imRingLogName, "High priority ring is playing,can not stop.\n");
+            return FALSE;
+        }
+
+        imRingTransferProcess(&gImRingInfo);
+    }
+
+    return TRUE;
+}
+
+status_t imRingModuleInit()
+{
+    memset(&gImRingInfo, 0, sizeof(imRingInfo_t));
+    gImRingInfo.cur_name = gImRingInfo.data1;
+    gImRingInfo.restore_name = gImRingInfo.data2;
+
+    uEventCare(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
+    cfmRingPriorityCheckCbRegister(imRingPriorityCheckProcess);
+    cfmRingStopCheckCbRegister(imRingStopCheckProcess);
+    return OK;
+}
+
+status_t imRingModuleUninit()
+{
+    uEventClear(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
+    return OK;
+}
+
+

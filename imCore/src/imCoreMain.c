@@ -753,6 +753,7 @@ status_t imCoreModuleInit()
     imCallModuleInit();
     imLedModuleInit();
     imCoreConfigInit();
+    imRingModuleInit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
     
@@ -808,7 +809,7 @@ status_t imCoreModuleUnInit()
     
     imCallModuleUnInit();
     imAppModuleUnInit();
-    
+    imRingModuleUninit();
     gImCoreInitialized = FALSE;
     vSotDebug(imCoreLogName, "imCore uninit finished!\n");
     

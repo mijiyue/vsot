@@ -3,6 +3,7 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
                            src/imCallMain.c \
                            src/imCmdMain.c \
                            src/imCoreMain.c \
+                           src/imRingMain.c \
                            src/imAgingTest.c \
                            src/imCallConfig.c \
                            led/ledDsskey.c \
