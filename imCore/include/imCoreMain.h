@@ -392,6 +392,12 @@ status_t imCmdModuleInit();
  */
 status_t imCmdModuleUnInit();
 
+/*-------------------- ring -------------------*/
+
+status_t imRingModuleInit();
+status_t imRingModuleUninit();
+
+
 #ifdef __cplusplus
 }
 #endif

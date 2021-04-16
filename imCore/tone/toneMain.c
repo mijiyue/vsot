@@ -216,7 +216,7 @@ status_t imRingTonePlay(imToneType_e type, char *name, char *path)
     return imRingTonePlayWithTimes(type, name, path, 0);
 }
 
-status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times)
+status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int32_t times, cfmRingReason_e reason)
 {  
     status_t ret = ERROR;
     char fullPath[FILE_PATH_LEN_MAX];
@@ -271,14 +271,8 @@ status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int3
     }
     else
     {
-        if (times <= 0)
-        {
-            cfmPlayRing(pathStr);
-        }
-        else
-        {
-            cfmPlayRingWithTimes(pathStr, times);
-        }
+        cfmStopRingWithReason(reason);
+        cfmPlayRingWithReason(pathStr, times, reason);
         
         gRingToneType = type;
         uStrSafeCopy(gRingName, sizeof(gRingName), pathStr);
@@ -290,7 +284,12 @@ status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int3
     
 }
 
-status_t imRingToneStop(imToneType_e type)
+status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times)
+{
+    return imRingTonePlayWithReason(type, name, path, times, CFM_RING_REASON_DEFAULT);
+}
+
+status_t imRingToneStopWithReason(imToneType_e type, cfmRingReason_e reason)
 {
     vSotDebug(imToneLogName, "current ring type=[%s], stop ring [%s]!\n", 
             imCoreRingType2String(gRingToneType), imCoreRingType2String(type));
@@ -310,12 +309,18 @@ status_t imRingToneStop(imToneType_e type)
     }
     else
     {
-        cfmStopRing();
+        cfmStopRingWithReason(reason);
         gRingToneType = IM_TONE_NONE;
     }
 
     return OK;
 }
+
+status_t imRingToneStop(imToneType_e type)
+{
+    return imRingToneStopWithReason(type, CFM_RING_REASON_DEFAULT);
+}
+
 
 status_t imRingTonePlayWithoutStop(imToneType_e type)
 {

@@ -393,6 +393,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     {
         imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
     }
+    cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
 
     pos = imCallCallInfoGetCallPos(chan);
     if (pos < 0)
