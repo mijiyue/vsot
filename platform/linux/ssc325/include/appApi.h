@@ -26,6 +26,7 @@ extern "C" {
 #define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
 #define WEB_VIDEO_PLAY     "/cgi-bin/video"
 #define WEB_APP_DIAGNOSTICS_CLOSE_MSG     "WEB_APP_DIAGNOSTICS_CLOSE_MSG"
+#define WEB_APP_TRACEROUTE_CLOSE_MSG     "WEB_APP_TRACEROUTE_CLOSE_MSG"
 
 typedef enum {
     APP_WATCH_DOG,
@@ -40,14 +41,25 @@ typedef enum {
     APP_AUDIO_PLAY,
     APP_TRACEROUTE,
     APP_VIDEO_PLAY,
-    
+    APP_PACKET_SOUND,
+    APP_PURE_PACKET_CAPTURE,
+    APP_PURE_NET_PING,
+    APP_PURE_TRACEROUTE,
+    APP_PURE_SCREEN_SHOT,
     APP_TYPE_END,
 }appType_e;
 
 typedef enum {
+    APP_SCREEN_SHOT_TYPE_INVALID = -1,
     APP_SCREEN_SHOT_MAIN,
     APP_SCREEN_SHOT_SUB,
 }appScreenShotType_e;
+
+typedef enum {
+    APP_SCREEN_SHOT_MODE_INVALID = -1,
+    APP_SCREEN_SHOT_DOWNLOAD,
+    APP_SCREEN_SHOT_DISPLAY,
+}appScreenShotMode_e;
 
 typedef enum {
     ACCESS_LIST_DIR_INPUT = 0,
@@ -65,8 +77,8 @@ typedef struct {
     watchDogCtrlCb cb;
 }appWatchDogParam_t;
 
-typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type);
-typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type);
+typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
+typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 typedef struct {
     screentShotCb cb;
@@ -129,7 +141,7 @@ typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
 typedef int32_t (*stateWebCapturePacketCb)();
 
 typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
-typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun, int32_t count);
 typedef void (*stopNetPingCb)();
 typedef int32_t (*stateNetPingCb)();
 
@@ -151,6 +163,11 @@ typedef struct {
     stateNetPingCb stateGetCb;
 }appNetPingParam_t;
 
+typedef struct {
+    startNetPingCb startCb;
+    stopNetPingCb stopCb;
+    stateNetPingCb stateGetCb;
+}appNetTracerouteParam_t;
 
 /* 扩展板应用数据类型定义 */
 typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
@@ -179,6 +196,10 @@ status_t appNetPingStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pin
 status_t appNetPingStop();
 int32_t appNetPingStateGet();
 
+status_t appTracerouteStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+status_t appTracerouteStop();
+int32_t appTracerouteStateGet();
+
 status_t appRegisterAccessList(appAccessListParam_t *param);
 status_t appRegisterWatchDog(appWatchDogParam_t *param);
 status_t appRegisterScreenShot(appScreenShotParam_t *param);
@@ -186,7 +207,12 @@ status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
 status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
 status_t appRegisterNetPing(appNetPingParam_t *param);
+status_t appRegisterTraceroute(appNetTracerouteParam_t *param);
 status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
+status_t appRegisterPurePacketCapture(appPacketCaptureParam_t *param);
+status_t appRegisterPureNetPing(appNetPingParam_t *param);
+status_t appRegisterPureTraceroute(appNetTracerouteParam_t *param);
+status_t appRegisterPureScreenShot(appScreenShotParam_t *param);
 
 bool_t appIsRegistered(appType_e app);
 
@@ -314,6 +340,20 @@ status_t appModuleInit();
  * @return 成功返回OK，失败返回ERROR
  */
 status_t appModuleUnInit();
+
+status_t appUploadPurePacketCaptureStart(int32_t sockFd, const char *peerIp);
+status_t appUploadPurePacketCaptureStop(void);
+
+int32_t appUploadPureSyslogStart(int32_t sockFd);
+status_t appUploadPureSyslogStop(int32_t sockFd);
+
+status_t appUploadPureNetPingStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureNetPingStop(void);
+
+status_t appUploadPureTracerouteStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureTracerouteStop(void);
+
+status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 #ifdef __cplusplus
 }

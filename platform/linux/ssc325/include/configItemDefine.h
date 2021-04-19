@@ -926,6 +926,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NEW_SMS_URL                  "New SMS Url        :"
 #define CONFIG_CTI_WEB_AUTH_CHANGED             "Web Auth Changed Url:"
 #define CONFIG_CTI_ECHO_TEST_URL                "Echo Test Url      :"
+#define CONFIG_CTI_RESET_PHONE_URL              "Reset Phone Url    :"
+#define CONFIG_CTI_INSUFFICIENT_ROM_URL         "Insufficient Rom Url:"
+#define CONFIG_CTI_COMMON_EVENTS_URL            "Common Events Url  :"
 
 /*CTI模块下自动化测试子模块*/
 #define CONFIG_CTI_AT_NUMBER  CONFIG_CTI_AT_SN
@@ -1007,6 +1010,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_GET_MAC_NUMBER       "Get Mac Number    :"
 #define CONFIG_PROP_WIFI_NUMS            "Wifi Nums         :"
 #define CONFIG_PROP_NET_PRIORITY         "Net Priority      :"
+#define CONFIG_PROP_DEVICE_ID            "Device Id         :"
+#define CONFIG_PROP_PLATFORM_INFO        "Platform Info     :"
+#define CONFIG_PROP_VOICE_VOLUME_RANGE   "Voice Volume Range:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
