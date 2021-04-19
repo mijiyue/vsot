@@ -29,6 +29,14 @@ typedef struct curlClient curlClient_t;
 typedef void (*CURLFINISHFUNC)(curlClient_t *curlClient, CURLcode curlCode);
 typedef void (*curlClientUserCb)(void *handle, long rspCode, curlClient_t *curlClient);
 
+typedef void (*curlClientUserPrimaryIpGetCb)(const char *ip);
+
+typedef struct
+{
+    curlClientUserPrimaryIpGetCb userPrimaryIpGetCb;
+    CURLFINISHFUNC userFinishCb;
+}curlClientUserParam_t;
+
 struct curlClient
 {
   CURL *curl;
@@ -40,6 +48,9 @@ struct curlClient
   void *userHandle;
   struct curl_slist *headerList;
   struct curl_slist *resolveList;
+  bool_t connected;
+  bool_t pausing;
+  curlClientUserPrimaryIpGetCb userPrimaryIpGetCb;
 };
 
 void curlSerivceInit();

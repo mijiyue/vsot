@@ -14,6 +14,8 @@ extern "C"
 {
 #endif
 
+#define STORAGE_RESET_EVENT_NAME "STORAGE_RESET_EVENT_NAME"
+
 typedef enum {
     /*factory reset*/
     STORAGE_RESET_ALL,       /**< 恢复出厂*/

@@ -328,6 +328,12 @@ status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *d
  */
 bool_t uStrListMatchKey(char *strList, char *key, char splitChar, bool_t strictMatch);
 
+/**
+ * @brief 对源字符串进行url解码;
+ * @param src 源字符串
+ * @return 无
+ */
+void uStrUrlDecode(char *str);
 #ifdef __cplusplus
 }
 #endif

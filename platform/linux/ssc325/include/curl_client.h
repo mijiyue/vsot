@@ -21,6 +21,51 @@ void setCurlUsed(int32_t value);
 int32_t waitCurlReady();
 #endif
 
+typedef size_t (*userReadFromCurlCb)(void *buf, size_t size, size_t itemLen, void* userp);
+typedef size_t (*userWriteToCurlCb)(void *buf, size_t size, size_t itemLen, void* userp);
+
+typedef enum
+{
+    CURL_DATA_OPERATION_BY_FD = 0,
+    CURL_DATA_OPERATION_BY_CALLBACK,
+    CURL_DATA_OPERATION_NOTHING,
+}curlDataOperation_e;
+
+
+typedef struct
+{
+    userReadFromCurlCb userReadCb;
+    userWriteToCurlCb userWriteCb;
+    void *userReadHandle;
+    void *userWriteHandle;
+}curlCallBackInfo_t;
+
+typedef struct
+{
+    char *url;
+    long respondCode;
+    int32_t connectTimeout;
+    int32_t lifeTime;
+    char *user;
+    char *password;
+    char *userAgent;
+    int32_t method;
+    char *postData;
+    int32_t postDataSize;
+    bool_t waitRes;
+    int32_t *progress;
+    void *handle;
+    char *authString;
+    curlClientUserCb resultNotify;
+    curlDataOperation_e operation;
+    union
+    {
+        int32_t socketFd;
+        curlCallBackInfo_t callBackInfo;
+    }u;
+    
+}curlClientParam_t;
+
 CURLcode curlClientErrorCode();
 
 
@@ -50,7 +95,7 @@ int32_t  curlClientReadOpen(const char *url, int32_t timeout, const char *user,
  * @return 正确返回fd，错误返回curl的error number
  */
 int32_t curlClientWriteOpen(const char *url, int32_t timeout, const char *user, 
-    const char *password, const char *authString, const char *userAgent, int32_t *progress);
+    const char *password, const char *authString, const char *userAgent, int32_t *progress, curlClientUserParam_t *userParam);
 
 int32_t curlClientPostOpen(const char *url,int32_t timeout, const char *user, 
     const char *password, const char *authString, const char *userAgent, int32_t *progress, char *body);

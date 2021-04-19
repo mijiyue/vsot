@@ -13,6 +13,7 @@ extern "C" {
 #endif
 #include "coreBaseTypes.h"
 #include "ulist.h"
+#include "cfmApi.h"
 
 /* 播放器状态 */
 typedef enum
@@ -41,9 +42,10 @@ typedef enum
  * @brief  设置播放列表和播放模式
  * @param  playList  播放列表（文件的完整路径）
  * @param  mode      播放模式
+ * @param  reason    播放原因
  * @return OK/ERROR
  */
-status_t audioPlayerStart(ulist_t *playList, audioPlayerMode_e mode);
+status_t audioPlayerStart(ulist_t *playList, audioPlayerMode_e mode, cfmRingReason_e reason);
 
 /**
  * @brief  释放音频播放器
