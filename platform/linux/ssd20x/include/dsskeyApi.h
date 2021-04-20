@@ -472,35 +472,6 @@ typedef struct
     
 }dssKeyLineSeizeEvent_t;
 
-/**
- * @brief dsskey设置的URL类型
- */
-typedef enum
-{
-    URL_ACTION_TYPE_OPENDOOR = 0,
-    URL_ACTION_TYPE_INVALID,
-}dsskeyUrlType_e;
-
-/**
- * @brief URL返回的结果类型
- */
-typedef enum
-{
-    URL_RESULT_TYPE_SUCCESS = 0,
-    URL_RESULT_TYPE_FAIL,
-    URL_RESULT_TYPE_INVALID,
-}dsskeyUrlResult_e;
-
-/**
- * @brief URL返回的结果信息
- */
-typedef struct
-{
-    int32_t keyIndex;
-    dsskeyUrlType_e type;
-    dsskeyUrlResult_e result;
-}dsskeyUrlResult_t;
-
 /*虽然这个回调函数没有用到，但是这个函数的第二个参数太大，需要修改，如果确认没有用到，需要去掉*/
 typedef status_t (*dsskeyKeyStateChangedCb)(int32_t keyIndex, dssAppChangedEvent_t *appChanged);
 typedef status_t (*dsskeyKeyEditProcessCb)(int32_t keyIndex);
@@ -628,6 +599,14 @@ void dsskeyUrlBusyIndexInfoAdd(int32_t index, int32_t id);
 void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
 
 status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
+
+/**
+ * @brief 获取dsskey子类型url的类型
+ * @param keyIndex 按键索引
+ * @return url的类型
+ */
+dsskeyUrlType_e dsskeyInfoUrlGetType(int32_t keyIndex);
+
 
 #ifdef __cplusplus
 }

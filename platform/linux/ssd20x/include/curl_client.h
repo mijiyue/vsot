@@ -95,7 +95,7 @@ int32_t  curlClientReadOpen(const char *url, int32_t timeout, const char *user,
  * @return 正确返回fd，错误返回curl的error number
  */
 int32_t curlClientWriteOpen(const char *url, int32_t timeout, const char *user, 
-    const char *password, const char *authString, const char *userAgent, int32_t *progress);
+    const char *password, const char *authString, const char *userAgent, int32_t *progress, curlClientUserParam_t *userParam);
 
 int32_t curlClientPostOpen(const char *url,int32_t timeout, const char *user, 
     const char *password, const char *authString, const char *userAgent, int32_t *progress, char *body);

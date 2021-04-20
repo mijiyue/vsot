@@ -593,6 +593,19 @@ typedef enum
     
 }cfmCallLogSaveType_e;
 
+typedef enum
+{
+    CFM_RING_REASON_DEFAULT,
+    CFM_RING_REASON_INCOMING,
+    CFM_RING_REASON_TIMEPLAN,
+    CFM_RING_REASON_AUDITION,
+    CFM_RING_REASON_ACTIVE_URI,
+    CFM_RING_REASON_HTTP_API,
+    CFM_RING_REASON_ATE,
+    CFM_RING_REASON_DSSKEY,
+    CFM_RING_REASON_IO,
+}cfmRingReason_e;
+
 /*
 * @brief cfm通话时间数据结构
 */
@@ -895,6 +908,16 @@ typedef status_t (*cfmDTMFReceivedCb)(int32_t chan, int32_t key);
 * @brief 话机组听状态变化的回调定义
 */
 typedef status_t (*cfmPhoneGroupListeningStateChangedCb)(int32_t state);
+
+/*
+* @brief 检测播放铃声优先级的回调定义
+*/
+typedef bool_t (*cfmRingPriorityCheckPtr)(const char *ringName, int32_t playTimes, cfmRingReason_e reason);
+
+/*
+* @brief 检测是否停止当前铃声的回调定义
+*/
+typedef bool_t (*cfmRingStopCheckPtr)(cfmRingReason_e reason);
 
 /**
 * @brief ui模块注册给cfm的回调接口函数数据结构
@@ -1408,6 +1431,17 @@ status_t cfmPlayRing(const char *ringName);
 status_t cfmPlayRingWithTimes(const char *ringName, int32_t playTimes);
 
 /*
+* @brief 播放指定的ring，指定原因
+* @param ringName，如果是1-99，会播放普通的铃声,
+* 如果是其它字符串,会当做wav铃声的名字去播放，并且是要带路径的。
+* 对应使用默认铃声又不知道路径的，可以将ringName设为NULL，此时会默认使用默认铃声
+* @param playTimes 播放铃声次数；>0:播放指定次数，<=0:非法
+* @param reason 播放铃声原因
+* @return OK/ERROR
+*/
+status_t cfmPlayRingWithReason(const char *ringName, int32_t playTimes, cfmRingReason_e reason);
+
+/*
 * @brief 在指定设备上播放铃声
 * @param audioDev 设备类型
 * @param ringName 铃声名字
@@ -1432,6 +1466,13 @@ status_t cfmStopRing();
 * @return OK/ERROR
 */
 status_t cfmStopRingWithDevice(cfmAudioDev_e audioDev);
+
+/*
+* @brief 停止播放ring，指定原因
+* @param reason 播放铃声原因
+* @return OK/ERROR
+*/
+status_t cfmStopRingWithReason(cfmRingReason_e reason);
 
 /**
  * @brief 待机状态下播放tone音的语音模式
@@ -1976,6 +2017,20 @@ status_t setPlayMusicToStreamPlayToLocal(mmStreamId_t streamId, bool_t playToLoc
 int32_t cfmGetCallVideoStreamId(int32_t chan, ulist_t *idList);
 
 void cfmStreamIdListFree(ulist_t *streamIdList);
+
+/**
+ * @brief 注册检测播放铃声优先级的回调函数
+ * @param ringPriorityCheck 回调函数
+ * @return 无
+ */
+void cfmRingPriorityCheckCbRegister(cfmRingPriorityCheckPtr ringPriorityCheck);
+
+/**
+ * @brief 注册是否停止播放当前铃声的回调函数
+ * @param ringStopCheck 回调函数
+ * @return 无
+ */
+void cfmRingStopCheckCbRegister(cfmRingStopCheckPtr ringStopCheck);
 
 #ifdef __cplusplus
 }

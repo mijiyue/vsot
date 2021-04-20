@@ -38,7 +38,10 @@ typedef enum {
     APP_SNAP_SHOT,
     APP_AUDIO_PLAY,
     APP_TRACEROUTE,
-    
+    APP_PURE_PACKET_CAPTURE,
+    APP_PURE_NET_PING,
+    APP_PURE_TRACEROUTE,
+    APP_PURE_SCREEN_SHOT,
     APP_TYPE_END,
 }appType_e;
 
@@ -128,7 +131,7 @@ typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
 typedef int32_t (*stateWebCapturePacketCb)();
 
 typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
-typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun, int32_t count);
 typedef void (*stopNetPingCb)();
 typedef int32_t (*stateNetPingCb)();
 
@@ -195,6 +198,10 @@ status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
 status_t appRegisterNetPing(appNetPingParam_t *param);
 status_t appRegisterTraceroute(appNetTracerouteParam_t *param);
 status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
+status_t appRegisterPurePacketCapture(appPacketCaptureParam_t *param);
+status_t appRegisterPureNetPing(appNetPingParam_t *param);
+status_t appRegisterPureTraceroute(appNetTracerouteParam_t *param);
+status_t appRegisterPureScreenShot(appScreenShotParam_t *param);
 
 bool_t appIsRegistered(appType_e app);
 
@@ -315,6 +322,20 @@ status_t appModuleInit();
  * @return 成功返回OK，失败返回ERROR
  */
 status_t appModuleUnInit();
+
+status_t appUploadPurePacketCaptureStart(int32_t sockFd, const char *peerIp);
+status_t appUploadPurePacketCaptureStop(void);
+
+int32_t appUploadPureSyslogStart(int32_t sockFd);
+status_t appUploadPureSyslogStop(int32_t sockFd);
+
+status_t appUploadPureNetPingStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureNetPingStop(void);
+
+status_t appUploadPureTracerouteStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureTracerouteStop(void);
+
+status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type);
 
 #ifdef __cplusplus
 }

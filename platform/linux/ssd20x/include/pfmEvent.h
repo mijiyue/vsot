@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "cfmApi.h"
+#include "storageReset.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -115,6 +116,8 @@ typedef enum
     PFM_CALL_COMPLETION_FAILED,  /* callcompletion 监听失败 */      
     PFM_CALL_COMPLETION_IDLE,   /* callcompletion 对方话机是idle状态 */
     PFM_RING_RESULT,        /* 铃声播放结束，结果通知 */
+    PFM_RESET_PHONE,
+    PFM_INSUFFICIENT_ROM,
 }pfmEventType_e;
 
 
@@ -199,7 +202,7 @@ typedef struct
     pfmLineState_e state;
     pfmLineSubState_e subState;
     bool_t allLineError;
-    
+    pfmLineState_e preState;
 }pfmLineRegState_t;
 
 /**
@@ -360,6 +363,7 @@ typedef struct
         pfmEventUsbStatus_e usbStatus;
         int32_t netStormLv;
         pfmRingResultInfo_t ringResult;
+        storageResetType_e resetType;
     }u;
     
 }pfmEventChanged_t;
@@ -450,8 +454,7 @@ bool_t pfmEventAutoAnswerStateCheck();
 bool_t pfmEventNetConnectedState();
 
 /**
- * @brief 该函数是为了防止IP地址冲突的信息上报时UI还没成功启动添加的。
- * UI 启动之后调用一次，以后有冲突是通过event上报，不用再调
+ * @brief 获取IP地址冲突的信息
  * @return TRUE 有冲突，FALSE 没有冲突
  */
 bool_t pfmEventGetIpConfictState();

@@ -925,7 +925,10 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CTI_NEW_SMS_URL                  "New SMS Url        :"
 #define CONFIG_CTI_WEB_AUTH_CHANGED             "Web Auth Changed Url:"
 #define CONFIG_CTI_ECHO_TEST_URL                "Echo Test Url      :"
+#define CONFIG_CTI_RESET_PHONE_URL              "Reset Phone Url    :"
+#define CONFIG_CTI_INSUFFICIENT_ROM_URL         "Insufficient Rom Url:"
 #define CONFIG_CTI_RECV_SIP_MSG_URL             "Recv Sip Msg Url   :"
+#define CONFIG_CTI_COMMON_EVENTS_URL            "Common Events Url  :"
 
 /*CTI模块下自动化测试子模块*/
 #define CONFIG_CTI_AT_NUMBER  CONFIG_CTI_AT_SN
@@ -963,6 +966,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SOFTDSSKEY_NUMS      "Soft Dsskey Nums  :"
 #define CONFIG_PROP_LINEKEY_NUMS         "LineKey  Nums     :"
 #define CONFIG_PROP_HARD_LINE_NUMS       "Hard Line Nums    :"
+#define CONFIG_PROP_DSS_INPUT_MAX_NUMS   "DSS Max value Nums:"
+
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
