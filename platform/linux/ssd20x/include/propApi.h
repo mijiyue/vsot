@@ -23,6 +23,7 @@ extern "C" {
 
 #define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
+#define PROP_INSUFFICIENT_ROM_EVENT_NAME "PROP_INSUFFICIENT_ROM_EVENT_NAME"
 
 /**
  * @brief 枚举ROM的分区类型
@@ -426,6 +427,11 @@ const char *propGetresetEtcAggregate();
  * @return 
  */
 int32_t propGetMacNumber();
+
+/**
+ * @brief 获取网页Dsskey按键配置输入的最大数量。
+ */
+int32_t propGetDsskeyInputMaxNums();
 
 #ifdef __cplusplus
 }

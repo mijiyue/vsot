@@ -304,8 +304,45 @@ typedef struct
     
 }dsskeyBwPb_t;
 
+/**
+ * @brief dsskey设置的URL类型
+ */
+typedef enum
+{
+    DSSKEY_URL_TYPE_AUTO = 0,
+    DSSKEY_URL_TYPE_XML_PHONEBOOK,
+    DSSKEY_URL_TYPE_LDAP,
+    DSSKEY_URL_TYPE_IP_CAMERA,
+    DSSKEY_URL_TYPE_OPEN_DOOR,
+    DSSKEY_URL_TYPE_INVALID,
+    
+}dsskeyUrlType_e;
+
+
+/**
+ * @brief URL返回的结果类型
+ */
+typedef enum
+{
+    URL_RESULT_TYPE_SUCCESS = 0,
+    URL_RESULT_TYPE_FAIL,
+    URL_RESULT_TYPE_INVALID,
+}dsskeyUrlResult_e;
+
+/**
+ * @brief URL返回的结果信息
+ */
 typedef struct
 {
+    int32_t keyIndex;
+    dsskeyUrlType_e type;
+    dsskeyUrlResult_e result;
+}dsskeyUrlResult_t;
+
+
+typedef struct
+{
+    dsskeyUrlType_e type;
     char value[VALUE_LEN_MAX];
     
 }dsskeyUrl_t;
@@ -578,6 +615,8 @@ int32_t dsskeyExternConfigGroupAdd();
  * @return 返回添加之后的编号，从1开始
  */
 int32_t dsskeySidekeyConfigGroupAdd();
+
+void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
 
 #ifdef __cplusplus
 }
