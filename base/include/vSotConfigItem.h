@@ -231,9 +231,6 @@ extern "C" {
 #define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
 #define CONFIG_EGS_OPEN_DURATION          "Opening Duration   :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
-#define CONFIG_EGS_LOCAL_PASSWOED         "Local Password     :"
-#define CONFIG_EGS_REMOTE_DIAL_PWD        "Remote Dial Pwd    :"
-#define CONFIG_EGS_REMOTE_CALL_PWD        "Remote Call Pwd    :"
 
 #ifdef __cplusplus
 }

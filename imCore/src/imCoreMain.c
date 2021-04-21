@@ -43,6 +43,7 @@ STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
 STATIC MSG_Q_ID gImCoreMsgQ = NULL;
 STATIC lineInAndAecState_e gImCoreSetLineIn = LINEIN_DISABLE_ONLY;
+STATIC cfmKeyEventNotifyCb gImCoreKeyCb = NULL;
 
 STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallState)
 {
@@ -182,6 +183,12 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     vCoreKey_e newKey = 0;
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
+    
+    if (gImCoreKeyCb && gImCoreKeyCb(keyType, status)==OK)
+    {
+        vSotInfo(imCoreLogName, "%s Other module processing.\n", __FUNCTION__);
+        return OK;
+    }
     if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
     {
         /* 通知安防模块dsskey键触发 */
@@ -833,5 +840,10 @@ vCoreKey_e imAppLineInEchoGetKey(vCoreKey_e keyType, vCoreKeyStatus_e keyStatus)
 
     softKeyState = imCallStateToProgramKeyState();
     return imCoreSoftKeyGetProgramKey(keyType, keyStatus, softKeyState);
+}
+
+void imCoreKeyCbRegister(cfmKeyEventNotifyCb cb)
+{
+    gImCoreKeyCb = cb;
 }
 

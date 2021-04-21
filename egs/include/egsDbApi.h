@@ -49,7 +49,7 @@ typedef struct
     egsTableStatus_e status;
     time_t issuingTime;
     int32_t times;
-    int32_t relay;
+    egsRelay_e relay;
     int profileId;
     char cardId[EGS_CARD_ID_MAX_LEN];
     char name[EGS_USERNAME_MAX_LEN];
@@ -87,10 +87,10 @@ typedef struct
 {
     int32_t id;
     egsPwdType_e type;                 /*密码类型     local or remote*/
-    egsTableStatus_e status;           /*门锁*/
+    egsTableStatus_e status;           /*列表状态*/
     time_t issuingTime;                /*添加时间*/
     int32_t times;                     /*次数*/
-    int32_t relay;                     /*门锁*/
+    egsRelay_e relay;                  /*门锁*/
     int32_t profileId;                 /*时间段*/
     char name[EGS_USERNAME_MAX_LEN];
     char number[EGS_NUMBER_MAX_LEN];
@@ -98,10 +98,10 @@ typedef struct
 }egsPwdInfo_t;
 
 
-#define DOOR_LOGS_TABLE_NAME_STR  "accesslogs"
-#define DOOR_LOGS_COLUMN_NUM  7
-#define DOOR_LOGS_LIST_NUMS_MAX  200000
-#define DOOR_LOGS_TABLE_NUMS_MAX  20
+#define EGS_LOGS_TABLE_NAME_STR  "accesslogs"
+#define EGS_LOGS_COLUMN_NUM  7
+#define EGS_LOGS_LIST_NUMS_MAX  200000
+#define EGS_LOGS_TABLE_NUMS_MAX  20
 #define EGS_ITEM_LOGS_ID         "ID"
 #define EGS_ITEM_LOGS_RELAY      "relay"
 #define EGS_ITEM_LOGS_TYPE       "type"
@@ -110,7 +110,7 @@ typedef struct
 #define EGS_ITEM_LOGS_NAME       "name"
 #define EGS_ITEM_LOGS_EXTRA      "extra"
 #define DB_CREATE_ACCESS_LOGS_TABLE \
-"CREATE TABLE IF NOT EXISTS "DOOR_LOGS_TABLE_NAME_STR" (\
+"CREATE TABLE IF NOT EXISTS "EGS_LOGS_TABLE_NAME_STR" (\
     "EGS_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
     "EGS_ITEM_LOGS_RELAY"     INTEGER,\
     "EGS_ITEM_LOGS_TYPE"      INTEGER,\
@@ -123,28 +123,31 @@ typedef struct
 typedef struct
 {
     int32_t id;      
-    int32_t relay;
+    egsRelay_e relay;
     doorOpenType_e openType;
     doorOpenResult_e openResult;
-    uint32_t openTime;
+    time_t openTime;
     char userName[EGS_USERNAME_MAX_LEN];
     char extra[EGS_EXTRA_DATA_LEN];
-}doorLogsInfo_t;
+}egsLogsInfo_t;
 
 
 #define EGS_PROFILE_TABLE_NAME_STR  "accessProfile"
 #define EGS_PROFILE_LIST_NUMS_MAX  10
-#define EGS_PROFILE_COLUMN_NUM  5
+#define EGS_PROFILE_COLUMN_NUM  7
 #define EGS_ITEM_PROFILE_ID         "ID"
+#define EGS_ITEM_PROFILE_TYPE       "type"
 #define EGS_ITEM_PROFILE_NAME       "name"
 #define EGS_ITEM_PROFILE_DATE       "date"
 #define EGS_ITEM_PROFILE_STIME      "stime"
 #define EGS_ITEM_PROFILE_ETIME      "etime"
-
+#define EGS_ITEM_PROFILE_ISSUING    "issuing"
 
 #define DB_CREATE_ACCESS_PROFILES_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_PROFILE_TABLE_NAME_STR" (\
     "EGS_ITEM_PROFILE_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "EGS_ITEM_PROFILE_TYPE"      INTEGER,\
+    "EGS_ITEM_PROFILE_ISSUING"   INTEGER,\
     "EGS_ITEM_PROFILE_NAME"      text,\
     "EGS_ITEM_PROFILE_DATE"      text,\
     "EGS_ITEM_PROFILE_STIME"     text,\
@@ -154,6 +157,8 @@ typedef struct
 typedef struct
 {
     int32_t id;
+    egsProfileRepeatType_e type;
+    time_t issuingTime;                /*添加时间*/
     char name[EGS_USERNAME_MAX_LEN];
     char date[EGS_EXTRA_DATA_LEN];
     char sTime[EGS_PROFILE_MAX_LEN];
@@ -293,7 +298,7 @@ egsAccessResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id);
  * @param void
  * @return 成功返回获取到的数目，失败返回错误码
  */
-int32_t doorLogsListTotalGet();
+int32_t egsLogsListTotalGet();
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
@@ -301,28 +306,28 @@ int32_t doorLogsListTotalGet();
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info);
+egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info);
 
 /**
  * @brief 添加开门记录
  * @param info 要添加的开门信息
  * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
  */
-egsAccessResult_e doorLogsInfoAdd(doorLogsInfo_t *info);
+egsAccessResult_e egsLogsInfoAdd(egsLogsInfo_t *info);
 
 /**
  * @brief 删除所有开门记录
  * @param void
  * @return 返回执行结果
  */
-egsAccessResult_e doorLogsInfoDelAll();
+egsAccessResult_e egsLogsInfoDelAll();
 
 /**
  * @brief 删除指定的开门记录
  * @param id
  * @return 返回执行结果
  */
-egsAccessResult_e doorLogsInfoDelById(int32_t id);
+egsAccessResult_e egsLogsInfoDelById(int32_t id);
 
 #ifdef __cplusplus
 }

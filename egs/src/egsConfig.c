@@ -24,9 +24,6 @@ typedef struct
     int32_t enableOpenLog;
     int32_t openDuration;  /*单位秒*/
     int32_t fixedCodeLen;
-    char localPwd[EGS_LOCAL_PWD_MAX_LEN];
-    char remoteDial[EGS_LOCAL_PWD_MAX_LEN];
-    char remoteCall[EGS_LOCAL_PWD_MAX_LEN];
     
 }egsConfig_t;
 
@@ -42,9 +39,6 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ENABLE_DOOR_LOG,      (addr_t)&gEgsConfig.enableOpenLog,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_OPEN_DURATION,        (addr_t)&gEgsConfig.openDuration,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FIXED_CODE_LEN,       (addr_t)&gEgsConfig.fixedCodeLen,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_LOCAL_PASSWOED,       (addr_t)gEgsConfig.localPwd,             CONFIG_ITEM_DATA_CHAR,    EGS_LOCAL_PWD_MAX_LEN,          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_REMOTE_DIAL_PWD,      (addr_t)gEgsConfig.remoteDial,           CONFIG_ITEM_DATA_CHAR,    EGS_LOCAL_PWD_MAX_LEN,          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_REMOTE_CALL_PWD,      (addr_t)gEgsConfig.remoteCall,           CONFIG_ITEM_DATA_CHAR,    EGS_LOCAL_PWD_MAX_LEN,          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 
@@ -83,13 +77,12 @@ STATIC void egsConfigInitByDefault()
 {
     memset(&gEgsConfig, 0, sizeof(egsConfig_t));
     gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
-    gEgsConfig.doorLockMode = DOOR_LOCK_MODE_BISTABLE;
+    gEgsConfig.doorLockMode = DOOR_LOCK_MODE_MONOSTABLE;
     gEgsConfig.cardReadMode = CARD_READER_MODE_NORNAL;
     gEgsConfig.enableCardReader = 1;
     gEgsConfig.enableOpenLog = 1;
-    gEgsConfig.openDuration = 5;
-    
-    uStrSafeCopy(gEgsConfig.localPwd, sizeof(gEgsConfig.localPwd), "1234");
+    gEgsConfig.openDuration = 5;    
+    gEgsConfig.fixedCodeLen = 4;
 }
 
 status_t egsConfigInit()
@@ -133,6 +126,16 @@ status_t egsConfigUnInit()
     return moduleConfigUnregister(CONFIG_EGS_MODULE, "");
 }
 
+keypadDialMode_e egsConfigKeypadModeGet()
+{
+    return gEgsConfig.keypadMode;
+}
+
+void egsConfigKeypadModeSet(int mode)
+{
+    gEgsConfig.keypadMode = mode;
+}
+
 cardReaderMode_e egsConfigCardReaderStatusGet()
 {
     return gEgsConfig.cardReadMode;
@@ -148,33 +151,14 @@ int32_t egsConfigFixedPwdLenGet()
     return gEgsConfig.fixedCodeLen;
 }
 
-char *egsConfigLocalPwdGet(char *pwd, int32_t lenMax)
+int32_t egsConfigDoorLockModeGet()
 {
-    if (pwd)
-    {
-        uStrSafeCopy(pwd, lenMax, gEgsConfig.localPwd);
-    }
-
-    return gEgsConfig.localPwd;
+    return gEgsConfig.doorLockMode;
 }
 
-char *egsConfigRemoteCallPwdGet(char *pwd, int32_t lenMax)
+int32_t egsConfigOpenDurationGet()
 {
-    if (pwd)
-    {
-        uStrSafeCopy(pwd, lenMax, gEgsConfig.localPwd);
-    }
-
-    return gEgsConfig.remoteCall;
+    return gEgsConfig.openDuration;
 }
 
-char *egsConfigRemoteDialPwdGet(char *pwd, int32_t lenMax)
-{
-    if (pwd)
-    {
-        uStrSafeCopy(pwd, lenMax, gEgsConfig.remoteDial);
-    }
-
-    return gEgsConfig.remoteDial;
-}
 

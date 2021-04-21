@@ -190,7 +190,7 @@ void LogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *p
 {
     unsigned int logNumber = 0;
 
-    logNumber = doorLogsListTotalGet();
+    logNumber = egsLogsListTotalGet();
     if (logNumber%100 == 0)
     {
         sprintf(pOutputBuf,"%d",logNumber/100);
@@ -223,12 +223,12 @@ void LogPageIndexPlusRead()
 
 void LogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%u",doorLogsListTotalGet());
+    sprintf(pOutputBuf,"%u",egsLogsListTotalGet());
 }
 
 void DoorInfoTabLenRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int logNumber = doorLogsListTotalGet();
+    int logNumber = egsLogsListTotalGet();
 
     if (logNumber > 100)
     {
@@ -251,7 +251,7 @@ void AccessLogDoorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
 
     if(doorLogSearchResult == NULL)
     {
-        doorLogSearchResult = doorLogsInfoGetBySearchType(TYPE_ALL);
+        doorLogSearchResult = egsLogsInfoGetBySearchType(TYPE_ALL);
     }
     if(doorLogSearchResult)
     {
@@ -919,7 +919,7 @@ RLSTATUS allPagesDefaultPostHandler(environment *pEnv,void *pObject,  void *pInp
     
     accessUsrInfo_t info;
     egsCardInfo_t cardInfo;
-    doorLogsInfo_t loginfo;
+    egsLogsInfo_t loginfo;
 
     memset(buttonholder, 0, sizeof(buttonholder));
 
@@ -1106,7 +1106,7 @@ RLSTATUS allPagesDefaultPostHandler(environment *pEnv,void *pObject,  void *pInp
 
         case EGS_BUTTON_LOG_DEL_All:
         {
-            if (0 > doorLogsInfoDelAll())
+            if (0 > egsLogsInfoDelAll())
             {
                 logError(imWebEgsName, "accessinfo delete failed %d.", accessUsrInfoDelAll());
                 return ERROR;

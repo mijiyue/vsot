@@ -27,13 +27,13 @@ STATIC char *egsCardLogName = "egs.accessCard";
  */
 int32_t egsCardListTotalGet()
 {
-    int32_t ret = -1;
+    int32_t ret = 0;
 
     ret = sDbGetRowsTotal(sDbPtr, EGS_CARD_TABLE_NAME_STR);
     if (0 > ret)
     {
         logError(egsCardLogName, "egsCardListTotalGet error.");
-        return ERROR;
+        return 0;
     }
     
     return ret;
@@ -62,7 +62,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_DESC;
+    searchInfo.sort = SORT_ASC;
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
@@ -315,7 +315,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
         return EGS_ACCESS_FULL;
     }
 
-    if (egsCardInfoGetByCardId(info->cardId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    if (curNums>0 && egsCardInfoGetByCardId(info->cardId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
     {
         logInfo(egsCardLogName, "%s: cardId=[%s] exiting.\n", __FUNCTION__, info->cardId);
         return EGS_ACCESS_EXISTING;
@@ -410,7 +410,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
 
     sDbBeginTransaction(sDbPtr);
-    status = sDbSetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, info->id, column, columnValueList);
+    status = sDbSetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id, column, columnValueList);
     uFree(columnValueList);
     sDbEndTransaction(sDbPtr);
     
@@ -503,4 +503,50 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
     return 0;
 }
 
+void egsCardInfoShow(egsCardInfo_t *info)
+{
+    struct tm *tm = NULL;
+    char timeStr[64];
+    
+    if (NULL == info)
+    {
+        printf("%s info error \n", __FUNCTION__);
+    }
+    printf("+++++ id[%d] Show +++++\n", info->id);
+
+    tm = localtime(&info->issuingTime);
+    strftime(timeStr, 64, "%Y/%m/%d %H:%M:%S", tm);
+
+    printf("-> id=%d\n", info->id);
+    printf("-> type=%d\n", info->type);
+    printf("-> status=%d\n", info->status);
+    printf("-> issuingTime=%s\n", timeStr);
+    printf("-> times=%d\n", info->times);
+    printf("-> relay=%d\n", info->relay);
+    printf("-> profileId=%d\n", info->profileId);
+    printf("-> cardId=%s\n", info->cardId);
+    printf("-> name=%s\n", info->name);
+}
+
+void egsCurCardInfoPrint()
+{
+    int total = egsCardListTotalGet();
+    int i = 0;
+    egsCardInfo_t info;
+    
+    printf("================CardInfo==================\n");
+    printf("-> total=%d\n", total);
+    if (total > 0)
+    {
+        while (i < total)
+        {
+            memset(&info, 0, sizeof(egsCardInfo_t));
+            if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            {
+                egsCardInfoShow(&info);
+            }
+            i++;
+        }
+    }
+}
 

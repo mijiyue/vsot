@@ -14,6 +14,18 @@
 extern "C" {
 #endif
 
+/**
+ * @brief 控制门锁设备回调函数类型
+ */
+typedef status_t (*egsRelayCtrCb)(int32_t relayIndex, int32_t cmd);
+
+/**
+ * @brief 获取门锁设备状态回调函数类型
+ */
+typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
+
+
+
 #define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_ID_MAX_LEN        40
@@ -27,6 +39,7 @@ extern "C" {
 
 typedef enum
 {
+    KEYPAD_MODE_INVALID = -1,
     KEYPAD_MODE_DISABLE,
     KEYPAD_MODE_PWD_ONLY,
     KEYPAD_MODE_DIAL_ONLY,
@@ -37,9 +50,8 @@ typedef enum
 
 typedef enum
 {
-    DOOR_LOCK_MODE_BISTABLE,
     DOOR_LOCK_MODE_MONOSTABLE,
-
+    DOOR_LOCK_MODE_BISTABLE,
 }doorLockMode_e;
 
 typedef enum
@@ -67,8 +79,10 @@ typedef enum
 
 typedef enum
 {
+    EGS_PWD_NONE = -1,
     EGS_PWD_LOCAL,
     EGS_PWD_REMOTE,
+    EGS_PWD_LOCAL_AND_REMOTE,
 }egsPwdType_e;
 
 
@@ -77,8 +91,6 @@ typedef enum
     EGS_LOCK_STAUS_UNAVAILABLE = -1,
     EGS_LOCK_STAUS_CLOSED,
     EGS_LOCK_STAUS_OPEN,
-    EGS_LOCK_STAUS_IN_AUTH,
-    
 }egsLockStatus_e;
 
 typedef enum
@@ -86,11 +98,10 @@ typedef enum
     DOOR_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
     DOOR_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
     DOOR_OPEN_TYPE_CARD,         /*读卡器*/
-    DOOR_OPEN_TYPE_ACCESSCODE,   /*访问码*/
     DOOR_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
     DOOR_OPEN_TYPE_TR069,        /*tr069*/
     DOOR_OPEN_TYPE_WEB,          /*web*/
-
+    DOOR_OPEN_TYPE_TIMEOUT,      /*超时*/
     DOOR_OPEN_TYPE_MAX,
     
 }doorOpenType_e; /*开门方式*/
@@ -109,18 +120,38 @@ typedef enum
     DOOR_OPEN_FAILED,   /*开门失败*/
 }doorOpenResult_e;
 
+typedef enum
+{
+    EGS_RELAY_INVALID = -1,
+    EGS_RELAY_1,          /*门1*/
+    EGS_RELAY_2,          /*门2*/
+    EGS_RELAY_ALL,        /*所有门*/
+    EGS_RELAY_MAX,
+}egsRelay_e;
+
+
+/*
+ * @ brief 循环类型
+ */
+typedef enum
+{
+    EGS_PROFILE_REPAT_NONE,       /* 不循环 */
+    EGS_PROFILE_REPAT_DAILY,      /* 每天 */
+    EGS_PROFILE_REPAT_WEEKLY,     /* 每周 */
+    EGS_PROFILE_REPAT_MONTHLY,    /* 每月 */
+    EGS_PROFILE_REPAT_TYPE_MAX
+}egsProfileRepeatType_e;
+
+
+
 /**
  * @brief 收到DTMF事件
  */
 typedef struct
 {
-    char dtmf;        /**< 收到的DTMF 1-9，#,*,a,b,c,d */
-    int32_t chan;     /**< 与DTMF对应的通话chan*/
-    int32_t curChan;  /**< 当前通话的chan*/
-    cfmCallDirection_e direction;  /**< 通话方向*/
-    cfmCallState_e state;          /**< 与DTMF对应的通话状态*/
+    char dtmf;            /**< 收到的DTMF 1-9,#,* */
+    int32_t chan;         /**< 与DTMF对应的通话chan*/
     char number[E164_LEN_MAX];     /**< 与DTMF对应的通话号码*/
-    
 }egsDtmfRecvInfo_t;
 
 /**
@@ -135,17 +166,13 @@ typedef struct
 
 typedef struct
 {
-    int32_t curChan;
-    int32_t newChan;
-    int32_t curState;
-    int32_t newState;
-    char callNumber[E164_LEN_MAX];
-    char posNumber[E164_LEN_MAX];
-    char secNumber[E164_LEN_MAX];
-    int32_t accessUsrId;
-    int32_t direction;
-    
-}egsCallInfo_t;
+    int32_t isAlways;
+    doorOpenResult_e result;
+    doorOpenType_e type;
+    egsRelay_e relayIndex;
+    char userName[EGS_USERNAME_MAX_LEN];
+    char extra[EGS_EXTRA_DATA_LEN];
+}egsDoorOpenInfo_t;
 
 status_t egsDtmfReceivedInform(egsDtmfRecvInfo_t *info);
 

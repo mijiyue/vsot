@@ -103,9 +103,13 @@ status_t egsOpenDatabase()
     {
         /*第一次启动，没有db文件*/
         egsDbTableInit(SDEV_DB_FILE_EGS);
+        sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
+        egsPwdInfoInit();
     }
-    
-    sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
+    else
+    {
+        sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
+    }
     if (!sDbPtr)
     {
         logError(egsDbLogName, "%s: sDbOpen error.", __FUNCTION__);

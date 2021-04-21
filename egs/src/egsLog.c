@@ -17,22 +17,22 @@
 #include <string.h>
 #include <stdlib.h>
 
-STATIC char *doorLogsLogName = "egs.doorLogs";
+STATIC char *egsLogsLogName = "egs.logs";
 
 /**
  * @brief 获取开门记录总的数目
  * @param void
  * @return 成功返回获取到的数目，失败返回错误码
  */
-int32_t doorLogsListTotalGet()
+int32_t egsLogsListTotalGet()
 {
     int32_t ret = -1;
 
-    ret = sDbGetRowsTotal(sDbPtr, DOOR_LOGS_TABLE_NAME_STR);
+    ret = sDbGetRowsTotal(sDbPtr, EGS_LOGS_TABLE_NAME_STR);
     if (0 > ret)
     {
-        logError(doorLogsLogName, "doorLogsListTotalGet error.");
-        return ERROR;
+        logError(egsLogsLogName, "%s error.", __FUNCTION__);
+        return 0;
     }
     
     return ret;
@@ -44,18 +44,17 @@ int32_t doorLogsListTotalGet()
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
+egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    int32_t id = 0;
 
     if (NULL == info || rowIndex < 0)
     {
-        logWarn(doorLogsLogName, "%s: param error.", __FUNCTION__);
+        logWarn(egsLogsLogName, "%s: param error.", __FUNCTION__);
         return EGS_ACCESS_EXEC_ERROR;
     }
     
@@ -68,18 +67,18 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
     searchInfo.offset = rowIndex;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, DOOR_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status)
     {
-        logInfo(doorLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+        logInfo(egsLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return EGS_ACCESS_EXEC_ERROR;
     }
 
-    if (DOOR_LOGS_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    if (EGS_LOGS_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
     {
-        logInfo(doorLogsLogName, "%s: result error column %d row %d.", 
+        logInfo(egsLogsLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
         return EGS_ACCESS_EXEC_ERROR;
@@ -96,7 +95,6 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
         if (0 == strcasecmp(EGS_ITEM_LOGS_ID, searchResult.result[i]))
         {
             info->id = atoi(searchResult.result[column+i]);
-            id = info->id;
         }
         else if (0 == strcasecmp(EGS_ITEM_LOGS_RELAY, searchResult.result[i]))
         {
@@ -118,7 +116,7 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
         {
             snprintf(info->userName, sizeof(info->userName), "%s", searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_ITEM_LOGS_NAME, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_LOGS_EXTRA, searchResult.result[i]))
         {
             snprintf(info->extra, sizeof(info->extra), "%s", searchResult.result[column+i]);
         }
@@ -130,7 +128,7 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
     
-    return id;
+    return EGS_ACCESS_EXEC_SUCCESS;
     
 }
 
@@ -139,7 +137,7 @@ egsAccessResult_e doorLogsInfoGetByIndex(int32_t rowIndex, doorLogsInfo_t *info)
  *@param searchType 以哪种目的查询
  *@return 从数据库中取到的信息
  */
-egsSearchResult_t * doorLogsInfoGetBySearchType(searchType_e searchType)
+egsSearchResult_t * egsLogsInfoGetBySearchType(searchType_e searchType)
 {
     searchInfo_t searchInfo;
     sDbResult_t *searchResult;
@@ -154,19 +152,19 @@ egsSearchResult_t * doorLogsInfoGetBySearchType(searchType_e searchType)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     searchInfo.sort = SORT_DESC;
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_TIME);
-    searchInfo.limitNums = DOOR_LOGS_TABLE_NUMS_MAX;
+    searchInfo.limitNums = EGS_LOGS_TABLE_NUMS_MAX;
 
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)
     {
-        logInfo(doorLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        logInfo(egsLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
         return NULL;
     }
     
-    status = sDbSearch(sDbPtr, DOOR_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    status = sDbSearch(sDbPtr, EGS_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
-        logInfo(doorLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+        logInfo(egsLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, searchResult);
         uFree(searchResult);
@@ -180,15 +178,15 @@ egsSearchResult_t * doorLogsInfoGetBySearchType(searchType_e searchType)
  * @param void
  * @return 返回执行结果
  */
-egsAccessResult_e doorLogsInfoDelAll()
+egsAccessResult_e egsLogsInfoDelAll()
 {
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbClearTable(sDbPtr, DOOR_LOGS_TABLE_NAME_STR);
+    status = sDbClearTable(sDbPtr, EGS_LOGS_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(doorLogsLogName, "doorLogsInfoDelAll error.");
+        logError(egsLogsLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
         return EGS_ACCESS_EXEC_ERROR;
     }
@@ -203,15 +201,15 @@ egsAccessResult_e doorLogsInfoDelAll()
  * @param id
  * @return 返回执行结果
  */
-egsAccessResult_e doorLogsInfoDelById(int32_t id)
+egsAccessResult_e egsLogsInfoDelById(int32_t id)
 {
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbDeleteRow(sDbPtr, DOOR_LOGS_TABLE_NAME_STR, id);
+    status = sDbDeleteRow(sDbPtr, EGS_LOGS_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(doorLogsLogName, "doorLogsInfoDelById id=[%d]error.", id);
+        logError(egsLogsLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
         return EGS_ACCESS_EXEC_ERROR;
     }
@@ -226,35 +224,35 @@ egsAccessResult_e doorLogsInfoDelById(int32_t id)
  * @param info 要添加的开门信息
  * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
  */
-egsAccessResult_e doorLogsInfoAdd(doorLogsInfo_t *info)
+egsAccessResult_e egsLogsInfoAdd(egsLogsInfo_t *info)
 {
     int32_t ret = -1;
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
     int32_t maxNums = 0;
     int32_t curNums = 0;
-    doorLogsInfo_t delInfo;
+    egsLogsInfo_t delInfo;
 
     if (NULL == info)
     {
-        logError(doorLogsLogName, "doorLogsInfoAdd: param error.");
+        logError(egsLogsLogName, "%s: param error.", __FUNCTION__);
         return EGS_ACCESS_EXEC_ERROR;
     }
 
-    maxNums = DOOR_LOGS_LIST_NUMS_MAX;
-    curNums = doorLogsListTotalGet();
+    maxNums = EGS_LOGS_LIST_NUMS_MAX;
+    curNums = egsLogsListTotalGet();
     if (curNums >= maxNums)
     {
         /*删除旧的*/
-        doorLogsInfoGetByIndex(0, &delInfo);
-        doorLogsInfoDelById(delInfo.id);
+        egsLogsInfoGetByIndex(0, &delInfo);
+        egsLogsInfoDelById(delInfo.id);
     }
 
-    column = DOOR_LOGS_COLUMN_NUM - 1;
+    column = EGS_LOGS_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
-        logError(doorLogsLogName, "doorLogsInfoAdd: columnValueList uMalloc error.");
+        logError(egsLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
         return EGS_ACCESS_EXEC_ERROR;
     }
 
@@ -268,14 +266,14 @@ egsAccessResult_e doorLogsInfoAdd(doorLogsInfo_t *info)
     snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->openTime);
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_NAME);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_NAME);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_EXTRA);
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
     
     sDbBeginTransaction(sDbPtr);
-    ret = sDbAddRow(sDbPtr, DOOR_LOGS_TABLE_NAME_STR, column, columnValueList);
+    ret = sDbAddRow(sDbPtr, EGS_LOGS_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(doorLogsLogName, "doorLogsInfoAdd error.");
+        logError(egsLogsLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
         return EGS_ACCESS_EXEC_ERROR;
@@ -285,10 +283,54 @@ egsAccessResult_e doorLogsInfoAdd(doorLogsInfo_t *info)
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(doorLogsLogName, "doorLogsInfo add success id=[%d].", ret);
+    logInfo(egsLogsLogName, "%s success id=[%d].", __FUNCTION__, ret);
     
     return ret;
     
 }
 
+void egsLogsInfoShow(egsLogsInfo_t *info)
+{
+    struct tm *tm = NULL;
+    char timeStr[64];
+    
+    if (NULL == info)
+    {
+        printf("%s info error \n", __FUNCTION__);
+    }
+    printf("+++++ id[%d] Show +++++\n", info->id);
+
+    tm = localtime(&info->openTime);
+    strftime(timeStr, 64, "%Y/%m/%d %H:%M:%S", tm);
+
+    printf("-> id=%d\n", info->id);
+    printf("-> relay=%d\n", info->relay);
+    printf("-> openType=%d\n", info->openType);
+    printf("-> openResult=%d\n", info->openResult);
+    printf("-> timeStr=%s\n", timeStr);
+    printf("-> name=%s\n", info->userName);
+    printf("-> extra=%s\n", info->extra);
+}
+
+void egsCurLogsInfoPrint()
+{
+    int total = egsLogsListTotalGet();
+    int i = 0;
+    egsLogsInfo_t info;
+    
+    printf("================LogsInfo==================\n");
+    printf("-> total=%d\n", total);
+    if (total > 0)
+    {
+        while (i < total)
+        {
+            memset(&info, 0, sizeof(egsLogsInfo_t));
+            if (egsLogsInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            {
+                egsLogsInfoShow(&info);
+            }
+            i++;
+        }
+    }
+}
 
