@@ -393,7 +393,14 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     {
         imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
     }
-    cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
+
+    if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)    /*通话时状态是IDLE,其它状态下的call change不处理*/
+    {
+        if (state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING)/*来电或者挂断时,stop铃声*/
+        {
+            cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
+        }
+    }
 
     pos = imCallCallInfoGetCallPos(chan);
     if (pos < 0)

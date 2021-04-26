@@ -124,7 +124,10 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
     imRingInfo->restore_name = imRingInfo->cur_name;
     imRingInfo->restore_times = imRingInfo->cur_times;
     imRingInfo->restore_reason = imRingInfo->cur_reason;
+
     imRingInfo->cur_name = temp;
+    imRingInfo->cur_reason = -1;
+    memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
 
     mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);   /*确保当前真的没有正在播放*/
 
@@ -142,10 +145,11 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
 
     if (imRingInfo->need_restore)
     {
-        if ((reason != imRingInfo->cur_reason && reason == imRingInfo->restore_reason))
+        if (reason == imRingInfo->restore_reason)
         {
             vSotInfo(imRingLogName, "clean need restore ring.\n");
             imRingInfo->need_restore = FALSE;
+            imRingInfo->restore_reason = -1;    /*这样用是不规范的,但是cfmRingReason_e枚举没有空闲项,暂时这么处理*/
         }
     }
 
@@ -153,6 +157,8 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
     {
         vSotInfo(imRingLogName, "stop current ring.\n");
         imRingInfo->is_start = FALSE;
+        imRingInfo->cur_reason = -1;
+        memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
     }
 
     imRingRestore(imRingInfo);
