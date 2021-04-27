@@ -413,6 +413,11 @@ const char *propGetresetEtcAggregate();
  */
 int32_t propGetMacNumber();
 
+/**
+ * @brief 获取网页Dsskey按键配置输入的最大数量。
+ */
+int32_t propGetDsskeyInputMaxNums();
+
 #ifdef __cplusplus
 }
 #endif

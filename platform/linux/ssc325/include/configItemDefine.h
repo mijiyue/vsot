@@ -966,6 +966,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SOFTDSSKEY_NUMS      "Soft Dsskey Nums  :"
 #define CONFIG_PROP_LINEKEY_NUMS         "LineKey  Nums     :"
 #define CONFIG_PROP_HARD_LINE_NUMS       "Hard Line Nums    :"
+#define CONFIG_PROP_DSS_INPUT_MAX_NUMS   "DSS Max value Nums:"
+
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
