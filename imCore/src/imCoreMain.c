@@ -785,6 +785,7 @@ status_t imCoreModuleExtInit()
     imCallModuleExtInit();
     imLedModuleInit();
     imCoreConfigInit();
+    imRingModuleInit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
     
