@@ -571,6 +571,14 @@ status_t ateKeyProcessCbRegister(ateKeyProcessCb cb);
  */
 void ateLoopTestThreadStop();
 
+/**
+ * @brief 发送抓拍图片信息
+ * @param snapShotInfo 抓拍的图片信息
+ * @param infoLen 信息长度
+ * @return OK/ERROR
+ */
+status_t ateSnapShotInfoSend(char *snapShotInfo, int32_t infoLen);
+
 #ifdef __cplusplus
 }
 #endif

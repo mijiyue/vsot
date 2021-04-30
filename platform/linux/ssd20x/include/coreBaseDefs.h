@@ -120,6 +120,8 @@ extern "C" {
 #define DISPLAY_NAME_LEN_MAX    64
 
 #define CALL_ID_FORMAT_LEN_MAX  32
+#define LINE_NAME_LEN_MAX   16
+
 #if 0
 
 /*应该放在DSSKEY模块*/

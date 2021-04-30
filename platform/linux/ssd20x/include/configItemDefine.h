@@ -324,6 +324,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERT_TIMEOUT        "Call Timeout       :"
 #define CONFIG_CFM_RING_TIMEOUT         "Ring Timeout       :"
 #define CONFIG_CFM_RING_PRIORITY        "Ring Priority      :"
+#define CONFIG_CFM_AUTO_ANSWER_TONE     "Auto Answer Tone   :"
+#define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
+#define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -739,6 +742,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PFM_TIMEPLAN             "--Time Plan List--  :"
 #define CONFIG_PFM_TIMEPLAN_PREFIX      "TimePlan"
+#define CONFIG_PFM_TIMEPLAN_NAME        "Name                :"
 #define CONFIG_PFM_TIMEPLAN_TYPE        "Type                :"
 #define CONFIG_PFM_TIMEPLAN_REPEAT      "Repeat              :"
 #define CONFIG_PFM_TIMEPLAN_REPEATDATE  "Repeat Date         :"
@@ -818,6 +822,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_RESV_AUDIO_BAND       "Resv Audio Band    :"
 #define CONFIG_MM_H265_PAYLOAD_TYPE     "H265 Payload Type  :"
 #define CONFIG_MM_MPA_ROBUST_PAYLOAD_TYPE  "Mpa-robust Payload Type:"
+#define CONFIG_MM_PS_PAYLOAD_TYPE       "PS Payload Type    :"
 
 #define CONFIG_MM_HTL_START_PORT        "HTL Start Port     :"
 #define CONFIG_MM_TRP_INITIAL_PORT      "RTP Initial Port   :"
@@ -1006,6 +1011,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_HS_GROUP_NUMS        "Hotspot Group Nums:"
 #define CONFIG_PROP_HS_CONCURRENT_CALLS  "Hotspot Concurrent Calls:"
 
+#define CONFIG_PROP_GB28181_DEV_NUMS     "GB28181 Device Nums:"
+
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
 #define CONFIG_PROP_LED_BLINK_SLOW       "Led Blink Slow    :" /*3000/3000 表示亮灭时间，单位毫秒*/
@@ -1013,6 +1020,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_GET_MAC_NUMBER       "Get Mac Number    :"
 #define CONFIG_PROP_WIFI_NUMS            "Wifi Nums         :"
 #define CONFIG_PROP_NET_PRIORITY         "Net Priority      :"
+#define CONFIG_PROP_VOICE_VOLUME_RANGE   "Voice Volume Range:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1193,7 +1201,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_AUTH_PWD            "SIP P2P Auth Password     :"
 #define SIP_P2P_USE_VPN             "SIP P2P Use VPN           :"
 #define SIP_P2P_CALL_ID_FORMAT      "SIP P2P Call-ID Format    :"
-
+#define SIP_P2P_ENABLE_SESSION_TIMER "SIP P2P Session Timer     :"
+#define SIP_P2P_SESSION_TIMEOUT     "SIP P2P S Timer Expires   :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1278,6 +1287,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_NAT_UDPUPDATE           "NAT UDPUpdate      :"
 #define SIP_DETECT_TTL              "Detect TTL         :"
 #define SIP_UDPUPDATE_TTL           "UDPUpdate TTL      :"
+#define SIP_UDPUPDATE_TRY_TIMES     "UDPUpdate Try Times:"
 #define SIP_SERVER_TYPE             "Server Type        :"
 #define SIP_USER_AGENT              "User Agent         :"
 #define SIP_PRACK                   "PRACK              :"
@@ -1418,6 +1428,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_DNS_USE_ADDITIONAL      "DNS Use Additional :"
 #define SIP_CALL_ID_FORMAT          "Call-ID Format     :"
 #define SIP_AUTHORIZE_HA1           "Authorize Ha1      :"
+#define SIP_GB28181_MODE            "GB28181 Mode       :"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1620,6 +1631,18 @@ typedef enum configModuleSerialNumber_e{
 #define WEATHER_PERIODIC         "Weather Periodic   :"
 #define WEATHER_TOKEN            "Weather Token      :"
 
+#define GB28181_CONFIG_MODULE_NAME      "<GB28181 CONFIG MODULE>"
+#define GB28181_CONFIG_CIVIL_CODE       "Civil Code         :"
+#define GB28181_CONFIG_ADDRESS          "Address            :"
+
+#define GB28181_DEV_CONFIG_PREFIX_NAME     "Dev"
+#define GB28181_DEV_CONFIG_MODULE_NAME  "--Device Config--  :"
+#define GB28181_DEV_CONFIG_GB_ID        "GB28181 ID         :"
+#define GB28181_DEV_CONFIG_TYPE         "Device Type        :"
+#define GB28181_DEV_CONFIG_INDEX        "Device Index       :"
+#define GB28181_DEV_CONFIG_NAME         "Custom Name        :"
+#define GB28181_DEV_CONFIG_BIND_LINES   "Bind Lines         :"
+
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
 #define SIP_P2P_ALIAS               "p2p"
@@ -1708,6 +1731,7 @@ typedef enum configModuleSerialNumber_e{
 #define ATE_MODULE_ALIAS            "ate"
 #define RECORD_MODULE_ALIAS         "record"
 #define WEATHER_MODULE_ALIAS        "weather"
+#define GB28181_MODULE_ALIAS        "gb28181"
+#define GB28181_DEV_MODULE_ALIAS    "dev"
 
 #endif
-
