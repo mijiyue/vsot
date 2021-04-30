@@ -234,6 +234,7 @@ STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
          *但只有这一个条件,挂断电话的时候也停不了,得再加上curCallState != CALL_STATE_IDLE
          *其他情况,cur_reason != INCOMING,会往下执行transfer,在挂断时恢复
          */
+        vSotInfo(imRingLogName, "the call is ringing,can not stop.\n");
         return FALSE;
     }
 
