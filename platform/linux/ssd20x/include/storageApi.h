@@ -153,7 +153,7 @@ typedef enum sIoctlCmd{
     STORAGE_IOCTL_PATH_BFREE_GET,       /*获取目录空间剩余大小*/
     STORAGE_IOCTL_PATH_BLOCKS_GET,      /*获取目录空间总大小*/
     STORAGE_IOCTL_FILE_NAME_GET,        /*获取文件名列表，参数类型sIoctlFileNameArg_t*/
-
+    STORAGE_IOCTL_FILE_SYNC,            /*同步文件*/
     STORAGE_IOCTL_INVALID,              /* 最后一个，用于表示无效IOCTL */
 }sIoctlCmd_e;
 

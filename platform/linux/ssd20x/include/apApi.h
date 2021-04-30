@@ -85,6 +85,7 @@ typedef struct
 {
     apSourceType_e sourceType;
     char url[URL_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
 }apRequestInfo_t;
 
 status_t apModuleInit();

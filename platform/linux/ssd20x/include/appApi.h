@@ -24,6 +24,7 @@ extern "C" {
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
 #define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
 #define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
+#define WEB_VIDEO_PLAY     "/cgi-bin/video"
 #define WEB_APP_DIAGNOSTICS_CLOSE_MSG     "WEB_APP_DIAGNOSTICS_CLOSE_MSG"
 
 typedef enum {
@@ -42,13 +43,21 @@ typedef enum {
     APP_PURE_NET_PING,
     APP_PURE_TRACEROUTE,
     APP_PURE_SCREEN_SHOT,
+    APP_VIDEO_PLAY,
     APP_TYPE_END,
 }appType_e;
 
 typedef enum {
+    APP_SCREEN_SHOT_TYPE_INVALID = -1,
     APP_SCREEN_SHOT_MAIN,
     APP_SCREEN_SHOT_SUB,
 }appScreenShotType_e;
+
+typedef enum {
+    APP_SCREEN_SHOT_MODE_INVALID = -1,
+    APP_SCREEN_SHOT_DOWNLOAD,
+    APP_SCREEN_SHOT_DISPLAY,
+}appScreenShotMode_e;
 
 typedef enum {
     ACCESS_LIST_DIR_INPUT = 0,
@@ -66,8 +75,8 @@ typedef struct {
     watchDogCtrlCb cb;
 }appWatchDogParam_t;
 
-typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type);
-typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type);
+typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
+typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 typedef struct {
     screentShotCb cb;
@@ -175,7 +184,7 @@ typedef struct
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
 typedef int32_t (*appAudioPlayCb)(int32_t socket, char *query);
-
+typedef int32_t (*appVideoPlayCb)(int32_t socket, const char *clientIp, char *query);
 
 status_t appWatchDogStart();
 status_t appWatchDogStop();
@@ -310,6 +319,13 @@ status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
 status_t appRegisteraAudioPlay(appAudioPlayCb audioPlayFunc);
 
 /**
+* @brief 提供给外部的注册接口，用来处理http视频播放
+* @param videoPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterVideoPlay(appVideoPlayCb videoPlayFunc);
+
+/**
  * @brief APP初始化函数
  * @param 无
  * @return 成功返回OK，失败返回ERROR
@@ -335,7 +351,7 @@ status_t appUploadPureNetPingStop(void);
 status_t appUploadPureTracerouteStart(int32_t sockFd, const char *destHost, int32_t count);
 status_t appUploadPureTracerouteStop(void);
 
-status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type);
+status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 #ifdef __cplusplus
 }

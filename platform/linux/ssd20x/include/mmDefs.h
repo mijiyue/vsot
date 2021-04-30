@@ -218,7 +218,8 @@ typedef enum
     MM_CODEC_H264,                         /**< @brief  H.264 */      
     //MM_CODEC_MPEG4,
     MM_CODEC_H265,
-    MM_VIDEO_CODEC_END = MM_CODEC_H265,
+    MM_CODEC_PS,
+    MM_VIDEO_CODEC_END = MM_CODEC_PS,
     
     /* This must be last. */
     MM_MAX_CODECS
@@ -561,6 +562,8 @@ typedef struct
     mmCodecInfo_t codecInfo; /**< @brief 媒体流编码所用的codec,其中codecInfo.codecParam[0].codec为默认最高优先级codec */
     mmDirType_e direction; /**< @brief 媒体流的方向 */ 
     int32_t bandWidth; /**< @brief 媒体流占用的最大带宽*/ 
+
+    uint32_t ssrc;  /**< 当前媒体流所用ssrc；0:随机产生；非0:用指定的值 */
     
     mmStreamType_e type; /**< @brief 媒体流的类型，语音或者视频 */ 
     union{

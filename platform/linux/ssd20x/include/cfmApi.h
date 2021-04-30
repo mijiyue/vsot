@@ -274,6 +274,7 @@ typedef enum
     CALL_FEATURE_TYPE_EASY_CONFCALL,
     CALL_FEATURE_TYPE_PARK,
     CALL_FEATURE_TYPE_RETRIEVE,
+    CALL_FEATURE_TYPE_HIDDEN,   /* 用户不可见的通话；例如:监听、视频查看等; 此类通话不需要用户操作，也不受用户操作影响 */
 }cfmCallFeatureType_e;
 
 /*
@@ -709,6 +710,7 @@ typedef struct
 typedef struct
 {
     int32_t id; /*如果是查的本地电话本的话，就是本地电话本的contactId*/
+    char remoteRingName[FILE_PATH_LEN_MAX];
     char ringName[FILE_PATH_LEN_MAX];  /*保存联系人对应的来电铃声*/
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/
