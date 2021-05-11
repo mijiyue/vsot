@@ -1011,9 +1011,10 @@ status_t egsMoudleInit()
     uEventCare("EGS_CARD_INFORM", (EVENTPROCESS)egsCardReceivedCb, NULL);
     
     gEgsInitialized = TRUE;
-    mtAddHttpGetFunc(NULL,EGS_ACCESS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpGetFunc(NULL,EGS_ACCESS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpGetFunc(NULL,ESG_ACCESS_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,ESG_LOG_EXPORT,(FUNCPTR)egsLogsHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     logInfo(egsMainLogName, "egs init finished.");
 
     return OK;

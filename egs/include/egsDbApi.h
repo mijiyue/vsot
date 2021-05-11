@@ -101,7 +101,6 @@ typedef struct
 #define EGS_LOGS_TABLE_NAME_STR  "accesslogs"
 #define EGS_LOGS_COLUMN_NUM  7
 #define EGS_LOGS_LIST_NUMS_MAX  200000
-#define EGS_LOGS_TABLE_NUMS_MAX  20
 #define EGS_ITEM_LOGS_ID         "ID"
 #define EGS_ITEM_LOGS_RELAY      "relay"
 #define EGS_ITEM_LOGS_TYPE       "type"

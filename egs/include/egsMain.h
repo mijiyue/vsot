@@ -19,9 +19,11 @@ extern "C" {
 #define EGS_TASK_STACK_SIZE      64*1024
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (5*1000) /*单位毫秒*/
-#define EGS_ACCESS_CARD_EXPORT      "/cgi-bin/accessCard"
-#define EGS_ACCESS_PWD_EXPORT       "/cgi-bin/accessCard"
-#define ESG_ACCESS_PROFILE_EXPORT   "/cgi-bin/accessProfile"
+#define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
+#define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
+#define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
+#define ESG_LOG_EXPORT            "/cgi-bin/egslog"
+
 
 #define EGS_CHAN_LOCAL_INPUT     -1
 /**
@@ -111,7 +113,7 @@ typedef struct
  *@brief web导出卡信息的http GET处理函数
  *@param socket 
  *@param clientIp 发起请求的客户端地址
- *@param query example: 若发起的activeURL为 http://172.16.0.10/cgi-bin/syslog?type=csv
+ *@param query url参数
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsCardHttpExport(int32_t socket, const char *clientIp, char *query);
@@ -120,7 +122,7 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query);
  *@brief web导出密码信息的http GET处理函数
  *@param socket 
  *@param clientIp 发起请求的客户端地址
- *@param query example: 若发起的activeURL为 http://172.16.0.10/cgi-bin/syslog?type=csv
+ *@param query url参数
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
@@ -129,13 +131,19 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
  *@brief web导出时间段信息的http GET处理函数
  *@param socket 
  *@param clientIp 发起请求的客户端地址
- *@param query example: 若发起的activeURL为 http://172.16.0.10/cgi-bin/syslog?type=csv
+ *@param query url参数
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
 
-
-
+/**
+ *@brief web导出日志信息的http GET处理函数
+ *@param socket 
+ *@param clientIp 发起请求的客户端地址
+ *@param query url参数
+ *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
+ */
+int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query);
 
 #ifdef __cplusplus
 }

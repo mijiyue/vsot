@@ -101,6 +101,8 @@ typedef enum
     DOOR_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
     DOOR_OPEN_TYPE_TR069,        /*tr069*/
     DOOR_OPEN_TYPE_WEB,          /*web*/
+    DOOR_OPEN_TYPE_INDOOR,       /*室内开门*/
+    
     DOOR_OPEN_TYPE_TIMEOUT,      /*超时*/
     DOOR_OPEN_TYPE_MAX,
     

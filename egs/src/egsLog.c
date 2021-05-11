@@ -137,7 +137,7 @@ egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info)
  *@param searchType 以哪种目的查询
  *@return 从数据库中取到的信息
  */
-egsSearchResult_t * egsLogsInfoGetBySearchType(searchType_e searchType)
+egsSearchResult_t * egsLogsInfoGetBySearchType(searchType_e searchType, int32_t limitNums)
 {
     searchInfo_t searchInfo;
     sDbResult_t *searchResult;
@@ -152,7 +152,7 @@ egsSearchResult_t * egsLogsInfoGetBySearchType(searchType_e searchType)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     searchInfo.sort = SORT_DESC;
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_TIME);
-    searchInfo.limitNums = EGS_LOGS_TABLE_NUMS_MAX;
+    searchInfo.limitNums = limitNums;
 
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)
@@ -288,6 +288,59 @@ egsAccessResult_e egsLogsInfoAdd(egsLogsInfo_t *info)
     return ret;
     
 }
+
+int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    char extraHeaderInfo[100];
+    char timeStr[80];
+    char type[24];
+    char result[12];
+    int32_t total=0,i=0,Len=0;
+    egsLogsInfo_t info;
+
+    logDebug(egsLogsLogName, "%s.", __FUNCTION__);
+    if (NULL == query)
+    {
+        logError(egsLogsLogName, "%s: param error.", __FUNCTION__);
+    }
+    
+    if (strstr(query, "csv")==NULL)
+    {
+        logError(egsLogsLogName, "%s: expanded name error.", __FUNCTION__);
+        return 0;
+    }
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=egsLogs.csv");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Time,Name,Extra,Type\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsLogsListTotalGet();
+    while(total > 0)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsLogsInfoGetByIndex(total, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(info.openResult));
+            uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(info.openType));
+            egsTimetoStr(timeStr, info.openTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",info.relay+1, result, timeStr, info.userName, info.extra, type);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        total--;
+    }
+    /*
+    send data
+    */
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return 0;
+}
+
 
 void egsLogsInfoShow(egsLogsInfo_t *info)
 {
