@@ -62,11 +62,11 @@ STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf);
 STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
 {
     char valueStr[IM_AUDIO_PLAY_CMD_NUM][IM_AUDIO_PLAY_CMD_LEN];
-    char ringPath[128];
+    char remainStr[IM_AUDIO_PLAY_CMD_LEN];
+    char timeStr[8] = {0};
     char *resPtr = NULL;
     char *nameStr = NULL;
     char *actionStr = NULL;
-    char *timeStr = NULL;
     char *tempPtr = NULL;
     int32_t times = 0;
     int32_t nums = 0;
@@ -101,7 +101,8 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
             tempPtr = strstr(valueStr[2], "=");
             if (tempPtr)
             {
-                timeStr = uStrStripDoubleQoute(tempPtr+1);
+                uStrSafeCopy(remainStr, sizeof(remainStr), tempPtr);
+                sscanf(remainStr, "%*[^\"]\"%[^\"]", timeStr);//½ØÈ¡""ÄÚµÄ×Ö·û
                 times = atoi(timeStr);
             }
             else
