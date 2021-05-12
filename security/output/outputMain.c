@@ -16,6 +16,7 @@
 #include "uString.h"
 #include "configApi.h"
 #include "dmApi.h"
+#include "cfmApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -467,7 +468,76 @@ status_t imSecurityOutputResetByCallProcess()
     return OK;
 }
 
-status_t imSecurityOutputTriggerByCallProcess(char *strState)
+status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmCallState_e state)
+{
+    cfmCallInfo_t *callInfo = NULL;
+    char *pTriggerState = outputConfigGetOutputCallState(index, NULL, 0);
+    
+    getCallInfo(chan, &callInfo);
+
+    if (CALL_STATE_TALKING == state)
+    {
+        if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pTriggerState, "Talking(Intercom)"))) 
+        {
+            return TRUE;
+        }
+        else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pTriggerState, "Talking(Mcast)")))
+        {
+            return TRUE;
+        }
+        else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
+        {
+            if ((CALL_DIR_INCOMING==callInfo->callDirection||CALL_DIR_MISSED==callInfo->callDirection) 
+                && (strstr(pTriggerState, "Talking(Sip)")))
+            {
+                return TRUE;
+            }
+            else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pTriggerState, "Talking(Calling)")))
+            {
+                return TRUE;
+            }
+            else
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            return FALSE;
+        }
+    }
+    else if (CALL_STATE_RING == state)
+    {
+        if (strstr(pTriggerState, "Ringing"))
+        {
+            return TRUE;
+        }
+        else
+        {
+            return FALSE;
+        }
+    }
+    else if ((CALL_STATE_ALERTING == state) || (CALL_STATE_TRYING == state))
+    {
+        if (strstr(pTriggerState, "Calling"))
+        {
+            return TRUE;
+        }
+        else
+        {
+            return FALSE;
+        }
+    }
+    else
+    {
+        return FALSE;
+    }
+    
+    return FALSE;
+    
+}
+
+status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state)
 {
     int32_t outputNums = 0;
     int32_t i = 0;
@@ -477,7 +547,7 @@ status_t imSecurityOutputTriggerByCallProcess(char *strState)
     {
         if (outputConfigGetOutputEnable(i) && outputConfigGetOutputCallEnable(i))
         {
-            if (TRUE==outputConfigCheckOutputCallState(i, strState))
+            if (TRUE == imSecurityOutputCallStateTriggerCheck(chan, i, state))
             {
                 imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_CALL);
             }

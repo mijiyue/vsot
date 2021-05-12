@@ -36,6 +36,7 @@ imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index);
 int32_t outputConfigGetOutputDuration(int32_t index);
 int32_t outputConfigGetOutputCallEnable(int32_t index);
 bool_t outputConfigCheckOutputCallState(int32_t index, char *state);
+char *outputConfigGetOutputCallState(int32_t index, char *state, int32_t maxLen);
 int32_t outputConfigGetOutputByInputEnable(int32_t index);
 bool_t outputConfigCheckOutputByInput(int32_t index, char *input);
 int32_t outputConfigGetOutputSmsEnable(int32_t index);

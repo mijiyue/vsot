@@ -669,7 +669,6 @@ void webOutputConfigCallStateRead(environment *pEnv, void *pOutputBuf, void *pOb
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_CALL_STATE);
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf);
-    vSotError(imWebOutputLogName, "webOutputConfigCallStateRead is %d index is %d\n", configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pOutputBuf), index);
 }
 
 RLSTATUS webOutputConfigCallStateWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)

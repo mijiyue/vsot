@@ -8,6 +8,7 @@
 
 #include "coreBaseTypes.h"
 #include "imDeviceApi.h"
+#include "cfmApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -77,7 +78,7 @@ status_t imSecurityOutputResetByCallProcess();
 /**
  * @brief 通话状态触发输出口
  */
-status_t imSecurityOutputTriggerByCallProcess(char *strState);
+status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state);
 
 /**
  * @brief ate 退出时，输出口状态恢复

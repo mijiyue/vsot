@@ -155,6 +155,7 @@ typedef struct
 typedef struct
 {
     cfmCallState_e state;
+    int32_t chan;
     
 }imSecurityCallEvent_t;
 
@@ -605,6 +606,7 @@ STATIC void imSecurityTaskCenter()
         {
             char *strState = NULL;
             cfmCallState_e state = 0;
+            int32_t chan = 0;
 
             state = msg.u.callChanged.state;
             if (state == gSecutityContext.curState)
@@ -618,8 +620,8 @@ STATIC void imSecurityTaskCenter()
             gSecutityContext.curState = state;
 
             /*检查是否需要输出口触发*/
-            strState = uMapStringById(imSecutityCallStateMap2String, state);
-            imSecurityOutputTriggerByCallProcess(strState);
+            //strState = uMapStringById(imSecutityCallStateMap2String, state);
+            imSecurityOutputTriggerByCallProcess(msg.u.callChanged.chan, state);
 
             if (CALL_STATE_IDLE == state)
             {
@@ -895,6 +897,7 @@ STATIC int32_t imSecurityCallStateChangedCb(char * eventName, void * handle, int
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_CALL;
     msg.u.callChanged.state = info->currentState;
+    msg.u.callChanged.chan = info->currentChan;
     imSecurityMsgSend(&msg);
 
     vSotDebug(imsecurityLogName, "current state=[%d]", info->currentState);
