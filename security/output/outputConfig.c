@@ -28,7 +28,7 @@
 #define OUTPUT_TRIGGER_URI_RESET_DEFAULT  "OUT1_CLR"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
-#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking,Talking(Calling),Talking(Intercom),"
+#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
 #define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "NONE"
 
@@ -410,6 +410,22 @@ int32_t outputConfigGetOutputCallEnable(int32_t index)
     }
 
     return 1;
+}
+
+char *outputConfigGetOutputCallState(int32_t index, char *state, int32_t maxLen)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return "";
+    }
+
+    if (state)
+    {
+        uStrSafeCopy(state, maxLen, gOutputConfig[index].callState);
+    }
+
+    return gOutputConfig[index].callState;
 }
 
 /**
