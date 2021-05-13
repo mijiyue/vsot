@@ -300,8 +300,11 @@ status_t webModuleInit()
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 
 
-    DB_CreateEntry("EgsDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultLoadWrite, NULL, 0);
     /*EGS*/
+    DB_CreateEntry("EgsDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultLoadWrite, NULL, 0);
+    DB_CreateEntry("EgsDefaultAdd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultAddWrite, NULL, 0);
+    DB_CreateEntry("EgsDefaultDelete", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteWrite, NULL, 0);
+    /*log*/
     DB_CreateEntry("EGS_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogTotalNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageIndexRead, egsLogPageIndexWrite, NULL, 0);
@@ -312,6 +315,14 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogNameRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
+    /*time profile*/
+    DB_CreateEntry("EGS_ProfileTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileDate_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileDateRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileEffTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileIssTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIssTimeRead, NULL, NULL, 0);
     
     vSotDebug(imWebLogName, "web module init finished!");
     

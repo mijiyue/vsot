@@ -27,6 +27,40 @@ RLSTATUS egsDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, 
     return OK;
 }
 
+RLSTATUS egsDefaultAddWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char value[40];
+
+    if (strcmp(pInputBuf, "EgsProfileAdd"))
+    {
+        egsProfileAdd(pEnv, pObject, pInputBuf, pArgs);
+    }
+    
+    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    {
+        RESPONSE_SendResource(pEnv->sock, pEnv, value);
+    }
+    return OK;
+}
+
+RLSTATUS egsDefaultDeleteWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char value[40];
+
+    if (strcmp(pInputBuf, "EgsProfileDelete"))
+    {
+        egsProfileDel(pEnv, pObject, pInputBuf, pArgs);
+    }
+
+    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    {
+        RESPONSE_SendResource(pEnv->sock, pEnv, value);
+    }
+    return OK;
+}
+
+
+
 /************************************************ EGS Log ************************************/
 
 #define EGS_LOG_PER_PAGE_NUM    10
@@ -224,6 +258,143 @@ extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, s
         gWebEgsLogInfoIndex = index;
     }
     sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openType);
+}
+
+
+STATIC egsProfileInfo_t gWebEgsProfileInfo;
+STATIC int32_t gWebEgsProfileInfoIndex = -1;
+
+extern void egsProfileTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int number = egsProfileListTotalGet();
+
+    sprintf(pOutputBuf,"%d",number);
+}
+
+RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    egsProfileInfo_t info;
+    char value[8];
+
+    memset(&info, 0, sizeof(egsProfileInfo_t));
+    CgiLookup(pEnv, "PeriodName_R", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "Period_Repeat_Type_RW", value, 8);
+    info.type = atoi(value);
+    if (info.type == EGS_PROFILE_REPAT_WEEKLY)
+    {
+        CgiLookup(pEnv, "Period_wBox_sets_W", info.date, EGS_EXTRA_DATA_LEN);
+    }
+    else if (info.type == EGS_PROFILE_REPAT_MONTHLY)
+    {
+        CgiLookup(pEnv, "Period_mBox_sets_W", info.date, EGS_EXTRA_DATA_LEN);
+    }
+    CgiLookup(pEnv, "Period_Start_Time_W", info.sTime, EGS_PROFILE_MAX_LEN);
+    CgiLookup(pEnv, "Period_End_Time_W", info.eTime, EGS_PROFILE_MAX_LEN);
+    info.issuingTime = time(NULL);
+    egsProfileInfoAdd(&info);
+    egsCurProfileInfoPrint();
+    return OK;
+}
+
+RLSTATUS egsProfileDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    egsProfileInfo_t info;
+    char delArr[128];
+    char arrList[EGS_PROFILE_LIST_NUMS_MAX][8];
+    int32_t num;
+    
+    if (CgiLookup(pEnv, "PERIOD_DELETE_W", delArr, sizeof(delArr)) == OK)
+    {
+        num = uStrListGet(delArr, arrList, EGS_PROFILE_LIST_NUMS_MAX, 8, ';');
+        while (num > 0)
+        {
+            egsProfileInfoDelById(atoi(arrList[num-1]));
+            num--;
+        }
+    }
+    
+    return OK;
+}
+
+extern void egsProfileIdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsProfileInfo.id);
+}
+
+
+extern void egsProfileTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsProfileInfo.type);
+}
+
+extern void egsProfileNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsProfileInfo.name);
+}
+
+extern void egsProfileDateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsProfileInfo.date);
+}
+
+extern void egsProfileTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s-%s", gWebEgsProfileInfo.sTime, gWebEgsProfileInfo.eTime);
+}
+
+extern void egsProfileIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char timeStr[80];
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    egsTimetoStr(timeStr, gWebEgsProfileInfo.issuingTime, 80);
+    sprintf(pOutputBuf, "%s", timeStr);
 }
 
 

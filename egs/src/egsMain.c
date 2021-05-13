@@ -118,7 +118,7 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     }
     else if (info->type != EGS_PROFILE_REPAT_DAILY)
     {
-        num = uStrListGet(info->date, dataList, 31, 2, ',');
+        num = uStrListGet(info->date, dataList, 31, 2, ';');
         if (num == 0)
         {
             return FALSE;

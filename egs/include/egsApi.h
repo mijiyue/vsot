@@ -35,7 +35,7 @@ typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
 #define EGS_PROFILE_MAX_LEN        64
 #define EGS_LOCAL_PWD_MAX_LEN      12
 #define EGS_DTMF_MAX_LEN           (40)
-#define EGS_EXTRA_DATA_LEN         64
+#define EGS_EXTRA_DATA_LEN         100
 
 typedef enum
 {

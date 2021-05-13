@@ -9,10 +9,7 @@
 void egsTimetoStr(char *pOutputBuf, time_t date, int size)
 {
     struct tm *tm;
-    if (0 == date)
-    {
-        return;
-    }
+    
     tm = localtime(&date);
 
     strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
