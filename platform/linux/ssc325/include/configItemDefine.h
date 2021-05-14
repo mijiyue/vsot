@@ -1004,6 +1004,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PROP_HS_EXT_DEVICE_NUMS   "Hotspot Ext Nums  :"
 #define CONFIG_PROP_HS_GROUP_NUMS        "Hotspot Group Nums:"
+#define CONFIG_PROP_HS_CONCURRENT_CALLS  "Hotspot Concurrent Calls:"
 
 #define CONFIG_PROP_LED_BLINK_NORMAL     "Led Blink Normal  :"
 #define CONFIG_PROP_LED_BLINK_FAST       "Led Blink Fast    :"
