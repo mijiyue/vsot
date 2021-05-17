@@ -228,7 +228,7 @@ void uStrToLower(char *word);
 int32_t uStrListGet(const char *string, char *stringList, int32_t arrayNumber, int32_t length, char splitChar);
 
 /**
- * @brief 将字符串中的对应的关键字用特定的值替换掉
+ * @brief 将字符串中的对应的关键字用特定的值替换掉,关键字区分大小写
  * @param  src  存储关键字，同时也是用于存储替换后信息的字符指针
  * @param  size 参数src的存储大小
  * @param  key  要替换的关键字
@@ -236,6 +236,16 @@ int32_t uStrListGet(const char *string, char *stringList, int32_t arrayNumber, i
  * @return 无
  */
 void uStrReplaceKey(char *src, int32_t size, const char *key, const char *value);
+
+/**
+ * @brief 将字符串中的对应的关键字用特定的值替换掉,关键字不区分大小写
+ * @param  src  存储关键字，同时也是用于存储替换后信息的字符指针
+ * @param  size 参数src的存储大小
+ * @param  key  要替换的关键字
+ * @param  value 替换关键字的信息
+ * @return 无
+ */
+void uStrCaseReplaceKey(char *src, int32_t size, const char *key, const char *value);
 
 /**
  * @brief 查找字符串是否全部由指定字符c组成
@@ -334,6 +344,21 @@ bool_t uStrListMatchKey(char *strList, char *key, char splitChar, bool_t strictM
  * @return 无
  */
 void uStrUrlDecode(char *str);
+
+/**
+ * @brief 将源字符指定长度catLen串添加到dest所指字符串的结尾处，并覆盖dest所指字符串结尾的'\0'，从而实现字符串的连接
+          当catLen大于等于dest剩余长度时, 拷贝源字符串的前destLen-catLen-1个字符，否则全部拷贝
+ *
+ * @param  dest 目的buffer
+ * @param  src 源字符串
+ * @param  destLen 目的buffer的长度
+ * @param  catLen 拼接长度
+ *
+ * @return 返回目的buffer的地址
+ *
+*/
+char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen);
+
 #ifdef __cplusplus
 }
 #endif

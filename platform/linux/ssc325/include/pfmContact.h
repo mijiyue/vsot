@@ -43,6 +43,7 @@ extern "C" {
 
 
 #define MAX_SEARCH_RES_NUM 512
+#define MAX_CONTACT_SEARCH_NUM 100
 
 typedef enum
 {
@@ -188,6 +189,20 @@ typedef enum
     CONTACT_COLUMN_ISAUTOPRO,
     CONTACT_COLUMN_MAX
 }contactColumn_e;
+
+typedef enum
+{
+    CONTACT_GROUP_COLUMN_ID = 0,
+    CONTACT_GROUP_COLUMN_GROUPID,
+    CONTACT_GROUP_COLUMN_CONTACTID
+}contactGroupColumn_e;
+
+typedef enum
+{
+    GROUP_COLUMN_ID = 0,
+    GROUP_COLUMN_NAME,
+    GROUP_COLUMN_RINGTYPE
+}groupColumn_e;
 
 /*Contact API*/
 
@@ -393,6 +408,17 @@ status_t delAllGroup(sDB *pb, const char *param);
  *return 成功返回结果，需要用contactFreeResult函数释放内存。失败返回NULL
  */
 pfmSearchResult_t *contactSearch(contactSearchInfo_t *info, sDB *pb, const char *param);
+
+/**
+ *@brief 分页搜索电话本内容, info中可以设置排序方法
+ *@param info 设置搜索信息
+ *@param pb 网络phoneBook描述符，本地电话本传NULL
+ *@param param 网络phoneBook传url，本地电话本传NULL
+ *@param page 从第几页开始返回结果, 从1开始
+ *@param pagecount 表示的是一页的最大个数.小于等于0查全部联系人
+ *return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
+ */
+pfmSearchResult_t *contactSearchByPage(contactSearchInfo_t *info, sDB *pb, const char *param, int32_t page, int32_t pagecount);
 
 /**
  *@brief get the num of all the contact_group
