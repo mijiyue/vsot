@@ -36,6 +36,8 @@ typedef enum
     EGS_EVENT_URI_RECV,       /*收到ActiveUri*/
     EGS_EVENT_CALL_CHANGED,   /*收到通话状态变化的事件*/
     EGS_EVENT_CARD_RECV,      /*收到刷卡事件*/
+    EGS_EVENT_RELAY_OPEN,     /*收到开门事件*/
+    EGS_EVENT_RELAY_CLOSE,    /*收到关门事件*/
     
 }egsEventType_e;
 
@@ -93,6 +95,7 @@ typedef struct
         egsDtmfRecvInfo_t dtmfReceived;    /*收到DTMF事件*/
         egsCallEvent_t callChanged;        /*通话状态发生变化*/
         egsCardEvent_t cardRecv;           /*收到刷卡事件*/
+        egsDoorOpenInfo_t openInfo;        /*收到开门事件*/
     }u;
     
 }egsMsgInfo_t;

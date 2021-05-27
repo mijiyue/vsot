@@ -32,10 +32,13 @@ typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
 #define EGS_COMMENT_MAX_LEN        64
 #define EGS_DEPARTMENT_MAX_LEN     64
 #define EGS_NUMBER_MAX_LEN         40
-#define EGS_PROFILE_MAX_LEN        64
+#define EGS_TIME_MAX_LEN           64
 #define EGS_LOCAL_PWD_MAX_LEN      12
 #define EGS_DTMF_MAX_LEN           (40)
 #define EGS_EXTRA_DATA_LEN         100
+#define EGS_PROFILE_ARRAY_NUM      10
+#define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
+
 
 typedef enum
 {
@@ -50,9 +53,27 @@ typedef enum
 
 typedef enum
 {
-    DOOR_LOCK_MODE_MONOSTABLE,
-    DOOR_LOCK_MODE_BISTABLE,
-}doorLockMode_e;
+    RELAY_SWITCH_MODE_MONOSTABLE,
+    RELAY_SWITCH_MODE_BISTABLE,
+}relaySwitchMode_e;
+
+typedef enum
+{
+    RELAY_FOLLOW_MODE_INDEP = 0,
+    RELAY_FOLLOW_MODE_SYNC,
+    RELAY_FOLLOW_MODE_ASYNC,
+}relayFollowMode_e;
+
+typedef enum
+{
+    CARD_FORMAT_8H10D = 0,
+    CARD_FORMAT_6H3D5D,
+    CARD_FORMAT_6H8D,
+    CARD_FORMAT_8HN,
+    CARD_FORMAT_8HR,
+    CARD_FORMAT_6H3D5DR,
+}cardFormat_e;
+
 
 typedef enum
 {
@@ -72,9 +93,9 @@ typedef enum
 
 typedef enum
 {
-    EGS_TABLE_VALID,
-    EGS_TABLE_INVALID,
-    EGS_TABLE_TIME_PROFILE,
+    EGS_TABLE_DISABLE,
+    EGS_TABLE_ENABLE,
+    EGS_TABLE_PERIOD,
 }egsTableStatus_e;
 
 typedef enum

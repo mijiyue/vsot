@@ -1,0 +1,517 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<style type="text/css">
+th, td {
+	text-align:center;
+}
+a:link {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:visited {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:hover {
+	color:#FF0000;
+}
+</style>
+</head>
+
+<body  onload="bodyOnload()">
+<div class="content">
+	<div class="navbar" id="navbar">
+		<form name="FORM_CARD" method="POST" enctype="multipart/form-data">
+		<div id="ImportTitle" class="label_f"><span id="XSTR_LBL_CARD_IMP">Improt Card List</span></div>
+		<div id="ImportBody" class="OptDiv" align="center">
+			<table class="tb importCardList" width="100%">
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_CARD_FILE">Choose file</span>:</td>
+					<td width="50%">	
+						<input type="file" name="PHONEBOOK" id="System" onchange="show_select_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" id="show_select_file" name="show_select_file" disabled="disabled"/>
+						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Browse" class="btninput_l lit_btninput" onclick="System.click();"/>
+					</td>
+					<td width="15%" >(cardlist.csv)</td>
+					<td width="15%" ><input type="button" lang="XSTR_LBL_GEN_UPDATE" value="Update" name="WebUpdate" class="btninput lit_btninput" onclick="mSubmit(FORM_CARD);"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		<div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+		</div>
+		<form name="cardRuleForm" method="post" >
+		<div class="label"><span id="XSTR_LBL_CARD_RULE">Add Card Rule</span></div>
+		<div class="OptDiv" align="center">
+			<table class="tb_1 fiveColTable" style="float: left;width:50%;display: inline-table">
+				<tr>
+					<td width="25%">Type</td>
+					<td width="25%">
+						<input type="hidden" name="EgsCardId" value=""/>
+						<select id="EgsCardType" name="EgsCardType">
+							<option value="0">Normal</option>
+							<option value="1">Add</option>
+							<option value="2">Del</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td width="25%">Relay</td>
+					<td width="25%">
+						<input name="EgsCardRelay1" type="checkbox" value="ON" $%EgsCardRelay1#$/><span id="XSTR_LBL_RELAY">Relay</span>1
+						<input name="EgsCardRelay2" type="checkbox" value="ON" $%EgsCardRelay2#$/><span id="XSTR_LBL_RELAY">Relay</span>2
+					</td>
+				</tr>
+				<tr>
+					<td width="25%">Mode</td>
+					<td width="25%">
+						<select id="EgsCardMode" name="EgsCardMode">
+							<option value="1">Enable</option>
+							<option value="2">Time Profile</option>
+							<option value="0">Disable</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td width="25%">Times</td>
+					<td width="25%">
+						<input type="text" id="EgsCardTimes" name="EgsCardTimes"/>
+					</td>
+				</tr>
+				<tr>
+					<td width="25%">Name</td>
+					<td width="25%">
+						<input type="text" id="EgsCardName" name="EgsCardName"/>
+					</td>
+				</tr>
+				<tr>
+					<td width="25%">Card Number</td>
+					<td width="25%">
+						<input type="text" id="EgsCardNumber" name="EgsCardNumber" />
+					</td>
+				</tr>
+			</table>
+			
+			<table class="tb_1" style="width:50%;margin:0 atuo;display: inline-table">
+		  	<tr  class="height25rem">
+		  	<td width="10%" text-align="right">Period</td>
+            <td width="40">
+            	<input type="hidden" name="EGS_CardProfileSets_RW" value="" >
+            	<table  height="auto" border="0" align="center" style="text-align:left; padding-left:10%;" class="threeColTable width100">
+                <tr>
+                  <td style="width:35%"><span id="XSTR_LBL_ALL_SCHEDULES">All Schedules</span></td>
+                  <td style="width:20px">&nbsp;</td>
+                  <td style="width:35%"><span id="XSTR_LBL_ENABLE_SCHEDULES">Enable Schedules</span></td>
+                </tr>
+                <tr>
+                <td><select id="disable_list" name="disable_list" multiple="multiple" style=" width:100%;height:100px; background-color:#FFFFFF" >
+	                </select>
+	            </td>
+				<td width="5%" class="center">
+                	<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8594;" onclick="move_list(disable_list,enable_list)" class="width5rem" />
+					<input style="margin-left:0px; margin-top:20px;width:30px" type="button" value="&#8592;" onclick="move_list(enable_list,disable_list)" class="width5rem" />
+                </td>
+				<td>
+                	<select id="enable_list" name="enable_list" multiple="multiple" style=" width:100%; height:100px;background-color:#FFFFFF">
+	                </select>
+                </td>
+				</tr>
+              </table>
+             </td>
+          	</tr>
+        	</table>
+	    <div class="label_f" ></div>
+			<table class="tb">
+				<tr>
+					<td width="25%"></td>
+					<td width="25%"><input type="submit" name="EgsDefaultAdd" lang="XSTR_LBL_GEN_ADD" value="Add" class="btninput" onclick="save_list()"/>
+					<td width="25%"><input type="submit" name="EgsDefaultModify" lang="XSTR_LBL_GEN_MODIFY" value="Modify" class="btninput" onclick="save_list()"/>
+					<td width="25%"><input type="hidden" name="CheckBoxManager" value="EgsCardRelay1,EgsCardRelay2"/></td>
+				</tr>
+			</table>
+	</div> 
+	</form>
+	<form name="cardListForm" id="cardListForm" method="post" >
+		<div class="label"><br id="XSTR_LBL_CARD_LIST">Card List</span></div>
+		<div id="XSTR_LBL_CARD_LIST_INFO" class="OptDiv" ></div>
+			<div><span style="text-align:right" class="block pt"><a href="/cgi-bin/egsCard?type=csv"><span id="XSTR_LBL_CARD_TABLE_SAVE">Right Click here to Save Card Table</span></a></span></div><br>
+			<input type="hidden" name ="EGS_CardPageIndex" id="EGS_CardPageIndex"  value="$%EGS_CardPageIndex#$">
+			<input type="submit" value="Load" name="EgsDefaultLoad" class="btninput">
+			<table class="tb pageColTable" width="100%" style="float:right; margin-right:10px; padding-bottom:5px;background: #dcdcdc">
+            <tr >					
+                <td width="25%"> 
+                   <span style="display:block;text-align:justify;">
+                    <span id="XSTR_LBL_TOTAL" >Total</span>:
+                    <input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:30px" name="EGS_CardCount_R" value="$%EGS_CardCount_R#$" /></td>
+				<td width="45%">
+                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
+                    <span id="XSTR_LBL_PAGE">Page</span>:
+                    <select id="EGS_CardPageIndexShow" size="1" onchange="change_page(0);"></select>
+					<input type="hidden" name="EGS_CardPageNum_R" id="EGS_CardPageNum_R" value="$%EGS_CardPageNum_R#$"/>
+                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/></td>
+                </span></td>
+                <td width="30%">
+                  <span style="display:block;text-align:left;">
+                    <span style="display:none"><input name="EgsDefaultDeleteAll" type="submit" class="btninput" id="" value="EgsCardDelete" /></span>
+                    <input name="EgsDefaultDelete" type="submit" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL" value="Delete" onclick="getChecked()" />   
+                    <input type="button" class="btninput_l lit_btninput" lang="XSTR_LBL_GEN_DEL_ALL" onclick="del_all_confirm()" />
+                </span></td>
+            </tr> 
+			<tr><td colspan="2" style="height:1px;"></td></tr>
+        	</table>
+			<div class="table-container">
+			<table class="data_tb" width="100%" style="float:right; margin-right:10px; padding-bottom:5px;" class="fnone height5rem">
+				<thead>
+				<tr>
+					<th class="center" width="2%">
+                        <input type="checkbox" name="all_selected" id="all_selected" onclick="egsCheckAll(this)" />
+                        <input type="hidden" name="Egs_CardCheckBox_Sets" value=""/>
+                    </th>
+					<th class="center" width="5%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
+                    <th class="center" width="15%"><span id="XSTR_LBL_NAME">Name</span></th>
+                    <th class="center" width="10%"><span id="XSTR_LBL_TYPE">Type</span></th>
+                    <th class="center" width="10%"><span id="XSTR_LBL_CARD_NUM">Card Number</span></th>
+                    <th class="center" width="5%"><span id="XSTR_LBL_RELAY">Relay</span></th>
+                    <th class="center" width="10%"><span id="XSTR_LBL_MODE">Mode</span></th>
+                    <th class="center" width="5%"><span id="XSTR_LBL_TIMES">Times</span></th>
+                    <th class="center" width="10%"><span id="XSTR_LBL_PERIOD">Period</span></th>
+                    <th class="center" width="15%"><span id="XSTR_LBL_ISSUE_TIME">Issuing Date</span></th>
+				</tr>
+				</thead>
+				<tbody id="pwdListTbl"</tbody>
+			</table>
+			</div>
+		</div> 
+	</form>	
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.callList">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+getHelpTxt();
+getConfig();
+
+var confirmCardClear = getTranslateContent("XSTR_WARNING_Card_CLR", "Are you sure to delete all Card?");
+function del_all_confirm() 
+{
+    if(confirm(confirmCardClear)) 
+    {
+         document.forms[2].EgsDefaultDeleteAll.click();
+    } 
+} 
+
+var list_obj = document.cardRuleForm;
+var allPeriod = "$%EGS_ProfileAllName_R#$";
+
+function init_list() {
+	var i;
+	var j;
+	if (allPeriod == "")
+	{
+		return ;
+	}
+	var tmp=new Array();
+	tmp[0]=allPeriod.split(";");
+	var item_all=tmp[0].slice(0);
+	
+	clean_list(list_obj.disable_list);
+	clean_list(list_obj.enable_list);
+
+	if (list_obj.EGS_CardProfileSets_RW.value == "")
+	{
+		for(i=0; i<item_all.length; i++)
+		{
+			if (item_all[i] != "")
+			{
+				var varItem = new Option(item_all[i], item_all[i]); 
+				list_obj.disable_list.options.add(varItem);
+			}
+		}
+	}
+	else
+	{
+		tmp[1]=(list_obj.EGS_CardProfileSets_RW.value).split(";");
+		var item_en = tmp[1].slice(0);
+		
+		for(i=0; i<item_all.length; i++)
+		{
+			for(j=0; j<item_en.length; j++)
+			{
+				if (item_all[i]==item_en[j])
+				{ 
+					break;
+				}
+			}
+			if (j == item_en.length)
+			{
+				if (item_all[i] != "")
+				{
+					var varItem = new Option(item_all[i], item_all[i]); 
+					list_obj.disable_list.options.add(varItem);
+				}
+			}
+		}
+
+		for(j=0; j<item_en.length; j++)
+		{
+			if (item_en[j] != "")
+			{
+				var varItem = new Option(item_en[j], item_en[j]); 
+				list_obj.enable_list.options.add(varItem);
+			}
+		}
+	}
+}
+
+function save_list() {
+	var obj;
+	var select_enable_list;
+	var len;
+	var tmp=new Array();
+	
+	obj=list_obj.enable_list;
+	len=obj.length;
+	for(var index=0; index<len; index++){
+		tmp[index]=obj.options[index].value;
+	}
+	select_enable_list=tmp.join(";");
+	
+	list_obj.EGS_CardProfileSets_RW.value=select_enable_list;
+
+}
+
+function move_list(src,dst) {
+	for(var index=0;index<src.length;index++){
+		if(src.options[index].selected==false)
+			continue;
+		var text=src.options[index].text;
+		var value=src.options[index].value;
+		var varItem = new Option(text,value);
+		dst.options.add(varItem);
+		src.remove(index--);
+	}
+}
+
+function clean_list(list) {
+	for(var index=list.length; index>0; index--){
+		list.remove(index-1);
+	}
+}
+
+function bodyOnload() {
+	var optionTab = document.getElementById("EGS_CardPageIndexShow");
+	var pageNum = "$%EGS_CardPageNum_R#$";
+	
+    for(var index = 1; index <= pageNum; index++) {
+         optionTab.innerHTML += "<option value='"+ index + "'>" + index + "</option>";
+    }
+	optionTab.value = "$%EGS_CardPageIndex#$";
+	init_list();
+}
+
+var gArray = null;
+var listAJax  = new xAjax("GET", "egsCard.xml?now=" + new Date().getTime(), true, getpwdListXML);
+listAJax.send(null);
+var listXMLHttp = listAJax.xmlHttp;
+translate();
+
+function getpwdListXML() {
+	if (listXMLHttp != null){
+		if (4 == listXMLHttp.readyState) {
+			if (200 == listXMLHttp.status) {
+				gArray = setXML2Array(loadXML(listXMLHttp.responseText), "record", new Array("id","type","relay","mode","times","name","CardNumber","period","issuing"));
+				showListTbl();	
+				translate();
+			} else {
+				confirm("Fail to get file [cardList.xml], please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showListTbl() {
+	document.getElementById("pwdListTbl").innerHTML = "<table class='data_tb data_tb_even sevenColTable width200'>"
+		+ getList(gArray)
+		+ "</table>";
+}
+
+function getList(arra) {
+	var res = "";
+	var idx = 0;
+
+	res += "<tr></tr>";	
+	for (var i=0; i<arra.length; i++) {
+        var type = "";
+		var mode = "";
+		var relay = arra[i][2] == 3 ? "1&2": arra[i][2];
+	    switch (parseInt(arra[i][1])){
+			case 0:
+				type = getTranslateContent("XSTR_LBL_NORMAL", "Normal");
+				break;
+			case 1:
+				type = getTranslateContent("XSTR_LBL_ADD", "Add");
+				break;
+			case 2:
+				type = getTranslateContent("XSTR_LBL_DEL", "Del");
+				break;
+			default:
+				type = getTranslateContent("XSTR_LBL_NORMAL", "Normal");
+		}
+		switch (parseInt(arra[i][3])){
+			case 0:
+				mode = getTranslateContent("XSTR_LBL_DISABLE", "Disable");
+				break;
+			case 1:
+				mode = getTranslateContent("XSTR_LBL_ENABLE", "Enable");
+				break;
+			case 2:
+				mode = getTranslateContent("XSTR_LBL_PERIOD", "Period");
+				break;
+			default:
+				mode = getTranslateContent("XSTR_LBL_ENABLE", "Enable");
+		}
+        res += "<tr>";
+		res += "<td class='center'><input type='checkbox' name='dc_chkboxs' id='" + arra[i][0] + "' value='" + arra[i][0] + "' onclick='checkon(" + arra[i][0] + ","+ i +")'/></td>";
+		res += "<td class='center'>"+ (i+1) +"</td>";
+		res += "<td class='center' name='CardName'>" + arra[i][5] + "</td>";
+		res += "<td class='center' name='CardType'>" + type + "</td>";
+		res += "<td class='center' name='CardNum'>" + arra[i][6] + "</td>";
+		res += "<td class='center' name='CardRelay'>" + relay + "</td>";
+		res += "<td class='center' name='CardMode'>" + mode + "</td>";
+		res += "<td class='center' name='CardTimes'>" + arra[i][4] + "</td>";
+		res += "<td class='center' name='CardPeriod'>" + arra[i][7] + "</td>";
+		res += "<td class='center' name='CardIssue'>" + arra[i][8] + "</td>";
+		res += "</tr>";
+	}
+	return res;
+}
+
+function change_page (val){
+	var curPageVal = parseInt(document.getElementById("EGS_LogPageIndexShow").value);
+	var maxPageVal = parseInt(document.getElementById("EGS_CardPageNum_R").value);
+	if(val > 0)
+	{
+		if (curPageVal < maxPageVal)
+		{
+			curPageVal = curPageVal + 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	else if(val < 0)
+	{
+		if (curPageVal > 1)
+		{
+			curPageVal = curPageVal - 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	document.getElementById("EGS_CardPageIndex").value = curPageVal;
+	document.forms[0].EgsDefaultLoad.click();
+}
+
+function egsCheckAll(obj){
+	var t = obj.checked;
+	var form = document.getElementById("cardListForm");
+	var checkboxlength = form.elements.length;
+	
+	for (var i=0;i<checkboxlength;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			e.checked =t;
+		}		
+	}
+	clear_groups();
+	init_list();
+}	
+
+function clear_groups()
+{
+	var form = document.forms[1];
+
+	form["EgsCardId"].value = ""
+	form["EgsCardType"].value = 0;
+	form["EgsCardRelay1"].checked = "";
+	form["EgsCardRelay2"].checked = "";
+	form["EgsCardMode"].value = 1;
+	form["EgsCardTimes"].value = "";
+	form["EgsCardName"].value = "";
+	form["EgsCardNumber"].value = "";
+	form["EGS_CardProfileSets_RW"].value = "";
+}	
+
+function checkon(id,index){
+	var lists = gArray;
+	var form = document.forms[1];
+    
+	if(document.getElementById(id).checked){
+		form["EgsCardId"].value = lists[index][0];
+		form["EgsCardType"].value = lists[index][1];
+		if (lists[index][2] == 1)
+		{
+			form["EgsCardRelay1"].checked = "1";
+		}
+		else if (lists[index][2] == 2)
+		{
+			form["EgsCardRelay2"].checked = "1";
+		}
+		else 
+		{
+			form["EgsCardRelay1"].checked = "1";
+			form["EgsCardRelay2"].checked = "1";
+		}
+		form["EgsCardMode"].value = lists[index][3];
+		form["EgsCardTimes"].value = lists[index][4];
+		form["EgsCardName"].value = lists[index][5];
+		form["EgsCardNumber"].value = lists[index][6];
+		form["EGS_CardProfileSets_RW"].value = lists[index][7];
+	} else if(form["EgsCardId"].value == id){
+		clear_groups();
+	}
+	init_list();
+}
+
+function getChecked(){
+	var form = document.getElementById("cardListForm");
+	form.Egs_CardCheckBox_Sets.value = "";
+	for (var i=0;i<form.elements.length;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			if(e.checked){
+				if(e.name != "all_selected"){
+					form.Egs_CardCheckBox_Sets.value += e.id +";";
+				}
+			}
+		}
+	}
+}
+
+</script>
+</html>
+
+

@@ -37,7 +37,7 @@ extern "C" {
     "EGS_ITEM_CARD_ISSUING"  INTEGER,\
     "EGS_ITEM_CARD_TIMES"    INTEGER,\
     "EGS_ITEM_CARD_RELAY"    INTEGER,\
-    "EGS_ITEM_CARD_PROFILE"  INTEGER,\
+    "EGS_ITEM_CARD_PROFILE"  text,\
     "EGS_ITEM_CARD_CARDID"   text,\
     "EGS_ITEM_CARD_NAME"     text\
 );"
@@ -50,7 +50,7 @@ typedef struct
     time_t issuingTime;
     int32_t times;
     egsRelay_e relay;
-    int profileId;
+    char profile[EGS_PROFILE_ARRAY_LEN];
     char cardId[EGS_CARD_ID_MAX_LEN];
     char name[EGS_USERNAME_MAX_LEN];
 }egsCardInfo_t;
@@ -77,7 +77,7 @@ typedef struct
     "EGS_ITEM_PWD_ISSUING"   INTEGER,\
     "EGS_ITEM_PWD_TIMES"     INTEGER,\
     "EGS_ITEM_PWD_RELAY"     INTEGER,\
-    "EGS_ITEM_PWD_PROFILE"   INTEGER,\
+    "EGS_ITEM_PWD_PROFILE"   text,\
     "EGS_ITEM_PWD_NAME"      text,\
     "EGS_ITEM_PWD_NUMBER"    text,\
     "EGS_ITEM_PWD_PWD"       text\
@@ -91,7 +91,7 @@ typedef struct
     time_t issuingTime;                /*添加时间*/
     int32_t times;                     /*次数*/
     egsRelay_e relay;                  /*门锁*/
-    int32_t profileId;                 /*时间段*/
+    char profile[EGS_PROFILE_ARRAY_LEN];
     char name[EGS_USERNAME_MAX_LEN];
     char number[EGS_NUMBER_MAX_LEN];
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
@@ -160,8 +160,8 @@ typedef struct
     time_t issuingTime;                /*添加时间*/
     char name[EGS_USERNAME_MAX_LEN];
     char date[EGS_EXTRA_DATA_LEN];
-    char sTime[EGS_PROFILE_MAX_LEN];
-    char eTime[EGS_PROFILE_MAX_LEN];
+    char sTime[EGS_TIME_MAX_LEN];
+    char eTime[EGS_TIME_MAX_LEN];
 }egsProfileInfo_t;
 
 typedef enum

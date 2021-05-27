@@ -6,11 +6,9 @@
 <link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
 <script language="javascript" type="text/javascript" src="comm.js"></script>
 <script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
-<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
 <script language="javascript" type="text/javascript" src="dialog.js"></script>
-<script language="javascript" type="text/javascript" src="config.js"></script>
 <script language="javascript" type="text/javascript" src="help.js"></script>
-<script language="javascript" type="text/javascript" src="jquery.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
 <script type="text/javascript">
 $(function()
 {
@@ -35,10 +33,47 @@ $(function()
 })
 
 </script>
+<style type="text/css">
+a:link {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:visited {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:hover {
+	color:#FF0000;
+}
+</style>
 </head>
 <body>
 <div class="content">
-	<div class="navbar">
+	<div class="navbar" id="navbar">
+		<form name="FORM_PROFILE" method="POST" enctype="multipart/form-data">
+		<div id="ImportTitle" class="label_f"><span id="XSTR_LBL_PROFILE_IMP">Improt Profile List</span></div>
+		<div id="ImportBody" class="OptDiv" align="center">
+			<table class="tb importCardList" width="100%">
+				<tr>
+					<td width="20%"><span id="XSTR_LBL_CARD_FILE">Choose file</span>:</td>
+					<td width="50%">	
+						<input type="file" name="PHONEBOOK" id="System" onchange="show_select_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="text" id="show_select_file" name="show_select_file" disabled="disabled"/>
+						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Browse" class="btninput_l lit_btninput" onclick="System.click();"/>
+					</td>
+					<td width="15%" >(timeProfileList.csv)</td>
+					<td width="15%" ><input type="button" lang="XSTR_LBL_GEN_UPDATE" value="Update" name="WebUpdate" class="btninput lit_btninput" onclick="mSubmit(FORM_PROFILE);"/></td>
+				</tr>
+			</table>
+		</div>
+		</form>
+		<div id="showProcess" class="showProcess"> 
+		<font class="font1" style="font-size:14px"><span id="XSTR_LBL_ALERT_SYS_PROC">Please don't do any operation, System is processing...</span></font> 
+		</div>
 		<form method="post" id="period_addForm">
 		<div class="label_f"><span id="XSTR_WEB_PERIOD">Period</span> <span id="XSTR_LBL_GEN_ADD">Add</span>:</div>
 		<div class="OptDiv" align="center">
@@ -54,8 +89,8 @@ $(function()
 				<td width="30%"><span id="XSTR_WEB_PERIOD_REPEAT">Repetition period</span>:</td>
 				<td width="70%">
 					<select name="Period_Repeat_Type_RW" id="Period_Repeat_Type_RW" class="text" onchange="repeatOnchange()">
-							<option value="0" id="XSTR_LBL_NOREPETITION" $%Period_Repeat_Type_RW(0)#$>No repetition</option>
 							<option value="1" id="XSTR_WEB_DAILY"  $%Period_Repeat_Type_RW(1)#$>Daily</option>
+							<option value="0" id="XSTR_LBL_NOREPETITION" $%Period_Repeat_Type_RW(0)#$>No repetition</option>
 							<option value="2" id="XSTR_LBL_DST_WEEKLY"  $%Period_Repeat_Type_RW(2)#$>Weekly</option>
 							<option value="3" id="XSTR_LBL_MONTHLY" $%Period_Repeat_Type_RW(3)#$>Monthly</option>
 					</select>
@@ -122,13 +157,14 @@ $(function()
                 <input type="hidden" name="Period_wBox_sets_W" id="wBox_sets" />              
                 <input type="hidden" name="Period_Start_Time_W" id="startTime" />              
                 <input type="hidden" name="Period_End_Time_W" id="endTime" />
-                <td width="70%"><input type="submit" name="EgsDefaultAdd" value="EgsProfileAdd" lang="XSTR_LBL_GEN_ADD" onclick="addPeriod()" class="btninput"></td>
+                <td width="70%"><input type="submit" name="EgsDefaultAdd" value="Add" lang="XSTR_LBL_GEN_ADD" onclick="addPeriod()" class="btninput"></td>
             </tr>
         </table>
 		</form>
 	
         <div class="label"><span id="XSTR_WEB_PERIOD">Period</span> <span id="XSTR_LBL_LIST">List</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsList" class="help-img" alt="help" /></div>
 		<div class="OptDiv">
+				<div><span style="text-align:right" class="block pt"><a href="/cgi-bin/egsTimeProfile?type=csv"><span id="XSTR_LBL_PROFILE_TABLE_SAVE">Right Click here to Save Profile Table</span></a></span></div><br>
                 <table class="tb tb_center fourColTable">
                     <tr style="background:#999;" class="bgWhite">
                         <th style="width:3%;"><input type="checkbox" id="period_check_all"/></th>
@@ -146,7 +182,6 @@ $(function()
                         <td style="padding-right:20px;width:25%;">
                           <form method="post">
                             <input type="hidden" name="PERIOD_DELETE_W" id="PERIOD_DELETE_W" />
-                            <input type="hidden" name="ReturnPage" value="/egsTimeProfile.htm" />
 	    				    <input type="submit" name="EgsDefaultDelete" lang="XSTR_LBL_GEN_DEL" value="EgsProfileDelete" class="btninput_l lit_btninput" onclick="delItem('periodChb','PERIOD_DELETE_W')"/>
 						  </form>
                         </td>
@@ -158,11 +193,11 @@ $(function()
 
 
 <div id="helpBox"></div>
-<div class="note-wrap" id="fv.note.time">
+<div class="note-wrap" id="fv.note.callList">
 	<div class="note-top">
 		<span>NOTE</span>
 	</div>
-	<div id="noteContent" class="note-body"></div>
+<div id="noteContent" class="note-body"></div>
 </div>
 </body>
 

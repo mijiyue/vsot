@@ -304,6 +304,8 @@ status_t webModuleInit()
     DB_CreateEntry("EgsDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultLoadWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultAdd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultAddWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultDelete", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteWrite, NULL, 0);
+    DB_CreateEntry("EgsDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteAllWrite, NULL, 0);
+    DB_CreateEntry("EgsDefaultModify", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultModifyWrite, NULL, 0);
     /*log*/
     DB_CreateEntry("EGS_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogTotalNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageNumRead, NULL, NULL, 0);
@@ -323,7 +325,63 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_ProfileDate_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileDateRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileEffTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTimeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileIssTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIssTimeRead, NULL, NULL, 0);
-    
+    DB_CreateEntry("EGS_ProfileAllName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileAllNameRead, NULL, NULL, 0);
+    /*pwd*/
+    DB_CreateEntry("EGS_PwdCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageIndexRead, egsPwdPageIndexWrite, NULL, 0);
+    DB_CreateEntry("EGS_PwdTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdRelayRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdModeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTimesRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdPwdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIssTimeRead, NULL, NULL, 0);
+    /*Card*/
+    DB_CreateEntry("EGS_CardCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageIndexRead, egsCardPageIndexWrite, NULL, 0);
+    DB_CreateEntry("EGS_CardTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardIdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardRelayRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardModeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTimesRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardProfileRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardIssTimeRead, NULL, NULL, 0);
+
+    /*Feature*/
+    DB_CreateEntry("EgsRelay1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1ModeRead, egsRelay1ModeWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay2Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2ModeRead, egsRelay2ModeWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay1Duration", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1DutationRead, egsRelay1DutationWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay2Duration", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2DutationRead, egsRelay2DutationWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay2FollowMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2FollowRead, egsRelay2FollowWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay2DelayTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2DelayRead, egsRelay2DelayWrite, NULL, 0);
+    DB_CreateEntry("EgsRfidFormat", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRfidFormatRead, egsRfidFormatWrite, NULL, 0);   
+    DB_CreateEntry("EgsWiegandFormat", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandFormatRead, egsWiegandFormatWrite, NULL, 0);
+    DB_CreateEntry("EgsOpenHangup", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsOpenHangupRead, egsOpenHangupWrite, NULL, 0);
+    DB_CreateEntry("EgsHangupWaitTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsHangupDelayRead, egsHangupDelayWrite, NULL, 0);
+    DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
+    DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
+
+    DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1ModeRead, egsDoorSensor1ModeWrite, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor2Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2ModeRead, egsDoorSensor2ModeWrite, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor1Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1DelayRead, egsDoorSensor1DelayWrite, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor2Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2DelayRead, egsDoorSensor2DelayWrite, NULL, 0);
+
+    DB_CreateEntry("EgsRelay1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1StatusRead, NULL, NULL, 0);
+    DB_CreateEntry("EgsRelay2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2StatusRead, NULL, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1StatusRead, NULL, NULL, 0);
+    DB_CreateEntry("EgsDoorSensor2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2StatusRead, NULL, NULL, 0);
+    DB_CreateEntry("EgsRelaySelect", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsRelayCtrlWrite, NULL, 0);
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

@@ -36,7 +36,7 @@ function del_all_confirm()
 {
     if(confirm(confirmLogClear)) 
     {
-         document.forms[0].DefaultDeleteAll.click();
+         document.forms[0].EgsDefaultDeleteAll.click();
     } 
 } 
 function change_page (val){
@@ -95,18 +95,17 @@ function bodyOnload() {
 						<span id="XSTR_LBL_TOTAL">Total</span>:
 						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:45px" name="EGS_LogCount_R" value="$%EGS_LogCount_R#$" />
 						<span id="XSTR_LBL_PAGE" style=" margin:5px">Page</span>:
-						<!--<input type="text" name ="EGS_LogPageIndexShow" id="EGS_LogPageIndexShow"  value="$%EGS_LogPageIndexShow#$" onchange="change_page(0)" style="width:50px;">1~$%EGS_LogPageNum_R#$</input>-->
 						<select id="EGS_LogPageIndexShow" size="1" onchange="change_page(0);"></select>
 						<input type="hidden" name="EGS_LogPageNum_R" id="EGS_LogPageNum_R" value="$%EGS_LogPageNum_R#$"/>
 						<br class="display_none"/>
 						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
 						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			
 						<input type="button" class="btninput_l lit_btninput mr width13rem mt" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" style="width:80px" onclick="del_all_confirm()" />			
-						<span style="display:none"><input name="DefaultDeleteAll" type="submit" class="btninput" id="" value="Delete All"/></span>										
+						<span style="display:none"><input name="EgsDefaultDeleteAll" type="submit" class="btninput" id="" value="EgsLogDelete"/></span>										
 					</span></td>
 					<td>
 					<br class="display_none" style="margin-top:1rem" />
-					<span style="text-align:right" class="block pt"><a href="/cgi-bin/doorlog?type=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
+					<span style="text-align:right" class="block pt"><a href="/cgi-bin/egslog?type=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
 				</tr>
 				<tr><td colspan="6" style="height:1px;"></td></tr>
 			</table>
@@ -115,10 +114,10 @@ function bodyOnload() {
 				<tr>
 					<th class="center" width="5%"><span id="XSTR_LBL_DLOG_RELAY">Relay</span></th>	
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_RESULT">Result</span></th>		  
-					<th class="center" width="20%"><span id="XSTR_LBL_DLOG_TIME">Time</span></th>
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_NAME">Name</span></th>
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_SOURCE">Source</span></th>
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_TYPE">Type</span></th>
+					<th class="center" width="20%"><span id="XSTR_LBL_DLOG_TIME">Time</span></th>
 				</tr>	
 			</table>
 		
@@ -176,7 +175,6 @@ function getlogList(egsLogs)
 			res += "<td width='15%'><span id='XSTR_DLOGOPT_FAIL'>Fail</span></td>";	
 		}
 		
-		res += "<td width='20%'>" + egsLogs[i][2] + "</td>";
 		res += "<td width='15%'>" + egsLogs[i][3] + "</td>";
 		res += "<td width='15%'>" + egsLogs[i][4] + "</td>";
 		switch (parseInt(egsLogs[i][5])){
@@ -201,6 +199,7 @@ function getlogList(egsLogs)
 			default:
 				res += "<td width='15%'><span id='XSTR_DLOGOPT_UNKNOWN'>Unknown</span></td>";
 		}
+		res += "<td width='20%'>" + egsLogs[i][2] + "</td>";
 		res += "</tr>";
 	}
 	

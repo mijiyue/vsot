@@ -26,7 +26,7 @@ STATIC char *egsLogsLogName = "egs.logs";
  */
 int32_t egsLogsListTotalGet()
 {
-    int32_t ret = -1;
+    int32_t ret = 0;
 
     ret = sDbGetRowsTotal(sDbPtr, EGS_LOGS_TABLE_NAME_STR);
     if (0 > ret)
@@ -311,11 +311,11 @@ int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query)
     }
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=egsLogs.csv");
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=logList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Time,Name,Extra,Type\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
     total = egsLogsListTotalGet();
     while(total > 0)
@@ -327,7 +327,7 @@ int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query)
             uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(info.openResult));
             uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(info.openType));
             egsTimetoStr(timeStr, info.openTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",info.relay+1, result, timeStr, info.userName, info.extra, type);
+            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",info.relay+1, result, info.userName, info.extra, type, timeStr);
             
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         }

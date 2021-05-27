@@ -12,7 +12,7 @@ STATIC char *egsPwdLogName = "egs.accessPwd";
 
 int32_t egsPwdListTotalGet()
 {
-    int32_t ret = -1;
+    int32_t ret = 0;
 
     ret = sDbGetRowsTotal(sDbPtr, EGS_PWD_TABLE_NAME_STR);
     if (0 > ret)
@@ -104,7 +104,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
         {
-            info->profileId = atoi(searchResult.result[column+i]);
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
         {
@@ -256,7 +256,7 @@ egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
         {
-            pwdInfo->profileId = atoi(searchResult.result[column+i]);
+            snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
         {
@@ -386,7 +386,7 @@ egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
         {
-            pwdInfo->profileId = atoi(searchResult.result[column+i]);
+            snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
         {
@@ -536,7 +536,7 @@ egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwd
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
         {
-            pwdInfo->profileId = atoi(searchResult.result[column+i]);
+            snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
         {
@@ -615,7 +615,7 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->profileId);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->name);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
@@ -677,16 +677,16 @@ egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
     uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TIMES);
     snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->profileId);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->name);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->number);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->pwd);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->number);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->pwd);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, column, columnValueList);
@@ -757,29 +757,30 @@ void egsPwdInfoInit()
     
     memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
     pwdInfo.type = EGS_PWD_LOCAL;
-    pwdInfo.status = EGS_TABLE_VALID;
+    pwdInfo.status = EGS_TABLE_ENABLE;
     pwdInfo.issuingTime = time(NULL);
     pwdInfo.times = 0;
     pwdInfo.relay = EGS_RELAY_1;
-    pwdInfo.profileId = 0;
     uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
     egsPwdInfoAdd(&pwdInfo);
 
     pwdInfo.type = EGS_PWD_REMOTE;
-    pwdInfo.status = EGS_TABLE_VALID;
+    pwdInfo.status = EGS_TABLE_ENABLE;
     pwdInfo.issuingTime = time(NULL);
     pwdInfo.times = 0;
     pwdInfo.relay = EGS_RELAY_1;
-    pwdInfo.profileId = 0;
     uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "*");
     egsPwdInfoAdd(&pwdInfo);
 }
 
 int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
 {
-    char extraHeaderInfo[100] = {0};
-    char strLength[32] = {0};
-    char fileExten[12] = {0};
+    char extraHeaderInfo[128] = {0};
+    char timeStr[80];
+    char type[40];
+    char mode[40];
+    int32_t total=0,i=0,Len=0;
+    egsPwdInfo_t info;
 
     logDebug(egsPwdLogName, "%s.", __FUNCTION__);
     if (NULL == query)
@@ -787,17 +788,34 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
     }
     
-    if (strstr(query, "csv"))
+    if (strstr(query, "csv") == NULL)
     {
-        uStrSafeCopy(fileExten, 12, "csv");
-    }
-    else
-    {
+        logError(egsPwdLogName, "%s: expanded name error.", __FUNCTION__);
         return 0;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=accessPwd.%s", fileExten);
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=passwordList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Mode,Times,Relay,Period,Number,Password,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsPwdListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsPwdInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(type, sizeof(type), egsPwdTypeStrGet(info.type));
+            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
+            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.number, info.pwd, timeStr);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        i++;
+    }
     /*
     send data
     */
@@ -827,7 +845,7 @@ void egsPwdInfoShow(egsPwdInfo_t *info)
     printf("-> issuingTime=%s\n", timeStr);
     printf("-> times=%d\n", info->times);
     printf("-> relay=%d\n", info->relay);
-    printf("-> profileId=%d\n", info->profileId);
+    printf("-> profile=%s\n", info->profile);
     
     printf("-> name=%s\n", info->name);
     printf("-> number=%s\n", info->number);

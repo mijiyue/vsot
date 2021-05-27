@@ -51,7 +51,7 @@ html {
         <br />
         <li id="SecuritySettings" style="display:none;" displaytoken="product"><a class="hide" href="alert.htm" target="main" onclick="setTitle(10);"><span id="XSTR_WEB_ALERT">Security Settings</span></a></li>
         <br />
-        <li><a class="hide" href="egsAccess.htm" target="main" onclick="setTitle(11)"><span id="XSTR_EGS_ACCESS">EGS access</span></a></li>
+        <li id="egsSettings" style="display:none;" displaytoken="product"><a class="hide" href="egsFeature.htm" target="main" onclick="setTitle(11)"><span id="XSTR_EGS_SETTING">EGS Setting</span></a></li>
 </div>
 <div id="unOperater"></div>
 </body>
@@ -63,6 +63,7 @@ var isShowFunKey= "$%SYS_SUPPORT_FUN_KEY_R#$";
 var isShowSideKey= "$%SYS_SUPPORT_SIDE_KEY_R#$";
 var isShowExtKey= "$%SYS_SUPPORT_EXT_KEY_R#$";
 var isShowSotfKey = config["isShowSotfKey"];
+var isShowEgs = config["isShowEgs"];
 
 getConfig();
 
@@ -75,6 +76,11 @@ if (userLv == 5)
     document.getElementById("menuPhone").href = "media.htm";
 }else { 
     document.getElementById("WebFilter").style.display = "";
+}
+
+if (isShowEgs)
+{
+	document.getElementById("egsSettings").style.display = "";
 }
 
 if (config["isShowContact"] != 1) 
@@ -612,10 +618,13 @@ function setTitle(title) {
             names_href = [];
             break;
         case 11:
-			names[0] = getTranslateContent("", "EGS Access");
-			names[1] = getTranslateContent("", "EGS Logs");
-			names[2] = getTranslateContent("", "EGS Setting");
-			names_href = ["egsAccess.htm","egsLog.htm","egsSet.htm"];
+			names[0] = getTranslateContent("", "Feature");
+			names[1] = getTranslateContent("", "Relay");
+			names[2] = getTranslateContent("", "Card");
+			names[3] = getTranslateContent("", "Password");
+			names[4] = getTranslateContent("", "Time Profile");
+			names[4] = getTranslateContent("", "Logs");
+			names_href = ["egsFeature.htm","egsRelay.htm","egsCard.htm","egsPassword.htm","egsTimeProfile.htm","egsLog.htm"];
 			break;
 		default:
 			if (userLv == 5) {

@@ -119,7 +119,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
         }
         else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, searchResult.result[i]))
         {
-            info->profileId = atoi(searchResult.result[column+i]);
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, searchResult.result[i]))
         {
@@ -267,7 +267,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
         }
         else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, searchResult.result[i]))
         {
-            cardInfo->profileId = atoi(searchResult.result[column+i]);
+            snprintf(cardInfo->profile, sizeof(cardInfo->profile), "%s", searchResult.result[column+i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, searchResult.result[i]))
         {
@@ -340,7 +340,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->profileId);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
@@ -403,7 +403,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->profileId);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
@@ -474,9 +474,12 @@ egsAccessResult_e egsCardInfoDelById(int32_t id)
 
 int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
 {
-    char extraHeaderInfo[100] = {0};
-    char strLength[32] = {0};
-    char fileExten[12] = {0};
+    char extraHeaderInfo[128] = {0};
+    char timeStr[80];
+    char type[40];
+    char mode[40];
+    int32_t total=0,i=0,Len=0;
+    egsCardInfo_t info;
 
     logDebug(egsCardLogName, "%s.", __FUNCTION__);
     if (NULL == query)
@@ -484,17 +487,34 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
         logError(egsCardLogName, "%s: param error.", __FUNCTION__);
     }
     
-    if (strstr(query, "csv"))
+    if (strstr(query, "csv") == NULL)
     {
-        uStrSafeCopy(fileExten, 12, "csv");
-    }
-    else
-    {
+        logError(egsCardLogName, "%s: expanded name error.", __FUNCTION__);
         return 0;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=accessCard.%s", fileExten);
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cardList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Mode,Times,Relay,Period,Card Number,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsCardListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(type, sizeof(type), egsCardTypeStrGet(info.type));
+            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
+            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.cardId, timeStr);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        i++;
+    }
     /*
     send data
     */
@@ -502,6 +522,7 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
 
     return 0;
 }
+
 
 void egsCardInfoShow(egsCardInfo_t *info)
 {
@@ -523,7 +544,7 @@ void egsCardInfoShow(egsCardInfo_t *info)
     printf("-> issuingTime=%s\n", timeStr);
     printf("-> times=%d\n", info->times);
     printf("-> relay=%d\n", info->relay);
-    printf("-> profileId=%d\n", info->profileId);
+    printf("-> profile=%s\n", info->profile);
     printf("-> cardId=%s\n", info->cardId);
     printf("-> name=%s\n", info->name);
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>			
+<egsCard>               
+$%REPEAT(BEGIN,1,EGS_CardTabLen_R)#$
+<record>
+<id>$%EGS_CardId_R#$</id>
+<type>$%EGS_CardType_R#$</type>
+<relay>$%EGS_CardRelay_R#$</relay>
+<mode>$%EGS_CardMode_R#$</mode>
+<times>$%EGS_CardTimes_R#$</times>
+<name>$%EGS_CardName_R#$</name>
+<CardNumber>$%EGS_CardNumber_R#$</CardNumber>
+<period>$%EGS_CardPeriod_R#$</period>
+<issuing>$%EGS_CardIssuing_R#$</issuing>
+</record>
+$%REPEAT(END)#$
+</egsCard>

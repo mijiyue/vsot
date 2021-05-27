@@ -3,6 +3,7 @@ libvsot_egs_a_SOURCES = src/egsMain.c \
                         src/egsDb.c \
                         src/egsConfig.c \
                         src/egsUtils.c \
+                        src/egsUpdate.c \
                         src/egsLog.c \
                         src/egsPwd.c \
                         src/egsProfile.c \

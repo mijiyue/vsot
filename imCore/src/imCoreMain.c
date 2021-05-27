@@ -362,8 +362,9 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 
             return OK;
         }
-        else
+        else if (KEY_STATUS_PRESSED == status)
         {
+            egsTest();
             //do nothing
         }
     }

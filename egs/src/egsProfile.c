@@ -26,7 +26,7 @@ STATIC char *egsProfileLogName = "egs.accessProfile";
  */
 int32_t egsProfileListTotalGet()
 {
-    int32_t ret = -1;
+    int32_t ret = 0;
 
     ret = sDbGetRowsTotal(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
     if (0 > ret)
@@ -201,6 +201,103 @@ egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
 }
 
 /**
+ * @brief 根据名字获取信息
+ * @param name
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+egsAccessResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    
+    if (NULL==name)
+    {
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_INVALID_INFO;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", name);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_PROFILE_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsProfileLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_NO_EXISTING;
+    }
+
+    if (NULL == info)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_SUCCESS;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, searchResult.result[i]))
+        {
+            info->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, searchResult.result[i]))
+        {
+            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, searchResult.result[i]))
+        {
+            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, searchResult.result[i]))
+        {
+            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+
+/**
  * @brief 更新权限信息
  * @param info 要更新的信息
  * @param id
@@ -367,9 +464,12 @@ egsAccessResult_e egsProfileInfoDelById(int32_t id)
 
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
 {
-    char extraHeaderInfo[100] = {0};
-    char strLength[32] = {0};
-    char fileExten[12] = {0};
+    char extraHeaderInfo[128] = {0};
+    char timeStr[80];
+    char type[40];
+    char result[12];
+    int32_t total=0,i=0,Len=0;
+    egsProfileInfo_t info;
 
     logDebug(egsProfileLogName, "%s.", __FUNCTION__);
     if (NULL == query)
@@ -377,17 +477,33 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
     }
     
-    if (strstr(query, "csv"))
+    if (strstr(query, "csv") == NULL)
     {
-        uStrSafeCopy(fileExten, 12, "csv");
-    }
-    else
-    {
+        logError(egsProfileLogName, "%s: expanded name error.", __FUNCTION__);
         return 0;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=accessProfile.%s", fileExten);
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=timeProfileList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsProfileListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsProfileInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(info.type));
+            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s-%s,%s\n",info.name, type, info.date, info.sTime, info.eTime, timeStr);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        i++;
+    }
     /*
     send data
     */
