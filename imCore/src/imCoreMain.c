@@ -271,6 +271,23 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         return OK;
     }
 
+    if (KEY_INPUT1<=keyType && keyType<=KEY_INPUT_MAX)
+    {
+        int32_t index = 0;
+
+        index = keyType-KEY_INPUT1+1;
+        if ((status==KEY_STATUS_RELEASED) || (status==KEY_STATUS_LONG_RELEASED))
+        {
+            imDeviceInputStatusNotify(index, IM_INPUT_STATE_LOW);
+        }
+        else
+        {
+            imDeviceInputStatusNotify(index, IM_INPUT_STATE_HIGH);
+        }
+
+        return OK;
+    }
+
     if (KEY_SENSITIVE == keyType)
     {
         if (KEY_STATUS_RELEASED == status)
