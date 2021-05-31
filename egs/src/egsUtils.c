@@ -15,25 +15,26 @@ void egsTimetoStr(char *pOutputBuf, time_t date, int size)
     strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
 }
 
-const char *egsOpenTypeStrGet(doorOpenType_e type)
+const char *egsOpenTypeStrGet(relayOpenType_e type)
 {
     switch(type)
     {
-        case DOOR_OPEN_TYPE_LOCALPWD:      return "Local";
-        case DOOR_OPEN_TYPE_REMOTEPWD:     return "Remote";
-        case DOOR_OPEN_TYPE_CARD:          return "Card";
-        case DOOR_OPEN_TYPE_ACTIVE_URI:    return "Active URI";
-        case DOOR_OPEN_TYPE_TR069:         return "TR069";
-        case DOOR_OPEN_TYPE_WEB:           return "Web";
-        case DOOR_OPEN_TYPE_INDOOR:        return "Indoor";
-        
+        case RELAY_OPEN_TYPE_LOCALPWD:      return "Local";
+        case RELAY_OPEN_TYPE_REMOTEPWD:     return "Remote";
+        case RELAY_OPEN_TYPE_CARD:          return "Card";
+        case RELAY_OPEN_TYPE_ACTIVE_URI:    return "Active URI";
+        case RELAY_OPEN_TYPE_TR069:         return "TR069";
+        case RELAY_OPEN_TYPE_WEB:           return "Web";
+        case RELAY_OPEN_TYPE_INDOOR:        return "Indoor";
+        case RELAY_OPEN_TYPE_TIMEOUT:       return "Timeout";
+        case RELAY_OPEN_TYPE_FACE:          return "Face";
         default:                           return "Open Type Unknown";
     }    
 }
 
-const char *egsOpenResultStrGet(doorOpenResult_e result)
+const char *egsOpenResultStrGet(relayOpenResult_e result)
 {
-    if (DOOR_OPEN_FAILED == result)
+    if (RELAY_OPEN_FAILED == result)
     {
         return "Fail";
     }

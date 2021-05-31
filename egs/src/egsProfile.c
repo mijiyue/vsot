@@ -17,7 +17,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-STATIC char *egsProfileLogName = "egs.accessProfile";
+STATIC char *egsProfileLogName = "egs.profile";
 
 /**
  * @brief 获取访问权限个数

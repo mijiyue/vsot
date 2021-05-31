@@ -120,6 +120,14 @@ egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info)
         {
             snprintf(info->extra, sizeof(info->extra), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_LOGS_RECORD_PIC, searchResult.result[i]))
+        {
+            snprintf(info->recordPic, sizeof(info->recordPic), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_LOGS_CURRENT_PIC, searchResult.result[i]))
+        {
+            snprintf(info->currentPic, sizeof(info->currentPic), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -268,6 +276,10 @@ egsAccessResult_e egsLogsInfoAdd(egsLogsInfo_t *info)
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_EXTRA);
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_RECORD_PIC);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_CURRENT_PIC);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_LOGS_TABLE_NAME_STR, column, columnValueList);

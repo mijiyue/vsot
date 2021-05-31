@@ -15,7 +15,6 @@
 #include "webCameraConfig.h"
 #include "webLed.h"
 #include "webApi.h"
-#include "webEgs.h"
 #include "vSotBaseDefs.h"
 #include "rc_database.h"
 
@@ -299,7 +298,7 @@ status_t webModuleInit()
 
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 
-
+#if 0
     /*EGS*/
     DB_CreateEntry("EgsDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultLoadWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultAdd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultAddWrite, NULL, 0);
@@ -382,6 +381,7 @@ status_t webModuleInit()
     DB_CreateEntry("EgsDoorSensor1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsRelaySelect", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsRelayCtrlWrite, NULL, 0);
+#endif
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

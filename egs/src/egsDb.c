@@ -84,6 +84,15 @@ STATIC status_t egsDbTableInit(const char *fileName)
             __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
         sqlite3_free(errmsg);
     }
+
+    /*face*/
+    rc = sqlite3_exec(db, DB_CREATE_ACCESS_FACE_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
+            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
     
     sqlite3_close(db);
 

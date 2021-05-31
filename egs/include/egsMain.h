@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "storageApi.h"
+#include "egsApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,8 +25,6 @@ extern "C" {
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
 #define ESG_LOG_EXPORT            "/cgi-bin/egslog"
 
-
-#define EGS_CHAN_LOCAL_INPUT     -1
 /**
  * @brief egs收到的事件类型
  */
@@ -38,7 +37,7 @@ typedef enum
     EGS_EVENT_CARD_RECV,      /*收到刷卡事件*/
     EGS_EVENT_RELAY_OPEN,     /*收到开门事件*/
     EGS_EVENT_RELAY_CLOSE,    /*收到关门事件*/
-    
+    EGS_EVENT_FACE_RECV,      /*收到刷脸事件*/
 }egsEventType_e;
 
 /**
@@ -53,15 +52,6 @@ typedef enum
     
 }egsTimerType_e;
 
-/**
- * @brief callChanged事件信息
- */
-typedef struct
-{
-    int32_t chan;
-    cfmCallState_e state;
-    
-}egsCallEvent_t;
 
 /**
  * @brief 定时器超时
@@ -72,15 +62,6 @@ typedef struct
     
 }egsTimerEvent_t;
 
-/**
- * @brief 刷卡事件
- */
-typedef struct
-{
-    int32_t index;
-    char cardId[EGS_CARD_ID_MAX_LEN];
-    
-}egsCardEvent_t;
 
 /**
  * @brief egs接收事件的参数定义 
@@ -92,10 +73,11 @@ typedef struct
     union
     {
         egsTimerEvent_t timerExpire;       /*定时器超时*/
-        egsDtmfRecvInfo_t dtmfReceived;    /*收到DTMF事件*/
+        egsDtmfEvent_t dtmfInfo;        /*收到DTMF事件*/
         egsCallEvent_t callChanged;        /*通话状态发生变化*/
-        egsCardEvent_t cardRecv;           /*收到刷卡事件*/
-        egsDoorOpenInfo_t openInfo;        /*收到开门事件*/
+        egsCardRecvInfo_t cardInfo;        /*收到刷卡事件*/
+        egsRelayOpenInfo_t openInfo;       /*收到开门事件*/
+        egsFaceRecvInfo_t faceInfo;
     }u;
     
 }egsMsgInfo_t;
@@ -110,6 +92,15 @@ typedef struct
     char number[E164_LEN_MAX];
     uint32_t relayTimerId[EGS_RELAY_MAX];
 }egsContext_t;
+
+
+/**
+ * @brief 向主线程中的消息队列发送消息，异步处理
+ * @param msg 消息结构体
+ * @return OK/ERROR
+ */
+status_t egsMsgSend(egsMsgInfo_t *msg);
+
 
 
 /**

@@ -1,0 +1,465 @@
+#include "egsDbApi.h"
+#include "egsApi.h"
+
+#include "logApi.h"
+#include "storageApi.h"
+#include "uString.h"
+#include "uMem.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+
+STATIC char *egsFaceLogName = "egs.face";
+
+/**
+ * @brief 获取列表里面的总数目
+ * @param void
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+int32_t egsFaceListTotalGet()
+{
+    int32_t ret = 0;
+
+    ret = sDbGetRowsTotal(sDbPtr, EGS_FACE_TABLE_NAME_STR);
+    if (0 > ret)
+    {
+        logError(egsFaceLogName, "%s error.", __FUNCTION__);
+        return 0;
+    }
+    
+    return ret;
+}
+
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logWarn(egsFaceLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
+    searchInfo.limitNums = 1;
+    searchInfo.offset = rowIndex;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    if (EGS_CARD_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    {
+        logInfo(egsFaceLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_STATUS, searchResult.result[i]))
+        {
+            info->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_TIMES, searchResult.result[i]))
+        {
+            info->times = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_RELAY, searchResult.result[i]))
+        {
+            info->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PROFILE, searchResult.result[i]))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
+        {
+            info->faceId = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
+        {
+            snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+    
+}
+
+
+/**
+ * @brief 根据卡号获取卡信息
+ * @param faceId 
+ * @param info 保存获取到的信息，可以为NULL
+ * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
+ */
+egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", faceId);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_FACE_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_NO_EXISTING;
+    }
+
+    if (NULL == info)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_SUCCESS;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_STATUS, searchResult.result[i]))
+        {
+            info->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_TIMES, searchResult.result[i]))
+        {
+            info->times= atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_RELAY, searchResult.result[i]))
+        {
+            info->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PROFILE, searchResult.result[i]))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
+        {
+            info->faceId = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
+        {
+            snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+/**
+ * @brief 添加卡信息
+ * @param info 要添加的卡信息
+ * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ */
+egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
+{
+    int32_t ret = -1;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t maxNums = 0;
+    int32_t curNums = 0;
+
+    if (NULL == info)
+    {
+        logError(egsFaceLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    maxNums = EGS_FACE_LIST_NUMS_MAX;
+    curNums = egsFaceListTotalGet();
+    if (curNums >= maxNums)
+    {
+        logInfo(egsFaceLogName, "%s: face list full, total=[%d].\n", __FUNCTION__, curNums);
+        return EGS_ACCESS_FULL;
+    }
+
+    if (curNums>0 && egsFaceInfoGetByFaceId(info->faceId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    {
+        logInfo(egsFaceLogName, "%s: faceId=[%d] exiting.\n", __FUNCTION__, info->faceId);
+        return EGS_ACCESS_EXISTING;
+    }
+
+    column = EGS_FACE_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsFaceLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_TIMES);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_RELAY);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->faceId);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
+    
+    sDbBeginTransaction(sDbPtr);
+    ret = sDbAddRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, column, columnValueList);
+    if (ret < 0)
+    {
+        logError(egsFaceLogName, "%s error.", __FUNCTION__);
+        uFree(columnValueList);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    info->id = ret;
+    sDbEndTransaction(sDbPtr);
+    uFree(columnValueList);
+    
+    logInfo(egsFaceLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    
+    return ret;
+    
+}
+
+/**
+ * @brief 根据卡的数据库索引更新卡信息
+ * @param info 要更新的卡信息
+ * @param id
+ * @return 返回更新结果
+ */
+egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    
+    if (NULL == info)
+    {
+        logError(egsFaceLogName, "%s param error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    column = EGS_FACE_COLUMN_NUM-1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsFaceLogName, "%s uMalloc error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_TIMES);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_RELAY);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->faceId);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
+
+    sDbBeginTransaction(sDbPtr);
+    status = sDbSetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, column, columnValueList);
+    uFree(columnValueList);
+    sDbEndTransaction(sDbPtr);
+    
+    if (OK != status)
+    {
+        logError(egsFaceLogName, "egsCardInfoSetById error.");
+
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+    
+}
+
+
+
+/**
+ * @brief 删除所有的卡信息
+ * @param void
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsFaceInfoDelAll()
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sDbPtr);
+    status = sDbClearTable(sDbPtr, EGS_FACE_TABLE_NAME_STR);
+    if (OK != status)
+    {
+        logError(egsFaceLogName, "%s error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    sDbEndTransaction(sDbPtr);
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+/**
+ * @brief 删除指定的卡信息
+ * @param id
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsFaceInfoDelById(int32_t id)
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sDbPtr);
+    status = sDbDeleteRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id);
+    if (OK != status)
+    {
+        logError(egsFaceLogName, "%s id=[%d]error.", __FUNCTION__, id);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    sDbEndTransaction(sDbPtr);
+    
+    return EGS_ACCESS_EXEC_SUCCESS; 
+}
+
+void egsFaceInfoShow(egsFaceInfo_t *info)
+{
+    struct tm *tm = NULL;
+    char timeStr[64];
+    
+    if (NULL == info)
+    {
+        printf("%s info error \n", __FUNCTION__);
+    }
+    printf("+++++ id[%d] Show +++++\n", info->id);
+
+    tm = localtime(&info->issuingTime);
+    strftime(timeStr, 64, "%Y/%m/%d %H:%M:%S", tm);
+
+    printf("-> id=%d\n", info->id);
+    printf("-> status=%d\n", info->status);
+    printf("-> issuingTime=%s\n", timeStr);
+    printf("-> times=%d\n", info->times);
+    printf("-> relay=%d\n", info->relay);
+    printf("-> profile=%s\n", info->profile);
+    printf("-> faceId=%d\n", info->faceId);
+    printf("-> picture=%s\n", info->picturePath);
+    printf("-> name=%s\n", info->name);
+}
+
+void egsCurFaceInfoPrint()
+{
+    int total = egsFaceListTotalGet();
+    int i = 0;
+    egsFaceInfo_t info;
+    
+    printf("================FaceInfo==================\n");
+    printf("-> total=%d\n", total);
+    if (total > 0)
+    {
+        while (i < total)
+        {
+            memset(&info, 0, sizeof(egsFaceInfo_t));
+            if (egsFaceInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            {
+                egsFaceInfoShow(&info);
+            }
+            i++;
+        }
+    }
+}
+

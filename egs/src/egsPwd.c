@@ -8,7 +8,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-STATIC char *egsPwdLogName = "egs.accessPwd";
+STATIC char *egsPwdLogName = "egs.Pwd";
 
 int32_t egsPwdListTotalGet()
 {

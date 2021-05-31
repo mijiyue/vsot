@@ -17,7 +17,7 @@ extern "C" {
 
 #define SDEV_DB_FILE_EGS  "egs.db"
 
-#define EGS_CARD_TABLE_NAME_STR  "accessCard"
+#define EGS_CARD_TABLE_NAME_STR  "egsCard"
 #define EGS_CARD_LIST_NUMS_MAX  10000
 #define EGS_CARD_COLUMN_NUM  9
 #define EGS_ITEM_CARD_ID          "ID"
@@ -51,12 +51,12 @@ typedef struct
     int32_t times;
     egsRelay_e relay;
     char profile[EGS_PROFILE_ARRAY_LEN];
-    char cardId[EGS_CARD_ID_MAX_LEN];
+    char cardId[EGS_CARD_NUMBER_MAX_LEN];
     char name[EGS_USERNAME_MAX_LEN];
 }egsCardInfo_t;
 
 
-#define EGS_PWD_TABLE_NAME_STR  "accessPwd"
+#define EGS_PWD_TABLE_NAME_STR  "egsPwd"
 #define EGS_PWD_LIST_NUMS_MAX  10000
 #define EGS_PWD_COLUMN_NUM  10
 #define EGS_ITEM_PWD_ID          "ID"
@@ -97,9 +97,46 @@ typedef struct
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
 }egsPwdInfo_t;
 
+#define EGS_FACE_TABLE_NAME_STR  "egsFace"
+#define EGS_FACE_LIST_NUMS_MAX  10000
+#define EGS_FACE_COLUMN_NUM  9
+#define EGS_ITEM_FACE_ID          "ID"
+#define EGS_ITEM_FACE_STATUS      "status"
+#define EGS_ITEM_FACE_ISSUING     "issuing"
+#define EGS_ITEM_FACE_TIMES       "times"
+#define EGS_ITEM_FACE_RELAY       "relay"
+#define EGS_ITEM_FACE_PROFILE     "profile"
+#define EGS_ITEM_FACE_FACEID      "faceId"
+#define EGS_ITEM_FACE_PICTURE     "picture"
+#define EGS_ITEM_FACE_NAME        "name"
+#define DB_CREATE_ACCESS_FACE_TABLE \
+"CREATE TABLE IF NOT EXISTS "EGS_FACE_TABLE_NAME_STR" (\
+    "EGS_ITEM_FACE_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "EGS_ITEM_FACE_STATUS"   INTEGER,\
+    "EGS_ITEM_FACE_ISSUING"  INTEGER,\
+    "EGS_ITEM_FACE_TIMES"    INTEGER,\
+    "EGS_ITEM_FACE_RELAY"    INTEGER,\
+    "EGS_ITEM_FACE_PROFILE"  text,\
+    "EGS_ITEM_FACE_FACEID"   INTEGER,\
+    "EGS_ITEM_FACE_PICTURE"  image,\
+    "EGS_ITEM_FACE_NAME"     text\
+);"
 
-#define EGS_LOGS_TABLE_NAME_STR  "accesslogs"
-#define EGS_LOGS_COLUMN_NUM  7
+typedef struct
+{
+    int32_t id;
+    egsTableStatus_e status;
+    time_t issuingTime;
+    int32_t times;
+    egsRelay_e relay;
+    char profile[EGS_PROFILE_ARRAY_LEN];
+    int32_t faceId;
+    char picturePath[EGS_PICTURE_PATH_LEN];
+    char name[EGS_USERNAME_MAX_LEN];
+}egsFaceInfo_t;
+
+#define EGS_LOGS_TABLE_NAME_STR  "egslogs"
+#define EGS_LOGS_COLUMN_NUM  9
 #define EGS_LOGS_LIST_NUMS_MAX  200000
 #define EGS_ITEM_LOGS_ID         "ID"
 #define EGS_ITEM_LOGS_RELAY      "relay"
@@ -108,6 +145,8 @@ typedef struct
 #define EGS_ITEM_LOGS_TIME       "time"
 #define EGS_ITEM_LOGS_NAME       "name"
 #define EGS_ITEM_LOGS_EXTRA      "extra"
+#define EGS_ITEM_LOGS_RECORD_PIC "recordPicture"
+#define EGS_ITEM_LOGS_CURRENT_PIC "currentPicture"
 #define DB_CREATE_ACCESS_LOGS_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_LOGS_TABLE_NAME_STR" (\
     "EGS_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
@@ -116,22 +155,26 @@ typedef struct
     "EGS_ITEM_LOGS_RESULT"    INTEGER,\
     "EGS_ITEM_LOGS_TIME"      INTEGER,\
     "EGS_ITEM_LOGS_NAME"      text,\
-    "EGS_ITEM_LOGS_EXTRA"     text\
+    "EGS_ITEM_LOGS_EXTRA"     text,\
+    "EGS_ITEM_LOGS_RECORD_PIC"  text,\
+    "EGS_ITEM_LOGS_CURRENT_PIC" text\
 );"
 
 typedef struct
 {
     int32_t id;      
     egsRelay_e relay;
-    doorOpenType_e openType;
-    doorOpenResult_e openResult;
+    relayOpenType_e openType;
+    relayOpenResult_e openResult;
     time_t openTime;
     char userName[EGS_USERNAME_MAX_LEN];
     char extra[EGS_EXTRA_DATA_LEN];
+    char recordPic[EGS_PICTURE_PATH_LEN];
+    char currentPic[EGS_PICTURE_PATH_LEN];
 }egsLogsInfo_t;
 
 
-#define EGS_PROFILE_TABLE_NAME_STR  "accessProfile"
+#define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
 #define EGS_PROFILE_LIST_NUMS_MAX  10
 #define EGS_PROFILE_COLUMN_NUM  7
 #define EGS_ITEM_PROFILE_ID         "ID"

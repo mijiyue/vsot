@@ -14,21 +14,10 @@
 extern "C" {
 #endif
 
-/**
- * @brief 控制门锁设备回调函数类型
- */
-typedef status_t (*egsRelayCtrCb)(int32_t relayIndex, int32_t cmd);
-
-/**
- * @brief 获取门锁设备状态回调函数类型
- */
-typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
-
-
 
 #define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
-#define EGS_CARD_ID_MAX_LEN        40
+#define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64
 #define EGS_DEPARTMENT_MAX_LEN     64
 #define EGS_NUMBER_MAX_LEN         40
@@ -38,7 +27,9 @@ typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
 #define EGS_EXTRA_DATA_LEN         100
 #define EGS_PROFILE_ARRAY_NUM      10
 #define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
+#define EGS_PICTURE_PATH_LEN       64
 
+#define EGS_CHAN_LOCAL_INPUT     -1
 
 typedef enum
 {
@@ -116,18 +107,19 @@ typedef enum
 
 typedef enum
 {
-    DOOR_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
-    DOOR_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
-    DOOR_OPEN_TYPE_CARD,         /*读卡器*/
-    DOOR_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
-    DOOR_OPEN_TYPE_TR069,        /*tr069*/
-    DOOR_OPEN_TYPE_WEB,          /*web*/
-    DOOR_OPEN_TYPE_INDOOR,       /*室内开门*/
+    RELAY_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
+    RELAY_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
+    RELAY_OPEN_TYPE_CARD,         /*读卡器*/
+    RELAY_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
+    RELAY_OPEN_TYPE_TR069,        /*tr069*/
+    RELAY_OPEN_TYPE_WEB,          /*web*/
+    RELAY_OPEN_TYPE_INDOOR,       /*室内开门*/
+    RELAY_OPEN_TYPE_TIMEOUT,      /*超时*/
+    RELAY_OPEN_TYPE_FACE,      /*超时*/
     
-    DOOR_OPEN_TYPE_TIMEOUT,      /*超时*/
-    DOOR_OPEN_TYPE_MAX,
+    RELAY_OPEN_TYPE_MAX,
     
-}doorOpenType_e; /*开门方式*/
+}relayOpenType_e; /*开门方式*/
 
 typedef enum
 {
@@ -139,9 +131,9 @@ typedef enum
 
 typedef enum
 {
-    DOOR_OPEN_SUCCESS,  /*开门成功*/
-    DOOR_OPEN_FAILED,   /*开门失败*/
-}doorOpenResult_e;
+    RELAY_OPEN_SUCCESS,  /*开门成功*/
+    RELAY_OPEN_FAILED,   /*开门失败*/
+}relayOpenResult_e;
 
 typedef enum
 {
@@ -165,6 +157,52 @@ typedef enum
     EGS_PROFILE_REPAT_TYPE_MAX
 }egsProfileRepeatType_e;
 
+/**
+ * @brief 控制门锁设备回调函数类型
+ */
+typedef status_t (*egsRelayCtrCb)(int32_t relayIndex, int32_t cmd);
+
+/**
+ * @brief 获取门锁设备状态回调函数类型
+ */
+typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
+
+
+typedef struct
+{
+    egsRelayCtrCb relayCtrl;
+    egsRelayStatusGetCb relayStatusGet;
+    egsRelayStatusGetCb sensorStatusGet;
+}egsRelayCtrlFunc_t;
+
+/**
+ * @brief 添加人脸信息
+ * @param picturePath 图片路径，为空表示通过摄像头自己取
+ * @return face Id
+ */
+
+typedef int32_t (*egsFaceAddCb)(char *picturePath);
+
+/**
+ * @brief 添加人脸信息
+ * @param face Id 
+ * @return OK/ERROR
+ */
+typedef status_t (*egsFaceDelCb)(int32_t faceId);
+
+/**
+ * @brief 设置刷脸工作模式 
+ * @param mode  0:normal  1:add   
+ * @return OK/ERROR
+ */
+typedef status_t (*egsFaceModeSetCb)(int32_t mode);
+
+typedef struct
+{
+    egsFaceAddCb faceAdd;
+    egsFaceDelCb faceDel;
+    egsFaceModeSetCb faceModeSet;
+}egsFaceCtrlFunc_t;
 
 
 /**
@@ -175,7 +213,7 @@ typedef struct
     char dtmf;            /**< 收到的DTMF 1-9,#,* */
     int32_t chan;         /**< 与DTMF对应的通话chan*/
     char number[E164_LEN_MAX];     /**< 与DTMF对应的通话号码*/
-}egsDtmfRecvInfo_t;
+}egsDtmfEvent_t;
 
 /**
  * @brief 收到刷卡事件
@@ -187,17 +225,37 @@ typedef struct
     
 }egsCardRecvInfo_t;
 
+/**
+ * @brief 刷脸事件
+ */
+typedef struct
+{
+    int32_t faceId;
+    char path[EGS_PICTURE_PATH_LEN];
+}egsFaceRecvInfo_t;
+
+/**
+ * @brief callChanged事件信息
+ */
+typedef struct
+{
+    int32_t chan;
+    cfmCallState_e state;
+    
+}egsCallEvent_t;
+
+
 typedef struct
 {
     int32_t isAlways;
-    doorOpenResult_e result;
-    doorOpenType_e type;
+    relayOpenResult_e result;
+    relayOpenType_e type;
     egsRelay_e relayIndex;
     char userName[EGS_USERNAME_MAX_LEN];
     char extra[EGS_EXTRA_DATA_LEN];
-}egsDoorOpenInfo_t;
-
-status_t egsDtmfReceivedInform(egsDtmfRecvInfo_t *info);
+    char recordPic[EGS_PICTURE_PATH_LEN];
+    char currentPic[EGS_PICTURE_PATH_LEN];
+}egsRelayOpenInfo_t;
 
 /**
  * @brief egs 模块初始化接口
@@ -210,6 +268,24 @@ status_t egsMoudleInit();
  * @return OK/ERROR
  */
 status_t egsMoudleUnInit();
+
+/**
+ * @brief egs web 模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t egsWebModuleInit();
+
+
+status_t egsInformRelayClose(egsRelayOpenInfo_t *info);
+
+status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
+
+status_t egsInformFace(int32_t faceId, char *picturePath);
+
+status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber);
+
+status_t egsInformLocalDtmf(vCoreKey_e key, vCoreKeyStatus_e status);
 
 #ifdef __cplusplus
 }

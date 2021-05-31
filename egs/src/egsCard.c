@@ -18,7 +18,7 @@
 #include <stdlib.h>
 
 
-STATIC char *egsCardLogName = "egs.accessCard";
+STATIC char *egsCardLogName = "egs.card";
 
 /**
  * @brief 获取卡列表里面的总数目
@@ -201,7 +201,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
     
     if (NULL==cardId)
     {
-        logError(egsCardLogName, "egsCardInfoGetByCardId: param error.");
+        logError(egsCardLogName, "%s: param error.", __FUNCTION__);
         return EGS_ACCESS_INVALID_INFO;
     }
 
