@@ -88,20 +88,21 @@ status_t nmDevUtilsSetDnsServersForInterface(char *iface, ulist_t *servers, ulis
 status_t nmDevUtilsStartIpConflictCheckTask(char *fifo, nmIpConflictInformCb cb);
 
 
-void nmDevUtilsGetPppUsingInterface(char *ifName);
-nmDevUtilsPppoeStatus_e nmDevUtilsGetPppStatus();
-nmDevUtilsPppoeResult_e nmDevUtilsGetPppResult();
-void nmDevUtilsSetPppResult(nmDevUtilsPppoeResult_e result);
-status_t nmDevUtilsStartPppCheckTask(char *fifo);
+void nmDevUtilsGetPppUsingInterface(const char *ifName, char *buf, int32_t size);
+nmDevUtilsPppoeStatus_e nmDevUtilsGetPppStatus(const char *ifaceName);
+nmDevUtilsPppoeResult_e nmDevUtilsGetPppResult(const char *ifaceName);
+void nmDevUtilsSetPppResult(const char *ifaceName, nmDevUtilsPppoeResult_e result);
+status_t nmDevUtilsStartPppCheckTask(const char *ifaceName, char *fifo);
 
-const char *nmDevUtilsGetPrimerDns(char *ifaceName);
-const char *nmDevUtilsGetSecondaryDns(char *ifaceName);
-const char *nmDevUtilsGetSecondaryDns();
-const char *nmDevUtilsPppGetPrimerDns();
-const char *nmDevUtilsPppGetSecondaryDns();
+/* 以下接口返回动态分配空间，如果不为NULL，需要调用者释放 */
+char *nmDevUtilsGetPrimerDns(char *ifaceName);
+char *nmDevUtilsGetSecondaryDns(char *ifaceName);
+char * nmDevUtilsGetDomains(char *ifaceName);
+void nmDevUtilsPppGetPrimaryDns(const char *ifaceName, char *buf, int32_t size);
+void nmDevUtilsPppGetSecondaryDns(const char *ifaceName, char *buf, int32_t size);
+
 
 void nmDevUtilsDhcpVlanOptSet(uint16_t opt);
-const char * nmDevUtilsGetDomains(char *ifaceName);
 const char *nmDevUtilsGetDhcpCustomOpt(char *ifaceName, char *opt);
 const char *nmDevUtilsGetDhcpOpt43(char *ifaceName, char *opt, int32_t len);
 const char *nmDevUtilsGetDhcp100Option(char *ifaceName, char *opt, int32_t len);
@@ -111,11 +112,9 @@ const uint16_t nmDevUtilsGetDhcp132Option(char *ifaceName, uint16_t *opt);
 const char *nmDevUtilsGetDhcpNtpSrv(char *ifaceName, char *ntpSrv);
 const char *nmDevUtilsGetDhcpNtpSrvSecond(char *ifaceName, char *ntpSrv);
 const char *nmDevUtilsGetDhcpTftp(char *ifaceName, char *tftp);
-void nmDevDhcp6ResultGet();
-void nmDevDhcp6OptionGet();
-void nmDevDeclareDhcpv6WorkDir(char *path);
+void nmDevDeclareDhcpv6WorkDir(const char *ifaceName, char *path);
 nmDevDhcpV6Result_t * nmDevDhcpV6ResultGet(char *iface);
-void nmDevUtilsSetDhcpv6Status(nmDevUtilsDhcpStatus_e status);
+void nmDevUtilsSetDhcpv6Status(const char *ifaceName, nmDevUtilsDhcpStatus_e status);
 
 void nmDevUtilsGetDhcpUsingInterface(char *ifName);
 nmDevUtilsDhcpStatus_e nmDevUtilsGetDhcpStatus(char *ifaceName);
@@ -159,6 +158,9 @@ status_t nmDevUtilsGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_
 bool_t nmDevCdpUtilsInit(char *iface);
 status_t nmDevCdpUtilsPackageSend(char *buffer, int32_t len);
 int32_t nmDevCdpUtilsPackageRecv(char *buffer, int32_t len);
+
+status_t nmDevIpConflictMonitorStart(char *device, char *ipAddr);
+status_t nmDevIpConflictMonitorStop(char *device);
 #ifdef __cplusplus
 }
 #endif

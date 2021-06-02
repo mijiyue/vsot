@@ -43,6 +43,11 @@ int rccAcceptWebRequest(int sock);
 
 status_t webModuleInitRegister(webModuleInitCb);
 
+typedef status_t (*mmiAccountSyncAddFuncPtr)(void);
+typedef status_t (*mmiAccountSyncDeleteFuncPtr)(int32_t num);
+void mmiAccountSyncAddFuncRegister(mmiAccountSyncAddFuncPtr func);
+void mmiAccountSyncDeleteFuncRegister(mmiAccountSyncDeleteFuncPtr func);
+
 #ifdef __cplusplus
 }
 #endif

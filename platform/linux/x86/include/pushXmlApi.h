@@ -14,13 +14,34 @@ typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine, 
 /* 发送http的body的回调函数 */
 typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
 /* 处理ExecuteItem的回调函数 */
-typedef status_t (*pushXmlExecuteProcessPtr)(char *item);
+typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf);
+
+typedef enum
+{
+    PUSH_XML_SOURCE_HTTP,
+    PUSH_XML_SOURCE_SIP,
+}pushXmlSource_e;
+
+typedef union
+{
+    struct
+    {
+        int32_t socket;
+        char *urlPath;
+    }http;
+
+    struct
+    {
+        int32_t line;
+        char *number;
+    }sip;
+}pushXmlSourceInfo_t;
 
 typedef struct
 {
-    int32_t sock;       /* http收发数据的socket */
+    pushXmlSource_e source;
+    pushXmlSourceInfo_t info;
     char *data;         /* http post数据内容 */
-    char *urlPath;      /* http url除去协议前缀和ip+port一直到参数为止中间的数据 */
 }pushXmlHttpPost_t;
 
 typedef enum {
@@ -33,6 +54,13 @@ typedef struct{
      pushXmlEventType_e pushXmlEventType; /* 事件类型 */
      char keyName[24];                    /* 按键名称 */
 }pushXmlEvent_t;
+
+typedef struct xmlExecuteCmd
+{
+    char *cmd;
+    VOIDFUNCPTR executeFunc;
+    bool_t needReboot;
+}xmlExecuteCmd_t;
 
 /**
  * @brief pushXml对httpPost进行处理并响应处理结果
@@ -68,6 +96,8 @@ void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttp
  * @param func 回调函数
  */
 void pushXmlExecuteProcessCbRegister(pushXmlExecuteProcessPtr func);
+
+void pushXmlExecuteProcessCbUnregister(pushXmlExecuteProcessPtr func);
 
 #ifdef  __cplusplus
 }

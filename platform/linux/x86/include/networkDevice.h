@@ -110,6 +110,7 @@ status_t nmDot1xCurrentProfileGet(nmDot1xProfile_t *profile);*/
 
 char *nmDevNicFullNameGet();
 char *nmDevWifiNicFullNameGet();
+char *nmDevMobileNicFullNameGet();
 void nmDevLowLevelInit();
 void nmDevMiddleLevelInit();
 
@@ -135,6 +136,7 @@ void nmDevRouterModeInit();
 void nmDevBridgeInit();
 
 status_t nmDevMacAddrGet(char *mac);
+status_t nmDevMacGet(const char *ifaceName, char *buf, int32_t size);
 status_t nmDevMacCheckCodeGet(char *buf);
 status_t nmDevMacAddrObtain();
 status_t nmDevMacAddrSave(char *macBuf);
@@ -155,6 +157,10 @@ status_t nmDevVpnParametersGet(nmVpnResults_t *result);
 bool_t nmDevCdpInit(char *iface);
 status_t nmDevCdpPackageSend(char *buffer, int32_t len);
 int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
+
+
+void nmDevMobileConnect();
+void nmDevMobileDisconnect();
 
 #if 0
 void  pppoeConnect();

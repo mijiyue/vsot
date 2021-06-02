@@ -10,6 +10,7 @@
 
 #include "coreBaseTypes.h"
 #include "nmApi.h"
+#include "nmConfig.h"
 #include "ulist.h"
 
 #ifdef __cplusplus
@@ -44,12 +45,15 @@ typedef struct nmBasicAccessProfile_t{
 //void netVpnStop();
 nmBasicAccessProfile_t *nmBasicAccessProfileMalloc();
 void nmBasicAccessProfileFree(nmBasicAccessProfile_t *profile);
-status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile);
-
+status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile, nmNetType_e netType);
+nmBasicAccessMode_e nmConfigEthModeMap(nmConfig_t *netConfig);
 void nmCfgPreModifyProcess();
-void nmCfgPostModifyProcess();
-void nmIpv6CfgPreModifyProcess();
+void nmCfgPostModifyProcess(nmNetType_e netType);
+void nmIpv6CfgPreModifyProcess(nmNetType_e netType);
 void nmIpv6CfgPostModifyProcess();
+void nmCfgIpConflictMonitor();
+void nmEthernetCfgPostModifyProcess();
+void nmEthernetCfgPreModifyProcess();
 #ifdef __cplusplus
 }
 #endif

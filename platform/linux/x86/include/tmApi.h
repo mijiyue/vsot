@@ -56,7 +56,7 @@ typedef enum
     TIME_SOURCE_MANUAL,  
     TIME_SOURCE_VERSION,   
     TIME_SOURCE_SYS,  
-    
+    TIME_SOURCE_RTC,
 }tmSourceType_e;
 
 /**
@@ -270,6 +270,16 @@ tmSourceType_e tmSettingSourceGet();
 /* 设置时间来源接口 */
 void tmSettingSourceSet(tmSourceType_e source);
 
+typedef status_t (*tmSyncRtcTimePtr)(void);
+
+typedef struct
+{
+    tmSyncRtcTimePtr tmSyncRtcToSysTimeCb;
+    tmSyncRtcTimePtr tmSyncSysTimeToRtcCb;
+}tmSyncRtcTime_t;
+
+status_t tmSyncRtcTimeRegister(tmSyncRtcTime_t *reg);
+void tmSyncRtcTimeUnregister(void);
 
 #ifdef __cplusplus
 }

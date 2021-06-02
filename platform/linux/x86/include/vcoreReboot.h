@@ -15,6 +15,7 @@ extern "C"
 #endif
 
 #define VCORE_REBOOT_EVENT      "VCORE_REBOOT_EVENT"
+#define VCORE_WILL_REBOOT_EVENT      "VCORE_WILL_REBOOT_EVENT"
 
 typedef enum
 {
@@ -77,6 +78,13 @@ vcoreRebootErr_e vcoreReboot(vcoreRebootType_e rebootStyle);
  * @return OK/ERROR
  */
 status_t vcoreRebootRegister(vcoreRebootCbSet_t *productRebootCbSet);
+
+/**
+ * @brief 尝试重启，能重启则重启，不能直接返回
+ * @param rebootStyle 重启的类型
+ * @return 
+ */
+vcoreRebootErr_e vcoreRebootTry(vcoreRebootType_e rebootStyle);
 
 /**
  * @brief 各模块要求vcore重启前必须做的检查回调注册接口

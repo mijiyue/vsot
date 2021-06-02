@@ -1,7 +1,7 @@
 /**
  * @file ipCameraRemoteMma.h
- * @brief ½«±¾»ú¹ÜÀíµÄÔ¶³ÌIP Camera×÷ÎªÒ»¸öDSP£¬×¢²áµ½MMÄ£¿é£¬¸ÃÄ£¿éÖ§³Ö¶¯Ì¬Ìí¼Ó
- *        É¾³ıËù¹ÜÀíµÄIP camera¡£
+ * @brief å°†æœ¬æœºç®¡ç†çš„è¿œç¨‹IP Cameraä½œä¸ºä¸€ä¸ªDSPï¼Œæ³¨å†Œåˆ°MMæ¨¡å—ï¼Œè¯¥æ¨¡å—æ”¯æŒåŠ¨æ€æ·»åŠ 
+ *        åˆ é™¤æ‰€ç®¡ç†çš„IP cameraã€‚
  */ 
 #ifndef _IP_CAMERA_REMOTE_MMA_H_
 #define _IP_CAMERA_REMOTE_MMA_H_
@@ -17,28 +17,28 @@ extern "C" {
 
 
 /**
- * @brief Ìí¼ÓÒ»¸öĞèÒª¹ÜÀíµÄÔ¶³ÌIP Camera
- * @param ipCameraConfig Òª´´½¨µÄIP cameraµÄÅäÖÃ²ÎÊı
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief æ·»åŠ ä¸€ä¸ªéœ€è¦ç®¡ç†çš„è¿œç¨‹IP Camera
+ * @param ipCameraConfig è¦åˆ›å»ºçš„IP cameraçš„é…ç½®å‚æ•°
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraRemoteNew(const ipCameraConfig_t *ipCameraConfig);
 
 /**
- * @brief É¾³ıÒ»¸öĞèÒª¹ÜÀíµÄÔ¶³ÌIP Camera
- * @param name ÒªÉ¾³ıµÄIP cameraµÄÃû×Ö
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief åˆ é™¤ä¸€ä¸ªéœ€è¦ç®¡ç†çš„è¿œç¨‹IP Camera
+ * @param name è¦åˆ é™¤çš„IP cameraçš„åå­—
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraRemoteDestroy(const char *name);
 
 /**
- * @brief ³õÊ¼»¯Ô¶³ÌIP camera¹ÜÀíÄ£¿é
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief åˆå§‹åŒ–è¿œç¨‹IP cameraç®¡ç†æ¨¡å—
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraRemoteMmaInit();
 
 /**
- * @brief Ğ¶ÔØÔ¶³ÌIP camera¹ÜÀíÄ£¿é
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief å¸è½½è¿œç¨‹IP cameraç®¡ç†æ¨¡å—
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraRemoteMmaUnInit();
 
