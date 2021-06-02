@@ -129,7 +129,7 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
     imRingInfo->cur_reason = -1;
     memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
 
-    mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);   /*确保当前真的没有正在播放*/
+    //mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);   /*确保当前真的没有正在播放*/
 
     vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
         imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
@@ -174,6 +174,7 @@ STATIC status_t imRingInterruptProcess(imRingInfo_t *imRingInfo, const char *rin
     vSotInfo(imRingLogName, "Interrupt.\n");
 
     imRingTransferProcess(imRingInfo);
+    mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);
     imRingStartProcess(imRingInfo, ring_path, times, reason);
     return OK;
 }
@@ -219,12 +220,24 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
     return TRUE;
 }
 
+bool_t imRingNeedStopCheckByImcomingCall()
+{
+    if (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING)
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+}
+
 STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
 {
-    int32_t curCallChan = imCallCallInfoGetCurrentChan();
-    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
-    if (curCallState != CALL_STATE_IDLE && gImRingInfo.cur_reason == CFM_RING_REASON_INCOMING)
-    {
+    //int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    //cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+    //if (curCallState != CALL_STATE_IDLE && gImRingInfo.cur_reason == CFM_RING_REASON_INCOMING)
+    //{
         /*
          *通话响铃有三种情况
          *手动接听:直接开始响铃,经过imRing打断当前铃声播放,cur_reason=INCOMING
@@ -234,22 +247,29 @@ STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
          *但只有这一个条件,挂断电话的时候也停不了,得再加上curCallState != CALL_STATE_IDLE
          *其他情况,cur_reason != INCOMING,会往下执行transfer,在挂断时恢复
          */
-        vSotInfo(imRingLogName, "the call is ringing,can not stop.\n");
-        return FALSE;
-    }
+        //vSotInfo(imRingLogName, "the call is ringing,can not stop.\n");
+        //return FALSE;
+    //}
 
     vSotInfo(imRingLogName, "stop reason = [%d].\n", reason);
-
-    imRingStopProcess(&gImRingInfo, "", 0, reason);
+    
     if (gImRingInfo.is_start)
     {
         if (imRingCheckPriority(gImRingInfo.cur_reason, reason) < 0)
         {
+            imRingStopProcess(&gImRingInfo, "", 0, reason);
             vSotWarn(imRingLogName, "High priority ring is playing,can not stop.\n");
             return FALSE;
         }
-
-        imRingTransferProcess(&gImRingInfo);
+        else
+        {
+            imRingStopProcess(&gImRingInfo, "", 0, reason);
+            imRingTransferProcess(&gImRingInfo);
+        }
+    }
+    else
+    {
+        imRingStopProcess(&gImRingInfo, "", 0, reason);
     }
 
     return TRUE;
