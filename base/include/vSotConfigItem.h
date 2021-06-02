@@ -227,17 +227,38 @@ extern "C" {
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"
 #define CONFIG_EGS_ALIAS         "egsConf"
 
+
+#define CONFIG_EGS_RELAY1_SWITCH_MODE     "Relay1 Switch Mode :"
+#define CONFIG_EGS_RELAY2_SWITCH_MODE     "Relay2 Switch Mode :"
+#define CONFIG_EGS_RELAY1_DURATION        "Relay1 Duration    :"
+#define CONFIG_EGS_RELAY2_DURATION        "Relay2 Duration    :"
+#define CONFIG_EGS_RELAY2_FOLLOW          "Relay2 Follow Mode :"
+#define CONFIG_EGS_RELAY2_DELAY           "Relay2 Delay Time  :"
+#define CONFIG_EGS_RFID_FORMAT            "Rfid Format        :"
+#define CONFIG_EGS_WIEGAND_FORMAT         "Wiegand Format     :"
+#define CONFIG_EGS_OPEN_HANGUP            "Open Hangup        :"
+#define CONFIG_EGS_HANGUP_DELAY           "Hangup Delay       :"
+#define CONFIG_EGS_WIEGAND_MODE           "Wiegand Mode       :"
+#define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
+#define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
+#define CONFIG_EGS_ENABLE_SENSOR2         "Enable Door Sensor2:"
+#define CONFIG_EGS_SENSOR1_MODE           "Door Sensor1 Mode  :"
+#define CONFIG_EGS_SENSOR2_MODE           "Door Sensor2 Mode  :"
+#define CONFIG_EGS_SENSOR1_DELAY          "Door Sensor1 Delay :"
+#define CONFIG_EGS_SENSOR2_DELAY          "Door Sensor2 Delay :"
+
+
+
+
+
+
+
+
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
-#define CONFIG_EGS_DOOR_LOCK_MODE         "Door Lock Mode     :"
 #define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
-#define CONFIG_EGS_ENABLE_ACCESS_TABLE    "Enable Access Table:"
 #define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
-#define CONFIG_EGS_OPEN_DURATION          "Opening Duration   :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
-#define CONFIG_EGS_LOCAL_PASSWOED         "Local Password     :"
-#define CONFIG_EGS_REMOTE_DIAL_PWD        "Remote Dial Pwd    :"
-#define CONFIG_EGS_REMOTE_CALL_PWD        "Remote Call Pwd    :"
 
 #ifdef __cplusplus
 }

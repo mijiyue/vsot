@@ -17,20 +17,8 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define EGS_CARD_LIST_NUMS_MAX  20
-#define EGS_CARD_ID_TABLE_NAME_STR  "accessCard"
-#define EGS_CARD_COLUMN_NUM  7
 
-#define EGS_CARD_INT_ID      "ID"
-#define EGS_CARD_INT_TYPE    "type"
-#define EGS_CARD_INT_STATUS  "status"
-#define EGS_CARD_INT_ISSUING "issuing"
-#define EGS_CARD_CHAR_OWNER  "owner"
-#define EGS_CARD_CHAR_CARDID "cardId"
-#define EGS_CARD_CHAR_OTHER  "other"
-
-
-STATIC char *egsCardLogName = "egs.accessCard";
+STATIC char *egsCardLogName = "egs.card";
 
 /**
  * @brief 获取卡列表里面的总数目
@@ -39,13 +27,13 @@ STATIC char *egsCardLogName = "egs.accessCard";
  */
 int32_t egsCardListTotalGet()
 {
-    int32_t ret = -1;
+    int32_t ret = 0;
 
-    ret = sDbGetRowsTotal(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR);
+    ret = sDbGetRowsTotal(sDbPtr, EGS_CARD_TABLE_NAME_STR);
     if (0 > ret)
     {
         logError(egsCardLogName, "egsCardListTotalGet error.");
-        return ERROR;
+        return 0;
     }
     
     return ret;
@@ -64,7 +52,6 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    int32_t id = 0;
 
     if (NULL == info || rowIndex < 0)
     {
@@ -75,13 +62,13 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_DESC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_CARD_INT_ISSUING);
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status)
     {
         logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -106,34 +93,41 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
             continue;
         }
         
-        if (0 == strcasecmp(EGS_CARD_INT_ID, searchResult.result[i]))
+        if (0 == strcasecmp(EGS_ITEM_CARD_ID, searchResult.result[i]))
         {
             info->id = atoi(searchResult.result[column+i]);
-            id = info->id;
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_TYPE, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TYPE, searchResult.result[i]))
         {
             info->type = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_STATUS, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_STATUS, searchResult.result[i]))
         {
             info->status = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_ISSUING, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_ISSUING, searchResult.result[i]))
         {
             info->issuingTime = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_OWNER, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TIMES, searchResult.result[i]))
         {
-            snprintf(info->owner, sizeof(info->owner), "%s", searchResult.result[column+i]);
+            info->times = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_CARDID, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_RELAY, searchResult.result[i]))
+        {
+            info->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, searchResult.result[i]))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, searchResult.result[i]))
         {
             snprintf(info->cardId, sizeof(info->cardId), "%s", searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_OTHER, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_NAME, searchResult.result[i]))
         {
-            snprintf(info->otherInfo, sizeof(info->otherInfo), "%s", searchResult.result[column+i]);
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -143,7 +137,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
     
-    return id;
+    return EGS_ACCESS_EXEC_SUCCESS;
     
 }
 
@@ -152,7 +146,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
  *@param searchType 以哪种目的查询
  *@return 从数据库中取到的信息
  */
-egsSearchResult_t * GetegsCardInfoBySearchType(egsSearchType_e searchType)
+egsSearchResult_t * egsCardInfoGetBySearchType(searchType_e searchType)
 {
     searchInfo_t searchInfo;
     sDbResult_t *searchResult;
@@ -165,27 +159,28 @@ egsSearchResult_t * GetegsCardInfoBySearchType(egsSearchType_e searchType)
     searchInfo.type = searchType;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     searchInfo.sort = SORT_ASC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_CARD_INT_ISSUING);
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
     searchInfo.limitNums = EGS_CARD_LIST_NUMS_MAX;
     
      searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
      if (NULL == searchResult)
      {
          logInfo(egsCardLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
-         return EGS_ACCESS_EXEC_ERROR;
+         return NULL;
      }
      
-    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, searchResult);
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
         logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        uFree(searchResult);
+        return NULL;
     }
 
 
-   logDebug(egsCardLogName, "GetegsCardInfoBySearchType %d.", searchResult->column);
+    logDebug(egsCardLogName, "egsCardInfoGetBySearchType %d.", searchResult->column);
 
     return (egsSearchResult_t*)searchResult;
 }
@@ -198,27 +193,26 @@ egsSearchResult_t * GetegsCardInfoBySearchType(egsSearchType_e searchType)
  */
 egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
 {
-    egsCardInfo_t info;
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
     
-    if (NULL == cardId)
+    if (NULL==cardId)
     {
-        logError(egsCardLogName, "egsCardInfoGetByCardId: param error.");
-        return EGS_ACCESS_EXEC_ERROR;
+        logError(egsCardLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_INVALID_INFO;
     }
 
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_CARDID);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", cardId);
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status || EGS_CARD_COLUMN_NUM != searchResult.column)
     {
         logError(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -233,8 +227,12 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
         sDbFreeResult(sDbPtr, &searchResult);
         return EGS_ACCESS_NO_EXISTING;
     }
-    
-    memset(&info, 0, sizeof(egsCardInfo_t));
+
+    if (NULL == cardInfo)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_SUCCESS;
+    }
     column = searchResult.column;
     for (i = 0; i < column; i++)
     {
@@ -243,33 +241,41 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
             continue;
         }
         
-        if (0 == strcasecmp(EGS_CARD_INT_ID, searchResult.result[i]))
+        if (0 == strcasecmp(EGS_ITEM_CARD_ID, searchResult.result[i]))
         {
-            info.id = atoi(searchResult.result[column+i]);
+            cardInfo->id = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_TYPE, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TYPE, searchResult.result[i]))
         {
-            info.type = atoi(searchResult.result[column+i]);
+            cardInfo->type = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_STATUS, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_STATUS, searchResult.result[i]))
         {
-            info.status = atoi(searchResult.result[column+i]);
+            cardInfo->status = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_INT_ISSUING, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_ISSUING, searchResult.result[i]))
         {
-            info.issuingTime = atoi(searchResult.result[column+i]);
+            cardInfo->issuingTime = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_OWNER, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TIMES, searchResult.result[i]))
         {
-            snprintf(info.owner, sizeof(info.owner), "%s", searchResult.result[column+i]);
+            cardInfo->times= atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_CARDID, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_RELAY, searchResult.result[i]))
         {
-            snprintf(info.cardId, sizeof(info.cardId), "%s", searchResult.result[column+i]);
+            cardInfo->relay = atoi(searchResult.result[column+i]);
         }
-        else if (0 == strcasecmp(EGS_CARD_CHAR_OTHER, searchResult.result[i]))
+        else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, searchResult.result[i]))
         {
-            snprintf(info.otherInfo, sizeof(info.otherInfo), "%s", searchResult.result[column+i]);
+            snprintf(cardInfo->profile, sizeof(cardInfo->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, searchResult.result[i]))
+        {
+            snprintf(cardInfo->cardId, sizeof(cardInfo->cardId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_NAME, searchResult.result[i]))
+        {
+            snprintf(cardInfo->name, sizeof(cardInfo->name), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -278,13 +284,8 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
     }
     
     sDbFreeResult(sDbPtr, &searchResult);
-    if (cardInfo)
-    {
-        memcpy(cardInfo, &info, sizeof(egsCardInfo_t));
-    }
-    
-    return info.id;
-    
+
+    return EGS_ACCESS_EXEC_SUCCESS;
 }
 
 /**
@@ -314,7 +315,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
         return EGS_ACCESS_FULL;
     }
 
-    if (egsCardInfoGetByCardId(info->cardId, NULL) > 0)
+    if (curNums>0 && egsCardInfoGetByCardId(info->cardId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
     {
         logInfo(egsCardLogName, "%s: cardId=[%s] exiting.\n", __FUNCTION__, info->cardId);
         return EGS_ACCESS_EXISTING;
@@ -328,21 +329,25 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_TYPE);
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
     snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_STATUS);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_STATUS);
     snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_ISSUING);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
     snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_OWNER);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->owner);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_CARDID);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->cardId);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_OTHER);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->otherInfo);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TIMES);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
     
     sDbBeginTransaction(sDbPtr);
-    ret = sDbAddRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, column, columnValueList);
+    ret = sDbAddRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
         logError(egsCardLogName, "egsCardInfoAdd error.");
@@ -387,21 +392,25 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
         return EGS_ACCESS_EXEC_ERROR;
     }
     
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_TYPE);
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
     snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_STATUS);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_STATUS);
     snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_CARD_INT_ISSUING);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
     snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_OWNER);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->owner);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_CARDID);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->cardId);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_CARD_CHAR_OTHER);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->otherInfo);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TIMES);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
 
     sDbBeginTransaction(sDbPtr);
-    status = sDbSetRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, info->id, column, columnValueList);
+    status = sDbSetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id, column, columnValueList);
     uFree(columnValueList);
     sDbEndTransaction(sDbPtr);
     
@@ -428,7 +437,7 @@ egsAccessResult_e egsCardInfoDelAll()
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbClearTable(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR);
+    status = sDbClearTable(sDbPtr, EGS_CARD_TABLE_NAME_STR);
     if (OK != status)
     {
         logError(egsCardLogName, "egsCardInfoDelAll error.");
@@ -451,7 +460,7 @@ egsAccessResult_e egsCardInfoDelById(int32_t id)
     status_t status = ERROR;
     
     sDbBeginTransaction(sDbPtr);
-    status = sDbDeleteRow(sDbPtr, EGS_CARD_ID_TABLE_NAME_STR, id);
+    status = sDbDeleteRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id);
     if (OK != status)
     {
         logError(egsCardLogName, "egsCardInfoDelById id=[%d]error.", id);
@@ -461,5 +470,104 @@ egsAccessResult_e egsCardInfoDelById(int32_t id)
     sDbEndTransaction(sDbPtr);
     
     return EGS_ACCESS_EXEC_SUCCESS; 
+}
+
+int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    char extraHeaderInfo[128] = {0};
+    char timeStr[80];
+    char type[40];
+    char mode[40];
+    int32_t total=0,i=0,Len=0;
+    egsCardInfo_t info;
+
+    logDebug(egsCardLogName, "%s.", __FUNCTION__);
+    if (NULL == query)
+    {
+        logError(egsCardLogName, "%s: param error.", __FUNCTION__);
+    }
+    
+    if (strstr(query, "csv") == NULL)
+    {
+        logError(egsCardLogName, "%s: expanded name error.", __FUNCTION__);
+        return 0;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cardList.csv");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Mode,Times,Relay,Period,Card Number,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsCardListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(type, sizeof(type), egsCardTypeStrGet(info.type));
+            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
+            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.cardId, timeStr);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        i++;
+    }
+    /*
+    send data
+    */
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return 0;
+}
+
+
+void egsCardInfoShow(egsCardInfo_t *info)
+{
+    struct tm *tm = NULL;
+    char timeStr[64];
+    
+    if (NULL == info)
+    {
+        printf("%s info error \n", __FUNCTION__);
+    }
+    printf("+++++ id[%d] Show +++++\n", info->id);
+
+    tm = localtime(&info->issuingTime);
+    strftime(timeStr, 64, "%Y/%m/%d %H:%M:%S", tm);
+
+    printf("-> id=%d\n", info->id);
+    printf("-> type=%d\n", info->type);
+    printf("-> status=%d\n", info->status);
+    printf("-> issuingTime=%s\n", timeStr);
+    printf("-> times=%d\n", info->times);
+    printf("-> relay=%d\n", info->relay);
+    printf("-> profile=%s\n", info->profile);
+    printf("-> cardId=%s\n", info->cardId);
+    printf("-> name=%s\n", info->name);
+}
+
+void egsCurCardInfoPrint()
+{
+    int total = egsCardListTotalGet();
+    int i = 0;
+    egsCardInfo_t info;
+    
+    printf("================CardInfo==================\n");
+    printf("-> total=%d\n", total);
+    if (total > 0)
+    {
+        while (i < total)
+        {
+            memset(&info, 0, sizeof(egsCardInfo_t));
+            if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            {
+                egsCardInfoShow(&info);
+            }
+            i++;
+        }
+    }
 }
 

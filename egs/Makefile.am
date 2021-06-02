@@ -2,10 +2,24 @@ lib_LIBRARIES = libvsot_egs.a
 libvsot_egs_a_SOURCES = src/egsMain.c \
                         src/egsDb.c \
                         src/egsConfig.c \
-                        src/doorLog.c \
-                        src/accessUsr.c \
-                        src/accessProfile.c \
-                        src/accessCard.c 
+                        src/egsUtils.c \
+                        src/egsInform.c \
+                        src/egsUpdate.c \
+                        src/egsWeb.c \
+                        src/egsFace.c \
+                        src/egsLog.c \
+                        src/egsPwd.c \
+                        src/egsProfile.c \
+                        src/egsCard.c 
+
+DEFS+=-D__LINUX_OS__
+DEFS+=-DLIB_V2LIN
+DEFS+=-DMMI_CONFIG
+DEFS+=-D__RLI_SSL_ENABLED__
+DEFS+=-DIPTABLES_ACCESS
+DEFS+=-DWEBSOCKET_SUPPORT
+DEFS+=-DWEBSOCKET_TEST
+DEFS+=-D__POSIX_OS__
 
 AM_CPPFLAGS = -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/base/include \

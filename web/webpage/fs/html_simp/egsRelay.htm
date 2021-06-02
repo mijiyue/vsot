@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+
+</head>
+
+<body onload="bodyOnload()">
+<div class="content">
+	<div class="navbar" id="navbar">
+	  <form method="post" >
+	    <div class="label_f" style="cursor:pointer" ><span id="XSTR_LBL_RELAY_STATUS">Relay Status</span></div>
+		<div class="OptDiv">
+		  <table class="tb">
+          	<tr>
+              <td width="25%"><span id="XSTR_LBL_DOOR_SENSOR">Door Sensor</span>1</td>
+              <td width="25%"><input type="checkbox" name="EgsDoorSensor1Enable" value="ON" $%EgsDoorSensor1Enable#$/></td>
+              <td width="25%"></td>
+              <td width="25%"></td>
+          	</tr>
+          	<tr>
+              <td width="25%"><span id="XSTR_LBL_TRIGGER_MODE">Trigger Mode</span>:</td>
+              <td width="25%">
+              	<select name="EgsDoorSensor1Mode">
+                <option id="XSTR_LBL_LOW_LEVEL_TRG" value="0" $%EgsDoorSensor1Mode(0)#$>Low Level Trigger(Close Trigger)</option>
+                <option id="XSTR_LBL_HIGH_LEVEL_TRG" value="1" $%EgsDoorSensor1Mode(1)#$>High Level Trigger(Disconnect Trigger)</option>
+              	</select>
+              </td>
+              <td width="25%"><span id="XSTR_LBL_DOOR_SENSOR_DELAY">Door Sensor Check Delay</span></td>
+              <td width="25%"><input type="text" class="shortinput" name="EgsDoorSensor1Delay" value="$%EgsDoorSensor1Delay#$"/></td>
+          	</tr>
+          	<tr>
+              <td width="25%"><span id="XSTR_LBL_DOOR_SENSOR">Door Sensor</span>2</td>
+              <td width="25%"><input type="checkbox" name="EgsDoorSensor2Enable" value="ON" $%EgsDoorSensor2Enable#$/></td>
+              <td width="25%"></td>
+              <td width="25%"></td>
+          	</tr>
+          	<tr>
+              <td width="25%"><span id="XSTR_LBL_TRIGGER_MODE">Trigger Mode</span>:</td>
+              <td width="25%">
+              	<select name="EgsDoorSensor2Mode">
+                <option id="XSTR_LBL_LOW_LEVEL_TRG" value="0" $%EgsDoorSensor2Mode(0)#$>Low Level Trigger(Close Trigger)</option>
+                <option id="XSTR_LBL_HIGH_LEVEL_TRG" value="1" $%EgsDoorSensor2Mode(1)#$>High Level Trigger(Disconnect Trigger)</option>
+              	</select>
+              </td>
+              <td width="25%"><span id="XSTR_LBL_DOOR_SENSOR_DELAY">Door Sensor Check Delay</span></td>
+              <td width="25%"><input type="text" class="shortinput" name="EgsDoorSensor2Delay" value="$%EgsDoorSensor2Delay#$"/></td>
+          	</tr>
+          	<tr>
+              <td width="25%"><span id="XSTR_LBL_RELAY_STATUS">Relay Status</span>1:</td>
+			  <td width="25%" style="color:#FF0000" id="relay1Status"></td>
+              <td width="25%"><span id="XSTR_LBL_SENSOR_STATUS">Door Sensor Status</span>1:</td>
+              <td width="25%" style="color:#FF0000" id="sensor1Status"></td>
+			</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_RELAY_STATUS">Relay Status</span>2:</td>
+			  <td width="25%" style="color:#FF0000" id="relay2Status"></td>
+              <td width="25%"><span id="XSTR_LBL_SENSOR_STATUS">Door Sensor Status</span>2:</td>
+              <td width="25%" style="color:#FF0000" id="sensor2Status"></td>
+			</tr>
+		  </table>
+		  <table class="tb">
+			<tr>
+              <td width="30%"><input type="hidden" name="ReturnPage" value="/egsRelay.htm" /></td>
+              <td width="20%"><input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput"/></td>
+              <td width="25%"><input type="hidden" name="CheckBoxManager" value="EgsDoorSensor1Enable,EgsDoorSensor2Enable"/></td>
+              <td width="25%"></td>
+			</tr>
+          </table>
+		</div> 
+	  </form>
+
+	  <form method="post" >
+	    <div class="label" style="cursor:pointer" ><span id="XSTR_LBL_RELAY_CTRL">Relay Control</span></div>
+		<div class="OptDiv">
+		  <table class="tb">
+			<tr>
+			  <td width="30%"><span id="XSTR_LBL_Relay">Relay</span></td>
+			  <td width="70%">
+			    <select name="EgsRelaySelect">
+						<option value="0" $%EgsRelaySelect(0)#$>1</option>
+						<option value="1" $%EgsRelaySelect(1)#$>2</option>
+						<option value="2" id="XSTR_LBL_ALL" $%EgsRelaySelect(2)#$>All</option>
+				</select>
+			  </td>
+			</tr>
+			<tr>
+			  <td width="30%"><span id="XSTR_LBL_ACTION">Action</span></td>
+			  <td width="70%">
+			    <select name="EgsRelayAction">
+				<option value="1" id="XSTR_LBL_OPEN" $%EgsRelayAction(1)#$>Open</option>
+				<option value="0" id="XSTR_LBL_CLOSE" $%EgsRelayAction(0)#$>Close</option>
+				</select>
+			  </td>
+			</tr>
+			<tr>
+			  <td width="30%"><span id="XSTR_LBL_MODE">Mode</span></td>
+			  <td width="70%">
+			    <select name="EgsRelayOpenMode" >
+				<option value="0" id="XSTR_LBL_ONCE" $%EgsRelayOpenMode(0)#$>Once</option>
+				<option value="1" id="XSTR_LBL_ALWAYS" $%EgsRelayOpenMode(1)#$>Always</option>
+				</select>
+			  </td>
+			</tr>
+				<tr>
+					<td width="30%"></td>
+					<td width="70%"></td>
+				</tr>
+				<tr>
+					<td width="30%"><input type="hidden" name="ReturnPage" value="/egsRelay.htm" /></td>
+					<td width="70%"><input type="submit" name="DefaultSubmit" value="Exec" lang="XSTR_LBL_GEN_EXEC" class="btninput" /></td>
+				</tr>
+		  </table>
+		</div> 
+	  </form>
+	</div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.callList">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</body>
+
+<script language="javascript" type="text/javascript">
+function bodyOnload() {
+	var relayStatus1 = "$%EgsRelay1Status#$";
+	var relayStatus2 = "$%EgsRelay2Status#$";
+	var doorSensorStatus1 = "$%EgsDoorSensor1Status#$";
+	var doorSensorStatus2 = "$%EgsDoorSensor2Status#$";
+	var open = getTranslateContent("XSTR_LBL_DOOR_OPEN", "Open");
+	var close = getTranslateContent("XSTR_LBL_DOOR_CLOSE", "Close");
+	var relay1 = document.getElementById("relay1Status");
+	var relay2 = document.getElementById("relay2Status");
+	var sensor1 = document.getElementById("sensor1Status");
+	var sensor2 = document.getElementById("sensor2Status");
+
+	if (relayStatus1 == 0) {
+		relay1.innerHTML = close;
+	} else {
+		relay1.innerHTML = open;
+	} 
+
+	if (relayStatus2 == 0) {
+		relay2.innerHTML = close;
+	} else {
+		relay2.innerHTML = open;
+	}
+
+    if (doorSensorStatus1 == 0) {
+        sensor1.innerHTML = close;
+    } else {
+        sensor1.innerHTML = open;
+    } 
+
+    if (doorSensorStatus2 == 0) {
+        sensor2.innerHTML = close;
+    } else {
+        sensor2.innerHTML = open;
+    }
+}
+</script>
+</html>
+

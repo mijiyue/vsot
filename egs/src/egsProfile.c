@@ -1,0 +1,559 @@
+/**
+ *@file accessProfile.c
+ *@brief 访问权限数据库相关操作
+ *@author Candy
+ *@date 2020-03-30
+ */
+
+#include "egsDbApi.h"
+#include "egsApi.h"
+
+#include "logApi.h"
+#include "storageApi.h"
+#include "uString.h"
+#include "uMem.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+STATIC char *egsProfileLogName = "egs.profile";
+
+/**
+ * @brief 获取访问权限个数
+ * @param void
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+int32_t egsProfileListTotalGet()
+{
+    int32_t ret = 0;
+
+    ret = sDbGetRowsTotal(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
+    if (0 > ret)
+    {
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
+        return 0;
+    }
+    
+    return ret;
+}
+
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+egsAccessResult_e egsProfileInfoGetByIndex(int32_t rowIndex, egsProfileInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logWarn(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
+    searchInfo.limitNums = 1;
+    searchInfo.offset = rowIndex;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    if (EGS_PROFILE_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    {
+        logInfo(egsProfileLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, searchResult.result[i]))
+        {
+            info->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, searchResult.result[i]))
+        {
+            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, searchResult.result[i]))
+        {
+            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, searchResult.result[i]))
+        {
+            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+    
+}
+
+
+/**
+ * @brief 根据ID获取信息
+ * @param id
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i = 0;
+    
+    if (NULL == info)
+    {
+        logError(egsProfileLogName, "param error.");
+        return EGS_ACCESS_INVALID_INFO;
+    }
+        
+    status = sDbGetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id, &column, &columnValueList);
+    if (OK != status || EGS_PROFILE_COLUMN_NUM != column || NULL == columnValueList)
+    {
+        if (columnValueList)
+        {
+            uFree(columnValueList);
+        }
+        logError(egsProfileLogName, "sDbGetRow error.");
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    for (i = 0; i < column; i++)
+    {
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, columnValueList[i].columnName))
+        {
+            info->id = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, columnValueList[i].columnName))
+        {
+            info->type = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, columnValueList[i].columnName))
+        {
+            info->issuingTime = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, columnValueList[i].columnName))
+        {
+            uStrSafeCopy(info->name, sizeof(info->name), columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, columnValueList[i].columnName))
+        {
+            uStrSafeCopy(info->date, sizeof(info->date), columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, columnValueList[i].columnName))
+        {
+            uStrSafeCopy(info->sTime, sizeof(info->sTime), columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, columnValueList[i].columnName))
+        {
+            uStrSafeCopy(info->eTime, sizeof(info->eTime), columnValueList[i].columnValue);
+        }
+    }
+    
+    uFree(columnValueList);
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+/**
+ * @brief 根据名字获取信息
+ * @param name
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+egsAccessResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    
+    if (NULL==name)
+    {
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return EGS_ACCESS_INVALID_INFO;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", name);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_PROFILE_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsProfileLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_NO_EXISTING;
+    }
+
+    if (NULL == info)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return EGS_ACCESS_EXEC_SUCCESS;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, searchResult.result[i]))
+        {
+            info->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, searchResult.result[i]))
+        {
+            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, searchResult.result[i]))
+        {
+            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, searchResult.result[i]))
+        {
+            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+
+/**
+ * @brief 更新权限信息
+ * @param info 要更新的信息
+ * @param id
+ * @return 返回更新结果
+ */
+egsAccessResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    
+    if (NULL == info)
+    {
+        logError(egsProfileLogName, "%s param error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    column = EGS_PROFILE_COLUMN_NUM-1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsProfileLogName, "%s uMalloc error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_TYPE);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->date);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->sTime);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->eTime);
+
+    sDbBeginTransaction(sDbPtr);
+    status = sDbSetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id, column, columnValueList);
+    sDbEndTransaction(sDbPtr);
+
+    uFree(columnValueList);
+    
+    if (OK != status)
+    {
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
+
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+    
+}
+
+/*加数据库*/
+egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
+{
+    int32_t ret = -1;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t maxNums = 0;
+    int32_t curNums = 0;
+
+    if (NULL == info)
+    {
+        logError(egsProfileLogName, "%s: param error.",__FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    maxNums = EGS_PROFILE_LIST_NUMS_MAX;
+    curNums = egsProfileListTotalGet();
+    if (curNums >= maxNums)
+    {
+        logInfo(egsProfileLogName, "%s: profile list full, total=[%d].\n", __FUNCTION__, curNums);
+        return EGS_ACCESS_FULL;
+    }
+
+    column = EGS_PROFILE_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsProfileLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_TYPE);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%s", info->date);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->sTime);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->eTime);
+    
+    sDbBeginTransaction(sDbPtr);
+    ret = sDbAddRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);
+    if (ret < 0)
+    {
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
+        uFree(columnValueList);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    info->id = ret;
+    sDbEndTransaction(sDbPtr);
+    uFree(columnValueList);
+    
+    logInfo(egsProfileLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    
+    return ret;
+    
+}
+
+/**
+ * @brief 删除所有的信息
+ * @param void
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsProfileInfoDelAll()
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sDbPtr);
+    status = sDbClearTable(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
+    if (OK != status)
+    {
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    
+    sDbEndTransaction(sDbPtr);
+    
+    return EGS_ACCESS_EXEC_SUCCESS;
+}
+
+/**
+ * @brief 删除指定的信息
+ * @param id
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsProfileInfoDelById(int32_t id)
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sDbPtr);
+    status = sDbDeleteRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id);
+    if (OK != status)
+    {
+        logError(egsProfileLogName, "%s id=[%d]error.", __FUNCTION__, id);
+        sDbEndTransaction(sDbPtr);
+        return EGS_ACCESS_EXEC_ERROR;
+    }
+    sDbEndTransaction(sDbPtr);
+    
+    return EGS_ACCESS_EXEC_SUCCESS; 
+}
+
+int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    char extraHeaderInfo[128] = {0};
+    char timeStr[80];
+    char type[40];
+    char result[12];
+    int32_t total=0,i=0,Len=0;
+    egsProfileInfo_t info;
+
+    logDebug(egsProfileLogName, "%s.", __FUNCTION__);
+    if (NULL == query)
+    {
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+    }
+    
+    if (strstr(query, "csv") == NULL)
+    {
+        logError(egsProfileLogName, "%s: expanded name error.", __FUNCTION__);
+        return 0;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=timeProfileList.csv");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    total = egsProfileListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsLogsInfo_t));
+        if (egsProfileInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+            uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(info.type));
+            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s-%s,%s\n",info.name, type, info.date, info.sTime, info.eTime, timeStr);
+            
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        }
+        i++;
+    }
+    /*
+    send data
+    */
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return 0;
+}
+
+void egsProfileInfoShow(egsProfileInfo_t *info)
+{
+    struct tm *tm = NULL;
+    char timeStr[64];
+    
+    if (NULL == info)
+    {
+        printf("%s info error \n", __FUNCTION__);
+    }
+    printf("+++++ id[%d] Show +++++\n", info->id);
+
+    tm = localtime(&info->issuingTime);
+    strftime(timeStr, 64, "%Y/%m/%d %H:%M:%S", tm);
+
+    printf("-> id=%d\n", info->id);
+    printf("-> type=%d\n", info->type);
+    printf("-> timeStr=%s\n", timeStr);
+    printf("-> name=%s\n", info->name);
+    printf("-> date=%s\n", info->date);
+    printf("-> sTime=%s\n", info->sTime);
+    printf("-> eTime=%s\n", info->eTime);
+}
+
+void egsCurProfileInfoPrint()
+{
+    int total = egsProfileListTotalGet();
+    int i = 0;
+    egsProfileInfo_t info;
+    
+    printf("================ProfileInfo==================\n");
+    printf("-> total=%d\n", total);
+    if (total > 0)
+    {
+        while (i < total)
+        {
+            memset(&info, 0, sizeof(egsProfileInfo_t));
+            if (egsProfileInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            {
+                egsProfileInfoShow(&info);
+            }
+            i++;
+        }
+    }
+}
+
