@@ -21,6 +21,11 @@ EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
 endif
 
+if ASR7205
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/asr7205
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/asr7205
+endif
+
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
