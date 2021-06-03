@@ -26,11 +26,12 @@ extern "C" {
 #define DOMAIN_LEN_MAX  256
 #define URL_LEN_MAX 512
 #define FILE_PATH_LEN_MAX  256
-#define FILE_NAME_LEN_MAX  64
+#define FILE_NAME_LEN_MAX  128
 #define E164_LEN_MAX  40  /* max telephone number length */
 
 #define USERNAME_LEN_MAX 200
 #define PASSWORD_LEN_MAX 200
+#define BASE64_ENCRYPTED_PASSWORD_LEN_MAX (PASSWORD_LEN_MAX + PASSWORD_LEN_MAX/3 + (PASSWORD_LEN_MAX%3 ? 1 : 0) + 1)
 #define BOUNDARY_LEN_MAX    512
 
 #define USER_AGENT_LEN_MAX 256
@@ -95,7 +96,7 @@ extern "C" {
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
 #define ALERT_INFO_LEN_MAX 64
-#define DISPLAY_INFO_LEN_MAX 64
+#define DISPLAY_INFO_LEN_MAX 128    /* 线路显示信息最大长度，支持 $name等形式，所以需要长一些 */
 #define LANGUAGE_LEN_MAX 64
 #define TIME_ZONE_LEN_MAX 64
 #define SOFTKEY_CONFIG_LEN_MAX 256
@@ -114,6 +115,12 @@ extern "C" {
 #define TR069_URL_LEN_MAX 256
 #define TR069_USERNAME_LEN_MAX 256
 #define TR069_PASSWORD_LEN_MAX 256
+#define HASH_HEX_LEN_MAX 33
+
+#define DISPLAY_NAME_LEN_MAX    64
+
+#define CALL_ID_FORMAT_LEN_MAX  32
+#define LINE_NAME_LEN_MAX   16
 
 #if 0
 

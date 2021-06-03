@@ -1,6 +1,6 @@
 /**
  * @file ipCameraLocalMma.h
- * @brief ½«IP camera×÷Îª±¾µØµÄÇ°ÖÃÉãÏñÍ·£¬×÷ÎªÒ»¸öDSP£¬×¢²áµ½MMÄ£¿éµÄÊÊÅä²ã
+ * @brief å°†IP cameraä½œä¸ºæœ¬åœ°çš„å‰ç½®æ‘„åƒå¤´ï¼Œä½œä¸ºä¸€ä¸ªDSPï¼Œæ³¨å†Œåˆ°MMæ¨¡å—çš„é€‚é…å±‚
  */
 #ifndef _IP_CAMERA_LOCAL_MMA_H_
 #define _IP_CAMERA_LOCAL_MMA_H_
@@ -15,17 +15,18 @@ extern "C" {
 
 
 /**
- * @brief ³õÊ¼»¯±¾µØIP cameraÄ£¿é
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief åˆå§‹åŒ–æœ¬åœ°IP cameraæ¨¡å—
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraLocalMmaInit();
 
 /**
- * @brief Ğ¶ÔØ±¾µØIP cameraÄ£¿é
- * @return ³É¹¦·µ»ØOK,Ê§°Ü·µ»ØERROR
+ * @brief å¸è½½æœ¬åœ°IP cameraæ¨¡å—
+ * @return æˆåŠŸè¿”å›OK,å¤±è´¥è¿”å›ERROR
  */
 status_t ipCameraLocalMmaUnInit();
 
+status_t ipCameraLocalMmaGetIpCameraName(int32_t index, char *buf, int32_t size);
 
 #ifdef __cplusplus
 }

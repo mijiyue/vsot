@@ -19,6 +19,6 @@ MAC=$3
 #		--title "IP conflict occured" \
 #		--message "MAC address $MAC causes IP conflict with address $IP set on interface $DEVICE"
 #fi
-echo "ip_conflict \"$IP\"" > $CM_FIFO
+echo "ip_conflict \"$IP;$DEVICE\"" > $CM_FIFO
 exit 0
 

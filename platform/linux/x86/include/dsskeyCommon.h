@@ -26,6 +26,7 @@ typedef int32_t dssChanId;
 #endif
 #define DSS_NAME_LEN_MAX         64
 #define DSS_CODEC_LEN_MAX        64
+#define DSS_DIALOG_LEN_MAX       64
 
 #define BLF_TYPE_TAG_NCALL "bc"    /*busy lamp field /new call*/
 #define BLF_TYPE_TAG_BXFER "bb"   /* busy lamp field /blind transfer*/
@@ -57,7 +58,8 @@ typedef enum
     DSS_KEY_ACTIONURL       = 20,
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
-    DSS_KEY_BLFLIST_SWITCH  = 23,
+    DSS_KEY_PTT             = 24,
+    DSS_KEY_HS_CLIENT       = 25,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -80,6 +82,18 @@ typedef enum
 
 }dsskeyMemoryType_e;
 
+/**
+ * @brief PTT的子类型
+ */
+typedef enum
+{
+    PTT_FUNC_INVALID      = -1,
+    PTT_FUNC_NONE         = 0,
+    PTT_FUNC_INTERCOM     = 1, /*"i"*/
+    PTT_FUNC_SPEEDDIAL    = 2, /*"f"*/
+    PTT_FUNC_MULTICAST    = 3, /*"u"*/  /*ptt组播*/
+    
+}dsskeyPttType_e;
 
 /*
 * @brief 呼叫媒体类型
@@ -192,6 +206,8 @@ typedef struct
     dsskeyMemoryType_e subType;
     dssLineId line;
     dsskeyCallMediaType_e media;
+    int32_t blfAllStatus;
+    uint32_t blfTimerId;
 
     union
     {
@@ -199,6 +215,33 @@ typedef struct
     }u;
 
 }dsskeyMemory_t;
+
+/**
+ * @brief 存储PttKey的信息
+ */
+typedef struct
+{
+    dsskeyPttType_e subType;
+    
+    union
+    {
+        struct
+        {
+            dssLineId line;  
+            char number[DSS_NUMBER_LEN_MAX]; 
+            char secondNumber[DSS_NUMBER_LEN_MAX];
+            dsskeyCallMediaType_e media;
+        }memory;
+
+        struct
+        {
+            char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
+            char codec[DSS_CODEC_LEN_MAX];
+        }mcast;
+        
+    }param;
+
+}dsskeyPtt_t;
 
 
 /**
@@ -261,8 +304,45 @@ typedef struct
     
 }dsskeyBwPb_t;
 
+/**
+ * @brief dsskey设置的URL类型
+ */
+typedef enum
+{
+    DSSKEY_URL_TYPE_AUTO = 0,
+    DSSKEY_URL_TYPE_XML_PHONEBOOK,
+    DSSKEY_URL_TYPE_LDAP,
+    DSSKEY_URL_TYPE_IP_CAMERA,
+    DSSKEY_URL_TYPE_OPEN_DOOR,
+    DSSKEY_URL_TYPE_INVALID,
+    
+}dsskeyUrlType_e;
+
+
+/**
+ * @brief URL返回的结果类型
+ */
+typedef enum
+{
+    URL_RESULT_TYPE_SUCCESS = 0,
+    URL_RESULT_TYPE_FAIL,
+    URL_RESULT_TYPE_INVALID,
+}dsskeyUrlResult_e;
+
+/**
+ * @brief URL返回的结果信息
+ */
 typedef struct
 {
+    int32_t keyIndex;
+    dsskeyUrlType_e type;
+    dsskeyUrlResult_e result;
+}dsskeyUrlResult_t;
+
+
+typedef struct
+{
+    dsskeyUrlType_e type;
     char value[VALUE_LEN_MAX];
     
 }dsskeyUrl_t;
@@ -281,12 +361,38 @@ typedef struct
     
 }dsskeyDtmf_t;
 
+/**
+ * @brief blf 有通话parked到blflist号码上，被parked的通话的信息
+ */
+typedef struct
+{
+    char number[DSS_NUMBER_LEN_MAX];    /*被parked的号码*/
+    char displayName[DSS_NAME_LEN_MAX]; /*被parked的名字*/
+}dssParkedInfo_t;
+
+/**
+ * @brief blf 抢接信息
+ */
+typedef struct
+{
+    int32_t line;                           /* 线路 */
+    dsskeyCallMediaType_e media;            /* 媒体类型 */
+    char callerNumber[DSS_NUMBER_LEN_MAX];  /* 被抢接的号码 */
+    char pickUpNumber[DSS_NUMBER_LEN_MAX];  /* 抢接码 */   
+    char memoryNumber[DSS_NUMBER_LEN_MAX];  /* memoryKey配置的号码 */  
+    char memoryNumName[DSS_NAME_LEN_MAX]; /* memoryKey配置的号码的名字 */
+    char title[DSS_TITLE_LEN_MAX];          /* dsskey按键名 */ 
+    char dialogId[DSS_DIALOG_LEN_MAX];
+    int32_t keyIndex;                       /* 标记一下是否有dsskey上报这个抢接信息 */
+}dssPickUpInfo_t;
+
 typedef struct
 {
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
-    char parkedPartyInfo[DSS_NAME_LEN_MAX]; /* 有通话parked到blflist号码上，优先显示被park的名字，其次是号码 */    
+    bool_t isAuto;
+    dssParkedInfo_t parkedPartyInfo; 
 }dsskeyBlfList_t;
 
 typedef struct
@@ -303,6 +409,12 @@ typedef struct
     bool_t status;
     bool_t isCandidate;     /* 通话绑定mcast listening时优先绑定此参数为true的dsskey */
 }dsskeyMcastListenInfo_t;
+
+typedef struct
+{
+    char number[DSS_NUMBER_LEN_MAX];
+    dssLineId line;
+}dsskeyHsClient_t;
 
 typedef union
 {
@@ -321,6 +433,8 @@ typedef union
     dsskeyActionUrl_t  actionUrl;
     dsskeyUrl_t        xmlBrowser;
     dsskeyMcastListenInfo_t  mcastListen;
+    dsskeyPtt_t        ptt;
+    dsskeyHsClient_t   hsClient;
 }dsskeyInfo_u;
 
 /**
@@ -332,7 +446,6 @@ typedef struct
     dsskeyInfo_u u;
     
 }dsskeyInfo_t;
-
 
 
 /****************** 解析函数 **************************/
@@ -502,6 +615,8 @@ int32_t dsskeyExternConfigGroupAdd();
  * @return 返回添加之后的编号，从1开始
  */
 int32_t dsskeySidekeyConfigGroupAdd();
+
+void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
 
 #ifdef __cplusplus
 }

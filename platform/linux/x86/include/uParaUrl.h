@@ -26,6 +26,12 @@ typedef struct{
     int  urlPort;       /* port: 0 if not exist */
 }urlPara_t;
 
+typedef struct{
+    char *name;
+    char *value;
+}urlParaQuery_t;
+
+
 /**
  * @brief: 初始化函数
  *        
@@ -280,6 +286,51 @@ bool_t uParaUrlCheck(const char *url);
  *
 */
 bool_t uParaUrlParse(const char *url, urlPara_t **urlPara);
+
+/**
+ * @brief:  url拼接
+ *
+ * @para：  urlPara  待拼接的URL参数的指针
+ *          url 存放由urlPara拼接后的字符串
+ *          urlLen url的大小 
+ * @return  拼接成功则返回TRUE，否则返回FALSE
+ *
+*/
+status_t uParaUrlCompose(urlPara_t *urlPara, char *url, int32_t urlLen);
+
+/**
+ * @brief:  url查询语句解析
+ *
+ * @para：  src 待解析的查询语句
+ *
+ * @return  解析出来的链表
+ *
+*/
+ulist_t *uParaUrlQuery(const char *src);
+
+/**
+ * @brief:  销毁解析出的查询语句链表
+ *
+ * @para：  queryList 需要销毁的链表
+ *
+ * @return  无
+ *
+*/
+void uParaUrlQueryListDestroy(ulist_t *queryList);
+
+/**
+ * @brief:  从uParaUrlQuery解析出的链表中提取指定name对应的参数值
+ *
+ * @para：  queryList 存放query参数的链表
+ *          name 参数名
+ *          value 存放参数值的buff
+ *          length value大小
+ *
+ * @return  OK/ERROR
+ *
+*/
+status_t uParaQueryValueGet(ulist_t *queryList, const char *name, char *value, int32_t length);
+
 
 #ifdef __cplusplus
 }

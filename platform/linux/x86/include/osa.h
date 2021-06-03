@@ -88,6 +88,12 @@ status_t osaSetTime(int tm_year,int tm_mon,int tm_mday,int tm_hour,int tm_min, i
 status_t osaGetTimeFromSntpServer(const char *pServerAddr, int32_t timeout, struct timespec *sntpTime);
 status_t osaUpdateTimeZone(char *tzString);
 
+/**
+ * @ 获取当前时区与UTC的偏移量，
+ * @ 例如，返回-430 表示比UTC（格林威治时间）晚4小时30分钟 
+ * @ 发生错误时返回-1
+ */
+int32_t osaTimeZoneOffsetGet();
 #if 0
 /*
 **  Round-Robin Scheduling Control

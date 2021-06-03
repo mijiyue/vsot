@@ -10,6 +10,7 @@
 
 #include "configItemDefine.h"
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -123,12 +124,16 @@ typedef enum
     CONF_ENO_MORE_MEMORY,
     CONF_EMODULE_NOT_FOUND,
     CONF_EITEM_NOT_FOUND,
-    CONF_EITEM_INDEX,  
+    CONF_EITEM_INDEX, 
+
+    CONF_EGROUP_INDEX,
     
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
     CONF_EVAL_ILLEGAL,
+
+    CONF_EHAVE_ACTIVE_CALL,
    
 /* SIP Module errNo definition */
     CONF_ESIP_FWD_NUM_EQUAL_PHONE_NUM,
@@ -189,7 +194,30 @@ typedef enum
 
 /* option is used*/
     CONF_EOPTION_USED,
+    
+/* Time_Plan Module errNo definition */
+    CONF_ETIMEPLAN_UP_TO_MAX,
+    CONF_ETIMEPLAN_ALREADY_EXIST,
+    CONF_ETIMEPLAN_DATE_DEFECT,
+    
+/* Wifi Module errNo definition */
+    CONF_EWIFI_UP_TO_MAX_CALL,
+    CONF_EWIFI_ALREADY_EXIST,
+    CONF_EWIFI_DIGITMAP,
+    CONF_EWIFI_UNUSABLE,
+    CONF_EWIFI_PASSWORD_FORMAT_ERROR,
 
+    /* ip camera err */
+    CONF_EIPCAMERA_NAME_CONFLICT,
+    CONF_EIPCAMERA_INVALID_NAME,
+    CONF_EIPCAMERA_FULL,
+    CONF_EIPCAMERA_INVALID_IP,
+    CONF_EIPCAMERA_INVALID_PORT,
+    CONF_EIPCAMERA_CREATE_FAILED,
+
+    CONF_EGB28181_ID_EXIST,
+    CONF_EGB28181_DEV_ALREADY_CONFIGURED,
+    CONF_EGB28181_DEV_NOT_EXIST,
 }configErrNo_e;
 
 typedef struct
@@ -246,15 +274,15 @@ typedef struct
 }configItem_t;
 
 /**
- * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现
+ * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupModifyCb)(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result);
 /**
- * @brief 用于配置修改前的预处理,需要各组自己实现
+ * @brief 用于配置修改前的预处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPreModifyCb)(int32_t dataTableIndex);
 /**
- * @brief 用于配置修改完的后处理,需要各组自己实现
+ * @brief 用于配置修改完的后处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
 /**
@@ -262,7 +290,7 @@ typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
  */  
 typedef int32_t (*configGroupAddCb)();
 /**
- * @brief 用于删除某项配置的对调函数,需要各组自己实现
+ * @brief 用于删除某项配置的对调函数,需要各组自己实现; dataTableIndex:1~N
  */
 typedef status_t (*configGroupDeleteCb)(int32_t dataTableIndex);
 /**
@@ -376,11 +404,13 @@ typedef struct
      */
     void (*initByDefault)(int32_t groupId);
     bool_t isDyncList;
+    bool_t groupDeleteEventNotRaise;     /*是否上报配置组删除事件*/
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
+    status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
 }moduleConfigRegistry_t;
 
 
@@ -742,6 +772,12 @@ int32_t configModuleFirstSnGet();
 int32_t configModuleLastSnGet();
 
 void configGetActiveCallsCbRegister(FUNCPTR func);
+
+/**
+ * @brief 判断配置模块注册时是否有prefix，是则认为是list形式
+ * @return TRUE/FALSE
+ */
+bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
 
 #ifdef __cplusplus
 }

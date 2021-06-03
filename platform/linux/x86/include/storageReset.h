@@ -14,6 +14,8 @@ extern "C"
 {
 #endif
 
+#define STORAGE_RESET_EVENT_NAME "STORAGE_RESET_EVENT_NAME"
+
 typedef enum {
     /*factory reset*/
     STORAGE_RESET_ALL,       /**< 恢复出厂*/
@@ -99,6 +101,7 @@ status_t storageResetCbRegister(storageResetCbRegistry_t *registry);
  */
 status_t storageReset(storageResetType_e type);
 
+status_t storageResetAll(void);
 
 #ifdef __cplusplus
 }

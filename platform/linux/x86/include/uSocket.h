@@ -93,5 +93,21 @@ int32_t uSocketReadLine(int32_t fd, char *buffer, int32_t maxsize);
 status_t uSocketPeer(int32_t peerSocket[2]);
 status_t uSocketUdpPeer(int32_t peerSocket[2]);
 
+/**
+ *@brief 设置网络套接字的发送缓冲区大小；
+ *@param socket 要设置的网络套接字
+ *@param size 要设置的发送缓冲区大小；实际生效值为size的2倍；
+ *@return OK/ERROR
+ */
+status_t uSocketSetSendBufferSize(int32_t socket, int32_t size);
+
+/**
+ *@brief 设置网络套接字的接收缓冲区大小；
+ *@param socket 要设置的网络套接字
+ *@param size 要设置的接收缓冲区大小；实际生效值为size的2倍；
+ *@return OK/ERROR
+ */
+status_t uSocketSetRecvBufferSize(int32_t socket, int32_t size);
+
 #endif /* __U_SOCKET_H__ */
 

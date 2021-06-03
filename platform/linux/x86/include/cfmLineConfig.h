@@ -347,6 +347,14 @@ bool_t cfmLineConfigGetUseVPN(int32_t line);
  */
 bool_t cfmLineConfigGetUseInactiveHold(int32_t line);
 
+/**
+ * @brief 获取对应线路上always前转备份号码
+ * @param line 线路
+ * @param value 保存前转号码的buf
+ * @return OK
+ */
+status_t cfmLineConfigAlwaysFwdNumCopyGet(int32_t line, char *value, int32_t size);
+
 
 #ifdef __cplusplus
 }

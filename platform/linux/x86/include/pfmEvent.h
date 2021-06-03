@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "cfmApi.h"
+#include "storageReset.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -57,6 +58,13 @@ typedef enum
     PFM_MESSAGE_SENDING      = 2,
     
 }pfmSmsSendType_e;
+
+typedef enum
+{
+    PFM_RING_RESULT_SUCCESS = 0,
+    PFM_RING_RESULT_FAILED,
+}pfmRingResult_e;
+
 
 /**
  * @brief pfm监听的event类型
@@ -107,6 +115,9 @@ typedef enum
     PFM_AUTOREDIAL_REQUEST,   /* autoredial 弹框倒计时重播 */
     PFM_CALL_COMPLETION_FAILED,  /* callcompletion 监听失败 */      
     PFM_CALL_COMPLETION_IDLE,   /* callcompletion 对方话机是idle状态 */
+    PFM_RING_RESULT,        /* 铃声播放结束，结果通知 */
+    PFM_RESET_PHONE,
+    PFM_INSUFFICIENT_ROM,
 }pfmEventType_e;
 
 
@@ -171,6 +182,16 @@ typedef enum pfmNetMode_e{
     PFM_NET_MODE_IPV6,
 }pfmNetMode_e;
 
+/**
+ * @brief 键盘锁的类型
+ */
+typedef enum
+{
+    PFM_KEY_LOCK_NONE,    
+    PFM_KEY_LOCK_ALL,   
+    PFM_KEY_LOCK_MENU,        
+    PFM_KEY_LOCK_DSSKEY,
+}pfmKeyLockType_e;
 
 /**
  * @brief 线路注册相关
@@ -181,7 +202,7 @@ typedef struct
     pfmLineState_e state;
     pfmLineSubState_e subState;
     bool_t allLineError;
-    
+    pfmLineState_e preState;
 }pfmLineRegState_t;
 
 /**
@@ -256,7 +277,7 @@ typedef struct
 
 typedef struct
 {
-    bool_t status;
+    pfmKeyLockType_e status;
     
 }pfmPhoneLockState_t;
 
@@ -298,6 +319,12 @@ typedef struct
     cfmCallMediaType_e mediaType;           /* 呼叫媒体类型 */
 }pfmCallCompletion_t;
 
+typedef struct
+{
+    char *ringPath;     /* 播放铃声的名称，非内置铃声则是播放铃声的完整路径 */
+    pfmRingResult_e result; /* 铃声播放结束，播放的结果 */
+}pfmRingResultInfo_t;
+
 /**
  * @brief pfm上报给UI的event事件结构体
  * 对于配置变了，只上报是什么配置变了，具体的配置值需要UI自己取
@@ -335,6 +362,8 @@ typedef struct
         char forwardTo[PFM_NUMBER_LEN_MAX];     /* 通话前转的目的方号码 */
         pfmEventUsbStatus_e usbStatus;
         int32_t netStormLv;
+        pfmRingResultInfo_t ringResult;
+        storageResetType_e resetType;
     }u;
     
 }pfmEventChanged_t;
@@ -425,8 +454,7 @@ bool_t pfmEventAutoAnswerStateCheck();
 bool_t pfmEventNetConnectedState();
 
 /**
- * @brief 该函数是为了防止IP地址冲突的信息上报时UI还没成功启动添加的。
- * UI 启动之后调用一次，以后有冲突是通过event上报，不用再调
+ * @brief 获取IP地址冲突的信息
  * @return TRUE 有冲突，FALSE 没有冲突
  */
 bool_t pfmEventGetIpConfictState();

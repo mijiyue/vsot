@@ -180,6 +180,11 @@ void stopTR069Session(void *param);
 void tr069Init();
 
 /**
+ * @brief 创建tr069任务函数
+ */
+status_t tr069TaskSpawn(void);
+
+/**
  * @brief tr069lib配置初始化
  */
 void tr069ConfigProcess();
@@ -386,6 +391,17 @@ void tr069EsightSetParamFlagClear(void);
  * @brief eSight配置改变处理，不发送inform
  */
 void tr069EsightLibConfigChange(void);
+
+/**
+ * @brief 网页Account添加一个，tr069添加一个Account list节点，做到tr069与网页同步
+ */
+status_t tr069AccountSyncAdd(void);
+
+/**
+ * @brief 网页Account删除一个，tr069删除一个Account list节点，做到tr069与网页同步
+ * @param num 删除第几个
+ */
+status_t tr069AccountSyncDelete(int32_t num);
 
 #ifdef __cplusplus
 }
