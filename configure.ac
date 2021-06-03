@@ -51,6 +51,15 @@ AC_ARG_ENABLE([ssd20x],
 esac],[ssd20x=false])
 AM_CONDITIONAL([SSD20X], [test x$ssd20x = xtrue])
 
+AC_ARG_ENABLE([asr7205],
+[  --enable-asr7205    Build asr7205],
+[case "${enableval}" in
+  yes) asr7205=true ;;
+  no)  asr7205=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-asr7205]) ;;
+esac],[asr7205=false])
+AM_CONDITIONAL([ASR7205], [test x$asr7205 = xtrue])
+
 if test "x$fh8632" = "xtrue"; then
     CHIP=fh8632
 elif test "x$fh8852" = "xtrue"; then
@@ -59,6 +68,8 @@ elif test "x$ssc325" = "xtrue"; then
     CHIP=ssc325
 elif test "x$ssd20x" = "xtrue"; then
     CHIP=ssd20x
+elif test "x$asr7205" = "xtrue"; then
+    CHIP=asr7205
 else
     CHIP=x86
 fi

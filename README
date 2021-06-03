@@ -22,6 +22,13 @@ This is vSot, providing all industry features for all series of Fanvil Industry 
  $ ../../../configure --host=arm-fullhanv2-linux-uclibcgnueabi  --enable-fh8852 --prefix=xxxx (xxxx是库编译的安装目录)
  $ make 
  $ make install
+ 
+编译ASR7205的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/asr7205
+ $ ../../../configure --host=arm-asr7200-linux-gnueabi   --enable-asr7205 --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
 
 Linux:
  $ autoreconf --install
