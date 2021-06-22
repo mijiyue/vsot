@@ -73,6 +73,13 @@ typedef enum
     IM_INTERSPK_SW_OFF,
     IM_INTERSPK_MAX,
 } imInterSpkOps_e;
+
+typedef enum
+{
+    LINEIN_DISABLE_ONLY,                        /*关闭line in*/
+    LINEIN_ENABLE_ONLY,                         /*开启line in*/
+    LINEIN_ENABLE_AEC_DISABLE,                  /*开启line in同时关闭AEC*/
+}lineInAndAecState_e;
 /**
  * @brief 喇叭通道
  */
@@ -227,6 +234,20 @@ void imLedSetLedInfoAgingState(bool_t setValue);
  * @param 关闭:TRUE/不关闭:FALSE
  **/
 status_t imCoreGetDisableAec();
+/**
+ * @brief 设置是否使能line in
+ * @param TRUE/FALSE
+ * @param 无
+ **/
+status_t imCoreSetEnableLineIn(lineInAndAecState_e stat);
+/**
+ * @brief 获取line in状态
+ * @param  无
+ * @return line in状态
+ **/
+lineInAndAecState_e imCoreGetLineInState();
+
+
 
 #ifdef __cplusplus
 }
