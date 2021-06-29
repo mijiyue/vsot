@@ -42,7 +42,7 @@ int32_t egsLogsListTotalGet()
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
  *@param info 存储获取的信息
- *@return OK/ERROR
+ *@return 错误码
  */
 egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info)
 {
@@ -141,45 +141,74 @@ egsAccessResult_e egsLogsInfoGetByIndex(int32_t rowIndex, egsLogsInfo_t *info)
 }
 
 /**
- *@brief 取数据库中的数据。
- *@param searchType 以哪种目的查询
- *@return 从数据库中取到的信息
+ *@brief 获取数据库中人脸信息。
+ *@param faceType 0:过人记录  1:陌生人记录 
+ *@return 搜索结果 要用 egsSearchResultFree 释放
  */
-egsSearchResult_t * egsLogsInfoGetBySearchType(searchType_e searchType, int32_t limitNums)
+sDbResult_t *egsLogsFaceInfoSearch(int32_t faceType)
 {
     searchInfo_t searchInfo;
+    subSearchInfo_t *subSearchInfo= NULL;
     sDbResult_t *searchResult;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    int32_t id = 0;
 
-    
     memset(&searchInfo, 0, sizeof(searchInfo_t));
-    searchInfo.type = searchType;
+    searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_DESC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_TIME);
-    searchInfo.limitNums = limitNums;
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_TYPE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
 
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo->subType = SUB_TYPE_AND;
+    if (faceType)
+    {
+        subSearchInfo->type = TYPE_EQUAL;
+    }
+    else
+    {
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+    }
+    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_NAME);
+    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+    searchInfo.subSearch = subSearchInfo;
+    
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)
     {
+        if (searchInfo.subSearch)
+        {
+            egsSubSearchInfoFree(searchInfo.subSearch);
+        }
         logInfo(egsLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
         return NULL;
     }
     
     status = sDbSearch(sDbPtr, EGS_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
-    if (OK != status)
+    if (searchInfo.subSearch)
     {
-        logInfo(egsLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    
+    if (OK != status || EGS_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        logError(egsLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        sDbFreeResult(sDbPtr, searchResult);
-        uFree(searchResult);
+        egsSearchResultFree(searchResult);
         return NULL;
     }
-    return (egsSearchResult_t*)searchResult;
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(egsLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
 }
+
 
 /**
  * @brief 删除所有开门记录
@@ -375,6 +404,8 @@ void egsLogsInfoShow(egsLogsInfo_t *info)
     printf("-> timeStr=%s\n", timeStr);
     printf("-> name=%s\n", info->userName);
     printf("-> extra=%s\n", info->extra);
+    printf("-> recordPic=%s\n", info->recordPic);
+    printf("-> currentPic=%s\n", info->currentPic);
 }
 
 void egsCurLogsInfoPrint()

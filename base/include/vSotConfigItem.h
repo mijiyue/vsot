@@ -17,6 +17,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_INPUT_NUMS    "Input Nums        :"
 #define CONFIG_VSOT_SYSINFO_OUTPUT_NUMS   "Output Nums       :"
 #define CONFIG_VSOT_SYSINFO_TAMPER        "Support Tamper    :"
+#define CONFIG_VSOT_SYSINFO_BODY          "Support Body      :"
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 #define CONFIG_VSOT_SYSINFO_LED_NUMS      "Led Nums          :"

@@ -179,22 +179,28 @@ function getlogList(egsLogs)
 		res += "<td width='15%'>" + egsLogs[i][4] + "</td>";
 		switch (parseInt(egsLogs[i][5])){
 			case 0:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_REMOTE'>Local Pwd</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_LOCAL'>Local Pwd</span></td>";
 				break;
 			case 1:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_VALCARD'>Remote Pwd</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_REMOTE'>Remote Pwd</span></td>";
 				break;
 			case 2:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_TEMPCARD'>Card</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_CARD'>Card</span></td>";
 				break;
 			case 3:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_ILLCARD'>Active URI</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_URI'>Active URI</span></td>";
 				break;
 			case 4:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_INDOOR'>TR069</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_TR069'>TR069</span></td>";
 				break;
 			case 5:
-				res += "<td width='15%'><span id='XSTR_DLOGOPT_WRESET'>Web</span></td>";
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_Web'>Web</span></td>";
+				break;
+			case 6:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_INDOOR'>Indoor</span></td>";
+				break;
+			case 8:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_FACE'>Face</span></td>";
 				break;
 			default:
 				res += "<td width='15%'><span id='XSTR_DLOGOPT_UNKNOWN'>Unknown</span></td>";

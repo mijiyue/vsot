@@ -40,6 +40,27 @@ void webOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
     
 }
 
+void webDoorNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (num < 0)
+    {
+        vSotError(imWebOutputLogName, "get door number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebOutputLogName, "door num=[%d]\n", num);
+    
+}
+
+
 void webOutputIndexInit()
 {
     sgWebCurrentOutputIndex = 0;

@@ -14,6 +14,10 @@
 extern "C" {
 #endif
 
+#define EGS_PICTURE_PATH          "/userdata/etc/default/picture"
+#define EGS_FEATURE_PATH          "/userdata/etc/default/feature"
+
+#define EGS_EVENT_RELAY           "EGS_EVENT_RELAY"
 
 #define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
@@ -27,7 +31,7 @@ extern "C" {
 #define EGS_EXTRA_DATA_LEN         100
 #define EGS_PROFILE_ARRAY_NUM      10
 #define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
-#define EGS_PICTURE_PATH_LEN       64
+#define EGS_PATH_LEN               128
 
 #define EGS_CHAN_LOCAL_INPUT     -1
 
@@ -113,9 +117,10 @@ typedef enum
     RELAY_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
     RELAY_OPEN_TYPE_TR069,        /*tr069*/
     RELAY_OPEN_TYPE_WEB,          /*web*/
+    
     RELAY_OPEN_TYPE_INDOOR,       /*室内开门*/
     RELAY_OPEN_TYPE_TIMEOUT,      /*超时*/
-    RELAY_OPEN_TYPE_FACE,      /*超时*/
+    RELAY_OPEN_TYPE_FACE,         /*人脸*/
     
     RELAY_OPEN_TYPE_MAX,
     
@@ -177,73 +182,25 @@ typedef struct
 
 /**
  * @brief 添加人脸信息
- * @param picturePath 图片路径，为空表示通过摄像头自己取
- * @return face Id
+ * @param facedid  人脸Id
+ * @param picPath 图片路径
+ * @return OK/ERROR 成功后会将特征值存在 EGS_FEATURE_PATH 路径下 名字是faceId
  */
-
-typedef int32_t (*egsFaceAddCb)(char *picturePath);
+typedef status_t (*egsFaceAddCb)(int32_t facedid, char *picPath);
 
 /**
- * @brief 添加人脸信息
+ * @brief 删除人脸信息
  * @param face Id 
  * @return OK/ERROR
  */
 typedef status_t (*egsFaceDelCb)(int32_t faceId);
 
-/**
- * @brief 设置刷脸工作模式 
- * @param mode  0:normal  1:add   
- * @return OK/ERROR
- */
-typedef status_t (*egsFaceModeSetCb)(int32_t mode);
 
 typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
-    egsFaceModeSetCb faceModeSet;
 }egsFaceCtrlFunc_t;
-
-
-/**
- * @brief 收到DTMF事件
- */
-typedef struct
-{
-    char dtmf;            /**< 收到的DTMF 1-9,#,* */
-    int32_t chan;         /**< 与DTMF对应的通话chan*/
-    char number[E164_LEN_MAX];     /**< 与DTMF对应的通话号码*/
-}egsDtmfEvent_t;
-
-/**
- * @brief 收到刷卡事件
- */
-typedef struct
-{
-    int32_t index; /*读卡器编号*/
-    char cardId[E164_LEN_MAX]; /*卡号*/
-    
-}egsCardRecvInfo_t;
-
-/**
- * @brief 刷脸事件
- */
-typedef struct
-{
-    int32_t faceId;
-    char path[EGS_PICTURE_PATH_LEN];
-}egsFaceRecvInfo_t;
-
-/**
- * @brief callChanged事件信息
- */
-typedef struct
-{
-    int32_t chan;
-    cfmCallState_e state;
-    
-}egsCallEvent_t;
-
 
 typedef struct
 {
@@ -253,8 +210,8 @@ typedef struct
     egsRelay_e relayIndex;
     char userName[EGS_USERNAME_MAX_LEN];
     char extra[EGS_EXTRA_DATA_LEN];
-    char recordPic[EGS_PICTURE_PATH_LEN];
-    char currentPic[EGS_PICTURE_PATH_LEN];
+    char recordPic[EGS_PATH_LEN];
+    char currentPic[EGS_PATH_LEN];
 }egsRelayOpenInfo_t;
 
 /**
@@ -269,6 +226,10 @@ status_t egsMoudleInit();
  */
 status_t egsMoudleUnInit();
 
+status_t egsRelayDeviceRegister(egsRelayCtrlFunc_t *ctrl);
+
+status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl);
+
 /**
  * @brief egs web 模块的初始化
  * @param void
@@ -281,7 +242,7 @@ status_t egsInformRelayClose(egsRelayOpenInfo_t *info);
 
 status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
 
-status_t egsInformFace(int32_t faceId, char *picturePath);
+status_t egsInformFace(int32_t faceId, char *picPath);
 
 status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber);
 

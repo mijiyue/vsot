@@ -10,6 +10,11 @@
 
 STATIC char *egsPwdLogName = "egs.Pwd";
 
+/**
+ * @brief 获取列表里面的总数目
+ * @param void
+ * @return 返回获取到的数目
+ */
 int32_t egsPwdListTotalGet()
 {
     int32_t ret = 0;
@@ -130,49 +135,6 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
     
 }
 
-/**
- *@brief 取数据库中的数据。
- *@param searchType 以哪种目的查询
- *@return 从数据库中取到的信息
- */
-egsSearchResult_t * egsPwdInfoGetBySearchType(searchType_e searchType)
-{
-    searchInfo_t searchInfo;
-    sDbResult_t *searchResult;
-    status_t status = ERROR;
-    int32_t column = 0;
-    int32_t i = 0;
-    int32_t id = 0;
-   
-    memset(&searchInfo, 0, sizeof(searchInfo_t));
-    searchInfo.type = searchType;
-    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_ASC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
-    searchInfo.limitNums = EGS_PWD_LIST_NUMS_MAX;
-    
-     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
-     if (NULL == searchResult)
-     {
-         logInfo(egsPwdLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
-         return NULL;
-     }
-     
-    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, searchResult);
-    if (OK != status)
-    {
-        logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        sDbFreeResult(sDbPtr, searchResult);
-        uFree(searchResult);
-        return NULL;
-    }
-
-
-    logDebug(egsPwdLogName, "%s %d.", __FUNCTION__, searchResult->column);
-
-    return (egsSearchResult_t*)searchResult;
-}
 
 /**
  * @brief 根据密码获取卡信息

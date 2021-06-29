@@ -12,6 +12,8 @@ extern "C"
 {
 #endif
 
+void webDoorNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void webOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputIndexInit();
 void webOutputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
