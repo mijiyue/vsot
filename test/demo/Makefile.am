@@ -29,6 +29,7 @@ endif
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
+               $(top_builddir)/webProduct/libweb.a \
                $(top_builddir)/egs/libvsot_egs.a \
                $(top_builddir)/security/libvsot_security.a \
                $(top_builddir)/nm/libvsot_nmdev.a \
@@ -137,6 +138,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/ipScan/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/security/include \
+              -I$(top_srcdir)/webProduct/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/imNcInstance/include \
               -I$(top_srcdir)/imPushXml/include \

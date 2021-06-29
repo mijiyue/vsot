@@ -336,6 +336,13 @@ egsAccessResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info);
 egsAccessResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id);
 
 /**
+ * @brief 删除指定的信息
+ * @param id
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsProfileInfoDelById(int32_t id);
+
+/**
  * @brief 获取开门记录总的数目
  * @param void
  * @return 成功返回获取到的数目，失败返回错误码
@@ -370,6 +377,21 @@ egsAccessResult_e egsLogsInfoDelAll();
  * @return 返回执行结果
  */
 egsAccessResult_e egsLogsInfoDelById(int32_t id);
+
+
+/**
+ * @brief 删除指定的密码信息
+ * @param id
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsPwdInfoDelById(int32_t id);
+
+/**
+ * @brief 删除指定的卡信息
+ * @param id
+ * @return 返回执行结果
+ */
+egsAccessResult_e egsFaceInfoDelById(int32_t id);
 
 #ifdef __cplusplus
 }

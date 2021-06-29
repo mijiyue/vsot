@@ -115,6 +115,8 @@ AC_CONFIG_FILES([Makefile
                  onvif/Makefile
                  camera/Makefile
                  camera/include/Makefile
+                 webProduct/Makefile
+                 webProduct/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
