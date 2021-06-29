@@ -16,7 +16,7 @@ STATIC char *egsFaceLogName = "egs.face";
 /**
  * @brief 获取列表里面的总数目
  * @param void
- * @return 成功返回获取到的数目，失败返回错误码
+ * @return 返回获取到的数目
  */
 int32_t egsFaceListTotalGet()
 {
@@ -118,6 +118,10 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         {
             snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[i]))
+        {
+            snprintf(info->featurePath, sizeof(info->featurePath), "%s", searchResult.result[column+i]);
+        }
         else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
         {
             snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
@@ -136,10 +140,10 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
 
 
 /**
- * @brief 根据卡号获取卡信息
+ * @brief 根据卡号获取人脸信息
  * @param faceId 
  * @param info 保存获取到的信息，可以为NULL
- * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
+ * @return 错误码
  */
 egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
 {
@@ -217,6 +221,10 @@ egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
         {
             snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[i]))
+        {
+            snprintf(info->featurePath, sizeof(info->featurePath), "%s", searchResult.result[column+i]);
+        }
         else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
         {
             snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
@@ -233,9 +241,9 @@ egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
 }
 
 /**
- * @brief 添加卡信息
- * @param info 要添加的卡信息
- * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ * @brief 添加人脸信息
+ * @param info 要添加的人脸信息
+ * @return 错误码
  */
 egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
 {
@@ -287,8 +295,10 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->faceId);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FEATURE);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->featurePath);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->name);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, column, columnValueList);
@@ -311,8 +321,8 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
 }
 
 /**
- * @brief 根据卡的数据库索引更新卡信息
- * @param info 要更新的卡信息
+ * @brief 根据数据库索引更新人脸信息
+ * @param info 要更新的人脸信息
  * @param id
  * @return 返回更新结果
  */
@@ -336,22 +346,24 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
         return EGS_ACCESS_EXEC_ERROR;
     }
     
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_TIMES);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_RELAY);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->faceId);
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_TIMES);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_RELAY);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->faceId);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FEATURE);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->featurePath);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->name);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, column, columnValueList);
@@ -372,7 +384,7 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
 
 
 /**
- * @brief 删除所有的卡信息
+ * @brief 删除所有的人脸信息
  * @param void
  * @return 返回执行结果
  */
@@ -395,7 +407,7 @@ egsAccessResult_e egsFaceInfoDelAll()
 }
 
 /**
- * @brief 删除指定的卡信息
+ * @brief 删除指定的人脸信息
  * @param id
  * @return 返回执行结果
  */
@@ -437,7 +449,8 @@ void egsFaceInfoShow(egsFaceInfo_t *info)
     printf("-> relay=%d\n", info->relay);
     printf("-> profile=%s\n", info->profile);
     printf("-> faceId=%d\n", info->faceId);
-    printf("-> picture=%s\n", info->picturePath);
+    printf("-> picturePath=%s\n", info->picturePath);
+    printf("-> featurePath=%s\n", info->featurePath);
     printf("-> name=%s\n", info->name);
 }
 

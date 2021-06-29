@@ -22,7 +22,7 @@ status_t egsInformRelayClose(egsRelayOpenInfo_t *info)
     msg.event = EGS_EVENT_RELAY_CLOSE;
     memcpy(&msg.u.openInfo, info, sizeof(egsRelayOpenInfo_t));
     
-    return egsMsgSend(&msg);;
+    return egsMsgSend(&msg);
 }
 
 
@@ -41,21 +41,21 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
     msg.event = EGS_EVENT_RELAY_OPEN;
     memcpy(&msg.u.openInfo, info, sizeof(egsRelayOpenInfo_t));
     
-    return egsMsgSend(&msg);;
+    return egsMsgSend(&msg);
 }
 
-status_t egsInformFace(int32_t faceId, char *picturePath)
+status_t egsInformFace(int32_t faceId, char *picPath)
 {
     egsMsgInfo_t msg;
 
-    logDebug(egsInforLogName, "%s faceId=%d,path=%s", __FUNCTION__, faceId, picturePath);    
+    logDebug(egsInforLogName, "%s faceId=%d,picPath=%s", __FUNCTION__, faceId, picPath?picPath:"null");    
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_FACE_RECV;
     msg.u.faceInfo.faceId = faceId;
-    uStrSafeCopy(msg.u.faceInfo.path, EGS_PICTURE_PATH_LEN, picturePath);
+    uStrSafeCopy(msg.u.faceInfo.picPath, EGS_PATH_LEN, picPath);
     
-    return egsMsgSend(&msg);;
+    return egsMsgSend(&msg);
 }
 
 status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber)

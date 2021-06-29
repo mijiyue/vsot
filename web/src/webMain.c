@@ -85,6 +85,7 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_Input_Name_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputNameRead, webInputNameWrite, NULL, 0);
     DB_CreateEntry("VSOT_RestCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputRestCodeRead, webInputRestCodeWrite, NULL, 0);
 
+    DB_CreateEntry("VSOT_DOOR_NUMS_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDoorNumsRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_Output_Nums_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputNumsRead, NULL, NULL, 0);
     DB_CreateEntry("OutputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputIndexInit, NULL, NULL, 0);
     DB_CreateEntry("OutputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputNumsRead, NULL, NULL, 0);

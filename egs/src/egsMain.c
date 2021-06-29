@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
+#include <fcntl.h>
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -51,6 +51,7 @@ STATIC char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_URI_RECV:     return "uri recv";
         case EGS_EVENT_RELAY_OPEN:   return "relay open";
         case EGS_EVENT_RELAY_CLOSE:  return "relay close";
+        case EGS_EVENT_FACE_RECV:    return "face";
         default:  return "invalid event";
     }
 }
@@ -245,6 +246,56 @@ int32_t egsDoorSensorStatus(egsRelay_e index)
     }
 }
 
+STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char *savePath)
+{
+    char fullPath[EGS_PATH_LEN];
+    char fileName[EGS_USERNAME_MAX_LEN];
+    char cmd[EGS_PATH_LEN];
+    time_t issTime;
+    int32_t fd;
+    
+    issTime = time(NULL);
+    
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+    memset(cmd, 0, sizeof(cmd));
+    if (type == 0)/*picture*/
+    {
+        sprintf(cmd, "mkdir -p %s", EGS_PICTURE_PATH);
+        osaSystem(cmd);
+        sprintf(fileName, "%d.jpg", issTime);
+        sprintf(fullPath, "%s/%s", EGS_PICTURE_PATH, fileName);
+    }
+    else /*feature*/
+    {
+        sprintf(cmd, "mkdir -p %s", EGS_FEATURE_PATH);
+        osaSystem(cmd);
+        sprintf(fileName, "%d",issTime);
+        sprintf(fullPath, "%s/%s", EGS_FEATURE_PATH, fileName);
+    }
+    fd = open(fullPath, O_WRONLY|O_CREAT,0600);
+    if (fd > 0)
+    {
+        write(fd, data, dataSize);
+    }
+    else
+    {
+        logError(egsMainLogName, "%s file[%s] open failed!", __FUNCTION__, fullPath);
+    }
+
+    if (savePath)
+    {
+        strcpy(savePath, fullPath);
+    }
+    close(fd);
+    
+    return OK;
+}
+
+STATIC egsRelayEvent(egsRelayOpenInfo_t *openInfo)
+{
+    uEventRaise(EGS_EVENT_RELAY, (int32_t *)&openInfo, sizeof(egsRelayOpenInfo_t));
+}
 
 STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
 {
@@ -275,6 +326,8 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     logsInfo.openTime = time(NULL);
     uStrSafeCopy(logsInfo.userName, EGS_USERNAME_MAX_LEN, openInfo->userName);
     uStrSafeCopy(logsInfo.extra, EGS_EXTRA_DATA_LEN, openInfo->extra);
+    uStrSafeCopy(logsInfo.recordPic, EGS_PATH_LEN, openInfo->recordPic);
+    uStrSafeCopy(logsInfo.currentPic, EGS_PATH_LEN, openInfo->currentPic);
     if (openInfo->result == RELAY_OPEN_SUCCESS)
     {
         if ((openInfo->relayIndex==EGS_RELAY_1 || openInfo->relayIndex==EGS_RELAY_ALL))
@@ -303,6 +356,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 logsInfo.relay = EGS_RELAY_1;
                 logsInfo.openResult = RELAY_OPEN_SUCCESS;
                 egsLogsInfoAdd(&logsInfo);
+                egsRelayEvent(openInfo);
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_2))
@@ -328,6 +382,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     logsInfo.relay = EGS_RELAY_1;
                     logsInfo.openResult = RELAY_OPEN_SUCCESS;
                     egsLogsInfoAdd(&logsInfo);
+                    egsRelayEvent(openInfo);
                     egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 }
             }
@@ -359,6 +414,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 logsInfo.relay = EGS_RELAY_2;
                 logsInfo.openResult = RELAY_OPEN_SUCCESS;
                 egsLogsInfoAdd(&logsInfo);
+                egsRelayEvent(openInfo);
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_1))
@@ -384,6 +440,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     logsInfo.relay = EGS_RELAY_2;
                     logsInfo.openResult = RELAY_OPEN_SUCCESS;
                     egsLogsInfoAdd(&logsInfo);
+                    egsRelayEvent(openInfo);
                     egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 }
             }
@@ -396,6 +453,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             logsInfo.relay = EGS_RELAY_1;
             logsInfo.openResult = RELAY_OPEN_FAILED;
             egsLogsInfoAdd(&logsInfo);
+            egsRelayEvent(openInfo);
             egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
         }
 
@@ -404,6 +462,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             logsInfo.relay = EGS_RELAY_2;
             logsInfo.openResult = RELAY_OPEN_FAILED;
             egsLogsInfoAdd(&logsInfo);
+            egsRelayEvent(openInfo);
             egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
         }
     }
@@ -795,19 +854,19 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     egsFaceInfo_t faceInfo;
     egsRelayOpenInfo_t openInfo;
     
-    logDebug(egsMainLogName, "%s cardId=%d.path=%s", __FUNCTION__, recvInfo->faceId, recvInfo->path);
+    logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
+
     memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     openInfo.type = RELAY_OPEN_TYPE_FACE;
-    uStrSafeCopy(openInfo.currentPic, EGS_PICTURE_PATH_LEN, recvInfo->path);
+    uStrSafeCopy(openInfo.currentPic, EGS_PATH_LEN, recvInfo->picPath);
     dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
     if (dbRes == EGS_ACCESS_EXEC_SUCCESS)
     {
         openInfo.result = RELAY_OPEN_SUCCESS;
         openInfo.relayIndex = faceInfo.relay;
         uStrSafeCopy(openInfo.userName, EGS_USERNAME_MAX_LEN, faceInfo.name);
-        uStrSafeCopy(openInfo.recordPic, EGS_PICTURE_PATH_LEN, faceInfo.picturePath);
-        egsRelayOpenProcess(&openInfo);
+        uStrSafeCopy(openInfo.recordPic, EGS_PATH_LEN, faceInfo.picturePath);
     }
     else
     {
@@ -883,7 +942,7 @@ STATIC status_t egsCallCurrentCallChangedProcess(egsCallEvent_t *callChanged)
         return ERROR;
     }
 
-    logDebug(egsMainLogName, "%s curChan=%d,chan=%d,state=%s.", __FUNCTION__, gEgsContext.callChan, callChanged->chan, callChanged->state);
+    logDebug(egsMainLogName, "%s curChan=%d,chan=%d,state=%d.", __FUNCTION__, gEgsContext.callChan, callChanged->chan, callChanged->state);
 
     if (callChanged->state == CALL_STATE_IDLE)
     {
@@ -1009,6 +1068,17 @@ STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
     return OK;
 }
 
+STATIC status_t egsCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
+{
+    if (callInfo->callState == CALL_STATE_IDLE)
+    {
+        releaseCall(chan, EGSCALL_REGISTER_CFM_NAME);
+    }
+    
+    return OK;
+}
+
+
 status_t egsLocalDtmfReceivedCb(vCoreKey_e key, vCoreKeyStatus_e status)
 {
     egsMsgInfo_t msg;
@@ -1043,7 +1113,7 @@ STATIC status_t egsCallRegisterToCfm()
     strcpy(egsRegistry.moduleName, EGSCALL_REGISTER_CFM_NAME);
     egsRegistry.onCurrentCallChanged = egsCallCurrentCallChangedCb;
     egsRegistry.onDTMFReceived = egsRemoteDtmfReceivedCb;
-    
+    egsRegistry.onCallInfoChanged = egsCallInfoChangedCb;
     return cfmUiCbRegister(&egsRegistry);
 }
 
@@ -1058,7 +1128,6 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
 {
     gEgsFaceCtrlFunc.faceAdd = ctrl->faceAdd;
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
-    gEgsFaceCtrlFunc.faceModeSet = ctrl->faceModeSet;
 }
 
 

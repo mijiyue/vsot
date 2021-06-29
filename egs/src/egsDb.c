@@ -151,3 +151,17 @@ status_t egsSubSearchInfoFree(subSearchInfo_t *subSearch)
 }
 
 
+void egsSearchResultFree(sDbResult_t *searchResult)
+{
+    if (NULL == searchResult)
+    {
+        logWarn(egsDbLogName, "%s: param error\n", __FUNCTION__);
+        return;
+    }
+    
+    sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
+    uFree(searchResult);
+    searchResult = NULL;
+}
+
+

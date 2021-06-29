@@ -142,50 +142,6 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
 }
 
 /**
- *@brief 取数据库中的数据。
- *@param searchType 以哪种目的查询
- *@return 从数据库中取到的信息
- */
-egsSearchResult_t * egsCardInfoGetBySearchType(searchType_e searchType)
-{
-    searchInfo_t searchInfo;
-    sDbResult_t *searchResult;
-    status_t status = ERROR;
-    int32_t column = 0;
-    int32_t i = 0;
-    int32_t id = 0;
-   
-    memset(&searchInfo, 0, sizeof(searchInfo_t));
-    searchInfo.type = searchType;
-    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_ASC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
-    searchInfo.limitNums = EGS_CARD_LIST_NUMS_MAX;
-    
-     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
-     if (NULL == searchResult)
-     {
-         logInfo(egsCardLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
-         return NULL;
-     }
-     
-    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, searchResult);
-    if (OK != status)
-    {
-        logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        sDbFreeResult(sDbPtr, searchResult);
-        uFree(searchResult);
-        return NULL;
-    }
-
-
-    logDebug(egsCardLogName, "egsCardInfoGetBySearchType %d.", searchResult->column);
-
-    return (egsSearchResult_t*)searchResult;
-}
-
-/**
  * @brief 根据卡号获取卡信息
  * @param cardId 卡号
  * @param cardInfo 保存获取到的卡信息，可以为NULL

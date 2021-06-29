@@ -64,6 +64,47 @@ typedef struct
 
 
 /**
+ * @brief callChanged事件信息
+ */
+typedef struct
+{
+    int32_t chan;
+    cfmCallState_e state;
+    
+}egsCallEvent_t;
+
+
+/**
+ * @brief 收到DTMF事件
+ */
+typedef struct
+{
+    char dtmf;            /**< 收到的DTMF 1-9,#,* */
+    int32_t chan;         /**< 与DTMF对应的通话chan*/
+    char number[E164_LEN_MAX];     /**< 与DTMF对应的通话号码*/
+}egsDtmfEvent_t;
+
+/**
+ * @brief 收到刷卡事件
+ */
+typedef struct
+{
+    int32_t index; /*读卡器编号*/
+    char cardId[E164_LEN_MAX]; /*卡号*/
+    
+}egsCardRecvInfo_t;
+
+/**
+ * @brief 刷脸事件
+ */
+typedef struct
+{
+    int32_t faceId;
+    char picPath[EGS_PATH_LEN];
+}egsFaceRecvInfo_t;
+
+
+/**
  * @brief egs接收事件的参数定义 
  */
 typedef struct

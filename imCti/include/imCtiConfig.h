@@ -16,7 +16,7 @@ extern "C" {
 
 #define MAX_SERVER_ADDR_LEN    64
 #define MAX_IMCTI_URL_LEN      256 /*action url输入长度增加到256.task:T4843*/ 
-#define IMCTI_INPUT_NUMS_MAX   2   /* 目前最多支持两个input url、两个output url */
+#define IMCTI_INPUT_NUMS_MAX   3   /* 目前最多支持两个input url、两个output url */
 #define IMCTI_OUTPUT_NUMS_MAX  2
 
 /*
