@@ -19,6 +19,93 @@
 
 STATIC char *egsLogsLogName = "egs.logs";
 
+STATIC status_t egsLogPicRemove(int32_t id)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i,j,total;
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+
+    if (id != -1)
+    {
+        status = sDbGetRow(sDbPtr, EGS_LOGS_TABLE_NAME_STR, id, &column, &columnValueList);
+        if (OK != status || EGS_LOGS_COLUMN_NUM != column || NULL == columnValueList)
+        {
+            if (columnValueList)
+            {
+                uFree(columnValueList);
+            }
+            logInfo(egsLogsLogName, "%s id=[%d] sDbGetRow error.", __FUNCTION__, id);
+            return;
+        }
+
+        for (i = 0; i < column; i++)
+        {
+            if (0 == strcasecmp(EGS_ITEM_LOGS_CURRENT_PIC, columnValueList[i].columnName))
+            {
+                if (strlen(columnValueList[i].columnValue))
+                {
+                    remove(columnValueList[i].columnValue);
+                }
+            }
+        }
+        
+        uFree(columnValueList);
+    }
+    else
+    {
+        total = egsLogsListTotalGet();
+        if (total == 0)
+        {
+            return;
+        }
+
+        memset(&searchInfo, 0, sizeof(searchInfo_t));
+        searchInfo.type = TYPE_ALL;
+        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+        searchInfo.sort = SORT_ASC;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_LOGS_TIME);
+        searchInfo.limitNums = 1;
+        
+        for (i = 0; i < total; i++)
+        {
+            searchInfo.offset = i;
+    
+            memset(&searchResult, 0, sizeof(sDbResult_t));
+            status = sDbSearch(sDbPtr, EGS_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+            if (OK != status)
+            {
+                logInfo(egsLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+                    searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+                sDbFreeResult(sDbPtr, &searchResult);
+                continue;
+            }
+            
+            column = searchResult.column;
+            for (j = 0; j < column; j++)
+            {
+                if (!searchResult.result[j] || !searchResult.result[column+j])
+                {
+                    continue;
+                }
+
+                if (0 == strcasecmp(EGS_ITEM_LOGS_CURRENT_PIC, searchResult.result[j]))
+                {
+                    if (strlen(searchResult.result[column+j]))
+                    {
+                        remove(searchResult.result[column+j]);
+                    }
+                }
+            }
+            sDbFreeResult(sDbPtr, &searchResult);
+        }
+    }
+    return ;
+}
+
+
 /**
  * @brief 获取开门记录总的数目
  * @param void
@@ -218,6 +305,8 @@ sDbResult_t *egsLogsFaceInfoSearch(int32_t faceType)
 egsAccessResult_e egsLogsInfoDelAll()
 {
     status_t status = ERROR;
+
+    egsLogPicRemove(-1);
     
     sDbBeginTransaction(sDbPtr);
     status = sDbClearTable(sDbPtr, EGS_LOGS_TABLE_NAME_STR);
@@ -242,6 +331,8 @@ egsAccessResult_e egsLogsInfoDelById(int32_t id)
 {
     status_t status = ERROR;
     
+    egsLogPicRemove(id);
+        
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_LOGS_TABLE_NAME_STR, id);
     if (OK != status)
@@ -283,6 +374,11 @@ egsAccessResult_e egsLogsInfoAdd(egsLogsInfo_t *info)
         /*删除旧的*/
         egsLogsInfoGetByIndex(0, &delInfo);
         egsLogsInfoDelById(delInfo.id);
+    }
+
+    if (info->openTime == 0)
+    {
+        info->openTime = time(NULL);
     }
 
     column = EGS_LOGS_COLUMN_NUM - 1;

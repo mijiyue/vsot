@@ -544,6 +544,11 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
+    if (info->issuingTime == 0)
+    {
+        info->issuingTime = time(NULL);
+    }
+
     maxNums = EGS_PWD_LIST_NUMS_MAX;
     curNums = egsPwdListTotalGet();
     if (curNums >= maxNums)

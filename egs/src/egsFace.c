@@ -14,6 +14,108 @@
 STATIC char *egsFaceLogName = "egs.face";
 
 /**
+ * @brief 删除图片以及特征值,并通知device移除
+ * @param id 指定数据库id的图片信息 ，如果为-1 表示删除全部
+ * @return OK/ERROR
+ */
+STATIC status_t egsFacePicRemove(int32_t id)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i,j,total;
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+
+    if (id != -1)
+    {
+        status = sDbGetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, &column, &columnValueList);
+        if (OK != status || EGS_FACE_COLUMN_NUM != column || NULL == columnValueList)
+        {
+            if (columnValueList)
+            {
+                uFree(columnValueList);
+            }
+            logInfo(egsFaceLogName, "%s id=[%d] sDbGetRow error.", __FUNCTION__, id);
+            return;
+        }
+
+        for (i = 0; i < column; i++)
+        {
+            if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, columnValueList[i].columnName))
+            {
+                egsFaceDel(atoi(columnValueList[i].columnValue));
+            }
+            else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, columnValueList[i].columnName))
+            {
+                remove(columnValueList[i].columnValue);
+            }
+            else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, columnValueList[i].columnName))
+            {
+                remove(columnValueList[i].columnValue);
+            }
+        }
+        
+        uFree(columnValueList);
+    }
+    else
+    {
+        total = egsFaceListTotalGet();
+        if (total == 0)
+        {
+            return;
+        }
+
+        memset(&searchInfo, 0, sizeof(searchInfo_t));
+        searchInfo.type = TYPE_ALL;
+        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+        searchInfo.sort = SORT_ASC;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
+        searchInfo.limitNums = 1;
+        
+        for (i = 0; i < total; i++)
+        {
+            searchInfo.offset = i;
+    
+            memset(&searchResult, 0, sizeof(sDbResult_t));
+            status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
+            if (OK != status)
+            {
+                logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+                    searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+                sDbFreeResult(sDbPtr, &searchResult);
+                continue;
+            }
+            
+            column = searchResult.column;
+            for (j = 0; j < column; j++)
+            {
+                if (!searchResult.result[j] || !searchResult.result[column+j])
+                {
+                    continue;
+                }
+
+                if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[j]))
+                {
+                    egsFaceDel(atoi(searchResult.result[column+j]));
+                }
+                else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[j]))
+                {
+                    remove(searchResult.result[column+j]);
+                }
+                else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[j]))
+                {
+                    remove(searchResult.result[column+j]);
+                }
+            }
+            
+            sDbFreeResult(sDbPtr, &searchResult);
+        }
+    }
+    return ;
+}
+
+/**
  * @brief 获取列表里面的总数目
  * @param void
  * @return 返回获取到的数目
@@ -267,12 +369,24 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         return EGS_ACCESS_FULL;
     }
 
-    if (curNums>0 && egsFaceInfoGetByFaceId(info->faceId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    if (info->issuingTime == 0)
     {
-        logInfo(egsFaceLogName, "%s: faceId=[%d] exiting.\n", __FUNCTION__, info->faceId);
-        return EGS_ACCESS_EXISTING;
+        info->issuingTime = time(NULL);
     }
-
+    
+    info->faceId = info->issuingTime; /*暂时先用时间，后面再优化保证唯一*/
+    
+    if (egsFaceAdd(info->faceId, info->picturePath) == OK)
+    {
+        sprintf(info->featurePath ,"%s/%d", EGS_FEATURE_PATH, info->faceId);
+        logDebug(egsFaceLogName, "%s add to device success id=[%d].", __FUNCTION__, ret);
+    }
+    else
+    {
+        logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
+        ret = EGS_ACCESS_EXEC_ERROR;
+    }
+    
     column = EGS_FACE_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
@@ -391,6 +505,8 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
 egsAccessResult_e egsFaceInfoDelAll()
 {
     status_t status = ERROR;
+
+    egsFacePicRemove(-1);
     
     sDbBeginTransaction(sDbPtr);
     status = sDbClearTable(sDbPtr, EGS_FACE_TABLE_NAME_STR);
@@ -414,7 +530,9 @@ egsAccessResult_e egsFaceInfoDelAll()
 egsAccessResult_e egsFaceInfoDelById(int32_t id)
 {
     status_t status = ERROR;
-    
+
+    egsFaceRemove(id);
+        
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id);
     if (OK != status)

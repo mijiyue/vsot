@@ -368,6 +368,11 @@ egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
+    if (info->issuingTime == 0)
+    {
+        info->issuingTime = time(NULL);
+    }
+
     maxNums = EGS_PROFILE_LIST_NUMS_MAX;
     curNums = egsProfileListTotalGet();
     if (curNums >= maxNums)

@@ -134,6 +134,21 @@ typedef struct
     uint32_t relayTimerId[EGS_RELAY_MAX];
 }egsContext_t;
 
+/**
+ * @brief 添加人脸信息到人脸处理模块
+ * @param faceId 唯一表示
+ * @param picPath 图片路径
+ * @return OK/ERROR
+ */
+status_t egsFaceAdd(int32_t faceId, char *picPath);
+
+/**
+ * @brief 删除人脸信息充人脸处理模块
+ * @param faceId 唯一表示
+ * @return OK/ERROR
+ */
+status_t egsFaceDel(int32_t faceId);
+
 
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理

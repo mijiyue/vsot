@@ -56,6 +56,25 @@ STATIC char *egsEventToString(egsEventType_e event)
     }
 }
 
+status_t egsFaceAdd(int32_t faceId, char *picPath)
+{
+    if (gEgsFaceCtrlFunc.faceAdd)
+    {
+        return gEgsFaceCtrlFunc.faceAdd(faceId, picPath);
+    }
+    return ERROR;
+}
+
+status_t egsFaceDel(int32_t faceId)
+{
+    if (gEgsFaceCtrlFunc.faceAdd)
+    {
+        return gEgsFaceCtrlFunc.faceDel(faceId);
+    }
+    return ERROR;
+}
+
+
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
  * @param msg 消息结构体
@@ -857,6 +876,15 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
 
     memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
+    if (recvInfo->faceId == EGS_INVALID_FACE_ID)
+    {
+        /*
+        后期添加通过摄像头与UI添加 人脸
+        */
+        logInfo(egsMainLogName, "%s add success ！\n", __FUNCTION__);
+        return OK;
+    }
+    
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     uStrSafeCopy(openInfo.currentPic, EGS_PATH_LEN, recvInfo->picPath);
