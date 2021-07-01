@@ -641,7 +641,8 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     info.issuingTime = time(NULL);
     snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
     sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
-
+    webEgsFacePictureSave(array, info.picturePath);
+	
     if(modify)
     {
         getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
@@ -659,10 +660,6 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     if(addResult < 0)
     {
         return ERROR;
-    }
-    else
-    {
-        webEgsFacePictureSave(array, info.picturePath);
     }
 
     return OK;    
