@@ -1098,6 +1098,8 @@ STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 
 STATIC status_t egsCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
 {
+    logDebug(egsMainLogName, "%s chan=%d,status=%d", __FUNCTION__, chan, callInfo->callState); 
+    
     if (callInfo->callState == CALL_STATE_IDLE)
     {
         releaseCall(chan, EGSCALL_REGISTER_CFM_NAME);

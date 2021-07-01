@@ -711,6 +711,7 @@ typedef struct
 typedef struct
 {
     int32_t id; /*如果是查的本地电话本的话，就是本地电话本的contactId*/
+    char remoteRingName[FILE_PATH_LEN_MAX];
     char ringName[FILE_PATH_LEN_MAX];  /*保存联系人对应的来电铃声*/
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/

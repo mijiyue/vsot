@@ -379,6 +379,8 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     imCallAttr_t *call = NULL;
     int32_t val = 0;
 
+    vSotInfo(imCallLogName, "chan=[%d], state=[%d]\n", chan, state);
+    
     if (chan <= 0)
     {
         return ERROR;
