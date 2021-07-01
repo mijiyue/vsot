@@ -35,6 +35,8 @@ extern "C" {
 
 #define EGS_CHAN_LOCAL_INPUT     -1
 
+#define EGS_INVALID_FACE_ID      -1
+
 typedef enum
 {
     KEYPAD_MODE_INVALID = -1,

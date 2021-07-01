@@ -263,6 +263,11 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
+    if (info->issuingTime == 0)
+    {
+        info->issuingTime = time(NULL);
+    }
+
     maxNums = EGS_CARD_LIST_NUMS_MAX;
     curNums = egsCardListTotalGet();
     if (curNums >= maxNums)
