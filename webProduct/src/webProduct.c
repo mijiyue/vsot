@@ -6,6 +6,14 @@
 #include <unistd.h>
 #include <netinet/tcp.h>
 
+#include <stdarg.h>
+#include <linux/kernel.h> 
+#include <sys/sysinfo.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <fcntl.h>
+
+
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "uMem.h"
@@ -24,6 +32,8 @@
 #include "uParaJson.h"
 
 #define HTTP_GET_JSON_DATA_NAME "/api/product/jsonData"
+
+#define WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 
 
 STATIC void webAddNumberToObject(cJSON *object, char *itemName, int32_t number)
@@ -577,6 +587,29 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     return OK;    
 }
 
+static void webEgsFacePictureSave(cJSON *array, char *picturePath)
+{
+    int32_t length = 0;
+    int fd;
+    cJSON * item = NULL;
+    void *pic = NULL;
+
+    if (NULL==array || NULL==picturePath)
+    {
+        return ;
+    }
+ 
+    pic = uMalloc(WEB_EGS_FACE_PICTURE_LENGTH_MAX);
+    item = cJSON_GetObjectItem(array, "picture"); 				
+    length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, WEB_EGS_FACE_PICTURE_LENGTH_MAX);
+
+    fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+    write(fd, pic, length);
+    close(fd);
+    uFree(pic);
+    return ;
+}
+
 status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
 {
     egsFaceInfo_t info;
@@ -587,10 +620,11 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     int32_t addResult = 0;
     char tempmessage[8] = {0};
     int32_t id = 0;
+    char fileName[FILE_PATH_LEN_MAX];
 
     if (cJSON_Array == array->type)
     {
-        return webAddEsgCardByJson(cJSON_GetArrayItem(array, 0), modify);
+        return webAddEgsFaceByJson(cJSON_GetArrayItem(array, 0), modify);
     }
 
     memset(&info, 0, sizeof(egsCardInfo_t));	
@@ -603,9 +637,10 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     getItemValueFromObject("faceId", faceIdStr, sizeof(faceIdStr), array);
     info.faceId = atoi(faceIdStr);
     getItemValueFromObject("name", info.name, sizeof(info.name), array);
-    getItemValueFromObject("picture", info.picturePath, sizeof( info.picturePath), array);
     getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
     info.issuingTime = time(NULL);
+    snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
+    sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
 
     if(modify)
     {
@@ -624,6 +659,10 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     if(addResult < 0)
     {
         return ERROR;
+    }
+    else
+    {
+        webEgsFacePictureSave(array, info.picturePath);
     }
 
     return OK;    
