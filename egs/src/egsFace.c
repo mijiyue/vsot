@@ -379,12 +379,13 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     if (egsFaceAdd(info->faceId, info->picturePath) == OK)
     {
         sprintf(info->featurePath ,"%s/%d", EGS_FEATURE_PATH, info->faceId);
-        logDebug(egsFaceLogName, "%s add to device success id=[%d].", __FUNCTION__, ret);
+        logDebug(egsFaceLogName, "%s add to device success.", __FUNCTION__);
     }
     else
     {
-        logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
         ret = EGS_ACCESS_EXEC_ERROR;
+        logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
+        return ret;
     }
     
     column = EGS_FACE_COLUMN_NUM - 1;
@@ -531,7 +532,7 @@ egsAccessResult_e egsFaceInfoDelById(int32_t id)
 {
     status_t status = ERROR;
 
-    egsFaceRemove(id);
+    egsFacePicRemove(id);
         
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id);
