@@ -313,7 +313,16 @@ STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char 
 
 STATIC egsRelayEvent(egsRelayOpenInfo_t *openInfo)
 {
-    uEventRaise(EGS_EVENT_RELAY, (int32_t *)&openInfo, sizeof(egsRelayOpenInfo_t));
+    if (openInfo == NULL)
+    {
+        logError(egsMainLogName, "%s param error!", __FUNCTION__);
+    }
+    
+    logDebug(egsMainLogName, "%s always=%d,result=%d,type=%d,index=%d,name=%s,extra=%s\n", 
+        __FUNCTION__,openInfo->isAlways,openInfo->result,openInfo->type,openInfo->relayIndex,
+        openInfo->userName,openInfo->extra);
+    
+    uEventRaise(EGS_EVENT_RELAY, (int32_t *)openInfo, sizeof(egsRelayOpenInfo_t));
 }
 
 STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
@@ -876,33 +885,23 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
 
     memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
-    if (recvInfo->faceId == EGS_INVALID_FACE_ID)
-    {
-        /*
-        后期添加通过摄像头与UI添加 人脸
-        */
-        logInfo(egsMainLogName, "%s add success ！\n", __FUNCTION__);
-        return OK;
-    }
-    
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     openInfo.type = RELAY_OPEN_TYPE_FACE;
+    openInfo.result = RELAY_OPEN_FAILED;
     uStrSafeCopy(openInfo.currentPic, EGS_PATH_LEN, recvInfo->picPath);
-    dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
-    if (dbRes == EGS_ACCESS_EXEC_SUCCESS)
+    if (recvInfo->faceId != EGS_INVALID_FACE_ID)
     {
-        openInfo.result = RELAY_OPEN_SUCCESS;
-        openInfo.relayIndex = faceInfo.relay;
-        uStrSafeCopy(openInfo.userName, EGS_USERNAME_MAX_LEN, faceInfo.name);
-        uStrSafeCopy(openInfo.recordPic, EGS_PATH_LEN, faceInfo.picturePath);
-    }
-    else
-    {
-        openInfo.result = RELAY_OPEN_FAILED;
+        dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
+        if (dbRes == EGS_ACCESS_EXEC_SUCCESS)
+        {
+            openInfo.result = RELAY_OPEN_SUCCESS;
+            openInfo.relayIndex = faceInfo.relay;
+            uStrSafeCopy(openInfo.userName, EGS_USERNAME_MAX_LEN, faceInfo.name);
+            uStrSafeCopy(openInfo.recordPic, EGS_PATH_LEN, faceInfo.picturePath);
+        }
     }
     egsRelayOpenProcess(&openInfo);
 }
-
 
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
