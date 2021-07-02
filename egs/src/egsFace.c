@@ -172,7 +172,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         return EGS_ACCESS_EXEC_ERROR;
     }
 
-    if (EGS_CARD_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    if (EGS_FACE_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
     {
         logInfo(egsFaceLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
@@ -379,7 +379,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     if (egsFaceAdd(info->faceId, info->picturePath) == OK)
     {
         sprintf(info->featurePath ,"%s/%d", EGS_FEATURE_PATH, info->faceId);
-        logDebug(egsFaceLogName, "%s add to device success.", __FUNCTION__);
+        logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__, info->featurePath);
     }
     else
     {
