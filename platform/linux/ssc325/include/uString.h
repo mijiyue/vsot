@@ -8,6 +8,7 @@
 #define _U_STRING_H_
 
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #define ENCODE_BASE64_PREFIX "$EP^%39]"
 
@@ -358,6 +359,13 @@ void uStrUrlDecode(char *str);
  *
 */
 char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen);
+/**
+ * @brief 分解字符串
+ * @param string 待分解字符串
+ * @param delim 分隔符字符串
+ * @return 分解后的字符串list
+ */
+ulist_t *uStrSep(const char *string, const char *delim);
 
 #ifdef __cplusplus
 }

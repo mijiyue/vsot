@@ -55,6 +55,7 @@ extern "C" {
 #define SDEV_ETC_DEFALUT_MMISET_NAME "/etc/default/mmiset"
 #define SDEV_ETC_DEFALUT_KEYMAP_NAME "/etc/default/keymap"
 #define SDEV_ETC_DEFALUT_SYMBOL_NAME "/etc/default/symbol"
+#define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
 #define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"

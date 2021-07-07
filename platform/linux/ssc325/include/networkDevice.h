@@ -137,6 +137,7 @@ void nmDevBridgeInit();
 
 status_t nmDevMacAddrGet(char *mac);
 status_t nmDevMacGet(const char *ifaceName, char *buf, int32_t size);
+status_t nmDevBTMacAddrGet(char *mac, int len, nmMacAddrFormat_e type);
 status_t nmDevMacCheckCodeGet(char *buf);
 status_t nmDevMacAddrObtain();
 status_t nmDevMacAddrSave(char *macBuf);
