@@ -62,9 +62,23 @@
              <tr>
                <td width="15%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
                <td width="15%"><input type="checkbox" name="VSOT_InputSendSMS_RW($%InputNum_Index_R#$)" id="VSOT_InputSendSMS" value="ON" $%VSOT_InputSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
-               <td width="20%"><span id="XSTR_LBL_INPUT_DSSKEY">DssKey</span>:
+               <td width="20%"><span id="XSTR_LBL_KEYEVENT">Event</span>:
                  <select name="VSOT_InputDssKey_RW($%InputNum_Index_R#$)">
                  <option>None</option>
+                 <!$%InputDssKeyInit#$>
+                 <!$%InputSwitchKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DOOR_NUMS_R)#$>
+                 <option $%VSOT_InputDsskeySelect_R#$>Switch$%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+
+                 <!$%InputDssKeyInit#$>
+                 <!$%InputSensorKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DOOR_NUMS_R)#$>
+                 <option $%VSOT_InputDsskeySelect_R#$>Sensor$%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+                 
                  <!$%InputDssKeyInit#$>
                  <!$%REPEAT(BEGIN, 1, VSOT_DssKeyNum_R)#$>
                  <option $%VSOT_InputDsskeySelect_R#$>DssKey$%VSOT_InputDssKey_R#$</option>

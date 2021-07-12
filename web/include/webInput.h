@@ -27,6 +27,8 @@ RLSTATUS webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
 void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
 void webInputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputSwitchKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputSensorKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webDssKeyNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

@@ -56,6 +56,8 @@ status_t webModuleInit()
     
     DB_CreateEntry("VSOT_InputSendSMS_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputSendSmsRead, webInputSendSmsWrite, NULL, 0);
     DB_CreateEntry("InputDssKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyInit, NULL, NULL, 0);
+    DB_CreateEntry("InputSwitchKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputSwitchKeyInit, NULL, NULL, 0);
+    DB_CreateEntry("InputSensorKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputSensorKeyInit, NULL, NULL, 0);
     DB_CreateEntry("VSOT_DssKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDssKeyNumberRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputDssKey_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyIndexRead, NULL, NULL, 0);

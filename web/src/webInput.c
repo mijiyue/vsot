@@ -25,6 +25,8 @@ STATIC char *imWebInputLogName = "vsot.web.input";
 STATIC int32_t sgWebCurrentInputIndex = 0;
 STATIC int32_t sgWebInputRingTypeIndex = 0;
 STATIC int32_t sgWebInputDssKeyIndex = 0;
+STATIC int32_t sgWebInputSwitchKeyCtrl = 0;
+STATIC int32_t sgWebInputSensorKeyCtrl = 0;
 
 STATIC char webInputAction[WEB_INPUT_SMS_VALUE_MAX];
 STATIC char webInputSMS[WEB_INPUT_SMS_VALUE_MAX];
@@ -220,8 +222,22 @@ RLSTATUS webInputModeWrite(environment * pEnv, void * pObject, void *pInputBuf, 
 void webInputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sgWebInputDssKeyIndex = 0;
-    
+    sgWebInputSwitchKeyCtrl = 0;
+    sgWebInputSensorKeyCtrl = 0;
 }
+
+void webInputSwitchKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebInputSwitchKeyCtrl = 1;
+    sgWebInputSensorKeyCtrl = 0;
+}
+
+void webInputSensorKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebInputSwitchKeyCtrl = 0;
+    sgWebInputSensorKeyCtrl = 1;
+}
+
 
 void webDssKeyNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -268,7 +284,19 @@ void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     char pValue[40];
 
     memset(pValue, 0, sizeof(pValue));
-    snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputDsskey, sgWebInputDssKeyIndex+1);
+
+    if (sgWebInputSwitchKeyCtrl)
+    {
+        snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputSwitch, sgWebInputDssKeyIndex+1);
+    }
+    else if (sgWebInputSensorKeyCtrl)
+    {
+        snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputSensor, sgWebInputDssKeyIndex+1);
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputDsskey, sgWebInputDssKeyIndex+1);
+    }
     webInputActionRead();
     if (NULL != uStrCaseStr(webInputAction, pValue))
     {
@@ -335,7 +363,9 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
 
     if (NULL != uStrCaseStr(webInputSMS, KVD_InputSendSms))
     {
-        if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey))
+        if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey)
+            || NULL != uStrCaseStr(webInputDssKey, KVD_InputSwitch)
+            || NULL != uStrCaseStr(webInputDssKey, KVD_InputSensor))
         {
             sprintf(pValue, "%s;%s", webInputSMS, webInputDssKey);
             memset(webInputSMS, 0, sizeof(webInputSMS));
@@ -345,7 +375,9 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
             sprintf(pValue, "%s", webInputSMS);
         }
     }
-    else if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey))
+    else if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey)
+        || NULL != uStrCaseStr(webInputDssKey, KVD_InputSwitch)
+        || NULL != uStrCaseStr(webInputDssKey, KVD_InputSensor))
     {
         sprintf(pValue, "%s", webInputDssKey);
     }
