@@ -74,30 +74,52 @@ status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber)
     return OK;
 }
 
-status_t egsInformLocalDtmf(vCoreKey_e key, vCoreKeyStatus_e status)
+status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
 {
     egsMsgInfo_t msg;
+    egsRelayOpenInfo_t openInfo;
+    int32_t keypadMode = egsConfigKeypadModeGet();
+    int32_t callState = cfmCallStateGet(currentCallGet());
+    int32_t ret = ERROR;
 
-    logDebug(egsInforLogName, "%s key=%d,status=%d", __FUNCTION__, key, status);    
+    logDebug(egsInforLogName, "%s key=%d,status=%d,keypadMode=%d,callState=%d", __FUNCTION__, key, status, keypadMode,callState);    
 
-    if (status != KEY_STATUS_RELEASED)
+    if (key>=KEY_SWITCH1 && key<=KEY_SWITCH_MAX)
     {
-        logInfo(egsInforLogName, "%s status %d no processing ", __FUNCTION__, status);
-        return ERROR;
+        if (status == KEY_STATUS_PRESSED)
+        {
+            memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+            openInfo.result = RELAY_OPEN_SUCCESS;
+            openInfo.type = RELAY_OPEN_TYPE_INDOOR;
+            openInfo.relayIndex = key-KEY_SWITCH1;
+            egsInformRelayOpen(&openInfo);
+        }
+        ret = OK;
+    }
+    else if (egsIsDtmfCheck(key) || key==KEY_LOCK)
+    {
+        if (keypadMode==KEYPAD_MODE_DISABLE)
+        {
+            ret = OK;
+        }
+        else if (callState == CALL_STATE_IDLE)
+        {
+            if (key==KEY_LOCK || egsStatusGet()==EGS_STATUS_KEYPAD_INPUT || keypadMode==KEYPAD_MODE_PWD_ONLY || keypadMode==KEYPAD_MODE_PWD_DIAL)
+            {
+                if (status == KEY_STATUS_RELEASED)
+                {
+                    memset(&msg, 0, sizeof(egsMsgInfo_t));
+                    msg.event = EGS_EVENT_KEYPAD_INPUT;
+                    msg.u.keypadInfo.key = key;
+                    egsMsgSend(&msg);
+                }
+                ret = OK;
+            }
+        }
     }
 
-    if (egsIsDtmfCheck(key) && cfmCallStateGet(currentCallGet()) == CALL_STATE_IDLE)
-    {
-        memset(&msg, 0, sizeof(egsMsgInfo_t));
-        msg.event = EGS_EVENT_DTMF_RECV;
-        msg.u.dtmfInfo.chan = EGS_CHAN_LOCAL_INPUT;
-        msg.u.dtmfInfo.dtmf = dmKeyToChar(key);
-        egsMsgSend(&msg);
-        return OK;
-    }
-
-    logDebug(egsInforLogName, "%s no processing", __FUNCTION__, key, status);
-    return ERROR;
+    logDebug(egsInforLogName, "%s ret=%d", __FUNCTION__, ret);
+    return ret;
 }
 
 

@@ -32,6 +32,7 @@ typedef enum
 {
     EGS_EVENT_TIMER = 0,      /*定时器超时*/
     EGS_EVENT_DTMF_RECV,      /*收到DTMF*/
+    EGS_EVENT_KEYPAD_INPUT,   /*收到键盘输入密码*/
     EGS_EVENT_URI_RECV,       /*收到ActiveUri*/
     EGS_EVENT_CALL_CHANGED,   /*收到通话状态变化的事件*/
     EGS_EVENT_CARD_RECV,      /*收到刷卡事件*/
@@ -85,6 +86,15 @@ typedef struct
 }egsDtmfEvent_t;
 
 /**
+ * @brief 收到本地输入DTMF事件
+ */
+typedef struct
+{
+    int32_t key;            /**< 收到的DTMF 1-9,#,* */
+}egsKeypadInputEvent_t;
+
+
+/**
  * @brief 收到刷卡事件
  */
 typedef struct
@@ -103,7 +113,6 @@ typedef struct
     char picPath[EGS_PATH_LEN];
 }egsFaceRecvInfo_t;
 
-
 /**
  * @brief egs接收事件的参数定义 
  */
@@ -114,7 +123,8 @@ typedef struct
     union
     {
         egsTimerEvent_t timerExpire;       /*定时器超时*/
-        egsDtmfEvent_t dtmfInfo;        /*收到DTMF事件*/
+        egsDtmfEvent_t dtmfInfo;           /*收到DTMF事件*/
+        egsKeypadInputEvent_t keypadInfo;  /*收到键盘输入事件*/
         egsCallEvent_t callChanged;        /*通话状态发生变化*/
         egsCardRecvInfo_t cardInfo;        /*收到刷卡事件*/
         egsRelayOpenInfo_t openInfo;       /*收到开门事件*/
@@ -125,6 +135,7 @@ typedef struct
 
 typedef struct
 {
+    egsStatus_e status;
     int32_t alwaysOpen;
     int32_t alwaysIndex;
     int32_t callChan;
@@ -132,6 +143,7 @@ typedef struct
     char dtmfBuf[EGS_DTMF_MAX_LEN];
     char number[E164_LEN_MAX];
     uint32_t relayTimerId[EGS_RELAY_MAX];
+    uint32_t doorSensorTimerId[EGS_RELAY_MAX];
 }egsContext_t;
 
 /**

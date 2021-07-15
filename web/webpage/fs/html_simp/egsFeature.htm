@@ -60,9 +60,9 @@
                   <option value="0" $%EgsRfidFormat(0)#$>8H10D</option>
                   <option value="1" $%EgsRfidFormat(1)#$>6H3D5D</option>
                   <option value="2" $%EgsRfidFormat(2)#$>6H8D</option>
-                  <option value="0" $%EgsRfidFormat(3)#$>8HN</option>
-                  <option value="1" $%EgsRfidFormat(4)#$>8HR</option>
-                  <option value="2" $%EgsRfidFormat(5)#$>6H3D5D-R</option>
+                  <option value="3" $%EgsRfidFormat(3)#$>8HN</option>
+                  <option value="4" $%EgsRfidFormat(4)#$>8HR</option>
+                  <option value="5" $%EgsRfidFormat(5)#$>6H3D5D-R</option>
                 </select>
               </td>
               <td width="25%"><span id="XSTR_LBL_WIEGAND_FORMAT">Wiegand Format</span></td>
@@ -71,9 +71,9 @@
                   <option value="0" $%EgsWiegandFormat(0)#$>8H10D</option>
                   <option value="1" $%EgsWiegandFormat(1)#$>6H3D5D</option>
                   <option value="2" $%EgsWiegandFormat(2)#$>6H8D</option>
-                  <option value="0" $%EgsWiegandFormat(3)#$>8HN</option>
-                  <option value="1" $%EgsWiegandFormat(4)#$>8HR</option>
-                  <option value="2" $%EgsWiegandFormat(5)#$>6H3D5D-R</option>
+                  <option value="3" $%EgsWiegandFormat(3)#$>8HN</option>
+                  <option value="4" $%EgsWiegandFormat(4)#$>8HR</option>
+                  <option value="5" $%EgsWiegandFormat(5)#$>6H3D5D-R</option>
                 </select>
               </td>
 			</tr>
@@ -93,6 +93,20 @@
               </td>
               <td width="25%"><span id="XSTR_LBL_PHANTOM_PWD">Enable Phantom Password</span></td>
 			  <td width="25%"><input type="checkbox" name="EgsPhantomPwd" value="ON" $%EgsPhantomPwd#$/></td>
+			</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_KEYPAD_MODE">Keypad Input Mode</span></td>
+              <td width="25%">
+                <select name="EgsKeypadMode">
+                  <option value="0" $%EgsKeypadMode(0)#$>Disable</option>
+                  <option value="1" $%EgsKeypadMode(1)#$>Password Only</option>
+                  <option value="2" $%EgsKeypadMode(2)#$>Dial Only</option>
+                  <option value="3" $%EgsKeypadMode(3)#$>Dial & Password</option>
+                  <option value="4" $%EgsKeypadMode(4)#$>Password & Dial</option>
+                </select>
+              </td>
+              <td width="25%"></td>
+              <td width="25%"></td>
 			</tr>
 		  </table>
 		</div> 

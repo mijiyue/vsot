@@ -32,8 +32,6 @@ typedef struct
     int32_t phantomPwd;
     int32_t enableDoorSensor1;
     int32_t enableDoorSensor2;
-    int32_t doorSensor1Mode;
-    int32_t doorSensor2Mode;
     int32_t doorSensor1Delay;
     int32_t doorSensor2Delay;
 
@@ -65,8 +63,6 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor1,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor2,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_SENSOR1_MODE,         (addr_t)&gEgsConfig.doorSensor1Mode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_SENSOR2_MODE,         (addr_t)&gEgsConfig.doorSensor2Mode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensor1Delay,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensor2Delay,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
         
@@ -112,7 +108,7 @@ STATIC configGroup_t egsConfigGroupTable[] =
 STATIC void egsConfigInitByDefault()
 {
     memset(&gEgsConfig, 0, sizeof(egsConfig_t));
-    gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
+    gEgsConfig.keypadMode = KEYPAD_MODE_DIAL_PWD;
     gEgsConfig.relay1SwitchMode = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relay2SwitchMode = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.cardReadMode = CARD_READER_MODE_NORNAL;
@@ -130,8 +126,6 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.phantomPwd = 0;
     gEgsConfig.enableDoorSensor1 = 0;
     gEgsConfig.enableDoorSensor2 = 0;
-    gEgsConfig.doorSensor1Mode = 0;
-    gEgsConfig.doorSensor2Mode = 0;
     gEgsConfig.doorSensor1Delay = 5;
     gEgsConfig.doorSensor2Delay = 5;
     gEgsConfig.fixedCodeLen = 4;
@@ -341,26 +335,6 @@ int32_t egsConfigEnableDoorSensor2Get()
 void egsConfigEnableDoorSensor2Set(int value)
 {
     gEgsConfig.enableDoorSensor2 = value;
-}
-
-int32_t egsConfigDoorSensor1ModeGet()
-{
-    return gEgsConfig.doorSensor1Mode;
-}
-
-void egsConfigDoorSensor1ModeSet(int value)
-{
-    gEgsConfig.doorSensor1Mode = value;
-}
-
-int32_t egsConfigDoorSensor2ModeGet()
-{
-    return gEgsConfig.doorSensor2Mode;
-}
-
-void egsConfigDoorSensor2ModeSet(int value)
-{
-    gEgsConfig.doorSensor2Mode = value;
 }
 
 int32_t egsConfigDoorSensor1DelayGet()

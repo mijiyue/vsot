@@ -1337,6 +1337,28 @@ RLSTATUS egsPhantomPwdWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     return OK;
 }
 
+void egsKeypadModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigKeypadModeGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    egsConfigKeypadModeSet(atoi(pInputBuf));
+    return OK;
+}
+
+
 void egsEnableDoorSensor1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (1 == egsConfigEnableDoorSensor1Get())
@@ -1384,48 +1406,6 @@ RLSTATUS egsEnableDoorSensor2Write(environment *pEnv,void *pObject,  void *pInpu
     {
         egsConfigEnableDoorSensor2Set(0);
     }
-    return OK;
-}
-
-void egsDoorSensor1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigDoorSensor1ModeGet())
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
-}
-
-RLSTATUS egsDoorSensor1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsConfigDoorSensor1ModeSet(atoi(pInputBuf));
-    return OK;
-}
-
-void egsDoorSensor2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigDoorSensor2ModeGet())
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
-}
-
-RLSTATUS egsDoorSensor2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsConfigDoorSensor2ModeSet(atoi(pInputBuf));
     return OK;
 }
 
@@ -1690,11 +1670,10 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsHangupWaitTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsHangupDelayRead, egsHangupDelayWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
+    DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
 
     DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);
-    DB_CreateEntry("EgsDoorSensor1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1ModeRead, egsDoorSensor1ModeWrite, NULL, 0);
-    DB_CreateEntry("EgsDoorSensor2Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2ModeRead, egsDoorSensor2ModeWrite, NULL, 0);
     DB_CreateEntry("EgsDoorSensor1Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1DelayRead, egsDoorSensor1DelayWrite, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2DelayRead, egsDoorSensor2DelayWrite, NULL, 0);
 

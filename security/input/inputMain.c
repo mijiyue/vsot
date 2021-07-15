@@ -102,11 +102,6 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     {
         dmKeyGenerateJob(KEY_SWITCH1+keyIndex-1);
     }
-    keyIndex = inputConfigCheckInputActionWithDoorSensorkey(index);
-    if (keyIndex > 0)
-    {
-        dmKeyGenerateProcess(KEY_DOOR_SENSOR_DETECT1+keyIndex-1, KEY_STATUS_PRESSED);
-    }
     
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 1;

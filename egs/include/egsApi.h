@@ -17,7 +17,8 @@ extern "C" {
 #define EGS_PICTURE_PATH          "/userdata/etc/default/picture"
 #define EGS_FEATURE_PATH          "/userdata/etc/default/feature"
 
-#define EGS_EVENT_RELAY           "EGS_EVENT_RELAY"
+#define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
+
 
 #define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
@@ -33,9 +34,22 @@ extern "C" {
 #define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
 #define EGS_PATH_LEN               128
 
-#define EGS_CHAN_LOCAL_INPUT     -1
-
 #define EGS_INVALID_FACE_ID      -1
+
+/**
+ * @brief egs收到的事件类型
+ */
+typedef enum
+{
+    EGS_STATUS_NORMAL = 0,      /*正常状态*/
+    EGS_STATUS_KEYPAD_INPUT,    /*键盘密码输入状态*/
+    EGS_STATUS_REMOTE_INPUT,    /*远端密码输入状态*/
+    EGS_STATUS_CARD_ADD,        /*加卡状态*/
+    EGS_STATUS_CARD_DEL,        /*减卡状态*/
+    EGS_STATUS_FACE_ADD,        /*加脸状态*/
+    EGS_STATUS_FACE_DEL,        /*减脸状态*/
+}egsStatus_e;
+
 
 typedef enum
 {
@@ -106,7 +120,7 @@ typedef enum
 
 typedef enum
 {
-    EGS_LOCK_STAUS_UNAVAILABLE = -1,
+    EGS_LOCK_STAUS_INVALID = -1,
     EGS_LOCK_STAUS_CLOSED,
     EGS_LOCK_STAUS_OPEN,
 }egsLockStatus_e;
@@ -164,6 +178,34 @@ typedef enum
     EGS_PROFILE_REPAT_TYPE_MAX
 }egsProfileRepeatType_e;
 
+
+/**
+ * @brief egs上报的事件类型
+ */
+typedef enum
+{
+    EGS_REPORT_STATUS_UPDATE = 0,      /*状态更新*/
+    EGS_REPORT_KEYPAD_INPUT,           /*键盘密码输入*/
+    EGS_REPORT_RELAY_OPEN,             /*开门成功或失败*/
+    EGS_REPORT_RELAY_CLOSE,            /*关门*/
+    EGS_REPORT_CARD_ADD,               /*加卡成功或失败*/
+    EGS_REPORT_CARD_DEL,               /*减卡成功或失败*/
+    EGS_REPORT_FACE_ADD,               /*加脸成功或失败*/
+    EGS_REPORT_FACE_DEL,               /*减脸成功或失败*/
+
+    EGS_REPORT_MAX,                    /*减脸成功或失败*/
+}egsReportType_e;
+
+/**
+ * @brief 上报键盘事件
+ */
+typedef struct
+{
+    egsStatus_e preStatus;     /**< 前一个状态*/
+    egsStatus_e newStatus;     /**< 新状态*/
+}egsStatusReport_t;
+
+
 /**
  * @brief 控制门锁设备回调函数类型
  */
@@ -217,6 +259,33 @@ typedef struct
 }egsRelayOpenInfo_t;
 
 /**
+ * @brief 上报键盘事件
+ */
+typedef struct
+{
+    char dtmf;                          /**< 本次输入的DTMF 1-9,#,* */
+    char dtmfBuf[EGS_DTMF_MAX_LEN];     /**< 总共输入的dtmf*/
+}egsKeypadReport_t;
+
+
+/**
+ * @brief egs上报事件的参数定义 
+ */
+typedef struct
+{
+    egsReportType_e type;                  /*egs上报的事件类型*/
+
+    union
+    {
+        egsStatusReport_t statusInfo;        /*状态信息*/
+        egsKeypadReport_t keypadInfo;        /*键盘信息*/
+        egsRelayOpenInfo_t openInfo;         /*开、关门信息*/
+    }u;
+    
+}egsReportInfo_t;
+
+
+/**
  * @brief egs 模块初始化接口
  * @return OK/ERROR
  */
@@ -248,7 +317,7 @@ status_t egsInformFace(int32_t faceId, char *picPath);
 
 status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber);
 
-status_t egsInformLocalDtmf(vCoreKey_e key, vCoreKeyStatus_e status);
+status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status);
 
 #ifdef __cplusplus
 }
