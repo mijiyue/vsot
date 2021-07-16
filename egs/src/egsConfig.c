@@ -36,7 +36,6 @@ typedef struct
     int32_t doorSensor2Delay;
 
     keypadDialMode_e keypadMode;
-    cardReaderMode_e cardReadMode;
     int32_t enableCardReader;
     int32_t enableOpenLog;
     int32_t fixedCodeLen;
@@ -111,7 +110,6 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.keypadMode = KEYPAD_MODE_DIAL_PWD;
     gEgsConfig.relay1SwitchMode = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relay2SwitchMode = RELAY_SWITCH_MODE_MONOSTABLE;
-    gEgsConfig.cardReadMode = CARD_READER_MODE_NORNAL;
     gEgsConfig.enableCardReader = 1;
     gEgsConfig.enableOpenLog = 1;
     gEgsConfig.relay1Duration = 5;    
@@ -180,16 +178,6 @@ keypadDialMode_e egsConfigKeypadModeGet()
 void egsConfigKeypadModeSet(int mode)
 {
     gEgsConfig.keypadMode = mode;
-}
-
-cardReaderMode_e egsConfigCardReaderStatusGet()
-{
-    return gEgsConfig.cardReadMode;
-}
-
-void egsConfigCardReaderStatusSet(int mode)
-{
-    gEgsConfig.cardReadMode = mode;
 }
 
 int32_t egsConfigFixedPwdLenGet()
@@ -357,4 +345,13 @@ void egsConfigDoorSensor2DelaySet(int value)
     gEgsConfig.doorSensor2Delay = value;
 }
 
+int32_t egsConfigCardReaderEnableGet()
+{
+    return gEgsConfig.enableCardReader;
+}
+
+void egsConfigCardReaderEnableSet(int value)
+{
+    gEgsConfig.enableCardReader = value;
+}
 

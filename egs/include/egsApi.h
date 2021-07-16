@@ -50,6 +50,13 @@ typedef enum
     EGS_STATUS_FACE_DEL,        /*减脸状态*/
 }egsStatus_e;
 
+typedef enum
+{
+    EGS_CARD_READER_RFID,
+    EGS_CARD_READER_NFC,
+    EGS_CARD_READER_WIEGAND,
+}egsCardReaderType_e;
+
 
 typedef enum
 {
@@ -84,15 +91,6 @@ typedef enum
     CARD_FORMAT_8HR,
     CARD_FORMAT_6H3D5DR,
 }cardFormat_e;
-
-
-typedef enum
-{
-    CARD_READER_MODE_NORNAL,
-    CARD_READER_MODE_ADD,
-    CARD_READER_MODE_DEL,
-
-}cardReaderMode_e;
 
 typedef enum
 {
@@ -144,14 +142,6 @@ typedef enum
 
 typedef enum
 {
-    EGS_ACCESS_SOURCE_MANUAL,
-    EGS_ACCESS_SOURCE_WEB,
-    EGS_ACCESS_SOURCE_AP,
-    
-}egsAccessSource_e; /*访问列表添加方式*/
-
-typedef enum
-{
     RELAY_OPEN_SUCCESS,  /*开门成功*/
     RELAY_OPEN_FAILED,   /*开门失败*/
 }relayOpenResult_e;
@@ -179,6 +169,13 @@ typedef enum
 }egsProfileRepeatType_e;
 
 
+typedef enum
+{
+    EGS_CTRL_SUCCESS = 0,      /*操作成功*/
+    EGS_CTRL_FAILED,           /*操作失败*/
+}egsCtrlResult_e;
+
+
 /**
  * @brief egs上报的事件类型
  */
@@ -204,6 +201,56 @@ typedef struct
     egsStatus_e preStatus;     /**< 前一个状态*/
     egsStatus_e newStatus;     /**< 新状态*/
 }egsStatusReport_t;
+
+typedef struct
+{
+    int32_t isAlways;
+    relayOpenResult_e result;
+    relayOpenType_e type;
+    egsRelay_e relayIndex;
+    char userName[EGS_USERNAME_MAX_LEN];
+    char extra[EGS_EXTRA_DATA_LEN];
+    char recordPic[EGS_PATH_LEN];
+    char currentPic[EGS_PATH_LEN];
+}egsRelayOpenInfo_t;
+
+/**
+ * @brief 上报键盘事件
+ */
+typedef struct
+{
+    char dtmf;                          /**< 本次输入的DTMF 1-9,#,* */
+    char dtmfBuf[EGS_DTMF_MAX_LEN];     /**< 总共输入的dtmf*/
+}egsKeypadReport_t;
+
+
+/**
+ * @brief 上报加减事件
+ */
+typedef struct
+{
+    egsCtrlResult_e result;                       /**< 操作结果 */
+    egsCardReaderType_e type;                     /**< 读卡器类型 */
+    char cardNumber[EGS_CARD_NUMBER_MAX_LEN];     /**< 卡号*/
+}egsCardReport_t;
+
+
+/**
+ * @brief egs上报事件的参数定义 
+ */
+typedef struct
+{
+    egsReportType_e type;                  /*egs上报的事件类型*/
+
+    union
+    {
+        egsStatusReport_t statusInfo;        /*状态信息*/
+        egsKeypadReport_t keypadInfo;        /*键盘信息*/
+        egsRelayOpenInfo_t openInfo;         /*开、关门信息*/
+        egsCardReport_t cardInfo;            /*加减卡信息*/
+    }u;
+    
+}egsReportInfo_t;
 
 
 /**
@@ -246,44 +293,6 @@ typedef struct
     egsFaceDelCb faceDel;
 }egsFaceCtrlFunc_t;
 
-typedef struct
-{
-    int32_t isAlways;
-    relayOpenResult_e result;
-    relayOpenType_e type;
-    egsRelay_e relayIndex;
-    char userName[EGS_USERNAME_MAX_LEN];
-    char extra[EGS_EXTRA_DATA_LEN];
-    char recordPic[EGS_PATH_LEN];
-    char currentPic[EGS_PATH_LEN];
-}egsRelayOpenInfo_t;
-
-/**
- * @brief 上报键盘事件
- */
-typedef struct
-{
-    char dtmf;                          /**< 本次输入的DTMF 1-9,#,* */
-    char dtmfBuf[EGS_DTMF_MAX_LEN];     /**< 总共输入的dtmf*/
-}egsKeypadReport_t;
-
-
-/**
- * @brief egs上报事件的参数定义 
- */
-typedef struct
-{
-    egsReportType_e type;                  /*egs上报的事件类型*/
-
-    union
-    {
-        egsStatusReport_t statusInfo;        /*状态信息*/
-        egsKeypadReport_t keypadInfo;        /*键盘信息*/
-        egsRelayOpenInfo_t openInfo;         /*开、关门信息*/
-    }u;
-    
-}egsReportInfo_t;
-
 
 /**
  * @brief egs 模块初始化接口
@@ -308,16 +317,51 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl);
  */
 status_t egsWebModuleInit();
 
-
+/**
+ * @brief 关门请求
+ * @param 请求相关信息
+ * @param OK/ERROR
+ */
 status_t egsInformRelayClose(egsRelayOpenInfo_t *info);
 
+/**
+ * @brief 关门请求
+ * @param 请求相关信息
+ * @param OK/ERROR
+ */
 status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
 
+/**
+ * @brief 刷脸请求
+ * @param fackeId 刷脸模块匹配到的人脸id，-1表示未在人脸库中查到
+ * @param picPath 人脸图片路径
+ * @param OK/ERROR
+ */
 status_t egsInformFace(int32_t faceId, char *picPath);
 
-status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber);
+/**
+ * @brief 刷卡请求
+ * @param type 读卡器类型
+ * @param cardNumber 卡号
+ * @param OK/ERROR
+ */
+status_t egsInformCard(egsCardReaderType_e type, char *cardNumber);
 
+/**
+ * @brief 按键请求
+ * @param key 按键值
+ * @param status 按键状态
+ * @param OK/ERROR OK表示此按键由egs模块处理，error表示egs模块不处理此按键
+ */
 status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status);
+
+/**
+ * @brief 状态变更请求，一版是变更当前读卡器与刷脸状态
+ * @param status 要变更的状态
+ * @param OK/ERROR 
+ */
+status_t egsInformStatusUpdate(egsStatus_e status);
+
 
 #ifdef __cplusplus
 }

@@ -14,7 +14,6 @@
 extern "C" {
 #endif
 
-cardReaderMode_e egsConfigCardReaderStatusGet();
 int32_t egsConfigFixedPwdLenGet();
 
 /**

@@ -1291,6 +1291,94 @@ RLSTATUS egsHangupDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, 
     return OK;
 }
 
+void egsEnableCardReaderRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (1 == egsConfigCardReaderEnableGet())
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+
+RLSTATUS egsEnableCardReaderWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        egsConfigCardReaderEnableSet(1);
+    }
+    else
+    {
+        egsConfigCardReaderEnableSet(0);
+    }
+    return OK;
+}
+
+void egsCardReaderModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+    int32_t egsStatus = egsStatusGet();
+    int32_t mode = 0;
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+        if (egsStatus == EGS_STATUS_CARD_ADD)
+        {
+            mode = 1;
+        }
+        else if (egsStatus == EGS_STATUS_CARD_DEL)
+        {
+            mode = 2;
+        }
+        if (receivedOption == mode)
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsCardReaderModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int32_t egsStatus = egsStatusGet();
+    int32_t mode = atoi(pInputBuf);
+    int32_t update = 0;
+    
+    if (mode == 0)
+    {
+        if (egsStatus==EGS_STATUS_CARD_ADD || egsStatus==EGS_STATUS_CARD_DEL)
+        {
+            update = 1;
+            mode = EGS_STATUS_NORMAL;
+        }
+    }
+    else if (mode == 1)
+    {
+        if (egsStatus==EGS_STATUS_CARD_DEL || egsStatus==EGS_STATUS_NORMAL)
+        {
+            update = 1;
+            mode = EGS_STATUS_CARD_ADD;
+        }
+    }
+    else if (mode == 2)
+    {
+        if (egsStatus==EGS_STATUS_CARD_ADD || egsStatus==EGS_STATUS_NORMAL)
+        {
+            update = 1;
+            mode = EGS_STATUS_CARD_DEL;
+        }
+    }
+    if (update)
+    {
+        egsInformStatusUpdate(mode);
+    }
+    return OK;
+}
+
+
+
 void egsWiegandModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sbyte4 receivedOption;
@@ -1670,6 +1758,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsHangupWaitTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsHangupDelayRead, egsHangupDelayWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
+    DB_CreateEntry("EgsEnableCardReader", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableCardReaderRead, egsEnableCardReaderWrite, NULL, 0);
+    DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
     DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
 
     DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);

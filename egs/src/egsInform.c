@@ -58,15 +58,15 @@ status_t egsInformFace(int32_t faceId, char *picPath)
     return egsMsgSend(&msg);
 }
 
-status_t egsInformCard(int32_t cardReaderIndex, char *cardNumber)
+status_t egsInformCard(egsCardReaderType_e type, char *cardNumber)
 {
     egsMsgInfo_t msg;
 
-    logDebug(egsInforLogName, "%s index=%d,number=%s", __FUNCTION__, cardReaderIndex, cardNumber);
+    logDebug(egsInforLogName, "%s type=%d,number=%s", __FUNCTION__, type, cardNumber);
     
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_CARD_RECV;
-    msg.u.cardInfo.index = cardReaderIndex;
+    msg.u.cardInfo.type = type;
     uStrSafeCopy(msg.u.cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, cardNumber);
 
     egsMsgSend(&msg);
@@ -122,4 +122,18 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
     return ret;
 }
 
+status_t egsInformStatusUpdate(egsStatus_e status)
+{
+    egsMsgInfo_t msg;
+
+    logDebug(egsInforLogName, "%s status=%d", __FUNCTION__, status);
+    
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_STATUS_UPDATE;
+    msg.u.statusInfo.status = status;
+
+    egsMsgSend(&msg);
+
+    return OK;
+}
 

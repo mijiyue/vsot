@@ -53,6 +53,7 @@ STATIC char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_RELAY_OPEN:   return "relay open";
         case EGS_EVENT_RELAY_CLOSE:  return "relay close";
         case EGS_EVENT_FACE_RECV:    return "face";
+        case EGS_EVENT_STATUS_UPDATE: return "status update";
         default:  return "invalid event";
     }
 }
@@ -88,6 +89,19 @@ STATIC char *egsStatusToString(egsStatus_e status)
     }
 }
 
+STATIC status_t egsDtmfInputClear()
+{
+    logDebug(egsMainLogName, "%s \n", __FUNCTION__);
+    if (gEgsContext.dtmfTimerId > 0)
+    {
+        uTimerDel(gEgsContext.dtmfTimerId);
+        gEgsContext.dtmfTimerId = 0;
+    }
+    gEgsContext.callChan = -1;
+    memset(gEgsContext.dtmfBuf, 0, sizeof(gEgsContext.dtmfBuf));
+    memset(gEgsContext.number, 0, sizeof(gEgsContext.number));
+    return OK;
+}
 
 STATIC void egsReportInfoShow(egsReportInfo_t *reportInfo)
 {
@@ -115,6 +129,13 @@ STATIC void egsReportInfoShow(egsReportInfo_t *reportInfo)
             logDebug(egsMainLogName, "%s always=%d,result=%d,type=%d,index=%d,name=%s,extra=%s\n", 
                 __FUNCTION__,reportInfo->u.openInfo.isAlways,reportInfo->u.openInfo.result,reportInfo->u.openInfo.type,reportInfo->u.openInfo.relayIndex,
                 reportInfo->u.openInfo.userName,reportInfo->u.openInfo.extra);
+            break;
+        }
+        case EGS_REPORT_CARD_ADD:
+        case EGS_REPORT_CARD_DEL:
+        {
+            logDebug(egsMainLogName, "%s result=%d,CardReadType=%d,cardNumber=%s\n", 
+                __FUNCTION__,reportInfo->u.cardInfo.result,reportInfo->u.cardInfo.type,reportInfo->u.cardInfo.cardNumber);
             break;
         }
         default:
@@ -154,6 +175,12 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
             memcpy(&reportInfo.u.openInfo, param, sizeof(egsRelayOpenInfo_t));
             break;
         }
+        case EGS_REPORT_CARD_ADD:
+        case EGS_REPORT_CARD_DEL:
+        {
+            memcpy(&reportInfo.u.cardInfo, param, sizeof(egsCardReport_t));
+            break;
+        }
         default:
             break;
     }
@@ -181,6 +208,19 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
     statusInfo.preStatus = gEgsContext.status;
     gEgsContext.status = newStatus;
     statusInfo.newStatus = newStatus;
+
+    if (statusInfo.preStatus == EGS_STATUS_KEYPAD_INPUT || statusInfo.preStatus==EGS_STATUS_REMOTE_INPUT)
+    {
+        egsDtmfInputClear();
+    }
+    else if (statusInfo.preStatus == EGS_STATUS_CARD_ADD || statusInfo.preStatus==EGS_STATUS_CARD_DEL)
+    {
+        if (gEgsContext.cardTimerId > 0)
+        {
+            uTimerDel(gEgsContext.cardTimerId);
+            gEgsContext.cardTimerId = 0;
+        }
+    }
     egsReport(EGS_REPORT_STATUS_UPDATE, (addr_t)&statusInfo);
 
     return OK;
@@ -322,21 +362,6 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     return FALSE;
 }
 
-
-STATIC status_t egsDtmfInputClear()
-{
-    logDebug(egsMainLogName, "%s \n", __FUNCTION__);
-    if (gEgsContext.dtmfTimerId > 0)
-    {
-        uTimerDel(gEgsContext.dtmfTimerId);
-        gEgsContext.dtmfTimerId = 0;
-    }
-    gEgsContext.callChan = -1;
-    memset(gEgsContext.dtmfBuf, 0, sizeof(gEgsContext.dtmfBuf));
-    memset(gEgsContext.number, 0, sizeof(gEgsContext.number));
-    return OK;
-}
-
 STATIC status_t egsTimeOutInform(egsTimerType_e type)
 {
     egsMsgInfo_t msg;
@@ -447,6 +472,11 @@ STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
 }
 
 STATIC void egsRelayCloseTonePlay()
+{
+    
+}
+
+STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
 {
     
 }
@@ -1059,65 +1089,72 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
 
 STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 {
-    int32_t cardReaderIndex;
-    char *cardId;
-    cardReaderMode_e mode = 0;
     egsAccessResult_e dbRes = 0;
     egsCardInfo_t cardInfo;
     int32_t doorIndex = 0;
     egsProfileInfo_t profileInfo;
     egsRelayOpenInfo_t openInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsStatus_e egsStatus = egsStatusGet();
+    egsCardReport_t reportInfo;
 
-    logDebug(egsMainLogName, "%s cardIndex=%d,cardId=%s.", __FUNCTION__, cardReaderIndex, cardId?cardId:"null");
-    
     if (NULL == recvInfo)
     {
+        logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
         return ERROR;
     }
 
-    cardReaderIndex = recvInfo->index;
-    cardId = recvInfo->cardId;
+    logDebug(egsMainLogName, "%s type=%d,cardId=%s.", __FUNCTION__, recvInfo->type, recvInfo->cardId);
+
+    if (gEgsContext.cardTimerId > 0)
+    {
+        uTimerDel(gEgsContext.cardTimerId);
+        gEgsContext.cardTimerId = 0;
+    }
+
+    if (!egsConfigCardReaderEnableGet())
+    {
+        logDebug(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        return OK;
+    }
     
     memset(&cardInfo, 0, sizeof(egsCardInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
-    dbRes = egsCardInfoGetByCardId(cardId, &cardInfo);
-    mode = egsConfigCardReaderStatusGet();
-    if (CARD_READER_MODE_DEL == mode)
+    memset(&reportInfo, 0, sizeof(egsCardReport_t));
+    dbRes = egsCardInfoGetByCardId(recvInfo->cardId, &cardInfo);
+    if (egsStatus == EGS_STATUS_CARD_DEL)
     {
         if (dbRes != EGS_ACCESS_EXEC_SUCCESS)
         {
             logInfo(egsMainLogName, "%s card del fail.", __FUNCTION__);
-            /*
-            卡不存在 删卡失败处理
-            播放提示音
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else if (cardInfo.type != EGS_CARD_NORMAL)
         {
             logInfo(egsMainLogName, "%s admin card del fail.", __FUNCTION__);
-            /*
-            管理卡，不能删处理
-            播放提示音
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else
         {
             logInfo(egsMainLogName, "%s card del success.", __FUNCTION__);
             egsCardInfoDelById(cardInfo.id);
-            /*
-            删除成功处理
-            */
+            reportInfo.result = EGS_CTRL_SUCCESS;
         }
+        
+        egsCardTonePlay(0, reportInfo.result);
+        
+        reportInfo.type = recvInfo->type;
+        uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
+        egsReport(EGS_REPORT_CARD_DEL, (addr_t)&reportInfo);
+
+        gEgsContext.cardTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
     }
-    else if (CARD_READER_MODE_ADD == mode)
+    else if (egsStatus == EGS_STATUS_CARD_ADD)
     {
         if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
         {
             logInfo(egsMainLogName, "%s card add exist.", __FUNCTION__);
-            /*
-            已存在不能添加
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else
         {
@@ -1126,9 +1163,17 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             cardInfo.type = EGS_CARD_NORMAL;
             cardInfo.status = EGS_TABLE_ENABLE;
             time(&cardInfo.issuingTime);
-            uStrSafeCopy(cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, cardId);
+            uStrSafeCopy(cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
             egsCardInfoAdd(&cardInfo);
+            reportInfo.result = EGS_CTRL_SUCCESS;
         }
+        
+        egsCardTonePlay(1, reportInfo.result);
+        
+        reportInfo.type = recvInfo->type;
+        uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
+        egsReport(EGS_REPORT_CARD_ADD, (addr_t)&reportInfo);
+        gEgsContext.cardTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
     }
     else
     {
@@ -1137,19 +1182,15 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             if (cardInfo.type == EGS_CARD_ADD)
             {
                 logInfo(egsMainLogName, "%s enter add card.", __FUNCTION__);
-                egsConfigCardReaderStatusSet(CARD_READER_MODE_ADD);
-                /*
-                起定时器，定时退出
-                */
+                egsStatusUpdate(EGS_STATUS_CARD_ADD);
+                gEgsContext.cardTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
             else if (cardInfo.type == EGS_CARD_DEL)
             {
                 logInfo(egsMainLogName, "%s enter del card.", __FUNCTION__);
-                egsConfigCardReaderStatusSet(CARD_READER_MODE_DEL);
-                /*
-                起定时器，定时退出
-                */
+                egsStatusUpdate(EGS_STATUS_CARD_DEL);
+                gEgsContext.cardTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
             else
@@ -1199,7 +1240,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;  
-        uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, cardId);
+        uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, recvInfo->cardId);
         egsRelayOpenProcess(&openInfo);
     }
     
@@ -1232,6 +1273,19 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     }
     egsRelayOpenProcess(&openInfo);
 }
+
+STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
+{
+    if (recvInfo == NULL)
+    {
+        logDebug(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
+        return ERROR;
+    }
+    logDebug(egsMainLogName, "%s status=%d", __FUNCTION__, recvInfo->status);
+    
+    egsStatusUpdate(recvInfo->status);
+}
+
 
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
@@ -1310,6 +1364,14 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             egsRelayCloseProcess(&closeInfo);
             break;
         }
+        case EGS_TIMER_CRAD:
+        {
+            if (egsStatusGet()==EGS_STATUS_CARD_ADD || egsStatusGet() == EGS_STATUS_CARD_DEL)
+            {
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            break;
+        }
         default:
         {
             break;
@@ -1380,6 +1442,10 @@ STATIC void egsTaskCenter()
         else if (EGS_EVENT_FACE_RECV == msg.event)
         {
             egsFaceReceivedProcess(&msg.u.faceInfo);
+        }
+        else if (EGS_EVENT_STATUS_UPDATE == msg.event)
+        {
+            egsStatusUpdateProcess(&msg.u.statusInfo);
         }
         else
         {
