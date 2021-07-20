@@ -19,8 +19,8 @@ extern "C" {
 #define EGS_TASK_PRIORITY        104
 #define EGS_TASK_STACK_SIZE      64*1024
 #define EGS_MSG_NUM_MAX          32
-#define EGS_DTMF_INPUT_TIMEOUT  (5*1000) /*单位毫秒*/
-#define EGS_CARD_TIMEOUT        (180*1000) /*单位毫秒*/
+#define EGS_DTMF_INPUT_TIMEOUT  (5)        /*单位秒*/
+#define EGS_CARD_TIMEOUT        (180) /*单位秒*/
 
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
@@ -53,6 +53,8 @@ typedef enum
     EGS_TIMER_DTMF_REMOTE,
     EGS_TIMER_RELAY_OPEN1,
     EGS_TIMER_RELAY_OPEN2,
+    EGS_TIMER_DOOR_SENSOR1,
+    EGS_TIMER_DOOR_SENSOR2,
     EGS_TIMER_CRAD,
 }egsTimerType_e;
 

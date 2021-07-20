@@ -117,30 +117,39 @@ function bodyOnload() {
 	var doorSensorStatus2 = "$%EgsDoorSensor2Status#$";
 	var open = getTranslateContent("XSTR_LBL_DOOR_OPEN", "Open");
 	var close = getTranslateContent("XSTR_LBL_DOOR_CLOSE", "Close");
+	var na = "N/A";
 	var relay1 = document.getElementById("relay1Status");
 	var relay2 = document.getElementById("relay2Status");
 	var sensor1 = document.getElementById("sensor1Status");
 	var sensor2 = document.getElementById("sensor2Status");
 
-	if (relayStatus1 == 0) {
+	if (relayStatus1 < 0) {
+		relay1.innerHTML = na;
+	}else if (relayStatus1 == 0) {
 		relay1.innerHTML = close;
 	} else {
 		relay1.innerHTML = open;
 	} 
 
-	if (relayStatus2 == 0) {
+	if (relayStatus2 < 0) {
+		relay2.innerHTML = na;
+	}else if (relayStatus2 == 0) {
 		relay2.innerHTML = close;
 	} else {
 		relay2.innerHTML = open;
 	}
 
-    if (doorSensorStatus1 == 0) {
+    if (doorSensorStatus1 < 0) {
+		sensor1.innerHTML = na;
+	}else if (doorSensorStatus1 == 0) {
         sensor1.innerHTML = close;
     } else {
         sensor1.innerHTML = open;
     } 
 
-    if (doorSensorStatus2 == 0) {
+    if (doorSensorStatus2 < 0) {
+		sensor2.innerHTML = na;
+	}else if (doorSensorStatus2 == 0) {
         sensor2.innerHTML = close;
     } else {
         sensor2.innerHTML = open;

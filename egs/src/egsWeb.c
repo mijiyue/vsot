@@ -1126,14 +1126,14 @@ void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelay1SwitchModeGet())
+        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_1))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay1SwitchModeSet(atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
@@ -1147,37 +1147,37 @@ void egsRelay2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelay2SwitchModeGet())
+        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_2))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay2SwitchModeSet(atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
 
 void egsRelay1DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelay1DurationGet());
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_1));
 }
 
 RLSTATUS egsRelay1DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay1DurationSet(atoi(pInputBuf));
+    egsConfigRelayDurationSet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsRelay2DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelay2DurationGet());
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_2));
 }
 
 RLSTATUS egsRelay2DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay2DurationSet(atoi(pInputBuf));
+    egsConfigRelayDurationSet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
@@ -1449,7 +1449,7 @@ RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
 void egsEnableDoorSensor1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigEnableDoorSensor1Get())
+    if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1463,18 +1463,18 @@ RLSTATUS egsEnableDoorSensor1Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensor1Set(1);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 1);
     }
     else
     {
-        egsConfigEnableDoorSensor1Set(0);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 0);
     }
     return OK;
 }
 
 void egsEnableDoorSensor2Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigEnableDoorSensor2Get())
+    if (egsConfigEnableDoorSensorGet(EGS_RELAY_2))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1488,34 +1488,34 @@ RLSTATUS egsEnableDoorSensor2Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensor2Set(1);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 1);
     }
     else
     {
-        egsConfigEnableDoorSensor2Set(0);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 0);
     }
     return OK;
 }
 
 void egsDoorSensor1DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensor1DelayGet());
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_1));
 }
 
 RLSTATUS egsDoorSensor1DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensor1DelaySet(atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsDoorSensor2DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensor2DelayGet());
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_2));
 }
 
 RLSTATUS egsDoorSensor2DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensor2DelaySet(atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
@@ -1526,7 +1526,7 @@ void egsRelay1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 
 void egsRelay2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_2));
 }
 
 void egsDoorSensor1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1536,7 +1536,7 @@ void egsDoorSensor1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject
 
 void egsDoorSensor2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_2));
 }
 
 

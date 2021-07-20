@@ -152,7 +152,7 @@ typedef enum
     EGS_RELAY_1,          /*门1*/
     EGS_RELAY_2,          /*门2*/
     EGS_RELAY_ALL,        /*所有门*/
-    EGS_RELAY_MAX,
+    EGS_RELAY_MAX = EGS_RELAY_ALL,
 }egsRelay_e;
 
 
@@ -252,25 +252,6 @@ typedef struct
     
 }egsReportInfo_t;
 
-
-/**
- * @brief 控制门锁设备回调函数类型
- */
-typedef status_t (*egsRelayCtrCb)(int32_t relayIndex, int32_t cmd);
-
-/**
- * @brief 获取门锁设备状态回调函数类型
- */
-typedef int32_t (*egsRelayStatusGetCb)(int32_t relayIndex);
-
-
-typedef struct
-{
-    egsRelayCtrCb relayCtrl;
-    egsRelayStatusGetCb relayStatusGet;
-    egsRelayStatusGetCb sensorStatusGet;
-}egsRelayCtrlFunc_t;
-
 /**
  * @brief 添加人脸信息
  * @param facedid  人脸Id
@@ -305,8 +286,6 @@ status_t egsMoudleInit();
  * @return OK/ERROR
  */
 status_t egsMoudleUnInit();
-
-status_t egsRelayDeviceRegister(egsRelayCtrlFunc_t *ctrl);
 
 status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl);
 
