@@ -168,7 +168,7 @@ STATIC status_t imLedCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor_e col
     dmLedType_e dmType = 0;
     int32_t on = 0;
     int32_t off = 0;
-    
+
     if (DM_LED_CTL_BLINK_FAST == action)
     {
         dmCmd = DM_LED_CTL_BLINK_CUSTOMIZED;
@@ -226,17 +226,17 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
             return OK;
         }
     }
-    
+
     if (gImLedInfo.ethernetDown || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
     {
         value = imLedConfigGetNetAction(index);
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetNetColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -244,13 +244,14 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.sipRegFailed)
     {
         value = imLedConfigGetRegAction(index);
+
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetRegColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -258,13 +259,14 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.ring)
     {
         value = imLedConfigGetRingAction(index);
+
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetRingColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -272,13 +274,14 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.hold)
     {
         value = imLedConfigGetHoldAction(index);
+
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetHoldColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -286,13 +289,14 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.mute)
     {
         value = imLedConfigGetMuteAction(index);
+
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetMuteColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -300,13 +304,14 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.inUsing)
     {
         value = imLedConfigGetInUsingAction(index);
+
         if (value > DM_LED_CTL_OFF)
         {
             val = imLedConfigGetInUsingColor(index);
-            
+
             *action = value;
             *color = val;
-            
+
             return OK;
         }
     }
@@ -316,9 +321,24 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         *action = DM_LED_CTL_OFF;
         *color = DM_LED_COLOR_GREEN;
+
         return OK;
     }
 
+    if (FALSE == gImLedInfo.sipRegFailed)
+    {
+        value = imLedConfigGetIdleAction(index);
+
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetIdleColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
 #if 0
     if (gImLedInfo.missedCall)
     {
@@ -351,12 +371,10 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
 
     value = imLedConfigGetDefaultAction(index);
     val = imLedConfigGetDefaultColor(index);
-
     *action = value;
     *color = val;
-    
+
     return OK;
-    
 }
 
 void imLedSetLedInfoAgingState(bool_t setValue)
@@ -379,7 +397,6 @@ status_t imLedStateUpdateByState(imLedType_e index)
     int32_t i = 0;
 
     imLedStateShow();
-
     if (index>IM_LED_NONE && index<=gImLedNums)
     {
         imLedGetActionByState(index-1, &action, &color);
@@ -430,18 +447,18 @@ status_t imLedStateSet(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
     return imLedCtrl(index, action, color);
 }
 
-STATIC bool_t imLedCheckAllLineRegisterError()
+STATIC int32_t imLedCheckAllLineRegisterState()
 {
     int32_t regState = 0;
     int32_t maxLine = 0;
     int32_t line = 0;
     int32_t sum = 0;
-    
+
+
     maxLine = pmConfigGetSipLineNums() - 1;
     for (line=1; line<=maxLine; line++)
     {
         pmGetRegisterStatebyLine(line, &regState, NULL);
-        
         if (REGISTER_SUCESS==regState)
         {
             return FALSE;
@@ -454,9 +471,9 @@ STATIC bool_t imLedCheckAllLineRegisterError()
 
     if (maxLine==sum)
     {
-        return FALSE;
+        return -1;
     }
-    
+
     return TRUE;
 }
 
@@ -480,13 +497,17 @@ STATIC status_t imLedStateInit()
         }
     }
 
-    if (TRUE == imLedCheckAllLineRegisterError())
+    if (TRUE == imLedCheckAllLineRegisterState())
     {
         gImLedInfo.sipRegFailed = TRUE;
     }
-    else
+    else if(FALSE == imLedCheckAllLineRegisterState())
     {
         gImLedInfo.sipRegFailed = FALSE;
+    }
+    else
+    {
+        gImLedInfo.sipRegFailed = -1;
     }
 
     #if 0
@@ -525,7 +546,7 @@ STATIC status_t imLedStateInit()
 STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
 {
     pfmEventChanged_t *pfmEvent = NULL;
-    
+
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
     {
@@ -536,16 +557,20 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
     {
         case PFM_LINE_REG_STATE:
         {
-            if (TRUE==pfmEvent->u.lineReg.allLineError)
+            if (TRUE == imLedCheckAllLineRegisterState())
             {
                 /*所有的线路都注册失败了*/
                 gImLedInfo.sipRegFailed = TRUE;
             }
-            else
+            else if(FALSE == imLedCheckAllLineRegisterState())
             {
+                /*所有的线路中有一路注册成功*/
                 gImLedInfo.sipRegFailed = FALSE;
             }
-            
+            else
+            {
+                gImLedInfo.sipRegFailed = -1;
+            }
             break;
         }
         case PFM_NEW_UNREAD_MESSAGE:
@@ -776,7 +801,6 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     }
 
     imLedWithCallStateDefault();
-    
     imLedWithCallStateUpdate();
     
     imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);

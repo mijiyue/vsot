@@ -50,6 +50,13 @@ int32_t sysInfoGetTamperNums();
 int32_t sysInfoGetCardReaderNums();
 
 /**
+ * @brief 获取支持的LED的个数
+ * @param void
+ * @return 返回支持的LED的个数
+ */
+int32_t sysInfoGetLedNums();
+
+/**
  * @brief 获取支持的门锁的个数
  * @param void
  * @return 返回支持的门锁的个数
