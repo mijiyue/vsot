@@ -364,14 +364,13 @@ extern void egsProfileAllNameRead(environment *pEnv, void *pOutputBuf, void *pOb
     egsProfileInfo_t profileInfo;
     int number = egsProfileListTotalGet();
     int i=0, offset=0;
-    char *dst = pOutputBuf;
-
+    
     while (i < number)
     {
-        memset(&profileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
         if (egsProfileInfoGetByIndex(i, &profileInfo) == EGS_ACCESS_EXEC_SUCCESS)
         {
-            offset += sprintf(dst+offset, "%s;", profileInfo.name);
+            offset += sprintf(pOutputBuf+offset, "%s;", profileInfo.name);
         }
         i++;
     }
@@ -419,9 +418,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoShow(&info);
     egsPwdInfoAdd(&info);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
@@ -465,9 +462,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoShow(&info);
     egsPwdInfoSetById(&info, info.id);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
@@ -798,9 +793,7 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoShow(&info);
     egsCardInfoAdd(&info);
-    egsCurCardInfoPrint();
     return OK;
 }
 
@@ -843,9 +836,7 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoShow(&info);
     egsCardInfoSetById(&info, info.id);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
