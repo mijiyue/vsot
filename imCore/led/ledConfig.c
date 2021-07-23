@@ -42,6 +42,8 @@ typedef struct
     dmLedColor_e ledRegColor;
     dmLedCtl_e ledBootCtl;        /*开机提示，默认3快闪*/
     dmLedColor_e ledBootColor;
+    dmLedCtl_e ledDefCtl;        /*默认ledctl*/
+    dmLedColor_e ledDefColor;
     
 }imLedConfigData_t;
 
@@ -54,30 +56,32 @@ STATIC int32_t imLedConfTotal = 1;
 
 STATIC configItem_t imLedConfigTable[] = 
 { 
-           /*name                                address                                type                     length     flag                 errorCb                dscp    groupId*/
-    {CONFIG_VSOT_LED_NET_CTL,       (addr_t)&imLedConfData[0].ledNetCtl,          CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_NET_COLOR,     (addr_t)&imLedConfData[0].ledNetColor,        CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_REG_CTL,       (addr_t)&imLedConfData[0].ledRegCtl,          CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_REG_COLOR,     (addr_t)&imLedConfData[0].ledRegColor,        CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0}, 
-    {CONFIG_VSOT_LED_IDLE_CTL,      (addr_t)&imLedConfData[0].ledIdleCtl,         CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_IDLE_COLOR,    (addr_t)&imLedConfData[0].ledIdleColor,       CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_RING_CTL,      (addr_t)&imLedConfData[0].ledRingCtl,         CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0}, 
-    {CONFIG_VSOT_LED_RING_COLOR,    (addr_t)&imLedConfData[0].ledRingColor,       CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_USING_CTL,     (addr_t)&imLedConfData[0].ledUsingCtl,        CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_USING_COLOR,   (addr_t)&imLedConfData[0].ledUsingColor,      CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_HOLD_CTL,      (addr_t)&imLedConfData[0].ledHoldCtl,         CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0}, 
-    {CONFIG_VSOT_LED_HOLD_COLOR,    (addr_t)&imLedConfData[0].ledHoldColor,       CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_MUTE_CTL,      (addr_t)&imLedConfData[0].ledMuteCtl,         CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_MUTE_COLOR,    (addr_t)&imLedConfData[0].ledMuteColor,       CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_MISSED_CTL,    (addr_t)&imLedConfData[0].ledMissedCtl,       CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_MISSED_COLOR,  (addr_t)&imLedConfData[0].ledMissedColor,     CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0},
-    {CONFIG_VSOT_LED_MSG_CTL,       (addr_t)&imLedConfData[0].ledMsgCtl,          CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigCtlErrorCheckCB,      NULL,      0},
-    {CONFIG_VSOT_LED_MSG_COLOR,     (addr_t)&imLedConfData[0].ledMsgColor,        CONFIG_ITEM_DATA_INT32,          8,        2,        imLedConfigColorErrorCheckCB,    NULL,      0}, 
+           /*name                                address                                type                     length                 flag                             errorCb                dscp    groupId*/
+    {CONFIG_VSOT_LED_NET_CTL,       (addr_t)&imLedConfData[0].ledNetCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_NET_COLOR,     (addr_t)&imLedConfData[0].ledNetColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_REG_CTL,       (addr_t)&imLedConfData[0].ledRegCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_REG_COLOR,     (addr_t)&imLedConfData[0].ledRegColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_IDLE_CTL,      (addr_t)&imLedConfData[0].ledIdleCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_IDLE_COLOR,    (addr_t)&imLedConfData[0].ledIdleColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_RING_CTL,      (addr_t)&imLedConfData[0].ledRingCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_RING_COLOR,    (addr_t)&imLedConfData[0].ledRingColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_USING_CTL,     (addr_t)&imLedConfData[0].ledUsingCtl,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_USING_COLOR,   (addr_t)&imLedConfData[0].ledUsingColor,      CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_HOLD_CTL,      (addr_t)&imLedConfData[0].ledHoldCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_HOLD_COLOR,    (addr_t)&imLedConfData[0].ledHoldColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_MUTE_CTL,      (addr_t)&imLedConfData[0].ledMuteCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_MUTE_COLOR,    (addr_t)&imLedConfData[0].ledMuteColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_MISSED_CTL,    (addr_t)&imLedConfData[0].ledMissedCtl,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_MISSED_COLOR,  (addr_t)&imLedConfData[0].ledMissedColor,     CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_MSG_CTL,       (addr_t)&imLedConfData[0].ledMsgCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_MSG_COLOR,     (addr_t)&imLedConfData[0].ledMsgColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_DEF_CTL,       (addr_t)&imLedConfData[0].ledDefCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_DEF_COLOR,     (addr_t)&imLedConfData[0].ledDefColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
 };
 
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=DM_LED_CTL_OFF) && (atoi(value)<=DM_LED_CTL_BLINK_FAST))
+    if ((atoi(value)>=DM_LED_CTL_INVALID) && (atoi(value)<=DM_LED_CTL_BLINK_FAST))
     {
         return CONF_OK;
     }
@@ -107,6 +111,7 @@ STATIC status_t imLedConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t imLedConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
     return OK;
 }
 
@@ -151,7 +156,8 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledRegColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledBootCtl = DM_LED_CTL_BLINK_FAST;
         imLedConfData[i].ledBootColor = DM_LED_COLOR_RED;
-        
+        imLedConfData[i].ledDefCtl = DM_LED_CTL_ON;
+        imLedConfData[i].ledDefColor = DM_LED_COLOR_GREEN;
     }
     
 }
@@ -194,7 +200,7 @@ dmLedCtl_e imLedConfigGetDefaultAction(int32_t index)
         return DM_LED_CTL_INVALID;
     }
 
-    return imLedConfData[index].ledIdleCtl;
+    return imLedConfData[index].ledDefCtl;
 }
 
 dmLedColor_e imLedConfigGetDefaultColor(int32_t index)
@@ -203,7 +209,27 @@ dmLedColor_e imLedConfigGetDefaultColor(int32_t index)
     {
         return DM_LED_COLOR_INVALID;
     }
-        
+
+    return imLedConfData[index].ledDefColor;
+}
+
+dmLedCtl_e imLedConfigGetIdleAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledIdleCtl)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledIdleCtl;
+}
+
+dmLedColor_e imLedConfigGetIdleColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
     return imLedConfData[index].ledIdleColor;
 }
 
@@ -229,7 +255,7 @@ dmLedColor_e imLedConfigGetMessageColor(int32_t index)
 
 dmLedCtl_e imLedConfigGetInUsingAction(int32_t index)
 {
-    if (index<0 || index>=imLedConfTotal)
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledUsingCtl)
     {
         return DM_LED_CTL_INVALID;
     }
@@ -249,7 +275,7 @@ dmLedColor_e imLedConfigGetInUsingColor(int32_t index)
 
 dmLedCtl_e imLedConfigGetRingAction(int32_t index)
 {
-    if (index<0 || index>=imLedConfTotal)
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledRingCtl)
     {
         return DM_LED_CTL_INVALID;
     }
@@ -329,7 +355,7 @@ dmLedColor_e imLedConfigGetMissedCallColor(int32_t index)
 
 dmLedCtl_e imLedConfigGetNetAction(int32_t index)
 {
-    if (index<0 || index>=imLedConfTotal)
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledNetCtl)
     {
         return DM_LED_CTL_INVALID;
     }
@@ -349,7 +375,7 @@ dmLedColor_e imLedConfigGetNetColor(int32_t index)
 
 dmLedCtl_e imLedConfigGetRegAction(int32_t index)
 {
-    if (index<0 || index>=imLedConfTotal)
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledRegCtl)
     {
         return DM_LED_CTL_INVALID;
     }

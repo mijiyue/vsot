@@ -152,6 +152,8 @@ extern "C" {
 #define CONFIG_VSOT_LED_NET_COLOR      "Net Error Color    :"
 #define CONFIG_VSOT_LED_REG_CTL        "Reg Failed Ctl     :"
 #define CONFIG_VSOT_LED_REG_COLOR      "Reg Failed Color   :"
+#define CONFIG_VSOT_LED_DEF_CTL        "Def Ctl            :"
+#define CONFIG_VSOT_LED_DEF_COLOR      "Def Color          :"
 
 
 /*security globle*/

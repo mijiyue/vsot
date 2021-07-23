@@ -16,6 +16,8 @@ extern "C"
 
 dmLedCtl_e imLedConfigGetDefaultAction(int32_t index);
 dmLedColor_e imLedConfigGetDefaultColor(int32_t index);
+dmLedCtl_e imLedConfigGetIdleAction(int32_t index);
+dmLedColor_e imLedConfigGetIdleColor(int32_t index);
 dmLedCtl_e imLedConfigGetMessageAction(int32_t index);
 dmLedColor_e imLedConfigGetMessageColor(int32_t index);
 dmLedCtl_e imLedConfigGetInUsingAction(int32_t index);
