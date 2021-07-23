@@ -80,6 +80,8 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
     egsRelayOpenInfo_t openInfo;
     int32_t keypadMode = egsConfigKeypadModeGet();
     int32_t callState = cfmCallStateGet(currentCallGet());
+    egsStatus_e egsStatus = egsStatusGet();
+    
     int32_t ret = ERROR;
 
     logDebug(egsInforLogName, "%s key=%d,status=%d,keypadMode=%d,callState=%d", __FUNCTION__, key, status, keypadMode,callState);    
@@ -104,7 +106,7 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
         }
         else if (callState == CALL_STATE_IDLE)
         {
-            if (key==KEY_LOCK || egsStatusGet()==EGS_STATUS_KEYPAD_INPUT || keypadMode==KEYPAD_MODE_PWD_ONLY || keypadMode==KEYPAD_MODE_PWD_DIAL)
+            if (key==KEY_LOCK || egsStatus==EGS_STATUS_KEYPAD_INPUT || keypadMode==KEYPAD_MODE_PWD_ONLY || keypadMode==KEYPAD_MODE_PWD_DIAL)
             {
                 if (status == KEY_STATUS_RELEASED)
                 {
@@ -117,6 +119,17 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
             }
         }
     }
+    else if (key==KEY_RELEASE || key==KEY_CANCEL || key==KEY_EXIT)
+    {
+        if (egsStatus!=EGS_STATUS_NORMAL && egsStatus!=EGS_STATUS_REMOTE_INPUT)
+        {
+            if (status == KEY_STATUS_RELEASED)
+            {
+                egsInformStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            ret = OK;
+        }
+    }
 
     logDebug(egsInforLogName, "%s ret=%d", __FUNCTION__, ret);
     return ret;
@@ -126,8 +139,6 @@ status_t egsInformStatusUpdate(egsStatus_e status)
 {
     egsMsgInfo_t msg;
 
-    logDebug(egsInforLogName, "%s status=%d", __FUNCTION__, status);
-    
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_STATUS_UPDATE;
     msg.u.statusInfo.status = status;

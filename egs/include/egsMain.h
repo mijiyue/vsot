@@ -160,6 +160,7 @@ typedef struct
     uint32_t relayTimerId[EGS_RELAY_MAX];
     uint32_t cardTimerId;
     uint32_t doorSensorTimerId[EGS_RELAY_MAX];
+    uint32_t relay2FollowTimerId;
 }egsContext_t;
 
 /**

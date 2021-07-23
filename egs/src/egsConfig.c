@@ -103,7 +103,7 @@ STATIC configGroup_t egsConfigGroupTable[] =
 STATIC void egsConfigInitByDefault()
 {
     memset(&gEgsConfig, 0, sizeof(egsConfig_t));
-    gEgsConfig.keypadMode = KEYPAD_MODE_DIAL_PWD;
+    gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
     gEgsConfig.relaySwitchMode[EGS_RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relaySwitchMode[EGS_RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.enableCardReader = 1;
