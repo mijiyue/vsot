@@ -101,6 +101,7 @@ typedef unsigned char uint8_t;
  */
 #if !defined __ANDROID__ && !defined __VXWORKS_OS__
 #include <sys/types.h>
+
 #endif
 #endif  /*end of __int8_t_defined*/
 

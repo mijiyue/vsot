@@ -65,6 +65,14 @@ typedef enum
     RTSPC_REQ_FAILED,
 }rtspClientReqState_e;
 
+typedef enum
+{
+    RTSP_CLIENT_WORK_NORMAL = 0,    /* transport为RTP/AVP，rtp采用udp协议 */
+    RTSP_CLIENT_WORK_INTERLEAVED,   /* transport为RTP/AVP/TCP，rtp采用tcp协议 */
+
+    RTSP_CLIENT_WORK_MODE_MAX,      /* 总是最后一个 */
+}rtspClientWorkMode_e;
+
 /**
  * @brief 每个RTSP码流可以获取到的媒体参数，每个参数的含义，可以参考MM模块的定义。
  */
@@ -74,6 +82,12 @@ typedef struct
 
     uint16_t rtpPort;
     uint16_t rtcpPort;
+
+    int32_t rtpSock;    /* 采用tcp协议传输rtp时和本地dsp rtp通信的socket */
+    int32_t rtcpSock;
+
+    uint16_t interleavedRtpChannel;
+    uint16_t interleavedRtcpChannel;
     
     mmStreamType_e type;
     char *mime;
@@ -86,6 +100,7 @@ typedef struct
 
     /* 以下是对应media的控制信息 */
     char *controlUri;       /* 媒体控制uri，每个媒体唯一一个 */
+    bool_t independentUri;  /* sdp解析出完整的rtsp url则为TRUE，否则为FALSE */
     rtspRequest_e curRequest;
     rtspClientReqState_e reqState;
     uint16_t clientRtpPort;     /* client接收rtsp服务器媒体rtp的端口 */
@@ -93,6 +108,7 @@ typedef struct
     char *session;
     rtspClientSessionState_e state;
     int32_t timerId;
+    int32_t timeout;
 }rtspMediaParam_t;
 
 
@@ -106,7 +122,10 @@ typedef struct
     rtspState_e state; /**< @brief 状态 */ 
     char *uri; /**< @brief 需要操作的媒体流的URI */ 
     SEM_ID synSem; /**< @brief 用于实现阻塞调用的同步锁  */ 
-    //uint32_t timerId; /**< @brief 用于维持ipCamera的播放  */ 
+    
+    uint32_t timerId; /**< @brief 用于维持ipCamera的播放  */ 
+    int32_t timeout;
+    
     curlClient_t *curlClient; /**< @brief 用于实现RTSP协议的CURL client的handle*/ 
     //int32_t serverIp; /**< @brief RTSP server的IP  */ 
     //uint16_t serverRtpPort; /**< @brief RTSP session的所使用的端口  */ 
@@ -119,12 +138,19 @@ typedef struct
     uint16_t clientPort; /**< @brief 接收RTSP服务器发送的媒体流的端口 */ 
     uint16_t bindLocalPort; /**< @brief 建立rtsp连接所绑定/使用的本地起始端口，如果绑定失败会继续尝试其后N个端口（由CURLOPT_LOCALPORTRANGE配置） */
 
+    bool_t supportAggregateControl; /* 支持语音+视频时是否支持aggregate control；根据两个媒体uri判断主机和端口是否一致 */
     char *aggregateControlUrl;  /* 控制所有session的url */
     char *contentBase;
     char *contentLocation;
     
     //rtspMediaParam_t media; /**< @brief RTSP获取的ipcamera媒体能力 */
     int32_t bandWidth;
+
+    bool_t enableInterleaved;   /* 是否启用rtsp cmd和rtp数据交错传输模式 */
+    curl_write_callback interleavedDataProcessCb;   /* interleaved模式下rtp数据的处理回调函数 */
+    void *interleavedDataHandle;    /* interleaved模式下rtp数据处理回调参数 */
+    bool_t interleavedRecvStart;    /* interleaved模式下接收处理是否已经开始 */
+    int32_t interleavedChannel;     /* interlevaed模式下session所用channel值 */
     
     rtspMediaParam_t *audio;
     rtspMediaParam_t *video;
@@ -203,6 +229,8 @@ status_t rtspClientStreamPlayAll(rtspClient_t *rtsp);
  * @return 成功返回OK,失败返回ERROR
  */
 status_t rtspClientStreamStopAll(rtspClient_t *rtsp);
+
+void rtspClientWorkModeSet(rtspClientWorkMode_e mode);
 
 /**
  * @brief rtsp client功能初始化，需要产品在应用初始化时调用一次
