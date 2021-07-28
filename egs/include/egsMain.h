@@ -19,7 +19,9 @@ extern "C" {
 #define EGS_TASK_PRIORITY        104
 #define EGS_TASK_STACK_SIZE      64*1024
 #define EGS_MSG_NUM_MAX          32
-#define EGS_DTMF_INPUT_TIMEOUT  (5*1000) /*单位毫秒*/
+#define EGS_DTMF_INPUT_TIMEOUT  (5)        /*单位秒*/
+#define EGS_CARD_TIMEOUT        (180) /*单位秒*/
+
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
@@ -32,12 +34,14 @@ typedef enum
 {
     EGS_EVENT_TIMER = 0,      /*定时器超时*/
     EGS_EVENT_DTMF_RECV,      /*收到DTMF*/
+    EGS_EVENT_KEYPAD_INPUT,   /*收到键盘输入密码*/
     EGS_EVENT_URI_RECV,       /*收到ActiveUri*/
     EGS_EVENT_CALL_CHANGED,   /*收到通话状态变化的事件*/
     EGS_EVENT_CARD_RECV,      /*收到刷卡事件*/
     EGS_EVENT_RELAY_OPEN,     /*收到开门事件*/
     EGS_EVENT_RELAY_CLOSE,    /*收到关门事件*/
     EGS_EVENT_FACE_RECV,      /*收到刷脸事件*/
+    EGS_EVENT_STATUS_UPDATE,  /*收到状态变更事件*/
 }egsEventType_e;
 
 /**
@@ -49,7 +53,9 @@ typedef enum
     EGS_TIMER_DTMF_REMOTE,
     EGS_TIMER_RELAY_OPEN1,
     EGS_TIMER_RELAY_OPEN2,
-    
+    EGS_TIMER_DOOR_SENSOR1,
+    EGS_TIMER_DOOR_SENSOR2,
+    EGS_TIMER_CRAD,
 }egsTimerType_e;
 
 
@@ -85,12 +91,21 @@ typedef struct
 }egsDtmfEvent_t;
 
 /**
+ * @brief 收到本地输入DTMF事件
+ */
+typedef struct
+{
+    int32_t key;            /**< 收到的DTMF 1-9,#,* */
+}egsKeypadInputEvent_t;
+
+
+/**
  * @brief 收到刷卡事件
  */
 typedef struct
 {
-    int32_t index; /*读卡器编号*/
-    char cardId[E164_LEN_MAX]; /*卡号*/
+    egsCardReaderType_e type;  /*读卡器编号*/
+    char cardId[EGS_CARD_NUMBER_MAX_LEN]; /*卡号*/
     
 }egsCardRecvInfo_t;
 
@@ -103,6 +118,14 @@ typedef struct
     char picPath[EGS_PATH_LEN];
 }egsFaceRecvInfo_t;
 
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    egsStatus_e status;
+}egsStatusRecvInfo_t;
+
 
 /**
  * @brief egs接收事件的参数定义 
@@ -114,17 +137,20 @@ typedef struct
     union
     {
         egsTimerEvent_t timerExpire;       /*定时器超时*/
-        egsDtmfEvent_t dtmfInfo;        /*收到DTMF事件*/
+        egsDtmfEvent_t dtmfInfo;           /*收到DTMF事件*/
+        egsKeypadInputEvent_t keypadInfo;  /*收到键盘输入事件*/
         egsCallEvent_t callChanged;        /*通话状态发生变化*/
         egsCardRecvInfo_t cardInfo;        /*收到刷卡事件*/
         egsRelayOpenInfo_t openInfo;       /*收到开门事件*/
         egsFaceRecvInfo_t faceInfo;
+        egsStatusRecvInfo_t statusInfo;
     }u;
     
 }egsMsgInfo_t;
 
 typedef struct
 {
+    egsStatus_e status;
     int32_t alwaysOpen;
     int32_t alwaysIndex;
     int32_t callChan;
@@ -132,6 +158,9 @@ typedef struct
     char dtmfBuf[EGS_DTMF_MAX_LEN];
     char number[E164_LEN_MAX];
     uint32_t relayTimerId[EGS_RELAY_MAX];
+    uint32_t cardTimerId;
+    uint32_t doorSensorTimerId[EGS_RELAY_MAX];
+    uint32_t relay2FollowTimerId;
 }egsContext_t;
 
 /**

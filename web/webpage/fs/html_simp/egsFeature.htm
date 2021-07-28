@@ -60,9 +60,9 @@
                   <option value="0" $%EgsRfidFormat(0)#$>8H10D</option>
                   <option value="1" $%EgsRfidFormat(1)#$>6H3D5D</option>
                   <option value="2" $%EgsRfidFormat(2)#$>6H8D</option>
-                  <option value="0" $%EgsRfidFormat(3)#$>8HN</option>
-                  <option value="1" $%EgsRfidFormat(4)#$>8HR</option>
-                  <option value="2" $%EgsRfidFormat(5)#$>6H3D5D-R</option>
+                  <option value="3" $%EgsRfidFormat(3)#$>8HN</option>
+                  <option value="4" $%EgsRfidFormat(4)#$>8HR</option>
+                  <option value="5" $%EgsRfidFormat(5)#$>6H3D5D-R</option>
                 </select>
               </td>
               <td width="25%"><span id="XSTR_LBL_WIEGAND_FORMAT">Wiegand Format</span></td>
@@ -71,9 +71,9 @@
                   <option value="0" $%EgsWiegandFormat(0)#$>8H10D</option>
                   <option value="1" $%EgsWiegandFormat(1)#$>6H3D5D</option>
                   <option value="2" $%EgsWiegandFormat(2)#$>6H8D</option>
-                  <option value="0" $%EgsWiegandFormat(3)#$>8HN</option>
-                  <option value="1" $%EgsWiegandFormat(4)#$>8HR</option>
-                  <option value="2" $%EgsWiegandFormat(5)#$>6H3D5D-R</option>
+                  <option value="3" $%EgsWiegandFormat(3)#$>8HN</option>
+                  <option value="4" $%EgsWiegandFormat(4)#$>8HR</option>
+                  <option value="5" $%EgsWiegandFormat(5)#$>6H3D5D-R</option>
                 </select>
               </td>
 			</tr>
@@ -94,6 +94,32 @@
               <td width="25%"><span id="XSTR_LBL_PHANTOM_PWD">Enable Phantom Password</span></td>
 			  <td width="25%"><input type="checkbox" name="EgsPhantomPwd" value="ON" $%EgsPhantomPwd#$/></td>
 			</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_ENABLE_CARD_READER">Enalbe Card Reader</span></td>
+			  <td width="25%"><input type="checkbox" name="EgsEnableCardReader" value="ON" $%EgsEnableCardReader#$/></td>
+              <td width="25%"><span id="XSTR_LBL_CARD_READER_MODE">Card Reader Working Mode</span></td>
+              <td width="25%">
+                <select name="EgsCardReaderMode">
+                  <option value="0" $%EgsCardReaderMode(0)#$>Normal</option>
+                  <option value="1" $%EgsCardReaderMode(1)#$>Card Issuing</option>
+                  <option value="2" $%EgsCardReaderMode(2)#$>Card Revoking</option>
+                </select>
+              </td>
+          	</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_KEYPAD_MODE">Keypad Input Mode</span></td>
+              <td width="25%">
+                <select name="EgsKeypadMode">
+                  <option value="0" $%EgsKeypadMode(0)#$>Disable</option>
+                  <option value="1" $%EgsKeypadMode(1)#$>Password Only</option>
+                  <option value="2" $%EgsKeypadMode(2)#$>Dial Only</option>
+                  <option value="3" $%EgsKeypadMode(3)#$>Dial & Password</option>
+                  <option value="4" $%EgsKeypadMode(4)#$>Password & Dial</option>
+                </select>
+              </td>
+              <td width="25%"></td>
+              <td width="25%"></td>
+			</tr>
 		  </table>
 		</div> 
 		<div class="OptDiv" align="center">
@@ -101,7 +127,7 @@
           <tr>
             <td style="text-align:center"><input type="hidden" name="ReturnPage" value="/egsFeature.htm" />
               <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput"  />
-              <input type="hidden" name="CheckBoxManager" value="EgsOpenHangup,EgsPhantomPwd"/></td>
+              <input type="hidden" name="CheckBoxManager" value="EgsEnableCardReader,EgsOpenHangup,EgsPhantomPwd"/></td>
           </tr>
           </table>
         </div>

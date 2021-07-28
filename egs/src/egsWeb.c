@@ -364,14 +364,13 @@ extern void egsProfileAllNameRead(environment *pEnv, void *pOutputBuf, void *pOb
     egsProfileInfo_t profileInfo;
     int number = egsProfileListTotalGet();
     int i=0, offset=0;
-    char *dst = pOutputBuf;
-
+    
     while (i < number)
     {
-        memset(&profileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
         if (egsProfileInfoGetByIndex(i, &profileInfo) == EGS_ACCESS_EXEC_SUCCESS)
         {
-            offset += sprintf(dst+offset, "%s;", profileInfo.name);
+            offset += sprintf(pOutputBuf+offset, "%s;", profileInfo.name);
         }
         i++;
     }
@@ -419,9 +418,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoShow(&info);
     egsPwdInfoAdd(&info);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
@@ -465,9 +462,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoShow(&info);
     egsPwdInfoSetById(&info, info.id);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
@@ -798,9 +793,7 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoShow(&info);
     egsCardInfoAdd(&info);
-    egsCurCardInfoPrint();
     return OK;
 }
 
@@ -843,9 +836,7 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoShow(&info);
     egsCardInfoSetById(&info, info.id);
-    //egsCurPwdInfoPrint();
     return OK;
 }
 
@@ -1126,14 +1117,14 @@ void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelay1SwitchModeGet())
+        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_1))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay1SwitchModeSet(atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
@@ -1147,37 +1138,37 @@ void egsRelay2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelay2SwitchModeGet())
+        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_2))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay2SwitchModeSet(atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
 
 void egsRelay1DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelay1DurationGet());
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_1));
 }
 
 RLSTATUS egsRelay1DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay1DurationSet(atoi(pInputBuf));
+    egsConfigRelayDurationSet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsRelay2DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelay2DurationGet());
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_2));
 }
 
 RLSTATUS egsRelay2DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelay2DurationSet(atoi(pInputBuf));
+    egsConfigRelayDurationSet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
@@ -1291,6 +1282,94 @@ RLSTATUS egsHangupDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, 
     return OK;
 }
 
+void egsEnableCardReaderRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (1 == egsConfigCardReaderEnableGet())
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+
+RLSTATUS egsEnableCardReaderWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        egsConfigCardReaderEnableSet(1);
+    }
+    else
+    {
+        egsConfigCardReaderEnableSet(0);
+    }
+    return OK;
+}
+
+void egsCardReaderModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+    int32_t egsStatus = egsStatusGet();
+    int32_t mode = 0;
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+        if (egsStatus == EGS_STATUS_CARD_ADD)
+        {
+            mode = 1;
+        }
+        else if (egsStatus == EGS_STATUS_CARD_DEL)
+        {
+            mode = 2;
+        }
+        if (receivedOption == mode)
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsCardReaderModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int32_t egsStatus = egsStatusGet();
+    int32_t mode = atoi(pInputBuf);
+    int32_t update = 0;
+    
+    if (mode == 0)
+    {
+        if (egsStatus==EGS_STATUS_CARD_ADD || egsStatus==EGS_STATUS_CARD_DEL)
+        {
+            update = 1;
+            mode = EGS_STATUS_NORMAL;
+        }
+    }
+    else if (mode == 1)
+    {
+        if (egsStatus==EGS_STATUS_CARD_DEL || egsStatus==EGS_STATUS_NORMAL)
+        {
+            update = 1;
+            mode = EGS_STATUS_CARD_ADD;
+        }
+    }
+    else if (mode == 2)
+    {
+        if (egsStatus==EGS_STATUS_CARD_ADD || egsStatus==EGS_STATUS_NORMAL)
+        {
+            update = 1;
+            mode = EGS_STATUS_CARD_DEL;
+        }
+    }
+    if (update)
+    {
+        egsInformStatusUpdate(mode);
+    }
+    return OK;
+}
+
+
+
 void egsWiegandModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sbyte4 receivedOption;
@@ -1337,9 +1416,31 @@ RLSTATUS egsPhantomPwdWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     return OK;
 }
 
+void egsKeypadModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigKeypadModeGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    egsConfigKeypadModeSet(atoi(pInputBuf));
+    return OK;
+}
+
+
 void egsEnableDoorSensor1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigEnableDoorSensor1Get())
+    if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1353,18 +1454,18 @@ RLSTATUS egsEnableDoorSensor1Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensor1Set(1);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 1);
     }
     else
     {
-        egsConfigEnableDoorSensor1Set(0);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 0);
     }
     return OK;
 }
 
 void egsEnableDoorSensor2Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigEnableDoorSensor2Get())
+    if (egsConfigEnableDoorSensorGet(EGS_RELAY_2))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1378,76 +1479,34 @@ RLSTATUS egsEnableDoorSensor2Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensor2Set(1);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 1);
     }
     else
     {
-        egsConfigEnableDoorSensor2Set(0);
+        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 0);
     }
-    return OK;
-}
-
-void egsDoorSensor1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigDoorSensor1ModeGet())
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
-}
-
-RLSTATUS egsDoorSensor1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsConfigDoorSensor1ModeSet(atoi(pInputBuf));
-    return OK;
-}
-
-void egsDoorSensor2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigDoorSensor2ModeGet())
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
-}
-
-RLSTATUS egsDoorSensor2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsConfigDoorSensor2ModeSet(atoi(pInputBuf));
     return OK;
 }
 
 void egsDoorSensor1DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensor1DelayGet());
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_1));
 }
 
 RLSTATUS egsDoorSensor1DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensor1DelaySet(atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(EGS_RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsDoorSensor2DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensor2DelayGet());
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_2));
 }
 
 RLSTATUS egsDoorSensor2DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensor2DelaySet(atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(EGS_RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
@@ -1458,7 +1517,7 @@ void egsRelay1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 
 void egsRelay2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_2));
 }
 
 void egsDoorSensor1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1468,7 +1527,7 @@ void egsDoorSensor1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject
 
 void egsDoorSensor2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_2));
 }
 
 
@@ -1690,11 +1749,12 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsHangupWaitTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsHangupDelayRead, egsHangupDelayWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
+    DB_CreateEntry("EgsEnableCardReader", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableCardReaderRead, egsEnableCardReaderWrite, NULL, 0);
+    DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
+    DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
 
     DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);
-    DB_CreateEntry("EgsDoorSensor1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1ModeRead, egsDoorSensor1ModeWrite, NULL, 0);
-    DB_CreateEntry("EgsDoorSensor2Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2ModeRead, egsDoorSensor2ModeWrite, NULL, 0);
     DB_CreateEntry("EgsDoorSensor1Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1DelayRead, egsDoorSensor1DelayWrite, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2DelayRead, egsDoorSensor2DelayWrite, NULL, 0);
 

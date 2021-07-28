@@ -381,6 +381,12 @@ egsAccessResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return EGS_ACCESS_FULL;
     }
 
+    if (curNums>0 && egsProfileInfoGetByName(info->name, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    {
+        logInfo(egsProfileLogName, "%s: name=[%s] exiting.\n", __FUNCTION__, info->name);
+        return EGS_ACCESS_EXISTING;
+    }
+
     column = EGS_PROFILE_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)

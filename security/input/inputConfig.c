@@ -390,6 +390,82 @@ bool_t inputConfigCheckInputActionWithSms(int32_t index)
     
 }
 
+int32_t inputConfigCheckInputActionWithSwitchkey(int32_t index)
+{
+    char *ptr = NULL;
+    
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return -1;
+    }
+    
+    if (0 == strlen(gInputConfig[index].inputAction))
+    {
+        vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
+        return -1;
+    }
+    
+    ptr = strstr(gInputConfig[index].inputAction, "switch");
+    if (ptr)
+    {
+        ptr += strlen("switch");
+        if (NULL != ptr)
+        {
+            return atoi(ptr);
+        }
+        else
+        {
+            return -1;
+        }
+        
+    }
+    else
+    {
+        return -1;
+    }
+    
+}
+
+int32_t inputConfigCheckInputActionWithDoorSensorkey(int32_t index)
+{
+    char *ptr = NULL;
+    
+    if (index<0 || index>=gInputConfDateTotalNum)
+    {
+        vSotInfo(inputConfigLogName, "index=[%d] error.", index);
+        return -1;
+    }
+    
+    if (0 == strlen(gInputConfig[index].inputAction))
+    {
+        vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
+        return -1;
+    }
+    
+    ptr = strstr(gInputConfig[index].inputAction, "sensor");
+    if (ptr)
+    {
+        ptr += strlen("sensor");
+        if (NULL != ptr)
+        {
+            return atoi(ptr);
+        }
+        else
+        {
+            return -1;
+        }
+        
+    }
+    else
+    {
+        return -1;
+    }
+    
+}
+
+
+
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen)
 {
     if (index<0 || index>=gInputConfDateTotalNum)

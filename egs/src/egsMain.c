@@ -8,6 +8,8 @@
 #include "egsMain.h"
 #include "egsDbApi.h"
 #include "egsApi.h"
+#include "imDeviceApi.h"
+#include "vSotConfigItem.h"
 
 #include "logApi.h"
 #include "uString.h"
@@ -34,26 +36,149 @@
 STATIC MSG_Q_ID gEgsMsgQ = NULL;
 STATIC bool_t gEgsInitialized = FALSE;
 STATIC egsContext_t gEgsContext;
-STATIC egsRelayCtrlFunc_t gEgsRelayCtrlFunc;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
 
 
 STATIC char *egsMainLogName = "egs.main";
 
-STATIC char *egsEventToString(egsEventType_e event)
-{    
-    switch(event)
+STATIC status_t egsDtmfInputClear()
+{
+    logDebug(egsMainLogName, "%s \n", __FUNCTION__);
+    if (gEgsContext.dtmfTimerId > 0)
     {
-        case EGS_EVENT_TIMER:        return "timer";
-        case EGS_EVENT_DTMF_RECV:    return "dtmf";
-        case EGS_EVENT_CALL_CHANGED: return "call";
-        case EGS_EVENT_CARD_RECV:    return "card";
-        case EGS_EVENT_URI_RECV:     return "uri recv";
-        case EGS_EVENT_RELAY_OPEN:   return "relay open";
-        case EGS_EVENT_RELAY_CLOSE:  return "relay close";
-        case EGS_EVENT_FACE_RECV:    return "face";
-        default:  return "invalid event";
+        uTimerDel(gEgsContext.dtmfTimerId);
+        gEgsContext.dtmfTimerId = 0;
     }
+    gEgsContext.callChan = -1;
+    memset(gEgsContext.dtmfBuf, 0, sizeof(gEgsContext.dtmfBuf));
+    memset(gEgsContext.number, 0, sizeof(gEgsContext.number));
+    return OK;
+}
+
+STATIC void egsReportInfoShow(egsReportInfo_t *reportInfo)
+{
+    if (NULL == reportInfo)
+    {
+        logDebug(egsMainLogName, "%s reportInfo error \n", __FUNCTION__); 
+    }
+    logDebug(egsMainLogName, "%s type=%s \n", __FUNCTION__, egsReportToString(reportInfo->type)); 
+    switch(reportInfo->type)
+    {
+        case EGS_REPORT_STATUS_UPDATE:
+        {
+            logDebug(egsMainLogName, "%s preStatus=%s,newStatus=%s\n", __FUNCTION__, 
+                egsStatusToString(reportInfo->u.statusInfo.preStatus), egsStatusToString(reportInfo->u.statusInfo.newStatus)); 
+            break;
+        }
+        case EGS_REPORT_KEYPAD_INPUT:
+        {
+            logDebug(egsMainLogName, "%s dtmf=%c,dtmfBuf=%s\n", __FUNCTION__, reportInfo->u.keypadInfo.dtmf, reportInfo->u.keypadInfo.dtmfBuf); 
+            break;
+        }
+        case EGS_REPORT_RELAY_OPEN:
+        case EGS_REPORT_RELAY_CLOSE:
+        {
+            logDebug(egsMainLogName, "%s always=%d,result=%d,type=%d,index=%d,name=%s,extra=%s\n", 
+                __FUNCTION__,reportInfo->u.openInfo.isAlways,reportInfo->u.openInfo.result,reportInfo->u.openInfo.type,reportInfo->u.openInfo.relayIndex,
+                reportInfo->u.openInfo.userName,reportInfo->u.openInfo.extra);
+            break;
+        }
+        case EGS_REPORT_CARD_ADD:
+        case EGS_REPORT_CARD_DEL:
+        {
+            logDebug(egsMainLogName, "%s result=%d,CardReadType=%d,cardNumber=%s\n", 
+                __FUNCTION__,reportInfo->u.cardInfo.result,reportInfo->u.cardInfo.type,reportInfo->u.cardInfo.cardNumber);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+STATIC status_t egsReport(egsReportType_e type, addr_t param)
+{
+    egsReportInfo_t reportInfo;
+
+    if (NULL == param)
+    {
+        logError(egsMainLogName, "%s param error ! \n", __FUNCTION__); 
+        return ERROR;
+    }
+
+    logDebug(egsMainLogName, "%s type=%s \n", __FUNCTION__, egsReportToString(type)); 
+
+    memset(&reportInfo, 0, sizeof(egsReportInfo_t));
+    reportInfo.type = type;
+    switch(type)
+    {
+        case EGS_REPORT_STATUS_UPDATE:
+        {
+            memcpy(&reportInfo.u.statusInfo, param, sizeof(egsStatusReport_t));
+            break;
+        }
+        case EGS_REPORT_KEYPAD_INPUT:
+        {
+            memcpy(&reportInfo.u.keypadInfo, param, sizeof(egsKeypadReport_t));
+            break;
+        }
+        case EGS_REPORT_RELAY_OPEN:
+        case EGS_REPORT_RELAY_CLOSE:
+        {
+            memcpy(&reportInfo.u.openInfo, param, sizeof(egsRelayOpenInfo_t));
+            break;
+        }
+        case EGS_REPORT_CARD_ADD:
+        case EGS_REPORT_CARD_DEL:
+        {
+            memcpy(&reportInfo.u.cardInfo, param, sizeof(egsCardReport_t));
+            break;
+        }
+        default:
+            break;
+    }
+
+    //egsReportInfoShow(&reportInfo);
+    uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+}
+
+
+egsStatus_e egsStatusGet()
+{
+    return gEgsContext.status;
+}
+
+status_t egsStatusUpdate(egsStatus_e newStatus)
+{
+    egsStatusReport_t statusInfo;
+
+    logDebug(egsMainLogName, "%s curStatus=%s,newStatus=%s", 
+        __FUNCTION__, egsStatusToString(gEgsContext.status), egsStatusToString(newStatus));
+
+    if (newStatus == gEgsContext.status)
+    {
+        logDebug(egsMainLogName, "%s status same !\n", __FUNCTION__);
+        return OK;
+    }
+    
+    statusInfo.preStatus = gEgsContext.status;
+    gEgsContext.status = newStatus;
+    statusInfo.newStatus = newStatus;
+
+    if (statusInfo.preStatus == EGS_STATUS_KEYPAD_INPUT || statusInfo.preStatus==EGS_STATUS_REMOTE_INPUT)
+    {
+        egsDtmfInputClear();
+    }
+    else if (statusInfo.preStatus == EGS_STATUS_CARD_ADD || statusInfo.preStatus==EGS_STATUS_CARD_DEL)
+    {
+        if (gEgsContext.cardTimerId > 0)
+        {
+            uTimerDel(gEgsContext.cardTimerId);
+            gEgsContext.cardTimerId = 0;
+        }
+    }
+    egsReport(EGS_REPORT_STATUS_UPDATE, (addr_t)&statusInfo);
+
+    return OK;
 }
 
 status_t egsFaceAdd(int32_t faceId, char *picPath)
@@ -192,26 +317,10 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     return FALSE;
 }
 
-
-STATIC status_t egsDtmfInputClear()
-{
-    logDebug(egsMainLogName, "%s \n", __FUNCTION__);
-    if (gEgsContext.dtmfTimerId > 0)
-    {
-        uTimerDel(gEgsContext.dtmfTimerId);
-        gEgsContext.dtmfTimerId = 0;
-    }
-    gEgsContext.callChan = EGS_CHAN_LOCAL_INPUT;
-    memset(gEgsContext.dtmfBuf, 0, sizeof(gEgsContext.dtmfBuf));
-    memset(gEgsContext.number, 0, sizeof(gEgsContext.number));
-    return OK;
-}
-
 STATIC status_t egsTimeOutInform(egsTimerType_e type)
 {
     egsMsgInfo_t msg;
 
-    logDebug(egsMainLogName, "%s type=%d !\n", __FUNCTION__, type);
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_TIMER;
     msg.u.timerExpire.type = type;
@@ -221,48 +330,121 @@ STATIC status_t egsTimeOutInform(egsTimerType_e type)
     return OK;
 }
 
+STATIC status_t egsRelayFollowTimeOut(egsRelayOpenInfo_t *followOpenInfo)
+{
+    logDebug(egsMainLogName, "%s !\n", __FUNCTION__);
+
+    gEgsContext.relay2FollowTimerId = 0;
+    
+    if (NULL == followOpenInfo)
+    {
+        logError(egsMainLogName, "%s param error!\n", __FUNCTION__);
+        return ERROR;
+    }
+    
+    egsInformRelayOpen(followOpenInfo);
+    uFree(followOpenInfo);
+
+    return OK;
+}
+
+
 STATIC status_t egsRelayCtrl(egsRelay_e index, int on)
 {
-    logDebug(egsMainLogName, "%s index=%d,on=%d\n", __FUNCTION__, index, on);
-    
+    imOutputStatus_e status;
+        
     if (index<EGS_RELAY_1 && index>=EGS_RELAY_MAX)
     {
         logError(egsMainLogName, "%s index error !\n", __FUNCTION__);
         return ERROR;
     }
-    
-    if (gEgsRelayCtrlFunc.relayCtrl)
+    if (on)
     {
-        gEgsRelayCtrlFunc.relayCtrl(index, on);
+        status = abs(1-outputConfigGetOutputDefaultState(index));
     }
+    else
+    {
+        status = outputConfigGetOutputDefaultState(index);
+    }
+
+    return imDeviceOutputStatusSet(index+1, status);
 }
 
-int32_t egsRelayStatus(egsRelay_e index)
+egsLockStatus_e egsRelayStatus(egsRelay_e index)
 {
+    imOutputStatus_e status;
+    egsLockStatus_e lockStatus;
+    
     if (index<EGS_RELAY_1 && index>=EGS_RELAY_MAX)
     {
-        logError(egsMainLogName, "%s index error !\n", __FUNCTION__);
-        return ERROR;
+        logError(egsMainLogName, "%s index %d error !\n", __FUNCTION__, index);
+        return EGS_LOCK_STAUS_INVALID;
     }
-    
-    if (gEgsRelayCtrlFunc.relayStatusGet)
+
+    status = imDeviceOutputStatusGet(index+1);
+    if (status == IM_OUTPUT_STATE_UNAVAILABLE)
     {
-        return gEgsRelayCtrlFunc.relayStatusGet(index);
+        logError(egsMainLogName, "%s output %d get failed !\n", __FUNCTION__, index+1);
+        lockStatus = EGS_LOCK_STAUS_INVALID;
     }
+    else if (status == outputConfigGetOutputDefaultState())
+    {
+        lockStatus = EGS_LOCK_STAUS_CLOSED;
+    }
+    else
+    {
+        lockStatus = EGS_LOCK_STAUS_OPEN;
+    }
+
+    return lockStatus;
 }
 
-int32_t egsDoorSensorStatus(egsRelay_e index)
+egsLockStatus_e egsDoorSensorStatus(egsRelay_e index)
 {
+    int32_t inputNums;
+    int32_t i = 0;
+    int32_t sensorIndex;
+    imInputStatus_e status;
+    egsLockStatus_e lockStatus = EGS_LOCK_STAUS_INVALID;
+        
     if (index<EGS_RELAY_1 && index>=EGS_RELAY_MAX)
     {
-        logError(egsMainLogName, "%s index error !\n", __FUNCTION__);
-        return ERROR;
+        logError(egsMainLogName, "%s index %d error !\n", __FUNCTION__, index);
+        return EGS_LOCK_STAUS_INVALID;
+    }
+
+    inputNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_NUMS);
+    if (inputNums <= 0)
+    {
+        logInfo(egsMainLogName, "input number get error!\n");
+        return EGS_LOCK_STAUS_INVALID;
+    }
+
+    while (i < inputNums)
+    {
+        sensorIndex = inputConfigCheckInputActionWithDoorSensorkey(i);
+        if (sensorIndex>0 && sensorIndex==(index+1))
+        {
+            status = imDeviceInputStatusGet(i+1);
+            if (status == IM_INPUT_STATE_UNAVAILABLE)
+            {
+                logError(egsMainLogName, "%s input %d get failed !\n", __FUNCTION__, i+1);
+                lockStatus = EGS_LOCK_STAUS_INVALID;
+            }
+            else if (status == inputConfigGetInputTriggerMode(i))
+            {
+                lockStatus = EGS_LOCK_STAUS_CLOSED;
+            }
+            else
+            {
+                lockStatus = EGS_LOCK_STAUS_OPEN;
+            }
+            break;
+        }
+        i++;
     }
     
-    if (gEgsRelayCtrlFunc.sensorStatusGet)
-    {
-        return gEgsRelayCtrlFunc.sensorStatusGet(index);
-    }
+    return lockStatus;
 }
 
 STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char *savePath)
@@ -311,20 +493,6 @@ STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char 
     return OK;
 }
 
-STATIC egsRelayEvent(egsRelayOpenInfo_t *openInfo)
-{
-    if (openInfo == NULL)
-    {
-        logError(egsMainLogName, "%s param error!", __FUNCTION__);
-    }
-    
-    logDebug(egsMainLogName, "%s always=%d,result=%d,type=%d,index=%d,name=%s,extra=%s\n", 
-        __FUNCTION__,openInfo->isAlways,openInfo->result,openInfo->type,openInfo->relayIndex,
-        openInfo->userName,openInfo->extra);
-    
-    uEventRaise(EGS_EVENT_RELAY, (int32_t *)openInfo, sizeof(egsRelayOpenInfo_t));
-}
-
 STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
 {
     
@@ -335,18 +503,187 @@ STATIC void egsRelayCloseTonePlay()
     
 }
 
+STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
+{
+    
+}
+
+STATIC void egsDoorSensorTonePlay()
+{
+    
+}
+
+STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
+{
+    egsRelay_e relayIndex;
+    
+    if (NULL == closeInfo)
+    {
+        logDebug(egsMainLogName, "%s closeInfo error \n", __FUNCTION__);
+        return ;
+    }
+    
+    logDebug(egsMainLogName, "%s type=%s,index=%d\n", __FUNCTION__,egsOpenTypeStrGet(closeInfo->type),closeInfo->relayIndex);
+    if ((closeInfo->relayIndex==EGS_RELAY_1 || closeInfo->relayIndex==EGS_RELAY_ALL))
+    {
+        if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==EGS_RELAY_1 || gEgsContext.alwaysIndex==EGS_RELAY_ALL))
+        {
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
+            {
+                logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
+                egsRelayCtrl(EGS_RELAY_1, 0);
+                if (gEgsContext.relayTimerId[EGS_RELAY_1] > 0)
+                {
+                    uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_1]);
+                    gEgsContext.relayTimerId[EGS_RELAY_1] = 0;
+                }
+                
+                if (gEgsContext.doorSensorTimerId[EGS_RELAY_1] > 0)
+                {
+                    uTimerDel(gEgsContext.doorSensorTimerId[EGS_RELAY_1]);
+                    gEgsContext.doorSensorTimerId[EGS_RELAY_1] = 0;
+                }
+
+                if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
+                {
+                    gEgsContext.doorSensorTimerId[EGS_RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR1, egsConfigDoorSensorDelayGet(EGS_RELAY_1));
+                }
+                egsRelayCloseTonePlay();
+                if (gEgsContext.alwaysIndex == EGS_RELAY_1)
+                {
+                    gEgsContext.alwaysOpen = 0;
+                    gEgsContext.alwaysIndex = EGS_RELAY_INVALID;
+                }
+                else
+                {
+                    gEgsContext.alwaysIndex = EGS_RELAY_2;
+                }
+                
+                relayIndex = closeInfo->relayIndex;
+                closeInfo->relayIndex = EGS_RELAY_1;
+                egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
+                closeInfo->relayIndex = relayIndex;
+            }
+        }
+        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_2))
+        {
+            logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
+            egsRelayCtrl(EGS_RELAY_1, 0);
+            if (gEgsContext.relayTimerId[EGS_RELAY_1] > 0)
+            {
+                uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_1]);
+                gEgsContext.relayTimerId[EGS_RELAY_1] = 0;
+            }
+            
+            if (gEgsContext.doorSensorTimerId[EGS_RELAY_1] > 0)
+            {
+                uTimerDel(gEgsContext.doorSensorTimerId[EGS_RELAY_1]);
+                gEgsContext.doorSensorTimerId[EGS_RELAY_1] = 0;
+            }
+
+            if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
+            {
+                gEgsContext.doorSensorTimerId[EGS_RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR1, egsConfigDoorSensorDelayGet(EGS_RELAY_1));
+            }
+            egsRelayCloseTonePlay();
+            
+            relayIndex = closeInfo->relayIndex;
+            closeInfo->relayIndex = EGS_RELAY_1;
+            egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
+            closeInfo->relayIndex = relayIndex;
+        }
+    }
+
+    if ((closeInfo->relayIndex==EGS_RELAY_2 || closeInfo->relayIndex==EGS_RELAY_ALL))
+    {
+        if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==EGS_RELAY_2 || gEgsContext.alwaysIndex==EGS_RELAY_ALL))
+        {
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
+            {
+                logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
+                egsRelayCtrl(EGS_RELAY_2, 0);
+                if (gEgsContext.relayTimerId[EGS_RELAY_2] > 0)
+                {
+                    uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_2]);
+                    gEgsContext.relayTimerId[EGS_RELAY_2] = 0;
+                }
+                
+                if (gEgsContext.doorSensorTimerId[EGS_RELAY_2] > 0)
+                {
+                    uTimerDel(gEgsContext.doorSensorTimerId[EGS_RELAY_2]);
+                    gEgsContext.doorSensorTimerId[EGS_RELAY_2] = 0;
+                }
+
+                if (egsConfigEnableDoorSensorGet(EGS_RELAY_2))
+                {
+                    gEgsContext.doorSensorTimerId[EGS_RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR2, egsConfigDoorSensorDelayGet(EGS_RELAY_2));
+                }
+                
+                egsRelayCloseTonePlay();
+                if (gEgsContext.alwaysIndex == EGS_RELAY_2)
+                {
+                    gEgsContext.alwaysOpen = 0;
+                    gEgsContext.alwaysIndex = EGS_RELAY_INVALID;
+                }
+                else
+                {
+                    gEgsContext.alwaysIndex = EGS_RELAY_1;
+                }
+                
+                relayIndex = closeInfo->relayIndex;
+                closeInfo->relayIndex = EGS_RELAY_2;
+                egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
+                closeInfo->relayIndex = relayIndex;
+            }
+        }
+        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_1))
+        {
+            logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
+            egsRelayCtrl(EGS_RELAY_2, 0);
+
+            if (gEgsContext.doorSensorTimerId[EGS_RELAY_2] > 0)
+            {
+                uTimerDel(gEgsContext.doorSensorTimerId[EGS_RELAY_2]);
+                gEgsContext.doorSensorTimerId[EGS_RELAY_2] = 0;
+            }
+
+            if (egsConfigEnableDoorSensorGet(EGS_RELAY_2))
+            {
+                gEgsContext.doorSensorTimerId[EGS_RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR2, egsConfigDoorSensorDelayGet(EGS_RELAY_2));
+            }
+            
+            if (gEgsContext.relayTimerId[EGS_RELAY_2] > 0)
+            {
+                uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_2]);
+                gEgsContext.relayTimerId[EGS_RELAY_2] = 0;
+            }
+            egsRelayCloseTonePlay();
+            
+            relayIndex = closeInfo->relayIndex;
+            closeInfo->relayIndex = EGS_RELAY_2;
+            egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
+            closeInfo->relayIndex = relayIndex;
+        }
+    }
+}
+
+
 STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 {
     egsLogsInfo_t logsInfo;
     int32_t saveLogs = 1;
+    egsRelay_e relayIndex;
+    relayFollowMode_e followMode;
+    egsRelayOpenInfo_t *followOpenInfo = NULL;
 
     if (NULL == openInfo)
     {
+        logDebug(egsMainLogName, "%s openInfo error \n", __FUNCTION__);
         return ;
     }
 
-    logDebug(egsMainLogName, "%s always=%d,result=%d,type=%d,index=%d,name=%s,extra=%s\n", 
-        __FUNCTION__,openInfo->isAlways,openInfo->result,openInfo->type,openInfo->relayIndex,
+    logDebug(egsMainLogName, "%s always=%d,result=%d,type=%s,index=%d,name=%s,extra=%s\n", 
+        __FUNCTION__,openInfo->isAlways,openInfo->result,egsOpenTypeStrGet(openInfo->type),openInfo->relayIndex,
         openInfo->userName,openInfo->extra);
     
     memset(&logsInfo, 0, sizeof(egsLogsInfo_t));
@@ -384,16 +721,23 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 logsInfo.relay = EGS_RELAY_1;
                 logsInfo.openResult = RELAY_OPEN_SUCCESS;
                 egsLogsInfoAdd(&logsInfo);
-                egsRelayEvent(openInfo);
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                
+                relayIndex = openInfo->relayIndex;
+                openInfo->relayIndex = EGS_RELAY_1;
+                egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+                openInfo->relayIndex = relayIndex;
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_2))
             {
-                if (egsConfigRelay1SwitchModeGet()==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(EGS_RELAY_1)==EGS_LOCK_STAUS_OPEN)
+                if (egsConfigRelaySwitchModeGet(EGS_RELAY_1)==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(EGS_RELAY_1)==EGS_LOCK_STAUS_OPEN)
                 {
                     logDebug(egsMainLogName, "%s relay1 bisatble close\n", __FUNCTION__);
-                    egsRelayCtrl(EGS_RELAY_1, 0);
-                    egsRelayCloseTonePlay();
+                    relayIndex = openInfo->relayIndex;
+                    openInfo->relayIndex = EGS_RELAY_1;
+                    egsRelayCloseProcess(openInfo);
+                    openInfo->relayIndex = relayIndex;
+                    
                 }
                 else
                 {
@@ -401,17 +745,52 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     egsRelayCtrl(EGS_RELAY_1, 1);
                     if (gEgsContext.relayTimerId[EGS_RELAY_1] > 0)
                     {
-                        uTimerRefreshSec(gEgsContext.relayTimerId[EGS_RELAY_1], egsConfigRelay1DurationGet());
+                        uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_1]);
+                        gEgsContext.relayTimerId[EGS_RELAY_1] = 0;
                     }
-                    else
+                    if (egsConfigRelaySwitchModeGet(EGS_RELAY_1)==RELAY_SWITCH_MODE_MONOSTABLE)
                     {
-                        gEgsContext.relayTimerId[EGS_RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN1, egsConfigRelay1DurationGet());
+                        gEgsContext.relayTimerId[EGS_RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN1, egsConfigRelayDurationGet(EGS_RELAY_1));
                     }
                     logsInfo.relay = EGS_RELAY_1;
                     logsInfo.openResult = RELAY_OPEN_SUCCESS;
                     egsLogsInfoAdd(&logsInfo);
-                    egsRelayEvent(openInfo);
                     egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+
+                    relayIndex = openInfo->relayIndex;
+                    openInfo->relayIndex = EGS_RELAY_1;
+                    egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+                    openInfo->relayIndex = relayIndex;
+                }
+            }
+
+            followMode = egsConfigRelay2FollowModeGet();
+            if (followMode!=RELAY_FOLLOW_MODE_INDEP && openInfo->relayIndex!=EGS_RELAY_ALL)
+            {
+                if (followMode == RELAY_FOLLOW_MODE_SYNC)
+                {
+                    logDebug(egsMainLogName, "%s relay2 sync open\n", __FUNCTION__);
+                    openInfo->relayIndex = EGS_RELAY_2;
+                    egsRelayOpenProcess(openInfo);
+                    openInfo->relayIndex = EGS_RELAY_1;
+                }
+                else
+                {
+                    logDebug(egsMainLogName, "%s relay2 async open\n", __FUNCTION__);
+                    if (gEgsContext.relay2FollowTimerId > 0)
+                    {
+                        uTimerDel(gEgsContext.relay2FollowTimerId);
+                        gEgsContext.relay2FollowTimerId = 0;
+                    }
+                    followOpenInfo = uMalloc(sizeof(egsRelayOpenInfo_t));
+                    if (followOpenInfo)
+                    {
+                        gEgsContext.relay2FollowTimerId = uTimerAddSec(egsRelayFollowTimeOut, followOpenInfo, egsConfigRelay2DelayTimeGet());
+                    }
+                    else
+                    {
+                        logError(egsMainLogName, "%s followOpenInfo malloc error\n", __FUNCTION__);
+                    }
                 }
             }
         }
@@ -442,16 +821,22 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 logsInfo.relay = EGS_RELAY_2;
                 logsInfo.openResult = RELAY_OPEN_SUCCESS;
                 egsLogsInfoAdd(&logsInfo);
-                egsRelayEvent(openInfo);
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                
+                relayIndex = openInfo->relayIndex;
+                openInfo->relayIndex = EGS_RELAY_2;
+                egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+                openInfo->relayIndex = relayIndex;
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_1))
             {
-                if (egsConfigRelay2SwitchModeGet()==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(EGS_RELAY_2)==EGS_LOCK_STAUS_OPEN)
+                if (egsConfigRelaySwitchModeGet(EGS_RELAY_2)==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(EGS_RELAY_2)==EGS_LOCK_STAUS_OPEN)
                 {
                     logDebug(egsMainLogName, "%s relay2 bisatble close\n", __FUNCTION__);
-                    egsRelayCtrl(EGS_RELAY_2, 0);
-                    egsRelayCloseTonePlay();
+                    relayIndex = openInfo->relayIndex;
+                    openInfo->relayIndex = EGS_RELAY_2;
+                    egsRelayCloseProcess(openInfo);
+                    openInfo->relayIndex = relayIndex;
                 }
                 else
                 {
@@ -459,17 +844,22 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     egsRelayCtrl(EGS_RELAY_2, 1);
                     if (gEgsContext.relayTimerId[EGS_RELAY_2] > 0)
                     {
-                        uTimerRefreshSec(gEgsContext.relayTimerId[EGS_RELAY_2], egsConfigRelay2DurationGet());
+                        uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_2]);
+                        gEgsContext.relayTimerId[EGS_RELAY_2] = 0;
                     }
-                    else
+                    if (egsConfigRelaySwitchModeGet(EGS_RELAY_2)==RELAY_SWITCH_MODE_MONOSTABLE)
                     {
-                        gEgsContext.relayTimerId[EGS_RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN2, egsConfigRelay2DurationGet());
+                        gEgsContext.relayTimerId[EGS_RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN2, egsConfigRelayDurationGet(EGS_RELAY_2));
                     }
                     logsInfo.relay = EGS_RELAY_2;
                     logsInfo.openResult = RELAY_OPEN_SUCCESS;
                     egsLogsInfoAdd(&logsInfo);
-                    egsRelayEvent(openInfo);
                     egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+
+                    relayIndex = openInfo->relayIndex;
+                    openInfo->relayIndex = EGS_RELAY_2;
+                    egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+                    openInfo->relayIndex = relayIndex;
                 }
             }
         }
@@ -481,8 +871,12 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             logsInfo.relay = EGS_RELAY_1;
             logsInfo.openResult = RELAY_OPEN_FAILED;
             egsLogsInfoAdd(&logsInfo);
-            egsRelayEvent(openInfo);
             egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
+
+            relayIndex = openInfo->relayIndex;
+            openInfo->relayIndex = EGS_RELAY_1;
+            egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+            openInfo->relayIndex = relayIndex;
         }
 
         if ((openInfo->relayIndex==EGS_RELAY_2 || openInfo->relayIndex==EGS_RELAY_ALL))
@@ -490,93 +884,12 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             logsInfo.relay = EGS_RELAY_2;
             logsInfo.openResult = RELAY_OPEN_FAILED;
             egsLogsInfoAdd(&logsInfo);
-            egsRelayEvent(openInfo);
             egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
-        }
-    }
-}
 
-STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
-{
-    if (NULL == closeInfo)
-    {
-        return ;
-    }
-    
-    logDebug(egsMainLogName, "%s type=%d,index=%d\n", __FUNCTION__,closeInfo->type,closeInfo->relayIndex);
-    if ((closeInfo->relayIndex==EGS_RELAY_1 || closeInfo->relayIndex==EGS_RELAY_ALL))
-    {
-        if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==EGS_RELAY_1 || gEgsContext.alwaysIndex==EGS_RELAY_ALL))
-        {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
-            {
-                logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
-                egsRelayCtrl(EGS_RELAY_1, 0);
-                if (gEgsContext.relayTimerId[EGS_RELAY_1] > 0)
-                {
-                    uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_1]);
-                    gEgsContext.relayTimerId[EGS_RELAY_1] = 0;
-                }
-                egsRelayCloseTonePlay();
-                if (gEgsContext.alwaysIndex == EGS_RELAY_1)
-                {
-                    gEgsContext.alwaysOpen = 0;
-                    gEgsContext.alwaysIndex = EGS_RELAY_INVALID;
-                }
-                else
-                {
-                    gEgsContext.alwaysIndex = EGS_RELAY_2;
-                }
-            }
-        }
-        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_2))
-        {
-            logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
-            egsRelayCtrl(EGS_RELAY_1, 0);
-            if (gEgsContext.relayTimerId[EGS_RELAY_1] > 0)
-            {
-                uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_1]);
-                gEgsContext.relayTimerId[EGS_RELAY_1] = 0;
-            }
-            egsRelayCloseTonePlay();
-        }
-    }
-
-    if ((closeInfo->relayIndex==EGS_RELAY_2 || closeInfo->relayIndex==EGS_RELAY_ALL))
-    {
-        if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==EGS_RELAY_2 || gEgsContext.alwaysIndex==EGS_RELAY_ALL))
-        {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
-            {
-                logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
-                egsRelayCtrl(EGS_RELAY_2, 0);
-                if (gEgsContext.relayTimerId[EGS_RELAY_2] > 0)
-                {
-                    uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_2]);
-                    gEgsContext.relayTimerId[EGS_RELAY_2] = 0;
-                }
-                egsRelayCloseTonePlay();
-                if (gEgsContext.alwaysIndex == EGS_RELAY_2)
-                {
-                    gEgsContext.alwaysOpen = 0;
-                    gEgsContext.alwaysIndex = EGS_RELAY_INVALID;
-                }
-                else
-                {
-                    gEgsContext.alwaysIndex = EGS_RELAY_1;
-                }
-            }
-        }
-        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==EGS_RELAY_1))
-        {
-            logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
-            egsRelayCtrl(EGS_RELAY_2, 0);
-            if (gEgsContext.relayTimerId[EGS_RELAY_2] > 0)
-            {
-                uTimerDel(gEgsContext.relayTimerId[EGS_RELAY_2]);
-                gEgsContext.relayTimerId[EGS_RELAY_2] = 0;
-            }
-            egsRelayCloseTonePlay();
+            relayIndex = openInfo->relayIndex;
+            openInfo->relayIndex = EGS_RELAY_2;
+            egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
+            openInfo->relayIndex = relayIndex;
         }
     }
 }
@@ -614,6 +927,11 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         gEgsContext.callChan = dtmfInfo->chan;
         uStrSafeCopy(gEgsContext.number, E164_LEN_MAX, dtmfInfo->number);
     }
+
+    if (egsStatusGet() != EGS_STATUS_REMOTE_INPUT)
+    {
+        egsStatusUpdate(EGS_STATUS_REMOTE_INPUT);
+    }
      
     if ('#' == dtmfInfo->dtmf)
     {
@@ -625,14 +943,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         else
         {
             logDebug(egsMainLogName, "%s Fixed character \n", __FUNCTION__);
-            if (dtmfInfo->chan == EGS_CHAN_LOCAL_INPUT)
-            {
-                dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo);
-            }
-            else
-            {
-                dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
-            }
+            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
         }
     }
     else
@@ -643,28 +954,188 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         if (inputLen>=egsConfigFixedPwdLenGet() || inputLen>=EGS_DTMF_MAX_LEN-1)
         {
             logDebug(egsMainLogName, "%s fixed length \n", __FUNCTION__);
-            if (dtmfInfo->chan == EGS_CHAN_LOCAL_INPUT)
-            {
-                dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo);
-            }
-            else
-            {
-                dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
-            }
+            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
         }
         else
         {
             logDebug(egsMainLogName, "%s start timer \n", __FUNCTION__);
-            if (dtmfInfo->chan == EGS_CHAN_LOCAL_INPUT)
-            {
-                gEgsContext.dtmfTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-            }
-            else
-            {
-                gEgsContext.dtmfTimerId = uTimerAdd((void*)egsTimeOutInform, EGS_TIMER_DTMF_REMOTE, EGS_DTMF_INPUT_TIMEOUT);
-            }
+            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_REMOTE, EGS_DTMF_INPUT_TIMEOUT);
             return OK;
         }
+    }
+    
+    logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+
+    if (dbRes == EGS_ACCESS_EXEC_SUCCESS)
+    {
+        if (pwdInfo.status == EGS_TABLE_PERIOD)
+        {
+            int i=0,num=0;
+            char dataList[EGS_PROFILE_ARRAY_NUM][EGS_USERNAME_MAX_LEN];
+
+            num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, EGS_USERNAME_MAX_LEN, ';');
+            while (i < num)
+            {
+                memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+                if (egsProfileInfoGetByName(dataList[i], &profileInfo)==EGS_ACCESS_EXEC_SUCCESS)
+                {
+                    if (egsTimeProfileCheck(&profileInfo))
+                    {
+                        openResult = RELAY_OPEN_SUCCESS;
+                        if (pwdInfo.times > 0)
+                        {
+                            pwdInfo.times--;
+                            if (pwdInfo.times == 0)
+                            {
+                                pwdInfo.status = EGS_TABLE_DISABLE;
+                            }
+                            egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+                        }
+                        break;
+                    }
+                    else
+                    {
+                        logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+                    }
+                }
+                i++;
+            }
+        }
+        else if (pwdInfo.status == EGS_TABLE_ENABLE)
+        {
+            openResult = RELAY_OPEN_SUCCESS;
+        }
+
+        openInfo.result = openResult;
+        openInfo.relayIndex = pwdInfo.relay;
+        uStrSafeCopy(openInfo.userName, EGS_USERNAME_MAX_LEN, pwdInfo.name);
+        if (strlen(pwdInfo.number) == 0)
+        {
+            uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, dtmfInfo->number);
+        }
+        else
+        {
+            uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, pwdInfo.number);
+        }
+    }
+    else
+    {
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.relayIndex = EGS_RELAY_1;
+    }
+
+    logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
+    openInfo.type = RELAY_OPEN_TYPE_REMOTEPWD;     
+    egsRelayOpenProcess(&openInfo);
+    egsDtmfInputClear();
+    egsStatusUpdate(EGS_STATUS_NORMAL);
+    return OK;
+}
+
+STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
+{
+    egsAccessResult_e dbRes = EGS_ACCESS_EXEC_ERROR;
+    int32_t inputLen = 0;
+    egsPwdInfo_t pwdInfo;
+    egsProfileInfo_t profileInfo;
+    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsRelayOpenInfo_t openInfo;
+    egsKeypadReport_t reportInfo;
+    int32_t curStatus = egsStatusGet();
+    int32_t keypadMode = egsConfigKeypadModeGet();
+    char dtmf;
+
+    if (NULL == keypadInfo)
+    {
+        logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(egsMainLogName, "%s key=%d,curStatus=%d,keypadMode=%d\n", __FUNCTION__, keypadInfo->key, curStatus, keypadMode);
+
+    if (keypadMode == KEYPAD_MODE_DISABLE)
+    {
+        logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
+        return OK;
+    }
+    
+    if (keypadInfo->key == KEY_LOCK)
+    {
+        if (curStatus == EGS_STATUS_NORMAL)
+        {
+            egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+        }
+        else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
+        {
+            if (gEgsContext.dtmfTimerId > 0)
+            {
+                uTimerDel(gEgsContext.dtmfTimerId);
+                gEgsContext.dtmfTimerId = 0;
+            }
+            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+        }
+        else
+        {
+            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
+        }
+        return OK;
+    }
+
+    if (curStatus != EGS_STATUS_KEYPAD_INPUT)
+    {
+        if (curStatus!=EGS_STATUS_NORMAL || keypadMode==KEYPAD_MODE_DIAL_ONLY || keypadMode==KEYPAD_MODE_DIAL_PWD)
+        {
+            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
+            return OK;
+        }
+        else
+        {
+            egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+        }
+    }
+        
+    if (gEgsContext.dtmfTimerId > 0)
+    {
+        uTimerDel(gEgsContext.dtmfTimerId);
+        gEgsContext.dtmfTimerId = 0;
+    }
+    gEgsContext.callChan = -1;
+    
+    memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+    dtmf = dmKeyToChar(keypadInfo->key);
+    if ('#' == dtmf)
+    {
+        if (strlen(gEgsContext.dtmfBuf) == 0)
+        {
+            logDebug(egsMainLogName, "%s dtmfBuf is empty \n", __FUNCTION__);
+            return ERROR;
+        }
+        else
+        {
+            logDebug(egsMainLogName, "%s Fixed character \n", __FUNCTION__);
+            dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo);
+        }
+    }
+    else
+    {
+        cfmPlayTone(TONE_DTMF0);
+        taskDelay(10);
+        inputLen = strlen(gEgsContext.dtmfBuf);
+        gEgsContext.dtmfBuf[inputLen] = dtmf;
+        inputLen++;
+        if (inputLen >= EGS_DTMF_MAX_LEN-1)
+        {
+            memcpy(gEgsContext.dtmfBuf, gEgsContext.dtmfBuf+1, EGS_DTMF_MAX_LEN-1-1);
+            gEgsContext.dtmfBuf[EGS_DTMF_MAX_LEN-1] = '\0';
+        }
+        memset(&reportInfo, 0, sizeof(egsKeypadReport_t));
+        reportInfo.dtmf = dtmf;
+        uStrSafeCopy(reportInfo.dtmfBuf, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
+        egsReport(EGS_REPORT_KEYPAD_INPUT, (addr_t)&reportInfo);
+        gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+        return OK;
     }
     
     logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
@@ -721,73 +1192,82 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     }
 
     logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
-    openInfo.type = (dtmfInfo->chan==EGS_CHAN_LOCAL_INPUT)?RELAY_OPEN_TYPE_LOCALPWD:RELAY_OPEN_TYPE_REMOTEPWD;     
+    openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;     
     egsRelayOpenProcess(&openInfo);
     egsDtmfInputClear();
+    egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
 }
 
+
 STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 {
-    int32_t cardReaderIndex;
-    char *cardId;
-    cardReaderMode_e mode = 0;
     egsAccessResult_e dbRes = 0;
     egsCardInfo_t cardInfo;
     int32_t doorIndex = 0;
     egsProfileInfo_t profileInfo;
     egsRelayOpenInfo_t openInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsStatus_e egsStatus = egsStatusGet();
+    egsCardReport_t reportInfo;
 
-    logDebug(egsMainLogName, "%s cardIndex=%d,cardId=%s.", __FUNCTION__, cardReaderIndex, cardId?cardId:"null");
-    
     if (NULL == recvInfo)
     {
+        logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
         return ERROR;
     }
 
-    cardReaderIndex = recvInfo->index;
-    cardId = recvInfo->cardId;
+    logDebug(egsMainLogName, "%s type=%d,cardId=%s,egsStatus=%s.", __FUNCTION__, recvInfo->type, recvInfo->cardId, egsStatusToString(egsStatus));
+
+    if (gEgsContext.cardTimerId > 0)
+    {
+        uTimerDel(gEgsContext.cardTimerId);
+        gEgsContext.cardTimerId = 0;
+    }
+
+    if (!egsConfigCardReaderEnableGet())
+    {
+        logDebug(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        return OK;
+    }
     
     memset(&cardInfo, 0, sizeof(egsCardInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
-    dbRes = egsCardInfoGetByCardId(cardId, &cardInfo);
-    mode = egsConfigCardReaderStatusGet();
-    if (CARD_READER_MODE_DEL == mode)
+    memset(&reportInfo, 0, sizeof(egsCardReport_t));
+    dbRes = egsCardInfoGetByCardId(recvInfo->cardId, &cardInfo);
+    if (egsStatus == EGS_STATUS_CARD_DEL)
     {
         if (dbRes != EGS_ACCESS_EXEC_SUCCESS)
         {
             logInfo(egsMainLogName, "%s card del fail.", __FUNCTION__);
-            /*
-            卡不存在 删卡失败处理
-            播放提示音
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else if (cardInfo.type != EGS_CARD_NORMAL)
         {
             logInfo(egsMainLogName, "%s admin card del fail.", __FUNCTION__);
-            /*
-            管理卡，不能删处理
-            播放提示音
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else
         {
             logInfo(egsMainLogName, "%s card del success.", __FUNCTION__);
             egsCardInfoDelById(cardInfo.id);
-            /*
-            删除成功处理
-            */
+            reportInfo.result = EGS_CTRL_SUCCESS;
         }
+        
+        egsCardTonePlay(0, reportInfo.result);
+        
+        reportInfo.type = recvInfo->type;
+        uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
+        egsReport(EGS_REPORT_CARD_DEL, (addr_t)&reportInfo);
+
+        gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
     }
-    else if (CARD_READER_MODE_ADD == mode)
+    else if (egsStatus == EGS_STATUS_CARD_ADD)
     {
         if (EGS_ACCESS_EXEC_SUCCESS == dbRes)
         {
             logInfo(egsMainLogName, "%s card add exist.", __FUNCTION__);
-            /*
-            已存在不能添加
-            */
+            reportInfo.result = EGS_CTRL_FAILED;
         }
         else
         {
@@ -796,9 +1276,17 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             cardInfo.type = EGS_CARD_NORMAL;
             cardInfo.status = EGS_TABLE_ENABLE;
             time(&cardInfo.issuingTime);
-            uStrSafeCopy(cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, cardId);
+            uStrSafeCopy(cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
             egsCardInfoAdd(&cardInfo);
+            reportInfo.result = EGS_CTRL_SUCCESS;
         }
+        
+        egsCardTonePlay(1, reportInfo.result);
+        
+        reportInfo.type = recvInfo->type;
+        uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
+        egsReport(EGS_REPORT_CARD_ADD, (addr_t)&reportInfo);
+        gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
     }
     else
     {
@@ -807,19 +1295,15 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             if (cardInfo.type == EGS_CARD_ADD)
             {
                 logInfo(egsMainLogName, "%s enter add card.", __FUNCTION__);
-                egsConfigCardReaderStatusSet(CARD_READER_MODE_ADD);
-                /*
-                起定时器，定时退出
-                */
+                egsStatusUpdate(EGS_STATUS_CARD_ADD);
+                gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
             else if (cardInfo.type == EGS_CARD_DEL)
             {
                 logInfo(egsMainLogName, "%s enter del card.", __FUNCTION__);
-                egsConfigCardReaderStatusSet(CARD_READER_MODE_DEL);
-                /*
-                起定时器，定时退出
-                */
+                egsStatusUpdate(EGS_STATUS_CARD_DEL);
+                gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
             else
@@ -869,7 +1353,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;  
-        uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, cardId);
+        uStrSafeCopy(openInfo.extra, EGS_EXTRA_DATA_LEN, recvInfo->cardId);
         egsRelayOpenProcess(&openInfo);
     }
     
@@ -903,6 +1387,18 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     egsRelayOpenProcess(&openInfo);
 }
 
+STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
+{
+    if (recvInfo == NULL)
+    {
+        logDebug(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
+        return ERROR;
+    }
+    
+    egsStatusUpdate(recvInfo->status);
+}
+
+
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
     egsTimerType_e timerType;
@@ -913,25 +1409,52 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
     }
 
     timerType = expire->type;
-    logInfo(egsMainLogName, "%s timerType=[%d]\n", __FUNCTION__, timerType);
+    logDebug(egsMainLogName, "%s timerType=%s !\n", __FUNCTION__, egsTimerTypeToString(timerType));
 
     switch (timerType)
     {
         case EGS_TIMER_DTMF_LOCAL:
+        {
+            egsKeypadInputEvent_t keypadInfo;
+            
+            gEgsContext.dtmfTimerId = 0;
+            if (egsStatusGet() == EGS_STATUS_KEYPAD_INPUT)
+            {
+                if (strlen(gEgsContext.dtmfBuf) > 0)
+                {
+                    memset(&keypadInfo, 0, sizeof(egsKeypadInputEvent_t));
+                    keypadInfo.key = KEY_POUND;
+                    egsKeypadInputReceivedProcess(&keypadInfo);
+                }
+                else
+                {
+                    egsDtmfInputClear();
+                    egsStatusUpdate(EGS_STATUS_NORMAL);
+                }
+            }
+            break;
+        }
         case EGS_TIMER_DTMF_REMOTE:
         {
             egsDtmfEvent_t dtmfInfo;
             
             gEgsContext.dtmfTimerId = 0;
-            if (strlen(gEgsContext.dtmfBuf) > 0)
+            if (egsStatusGet() == EGS_STATUS_REMOTE_INPUT)
             {
-                memset(&dtmfInfo, 0, sizeof(egsDtmfEvent_t));
-                dtmfInfo.chan = gEgsContext.callChan;
-                dtmfInfo.dtmf = '#';
-                uStrSafeCopy(dtmfInfo.number, E164_LEN_MAX, gEgsContext.number);
-                egsDtmfReceivedProcess(&dtmfInfo);
+                if (strlen(gEgsContext.dtmfBuf) > 0)
+                {
+                    memset(&dtmfInfo, 0, sizeof(egsDtmfEvent_t));
+                    dtmfInfo.chan = gEgsContext.callChan;
+                    dtmfInfo.dtmf = dmKeyToChar(KEY_POUND);
+                    uStrSafeCopy(dtmfInfo.number, E164_LEN_MAX, gEgsContext.number);
+                    egsDtmfReceivedProcess(&dtmfInfo);
+                }
+                else
+                {
+                    egsDtmfInputClear();
+                    egsStatusUpdate(EGS_STATUS_NORMAL);
+                }
             }
-            egsDtmfInputClear();
             
             break;
         }
@@ -953,6 +1476,38 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             egsRelayCloseProcess(&closeInfo);
             break;
         }
+        case EGS_TIMER_DOOR_SENSOR1:
+        case EGS_TIMER_DOOR_SENSOR2:
+        {
+            int32_t relayIndex = EGS_RELAY_1;
+            egsLockStatus_e lockStatus;
+
+            if (timerType==EGS_TIMER_DOOR_SENSOR2)
+            {
+                relayIndex = EGS_RELAY_2;
+            }
+            gEgsContext.doorSensorTimerId[relayIndex] = 0;
+
+            if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
+            {
+                if (egsDoorSensorStatus(relayIndex) == EGS_LOCK_STAUS_OPEN)
+                {
+                    logInfo(egsMainLogName, "%s relayIndex %d Not closing \n", __FUNCTION__, relayIndex);
+                    egsDoorSensorTonePlay();
+                    gEgsContext.doorSensorTimerId[relayIndex] = uTimerAddSec(egsTimeOutInform, (void *)timerType, egsConfigDoorSensorDelayGet(relayIndex));
+                }
+            }
+            
+            break;
+        }
+        case EGS_TIMER_CRAD:
+        {
+            if (egsStatusGet()==EGS_STATUS_CARD_ADD || egsStatusGet() == EGS_STATUS_CARD_DEL)
+            {
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            break;
+        }
         default:
         {
             break;
@@ -962,23 +1517,23 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
     return OK;
 }
 
-STATIC status_t egsCallCurrentCallChangedProcess(egsCallEvent_t *callChanged)
+STATIC status_t egsCallChangedProcess(egsCallEvent_t *callChanged)
 {
+    egsStatus_e egsStatus = egsStatusGet();
     if (NULL == callChanged)
     {
         return ERROR;
     }
 
-    logDebug(egsMainLogName, "%s curChan=%d,chan=%d,state=%d.", __FUNCTION__, gEgsContext.callChan, callChanged->chan, callChanged->state);
-
+    logDebug(egsMainLogName, "%s curChan=%d,chan=%d,state=%d,egsStatus=%s.", 
+    __FUNCTION__, gEgsContext.callChan, callChanged->chan, callChanged->state, egsStatusToString(egsStatus));
     if (callChanged->state == CALL_STATE_IDLE)
     {
-        egsDtmfInputClear();
+        egsStatusUpdate(EGS_STATUS_NORMAL);
     }
-    else if (callChanged->chan != gEgsContext.callChan)
+    else if (egsStatus == EGS_STATUS_KEYPAD_INPUT)
     {
-        egsDtmfInputClear();
-        gEgsContext.callChan = callChanged->chan;
+        egsStatusUpdate(EGS_STATUS_NORMAL);
     }
     
     return OK;
@@ -1002,9 +1557,13 @@ STATIC void egsTaskCenter()
         {
             egsDtmfReceivedProcess(&(msg.u.dtmfInfo));
         }
+        else if (EGS_EVENT_KEYPAD_INPUT == msg.event)
+        {
+            egsKeypadInputReceivedProcess(&(msg.u.keypadInfo));
+        }
         else if (EGS_EVENT_CALL_CHANGED == msg.event)
         {
-            egsCallCurrentCallChangedProcess(&(msg.u.callChanged));
+            egsCallChangedProcess(&(msg.u.callChanged));
         }
         else if (EGS_EVENT_CARD_RECV == msg.event)
         {
@@ -1021,6 +1580,10 @@ STATIC void egsTaskCenter()
         else if (EGS_EVENT_FACE_RECV == msg.event)
         {
             egsFaceReceivedProcess(&msg.u.faceInfo);
+        }
+        else if (EGS_EVENT_STATUS_UPDATE == msg.event)
+        {
+            egsStatusUpdateProcess(&msg.u.statusInfo);
         }
         else
         {
@@ -1050,20 +1613,6 @@ STATIC status_t egsCardReceivedCb(char * eventName, void * handle, int32_t * eve
 
     logDebug(egsMainLogName, "cardNum=[%s]", info->cardId);
 
-    return OK;
-}
-
-STATIC status_t egsCallCurrentCallChangedCb(int32_t chan)
-{
-    egsMsgInfo_t msg;
-
-    logDebug(egsMainLogName, "%s chan=%d", __FUNCTION__, chan);
-    
-    memset(&msg, 0, sizeof(egsMsgInfo_t));
-    msg.event = EGS_EVENT_CALL_CHANGED;
-    msg.u.callChanged.chan = chan;
-    msg.u.callChanged.state = cfmCallStateGet(chan);
-    egsMsgSend(&msg);
     return OK;
 }
 
@@ -1097,6 +1646,8 @@ STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 
 STATIC status_t egsCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
 {
+    egsMsgInfo_t msg;
+    
     logDebug(egsMainLogName, "%s chan=%d,status=%d", __FUNCTION__, chan, callInfo->callState); 
     
     if (callInfo->callState == CALL_STATE_IDLE)
@@ -1104,34 +1655,13 @@ STATIC status_t egsCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
         releaseCall(chan, EGSCALL_REGISTER_CFM_NAME);
     }
     
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_CALL_CHANGED;
+    msg.u.callChanged.chan = chan;
+    msg.u.callChanged.state = callInfo->callState;
+    egsMsgSend(&msg);
+    
     return OK;
-}
-
-
-status_t egsLocalDtmfReceivedCb(vCoreKey_e key, vCoreKeyStatus_e status)
-{
-    egsMsgInfo_t msg;
-
-    logDebug(egsMainLogName, "%s key=%d,status=%d", __FUNCTION__, key, status);    
-
-    if (status != KEY_STATUS_RELEASED)
-    {
-        logInfo(egsMainLogName, "%s status %d no processing ", __FUNCTION__, status);
-        return ERROR;
-    }
-
-    if (egsIsDtmfCheck(key) && cfmCallStateGet(currentCallGet()) == CALL_STATE_IDLE)
-    {
-        memset(&msg, 0, sizeof(egsMsgInfo_t));
-        msg.event = EGS_EVENT_DTMF_RECV;
-        msg.u.dtmfInfo.chan = EGS_CHAN_LOCAL_INPUT;
-        msg.u.dtmfInfo.dtmf = dmKeyToChar(key);
-        egsMsgSend(&msg);
-        return OK;
-    }
-
-    logDebug(egsMainLogName, "%s no processing", __FUNCTION__, key, status);
-    return ERROR;
 }
 
 STATIC status_t egsCallRegisterToCfm()
@@ -1140,17 +1670,9 @@ STATIC status_t egsCallRegisterToCfm()
 
     memset(&egsRegistry, 0, sizeof(egsRegistry));
     strcpy(egsRegistry.moduleName, EGSCALL_REGISTER_CFM_NAME);
-    egsRegistry.onCurrentCallChanged = egsCallCurrentCallChangedCb;
     egsRegistry.onDTMFReceived = egsRemoteDtmfReceivedCb;
     egsRegistry.onCallInfoChanged = egsCallInfoChangedCb;
     return cfmUiCbRegister(&egsRegistry);
-}
-
-status_t egsRelayDeviceRegister(egsRelayCtrlFunc_t *ctrl)
-{
-    gEgsRelayCtrlFunc.relayCtrl = ctrl->relayCtrl;
-    gEgsRelayCtrlFunc.relayStatusGet = ctrl->relayStatusGet;
-    gEgsRelayCtrlFunc.sensorStatusGet = ctrl->sensorStatusGet;
 }
 
 status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
@@ -1158,7 +1680,6 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
     gEgsFaceCtrlFunc.faceAdd = ctrl->faceAdd;
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
 }
-
 
 /**
  * @brief egs模块的初始化
@@ -1185,7 +1706,8 @@ status_t egsMoudleInit()
     taskSpawn(EGS_TASK_NAME, EGS_TASK_PRIORITY, 0, EGS_TASK_STACK_SIZE, (FUNCPTR)egsTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     egsCallRegisterToCfm();
-    //imCoreKeyCbRegister(egsLocalDtmfReceivedCb);
+    
+    imCoreKeyCbRegister(egsInformKey);
     
     uEventCare("EGS_CARD_INFORM", (EVENTPROCESS)egsCardReceivedCb, NULL);
 

@@ -34,6 +34,8 @@ int32_t inputConfigGetInputEnable(int32_t index);
 imInputStatus_e inputConfigGetInputTriggerMode(int32_t index);
 int32_t inputConfigCheckInputActionWithDsskey(int32_t index);
 bool_t inputConfigCheckInputActionWithSms(int32_t index);
+int32_t inputConfigCheckInputActionWithSwitchkey(int32_t index);
+int32_t inputConfigCheckInputActionWithDoorSensorkey(int32_t index);
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen);
 char *inputConfigGetInputDeviceName(int32_t index, char *name, int32_t maxLen);
 char *inputConfigGetInputResetCode(int32_t index, char *resetCode, int32_t maxLen);

@@ -245,8 +245,6 @@ extern "C" {
 #define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
 #define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
 #define CONFIG_EGS_ENABLE_SENSOR2         "Enable Door Sensor2:"
-#define CONFIG_EGS_SENSOR1_MODE           "Door Sensor1 Mode  :"
-#define CONFIG_EGS_SENSOR2_MODE           "Door Sensor2 Mode  :"
 #define CONFIG_EGS_SENSOR1_DELAY          "Door Sensor1 Delay :"
 #define CONFIG_EGS_SENSOR2_DELAY          "Door Sensor2 Delay :"
 
