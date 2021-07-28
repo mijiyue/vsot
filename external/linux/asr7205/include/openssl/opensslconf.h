@@ -116,8 +116,8 @@ extern "C" {
 
 #if !(defined(VMS) || defined(__VMS)) /* VMS uses logical names instead */
 #if defined(HEADER_CRYPTLIB_H) && !defined(OPENSSLDIR)
-#define ENGINESDIR "/home/fanvil/share/platformVcore/platform/external/lib/engines"
-#define OPENSSLDIR "/home/fanvil/share/platformVcore/platform/external/ssl"
+#define ENGINESDIR "/home/linux/external/lib/engines"
+#define OPENSSLDIR "/home/linux/external/ssl"
 #endif
 #endif
 

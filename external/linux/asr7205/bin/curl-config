@@ -21,7 +21,7 @@
 #
 ###########################################################################
 
-prefix=/home/fanvil/share/platformVcore/platform/external/curl/build/lib
+prefix=/home/linux/external
 exec_prefix=${prefix}
 includedir=${prefix}/include
 cppflag_curl_staticlib=
@@ -83,7 +83,7 @@ while test $# -gt 0; do
         ;;
 
     --feature|--features)
-        for feature in IPv6 UnixSockets ""; do
+        for feature in IPv6 UnixSockets libz HTTP2 ""; do
             test -n "$feature" && echo "$feature"
         done
         ;;
@@ -147,8 +147,8 @@ while test $# -gt 0; do
         else
            CURLLIBDIR=""
         fi
-        if test "Xno" = "Xyes"; then
-          echo ${CURLLIBDIR}-lcurl 
+        if test "Xyes" = "Xyes"; then
+          echo ${CURLLIBDIR}-lcurl -lnghttp2 -lz
         else
           echo ${CURLLIBDIR}-lcurl
         fi
@@ -156,7 +156,7 @@ while test $# -gt 0; do
 
     --static-libs)
         if test "Xyes" != "Xno" ; then
-          echo ${exec_prefix}/lib/libcurl.a  
+          echo ${exec_prefix}/lib/libcurl.a -L/home/linux/external/lib -L/home/linux/external/lib -lnghttp2 -lz
         else
           echo "curl was built with static libraries disabled" >&2
           exit 1
@@ -164,7 +164,7 @@ while test $# -gt 0; do
         ;;
 
     --configure)
-        echo " '--host=arm-asr7200-linux-gnueabi' '--prefix=/home/fanvil/share/platformVcore/platform/external/curl/build/lib' '--enable-static' '--with-ssl=/home/fanvil/share/platformVcore/platform/external' '--with-zlib=/home/fanvil/share/platformVcore/platform/external' 'host_alias=arm-asr7200-linux-gnueabi'"
+        echo " '--host=arm-asr7200-linux-gnueabi' '--prefix=/home/linux/external' '--enable-static' '--with-ssl=/home/linux/external' '--with-zlib=/home/linux/external' '--with-nghttp2=/home/linux/external' '--disable-symbol-hiding' 'host_alias=arm-asr7200-linux-gnueabi'"
         ;;
 
     *)
