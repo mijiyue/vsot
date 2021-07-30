@@ -10,6 +10,7 @@
 #include "egsApi.h"
 #include "imDeviceApi.h"
 #include "vSotConfigItem.h"
+#include "imApi.h" 
 
 #include "logApi.h"
 #include "uString.h"
@@ -495,22 +496,261 @@ STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char 
 
 STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
 {
-    
+    char *ringTone=NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+
+    if (RELAY_OPEN_SUCCESS == result)
+    {
+        ringTone=egsConfigOpenSuccessPromptingGet();
+
+        if (NULL==ringTone || 0==strlen(ringTone))
+        {
+            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+            return ERROR;
+        }
+
+        if (0 == strcmp(ringTone,"1"))
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_OK, EGS_TONE_DOOR_OK, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_OK);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_OK, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_OK, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+    else if(RELAY_OPEN_FAILED == result)
+    {
+        ringTone=egsConfigOpenFailedPromptingGet();
+
+        if (NULL==ringTone || 0==strlen(ringTone))
+        {
+            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+            return ERROR;
+        }
+
+        if (0 == strcmp(ringTone,"1"))
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_ERROR, EGS_TONE_DOOR_ERR, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_ERR);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_ERROR, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_ERROR, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+    else
+    {
+        logError(egsMainLogName, "%s result is error format!", __FUNCTION__);
+        return ERROR;
+    }    
 }
 
 STATIC void egsRelayCloseTonePlay()
 {
-    
+    char *ringTone=NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+
+    ringTone=egsConfigCloseDoorPromptingGet();
+
+    if (NULL==ringTone || 0==strlen(ringTone))
+    {
+        logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (0 == strcmp(ringTone,"1"))
+    {
+        imRingTonePlayWithReason(IM_TONE_DOOR_CLOSE, EGS_TONE_DOOR_ClOSE, NULL, 1, CFM_RING_REASON_DEFAULT);
+    }
+    else if(0 == strcmp(ringTone,"0"))
+    {
+        return OK;
+    }
+    else if(0 == strcmp(ringTone,"2"))
+    {
+        snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_ClOSE);
+        imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+        imRingTonePlayWithReason(IM_TONE_DOOR_CLOSE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+    }
+    else
+    {
+        imRingTonePlayWithReason(IM_TONE_DOOR_CLOSE, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+    }    
 }
 
 STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
 {
-    
+    char *cardTone=NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+
+    if(isAdd == 0)
+    {
+        cardTone=egsConfigRevokeCardPromptingGet();
+        
+        if (NULL==cardTone || 0==strlen(cardTone))
+        {
+            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+            return ERROR;
+        }
+        
+        if (0 == strcmp(cardTone,"1"))
+        {
+            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, EGS_TONE_CARD_DELETE, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else if(0 == strcmp(cardTone,"0"))
+        {
+            return;
+        }
+        else if(0 == strcmp(cardTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_CARD_DELETE);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+    else if(isAdd == 1)
+    {
+        if(EGS_CTRL_SUCCESS == result)
+        {
+            cardTone=egsConfigIssuingSuccessPromptingGet();
+
+            if(NULL==cardTone || 0==strlen(cardTone))
+            {
+                logError(egsMainLogName,"%s issuingCard is error format!",__FUNCTION__);
+                return ERROR;
+            }
+
+            if (0 == strcmp(cardTone,"1"))
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_OK, EGS_TONE_ADD_CARD_OK, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else if(0 == strcmp(cardTone,"0"))
+            {
+                return OK;
+            }
+            else if(0 == strcmp(cardTone,"2"))
+            {
+                snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_ADD_CARD_OK);
+                imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+                imRingTonePlayWithReason(IM_TONE_CARD_OK, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_OK, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+        }
+        else if(EGS_CTRL_FAILED == result)
+        {
+            cardTone=egsConfigIssuingFailedPromptingGet();
+
+            if(NULL==cardTone || 0==strlen(cardTone))
+            {
+                logError(egsMainLogName,"%s issuingCard is error format!",__FUNCTION__);
+                return ERROR;
+            }
+
+            if (0 == strcmp(cardTone,"1"))
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_ERROR, EGS_TONE_ADD_CARD_ERR, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else if(0 == strcmp(cardTone,"0"))
+            {
+                return OK;
+            }
+            else if(0 == strcmp(cardTone,"2"))
+            {
+                snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_ADD_CARD_ERR);
+                imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+                imRingTonePlayWithReason(IM_TONE_CARD_ERROR, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_ERROR, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+        }
+        else
+        {
+            logError(egsMainLogName, "%s result type is error format!", __FUNCTION__);
+        }
+    }
+    else
+    {
+        logError(egsMainLogName, "%s result type is error format!", __FUNCTION__);
+        return;
+    }
+    return;
 }
 
 STATIC void egsDoorSensorTonePlay()
 {
-    
+    char *ringTone=NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+
+    ringTone=egsConfigDoorSensorPromptingGet();
+
+    if (NULL==ringTone || 0==strlen(ringTone))
+    {
+        logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (0 == strcmp(ringTone,"1"))
+    {
+        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, EGS_TONE_DOOR_SENSOR, NULL, 1, CFM_RING_REASON_DEFAULT);
+    }
+    else if(0 == strcmp(ringTone,"0"))
+    {
+        return OK;
+    }
+    else if(0 == strcmp(ringTone,"2"))
+    {
+        snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_SENSOR);
+        imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+    }
+    else
+    {
+        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+    }    
 }
 
 STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)

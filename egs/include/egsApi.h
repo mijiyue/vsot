@@ -19,7 +19,15 @@ extern "C" {
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 
+#define EGS_TONE_DOOR_OK                   "doorSuccess.mp3"
+#define EGS_TONE_DOOR_ERR                  "doorFailure.mp3" 
+#define EGS_TONE_DOOR_ClOSE                "closeDoor.mp3" 
+#define EGS_TONE_CARD_DELETE               "deleteCard.mp3" 
+#define EGS_TONE_ADD_CARD_OK               "addCardSuccess.mp3" 
+#define EGS_TONE_ADD_CARD_ERR              "addCardFailure.mp3" 
+#define EGS_TONE_DOOR_SENSOR               "doorSensor.mp3" 
 
+#define EGS_TONE_NAME_MAX          40
 #define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40

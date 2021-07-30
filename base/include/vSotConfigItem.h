@@ -247,6 +247,14 @@ extern "C" {
 #define CONFIG_EGS_ENABLE_SENSOR2         "Enable Door Sensor2:"
 #define CONFIG_EGS_SENSOR1_DELAY          "Door Sensor1 Delay :"
 #define CONFIG_EGS_SENSOR2_DELAY          "Door Sensor2 Delay :"
+#define CONFIG_EGS_CLOSE_DOOR_PROMPTING   "Close Door Prompting   :"
+#define CONFIG_EGS_REVOKE_CARD_PROMPTING  "Revoke Prompting   :"
+#define CONFIG_EGS_OPEN_SUCCESS_PROMPTING       "Open Success Prompting :"
+#define CONFIG_EGS_OPEN_FAILED_PROMPTING        "Open Failed  Prompting :"
+#define CONFIG_EGS_ISSUING_SUCCESS_PROMPTING    "Issuing Success Prompting :"
+#define CONFIG_EGS_ISSUING_FAILED_PROMPTING     "Issuing Failed Prompting  :"
+#define CONFIG_EGS_DOOR_SENSOR_PROMPTING        "Door Sensor Prompting  :"
+
 
 
 

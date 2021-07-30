@@ -18,6 +18,13 @@
 #include <string.h>
 
 STATIC char *imWebCallConfigName = "vsot.web.callConfig";
+STATIC int32_t sgWebOpenDoorSuccessIndex = 0;
+STATIC int32_t sgWebOpenDoorFailedIndex = 0;
+STATIC int32_t sgWebCloseDoorIndex = 0;
+STATIC int32_t sgWebIssuingSuccessIndex = 0;
+STATIC int32_t sgWebIssuingFailedIndex = 0;
+STATIC int32_t sgWebRevokeCardrIndex = 0;
+STATIC int32_t sgWebDoorSensorrIndex = 0;
 
 void webCallConfigTalkDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -430,4 +437,907 @@ void webCallConfigEnable3wSpakerRead(environment *pEnv, void *pOutputBuf, void *
         CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
     }
 }
+
+void webOpenSuccessPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebOpenDoorSuccessIndex = 0;
+}
+
+void webOpenSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webOpenDoorSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_SUCCESS_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_SUCCESS_PROMPTING, pValue);
+    return OK;
+}
+
+void webOpenSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_SUCCESS_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebOpenDoorSuccessIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webOpenSuccessPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebOpenDoorSuccessIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webOpenSuccessPromptingIndexPlusPlusRead()
+{
+    sgWebOpenDoorSuccessIndex++;
+}
+
+void webOpenFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebOpenDoorFailedIndex = 0;
+}
+
+void webOpenFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webOpenDoorFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_FAILED_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_FAILED_PROMPTING, pValue);
+    return OK;
+}
+
+void webOpenFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_OPEN_FAILED_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebOpenDoorFailedIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webOpenFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebOpenDoorFailedIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webOpenFailedPromptingIndexPlusPlusRead()
+{
+    sgWebOpenDoorFailedIndex++;
+}
+
+void webCloseDoorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebCloseDoorIndex = 0;
+}
+
+void webCloseDoorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webCloseDoorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_CLOSE_DOOR_PROMPTING ,(char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_CLOSE_DOOR_PROMPTING, pValue);
+    return OK;
+}
+
+void webCloseDoorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_CLOSE_DOOR_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebCloseDoorIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webCloseDoorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebCloseDoorIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webCloseDoorPromptingIndexPlusPlusRead()
+{
+    sgWebCloseDoorIndex++;
+}
+
+void webIssuingSuccessPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebIssuingSuccessIndex = 0;
+}
+
+void webIssuingSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webIssuingSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_SUCCESS_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_SUCCESS_PROMPTING, pValue);
+    return OK;
+}
+
+void webIssuingSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_SUCCESS_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebIssuingSuccessIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webIssuingSuccessPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebIssuingSuccessIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webIssuingSuccessPromptingIndexPlusPlusRead()
+{
+    sgWebIssuingSuccessIndex++;
+}
+
+void webIssuingFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebIssuingFailedIndex = 0;
+}
+
+void webIssuingFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webIssuingFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_FAILED_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_FAILED_PROMPTING, pValue);
+    return OK;
+}
+
+void webIssuingFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_ISSUING_FAILED_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebIssuingFailedIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webIssuingFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebIssuingFailedIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webIssuingFailedPromptingIndexPlusPlusRead()
+{
+    sgWebIssuingFailedIndex++;
+}
+
+void webRevokeCardPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebRevokeCardrIndex = 0;
+}
+
+void webRevokeCardPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webRevokeCardPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_PROMPTING, pValue);
+    return OK;
+}
+
+void webRevokeCardPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebRevokeCardrIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webRevokeCardPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebRevokeCardrIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webRevokeCardPromptingIndexPlusPlusRead()
+{
+    sgWebRevokeCardrIndex++;
+}
+
+
+
+
+
+void webDoorSensorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebDoorSensorrIndex = 0;
+}
+
+void webDoorSensorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+    int32_t index = 1;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_DOOR_SENSOR_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_DOOR_SENSOR_PROMPTING, pValue);
+    return OK;
+}
+
+void webDoorSensorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_DOOR_SENSOR_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebDoorSensorrIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebDoorSensorrIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webDoorSensorPromptingIndexPlusPlusRead()
+{
+    sgWebDoorSensorrIndex++;
+}
+
 

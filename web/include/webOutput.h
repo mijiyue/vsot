@@ -75,6 +75,55 @@ RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInput
 
 void webOutputRingIndexPlusRead();
 
+void webOpenSuccessPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOpenSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOpenDoorSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webOpenSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webOpenSuccessPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOpenFailedPromptingIndexPlusPlusRead();
+
+void webOpenFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOpenFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOpenDoorFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webOpenFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webOpenFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOpenSuccessPromptingIndexPlusPlusRead();
+
+void webCloseDoorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCloseDoorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCloseDoorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webCloseDoorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webCloseDoorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webCloseDoorPromptingIndexPlusPlusRead();
+
+void webIssuingSuccessPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webIssuingSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webIssuingSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webIssuingSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webIssuingSuccessPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webIssuingSuccessPromptingIndexPlusPlusRead();
+
+void webIssuingFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webIssuingFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webIssuingFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webIssuingFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webIssuingFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webIssuingFailedPromptingIndexPlusPlusRead();
+
+void webRevokeCardPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRevokeCardPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webRevokeCardPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webRevokeCardPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webRevokeCardPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRevokeCardPromptingIndexPlusPlusRead();
+
+void webDoorSensorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webDoorSensorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webDoorSensorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webDoorSensorPromptingIndexPlusPlusRead();
+
 
 #ifdef __cplusplus
 }

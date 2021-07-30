@@ -161,6 +161,55 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_EnableLineout_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnableLineoutWrite, NULL, 0);
     DB_CreateEntry("CSG_LineoutTriggerStateSets_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCallConfigLineoutTriggerStateRead, webCallConfigLineoutTriggerStateWrite, NULL, 0);
 
+    DB_CreateEntry("CSG_OpenSuccessPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webOpenDoorSuccessPromptingWrite, NULL, 0);
+    DB_CreateEntry("OpenSuccessPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOpenSuccessPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("OpenSuccessPromptingNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOpenSuccessPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_OpenSuccessPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOpenSuccessPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_OpenSuccessPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOpenSuccessPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("OpenSuccessPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOpenSuccessPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_OpenFailedPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webOpenDoorFailedPromptingWrite, NULL, 0);
+    DB_CreateEntry("OpenFailedPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOpenFailedPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("OpenFailedPromptingNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOpenFailedPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_OpenFailedPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOpenFailedPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_OpenFailedPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webOpenFailedPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("OpenFailedPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOpenFailedPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_CloseDoorPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webCloseDoorPromptingWrite, NULL, 0);
+    DB_CreateEntry("CloseDoorPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCloseDoorPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("CloseDoorPromptingNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCloseDoorPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_CloseDoorPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCloseDoorPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_CloseDoorPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCloseDoorPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("CloseDoorPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCloseDoorPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_IssuingSuccessPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webIssuingSuccessPromptingWrite, NULL, 0);
+    DB_CreateEntry("IssuingSuccessPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webIssuingSuccessPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("IssuingSuccessToneNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webIssuingSuccessPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_IssuingSuccessPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webIssuingSuccessPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_IssuingSuccessPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webIssuingSuccessPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("IssuingSuccessPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webIssuingSuccessPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_IssuingFailedPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webIssuingFailedPromptingWrite, NULL, 0);
+    DB_CreateEntry("IssuingFailedPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webIssuingFailedPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("IssuingFailedToneNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webIssuingFailedPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_IssuingFailedPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webIssuingFailedPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_IssuingFailedPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webIssuingFailedPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("IssuingFailedPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webIssuingFailedPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_RevokeCardPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webRevokeCardPromptingWrite, NULL, 0);
+    DB_CreateEntry("RevokePromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webRevokeCardPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("RevokeToneNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webRevokeCardPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_RevokeCardPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRevokeCardPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_RevokeCardPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRevokeCardPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("RevokeCardPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRevokeCardPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CSG_DoorSensorPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDoorSensorPromptingWrite, NULL, 0);
+    DB_CreateEntry("DoorSensorPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDoorSensorPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("DoorSensorToneNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDoorSensorPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_DoorSensorPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDoorSensorPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_DoorSensorPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDoorSensorPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("DoorSensorPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webDoorSensorPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
     DB_CreateEntry("CSG_SPKSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerSelectModeRead, NULL, NULL, 0);
     DB_CreateEntry("CSG_SPK_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigSpeakerSelectModeWrite, NULL, 0);
     DB_CreateEntry("CSG_EXT_SPK_POWERSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigSpeakerPowerValueRead, NULL, NULL, 0);
