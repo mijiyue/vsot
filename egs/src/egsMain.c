@@ -1688,11 +1688,22 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
  */
 status_t egsMoudleInit()
 {
+    int32_t doorNum = 0;
+    
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (doorNum <= 0)
+    {
+        logError(egsMainLogName, "%s: doorNum=[%d] not support door!\n", __FUNCTION__, doorNum);
+        return ERROR;
+    }
+    
     if (TRUE == gEgsInitialized)
     {
         logInfo(egsMainLogName, "egs already init!\n");
         return OK;
     }
+
+    webModuleInitRegister(egsWebModuleInit);
 
     egsConfigInit();
 
