@@ -95,7 +95,7 @@ STATIC char* imCoreRingType2String(imToneType_e type)
     return "";
 }
 
-STATIC status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size)
+status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size)
 {
     char tmpPath[FILE_PATH_LEN_MAX];
     char language[IM_TONE_LANG_LEN];

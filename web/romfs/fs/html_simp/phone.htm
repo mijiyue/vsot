@@ -366,6 +366,102 @@ a:active {
             <td width="25%"><input type="checkbox" name="CSE_TalkingDtmfTone_RW" value="ON"$%CSE_TalkingDtmfTone_RW#$ />
               <img src="help.png" id="fv.sysConf.call.port.1.TalkDTMFTone" class="help-img" alt="help" /></td>
           </tr>
+          <!$%IF(BEGIN, VSOT_DOOR_NUMS_R=2)#$>
+           <tr>
+            <td width="25%"><span id="XSTR_LBL_OPEN_SUCCESS_PROMPTING" >Open Success Prompting</span>:</td>
+            <td width="25%"><select name="CSG_OpenSuccessPrompting_RW" id="OpenSuccessTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%OpenSuccessPromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, OpenSuccessPromptingNumber_R)#$ >
+                <option $%CSG_OpenSuccessPrompting_Select_R#$>$%CGS_OpenSuccessPrompting_R#$</option>
+                <!$%OpenSuccessPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.OpenSuccessPrompting" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_OPEN_FAILED_PROMPTING">Open Failed Prompting</span>:</td>
+            <td width="25%"><select name="CSG_OpenFailedPrompting_RW" id="OpenFailedTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%OpenFailedPromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, OpenFailedPromptingNumber_R)#$ >
+                <option $%CSG_OpenFailedPrompting_Select_R#$>$%CGS_OpenFailedPrompting_R#$</option>
+                <!$%OpenFailedPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select>
+              <img src="help.png" id="fv.sysConf.call.port.1.OpenFailedPrompting" class="help-img" alt="help" /></td>
+           </tr>
+           <tr>
+            <td width="25%"><span id="XSTR_LBL_CLOSE_DOOR_PROMPTING">Close Door Prompting</span>:</td>
+            <td width="25%"><select name="CSG_CloseDoorPrompting_RW" id="CloseDoorTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%CloseDoorPromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, CloseDoorPromptingNumber_R)#$ >
+                <option $%CSG_CloseDoorPrompting_Select_R#$>$%CGS_CloseDoorPrompting_R#$</option>
+                <!$%CloseDoorPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select></td>
+              <img src="help.png" id="fv.sysConf.call.port.1.CloseDoorPrompting" class="help-img" alt="help" /></td>
+            <td width="25%"><span id="XSTR_LBL_ISSUING_SUCCESS_PROMPTING">Issuing Success Prompting</span>:</td>
+            <td width="25%"><select name="CSG_IssuingSuccessPrompting_RW" id="IssuingSuccessTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%IssuingSuccessPromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, IssuingSuccessToneNumber_R)#$ >
+                <option $%CSG_IssuingSuccessPrompting_Select_R#$>$%CGS_IssuingSuccessPrompting_R#$</option>
+                <!$%IssuingSuccessPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select></td>
+              <img src="help.png" id="fv.sysConf.call.port.1.IssuingSuccessPrompting" class="help-img" alt="help" /></td>
+              <td width="25%"></td>
+              <td width="25%"></td>
+          </tr>
+          <tr>
+          <td width="25%"><span id="XSTR_LBL_ISSUING_FAILED_PROMPTING">Issuing Failed Prompting</span>:</td>
+          <td width="25%"><select name="CSG_IssuingFailedPrompting_RW" id="IssuingFailedTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%IssuingFailedPromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, IssuingFailedToneNumber_R)#$ >
+                <option $%CSG_IssuingFailedPrompting_Select_R#$>$%CGS_IssuingFailedPrompting_R#$</option>
+                <!$%IssuingFailedPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select></td>
+              <img src="help.png" id="fv.sysConf.call.port.1.CloseDoorPrompting" class="help-img" alt="help" /></td>
+            <td width="25%">
+            <span id="XSTR_LBL_REVOKE_PROMPTING">Revoke Prompting</span>:</td>
+            <td width="25%">
+            <select name="CSG_RevokeCardPrompting_RW" id="RevokePromptingTone">
+                <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+                <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+                <!$%RevokePromptingInit#$>
+                <!$%REPEAT(BEGIN, 1, IssuingSuccessToneNumber_R)#$ >
+                <option $%CSG_RevokeCardPrompting_Select_R#$>$%CGS_RevokeCardPrompting_R#$</option>
+                <!$%RevokeCardPromptingIndexPlusPlus#$>
+                <!$%REPEAT(END)#$>
+             </select></td>
+              <img src="help.png" id="fv.sysConf.call.port.1.RevokePrompting" class="help-img" alt="help" /></td>
+              <td width="25%"></td>
+              <td width="25%"></td>
+          </tr>
+          <tr>
+           <td width="25%"><span id="XSTR_LBL_DOOR_SENSOR_PROMPTING">Door Sensor Prompting</span>:</td>
+           <td width="25%">
+           	<select name="CSG_DoorSensorPrompting_RW" id="DoorSensorTone">
+               <option id="XSTR_LBL_SUCCESS_TONE_DEFAULT" value="1">Default</option>
+               <option id="XSTR_LBL_SUCCESS_TONE_DISABLE" value="0">Disable</option>
+               <option id="XSTR_LBL_SUCCESS_TONE_VOICE" value="2">Voice</option>
+            </select></td>
+             <img src="help.png" id="fv.sysConf.call.port.1.DoorSensorPrompting" class="help-img" alt="help" /></td>
+          </tr>
+         <!$%IF(END)#$>
         </table>
       </div>
       <div class="label" style="cursor:pointer" onclick="show(2)"><span id="XSTR_LBL_DND_SETTINGS">DND Settings</span> >></div>
@@ -841,6 +937,89 @@ var showAnsMode = config["AnsDialMode"];
 var isHeadset = "$%DSP_SupportedHeadset_R#$";
 translate();
 setDisplay();
+setSelector();
+
+function setSelector()
+{
+    var value1 = "$%CSG_OpenSuccessPrompting_Select_R#$";
+    var value2 = "$%CSG_OpenFailedPrompting_Select_R#$";
+    var value3 = "$%CSG_CloseDoorPrompting_Select_R#$";
+    var value4 = "$%CSG_IssuingSuccessPrompting_Select_R#$";
+    var value5 = "$%CSG_IssuingFailedPrompting_Select_R#$";
+    var value6 = "$%CSG_RevokeCardPrompting_Select_R#$";
+    var value7 = "$%CSG_DoorSensorPrompting_Select_R#$";
+
+    var option = document.getElementById("OpenSuccessTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value1 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("OpenFailedTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value2 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("CloseDoorTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value3 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("IssuingSuccessTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value4 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("IssuingFailedTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value5 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("RevokePromptingTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value6 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+    var option = document.getElementById("DoorSensorTone").options;
+    for(i=0;i<option.length;i++)
+    {
+        if(value7 == option[i].value)
+        {
+            option[i].selected =true;
+            break;
+        }
+    }
+
+}
 
 function ledCtlChange(selObj)
 {

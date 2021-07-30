@@ -39,6 +39,10 @@ typedef enum
     IM_TONE_ERROR,              /*播放error Tone*/
     IM_TONE_RING,               /*播放指定铃声文件*/
     IM_TONE_RING_1KHZ_0DB,      /*播放1khz_0db.wav*/
+    IM_TONE_DOOR_OPEN_OK,
+    IM_TONE_DOOR_OPEN_ERROR,
+    IM_TONE_DOOR_CLOSE,
+    IM_TONE_DOOR_SENSON,
     IM_TONE_MAX
     
 }imToneType_e;
@@ -135,6 +139,7 @@ status_t imRingTonePlay(imToneType_e type, char *ringName, char *path);
 
 status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times);
 status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int32_t times, cfmRingReason_e reason);
+status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size);
 
 status_t imRingToneEndNotify(char *name, int32_t res);
 
