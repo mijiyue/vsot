@@ -478,7 +478,6 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     char extraHeaderInfo[128] = {0};
     char timeStr[80];
     char type[40];
-    char result[12];
     int32_t total=0,i=0,Len=0;
     egsProfileInfo_t info;
 
@@ -503,7 +502,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     total = egsProfileListTotalGet();
     while(i < total)
     {
-        memset(&info, 0, sizeof(egsLogsInfo_t));
+        memset(&info, 0, sizeof(egsProfileInfo_t));
         if (egsProfileInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
         {
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
