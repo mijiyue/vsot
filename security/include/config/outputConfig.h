@@ -34,6 +34,8 @@ int32_t outputConfigGetOutputNums();
 int32_t outputConfigGetOutputEnable(int32_t index);
 imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index);
 int32_t outputConfigGetOutputDuration(int32_t index);
+int32_t outputConfigGetOutputHangupEnable(int32_t index);
+int32_t outputConfigGetOutputHangupDelay(int32_t index);
 int32_t outputConfigGetOutputCallEnable(int32_t index);
 bool_t outputConfigCheckOutputCallState(int32_t index, char *state);
 char *outputConfigGetOutputCallState(int32_t index, char *state, int32_t maxLen);

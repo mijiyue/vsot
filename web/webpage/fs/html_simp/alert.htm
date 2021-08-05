@@ -116,6 +116,9 @@
         <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_OUTPUT_SET">Output Settings</span> >></div>
         <div class="OptDiv" id="OutputSet" style="display:none">
           <table class="tb">
+          	<tr>
+          		<td width="15%"><input type="checkbox" name="VSOT_EnableLogs_RW" id="VSOT_EnableLogs" value="ON" $%VSOT_EnableLogs_RW#$ /><span id="XSTR_LBL_EN_LOGS">Enable Logs</span></td>
+        	</tr>
             <tr>
                <td colspan="2"><span id="XSTR_LBL_DTMF_RING">Triggered By DTMF RingTone</span>:</td>
                <td><select name="VSOT_DTMFRing_RW" id="VSOT_DTMFRing" onchange="changeConfig()">
@@ -259,6 +262,12 @@
                </select>
               </td>
             </tr>
+            <tr>
+              <td></td>
+              <td><input type="checkbox" name="VSOT_OutputTrigHangup_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigHangup" value="ON" $%VSOT_OutputTrigHangup_RW#$><span id="XSTR_LBL_TRG_HANGUP">Triggered Hangup</span></td>
+              <td><span id="XSTR_LBL_HANGUP_DELAY">Hangup Delay</span></td>
+              <td><input type="text" class="shortinput" name="VSOT_OutputHangupDelay_RW($%OutputNum_Index_R#$)" id="VSOT_OutputHangupDelay" value="$%VSOT_OutputHangupDelay_RW#$" maxlength="3"></td>
+            </tr
             <!$%OutputNum_IndexPlusPlus#$>
             <!$%REPEAT(END)#$>
             <tr>
@@ -268,7 +277,7 @@
                 <td class="center" colspan="6">
                 <!$%OutputIndexInit_R#$>
                 <!$%REPEAT(BEGIN,1,OutputLen)#$>
-                <input type="hidden" name="CheckBoxManager" value="VSOT_OutputEnable_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$),VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)"/>
+                <input type="hidden" name="CheckBoxManager" value="VSOT_EnableLogs_RW,VSOT_OutputTrigHangup_RW($%OutputNum_Index_R#$),VSOT_OutputEnable_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$),VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)"/>
                 <!$%OutputNum_IndexPlusPlus#$>
                 <!$%REPEAT(END)#$>
                 <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>

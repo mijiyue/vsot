@@ -140,7 +140,7 @@ int32_t egsFaceListTotalGet()
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
+imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -151,7 +151,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsFaceLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -169,7 +169,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     if (EGS_FACE_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
@@ -177,7 +177,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         logInfo(egsFaceLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = searchResult.column;
@@ -236,7 +236,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -247,7 +247,7 @@ egsAccessResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
  * @param info 保存获取到的信息，可以为NULL
  * @return 错误码
  */
-egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
+imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -268,20 +268,20 @@ egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
         logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     if (0 == searchResult.row)
     {
         logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_NO_EXISTING;
+        return IM_TABLE_NO_EXISTING;
     }
 
     if (NULL == info)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_SUCCESS;
+        return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -339,7 +339,7 @@ egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
 
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -347,7 +347,7 @@ egsAccessResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
  * @param info 要添加的人脸信息
  * @return 错误码
  */
-egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
+imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
 {
     int32_t ret = -1;
     int32_t column = 0;
@@ -358,7 +358,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     if (NULL == info)
     {
         logError(egsFaceLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     maxNums = EGS_FACE_LIST_NUMS_MAX;
@@ -366,7 +366,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     if (curNums >= maxNums)
     {
         logInfo(egsFaceLogName, "%s: face list full, total=[%d].\n", __FUNCTION__, curNums);
-        return EGS_ACCESS_FULL;
+        return IM_TABLE_FULL;
     }
 
     if (info->issuingTime == 0)
@@ -383,7 +383,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     }
     else
     {
-        ret = EGS_ACCESS_EXEC_ERROR;
+        ret = IM_TABLE_ERROR;
         logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
         return ret;
     }
@@ -393,7 +393,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     if (NULL == columnValueList)
     {
         logError(egsFaceLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
@@ -422,7 +422,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         logError(egsFaceLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     info->id = ret;
@@ -441,7 +441,7 @@ egsAccessResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
  * @param id
  * @return 返回更新结果
  */
-egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
+imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
 {
     status_t status = ERROR;
     int32_t column = 0;
@@ -450,7 +450,7 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsFaceLogName, "%s param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = EGS_FACE_COLUMN_NUM-1;
@@ -458,7 +458,7 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     if (NULL == columnValueList)
     {
         logError(egsFaceLogName, "%s uMalloc error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
@@ -489,10 +489,10 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     {
         logError(egsFaceLogName, "egsCardInfoSetById error.");
 
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -503,7 +503,7 @@ egsAccessResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
  * @param void
  * @return 返回执行结果
  */
-egsAccessResult_e egsFaceInfoDelAll()
+imTableExecResult_e egsFaceInfoDelAll()
 {
     status_t status = ERROR;
 
@@ -515,12 +515,12 @@ egsAccessResult_e egsFaceInfoDelAll()
     {
         logError(egsFaceLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -528,7 +528,7 @@ egsAccessResult_e egsFaceInfoDelAll()
  * @param id
  * @return 返回执行结果
  */
-egsAccessResult_e egsFaceInfoDelById(int32_t id)
+imTableExecResult_e egsFaceInfoDelById(int32_t id)
 {
     status_t status = ERROR;
 
@@ -540,11 +540,11 @@ egsAccessResult_e egsFaceInfoDelById(int32_t id)
     {
         logError(egsFaceLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS; 
+    return IM_TABLE_SUCCESS; 
 }
 
 void egsFaceInfoShow(egsFaceInfo_t *info)
@@ -586,7 +586,7 @@ void egsCurFaceInfoPrint()
         while (i < total)
         {
             memset(&info, 0, sizeof(egsFaceInfo_t));
-            if (egsFaceInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            if (egsFaceInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
             {
                 egsFaceInfoShow(&info);
             }

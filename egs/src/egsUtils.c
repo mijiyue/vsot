@@ -6,45 +6,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-
-void egsTimetoStr(char *pOutputBuf, time_t date, int size)
-{
-    struct tm *tm;
-    
-    tm = localtime(&date);
-
-    strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
-}
-
-const char *egsOpenTypeStrGet(relayOpenType_e type)
-{
-    switch(type)
-    {
-        case RELAY_OPEN_TYPE_LOCALPWD:      return "Local";
-        case RELAY_OPEN_TYPE_REMOTEPWD:     return "Remote";
-        case RELAY_OPEN_TYPE_CARD:          return "Card";
-        case RELAY_OPEN_TYPE_ACTIVE_URI:    return "Active URI";
-        case RELAY_OPEN_TYPE_TR069:         return "TR069";
-        case RELAY_OPEN_TYPE_WEB:           return "Web";
-        case RELAY_OPEN_TYPE_INDOOR:        return "Indoor";
-        case RELAY_OPEN_TYPE_TIMEOUT:       return "Timeout";
-        case RELAY_OPEN_TYPE_FACE:          return "Face";
-        default:                           return "Open Type Unknown";
-    }    
-}
-
-const char *egsOpenResultStrGet(relayOpenResult_e result)
-{
-    if (RELAY_OPEN_FAILED == result)
-    {
-        return "Fail";
-    }
-    else 
-    {
-        return "Success";
-    }
-}
-
 const char *egsProfileTypeStrGet(egsProfileRepeatType_e type)
 {
     switch(type)

@@ -17,6 +17,7 @@
 #include "configApi.h"
 #include "dmApi.h"
 #include "cfmApi.h"
+#include "relayLogs.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -165,6 +166,51 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     gOutputInfo.triggerBy[index] = mode;
 
     vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
+
+    if (securityConfigGetEnableLogs() && mode!=OUTPUT_TRIGGER_BY_ATE)
+    {
+        relayLogsInfo_t logsInfo;
+        
+        memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+        logsInfo.relay = index;
+        switch (mode)
+        {
+            case OUTPUT_TRIGGER_BY_SMS:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_SMS;
+                break;
+            }
+            case OUTPUT_TRIGGER_BY_DTMF:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_REMOTEPWD;
+                break;
+            }
+            case OUTPUT_TRIGGER_BY_URI:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_ACTIVE_URI;
+                break;
+            }
+            case OUTPUT_TRIGGER_BY_INPUT:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
+                break;
+            }
+            case OUTPUT_TRIGGER_BY_CALL:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_CALL_STATE;
+                break;
+            }
+            case OUTPUT_TRIGGER_BY_DSSKEY:
+            {
+                logsInfo.openType = RELAY_OPEN_TYPE_DSS;
+                break;
+            }
+            default:
+                break;
+        }
+        logsInfo.openResult = RELAY_OPEN_SUCCESS;
+        relayLogsInfoAdd(&logsInfo);
+    }
     
     memset(ringName, 0, sizeof(ringName));
     if (OUTPUT_TRIGGER_BY_SMS == mode)
@@ -681,6 +727,8 @@ status_t outputModuleInit()
     {
         gOutputInfo.outputStatus[i] = outputConfigGetOutputDefaultState(i);
     }
+
+    relayLogsOpenDatabase();
     
     gOutputInitialized = TRUE;
     vSotDebug(imOutputLogName, "output init finished, outputNums=[%d]!\n", outputNums);

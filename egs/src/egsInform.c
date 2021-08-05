@@ -53,7 +53,7 @@ status_t egsInformFace(int32_t faceId, char *picPath)
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_FACE_RECV;
     msg.u.faceInfo.faceId = faceId;
-    uStrSafeCopy(msg.u.faceInfo.picPath, EGS_PATH_LEN, picPath);
+    uStrSafeCopy(msg.u.faceInfo.picPath, FILE_PATH_LEN_MAX, picPath);
     
     return egsMsgSend(&msg);
 }

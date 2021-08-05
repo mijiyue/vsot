@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
+#include "securityApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,7 +29,6 @@ extern "C" {
 #define EGS_TONE_DOOR_SENSOR               "doorSensor.mp3" 
 
 #define EGS_TONE_NAME_MAX          40
-#define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64
@@ -37,10 +37,8 @@ extern "C" {
 #define EGS_TIME_MAX_LEN           64
 #define EGS_LOCAL_PWD_MAX_LEN      12
 #define EGS_DTMF_MAX_LEN           (40)
-#define EGS_EXTRA_DATA_LEN         100
 #define EGS_PROFILE_ARRAY_NUM      10
-#define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
-#define EGS_PATH_LEN               128
+#define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
 
 #define EGS_INVALID_FACE_ID      -1
 
@@ -102,6 +100,13 @@ typedef enum
 
 typedef enum
 {
+    WIEGAND_MODE_IN = 0,
+    WIEGAND_MODE_OUT,
+}wiegandMode_e;
+
+
+typedef enum
+{
     EGS_CARD_NORMAL,
     EGS_CARD_ADD,
     EGS_CARD_DEL,
@@ -130,39 +135,6 @@ typedef enum
     EGS_LOCK_STAUS_CLOSED,
     EGS_LOCK_STAUS_OPEN,
 }egsLockStatus_e;
-
-typedef enum
-{
-    RELAY_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
-    RELAY_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
-    RELAY_OPEN_TYPE_CARD,         /*读卡器*/
-    RELAY_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
-    RELAY_OPEN_TYPE_TR069,        /*tr069*/
-    RELAY_OPEN_TYPE_WEB,          /*web*/
-    
-    RELAY_OPEN_TYPE_INDOOR,       /*室内开门*/
-    RELAY_OPEN_TYPE_TIMEOUT,      /*超时*/
-    RELAY_OPEN_TYPE_FACE,         /*人脸*/
-    
-    RELAY_OPEN_TYPE_MAX,
-    
-}relayOpenType_e; /*开门方式*/
-
-typedef enum
-{
-    RELAY_OPEN_SUCCESS,  /*开门成功*/
-    RELAY_OPEN_FAILED,   /*开门失败*/
-}relayOpenResult_e;
-
-typedef enum
-{
-    EGS_RELAY_INVALID = -1,
-    EGS_RELAY_1,          /*门1*/
-    EGS_RELAY_2,          /*门2*/
-    EGS_RELAY_ALL,        /*所有门*/
-    EGS_RELAY_MAX = EGS_RELAY_ALL,
-}egsRelay_e;
-
 
 /*
  * @ brief 循环类型
@@ -215,11 +187,11 @@ typedef struct
     int32_t isAlways;
     relayOpenResult_e result;
     relayOpenType_e type;
-    egsRelay_e relayIndex;
-    char userName[EGS_USERNAME_MAX_LEN];
-    char extra[EGS_EXTRA_DATA_LEN];
-    char recordPic[EGS_PATH_LEN];
-    char currentPic[EGS_PATH_LEN];
+    relayIndex_e relayIndex;
+    char userName[NAME_LEN_MAX];
+    char extra[IM_EXTRA_DATA_LEN];
+    char recordPic[FILE_PATH_LEN_MAX];
+    char currentPic[FILE_PATH_LEN_MAX];
 }egsRelayOpenInfo_t;
 
 /**

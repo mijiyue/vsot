@@ -1,0 +1,126 @@
+#ifndef _RELAY_LOGS_H_
+#define _RELAY_LOGS_H_
+
+#include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+#include "storageApi.h"
+#include "securityApi.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#define SDEV_DB_FILE_RELAY  "relay.db"
+#define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
+
+#define RELAY_LOGS_TABLE_NAME_STR  "relaylogs"
+#define RELAY_LOGS_COLUMN_NUM  9
+#define RELAY_LOGS_LIST_NUMS_MAX  200000
+#define RELAY_ITEM_LOGS_ID         "ID"
+#define RELAY_ITEM_LOGS_RELAY      "relay"
+#define RELAY_ITEM_LOGS_TYPE       "type"
+#define RELAY_ITEM_LOGS_RESULT     "result"
+#define RELAY_ITEM_LOGS_TIME       "time"
+#define RELAY_ITEM_LOGS_NAME       "name"
+#define RELAY_ITEM_LOGS_EXTRA      "extra"
+#define RELAY_ITEM_LOGS_RECORD_PIC "recordPicture"
+#define RELAY_ITEM_LOGS_CURRENT_PIC "currentPicture"
+#define DB_CREATE_RELAY_LOGS_TABLE \
+"CREATE TABLE IF NOT EXISTS "RELAY_LOGS_TABLE_NAME_STR" (\
+    "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "RELAY_ITEM_LOGS_RELAY"     INTEGER,\
+    "RELAY_ITEM_LOGS_TYPE"      INTEGER,\
+    "RELAY_ITEM_LOGS_RESULT"    INTEGER,\
+    "RELAY_ITEM_LOGS_TIME"      INTEGER,\
+    "RELAY_ITEM_LOGS_NAME"      text,\
+    "RELAY_ITEM_LOGS_EXTRA"     text,\
+    "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
+    "RELAY_ITEM_LOGS_CURRENT_PIC" text\
+);"
+
+typedef struct
+{
+    int32_t id;      
+    relayIndex_e relay;
+    relayOpenType_e openType;
+    relayOpenResult_e openResult;
+    time_t openTime;
+    char userName[NAME_LEN_MAX];
+    char extra[IM_EXTRA_DATA_LEN];
+    char recordPic[FILE_PATH_LEN_MAX];
+    char currentPic[FILE_PATH_LEN_MAX];
+}relayLogsInfo_t;
+
+
+/**
+ * @brief 获取开门记录总的数目
+ * @param void
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+int32_t relayLogsListTotalGet();
+
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *info);
+
+/**
+ *@brief 获取数据库中人脸信息。
+ *@param faceType 0:过人记录  1:陌生人记录 
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType);
+
+/**
+ * @brief 添加开门记录
+ * @param info 要添加的开门信息
+ * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ */
+imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info);
+
+/**
+ * @brief 删除所有开门记录
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e relayLogsInfoDelAll();
+
+/**
+ * @brief 删除指定的开门记录
+ * @param id
+ * @return 返回执行结果
+ */
+imTableExecResult_e relayLogsInfoDelById(int32_t id);
+
+
+/**
+ *@brief web导出日志信息的http GET处理函数
+ *@param socket 
+ *@param clientIp 发起请求的客户端地址
+ *@param query url参数
+ *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
+ */
+int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query);
+
+/**
+ * @brief 打开数据库
+ * @param void
+ * @return OK/ERROR
+ */
+status_t relayLogsOpenDatabase();
+
+status_t relayLogsSubSearchInfoFree(subSearchInfo_t *subSearch);
+
+void relayLogsSearchResultFree(sDbResult_t *searchResult);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+

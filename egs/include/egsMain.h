@@ -25,7 +25,6 @@ extern "C" {
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
-#define ESG_LOG_EXPORT            "/cgi-bin/egslog"
 
 /**
  * @brief egs收到的事件类型
@@ -115,7 +114,7 @@ typedef struct
 typedef struct
 {
     int32_t faceId;
-    char picPath[EGS_PATH_LEN];
+    char picPath[FILE_PATH_LEN_MAX];
 }egsFaceRecvInfo_t;
 
 /**
@@ -157,9 +156,9 @@ typedef struct
     uint32_t dtmfTimerId;
     char dtmfBuf[EGS_DTMF_MAX_LEN];
     char number[E164_LEN_MAX];
-    uint32_t relayTimerId[EGS_RELAY_MAX];
+    uint32_t relayTimerId[RELAY_MAX];
     uint32_t cardTimerId;
-    uint32_t doorSensorTimerId[EGS_RELAY_MAX];
+    uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
 }egsContext_t;
 
@@ -214,15 +213,6 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
-
-/**
- *@brief web导出日志信息的http GET处理函数
- *@param socket 
- *@param clientIp 发起请求的客户端地址
- *@param query url参数
- *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
- */
-int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query);
 
 #ifdef __cplusplus
 }

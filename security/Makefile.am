@@ -1,6 +1,7 @@
 lib_LIBRARIES = libvsot_security.a
 libvsot_security_a_SOURCES = input/inputConfig.c \
                              input/inputMain.c \
+                             output/relayLogs.c \
                              output/outputConfig.c \
                              output/outputMain.c \
                              tamper/tamperMain.c \
@@ -14,6 +15,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/imCti/include \
+              -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include 
 
 

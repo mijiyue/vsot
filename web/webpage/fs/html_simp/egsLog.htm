@@ -36,7 +36,7 @@ function del_all_confirm()
 {
     if(confirm(confirmLogClear)) 
     {
-         document.forms[0].EgsDefaultDeleteAll.click();
+         document.forms[0].vSotDefaultDeleteAll.click();
     } 
 } 
 function change_page (val){
@@ -65,7 +65,7 @@ function change_page (val){
 		}
 	}
 	document.getElementById("EGS_LogPageIndex").value = curPageVal;
-	document.forms[0].EgsDefaultLoad.click();
+	document.forms[0].vSotDefaultLoad.click();
 }
 
 function bodyOnload() {
@@ -85,9 +85,9 @@ function bodyOnload() {
 	<form method="post">
 		<span style="visibility:hidden; display:none" >
 		<input type="hidden" name ="EGS_LogPageIndex" id="EGS_LogPageIndex"  value="$%EGS_LogPageIndex#$">
-		<input type="submit" value="Load" name="EgsDefaultLoad" class="btninput">
+		<input type="submit" value="Load" name="vSotDefaultLoad" class="btninput">
 		<input type="hidden" name="ReturnPage" value="/egsLog.htm"></span>
-		<div class="label_f"><span id="XSTR_LBL_DOOR_LOG">Door Open Log</span></div>
+		<div class="label_f"><span id="XSTR_LBL_RELAY_LOG">Rleay Logs</span></div>
 		<div class="OptDiv bgWhite" style="z-index:50; width:800px; background:#EEF6F8; padding-top:5px;" id="operateNav">
 			<table class='data_tb' action="" align="center">
 				<tr class="height13rem"><td width="73%">					
@@ -101,7 +101,7 @@ function bodyOnload() {
 						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
 						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			
 						<input type="button" class="btninput_l lit_btninput mr width13rem mt" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" style="width:80px" onclick="del_all_confirm()" />			
-						<span style="display:none"><input name="EgsDefaultDeleteAll" type="submit" class="btninput" id="" value="EgsLogDelete"/></span>										
+						<span style="display:none"><input name="vSotDefaultDeleteAll" type="submit" class="btninput" id="" value="EgsLogDelete"/></span>										
 					</span></td>
 					<td>
 					<br class="display_none" style="margin-top:1rem" />

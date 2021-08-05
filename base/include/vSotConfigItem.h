@@ -159,6 +159,7 @@ extern "C" {
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
+#define CONFIG_VSOT_SECURITY_ENABLE_LOGS   "Enable Logs        :"
 #define CONFIG_VSOT_SECURITY_ALARM_SERVER  "Alarm Server Addr  :"
 #define CONFIG_VSOT_SECURITY_RING_DURATION "Ringtone Duration  :"
 #define CONFIG_VSOT_SECURITY_ALARM_MESSAGE "Alarm Info Message :"
@@ -186,6 +187,9 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_ENABLE         "Enabled           :"
 #define CONFIG_VSOT_OUTPUT_STATE          "Normal Status     :"
 #define CONFIG_VSOT_OUTPUT_DURATION       "Trigger Duration  :"
+
+#define CONFIG_VSOT_OUTPUT_HANGUP_ENABLE  "Trigger Hangup    :"
+#define CONFIG_VSOT_OUTPUT_HANGUP_DELAY   "Hangup Delay      :"
 
 #define CONFIG_VSOT_OUTPUT_DTMF_ENABLE    "Trigger By DTMF    :"
 #define CONFIG_VSOT_OUTPUT_DTMF_TRIGGER   "DTMF Trigger Code  :"
@@ -239,8 +243,6 @@ extern "C" {
 #define CONFIG_EGS_RELAY2_DELAY           "Relay2 Delay Time  :"
 #define CONFIG_EGS_RFID_FORMAT            "Rfid Format        :"
 #define CONFIG_EGS_WIEGAND_FORMAT         "Wiegand Format     :"
-#define CONFIG_EGS_OPEN_HANGUP            "Open Hangup        :"
-#define CONFIG_EGS_HANGUP_DELAY           "Hangup Delay       :"
 #define CONFIG_EGS_WIEGAND_MODE           "Wiegand Mode       :"
 #define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
 #define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
@@ -266,7 +268,6 @@ extern "C" {
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
-#define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
 
 #ifdef __cplusplus

@@ -28,6 +28,7 @@
 #include "uString.h"
 #include "cJSON.h"
 #include "egsDbApi.h"
+#include "relayLogs.h"
 //#include "webApi.h"
 #include "uParaJson.h"
 
@@ -165,7 +166,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type)
     cJSON *dataItem = NULL;
     int32_t numbers = 0;
     int32_t i = 0;
-    egsLogsInfo_t info;
+    relayLogsInfo_t info;
 
     if (NULL == responseData)
     {
@@ -175,15 +176,15 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type)
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
 
-    numbers = egsLogsListTotalGet();
+    numbers = relayLogsListTotalGet();
     uParaAddInt(&responseData, "total", numbers);
     for(i=0; i<numbers; i++)
     {
         cJSON *cardDataItem = NULL;
         cardDataItem = cJSON_CreateObject();
 
-        memset(&info, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(i, &info);
+        memset(&info, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(i, &info);
 
         //过人记录
         if (type == 1)
@@ -822,15 +823,15 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         }
 		else if (0 == strcmp(item->valuestring, "doorLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)egsLogsInfoDelById);
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "passLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)egsLogsInfoDelById);
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "strangerLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)egsLogsInfoDelById);
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "egsFace"))
 		{
@@ -884,15 +885,15 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         }
 		else if (0 == strcmp(item->valuestring, "doorLogs"))
 		{
-            egsLogsInfoDelAll();
+            relayLogsInfoDelAll();
         }
 		else if (0 == strcmp(item->valuestring, "passLogs"))
 		{
-            //egsLogsInfoDelAll();
+            //relayLogsInfoDelAll();
         }
 		else if (0 == strcmp(item->valuestring, "strangerLogs"))
 		{
-            //egsLogsInfoDelAll();
+            //relayLogsInfoDelAll();
         }
 		else if (0 == strcmp(item->valuestring, "egsFace"))
 		{

@@ -25,6 +25,7 @@
 
 typedef struct 
 {
+    int32_t enableLogs;
     int32_t ringDuration;  /**< 报警铃声持续时间，单位秒*/
     char alarmServer[SECURITY_SERVER_ADDR_LEN];   /**< 报警的服务器地址*/
     char dtmfRing[OUTPUT_CONFIG_RING_NAME_LEN];
@@ -32,7 +33,6 @@ typedef struct
     char smsRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char dsskeyRing[OUTPUT_CONFIG_RING_NAME_LEN];
     char alarmInfoMsg[SECURITY_MSG_CONFIG_LEN];
-
 }vSotSecurityConfig_t;
 
 
@@ -48,6 +48,7 @@ STATIC int32_t gSecurityConfDateTotalNum = 1;
 STATIC configItem_t gsecurityConfigTable[] = 
 {
            /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
+{CONFIG_VSOT_SECURITY_ENABLE_LOGS,      (addr_t)&gSecurityConfig.enableLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_RING_DURATION,    (addr_t)&gSecurityConfig.ringDuration,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityRingDurationErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_SECURITY_ALARM_SERVER,     (addr_t)gSecurityConfig.alarmServer,     CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_OUTPUT_DTMF_RING,          (addr_t)gSecurityConfig.dtmfRing,        CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
@@ -130,6 +131,7 @@ STATIC configGroup_t securityConfigGroupTable[] =
 STATIC void securityConfigInitByDefault()
 {
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
+    gSecurityConfig.enableLogs = 0;
     gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
     snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.smsRing, sizeof(gSecurityConfig.smsRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
@@ -185,6 +187,11 @@ char *securityConfigGetServerAddr(char *addr, int32_t addrLen)
     }
 
     return gSecurityConfig.alarmServer;
+}
+
+int32_t securityConfigGetEnableLogs()
+{
+    return gSecurityConfig.enableLogs;
 }
 
 int32_t securityConfigGetRingToneDuration()

@@ -18,18 +18,16 @@
 typedef struct
 {
     
-    relaySwitchMode_e relaySwitchMode[EGS_RELAY_MAX];  /*单稳态或者双稳态*/
-    int32_t relayDuration[EGS_RELAY_MAX];
+    relaySwitchMode_e relaySwitchMode[RELAY_MAX];  /*单稳态或者双稳态*/
+    int32_t relayDuration[RELAY_MAX];
     relayFollowMode_e relay2FollowMode;
     int32_t relay2DelayTime;
     cardFormat_e rfidFormat;
     cardFormat_e wiegandFormat;
-    int32_t openHangup;
-    int32_t hangupDelay;
     int32_t wiegandMode;
     int32_t phantomPwd;
-    int32_t enableDoorSensor[EGS_RELAY_MAX];
-    int32_t doorSensorDelay[EGS_RELAY_MAX];
+    int32_t enableDoorSensor[RELAY_MAX];
+    int32_t doorSensorDelay[RELAY_MAX];
     char openSuccessPrompting[64];
     char openFailedPrompting[64];
     char closeDoorPrompting[64];
@@ -51,22 +49,20 @@ STATIC egsConfig_t gEgsConfig;
 STATIC configItem_t gEgsConfigTable[] =
 {
                 /*name                             address                                type                   length                             flag*/
-    {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[EGS_RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[EGS_RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_RELAY1_DURATION,      (addr_t)&gEgsConfig.relayDuration[EGS_RELAY_1],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_RELAY2_DURATION,      (addr_t)&gEgsConfig.relayDuration[EGS_RELAY_2],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY1_DURATION,      (addr_t)&gEgsConfig.relayDuration[RELAY_1],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY2_DURATION,      (addr_t)&gEgsConfig.relayDuration[RELAY_2],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_FOLLOW,        (addr_t)&gEgsConfig.relay2FollowMode,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_DELAY,         (addr_t)&gEgsConfig.relay2DelayTime,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RFID_FORMAT,          (addr_t)&gEgsConfig.rfidFormat,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_FORMAT,       (addr_t)&gEgsConfig.wiegandFormat,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_OPEN_HANGUP,          (addr_t)&gEgsConfig.openHangup,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_HANGUP_DELAY,         (addr_t)&gEgsConfig.hangupDelay,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_MODE,         (addr_t)&gEgsConfig.wiegandMode,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[EGS_RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[EGS_RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[EGS_RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[EGS_RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -77,7 +73,6 @@ STATIC configItem_t gEgsConfigTable[] =
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ENABLE_DOOR_LOG,      (addr_t)&gEgsConfig.enableOpenLog,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FIXED_CODE_LEN,       (addr_t)&gEgsConfig.fixedCodeLen,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 
 }; 
@@ -118,22 +113,19 @@ STATIC void egsConfigInitByDefault()
 {
     memset(&gEgsConfig, 0, sizeof(egsConfig_t));
     gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
-    gEgsConfig.relaySwitchMode[EGS_RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
-    gEgsConfig.relaySwitchMode[EGS_RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
+    gEgsConfig.relaySwitchMode[RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
+    gEgsConfig.relaySwitchMode[RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.enableCardReader = 1;
-    gEgsConfig.enableOpenLog = 1;
-    gEgsConfig.relayDuration[EGS_RELAY_1] = 5;    
-    gEgsConfig.relayDuration[EGS_RELAY_2] = 5; 
+    gEgsConfig.relayDuration[RELAY_1] = 5;    
+    gEgsConfig.relayDuration[RELAY_2] = 5; 
     gEgsConfig.relay2FollowMode = RELAY_FOLLOW_MODE_INDEP;
     gEgsConfig.relay2DelayTime = 1;
     gEgsConfig.rfidFormat = CARD_FORMAT_8H10D;
     gEgsConfig.wiegandFormat = CARD_FORMAT_8H10D;
-    gEgsConfig.openHangup = 0;
-    gEgsConfig.hangupDelay = 5;
     gEgsConfig.wiegandMode = 0;
     gEgsConfig.phantomPwd = 0;
-    gEgsConfig.doorSensorDelay[EGS_RELAY_1] = 5;
-    gEgsConfig.doorSensorDelay[EGS_RELAY_2] = 5;
+    gEgsConfig.doorSensorDelay[RELAY_1] = 5;
+    gEgsConfig.doorSensorDelay[RELAY_2] = 5;
     gEgsConfig.fixedCodeLen = 4;
     strcpy(gEgsConfig.openSuccessPrompting,"1");
     strcpy(gEgsConfig.openFailedPrompting,"1");
@@ -200,22 +192,22 @@ int32_t egsConfigFixedPwdLenGet()
     return gEgsConfig.fixedCodeLen;
 }
 
-int32_t egsConfigRelaySwitchModeGet(egsRelay_e relayIndex)
+int32_t egsConfigRelaySwitchModeGet(relayIndex_e relayIndex)
 {
     return gEgsConfig.relaySwitchMode[relayIndex];
 }
 
-void egsConfigRelaySwitchModeSet(egsRelay_e relayIndex, int value)
+void egsConfigRelaySwitchModeSet(relayIndex_e relayIndex, int value)
 {
     gEgsConfig.relaySwitchMode[relayIndex] = value;
 }
 
-int32_t egsConfigRelayDurationGet(egsRelay_e relayIndex)
+int32_t egsConfigRelayDurationGet(relayIndex_e relayIndex)
 {
     return gEgsConfig.relayDuration[relayIndex];
 }
 
-void egsConfigRelayDurationSet(egsRelay_e relayIndex, int value)
+void egsConfigRelayDurationSet(relayIndex_e relayIndex, int value)
 {
     gEgsConfig.relayDuration[relayIndex] = value;
 }
@@ -260,26 +252,6 @@ void egsConfigWiegandFormatSet(int value)
     gEgsConfig.wiegandFormat = value;
 }
 
-int32_t egsConfigOpenHangupGet()
-{
-    return gEgsConfig.openHangup;
-}
-
-void egsConfigOpenHangupSet(int value)
-{
-    gEgsConfig.openHangup = value;
-}
-
-int32_t egsConfigHangupDelayGet()
-{
-    return gEgsConfig.hangupDelay;
-}
-
-void egsConfigHangupDelaySet(int value)
-{
-    gEgsConfig.hangupDelay = value;
-}
-
 int32_t egsConfigWiegandModeGet()
 {
     return gEgsConfig.wiegandMode;
@@ -300,23 +272,23 @@ void egsConfigPhantomPwdSet(int value)
     gEgsConfig.phantomPwd = value;
 }
 
-int32_t egsConfigEnableDoorSensorGet(egsRelay_e relayIndex)
+int32_t egsConfigEnableDoorSensorGet(relayIndex_e relayIndex)
 {
     return gEgsConfig.enableDoorSensor[relayIndex];
 }
 
-void egsConfigEnableDoorSensorSet(egsRelay_e relayIndex, int value)
+void egsConfigEnableDoorSensorSet(relayIndex_e relayIndex, int value)
 {
     gEgsConfig.enableDoorSensor[relayIndex] = value;
 }
 
 
-int32_t egsConfigDoorSensorDelayGet(egsRelay_e relayIndex)
+int32_t egsConfigDoorSensorDelayGet(relayIndex_e relayIndex)
 {
     return gEgsConfig.doorSensorDelay[relayIndex];
 }
 
-void egsConfigDoorSensorDelaySet(egsRelay_e relayIndex, int value)
+void egsConfigDoorSensorDelaySet(relayIndex_e relayIndex, int value)
 {
     gEgsConfig.doorSensorDelay[relayIndex] = value;
 }

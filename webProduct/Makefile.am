@@ -6,6 +6,7 @@ DEFS += -DLIB_V2LIN
 
 AM_CPPFLAGS = -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/egs/include 
 
 
