@@ -11,7 +11,6 @@
 #include "imDeviceApi.h"
 #include "vSotConfigItem.h"
 #include "imApi.h" 
-#include "relayLogs.h"
 
 #include "logApi.h"
 #include "uString.h"
@@ -772,7 +771,6 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
             if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
             {
                 logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
-                egsRelayCtrl(RELAY_1, 0);
                 if (gEgsContext.relayTimerId[RELAY_1] > 0)
                 {
                     uTimerDel(gEgsContext.relayTimerId[RELAY_1]);
@@ -789,7 +787,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 {
                     gEgsContext.doorSensorTimerId[RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR1, egsConfigDoorSensorDelayGet(RELAY_1));
                 }
-                egsRelayCloseTonePlay();
+                
                 if (gEgsContext.alwaysIndex == RELAY_1)
                 {
                     gEgsContext.alwaysOpen = 0;
@@ -802,14 +800,16 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 
                 relayIndex = closeInfo->relayIndex;
                 closeInfo->relayIndex = RELAY_1;
+                uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
                 egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
                 closeInfo->relayIndex = relayIndex;
+
+                egsRelayCloseTonePlay();
             }
         }
         else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_2))
         {
             logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
-            egsRelayCtrl(RELAY_1, 0);
             if (gEgsContext.relayTimerId[RELAY_1] > 0)
             {
                 uTimerDel(gEgsContext.relayTimerId[RELAY_1]);
@@ -826,12 +826,14 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
             {
                 gEgsContext.doorSensorTimerId[RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR1, egsConfigDoorSensorDelayGet(RELAY_1));
             }
-            egsRelayCloseTonePlay();
             
             relayIndex = closeInfo->relayIndex;
             closeInfo->relayIndex = RELAY_1;
+            uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
             egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
             closeInfo->relayIndex = relayIndex;
+
+            egsRelayCloseTonePlay();
         }
     }
 
@@ -842,7 +844,6 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
             if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
             {
                 logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
-                egsRelayCtrl(RELAY_2, 0);
                 if (gEgsContext.relayTimerId[RELAY_2] > 0)
                 {
                     uTimerDel(gEgsContext.relayTimerId[RELAY_2]);
@@ -860,7 +861,6 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                     gEgsContext.doorSensorTimerId[RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOOR_SENSOR2, egsConfigDoorSensorDelayGet(RELAY_2));
                 }
                 
-                egsRelayCloseTonePlay();
                 if (gEgsContext.alwaysIndex == RELAY_2)
                 {
                     gEgsContext.alwaysOpen = 0;
@@ -873,14 +873,16 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 
                 relayIndex = closeInfo->relayIndex;
                 closeInfo->relayIndex = RELAY_2;
+                uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
                 egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
                 closeInfo->relayIndex = relayIndex;
+
+                egsRelayCloseTonePlay();
             }
         }
         else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_1))
         {
             logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
-            egsRelayCtrl(RELAY_2, 0);
 
             if (gEgsContext.doorSensorTimerId[RELAY_2] > 0)
             {
@@ -898,12 +900,14 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 uTimerDel(gEgsContext.relayTimerId[RELAY_2]);
                 gEgsContext.relayTimerId[RELAY_2] = 0;
             }
-            egsRelayCloseTonePlay();
             
             relayIndex = closeInfo->relayIndex;
             closeInfo->relayIndex = RELAY_2;
+            uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
             egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
             closeInfo->relayIndex = relayIndex;
+
+            egsRelayCloseTonePlay();
         }
     }
 }
@@ -911,7 +915,6 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
 
 STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 {
-    relayLogsInfo_t logsInfo;
     int32_t saveLogs = 1;
     relayIndex_e relayIndex;
     relayFollowMode_e followMode;
@@ -927,13 +930,6 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
         __FUNCTION__,openInfo->isAlways,openInfo->result,egsOpenTypeStrGet(openInfo->type),openInfo->relayIndex,
         openInfo->userName,openInfo->extra);
     
-    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
-    logsInfo.openType = openInfo->type;
-    logsInfo.openTime = time(NULL);
-    uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
-    uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);
-    uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
-    uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
     if (openInfo->result == RELAY_OPEN_SUCCESS)
     {
         if ((openInfo->relayIndex==RELAY_1 || openInfo->relayIndex==RELAY_ALL))
@@ -952,22 +948,22 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     gEgsContext.alwaysOpen = 1;
                     gEgsContext.alwaysIndex = RELAY_1;
                 }
-                egsRelayCtrl(RELAY_1, 1);
+
+                
                 logDebug(egsMainLogName, "%s relay1 always open\n", __FUNCTION__);
                 if (gEgsContext.relayTimerId[RELAY_1] > 0)
                 {
                     uTimerDel(gEgsContext.relayTimerId[RELAY_1]);
                     gEgsContext.relayTimerId[RELAY_1] = 0;
                 }
-                logsInfo.relay = RELAY_1;
-                logsInfo.openResult = RELAY_OPEN_SUCCESS;
-                relayLogsInfoAdd(&logsInfo);
-                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 
                 relayIndex = openInfo->relayIndex;
                 openInfo->relayIndex = RELAY_1;
+                uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
                 egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                 openInfo->relayIndex = relayIndex;
+
+                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_2))
             {
@@ -983,7 +979,6 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 else
                 {
                     logDebug(egsMainLogName, "%s relay1 open\n", __FUNCTION__);
-                    egsRelayCtrl(RELAY_1, 1);
                     if (gEgsContext.relayTimerId[RELAY_1] > 0)
                     {
                         uTimerDel(gEgsContext.relayTimerId[RELAY_1]);
@@ -993,15 +988,14 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     {
                         gEgsContext.relayTimerId[RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN1, egsConfigRelayDurationGet(RELAY_1));
                     }
-                    logsInfo.relay = RELAY_1;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
-                    relayLogsInfoAdd(&logsInfo);
-                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
-
+                    
                     relayIndex = openInfo->relayIndex;
                     openInfo->relayIndex = RELAY_1;
+                    uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
                     egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                     openInfo->relayIndex = relayIndex;
+
+                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 }
             }
 
@@ -1056,21 +1050,19 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     gEgsContext.alwaysIndex = RELAY_2;
                 }
                 logDebug(egsMainLogName, "%s relay2 always open\n", __FUNCTION__);
-                egsRelayCtrl(RELAY_2, 1);
                 if (gEgsContext.relayTimerId[RELAY_2] > 0)
                 {
                     uTimerDel(gEgsContext.relayTimerId[RELAY_2]);
                     gEgsContext.relayTimerId[RELAY_2] = 0;
                 }
-                logsInfo.relay = RELAY_2;
-                logsInfo.openResult = RELAY_OPEN_SUCCESS;
-                relayLogsInfoAdd(&logsInfo);
-                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 
                 relayIndex = openInfo->relayIndex;
                 openInfo->relayIndex = RELAY_2;
+                uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
                 egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                 openInfo->relayIndex = relayIndex;
+
+                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
             else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_1))
             {
@@ -1085,7 +1077,6 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 else
                 {
                     logDebug(egsMainLogName, "%s relay2 open\n", __FUNCTION__);
-                    egsRelayCtrl(RELAY_2, 1);
                     if (gEgsContext.relayTimerId[RELAY_2] > 0)
                     {
                         uTimerDel(gEgsContext.relayTimerId[RELAY_2]);
@@ -1095,15 +1086,14 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     {
                         gEgsContext.relayTimerId[RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN2, egsConfigRelayDurationGet(RELAY_2));
                     }
-                    logsInfo.relay = RELAY_2;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
-                    relayLogsInfoAdd(&logsInfo);
-                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
-
+                    
                     relayIndex = openInfo->relayIndex;
                     openInfo->relayIndex = RELAY_2;
+                    uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
                     egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                     openInfo->relayIndex = relayIndex;
+
+                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
                 }
             }
         }
@@ -1112,28 +1102,24 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     {
         if ((openInfo->relayIndex==RELAY_1 || openInfo->relayIndex==RELAY_ALL))
         {
-            logsInfo.relay = RELAY_1;
-            logsInfo.openResult = RELAY_OPEN_FAILED;
-            relayLogsInfoAdd(&logsInfo);
-            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
-
             relayIndex = openInfo->relayIndex;
             openInfo->relayIndex = RELAY_1;
+            uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
             egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
             openInfo->relayIndex = relayIndex;
+
+            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
         }
 
         if ((openInfo->relayIndex==RELAY_2 || openInfo->relayIndex==RELAY_ALL))
         {
-            logsInfo.relay = RELAY_2;
-            logsInfo.openResult = RELAY_OPEN_FAILED;
-            relayLogsInfoAdd(&logsInfo);
-            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
-
             relayIndex = openInfo->relayIndex;
             openInfo->relayIndex = RELAY_2;
+            uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
             egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
             openInfo->relayIndex = relayIndex;
+
+            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
         }
     }
 }
@@ -1995,28 +1981,5 @@ status_t egsMoudleUnInit()
     logInfo(egsMainLogName, "egs uninit finished!\n");
     
     return OK;
-}
-
-void egsTestEnter()
-{
-    egsCardInfo_t cardInfo;
-    egsPwdInfo_t pwdInfo;
-    egsProfileInfo_t profileInfo;
-    relayLogsInfo_t logsInfo;
-    egsFaceInfo_t faceInfo;
-
-    egsCardRecvInfo_t cardRecvinfo;
-
-    printf("-> %s Start !\n", __FUNCTION__);
-
-    printf("-> %s End !\n", __FUNCTION__);
-}
-
-void egsTest()
-{
-    egsMsgInfo_t msg;
-    
-    printf("-> %s\n", __FUNCTION__);
-    taskSpawn("egsTest", EGS_TASK_PRIORITY, 0, EGS_TASK_STACK_SIZE, (FUNCPTR)egsTestEnter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 

@@ -35,7 +35,7 @@ typedef struct
     uint32_t outputTimerId[OUTPUT_NUMS_MAX];
     uint32_t ringTimerId;
     uint32_t ledTimerId;
-    
+    uint32_t hangupTimerId;
 }imOutputContext_t;
 
 
@@ -77,6 +77,21 @@ STATIC status_t imSecurityOutputResetTimeOutProcess(int32_t index)
     
     imSecurityOutputResetTimeOutInform(index, gOutputInfo.triggerBy[index]);
 
+    return OK;
+}
+
+STATIC status_t imSecurityOutputHangupTimeOutProcess()
+{
+    gOutputInfo.hangupTimerId = 0;
+    
+    imSecurityOutputHangupTimeOutInform();
+
+    return OK;
+}
+
+status_t imSecurityOutputHangupProcess()
+{
+    dmKeyGenerateJob(KEY_RELEASE); /* 有点暴力     后面优化*/
     return OK;
 }
 
@@ -167,49 +182,22 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
 
     vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
 
-    if (securityConfigGetEnableLogs() && mode!=OUTPUT_TRIGGER_BY_ATE)
+    if (outputConfigGetOutputHangupEnable(index))
     {
-        relayLogsInfo_t logsInfo;
+        int32_t hangupDelay = outputConfigGetOutputHangupDelay(index);
         
-        memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
-        logsInfo.relay = index;
-        switch (mode)
+        if (gOutputInfo.hangupTimerId > 0)
         {
-            case OUTPUT_TRIGGER_BY_SMS:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_SMS;
-                break;
-            }
-            case OUTPUT_TRIGGER_BY_DTMF:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_REMOTEPWD;
-                break;
-            }
-            case OUTPUT_TRIGGER_BY_URI:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_ACTIVE_URI;
-                break;
-            }
-            case OUTPUT_TRIGGER_BY_INPUT:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
-                break;
-            }
-            case OUTPUT_TRIGGER_BY_CALL:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_CALL_STATE;
-                break;
-            }
-            case OUTPUT_TRIGGER_BY_DSSKEY:
-            {
-                logsInfo.openType = RELAY_OPEN_TYPE_DSS;
-                break;
-            }
-            default:
-                break;
+            uTimerDel(gOutputInfo.hangupTimerId);
         }
-        logsInfo.openResult = RELAY_OPEN_SUCCESS;
-        relayLogsInfoAdd(&logsInfo);
+        if (hangupDelay > 0)
+        {
+            gOutputInfo.hangupTimerId = uTimerAddSec((void*)imSecurityOutputHangupTimeOutProcess, 0, hangupDelay);
+        }
+        else
+        {
+            imSecurityOutputHangupProcess();
+        }
     }
     
     memset(ringName, 0, sizeof(ringName));
@@ -337,6 +325,17 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
                 if (TRUE==inputTrigger)
                 {
                     imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_INPUT);
+                    if (securityConfigGetEnableLogs())
+                    {
+                        relayLogsInfo_t logsInfo;
+                        
+                        memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                        logsInfo.relay = i;
+                        logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                        logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
+                        logsInfo.openTime = time(NULL);
+                        relayLogsInfoAdd(&logsInfo);
+                    }
                 }
                 else
                 {
@@ -377,6 +376,17 @@ status_t imSecurityOutputTriggerBySmsProcess(char *message)
             if (TRUE==outputConfigCheckOutputSmsCode(i, message))
             {
                 imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_SMS);
+                if (securityConfigGetEnableLogs())
+                {
+                    relayLogsInfo_t logsInfo;
+                    
+                    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                    logsInfo.relay = i;
+                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openType = RELAY_OPEN_TYPE_SMS;
+                    logsInfo.openTime = time(NULL);
+                    relayLogsInfoAdd(&logsInfo);
+                }
             }
             else if (TRUE==outputConfigCheckOutputSmsReset(i, message))
             {
@@ -442,6 +452,18 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     if (TRUE==outputConfigCheckOutputUriCode(index, pMsg))
     {
         imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_URI);
+
+        if (securityConfigGetEnableLogs())
+        {
+            relayLogsInfo_t logsInfo;
+            
+            memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+            logsInfo.relay = index;
+            logsInfo.openResult = RELAY_OPEN_SUCCESS;
+            logsInfo.openType = RELAY_OPEN_TYPE_ACTIVE_URI;
+            logsInfo.openTime = time(NULL);
+            relayLogsInfoAdd(&logsInfo);
+        }
     }
     else if (TRUE==outputConfigCheckOutputUriReset(index, pMsg))
     {
@@ -471,6 +493,17 @@ bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf)
             {
                 dtmfMatch = TRUE;
                 imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_DTMF);
+                if (securityConfigGetEnableLogs())
+                {
+                    relayLogsInfo_t logsInfo;
+                    
+                    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                    logsInfo.relay = i;
+                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openType = RELAY_OPEN_TYPE_REMOTEPWD;
+                    logsInfo.openTime = time(NULL);
+                    relayLogsInfoAdd(&logsInfo);
+                }
             }
             else if (TRUE==outputConfigCheckOutputDtmfReset(i, dtmfBuf))
             {
@@ -587,6 +620,15 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
 {
     int32_t outputNums = 0;
     int32_t i = 0;
+
+    if (CALL_STATE_IDLE == state)
+    {
+        if (gOutputInfo.hangupTimerId > 0)
+        {
+            uTimerDel(gOutputInfo.hangupTimerId);
+            gOutputInfo.hangupTimerId = 0;
+        }
+    }
     
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
@@ -596,6 +638,18 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
             if (TRUE == imSecurityOutputCallStateTriggerCheck(chan, i, state))
             {
                 imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_CALL);
+
+                if (securityConfigGetEnableLogs())
+                {
+                    relayLogsInfo_t logsInfo;
+                    
+                    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                    logsInfo.relay = i;
+                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openType = RELAY_OPEN_TYPE_CALL_STATE;
+                    logsInfo.openTime = time(NULL);
+                    relayLogsInfoAdd(&logsInfo);
+                }
             }
             else
             {
@@ -651,6 +705,18 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
             if (TRUE == outputConfigCheckOutputByDsskey(index, dsskeyValue))
             {
                 imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY);
+
+                if (securityConfigGetEnableLogs())
+                {
+                    relayLogsInfo_t logsInfo;
+                    
+                    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                    logsInfo.relay = index;
+                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openType = RELAY_OPEN_TYPE_DSS;
+                    logsInfo.openTime = time(NULL);
+                    relayLogsInfoAdd(&logsInfo);
+                }
             }
             else
             {
@@ -665,6 +731,46 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
 
     return OK;
 }
+
+status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *openInfo)
+{
+    int32_t index = 0;
+    int32_t outputNums = 0;
+    
+    if (NULL == openInfo)
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ERROR;
+    }
+
+    if (on)
+    {
+        imSecurityOutputTriggerProcess(openInfo->relayIndex, OUTPUT_TRIGGER_BY_EGS);
+
+        if (securityConfigGetEnableLogs())
+        {
+            relayLogsInfo_t logsInfo;
+            
+            memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+            logsInfo.relay = openInfo->relayIndex;
+            logsInfo.openResult = openInfo->result;
+            logsInfo.openType = openInfo->type;
+            logsInfo.openTime = time(NULL);
+            uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
+            uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);
+            uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
+            uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
+            relayLogsInfoAdd(&logsInfo);
+        }
+    }
+    else
+    {
+        imSecurityOutputResetProcess(openInfo->relayIndex, OUTPUT_TRIGGER_BY_EGS);
+    }
+    
+    return OK;
+}
+
 
 void imSecurityOutputStatusInit()
 {

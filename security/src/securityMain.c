@@ -7,6 +7,7 @@
 #include "outputApi.h"
 #include "inputApi.h"
 #include "securityApi.h"
+#include "egsApi.h"
 #include "securityConfig.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
@@ -71,6 +72,7 @@ typedef enum
     IM_SECURITY_EVENT_ATE_START,    /*ate 开始*/
     IM_SECURITY_EVENT_ATE_EXIT,     /*ate 退出*/
     IM_SECURITY_EVENT_DSSKEY,       /*收到Dsskey键*/
+    IM_SECURITY_EVENT_EGS,          /*收到门禁事件*/
 }imSecurityEventType_e;
 
 /**
@@ -82,6 +84,7 @@ typedef enum
     IM_SECURITY_TIMER_DTMF,
     IM_SECURITY_TIMER_OUTPUT_RESET,  /*输出口复位*/
     IM_SECURITY_TIMER_CLEAR, /*清dtmfBuf*/
+    IM_SECURITY_TIMER_HANGUP, /*挂机*/
     
 }imSecurityTimerType_e;
 
@@ -188,6 +191,13 @@ typedef struct
     
 }imSecurityDsskeyEvent_t;
 
+typedef struct
+{
+    int32_t on;
+    egsRelayOpenInfo_t *info;
+}imSecurityEgsEvent_t;
+
+
 /**
  * @brief imSecurity接收事件的参数定义 
  */
@@ -206,6 +216,7 @@ typedef struct
         imSecurityDtmfEvent_t dtmfReceived;    /*收到DTMF事件*/
         imSecurityCallEvent_t callChanged;     /*通话状态发生变化*/
         imSecurityDsskeyEvent_t dsskeyReceived;/*收到dsskey事件*/
+        imSecurityEgsEvent_t egsReceived;      /*收到egs模块事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -277,6 +288,20 @@ status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e m
 
     return OK;
 }
+
+status_t imSecurityOutputHangupTimeOutInform()
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_HANGUP;
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
 
 bool_t imSecurityCheckRingNameIsValid(char *ringName)
 {
@@ -527,6 +552,10 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     {
         imSecurityDtmfClearTimeoutProcess();
     }
+    else if (IM_SECURITY_TIMER_CLEAR == type)
+    {
+        imSecurityOutputHangupProcess();
+    }
 
     return OK;
 }
@@ -546,6 +575,7 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_ATE_EXIT:   return "ate exit";
         case IM_SECURITY_EVENT_ATE_START:  return "ate start";
         case IM_SECURITY_EVENT_DSSKEY: return "dsskey";
+        case IM_SECURITY_EVENT_EGS:    return "egs";
         default:  return "invalid event";
     }
 }
@@ -644,6 +674,14 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_DSSKEY == msg.event)
         {            
             imSecurityOutputTriggerByDsskeyProcess(msg.u.dsskeyReceived.dsskeyStr);
+        }
+        else if (IM_SECURITY_EVENT_EGS == msg.event)
+        {            
+            imSecurityOutputTriggerByEgsProcess(msg.u.egsReceived.on, msg.u.egsReceived.info);
+            if (msg.u.egsReceived.info)
+            {
+                uFree(msg.u.egsReceived.info);
+            }
         }
         else
         {
@@ -905,6 +943,31 @@ STATIC int32_t imSecurityCallStateChangedCb(char * eventName, void * handle, int
     return 0;
 }
 
+STATIC status_t imSecurityEgsReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    egsRelayOpenInfo_t *info = NULL;
+    int on;
+
+    info = (char *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+            
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_EGS;
+    msg.u.egsReceived.on = (int32_t)handle;
+    msg.u.egsReceived.info = uMalloc(sizeof(egsRelayOpenInfo_t));
+    memcpy(msg.u.egsReceived.info, info, sizeof(egsRelayOpenInfo_t));
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
+
 /**
  * @brief ate start process
  */
@@ -1138,8 +1201,10 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
-    uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
+    uEventCare(IM_EVENT_RELAY_OPEN, (EVENTPROCESS)imSecurityEgsReceivedCb, 1);
+    uEventCare(IM_EVENT_RELAY_CLOSE, (EVENTPROCESS)imSecurityEgsReceivedCb, 0);
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
+    uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
