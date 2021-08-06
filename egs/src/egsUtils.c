@@ -68,6 +68,7 @@ const char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_RELAY_CLOSE:  return "relay close";
         case EGS_EVENT_FACE_RECV:    return "face";
         case EGS_EVENT_STATUS_UPDATE: return "status update";
+        case EGS_EVENT_ACTIVE_URI:    return "Active Uri";
         default:  return "invalid event";
     }
 }

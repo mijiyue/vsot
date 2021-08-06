@@ -38,7 +38,6 @@ typedef struct
 
     keypadDialMode_e keypadMode;
     int32_t enableCardReader;
-    int32_t enableOpenLog;
     int32_t fixedCodeLen;
     
 }egsConfig_t;

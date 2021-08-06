@@ -1628,6 +1628,94 @@ STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
     egsStatusUpdate(recvInfo->status);
 }
 
+STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
+{
+    imTableExecResult_e dbRes = IM_TABLE_ERROR;
+    char *keyValue = NULL;
+    egsPwdInfo_t pwdInfo;
+    egsProfileInfo_t profileInfo;
+    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsRelayOpenInfo_t openInfo;
+    
+    if (recvInfo==NULL || recvInfo->uriString==NULL)
+    {
+        logError(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
+        return ERROR;
+    }
+    
+    logDebug(egsMainLogName, "%s string = [%s]\n", __FUNCTION__, recvInfo->uriString);
+
+    keyValue = uParaUrlGetString(recvInfo->uriString, EGS_CTI_PARAM_KEY, NULL);
+    if (keyValue)
+    {
+        if (0 == strcmp(keyValue, EGS_CTI_PARAM_VALUE_LOCK))
+        {
+            uFree(keyValue);
+            keyValue = NULL;
+            keyValue = uParaUrlGetString(recvInfo->uriString, EGS_CTI_PARAM_CODE, NULL);
+            if (keyValue)
+            {
+                dbRes = egsRemotePwdInfoGet(keyValue, "", &pwdInfo);
+                if (dbRes == IM_TABLE_SUCCESS)
+                {
+                    if (pwdInfo.status == EGS_TABLE_PERIOD)
+                    {
+                        int i=0,num=0;
+                        char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+
+                        num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
+                        while (i < num)
+                        {
+                            memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+                            if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                            {
+                                if (egsTimeProfileCheck(&profileInfo))
+                                {
+                                    openResult = RELAY_OPEN_SUCCESS;
+                                    if (pwdInfo.times > 0)
+                                    {
+                                        pwdInfo.times--;
+                                        if (pwdInfo.times == 0)
+                                        {
+                                            pwdInfo.status = EGS_TABLE_DISABLE;
+                                        }
+                                        egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+                                    }
+                                    break;
+                                }
+                                else
+                                {
+                                    logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+                                }
+                            }
+                            i++;
+                        }
+                    }
+                    else if (pwdInfo.status == EGS_TABLE_ENABLE)
+                    {
+                        openResult = RELAY_OPEN_SUCCESS;
+                    }
+
+                    openInfo.result = openResult;
+                    openInfo.relayIndex = pwdInfo.relay;
+                    uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, pwdInfo.name);
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.relayIndex = RELAY_1;
+                }
+
+                logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
+                openInfo.type = RELAY_OPEN_TYPE_ACTIVE_URI;     
+                egsRelayOpenProcess(&openInfo);
+            }
+        }
+        uFree(keyValue);
+    }
+        
+    return OK;
+}
 
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
@@ -1815,6 +1903,14 @@ STATIC void egsTaskCenter()
         {
             egsStatusUpdateProcess(&msg.u.statusInfo);
         }
+        else if (EGS_EVENT_ACTIVE_URI == msg.event)
+        {
+            egsActiveUriProcess(&msg.u.uriInfo);
+            if (msg.u.uriInfo.uriString)
+            {
+                uFree(msg.u.uriInfo.uriString);
+            }
+        }
         else
         {
             logInfo(egsMainLogName, "event error");
@@ -1894,6 +1990,25 @@ STATIC status_t egsCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
     return OK;
 }
 
+STATIC status_t egsActiveUriCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    egsMsgInfo_t msg;
+    char *queryString;
+
+    queryString = (char *)eventParam;
+    if (NULL == queryString)
+    {
+        logError(egsMainLogName, "%s param error\n", __FUNCTION__);
+        return ERROR;    
+    }
+    
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_ACTIVE_URI;
+    msg.u.uriInfo.uriString = uStrGetCopy(queryString);
+    egsMsgSend(&msg);
+}
+
+
 STATIC status_t egsCallRegisterToCfm()
 {
     cfmUiCbRegistry_t egsRegistry;
@@ -1953,6 +2068,8 @@ status_t egsMoudleInit()
     uEventCare("EGS_CARD_INFORM", (EVENTPROCESS)egsCardReceivedCb, NULL);
 
     egsUpdateRegister();
+
+    uEventCare(EGS_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)egsActiveUriCb, NULL);
     
     mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
