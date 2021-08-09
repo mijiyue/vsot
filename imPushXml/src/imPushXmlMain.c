@@ -7,6 +7,7 @@
 #include "imPushXmlApi.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
+#include "egsApi.h"
 
 #include "uString.h"
 #include "tmApi.h"
@@ -28,6 +29,8 @@
 #define IM_PUSH_XML_UPDATE      "update"
 #define IM_PUSH_XML_SNAPSHOT    "snapshot"
 #define IM_PUSH_XML_AUDIOPLAY   "audio_play"
+#define IM_PUSH_XML_DOOROPEN    "dooropen"
+
 #define IM_PUSH_XML_TIME_LEN      16
 #define IM_CALENDAR_TIME_LEN_MAX  32
 #define IM_TIME_SPLIT_NUM         3
@@ -38,6 +41,10 @@
 
 #define IM_AUDIO_PLAY_CMD_NUM  3
 #define IM_AUDIO_PLAY_CMD_LEN  64
+
+#define IM_DOOR_OPEN_CMD_NUM  3
+#define IM_DOOR_OPEN_CMD_LEN  64
+
 
 typedef void (*imPushXmlExecuteFuncPtr) (char *value, char **retBuf);
 
@@ -70,6 +77,7 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
     char *tempPtr = NULL;
     int32_t times = 0;
     int32_t nums = 0;
+    char *pValueStr = NULL;
 
     resPtr = uMalloc(IM_AUDIO_PLAY_CMD_LEN);
     *retBuf = resPtr;
@@ -80,9 +88,17 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
         logInfo(imPushXmlLogName, "%s: vaule  error!\n", __FUNCTION__);
         return OK;
     }
+
+    pValueStr = strchr(value, '=');
+    if (NULL==pValueStr || NULL==pValueStr+1)
+    {
+        vSotWarn(imPushXmlLogName, "value error!\n");
+        return ERROR;
+    }
+    pValueStr += 1;
     
     memset(&valueStr, 0, IM_AUDIO_PLAY_CMD_NUM*IM_AUDIO_PLAY_CMD_LEN);
-    nums = uStrListGet(value, valueStr, IM_AUDIO_PLAY_CMD_NUM, IM_AUDIO_PLAY_CMD_LEN, ' ');
+    nums = uStrListGet(pValueStr, valueStr, IM_AUDIO_PLAY_CMD_NUM, IM_AUDIO_PLAY_CMD_LEN, ' ');
     if ((IM_AUDIO_PLAY_CMD_NUM!=nums))
     {
         uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "ERROR");
@@ -133,12 +149,90 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
     return OK;
 }
 
+STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
+{
+    char itemName[IM_DOOR_OPEN_CMD_LEN];
+    char itemValue[IM_DOOR_OPEN_CMD_LEN];
+    char *resPtr,*tempPtr,*startPtr,*endPtr;
+    int index=RELAY_INVALID,on=0,always=0;
+    egsRelayOpenInfo_t info;
+
+    resPtr = uMalloc(IM_DOOR_OPEN_CMD_LEN);
+    *retBuf = resPtr;
+    
+    if (NULL==value || 0==strlen(value))
+    {
+        uStrSafeCopy(resPtr, IM_DOOR_OPEN_CMD_LEN, "fail");
+        logError(imPushXmlLogName, "%s: vaule  error!\n", __FUNCTION__);
+        return OK;
+    }
+    printf("->>> %s value=[%s]\n", __FUNCTION__, value);
+    
+    startPtr = value;
+    endPtr = strchr(startPtr, '=');
+    while (endPtr != NULL)
+    {
+        uStrnSafeCopy(itemName, IM_DOOR_OPEN_CMD_LEN, startPtr, endPtr-startPtr);
+        uStrStripCrlf(itemName);
+        endPtr += 1;
+        startPtr = strchr(endPtr, '"');
+        if (startPtr)
+        {
+            startPtr += 1;
+            endPtr = strchr(startPtr, '"');
+            if (endPtr)
+            {
+                uStrnSafeCopy(itemValue, IM_DOOR_OPEN_CMD_LEN, startPtr, endPtr-startPtr);
+                if (0==strcmp(itemName, "index"))
+                {
+                    index = atoi(itemValue);
+                }
+                else if (0==strcmp(itemName, "action"))
+                {
+                    if (strcmp(itemValue, "on")==0)
+                    {
+                        on = 1;
+                    }
+                }
+                else if (0==strcmp(itemName, "mode"))
+                {
+                    if (strcmp(itemValue, "long")==0)
+                    {
+                        always = 1;
+                    }
+                }
+            }
+        }
+        
+        startPtr = (endPtr+1);
+        if (startPtr)
+        {
+            endPtr = strchr(startPtr, '=');
+        }
+        else
+        {
+            break;
+        }
+    }
+    memset(&info, 0, sizeof(egsRelayOpenInfo_t));
+    info.isAlways = always;
+    info.result = RELAY_OPEN_SUCCESS;
+    info.type = RELAY_OPEN_TYPE_HTTP_API;
+    info.relayIndex = index-1;
+    egsInformRelayOpen(&info);
+    
+    uStrSafeCopy(resPtr, IM_DOOR_OPEN_CMD_LEN, "success");
+    
+    return OK;
+}
+
 STATIC imPushXmlExecuteCmd_t imPushXmlExecuteCmds[] = 
 {
     {IM_PUSH_XML_TIMESET,  imPushXmlExecuteTimeSet},
     {IM_PUSH_XML_UPDATE,   imPushXmlExecuteUpdate},
     {IM_PUSH_XML_SNAPSHOT, imPushXmlExecuteSnapShot},
     {IM_PUSH_XML_AUDIOPLAY, imPushXmlExecuteAudioPlay},
+    {IM_PUSH_XML_DOOROPEN, imPushXmlExecuteDooropen},    
 };
 
 status_t imPushXmlUpdateRegister(pushXmlUpdateCb func)
@@ -162,7 +256,15 @@ STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf)
         return;
     }
 
-    pValueStr = uStrStripCrlf(url);
+    pValueStr = strchr(url, '=');
+    if (NULL==pValueStr || NULL==pValueStr+1)
+    {
+        vSotWarn(imPushXmlLogName, "value error!\n");
+        return ERROR;
+    }
+    pValueStr += 1;
+
+    pValueStr = uStrStripCrlf(pValueStr);
     if (NULL == pValueStr)
     {
         vSotWarn(imPushXmlLogName, "param error!\n");
@@ -205,7 +307,15 @@ STATIC void imPushXmlExecuteTimeSet(char *timeValue, char **retBuf)
         return;
     }
 
-    pValueStr = uStrStripCrlf(timeValue);
+    pValueStr = strchr(timeValue, '=');
+    if (NULL==pValueStr || NULL==pValueStr+1)
+    {
+        vSotWarn(imPushXmlLogName, "value error!\n");
+        return ERROR;
+    }
+    pValueStr += 1;
+
+    pValueStr = uStrStripCrlf(pValueStr);
     if (NULL == pValueStr)
     {
         vSotWarn(imPushXmlLogName, "param error!\n");
@@ -283,7 +393,15 @@ STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf)
         return;
     }
 
-    pValueStr = uStrStripCrlf(snapshotStr);
+    pValueStr = strchr(snapshotStr, '=');
+    if (NULL==pValueStr || NULL==pValueStr+1)
+    {
+        vSotWarn(imPushXmlLogName, "value error!\n");
+        return ERROR;
+    }
+    pValueStr += 1;
+
+    pValueStr = uStrStripCrlf(pValueStr);
     if (NULL == pValueStr)
     {
         vSotWarn(imPushXmlLogName, "param error!\n");
@@ -344,8 +462,6 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
 
     if (NULL != (pCmdStr=strcasestr(item, IM_PUSH_XML_CMD)))
     {
-        char *pValueStr = NULL;
-
         pDQouteEnd = strchr(pCmdStr, '"');
         if (NULL == pDQouteEnd)
         {
@@ -354,15 +470,8 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
         }
 
         uStrnSafeCopy(cmd, sizeof(cmd), pCmdStr+strlen(IM_PUSH_XML_CMD), pDQouteEnd-pCmdStr-strlen(IM_PUSH_XML_CMD));
-
-        pValueStr = strchr(pDQouteEnd, '=');
-        if (NULL==pValueStr || NULL==pValueStr+1)
-        {
-            vSotWarn(imPushXmlLogName, "xml content error!\n");
-            return ERROR;
-        }
-
-        uStrSafeCopy(value, sizeof(value), pValueStr+1);
+        uStrStripCrlf(cmd);
+        uStrSafeCopy(value, sizeof(value), pDQouteEnd+1);
 
         vSotWarn(imPushXmlLogName, "cmd=[%s], value=[%s]\n", cmd, value);
 

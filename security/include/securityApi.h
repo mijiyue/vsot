@@ -52,8 +52,11 @@ typedef enum
     /*output*/
     RELAY_OPEN_TYPE_INPUT,        /*输入口*/
     RELAY_OPEN_TYPE_SMS,          /*短消息*/
+    
     RELAY_OPEN_TYPE_CALL_STATE,   /*通话状态*/
     RELAY_OPEN_TYPE_DSS,          /*dss key*/
+    RELAY_OPEN_TYPE_HTTP_API,     /*push xml*/
+    RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
     
     RELAY_OPEN_TYPE_MAX,
     

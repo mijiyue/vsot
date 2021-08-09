@@ -33,6 +33,8 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
         case RELAY_OPEN_TYPE_SMS:           return "SMS";
         case RELAY_OPEN_TYPE_CALL_STATE:    return "Call State";
         case RELAY_OPEN_TYPE_DSS:           return "Dsskey";
+        case RELAY_OPEN_TYPE_HTTP_API:      return "Http Api";
+        case RELAY_OPEN_TYPE_TIME_PLAN:     return "Time Plan";
         default:                            return "Open Type Unknown";
     }    
 }
