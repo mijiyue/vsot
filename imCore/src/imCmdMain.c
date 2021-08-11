@@ -44,7 +44,7 @@ typedef enum
     IM_CMD_TYPE_FACTORY_RESET,   /*恢复出厂设置*/
     IM_CMD_TYPE_REBOOT,          /*重启*/
     IM_CMD_TYPE_CHANGE_NETMODE,  /*切换网络模式，需要管理员密码*/  
-    
+    IM_CMD_TYPE_UPDATE,          /*U盘升级*/  
     IM_CMD_TYPE_MAX,
     
 }imCmdType_e;
@@ -87,10 +87,12 @@ STATIC uMapValue_t imCmdCounterMapCmd[] =
     { 1,       IM_CMD_TYPE_READ_IP},
     { 2,       IM_CMD_TYPE_VOICE_ECHO},
     { 3,       IM_CMD_TYPE_CHANGE_IP},
+    { 5,       IM_CMD_TYPE_UPDATE},    
     { ERROR,   IM_CMD_TYPE_EXIT},
 };
 
 STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent);
+STATIC status_t imCmdUpdateRequest();
 
 STATIC status_t imCmdReadIpTimerOutCb()
 {
@@ -482,6 +484,12 @@ status_t imCmdTimeOutProcess()
             
             break;
         }
+        case IM_CMD_TYPE_UPDATE:
+        {
+            imCmdEndProcess();
+            imCmdUpdateRequest();
+            break;
+        }
         case IM_CMD_TYPE_EXIT:
         default:
         {
@@ -610,23 +618,15 @@ STATIC void imCmdKeyProcess(imCoreKeyEvent_t *keyEvent)
         {
             imRingToneStop(IM_TONE_CMD_INPUT);
 
-            if (0==gCmdInfo.counter && KEY_ARROW_UP==keyEvent->key)
+            if (gCmdInfo.timerId > 0)
             {
-                imCmdEndProcess();
-                imCmdUpdateRequest();
+                gCmdInfo.counter++;
+                uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
             }
             else
             {
-                if (gCmdInfo.timerId > 0)
-                {
-                    gCmdInfo.counter++;
-                    uTimerRefresh(gCmdInfo.timerId, IM_CMD_KEY_TIMEOUT);
-                }
-                else
-                {
-                    imCmdEndProcess();
-                    vSotInfo(imCmdLogName, "timer error, check...\n");
-                }
+                imCmdEndProcess();
+                vSotInfo(imCmdLogName, "timer error, check...\n");
             }
             
             break;
