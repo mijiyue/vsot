@@ -269,6 +269,44 @@ extern "C" {
 #define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
 
+/*doorPhone提示语模块*/
+#define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
+#define CONFIG_UI_MODULE_ALIAS                      "ui"
+#define CONFIG_UI_IDENTIFY_SUCCESSFUL_TITLES        "Identify Successful Title :"//识别成功标题
+#define CONFIG_UI_IDENTIFY_SUCCESSFUL_STATUS        "Identify Successful Status:"//识别成功状态提示
+#define CONFIG_UI_IDENTIFY_SUCCESSFUL_PROMPT        "Identify Successful Prompt:"//识别成功提示语
+#define CONFIG_UI_IDENTIFY_FAILURE_TITLES           "Identify Failure  Titles  :"//识别失败标题
+#define CONFIG_UI_IDENTIFY_FAILURE_STATUS           "Identify Failure Status   :"//识别失败状态提示
+#define CONFIG_UI_IDENTIFY_FAILURE_PROMPT           "Identify Failure Prompt   :"//识别失败提示语
+#define CONFIG_UI_OPEN_SUCCESSFUL_STATUS            "Open Successful Status    :"//开门成功状态提示
+#define CONFIG_UI_OPEN_FAILURE_STATUS               "Open Failure Status       :"//开门失败状态提示
+#define CONFIG_UI_UNSET_TIME_FAILURE_PROMPT         "Unset Time Failure Prompt :"//非时间段失败提示语
+#define CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT        "Anomaly Temperature Prompt:"//温度异常提示语
+/*屏幕设置*/
+#define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
+/*人脸识别*/
+#define CONFIG_UI_ANOMALY_TEMPERATURE               "Anomaly Temperature       :"//温度异常
+#define CONFIG_UI_TEMPERATURE_DETECTION             "Temperature Detection     :"//温度检测
+
+/*人脸设置*/
+#define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
+#define CONFIG_VSOT_FACE_SETTING_ALIAS         "faceSetting"
+#define CONFIG_VSOT_FACE_MOTION_DETECTION      "Motion Detection    :"//活体检测级别
+#define CONFIG_VSOT_FACE_COMPARE               "Face Compare        :"//人脸对比
+#define CONFIG_VSOT_FACE_ANGLE_UP_DOWN         "Angle Up Down       :"//刷脸角度上下
+#define CONFIG_VSOT_FACE_ANGLE_LEFT_RIGHT      "Angle Left Right    :"//刷脸角度左右
+#define CONFIG_VSOT_FACE_MIN_IDENTIFIED_WIDTH  "Min Identified Width:"//最小识别宽度
+#define CONFIG_VSOT_FACE_MAX_IDENTIFIED_WIDTH  "Max Identified Width:"//最大识别宽度
+#define CONFIG_VSOT_FACE_CAPTURE_AREA          "Capture Area        :"//捕获区域设置
+#define CONFIG_VSOT_FACE_TRACKING              "Face Tracking       :"//人脸跟踪
+#define CONFIG_VSOT_FACE_DISPLAY_RESULTS       "Display Results     :"//结果显示
+#define CONFIG_VSOT_FACE_IDENTIFIED_INTERVAL   "Identified Interval :"//重复识别间隔
+#define CONFIG_VSOT_FACE_FAILED_REPEATS_TIMES  "Failed Repeats Times:"//失败识别间隔
+#define CONFIG_VSOT_FACE_PASSES_TIMES          "Passes Times        :"//对比通过次数
+#define CONFIG_VSOT_FACE_FAILURE_TIMES         "Failure Times       :"//对比失败次数
+#define CONFIG_VSOT_FACE_IDENTIFIED_MODE       "Identified Mode     :"//识别模式
+#define CONFIG_VSOT_FACE_WITNESS_CHECK         "Witness Check       :"//人证核验
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

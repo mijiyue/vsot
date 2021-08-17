@@ -16,6 +16,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/imDevice/include \
+              -I$(top_srcdir)/backlight/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include
 
 
