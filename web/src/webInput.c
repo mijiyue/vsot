@@ -32,6 +32,9 @@ STATIC char webInputAction[WEB_INPUT_SMS_VALUE_MAX];
 STATIC char webInputSMS[WEB_INPUT_SMS_VALUE_MAX];
 STATIC char webInputDssKey[WEB_INPUT_SMS_VALUE_MAX];
 
+STATIC char webVmdSMS[WEB_INPUT_SMS_VALUE_MAX];
+STATIC char webVmdDssKey[WEB_INPUT_SMS_VALUE_MAX];
+
 /**
  * @brief 获取输入口个数
  */
@@ -596,4 +599,203 @@ RLSTATUS webInputRestCodeWrite(environment *pEnv, void *pObject, void *pInputBuf
     return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pInputBuf);
 }
 
+
+void webMotionDetectionSupportRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_VMD);
+    if (num)
+    {
+        sprintf((char *)pOutputBuf, "%d", 1);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", 0);
+    }  
+    return;
+}
+
+void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD);
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+    
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, pValue);
+    return OK;
+}
+
+
+void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_DURATION, pOutputBuf);
+}
+
+RLSTATUS webMotionDetectionDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_DURATION, (char *)pInputBuf);
+}
+
+
+void webMotionDetectionDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char pValue[40];
+    char webVmdAction[WEB_INPUT_SMS_VALUE_MAX];
+
+    memset(pValue, 0, sizeof(pValue));
+    memset(webVmdAction, 0, sizeof(webVmdAction));
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_ACTION, webVmdAction);
+    snprintf(pValue, sizeof(pValue), "%s%d", KVD_InputDsskey, sgWebInputDssKeyIndex+1);
+    if (NULL != uStrCaseStr(webVmdAction, pValue))
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+
+RLSTATUS webMotionDetectionDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[20];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[WEB_INPUT_SMS_VALUE_MAX];
+    memset(pValue, 0, WEB_INPUT_SMS_VALUE_MAX);
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
+    {
+        index = atoi( pTempString );
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
+    memset(webVmdDssKey, 0, sizeof(webVmdDssKey));
+    snprintf(webVmdDssKey, sizeof(webVmdDssKey), "%s", (char *)pInputBuf);
+    if (strlen(webVmdDssKey) > 0)
+    {
+        uStrToLower(webVmdDssKey);
+    }
+
+    if (NULL != uStrCaseStr(webVmdSMS, KVD_InputSendSms))
+    {
+        if (NULL != uStrCaseStr(webVmdDssKey, KVD_InputDsskey))
+        {
+            sprintf(pValue, "%s;%s", webVmdSMS, webVmdDssKey);
+            memset(webVmdSMS, 0, sizeof(webVmdSMS));
+        }
+        else
+        {
+            sprintf(pValue, "%s", webVmdSMS);
+        }
+    }
+    else if (NULL != uStrCaseStr(webVmdDssKey, KVD_InputDsskey))
+    {
+        sprintf(pValue, "%s", webVmdDssKey);
+    }
+    else
+    {
+        sprintf(pValue, "%s", "NONE");
+    }
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_ACTION, pValue);
+    return OK;
+}
+
+void webMotionDetectionSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char webVmdAction[WEB_INPUT_SMS_VALUE_MAX];
+
+    memset(webVmdAction, 0, sizeof(webVmdAction));
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_ACTION, webVmdAction);
+    if (NULL != uStrCaseStr(webVmdAction, KVD_InputSendSms))
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        memset(webVmdSMS, 0, sizeof(webVmdSMS));
+        snprintf(webVmdSMS, sizeof(webVmdSMS), "%s", KVD_InputSendSms);
+    }
+    else
+    {
+        *(char *)webVmdSMS = '\0';
+    }
+ 
+    return OK;
+}
+
+void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[20];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+    
+    memset(temp, 0, sizeof(temp));
+    
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RING, temp);
+    
+    fileName = uListGet(fileList, sgWebInputRingTypeIndex);
+
+    if(fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebInputLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }   
+}
+
+RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RING, pInputBuf);
+
+    return OK;
+}
 

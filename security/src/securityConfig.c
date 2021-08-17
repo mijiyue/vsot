@@ -6,6 +6,7 @@
 
 #include "securityApi.h"
 #include "securityConfig.h"
+#include "inputConfig.h"
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
@@ -16,6 +17,7 @@
 #include <string.h>
 #include <stdio.h>
 
+#define VMD_TRIGGER_VALUE_MAX     104
 #define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
@@ -26,6 +28,10 @@
 typedef struct 
 {
     int32_t enableLogs;
+    int32_t enableVmdAlarm;
+    int32_t vmdDuration;
+    char vmdAction[VMD_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
+    char vmdRing[OUTPUT_CONFIG_RING_NAME_LEN];     /**< 铃声名字*/
     int32_t ringDuration;  /**< 报警铃声持续时间，单位秒*/
     char alarmServer[SECURITY_SERVER_ADDR_LEN];   /**< 报警的服务器地址*/
     char dtmfRing[OUTPUT_CONFIG_RING_NAME_LEN];
@@ -49,6 +55,10 @@ STATIC configItem_t gsecurityConfigTable[] =
 {
            /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
 {CONFIG_VSOT_SECURITY_ENABLE_LOGS,      (addr_t)&gSecurityConfig.enableLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_VMD_ACTION,       (addr_t)gSecurityConfig.vmdAction,       CONFIG_ITEM_DATA_CHAR,    VMD_TRIGGER_VALUE_MAX,          CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_VMD_RING,         (addr_t)gSecurityConfig.vmdRing,         CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SECURITY_RING_DURATION,    (addr_t)&gSecurityConfig.ringDuration,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityRingDurationErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_SECURITY_ALARM_SERVER,     (addr_t)gSecurityConfig.alarmServer,     CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_OUTPUT_DTMF_RING,          (addr_t)gSecurityConfig.dtmfRing,        CONFIG_ITEM_DATA_CHAR,    OUTPUT_CONFIG_RING_NAME_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
@@ -132,6 +142,8 @@ STATIC void securityConfigInitByDefault()
 {
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.enableLogs = 0;
+    gSecurityConfig.vmdDuration = 3;
+    snprintf(gSecurityConfig.vmdRing, sizeof(gSecurityConfig.vmdRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
     snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.smsRing, sizeof(gSecurityConfig.smsRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
@@ -248,5 +260,73 @@ char *securityConfigGetAlarmInfoMsg(char *msg, int32_t msgLen)
     }
 
     return gSecurityConfig.alarmInfoMsg;
+}
+
+int32_t securityConfigGetEnableVdm()
+{
+    return gSecurityConfig.enableVmdAlarm;
+}
+
+int32_t securityConfigGetVdmDur()
+{
+    return gSecurityConfig.vmdDuration;
+}
+
+int32_t securityConfigCheckVdmActionWithDsskey()
+{
+    char *ptr = NULL;
+
+    if (0 == strlen(gSecurityConfig.vmdAction))
+    {
+        vSotDebug(securityConfigLogName, "not enable.");
+        return -1;
+    }
+    
+    ptr = strstr(gSecurityConfig.vmdAction, "dsskey");
+    if (ptr)
+    {
+        ptr += strlen("dsskey");
+        if (NULL != ptr)
+        {
+            return atoi(ptr);
+        }
+        else
+        {
+            return -1;
+        }
+    }
+    else
+    {
+        return -1;
+    }
+    
+}
+
+bool_t securityConfigCheckVdmActionWithSms()
+{
+    if (0 == strlen(gSecurityConfig.vmdAction))
+    {
+        vSotDebug(securityConfigLogName, "not enable.");
+        return FALSE;
+    }
+
+    if (strstr(gSecurityConfig.vmdAction, "sms"))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+}
+
+char *securityConfigGetVmdRingName(char *ringName, int32_t maxLen)
+{
+    if (ringName)
+    {
+        uStrSafeCopy(ringName, maxLen, gSecurityConfig.vmdRing);
+    }
+    
+    return gSecurityConfig.vmdRing;
 }
 

@@ -43,6 +43,7 @@ typedef enum
     IM_TONE_DOOR_OPEN_ERROR,
     IM_TONE_DOOR_CLOSE,
     IM_TONE_DOOR_SENSON,
+    IM_TONE_VMD_TRIGGER,
     IM_TONE_MAX
     
 }imToneType_e;

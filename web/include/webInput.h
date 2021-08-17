@@ -48,6 +48,22 @@ RLSTATUS webInputRestCodeWrite(environment * pEnv, void * pObject, void *pInputB
 void webTypeTabIndexPlusRead();
 void webInputDssKeyPlusRead();
 
+void webMotionDetectionSupportRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+
+void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webMotionDetectionDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+
+void webMotionDetectionDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webMotionDetectionDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+
+void webMotionDetectionSendSmsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+
+void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

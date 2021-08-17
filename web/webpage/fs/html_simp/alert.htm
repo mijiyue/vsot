@@ -285,6 +285,48 @@
           </table>
       </div>
     </form>
+    <form id="videoMotionDetection" method="post" action="">
+        <div class="label" style="cursor:pointer" onclick="show(3)"><span id="XSTR_LBL_VMD_SET">Motion Detection Settings</span> >></div>
+        <div class="OptDiv" id="vmdSet" style="display:none">
+          <table class="tb">
+             <tr>
+             	<td><span id="XSTR_LBL_VMD_ALARM">Motion Detection Alarm</span></td>
+               <td><input type="checkbox" name="VSOT_MotionDetecionEnable_RW" id="VSOT_MotionDetecionEnable" value="ON" $%VSOT_MotionDetecionEnable_RW#$ /></td>
+             </tr>
+             <tr>
+               <td><span id="XSTR_LBL_TRI_DUR">Trigger Duration</span>:</td>
+               <td><input type="text" class="shortinput" name="VSOT_MotionDetecionDur_RW" id="VSOT_MotionDetecionDur" value="$%VSOT_MotionDetecionDur_RW#$" size="4" maxlength="4">(0~3600)s</td>
+               <td><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
+               <td><select name="VSOT_MotionDetecionRing_W" id="VSOT_MotionDetecionRing" onchange="changeConfig()">
+                 <option>None</option>
+                 <!$%InputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
+                 <option  id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%VSOT_MotionDetecionRing_R#$>$%VSOT_InputRingType_R#$</option>
+                 <!$%InputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+             </tr>
+             <tr>
+               <td><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
+               <td><input type="checkbox" name="VSOT_MotionDetecionSendSMS_RW" id="VSOT_InputSendSMS" value="ON" $%VSOT_MotionDetecionSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
+               <td><span id="XSTR_LBL_KEYEVENT">Event</span>:
+                 <select name="VSOT_MotionDetecionDssKey_RW">
+                 <option>None</option>
+                 <!$%InputDssKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DssKeyNum_R)#$>
+                 <option $%VSOT_MotionDetecionDsskeySelect_R#$>DssKey$%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+             </tr>
+             <tr>
+	          <td class="center" colspan="4">
+	          	 <input type="hidden" name="CheckBoxManager" value="VSOT_MotionDetecionEnable_RW" />
+	             <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" ></td>
+	         </tr>
+         </table>
+      </div>
+    </form>
     <form id="tamperAlarm"  method="post" action="">
         <div class="label" style="cursor:pointer;" onclick="show(2)" ><span id="XSTR_LBL_TA_SETTING">Tamper Alarm Settings</span> >></div>
         <div class="OptDiv" id="TamperSet" style="display:none">      
@@ -353,6 +395,7 @@
 var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
 var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
 var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
+var vmdAlarmSupport = "$%VSOT_VMD_SUP_R#$";
 
 function bodyOnload() 
 {
@@ -364,6 +407,16 @@ function bodyOnload()
     {
         document.getElementById("tamperAlarm").style.display = "none";
     }
+
+	if (1 == vmdAlarmSupport)
+    {
+        document.getElementById("videoMotionDetection").style.display = "";
+    }
+    else
+    {
+        document.getElementById("videoMotionDetection").style.display = "none";
+    }
+	
     if (inputAlarmNum > 0)
     {
         document.getElementById("inputset").style.display = "";
@@ -392,7 +445,7 @@ function bodyOnload()
 
 function show(lable)
 {
-    var show_div = new Array("InputSet", "OutputSet", "TamperSet");
+    var show_div = new Array("InputSet", "OutputSet", "TamperSet", "vmdSet");
     var len = show_div.length;
     for (var i=0; i<len; i++)
     {

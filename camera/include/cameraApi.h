@@ -55,6 +55,17 @@ typedef enum {
 }cameraType_e;
 
 /**
+ * @brief 抓拍的存储方式
+ */
+typedef enum
+{
+    CAPTURE_SAVE_SERVER = 0,
+    CAPTURE_SAVE_SD,
+    CAPTURE_SAVE_BOTH,
+}captureSaveMode_e;
+
+
+/**
  * @brief 抓拍的触发条件
  */
 typedef enum
@@ -63,7 +74,7 @@ typedef enum
     CAPTURE_TRIGGER_BY_INPUT,
     CAPTURE_TRIGGER_BY_CALL,
     CAPTURE_TRIGGER_BY_HTTPAPI,
-
+    CAPTURE_TRIGGER_BY_VMD,
    
 }captureTriggerMode_e;
 
