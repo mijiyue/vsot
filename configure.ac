@@ -94,6 +94,8 @@ AC_CONFIG_FILES([Makefile
                  nm/Makefile
                  imCore/Makefile
                  imCore/include/Makefile
+                 backlight/Makefile
+                 backlight/include/Makefile
                  sysInfo/Makefile
                  sysInfo/include/Makefile
                  imDevice/Makefile

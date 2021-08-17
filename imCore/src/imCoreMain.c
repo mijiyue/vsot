@@ -28,6 +28,10 @@
 #include "imDeviceApi.h"
 #include "pfmCallLog.h"
 
+#include "backlightApi.h"
+#include "uEvent.h"
+#include "uiConfig.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -569,19 +573,27 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
     
 }
 
+STATIC status_t configInfoChangeToRefresh(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
+    if ((!strcmp(newEventParam->moduleName, CONFIG_PFM_MODULE)) && (!strcmp(newEventParam->subModuleName, CONFIG_PFM_DISPLAYINPUT)))
+    {
+        backlightTimerRefresh(); 
+    }
+    return OK;
+}
+
 STATIC void imCoreTaskCenter()
 {
     cfmCallState_e state = CALL_STATE_IDLE;
     int32_t curChan = 0;
     imCoreMsg_t msg;
+    
     while (TRUE)
     {
         memset(&msg, 0, sizeof(imCoreMsg_t));
-        
         msgQReceive(gImCoreMsgQ, (char *)&msg, sizeof(imCoreMsg_t), WAIT_FOREVER);
-
         vSotDebug(imCoreLogName, "receive msg type= %s;\n", imCoreEventToString(msg.event));
-
         imAppLineInEchoProcess(msg);
         
         if (IMCALL_EVENT_KEY == msg.event)
@@ -625,6 +637,7 @@ STATIC void imCoreTaskCenter()
         else if (IMAPP_EVENT_SYSTEM_STARTED == msg.event)
         {
             imAppSystemStartedProcess();
+            backlightTimerRefresh();
         }
         else if (IMAPP_EVENT_ATE_START == msg.event)
         {
@@ -690,6 +703,14 @@ STATIC void imCoreTaskCenter()
         {
             vSotInfo(imCoreLogName, "event error");
         }
+
+        if(IMCALL_EVENT_KEY == msg.event || IMCALL_EVENT_CALL_CHANGED == msg.event || IMCALL_EVENT_CALL_NOTIFY == msg.event ||
+           IMCALL_EVENT_CURRENT_CHANGED == msg.event || IMCALL_EVENT_CONFIG_CHANGED == msg.event || IMCALL_EVENT_DTMF_RECEIVED == msg.event ||
+           IMAPP_EVENT_ATE_START == msg.event || IMAPP_EVENT_ATE_EXIT == msg.event || IMAPP_EVENT_COMEBACK_IDLE == msg.event ||
+           IMCMD_EVENT_TIMEOUT == msg.event || IMLED_EVENT_DSSKEY == msg.event || IMLED_EVENT_STATE_UPDATE == msg.event)
+        {
+           backlightTimerRefresh();
+        }
         
     }
 }
@@ -737,6 +758,7 @@ STATIC status_t imCoreConfigInit()
     return OK;
 }
 
+
 /**
  * @brief imCore模块的初始化
  * @param void
@@ -761,8 +783,11 @@ status_t imCoreModuleInit()
     imLedModuleInit();
     imCoreConfigInit();
     imRingModuleInit();
+    uiConfigModuleInit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
+
+    uEventCare(CONFIG_EVENT_NAME, configInfoChangeToRefresh, NULL);
     
     gImCoreInitialized = TRUE;
     vSotDebug(imCoreLogName, "imCore init finished!\n");
@@ -793,6 +818,7 @@ status_t imCoreModuleExtInit()
     imLedModuleInit();
     imCoreConfigInit();
     imRingModuleInit();
+    uiConfigModuleUninit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
     
