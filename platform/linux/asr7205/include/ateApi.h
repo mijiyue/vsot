@@ -23,6 +23,12 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
+#define ATE_BATTERY_VALUE_MAX_LEN 8
+#define ATE_TEMPERATURE_MAX_LEN 8
+#define ATE_ID_VALUE_MAX_LEN 24
+#define ATE_NAME_VALUE_MAX_LEN 64
+#define ATE_QR_CODE_VALUE_MAX_LEN 240
+
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -141,7 +147,16 @@ typedef enum
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
-    
+    AUI_AGING_TEST,                  //老化测试开始
+    AUI_AGING_TEST_FINISHED,         //老化测试结束
+
+    AUI_FACE_RECOGNITION_TEST_START,          //人脸识别测试开始
+    AUI_FACE_RECOGNITION_TEST_FINISHED,       //人脸识别测试结束
+    AUI_ID_CARD_TEST_START,            //身份证测试开始
+    AUI_ID_CARD_TEST_FINISHED,         //身份证测试结束
+    AUI_QR_CODE_TEST_START,            //二维码测试开始
+    AUI_QR_CODE_TEST_FINISHED,         //二维码测试结束
+
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -214,6 +229,11 @@ typedef enum
     ATE_RS232_TEST_MODULE,
     ATE_RTC_TEST_MODULE,
     ATE_4G_TEST_MODULE,
+    ATE_FACE_RECOGNITION_TEST_MODULE,    /*人脸识别测试*/
+    ATE_DOWNLOAD_PICTURE_MODULE,    /*下载人脸图片*/
+    ATE_ID_CARD_TEST_MODULE,    /*身份证测试*/
+    ATE_QR_CODE_TEST_MODULE,    /*二维码测试*/
+
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -332,7 +352,29 @@ typedef union
     {   
         char reason[ATE_REASON_LEN_MAX];   
     }test4G;
-}ateTestParam_u;
+
+    struct
+    {
+        char url[URL_LEN_MAX];          /* 图片下载地址 */     
+    }downloadPicture;
+
+    struct
+    {   
+        char temperature[ATE_TEMPERATURE_MAX_LEN];
+        char reason[ATE_REASON_LEN_MAX];
+    }faceRecognition;
+
+    struct
+    {   
+        char id[ATE_ID_VALUE_MAX_LEN];
+        char name[ATE_NAME_VALUE_MAX_LEN];
+    }idCard;
+
+    struct
+    {   
+        char text[ATE_QR_CODE_VALUE_MAX_LEN];         /* 二维码信息 */   
+    }QRCode;
+ }ateTestParam_u;
 
 /*
 * @brief ate模块初始化接口

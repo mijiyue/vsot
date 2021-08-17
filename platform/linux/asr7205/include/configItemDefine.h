@@ -94,7 +94,8 @@ typedef enum configModuleSerialNumber_e{
     CONFIG_DOTX_MODULE_SN,
 
     CONFIG_IPCAMERA_MODULE_SN,
-
+    CONFIG_RTSP_MODULE_SN,
+    
     CONFIG_MODULE_SN_MAX
 }configModuleSerialNumber_e;
 
@@ -749,6 +750,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_STARTTIME   "Start Time          :"
 #define CONFIG_PFM_TIMEPLAN_ENDTIME     "End Time            :"
 #define CONFIG_PFM_TIMEPLAN_EXTRA       "Extra               :"
+#define CONFIG_PFM_TIMEPLAN_VALUE       "Value               :"
 #define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
 #define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
 #define CONFIG_PFM_TIMEPLAN_BACKUP      "Backup              :"
@@ -1632,6 +1634,9 @@ typedef enum configModuleSerialNumber_e{
 #define WEATHER_PERIODIC         "Weather Periodic   :"
 #define WEATHER_TOKEN            "Weather Token      :"
 
+#define RTSP_CONFIG_MODULE          "<RTSP CONFIG MODULE>"
+#define RTSP_CLIENT_WORK_MODE       "Rtsp Client Work Mode:"
+
 #define GB28181_CONFIG_MODULE_NAME      "<GB28181 CONFIG MODULE>"
 #define GB28181_CONFIG_CIVIL_CODE       "Civil Code         :"
 #define GB28181_CONFIG_ADDRESS          "Address            :"
@@ -1643,6 +1648,7 @@ typedef enum configModuleSerialNumber_e{
 #define GB28181_DEV_CONFIG_INDEX        "Device Index       :"
 #define GB28181_DEV_CONFIG_NAME         "Custom Name        :"
 #define GB28181_DEV_CONFIG_BIND_LINES   "Bind Lines         :"
+
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
@@ -1732,6 +1738,7 @@ typedef enum configModuleSerialNumber_e{
 #define ATE_MODULE_ALIAS            "ate"
 #define RECORD_MODULE_ALIAS         "record"
 #define WEATHER_MODULE_ALIAS        "weather"
+#define RTSP_MODULE_ALIAS           "rtsp"
 #define GB28181_MODULE_ALIAS        "gb28181"
 #define GB28181_DEV_MODULE_ALIAS    "dev"
 

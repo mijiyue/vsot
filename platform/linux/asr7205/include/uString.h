@@ -361,6 +361,20 @@ ulist_t *uStrSep(const char *string, const char *delim);
  */
 bool_t uStrIsValidIPOrDomain(char *str);
 
+/**
+ * @brief 将源字符指定长度catLen串添加到dest所指字符串的结尾处，并覆盖dest所指字符串结尾的'\0'，从而实现字符串的连接
+          当catLen大于等于dest剩余长度时, 拷贝源字符串的前destLen-catLen-1个字符，否则全部拷贝
+ *
+ * @param  dest 目的buffer
+ * @param  src 源字符串
+ * @param  destLen 目的buffer的长度
+ * @param  catLen 拼接长度
+ *
+ * @return 返回目的buffer的地址
+ *
+*/
+char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen);
+
 #ifdef __cplusplus
 }
 #endif
