@@ -7,7 +7,6 @@ libvsot_egs_a_SOURCES = src/egsMain.c \
                         src/egsUpdate.c \
                         src/egsWeb.c \
                         src/egsFace.c \
-                        src/egsLog.c \
                         src/egsPwd.c \
                         src/egsProfile.c \
                         src/egsCard.c 
@@ -23,6 +22,7 @@ DEFS+=-D__POSIX_OS__
 
 AM_CPPFLAGS = -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/web/include \

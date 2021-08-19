@@ -37,6 +37,8 @@ typedef struct
     int32_t outputEnable;       /**< 是否启用输出口触发*/
     imOutputStatus_e outputState;  /**< 输出口默认状态*/
     int32_t outputDuration;     /**< 输出口状态变化持续时间*/
+    int32_t hangupEnable;       /**< 输出口触发后挂机*/
+    int32_t hangupDelay;        /**< 挂机延迟时间*/
     int32_t dtmfEnable;         /**< 是否启用DTMF触发*/
     outputDtmfResetBy_e dtmfMode; /**< DTMF触发后的重置方式*/
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
@@ -79,6 +81,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_ENABLE,         (addr_t)&gOutputConfig[0].outputEnable,     CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_STATE,          (addr_t)&gOutputConfig[0].outputState,      CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_DURATION,       (addr_t)&gOutputConfig[0].outputDuration,   CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputDurationErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_OUTPUT_HANGUP_ENABLE,  (addr_t)&gOutputConfig[0].hangupEnable,     CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,     checkBoxErrorCheckCB,            NULL,          0},
+{CONFIG_VSOT_OUTPUT_HANGUP_DELAY,   (addr_t)&gOutputConfig[0].hangupDelay,      CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputDurationErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_OUTPUT_DTMF_ENABLE,    (addr_t)&gOutputConfig[0].dtmfEnable,       CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_DTMF_TRIGGER,   (addr_t)gOutputConfig[0].dtmfCode,          CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerCodeErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_OUTPUT_DTMF_RESET,     (addr_t)gOutputConfig[0].dtmfReset,         CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerCodeErrorCheckCB,     NULL,          0},
@@ -282,6 +286,8 @@ STATIC void outputConfigInitByDefault()
     {
         gOutputConfig[i].outputEnable = 1;
         gOutputConfig[i].outputDuration = OUTPUT_CONFIG_DURATION_DEFAULT;
+        gOutputConfig[i].hangupEnable = 0;
+        gOutputConfig[i].hangupDelay = 5;
         gOutputConfig[i].dtmfEnable = 1;
         gOutputConfig[i].uriEnable = 1;
         gOutputConfig[i].smsEnable = 1;
@@ -391,6 +397,29 @@ int32_t outputConfigGetOutputDuration(int32_t index)
     
     return gOutputConfig[index].outputDuration;
 }
+
+int32_t outputConfigGetOutputHangupEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].hangupEnable;
+}
+
+int32_t outputConfigGetOutputHangupDelay(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].hangupDelay;
+}
+
 
 /**
  * @brief 没有配置表示不启用

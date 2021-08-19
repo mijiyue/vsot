@@ -25,6 +25,34 @@
 STATIC char *imWebLogName = "vsot.web.main";
 STATIC bool_t gWebInitialized = FALSE;
 
+/*******************************************  common  *************************************/
+RLSTATUS vsotDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char returnPage[40];
+    if(OK == CgiLookup(pEnv, "ReturnPage", returnPage, 40))
+    {
+        RESPONSE_SendResource(pEnv->sock, pEnv, returnPage);
+    }
+    return OK;
+}
+
+RLSTATUS vsotDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char value[40];
+
+    if (strcmp(pInputBuf, "EgsLogDelete")==0)
+    {
+        egsLogDelAll(pEnv, pObject, pInputBuf, pArgs);
+    }
+
+    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    {
+        RESPONSE_SendResource(pEnv->sock, pEnv, value);
+    }
+    return OK;
+}
+
+
 /**
  * @brief vSot web 模块的初始化
  * @param void
@@ -37,6 +65,8 @@ status_t webModuleInit()
         vSotInfo(imWebLogName, "vsot web already init!\n");
         return OK;
     }
+    DB_CreateEntry("vSotDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultLoadWrite, NULL, 0);
+    DB_CreateEntry("vSotDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultDeleteAllWrite, NULL, 0);
     
     DB_CreateEntry("VSOT_INPUT_NUMS_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputNumsRead, NULL, NULL, 0);
     DB_CreateEntry("InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIndexInit, NULL, NULL, 0);
@@ -63,6 +93,15 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_InputDssKey_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyIndexRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputDssKey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webInputDssKeyWrite, NULL, 0);
     DB_CreateEntry("InputDssKeyPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("VSOT_VMD_SUP_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webMotionDetectionSupportRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionEnableRead, webMotionDetectionEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionDurationRead, webMotionDetectionDurationWrite, NULL, 0);   
+    DB_CreateEntry("VSOT_MotionDetecionDssKey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webMotionDetectionDssKeyWrite, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webMotionDetectionDssKeyRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionSendSMS_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionSendSmsRead, webMotionDetectionSendSmsWrite, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionRing_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webMotionDetectionRingTypeSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionRing_W", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webMotionDetectionRingTypeWrite, NULL, 0);
     
     DB_CreateEntry("VSOT_InputRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webInputRingSelectWrite, NULL, 0);
     DB_CreateEntry("InputRingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webRingTypeTabInit, NULL, NULL, 0);
@@ -80,6 +119,7 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_AlermRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webTamperRingSelectWrite, NULL, 0);
     DB_CreateEntry("AlermRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webTamperRingSelectRead, NULL, NULL, 0);
 
+    DB_CreateEntry("VSOT_EnableLogs_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableLogsRead, webEnableLogsWrite, NULL, 0);
     DB_CreateEntry("VSOT_RingDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRingDurationRead, webRingDurationWrite, NULL, 0);
     DB_CreateEntry("VSOT_ServerAddr_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webServerAddrRead, webServerAddrWrite, NULL, 0);
     DB_CreateEntry("VSOT_Messaage_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webSecurityMassageRead, webSecurityMassageWrite, NULL, 0);
@@ -113,6 +153,9 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_OutputSMSCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsCodeRead, webOutputSmsCodeWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputSMSReset_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsResetRead, webOutputSmsResetWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputTrigByCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputCallEnableRead, webOutputCallEnableWrite, NULL, 0);
+
+    DB_CreateEntry("VSOT_OutputTrigHangup_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputHangupEnableRead, webOutputHangupEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputHangupDelay_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputHangupDelayRead, webOutputHangupDelayWrite, NULL, 0);
 
     DB_CreateEntry("VSOT_DTMFRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDtmfRingSelectWrite, NULL, 0);
     DB_CreateEntry("outputRingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputRingTabInit, NULL, NULL, 0);
@@ -361,6 +404,8 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_SnapshotServerUrl_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotServerUrlRead, webCameraSnapshotServerUrlWrite, NULL, 0);
     DB_CreateEntry("VSOT_SnapshotUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotUserNameRead, webCameraSnapshotUserNameWrite, NULL, 0);
     DB_CreateEntry("VSOT_SnapshotPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotPasswordRead, webCameraSnapshotPasswordWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotByVMD_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotByVMDRead, webCameraSnapshotByVMDWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotSave_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotSaveRead, webCameraSnapshotSaveWrite, NULL, 0);
 
     DB_CreateEntry("CAMERA_ConnectSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraTypeRead, NULL, NULL, 0);
     DB_CreateEntry("IpCamera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraTypeWrite, NULL, 0);
@@ -371,6 +416,19 @@ status_t webModuleInit()
     DB_CreateEntry("Native_Camera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webNativeCameraModeWrite, NULL, 0);
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 
+
+    /*log*/
+    DB_CreateEntry("EGS_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageIndexRead, egsLogPageIndexWrite, NULL, 0);
+    DB_CreateEntry("EGS_LogTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogRelayRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogResult_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogResultRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
+    
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

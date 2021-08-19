@@ -158,6 +158,12 @@ RLSTATUS webCameraSnapshotUserNameWrite(environment *pEnv,void *pObject,  void *
 void webCameraSnapshotPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webCameraSnapshotByVMDRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotByVMDWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+
+void webCameraSnapshotSaveRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraSnapshotSaveWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 void webCameraTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 

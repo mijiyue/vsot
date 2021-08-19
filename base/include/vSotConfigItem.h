@@ -17,6 +17,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_INPUT_NUMS    "Input Nums        :"
 #define CONFIG_VSOT_SYSINFO_OUTPUT_NUMS   "Output Nums       :"
 #define CONFIG_VSOT_SYSINFO_TAMPER        "Support Tamper    :"
+#define CONFIG_VSOT_SYSINFO_VMD           "Support VMD       :"
 #define CONFIG_VSOT_SYSINFO_BODY          "Support Body      :"
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
@@ -89,12 +90,14 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
 #define CONFIG_VSOT_CAMERA_MODE                 "Camera Mode        :"
 
-
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
 #define CONFIG_VSOT_CAMERA_SERVER_URL           "Snapshot Server Url:"
 #define CONFIG_VSOT_CAMERA_USER_NAME            "Snapshot Username  :"
 #define CONFIG_VSOT_CAMERA_PASSWORD             "Snapshot Password  :"
+#define CONFIG_VSOT_CAMERA_SNAP_VMD             "Snapshot By VMD    :"
+#define CONFIG_VSOT_CAMERA_SNAP_SAVE            "Snapshot Save Mode :"
+
 
 /*video stream*/
 #define CONFIG_IM_VIDEO_STREAM_LIST             "--Video Stream-- :"
@@ -159,6 +162,11 @@ extern "C" {
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
+#define CONFIG_VSOT_SECURITY_ENABLE_LOGS   "Enable Logs        :"
+#define CONFIG_VSOT_SECURITY_ENABLE_VMD    "Enable VMD Alarm   :"
+#define CONFIG_VSOT_SECURITY_VMD_ACTION    "VMD Trigger Action :"
+#define CONFIG_VSOT_SECURITY_VMD_RING      "VMD Trigger Ring   :"
+#define CONFIG_VSOT_SECURITY_VMD_DURATION  "VMD Duration       :"
 #define CONFIG_VSOT_SECURITY_ALARM_SERVER  "Alarm Server Addr  :"
 #define CONFIG_VSOT_SECURITY_RING_DURATION "Ringtone Duration  :"
 #define CONFIG_VSOT_SECURITY_ALARM_MESSAGE "Alarm Info Message :"
@@ -186,6 +194,9 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_ENABLE         "Enabled           :"
 #define CONFIG_VSOT_OUTPUT_STATE          "Normal Status     :"
 #define CONFIG_VSOT_OUTPUT_DURATION       "Trigger Duration  :"
+
+#define CONFIG_VSOT_OUTPUT_HANGUP_ENABLE  "Trigger Hangup    :"
+#define CONFIG_VSOT_OUTPUT_HANGUP_DELAY   "Hangup Delay      :"
 
 #define CONFIG_VSOT_OUTPUT_DTMF_ENABLE    "Trigger By DTMF    :"
 #define CONFIG_VSOT_OUTPUT_DTMF_TRIGGER   "DTMF Trigger Code  :"
@@ -239,8 +250,6 @@ extern "C" {
 #define CONFIG_EGS_RELAY2_DELAY           "Relay2 Delay Time  :"
 #define CONFIG_EGS_RFID_FORMAT            "Rfid Format        :"
 #define CONFIG_EGS_WIEGAND_FORMAT         "Wiegand Format     :"
-#define CONFIG_EGS_OPEN_HANGUP            "Open Hangup        :"
-#define CONFIG_EGS_HANGUP_DELAY           "Hangup Delay       :"
 #define CONFIG_EGS_WIEGAND_MODE           "Wiegand Mode       :"
 #define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
 #define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
@@ -255,19 +264,12 @@ extern "C" {
 #define CONFIG_EGS_ISSUING_FAILED_PROMPTING     "Issuing Failed Prompting  :"
 #define CONFIG_EGS_DOOR_SENSOR_PROMPTING        "Door Sensor Prompting  :"
 
-
-
-
-
-
-
-
-
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
-#define CONFIG_EGS_ENABLE_DOOR_LOG        "Enable Door Log    :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
+#define CONFIG_EGS_FACE_DOUBLE_CHECK      "Face Double Check  :"
+
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"

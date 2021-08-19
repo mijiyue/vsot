@@ -1,4 +1,5 @@
 #include "webSecurity.h"
+#include "webUnit.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "nmApi.h"
@@ -9,6 +10,40 @@
 #include <string.h>
 
 STATIC char *imWebTamperLogName = "vsot.web.security";
+
+void webEnableLogsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_LOGS);
+    
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webEnableLogsWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[20];
+
+    memset(pValue, 0, sizeof(pValue));
+
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_LOGS, (char *)pValue);
+    return OK;
+}
 
 void webRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {

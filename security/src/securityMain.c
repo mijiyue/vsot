@@ -7,6 +7,7 @@
 #include "outputApi.h"
 #include "inputApi.h"
 #include "securityApi.h"
+#include "egsApi.h"
 #include "securityConfig.h"
 #include "vSotConfigItem.h"
 #include "vSotBaseDefs.h"
@@ -71,6 +72,8 @@ typedef enum
     IM_SECURITY_EVENT_ATE_START,    /*ate 开始*/
     IM_SECURITY_EVENT_ATE_EXIT,     /*ate 退出*/
     IM_SECURITY_EVENT_DSSKEY,       /*收到Dsskey键*/
+    IM_SECURITY_EVENT_EGS,          /*收到门禁事件*/
+    IM_SECURITY_EVENT_VMD,          /*收到移动侦测事件*/
 }imSecurityEventType_e;
 
 /**
@@ -82,6 +85,7 @@ typedef enum
     IM_SECURITY_TIMER_DTMF,
     IM_SECURITY_TIMER_OUTPUT_RESET,  /*输出口复位*/
     IM_SECURITY_TIMER_CLEAR, /*清dtmfBuf*/
+    IM_SECURITY_TIMER_HANGUP, /*挂机*/
     
 }imSecurityTimerType_e;
 
@@ -188,6 +192,17 @@ typedef struct
     
 }imSecurityDsskeyEvent_t;
 
+typedef struct
+{
+    int32_t on;
+    egsRelayOpenInfo_t *info;
+}imSecurityEgsEvent_t;
+
+typedef struct
+{
+    int32_t value;        /*距离*/
+}imSecurityVMDEvent_t;
+
 /**
  * @brief imSecurity接收事件的参数定义 
  */
@@ -206,6 +221,8 @@ typedef struct
         imSecurityDtmfEvent_t dtmfReceived;    /*收到DTMF事件*/
         imSecurityCallEvent_t callChanged;     /*通话状态发生变化*/
         imSecurityDsskeyEvent_t dsskeyReceived;/*收到dsskey事件*/
+        imSecurityEgsEvent_t egsReceived;      /*收到egs模块事件*/
+        imSecurityVMDEvent_t vmdReceived;      /*收到移动侦测事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -220,7 +237,9 @@ typedef struct
     int32_t outputStatus[OUTPUT_NUMS_MAX];
     int32_t tamperStatus;
     char dtmfBuf[IM_SECURITY_DTMF_LEN];
-    
+    int32_t vmdStatus;
+    uint32_t vmdTimerId;
+    uint32_t vmdRingTimerId;
 }imSecutityContext_t;
 
 
@@ -277,6 +296,20 @@ status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e m
 
     return OK;
 }
+
+status_t imSecurityOutputHangupTimeOutInform()
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_HANGUP;
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
 
 bool_t imSecurityCheckRingNameIsValid(char *ringName)
 {
@@ -527,9 +560,150 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     {
         imSecurityDtmfClearTimeoutProcess();
     }
+    else if (IM_SECURITY_TIMER_CLEAR == type)
+    {
+        imSecurityOutputHangupProcess();
+    }
 
     return OK;
 }
+
+STATIC status_t imSecurityVmdTriggerSendSms()
+{
+    char number[E164_LEN_MAX];
+    int32_t line = 0;
+
+    memset(number, 0, sizeof(number));
+    securityConfigGetServerAddr(number, sizeof(number));
+    if (0==strlen(number))
+    {
+        vSotDebug(imsecurityLogName, "addr not enable\n");
+        return OK;
+    }
+
+    if (-1 == imNumberIsIp(number))
+    {
+        line = cfmFirstVaildLineGet();
+    }
+    else
+    {
+        line = 0;
+    }
+    
+    return imSecuritySmsSendRequest(NULL, line, number, "vmd");
+    
+}
+
+STATIC status_t imSecurityVmdRingToneTimeOutProcess()
+{
+    imRingToneStop(IM_TONE_VMD_TRIGGER);
+    gSecutityContext.vmdRingTimerId = 0;
+
+    return OK;
+}
+
+STATIC status_t imSecurityVmdTriggerProcess()
+{
+    vCoreKey_e key = KEY_DSSKEY;
+    char ringName[40];
+    int32_t keyIndex = 0;
+    int32_t timeOut = 0;
+
+    gSecutityContext.vmdTimerId = 0;
+    gSecutityContext.vmdStatus = 1;
+    vSotDebug(imsecurityLogName, "start\n");
+
+    if (TRUE==securityConfigCheckVdmActionWithSms())
+    {
+        imSecurityVmdTriggerSendSms();
+    }
+
+    keyIndex = securityConfigCheckVdmActionWithDsskey();
+    if (keyIndex > 0)
+    {
+        dmKeyGenerateJob(key+keyIndex);
+    }
+    
+    uEventRaise(IM_SECURITY_VMD_TRIGGER, 1, sizeof(int32_t));
+
+    memset(ringName, 0, sizeof(ringName));
+    securityConfigGetVmdRingName(ringName, sizeof(ringName));
+    if (TRUE == imSecurityCheckRingNameIsValid(ringName))
+    {
+        timeOut = securityConfigGetRingToneDuration();
+        if (gSecutityContext.vmdRingTimerId <= 0)
+        {
+            gSecutityContext.vmdRingTimerId = uTimerAddSec((void*)imSecurityVmdRingToneTimeOutProcess, NULL, timeOut);
+            imRingTonePlay(IM_TONE_VMD_TRIGGER, ringName, NULL);
+        }
+        else
+        {
+            /*已经在播了，先停掉，播自己的*/
+            imRingToneStop(IM_TONE_VMD_TRIGGER);
+            imRingTonePlay(IM_TONE_VMD_TRIGGER, ringName, NULL);
+            uTimerRefreshSec(gSecutityContext.vmdRingTimerId, timeOut);
+        }
+    }
+    
+}
+
+STATIC status_t imSecurityVmdResetProcess()
+{
+    gSecutityContext.vmdStatus = 0;
+    vSotDebug(imsecurityLogName, "start\n");
+    
+    uEventRaise(IM_SECURITY_VMD_TRIGGER, 0, sizeof(int32_t));
+}
+
+
+STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
+{
+    int32_t dur = 0;
+    int32_t value;
+    
+    if (NULL == event)
+    {
+        return ERROR;
+    }
+
+    vSotDebug(imsecurityLogName, "vmdStatus=%d,value=%d\n", gSecutityContext.vmdStatus, event->value);
+    
+    if (event->value > 0)
+    {
+        if (gSecutityContext.vmdStatus)
+        {
+            vSotDebug(imsecurityLogName, "do nothing \n");
+            return OK;
+        }
+        dur = securityConfigGetVdmDur();
+        if (dur > 0)
+        {
+            if (!gSecutityContext.vmdTimerId)
+            {
+                gSecutityContext.vmdTimerId = uTimerAddSec(imSecurityVmdTriggerProcess, NULL, dur);
+            }
+        }
+        else
+        {
+            imSecurityVmdTriggerProcess();
+        }
+    }
+    else
+    {
+        if (gSecutityContext.vmdTimerId > 0)
+        {
+            uTimerDel(gSecutityContext.vmdTimerId);
+            gSecutityContext.vmdTimerId = 0;
+        }
+        if (gSecutityContext.vmdStatus)
+        {
+            imSecurityVmdResetProcess();
+        }
+    }
+    
+    return OK;
+}
+
 
 STATIC char *imSecurityEventToString(imSecurityEventType_e event)
 {    
@@ -546,6 +720,8 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_ATE_EXIT:   return "ate exit";
         case IM_SECURITY_EVENT_ATE_START:  return "ate start";
         case IM_SECURITY_EVENT_DSSKEY: return "dsskey";
+        case IM_SECURITY_EVENT_EGS:    return "egs";
+        case IM_SECURITY_EVENT_VMD:    return "vmd";
         default:  return "invalid event";
     }
 }
@@ -644,6 +820,18 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_DSSKEY == msg.event)
         {            
             imSecurityOutputTriggerByDsskeyProcess(msg.u.dsskeyReceived.dsskeyStr);
+        }
+        else if (IM_SECURITY_EVENT_EGS == msg.event)
+        {            
+            imSecurityOutputTriggerByEgsProcess(msg.u.egsReceived.on, msg.u.egsReceived.info);
+            if (msg.u.egsReceived.info)
+            {
+                uFree(msg.u.egsReceived.info);
+            }
+        }
+        else if (IM_SECURITY_EVENT_VMD == msg.event)
+        {            
+            imSecurityVmdProcess(&msg.u.vmdReceived);
         }
         else
         {
@@ -905,6 +1093,31 @@ STATIC int32_t imSecurityCallStateChangedCb(char * eventName, void * handle, int
     return 0;
 }
 
+STATIC status_t imSecurityEgsReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    egsRelayOpenInfo_t *info = NULL;
+    int on;
+
+    info = (char *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+            
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_EGS;
+    msg.u.egsReceived.on = (int32_t)handle;
+    msg.u.egsReceived.info = uMalloc(sizeof(egsRelayOpenInfo_t));
+    memcpy(msg.u.egsReceived.info, info, sizeof(egsRelayOpenInfo_t));
+    
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
+
 /**
  * @brief ate start process
  */
@@ -947,6 +1160,27 @@ STATIC int32_t imSecurityAteExitEventCb(char * eventName, void * handle, int32_t
     imSecurityMsgSend(&msg);
 
     vSotDebug(imsecurityLogName, "ate exit !");
+
+    return 0;
+}
+
+STATIC int32_t imSecurityVmdCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    int32_t value = NULL;
+    imSecurityMsg_t msg;
+
+    if (0 == securityConfigGetEnableVdm())
+    {
+        vSotInfo(imsecurityLogName, "vmd alarm not enable\n");
+        return 0;
+    }
+    value = (int32_t)eventParam;
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_VMD;
+    msg.u.vmdReceived.value = value;
+
+    imSecurityMsgSend(&msg);
 
     return 0;
 }
@@ -1138,12 +1372,14 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
-    uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
+    uEventCare(IM_EVENT_RELAY_OPEN, (EVENTPROCESS)imSecurityEgsReceivedCb, 1);
+    uEventCare(IM_EVENT_RELAY_CLOSE, (EVENTPROCESS)imSecurityEgsReceivedCb, 0);
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
+    uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
-
+    uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)imSecurityVmdCb, NULL);
     gsecurityInitialized = TRUE;
     vSotInfo(imsecurityLogName, "security init finished.");
 

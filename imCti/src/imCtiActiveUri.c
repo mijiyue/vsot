@@ -55,18 +55,16 @@ STATIC status_t imCtiActiveUriParse(char *queryString)
     {
         if (0 == strcmp(keyValue, IM_CTI_PARAM_VALUE_LOCK))
         {
-            /* 通知doorCore开门 */
+            uEventRaise("EGS_EVENT_ACTIVE_URI_EVENT", queryString, strlen(queryString));
             ret = OK;
         }
-
-        if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))
+        else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))
         {
             ircutValue = IM_CTI_IRCUT_ON;
             uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));
             ret = OK;
         }
-
-        if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_OFF))
+        else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_OFF))
         {
             ircutValue = IM_CTI_IRCUT_OFF;
             uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));

@@ -15,10 +15,71 @@ extern "C"
 
 #define SECURITY_SERVER_ADDR_LEN  128
 #define INPUT_DEVICE_NAME_LEN 128
+#define IM_EXTRA_DATA_LEN         128
 
 #define IM_SECURITY_INPUT_TRIGGER    "IM_SECURITY_INPUT_TRIGGER"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
 #define IM_SECURITY_TAMPER_TRIGGER   "IM_SECURITY_TAMPER_TRIGGER"
+#define IM_SECURITY_VMD_TRIGGER      "IM_SECURITY_VMD_TRIGGER"
+
+
+#define IM_EVENT_RELAY_OPEN    "IM_EVENT_RELAY_OPEN"
+#define IM_EVENT_RELAY_CLOSE   "IM_EVENT_RELAY_CLOSE"
+
+typedef enum
+{
+    IM_TABLE_SUCCESS = 0,
+    IM_TABLE_ERROR = -1,
+    IM_TABLE_EXISTING = -2,
+    IM_TABLE_FULL = -3,
+    IM_TABLE_NO_EXISTING = -4,
+    IM_TABLE_INVALID_INFO = -5,
+    
+}imTableExecResult_e;
+
+
+typedef enum
+{
+    RELAY_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
+    RELAY_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
+    RELAY_OPEN_TYPE_CARD,         /*读卡器*/
+    RELAY_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
+    RELAY_OPEN_TYPE_TR069,        /*tr069*/
+    RELAY_OPEN_TYPE_WEB,          /*web*/
+    
+    RELAY_OPEN_TYPE_INDOOR,       /*室内开门*/
+    RELAY_OPEN_TYPE_TIMEOUT,      /*超时*/
+    RELAY_OPEN_TYPE_FACE,         /*人脸*/
+
+    /*output*/
+    RELAY_OPEN_TYPE_INPUT,        /*输入口*/
+    RELAY_OPEN_TYPE_SMS,          /*短消息*/
+    
+    RELAY_OPEN_TYPE_CALL_STATE,   /*通话状态*/
+    RELAY_OPEN_TYPE_DSS,          /*dss key*/
+    RELAY_OPEN_TYPE_HTTP_API,     /*push xml*/
+    RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
+    
+    RELAY_OPEN_TYPE_MAX,
+    
+}relayOpenType_e; /*打开方式*/
+
+typedef enum
+{
+    RELAY_OPEN_SUCCESS,  /*开门成功*/
+    RELAY_OPEN_FAILED,   /*开门失败*/
+}relayOpenResult_e;
+
+
+typedef enum
+{
+    RELAY_INVALID = -1,
+    RELAY_1,          /*继电器1*/
+    RELAY_2,          /*继电器2*/
+    RELAY_ALL,        /*所有继电器*/
+    RELAY_MAX = RELAY_ALL,
+}relayIndex_e;
+
 
 /**
  * @brief 输入口触发/复位事件通知其他模块

@@ -11,6 +11,8 @@ extern "C"
 {
 #endif
 
+void webEnableLogsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webEnableLogsWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

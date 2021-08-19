@@ -73,6 +73,11 @@ RLSTATUS webOutputConfigCallStateWrite(environment *pEnv,void *pObject,  void *p
 void webOutputCallEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
+void webOutputHangupEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputHangupEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webOutputHangupDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputHangupDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 void webOutputRingIndexPlusRead();
 
 void webOpenSuccessPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -123,6 +128,20 @@ RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInpu
 void webDoorSensorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webDoorSensorPromptingIndexPlusPlusRead();
+
+
+void egsLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS egsLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void egsLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void egsLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS egsLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+extern void egsLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogResultRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogExtraRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 #ifdef __cplusplus

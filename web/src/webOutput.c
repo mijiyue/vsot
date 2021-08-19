@@ -9,6 +9,7 @@
 #include "dsskeyCommon.h"
 #include "uString.h"
 #include "webUnit.h"
+#include "relayLogs.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -711,6 +712,87 @@ RLSTATUS webOutputConfigCallStateWrite(environment *pEnv, void *pDest, void *pIn
     return OK;
 }
 
+void webOutputHangupEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));    
+    index = sgWebCurrentOutputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_ENABLE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webOutputHangupEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    memset(pValue, 0, sizeof(pValue));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_ENABLE);
+
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);
+    return OK;
+}
+
+void webOutputHangupDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));  
+    index = sgWebCurrentOutputIndex+1;
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_DELAY);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+    sprintf((char *)pOutputBuf, "%d", num);   
+}
+
+RLSTATUS webOutputHangupDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_DELAY);
+    
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf);
+}
+
 void webOutputByDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
@@ -1036,5 +1118,213 @@ void webOutputRingIndexPlusRead()
 void webOutputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sgWebCurrentOutputIndex++;
+}
+
+
+
+/************************************************ EGS Log ************************************/
+
+#define EGS_LOG_PER_PAGE_NUM    10
+STATIC int32_t gEgsLogCurPageIndex = 1;
+STATIC relayLogsInfo_t gWebEgsLogInfo;
+STATIC int32_t gWebEgsLogInfoIndex = -1;
+
+void egsLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%u",relayLogsListTotalGet());
+}
+
+RLSTATUS egsLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    relayLogsInfoDelAll();
+    gWebEgsLogInfoIndex = -1;
+    return OK;
+}
+
+STATIC int32_t egsLogPageNumGet()
+{
+    int32_t totalNum = relayLogsListTotalGet();
+    int32_t pageNum = 1;
+
+    if (totalNum > 0)
+    {
+        if (totalNum%EGS_LOG_PER_PAGE_NUM == 0)
+        {
+            pageNum = totalNum/EGS_LOG_PER_PAGE_NUM;
+        }
+        else
+        {
+            pageNum = (totalNum/EGS_LOG_PER_PAGE_NUM)+1;
+        }
+    }
+    return pageNum;
+}
+
+
+void egsLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",egsLogPageNumGet());
+}
+
+void egsLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t totalNum = relayLogsListTotalGet();
+    int32_t pageNum = 1;
+
+    if (gEgsLogCurPageIndex > egsLogPageNumGet())
+    {
+        gEgsLogCurPageIndex = 1;
+    }
+    sprintf(pOutputBuf,"%d",gEgsLogCurPageIndex);
+}
+
+RLSTATUS egsLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (atoi(pInputBuf) > egsLogPageNumGet())
+    {
+        return ERROR;
+    }
+    gEgsLogCurPageIndex = atoi(pInputBuf);
+    return OK;
+}
+
+extern void egsLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int logNumber = relayLogsListTotalGet();
+
+    if (logNumber > EGS_LOG_PER_PAGE_NUM)
+    {
+        if ((logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM) < EGS_LOG_PER_PAGE_NUM)
+        {
+            logNumber = (logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM);
+        }
+        else
+        {
+            logNumber = EGS_LOG_PER_PAGE_NUM;
+        }
+
+    }
+    sprintf(pOutputBuf,"%d",logNumber);
+}
+
+extern void egsLogRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex != index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.relay+1);
+}
+
+extern void egsLogResultRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex != index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openResult);
+}
+
+
+extern void egsLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char timeStr[80];
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex != index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    imTimetoStr(timeStr, gWebEgsLogInfo.openTime, 80);
+    sprintf(pOutputBuf, "%s", timeStr);
+}
+
+extern void egsLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex != index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.userName);
+}
+
+extern void egsLogExtraRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char timeStr[80];
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t ret,offset=0;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex != index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.extra);
+}
+
+extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char timeStr[80];
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t ret,offset=0;
+
+    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    if (gWebEgsLogInfoIndex == index)
+    {
+        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
+        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
+        gWebEgsLogInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openType);
 }
 

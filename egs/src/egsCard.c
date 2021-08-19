@@ -45,7 +45,7 @@ int32_t egsCardListTotalGet()
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
+imTableExecResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -56,7 +56,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsCardLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -74,7 +74,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
         logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     if (EGS_CARD_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
@@ -82,7 +82,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
         logInfo(egsCardLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = searchResult.column;
@@ -137,7 +137,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -147,7 +147,7 @@ egsAccessResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
  * @param cardInfo 保存获取到的卡信息，可以为NULL
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
+imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -158,7 +158,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
     if (NULL==cardId)
     {
         logError(egsCardLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_INVALID_INFO;
+        return IM_TABLE_INVALID_INFO;
     }
 
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -174,20 +174,20 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
         logError(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     if (0 == searchResult.row)
     {
         logInfo(egsCardLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_NO_EXISTING;
+        return IM_TABLE_NO_EXISTING;
     }
 
     if (NULL == cardInfo)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_SUCCESS;
+        return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -241,7 +241,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
     
     sDbFreeResult(sDbPtr, &searchResult);
 
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -249,7 +249,7 @@ egsAccessResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo)
  * @param info 要添加的卡信息
  * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
  */
-egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
+imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
 {
     int32_t ret = -1;
     int32_t column = 0;
@@ -260,7 +260,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
     if (NULL == info)
     {
         logError(egsCardLogName, "egsCardInfoAdd: param error.");
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     if (info->issuingTime == 0)
@@ -273,13 +273,13 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
     if (curNums >= maxNums)
     {
         logInfo(egsCardLogName, "%s: card list full, total=[%d].\n", __FUNCTION__, curNums);
-        return EGS_ACCESS_FULL;
+        return IM_TABLE_FULL;
     }
 
-    if (curNums>0 && egsCardInfoGetByCardId(info->cardId, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    if (curNums>0 && egsCardInfoGetByCardId(info->cardId, NULL) == IM_TABLE_SUCCESS)
     {
         logInfo(egsCardLogName, "%s: cardId=[%s] exiting.\n", __FUNCTION__, info->cardId);
-        return EGS_ACCESS_EXISTING;
+        return IM_TABLE_EXISTING;
     }
 
     column = EGS_CARD_COLUMN_NUM - 1;
@@ -287,7 +287,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
     if (NULL == columnValueList)
     {
         logError(egsCardLogName, "egsCardInfoAdd: columnValueList uMalloc error.");
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
@@ -314,7 +314,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
         logError(egsCardLogName, "egsCardInfoAdd error.");
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     info->id = ret;
@@ -333,7 +333,7 @@ egsAccessResult_e egsCardInfoAdd(egsCardInfo_t *info)
  * @param id
  * @return 返回更新结果
  */
-egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
+imTableExecResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
 {
     status_t status = ERROR;
     int32_t column = 0;
@@ -342,7 +342,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsCardLogName, "egsCardInfoSetById param error.");
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = EGS_CARD_COLUMN_NUM-1;
@@ -350,7 +350,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     if (NULL == columnValueList)
     {
         logError(egsCardLogName, "egsCardInfoSetById uMalloc error.");
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
@@ -379,10 +379,10 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
     {
         logError(egsCardLogName, "egsCardInfoSetById error.");
 
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -393,7 +393,7 @@ egsAccessResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
  * @param void
  * @return 返回执行结果
  */
-egsAccessResult_e egsCardInfoDelAll()
+imTableExecResult_e egsCardInfoDelAll()
 {
     status_t status = ERROR;
     
@@ -403,12 +403,12 @@ egsAccessResult_e egsCardInfoDelAll()
     {
         logError(egsCardLogName, "egsCardInfoDelAll error.");
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -416,7 +416,7 @@ egsAccessResult_e egsCardInfoDelAll()
  * @param id
  * @return 返回执行结果
  */
-egsAccessResult_e egsCardInfoDelById(int32_t id)
+imTableExecResult_e egsCardInfoDelById(int32_t id)
 {
     status_t status = ERROR;
     
@@ -426,11 +426,11 @@ egsAccessResult_e egsCardInfoDelById(int32_t id)
     {
         logError(egsCardLogName, "egsCardInfoDelById id=[%d]error.", id);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS; 
+    return IM_TABLE_SUCCESS; 
 }
 
 int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
@@ -463,13 +463,13 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query)
     total = egsCardListTotalGet();
     while(i < total)
     {
-        memset(&info, 0, sizeof(egsLogsInfo_t));
-        if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        memset(&info, 0, sizeof(egsCardInfo_t));
+        if (egsCardInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
         {
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
             uStrSafeCopy(type, sizeof(type), egsCardTypeStrGet(info.type));
             uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
-            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
             Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.cardId, timeStr);
             
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
@@ -523,7 +523,7 @@ void egsCurCardInfoPrint()
         while (i < total)
         {
             memset(&info, 0, sizeof(egsCardInfo_t));
-            if (egsCardInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            if (egsCardInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
             {
                 egsCardInfoShow(&info);
             }

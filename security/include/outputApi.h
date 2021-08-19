@@ -8,6 +8,7 @@
 
 #include "coreBaseTypes.h"
 #include "imDeviceApi.h"
+#include "egsApi.h"
 #include "cfmApi.h"
 
 #ifdef __cplusplus
@@ -42,7 +43,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_CALL,
     OUTPUT_TRIGGER_BY_ATE,
     OUTPUT_TRIGGER_BY_DSSKEY,
-   
+    OUTPUT_TRIGGER_BY_EGS,
 }outputTriggerMode_e;
 
 /**
@@ -87,7 +88,13 @@ status_t imSecurityOutputResetByAte();
 
 status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e mode);
 
+status_t imSecurityOutputHangupTimeOutInform();
+
+status_t imSecurityOutputHangupProcess();
+
 status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode);
+
+status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *openInfo);
 
 /**
  * @brief dsskey触发输出口

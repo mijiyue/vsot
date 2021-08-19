@@ -116,6 +116,9 @@
         <div class="label" style="cursor:pointer" onclick="show(1)"><span id="XSTR_LBL_OUTPUT_SET">Output Settings</span> >></div>
         <div class="OptDiv" id="OutputSet" style="display:none">
           <table class="tb">
+          	<tr>
+          		<td width="15%"><input type="checkbox" name="VSOT_EnableLogs_RW" id="VSOT_EnableLogs" value="ON" $%VSOT_EnableLogs_RW#$ /><span id="XSTR_LBL_EN_LOGS">Enable Logs</span></td>
+        	</tr>
             <tr>
                <td colspan="2"><span id="XSTR_LBL_DTMF_RING">Triggered By DTMF RingTone</span>:</td>
                <td><select name="VSOT_DTMFRing_RW" id="VSOT_DTMFRing" onchange="changeConfig()">
@@ -259,6 +262,12 @@
                </select>
               </td>
             </tr>
+            <tr>
+              <td></td>
+              <td><input type="checkbox" name="VSOT_OutputTrigHangup_RW($%OutputNum_Index_R#$)" id="VSOT_OutputTrigHangup" value="ON" $%VSOT_OutputTrigHangup_RW#$><span id="XSTR_LBL_TRG_HANGUP">Triggered Hangup</span></td>
+              <td><span id="XSTR_LBL_HANGUP_DELAY">Hangup Delay</span></td>
+              <td><input type="text" class="shortinput" name="VSOT_OutputHangupDelay_RW($%OutputNum_Index_R#$)" id="VSOT_OutputHangupDelay" value="$%VSOT_OutputHangupDelay_RW#$" maxlength="3"></td>
+            </tr
             <!$%OutputNum_IndexPlusPlus#$>
             <!$%REPEAT(END)#$>
             <tr>
@@ -268,12 +277,54 @@
                 <td class="center" colspan="6">
                 <!$%OutputIndexInit_R#$>
                 <!$%REPEAT(BEGIN,1,OutputLen)#$>
-                <input type="hidden" name="CheckBoxManager" value="VSOT_OutputEnable_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$),VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)"/>
+                <input type="hidden" name="CheckBoxManager" value="VSOT_EnableLogs_RW,VSOT_OutputTrigHangup_RW($%OutputNum_Index_R#$),VSOT_OutputEnable_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByDTMF_RW($%OutputNum_Index_R#$),VSOT_OutputTrigByUri_RW($%OutputNum_Index_R#$),VSOT_OutputTrigBySMS_RW($%OutputNum_Index_R#$)"/>
                 <!$%OutputNum_IndexPlusPlus#$>
                 <!$%REPEAT(END)#$>
                 <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
             </tr>
           </table>
+      </div>
+    </form>
+    <form id="videoMotionDetection" method="post" action="">
+        <div class="label" style="cursor:pointer" onclick="show(3)"><span id="XSTR_LBL_VMD_SET">Motion Detection Settings</span> >></div>
+        <div class="OptDiv" id="vmdSet" style="display:none">
+          <table class="tb">
+             <tr>
+             	<td><span id="XSTR_LBL_VMD_ALARM">Motion Detection Alarm</span></td>
+               <td><input type="checkbox" name="VSOT_MotionDetecionEnable_RW" id="VSOT_MotionDetecionEnable" value="ON" $%VSOT_MotionDetecionEnable_RW#$ /></td>
+             </tr>
+             <tr>
+               <td><span id="XSTR_LBL_TRI_DUR">Trigger Duration</span>:</td>
+               <td><input type="text" class="shortinput" name="VSOT_MotionDetecionDur_RW" id="VSOT_MotionDetecionDur" value="$%VSOT_MotionDetecionDur_RW#$" size="4" maxlength="4">(0~3600)s</td>
+               <td><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
+               <td><select name="VSOT_MotionDetecionRing_W" id="VSOT_MotionDetecionRing" onchange="changeConfig()">
+                 <option>None</option>
+                 <!$%InputRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, InputRingNum_R)#$>
+                 <option  id="XSTR_LBL_LINERING" name="XSTR_LINERING" $%VSOT_MotionDetecionRing_R#$>$%VSOT_InputRingType_R#$</option>
+                 <!$%InputRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+             </tr>
+             <tr>
+               <td><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
+               <td><input type="checkbox" name="VSOT_MotionDetecionSendSMS_RW" id="VSOT_InputSendSMS" value="ON" $%VSOT_MotionDetecionSendSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
+               <td><span id="XSTR_LBL_KEYEVENT">Event</span>:
+                 <select name="VSOT_MotionDetecionDssKey_RW">
+                 <option>None</option>
+                 <!$%InputDssKeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, VSOT_DssKeyNum_R)#$>
+                 <option $%VSOT_MotionDetecionDsskeySelect_R#$>DssKey$%VSOT_InputDssKey_R#$</option>
+                 <!$%InputDssKeyPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select></td>
+             </tr>
+             <tr>
+	          <td class="center" colspan="4">
+	          	 <input type="hidden" name="CheckBoxManager" value="VSOT_MotionDetecionEnable_RW" />
+	             <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" ></td>
+	         </tr>
+         </table>
       </div>
     </form>
     <form id="tamperAlarm"  method="post" action="">
@@ -344,6 +395,7 @@
 var tamperAlarmSupport = "$%VSOT_ALARM_SUP_R#$";
 var inputAlarmNum = "$%VSOT_INPUT_NUMS_R#$";
 var outputAlarmNum = "$%VSOT_Output_Nums_R#$";
+var vmdAlarmSupport = "$%VSOT_VMD_SUP_R#$";
 
 function bodyOnload() 
 {
@@ -355,6 +407,16 @@ function bodyOnload()
     {
         document.getElementById("tamperAlarm").style.display = "none";
     }
+
+	if (1 == vmdAlarmSupport)
+    {
+        document.getElementById("videoMotionDetection").style.display = "";
+    }
+    else
+    {
+        document.getElementById("videoMotionDetection").style.display = "none";
+    }
+	
     if (inputAlarmNum > 0)
     {
         document.getElementById("inputset").style.display = "";
@@ -383,7 +445,7 @@ function bodyOnload()
 
 function show(lable)
 {
-    var show_div = new Array("InputSet", "OutputSet", "TamperSet");
+    var show_div = new Array("InputSet", "OutputSet", "TamperSet", "vmdSet");
     var len = show_div.length;
     for (var i=0; i<len; i++)
     {

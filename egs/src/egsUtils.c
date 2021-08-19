@@ -1,48 +1,137 @@
 #include "egsDbApi.h"
 #include "egsApi.h"
 #include "egsMain.h"
+#include "logApi.h"
 #include "uString.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 
+STATIC char *egsUtilsLogName = "egs.utils";
 
-void egsTimetoStr(char *pOutputBuf, time_t date, int size)
+/**
+ * @brief 保存图片到指定目录，文件名根据时间自动生成
+ * @param data  图片内容
+ * @param dataSize  图片大小
+ * @param savePath  保存路径
+ * @param fullName  返回保存的完整路径包括名字
+ * @return OK/ERROR 
+ */
+status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName)
 {
-    struct tm *tm;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    FILE *file = NULL;
+    char timeStr[64];
+    time_t now;
+    struct tm tmNow;
+    int32_t size = 0;
+
+    if (0 != access(savePath, 0))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir -p %s", savePath);
+        osaSystem(cmd);
+        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, savePath);
+    }
     
-    tm = localtime(&date);
+    time(&now);
+    localtime_r(&now, &tmNow);
+    memset(&timeStr, 0, sizeof(timeStr));
+    strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", &tmNow);
 
-    strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
+    memset(fullPath, 0, sizeof(fullPath));
+    sprintf(fullPath, "%s/%s.jpg", savePath, timeStr);
+    file = fopen(fullPath, "w+");
+    if (file == NULL)
+    {
+        logError(egsUtilsLogName, "%s: file[%s] open error.", __FUNCTION__, fullPath);
+        return ERROR;
+    }
+    
+    size = fwrite(data, 1, dataSize, file);
+    if (size != dataSize)
+    {
+        logError(egsUtilsLogName, "%s: write file size error.", __FUNCTION__);
+        fclose(file);
+        remove(fullPath);
+        return ERROR;
+    }
+
+    fclose(file);
+
+    if (fullName)
+    {
+        strcpy(fullName, fullPath);
+    }
+    return OK;
 }
 
-const char *egsOpenTypeStrGet(relayOpenType_e type)
+status_t egsIdentityInfoSave(idCardInfo_t *info)
 {
-    switch(type)
+    FILE *file = NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    int32_t offset;
+    char data[1024];
+    
+    if (NULL == info)
     {
-        case RELAY_OPEN_TYPE_LOCALPWD:      return "Local";
-        case RELAY_OPEN_TYPE_REMOTEPWD:     return "Remote";
-        case RELAY_OPEN_TYPE_CARD:          return "Card";
-        case RELAY_OPEN_TYPE_ACTIVE_URI:    return "Active URI";
-        case RELAY_OPEN_TYPE_TR069:         return "TR069";
-        case RELAY_OPEN_TYPE_WEB:           return "Web";
-        case RELAY_OPEN_TYPE_INDOOR:        return "Indoor";
-        case RELAY_OPEN_TYPE_TIMEOUT:       return "Timeout";
-        case RELAY_OPEN_TYPE_FACE:          return "Face";
-        default:                           return "Open Type Unknown";
-    }    
-}
+        logError(egsUtilsLogName, "%s: param error.", __FUNCTION__);
+    }
 
-const char *egsOpenResultStrGet(relayOpenResult_e result)
-{
-    if (RELAY_OPEN_FAILED == result)
+    logDebug(egsUtilsLogName, "%s ", __FUNCTION__);
+    
+    memset(fullPath, 0, sizeof(fullPath));
+    sprintf(fullPath, "%s/%s_%s", EGS_IDENTITY_PATH, info->Name, info->IDCardNumber);
+    if (0 == access(fullPath, 0))
     {
-        return "Fail";
+        remove(info->PicPath);
+        logInfo(egsUtilsLogName, "%s: file already exist.", __FUNCTION__);
+        return OK;
     }
-    else 
+
+    logDebug(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, fullPath);
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "mkdir -p %s", fullPath);
+    osaSystem(cmd);
+    
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "mv %s %s", info->PicPath, fullPath);
+    osaSystem(cmd);
+
+    offset = strlen(fullPath);
+    sprintf(fullPath+offset, "/%s.txt", info->IDCardNumber);
+    printf("->>> %s fullPath=%s\n", __FUNCTION__, fullPath);
+
+    file = fopen(fullPath, "w+");
+    if (file == NULL)
     {
-        return "Success";
+        logError(egsUtilsLogName, "%s: file[%s] open error.", __FUNCTION__, fullPath);
+        return ERROR;
     }
+
+    offset = sprintf(data, "IDCardNumber:%s\n", info->IDCardNumber);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "Name:%s\n", info->Name);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "National:%s\n", info->National);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "Address:%s\n", info->Address);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "Birthday:%s\n", info->Birthday);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "Gender:%s\n", info->Gender);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "Maker:%s\n", info->Maker);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "StartDate:%s\n", info->StartDate);
+    fwrite(data, 1, offset, file);
+    offset = sprintf(data, "EndDate:%s\n", info->EndDate);
+    fwrite(data, 1, offset, file);
+
+    fclose(file);
+    return OK;
 }
 
 const char *egsProfileTypeStrGet(egsProfileRepeatType_e type)
@@ -107,6 +196,8 @@ const char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_RELAY_CLOSE:  return "relay close";
         case EGS_EVENT_FACE_RECV:    return "face";
         case EGS_EVENT_STATUS_UPDATE: return "status update";
+        case EGS_EVENT_ACTIVE_URI:    return "Active Uri";
+        case EGS_EVENT_IDENTITY_RECV: return "Identity";
         default:  return "invalid event";
     }
 }
@@ -138,6 +229,8 @@ const char *egsStatusToString(egsStatus_e status)
         case EGS_STATUS_CARD_DEL:             return "card del";
         case EGS_STATUS_FACE_ADD:             return "face add";
         case EGS_STATUS_FACE_DEL:             return "face del";
+        case EGS_STATUS_CHECK_FACE:           return "check face";
+        case EGS_STATUS_CHECK_IDENTITY:       return "check identity";
         default:                              return "invalid status";
     }
 }
@@ -153,6 +246,7 @@ const char *egsTimerTypeToString(egsTimerType_e type)
         case EGS_TIMER_DOOR_SENSOR1:          return "door sensor1";
         case EGS_TIMER_DOOR_SENSOR2:          return "door sensor2";
         case EGS_TIMER_CRAD:                  return "card";
+        case EGS_TIMER_DOUBLE_CHECK:          return "double check";
         default:                              return "invalid type";
     }
 }

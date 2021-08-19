@@ -9,13 +9,17 @@
 
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
+#include "securityApi.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define EGS_PICTURE_PATH          "/userdata/etc/default/picture"
-#define EGS_FEATURE_PATH          "/userdata/etc/default/feature"
+#define EGS_PICTURE_FACE_PATH          "/userdata/etc/default/picture/face"
+#define EGS_FEATURE_PATH               "/userdata/etc/default/feature"
+#define EGS_PICTURE_LOGS_PATH          "/userdata/etc/default/picture/logs"
+#define EGS_IDENTITY_PATH              "/userdata/etc/default/identity"
+
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 
@@ -28,7 +32,6 @@ extern "C" {
 #define EGS_TONE_DOOR_SENSOR               "doorSensor.mp3" 
 
 #define EGS_TONE_NAME_MAX          40
-#define EGS_USERNAME_MAX_LEN       40
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64
@@ -37,12 +40,30 @@ extern "C" {
 #define EGS_TIME_MAX_LEN           64
 #define EGS_LOCAL_PWD_MAX_LEN      12
 #define EGS_DTMF_MAX_LEN           (40)
-#define EGS_EXTRA_DATA_LEN         100
 #define EGS_PROFILE_ARRAY_NUM      10
-#define EGS_PROFILE_ARRAY_LEN      EGS_USERNAME_MAX_LEN*EGS_PROFILE_ARRAY_NUM
-#define EGS_PATH_LEN               128
+#define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
+#define EGS_GENDER_MAX_LEN         (16)
+
 
 #define EGS_INVALID_FACE_ID      -1
+
+
+#define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"
+
+typedef struct
+{
+    char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
+    char Name[NAME_LEN_MAX];                    /*名字*/
+    char National[LANGUAGE_LEN_MAX];            /*国籍*/
+    char Address[URL_LEN_MAX];                  /*地址*/
+    char Birthday[EGS_TIME_MAX_LEN];            /*生日*/
+    char Gender[EGS_GENDER_MAX_LEN];            /*性别*/
+    char Maker[NAME_LEN_MAX];                   /*发证机构*/
+    char StartDate[EGS_TIME_MAX_LEN];           /*有效时间开始*/
+    char EndDate[EGS_TIME_MAX_LEN];             /*有效时间结束*/
+    char PicPath[FILE_PATH_LEN_MAX];            /*照片路径*/   
+}idCardInfo_t;
+
 
 /**
  * @brief egs收到的事件类型
@@ -56,6 +77,8 @@ typedef enum
     EGS_STATUS_CARD_DEL,        /*减卡状态*/
     EGS_STATUS_FACE_ADD,        /*加脸状态*/
     EGS_STATUS_FACE_DEL,        /*减脸状态*/
+    EGS_STATUS_CHECK_FACE,      /*人证双验,进入检查人脸状态*/
+    EGS_STATUS_CHECK_IDENTITY,  /*人证双验,进入检查身份证状态*/
 }egsStatus_e;
 
 typedef enum
@@ -102,6 +125,13 @@ typedef enum
 
 typedef enum
 {
+    WIEGAND_MODE_IN = 0,
+    WIEGAND_MODE_OUT,
+}wiegandMode_e;
+
+
+typedef enum
+{
     EGS_CARD_NORMAL,
     EGS_CARD_ADD,
     EGS_CARD_DEL,
@@ -130,39 +160,6 @@ typedef enum
     EGS_LOCK_STAUS_CLOSED,
     EGS_LOCK_STAUS_OPEN,
 }egsLockStatus_e;
-
-typedef enum
-{
-    RELAY_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
-    RELAY_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
-    RELAY_OPEN_TYPE_CARD,         /*读卡器*/
-    RELAY_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
-    RELAY_OPEN_TYPE_TR069,        /*tr069*/
-    RELAY_OPEN_TYPE_WEB,          /*web*/
-    
-    RELAY_OPEN_TYPE_INDOOR,       /*室内开门*/
-    RELAY_OPEN_TYPE_TIMEOUT,      /*超时*/
-    RELAY_OPEN_TYPE_FACE,         /*人脸*/
-    
-    RELAY_OPEN_TYPE_MAX,
-    
-}relayOpenType_e; /*开门方式*/
-
-typedef enum
-{
-    RELAY_OPEN_SUCCESS,  /*开门成功*/
-    RELAY_OPEN_FAILED,   /*开门失败*/
-}relayOpenResult_e;
-
-typedef enum
-{
-    EGS_RELAY_INVALID = -1,
-    EGS_RELAY_1,          /*门1*/
-    EGS_RELAY_2,          /*门2*/
-    EGS_RELAY_ALL,        /*所有门*/
-    EGS_RELAY_MAX = EGS_RELAY_ALL,
-}egsRelay_e;
-
 
 /*
  * @ brief 循环类型
@@ -198,7 +195,7 @@ typedef enum
     EGS_REPORT_FACE_ADD,               /*加脸成功或失败*/
     EGS_REPORT_FACE_DEL,               /*减脸成功或失败*/
 
-    EGS_REPORT_MAX,                    /*减脸成功或失败*/
+    EGS_REPORT_MAX,
 }egsReportType_e;
 
 /**
@@ -215,11 +212,11 @@ typedef struct
     int32_t isAlways;
     relayOpenResult_e result;
     relayOpenType_e type;
-    egsRelay_e relayIndex;
-    char userName[EGS_USERNAME_MAX_LEN];
-    char extra[EGS_EXTRA_DATA_LEN];
-    char recordPic[EGS_PATH_LEN];
-    char currentPic[EGS_PATH_LEN];
+    relayIndex_e relayIndex;
+    char userName[NAME_LEN_MAX];
+    char extra[IM_EXTRA_DATA_LEN];
+    char recordPic[FILE_PATH_LEN_MAX];
+    char currentPic[FILE_PATH_LEN_MAX];
 }egsRelayOpenInfo_t;
 
 /**
@@ -275,11 +272,19 @@ typedef status_t (*egsFaceAddCb)(int32_t facedid, char *picPath);
  */
 typedef status_t (*egsFaceDelCb)(int32_t faceId);
 
+/**
+ * @brief 验证两张图片是否是同一个人
+ * @param pic1Path  图片1路径
+ * @param pic2Path  图片2路径
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path);
 
 typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
+    egsFaceDoubleCheckCb faceDoubleCheck;
 }egsFaceCtrlFunc_t;
 
 
@@ -324,7 +329,14 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param picPath 人脸图片路径
  * @param OK/ERROR
  */
-status_t egsInformFace(int32_t faceId, char *picPath);
+status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize);
+
+/**
+ * @brief 刷身份证请求
+ * @param info 身份证相关信息
+ * @param OK/ERROR
+ */
+status_t egsInformIdentityCard(idCardInfo_t *info);
 
 /**
  * @brief 刷卡请求

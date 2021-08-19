@@ -40,6 +40,12 @@ time_t imGetTimeFromString(const char *timeStr);
 */
 unsigned long imTickGet();
 
+/**
+* @brief 将时间转换成字符格式
+* @return null
+*/
+void imTimetoStr(char *pOutputBuf, time_t date, int size);
+
 #ifdef __cplusplus
 }
 #endif

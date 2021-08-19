@@ -469,8 +469,24 @@
               <input type="checkbox" name="VSOT_SnapshotByCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallState" value="alerting" onclick="getTheCheckBoxValue1(this.name,'VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$')"/><span id="XSTR_LBL_ALERTING">Calling</span></td>
               <td><input type="hidden" name="VSOT_SnapshotCallState_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotCallStateValue$%CAMERA_Snapshot_NumIndex_R#$" value="$%VSOT_SnapshotCallState_RW#$"><td>
           </tr>
+          <tr>
+              <td></td>
+              <td><span id="XSTR_LBL_SNAPSHOT_VMD_TRG">Snapshot By Motion Detection</span>:</td>
+              <td><input type="checkbox" name="VSOT_SnapshotByVMD_RW" id="VSOT_SnapshotByVMD" value="ON" $%VSOT_SnapshotByVMD_RW#$ /></td>
+              <td></td>
+          </tr>
           </table>
           <table class="tb">
+          <tr>
+          	<td><span id="XSTR_LBL_SNAPSHOT_SAVE">Snapshot Save</span>:</td>
+            <td>
+              <select name="VSOT_SnapshotSave_RW" id="VSOT_SnapshotSave" >
+               <option value="0" id="XSTR_LBL_SERVER" $%VSOT_SnapshotSave_RW(0)#$>Server</option>
+               <option value="1" id="XSTR_LBL_SD" $%VSOT_SnapshotSave_RW(1)#$>SD</option>
+               <option value="2" id="XSTR_LBL_BOTH" $%VSOT_SnapshotSave_RW(2)#$>Both</option>
+              </select>
+             </td>
+          </tr>
           <tr>
               <td width="25%"><span id="XSTR_LBL_SERVER_URL">Server Url</span>:</td>
               <td><input type="text" class="text" style="width:512px" name="VSOT_SnapshotServerUrl_RW($%CAMERA_Snapshot_NumIndex_R#$)" id="VSOT_SnapshotServerUrl_RW" value="$%VSOT_SnapshotServerUrl_RW#$" class="shortinput" maxlength="64"></td>
@@ -488,6 +504,7 @@
           <tr>
               <td colspan="4" class="center">
               <input type="hidden" name="ReturnPage" value="/camera.htm" />
+              <input type="hidden" name="CheckBoxManager" value="VSOT_SnapshotByVMD_RW"/>
               <input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
           </tr>
     </div>

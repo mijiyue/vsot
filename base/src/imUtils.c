@@ -306,3 +306,12 @@ unsigned long imTickGet()
     return tickGet()/sysClkRateGet();
 }
 
+void imTimetoStr(char *pOutputBuf, time_t date, int size)
+{
+    struct tm *tm;
+    
+    tm = localtime(&date);
+
+    strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
+}
+

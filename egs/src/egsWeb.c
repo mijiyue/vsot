@@ -15,213 +15,6 @@
 
 STATIC char *vsotEgsWebName = "vsot.egs.web";
 
-/************************************************ EGS Log ************************************/
-
-#define EGS_LOG_PER_PAGE_NUM    10
-STATIC int32_t gEgsLogCurPageIndex = 1;
-STATIC egsLogsInfo_t gWebEgsLogInfo;
-STATIC int32_t gWebEgsLogInfoIndex = -1;
-
-void egsLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%u",egsLogsListTotalGet());
-}
-
-RLSTATUS egsLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsLogsInfoDelAll();
-    gWebEgsLogInfoIndex = -1;
-    return OK;
-}
-
-
-STATIC int32_t egsLogPageNumGet()
-{
-    int32_t totalNum = egsLogsListTotalGet();
-    int32_t pageNum = 1;
-
-    if (totalNum > 0)
-    {
-        if (totalNum%EGS_LOG_PER_PAGE_NUM == 0)
-        {
-            pageNum = totalNum/EGS_LOG_PER_PAGE_NUM;
-        }
-        else
-        {
-            pageNum = (totalNum/EGS_LOG_PER_PAGE_NUM)+1;
-        }
-    }
-    return pageNum;
-}
-
-
-void egsLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",egsLogPageNumGet());
-}
-
-void egsLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t totalNum = egsLogsListTotalGet();
-    int32_t pageNum = 1;
-
-    if (gEgsLogCurPageIndex > egsLogPageNumGet())
-    {
-        gEgsLogCurPageIndex = 1;
-    }
-    sprintf(pOutputBuf,"%d",gEgsLogCurPageIndex);
-}
-
-RLSTATUS egsLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    if (atoi(pInputBuf) > egsLogPageNumGet())
-    {
-        return ERROR;
-    }
-    gEgsLogCurPageIndex = atoi(pInputBuf);
-    return OK;
-}
-
-extern void egsLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int logNumber = egsLogsListTotalGet();
-
-    if (logNumber > EGS_LOG_PER_PAGE_NUM)
-    {
-        if ((logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM) < EGS_LOG_PER_PAGE_NUM)
-        {
-            logNumber = (logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM);
-        }
-        else
-        {
-            logNumber = EGS_LOG_PER_PAGE_NUM;
-        }
-
-    }
-    sprintf(pOutputBuf,"%d",logNumber);
-}
-
-extern void egsLogRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.relay+1);
-}
-
-extern void egsLogResultRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openResult);
-}
-
-
-extern void egsLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    egsTimetoStr(timeStr, gWebEgsLogInfo.openTime, 80);
-    sprintf(pOutputBuf, "%s", timeStr);
-}
-
-extern void egsLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.userName);
-}
-
-extern void egsLogExtraRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    int32_t ret,offset=0;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.extra);
-}
-
-extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    int32_t ret,offset=0;
-
-    if(gEgsLogCurPageIndex < 1 || egsLogsListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex == index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(egsLogsInfo_t));
-        egsLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openType);
-}
-
 
 STATIC egsProfileInfo_t gWebEgsProfileInfo;
 STATIC int32_t gWebEgsProfileInfoIndex = -1;
@@ -239,16 +32,16 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     char value[8];
 
     memset(&info, 0, sizeof(egsProfileInfo_t));
-    CgiLookup(pEnv, "PeriodName_R", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "PeriodName_R", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "Period_Repeat_Type_RW", value, 8);
     info.type = atoi(value);
     if (info.type == EGS_PROFILE_REPAT_WEEKLY)
     {
-        CgiLookup(pEnv, "Period_wBox_sets_W", info.date, EGS_EXTRA_DATA_LEN);
+        CgiLookup(pEnv, "Period_wBox_sets_W", info.date, IM_EXTRA_DATA_LEN);
     }
     else if (info.type == EGS_PROFILE_REPAT_MONTHLY)
     {
-        CgiLookup(pEnv, "Period_mBox_sets_W", info.date, EGS_EXTRA_DATA_LEN);
+        CgiLookup(pEnv, "Period_mBox_sets_W", info.date, IM_EXTRA_DATA_LEN);
     }
     CgiLookup(pEnv, "Period_Start_Time_W", info.sTime, EGS_TIME_MAX_LEN);
     CgiLookup(pEnv, "Period_End_Time_W", info.eTime, EGS_TIME_MAX_LEN);
@@ -284,7 +77,7 @@ extern void egsProfileIdRead(environment *pEnv, void *pOutputBuf, void *pObject,
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
@@ -298,7 +91,7 @@ extern void egsProfileTypeRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
@@ -311,7 +104,7 @@ extern void egsProfileNameRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
@@ -324,7 +117,7 @@ extern void egsProfileDateRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
@@ -337,7 +130,7 @@ extern void egsProfileTimeRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
@@ -351,11 +144,11 @@ extern void egsProfileIssTimeRead(environment *pEnv, void *pOutputBuf, void *pOb
 
     if (gWebEgsProfileInfoIndex != index)
     {
-        memset(&gWebEgsProfileInfo, 0, sizeof(egsLogsInfo_t));
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
         egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
         gWebEgsProfileInfoIndex = index;
     }
-    egsTimetoStr(timeStr, gWebEgsProfileInfo.issuingTime, 80);
+    imTimetoStr(timeStr, gWebEgsProfileInfo.issuingTime, 80);
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
@@ -368,7 +161,7 @@ extern void egsProfileAllNameRead(environment *pEnv, void *pOutputBuf, void *pOb
     while (i < number)
     {
         memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-        if (egsProfileInfoGetByIndex(i, &profileInfo) == EGS_ACCESS_EXEC_SUCCESS)
+        if (egsProfileInfoGetByIndex(i, &profileInfo) == IM_TABLE_SUCCESS)
         {
             offset += sprintf(pOutputBuf+offset, "%s;", profileInfo.name);
         }
@@ -403,17 +196,17 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     }
     if (ck1 && ck2)
     {
-        info.relay = EGS_RELAY_ALL;
+        info.relay = RELAY_ALL;
     }
     else if (ck2)
     {
-        info.relay = EGS_RELAY_2;
+        info.relay = RELAY_2;
     }
     CgiLookup(pEnv, "EgsPwdMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsPwdTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsPwdName", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
@@ -447,17 +240,17 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     }
     if (ck1 && ck2)
     {
-        info.relay = EGS_RELAY_ALL;
+        info.relay = RELAY_ALL;
     }
     else if (ck2)
     {
-        info.relay = EGS_RELAY_2;
+        info.relay = RELAY_2;
     }
     CgiLookup(pEnv, "EgsPwdMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsPwdTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsPwdName", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
@@ -749,7 +542,7 @@ extern void egsPwdIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObject
         egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
         gWebEgsPwdInfoIndex = index;
     }
-    egsTimetoStr(timeStr, gWebEgsPwdInfo.issuingTime, 80);
+    imTimetoStr(timeStr, gWebEgsPwdInfo.issuingTime, 80);
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
@@ -779,17 +572,17 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     }
     if (ck1 && ck2)
     {
-        info.relay = EGS_RELAY_ALL;
+        info.relay = RELAY_ALL;
     }
     else if (ck2)
     {
-        info.relay = EGS_RELAY_2;
+        info.relay = RELAY_2;
     }
     CgiLookup(pEnv, "EgsCardMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsCardTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsCardName", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "EgsCardName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
@@ -822,17 +615,17 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     }
     if (ck1 && ck2)
     {
-        info.relay = EGS_RELAY_ALL;
+        info.relay = RELAY_ALL;
     }
     else if (ck2)
     {
-        info.relay = EGS_RELAY_2;
+        info.relay = RELAY_2;
     }
     CgiLookup(pEnv, "EgsCardMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsCardTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsCardName", info.name, EGS_USERNAME_MAX_LEN);
+    CgiLookup(pEnv, "EgsCardName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
@@ -1101,7 +894,7 @@ extern void egsCardIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObjec
         egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
         gWebEgsCardInfoIndex = index;
     }
-    egsTimetoStr(timeStr, gWebEgsCardInfo.issuingTime, 80);
+    imTimetoStr(timeStr, gWebEgsCardInfo.issuingTime, 80);
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
@@ -1117,14 +910,14 @@ void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_1))
+        if (receivedOption == egsConfigRelaySwitchModeGet(RELAY_1))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelaySwitchModeSet(EGS_RELAY_1, atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
@@ -1138,37 +931,37 @@ void egsRelay2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         receivedOption = ATOI(pTempString);
         *((sbyte *)pOutputBuf) = '\0';
 
-        if (receivedOption == egsConfigRelaySwitchModeGet(EGS_RELAY_2))
+        if (receivedOption == egsConfigRelaySwitchModeGet(RELAY_2))
             STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
     }
 }
 
 RLSTATUS egsRelay2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelaySwitchModeSet(EGS_RELAY_2, atoi(pInputBuf));
+    egsConfigRelaySwitchModeSet(RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
 
 void egsRelay1DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(RELAY_1));
 }
 
 RLSTATUS egsRelay1DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelayDurationSet(EGS_RELAY_1, atoi(pInputBuf));
+    egsConfigRelayDurationSet(RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsRelay2DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(EGS_RELAY_2));
+    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(RELAY_2));
 }
 
 RLSTATUS egsRelay2DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigRelayDurationSet(EGS_RELAY_2, atoi(pInputBuf));
+    egsConfigRelayDurationSet(RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
@@ -1243,42 +1036,6 @@ void egsWiegandFormatRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
 RLSTATUS egsWiegandFormatWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     egsConfigWiegandFormatSet(atoi(pInputBuf));
-    return OK;
-}
-
-void egsOpenHangupRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    if (1 == egsConfigOpenHangupGet())
-    {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
-    }
-    else
-    {
-        sprintf((char *)pOutputBuf, "%s", "\0");
-    }
-}
-
-RLSTATUS egsOpenHangupWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
-    {
-        egsConfigOpenHangupSet(1);
-    }
-    else
-    {
-        egsConfigOpenHangupSet(0);
-    }
-    return OK;
-}
-
-void egsHangupDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",egsConfigHangupDelayGet());
-}
-
-RLSTATUS egsHangupDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsConfigHangupDelaySet(atoi(pInputBuf));
     return OK;
 }
 
@@ -1440,7 +1197,7 @@ RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
 void egsEnableDoorSensor1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (egsConfigEnableDoorSensorGet(EGS_RELAY_1))
+    if (egsConfigEnableDoorSensorGet(RELAY_1))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1454,18 +1211,18 @@ RLSTATUS egsEnableDoorSensor1Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 1);
+        egsConfigEnableDoorSensorSet(RELAY_1, 1);
     }
     else
     {
-        egsConfigEnableDoorSensorSet(EGS_RELAY_1, 0);
+        egsConfigEnableDoorSensorSet(RELAY_1, 0);
     }
     return OK;
 }
 
 void egsEnableDoorSensor2Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (egsConfigEnableDoorSensorGet(EGS_RELAY_2))
+    if (egsConfigEnableDoorSensorGet(RELAY_2))
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1479,55 +1236,55 @@ RLSTATUS egsEnableDoorSensor2Write(environment *pEnv,void *pObject,  void *pInpu
 {
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
-        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 1);
+        egsConfigEnableDoorSensorSet(RELAY_2, 1);
     }
     else
     {
-        egsConfigEnableDoorSensorSet(EGS_RELAY_2, 0);
+        egsConfigEnableDoorSensorSet(RELAY_2, 0);
     }
     return OK;
 }
 
 void egsDoorSensor1DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(RELAY_1));
 }
 
 RLSTATUS egsDoorSensor1DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensorDelaySet(EGS_RELAY_1, atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(RELAY_1, atoi(pInputBuf));
     return OK;
 }
 
 void egsDoorSensor2DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(EGS_RELAY_2));
+    sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(RELAY_2));
 }
 
 RLSTATUS egsDoorSensor2DelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    egsConfigDoorSensorDelaySet(EGS_RELAY_2, atoi(pInputBuf));
+    egsConfigDoorSensorDelaySet(RELAY_2, atoi(pInputBuf));
     return OK;
 }
 
 void egsRelay1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsRelayStatus(RELAY_1));
 }
 
 void egsRelay2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsRelayStatus(EGS_RELAY_2));
+    sprintf(pOutputBuf,"%d",egsRelayStatus(RELAY_2));
 }
 
 void egsDoorSensor1StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_1));
+    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(RELAY_1));
 }
 
 void egsDoorSensor2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(EGS_RELAY_2));
+    sprintf(pOutputBuf,"%d",egsDoorSensorStatus(RELAY_2));
 }
 
 
@@ -1550,7 +1307,7 @@ RLSTATUS egsRelayCtrlWrite(environment *pEnv,void *pObject,  void *pInputBuf, sb
     openInfo.relayIndex = relay;
     OS_SPECIFIC_GET_ADDR(pEnv, &ipAddr);
     sockIpAddrNtop(&ipAddr, ipStr, sizeof(ipStr));
-    uStrSafeCopy(openInfo.userName, EGS_USERNAME_MAX_LEN, ipStr);
+    uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, ipStr);
     if (action == 1)/*open*/
     {
         egsInformRelayOpen(&openInfo);
@@ -1628,12 +1385,7 @@ RLSTATUS egsDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInput
 {
     char value[40];
 
-    if (strcmp(pInputBuf, "EgsLogDelete")==0)
-    {
-        egsLogsInfoDelAll();
-        gWebEgsLogInfoIndex = -1;
-    }
-    else if (strcmp(pInputBuf, "EgsPwdDelete")==0)
+    if (strcmp(pInputBuf, "EgsPwdDelete")==0)
     {
         egsPwdInfoDelAll();
         gWebEgsPwdInfoIndex = -1;
@@ -1686,17 +1438,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDefaultDelete", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteAllWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultModify", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultModifyWrite, NULL, 0);
-    /*log*/
-    DB_CreateEntry("EGS_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogTotalNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageIndexRead, egsLogPageIndexWrite, NULL, 0);
-    DB_CreateEntry("EGS_LogTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTabLen, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogRelayRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogResult_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogResultRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTimeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogNameRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
+    
     /*time profile*/
     DB_CreateEntry("EGS_ProfileTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTabLen, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIdRead, NULL, NULL, 0);
@@ -1745,8 +1487,6 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsRelay2DelayTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2DelayRead, egsRelay2DelayWrite, NULL, 0);
     DB_CreateEntry("EgsRfidFormat", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRfidFormatRead, egsRfidFormatWrite, NULL, 0);   
     DB_CreateEntry("EgsWiegandFormat", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandFormatRead, egsWiegandFormatWrite, NULL, 0);
-    DB_CreateEntry("EgsOpenHangup", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsOpenHangupRead, egsOpenHangupWrite, NULL, 0);
-    DB_CreateEntry("EgsHangupWaitTime", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsHangupDelayRead, egsHangupDelayWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsEnableCardReader", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableCardReaderRead, egsEnableCardReaderWrite, NULL, 0);

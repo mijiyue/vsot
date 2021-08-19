@@ -35,7 +35,7 @@ int32_t egsPwdListTotalGet()
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
+imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -46,7 +46,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -64,7 +64,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
         logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     if (EGS_PWD_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
@@ -72,7 +72,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
         logInfo(egsPwdLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = searchResult.column;
@@ -131,7 +131,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
     
     sDbFreeResult(sDbPtr, &searchResult);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -142,7 +142,7 @@ egsAccessResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
+imTableExecResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -153,7 +153,7 @@ egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
     if (NULL==pwd)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_INVALID_INFO;
+        return IM_TABLE_INVALID_INFO;
     }
 
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -169,20 +169,20 @@ egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
         logError(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     if (0 == searchResult.row)
     {
         logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_NO_EXISTING;
+        return IM_TABLE_NO_EXISTING;
     }
 
     if (NULL == pwdInfo)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_SUCCESS;
+        return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -240,7 +240,7 @@ egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
     
     sDbFreeResult(sDbPtr, &searchResult);
 
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -249,7 +249,7 @@ egsAccessResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
+imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -261,7 +261,7 @@ egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
     if (NULL==pwd)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_INVALID_INFO;
+        return IM_TABLE_INVALID_INFO;
     }
 
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -299,20 +299,20 @@ egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
         logError(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     if (0 == searchResult.row)
     {
         logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_NO_EXISTING;
+        return IM_TABLE_NO_EXISTING;
     }
 
     if (NULL == pwdInfo)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_SUCCESS;
+        return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -370,7 +370,7 @@ egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
     
     sDbFreeResult(sDbPtr, &searchResult);
 
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -379,7 +379,7 @@ egsAccessResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo)
+imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -391,7 +391,7 @@ egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwd
     if (NULL==pwd || NULL==number)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_INVALID_INFO;
+        return IM_TABLE_INVALID_INFO;
     }
 
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -449,20 +449,20 @@ egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwd
         logError(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     if (0 == searchResult.row)
     {
         logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_NO_EXISTING;
+        return IM_TABLE_NO_EXISTING;
     }
 
     if (NULL == pwdInfo)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return EGS_ACCESS_EXEC_SUCCESS;
+        return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -520,7 +520,7 @@ egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwd
     
     sDbFreeResult(sDbPtr, &searchResult);
 
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 
@@ -530,7 +530,7 @@ egsAccessResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwd
  * @param info 要添加的密码信息
  * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
  */
-egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
+imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
 {
     int32_t ret = -1;
     int32_t column = 0;
@@ -541,7 +541,7 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     if (NULL == info)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     if (info->issuingTime == 0)
@@ -554,13 +554,13 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     if (curNums >= maxNums)
     {
         logInfo(egsPwdLogName, "%s: pwd list full, total=[%d].\n", __FUNCTION__, curNums);
-        return EGS_ACCESS_FULL;
+        return IM_TABLE_FULL;
     }
 /* 这里不应该只检查密码  ，还应该和开门方式  和号码做对应关系检查   ，后面再实现
-    if (curNums>0 && egsPwdInfoGetByPwd(info->pwd, NULL) == EGS_ACCESS_EXEC_SUCCESS)
+    if (curNums>0 && egsPwdInfoGetByPwd(info->pwd, NULL) == IM_TABLE_SUCCESS)
     {
         logInfo(egsPwdLogName, "%s: pwd=[%s] exiting.\n", __FUNCTION__, info->pwd);
-        return EGS_ACCESS_EXISTING;
+        return IM_TABLE_EXISTING;
     }
 */
     column = EGS_PWD_COLUMN_NUM - 1;
@@ -568,7 +568,7 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     if (NULL == columnValueList)
     {
         logError(egsPwdLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
@@ -597,7 +597,7 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         logError(egsPwdLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     info->id = ret;
@@ -616,7 +616,7 @@ egsAccessResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
  * @param id
  * @return 返回更新结果
  */
-egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
+imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
 {
     status_t status = ERROR;
     int32_t column = 0;
@@ -625,7 +625,7 @@ egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsPwdLogName, "%s param error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     column = EGS_PWD_COLUMN_NUM-1;
@@ -633,7 +633,7 @@ egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     if (NULL == columnValueList)
     {
         logError(egsPwdLogName, "%s uMalloc error.", __FUNCTION__);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
@@ -664,10 +664,10 @@ egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     {
         logError(egsPwdLogName, "%s error.", __FUNCTION__);
 
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -678,7 +678,7 @@ egsAccessResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
  * @param void
  * @return 返回执行结果
  */
-egsAccessResult_e egsPwdInfoDelAll()
+imTableExecResult_e egsPwdInfoDelAll()
 {
     status_t status = ERROR;
     
@@ -688,12 +688,12 @@ egsAccessResult_e egsPwdInfoDelAll()
     {
         logError(egsPwdLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -701,7 +701,7 @@ egsAccessResult_e egsPwdInfoDelAll()
  * @param id
  * @return 返回执行结果
  */
-egsAccessResult_e egsPwdInfoDelById(int32_t id)
+imTableExecResult_e egsPwdInfoDelById(int32_t id)
 {
     status_t status = ERROR;
     
@@ -711,11 +711,11 @@ egsAccessResult_e egsPwdInfoDelById(int32_t id)
     {
         logError(egsPwdLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
-        return EGS_ACCESS_EXEC_ERROR;
+        return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
     
-    return EGS_ACCESS_EXEC_SUCCESS; 
+    return IM_TABLE_SUCCESS; 
 }
 
 void egsPwdInfoInit()
@@ -727,7 +727,7 @@ void egsPwdInfoInit()
     pwdInfo.status = EGS_TABLE_ENABLE;
     pwdInfo.issuingTime = time(NULL);
     pwdInfo.times = 0;
-    pwdInfo.relay = EGS_RELAY_1;
+    pwdInfo.relay = RELAY_1;
     uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
     egsPwdInfoAdd(&pwdInfo);
 
@@ -735,7 +735,7 @@ void egsPwdInfoInit()
     pwdInfo.status = EGS_TABLE_ENABLE;
     pwdInfo.issuingTime = time(NULL);
     pwdInfo.times = 0;
-    pwdInfo.relay = EGS_RELAY_1;
+    pwdInfo.relay = RELAY_1;
     uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "*");
     egsPwdInfoAdd(&pwdInfo);
 }
@@ -770,13 +770,13 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
     total = egsPwdListTotalGet();
     while(i < total)
     {
-        memset(&info, 0, sizeof(egsLogsInfo_t));
-        if (egsPwdInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+        memset(&info, 0, sizeof(egsPwdInfo_t));
+        if (egsPwdInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
         {
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
             uStrSafeCopy(type, sizeof(type), egsPwdTypeStrGet(info.type));
             uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
-            egsTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
             Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.number, info.pwd, timeStr);
             
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
@@ -832,7 +832,7 @@ void egsCurPwdInfoPrint()
         while (i < total)
         {
             memset(&info, 0, sizeof(egsPwdInfo_t));
-            if (egsPwdInfoGetByIndex(i, &info) == EGS_ACCESS_EXEC_SUCCESS)
+            if (egsPwdInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
             {
                 egsPwdInfoShow(&info);
             }

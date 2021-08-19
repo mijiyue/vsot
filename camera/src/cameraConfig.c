@@ -103,6 +103,8 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)gCameraGlobal.snapInputNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)gCameraGlobal.snapState,           CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_SNAP_VMD,           (addr_t)&gCameraGlobal.snapVMD,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_SNAP_SAVE,          (addr_t)&gCameraGlobal.snapSaveMode,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)gCameraGlobal.snapUrl,             CONFIG_ITEM_DATA_CHAR,                URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
     {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)gCameraGlobal.snapUser,            CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)gCameraGlobal.snapPwd,             CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
@@ -1887,6 +1889,27 @@ bool_t cameraConfigGetCaptureByInputEnable()
     }
 
     return TRUE;
+}
+
+/**
+ * @brief 是否开启移动侦测抓拍
+ */
+bool_t cameraConfigGetCaptureByVmdEnable()
+{
+    if (gCameraGlobal.snapVMD)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+/**
+ * @brief 抓拍保存方式
+ */
+int32_t cameraConfigGetCaptureSaveMode()
+{
+    return gCameraGlobal.snapSaveMode;
 }
 
 /**

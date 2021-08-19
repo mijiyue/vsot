@@ -23,21 +23,15 @@ STATIC char *egsDbLogName = "egs.db";
 
 sDB *sDbPtr = NULL;
 
-STATIC int32_t egsDbEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+int32_t egsDeleteDatabase()
 {
-    storageResetType_e resetType;
-
-    resetType = (storageResetType_e)eventParam;
-    
-    logInfo(egsDbLogName, "%s: resetType=%d.", __FUNCTION__, resetType);
-    
-    if (resetType == STORAGE_RESET_ALL)
+    if (sDbPtr)
     {
-        sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_EGS, STORAGE_IOCTL_DELETE, NULL);
+        sDbClose(sDbPtr);
+        sDbPtr = NULL;
     }
-    return 0;
+    sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_EGS, STORAGE_IOCTL_DELETE, NULL);
 }
-
 
 /**
  * @brief 系统启动时初始化数据表
@@ -93,14 +87,6 @@ STATIC status_t egsDbTableInit(const char *fileName)
             __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
         sqlite3_free(errmsg);
     }
-    /*logs*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_LOGS_TABLE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
 
     /*face*/
     rc = sqlite3_exec(db, DB_CREATE_ACCESS_FACE_TABLE, NULL, NULL, &errmsg);
@@ -136,8 +122,6 @@ status_t egsOpenDatabase()
     {
         sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
     }
-
-    uEventCare(STORAGE_RESET_EVENT_NAME, egsDbEventResetPhoneProcess, NULL);
     
     if (!sDbPtr)
     {

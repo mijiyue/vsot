@@ -89,6 +89,7 @@ STATIC char* imCoreRingType2String(imToneType_e type)
         case IM_TONE_READ_IP:        return "read ip";
         case IM_TONE_RING_ERROR:     return "error.wav";
         case IM_TONE_RING_1KHZ_0DB:  return "1khz_0db.wav";
+        case IM_TONE_VMD_TRIGGER:    return "vmd trigger";
         default: return "unknown";
     }
 

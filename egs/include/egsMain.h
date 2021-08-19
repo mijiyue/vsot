@@ -15,17 +15,25 @@
 extern "C" {
 #endif
 
+#define EGS_EVENT_ACTIVE_URI_EVENT  "EGS_EVENT_ACTIVE_URI_EVENT"
+
+
+#define EGS_CTI_PARAM_KEY        "key"
+#define EGS_CTI_PARAM_VALUE_LOCK "F_LOCK"
+#define EGS_CTI_PARAM_CODE       "code"
+
 #define EGS_TASK_NAME            "egsTask"
 #define EGS_TASK_PRIORITY        104
 #define EGS_TASK_STACK_SIZE      64*1024
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (5)        /*单位秒*/
 #define EGS_CARD_TIMEOUT        (180) /*单位秒*/
+#define EGS_DOUBLE_CHECK_TIMEOUT        (10) /*单位秒*/
+
 
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
-#define ESG_LOG_EXPORT            "/cgi-bin/egslog"
 
 /**
  * @brief egs收到的事件类型
@@ -42,6 +50,8 @@ typedef enum
     EGS_EVENT_RELAY_CLOSE,    /*收到关门事件*/
     EGS_EVENT_FACE_RECV,      /*收到刷脸事件*/
     EGS_EVENT_STATUS_UPDATE,  /*收到状态变更事件*/
+    EGS_EVENT_ACTIVE_URI,     /*收到active uri事件*/
+    EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
 }egsEventType_e;
 
 /**
@@ -56,6 +66,7 @@ typedef enum
     EGS_TIMER_DOOR_SENSOR1,
     EGS_TIMER_DOOR_SENSOR2,
     EGS_TIMER_CRAD,
+    EGS_TIMER_DOUBLE_CHECK,
 }egsTimerType_e;
 
 
@@ -115,7 +126,7 @@ typedef struct
 typedef struct
 {
     int32_t faceId;
-    char picPath[EGS_PATH_LEN];
+    char picPath[FILE_PATH_LEN_MAX];
 }egsFaceRecvInfo_t;
 
 /**
@@ -125,6 +136,22 @@ typedef struct
 {
     egsStatus_e status;
 }egsStatusRecvInfo_t;
+
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    char *uriString;
+}egsUriRecvInfo_t;
+
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    idCardInfo_t *info;
+}egsIdentityRecvInfo_t;
 
 
 /**
@@ -144,6 +171,8 @@ typedef struct
         egsRelayOpenInfo_t openInfo;       /*收到开门事件*/
         egsFaceRecvInfo_t faceInfo;
         egsStatusRecvInfo_t statusInfo;
+        egsUriRecvInfo_t uriInfo;
+        egsIdentityRecvInfo_t identityInfo;
     }u;
     
 }egsMsgInfo_t;
@@ -157,10 +186,13 @@ typedef struct
     uint32_t dtmfTimerId;
     char dtmfBuf[EGS_DTMF_MAX_LEN];
     char number[E164_LEN_MAX];
-    uint32_t relayTimerId[EGS_RELAY_MAX];
+    uint32_t relayTimerId[RELAY_MAX];
     uint32_t cardTimerId;
-    uint32_t doorSensorTimerId[EGS_RELAY_MAX];
+    uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
+    uint32_t faceTimerId;
+    char facePath[FILE_PATH_LEN_MAX];
+    void *faceInfo;
 }egsContext_t;
 
 /**
@@ -214,15 +246,6 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
-
-/**
- *@brief web导出日志信息的http GET处理函数
- *@param socket 
- *@param clientIp 发起请求的客户端地址
- *@param query url参数
- *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
- */
-int32_t egsLogsHttpExport(int32_t socket, const char *clientIp, char *query);
 
 #ifdef __cplusplus
 }

@@ -22,6 +22,8 @@
 #include <time.h>
 #include <fcntl.h>
 
+#define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
+
 typedef struct
 {
     char numer[64];
@@ -72,8 +74,60 @@ STATIC uMapString_t cameraCaptureModeMap2String[] =
 {
     {CAPTURE_TRIGGER_BY_INPUT,    "input"},
     {CAPTURE_TRIGGER_BY_CALL,     "call"},
+    {CAPTURE_TRIGGER_BY_HTTPAPI,  "httpApi"},
+    {CAPTURE_TRIGGER_BY_VMD,      "vmd"},
     {-1, ""}, 
 };
+
+STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, char *fileName)
+{
+    FILE *file = NULL;
+    int32_t size = 0;
+    char fullPath[128];
+    char cmd[128];
+    captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
+
+    if (saveMode!=CAPTURE_SAVE_SD && saveMode!=CAPTURE_SAVE_BOTH)
+    {
+        vSotInfo(cameraCaptureName, "do nothing.");
+        return OK;
+    }
+
+    if (0 != access("/dev/sdcard", 0))
+    {
+        vSotWarn(cameraCaptureName, "%s: sdcard not exist.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (0 != access(CAMERA_CAPTURE_PATH, 0))
+    {
+        vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir %s", CAMERA_CAPTURE_PATH);
+        system(cmd);
+    }
+
+    memset(fullPath, 0, sizeof(fullPath));
+    sprintf(fullPath, "%s/%s", CAMERA_CAPTURE_PATH, fileName);
+    file = fopen(fullPath, "w+");
+    if (file == NULL)
+    {
+        vSotError(cameraCaptureName, "%s: file[%s] open error.", __FUNCTION__, fullPath);
+        return ERROR;
+    }
+
+    size = fwrite(buffer, 1, totalLen, file);
+    if (size != totalLen)
+    {
+        vSotError(cameraCaptureName, "%s: write file size error.", __FUNCTION__);
+        fclose(file);
+        return ERROR;
+    }
+
+    fclose(file);
+    
+    return OK;
+}
 
 
 STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, char *fileName)
@@ -84,10 +138,23 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
     char *password = NULL;
     int32_t serverFd = 0;
     int32_t len = 0;
+    int32_t saveMode = cameraConfigGetCaptureSaveMode();
+
+    if (saveMode!=CAPTURE_SAVE_SERVER && saveMode!=CAPTURE_SAVE_BOTH)
+    {
+        vSotInfo(cameraCaptureName, "do nothing.");
+        return OK;
+    }
     
     serverUrl = cameraConfigGetSnapshotUrl(NULL, 0);
     password = cameraConfigGetSnapshotPassword(NULL, 0);
     username = cameraConfigGetSnapshotUsername(NULL, 0);
+
+    if (strlen(serverUrl) == 0)
+    {
+        vSotWarn(cameraCaptureName, "serverUrl error.");
+        return OK;
+    }
 
     memset(url, 0, sizeof(url));
     snprintf(url, sizeof(url), "%s/%s", serverUrl, fileName);
@@ -195,6 +262,7 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     snprintf(fileName, sizeof(fileName), "%s_%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr, number);
 
     cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
+    cameraCaptureDataSaveSdProcess(stream.start, stream.length, fileName);
 
     cameraVideoStreamRelease(0, chan, stream.chan);
     cameraVideoStop(0, chan, handle);
@@ -281,4 +349,14 @@ status_t cameraCaptureTriggerByCallProcess(cfmCallState_e state, int32_t chan)
     
     return OK;
 }
+
+status_t cameraCaptureTriggerByVmdProcess()
+{
+    cameraCaptureInfo_t info;
+
+    memset(&info, 0, sizeof(cameraCaptureInfo_t));
+    info.mode = CAPTURE_TRIGGER_BY_VMD;
+    return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_VMD, &info);
+}
+
 

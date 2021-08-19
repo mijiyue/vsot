@@ -55,6 +55,7 @@ typedef enum
     CAMERA_CAPTURE_EVENT_INPUT,        /*输入口触发抓拍*/
     CAMERA_CAPTURE_EVENT_CALL,         /*通话状态触发抓拍*/
     CAMERA_EVENT_DETECTION_LIGHT,      /*感光检测*/
+    CAMERA_CAPTURE_EVENT_VMD,          /*移动侦测*/
 }cameraEventType_e;
 
 
@@ -549,6 +550,7 @@ STATIC char *cameraEventToString(cameraEventType_e event)
         case CAMERA_CAPTURE_EVENT_INPUT:   return "cameracapture by input";
         case CAMERA_CAPTURE_EVENT_CALL:    return "cameracapture by call state";
         case CAMERA_EVENT_DETECTION_LIGHT: return "detection light";
+        case CAMERA_CAPTURE_EVENT_VMD:     return "cameracapture by vmd";
         default:  return "invalid event";
     }
 }
@@ -615,6 +617,31 @@ STATIC int32_t cameraCaptureTriggerByInputProcessCb(char * eventName, void * han
     return 0;
 
 }
+
+STATIC int32_t cameraCaptureTriggerByVmdProcessCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+    int32_t on;
+
+    if (TRUE != cameraConfigGetCaptureByVmdEnable())
+    {
+        vSotDebug(cameraMainName, "%s input triger not enable", __FUNCTION__);
+        return 0;
+    }
+
+    on = (int32_t)(eventParam);
+    if (on)
+    {
+        memset(&msg, 0, sizeof(cameraMsg_t));
+        msg.event = CAMERA_CAPTURE_EVENT_VMD;
+
+        cameraMsgSend(&msg);
+    }
+
+    return 0;
+
+}
+
 
 STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
@@ -867,6 +894,10 @@ STATIC void cameraTaskCenter()
         {
             cameraCaptureTriggerByCallProcess(msg.u.callChanged.state, msg.u.callChanged.chan);
         }
+        else if (CAMERA_CAPTURE_EVENT_VMD == msg.event)
+        {
+            cameraCaptureTriggerByVmdProcess();
+        }
         else if (CAMERA_EVENT_DETECTION_LIGHT == msg.event)
         {
             cameraDetectionLightChangedProcess(msg.u.detectionChanged.state);
@@ -928,8 +959,9 @@ STATIC void cameraTaskCenter()
     uEventCare(IM_VIDEO_IRCUT_DAYNIGHT_STATE, (EVENTPROCESS)cameraIrCutDaynightCb, NULL);
     uEventCare("IM_EVENT_CALL_CHANGED", (EVENTPROCESS)cameraCaptureCallStateChangedCb, NULL);
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
+    uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
-
+    
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 
