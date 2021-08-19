@@ -93,6 +93,14 @@ void backlightTimerRefresh()
             gSetBacklightStatusTimerId = uTimerAddSec((void*)backlightTimeoutProcess, backlightConfigInfoGet(BACKLIGHT_ENERGY_SAVING_LUMIN), timeInterval);
         }
     }
+    else
+    {
+        if (gSetBacklightStatusTimerId > 0)
+        {
+            uTimerDel(gSetBacklightStatusTimerId);
+            gSetBacklightStatusTimerId = 0;
+        }
+    }
     backlightCtrl(backlightConfigInfoGet(BACKLIGHT_NORMAL_LUMIN));
 }
 
