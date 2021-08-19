@@ -97,7 +97,7 @@ typedef enum
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
     IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
     IMLED_EVENT_STATE_UPDATE,     /*LED更新事件*/
-    
+    IMLCD_EVENT_WAKEUP,           /*唤醒屏幕，重置熄屏计时器*/
 }imCoreEventType_e;
 
 /**

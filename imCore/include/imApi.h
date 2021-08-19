@@ -48,12 +48,6 @@ typedef enum
     
 }imToneType_e;
 
-/**
- * @brief 开关line out通道
- */
-typedef void (*imCallLineOutEnableCb)(bool_t);
-typedef void (*imCallSpkTypeChangedCb)(imSpkType_e);
-
 typedef enum
 {
     IM_DEFAULT_SPK,
@@ -65,6 +59,12 @@ typedef enum
     IM_EXTERNAL_SPK_4_20,
     IM_EXTERNAL_SPK_4_30,
 }imSpkType_e;
+
+/**
+ * @brief 开关line out通道
+ */
+typedef void (*imCallLineOutEnableCb)(bool_t);
+typedef void (*imCallSpkTypeChangedCb)(imSpkType_e);
 
 typedef enum
 {
@@ -247,6 +247,14 @@ status_t imCoreSetEnableLineIn(lineInAndAecState_e stat);
  **/
 lineInAndAecState_e imCoreGetLineInState();
 
+
+
+/**
+* @brief 获取非Idle的通话数量
+* @param 无
+* @return active的通话个数
+*/
+int32_t imCallCallInfoGetActiveCallNum();
 
 
 #ifdef __cplusplus
