@@ -15,8 +15,11 @@
 extern "C" {
 #endif
 
-#define EGS_PICTURE_PATH          "/userdata/etc/default/picture"
-#define EGS_FEATURE_PATH          "/userdata/etc/default/feature"
+#define EGS_PICTURE_FACE_PATH          "/userdata/etc/default/picture/face"
+#define EGS_FEATURE_PATH               "/userdata/etc/default/feature"
+#define EGS_PICTURE_LOGS_PATH          "/userdata/etc/default/picture/logs"
+#define EGS_IDENTITY_PATH              "/userdata/etc/default/identity"
+
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 
@@ -39,8 +42,28 @@ extern "C" {
 #define EGS_DTMF_MAX_LEN           (40)
 #define EGS_PROFILE_ARRAY_NUM      10
 #define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
+#define EGS_GENDER_MAX_LEN         (16)
+
 
 #define EGS_INVALID_FACE_ID      -1
+
+
+#define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"
+
+typedef struct
+{
+    char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
+    char Name[NAME_LEN_MAX];                    /*名字*/
+    char National[LANGUAGE_LEN_MAX];            /*国籍*/
+    char Address[URL_LEN_MAX];                  /*地址*/
+    char Birthday[EGS_TIME_MAX_LEN];            /*生日*/
+    char Gender[EGS_GENDER_MAX_LEN];            /*性别*/
+    char Maker[NAME_LEN_MAX];                   /*发证机构*/
+    char StartDate[EGS_TIME_MAX_LEN];           /*有效时间开始*/
+    char EndDate[EGS_TIME_MAX_LEN];             /*有效时间结束*/
+    char PicPath[FILE_PATH_LEN_MAX];            /*照片路径*/   
+}idCardInfo_t;
+
 
 /**
  * @brief egs收到的事件类型
@@ -54,6 +77,8 @@ typedef enum
     EGS_STATUS_CARD_DEL,        /*减卡状态*/
     EGS_STATUS_FACE_ADD,        /*加脸状态*/
     EGS_STATUS_FACE_DEL,        /*减脸状态*/
+    EGS_STATUS_CHECK_FACE,      /*人证双验,进入检查人脸状态*/
+    EGS_STATUS_CHECK_IDENTITY,  /*人证双验,进入检查身份证状态*/
 }egsStatus_e;
 
 typedef enum
@@ -170,7 +195,7 @@ typedef enum
     EGS_REPORT_FACE_ADD,               /*加脸成功或失败*/
     EGS_REPORT_FACE_DEL,               /*减脸成功或失败*/
 
-    EGS_REPORT_MAX,                    /*减脸成功或失败*/
+    EGS_REPORT_MAX,
 }egsReportType_e;
 
 /**
@@ -247,11 +272,19 @@ typedef status_t (*egsFaceAddCb)(int32_t facedid, char *picPath);
  */
 typedef status_t (*egsFaceDelCb)(int32_t faceId);
 
+/**
+ * @brief 验证两张图片是否是同一个人
+ * @param pic1Path  图片1路径
+ * @param pic2Path  图片2路径
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path);
 
 typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
+    egsFaceDoubleCheckCb faceDoubleCheck;
 }egsFaceCtrlFunc_t;
 
 
@@ -296,7 +329,14 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param picPath 人脸图片路径
  * @param OK/ERROR
  */
-status_t egsInformFace(int32_t faceId, char *picPath);
+status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize);
+
+/**
+ * @brief 刷身份证请求
+ * @param info 身份证相关信息
+ * @param OK/ERROR
+ */
+status_t egsInformIdentityCard(idCardInfo_t *info);
 
 /**
  * @brief 刷卡请求

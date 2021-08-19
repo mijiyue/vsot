@@ -264,18 +264,12 @@ extern "C" {
 #define CONFIG_EGS_ISSUING_FAILED_PROMPTING     "Issuing Failed Prompting  :"
 #define CONFIG_EGS_DOOR_SENSOR_PROMPTING        "Door Sensor Prompting  :"
 
-
-
-
-
-
-
-
-
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_CARD_READER_MODE       "Card Reader Mode   :"
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
+#define CONFIG_EGS_FACE_DOUBLE_CHECK      "Face Double Check  :"
+
 
 #ifdef __cplusplus
 }

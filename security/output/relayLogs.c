@@ -1,4 +1,5 @@
 #include "relayLogs.h"
+#include "egsApi.h"
 #include "securityApi.h"
 #include "sqlite3.h"
 #include "logApi.h"
@@ -57,21 +58,26 @@ STATIC status_t relayLogsPicRemove(int32_t id)
     status_t status = ERROR;
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
-    int32_t i,j,total;
+    int32_t i;
     searchInfo_t searchInfo;
+    subSearchInfo_t *subSearchInfo= NULL;
     sDbResult_t searchResult;
+    char cmd[512];
+    char extra[IM_EXTRA_DATA_LEN];
+    relayOpenType_e openType = RELAY_OPEN_TYPE_MAX;
+    char fullPath[FILE_PATH_LEN_MAX];
 
     if (id != -1)
     {
         status = sDbGetRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, id, &column, &columnValueList);
-        if (OK != status || RELAY_LOGS_COLUMN_NUM != column || NULL == columnValueList)
+        if (OK != status)
         {
             if (columnValueList)
             {
                 uFree(columnValueList);
             }
             logInfo(relayLogsLogName, "%s id=[%d] sDbGetRow error.", __FUNCTION__, id);
-            return;
+            return ERROR;
         }
 
         for (i = 0; i < column; i++)
@@ -83,59 +89,72 @@ STATIC status_t relayLogsPicRemove(int32_t id)
                     remove(columnValueList[i].columnValue);
                 }
             }
+            else if (0 == strcasecmp(RELAY_ITEM_LOGS_TYPE, columnValueList[i].columnName))
+            {
+                openType = atoi(columnValueList[i].columnValue);
+            }
+            else if (0 == strcasecmp(RELAY_ITEM_LOGS_EXTRA, columnValueList[i].columnName))
+            {
+                memset(extra, 0, sizeof(extra));
+                uStrSafeCopy(extra, IM_EXTRA_DATA_LEN, columnValueList[i].columnValue);
+            }
         }
         
         uFree(columnValueList);
+
+        if (openType == RELAY_OPEN_TYPE_FACE)
+        {
+            if (strlen(extra))
+            {
+                memset(&searchInfo, 0, sizeof(searchInfo_t));
+                searchInfo.type = TYPE_EQUAL;
+                uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+                uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+                snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+
+                subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+                subSearchInfo->subType = SUB_TYPE_AND;
+                subSearchInfo->type = TYPE_EQUAL;
+                uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
+                snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", extra);
+                searchInfo.subSearch = subSearchInfo;
+
+                memset(&searchResult, 0, sizeof(sDbResult_t));
+                status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+                if (searchInfo.subSearch)
+                {
+                    egsSubSearchInfoFree(searchInfo.subSearch);
+                }
+                
+                if (OK != status)
+                {
+                    logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+                        searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+                }
+                
+                if (searchResult.row <= 1)
+                {
+                    memset(cmd, 0, sizeof(cmd));
+                    sprintf(cmd, "rm -rf %s/%s", EGS_IDENTITY_PATH, extra);
+                    osaSystem(cmd);
+                    logInfo(relayLogsLogName, "%s remove identity %s.", __FUNCTION__, extra);
+                }
+                
+                sDbFreeResult(sRelayDbPtr, &searchResult);
+            }
+        }
     }
     else
     {
-        total = relayLogsListTotalGet();
-        if (total == 0)
-        {
-            return;
-        }
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
+        osaSystem(cmd);
 
-        memset(&searchInfo, 0, sizeof(searchInfo_t));
-        searchInfo.type = TYPE_ALL;
-        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-        searchInfo.sort = SORT_ASC;
-        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
-        searchInfo.limitNums = 1;
-        
-        for (i = 0; i < total; i++)
-        {
-            searchInfo.offset = i;
-    
-            memset(&searchResult, 0, sizeof(sDbResult_t));
-            status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
-            if (OK != status)
-            {
-                logInfo(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-                    searchResult.erroMsg?searchResult.erroMsg:"param invalid");
-                sDbFreeResult(sRelayDbPtr, &searchResult);
-                continue;
-            }
-            
-            column = searchResult.column;
-            for (j = 0; j < column; j++)
-            {
-                if (!searchResult.result[j] || !searchResult.result[column+j])
-                {
-                    continue;
-                }
-
-                if (0 == strcasecmp(RELAY_ITEM_LOGS_CURRENT_PIC, searchResult.result[j]))
-                {
-                    if (strlen(searchResult.result[column+j]))
-                    {
-                        remove(searchResult.result[column+j]);
-                    }
-                }
-            }
-            sDbFreeResult(sRelayDbPtr, &searchResult);
-        }
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd ,"rm -rf %s", EGS_IDENTITY_PATH);
+        osaSystem(cmd);
     }
-    return ;
+    return OK;
 }
 
 

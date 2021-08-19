@@ -12,6 +12,7 @@
 #include "vSotConfigItem.h"
 #include "imApi.h" 
 
+#include "storageReset.h"
 #include "logApi.h"
 #include "uString.h"
 #include "uEvent.h"
@@ -177,6 +178,19 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
             gEgsContext.cardTimerId = 0;
         }
     }
+    if (statusInfo.preStatus==EGS_STATUS_CHECK_FACE || statusInfo.preStatus == EGS_STATUS_CHECK_IDENTITY)
+    {
+        if (gEgsContext.faceTimerId > 0)
+        {
+            uTimerDel(gEgsContext.faceTimerId);
+            gEgsContext.faceTimerId = 0;
+        }
+        if (gEgsContext.faceInfo)
+        {
+            uFree(gEgsContext.faceInfo);
+            gEgsContext.faceInfo = NULL;
+        }
+    }
     egsReport(EGS_REPORT_STATUS_UPDATE, (addr_t)&statusInfo);
 
     return OK;
@@ -200,6 +214,14 @@ status_t egsFaceDel(int32_t faceId)
     return ERROR;
 }
 
+status_t egsFaceDoubleCheck(char *pic1Path, char *pic2Path)
+{
+    if (gEgsFaceCtrlFunc.faceDoubleCheck)
+    {
+        return gEgsFaceCtrlFunc.faceDoubleCheck(pic1Path, pic2Path);
+    }
+    return ERROR;
+}
 
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
@@ -446,52 +468,6 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index)
     }
     
     return lockStatus;
-}
-
-STATIC status_t egsPictureSave(int32_t type, char *data, int32_t dataSize, char *savePath)
-{
-    char fullPath[FILE_PATH_LEN_MAX];
-    char fileName[NAME_LEN_MAX];
-    char cmd[FILE_PATH_LEN_MAX];
-    time_t issTime;
-    int32_t fd;
-    
-    issTime = time(NULL);
-    
-    memset(fullPath, 0, sizeof(fullPath));
-    memset(fileName, 0, sizeof(fileName));
-    memset(cmd, 0, sizeof(cmd));
-    if (type == 0)/*picture*/
-    {
-        sprintf(cmd, "mkdir -p %s", EGS_PICTURE_PATH);
-        osaSystem(cmd);
-        sprintf(fileName, "%d.jpg", issTime);
-        sprintf(fullPath, "%s/%s", EGS_PICTURE_PATH, fileName);
-    }
-    else /*feature*/
-    {
-        sprintf(cmd, "mkdir -p %s", EGS_FEATURE_PATH);
-        osaSystem(cmd);
-        sprintf(fileName, "%d",issTime);
-        sprintf(fullPath, "%s/%s", EGS_FEATURE_PATH, fileName);
-    }
-    fd = open(fullPath, O_WRONLY|O_CREAT,0600);
-    if (fd > 0)
-    {
-        write(fd, data, dataSize);
-    }
-    else
-    {
-        logError(egsMainLogName, "%s file[%s] open failed!", __FUNCTION__, fullPath);
-    }
-
-    if (savePath)
-    {
-        strcpy(savePath, fullPath);
-    }
-    close(fd);
-    
-    return OK;
 }
 
 STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
@@ -751,6 +727,11 @@ STATIC void egsDoorSensorTonePlay()
     {
         imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
     }    
+}
+
+STATIC void egsDoublueCheckTonePlay()
+{
+    
 }
 
 STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
@@ -1595,8 +1576,25 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     imTableExecResult_e dbRes = 0;
     egsFaceInfo_t faceInfo;
     egsRelayOpenInfo_t openInfo;
+    egsProfileInfo_t profileInfo;
     
     logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
+
+    if (gEgsContext.status == EGS_STATUS_CHECK_IDENTITY)
+    {
+        logInfo(egsMainLogName, "%s check identity status, do nothing.", __FUNCTION__);
+        remove(recvInfo->picPath);
+        return OK;
+    }
+    else if (gEgsContext.status == EGS_STATUS_CHECK_FACE)
+    {
+        /*
+        后面有需求再处理
+        */
+        remove(recvInfo->picPath);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+        return OK;
+    }
 
     memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
@@ -1608,14 +1606,136 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
         if (dbRes == IM_TABLE_SUCCESS)
         {
-            openInfo.result = RELAY_OPEN_SUCCESS;
+            if (faceInfo.status == EGS_TABLE_PERIOD)
+            {                    
+                int i=0,num=0;
+                char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+
+                num = uStrListGet(faceInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
+                while (i < num)
+                {
+                    memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+                    if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                    {
+                        if (egsTimeProfileCheck(&profileInfo))
+                        {
+                            openInfo.result = RELAY_OPEN_SUCCESS;
+                            if (faceInfo.times > 0)
+                            {
+                                faceInfo.times--;
+                                if (faceInfo.times == 0)
+                                {
+                                    faceInfo.status = EGS_TABLE_DISABLE;
+                                }
+                                egsFaceInfoSetById(&faceInfo, faceInfo.id);
+                            }
+                            break;
+                        }
+                        else
+                        {
+                            logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+                        }
+                    }
+                    i++;
+                }
+            }
+            else if (faceInfo.status == EGS_TABLE_ENABLE)
+            {
+                openInfo.result = RELAY_OPEN_SUCCESS;
+            }
+            
+            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFackDoubleCheckGet())
+            {
+                gEgsContext.faceInfo = uMalloc(sizeof(egsFaceInfo_t));
+                if (gEgsContext.faceInfo)
+                {
+                    memcpy(gEgsContext.faceInfo, &faceInfo, sizeof(egsFaceInfo_t));
+                }
+                
+                uStrSafeCopy(gEgsContext.facePath, FILE_PATH_LEN_MAX, recvInfo->picPath);
+                gEgsContext.faceTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_DOUBLE_CHECK, EGS_DOUBLE_CHECK_TIMEOUT);
+                egsStatusUpdate(EGS_STATUS_CHECK_IDENTITY);
+                
+                egsDoublueCheckTonePlay();
+                return OK;
+            }
+            
             openInfo.relayIndex = faceInfo.relay;
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
             uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
         }
     }
+    
     egsRelayOpenProcess(&openInfo);
+    return OK;
 }
+
+STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
+{
+    egsRelayOpenInfo_t openInfo;
+    egsFaceInfo_t *faceInfo;
+    int32_t ret;
+    
+    if (recvInfo == NULL)
+    {
+        logDebug(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
+        return ERROR;
+    }
+    
+    logDebug(egsMainLogName, "%s \n", __FUNCTION__);
+
+    if (gEgsContext.status == EGS_STATUS_CHECK_FACE)
+    {
+        logInfo(egsMainLogName, "%s check face status, do nothing.", __FUNCTION__);
+        remove(recvInfo->info->PicPath);
+        return OK;
+    }
+    else if (gEgsContext.status != EGS_STATUS_CHECK_IDENTITY)
+    {
+        /*
+        后面有需求再处理
+        */
+        remove(recvInfo->info->PicPath);
+        return OK;
+    }
+
+    if (gEgsContext.faceTimerId > 0)
+    {
+        uTimerDel(gEgsContext.faceTimerId);
+        gEgsContext.faceTimerId = 0;
+    }
+
+    faceInfo = (egsFaceInfo_t *)gEgsContext.faceInfo;
+    if (faceInfo == NULL)
+    {
+        logWarn(egsMainLogName, "%s faceInfo empty !", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+    openInfo.type = RELAY_OPEN_TYPE_FACE;
+    openInfo.relayIndex = faceInfo->relay;
+    uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo->name);
+    uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
+    uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo->picturePath);
+    uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.facePath);
+    ret = egsFaceDoubleCheck(gEgsContext.facePath, recvInfo->info->PicPath);
+    if (ret == OK)
+    {
+        openInfo.result = RELAY_OPEN_SUCCESS;
+    }
+    else
+    {
+        openInfo.result = RELAY_OPEN_FAILED;
+    }
+
+    egsRelayOpenProcess(&openInfo);
+    
+    egsIdentityInfoSave(recvInfo->info);
+
+    egsStatusUpdate(EGS_STATUS_NORMAL);
+}
+
 
 STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
 {
@@ -1820,10 +1940,35 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
         }
         case EGS_TIMER_CRAD:
         {
+            gEgsContext.cardTimerId = 0;
             if (egsStatusGet()==EGS_STATUS_CARD_ADD || egsStatusGet() == EGS_STATUS_CARD_DEL)
             {
                 egsStatusUpdate(EGS_STATUS_NORMAL);
             }
+            break;
+        }
+        case EGS_TIMER_DOUBLE_CHECK:
+        {
+            egsFaceInfo_t *faceInfo = NULL;
+            egsRelayOpenInfo_t openInfo;
+
+            gEgsContext.faceTimerId = 0;
+            faceInfo = (egsFaceInfo_t *)gEgsContext.faceInfo;
+            if (NULL==faceInfo)
+            {
+                logInfo(egsMainLogName, "%s faceInfo eimpty \n", __FUNCTION__);
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+                break;
+            }
+            memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+            openInfo.type = RELAY_OPEN_TYPE_FACE;
+            openInfo.result = RELAY_OPEN_FAILED;
+            openInfo.relayIndex = faceInfo->relay;
+            uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.facePath);
+            uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo->name);
+            uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo->picturePath);
+            egsRelayOpenProcess(&openInfo);
+            egsStatusUpdate(EGS_STATUS_NORMAL);
             break;
         }
         default:
@@ -1911,6 +2056,11 @@ STATIC void egsTaskCenter()
                 uFree(msg.u.uriInfo.uriString);
             }
         }
+        else if (EGS_EVENT_IDENTITY_RECV == msg.event)
+        {
+            egsIdentifyReceivedProcess(&msg.u.identityInfo);
+            uFree(msg.u.identityInfo.info);
+        }
         else
         {
             logInfo(egsMainLogName, "event error");
@@ -1922,7 +2072,6 @@ STATIC void egsTaskCenter()
 STATIC status_t egsCardReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     egsCardRecvInfo_t *info = NULL;
-    egsMsgInfo_t msg;
 
     info = (egsCardRecvInfo_t *)eventParam;
     if (NULL==info)
@@ -1931,16 +2080,23 @@ STATIC status_t egsCardReceivedCb(char * eventName, void * handle, int32_t * eve
         return ERROR;
     }
 
-    memset(&msg, 0, sizeof(egsMsgInfo_t));
-    msg.event = EGS_EVENT_CARD_RECV;
-    memcpy(&msg.u.cardInfo, info, sizeof(egsCardRecvInfo_t));
-
-    egsMsgSend(&msg);
-
-    logDebug(egsMainLogName, "cardNum=[%s]", info->cardId);
-
-    return OK;
+    return egsInformCard(info->type, info->cardId);
 }
+
+STATIC status_t egsIdentityReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    idCardInfo_t *info = NULL;
+
+    info = (idCardInfo_t *)eventParam;
+    if (NULL==info)
+    {
+        logWarn(egsMainLogName, "param invalid\n");
+        return ERROR;
+    }
+
+    return egsInformIdentityCard(info);
+}
+
 
 STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 {
@@ -2026,6 +2182,39 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
 }
 
+STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    storageResetType_e resetType;
+    char cmd[256];
+
+    resetType = (storageResetType_e)eventParam;
+    
+    logInfo(egsMainLogName, "%s: resetType=%d.", __FUNCTION__, resetType);
+    
+    if (resetType == STORAGE_RESET_ALL)
+    {
+        egsDeleteDatabase();
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s", EGS_PICTURE_FACE_PATH);
+        osaSystem(cmd);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s", EGS_PICTURE_LOGS_PATH);
+        osaSystem(cmd);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s", EGS_FEATURE_PATH);
+        osaSystem(cmd);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s", EGS_IDENTITY_PATH);
+        osaSystem(cmd);
+    }
+    return 0;
+}
+
+
 /**
  * @brief egs模块的初始化
  * @param void
@@ -2067,6 +2256,8 @@ status_t egsMoudleInit()
     
     uEventCare("EGS_CARD_INFORM", (EVENTPROCESS)egsCardReceivedCb, NULL);
 
+    uEventCare(ID_CARD_EVENT_READ_INFORM, (EVENTPROCESS)egsIdentityReceivedCb, NULL);
+
     egsUpdateRegister();
 
     uEventCare(EGS_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)egsActiveUriCb, NULL);
@@ -2074,6 +2265,8 @@ status_t egsMoudleInit()
     mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+
+    uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
 
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");

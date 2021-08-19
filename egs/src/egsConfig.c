@@ -39,6 +39,7 @@ typedef struct
     keypadDialMode_e keypadMode;
     int32_t enableCardReader;
     int32_t fixedCodeLen;
+    int32_t faceDoubleCheck;
     
 }egsConfig_t;
 
@@ -73,7 +74,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FIXED_CODE_LEN,       (addr_t)&gEgsConfig.fixedCodeLen,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-
+    {CONFIG_EGS_FACE_DOUBLE_CHECK,    (addr_t)&gEgsConfig.faceDoubleCheck,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 
@@ -189,6 +190,16 @@ void egsConfigKeypadModeSet(int mode)
 int32_t egsConfigFixedPwdLenGet()
 {
     return gEgsConfig.fixedCodeLen;
+}
+
+int32_t egsConfigFackDoubleCheckGet()
+{
+    return gEgsConfig.faceDoubleCheck;
+}
+
+void egsConfigFackDoubleCheckSet(int value)
+{
+    gEgsConfig.faceDoubleCheck = value;
 }
 
 int32_t egsConfigRelaySwitchModeGet(relayIndex_e relayIndex)

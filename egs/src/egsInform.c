@@ -44,26 +44,63 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
     return egsMsgSend(&msg);
 }
 
-status_t egsInformFace(int32_t faceId, char *picPath)
+status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize)
 {
     egsMsgInfo_t msg;
+    int32_t ret;
 
-    logDebug(egsInforLogName, "%s faceId=%d,picPath=%s", __FUNCTION__, faceId, picPath?picPath:"null");    
+    logDebug(egsInforLogName, "%s faceId=%d", __FUNCTION__, faceId); 
+
+    if (NULL == picData)
+    {
+        logError(egsInforLogName, "%s picData error !", __FUNCTION__); 
+        return ERROR;
+    }
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
+    ret = egsPicSave(picData, picSize, EGS_PICTURE_LOGS_PATH, msg.u.faceInfo.picPath);
+    if (ret == ERROR)
+    {
+        logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
+    }
     msg.event = EGS_EVENT_FACE_RECV;
     msg.u.faceInfo.faceId = faceId;
-    uStrSafeCopy(msg.u.faceInfo.picPath, FILE_PATH_LEN_MAX, picPath);
     
     return egsMsgSend(&msg);
 }
+
+status_t egsInformIdentityCard(idCardInfo_t *info)
+{
+    egsMsgInfo_t msg;
+    int32_t ret;
+
+    logDebug(egsInforLogName, "%s ", __FUNCTION__); 
+
+    if (NULL == info)
+    {
+        logError(egsInforLogName, "%s info error !", __FUNCTION__); 
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_IDENTITY_RECV;
+    msg.u.identityInfo.info = uMalloc(sizeof(idCardInfo_t));
+    if (NULL == msg.u.identityInfo.info)
+    {
+        logError(egsInforLogName, "%s malloc error !", __FUNCTION__); 
+        return ERROR;
+    }
+    memcpy(msg.u.identityInfo.info, info, sizeof(idCardInfo_t));
+    
+    return egsMsgSend(&msg);
+}
+
 
 status_t egsInformCard(egsCardReaderType_e type, char *cardNumber)
 {
     egsMsgInfo_t msg;
 
     logDebug(egsInforLogName, "%s type=%d,number=%s", __FUNCTION__, type, cardNumber);
-    
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_CARD_RECV;
     msg.u.cardInfo.type = type;

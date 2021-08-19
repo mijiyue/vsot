@@ -28,6 +28,8 @@ extern "C" {
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (5)        /*单位秒*/
 #define EGS_CARD_TIMEOUT        (180) /*单位秒*/
+#define EGS_DOUBLE_CHECK_TIMEOUT        (10) /*单位秒*/
+
 
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
@@ -49,6 +51,7 @@ typedef enum
     EGS_EVENT_FACE_RECV,      /*收到刷脸事件*/
     EGS_EVENT_STATUS_UPDATE,  /*收到状态变更事件*/
     EGS_EVENT_ACTIVE_URI,     /*收到active uri事件*/
+    EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
 }egsEventType_e;
 
 /**
@@ -63,6 +66,7 @@ typedef enum
     EGS_TIMER_DOOR_SENSOR1,
     EGS_TIMER_DOOR_SENSOR2,
     EGS_TIMER_CRAD,
+    EGS_TIMER_DOUBLE_CHECK,
 }egsTimerType_e;
 
 
@@ -142,6 +146,15 @@ typedef struct
 }egsUriRecvInfo_t;
 
 /**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    idCardInfo_t *info;
+}egsIdentityRecvInfo_t;
+
+
+/**
  * @brief egs接收事件的参数定义 
  */
 typedef struct
@@ -159,6 +172,7 @@ typedef struct
         egsFaceRecvInfo_t faceInfo;
         egsStatusRecvInfo_t statusInfo;
         egsUriRecvInfo_t uriInfo;
+        egsIdentityRecvInfo_t identityInfo;
     }u;
     
 }egsMsgInfo_t;
@@ -176,6 +190,9 @@ typedef struct
     uint32_t cardTimerId;
     uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
+    uint32_t faceTimerId;
+    char facePath[FILE_PATH_LEN_MAX];
+    void *faceInfo;
 }egsContext_t;
 
 /**
