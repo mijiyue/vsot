@@ -668,6 +668,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_RINGING_CLICK        "Ringing Click      :"
 #define CONFIG_PFM_SOFTKEY_MODE         "Softkey Mode       :"
 #define CONFIG_PFM_SOFTKEY_EXIT_STYLE   "SoftKey Exit Style :"
+#define CONFIG_PFM_PROGRAMMABLE_KEY     "Programmable Key   :"
 
 /*phone feature config subModule broadsoft agent*/
 #define CONFIG_PFM_BWF_AGEN_SERIAL_NUMBER  CONFIG_PFM_BWF_AGEN_SN

@@ -110,6 +110,14 @@ typedef enum
 #define SOFTKEY_TAG_DSS8          "dss8"
 #define SOFTKEY_TAG_DSS9          "dss9"
 #define SOFTKEY_TAG_DSS10         "dss10"
+#define SOFTKEY_TAG_TAMPER        "tamper"
+#define SOFTKEY_TAG_HANDSET       "handset"
+#define SOFTKEY_TAG_HANDFREE      "handfree"
+#define SOFTKEY_TAG_OUTPUT_RESET  "outputReset"
+#define SOFTKEY_TAG_UP            "up"
+#define SOFTKEY_TAG_DOWN          "down"
+#define SOFTKEY_TAG_LEFT          "left"
+#define SOFTKEY_TAG_RIGHT         "right"
 
 
 typedef enum
