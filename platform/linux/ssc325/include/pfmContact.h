@@ -103,6 +103,7 @@ typedef struct{
 #define LOCAL_CONTACT_COLUMN_NUM 10
 //#define XML_NET_CONTACT_COLUMN_NUM 7
 //#define LDAP_CONTACT_COLUMN_NUM 8
+#define REMOTE_XML_COLUMN_NUM 8
 
 #define CONTACT_INT_ID "ID"
 #define CONTACT_CHAR_NAME "name"
