@@ -1,8 +1,10 @@
 #include "egsDbApi.h"
 #include "egsApi.h"
+#include "egsUtils.h"
 #include "logApi.h"
 #include "storageApi.h"
 #include "uString.h"
+#include "mtHttp.h"
 #include "uMem.h"
 #include <stdio.h>
 #include <string.h>
@@ -27,6 +29,46 @@ int32_t egsPwdListTotalGet()
     }
     
     return ret;
+}
+
+sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
+    searchInfo.limitNums = limitNums;
+    searchInfo.offset = offset;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(egsPwdLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
 }
 
 /**

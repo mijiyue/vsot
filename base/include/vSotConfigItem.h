@@ -283,7 +283,7 @@ extern "C" {
 #define CONFIG_UI_OPEN_SUCCESSFUL_STATUS            "Open Successful Status    :"//开门成功状态提示
 #define CONFIG_UI_OPEN_FAILURE_STATUS               "Open Failure Status       :"//开门失败状态提示
 #define CONFIG_UI_UNSET_TIME_FAILURE_PROMPT         "Unset Time Failure Prompt :"//非时间段失败提示语
-#define CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT        "Anomaly Temperature Prompt:"//温度异常提示语
+#define CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT        "Anomaly Temper Prompt     :"//温度异常提示语
 /*屏幕设置*/
 #define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
 /*人脸识别*/

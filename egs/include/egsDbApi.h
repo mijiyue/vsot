@@ -194,6 +194,8 @@ void egsSearchResultFree(sDbResult_t *searchResult);
  */
 int32_t egsCardListTotalGet();
 
+sDbResult_t *egsCardInfoSearch(int32_t limitNums, int32_t offset);
+
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
@@ -257,6 +259,7 @@ int32_t egsProfileListTotalGet();
  */
 imTableExecResult_e egsProfileInfoGetByIndex(int32_t rowIndex, egsProfileInfo_t *info);
 
+sDbResult_t *egsProfileInfoSearch(int32_t limitNums, int32_t offset);
 
 /**
  * @brief 根据ID获取信息
@@ -311,8 +314,6 @@ imTableExecResult_e egsProfileInfoDelById(int32_t id);
  */
 imTableExecResult_e egsProfileInfoDelById(int32_t id);
 
-
-
 /**
  * @brief 获取列表里面的总数目
  * @param void
@@ -328,6 +329,7 @@ int32_t egsPwdListTotalGet();
  */
 imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info);
 
+sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset);
 
 /**
  * @brief 根据密码获取卡信息
@@ -397,6 +399,7 @@ int32_t egsFaceListTotalGet();
  */
 imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info);
 
+sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset);
 
 /**
  * @brief 根据卡号获取人脸信息

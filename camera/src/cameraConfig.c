@@ -1580,8 +1580,8 @@ STATIC void faceSettingConfigInitByDefault()
     gFaceSettingConfig.faceCompare = BALANCE_OR_OFF_LINE;
     gFaceSettingConfig.angleUpDown = 45;
     gFaceSettingConfig.angleLeftRight = 45;
-    gFaceSettingConfig.minIdentifiedWidth = 0;
-    gFaceSettingConfig.maxIdentifiedWidth = 0;
+    gFaceSettingConfig.minIdentifiedWidth = 1;
+    gFaceSettingConfig.maxIdentifiedWidth = 1;
     uStrSafeCopy(gFaceSettingConfig.captureArea, sizeof(gFaceSettingConfig.captureArea), "");
     gFaceSettingConfig.faceTracking = 1;
     gFaceSettingConfig.displayResults= 2;
