@@ -888,11 +888,6 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
     }
     else if (IM_VOLUME_TALK == type)
     {
-        if (0==volume)
-        {
-            volume=1;
-        }
-        
         memset(value, 0, sizeof(value));
         snprintf(value, sizeof(value), "%d", volume);
         switch(mode)

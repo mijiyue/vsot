@@ -443,9 +443,10 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             {
                 imReadIPStartProcess();
             }
-            else if (KEY_RESET == keyType)
+            else if (KEY_RESET == keyType || KEY_AGING_TEST == keyType)
             {
-                if (KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())
+                if ((KEY_RESET == keyType && KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())||
+                    (KEY_AGING_TEST == keyType && KEY_STATUS_RELEASED == status))/*H1000出厂后老化不需要默认MAC*/
                 {
                     dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
                     imSpkTypeChangeProcess(IM_EXTERNAL_SPK_8_15);
@@ -864,6 +865,11 @@ status_t imCoreSetEnableLineIn(lineInAndAecState_e stat)
 {
     gImCoreSetLineIn = stat;
     return OK;
+}
+
+lineInAndAecState_e imCoreGetLineInState()
+{
+    return gImCoreSetLineIn;
 }
 
 vCoreKey_e imAppLineInEchoGetKey(vCoreKey_e keyType, vCoreKeyStatus_e keyStatus)

@@ -2083,6 +2083,8 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
         offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Id: %s", id);
     }
 
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Hardware: %s", propGetHardwareVersion());
+    
     if (result)
     {
         offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Result: %s", result);
