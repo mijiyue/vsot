@@ -73,7 +73,9 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
  *@param faceType 0:过人记录  1:陌生人记录 
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
-sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType);
+sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_t offset);
+
+sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset);
 
 /**
  * @brief 添加开门记录
@@ -117,6 +119,7 @@ status_t relayLogsSubSearchInfoFree(subSearchInfo_t *subSearch);
 
 void relayLogsSearchResultFree(sDbResult_t *searchResult);
 
+imTableExecResult_e relayLogsInfoDelByConduction(int type);
 
 #ifdef __cplusplus
 }

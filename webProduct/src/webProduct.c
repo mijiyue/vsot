@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <fcntl.h>
+#include <time.h>
 
 
 #include "coreBaseTypes.h"
@@ -31,6 +32,9 @@
 #include "relayLogs.h"
 //#include "webApi.h"
 #include "uParaJson.h"
+#include "uParaUrl.h"
+
+static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath);
 
 #define HTTP_GET_JSON_DATA_NAME "/api/product/jsonData"
 
@@ -45,185 +49,336 @@ STATIC void webAddNumberToObject(cJSON *object, char *itemName, int32_t number)
     cJSON_AddStringToObject(object, itemName, numberStr);
 }
 
-STATIC void webEgsCardJsonDataCreat(cJSON *responseData)
+STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t pagecount)
 {
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
     cJSON *dataItem = NULL;
-    int32_t numbers = 0;
     int32_t i = 0;
-    egsCardInfo_t info;
 
     if (NULL == responseData)
     {
         return ;
     }
 
+    searchResult = egsCardInfoSearch(pagecount, page*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_CARD_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+    
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-
-    numbers = egsCardListTotalGet();
-    uParaAddInt(&responseData, "total", numbers);
-    for(i=0; i<numbers; i++)
+    uParaAddInt(&responseData, "total", searchResult->row);
+    
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
-        cJSON *cardDataItem = NULL;
         cardDataItem = cJSON_CreateObject();
-
-        memset(&info, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(i, &info);
-        webAddNumberToObject(cardDataItem, "id", info.id);
-        webAddNumberToObject(cardDataItem, "type", info.type);
-        webAddNumberToObject(cardDataItem, "mode", info.status);
-        webAddNumberToObject(cardDataItem, "times", info.times);
-        webAddNumberToObject(cardDataItem, "relay", info.relay);
-        webAddNumberToObject(cardDataItem, "issuingTime",info.issuingTime);
-		
-        cJSON_AddStringToObject(cardDataItem, "name", info.name);
-        cJSON_AddStringToObject(cardDataItem, "number", info.cardId);
-        cJSON_AddStringToObject(cardDataItem, "profile",info.profile);
-		
+        
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "type", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "mode", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+6]);
+		cJSON_AddStringToObject(cardDataItem, "number", searchResult->result[i+7]);
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
+        
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
+
+    egsSearchResultFree(searchResult);
+    
 }
 
-STATIC void webEgsPswdJsonDataCreat(cJSON *responseData)
+STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t pagecount)
 {
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
     cJSON *dataItem = NULL;
-    int32_t numbers = 0;
     int32_t i = 0;
-    egsPwdInfo_t info;
 
     if (NULL == responseData)
     {
-        return ;
+        return;
+    }
+
+    searchResult = egsPwdInfoSearch(pagecount, page*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_PWD_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
     }
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-
-    numbers = egsPwdListTotalGet();
-    uParaAddInt(&responseData, "total", numbers);
-    for(i=0; i<numbers; i++)
+    uParaAddInt(&responseData, "total", searchResult->row);
+    
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
-        cJSON *cardDataItem = NULL;
         cardDataItem = cJSON_CreateObject();
-
-        memset(&info, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(i, &info);
-        webAddNumberToObject(cardDataItem, "id", info.id);
-        webAddNumberToObject(cardDataItem, "type", info.type);
-        webAddNumberToObject(cardDataItem, "mode", info.status);
-        webAddNumberToObject(cardDataItem, "times", info.times);
-        webAddNumberToObject(cardDataItem, "relay", info.relay);
-        webAddNumberToObject(cardDataItem, "issuingTime",info.issuingTime);
-
-        cJSON_AddStringToObject(cardDataItem, "name", info.name);
-        cJSON_AddStringToObject(cardDataItem, "number", info.number);
-        cJSON_AddStringToObject(cardDataItem, "profile",info.profile);
-        cJSON_AddStringToObject(cardDataItem, "password",info.pwd);
+        
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "type", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "mode", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+6]);
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+7]);
+        cJSON_AddStringToObject(cardDataItem, "number", searchResult->result[i+8]);
+        cJSON_AddStringToObject(cardDataItem, "password", searchResult->result[i+9]);
 		
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
+
+    egsSearchResultFree(searchResult);
+    
 }
 
-STATIC void webEgsProfileJsonDataCreat(cJSON *responseData)
+STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_t pagecount)
 {
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
     cJSON *dataItem = NULL;
-    int32_t numbers = 0;
     int32_t i = 0;
-    egsProfileInfo_t info;
 
     if (NULL == responseData)
     {
-        return ;
+        return;
+    }
+
+    searchResult = egsProfileInfoSearch(pagecount, page*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_PROFILE_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
     }
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddInt(&responseData, "total", searchResult->row);
 
-    numbers = egsProfileListTotalGet();
-    uParaAddInt(&responseData, "total", numbers);
-    for(i=0; i<numbers; i++)
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
-        cJSON *cardDataItem = NULL;
         cardDataItem = cJSON_CreateObject();
-
-        memset(&info, 0, sizeof(egsProfileInfo_t));
-        egsProfileInfoGetByIndex(i, &info);
-        webAddNumberToObject(cardDataItem, "id", info.id);
-        webAddNumberToObject(cardDataItem, "type", info.type);
-        webAddNumberToObject(cardDataItem, "issuingTime",info.issuingTime);
-		
-        cJSON_AddStringToObject(cardDataItem, "name", info.name);
-        cJSON_AddStringToObject(cardDataItem, "data", info.date);
-        cJSON_AddStringToObject(cardDataItem, "sTime",info.sTime);
-        cJSON_AddStringToObject(cardDataItem, "eTime",info.eTime);
+        
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "type", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "data", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "sTime", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "eTime", searchResult->result[i+6]);
 		
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
+
+    egsSearchResultFree(searchResult);
+    
 }
 
-STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type)
+STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32_t page, int32_t pagecount)
 {
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
     cJSON *dataItem = NULL;
-    int32_t numbers = 0;
     int32_t i = 0;
-    relayLogsInfo_t info;
 
     if (NULL == responseData)
     {
-        return ;
+        return;
     }
 
+    if (0==type)
+    {
+        searchResult = relayLogsNormalInfoSearch(pagecount, page*pagecount);
+    }
+    else if (1==type)
+    {
+        searchResult = relayLogsFaceInfoSearch(1, pagecount, page*pagecount);
+    }
+    else
+    {
+        searchResult = relayLogsFaceInfoSearch(0, pagecount, page*pagecount);
+    }
+    
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+    
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-
-    numbers = relayLogsListTotalGet();
-    uParaAddInt(&responseData, "total", numbers);
-    for(i=0; i<numbers; i++)
+    uParaAddInt(&responseData, "total", searchResult->row);
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
-        cJSON *cardDataItem = NULL;
         cardDataItem = cJSON_CreateObject();
-
-        memset(&info, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(i, &info);
-
-        //过人记录
-        if (type == 1)
-        {
-            if (info.openResult==RELAY_OPEN_FAILED && 0==strlen(info.userName))
-            {
-                continue ;
-            }
-        }
-        //陌生人
-        else if (type == 2)
-		{
-            if (info.openResult==RELAY_OPEN_SUCCESS || 0!=strlen(info.userName))
-            {
-                continue ;
-            }
-		}
-		
-        webAddNumberToObject(cardDataItem, "id", info.id);
-        webAddNumberToObject(cardDataItem, "relay", info.relay);
-        webAddNumberToObject(cardDataItem, "openType",info.openType);
-        webAddNumberToObject(cardDataItem, "openResult",info.openResult);
-        webAddNumberToObject(cardDataItem, "openTime",info.openTime);
-		
-        cJSON_AddStringToObject(cardDataItem, "userName", info.userName);
-        cJSON_AddStringToObject(cardDataItem, "extra", info.extra);
-        cJSON_AddStringToObject(cardDataItem, "recordPic",info.recordPic);
-        cJSON_AddStringToObject(cardDataItem, "currentPic",info.currentPic);
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "openType", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "openResult", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "openTime", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "userName", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+6]);
+        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7]);
+        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8]);
 		
         cJSON_AddItemToArray(dataItem, cardDataItem);
+        
     }
+    
+    egsSearchResultFree(searchResult);
+    
 }
 
-STATIC void webEgsFaceJsonDataCreat(cJSON *responseData)
+
+static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath)
+{
+    int32_t length = 0;
+    int fd;
+    cJSON * item = NULL;
+    char *pic = NULL;
+    char *b64Buf = NULL;
+    struct stat fileBuf;
+
+    if (NULL==array || NULL==picturePath)
+    {
+        return ;
+    }
+
+    if (0 == strlen(picturePath))
+    {
+        return;
+    }
+    
+    if (stat(picturePath, &fileBuf) != 0)
+    {
+        return ;
+    }
+
+    if (fileBuf.st_size == 0)
+    {
+        return ;
+    }
+
+    pic = uMalloc(fileBuf.st_size);
+    if (pic == NULL)
+    {
+        return ;
+    }
+
+    b64Buf = uMalloc(fileBuf.st_size * 2);
+    if (b64Buf == NULL)
+    {
+        uFree(pic);
+        return ;
+    }
+
+
+    fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);	
+    length = read(fd, pic, fileBuf.st_size);
+	
+    if (length <= 0)
+    {	    
+        close(fd);
+        uFree(pic);
+        uFree(b64Buf);
+        return ;
+    }
+	snprintf(b64Buf, fileBuf.st_size * 2, "%s", "data:image/jpeg;base64,");
+	
+    uB64_ntop(pic, length, b64Buf+strlen("data:image/jpeg;base64,"),fileBuf.st_size*2-strlen("data:image/jpeg;base64,"));	
+	uFree(pic);
+	
+    cJSON_AddStringToObject(array, "picture", b64Buf);	
+	uFree(b64Buf);
+
+    close(fd);
+    return ;
+}
+
+STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t pagecount)
+{
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
+    cJSON *dataItem = NULL;
+    int32_t i = 0;
+
+    if (NULL == responseData)
+    {
+        return;
+    }
+
+    searchResult = egsFaceInfoSearch(pagecount, page*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_FACE_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddInt(&responseData, "total", searchResult->row);
+
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        
+        cardDataItem = cJSON_CreateObject();
+        
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "mode", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "faceId", searchResult->result[i+6]);
+		webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7]);
+        /*feature*/
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+9]);		
+        
+        cJSON_AddItemToArray(dataItem, cardDataItem);
+    }
+
+    egsSearchResultFree(searchResult);
+    
+}
+
+STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 {
     cJSON *dataItem = NULL;
-    int32_t numbers = 0;
-    int32_t i = 0;
-    egsFaceInfo_t info;
+    cJSON *cardDataItem = NULL;
+    char *photoData = NULL;
+    char b64Buf[WEB_EGS_FACE_PICTURE_LENGTH_MAX*2] = {0};
+    int32_t length = 0;
 
     if (NULL == responseData)
     {
@@ -233,83 +388,86 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData)
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
 
-    numbers = egsFaceListTotalGet();
-    uParaAddInt(&responseData, "total", numbers);
-    for(i=0; i<numbers; i++)
+    cardDataItem = cJSON_CreateObject();
+ 	//调用获取拍照信息接口，返回照片数据 photoData, length
+ 	#if 1
+    //测试的photoData
+	photoData = uMalloc(100);
+	snprintf(photoData, 100, "%s", "ascqwcqwcqwoijoijhoh");
+	length = strlen(photoData);
+	#endif
+    if (NULL==photoData)
     {
-        cJSON *cardDataItem = NULL;
-        cardDataItem = cJSON_CreateObject();
-
-        memset(&info, 0, sizeof(egsFaceInfo_t));
-        egsFaceInfoGetByIndex(i, &info);
-        webAddNumberToObject(cardDataItem, "id", info.id);
-        webAddNumberToObject(cardDataItem, "mode", info.status);
-        webAddNumberToObject(cardDataItem, "issuingTime",info.issuingTime);
-        webAddNumberToObject(cardDataItem, "times", info.times);
-        webAddNumberToObject(cardDataItem, "relay", info.relay);
-        webAddNumberToObject(cardDataItem, "faceId", info.faceId);
-		
-        cJSON_AddStringToObject(cardDataItem, "name", info.name);
-        cJSON_AddStringToObject(cardDataItem, "picture", info.picturePath);
-        cJSON_AddStringToObject(cardDataItem, "profile",info.profile);
-		
-        cJSON_AddItemToArray(dataItem, cardDataItem);
+        return ;
     }
+    snprintf(b64Buf, sizeof(b64Buf), "%s", "data:image/jpeg;base64,");
+    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), sizeof(b64Buf)-strlen("data:image/jpeg;base64,"));	
+	
+    cJSON_AddStringToObject(cardDataItem, "picture", b64Buf);
+    cJSON_AddItemToArray(dataItem, cardDataItem);
 }
 
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
     char listType[40] = {0};
+    char page[40] = {0};
+    char pagecount[40] = {0};
     cJSON *responseData = NULL;
     char *strData = NULL;
     char msgLenStr[8] = {0};
 
     if (query == NULL)
     {
-        return;
+        return -1;
     }
     else
     {
         queryList = uParaUrlQuery(query);
         if (NULL == queryList)
         {
-            return;
+            return -1;
         }
         else
         {
             uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
+            uParaQueryValueGet(queryList, "page", page, sizeof(page));
+            uParaQueryValueGet(queryList, "pagecount", pagecount, sizeof(pagecount));
         }
     }
 
     responseData = cJSON_CreateObject();
     if(0==strcmp(listType,"egsCard"))
     {
-        webEgsCardJsonDataCreat(responseData);
+        webEgsCardJsonDataCreat(responseData, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"egsPassword"))
     {
-        webEgsPswdJsonDataCreat(responseData);
+        webEgsPswdJsonDataCreat(responseData, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"egsProfile"))
     {
-        webEgsProfileJsonDataCreat(responseData);
+        webEgsProfileJsonDataCreat(responseData, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"doorLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 0);
+        webEgsDoorLogsJsonDataCreat(responseData, 0, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"passLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 1);
+        webEgsDoorLogsJsonDataCreat(responseData, 1, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"strangerLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 2);
+        webEgsDoorLogsJsonDataCreat(responseData, 2, atoi(page), atoi(pagecount));
     }
     else if(0==strcmp(listType,"egsFace"))
     {
-        webEgsFaceJsonDataCreat(responseData);
+        webEgsFaceJsonDataCreat(responseData, atoi(page), atoi(pagecount));
+    }
+    else if(0==strcmp(listType,"egsFacePhoto"))
+    {
+        webEgsFacePhotoJsonDataCreat(responseData);
     }
     else
     {
@@ -355,6 +513,7 @@ typedef enum webButtonType_e
     WEB_BUTTON_TYPE_HSM_EXT_CTRL,	   //
     WEB_BUTTON_TYPE_AUDITION,	   //
     WEB_BUTTON_TYPE_LOAD,	   //
+    WEB_BUTTON_TYPE_PHOTO,	   //
 
 }webButtonType_e;
 
@@ -411,6 +570,8 @@ webButtonType_e webGetButtonTypeByResource(char *resource)
         return WEB_BUTTON_TYPE_HSM_EXT_CTRL;
     else if (0 == strcmp(buttonStr, "DefaultAudition"))
         return WEB_BUTTON_TYPE_AUDITION;
+    else if (0 == strcmp(buttonStr, "Photo"))
+        return WEB_BUTTON_TYPE_PHOTO;
     else if (0 == strcmp(buttonStr, "Load"))
         return WEB_BUTTON_TYPE_LOAD;
     else
@@ -552,6 +713,8 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     char tempmessage[8] = {0};
     int32_t id = 0;
 
+    printf("%s: %d, test", __FUNCTION__, __LINE__);
+
     if (cJSON_Array == array->type)
     {
         return webAddEgsProfileByJson(cJSON_GetArrayItem(array, 0), modify);
@@ -565,6 +728,8 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     getItemValueFromObject("sTime", info.sTime, sizeof( info.sTime), array);
     getItemValueFromObject("eTime", info.eTime, sizeof(info.eTime), array);
     info.issuingTime = time(NULL);
+
+    printf("%s: %d, test", __FUNCTION__, __LINE__);
 
     if(modify)
     {
@@ -588,27 +753,35 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     return OK;    
 }
 
-static void webEgsFacePictureSave(cJSON *array, char *picturePath)
+static int webEgsFacePictureSave(cJSON *array, char *picturePath)
 {
     int32_t length = 0;
+    int32_t b64Len = 0;
     int fd;
     cJSON * item = NULL;
     void *pic = NULL;
 
     if (NULL==array || NULL==picturePath)
     {
-        return ;
+        return -1;
     }
  
-    pic = uMalloc(WEB_EGS_FACE_PICTURE_LENGTH_MAX);
-    item = cJSON_GetObjectItem(array, "picture"); 				
-    length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, WEB_EGS_FACE_PICTURE_LENGTH_MAX);
+    item = cJSON_GetObjectItem(array, "picture"); 
+    if (item && item->valuestring)
+    {
+        b64Len = strlen(item->valuestring);
+        pic = uMalloc(b64Len);	
+		//printf("-------------11----------------------[%d]---\n", b64Len);
+        length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
+    
+        fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+        write(fd, pic, length);
+        close(fd);
+        uFree(pic);
+        return 0;
+    }
 
-    fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-    write(fd, pic, length);
-    close(fd);
-    uFree(pic);
-    return ;
+    return -1;
 }
 
 status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
@@ -636,13 +809,18 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     getItemValueFromObject("relay", relayStr, sizeof(relayStr), array);
     info.relay = atoi(relayStr);
     getItemValueFromObject("faceId", faceIdStr, sizeof(faceIdStr), array);
-    info.faceId = atoi(faceIdStr);
+    //info.faceId = atoi(faceIdStr);
     getItemValueFromObject("name", info.name, sizeof(info.name), array);
     getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
     info.issuingTime = time(NULL);
+	info.faceId = info.issuingTime;
     snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
     sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
-    webEgsFacePictureSave(array, info.picturePath);
+    addResult = webEgsFacePictureSave(array, info.picturePath);
+    if(addResult < 0)
+    {
+        return ERROR;
+    }
 	
     if(modify)
     {
@@ -885,15 +1063,15 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         }
 		else if (0 == strcmp(item->valuestring, "doorLogs"))
 		{
-            relayLogsInfoDelAll();
+            relayLogsInfoDelByConduction(0);
         }
 		else if (0 == strcmp(item->valuestring, "passLogs"))
 		{
-            //relayLogsInfoDelAll();
+            relayLogsInfoDelByConduction(1);
         }
 		else if (0 == strcmp(item->valuestring, "strangerLogs"))
 		{
-            //relayLogsInfoDelAll();
+            relayLogsInfoDelByConduction(2);
         }
 		else if (0 == strcmp(item->valuestring, "egsFace"))
 		{
@@ -945,6 +1123,13 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
         case WEB_BUTTON_TYPE_MODIFY:
         {
             webModifyProcessFromJson(param->sock, param->data);
+            break;
+        }
+        case WEB_BUTTON_TYPE_PHOTO:
+        {
+            //调用接口通知拍照
+            printf("------------photo-----------start---\n");
+            mmiSendJsonErrorCode(param->sock, 0, "OK");
             break;
         }
         case WEB_BUTTON_TYPE_LOAD:

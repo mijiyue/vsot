@@ -72,15 +72,6 @@ STATIC configErrNo_e uiTimeoutValueCheckCb(const char *value)
 
 STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value)
 {
-    if (NULL == value)
-    {
-        vSotInfo(uiConfigLogName, "temperature param error!");
-        return CONF_EVAL_OUT_OF_RANGE;
-    }
-    if ((atoi(value) > UI_ANOMALY_TEMPERATURE_SET_DEFAULT))
-    {
-        return CONF_EVAL_OUT_OF_RANGE;
-    }
     return CONF_OK;
 }
 
@@ -144,7 +135,7 @@ status_t uiConfigModuleInit()
 
     uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_UI_MODULE);
     uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), "");
-    uStrSafeCopy(registry.prefix, sizeof(registry.subModuleName), "");
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
 
     registry.dataTable = (addr_t)&gUIConfig;
     registry.dataTableSize = sizeof(uiConfig_t);

@@ -4,6 +4,7 @@
 #include "sqlite3.h"
 #include "logApi.h"
 #include "storageApi.h"
+#include "egsUtils.h"
 #include "storageReset.h"
 #include "mtHttp.h"
 #include "uString.h"
@@ -284,7 +285,7 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
  *@param faceType 0:过人记录  1:陌生人记录 
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
-sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType)
+sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -298,7 +299,8 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
-
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     subSearchInfo->subType = SUB_TYPE_AND;
     if (faceType)
@@ -348,6 +350,47 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType)
     return searchResult;
 }
 
+sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_NOT_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+    
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
 
 /**
  * @brief 删除所有开门记录
@@ -372,6 +415,84 @@ imTableExecResult_e relayLogsInfoDelAll()
     sDbEndTransaction(sRelayDbPtr);
     
     return IM_TABLE_SUCCESS;
+}
+
+imTableExecResult_e relayLogsInfoDelByConduction(int type)
+{
+    subDelCondition_t *subCondition = NULL;
+    deleteCondition_t deleteCondition;
+    status_t res = OK;
+
+    if (0==type)
+    {
+        memset(&deleteCondition, 0, sizeof(deleteCondition_t));
+        deleteCondition.type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(deleteCondition.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+        snprintf(deleteCondition.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    }
+    else if (1==type)
+    {
+        memset(&deleteCondition, 0, sizeof(deleteCondition_t));
+        deleteCondition.type = TYPE_EQUAL;
+        uStrSafeCopy(deleteCondition.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+        snprintf(deleteCondition.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+
+        subCondition = (subDelCondition_t *)uMalloc(sizeof(subDelCondition_t));
+        if (NULL == subCondition)
+        {
+            return IM_TABLE_ERROR;
+        }
+        else
+        {
+            subCondition->subType = SUB_TYPE_AND;
+            subCondition->type = TYPE_NOT_EQUAL;
+            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
+            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+            deleteCondition.subCondition = subCondition;
+        }
+        
+    }
+    else if (2==type)
+    {
+        memset(&deleteCondition, 0, sizeof(deleteCondition_t));
+        deleteCondition.type = TYPE_EQUAL;
+        uStrSafeCopy(deleteCondition.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+        snprintf(deleteCondition.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+
+        subCondition = (subDelCondition_t *)uMalloc(sizeof(subDelCondition_t));
+        if (NULL == subCondition)
+        {
+            return IM_TABLE_ERROR;
+        }
+        else
+        {
+            subCondition->subType = SUB_TYPE_AND;
+            subCondition->type = TYPE_EQUAL;
+            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
+            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+            deleteCondition.subCondition = subCondition;
+        }
+        
+    }
+    
+    res = sDbDeleteWithConditions(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &deleteCondition);
+
+    if (subCondition)
+    {
+        uFree(subCondition);
+        subCondition = NULL;
+    }
+    
+    if (ERROR==res)
+    {
+        logError(relayLogsLogName, "%s error %d.", __FUNCTION__, type);
+        return IM_TABLE_ERROR;
+    }
+
+    logError(relayLogsLogName, "%s success %d .", __FUNCTION__, type);
+    
+    return IM_TABLE_SUCCESS;
+    
 }
 
 /**
