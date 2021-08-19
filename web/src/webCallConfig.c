@@ -472,9 +472,7 @@ void webOpenSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, void 
 
 RLSTATUS webOpenDoorSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -502,7 +500,7 @@ RLSTATUS webOpenDoorSuccessPromptingWrite(environment *pEnv, void *pDest, void *
 void webOpenSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -601,9 +599,7 @@ void webOpenFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *
 
 RLSTATUS webOpenDoorFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -631,7 +627,7 @@ RLSTATUS webOpenDoorFailedPromptingWrite(environment *pEnv, void *pDest, void *p
 void webOpenFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -729,9 +725,7 @@ void webCloseDoorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *p
 
 RLSTATUS webCloseDoorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -759,7 +753,7 @@ RLSTATUS webCloseDoorPromptingWrite(environment *pEnv, void *pDest, void *pInput
 void webCloseDoorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -857,9 +851,7 @@ void webIssuingSuccessPromptingNumberGet(environment *pEnv, void *pOutputBuf, vo
 
 RLSTATUS webIssuingSuccessPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -887,7 +879,7 @@ RLSTATUS webIssuingSuccessPromptingWrite(environment *pEnv, void *pDest, void *p
 void webIssuingSuccessPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -985,9 +977,7 @@ void webIssuingFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, voi
 
 RLSTATUS webIssuingFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -1015,7 +1005,7 @@ RLSTATUS webIssuingFailedPromptingWrite(environment *pEnv, void *pDest, void *pI
 void webIssuingFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -1113,9 +1103,7 @@ void webRevokeCardPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *
 
 RLSTATUS webRevokeCardPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -1143,7 +1131,7 @@ RLSTATUS webRevokeCardPromptingWrite(environment *pEnv, void *pDest, void *pInpu
 void webRevokeCardPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -1207,10 +1195,6 @@ void webRevokeCardPromptingIndexPlusPlusRead()
     sgWebRevokeCardrIndex++;
 }
 
-
-
-
-
 void webDoorSensorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sgWebDoorSensorrIndex = 0;
@@ -1245,9 +1229,7 @@ void webDoorSensorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *
 
 RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-    int32_t index = 1;
-    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
     if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
@@ -1275,7 +1257,7 @@ RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInpu
 void webDoorSensorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();

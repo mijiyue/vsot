@@ -31,7 +31,6 @@ extern "C" {
 #define EGS_TONE_ADD_CARD_ERR              "addCardFailure.mp3" 
 #define EGS_TONE_DOOR_SENSOR               "doorSensor.mp3" 
 
-#define EGS_TONE_NAME_MAX          40
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64

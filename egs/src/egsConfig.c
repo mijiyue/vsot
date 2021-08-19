@@ -28,13 +28,13 @@ typedef struct
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
-    char openSuccessPrompting[64];
-    char openFailedPrompting[64];
-    char closeDoorPrompting[64];
-    char issuingSuccessPrompting[64];
-    char issuingFailedPrompting[64];
-    char revokeCardPrompting[64];
-    char doorSensorPrompting[64];
+    char openSuccessPrompting[FILE_NAME_LEN_MAX];
+    char openFailedPrompting[FILE_NAME_LEN_MAX];
+    char closeDoorPrompting[FILE_NAME_LEN_MAX];
+    char issuingSuccessPrompting[FILE_NAME_LEN_MAX];
+    char issuingFailedPrompting[FILE_NAME_LEN_MAX];
+    char revokeCardPrompting[FILE_NAME_LEN_MAX];
+    char doorSensorPrompting[FILE_NAME_LEN_MAX];
 
     keypadDialMode_e keypadMode;
     int32_t enableCardReader;
@@ -42,6 +42,8 @@ typedef struct
     int32_t faceDoubleCheck;
     
 }egsConfig_t;
+
+STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
 
 STATIC char *egsConfigLogName = "egs.config";
 STATIC int32_t gEgsConfigTableTotal = 1;
@@ -63,13 +65,13 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ISSUING_SUCCESS_PROMPTING,    (addr_t)gEgsConfig.issuingSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ISSUING_FAILED_PROMPTING,     (addr_t)gEgsConfig.issuingFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},        
-    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,     (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             EGS_TONE_NAME_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},        
+    {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_ISSUING_SUCCESS_PROMPTING,    (addr_t)gEgsConfig.issuingSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_ISSUING_FAILED_PROMPTING,     (addr_t)gEgsConfig.issuingFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,     (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -79,6 +81,15 @@ STATIC configItem_t gEgsConfigTable[] =
 
 
 
+STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= FILE_NAME_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
 
 STATIC status_t egsConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
