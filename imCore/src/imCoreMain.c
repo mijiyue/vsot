@@ -32,6 +32,8 @@
 #include "uEvent.h"
 #include "uiConfig.h"
 
+#include "vSotConfigItem.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -564,6 +566,10 @@ STATIC char *imCoreEventToString(imCoreEventType_e event)
         {
             return "led update";
         }
+        case IMLCD_EVENT_WAKEUP:
+        {
+            return "lcd wake up";
+        }
         default:
         {
             return "Invalid event ";
@@ -580,6 +586,10 @@ STATIC status_t configInfoChangeToRefresh(char *eventName, void *handle, int32_t
     if ((!strcmp(newEventParam->moduleName, CONFIG_PFM_MODULE)) && (!strcmp(newEventParam->subModuleName, CONFIG_PFM_DISPLAYINPUT)))
     {
         backlightTimerRefresh(); 
+    }
+    if(!strcmp(newEventParam->moduleName, CONFIG_UI_MODULE))
+    {
+        screenSaverCfgUpdateCb();  
     }
     return OK;
 }
@@ -638,7 +648,6 @@ STATIC void imCoreTaskCenter()
         else if (IMAPP_EVENT_SYSTEM_STARTED == msg.event)
         {
             imAppSystemStartedProcess();
-            backlightTimerRefresh();
         }
         else if (IMAPP_EVENT_ATE_START == msg.event)
         {
@@ -705,12 +714,30 @@ STATIC void imCoreTaskCenter()
             vSotInfo(imCoreLogName, "event error");
         }
 
-        if(IMCALL_EVENT_KEY == msg.event || IMCALL_EVENT_CALL_CHANGED == msg.event || IMCALL_EVENT_CALL_NOTIFY == msg.event ||
-           IMCALL_EVENT_CURRENT_CHANGED == msg.event || IMCALL_EVENT_CONFIG_CHANGED == msg.event || IMCALL_EVENT_DTMF_RECEIVED == msg.event ||
-           IMAPP_EVENT_ATE_START == msg.event || IMAPP_EVENT_ATE_EXIT == msg.event || IMAPP_EVENT_COMEBACK_IDLE == msg.event ||
-           IMCMD_EVENT_TIMEOUT == msg.event || IMLED_EVENT_DSSKEY == msg.event || IMLED_EVENT_STATE_UPDATE == msg.event)
+        switch(msg.event)
         {
-           backlightTimerRefresh();
+            case IMCALL_EVENT_CALL_CHANGED:
+            {
+                backlightTimerRefresh();
+                break;
+            }
+            case IMCALL_EVENT_KEY:
+            case IMCALL_EVENT_DTMF_RECEIVED:
+            case IMAPP_EVENT_SYSTEM_STARTED:
+            case IMAPP_EVENT_ATE_START:
+            case IMAPP_EVENT_ATE_EXIT:
+            case IMAPP_EVENT_COMEBACK_IDLE :
+            case IMLED_EVENT_DSSKEY :
+            case IMLCD_EVENT_WAKEUP:
+            {
+                backlightTimerRefresh();
+                screenSaverTimerRefresh();
+                break;
+            }
+            default:
+            {
+                   break;
+            }
         }
         
     }

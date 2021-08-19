@@ -211,7 +211,7 @@ STATIC status_t imCallCallInfoDelCallByChan(int32_t chan)
 * @param 无
 * @return active的通话个数
 */
-STATIC int32_t imCallCallInfoGetActiveCallNum()
+int32_t imCallCallInfoGetActiveCallNum()
 {
     int32_t pos = 0;
     imCallAttr_t *call = NULL;
