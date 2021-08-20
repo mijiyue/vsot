@@ -34,7 +34,7 @@
 #include "uParaJson.h"
 #include "uParaUrl.h"
 
-static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath);
+static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture);
 
 #define HTTP_GET_JSON_DATA_NAME "/api/product/jsonData"
 
@@ -61,7 +61,7 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return ;
     }
 
-    searchResult = egsCardInfoSearch(pagecount, page*pagecount);
+    searchResult = egsCardInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
     {
         return;
@@ -110,7 +110,7 @@ STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return;
     }
 
-    searchResult = egsPwdInfoSearch(pagecount, page*pagecount);
+    searchResult = egsPwdInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
     {
         return;
@@ -160,7 +160,7 @@ STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_
         return;
     }
 
-    searchResult = egsProfileInfoSearch(pagecount, page*pagecount);
+    searchResult = egsProfileInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
     {
         return;
@@ -209,15 +209,15 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 
     if (0==type)
     {
-        searchResult = relayLogsNormalInfoSearch(pagecount, page*pagecount);
+        searchResult = relayLogsNormalInfoSearch(pagecount, (page-1)*pagecount);
     }
     else if (1==type)
     {
-        searchResult = relayLogsFaceInfoSearch(1, pagecount, page*pagecount);
+        searchResult = relayLogsFaceInfoSearch(0, pagecount, (page-1)*pagecount);
     }
     else
     {
-        searchResult = relayLogsFaceInfoSearch(0, pagecount, page*pagecount);
+        searchResult = relayLogsFaceInfoSearch(1, pagecount, (page-1)*pagecount);
     }
     
     if (NULL==searchResult)
@@ -244,8 +244,8 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         cJSON_AddStringToObject(cardDataItem, "openTime", searchResult->result[i+4]);
         cJSON_AddStringToObject(cardDataItem, "userName", searchResult->result[i+5]);
         cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+6]);
-        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7]);
-        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8]);
+        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
+        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
 		
         cJSON_AddItemToArray(dataItem, cardDataItem);
         
@@ -256,7 +256,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 }
 
 
-static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath)
+static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture)
 {
     int32_t length = 0;
     int fd;
@@ -314,7 +314,7 @@ static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath)
     uB64_ntop(pic, length, b64Buf+strlen("data:image/jpeg;base64,"),fileBuf.st_size*2-strlen("data:image/jpeg;base64,"));	
 	uFree(pic);
 	
-    cJSON_AddStringToObject(array, "picture", b64Buf);	
+    cJSON_AddStringToObject(array, picture, b64Buf);	
 	uFree(b64Buf);
 
     close(fd);
@@ -333,7 +333,7 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return;
     }
 
-    searchResult = egsFaceInfoSearch(pagecount, page*pagecount);
+    searchResult = egsFaceInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
     {
         return;
@@ -361,7 +361,7 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+4]);
         cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+5]);
         cJSON_AddStringToObject(cardDataItem, "faceId", searchResult->result[i+6]);
-		webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7]);
+		webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture");
         /*feature*/
         cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+9]);		
         
@@ -432,7 +432,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         {
             uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
             uParaQueryValueGet(queryList, "page", page, sizeof(page));
-            uParaQueryValueGet(queryList, "pagecount", pagecount, sizeof(pagecount));
+            uParaQueryValueGet(queryList, "pageSize", pagecount, sizeof(pagecount));
         }
     }
 

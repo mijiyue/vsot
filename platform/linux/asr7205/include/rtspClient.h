@@ -147,6 +147,7 @@ typedef struct
     int32_t bandWidth;
 
     bool_t enableInterleaved;   /* 是否启用rtsp cmd和rtp数据交错传输模式 */
+    bool_t rtpModeRenegotiable; /* 是否可以重新协商rtp传输协议 */
     curl_write_callback interleavedDataProcessCb;   /* interleaved模式下rtp数据的处理回调函数 */
     void *interleavedDataHandle;    /* interleaved模式下rtp数据处理回调参数 */
     bool_t interleavedRecvStart;    /* interleaved模式下接收处理是否已经开始 */

@@ -155,7 +155,7 @@ sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset)
         return NULL;
     }
     
-    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
         logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
