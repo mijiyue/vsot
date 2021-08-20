@@ -189,8 +189,8 @@ typedef enum
     KEY_PEDAL = 137,  /*脚踏键*/
     KEY_RTP = 138,    /*查看VQ报告的按键*/
     KEY_ECHO_TEST = 139,
-    KEY_AUDIOPLAY = 141,
     KEY_VOLUME_CIRCLE = 140, /* 音量循环按键 */
+    KEY_AUDIOPLAY = 141,
 
     KEY_DSS_PAGE_1 = 145, /* dss 页编辑键*/
     KEY_DSS_PAGE_2 = 146, /* dss 页编辑键*/

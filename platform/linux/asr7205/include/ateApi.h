@@ -23,10 +23,9 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
-#define ATE_BATTERY_VALUE_MAX_LEN 8
+
 #define ATE_TEMPERATURE_MAX_LEN 8
 #define ATE_ID_VALUE_MAX_LEN 24
-#define ATE_NAME_VALUE_MAX_LEN 64
 #define ATE_QR_CODE_VALUE_MAX_LEN 240
 
 
@@ -147,8 +146,6 @@ typedef enum
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
-    AUI_AGING_TEST,                  //老化测试开始
-    AUI_AGING_TEST_FINISHED,         //老化测试结束
 
     AUI_FACE_RECOGNITION_TEST_START,          //人脸识别测试开始
     AUI_FACE_RECOGNITION_TEST_FINISHED,       //人脸识别测试结束
@@ -367,7 +364,7 @@ typedef union
     struct
     {   
         char id[ATE_ID_VALUE_MAX_LEN];
-        char name[ATE_NAME_VALUE_MAX_LEN];
+        char name[NAME_LEN_MAX];
     }idCard;
 
     struct
@@ -375,6 +372,7 @@ typedef union
         char text[ATE_QR_CODE_VALUE_MAX_LEN];         /* 二维码信息 */   
     }QRCode;
  }ateTestParam_u;
+
 
 /*
 * @brief ate模块初始化接口
