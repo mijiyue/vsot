@@ -745,7 +745,10 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
 
     if (on)
     {
-        imSecurityOutputTriggerProcess(openInfo->relayIndex, OUTPUT_TRIGGER_BY_EGS);
+        if (openInfo->result == RELAY_OPEN_SUCCESS)
+        {
+            imSecurityOutputTriggerProcess(openInfo->relayIndex, OUTPUT_TRIGGER_BY_EGS);
+        }
 
         if (securityConfigGetEnableLogs())
         {
