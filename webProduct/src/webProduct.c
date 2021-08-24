@@ -224,12 +224,6 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     {
         return;
     }
-
-    if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
-    {
-        egsSearchResultFree(searchResult);
-        return;
-    }
     
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);

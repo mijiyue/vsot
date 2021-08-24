@@ -269,6 +269,8 @@ extern "C" {
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
 #define CONFIG_EGS_FACE_DOUBLE_CHECK      "Face Double Check  :"
+#define CONFIG_EGS_FACE_TEMP_CHECK        "Face Temp Check    :"
+#define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
 
 
 /*doorPhone提示语模块*/

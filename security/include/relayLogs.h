@@ -15,7 +15,7 @@ extern "C"
 #define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
 
 #define RELAY_LOGS_TABLE_NAME_STR  "relaylogs"
-#define RELAY_LOGS_COLUMN_NUM  9
+#define RELAY_LOGS_COLUMN_NUM  11
 #define RELAY_LOGS_LIST_NUMS_MAX  200000
 #define RELAY_ITEM_LOGS_ID         "ID"
 #define RELAY_ITEM_LOGS_RELAY      "relay"
@@ -26,6 +26,9 @@ extern "C"
 #define RELAY_ITEM_LOGS_EXTRA      "extra"
 #define RELAY_ITEM_LOGS_RECORD_PIC "recordPicture"
 #define RELAY_ITEM_LOGS_CURRENT_PIC "currentPicture"
+#define RELAY_ITEM_LOGS_STATUS     "status"
+#define RELAY_ITEM_LOGS_REASON     "reason"
+
 #define DB_CREATE_RELAY_LOGS_TABLE \
 "CREATE TABLE IF NOT EXISTS "RELAY_LOGS_TABLE_NAME_STR" (\
     "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
@@ -36,7 +39,9 @@ extern "C"
     "RELAY_ITEM_LOGS_NAME"      text,\
     "RELAY_ITEM_LOGS_EXTRA"     text,\
     "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
-    "RELAY_ITEM_LOGS_CURRENT_PIC" text\
+    "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
+    "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
+    "RELAY_ITEM_LOGS_REASON"      INTEGER\
 );"
 
 typedef struct
@@ -50,6 +55,8 @@ typedef struct
     char extra[IM_EXTRA_DATA_LEN];
     char recordPic[FILE_PATH_LEN_MAX];
     char currentPic[FILE_PATH_LEN_MAX];
+    int32_t status;
+    relayReason_e reason;
 }relayLogsInfo_t;
 
 

@@ -16,6 +16,7 @@ extern "C"
 #define SECURITY_SERVER_ADDR_LEN  128
 #define INPUT_DEVICE_NAME_LEN 128
 #define IM_EXTRA_DATA_LEN         128
+#define IM_TEMP_VALUE_LEN         12
 
 #define IM_SECURITY_INPUT_TRIGGER    "IM_SECURITY_INPUT_TRIGGER"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
@@ -79,6 +80,15 @@ typedef enum
     RELAY_ALL,        /*所有继电器*/
     RELAY_MAX = RELAY_ALL,
 }relayIndex_e;
+
+/**
+ * @brief relay 控制的原因
+ */
+typedef enum
+{
+    RELAY_REASON_NONE = 0,
+}relayReason_e;
+
 
 
 /**

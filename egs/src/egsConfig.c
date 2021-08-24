@@ -40,6 +40,8 @@ typedef struct
     int32_t enableCardReader;
     int32_t fixedCodeLen;
     int32_t faceDoubleCheck;
+    int32_t faceTempCheck;
+    char faceTempRange[IM_TEMP_VALUE_LEN];
     
 }egsConfig_t;
 
@@ -77,6 +79,8 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FIXED_CODE_LEN,       (addr_t)&gEgsConfig.fixedCodeLen,        CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_DOUBLE_CHECK,    (addr_t)&gEgsConfig.faceDoubleCheck,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_FACE_TEMP_CHECK,      (addr_t)&gEgsConfig.faceTempCheck,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 
@@ -145,6 +149,8 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.issuingFailedPrompting,"1");
     strcpy(gEgsConfig.revokeCardPrompting,"1");
     strcpy(gEgsConfig.doorSensorPrompting,"1");
+
+    uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
 
 status_t egsConfigInit()
@@ -203,14 +209,23 @@ int32_t egsConfigFixedPwdLenGet()
     return gEgsConfig.fixedCodeLen;
 }
 
-int32_t egsConfigFackDoubleCheckGet()
+int32_t egsConfigFaceDoubleCheckGet()
 {
     return gEgsConfig.faceDoubleCheck;
 }
 
-void egsConfigFackDoubleCheckSet(int value)
+int32_t egsConfigFaceTempCheckGet()
 {
-    gEgsConfig.faceDoubleCheck = value;
+    return gEgsConfig.faceTempCheck;
+}
+
+char *egsConfigFaceTempRangeGet(char *value, int32_t size)
+{
+    if (value)
+    {
+        uStrSafeCopy(value, size, gEgsConfig.faceTempRange);
+    }
+    return gEgsConfig.faceTempRange;
 }
 
 int32_t egsConfigRelaySwitchModeGet(relayIndex_e relayIndex)

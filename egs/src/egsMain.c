@@ -223,6 +223,16 @@ status_t egsFaceDoubleCheck(char *pic1Path, char *pic2Path)
     return ERROR;
 }
 
+int32_t egsFaceTempGet()
+{
+    if (gEgsFaceCtrlFunc.faceTempGet)
+    {
+        return gEgsFaceCtrlFunc.faceTempGet();
+    }
+    return 0;
+}
+
+
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
  * @param msg 消息结构体
@@ -1643,8 +1653,34 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
             }
+
+            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFaceTempCheckGet())
+            {
+                char tempRange[IM_TEMP_VALUE_LEN];
+                char tempArray[2][IM_TEMP_VALUE_LEN];
+                int32_t num,temp;
+
+                memset(tempRange, 0, sizeof(tempRange));
+                memset(&tempArray, 0, 2*IM_TEMP_VALUE_LEN);
+                egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
+                num = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
+                if (num != 2)
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    logError(egsMainLogName, "%s tempRange[%s] format error \n", __FUNCTION__, tempRange); 
+                }
+                else
+                {
+                    temp = egsFaceTempGet();
+                    if (temp<atoi(tempArray[0]) || temp>tempArray[1])
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        logInfo(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, temp);
+                    }
+                }
+            }
             
-            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFackDoubleCheckGet())
+            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFaceDoubleCheckGet())
             {
                 gEgsContext.faceInfo = uMalloc(sizeof(egsFaceInfo_t));
                 if (gEgsContext.faceInfo)
@@ -2180,6 +2216,8 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
 {
     gEgsFaceCtrlFunc.faceAdd = ctrl->faceAdd;
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
+    gEgsFaceCtrlFunc.faceDoubleCheck = ctrl->faceDoubleCheck;
+    gEgsFaceCtrlFunc.faceTempGet = ctrl->faceTempGet;
 }
 
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
