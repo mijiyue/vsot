@@ -7,30 +7,44 @@
 extern "C" {
 #endif
 
-#define TIMEPLAN_EXTRA_MAX_LEN      64
+#define TIMEPLAN_EXTRA_MAX_LEN     512
+#define TIMEPLAN_NAME_MAX_LEN      64
+#define TIMEPLAN_PREFIX_LINE       "line"
+#define TIMEPLAN_PREFIX_NUMBER     "number"
+#define TIMEPLAN_PREFIX_CFG        "cfg"
+#define TIMEPLAN_PREFIX_RING_PATH  "path"
+#define TIMEPLAN_PREFIX_RING_NAME  "name"
+#define TIMEPLAN_PREFIX_RING_TIMES "times"
+#define TIMEPLAN_PREFIX_RELAY      "relay"
 
-/* timePlanÖ´ĞĞµÄ²Ù×÷ÀàĞÍ */
+
+/* timePlanæ‰§è¡Œçš„æ“ä½œç±»å‹ */
 typedef enum
 {
-    PFM_TIMEPLAN_AUTO_REBOOT  =1,   /* ×Ô¶¯ÖØÆô */
-    PFM_TIMEPLAN_AUTO_UPGRADE,      /* ×Ô¶¯Éı¼¶ */
-    PFM_TIMEPLAN_AUTO_AFWD,         /* ×Ô¶¯Ç°×ª */
+    PFM_TIMEPLAN_AUTO_REBOOT  =1,   /* è‡ªåŠ¨é‡å¯ */
+    PFM_TIMEPLAN_AUTO_UPGRADE,      /* è‡ªåŠ¨å‡çº§ */
+    PFM_TIMEPLAN_AUTO_AFWD,         /* è‡ªåŠ¨å‰è½¬ */
     PFM_TIMEPLAN_AUTO_ECHO_TEST,
     PFM_TIMEPLAN_AUTO_AUDIO = 6,
+    PFM_TIMEPLAN_AUTO_CONFIG,
+    PFM_TIMEPLAN_AUTO_OPEN_DOOR = 9,
     PFM_TIMEPLAN_TYPE_MAX,
 }pfmTimePlanType_e;
 
 typedef struct
 {
-    pfmTimePlanType_e planType;         /* ²Ù×÷ÀàĞÍ */       
-    timePlanRepeatType_e repeatType;    /* ÖÜÆÚÀàĞÍ */
-    char *repeatDate;                   /* ¾ßÌåµÄ¼¸ºÅ/ĞÇÆÚ¼¸,Ö§³Ö¶àÑ¡ */
-    char *startTime;                    /* ¿ªÊ¼µÄÊ±·Ö */
-    char *endTime;                      /* ½áÊøµÄÊ±·Ö */
-    char *extra;                        /* ÆäËûµÄÅäÖÃ */
-    bool_t startNowInTime;              /* Èç¹ûµ±Ç°Ê±¼äÕıºÃÔÚÊ±¼ä¶ÎÄÚ£¬ÊÇ·ñÁ¢¼´Ö´ĞĞ¿ªÊ¼º¯Êı */
-    char *status;                       /* ¼ÇÂ¼ÔÚÄ³´ÎÊ±¼ä¶ÎÄÚ£¬Ö´ĞĞÇé¿ö */
-    int32_t uniqueId;                   /* ±ê¼ÇÕâ¸öÅäÖÃµÄÎ¨Ò»id */
+    pfmTimePlanType_e planType;         /* æ“ä½œç±»å‹ */       
+    timePlanRepeatType_e repeatType;    /* å‘¨æœŸç±»å‹ */
+    char *repeatDate;                   /* å…·ä½“çš„å‡ å·/æ˜ŸæœŸå‡ ,æ”¯æŒå¤šé€‰ */
+    char *startTime;                    /* å¼€å§‹çš„æ—¶åˆ† */
+    char *endTime;                      /* ç»“æŸçš„æ—¶åˆ† */
+    char *oldExtra;                     /* å…¶ä»–çš„é…ç½®: æ—§æ ¼å¼ï¼šé‡‡ç”¨åˆ†éš”ç¬¦çš„æ–¹å¼ */
+    char *extra;                        /* ä¸extraç­‰ä»·ï¼Œé‡‡ç”¨æ–°æ ¼å¼ï¼šname=valueï¼›name=value */
+    bool_t startNowInTime;              /* å¦‚æœå½“å‰æ—¶é—´æ­£å¥½åœ¨æ—¶é—´æ®µå†…ï¼Œæ˜¯å¦ç«‹å³æ‰§è¡Œå¼€å§‹å‡½æ•° */
+    char *status;                       /* è®°å½•åœ¨æŸæ¬¡æ—¶é—´æ®µå†…ï¼Œæ‰§è¡Œæƒ…å†µ */
+    int32_t uniqueId;                   /* æ ‡è®°è¿™ä¸ªé…ç½®çš„å”¯ä¸€id */
+    char *name;                         /* ç»™æœ¬æ¡timePlanå‘½å */
+    char *backup;                       /* ä¿å­˜éœ€è¦å¤‡ä»½çš„ä¿¡æ¯ */
 }pfmTimePlanConfig_t;
 
 /**
@@ -59,9 +73,6 @@ void pfmTimePlanConfigModuleInit();
  * @ brief timePlanÅäÖÃÄ£¿éÈ¡Ïû³õÊ¼»¯
  */
 void pfmTimePlanConfigModuleUnInit();
-
-void pfmTimePlanModuleLockCb();
-void pfmTimePlanModuleUnlockCb();
 
 #ifdef __cplusplus
 }
