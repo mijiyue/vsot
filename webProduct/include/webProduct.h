@@ -8,6 +8,17 @@ extern "C" {
 
 status_t webProductHttpInit();
 
+typedef int (*takePhotoProcessCb)(void);
+typedef int (*loadPhotoDataCb)(void ** photoData);
+
+typedef struct
+{
+    takePhotoProcessCb f_takePhoto;
+    loadPhotoDataCb f_loadPhoto;
+} takePhotoFunc_t;
+
+void webProductTakePhotoCbRegister(takePhotoFunc_t * funcs);
+
 #ifdef __cplusplus
 }
 #endif
