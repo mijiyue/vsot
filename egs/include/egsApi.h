@@ -139,9 +139,9 @@ typedef enum
 
 typedef enum
 {
-    EGS_TABLE_DISABLE,
-    EGS_TABLE_ENABLE,
-    EGS_TABLE_PERIOD,
+    EGS_TABLE_DISABLE = 0,
+    EGS_TABLE_ENABLE = 1,
+    EGS_TABLE_PERIOD = 2,
 }egsTableStatus_e;
 
 typedef enum

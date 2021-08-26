@@ -67,6 +67,8 @@ typedef struct
  */
 int32_t relayLogsListTotalGet();
 
+int32_t relayLogsListTotalGetByType(int type);
+
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行

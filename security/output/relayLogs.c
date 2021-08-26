@@ -178,6 +178,77 @@ int32_t relayLogsListTotalGet()
     return ret;
 }
 
+int32_t relayLogsListTotalGetByType(int type)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    subSearchInfo_t *subSearchInfo= NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t total = 0;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return 0;
+    }
+
+    if (0==type)
+    {
+        memset(&searchInfo, 0, sizeof(searchInfo_t));
+        searchInfo.type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+        snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    }
+    else
+    {
+        memset(&searchInfo, 0, sizeof(searchInfo_t));
+        searchInfo.type = TYPE_EQUAL;
+        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+        snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        if (1==type)
+        {
+            subSearchInfo->type = TYPE_NOT_EQUAL;
+        }
+        else
+        {
+            subSearchInfo->type = TYPE_EQUAL;
+        }
+
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+        searchInfo.subSearch = subSearchInfo;
+        
+    }
+    
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (searchInfo.subSearch)
+    {
+        relayLogsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    
+    if (OK != status || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        relayLogsSearchResultFree(searchResult);
+        return 0;
+    }
+    
+    total = searchResult->row;
+    relayLogsSearchResultFree(searchResult);
+    searchResult = NULL;
+
+    return total;
+    
+}
+
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
@@ -297,7 +368,7 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
-    sDbResult_t *searchResult;
+    sDbResult_t *searchResult = NULL;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;

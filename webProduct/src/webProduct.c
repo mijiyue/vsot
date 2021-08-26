@@ -84,7 +84,7 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddInt(&responseData, "total", egsPwdListTotalGet());
     
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
@@ -133,7 +133,7 @@ STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddInt(&responseData, "total", egsPwdListTotalGet());
     
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
@@ -183,7 +183,7 @@ STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddInt(&responseData, "total", egsProfileListTotalGet());
 
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
@@ -210,6 +210,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     cJSON *cardDataItem = NULL;
     cJSON *dataItem = NULL;
     int32_t i = 0;
+    int32_t total = 0;
 
     if (NULL == responseData)
     {
@@ -218,14 +219,32 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 
     if (0==type)
     {
+        total = relayLogsListTotalGetByType(0);
+        if (0==total)
+        {
+            return;
+        }
+        
         searchResult = relayLogsNormalInfoSearch(pagecount, (page-1)*pagecount);
     }
     else if (1==type)
     {
+        total = relayLogsListTotalGetByType(1);
+        if (0==total)
+        {
+            return;
+        }
+        
         searchResult = relayLogsFaceInfoSearch(0, pagecount, (page-1)*pagecount);
     }
     else
     {
+        total = relayLogsListTotalGetByType(2);
+        if (0==total)
+        {
+            return;
+        }
+        
         searchResult = relayLogsFaceInfoSearch(1, pagecount, (page-1)*pagecount);
     }
     
@@ -236,7 +255,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddInt(&responseData, "total", total);
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
         cardDataItem = cJSON_CreateObject();
@@ -350,7 +369,7 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddInt(&responseData, "total", egsFaceListTotalGet());
 
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
@@ -450,7 +469,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         {
             uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
             uParaQueryValueGet(queryList, "page", page, sizeof(page));
-            uParaQueryValueGet(queryList, "pageSize", pagecount, sizeof(pagecount));
+            uParaQueryValueGet(queryList, "pagecount", pagecount, sizeof(pagecount));
         }
     }
 
