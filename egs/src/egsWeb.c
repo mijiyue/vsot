@@ -39,7 +39,7 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     {
         CgiLookup(pEnv, "Period_wBox_sets_W", info.date, IM_EXTRA_DATA_LEN);
     }
-    else if (info.type == EGS_PROFILE_REPAT_MONTHLY)
+    else if (info.type == EGS_PROFILE_REPAT_NONE || info.type == EGS_PROFILE_REPAT_MONTHLY)
     {
         CgiLookup(pEnv, "Period_mBox_sets_W", info.date, IM_EXTRA_DATA_LEN);
     }

@@ -277,7 +277,7 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     time_t curTime,startTime,endTime;
     struct tm *localTime = NULL;
     int32_t sHour,sMinute,eHour,eMinute;
-    char dataList[31][2];
+    char dataList[31][4];
     int32_t num=0,i=0;
     bool_t ret = FALSE;
     int data;
@@ -288,19 +288,29 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     }
 
     curTime = time(NULL);
+    if (info->type == EGS_PROFILE_REPAT_NONE)
+    {
+        localTime = localtime(&info->issuingTime);
+        localTime->tm_mday = 31;
+        localTime->tm_hour = 23;
+        localTime->tm_min = 59;
+        localTime->tm_sec = 59;
+        endTime = mktime(localTime);        
+        if (curTime > endTime)/*不重复时只在当月设置的几号生效*/
+        {
+            return FALSE;
+        }
+    }
+    
     localTime = localtime(&curTime);
     if (NULL == localTime)
     {
         return FALSE;
     }
 
-    if (info->type == EGS_PROFILE_REPAT_NONE)
+    if (info->type != EGS_PROFILE_REPAT_DAILY)
     {
-        /*暂没考虑*/
-    }
-    else if (info->type != EGS_PROFILE_REPAT_DAILY)
-    {
-        num = uStrListGet(info->date, dataList, 31, 2, ';');
+        num = uStrListGet(info->date, dataList, 31, 4, ';');
         if (num == 0)
         {
             return FALSE;
@@ -310,11 +320,10 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
         {
             data = localTime->tm_wday;/*0~6*/
         }
-        else if (info->type == EGS_PROFILE_REPAT_MONTHLY)
+        else if (info->type == EGS_PROFILE_REPAT_MONTHLY || info->type == EGS_PROFILE_REPAT_NONE)
         {
             data = localTime->tm_mday;/*1~31*/
         }
-        
         while(i < num)
         {
             if (atoi(dataList[i]) == data)
@@ -342,7 +351,6 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     {
         endTime += (24*3600);
     }
-    
     if (curTime>=startTime && curTime<=endTime)
     {
         return TRUE;
