@@ -538,7 +538,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
     total = egsProfileListTotalGet();
     while(i < total)
@@ -549,7 +549,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
             uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(info.type));
             imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s-%s,%s\n",info.name, type, info.date, info.sTime, info.eTime, timeStr);
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s,%s,%s\n",info.name, type, info.date, info.sTime, info.eTime, timeStr);
             
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         }

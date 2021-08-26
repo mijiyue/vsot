@@ -216,7 +216,7 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
         return IM_TABLE_ERROR;
     }
 
-    if (RELAY_LOGS_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    if (1 != searchResult.row)
     {
         logInfo(relayLogsLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
@@ -267,6 +267,14 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
         else if (0 == strcasecmp(RELAY_ITEM_LOGS_CURRENT_PIC, searchResult.result[i]))
         {
             snprintf(info->currentPic, sizeof(info->currentPic), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(RELAY_ITEM_LOGS_STATUS, searchResult.result[i]))
+        {
+            info->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(RELAY_ITEM_LOGS_REASON, searchResult.result[i]))
+        {
+            info->reason = atoi(searchResult.result[column+i]);
         }
         else
         {
@@ -332,7 +340,7 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
         relayLogsSubSearchInfoFree(searchInfo.subSearch);
     }
     
-    if (OK != status || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    if (OK != status)
     {
         logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
@@ -374,7 +382,7 @@ sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
     }
     
     status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
-    if (OK != status || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    if (OK != status)
     {
         logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
@@ -578,6 +586,10 @@ imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_CURRENT_PIC);
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
     
     sDbBeginTransaction(sRelayDbPtr);
     ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);

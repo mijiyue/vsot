@@ -11,6 +11,7 @@
 #include "imDeviceApi.h"
 #include "vSotConfigItem.h"
 #include "imApi.h" 
+#include "pfmTimePlan.h"
 
 #include "storageReset.h"
 #include "logApi.h"
@@ -39,7 +40,7 @@ STATIC MSG_Q_ID gEgsMsgQ = NULL;
 STATIC bool_t gEgsInitialized = FALSE;
 STATIC egsContext_t gEgsContext;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
-
+STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 
 STATIC char *egsMainLogName = "egs.main";
 
@@ -223,6 +224,16 @@ status_t egsFaceDoubleCheck(char *pic1Path, char *pic2Path)
     return ERROR;
 }
 
+int32_t egsFaceTempGet()
+{
+    if (gEgsFaceCtrlFunc.faceTempGet)
+    {
+        return gEgsFaceCtrlFunc.faceTempGet();
+    }
+    return 0;
+}
+
+
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
  * @param msg 消息结构体
@@ -266,7 +277,7 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     time_t curTime,startTime,endTime;
     struct tm *localTime = NULL;
     int32_t sHour,sMinute,eHour,eMinute;
-    char dataList[31][2];
+    char dataList[31][4];
     int32_t num=0,i=0;
     bool_t ret = FALSE;
     int data;
@@ -277,19 +288,29 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     }
 
     curTime = time(NULL);
+    if (info->type == EGS_PROFILE_REPAT_NONE)
+    {
+        localTime = localtime(&info->issuingTime);
+        localTime->tm_mday = 31;
+        localTime->tm_hour = 23;
+        localTime->tm_min = 59;
+        localTime->tm_sec = 59;
+        endTime = mktime(localTime);        
+        if (curTime > endTime)/*不重复时只在当月设置的几号生效*/
+        {
+            return FALSE;
+        }
+    }
+    
     localTime = localtime(&curTime);
     if (NULL == localTime)
     {
         return FALSE;
     }
 
-    if (info->type == EGS_PROFILE_REPAT_NONE)
+    if (info->type != EGS_PROFILE_REPAT_DAILY)
     {
-        /*暂没考虑*/
-    }
-    else if (info->type != EGS_PROFILE_REPAT_DAILY)
-    {
-        num = uStrListGet(info->date, dataList, 31, 2, ';');
+        num = uStrListGet(info->date, dataList, 31, 4, ';');
         if (num == 0)
         {
             return FALSE;
@@ -299,11 +320,10 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
         {
             data = localTime->tm_wday;/*0~6*/
         }
-        else if (info->type == EGS_PROFILE_REPAT_MONTHLY)
+        else if (info->type == EGS_PROFILE_REPAT_MONTHLY || info->type == EGS_PROFILE_REPAT_NONE)
         {
             data = localTime->tm_mday;/*1~31*/
         }
-        
         while(i < num)
         {
             if (atoi(dataList[i]) == data)
@@ -331,7 +351,6 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     {
         endTime += (24*3600);
     }
-    
     if (curTime>=startTime && curTime<=endTime)
     {
         return TRUE;
@@ -749,7 +768,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
     {
         if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==RELAY_1 || gEgsContext.alwaysIndex==RELAY_ALL))
         {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN)
             {
                 logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
                 if (gEgsContext.relayTimerId[RELAY_1] > 0)
@@ -1643,8 +1662,34 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
             }
+
+            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFaceTempCheckGet())
+            {
+                char tempRange[IM_TEMP_VALUE_LEN];
+                char tempArray[2][IM_TEMP_VALUE_LEN];
+                int32_t num,temp;
+
+                memset(tempRange, 0, sizeof(tempRange));
+                memset(&tempArray, 0, 2*IM_TEMP_VALUE_LEN);
+                egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
+                num = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
+                if (num != 2)
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    logError(egsMainLogName, "%s tempRange[%s] format error \n", __FUNCTION__, tempRange); 
+                }
+                else
+                {
+                    temp = egsFaceTempGet();
+                    if (temp<atoi(tempArray[0]) || temp>tempArray[1])
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        logInfo(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, temp);
+                    }
+                }
+            }
             
-            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFackDoubleCheckGet())
+            if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFaceDoubleCheckGet())
             {
                 gEgsContext.faceInfo = uMalloc(sizeof(egsFaceInfo_t));
                 if (gEgsContext.faceInfo)
@@ -2180,6 +2225,8 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
 {
     gEgsFaceCtrlFunc.faceAdd = ctrl->faceAdd;
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
+    gEgsFaceCtrlFunc.faceDoubleCheck = ctrl->faceDoubleCheck;
+    gEgsFaceCtrlFunc.faceTempGet = ctrl->faceTempGet;
 }
 
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
@@ -2214,6 +2261,116 @@ STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, in
     return 0;
 }
 
+STATIC status_t egsTimePlanOpenStart(int32_t uniqueId, char *timePlanParam, void *param)
+{
+    egsRelayOpenInfo_t info;
+    char *pStr = NULL;
+    int32_t relayIndex = RELAY_INVALID;
+    int32_t i = 0;
+
+    if (NULL==timePlanParam || strlen(timePlanParam)==0)
+    {
+        logError(egsMainLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    memset(&info, 0, sizeof(egsRelayOpenInfo_t));
+    pStr = strcasestr(timePlanParam, "relay=");
+    if (pStr)
+    {
+        info.isAlways = 1;
+        info.result = RELAY_OPEN_SUCCESS;
+        info.type = RELAY_OPEN_TYPE_TIME_PLAN;
+        pStr += strlen("relay=");
+        if (strcasecmp(pStr, "all") == 0)
+        {
+            relayIndex = RELAY_ALL;
+            while (i < RELAY_MAX)
+            {
+                egsAutoOpenCount[i]++;
+                if (egsAutoOpenCount[i] == 1)
+                {
+                    info.relayIndex = i;
+                    logDebug(egsMainLogName, "%s: relay %d open.", __FUNCTION__, i+1);
+                    egsInformRelayOpen(&info);
+                }
+                i++;
+            }
+        }
+        else
+        {
+            relayIndex = atoi(pStr)-1;
+            egsAutoOpenCount[relayIndex]++;
+            if (egsAutoOpenCount[relayIndex] == 1)
+            {
+                info.relayIndex = relayIndex;
+                logDebug(egsMainLogName, "%s: relay %d open.", __FUNCTION__, relayIndex+1);
+                egsInformRelayOpen(&info);
+            }
+        }
+    }
+    else
+    {
+        logError(egsMainLogName, "%s: param [%s] format error .", __FUNCTION__, timePlanParam);
+        return ERROR;
+    }
+    return OK;
+}
+
+STATIC status_t egsTimePlanOpenEnd(int32_t uniqueId, char *timePlanParam, void *param)
+{
+    egsRelayOpenInfo_t info;
+    char *pStr = NULL;
+    int32_t relayIndex = RELAY_INVALID;
+    int32_t i = 0;
+
+    if (NULL==timePlanParam || strlen(timePlanParam)==0)
+    {
+        logError(egsMainLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    memset(&info, 0, sizeof(egsRelayOpenInfo_t));
+    pStr = strcasestr(timePlanParam, "relay=");
+    if (pStr)
+    {
+        info.type = RELAY_OPEN_TYPE_TIME_PLAN;
+        pStr += strlen("relay=");
+        if (strcasecmp(pStr, "all") == 0)
+        {
+            relayIndex = RELAY_ALL;
+            while (i < RELAY_MAX)
+            {
+                egsAutoOpenCount[i]--;
+                if (egsAutoOpenCount[i] <= 0)
+                {
+                    info.relayIndex = i;
+                    logDebug(egsMainLogName, "%s: relay %d close.", __FUNCTION__, i+1);
+                    egsInformRelayClose(&info);
+                }
+                i++;
+            }
+        }
+        else
+        {
+            relayIndex = atoi(pStr)-1;
+            egsAutoOpenCount[relayIndex]--;
+            if (egsAutoOpenCount[relayIndex] <= 0)
+            {
+                info.relayIndex = relayIndex;
+                logDebug(egsMainLogName, "%s: relay %d close.", __FUNCTION__, relayIndex+1);
+                egsInformRelayClose(&info);
+            }
+        }
+    }
+    else
+    {
+        logError(egsMainLogName, "%s: param [%s] format error .", __FUNCTION__, timePlanParam);
+        return ERROR;
+    }
+    return OK;
+}
+
 
 /**
  * @brief egs模块的初始化
@@ -2223,6 +2380,7 @@ STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, in
 status_t egsMoudleInit()
 {
     int32_t doorNum = 0;
+    pfmTimePlanProc_t proc;
     
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum <= 0)
@@ -2267,6 +2425,13 @@ status_t egsMoudleInit()
     mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
 
     uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
+
+
+    memset(&proc, 0, sizeof(pfmTimePlanProc_t));
+    proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
+    proc.startCb = egsTimePlanOpenStart;
+    proc.endCb = egsTimePlanOpenEnd;
+    pfmTimePlanFuncRegister(&proc);
 
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");

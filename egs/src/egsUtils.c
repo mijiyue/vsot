@@ -147,6 +147,26 @@ const char *egsProfileTypeStrGet(egsProfileRepeatType_e type)
     }    
 }
 
+int32_t egsProfileTypeValueGet(char *type)
+{
+    if (strcmp(type, "None") == 0)
+    {
+        return EGS_PROFILE_REPAT_NONE;
+    }
+    else if (strcmp(type, "Monthly") == 0)
+    {
+        return EGS_PROFILE_REPAT_MONTHLY;
+    }
+    else if (strcmp(type, "Weekly") == 0)
+    {
+        return EGS_PROFILE_REPAT_WEEKLY;
+    }
+    else
+    {
+        return EGS_PROFILE_REPAT_DAILY;
+    }
+}
+
 const char *egsPwdTypeStrGet(egsPwdType_e type)
 {
     switch(type)
@@ -159,6 +179,23 @@ const char *egsPwdTypeStrGet(egsPwdType_e type)
     }    
 }
 
+int32_t egsPwdTypeValueGet(char *type)
+{
+    if (strcmp(type, "Remote") == 0)
+    {
+        return EGS_PWD_REMOTE;
+    }
+    else if (strcmp(type, "Local") == 0)
+    {
+        return EGS_PWD_LOCAL;
+    }
+    else
+    {
+        return EGS_PWD_LOCAL_AND_REMOTE;
+    }
+}
+
+
 const char *egsCardTypeStrGet(egsCardType_e type)
 {
     switch(type)
@@ -170,6 +207,21 @@ const char *egsCardTypeStrGet(egsCardType_e type)
     }    
 }
 
+int32_t egsCardTypeValueGet(char *type)
+{
+    if (strcmp(type, "Add") == 0)
+    {
+        return EGS_CARD_ADD;
+    }
+    else if (strcmp(type, "Del") == 0)
+    {
+        return EGS_CARD_DEL;
+    }
+    else
+    {
+        return EGS_CARD_NORMAL;
+    }
+}
 
 const char *egsTableStatusStrGet(egsTableStatus_e status)
 {
@@ -182,6 +234,21 @@ const char *egsTableStatusStrGet(egsTableStatus_e status)
     }    
 }
 
+int32_t egsTableStatusValueGet(char *status)
+{
+    if (strcmp(status, "Disable") == 0)
+    {
+        return EGS_TABLE_DISABLE;
+    }
+    else if (strcmp(status, "Period") == 0)
+    {
+        return EGS_TABLE_PERIOD;
+    }
+    else
+    {
+        return EGS_TABLE_ENABLE;
+    }
+}
 
 const char *egsEventToString(egsEventType_e event)
 {    

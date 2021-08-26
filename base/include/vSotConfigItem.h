@@ -163,6 +163,10 @@ extern "C" {
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
 #define CONFIG_VSOT_SECURITY_ALIAS         "vsecurity"
 #define CONFIG_VSOT_SECURITY_ENABLE_LOGS   "Enable Logs        :"
+#define CONFIG_VSOT_LOGS_SERVER_TYPE       "Logs Server Type   :"
+#define CONFIG_VSOT_LOGS_SERVER_ADDR       "Logs Server Addr   :"
+#define CONFIG_VSOT_LOGS_SERVER_FORMAT     "Logs Format        :"
+
 #define CONFIG_VSOT_SECURITY_ENABLE_VMD    "Enable VMD Alarm   :"
 #define CONFIG_VSOT_SECURITY_VMD_ACTION    "VMD Trigger Action :"
 #define CONFIG_VSOT_SECURITY_VMD_RING      "VMD Trigger Ring   :"
@@ -241,7 +245,7 @@ extern "C" {
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"
 #define CONFIG_EGS_ALIAS         "egsConf"
 
-
+#define CONFIG_EGS_RELAY_OPEN_MODE        "Relay Open Mode    :"
 #define CONFIG_EGS_RELAY1_SWITCH_MODE     "Relay1 Switch Mode :"
 #define CONFIG_EGS_RELAY2_SWITCH_MODE     "Relay2 Switch Mode :"
 #define CONFIG_EGS_RELAY1_DURATION        "Relay1 Duration    :"
@@ -269,6 +273,8 @@ extern "C" {
 #define CONFIG_EGS_ENABLE_CARD_READER     "Enable Card Reader :"
 #define CONFIG_EGS_FIXED_CODE_LEN         "Fixed Code Length  :"
 #define CONFIG_EGS_FACE_DOUBLE_CHECK      "Face Double Check  :"
+#define CONFIG_EGS_FACE_TEMP_CHECK        "Face Temp Check    :"
+#define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
 
 
 /*doorPhone提示语模块*/

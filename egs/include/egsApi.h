@@ -279,11 +279,18 @@ typedef status_t (*egsFaceDelCb)(int32_t faceId);
  */
 typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path);
 
+/**
+ * @brief 获取人脸温度
+ * @return temperature*100 
+ */
+typedef int32_t (*egsFaceTempGetCb)();
+
 typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
     egsFaceDoubleCheckCb faceDoubleCheck;
+    egsFaceTempGetCb faceTempGet;
 }egsFaceCtrlFunc_t;
 
 
@@ -325,7 +332,8 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
 /**
  * @brief 刷脸请求
  * @param fackeId 刷脸模块匹配到的人脸id，-1表示未在人脸库中查到
- * @param picPath 人脸图片路径
+ * @param picData 人脸图片数据
+ * @param picSize 人脸图片大小
  * @param OK/ERROR
  */
 status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize);

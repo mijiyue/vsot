@@ -166,7 +166,6 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
         logError(imPushXmlLogName, "%s: vaule  error!\n", __FUNCTION__);
         return OK;
     }
-    printf("->>> %s value=[%s]\n", __FUNCTION__, value);
     
     startPtr = value;
     endPtr = strchr(startPtr, '=');

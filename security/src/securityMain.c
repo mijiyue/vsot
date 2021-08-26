@@ -560,7 +560,7 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     {
         imSecurityDtmfClearTimeoutProcess();
     }
-    else if (IM_SECURITY_TIMER_CLEAR == type)
+    else if (IM_SECURITY_TIMER_HANGUP == type)
     {
         imSecurityOutputHangupProcess();
     }
