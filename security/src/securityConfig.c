@@ -28,6 +28,9 @@
 typedef struct 
 {
     int32_t enableLogs;
+    int32_t logsServerType;
+    char logsServerAddr[SECURITY_SERVER_ADDR_LEN];
+    char logsFormat[IM_EXTRA_DATA_LEN];
     int32_t enableVmdAlarm;
     int32_t vmdDuration;
     char vmdAction[VMD_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
@@ -55,6 +58,9 @@ STATIC configItem_t gsecurityConfigTable[] =
 {
            /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
 {CONFIG_VSOT_SECURITY_ENABLE_LOGS,      (addr_t)&gSecurityConfig.enableLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_LOGS_SERVER_TYPE,          (addr_t)&gSecurityConfig.logsServerType, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},    
+{CONFIG_VSOT_LOGS_SERVER_ADDR,          (addr_t)gSecurityConfig.logsServerAddr,  CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_LOGS_SERVER_FORMAT,        (addr_t)gSecurityConfig.logsFormat,      CONFIG_ITEM_DATA_CHAR,    IM_EXTRA_DATA_LEN,              CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_ACTION,       (addr_t)gSecurityConfig.vmdAction,       CONFIG_ITEM_DATA_CHAR,    VMD_TRIGGER_VALUE_MAX,          CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},

@@ -17,7 +17,7 @@
 
 typedef struct
 {
-    
+    int32_t relayOpenMode;
     relaySwitchMode_e relaySwitchMode[RELAY_MAX];  /*单稳态或者双稳态*/
     int32_t relayDuration[RELAY_MAX];
     relayFollowMode_e relay2FollowMode;
@@ -53,6 +53,7 @@ STATIC egsConfig_t gEgsConfig;
 STATIC configItem_t gEgsConfigTable[] =
 {
                 /*name                             address                                type                   length                             flag*/
+    {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)&gEgsConfig.relayOpenMode,               CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY1_DURATION,      (addr_t)&gEgsConfig.relayDuration[RELAY_1],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
