@@ -1625,6 +1625,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
         if (dbRes == IM_TABLE_SUCCESS)
         {
+            //egsFaceInfoShow(&faceInfo);
+            
             if (faceInfo.status == EGS_TABLE_PERIOD)
             {                    
                 int i=0,num=0;
@@ -1708,6 +1710,10 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             openInfo.relayIndex = faceInfo.relay;
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
             uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
+        }
+        else
+        {
+            logError(egsMainLogName, "%s  egsFaceInfoGetByFaceId fail\n", __FUNCTION__); 
         }
     }
     
