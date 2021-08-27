@@ -4,6 +4,7 @@
 #include "logApi.h"
 #include "uString.h"
 #include "egsUtils.h"
+#include "osaSystem.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
