@@ -23,13 +23,22 @@ extern "C" {
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 
-#define EGS_TONE_DOOR_OK                   "doorSuccess.mp3"
-#define EGS_TONE_DOOR_ERR                  "doorFailure.mp3" 
-#define EGS_TONE_DOOR_ClOSE                "closeDoor.mp3" 
-#define EGS_TONE_CARD_DELETE               "deleteCard.mp3" 
-#define EGS_TONE_ADD_CARD_OK               "addCardSuccess.mp3" 
-#define EGS_TONE_ADD_CARD_ERR              "addCardFailure.mp3" 
-#define EGS_TONE_DOOR_SENSOR               "doorSensor.mp3" 
+#define EGS_TONE_DOOR_SENSOR               "6.wav"
+#define EGS_TONE_DOOR_OK                   "8.wav"
+#define EGS_TONE_DOOR_ERR                  "9.wav"
+#define EGS_TONE_DOOR_ClOSE                "10.wav"
+#define EGS_TONE_CARD_OK                   "11.wav"
+#define EGS_TONE_CARD_ERR                  "12.wav"
+#define EGS_TONE_ENTER_EXIT_CARD           "13.wav"
+
+#define EGS_VOICE_DOOR_ClOSE               "closeDoor.mp3"
+#define EGS_VOICE_DOOR_OK                  "doorSuccess.mp3"
+#define EGS_VOICE_DOOR_ERR                 "doorFailed.mp3"
+#define EGS_VOICE_ADD_CARD_OK              "addCardSuccess.mp3"
+#define EGS_VOICE_ADD_CARD_ERR             "addCardFailed.mp3"
+#define EGS_VOICE_DLE_CARD_OK              "deleteCardSuccess.mp3"
+#define EGS_VOICE_DLE_CARD_ERR             "deleteCardFailed.mp3"
+#define EGS_VOICE_DOOR_SENSOR              "doorSensor.mp3"
 
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40

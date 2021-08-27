@@ -518,7 +518,7 @@ STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
         }
         else if(0 == strcmp(ringTone,"2"))
         {
-            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_OK);
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_OK);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_OK, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
         }
@@ -547,7 +547,7 @@ STATIC void egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
         }
         else if(0 == strcmp(ringTone,"2"))
         {
-            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_ERR);
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_ERR);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_DOOR_OPEN_ERROR, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
         }
@@ -590,7 +590,7 @@ STATIC void egsRelayCloseTonePlay()
     }
     else if(0 == strcmp(ringTone,"2"))
     {
-        snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_ClOSE);
+        snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_ClOSE);
         imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
         imRingTonePlayWithReason(IM_TONE_DOOR_CLOSE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
     }
@@ -609,33 +609,69 @@ STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
     memset(fullPath, 0, sizeof(fullPath));
     memset(fileName, 0, sizeof(fileName));
 
-    if(isAdd == 0)
+    if (isAdd == 0)
     {
-        cardTone=egsConfigRevokeCardPromptingGet();
-        
-        if (NULL==cardTone || 0==strlen(cardTone))
+        if (EGS_CTRL_SUCCESS == result)
         {
-            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
-            return ERROR;
+            cardTone=egsConfigRevokeCardPromptingGet();
+
+            if (NULL==cardTone || 0==strlen(cardTone))
+            {
+                logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+                return ERROR;
+            }
+
+            if (0 == strcmp(cardTone,"1"))
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, EGS_TONE_CARD_OK, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else if(0 == strcmp(cardTone,"0"))
+            {
+                return;
+            }
+            else if(0 == strcmp(cardTone,"2"))
+            {
+                snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DLE_CARD_OK);
+                imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
         }
-        
-        if (0 == strcmp(cardTone,"1"))
+        else if (EGS_CTRL_FAILED == result)
         {
-            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, EGS_TONE_CARD_DELETE, NULL, 1, CFM_RING_REASON_DEFAULT);
-        }
-        else if(0 == strcmp(cardTone,"0"))
-        {
-            return;
-        }
-        else if(0 == strcmp(cardTone,"2"))
-        {
-            snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_CARD_DELETE);
-            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            cardTone=egsConfigRevokeCardFailedPromptingGet();
+
+            if (NULL==cardTone || 0==strlen(cardTone))
+            {
+                logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+                return ERROR;
+            }
+
+            if (0 == strcmp(cardTone,"1"))
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE,EGS_TONE_CARD_ERR,NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else if(0 == strcmp(cardTone,"0"))
+            {
+                return;
+            }
+            else if(0 == strcmp(cardTone,"2"))
+            {
+                snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DLE_CARD_ERR);
+                imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            }
+            else
+            {
+                imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+            }
         }
         else
         {
-            imRingTonePlayWithReason(IM_TONE_CARD_REVOKE, cardTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+            logError(egsMainLogName, "%s result type is error format!", __FUNCTION__);
         }
     }
     else if(isAdd == 1)
@@ -652,7 +688,7 @@ STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
 
             if (0 == strcmp(cardTone,"1"))
             {
-                imRingTonePlayWithReason(IM_TONE_CARD_OK, EGS_TONE_ADD_CARD_OK, NULL, 1, CFM_RING_REASON_DEFAULT);
+                imRingTonePlayWithReason(IM_TONE_CARD_OK, EGS_TONE_CARD_OK, NULL, 1, CFM_RING_REASON_DEFAULT);
             }
             else if(0 == strcmp(cardTone,"0"))
             {
@@ -660,7 +696,7 @@ STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
             }
             else if(0 == strcmp(cardTone,"2"))
             {
-                snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_ADD_CARD_OK);
+                snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_ADD_CARD_OK);
                 imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
                 imRingTonePlayWithReason(IM_TONE_CARD_OK, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
             }
@@ -681,7 +717,7 @@ STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
 
             if (0 == strcmp(cardTone,"1"))
             {
-                imRingTonePlayWithReason(IM_TONE_CARD_ERROR, EGS_TONE_ADD_CARD_ERR, NULL, 1, CFM_RING_REASON_DEFAULT);
+                imRingTonePlayWithReason(IM_TONE_CARD_ERROR, EGS_TONE_CARD_ERR, NULL, 1, CFM_RING_REASON_DEFAULT);
             }
             else if(0 == strcmp(cardTone,"0"))
             {
@@ -689,7 +725,7 @@ STATIC void egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
             }
             else if(0 == strcmp(cardTone,"2"))
             {
-                snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_ADD_CARD_ERR);
+                snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_ADD_CARD_ERR);
                 imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
                 imRingTonePlayWithReason(IM_TONE_CARD_ERROR, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
             }
@@ -738,7 +774,7 @@ STATIC void egsDoorSensorTonePlay()
     }
     else if(0 == strcmp(ringTone,"2"))
     {
-        snprintf(fileName, sizeof(fileName), "%s", EGS_TONE_DOOR_SENSOR);
+        snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_SENSOR);
         imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
         imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
     }
@@ -1465,8 +1501,16 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&reportInfo, 0, sizeof(egsCardReport_t));
     dbRes = egsCardInfoGetByCardId(recvInfo->cardId, &cardInfo);
+
     if (egsStatus == EGS_STATUS_CARD_DEL)
     {
+        if(EGS_CARD_DEL == cardInfo.type)
+        {
+            egsStatusUpdate(EGS_STATUS_NORMAL);
+            imRingTonePlayWithReason(IM_TONE_CARD_ISSUE,EGS_TONE_ENTER_EXIT_CARD, NULL, 1, CFM_RING_REASON_DEFAULT);
+            return OK;
+        }
+
         if (dbRes != IM_TABLE_SUCCESS)
         {
             logInfo(egsMainLogName, "%s card del fail.", __FUNCTION__);
@@ -1483,7 +1527,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             egsCardInfoDelById(cardInfo.id);
             reportInfo.result = EGS_CTRL_SUCCESS;
         }
-        
+
         egsCardTonePlay(0, reportInfo.result);
         
         reportInfo.type = recvInfo->type;
@@ -1494,6 +1538,12 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     }
     else if (egsStatus == EGS_STATUS_CARD_ADD)
     {
+        if (EGS_CARD_ADD == cardInfo.type)
+        {
+            egsStatusUpdate(EGS_STATUS_NORMAL);
+            imRingTonePlayWithReason(IM_TONE_CARD_ISSUE,EGS_TONE_ENTER_EXIT_CARD, NULL, 1, CFM_RING_REASON_DEFAULT);
+            return OK;
+        }
         if (IM_TABLE_SUCCESS == dbRes)
         {
             logInfo(egsMainLogName, "%s card add exist.", __FUNCTION__);
@@ -1510,7 +1560,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             egsCardInfoAdd(&cardInfo);
             reportInfo.result = EGS_CTRL_SUCCESS;
         }
-        
+
         egsCardTonePlay(1, reportInfo.result);
         
         reportInfo.type = recvInfo->type;
@@ -1526,6 +1576,8 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             {
                 logInfo(egsMainLogName, "%s enter add card.", __FUNCTION__);
                 egsStatusUpdate(EGS_STATUS_CARD_ADD);
+
+                imRingTonePlayWithReason(IM_TONE_CARD_ISSUE,EGS_TONE_ENTER_EXIT_CARD, NULL, 1, CFM_RING_REASON_DEFAULT);
                 gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
@@ -1533,6 +1585,8 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             {
                 logInfo(egsMainLogName, "%s enter del card.", __FUNCTION__);
                 egsStatusUpdate(EGS_STATUS_CARD_DEL);
+
+                imRingTonePlayWithReason(IM_TONE_CARD_ISSUE,EGS_TONE_ENTER_EXIT_CARD, NULL, 1, CFM_RING_REASON_DEFAULT);
                 gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
                 return OK;
             }
@@ -1580,7 +1634,6 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
             }
         }
-        
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;  
         uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->cardId);
