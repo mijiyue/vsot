@@ -246,6 +246,13 @@ status_t webModuleInit()
     DB_CreateEntry("CGS_RevokeCardPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRevokeCardPromptingNameGet, NULL, NULL, 0);
     DB_CreateEntry("RevokeCardPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRevokeCardPromptingIndexPlusPlusRead, NULL, NULL, 0);
 
+    DB_CreateEntry("CSG_RevokeCardFailedPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webRevokeCardFailedPromptingWrite, NULL, 0);
+    DB_CreateEntry("RevokeFailedPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webRevokeCardFailedPromptingInit, NULL, NULL, 0);
+    DB_CreateEntry("RevokeToneFailedNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webRevokeCardFailedPromptingNumberGet, NULL, NULL, 0);
+    DB_CreateEntry("CSG_RevokeCardFailedPrompting_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRevokeCardFailedPromptingSelectRead, NULL, NULL, 0);
+    DB_CreateEntry("CGS_RevokeCardFailedPrompting_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRevokeCardFailedPromptingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("RevokeCardFailedPromptingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRevokeCardFailedPromptingIndexPlusPlusRead, NULL, NULL, 0);
+
     DB_CreateEntry("CSG_DoorSensorPrompting_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDoorSensorPromptingWrite, NULL, 0);
     DB_CreateEntry("DoorSensorPromptingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDoorSensorPromptingInit, NULL, NULL, 0);
     DB_CreateEntry("DoorSensorToneNumber_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDoorSensorPromptingNumberGet, NULL, NULL, 0);

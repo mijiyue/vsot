@@ -122,6 +122,13 @@ void webRevokeCardPromptingSelectRead( environment *pEnv, void *pOutputBuf, void
 void webRevokeCardPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webRevokeCardPromptingIndexPlusPlusRead();
 
+void webRevokeCardFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRevokeCardFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webRevokeCardFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webRevokeCardFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+void webRevokeCardFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webRevokeCardFailedPromptingIndexPlusPlusRead();
+
 void webDoorSensorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webDoorSensorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);

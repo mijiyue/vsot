@@ -23,8 +23,9 @@ STATIC int32_t sgWebOpenDoorFailedIndex = 0;
 STATIC int32_t sgWebCloseDoorIndex = 0;
 STATIC int32_t sgWebIssuingSuccessIndex = 0;
 STATIC int32_t sgWebIssuingFailedIndex = 0;
-STATIC int32_t sgWebRevokeCardrIndex = 0;
-STATIC int32_t sgWebDoorSensorrIndex = 0;
+STATIC int32_t sgWebRevokeCardIndex = 0;
+STATIC int32_t sgWebDoorSensorIndex = 0;
+STATIC int32_t sgWebRevokeFailedCardIndex = 0;
 
 void webCallConfigTalkDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1071,7 +1072,7 @@ void webIssuingFailedPromptingIndexPlusPlusRead()
 
 void webRevokeCardPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sgWebRevokeCardrIndex = 0;
+    sgWebRevokeCardIndex = 0;
 }
 
 void webRevokeCardPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1154,7 +1155,7 @@ void webRevokeCardPromptingSelectRead( environment *pEnv, void *pOutputBuf, void
         return;
     }
 
-    fileName = uListGet(fileList, sgWebRevokeCardrIndex);
+    fileName = uListGet(fileList, sgWebRevokeCardIndex);
     if (fileName)
     {
         if (0 == strcmp(fileName, temp))
@@ -1179,7 +1180,7 @@ void webRevokeCardPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pO
 
     fileList = pfmRingListGet();
 
-    fileName = uListGet(fileList, sgWebRevokeCardrIndex);
+    fileName = uListGet(fileList, sgWebRevokeCardIndex);
     if (fileName)
     {
         sprintf((char *)pOutputBuf, "%s", fileName);
@@ -1192,12 +1193,138 @@ void webRevokeCardPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pO
 
 void webRevokeCardPromptingIndexPlusPlusRead()
 {
-    sgWebRevokeCardrIndex++;
+    sgWebRevokeCardIndex++;
+}
+
+void webRevokeCardFailedPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebRevokeFailedCardIndex = 0;
+}
+
+void webRevokeCardFailedPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    ulist_t *fileList = NULL;
+    int32_t num = 0;
+
+    fileList = pfmRingListGet();
+    if (fileList)
+    {
+        num = uListSize(fileList);
+        if (0 <= num)
+        {
+            sprintf((char *)pOutputBuf, "%d", num);
+        }
+        else
+        {
+            vSotInfo(imWebCallConfigName, "%s:get ring number falied!\n", __FUNCTION__);
+            sprintf((char *)pOutputBuf, "%d", 0);
+            return;
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring filelist falied!\n", __FUNCTION__);
+        return;
+    }
+}
+
+RLSTATUS webRevokeCardFailedPromptingWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[FILE_NAME_LEN_MAX];
+
+    memset(pValue, 0, sizeof(pValue));
+    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    {
+        pValue[0] = '1';
+    }
+    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    {
+        pValue[0] = '0';
+    }
+    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    {
+        pValue[0] = '2';
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING, (char *)pInputBuf);
+        return OK;
+    }
+
+    configItemValueSet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING, pValue);
+    return OK;
+}
+
+void webRevokeCardFailedPromptingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char *fileName = NULL;
+    char temp[FILE_NAME_LEN_MAX];
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    memset(temp, 0, sizeof(temp));
+    configItemValueGet(CONFIG_EGS_MODULE, "", CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING, temp);
+    if(0 == strcmp("0", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "0");
+        return;
+    }
+    else if(0 == strcmp("1", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "1");
+        return;
+    }
+    else if(0 == strcmp("2", temp))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "2");
+        return;
+    }
+
+    fileName = uListGet(fileList, sgWebRevokeFailedCardIndex);
+    if (fileName)
+    {
+        if (0 == strcmp(fileName, temp))
+        {
+            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", kVD_SelectedString);
+        }
+        else
+        {
+            *((sbyte *)pOutputBuf) = '\0';
+        }
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "%s:get ring name falied!\n", __FUNCTION__);
+    }
+}
+
+void webRevokeCardFailedPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+    ulist_t *fileList = NULL;
+
+    fileList = pfmRingListGet();
+
+    fileName = uListGet(fileList, sgWebRevokeFailedCardIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(imWebCallConfigName, "get ring name falied!\n");
+    }
+}
+
+void webRevokeCardFailedPromptingIndexPlusPlusRead()
+{
+    sgWebRevokeFailedCardIndex++;
 }
 
 void webDoorSensorPromptingInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sgWebDoorSensorrIndex = 0;
+    sgWebDoorSensorIndex = 0;
 }
 
 void webDoorSensorPromptingNumberGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1281,7 +1408,7 @@ void webDoorSensorPromptingSelectRead( environment *pEnv, void *pOutputBuf, void
         return;
     }
 
-    fileName = uListGet(fileList, sgWebDoorSensorrIndex);
+    fileName = uListGet(fileList, sgWebDoorSensorIndex);
     if (fileName)
     {
         if (0 == strcmp(fileName, temp))
@@ -1306,7 +1433,7 @@ void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pO
 
     fileList = pfmRingListGet();
 
-    fileName = uListGet(fileList, sgWebDoorSensorrIndex);
+    fileName = uListGet(fileList, sgWebDoorSensorIndex);
     if (fileName)
     {
         sprintf((char *)pOutputBuf, "%s", fileName);
@@ -1319,7 +1446,7 @@ void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pO
 
 void webDoorSensorPromptingIndexPlusPlusRead()
 {
-    sgWebDoorSensorrIndex++;
+    sgWebDoorSensorIndex++;
 }
 
 

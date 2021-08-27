@@ -34,6 +34,7 @@ typedef struct
     char issuingSuccessPrompting[FILE_NAME_LEN_MAX];
     char issuingFailedPrompting[FILE_NAME_LEN_MAX];
     char revokeCardPrompting[FILE_NAME_LEN_MAX];
+    char revokeCardFailedPrompting[FILE_NAME_LEN_MAX];
     char doorSensorPrompting[FILE_NAME_LEN_MAX];
 
     keypadDialMode_e keypadMode;
@@ -69,6 +70,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING,         (addr_t)gEgsConfig.revokeCardFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
@@ -150,7 +152,7 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.issuingFailedPrompting,"1");
     strcpy(gEgsConfig.revokeCardPrompting,"1");
     strcpy(gEgsConfig.doorSensorPrompting,"1");
-
+    strcpy(gEgsConfig.revokeCardFailedPrompting,"1");
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
 
@@ -368,6 +370,11 @@ char* egsConfigIssuingFailedPromptingGet()
 char* egsConfigRevokeCardPromptingGet()
 {
     return gEgsConfig.revokeCardPrompting;
+}
+
+char* egsConfigRevokeCardFailedPromptingGet()
+{
+    return gEgsConfig.revokeCardFailedPrompting;
 }
 
 char* egsConfigDoorSensorPromptingGet()
