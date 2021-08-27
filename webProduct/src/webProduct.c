@@ -33,6 +33,7 @@
 #include "cJSON.h"
 #include "egsDbApi.h"
 #include "relayLogs.h"
+#include "osaSystem.h"
 //#include "webApi.h"
 #include "uParaJson.h"
 #include "uParaUrl.h"
@@ -1005,6 +1006,15 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
 	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
     //sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
     snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+
+    if (0 != access(EGS_PICTURE_FACE_PATH, 0))
+    {
+        char cmd[64];
+        
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
+        osaSystem(cmd);
+    }
 	
     addResult = webEgsFacePictureSave(array, info.picturePath);
     if(addResult < 0)
