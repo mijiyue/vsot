@@ -378,6 +378,8 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    searchInfo.sort = SORT_DESC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
     searchInfo.offset = offset;
     searchInfo.limitNums = limitNums;
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
@@ -442,6 +444,8 @@ sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    searchInfo.sort = SORT_DESC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
     searchInfo.offset = offset;
     searchInfo.limitNums = limitNums;
     

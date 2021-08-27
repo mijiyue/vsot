@@ -978,6 +978,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
+#define CONFIG_PROP_EXTERNAL_PATH        "EXTERNAL Path     :"
 #define CONFIG_PROP_LDAP_NUMS            "Ldap Nums         :"  /*ldap服务器的数目*/
 #define CONFIG_PROP_NET_PHONEBOOK_NUMS   "Net Phonebook Nums:"  /*xml服务器的数目*/
 #define CONFIG_PROP_NET_CONTACT_NUMS     "Net Contact Nums  :"  /*网络电话本联系人的数目*/

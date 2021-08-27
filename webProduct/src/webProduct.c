@@ -24,6 +24,9 @@
 #include "mtHttp.h"
 #include "storageApi.h"
 #include "configItemDefine.h"
+#include "configApi.h"
+#include "vSotConfigItem.h"
+#include "tamperApi.h"
 #include "propApi.h"
 #include "osaSocket.h"
 #include "uString.h"
@@ -252,6 +255,12 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     {
         return;
     }
+
+    if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
     
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
@@ -266,8 +275,10 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         cJSON_AddStringToObject(cardDataItem, "openTime", searchResult->result[i+4]);
         cJSON_AddStringToObject(cardDataItem, "userName", searchResult->result[i+5]);
         cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+6]);
-        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
-        webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
+        //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
+        //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
+        cJSON_AddStringToObject(cardDataItem, "picture1", searchResult->result[i+7]);	
+        cJSON_AddStringToObject(cardDataItem, "picture2", searchResult->result[i+8]);	
 		
         cJSON_AddItemToArray(dataItem, cardDataItem);
         
@@ -383,7 +394,10 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+4]);
         cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+5]);
         cJSON_AddStringToObject(cardDataItem, "faceId", searchResult->result[i+6]);
-		webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture");
+		//人像只需要传图片路径，由浏览器请求图片
+		//webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture");
+        cJSON_AddStringToObject(cardDataItem, "picture", searchResult->result[i+7]);	
+		
         /*feature*/
         cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+9]);		
         
@@ -399,8 +413,7 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     cJSON *dataItem = NULL;
     cJSON *cardDataItem = NULL;
     char *photoData = NULL;
-    char * b64Buf = NULL;
-    //char  b64Buf[128*1024] = {0};
+    char b64Buf[WEB_EGS_FACE_PICTURE_LENGTH_MAX*2] = {0};
     int32_t length = 0;
 
     if (NULL == responseData)
@@ -412,36 +425,97 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     cJSON_AddItemToObject(responseData, "data", dataItem);
 
     cardDataItem = cJSON_CreateObject();
-
  	//调用获取拍照信息接口，返回照片数据 photoData, length
- 	#if 0
+ 	#if 1
     //测试的photoData
 	photoData = uMalloc(100);
 	snprintf(photoData, 100, "%s", "ascqwcqwcqwoijoijhoh");
 	length = strlen(photoData);
-    #else
-    if(g_web_take_photo_cb.f_loadPhoto)
+	#endif
+    if (NULL==photoData)
     {
-       length = g_web_take_photo_cb.f_loadPhoto(&photoData);
+        return ;
     }
-    #endif
-    if(length <= 0 || NULL==photoData)
-    {
-        return;
-    }
-
-    b64Buf = uMalloc(length*2);
-    if(b64Buf == NULL)
-    {
-        return;
-    }
-    snprintf(b64Buf, length*2, "%s", "data:image/jpeg;base64,");
-    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), length*2-strlen("data:image/jpeg;base64,"));
-    
+    snprintf(b64Buf, sizeof(b64Buf), "%s", "data:image/jpeg;base64,");
+    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), sizeof(b64Buf)-strlen("data:image/jpeg;base64,"));	
+	
     cJSON_AddStringToObject(cardDataItem, "picture", b64Buf);
     cJSON_AddItemToArray(dataItem, cardDataItem);
+}
 
-    uFree(b64Buf);
+STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
+{
+    cJSON *dataItem = NULL;
+    int32_t numbers = 0;
+    int32_t i = 0;
+    char value[64] = {0};
+    char ncItemName[128];
+    egsLockStatus_e status = 0;
+
+    if (NULL == responseData)
+    {
+        return ;
+    }
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);	
+	
+	
+    ncGetValue("cfg.sysInfo.DoorNums", value, sizeof(value));
+    numbers = atoi(value);
+    uParaAddInt(&responseData, "total", numbers);
+    for(i=1; i<=numbers; i++)
+    {
+        cJSON *cardDataItem = NULL;
+        cardDataItem = cJSON_CreateObject();
+
+        memset(ncItemName, 0, sizeof(ncItemName));
+        memset(value, 0, sizeof(value));
+        snprintf(ncItemName, sizeof(ncItemName), "cfg.Doorphone.sensor%d.EnableCheck", i);
+        ncGetValue(ncItemName, value, sizeof(value));
+        cJSON_AddStringToObject(cardDataItem, "enableCheck", value);
+		
+        memset(ncItemName, 0, sizeof(ncItemName));
+        memset(value, 0, sizeof(value));
+        snprintf(ncItemName, sizeof(ncItemName), "cfg.Doorphone.sensor%d.CheckDelay", i);
+        ncGetValue(ncItemName, value, sizeof(value));
+        cJSON_AddStringToObject(cardDataItem, "checkDelay", value);
+
+        memset(value, 0, sizeof(value));
+        status = egsRelayStatus(i-1);
+        if (EGS_LOCK_STAUS_OPEN==status)
+        {
+            snprintf(value, sizeof(value), "1");
+        }
+        else if (EGS_LOCK_STAUS_CLOSED==status)
+        {
+            snprintf(value, sizeof(value), "0");
+        }
+        else
+        {
+            snprintf(value, sizeof(value), "-1");
+        }
+        
+        cJSON_AddStringToObject(cardDataItem, "relayStatus", value);
+
+        memset(value, 0, sizeof(value));
+        status = egsDoorSensorStatus(i-1);
+        if (EGS_LOCK_STAUS_OPEN==status)
+        {
+            snprintf(value, sizeof(value), "1");
+        }
+        else if (EGS_LOCK_STAUS_CLOSED==status)
+        {
+            snprintf(value, sizeof(value), "0");
+        }
+        else
+        {
+            snprintf(value, sizeof(value), "-1");
+        }
+        cJSON_AddStringToObject(cardDataItem, "sensorStatus", value);
+		
+        cJSON_AddItemToArray(dataItem, cardDataItem);
+    }
 }
 
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
@@ -505,6 +579,81 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     else if(0==strcmp(listType,"egsFacePhoto"))
     {
         webEgsFacePhotoJsonDataCreat(responseData);
+    }
+    else if(0==strcmp(listType,"relayInfo"))
+    {
+        webRelayInfoJsonDataCreat(responseData);
+    }
+    else if(0==strcmp(listType,"relayContro"))
+    {
+        char relay[40] = {0};
+        char action[40] = {0};
+        char openMode[40] = {0};
+        int32_t result = -1;
+        egsRelayOpenInfo_t openInfo;
+        
+        uParaQueryValueGet(queryList, "relay", relay, sizeof(relay));
+        uParaQueryValueGet(queryList, "action", action, sizeof(action));
+        uParaQueryValueGet(queryList, "openMode", openMode, sizeof(openMode));
+        printf("--------------------[%s][%s][%s]\n", relay, action, openMode);
+        
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+        openInfo.isAlways = atoi(openMode);
+        openInfo.result = RELAY_OPEN_SUCCESS;
+        openInfo.type = RELAY_OPEN_TYPE_WEB;
+        openInfo.relayIndex = atoi(relay);
+        if (clientIp)
+        {
+            uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, clientIp);
+        }
+        
+        if (atoi(action) == 1)/*open*/
+        {
+            result = egsInformRelayOpen(&openInfo);
+        }
+        else
+        {
+            result = egsInformRelayClose(&openInfo);
+        }
+        
+        if (result < 0)
+        {
+            uParaAddString(&responseData, "Result", "ERROR");   
+        }
+        else
+        {
+            uParaAddString(&responseData, "Result", "OK");   
+        }
+			
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
+        uParaAddString(&responseData, "errorCode", msgLenStr);
+    }
+    else if(0==strcmp(listType,"tamperReset"))
+    {
+        int32_t num = 0;
+        int32_t result = -1;
+        
+        num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ENABLE);
+        if (1 == num)
+        {
+            result = imSecurityTamperResetRequest();
+        }
+        else
+        {
+            result = -1;
+        }
+
+        if (result < 0)
+        {
+            uParaAddString(&responseData, "Result", "ERROR");   
+        }
+        else
+        {
+            uParaAddString(&responseData, "Result", "OK");   
+        }
+			
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
+        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
     else
     {
@@ -852,7 +1001,11 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     info.issuingTime = time(NULL);
 	info.faceId = info.issuingTime;
     snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
-    sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
+	
+	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
+    //sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
+    snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+	
     addResult = webEgsFacePictureSave(array, info.picturePath);
     if(addResult < 0)
     {

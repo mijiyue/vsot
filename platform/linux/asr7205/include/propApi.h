@@ -183,6 +183,12 @@ const char *propGetRomfsPath();
 const char *propGetRomfsName();
 
 /**
+ * @brief 获取网页支持注册外部的访问路径
+ * @return 如果产品未定制，返回平台默认的名称"/etc/default/mmiset"。
+ */
+const char *propGetExternalPath();
+
+/**
  * @brief 获取按键映射表
  * @return 如果产品未定制，返回默认值"./keymaps.txt"。
  */
