@@ -369,6 +369,10 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status);
 status_t egsInformStatusUpdate(egsStatus_e status);
 
 
+egsLockStatus_e egsRelayStatus(relayIndex_e index);
+
+egsLockStatus_e egsDoorSensorStatus(relayIndex_e index);
+
 #ifdef __cplusplus
 }
 #endif
