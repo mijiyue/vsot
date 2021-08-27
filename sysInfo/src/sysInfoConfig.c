@@ -41,6 +41,7 @@ typedef struct
     int32_t audioType;
     int32_t supportLineIn;
     int32_t skipBootTone;
+    int32_t vlanSpeed;              /**VLAN Speed**/
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -74,6 +75,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LINE_IN,        (addr_t)&gSysInfoConfig.supportLineIn,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE,  (addr_t)&gSysInfoConfig.skipBootTone,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_VLAN_SPEED,     (addr_t)&gSysInfoConfig.vlanSpeed,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -92,7 +94,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.wideDynamic = 0;
     gSysInfoConfig.rom = 16;
     gSysInfoConfig.supportLineIn = 1;
-
+    gSysInfoConfig.vlanSpeed = 100;
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     
 }

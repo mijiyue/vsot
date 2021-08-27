@@ -23,6 +23,7 @@
 #include <sys/sysinfo.h>
 #include <sys/vfs.h>
 #include <mntent.h>
+#include <sys/statvfs.h>
 
 #define SYSINFO_MTD_PATH     "/proc/mounts"   /*文件系统描述文件*/
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
@@ -93,25 +94,22 @@ STATIC unsigned long getFreeDiskSizes()
     unsigned long freeSize = 0;
     FILE* mount_table = NULL;
     struct mntent *mount_entry = NULL;
-    struct statfs s;
+    struct statvfs s;
 
     memset(&s, 0, sizeof(statfs));
     mount_table = setmntent(SYSINFO_MTD_PATH, "r");
 
     if (mount_table)
     {
-        mount_entry = getmntent(mount_table);
-
-        while(mount_entry)
-        {
-            /*only the types of ubifs and jffs2 are stored the disk*/
-            if(strcmp(mount_entry->mnt_type, "ubifs")==0 || 0==strcmp(mount_entry->mnt_type, "jffs2"))
+        while ((mount_entry = getmntent(mount_table)))
+        {   
+            if(strcmp(mount_entry->mnt_type, "ubifs")==0 || 0==strcmp(mount_entry->mnt_type, "jffs2") || strcmp(mount_entry->mnt_type, "ext4") == 0)
             {
                 if (0 == statfs(mount_entry->mnt_dir, &s))/* 查询文件系统相关信息 */
                 {
                     if (s.f_blocks > 0)
                     {
-                        freeSize += (int)(s.f_bavail * s.f_bsize); /* 非root用户的剩余空间 */
+                        freeSize += (unsigned long)((s.f_bavail >> 10) * s.f_frsize); /* 非root用户的剩余空间 */
                     }
                 }
                 else
@@ -120,7 +118,6 @@ STATIC unsigned long getFreeDiskSizes()
                 }
                 
             }
-            mount_entry = getmntent(mount_table);
         }
         endmntent(mount_table);
     }
@@ -286,7 +283,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
 {
     int result = 0;
     unsigned long tmpSize = 0;
-    struct statfs buf;
+    struct statvfs buf;
     int romSize = 0;
 
     if (NULL==total && NULL==memfree)
@@ -315,7 +312,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
 
             if (memfree)
             {
-                *memfree = (getFreeDiskSizes() >> 10);
+                *memfree = getFreeDiskSizes();
             }
             break;
         }
@@ -326,14 +323,14 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
-                    *total = (tmpSize >> 10);
+                    tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                    *total = tmpSize;
                 }
 
                 if (memfree)
                 {
-                    tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
-                    *memfree = (tmpSize >> 10);
+                    tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                    *memfree = tmpSize;
                 }
             }
             break;
@@ -344,14 +341,14 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
-                    *total = (tmpSize >> 10);
+                    tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                    *total = tmpSize;
                 }
 
                 if (memfree)
                 {
-                    tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
-                    *memfree = (tmpSize >> 10);
+                    tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                    *memfree = tmpSize;
                 }
             }
             else
@@ -361,19 +358,17 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
                 {
                     if (total)
                     {
-                        tmpSize = (unsigned long)(buf.f_blocks * buf.f_frsize);
-                        *total = (tmpSize >> 10);
+                        tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                        *total = tmpSize;
                     }
 
                     if (memfree)
                     {
-                        tmpSize = (unsigned long)(buf.f_bfree * buf.f_frsize);
-                        *memfree = (tmpSize >> 10);
+                        tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                        *memfree = tmpSize;
                     }
                 }
             }
-            
-            
             break;
         case SYS_ROM_DIR_MAX:
             break;
@@ -382,6 +377,18 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
 
     }
 
+    return OK;
+}
+
+STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
+{
+    if (NULL==vlanSpeed)
+    {
+        vSotDebug(sysInfoStatusLogName, "params error!");
+         return ERROR;
+    }
+    
+    *vlanSpeed = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_VLAN_SPEED);
     return OK;
 }
 
@@ -399,7 +406,7 @@ status_t sysInfoStatusInit()
     sysCbRegistry.ramCb = sysInfoRamInfoGet;
     sysCbRegistry.romCb = sysInfoRomInfoGet;
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
-        
+    sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
     
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");

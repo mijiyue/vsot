@@ -28,6 +28,7 @@ extern "C" {
 #define UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT    "Failed"
 #define UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT   "Temperature Abnormal"
 #define UI_ANOMALY_TEMPERATURE_SET_DEFAULT          "37.3"
+#define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "0.375"
 
 /*
  * @brief 自定义提示语配置模块数据结构
@@ -49,8 +50,12 @@ typedef struct
     /*人脸设置*/
     char anomalyTemperature[TEMPERATURE_MAX_LEN];     //温度异常
     int32_t temperatureDetection;                     //温度检测
-}uiConfig_t;
 
+    int32_t defaultDisplay;                           //默认显示界面选项
+    int32_t fillLightCount;                           //补光灯次数
+    int32_t fillLightTime;                            //补光灯时间
+    char maxSimilarity[TEMPERATURE_MAX_LEN]; //人脸识别最大相似度
+}uiConfig_t;
 
 /*
  * @brief uiConfig模块初始化

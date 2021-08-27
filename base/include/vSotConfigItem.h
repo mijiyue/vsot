@@ -39,6 +39,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_ROM_SIZE       "RomSize           :"
 
 #define CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC   "Wide Dynamic      :"
+#define CONFIG_VSOT_SYSINFO_VLAN_SPEED     "Vlan Speed        :"
 
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
@@ -296,6 +297,11 @@ extern "C" {
 /*人脸识别*/
 #define CONFIG_UI_ANOMALY_TEMPERATURE               "Anomaly Temperature       :"//温度异常
 #define CONFIG_UI_TEMPERATURE_DETECTION             "Temperature Detection     :"//温度检测
+
+#define CONFIG_UI_DISPLAY_DEFAULT                   "Default Display :"   //默认界面选项值                   
+#define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
+#define CONFIG_UI_FILL_LIGHT_TIME                   "Fill Light Time :"   //补光灯时间
+#define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
