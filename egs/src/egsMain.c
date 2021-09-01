@@ -169,6 +169,12 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
 
     if (statusInfo.preStatus == EGS_STATUS_KEYPAD_INPUT || statusInfo.preStatus==EGS_STATUS_REMOTE_INPUT)
     {
+        if (gEgsContext.dtmfTimerId > 0)
+        {
+            uTimerDel(gEgsContext.dtmfTimerId);
+            gEgsContext.dtmfTimerId = 0;
+        }
+        cfmStopTone();
         egsDtmfInputClear();
     }
     else if (statusInfo.preStatus == EGS_STATUS_CARD_ADD || statusInfo.preStatus==EGS_STATUS_CARD_DEL)
@@ -1330,6 +1336,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         if (curStatus == EGS_STATUS_NORMAL)
         {
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+            cfmPlayTone(TONE_DIALING);
             gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
         }
         else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
@@ -1970,7 +1977,6 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 }
                 else
                 {
-                    egsDtmfInputClear();
                     egsStatusUpdate(EGS_STATUS_NORMAL);
                 }
             }
