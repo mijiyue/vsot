@@ -64,11 +64,19 @@ typedef status_t (*sysRomInfoGetCb)(unsigned long *total, unsigned long *memfree
  */
 typedef status_t (*sysLastUpTimeInfoGetCb)(char *lastUpTime, int32_t bufLen);
 
+/**
+ * @brief 获取vlan传输速率的回调函数定义
+ * @param vlanSpeed  vlan传输速率，单位Mbps
+ * @return OK/ERROR
+ */
+typedef status_t (*sysVlanSpeedInfoGetCb)(unsigned long *vlanSpeed);
+
 typedef struct 
 {
     sysRamInfoGetCb ramCb; /*获取RAM信息的回调*/
     sysRomInfoGetCb romCb; /*获取ROM信息的回调*/
     sysLastUpTimeInfoGetCb lastUpTimeCb; /*获取最后运行时间信息的回调*/
+    sysVlanSpeedInfoGetCb vlanSpeedCb; /*获取最后运行时间信息的回调*/
     
 }sysInfoGetCbRegistry_t;
 
@@ -386,6 +394,13 @@ status_t propGetSystemRomInfo(unsigned long *total, unsigned long *memfree, sysR
  * @return OK/ERROR
  */
 status_t propGetLastUpTimeInfo(char *lastUpTime, int32_t bufLen);
+
+/**
+ * @brief 获取vlan传输速率的回调函数定义
+ * @param vlanSpeed  vlan传输速率，单位Mbps
+ * @return OK/ERROR
+ */
+status_t propGetVlanSpeedInfo(unsigned long *vlanSpeed);
 
 /**
  * @brief 获取系统信息的回调注册接口
