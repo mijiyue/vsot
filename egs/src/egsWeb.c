@@ -28,6 +28,7 @@ extern void egsProfileTabLen(environment *pEnv, void *pOutputBuf, void *pObject,
 
 RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
+    imTableExecResult_e result;
     egsProfileInfo_t info;
     char value[8];
 
@@ -46,7 +47,13 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "Period_Start_Time_W", info.sTime, EGS_TIME_MAX_LEN);
     CgiLookup(pEnv, "Period_End_Time_W", info.eTime, EGS_TIME_MAX_LEN);
     info.issuingTime = time(NULL);
-    egsProfileInfoAdd(&info);
+    result = egsProfileInfoAdd(&info);
+    if (result != IM_TABLE_SUCCESS)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10003, NULL);
+        return ERROR;
+    }
     //egsCurProfileInfoPrint();
     return OK;
 }
@@ -177,6 +184,7 @@ STATIC int32_t gWebEgsPwdInfoIndex = -1;
 
 RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
+    imTableExecResult_e result;
     egsPwdInfo_t info;
     char value[8];
     int ck1=0,ck2=0;
@@ -211,7 +219,13 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoAdd(&info);
+    result = egsPwdInfoAdd(&info);
+    if (result != IM_TABLE_SUCCESS)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10000, NULL);
+        return ERROR;
+    }
     return OK;
 }
 
@@ -220,6 +234,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     egsPwdInfo_t info;
     char value[8];
     int ck1=0,ck2=0;
+    imTableExecResult_e result;
 
     memset(&info, 0, sizeof(egsPwdInfo_t));
 
@@ -255,7 +270,13 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsPwdInfoSetById(&info, info.id);
+    result = egsPwdInfoSetById(&info, info.id);
+    if (result != IM_TABLE_SUCCESS)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10001, NULL);
+        return ERROR;
+    }
     return OK;
 }
 
@@ -553,6 +574,7 @@ STATIC int32_t gWebEgsCardInfoIndex = -1;
 
 RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
+    imTableExecResult_e result;
     egsCardInfo_t info;
     char value[8];
     int ck1=0,ck2=0;
@@ -586,12 +608,19 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoAdd(&info);
+    result = egsCardInfoAdd(&info);
+    if (result != IM_TABLE_SUCCESS)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10002, NULL);
+        return ERROR;
+    }
     return OK;
 }
 
 RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {    
+    imTableExecResult_e result;
     egsCardInfo_t info;
     char value[8];
     int ck1=0,ck2=0;
@@ -629,7 +658,13 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
-    egsCardInfoSetById(&info, info.id);
+    result = egsCardInfoSetById(&info, info.id);
+    if (result != IM_TABLE_SUCCESS)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10003, NULL);
+        return ERROR;
+    }
     return OK;
 }
 

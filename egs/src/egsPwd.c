@@ -72,6 +72,90 @@ sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset)
 }
 
 /**
+ * @brief 根据ID获取信息
+ * @param id
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+imTableExecResult_e egsPwdInfoGetById(int32_t id, egsPwdInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i = 0;
+    
+    if (NULL == info)
+    {
+        logError(egsPwdLogName, "param error.");
+        return IM_TABLE_INVALID_INFO;
+    }
+        
+    status = sDbGetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, &column, &columnValueList);
+    if (OK != status || NULL == columnValueList)
+    {
+        if (columnValueList)
+        {
+            uFree(columnValueList);
+        }
+        logError(egsPwdLogName, "sDbGetRow error.");
+        return IM_TABLE_ERROR;
+    }
+
+    for (i = 0; i < column; i++)
+    {
+        if (0 == strcasecmp(EGS_ITEM_PWD_ID, columnValueList[i].columnName))
+        {
+            info->id = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_TYPE, columnValueList[i].columnName))
+        {
+            info->type = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_STATUS, columnValueList[i].columnName))
+        {
+            info->status = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_ISSUING, columnValueList[i].columnName))
+        {
+            info->issuingTime = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_TIMES, columnValueList[i].columnName))
+        {
+            info->times = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_RELAY, columnValueList[i].columnName))
+        {
+            info->relay = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, columnValueList[i].columnName))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, columnValueList[i].columnName))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, columnValueList[i].columnName))
+        {
+            snprintf(info->number, sizeof(info->number), "%s", columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_PWD, columnValueList[i].columnName))
+        {
+            snprintf(info->pwd, sizeof(info->pwd), "%s", columnValueList[i].columnValue);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    uFree(columnValueList);
+    
+    return IM_TABLE_SUCCESS;
+}
+
+
+/**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
  *@param info 存储获取的信息
@@ -311,6 +395,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", pwd);
+    searchInfo.limitNums = 1;
 
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     subSearchInfo->subType = SUB_TYPE_AND;
@@ -586,11 +671,6 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
-    if (info->issuingTime == 0)
-    {
-        info->issuingTime = time(NULL);
-    }
-
     maxNums = EGS_PWD_LIST_NUMS_MAX;
     curNums = egsPwdListTotalGet();
     if (curNums >= maxNums)
@@ -598,13 +678,47 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         logInfo(egsPwdLogName, "%s: pwd list full, total=[%d].\n", __FUNCTION__, curNums);
         return IM_TABLE_FULL;
     }
-/* 这里不应该只检查密码  ，还应该和开门方式  和号码做对应关系检查   ，后面再实现
-    if (curNums>0 && egsPwdInfoGetByPwd(info->pwd, NULL) == IM_TABLE_SUCCESS)
+
+    if (strlen(info->pwd) == 0)
     {
-        logInfo(egsPwdLogName, "%s: pwd=[%s] exiting.\n", __FUNCTION__, info->pwd);
-        return IM_TABLE_EXISTING;
+        logInfo(egsPwdLogName, "%s: pwd empty.\n", __FUNCTION__);
+        return IM_TABLE_PWD_EMPTY;
     }
-*/
+
+    if (curNums>0)
+    {
+        if (info->type==EGS_PWD_LOCAL || info->type==EGS_PWD_LOCAL_AND_REMOTE)
+        {
+            ret = egsLocalPwdInfoGet(info->pwd, NULL);
+            if (ret == IM_TABLE_SUCCESS)
+            {
+                logInfo(egsPwdLogName, "%s: local pwd exiting.\n", __FUNCTION__);
+                return IM_TABLE_PWD_EXIST;
+            }
+        }
+
+        if (info->type==EGS_PWD_REMOTE || info->type==EGS_PWD_LOCAL_AND_REMOTE)
+        {
+            if (strlen(info->number) == 0)
+            {
+                logInfo(egsPwdLogName, "%s: number empty.\n", __FUNCTION__);
+                return IM_TABLE_NUMBER_EMPTY;
+            }
+            
+            ret = egsRemotePwdInfoGet(info->pwd, info->number, NULL);
+            if (ret == IM_TABLE_SUCCESS)
+            {
+                logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
+                return IM_TABLE_EXISTING;
+            }
+        }
+    }
+
+    if (info->issuingTime == 0)
+    {
+        info->issuingTime = time(NULL);
+    }
+
     column = EGS_PWD_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
@@ -648,7 +762,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     
     logInfo(egsPwdLogName, "%s add success id=[%d].", __FUNCTION__, ret);
     
-    return ret;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -660,57 +774,32 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
  */
 imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
 {
-    status_t status = ERROR;
-    int32_t column = 0;
-    columnValue_t *columnValueList = NULL;
+    egsPwdInfo_t tempInfo;
+    int32_t ret = -1;
     
     if (NULL == info)
     {
         logError(egsPwdLogName, "%s param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-    
-    column = EGS_PWD_COLUMN_NUM-1;
-    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
-    if (NULL == columnValueList)
-    {
-        logError(egsPwdLogName, "%s uMalloc error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-    
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_STATUS);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TIMES);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
-    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
-    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->name);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->number);
-    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
-    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->pwd);
 
-    sDbBeginTransaction(sDbPtr);
-    status = sDbSetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, column, columnValueList);
-    uFree(columnValueList);
-    sDbEndTransaction(sDbPtr);
-    
-    if (OK != status)
+    memset(&tempInfo, 0, sizeof(egsPwdInfo_t));
+    ret = egsPwdInfoGetById(id, &tempInfo);
+    if (ret != IM_TABLE_SUCCESS)
     {
-        logError(egsPwdLogName, "%s error.", __FUNCTION__);
-
-        return IM_TABLE_ERROR;
+        logError(egsPwdLogName, "%s get error.", __FUNCTION__);
+        return IM_TABLE_NO_EXISTING;
     }
-    
-    return IM_TABLE_SUCCESS;
-    
+     
+    egsPwdInfoDelById(id);
+
+    ret = egsPwdInfoAdd(info);
+    if (ret != IM_TABLE_SUCCESS)
+    {
+        logError(egsPwdLogName, "%s modify error.", __FUNCTION__);
+        egsPwdInfoAdd(&tempInfo);
+    }
+    return ret;
 }
 
 
