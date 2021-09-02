@@ -371,6 +371,14 @@ status_t egsInformCard(egsCardReaderType_e type, char *cardNumber);
 status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status);
 
 /**
+ * @brief 密码开门请求
+ * @param pwd 完整密码
+ * @param OK/ERROR
+ */
+status_t egsInformPwd(char *pwd);
+
+
+/**
  * @brief 状态变更请求，一版是变更当前读卡器与刷脸状态
  * @param status 要变更的状态
  * @param OK/ERROR 

@@ -52,6 +52,7 @@ typedef enum
     EGS_EVENT_STATUS_UPDATE,  /*收到状态变更事件*/
     EGS_EVENT_ACTIVE_URI,     /*收到active uri事件*/
     EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
+    EGS_EVENT_PWD_RECV,       /*收到密码*/
 }egsEventType_e;
 
 /**
@@ -153,6 +154,14 @@ typedef struct
     idCardInfo_t *info;
 }egsIdentityRecvInfo_t;
 
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    char pwd[EGS_DTMF_MAX_LEN];
+}egspwdRecvInfo_t;
+
 
 /**
  * @brief egs接收事件的参数定义 
@@ -173,6 +182,7 @@ typedef struct
         egsStatusRecvInfo_t statusInfo;
         egsUriRecvInfo_t uriInfo;
         egsIdentityRecvInfo_t identityInfo;
+        egspwdRecvInfo_t pwdInfo;
     }u;
     
 }egsMsgInfo_t;

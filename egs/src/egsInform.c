@@ -172,6 +172,25 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
     return ret;
 }
 
+status_t egsInformPwd(char *pwd)
+{
+    egsMsgInfo_t msg;
+
+    if (NULL==pwd || strlen(pwd)==0)
+    {
+        logWarn(egsInforLogName, "%s pwd error", __FUNCTION__); 
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_PWD_RECV;
+    uStrSafeCopy(msg.u.pwdInfo.pwd, EGS_DTMF_MAX_LEN, pwd);
+    egsMsgSend(&msg);
+
+    return OK;
+}
+
+
 status_t egsInformStatusUpdate(egsStatus_e status)
 {
     egsMsgInfo_t msg;

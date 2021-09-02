@@ -1847,6 +1847,88 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     egsStatusUpdate(EGS_STATUS_NORMAL);
 }
 
+STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
+{
+    imTableExecResult_e dbRes = IM_TABLE_ERROR;
+    egsPwdInfo_t pwdInfo;
+    egsProfileInfo_t profileInfo;
+    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsRelayOpenInfo_t openInfo;
+    egsKeypadReport_t reportInfo;
+
+    if (NULL == info)
+    {
+        logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(egsMainLogName, "%s pwd=[%s]\n", __FUNCTION__, info->pwd);
+            
+    memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+
+    dbRes = egsLocalPwdInfoGet(info->pwd, &pwdInfo);
+    
+    logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+
+    if (dbRes == IM_TABLE_SUCCESS)
+    {
+        if (pwdInfo.status == EGS_TABLE_PERIOD)
+        {
+            int i=0,num=0;
+            char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+
+            num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
+            while (i < num)
+            {
+                memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+                if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                {
+                    if (egsTimeProfileCheck(&profileInfo))
+                    {
+                        openResult = RELAY_OPEN_SUCCESS;
+                        if (pwdInfo.times > 0)
+                        {
+                            pwdInfo.times--;
+                            if (pwdInfo.times == 0)
+                            {
+                                pwdInfo.status = EGS_TABLE_DISABLE;
+                            }
+                            egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+                        }
+                        break;
+                    }
+                    else
+                    {
+                        logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+                    }
+                }
+                i++;
+            }
+        }
+        else if (pwdInfo.status == EGS_TABLE_ENABLE)
+        {
+            openResult = RELAY_OPEN_SUCCESS;
+        }
+
+        openInfo.result = openResult;
+        openInfo.relayIndex = pwdInfo.relay;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, pwdInfo.name);
+        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, pwdInfo.number);
+    }
+    else
+    {
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.relayIndex = RELAY_1;
+    }
+
+    logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
+    openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;     
+    egsRelayOpenProcess(&openInfo);;
+    return OK;
+}
+
+
 
 STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
 {
@@ -2170,6 +2252,10 @@ STATIC void egsTaskCenter()
         {
             egsIdentifyReceivedProcess(&msg.u.identityInfo);
             uFree(msg.u.identityInfo.info);
+        }
+        else if (EGS_EVENT_PWD_RECV == msg.event)
+        {
+            egsPwdReceivedProcess(&msg.u.pwdInfo);
         }
         else
         {
