@@ -472,7 +472,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     
     logInfo(egsFaceLogName, "%s add success id=[%d].", __FUNCTION__, ret);
     
-    return ret;
+    return IM_TABLE_SUCCESS;
     
 }
 
@@ -587,6 +587,107 @@ imTableExecResult_e egsFaceInfoDelById(int32_t id)
     
     return IM_TABLE_SUCCESS; 
 }
+
+int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    FILE *file = NULL;
+    char extraHeaderInfo[1024] = {0};
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    char timeStr[80];
+    char mode[40];
+    char picture[FILE_NAME_LEN_MAX];
+    int32_t total=0,i=0,Len=0,size;
+    char *str = NULL;
+    egsFaceInfo_t info;
+
+    logDebug(egsFaceLogName, "%s.", __FUNCTION__);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/face.csv", EGS_PICTURE_FACE_PATH);
+
+    file = fopen(filePath, "w+");
+    if (file == NULL)
+    {
+        logError(egsFaceLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+        return 0;
+    }
+
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Issuing Time\n",0xEF,0xBB,0xBF);
+    size = fwrite(extraHeaderInfo, 1, Len, file);
+    if (size != Len)
+    {
+        logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
+        fclose(file);
+        remove(filePath);
+        return 0;
+    }
+
+    total = egsFaceListTotalGet();
+    while(i < total)
+    {
+        memset(&info, 0, sizeof(egsCardInfo_t));
+        if (egsFaceInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
+        {
+            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
+            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            memset(picture, 0, sizeof(picture));
+            str = uStrReverseChr(info.picturePath, '/');
+            if (str)
+            {
+                uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
+            }
+            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",info.name, mode, info.times, info.relay+1, info.profile, picture, timeStr);
+            size = fwrite(extraHeaderInfo, 1, Len, file);
+            if (size != Len)
+            {
+                logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
+                fclose(file);
+                remove(filePath);
+                return 0;
+            }
+        }
+        i++;
+    }
+
+    fclose(file);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/face.tar.gz", EGS_PICTURE_FACE_PATH);
+    
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_PICTURE_FACE_PATH);
+    osaSystem(cmd);
+    
+    file = fopen(filePath, "r");
+    if (file == NULL)
+    {
+        logError(egsFaceLogName, "%s: tar file open error.", __FUNCTION__);
+        remove(filePath);
+        return 0;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=faceList.tar.gz");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+    
+    Len = fread(extraHeaderInfo, 1, 256, file);
+    while (Len > 0)
+    {
+        mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        Len = fread(extraHeaderInfo, 1, 256, file);
+    }
+
+    fclose(file);
+    remove(filePath);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/faceList.csv", EGS_PICTURE_FACE_PATH);
+    remove(filePath);
+
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+    return 0;
+}
+
 
 void egsFaceInfoShow(egsFaceInfo_t *info)
 {

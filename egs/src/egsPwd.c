@@ -698,13 +698,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         }
 
         if (info->type==EGS_PWD_REMOTE || info->type==EGS_PWD_LOCAL_AND_REMOTE)
-        {
-            if (strlen(info->number) == 0)
-            {
-                logInfo(egsPwdLogName, "%s: number empty.\n", __FUNCTION__);
-                return IM_TABLE_NUMBER_EMPTY;
-            }
-            
+        {            
             ret = egsRemotePwdInfoGet(info->pwd, info->number, NULL);
             if (ret == IM_TABLE_SUCCESS)
             {

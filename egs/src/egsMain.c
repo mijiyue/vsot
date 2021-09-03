@@ -2574,7 +2574,8 @@ status_t egsMoudleInit()
     mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-
+    mtAddHttpGetFunc(NULL,ESG_FACE_EXPORT,(FUNCPTR)egsFaceHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    
     uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
 
 

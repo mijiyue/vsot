@@ -34,6 +34,7 @@ extern "C" {
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
+#define ESG_FACE_EXPORT           "/cgi-bin/egsData"
 
 /**
  * @brief egs收到的事件类型
@@ -256,6 +257,15 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
+
+/**
+ *@brief web导出人脸信息的http GET处理函数
+ *@param socket 
+ *@param clientIp 发起请求的客户端地址
+ *@param query url参数
+ *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
+ */
+int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query);
 
 #ifdef __cplusplus
 }
