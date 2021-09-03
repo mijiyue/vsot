@@ -528,6 +528,8 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     cJSON *responseData = NULL;
     char *strData = NULL;
     char msgLenStr[8] = {0};
+    int pageInt = 1;
+    int countInt = 1;
 
     if (query == NULL)
     {
@@ -545,37 +547,49 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
             uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
             uParaQueryValueGet(queryList, "page", page, sizeof(page));
             uParaQueryValueGet(queryList, "pagecount", pagecount, sizeof(pagecount));
+
+            pageInt = atoi(page);
+            countInt = atoi(pagecount);
+            if (pageInt <= 0)
+            {
+                pageInt = 1;
+            }
+
+            if (countInt <= 0)
+            {
+                countInt = 1;
+            }
         }
     }
 
     responseData = cJSON_CreateObject();
     if(0==strcmp(listType,"egsCard"))
     {
-        webEgsCardJsonDataCreat(responseData, atoi(page), atoi(pagecount));
+        webEgsCardJsonDataCreat(responseData, pageInt, countInt);
     }
     else if(0==strcmp(listType,"egsPassword"))
     {
-        webEgsPswdJsonDataCreat(responseData, atoi(page), atoi(pagecount));
+        webEgsPswdJsonDataCreat(responseData, pageInt, countInt);
     }
     else if(0==strcmp(listType,"egsProfile"))
     {
-        webEgsProfileJsonDataCreat(responseData, atoi(page), atoi(pagecount));
+        webEgsProfileJsonDataCreat(responseData, pageInt, countInt);
     }
     else if(0==strcmp(listType,"doorLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 0, atoi(page), atoi(pagecount));
+        webEgsDoorLogsJsonDataCreat(responseData, 0, pageInt, countInt);
     }
     else if(0==strcmp(listType,"passLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 1, atoi(page), atoi(pagecount));
+        webEgsDoorLogsJsonDataCreat(responseData, 1, pageInt, countInt);
     }
     else if(0==strcmp(listType,"strangerLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 2, atoi(page), atoi(pagecount));
+        webEgsDoorLogsJsonDataCreat(responseData, 2, pageInt, countInt);
     }
     else if(0==strcmp(listType,"egsFace"))
     {
-        webEgsFaceJsonDataCreat(responseData, atoi(page), atoi(pagecount));
+        webEgsFaceJsonDataCreat(responseData, pageInt, countInt);
     }
     else if(0==strcmp(listType,"egsFacePhoto"))
     {
