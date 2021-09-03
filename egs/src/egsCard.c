@@ -39,6 +39,86 @@ int32_t egsCardListTotalGet()
     return ret;
 }
 
+/**
+ * @brief 根据ID获取信息
+ * @param id
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+imTableExecResult_e egsCardInfoGetById(int32_t id, egsCardInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i = 0;
+    
+    if (NULL == info)
+    {
+        logError(egsCardLogName, "param error.");
+        return IM_TABLE_INVALID_INFO;
+    }
+        
+    status = sDbGetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, &column, &columnValueList);
+    if (OK != status || NULL == columnValueList)
+    {
+        if (columnValueList)
+        {
+            uFree(columnValueList);
+        }
+        logError(egsCardLogName, "sDbGetRow error.");
+        return IM_TABLE_ERROR;
+    }
+
+    for (i = 0; i < column; i++)
+    {
+        if (0 == strcasecmp(EGS_ITEM_CARD_ID, columnValueList[i].columnName))
+        {
+            info->id = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TYPE, columnValueList[i].columnName))
+        {
+            info->type = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_STATUS, columnValueList[i].columnName))
+        {
+            info->status = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_ISSUING, columnValueList[i].columnName))
+        {
+            info->issuingTime = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TIMES, columnValueList[i].columnName))
+        {
+            info->times = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_RELAY, columnValueList[i].columnName))
+        {
+            info->relay = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, columnValueList[i].columnName))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, columnValueList[i].columnName))
+        {
+            snprintf(info->cardId, sizeof(info->cardId), "%s", columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_NAME, columnValueList[i].columnName))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", columnValueList[i].columnValue);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    uFree(columnValueList);
+    
+    return IM_TABLE_SUCCESS;
+}
+
+
 sDbResult_t *egsCardInfoSearch(int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
@@ -304,6 +384,12 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
+    if (strlen(info->cardId) == 0)
+    {
+        logInfo(egsCardLogName, "%s: card empty.\n", __FUNCTION__, curNums);
+        return IM_TABLE_CARD_EMPTY;
+    }
+
     if (info->issuingTime == 0)
     {
         info->issuingTime = time(NULL);
@@ -320,7 +406,7 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
     if (curNums>0 && egsCardInfoGetByCardId(info->cardId, NULL) == IM_TABLE_SUCCESS)
     {
         logInfo(egsCardLogName, "%s: cardId=[%s] exiting.\n", __FUNCTION__, info->cardId);
-        return IM_TABLE_EXISTING;
+        return IM_TABLE_CARD_EXIST;
     }
 
     column = EGS_CARD_COLUMN_NUM - 1;
@@ -376,55 +462,33 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
  */
 imTableExecResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
 {
-    status_t status = ERROR;
-    int32_t column = 0;
-    columnValue_t *columnValueList = NULL;
+    egsCardInfo_t tempInfo;
+    int32_t ret = -1;
     
     if (NULL == info)
     {
         logError(egsCardLogName, "egsCardInfoSetById param error.");
         return IM_TABLE_ERROR;
     }
-    
-    column = EGS_CARD_COLUMN_NUM-1;
-    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
-    if (NULL == columnValueList)
+
+    memset(&tempInfo, 0, sizeof(egsCardInfo_t));
+    ret = egsCardInfoGetById(id, &tempInfo);
+    if (ret != IM_TABLE_SUCCESS)
     {
-        logError(egsCardLogName, "egsCardInfoSetById uMalloc error.");
-        return IM_TABLE_ERROR;
+        logError(egsCardLogName, "%s get error.", __FUNCTION__);
+        return IM_TABLE_NO_EXISTING;
+    }
+     
+    egsCardInfoDelById(id);
+
+    ret = egsCardInfoAdd(info);
+    if (ret != IM_TABLE_SUCCESS)
+    {
+        logError(egsCardLogName, "%s modify error.", __FUNCTION__);
+        egsCardInfoAdd(&tempInfo);
     }
     
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_STATUS);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TIMES);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
-    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
-    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
-
-    sDbBeginTransaction(sDbPtr);
-    status = sDbSetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id, column, columnValueList);
-    uFree(columnValueList);
-    sDbEndTransaction(sDbPtr);
-    
-    if (OK != status)
-    {
-        logError(egsCardLogName, "egsCardInfoSetById error.");
-
-        return IM_TABLE_ERROR;
-    }
-    
-    return IM_TABLE_SUCCESS;
-    
+    return ret;
 }
 
 

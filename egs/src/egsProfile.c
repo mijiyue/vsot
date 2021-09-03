@@ -409,6 +409,12 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
+    if (strlen(info->name) == 0)
+    {
+        logError(egsProfileLogName, "%s: name empty.",__FUNCTION__);
+        return IM_TABLE_NAME_EMPTY;
+    }
+
     if (info->issuingTime == 0)
     {
         info->issuingTime = time(NULL);
@@ -425,7 +431,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     if (curNums>0 && egsProfileInfoGetByName(info->name, NULL) == IM_TABLE_SUCCESS)
     {
         logInfo(egsProfileLogName, "%s: name=[%s] exiting.\n", __FUNCTION__, info->name);
-        return IM_TABLE_EXISTING;
+        return IM_TABLE_NAME_EXIST;
     }
 
     column = EGS_PROFILE_COLUMN_NUM - 1;

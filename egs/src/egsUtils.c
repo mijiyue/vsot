@@ -267,6 +267,7 @@ const char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_STATUS_UPDATE: return "status update";
         case EGS_EVENT_ACTIVE_URI:    return "Active Uri";
         case EGS_EVENT_IDENTITY_RECV: return "Identity";
+        case EGS_EVENT_PWD_RECV:      return "Pwd";
         default:  return "invalid event";
     }
 }

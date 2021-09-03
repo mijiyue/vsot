@@ -35,7 +35,13 @@ typedef enum
     IM_TABLE_FULL = -3,
     IM_TABLE_NO_EXISTING = -4,
     IM_TABLE_INVALID_INFO = -5,
-    
+    IM_TABLE_PWD_EMPTY = -6,
+    IM_TABLE_PWD_EXIST = -7,
+    IM_TABLE_NUMBER_EMPTY = -8,
+    IM_TABLE_CARD_EMPTY = -9,
+    IM_TABLE_CARD_EXIST = -10,
+    IM_TABLE_NAME_EMPTY = -11,
+    IM_TABLE_NAME_EXIST = -12,
 }imTableExecResult_e;
 
 
