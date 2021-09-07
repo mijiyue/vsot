@@ -85,11 +85,27 @@ STATIC char* imCoreRingType2String(imToneType_e type)
         case IM_TONE_INPUT_TRIGGER:  return "input trigger";
         case IM_TONE_OUTPUT_TRIGGER: return "output trigger";
         case IM_TONE_TAMPER_TRIGGER: return "tamper trigger";
-        case IM_TONE_ERROR:          return "error tone";
+        case IM_TONE_TONE:           return "tone";
         case IM_TONE_READ_IP:        return "read ip";
         case IM_TONE_RING_ERROR:     return "error.wav";
         case IM_TONE_RING_1KHZ_0DB:  return "1khz_0db.wav";
         case IM_TONE_VMD_TRIGGER:    return "vmd trigger";
+        case IM_TONE_PSWD_OK:        return "pswd ok";
+        case IM_TONE_PSWD_ERROR:     return "pswd error";
+        case IM_TONE_CARD_ISSUE:     return "card issue";
+        case IM_TONE_CARD_REVOKE:    return "card revoke";
+        case IM_TONE_CARD_OK:        return "card ok";
+        case IM_TONE_CARD_ERROR:     return "card error";
+        case IM_TONE_DOOR_LOCK:      return "door lock";
+        case IM_TONE_DUAL_AUTH:      return "dual auth";  
+        case IM_TONE_KEY_TEST_OK:    return "key test ok";        /* 按键测试通过 */
+        case IM_TONE_TR069_CONN_SUCCESS:    return "tr069 conn success";
+        case IM_TONE_CALL_END:              return "call end";
+        case IM_TONE_RING:                  return "ring";
+        case IM_TONE_DOOR_OPEN_OK:          return "door open ok";
+        case IM_TONE_DOOR_OPEN_ERROR:       return "door open error";
+        case IM_TONE_DOOR_CLOSE:            return "door close";
+        case IM_TONE_DOOR_SENSON:           return "door sensor";
         default: return "unknown";
     }
 
@@ -212,6 +228,27 @@ char *imToneRingNameGetByType(imToneType_e type)
     return uMapStringById(toneTypeMap2RingName, type);
 }
 
+/*播放tone 音*/
+status_t imTonePlay(cfmToneType_e toneType)
+{
+    if (IM_TONE_NONE != gRingToneType)
+    {
+        /*停止播放*/
+        if (IM_TONE_TONE == gRingToneType)
+        {
+            cfmStopTone();
+        }
+        else
+        {
+            cfmStopRing();
+        }
+    }
+
+    gRingToneType = IM_TONE_TONE;
+    
+    cfmPlayTone(toneType);
+}
+
 status_t imRingTonePlay(imToneType_e type, char *name, char *path)
 {
     return imRingTonePlayWithTimes(type, name, path, 0);
@@ -231,7 +268,7 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
     if (IM_TONE_NONE != gRingToneType)
     {
         /*停止播放*/
-        if (IM_TONE_ERROR == gRingToneType)
+        if (IM_TONE_TONE == gRingToneType)
         {
             cfmStopTone();
         }
@@ -265,9 +302,9 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
 
     if (NULL==pathStr || 0==strlen(pathStr))
     {
-        gRingToneType = IM_TONE_ERROR;
-        cfmPlayTone(TONE_ERROR_KEY);
+        gRingToneType = IM_TONE_TONE;
 
+        cfmPlayTone(TONE_ERROR_KEY);
         vSotDebug(imToneLogName, "no ring file found, play error tone\n");
     }
     else
@@ -299,7 +336,7 @@ status_t imRingToneStopWithReason(imToneType_e type, cfmRingReason_e reason)
     {
         /*do nothing*/
     }
-    else if (IM_TONE_ERROR == gRingToneType)
+    else if (IM_TONE_TONE == gRingToneType)
     {
         cfmStopTone();
         gRingToneType = IM_TONE_NONE;
