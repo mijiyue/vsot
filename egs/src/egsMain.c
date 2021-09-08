@@ -481,11 +481,11 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index)
             }
             else if (status == inputConfigGetInputTriggerMode(i))
             {
-                lockStatus = EGS_LOCK_STAUS_CLOSED;
+                lockStatus = EGS_LOCK_STAUS_OPEN;
             }
             else
             {
-                lockStatus = EGS_LOCK_STAUS_OPEN;
+                lockStatus = EGS_LOCK_STAUS_CLOSED;
             }
             break;
         }
