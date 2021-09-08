@@ -838,6 +838,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIGNAL_STANDARD       "Signal Standard    :"
 #define CONFIG_MM_SIDE_TONE_GAIN        "Sidetone GAIN      :"
 #define CONFIG_MM_REMOTR_PLAY_DTMF      "Play Egress DTMF   :"
+#define CONFIG_MM_AUDIO_PROFILE         "Audio Profile      :"
 
 #define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
 #define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
