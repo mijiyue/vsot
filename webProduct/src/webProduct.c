@@ -414,7 +414,7 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     cJSON *dataItem = NULL;
     cJSON *cardDataItem = NULL;
     char *photoData = NULL;
-    char b64Buf[WEB_EGS_FACE_PICTURE_LENGTH_MAX*2] = {0};
+    char * b64Buf = NULL;
     int32_t length = 0;
 
     if (NULL == responseData)
@@ -427,21 +427,34 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 
     cardDataItem = cJSON_CreateObject();
  	//调用获取拍照信息接口，返回照片数据 photoData, length
- 	#if 1
+ 	#if 0
     //测试的photoData
 	photoData = uMalloc(100);
 	snprintf(photoData, 100, "%s", "ascqwcqwcqwoijoijhoh");
 	length = strlen(photoData);
-	#endif
-    if (NULL==photoData)
+    #else
+    if(g_web_take_photo_cb.f_loadPhoto)
     {
-        return ;
+        length = g_web_take_photo_cb.f_loadPhoto(&photoData);
     }
-    snprintf(b64Buf, sizeof(b64Buf), "%s", "data:image/jpeg;base64,");
-    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), sizeof(b64Buf)-strlen("data:image/jpeg;base64,"));	
-	
+	#endif
+    if (length <= 0 || NULL==photoData)
+    {
+        return;
+    }
+
+    b64Buf = uMalloc(length*2);
+    if(b64Buf == NULL)
+    {
+        return;
+    }
+    snprintf(b64Buf, length*2, "%s", "data:image/jpeg;base64,");
+    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), length*2-strlen("data:image/jpeg;base64,"));
+
     cJSON_AddStringToObject(cardDataItem, "picture", b64Buf);
     cJSON_AddItemToArray(dataItem, cardDataItem);
+
+    uFree(b64Buf);
 }
 
 STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
