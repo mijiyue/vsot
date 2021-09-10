@@ -269,6 +269,10 @@ imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         {
             snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_SOURCE, searchResult.result[i]))
+        {
+            info->source = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -372,6 +376,10 @@ imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
         {
             snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_SOURCE, searchResult.result[i]))
+        {
+            info->source = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -455,6 +463,8 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->featurePath);
     uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
     snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_SOURCE);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, column, columnValueList);
@@ -520,6 +530,8 @@ imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->featurePath);
     uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
     snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_SOURCE);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, column, columnValueList);

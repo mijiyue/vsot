@@ -481,11 +481,11 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index)
             }
             else if (status == inputConfigGetInputTriggerMode(i))
             {
-                lockStatus = EGS_LOCK_STAUS_CLOSED;
+                lockStatus = EGS_LOCK_STAUS_OPEN;
             }
             else
             {
-                lockStatus = EGS_LOCK_STAUS_OPEN;
+                lockStatus = EGS_LOCK_STAUS_CLOSED;
             }
             break;
         }
@@ -1336,7 +1336,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         if (curStatus == EGS_STATUS_NORMAL)
         {
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
-            cfmPlayTone(TONE_DIALING);
+            imTonePlay(TONE_DIALING);
             gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
         }
         else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
@@ -1393,8 +1393,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     }
     else
     {
-        cfmPlayTone(TONE_DTMF0);
-        taskDelay(10);
+        imTonePlay(TONE_DTMF0);
         inputLen = strlen(gEgsContext.dtmfBuf);
         gEgsContext.dtmfBuf[inputLen] = dtmf;
         inputLen++;

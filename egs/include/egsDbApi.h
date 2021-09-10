@@ -19,7 +19,7 @@ extern "C" {
 
 #define EGS_CARD_TABLE_NAME_STR  "egsCard"
 #define EGS_CARD_LIST_NUMS_MAX  10000
-#define EGS_CARD_COLUMN_NUM  9
+#define EGS_CARD_COLUMN_NUM  10
 #define EGS_ITEM_CARD_ID          "ID"
 #define EGS_ITEM_CARD_TYPE        "type"
 #define EGS_ITEM_CARD_STATUS      "status"
@@ -29,6 +29,8 @@ extern "C" {
 #define EGS_ITEM_CARD_PROFILE     "profile"
 #define EGS_ITEM_CARD_CARDID      "cardId"
 #define EGS_ITEM_CARD_NAME        "name"
+#define EGS_ITEM_CARD_SOURCE      "source"
+
 #define DB_CREATE_ACCESS_CARD_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_CARD_TABLE_NAME_STR" (\
     "EGS_ITEM_CARD_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
@@ -39,7 +41,8 @@ extern "C" {
     "EGS_ITEM_CARD_RELAY"    INTEGER,\
     "EGS_ITEM_CARD_PROFILE"  text,\
     "EGS_ITEM_CARD_CARDID"   text,\
-    "EGS_ITEM_CARD_NAME"     text\
+    "EGS_ITEM_CARD_NAME"     text,\
+    "EGS_ITEM_CARD_SOURCE"   text\
 );"
 
 typedef struct
@@ -53,12 +56,13 @@ typedef struct
     char profile[EGS_PROFILE_ARRAY_LEN];
     char cardId[EGS_CARD_NUMBER_MAX_LEN];
     char name[NAME_LEN_MAX];
+    int32_t source;
 }egsCardInfo_t;
 
 
 #define EGS_PWD_TABLE_NAME_STR  "egsPwd"
 #define EGS_PWD_LIST_NUMS_MAX  10000
-#define EGS_PWD_COLUMN_NUM  10
+#define EGS_PWD_COLUMN_NUM  11
 #define EGS_ITEM_PWD_ID          "ID"
 #define EGS_ITEM_PWD_TYPE        "type"
 #define EGS_ITEM_PWD_STATUS      "status"
@@ -69,6 +73,8 @@ typedef struct
 #define EGS_ITEM_PWD_NAME        "name"
 #define EGS_ITEM_PWD_NUMBER      "number"
 #define EGS_ITEM_PWD_PWD         "pwd"
+#define EGS_ITEM_PWD_SOURCE      "source"
+
 #define DB_CREATE_ACCESS_PWD_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_PWD_TABLE_NAME_STR" (\
     "EGS_ITEM_PWD_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
@@ -80,7 +86,8 @@ typedef struct
     "EGS_ITEM_PWD_PROFILE"   text,\
     "EGS_ITEM_PWD_NAME"      text,\
     "EGS_ITEM_PWD_NUMBER"    text,\
-    "EGS_ITEM_PWD_PWD"       text\
+    "EGS_ITEM_PWD_PWD"       text,\
+    "EGS_ITEM_PWD_SOURCE"    text\
 );"
 
 typedef struct
@@ -95,11 +102,12 @@ typedef struct
     char name[NAME_LEN_MAX];
     char number[EGS_NUMBER_MAX_LEN];
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
+    int32_t source;
 }egsPwdInfo_t;
 
 #define EGS_FACE_TABLE_NAME_STR  "egsFace"
 #define EGS_FACE_LIST_NUMS_MAX   10000
-#define EGS_FACE_COLUMN_NUM      10
+#define EGS_FACE_COLUMN_NUM      11
 #define EGS_ITEM_FACE_ID          "ID"
 #define EGS_ITEM_FACE_STATUS      "status"
 #define EGS_ITEM_FACE_ISSUING     "issuing"
@@ -110,6 +118,8 @@ typedef struct
 #define EGS_ITEM_FACE_PICTURE     "picture"
 #define EGS_ITEM_FACE_FEATURE     "feature"
 #define EGS_ITEM_FACE_NAME        "name"
+#define EGS_ITEM_FACE_SOURCE      "source"
+
 #define DB_CREATE_ACCESS_FACE_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_FACE_TABLE_NAME_STR" (\
     "EGS_ITEM_FACE_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
@@ -121,7 +131,8 @@ typedef struct
     "EGS_ITEM_FACE_FACEID"   INTEGER,\
     "EGS_ITEM_FACE_PICTURE"  text,\
     "EGS_ITEM_FACE_FEATURE"  text,\
-    "EGS_ITEM_FACE_NAME"     text\
+    "EGS_ITEM_FACE_NAME"     text,\
+    "EGS_ITEM_FACE_SOURCE"   text\
 );"
 
 typedef struct
@@ -136,11 +147,12 @@ typedef struct
     char picturePath[FILE_PATH_LEN_MAX];
     char featurePath[FILE_PATH_LEN_MAX];
     char name[NAME_LEN_MAX];
+    int32_t source;
 }egsFaceInfo_t;
 
 #define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
 #define EGS_PROFILE_LIST_NUMS_MAX  10
-#define EGS_PROFILE_COLUMN_NUM  7
+#define EGS_PROFILE_COLUMN_NUM  8
 #define EGS_ITEM_PROFILE_ID         "ID"
 #define EGS_ITEM_PROFILE_TYPE       "type"
 #define EGS_ITEM_PROFILE_NAME       "name"
@@ -148,6 +160,7 @@ typedef struct
 #define EGS_ITEM_PROFILE_STIME      "stime"
 #define EGS_ITEM_PROFILE_ETIME      "etime"
 #define EGS_ITEM_PROFILE_ISSUING    "issuing"
+#define EGS_ITEM_PROFILE_SOURCE     "source"
 
 #define DB_CREATE_ACCESS_PROFILES_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_PROFILE_TABLE_NAME_STR" (\
@@ -157,7 +170,8 @@ typedef struct
     "EGS_ITEM_PROFILE_NAME"      text,\
     "EGS_ITEM_PROFILE_DATE"      text,\
     "EGS_ITEM_PROFILE_STIME"     text,\
-    "EGS_ITEM_PROFILE_ETIME"     text\
+    "EGS_ITEM_PROFILE_ETIME"     text,\
+    "EGS_ITEM_PROFILE_SOURCE"    text\
 );"
 
 typedef struct
@@ -169,6 +183,7 @@ typedef struct
     char date[IM_EXTRA_DATA_LEN];
     char sTime[EGS_TIME_MAX_LEN];
     char eTime[EGS_TIME_MAX_LEN];
+    int32_t source;
 }egsProfileInfo_t;
 
 

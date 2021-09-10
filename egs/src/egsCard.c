@@ -107,6 +107,10 @@ imTableExecResult_e egsCardInfoGetById(int32_t id, egsCardInfo_t *info)
         {
             snprintf(info->name, sizeof(info->name), "%s", columnValueList[i].columnValue);
         }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_SOURCE, columnValueList[i].columnName))
+        {
+            info->source = atoi(columnValueList[i].columnValue);
+        }
         else
         {
             /*do nothing*/
@@ -250,6 +254,10 @@ imTableExecResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
         {
             snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_SOURCE, searchResult.result[i]))
+        {
+            info->source = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -354,6 +362,10 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo
         {
             snprintf(cardInfo->name, sizeof(cardInfo->name), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_SOURCE, searchResult.result[i]))
+        {
+            cardInfo->source = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -433,6 +445,8 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->cardId);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_SOURCE);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->source);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, column, columnValueList);

@@ -36,7 +36,7 @@ typedef enum
     IM_TONE_TR069_CONN_SUCCESS, /* tr069连接成功 */
     IM_TONE_CALL_END,           /*ban outgoing */
     IM_TONE_RING_ERROR,         /*播放error.wav*/
-    IM_TONE_ERROR,              /*播放error Tone*/
+    IM_TONE_TONE,               /*播放Tone音   */
     IM_TONE_RING,               /*播放指定铃声文件*/
     IM_TONE_RING_1KHZ_0DB,      /*播放1khz_0db.wav*/
     IM_TONE_DOOR_OPEN_OK,

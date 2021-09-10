@@ -15,10 +15,10 @@
 extern "C" {
 #endif
 
-#define EGS_PICTURE_FACE_PATH          "/userdata/etc/default/picture/face"
-#define EGS_FEATURE_PATH               "/userdata/etc/default/feature"
-#define EGS_PICTURE_LOGS_PATH          "/userdata/etc/default/picture/logs"
-#define EGS_IDENTITY_PATH              "/userdata/etc/default/identity"
+#define EGS_PICTURE_FACE_PATH          "/userdata/etc/user/picture/face"
+#define EGS_FEATURE_PATH               "/userdata/etc/user/feature"
+#define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
+#define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
 
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
