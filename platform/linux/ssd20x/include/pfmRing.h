@@ -83,9 +83,6 @@ int32_t pfmRingGetAvailableRingNum();
  * @return OK/ERROR
  */
 status_t pfmRingGetAvailableRingNameByIndex(int32_t index, char *buf, int32_t size);
-ulist_t *pfmSDRingListGet();
-
-ulist_t *pfmUDiskRingListGet();
 
 
 /**
@@ -94,6 +91,37 @@ ulist_t *pfmUDiskRingListGet();
  * @return 返回一个ulist_t列表
  */
 ulist_t * pfmRingListGet();
+
+/*
+ * @brief 获取铃声路径的个数
+ */
+int32_t pfmRingPathNumberGet();
+/*
+ * @brief 获取铃声路径的名字
+ * @param index 第index个铃声路径
+ * @param name 名字
+ * @param len name的长度
+ * @return OK/ERROR
+ */
+status_t pfmRingPathNameGet(int32_t index, char *name, int32_t len);
+
+/*
+ * @brief 获取铃声路径下铃声的个数
+ * @param pathName 路径名称
+ * @return 铃声个数
+ */
+int32_t pfmRingNameNumberGet(char *pathName);
+
+/*
+ * @brief 获取铃声路径下铃声的名字
+ * @param pathName 路径名称
+ * @param index 路径下，第index个铃声名字
+ * @param name 名字
+ * @param len name的长度
+ * @return OK/ERROR
+ */
+status_t pfmRingNameGet(char *pathName, int32_t index, char *name, int32_t len);
+
 
 /**
  * @brief PFM ringTone 模块初始化
@@ -108,6 +136,9 @@ void pfmRingModuleInit();
  * @return 无
  */
 void pfmRingModuleUninit();
+
+status_t pfmCustomRingRegister(const char *sdevSubName, const char *pathName, const char *fileName);
+status_t pfmCustomRingUnregister(const char *sdevSubName, const char *fileName);
 
 #ifdef __cplusplus
 }

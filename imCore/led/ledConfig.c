@@ -44,7 +44,6 @@ typedef struct
     dmLedColor_e ledBootColor;
     dmLedCtl_e ledDefCtl;        /*默认ledctl*/
     dmLedColor_e ledDefColor;
-    
 }imLedConfigData_t;
 
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value);
@@ -111,7 +110,7 @@ STATIC status_t imLedConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t imLedConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
-    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
+    imLedCustomerUpadteNotify();
     return OK;
 }
 

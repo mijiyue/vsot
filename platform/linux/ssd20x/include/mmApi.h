@@ -1196,6 +1196,14 @@ int32_t mmDspGetAvailableCapability(mmDevId_t dev);
 int32_t mmDspGetSupportedStreamNumMax(mmDevId_t dev, mmStreamType_e streamType);
 
 /**
+ * @brief 获取dev对应dsp支持的特定类型stream会议成员数量最大值;
+ * @param dev device的ID
+ * @param streamType 媒体类型
+ * @return 支持的会议成员数量最大值
+ */
+int32_t mmDevSupportedMediaConfMemberTotalGet(mmDevId_t devId, mmStreamType_e streamType);
+
+/**
  * @brief 通多device ID获取该device的字符串描述
  * @param devId device的ID
  * @param name 用于存放字符串描述的buffer
