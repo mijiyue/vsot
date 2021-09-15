@@ -465,6 +465,7 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     char value[64] = {0};
     char ncItemName[128];
     egsLockStatus_e status = 0;
+    int32_t egsStatus = -1;
 
     if (NULL == responseData)
     {
@@ -527,9 +528,32 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
             snprintf(value, sizeof(value), "-1");
         }
         cJSON_AddStringToObject(cardDataItem, "sensorStatus", value);
-		
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
+    
+    
+    egsStatus = egsStatusGet();
+    if (egsStatus == EGS_STATUS_CARD_ADD)
+    {
+       snprintf(value, sizeof(value), "1");
+    }
+    else if (egsStatus == EGS_STATUS_CARD_DEL)
+    {
+        snprintf(value, sizeof(value), "2");
+    }
+    else
+    {
+        snprintf(value, sizeof(value), "0");
+    }
+    if(egsStatus>=0 && egsStatus <=2)
+    {
+        cJSON_AddStringToObject(dataItem, "cardReaderMode", value);
+    }
+    else
+    {
+        cJSON_AddStringToObject(dataItem, "cardReaderMode", "ERROR");
+    }
+    
 }
 
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
