@@ -67,17 +67,28 @@ STATIC char *imLedLogName = "vsot.imCore.ledMain";
 STATIC uMapValue_t imLedMapHardLed[] =
 {
     {IM_LED_NONE,    DM_LED_NONE},
-    {IM_LED_INDEX1,  DM_LED_SYSTEM},
-    {IM_LED_INDEX2,  DM_LED_POWER},
-    {IM_LED_INDEX3,  DM_LED_HANDFREE},
-    {IM_LED_INDEX4,  DM_LED_HEADSET},
+    {IM_LED_INDEX1,  DM_LED_CUSTOM1},
+    {IM_LED_INDEX2,  DM_LED_CUSTOM2},
+    {IM_LED_INDEX3,  DM_LED_CUSTOM3},
+    {IM_LED_INDEX4,  DM_LED_CUSTOM4},
     {ERROR,          DM_LED_NONE},
 };
+
+void imLedCustomerUpadteNotify()
+{
+    int i = 1;
+    int num = sysInfoGetLedNums();
+    for(i = 1; i <= num; i++)
+    {
+        imLedStateUpdateNotify(i, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
+    }
+}
 
 STATIC void imLedSysStartupCompleted()
 {
     gImLedInfo.bootPrompt = FALSE;
-    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
+
+    imLedCustomerUpadteNotify();
 }
 
 
@@ -241,7 +252,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         }
     }
 
-    if (gImLedInfo.sipRegFailed)
+    if (TRUE == gImLedInfo.sipRegFailed )
     {
         value = imLedConfigGetRegAction(index);
 
@@ -386,7 +397,7 @@ void imLedSetLedInfoAgingState(bool_t setValue)
     }
     else
     {
-        imLedStateUpdateNotify(IM_LED_INDEX1,DM_LED_CTL_INVALID,DM_LED_COLOR_INVALID);
+        imLedCustomerUpadteNotify();
     }
 }
 
@@ -662,8 +673,8 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
     }
 
-    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
-    
+    imLedCustomerUpadteNotify();
+
     return 0;
 }
 
@@ -783,6 +794,7 @@ STATIC status_t imLedCallSetCallState(int32_t chan, cfmCallState_e state)
 STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     imCallInfo_t *info = NULL;
+    int index = 1;
 
     info = (imCallInfo_t *)eventParam;
     if (NULL == info)
@@ -802,8 +814,8 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
 
     imLedWithCallStateDefault();
     imLedWithCallStateUpdate();
-    
-    imLedStateUpdateNotify(1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
+
+    imLedCustomerUpadteNotify();
 
     return 0;
 }
@@ -830,12 +842,12 @@ status_t imLedModuleInit()
     }
     
     gImLedNums = nums;
-    
+
     memset(&gImLedInfo, 0, sizeof(imLedEventInfo_t));
     gLedCallList = uListInit(FALSE);
 
     imLedConfigModuleInit(gImLedNums);
-    
+    gImLedInfo.sipRegFailed = -1;
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
 

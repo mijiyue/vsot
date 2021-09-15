@@ -7,6 +7,7 @@ extern "C"
 #endif
 
 #include "coreBaseTypes.h"
+#include "osaSem.h"
 
 #define AUTO_TEST_RESULT_EVENT "AUTO_TEST_RESULT_EVENT"
 #define AUTO_TEST_ECHO_CTI_VARIABLE_NAME "echo_test_status"
@@ -26,6 +27,7 @@ typedef enum
 typedef struct
 {
     autoTestType_e type;
+    SEM_ID synSem;
 }autoTestInfo_t;
 
 typedef enum
