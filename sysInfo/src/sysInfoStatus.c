@@ -382,13 +382,26 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
 
 STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
 {
+    int32_t temp = 0;
+
     if (NULL==vlanSpeed)
     {
         vSotDebug(sysInfoStatusLogName, "params error!");
-         return ERROR;
+        return ERROR;
     }
+
+    temp = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_VLAN_SPEED);
+    if (temp > 0)
+    {
+        *vlanSpeed = temp;
+    }
+    else
+    {
+        *vlanSpeed = 100;
+    }
+
+    vSotDebug(sysInfoStatusLogName, "get=[%l]!", *vlanSpeed);
     
-    *vlanSpeed = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_VLAN_SPEED);
     return OK;
 }
 
