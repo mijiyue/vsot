@@ -41,6 +41,7 @@ extern "C" {
 #define NM_EVENT_DHCP_OPTION          "NM_EVENT_DHCP_OPTION"
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
 #define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
+#define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
 
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
@@ -140,6 +141,12 @@ typedef enum nmIpConnectType_e{
 }nmIpConnectType_e;
 
 
+typedef enum nmNetMode_e{
+    NM_NET_MODE_IPV4 = 0,
+    NM_NET_MODE_IPV6,
+}nmNetMode_e;
+
+
 typedef struct nmInetAddress_t{
     struct in_addr addr;    //就是存放IP地址，到底用什么形式的，还要再考虑
 }nmInetAddress_t;
@@ -236,6 +243,13 @@ typedef struct nmNetworkInfo_t{
     bool_t mIsAvailable;
 }nmNetworkInfo_t;
 
+
+typedef struct nmNetworkEventInfo_t{
+    nmNetType_e networkType;
+    nmNetMode_e networkMode;
+    nmNetworkDetailedState_e mState;
+    bool_t isNetAvailable;
+}nmNetworkEventInfo_t;
 
 typedef void (*nmIpConflictInformCb)(const char *conflictIp);
 typedef void (*nmWifiStartConnectCb)();

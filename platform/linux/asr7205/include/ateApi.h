@@ -23,7 +23,6 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
-
 #define ATE_TEMPERATURE_MAX_LEN 8
 #define ATE_ID_VALUE_MAX_LEN 24
 #define ATE_QR_CODE_VALUE_MAX_LEN 240
@@ -146,14 +145,12 @@ typedef enum
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
-
     AUI_FACE_RECOGNITION_TEST_START,          //人脸识别测试开始
     AUI_FACE_RECOGNITION_TEST_FINISHED,       //人脸识别测试结束
     AUI_ID_CARD_TEST_START,            //身份证测试开始
     AUI_ID_CARD_TEST_FINISHED,         //身份证测试结束
     AUI_QR_CODE_TEST_START,            //二维码测试开始
     AUI_QR_CODE_TEST_FINISHED,         //二维码测试结束
-
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -372,7 +369,6 @@ typedef union
         char text[ATE_QR_CODE_VALUE_MAX_LEN];         /* 二维码信息 */   
     }QRCode;
  }ateTestParam_u;
-
 
 /*
 * @brief ate模块初始化接口

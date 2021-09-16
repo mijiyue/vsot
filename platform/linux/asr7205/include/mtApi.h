@@ -25,7 +25,6 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_CTT,
     MT_FILE_UPDATE_EXP, /* 扩展板相关文件升级 */
     MT_FILE_UPDATE_EGS, /* 产品相关文件升级egs */
-
 }mtUpdateFileType_e;
 
 /**

@@ -54,7 +54,14 @@ typedef struct
  * @param void
  * @return 返回电源灯的状态
  */
-int32_t puiPowerLedGetValue();
+int32_t puiPowerLedGetValue(int32_t *color);
+
+/**
+ * @brief 设置进入屏保时的状态
+ * @param state 如果进入屏保 就设为TRUE
+ * @return void
+ */
+void puiPowerLedPowerSavingStateSet(bool_t state);
 
 /**
  * @brief 平台UI模块的初始化，入口

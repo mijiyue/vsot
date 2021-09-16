@@ -64,8 +64,6 @@ extern "C" {
 #define SDEV_ETC_USER_MMISET_NAME "/etc/user/mmiset"
 #define SDEV_ETC_USER_RECORD_NAME "/etc/user/record"
 #define SDEV_ETC_USER_SYSLOG_NAME "/etc/user/syslog"
-#define SDEV_ETC_USER_LOCALXML_NAME "/etc/user/localXml"
-
 
 #define SDEV_ETC_UDISK_RING_NAME   "/etc/uDisk/ring"
 #define SDEV_ETC_SD_RING_NAME   "/etc/sd/ring"

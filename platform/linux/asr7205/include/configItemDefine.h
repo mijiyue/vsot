@@ -551,6 +551,19 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_POWER_MUTE           "Mute               :"
 #define CONFIG_PFM_POWER_MISSED_CALL    "Missed Call        :"
 #define CONFIG_PFM_POWER_SAVING         "Powser Saving      :"
+#define CONFIG_PFM_POWER_IDLE_MUTE      "Idle Mute          :"
+#define CONFIG_PFM_POWER_REG_FAILED     "Register Failed    :"
+
+#define CONFIG_PFM_POWER_DEFAULT_COLOR        "Power Color             :"
+#define CONFIG_PFM_POWER_MWI_SMS_COLOR        "MWI Or SMS Color        :"
+#define CONFIG_PFM_POWER_IN_USING_COLOR       "In Using Color          :"
+#define CONFIG_PFM_POWER_RING_COLOR           "Ring Color              :"
+#define CONFIG_PFM_POWER_HOLD_COLOR           "Hold Color              :"
+#define CONFIG_PFM_POWER_MUTE_COLOR           "Mute Color              :"
+#define CONFIG_PFM_POWER_MISSED_CALL_COLOR    "Missed Call Color       :"
+#define CONFIG_PFM_POWER_IDLE_MUTE_COLOR      "Idle Mute Color         :"
+#define CONFIG_PFM_POWER_REG_FAILED_COLOR     "Register Failed Color   :"
+#define CONFIG_PFM_POWER_SAVING_COLOR         "Powser Saving Color     :"
 
 #define CONFIG_PFM_LINE_LED             "--Line LED--       :"
 #define CONFIG_PFM_LINE_IDLE_LED_COLOR  "Line Idle Color    :"
@@ -671,6 +684,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_RINGING_CLICK        "Ringing Click      :"
 #define CONFIG_PFM_SOFTKEY_MODE         "Softkey Mode       :"
 #define CONFIG_PFM_SOFTKEY_EXIT_STYLE   "SoftKey Exit Style :"
+#define CONFIG_PFM_PROGRAMMABLE_KEY     "Programmable Key   :"
 
 /*phone feature config subModule broadsoft agent*/
 #define CONFIG_PFM_BWF_AGEN_SERIAL_NUMBER  CONFIG_PFM_BWF_AGEN_SN
@@ -1636,6 +1650,9 @@ typedef enum configModuleSerialNumber_e{
 #define WEATHER_PERIODIC         "Weather Periodic   :"
 #define WEATHER_TOKEN            "Weather Token      :"
 
+#define RTSP_CONFIG_MODULE          "<RTSP CONFIG MODULE>"
+#define RTSP_CLIENT_WORK_MODE       "Rtsp Client Work Mode:"
+
 #define GB28181_CONFIG_MODULE_NAME      "<GB28181 CONFIG MODULE>"
 #define GB28181_CONFIG_CIVIL_CODE       "Civil Code         :"
 #define GB28181_CONFIG_ADDRESS          "Address            :"
@@ -1648,8 +1665,6 @@ typedef enum configModuleSerialNumber_e{
 #define GB28181_DEV_CONFIG_NAME         "Custom Name        :"
 #define GB28181_DEV_CONFIG_BIND_LINES   "Bind Lines         :"
 
-#define RTSP_CONFIG_MODULE          "<RTSP CONFIG MODULE>"
-#define RTSP_CLIENT_WORK_MODE       "Rtsp Client Work Mode:"
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
@@ -1739,8 +1754,8 @@ typedef enum configModuleSerialNumber_e{
 #define ATE_MODULE_ALIAS            "ate"
 #define RECORD_MODULE_ALIAS         "record"
 #define WEATHER_MODULE_ALIAS        "weather"
+#define RTSP_MODULE_ALIAS           "rtsp"
 #define GB28181_MODULE_ALIAS        "gb28181"
 #define GB28181_DEV_MODULE_ALIAS    "dev"
-#define RTSP_MODULE_ALIAS           "rtsp"
 
 #endif
