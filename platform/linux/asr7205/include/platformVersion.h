@@ -1,5 +1,5 @@
 /* This file just defines the current version number of platform.  */
 
-#define VERSION "0.11.13"
+#define VERSION "0.11.15"
 
 #define  BUILD_DATE_TIME      __DATE__" "__TIME__

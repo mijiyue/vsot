@@ -44,6 +44,7 @@ typedef enum
 {
     RTSP_TERMINATED = 0,
     RTSP_INIT,
+    RTSP_REDIRECT,
 }rtspState_e;
 
 /**
@@ -120,6 +121,7 @@ typedef struct
     SEM_ID mutexSem;    /**< @brief rtsp资源的互斥锁，保护rtsp资源处理的原子性 */
     rtspRequest_e request; /**< @brief  正在执行或者最后一次执行的REQUEST*/ 
     rtspState_e state; /**< @brief 状态 */ 
+    rtspClientSessionState_e sessionState;
     char *uri; /**< @brief 需要操作的媒体流的URI */ 
     SEM_ID synSem; /**< @brief 用于实现阻塞调用的同步锁  */ 
     
@@ -155,6 +157,8 @@ typedef struct
     
     rtspMediaParam_t *audio;
     rtspMediaParam_t *video;
+
+    char *redirectAddr; /* 重定向url地址 */
 }rtspClient_t;
 
 

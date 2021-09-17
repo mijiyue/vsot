@@ -393,7 +393,8 @@ typedef enum
     CALL_PARK_SUCESS,     /*通话park成功*/   
     CALL_FORWARDED,       /*去电被别人前转*/
     CALL_RETRIEVE,        /*通话取回失败*/
-    CALL_CONF_FAILED,     /*三方失败*/
+    CALL_CONF_FAILED,     /*会议失败*/
+    CALL_CONF_FULL,       /* 会议已满，成员数量已达最大值，无法添加新的成员 */
     CALL_UPDATE_FAILED,   /*通话更新失败*/
     CALL_ALERTING_WAIT,   /*正在呼叫，请等待*/
     CALL_FORWARDING,      /*来电被前转*/
@@ -848,6 +849,7 @@ typedef struct _cfmConfInfo_t
     ulist_t *chanList;      /* 属于三方中的cfmCall chan，host chan除外 */
 
     cfmConfState_e confState;
+    int32_t confBindChan;
 }cfmConfInfo_t;
 
 /**
@@ -1978,6 +1980,20 @@ mmCodec_e getCallMediaCodec(int32_t chan, cfmCallMediaType_e mediaType);
  * @retrun TRUE/FALSE
  */
 bool_t cfmLineCallOutCheck(int32_t line);
+
+/**
+ * @brief 会议可以添加新的成员的个数；
+ * @param confId 会议的id
+ * @return 可添加成员的数量
+ */
+int32_t getConferenceAvailableMemberNum(int32_t confId);
+
+/**
+ * @brief 获取话机支持的会议成员最大数量；例如支持五方会议，则返回5；
+ * @return 支持的会议成员最大数量
+ */
+int32_t getPhoneSupportedConfMemberNum();
+
 
 /**
  * @brief 在指定通话上添加一个rtp监听流，将通话的语音/视频转发给指定地址和端口

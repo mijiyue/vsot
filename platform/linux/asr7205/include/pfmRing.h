@@ -83,9 +83,6 @@ int32_t pfmRingGetAvailableRingNum();
  * @return OK/ERROR
  */
 status_t pfmRingGetAvailableRingNameByIndex(int32_t index, char *buf, int32_t size);
-ulist_t *pfmSDRingListGet();
-
-ulist_t *pfmUDiskRingListGet();
 
 
 /**
