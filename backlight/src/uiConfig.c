@@ -42,6 +42,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_CHAR,  TEMPERATURE_MAX_LEN, CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -126,6 +127,7 @@ STATIC void uiConfigInitByDefault()
     gUIConfig.fillLightCount = 16;
     gUIConfig.fillLightTime = 60;
     uStrSafeCopy(gUIConfig.maxSimilarity, sizeof(gUIConfig.maxSimilarity), UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
+    gUIConfig.infraredLightMode = 0;
 }
 
 status_t uiConfigModuleInit()
