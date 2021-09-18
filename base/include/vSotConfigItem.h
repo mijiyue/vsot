@@ -303,6 +303,7 @@ extern "C" {
 #define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
 #define CONFIG_UI_FILL_LIGHT_TIME                   "Fill Light Time :"   //补光灯时间
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
+#define CONFIG_UI_INFRARED_LIGHT_MODE               "Infrared Light Mode  :"   //红外补光灯模式
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"

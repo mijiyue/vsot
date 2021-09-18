@@ -55,6 +55,7 @@ typedef struct
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
     char maxSimilarity[TEMPERATURE_MAX_LEN]; //人脸识别最大相似度
+    int32_t infraredLightMode;               //红外补光灯模式
 }uiConfig_t;
 
 /*
