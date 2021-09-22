@@ -24,12 +24,6 @@ typedef enum
     eAutoTestTypeEcho = 0,
 }autoTestType_e;
 
-typedef struct
-{
-    autoTestType_e type;
-    SEM_ID synSem;
-}autoTestInfo_t;
-
 typedef enum
 {
     eAutoTestNotTested = 0,
@@ -38,6 +32,22 @@ typedef enum
     eAutoTestInterrupt,
     eAutoTestFailure,
 }autoTestResult_e;
+
+typedef status_t (*autoTestReportPtr)(void *param, bool_t complete, autoTestResult_e result);
+
+typedef struct
+{
+    autoTestReportPtr reportFunc;
+    void *param;
+}autoTestReportInfo_t;
+
+typedef struct
+{
+    autoTestType_e type;
+    bool_t needRetest;
+    autoTestReportInfo_t reportInfo;
+}autoTestInfo_t;
+
 
 typedef struct
 {
@@ -52,6 +62,7 @@ extern const char *autoTestResult2String(autoTestResult_e result);
 extern status_t autoTestStart(autoTestInfo_t *info);
 extern status_t autoTestStop(autoTestInfo_t *info);
 extern status_t autoTestComplete(autoTestInfo_t *info, autoTestResult_e result);
+extern status_t autoTestRetest(autoTestInfo_t *info);
 extern status_t autoTestInit(autoTestExecutePtr cb);
 extern void autoTestUninit(void);
 

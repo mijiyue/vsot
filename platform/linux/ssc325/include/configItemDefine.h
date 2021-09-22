@@ -1462,6 +1462,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MCAST_MODULE_SERIAL_NUMBER  CONFIG_MCAST_MODULE_SN
 #define MCAST_CONF_TABLE_HEAD   "<MCAST CFG MODULE>"
 #define MCAST_CONF_PRIORITY     "Priority           :"
+#define MCAST_CONF_INTERCOM_PRIORITY   "Intercom Priority  :"
 #define MCAST_CONF_PRIORITY_ENABLE  "Enable Priority    :"
 #define MCAST_CONF_PRIO_CHAN_ENABLE "Enable Prio Chan   :"
 #define MCAST_CONF_EMER_CHAN_ENABLE "Enable Emer Chan   :"

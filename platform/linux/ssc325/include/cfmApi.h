@@ -605,6 +605,17 @@ typedef enum
     CFM_RING_REASON_IO,
 }cfmRingReason_e;
 
+
+/*
+* @brief 通话的优先级
+*/
+typedef enum
+{
+    CFM_CALL_PRIORITY_URGENT = -2,      /* 能打断其一切非urgent的通话 */
+    CFM_CALL_PRIORITY_DISABLED = -1,    /* 不开启优先级，除urgent外其他通话不能打断此通话，此通话也不能打断其它通话 */
+    CFM_CALL_NO_PRIORITY = 10,          /* 没有优先级 */
+}cfmCallPriority_e;
+
 /*
 * @brief cfm通话时间数据结构
 */
@@ -826,6 +837,7 @@ typedef struct
     cfmAutoRedial_e autoRedial; /* autoredial的状态 */
     bool_t callCompletion;      /* 上报是否有callCompletion */
     bool_t closed;          /* 本路通话是否已经close */
+    int32_t callPriority;   /* 通话的优先级 */
 }cfmCallInfo_t;
 
 /**
