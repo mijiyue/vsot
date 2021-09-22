@@ -88,7 +88,7 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    uParaAddInt(&responseData, "total", egsPwdListTotalGet());
+    uParaAddInt(&responseData, "total", egsCardListTotalGet());
     
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
