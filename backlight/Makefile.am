@@ -5,5 +5,6 @@ libvsot_backlight_a_SOURCES = src/backlightMain.c \
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/backlight/include \
               -I$(top_srcdir)/imCore/include \
+              -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include
 SUBDIRS=include

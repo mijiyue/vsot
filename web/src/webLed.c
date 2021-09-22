@@ -17,6 +17,48 @@
 STATIC char *imWebLedLogName = "vsot.web.led";
 STATIC int32_t gEgsLedCurIndex = 1;
 
+void webLedConfigInSavePowerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLedLogName, "param error!");
+        return;
+    }
+  
+    configItemValueGet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_ENABLE_SAVE_POWER, itemValue);
+    
+    num = atoi(itemValue);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webLedInSavePowerWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    
+    configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_ENABLE_SAVE_POWER, (char *)pInputBuf);
+    return OK;
+}
+
 void webLedConfigInUsingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
@@ -298,7 +340,6 @@ RLSTATUS webLedDefaultModeWrite(environment *pEnv,void *pObject,  void *pInputBu
 {
     int index = gEgsLedCurIndex;
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
-    printf("DefaultMode  pInputBuf  Mode =  %s   \n",(char *)pInputBuf);
 
     memset(itemName, 0, sizeof(itemName));
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_DEF_CTL);
@@ -597,7 +638,7 @@ RLSTATUS webLedDefaultColorWrite(environment *pEnv,void *pObject,  void *pInputB
 {
     int index = gEgsLedCurIndex;
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
-    printf("Default Color  pInputBuf  color =  %s   \n",(char *)pInputBuf);
+
     memset(itemName, 0, sizeof(itemName));
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_DEF_COLOR);
     configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, (char *)pInputBuf);

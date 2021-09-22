@@ -46,6 +46,11 @@ typedef struct
     dmLedColor_e ledDefColor;
 }imLedConfigData_t;
 
+typedef struct
+{
+    int32_t ledSavePower;       /*节能模式*/
+}imLedConf_t;
+
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value);
 STATIC configErrNo_e imLedConfigColorErrorCheckCB(const char *value);
 
@@ -78,6 +83,16 @@ STATIC configItem_t imLedConfigTable[] =
     {CONFIG_VSOT_LED_DEF_COLOR,     (addr_t)&imLedConfData[0].ledDefColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
 };
 
+
+STATIC imLedConf_t imLedConfig;
+STATIC int32_t imLedConfigTotal = 1;
+
+STATIC configItem_t imLedConfigGlobalTable[] = 
+{
+          /*name                                            address                         type                     length                   flag                           errorCb          dscp    groupId*/
+    {CONFIG_VSOT_LED_ENABLE_SAVE_POWER,     (addr_t)&imLedConfig.ledSavePower,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        checkBoxErrorCheckCB,    NULL,      0},
+};
+
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
 {
     if ((atoi(value)>=DM_LED_CTL_INVALID) && (atoi(value)<=DM_LED_CTL_BLINK_FAST))
@@ -90,7 +105,7 @@ STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imLedConfigColorErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=DM_LED_COLOR_GREEN) && (atoi(value)<=DM_LED_COLOR_YELLOW))
+    if ((atoi(value)>=DM_LED_COLOR_GREEN) && (atoi(value)<=DM_LED_COLOR_WHITE))
     {
         return CONF_OK;
     }
@@ -114,12 +129,43 @@ STATIC status_t imLedConfigGroupPostModifyCb(int32_t dataTableIndex)
     return OK;
 }
 
+STATIC status_t imLedConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    return OK;
+}
+
+STATIC status_t imLedConfigGlobalGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t imLedConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
+{
+    imLedCustomerUpadteNotify();
+    imLedSavePowerModePorcess(imLedConfigGetSavePower());
+    return OK;
+}
+
+
 STATIC configGroup_t imLedConfigGroupTable[] = 
 {
     {0, FALSE, 
     (configGroupModifyCb)imLedConfigGroupModifyCb, 
     (configGroupPreModifyCb)imLedConfigGroupPreModifyCb, 
     (configGroupPostModifyCb)imLedConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL},
+    
+};
+
+STATIC configGroup_t imLedConfigGlobalGroupTable[] = 
+{
+    {0, FALSE, 
+    (configGroupModifyCb)imLedConfigGlobalGroupModifyCb, 
+    (configGroupPreModifyCb)imLedConfigGlobalGroupPreModifyCb, 
+    (configGroupPostModifyCb)imLedConfigGlobalGroupPostModifyCb, 
     NULL,
     NULL,
     NULL,
@@ -158,7 +204,12 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledDefCtl = DM_LED_CTL_ON;
         imLedConfData[i].ledDefColor = DM_LED_COLOR_GREEN;
     }
-    
+}
+STATIC void imLedConfigGlobalByDefault()
+{
+    memset(&imLedConfig, 0, sizeof(imLedConfig));
+
+    imLedConfig.ledSavePower = 0;
 }
 
 /**
@@ -169,10 +220,32 @@ STATIC status_t imLedRegisterToConfigModule()
     moduleConfigRegistry_t imLedConfigRegistry;
     moduleAliasInfo_t moduleAlias;
 
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_MODULE_FEATURE);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_FEATURE_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    memset(&imLedConfigRegistry, 0, sizeof(moduleConfigRegistry_t));
+    uStrSafeCopy(imLedConfigRegistry.moduleName, CONFIG_MODULE_NAME_LEN_MAX, CONFIG_VSOT_MODULE_FEATURE);
+    uStrSafeCopy(imLedConfigRegistry.subModuleName, sizeof(imLedConfigRegistry.prefix), "");
+    uStrSafeCopy(imLedConfigRegistry.prefix, sizeof(imLedConfigRegistry.prefix), "");
+    imLedConfigRegistry.itemTable = imLedConfigGlobalTable;
+    imLedConfigRegistry.itemTotal = sizeof(imLedConfigGlobalTable)/sizeof(configItem_t);
+    imLedConfigRegistry.dataTable = (addr_t)&imLedConfig;
+    imLedConfigRegistry.dataTableTotal = &imLedConfigTotal;
+    imLedConfigRegistry.dataTableSize = sizeof(imLedConf_t);
+    imLedConfigRegistry.groupTable = imLedConfigGlobalGroupTable;
+    imLedConfigRegistry.groupTotal = sizeof(imLedConfigGlobalGroupTable)/sizeof(configGroup_t);
+    imLedConfigRegistry.initState = MODULE_CONFIG_INIT_NONE;
+    imLedConfigRegistry.initByDefault = imLedConfigGlobalByDefault;
+    moduleConfigRegister(&imLedConfigRegistry);
+    
+    memset(&imLedConfigRegistry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_LED_MODULE);
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_LED_ALIAS);
     addModuleAlias(&moduleAlias);
-    
+
     memset(&imLedConfigRegistry, 0, sizeof(moduleConfigRegistry_t));
     uStrSafeCopy(imLedConfigRegistry.moduleName, CONFIG_MODULE_NAME_LEN_MAX, CONFIG_VSOT_MODULE_FEATURE);
     uStrSafeCopy(imLedConfigRegistry.subModuleName, CONFIG_MODULE_NAME_LEN_MAX, CONFIG_VSOT_LED_MODULE);
@@ -188,8 +261,17 @@ STATIC status_t imLedRegisterToConfigModule()
     imLedConfigRegistry.initByDefault = imLedConfigByDefault;
     moduleConfigRegister(&imLedConfigRegistry);
 
+
+    
+
+
     return OK;
     
+}
+
+int32_t imLedConfigGetSavePower()
+{
+    return imLedConfig.ledSavePower;
 }
 
 dmLedCtl_e imLedConfigGetDefaultAction(int32_t index)
