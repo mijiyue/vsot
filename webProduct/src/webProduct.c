@@ -547,11 +547,11 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     }
     if(egsStatus>=0 && egsStatus <=2)
     {
-        cJSON_AddStringToObject(dataItem, "cardReaderMode", value);
+        cJSON_AddStringToObject(responseData, "cardReaderMode", value);
     }
     else
     {
-        cJSON_AddStringToObject(dataItem, "cardReaderMode", "ERROR");
+        cJSON_AddStringToObject(responseData, "cardReaderMode", "ERROR");
     }
     
 }
@@ -1066,13 +1066,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
         osaSystem(cmd);
     }
-	
-    addResult = webEgsFacePictureSave(array, info.picturePath);
-    if(addResult < 0)
-    {
-        return ERROR;
-    }
-	
+
     if(modify)
     {
         getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
@@ -1084,6 +1078,11 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     }
     else
     {
+        addResult = webEgsFacePictureSave(array, info.picturePath);
+        if(addResult < 0)
+        {
+            return ERROR;
+        }
         addResult = egsFaceInfoAdd(&info);
     }
 
