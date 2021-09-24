@@ -58,7 +58,7 @@ imTableExecResult_e egsCardInfoGetById(int32_t id, egsCardInfo_t *info)
         return IM_TABLE_INVALID_INFO;
     }
         
-    status = sDbGetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, &column, &columnValueList);
+    status = sDbGetRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id, &column, &columnValueList);
     if (OK != status || NULL == columnValueList)
     {
         if (columnValueList)
