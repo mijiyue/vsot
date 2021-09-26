@@ -34,6 +34,13 @@
           <td width="25%" ><span id="XSTR_LBL_DEF_LIGHT">Default Light(Priority goes from high to low)</span></td>
           <td width="15%" id= "XSTR_LBL_Status">Status</td>
           <td width="10%" id= "XSTR_LBL_Color">Color</td>
+          <td width="25%"><span id="">Save Power</span>:</td>
+          <td width="25%">
+              <select name="LED_In_Save_Power_RW" id="LED_In_Save_Power_RW">
+                <option value="0" id="XSTR_LBL_OFF" $%LED_In_Save_Power_R(0)#$>OFF</option>
+                <option value="1" id="XSTR_LBL_ON" $%LED_In_Save_Power_R(1)#$>ON</option>
+              </select>
+            <img src="help.png" id="fv.sysConf.mm.led.power" class="help-img" alt="help" /></td>
         </tr>
         <tr>   
         <td width="25%"><span id="XSTR_LBL_NETWORK_ABNORMAL">Network Abnormal</span>:</td>
@@ -50,9 +57,12 @@
          <select name="LED_In_Network_Color_RW" id="LED_In_Network_Color_RW">
            <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Network_Color_R(0)#$>Green</option>
            <option value="1" id="XSTR_LBL_RED" $%LED_In_Network_Color_R(1)#$>Red</option>
-           <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Network_Color_R(2)#$>Orange</option-->
+           <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Network_Color_R(2)#$>Orange</option>
            <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Network_Color_R(3)#$>Blue</option>
-           <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Network_Color_R(4)#$>Yellow</option-->
+           <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Network_Color_R(4)#$>Yellow</option>
+           <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Network_Color_R(5)#$>CYAN</option>
+           <option value="6" id="XSTR_LBL_PINK" $%LED_In_Network_Color_R(6)#$>PINK</option>
+           <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Network_Color_R(7)#$>WHITE</option>
           </select>
          <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" /></td>
       </tr>
@@ -71,9 +81,12 @@
          <select name="LED_In_Sip_Fail_Color_RW" id="LED_In_Sip_Fail_Color_RW">
            <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Sip_Fail_Color_R(0)#$>Green</option>
            <option value="1" id="XSTR_LBL_RED" $%LED_In_Sip_Fail_Color_R(1)#$>Red</option>
-           <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Sip_Fail_Color_R(2)#$>Orange</option-->
+           <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Sip_Fail_Color_R(2)#$>Orange</option>
            <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Sip_Fail_Color_R(3)#$>Blue</option>
-           <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Sip_Fail_Color_R(4)#$>Yellow</option-->
+           <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Sip_Fail_Color_R(4)#$>Yellow</option>
+           <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Sip_Fail_Color_R(5)#$>CYAN</option>
+           <option value="6" id="XSTR_LBL_PINK" $%LED_In_Sip_Fail_Color_R(6)#$>PINK</option>
+           <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Sip_Fail_Color_R(7)#$>WHITE</option>
           </select>
         <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" /></td>
       </tr>
@@ -92,9 +105,12 @@
          <select name="LED_In_Ring_Color_RW" id="LED_In_Ring_Color_RW">
            <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Ring_Color_R(0)#$>Green</option>
            <option value="1" id="XSTR_LBL_RED" $%LED_In_Ring_Color_R(1)#$>Red</option>
-           <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Ring_Color_R(2)#$>Orange</option-->
+           <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Ring_Color_R(2)#$>Orange</option>
            <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Ring_Color_R(3)#$>Blue</option>
-           <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Ring_Color_R(4)#$>Yellow</option-->
+           <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Ring_Color_R(4)#$>Yellow</option>
+           <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Ring_Color_R(5)#$>CYAN</option>
+           <option value="6" id="XSTR_LBL_PINK" $%LED_In_Ring_Color_R(6)#$>PINK</option>
+           <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Ring_Color_R(7)#$>WHITE</option>
           </select>
           <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" /></td>
         </tr>
@@ -114,9 +130,12 @@
            <select name="LED_In_Using_Color_RW" id="LED_In_Using_Color_RW">
              <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Using_Color_R(0)#$>Green</option>
              <option value="1" id="XSTR_LBL_RED" $%LED_In_Using_Color_R(1)#$>Red</option>
-             <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Using_Color_R(2)#$>Orange</option-->
+             <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Using_Color_R(2)#$>Orange</option>
              <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Using_Color_R(3)#$>Blue</option>
-             <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Using_Color_R(4)#$>Yellow</option-->
+             <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Using_Color_R(4)#$>Yellow</option>
+             <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Using_Color_R(5)#$>CYAN</option>
+             <option value="6" id="XSTR_LBL_PINK" $%LED_In_Using_Color_R(6)#$>PINK</option>
+             <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Using_Color_R(7)#$>WHITE</option>
             </select>
            <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" />
           </td>
@@ -136,9 +155,12 @@
            <select name="LED_In_Sip_Sus_Color_RW" id="LED_In_Sip_Sus_Color_RW">
              <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Sip_Sus_Color_R(0)#$>Green</option>
              <option value="1" id="XSTR_LBL_RED" $%LED_In_Sip_Sus_Color_R(1)#$>Red</option>
-             <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Sip_Sus_Color_R(2)#$>Orange</option-->
+             <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Sip_Sus_Color_R(2)#$>Orange</option>
              <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Sip_Sus_Color_R(3)#$>Blue</option>
-             <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Sip_Sus_Color_R(4)#$>Yellow</option-->
+             <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Sip_Sus_Color_R(4)#$>Yellow</option>
+             <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Sip_Sus_Color_R(5)#$>CYAN</option>
+             <option value="6" id="XSTR_LBL_PINK" $%LED_In_Sip_Sus_Color_R(6)#$>PINK</option>
+             <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Sip_Sus_Color_R(7)#$>WHITE</option>
            </select>
            <img src="help.png" id="fv.sysConf.mm.led.ring" class="help-img" alt="help" /></td>
           </tr>
@@ -156,9 +178,12 @@
              <select name="LED_In_Def_Cfg_Color_RW" id="LED_In_Def_Cfg_Color_RW">
               <option value="0" id="XSTR_LBL_GREEN" $%LED_In_Def_Cfg_Color_R(0)#$>Green</option>
               <option value="1" id="XSTR_LBL_RED" $%LED_In_Def_Cfg_Color_R(1)#$>Red</option>
-              <!--option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Sip_Sus_Color_R(2)#$>Orange</option-->
+              <option value="2" id="XSTR_LBL_ORANGE" $%LED_In_Def_Cfg_Color_R(2)#$>Orange</option>
               <option value="3" id="XSTR_LBL_BLUE" $%LED_In_Def_Cfg_Color_R(3)#$>Blue</option>
-              <!--option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Sip_Sus_Color_R(4)#$>Yellow</option-->
+              <option value="4" id="XSTR_LBL_YELLOW" $%LED_In_Def_Cfg_Color_R(4)#$>Yellow</option>
+              <option value="5" id="XSTR_LBL_CYAN" $%LED_In_Def_Cfg_Color_R(5)#$>CYAN</option>
+              <option value="6"  id="XSTR_LBL_PINK" $%LED_In_Def_Cfg_Color_R(6)#$>PINK</option>
+              <option value="7" id="XSTR_LBL_WHITE" $%LED_In_Def_Cfg_Color_R(7)#$>WHITE</option>
             </select>
             <img src="help.png" id="fv.sysConf.mm.led.def" class="help-img" alt="help" /></td>
            </tr>

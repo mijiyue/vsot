@@ -15,6 +15,7 @@ extern "C"
 {
 #endif
 
+RLSTATUS webLedInSavePowerWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInUsingModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInRingModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInNetErrorModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
@@ -22,6 +23,7 @@ RLSTATUS webLedInSipFailModeWrite(environment *pEnv,void *pObject,  void *pInput
 RLSTATUS webLedInSipSuccessModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedDefaultModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webLedConfigInSavePowerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInUsingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInRingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInNetErrorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

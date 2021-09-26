@@ -13,27 +13,47 @@
 #include "imApi.h"
 #include "imCoreMain.h"
 #include "vSotConfigItem.h"
+#include "uEvent.h"
+#include "securityApi.h"
+#include "vSotBaseDefs.h"
+
 
 #define BLLogName                   "vsot.backlight.backlightApi"
+
 
 STATIC int32_t gSetBacklightStatusTimerId = 0;
 STATIC int32_t gSetScreenSaverTimerId = 0;
 STATIC int32_t gPreviousLumina = 0;
 STATIC int32_t gIsScreenSaverMode = 0;
 STATIC int32_t gScreenSaverTimerInterval = -1;
+STATIC int32_t gVMDTrigger = 0;
 
-backlightPwmSetCb gBacklightPwmSetCbFun = NULL;
 screenSaverSetCb gScreenSaverSetCbFun = NULL;
+
+ulist_t *gBacklightList = NULL;
 
 STATIC int32_t backlightCtrl(int32_t level)
 {
     int32_t ret = 0;
-    if (NULL != gBacklightPwmSetCbFun)
+    backlightPwmSetCb Funbacklightcb = NULL;
+    int32_t num = 0;
+    int32_t pos = 0;
+    int32_t pre;
+
+    pre = gPreviousLumina;
+    gPreviousLumina = level;
+
+    if(pre != level)
     {
-        if(level != gPreviousLumina)
+        while (!uListEol(gBacklightList, pos))
         {
-            gPreviousLumina = level;
-            ret = gBacklightPwmSetCbFun(level);
+            Funbacklightcb = (backlightPwmSetCb)uListGet(gBacklightList, pos);
+            if (Funbacklightcb != NULL)
+            {
+                ret = (Funbacklightcb)(level);
+            }
+
+            pos++;
         }
     }
     else
@@ -41,12 +61,14 @@ STATIC int32_t backlightCtrl(int32_t level)
         ret = -1;
         vSotError(BLLogName, "It must get backlight pwm setting callback function firstly!\n");
     }
+
     return ret;
 }
 
 STATIC int32_t backlightTimeoutProcess(int32_t level)
 {
     int32_t ret = backlightCtrl(level);
+
     gSetBacklightStatusTimerId = 0;
     return ret;
 }
@@ -57,7 +79,7 @@ STATIC int32_t backlightConfigInfoGet(backlightInfoType type)
     switch (type)
     {
         case BACKLIGHT_TIME_INTERVAL:
-            if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum())
+            if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum() && 0 == gVMDTrigger)
             {
                 value = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME);
             }
@@ -82,6 +104,7 @@ STATIC int32_t backlightConfigInfoGet(backlightInfoType type)
 void backlightTimerRefresh()
 {
     int32_t timeInterval = backlightConfigInfoGet(BACKLIGHT_TIME_INTERVAL);
+    
     if(timeInterval >0)
     {
         if (gSetBacklightStatusTimerId > 0)
@@ -101,17 +124,40 @@ void backlightTimerRefresh()
             gSetBacklightStatusTimerId = 0;
         }
     }
+
     backlightCtrl(backlightConfigInfoGet(BACKLIGHT_NORMAL_LUMIN));
+}
+
+int32_t backlightPwmSetCbUnRegister(backlightPwmSetCb backlightPwmSetCbFun)
+{
+    int32_t pos;
+
+    if(NULL != backlightPwmSetCbFun)
+    {
+        pos = uListPosGetByElement(gBacklightList, (addr_t)backlightPwmSetCbFun);
+        if(pos < 0)
+        {
+            vSotInfo(BLLogName,"pos is not exist\n");
+            return ERROR;
+        }
+
+        uListRemove(gBacklightList, pos);
+        return OK;
+    }
+
+    return ERROR;
 }
 
 int32_t backlightPwmSetCbRegister(backlightPwmSetCb backlightPwmSetCbFun)
 {
     int32_t ret = ERROR;
+
     if (NULL != backlightPwmSetCbFun)
     {
-        gBacklightPwmSetCbFun = backlightPwmSetCbFun;
+        uListAppend(gBacklightList, (addr_t)backlightPwmSetCbFun);
         ret = OK;
     }
+
     return ret;
 }
 
@@ -254,4 +300,30 @@ void screenSaverTimerRefresh()
         screenSaverSet(0);
     }
 }
+
+int32_t VMDEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    int32_t on = 0;
+
+    if(NULL == eventParam)
+    {
+        vSotInfo(BLLogName,"VMD eventParam is NULL %d\n");
+        return ERROR;
+    }
+
+    on = (int32_t)(eventParam);
+    
+    gVMDTrigger = on;
+
+    backlightTimerRefresh();
+    return on;
+}
+
+void backlightModuleInit()
+{
+    gBacklightList = uListInit(0);
+
+    uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)VMDEventProcess, NULL);
+}
+
 

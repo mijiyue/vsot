@@ -708,6 +708,10 @@ STATIC void imCoreTaskCenter()
         else if (IMLED_EVENT_STATE_UPDATE == msg.event)
         {
             imLedStateUpdateProcess(msg.u.ledUpdateEvent.index, msg.u.ledUpdateEvent.action, msg.u.ledUpdateEvent.color);
+            if(msg.u.ledUpdateEvent.action != DM_LED_CTL_OFF)
+            {
+                backlightTimerRefresh();
+            }
         }
         else
         {
@@ -808,6 +812,7 @@ status_t imCoreModuleInit()
     imAppModuleInit();
     imCmdModuleInit();
     imCallModuleInit();
+    backlightModuleInit();
     imLedModuleInit();
     imCoreConfigInit();
     imRingModuleInit();

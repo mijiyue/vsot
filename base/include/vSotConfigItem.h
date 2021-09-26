@@ -44,7 +44,7 @@ extern "C" {
 
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
-
+#define CONFIG_VSOT_FEATURE_ALIAS         "feature"
 /*camera config module*/
 #define CONFIG_VSOT_CAMM_MODULE             "<CAMERA CONFIG MODULE>"
 #define CONFIG_VSOT_CAMM_ALIAS              "vcamera"
@@ -136,6 +136,7 @@ extern "C" {
 
 
 /*led*/
+#define CONFIG_VSOT_LED_ENABLE_SAVE_POWER   "Save Power         :"
 #define CONFIG_VSOT_LED_ALIAS          "vSotLed"
 #define CONFIG_VSOT_LED_PREFIX         "Led"
 #define CONFIG_VSOT_LED_MODULE         "-- Led List--      :"
@@ -159,7 +160,6 @@ extern "C" {
 #define CONFIG_VSOT_LED_REG_COLOR      "Reg Failed Color   :"
 #define CONFIG_VSOT_LED_DEF_CTL        "Def Ctl            :"
 #define CONFIG_VSOT_LED_DEF_COLOR      "Def Color          :"
-
 
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"

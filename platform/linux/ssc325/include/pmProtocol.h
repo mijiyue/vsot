@@ -511,6 +511,8 @@ int32_t pmConfigGetSipLineNums();
  */
 bool_t pmGetLineEditable(int32_t line);
 
+bool_t pmValidateRtspProtocolByLine(int32_t line);
+
 #ifdef __cplusplus
 }
 #endif

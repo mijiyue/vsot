@@ -25,6 +25,7 @@
 #include "uMap.h"
 #include "uString.h"
 #include "dsskeyApi.h"
+#include "backlightApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,6 +74,17 @@ STATIC uMapValue_t imLedMapHardLed[] =
     {IM_LED_INDEX4,  DM_LED_CUSTOM4},
     {ERROR,          DM_LED_NONE},
 };
+
+
+void imLedCustomerUpadteOffNotify()
+{
+    int i = 1;
+    int num = sysInfoGetLedNums();
+    for(i = 1; i <= num; i++)
+    {
+        imLedStateUpdateNotify(i, DM_LED_CTL_OFF, 0);
+    }
+}
 
 void imLedCustomerUpadteNotify()
 {
@@ -820,6 +832,53 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     return 0;
 }
 
+ int32_t ledSavePower(int32_t level)
+{
+    int value = 0;
+
+    value = imLedConfigGetSavePower();
+    if(value != 1)
+    {
+        vSotDebug(imLedLogName, "imLed is not save power mode!\n");
+        return ERROR;
+    }
+
+    value = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_LCD_LUMINANCE_LEVEL);
+
+    if(value != level)
+    {
+        imLedCustomerUpadteOffNotify();
+        return OK;
+    }
+    else
+    {
+        imLedCustomerUpadteNotify();
+        return ERROR;
+    }
+}
+status_t imLedSavePowerModePorcess(int mode)
+{
+    if(mode)
+    {
+        imLedSavePowerRegister();
+    }
+    else
+    {
+        imLedSavePowerUnRegister();
+    }
+}
+status_t imLedSavePowerUnRegister()
+{
+    backlightPwmSetCbUnRegister(ledSavePower);
+}
+ status_t imLedSavePowerRegister()
+ {
+     if(TRUE == imLedConfigGetSavePower())    
+     {
+         backlightPwmSetCbRegister(ledSavePower);
+     }
+ }
+
 /**
  * @brief imLed模块的初始化，入口
  * @param void
@@ -852,6 +911,8 @@ status_t imLedModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
 
     imLedDsskeyInit();
+
+    imLedSavePowerRegister();
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     
