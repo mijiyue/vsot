@@ -223,9 +223,10 @@ imTableExecResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
  * @brief 根据卡号获取卡信息
  * @param cardId 卡号
  * @param cardInfo 保存获取到的卡信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo);
+imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo, int32_t exceptId);
 
 
 /**
@@ -288,9 +289,10 @@ imTableExecResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info);
  * @brief 根据名字获取信息
  * @param name
  * @param info 保存获取到的信息
+ * @param exceptId 此id不匹配，-1 无效
  * @return OK/ERROR
  */
-imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info);
+imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, int32_t exceptId);
 
 /**
  * @brief 更新权限信息
@@ -358,17 +360,21 @@ imTableExecResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo);
  * @brief 根据本地输入获取密码信息
  * @param pwd 密码
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo);
+imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int exceptId);
+
 
 /**
  * @brief 根据远端输入获取密码信息
  * @param pwd 密码
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo);
+imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo, int32_t exceptId);
+
 
 /**
  * @brief 添加卡信息

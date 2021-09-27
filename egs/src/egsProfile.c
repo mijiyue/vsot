@@ -253,12 +253,14 @@ imTableExecResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
  * @brief 根据名字获取信息
  * @param name
  * @param info 保存获取到的信息
+ * @param exceptId 此id不匹配，-1 无效
  * @return OK/ERROR
  */
-imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info)
+imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, int32_t exceptId)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
+    subSearchInfo_t *subSearchInfo= NULL;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
@@ -274,9 +276,23 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", name);
+
+    if (exceptId != -1)
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ID);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
+        searchInfo.subSearch = subSearchInfo;
+    }
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
     if (OK != status || EGS_PROFILE_COLUMN_NUM != searchResult.column)
     {
         logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -367,6 +383,18 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
         logError(egsProfileLogName, "%s param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
+
+    if (strlen(info->name) == 0)
+    {
+        logError(egsProfileLogName, "%s: name empty.",__FUNCTION__);
+        return IM_TABLE_NAME_EMPTY;
+    }
+
+    if (egsProfileInfoGetByName(info->name, NULL, id) == IM_TABLE_SUCCESS)
+    {
+        logInfo(egsProfileLogName, "%s: name exiting.\n", __FUNCTION__);
+        return IM_TABLE_NAME_EXIST;
+    }
     
     column = EGS_PROFILE_COLUMN_NUM-1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
@@ -442,7 +470,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return IM_TABLE_FULL;
     }
 
-    if (curNums>0 && egsProfileInfoGetByName(info->name, NULL) == IM_TABLE_SUCCESS)
+    if (curNums>0 && egsProfileInfoGetByName(info->name, NULL, -1) == IM_TABLE_SUCCESS)
     {
         logInfo(egsProfileLogName, "%s: name=[%s] exiting.\n", __FUNCTION__, info->name);
         return IM_TABLE_NAME_EXIST;

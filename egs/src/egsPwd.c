@@ -385,9 +385,10 @@ imTableExecResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
  * @brief 根据本地输入获取密码信息
  * @param pwd 密码
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
+imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t exceptId)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -426,6 +427,16 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
     subSearchInfo->brackets = BRACKET_TYPE_RIGHT;
     uStrSafeCopy(subSearchInfo->bracketValue, MAX_DB_BRACKET_LEN, ")");
     searchInfo.subSearch->next = subSearchInfo;
+
+    if (exceptId != -1)
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ID);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
+        searchInfo.subSearch->next->next = subSearchInfo;
+    }
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
@@ -520,9 +531,10 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo)
  * @brief 根据远端输入获取密码信息
  * @param pwd 密码
  * @param pwdInfo 保存获取到的密码信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
  * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
  */
-imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo)
+imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *pwdInfo, int32_t exceptId)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -580,6 +592,16 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     subSearchInfo->brackets = BRACKET_TYPE_RIGHT;
     uStrSafeCopy(subSearchInfo->bracketValue, MAX_DB_BRACKET_LEN, ")");
     searchInfo.subSearch->next->next->next = subSearchInfo;
+
+    if (exceptId != -1)
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ID);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
+        searchInfo.subSearch->next->next->next->next = subSearchInfo;
+    }
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
@@ -709,7 +731,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     {
         if (info->type==EGS_PWD_LOCAL || info->type==EGS_PWD_LOCAL_AND_REMOTE)
         {
-            ret = egsLocalPwdInfoGet(info->pwd, NULL);
+            ret = egsLocalPwdInfoGet(info->pwd, NULL, -1);
             if (ret == IM_TABLE_SUCCESS)
             {
                 logInfo(egsPwdLogName, "%s: local pwd exiting.\n", __FUNCTION__);
@@ -719,7 +741,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
 
         if (info->type==EGS_PWD_REMOTE || info->type==EGS_PWD_LOCAL_AND_REMOTE)
         {            
-            ret = egsRemotePwdInfoGet(info->pwd, info->number, NULL);
+            ret = egsRemotePwdInfoGet(info->pwd, info->number, NULL, -1);
             if (ret == IM_TABLE_SUCCESS)
             {
                 logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
@@ -790,8 +812,10 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
  */
 imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
 {
-    egsPwdInfo_t tempInfo;
-    int32_t ret = -1;
+    status_t status = ERROR;
+    imTableExecResult_e ret;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
     
     if (NULL == info)
     {
@@ -799,23 +823,68 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
         return IM_TABLE_ERROR;
     }
 
-    memset(&tempInfo, 0, sizeof(egsPwdInfo_t));
-    ret = egsPwdInfoGetById(id, &tempInfo);
-    if (ret != IM_TABLE_SUCCESS)
+    if (info->type==EGS_PWD_LOCAL || info->type==EGS_PWD_LOCAL_AND_REMOTE)
     {
-        logError(egsPwdLogName, "%s get error.", __FUNCTION__);
-        return IM_TABLE_NO_EXISTING;
+        ret = egsLocalPwdInfoGet(info->pwd, NULL, id);
+        if (ret == IM_TABLE_SUCCESS)
+        {
+            logInfo(egsPwdLogName, "%s: local pwd exiting.\n", __FUNCTION__);
+            return IM_TABLE_PWD_EXIST;
+        }
     }
-     
-    egsPwdInfoDelById(id);
 
-    ret = egsPwdInfoAdd(info);
-    if (ret != IM_TABLE_SUCCESS)
-    {
-        logError(egsPwdLogName, "%s modify error.", __FUNCTION__);
-        egsPwdInfoAdd(&tempInfo);
+    if (info->type==EGS_PWD_REMOTE || info->type==EGS_PWD_LOCAL_AND_REMOTE)
+    {            
+        ret = egsRemotePwdInfoGet(info->pwd, info->number, NULL, id);
+        if (ret == IM_TABLE_SUCCESS)
+        {
+            logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
+            return IM_TABLE_EXISTING;
+        }
     }
-    return ret;
+    
+    column = EGS_PWD_COLUMN_NUM-1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsPwdLogName, "%s uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->type);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_STATUS);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TIMES);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->times);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->profile);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->number);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->pwd);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
+
+    sDbBeginTransaction(sDbPtr);
+    status = sDbSetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, column, columnValueList);
+    uFree(columnValueList);
+    sDbEndTransaction(sDbPtr);
+    
+    if (OK != status)
+    {
+        logError(egsPwdLogName, "%s error.", __FUNCTION__);
+
+        return IM_TABLE_ERROR;
+    }
+    
+    return IM_TABLE_SUCCESS;    
 }
 
 
