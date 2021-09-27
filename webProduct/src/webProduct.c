@@ -409,7 +409,7 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     
 }
 
-STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
+STATIC STATUS webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 {
     cJSON *dataItem = NULL;
     cJSON *cardDataItem = NULL;
@@ -419,7 +419,7 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 
     if (NULL == responseData)
     {
-        return ;
+        return EGS_FP_ERROR_COMMON;
     }
 
     dataItem = cJSON_CreateArray();
@@ -440,13 +440,13 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 	#endif
     if (length <= 0 || NULL==photoData)
     {
-        return;
+        return EGS_FP_ERROR_NO_FACE;
     }
 
     b64Buf = uMalloc(length*2);
     if(b64Buf == NULL)
     {
-        return;
+        return EGS_FP_ERROR_COMMON;
     }
     snprintf(b64Buf, length*2, "%s", "data:image/jpeg;base64,");
     uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), length*2-strlen("data:image/jpeg;base64,"));
@@ -455,6 +455,7 @@ STATIC void webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     cJSON_AddItemToArray(dataItem, cardDataItem);
 
     uFree(b64Buf);
+    return OK;
 }
 
 STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
@@ -567,6 +568,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     char msgLenStr[8] = {0};
     int pageInt = 1;
     int countInt = 1;
+    EgsFacePhotoError_e errorCode = OK;
 
     if (query == NULL)
     {
@@ -635,7 +637,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     }
     else if(0==strcmp(listType,"egsFacePhoto"))
     {
-        webEgsFacePhotoJsonDataCreat(responseData);
+        errorCode = webEgsFacePhotoJsonDataCreat(responseData);
     }
     else if(0==strcmp(listType,"relayInfo"))
     {
@@ -718,7 +720,12 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         return 0;
     }
 
-
+    if (errorCode < OK)
+    {
+        uParaAddString(&responseData, "Result", "ERROR");
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", errorCode);
+        uParaAddString(&responseData, "errorCode", msgLenStr);
+    }
     strData = cJSON_Print(responseData);
     memset(msgLenStr, 0, sizeof(msgLenStr));
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData?strData:""));
@@ -1102,14 +1109,14 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         addResult = webEgsFacePictureSave(array, info.picturePath);
         if(addResult < 0)
         {
-            return ERROR;
+            return addResult;
         }
         addResult = egsFaceInfoAdd(&info);
     }
 
     if(addResult < 0)
     {
-        return ERROR;
+        return addResult;
     }
 
     return OK;    
