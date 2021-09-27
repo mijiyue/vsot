@@ -87,6 +87,34 @@ RLSTATUS webActionUrlInputWrite(environment *pEnv, void *pDest, void *pInputBuf,
     return OK;
 }
 
+void webActionUrlInputRstRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[16];
+    
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d Rst%s", CONFIG_VSOT_INPUT_PREFIX, webCurrentAurlIndex+1, CONFIG_VSOT_URL_TEXT);
+    configItemValueGet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (char *)pOutputBuf);
+}
+
+RLSTATUS webActionUrlInputRstWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    int32_t index = 0;
+    char itemName[16];
+    char tmpString[4];
+    
+    memset(itemName, 0, sizeof(itemName));
+    memset(tmpString, 0, sizeof(tmpString));
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, tmpString, sizeof(tmpString)))
+    {
+        index = ATOI(tmpString);
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d Rst%s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_URL_TEXT);
+    configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (const char *)pInputBuf);
+    return OK;
+}
+
+
 void webActionUrlOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;

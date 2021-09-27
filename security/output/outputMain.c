@@ -139,6 +139,7 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 0;
     info.index = index+1;
+    info.mode = mode;
     uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t *)&info, sizeof(imOutputRaiseInfo_t));
 
     return OK;
@@ -282,6 +283,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     memset(&info, 0, sizeof(imOutputRaiseInfo_t));
     info.trigger = 1;
     info.index = index+1;
+    info.mode = mode;
     uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t *)&info, sizeof(imOutputRaiseInfo_t));
 
     return OK;
