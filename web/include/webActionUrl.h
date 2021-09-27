@@ -22,6 +22,8 @@ void webActionUrlIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObjec
 void webActionUrlInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webActionUrlInputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webActionUrlInputWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void webActionUrlInputRstRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webActionUrlInputRstWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
 void webActionUrlOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webActionUrlOutputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

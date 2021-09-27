@@ -30,6 +30,10 @@ STATIC configItem_t gImCtiConfigTable[] =
     /*name                                   address                          type                       length                         level                    error check                dscp         group id  */
     {CONFIG_VSOT_INPUT1_URL,        (addr_t)&gImCtiConfig.input[0],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_INPUT2_URL,        (addr_t)&gImCtiConfig.input[1],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_INPUT3_URL,        (addr_t)&gImCtiConfig.input[2],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_INPUT1_RST_URL,        (addr_t)&gImCtiConfig.rstInput[0],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_INPUT2_RST_URL,        (addr_t)&gImCtiConfig.rstInput[1],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_INPUT3_RST_URL,        (addr_t)&gImCtiConfig.rstInput[2],        CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_OUTPUT1_URL,       (addr_t)&gImCtiConfig.output[0],       CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_OUTPUT2_URL,       (addr_t)&gImCtiConfig.output[1],       CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_OUTPUT1_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[0],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
@@ -111,6 +115,7 @@ STATIC addr_t imCtiConfigTableCopy(int32_t index)
     while (inputNums)
     {
         dataTable->input[inputNums-1] = uStrGetCopy(gImCtiConfig.input[inputNums-1]);
+        dataTable->rstInput[inputNums-1] = uStrGetCopy(gImCtiConfig.rstInput[inputNums-1]);
         inputNums--;
     }
 
@@ -122,7 +127,6 @@ STATIC addr_t imCtiConfigTableCopy(int32_t index)
     }
     
     dataTable->tamper = uStrGetCopy(gImCtiConfig.tamper);
-    
     return (addr_t)dataTable;    
 }
 
@@ -138,6 +142,7 @@ STATIC void imCtiConfigTableDestroy(addr_t dataTable)
         for (index = 0; index<IMCTI_INPUT_NUMS_MAX; index++)
         {
             uFree(tmp->input[index]);
+            uFree(tmp->rstInput[index]);
         }
 
         for (index = 0; index<IMCTI_OUTPUT_NUMS_MAX; index++)
@@ -170,6 +175,26 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
             uStrSafeCopy(url, maxLen, gImCtiConfig.input[1]);
             break;
         }
+        case VSOT_ACTION_URL_INPUT3:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.input[2]);
+            break;
+        }
+        case VSOT_ACTION_URL_RST_INPUT1:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.rstInput[0]);
+            break;
+        }
+        case VSOT_ACTION_URL_RST_INPUT2:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.rstInput[1]);
+            break;
+        }
+        case VSOT_ACTION_URL_RST_INPUT3:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.rstInput[2]);
+            break;
+        }
         case VSOT_ACTION_URL_OUTPUT1:
         {
             uStrSafeCopy(url, maxLen, gImCtiConfig.output[0]);
@@ -195,7 +220,6 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
             uStrSafeCopy(url, maxLen, gImCtiConfig.tamper);
             break;
         }
-    
         default:
             vSotDebug(imCtiConfigLogName, "no such action type = [%d]\n", type);
             return ERROR;

@@ -22,6 +22,8 @@ extern "C"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
 #define IM_SECURITY_TAMPER_TRIGGER   "IM_SECURITY_TAMPER_TRIGGER"
 #define IM_SECURITY_VMD_TRIGGER      "IM_SECURITY_VMD_TRIGGER"
+#define IM_SECURITY_DOOR_SENSOR_TRIGGER     "IM_SECURITY_DOOR_SENSOR_TRIGGER"
+
 
 
 #define IM_EVENT_RELAY_OPEN    "IM_EVENT_RELAY_OPEN"
@@ -114,6 +116,7 @@ typedef struct
 {
     int32_t index; /**< 输出口编号，从1开始*/
     int32_t trigger;  /*0是复位，1是触发*/
+    int32_t mode;    /*输出口的模式*/
 }imOutputRaiseInfo_t;
 
 /**

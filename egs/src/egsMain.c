@@ -2032,7 +2032,8 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
     egsTimerType_e timerType;
-    
+    imInputRaiseInfo_t info;
+
     if (NULL == expire)
     {
         return ERROR;
@@ -2117,13 +2118,19 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             }
             gEgsContext.doorSensorTimerId[relayIndex] = 0;
 
-            if (egsConfigEnableDoorSensorGet(RELAY_1))
+            if (egsConfigEnableDoorSensorGet(relayIndex))
             {
                 if (egsDoorSensorStatus(relayIndex) == EGS_LOCK_STAUS_OPEN)
                 {
+                    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+                    info.trigger = 0;
+                    info.index = relayIndex+1;
+                    uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
+
                     logInfo(egsMainLogName, "%s relayIndex %d Not closing \n", __FUNCTION__, relayIndex);
                     egsDoorSensorTonePlay();
                     gEgsContext.doorSensorTimerId[relayIndex] = uTimerAddSec(egsTimeOutInform, (void *)timerType, egsConfigDoorSensorDelayGet(relayIndex));
+
                 }
             }
             

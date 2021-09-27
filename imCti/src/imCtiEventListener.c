@@ -21,6 +21,7 @@
 STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 
 STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
 
@@ -29,7 +30,7 @@ status_t imCtiEventListenerInit()
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imCtiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imCtiOutputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_TAMPER_TRIGGER, (EVENTPROCESS)imCtiTamperChangedEventProcess, NULL);
-        
+    uEventCare(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
     return OK;
 }
 
@@ -38,7 +39,8 @@ status_t imCtiEventListenerUninit()
     uEventClear(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imCtiInputChangedEventProcess, NULL);
     uEventClear(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imCtiOutputChangedEventProcess, NULL);
     uEventClear(IM_SECURITY_TAMPER_TRIGGER, (EVENTPROCESS)imCtiTamperChangedEventProcess, NULL);
-
+    uEventClear(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
+    
     return OK;
 }
 
@@ -62,11 +64,6 @@ STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32
     }
     
     vSotDebug(imCtiEvtListenerLogName, "input index=[%d], trigger=[%d]", inputInfo->index, inputInfo->trigger);
-
-    if (0 == inputInfo->trigger)
-    {
-        return 0;/* 暂时不发送输入口复位的url */
-    }
     
     if (ACTION_URL_INPUT_1 == inputInfo->index)
     {
@@ -76,13 +73,17 @@ STATIC int32_t imCtiInputChangedEventProcess(char *eventName, void *handle,int32
     {
         type = (inputInfo->trigger ? VSOT_ACTION_URL_INPUT2 : VSOT_ACTION_URL_RST_INPUT2);
     }
+    else if (ACTION_URL_INPUT_3 == inputInfo->index)
+    {
+        type = (inputInfo->trigger ? VSOT_ACTION_URL_INPUT3 : VSOT_ACTION_URL_RST_INPUT3);
+    }
     else
     {
         return -1;
     }
-    
-    imCtiActionUrlMsgSendByType(type);
-    
+
+    imCtiActionUrlMsgSendByType(type, -1);
+
     return 0;
 }
 
@@ -90,9 +91,10 @@ STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int3
 {
     imOutputRaiseInfo_t *outputInfo = NULL;
     imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
+    //outputTriggerMode_e  outputMode = OUTPUT_TRIGGER_BY_NONE;
 
     outputInfo = (imOutputRaiseInfo_t *)eventParam;
-   
+
     if (NULL == outputInfo)
     {
         vSotWarn(imCtiEvtListenerLogName, "param invalid\n");
@@ -104,7 +106,7 @@ STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int3
         vSotWarn(imCtiEvtListenerLogName, "index=[%d] error\n", outputInfo->index);
         return -1;
     }
-    
+
     vSotDebug(imCtiEvtListenerLogName, "input index=[%d], trigger=[%d]", outputInfo->index, outputInfo->trigger);
 
     if (ACTION_URL_OUTPUT_1 == outputInfo->index)
@@ -119,8 +121,8 @@ STATIC int32_t imCtiOutputChangedEventProcess(char *eventName, void *handle,int3
     {
         return -1;
     }
-    
-    imCtiActionUrlMsgSendByType(type);
+
+    imCtiActionUrlMsgSendByType(type,outputInfo->mode);
     return 0;
 }
 
@@ -134,13 +136,43 @@ STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int3
     
     if (1 == *eventParam)
     {
-        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_TAMPER);
+        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_TAMPER, -1);
     }
     else
     {
-        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_RST_TAMPER);
+        imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_RST_TAMPER, -1);
     }
     
     return 0;
 }
+STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    imInputRaiseInfo_t *sensorInfo = NULL;
+    imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
+
+    if (NULL == eventParam)
+    {
+        vSotWarn(imCtiEvtListenerLogName, "param invalid\n");
+        return -1;
+    }
+
+    sensorInfo = (imInputRaiseInfo_t *)eventParam;
+
+    if (1 == sensorInfo->index)
+    {
+        type =  VSOT_ACTION_URL_SENSOR1;
+    }
+    else if (2 == sensorInfo->index)
+    {
+        type = VSOT_ACTION_URL_SENSOR2;
+    }
+    else
+    {
+        return -1;
+    }
+
+    imCtiActionUrlMsgSendByType(type, -1);
+    return 0;
+}
+
 
