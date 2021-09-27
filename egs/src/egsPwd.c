@@ -969,12 +969,13 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
     if (NULL == query)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
+        return -1;
     }
     
     if (strstr(query, "csv") == NULL)
     {
         logError(egsPwdLogName, "%s: expanded name error.", __FUNCTION__);
-        return 0;
+        return -1;
     }
 
     sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=passwordList.csv");

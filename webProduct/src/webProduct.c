@@ -600,6 +600,11 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     }
 
     responseData = cJSON_CreateObject();
+    if (NULL==responseData)
+    {
+        return -1;
+    }
+    
     if(0==strcmp(listType,"egsCard"))
     {
         webEgsCardJsonDataCreat(responseData, pageInt, countInt);
@@ -819,14 +824,14 @@ webButtonType_e webGetButtonTypeByResource(char *resource)
 static void getItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array)
 {
     cJSON * item = NULL;
-
+    
     if (NULL==itemName || NULL==value || NULL==array)
     {
         return ;
     }
 
     item = cJSON_GetObjectItem(array, itemName); 
-    if (item)
+    if (item && item->valuestring)
     {
         snprintf(value, length, "%s", item->valuestring);
     }
@@ -848,6 +853,11 @@ status_t webAddEsgCardByJson(cJSON *array, bool_t modify)
     char tempmessage[8] = {0};
     int32_t id = 0;
 
+    if (NULL==array)
+    {
+        return -1;
+    }
+    
     if (cJSON_Array == array->type)
     {
         return webAddEsgCardByJson(cJSON_GetArrayItem(array, 0), modify);
@@ -901,6 +911,11 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
     char tempmessage[8] = {0};
     int32_t id = 0;
 
+    if (NULL==array)
+    {
+        return -1;
+    }
+
     if (cJSON_Array == array->type)
     {
         return webAddEgsPasswordByJson(cJSON_GetArrayItem(array, 0), modify);
@@ -951,7 +966,10 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     char tempmessage[8] = {0};
     int32_t id = 0;
 
-    printf("%s: %d, test", __FUNCTION__, __LINE__);
+    if (NULL==array)
+    {
+        return -1;
+    }
 
     if (cJSON_Array == array->type)
     {
@@ -966,8 +984,6 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
     getItemValueFromObject("sTime", info.sTime, sizeof( info.sTime), array);
     getItemValueFromObject("eTime", info.eTime, sizeof(info.eTime), array);
     info.issuingTime = time(NULL);
-
-    printf("%s: %d, test", __FUNCTION__, __LINE__);
 
     if(modify)
     {
@@ -1033,6 +1049,11 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     char tempmessage[8] = {0};
     int32_t id = 0;
     char fileName[FILE_PATH_LEN_MAX];
+
+    if (NULL==array)
+    {
+        return -1;
+    }
 
     if (cJSON_Array == array->type)
     {
@@ -1104,31 +1125,37 @@ STATIC void webAddProcessFromJson(int32_t sock, char *data)
     if (root)
     {
         item = cJSON_GetArrayItem(root, 0);
-		if (0 != strcmp(item->string, "subType"))
-		{
-			 return ;
-		}
+        if (NULL==item)
+        {
+            return;
+        }
+        
+        if (0 != strcmp(item->string, "subType"))
+        {
+            return;
+        }
 
         if (0 == strcmp(item->valuestring, "egsCard"))
-		{
+        {
             status = webAddEsgCardByJson(cJSON_GetArrayItem(root, 1), FALSE);
-		}
-		else if (0 == strcmp(item->valuestring, "egsPassword"))
-		{
+        }
+        else if (0 == strcmp(item->valuestring, "egsPassword"))
+        {
             status = webAddEgsPasswordByJson(cJSON_GetArrayItem(root, 1), FALSE);
         }
-		else if (0 == strcmp(item->valuestring, "egsProfile"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsProfile"))
+        {
             status = webAddEgsProfileByJson(cJSON_GetArrayItem(root, 1), FALSE);
         }
-		else if (0 == strcmp(item->valuestring, "egsFace"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsFace"))
+        {
             status = webAddEgsFaceByJson(cJSON_GetArrayItem(root, 1), FALSE);
         }
         else
         {
 
-        }    	
+        }
+        
     }
 
     if (OK == status)
@@ -1154,25 +1181,30 @@ STATIC void webModifyProcessFromJson(int32_t sock, char *data)
     if (root)
     {
         item = cJSON_GetArrayItem(root, 0);
-		if (0 != strcmp(item->string, "subType"))
-		{
-			 return ;
-		}
+        if (NULL==item)
+        {
+            return;
+        }
+
+        if (0 != strcmp(item->string, "subType"))
+        {
+            return;
+        }
 
         if (0 == strcmp(item->valuestring, "egsCard"))
-		{
-			status = webAddEsgCardByJson(cJSON_GetArrayItem(root, 1), TRUE);
-		}
-		else if (0 == strcmp(item->valuestring, "egsPassword"))
-		{
+        {
+            status = webAddEsgCardByJson(cJSON_GetArrayItem(root, 1), TRUE);
+        }
+        else if (0 == strcmp(item->valuestring, "egsPassword"))
+        {
             status = webAddEgsPasswordByJson(cJSON_GetArrayItem(root, 1), TRUE);
         }
-		else if (0 == strcmp(item->valuestring, "egsProfile"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsProfile"))
+        {
             status = webAddEgsProfileByJson(cJSON_GetArrayItem(root, 1), TRUE);
         }
-		else if (0 == strcmp(item->valuestring, "egsFace"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsFace"))
+        {
             status = webAddEgsFaceByJson(cJSON_GetArrayItem(root, 1), TRUE);
         }
         else
@@ -1200,6 +1232,11 @@ status_t webDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
     char *pColon = NULL;
     int32_t i = 0;
 
+    if (NULL==array)
+    {
+        return -1408;
+    }
+
     if (cJSON_Array == array->type)
     {
         return webDeleteSelectItem(cJSON_GetArrayItem(array, 0), (FUNCPTR)deleteSelectItemCb);
@@ -1225,16 +1262,23 @@ status_t webDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
 STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
 {
     cJSON * root = NULL;
-    status_t status = OK;
+    status_t status = ERROR;
     cJSON * item = NULL;
 
     root = cJSON_Parse(data);
     if (root)
     {
         item = cJSON_GetArrayItem(root, 0);
+        if (NULL == item)
+        {
+            mmiSendJsonErrorCode(sock, status, "ERROR");
+            return;
+        }
+        
 		if (0 != strcmp(item->string, "subType"))
 		{
-			 return ;
+             mmiSendJsonErrorCode(sock, status, "ERROR");
+			 return;
 		}
 
         if (0 == strcmp(item->valuestring, "egsCard"))
@@ -1294,37 +1338,42 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
     if (root)
     {
         item = cJSON_GetArrayItem(root, 0);
-		if (0 != strcmp(item->string, "subType"))
-		{
-			 return ;
-		}
+        if (NULL==item)
+        {
+            return;
+        }
+        
+        if (0 != strcmp(item->string, "subType"))
+        {
+            return;
+        }
 
         if (0 == strcmp(item->valuestring, "egsCard"))
-		{
+        {
             egsCardInfoDelAll();
-		}
-		else if (0 == strcmp(item->valuestring, "egsPassword"))
-		{
+        }
+        else if (0 == strcmp(item->valuestring, "egsPassword"))
+        {
             egsPwdInfoDelAll();
         }
-		else if (0 == strcmp(item->valuestring, "egsProfile"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsProfile"))
+        {
             egsProfileInfoDelAll();
         }
-		else if (0 == strcmp(item->valuestring, "doorLogs"))
-		{
+        else if (0 == strcmp(item->valuestring, "doorLogs"))
+        {
             relayLogsInfoDelByConduction(0);
         }
-		else if (0 == strcmp(item->valuestring, "passLogs"))
-		{
+        else if (0 == strcmp(item->valuestring, "passLogs"))
+        {
             relayLogsInfoDelByConduction(1);
         }
-		else if (0 == strcmp(item->valuestring, "strangerLogs"))
-		{
+        else if (0 == strcmp(item->valuestring, "strangerLogs"))
+        {
             relayLogsInfoDelByConduction(2);
         }
-		else if (0 == strcmp(item->valuestring, "egsFace"))
-		{
+        else if (0 == strcmp(item->valuestring, "egsFace"))
+        {
             egsFaceInfoDelAll();
         }
         else
@@ -1347,7 +1396,7 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
 {
     webButtonType_e buttonType = WEB_BUTTON_TYPE_INVALID;
 
-    if (NULL==param || NULL==param->data)
+    if (NULL==param || NULL==param->data || 0==strlen(param->data))
     {
         return ERROR;
     }

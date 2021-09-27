@@ -214,15 +214,16 @@ int32_t relayLogsListTotalGetByType(int type)
         subSearchInfo->subType = SUB_TYPE_AND;
         if (1==type)
         {
-            subSearchInfo->type = TYPE_NOT_EQUAL;
+            subSearchInfo->type = TYPE_EQUAL;
+            
         }
         else
         {
-            subSearchInfo->type = TYPE_EQUAL;
+            subSearchInfo->type = TYPE_NOT_EQUAL;
         }
 
-        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
         searchInfo.subSearch = subSearchInfo;
         
     }
@@ -386,14 +387,15 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
     subSearchInfo->subType = SUB_TYPE_AND;
     if (faceType)
     {
-        subSearchInfo->type = TYPE_EQUAL;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        
     }
     else
     {
-        subSearchInfo->type = TYPE_NOT_EQUAL;
+        subSearchInfo->type = TYPE_EQUAL;
     }
-    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
     searchInfo.subSearch = subSearchInfo;
     
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
@@ -528,9 +530,9 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
         else
         {
             subCondition->subType = SUB_TYPE_AND;
-            subCondition->type = TYPE_NOT_EQUAL;
-            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+            subCondition->type = TYPE_EQUAL;
+            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
             deleteCondition.subCondition = subCondition;
         }
         
@@ -550,9 +552,9 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
         else
         {
             subCondition->subType = SUB_TYPE_AND;
-            subCondition->type = TYPE_EQUAL;
-            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+            subCondition->type = TYPE_NOT_EQUAL;
+            uStrSafeCopy(subCondition->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+            snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
             deleteCondition.subCondition = subCondition;
         }
         
@@ -686,56 +688,347 @@ imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
     
 }
 
-int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query)
+/*1: doorLogs; 1:passlogs; 2:strangerLogs*/
+int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, int32_t logs)
 {
-    char extraHeaderInfo[100];
+    char extraHeaderInfo[1024];
     char timeStr[80];
     char type[24];
     char result[12];
-    int32_t total=0,i=0,Len=0;
-    relayLogsInfo_t info;
+    char picture1[FILE_NAME_LEN_MAX];
+    char picture2[FILE_NAME_LEN_MAX];
+    sDbResult_t *searchResult = NULL;
+    int32_t total=0;
+    int32_t Len=0;
+    int32_t i = 0;
+    int32_t relayIndex = 0;
+    FILE *file = NULL;
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    int32_t size = 0;
+    char *str = NULL;
+    int32_t resType = 0;;
 
     logDebug(relayLogsLogName, "%s.", __FUNCTION__);
-    if (NULL == query)
-    {
-        logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
-    }
-    
-    if (strstr(query, "csv")==NULL)
-    {
-        logError(relayLogsLogName, "%s: expanded name error.", __FUNCTION__);
-        return 0;
-    }
 
-    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=logList.csv");
-    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
-
-    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time\n",0xEF,0xBB,0xBF);
-    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
-    total = relayLogsListTotalGet();
-    while(total > 0)
+    if (0==logs)
     {
-        memset(&info, 0, sizeof(relayLogsInfo_t));
-        if (relayLogsInfoGetByIndex(total, &info) == IM_TABLE_SUCCESS)
+        memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+        snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "Content-Disposition: attachment; filename=logList.csv");
+        HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+        memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+        Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cRelay,Result,Name,Extra,Type,Time\n",0xEF,0xBB,0xBF);
+        mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        
+        total = relayLogsListTotalGetByType(0);
+        searchResult = relayLogsNormalInfoSearch(total, 0);
+        if (NULL==searchResult)
+        {
+            mtHttpSendMsgBody(socket, "0", strlen("0"));
+            return -1;
+        }
+
+        if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
+        {
+            egsSearchResultFree(searchResult);
+            mtHttpSendMsgBody(socket, "0", strlen("0"));
+            return -1;
+        }
+        
+        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
         {
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-            uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(info.openResult));
-            uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(info.openType));
-            imTimetoStr(timeStr, info.openTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",info.relay+1, result, info.userName, info.extra, type, timeStr);
+            relayIndex = atoi(searchResult->result[i+1]);
+            resType = atoi(searchResult->result[i+3]);
+            uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+            resType = atoi(searchResult->result[i+2]);
+            uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+            imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
+                searchResult->result[i+5], searchResult->result[i+6], type, timeStr);
             
-            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len); 
         }
-        total--;
+        
+        egsSearchResultFree(searchResult);
+        
+        /*
+        send data
+        */
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        
     }
-    /*
-    send data
-    */
-    mtHttpSendMsgBody(socket, "0", strlen("0"));
+    else if (1==logs)
+    {
+        if (0 != access(EGS_DATA_EXPORT_PATH, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
+            osaSystem(cmd);
+            logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
+        }
+        else
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
+            osaSystem(cmd);
+        }
+        
+        memset(filePath, 0, sizeof(filePath));
+        snprintf(filePath, sizeof(filePath), "%s/logList.csv", EGS_DATA_EXPORT_PATH);
 
+        file = fopen(filePath, "w+");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            return 0;
+        }
+
+        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time,face,pic\n",0xEF,0xBB,0xBF);
+        size = fwrite(extraHeaderInfo, 1, Len, file);
+        if (size != Len)
+        {
+            logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
+            fclose(file);
+            remove(filePath);
+            return 0;
+        }
+        
+        total = relayLogsListTotalGetByType(1);
+        searchResult = relayLogsFaceInfoSearch(0, total, 0);
+        if (searchResult && (RELAY_LOGS_COLUMN_NUM == searchResult->column))
+        {
+            for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+            {
+                memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+                relayIndex = atoi(searchResult->result[i+1]);
+                resType = atoi(searchResult->result[i+2]);
+                uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                resType = atoi(searchResult->result[i+3]);
+                uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+
+                memset(picture1, 0, sizeof(picture1));
+                str = uStrReverseChr(searchResult->result[i+7], '/');
+                if (str)
+                {
+                    uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                }
+                
+                memset(picture2, 0, sizeof(picture2));
+                str = uStrReverseChr(searchResult->result[i+8], '/');
+                if (str)
+                {
+                    uStrSafeCopy(picture2, FILE_NAME_LEN_MAX, str+1);
+                }
+                
+                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
+                    searchResult->result[i+6], type, timeStr, picture1, picture2);
+                
+                fwrite(extraHeaderInfo, 1, Len, file);
+            }
+        }
+
+        egsSearchResultFree(searchResult);
+        fclose(file);
+        
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/passLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -rfp %s %s/", EGS_PICTURE_FACE_PATH, EGS_DATA_EXPORT_PATH);
+        osaSystem(cmd);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        osaSystem(cmd);
+        
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
+        osaSystem(cmd);
+        
+        file = fopen(filePath, "r");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
+            remove(filePath);
+            return 0;
+        }
+
+        sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=passLogs.tar.gz");
+        HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+        
+        Len = fread(extraHeaderInfo, 1, 256, file);
+        while (Len > 0)
+        {
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            Len = fread(extraHeaderInfo, 1, 256, file);
+        }
+
+        fclose(file);
+        remove(filePath);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+        remove(filePath);
+
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        return 0;
+    }
+    else if (2==logs)
+    {
+        if (0 != access(EGS_DATA_EXPORT_PATH, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
+            osaSystem(cmd);
+            logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
+        }
+        else
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
+            osaSystem(cmd);
+        }
+        
+        memset(filePath, 0, sizeof(filePath));
+        snprintf(filePath, sizeof(filePath), "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+
+        file = fopen(filePath, "w+");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            return 0;
+        }
+
+        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time,pic\n",0xEF,0xBB,0xBF);
+        size = fwrite(extraHeaderInfo, 1, Len, file);
+        if (size != Len)
+        {
+            logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
+            fclose(file);
+            remove(filePath);
+            return 0;
+        }
+        
+        total = relayLogsListTotalGetByType(2);
+        searchResult = relayLogsFaceInfoSearch(1, total, 0);
+        if (searchResult && (RELAY_LOGS_COLUMN_NUM == searchResult->column))
+        {
+            for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+            {
+                memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+                relayIndex = atoi(searchResult->result[i+1]);
+                resType = atoi(searchResult->result[i+2]);
+                uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                resType = atoi(searchResult->result[i+3]);
+                uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+
+                memset(picture1, 0, sizeof(picture1));
+                str = uStrReverseChr(searchResult->result[i+8], '/');
+                if (str)
+                {
+                    uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                }
+                
+                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
+                    searchResult->result[i+6], type, timeStr, picture1);
+                
+                fwrite(extraHeaderInfo, 1, Len, file);
+            }
+        }
+
+        egsSearchResultFree(searchResult);
+        fclose(file);
+        
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/failLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        osaSystem(cmd);
+        
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
+        osaSystem(cmd);
+        
+        file = fopen(filePath, "r");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
+            remove(filePath);
+            return 0;
+        }
+
+        sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=failLogs.tar.gz");
+        HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+        
+        Len = fread(extraHeaderInfo, 1, 256, file);
+        while (Len > 0)
+        {
+            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            Len = fread(extraHeaderInfo, 1, 256, file);
+        }
+
+        fclose(file);
+        remove(filePath);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+        remove(filePath);
+
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        return 0;
+        
+    }
+    
     return 0;
+    
+}
+
+int relayDataHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    ulist_t *queryList = NULL;
+    char listType[40] = {0};
+    char listMode[40] = {0};
+    
+    if (NULL==query)
+    {
+        return -1;
+    }
+    
+    queryList = uParaUrlQuery(query);
+    if (NULL == queryList)
+    {
+        return -1;
+    }
+    
+    memset(listMode, 0, sizeof(listMode));
+    memset(listType, 0, sizeof(listType));
+    uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
+    uParaQueryValueGet(queryList, "mode", listMode, sizeof(listMode));
+    
+    if (0==strcasecmp("doorLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 0);
+    }
+    else if (0==strcasecmp("passLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 1);
+    }
+    else if (0==strcasecmp("strangerLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 2);
+    }
+    else
+    {
+        logError(relayLogsLogName, "%s: listType=[%s] not support.", __FUNCTION__, listType);
+    }
+    
+    return 0;
+    
 }
 
 
@@ -852,7 +1145,7 @@ STATIC status_t relayLogsDbTableInit(const char *fileName)
  */
 status_t relayLogsOpenDatabase()
 {
-    mtAddHttpGetFunc(NULL, RELAY_LOG_EXPORT, (FUNCPTR)relayLogsHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL, RELAY_LOG_EXPORT, (FUNCPTR)relayDataHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
     
     if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_RELAY, STORAGE_IOCTL_FILE_CHECK, NULL))
     {

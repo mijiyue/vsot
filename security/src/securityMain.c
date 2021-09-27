@@ -954,7 +954,7 @@ STATIC int32_t imSecurityTamperStateChangedCb(char * eventName, void * handle, i
 
     if (0 == tamperConfigGetTamperEnable())
     {
-        vSotDebug(imsecurityLogName, "tamper not enable, state=[%d]", tamperInfo->tamperStatus);
+        //vSotDebug(imsecurityLogName, "tamper not enable, state=[%d]", tamperInfo->tamperStatus);
         return 0;
     }
 

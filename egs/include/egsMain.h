@@ -34,7 +34,7 @@ extern "C" {
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
-#define ESG_FACE_EXPORT           "/cgi-bin/egsData"
+#define ESG_DATA_EXPORT           "/cgi-bin/egsData"
 
 /**
  * @brief egs收到的事件类型
