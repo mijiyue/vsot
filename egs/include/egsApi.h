@@ -19,7 +19,7 @@ extern "C" {
 #define EGS_FEATURE_PATH               "/userdata/etc/user/feature"
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
-
+#define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 

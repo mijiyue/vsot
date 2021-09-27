@@ -738,6 +738,8 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
 {
     int32_t index = 0;
     int32_t outputNums = 0;
+    char tempPath[64];
+    char *str = NULL;
     
     if (NULL == openInfo)
     {
@@ -763,8 +765,29 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             logsInfo.openTime = time(NULL);
             uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
             uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);
-            uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
-            uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
+            if (RELAY_OPEN_TYPE_FACE==logsInfo.openType && RELAY_OPEN_FAILED==logsInfo.openResult)
+            {
+                str = uStrReverseChr(openInfo->currentPic, '/');
+                if (str)
+                {
+                    memset(tempPath, 0, sizeof(tempPath));
+                    uStrnSafeCopy(tempPath, sizeof(tempPath), openInfo->currentPic, str-openInfo->currentPic);
+                    snprintf(logsInfo.currentPic, FILE_PATH_LEN_MAX, "%s/fail/%s", tempPath, str+1);
+                    rename(openInfo->currentPic, logsInfo.currentPic);
+
+                    uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
+                }
+                else
+                {
+                    uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
+                    uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
+                }
+            }
+            else
+            {
+                uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
+                uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
+            }
             relayLogsInfoAdd(&logsInfo);
         }
     }

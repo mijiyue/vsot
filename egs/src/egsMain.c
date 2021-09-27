@@ -2528,6 +2528,65 @@ STATIC status_t egsTimePlanOpenEnd(int32_t uniqueId, char *timePlanParam, void *
     return OK;
 }
 
+int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    ulist_t *queryList = NULL;
+    char listType[40] = {0};
+    char listMode[40] = {0};
+    
+    if (NULL==query)
+    {
+        return -1;
+    }
+    
+    queryList = uParaUrlQuery(query);
+    if (NULL == queryList)
+    {
+        return -1;
+    }
+    
+    memset(listMode, 0, sizeof(listMode));
+    memset(listType, 0, sizeof(listType));
+    uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
+    uParaQueryValueGet(queryList, "mode", listMode, sizeof(listMode));
+
+    if (0==strcasecmp("password", listType))
+    {
+        return egsPwdHttpExport(socket, clientIp, listMode);
+    }
+    else if (0==strcasecmp("card", listType))
+    {
+        return egsCardHttpExport(socket, clientIp, listMode);
+    }
+    else if (0==strcasecmp("face", listType))
+    {
+        return egsFaceHttpExport(socket, clientIp, listMode);
+    }
+    else if (0==strcasecmp("profile", listType))
+    {
+        return egsProfileHttpExport(socket, clientIp, listMode);
+    }
+    else if (0==strcasecmp("doorLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 0);
+    }
+    else if (0==strcasecmp("passLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 1);
+    }
+    else if (0==strcasecmp("strangerLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, 2);
+    }
+    else
+    {
+        logError(egsMainLogName, "%s: listType=[%s] not support.", __FUNCTION__, listType);
+    }
+    
+    return 0;
+    
+}
+
 
 /**
  * @brief egs模块的初始化
@@ -2577,10 +2636,10 @@ status_t egsMoudleInit()
 
     uEventCare(EGS_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)egsActiveUriCb, NULL);
     
-    mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpGetFunc(NULL,ESG_FACE_EXPORT,(FUNCPTR)egsFaceHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    //mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    //mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    //mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,ESG_DATA_EXPORT,(FUNCPTR)egsDataHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     
     uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
 

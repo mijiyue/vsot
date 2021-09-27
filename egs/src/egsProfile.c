@@ -576,12 +576,13 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     if (NULL == query)
     {
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return -1;
     }
     
     if (strstr(query, "csv") == NULL)
     {
         logError(egsProfileLogName, "%s: expanded name error.", __FUNCTION__);
-        return 0;
+        return -1;
     }
 
     sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=timeProfileList.csv");

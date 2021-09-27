@@ -115,7 +115,7 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id);
  *@param query url参数
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
-int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query);
+int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, int type);
 
 /**
  * @brief 打开数据库
