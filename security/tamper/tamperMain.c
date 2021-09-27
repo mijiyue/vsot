@@ -208,7 +208,7 @@ status_t imSecurityTamperResetByUriProcess(char *message)
         return ERROR;
     }
     
-    if (0 == strcmp(pMsg+1,IM_SECURITY_TAMPER_URI_RESET))
+    if (TRUE == tamperConfigCheckTamperReset(pMsg+1))
     {
        imSecurityTamperResetProcess();
     }
