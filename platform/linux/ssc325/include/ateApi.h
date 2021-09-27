@@ -22,6 +22,8 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
+#define ATE_DISTANCE_VALUE_MAX_LEN 8
+#define ATE_TEMPERATURE_MAX_LEN 8
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -136,6 +138,12 @@ typedef enum
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
+    AUI_DISTANCE_TEST_START,            //距离测试开始
+    AUI_DISTANCE_TEST_FINISHED,         //距离测试结束
+    AUI_HEAT_TEST_START,            //加热测试开始
+    AUI_HEAT_TEST_FINISHED,         //加热测试结束
+    AUI_TEMPERATURE_TEST_START,            //温度测试开始
+    AUI_TEMPERATURE_TEST_FINISHED,         //温度测试结束
     
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
@@ -207,6 +215,10 @@ typedef enum
     ATE_RS232_TEST_MODULE,
     ATE_RTC_TEST_MODULE,
     ATE_4G_TEST_MODULE,
+    ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
+    ATE_HEAT_TEST_MODULE,    /*加热测试*/
+    ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
+
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -309,7 +321,22 @@ typedef union
     {   
         char reason[ATE_REASON_LEN_MAX];   
     }test4G;
-}ateTestParam_u;
+
+    struct
+    {   
+        char value[ATE_DISTANCE_VALUE_MAX_LEN];   
+    }distance;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];          
+    }heat;
+
+    struct
+    {   
+        char value[ATE_TEMPERATURE_MAX_LEN];        
+    }temperature;
+ }ateTestParam_u;
 
 /*
 * @brief ate模块初始化接口
