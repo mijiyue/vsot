@@ -1215,7 +1215,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         else
         {
             logDebug(egsMainLogName, "%s Fixed character \n", __FUNCTION__);
-            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
+            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo, -1);
         }
     }
     else
@@ -1226,7 +1226,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         if (inputLen>=egsConfigFixedPwdLenGet() || inputLen>=EGS_DTMF_MAX_LEN-1)
         {
             logDebug(egsMainLogName, "%s fixed length \n", __FUNCTION__);
-            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo);
+            dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &pwdInfo, -1);
         }
         else
         {
@@ -1249,7 +1249,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {
@@ -1388,7 +1388,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         else
         {
             logDebug(egsMainLogName, "%s Fixed character \n", __FUNCTION__);
-            dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo);
+            dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo, -1);
         }
     }
     else
@@ -1423,7 +1423,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {
@@ -1506,7 +1506,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     memset(&cardInfo, 0, sizeof(egsCardInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&reportInfo, 0, sizeof(egsCardReport_t));
-    dbRes = egsCardInfoGetByCardId(recvInfo->cardId, &cardInfo);
+    dbRes = egsCardInfoGetByCardId(recvInfo->cardId, &cardInfo, -1);
 
     if (egsStatus == EGS_STATUS_CARD_DEL)
     {
@@ -1607,7 +1607,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                     while (i < num)
                     {
                         memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                        if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                        if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                         {
                             if (egsTimeProfileCheck(&profileInfo))
                             {
@@ -1695,7 +1695,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
                 while (i < num)
                 {
                     memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                    if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                    if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                     {
                         if (egsTimeProfileCheck(&profileInfo))
                         {
@@ -1866,7 +1866,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
 
-    dbRes = egsLocalPwdInfoGet(info->pwd, &pwdInfo);
+    dbRes = egsLocalPwdInfoGet(info->pwd, &pwdInfo, -1);
     
     logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
 
@@ -1881,7 +1881,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {
@@ -1967,7 +1967,7 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
             keyValue = uParaUrlGetString(recvInfo->uriString, EGS_CTI_PARAM_CODE, NULL);
             if (keyValue)
             {
-                dbRes = egsRemotePwdInfoGet(keyValue, "", &pwdInfo);
+                dbRes = egsRemotePwdInfoGet(keyValue, "", &pwdInfo, -1);
                 if (dbRes == IM_TABLE_SUCCESS)
                 {
                     if (pwdInfo.status == EGS_TABLE_PERIOD)
@@ -1979,7 +1979,7 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                         while (i < num)
                         {
                             memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                            if (egsProfileInfoGetByName(dataList[i], &profileInfo)==IM_TABLE_SUCCESS)
+                            if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
                             {
                                 if (egsTimeProfileCheck(&profileInfo))
                                 {
