@@ -14,8 +14,6 @@
 extern "C" {
 #endif
 
-int32_t egsConfigFixedPwdLenGet();
-
 /**
  * @brief egs config模块初始化接口
  * @return OK/ERROR

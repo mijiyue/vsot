@@ -191,6 +191,7 @@ typedef struct
 typedef struct
 {
     egsStatus_e status;
+    int32_t relayOpenedIndex;
     int32_t alwaysOpen;
     int32_t alwaysIndex;
     int32_t callChan;
