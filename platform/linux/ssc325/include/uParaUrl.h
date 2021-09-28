@@ -319,6 +319,19 @@ ulist_t *uParaUrlQuery(const char *src);
 */
 void uParaUrlQueryListDestroy(ulist_t *queryList);
 
+/**
+ * @brief:  从uParaUrlQuery解析出的链表中提取指定name对应的参数值
+ *
+ * @para：  queryList 存放query参数的链表
+ *          name 参数名
+ *          value 存放参数值的buff
+ *          length value大小
+ *
+ * @return  OK/ERROR
+ *
+*/
+status_t uParaQueryValueGet(ulist_t *queryList, const char *name, char *value, int32_t length);
+
 
 #ifdef __cplusplus
 }

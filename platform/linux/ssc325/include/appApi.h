@@ -18,6 +18,7 @@ extern "C" {
 
 #define WEB_PACKETS_CAPTURE "/cgi-bin/WebCapture"
 #define WEB_HCI_CAPTURE     "/cgi-bin/WebHciCapture"
+#define WEB_SOUND_CAPTURE     "/cgi-bin/WebSoundCapture"
 #define WEB_SCREEN_SHOT     "/cgi-bin/scnShot"
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
@@ -120,6 +121,33 @@ typedef struct
     ulist_t *streamUriList;
 }ipcInfo_t;
 
+typedef enum
+{
+    SOUND_CHANNEL_HANDFREE = 0,
+    SOUND_CHANNEL_HANDSET,
+    SOUND_CHANNEL_HEADSET,
+    SOUND_CHANNEL_BLUETOOTH,
+    SOUND_CHANNEL_USB_HEADSET,
+}soundChannel_e;
+
+/**
+ *存储数据抓包使用参数的数据结构
+ */
+typedef struct
+{
+    appType_e type;
+    
+    union
+    {
+        struct soundCapture_t 
+        {
+            soundChannel_e channel;
+        }soundCapture;
+        
+    }data;
+
+} appDataCaptureInfo_t;
+
 typedef status_t (*appIpcInfoListGetCb)(ulist_t *ipcList);
 typedef status_t (*appIpcStreamUriGetCb)(ipcInfo_t *ipcInfo);
 
@@ -145,6 +173,10 @@ typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFun
 typedef void (*stopNetPingCb)();
 typedef int32_t (*stateNetPingCb)();
 
+typedef status_t (*startDataCapturePacketCb)(int32_t sock, const char *peerIp, appDataCaptureInfo_t *info);
+typedef void (*stopDataCapturePacketCb)(appDataCaptureInfo_t *info);
+typedef int32_t (*stateDataCapturePacketCb)(appType_e type);
+
 typedef struct {
     startWebCapturePacketCb startCb;
     stopWebCapturePacketCb stopCb;
@@ -168,6 +200,12 @@ typedef struct {
     stopNetPingCb stopCb;
     stateNetPingCb stateGetCb;
 }appNetTracerouteParam_t;
+
+typedef struct {
+    startDataCapturePacketCb startCb;
+    stopDataCapturePacketCb stopCb;
+    stateDataCapturePacketCb stateCb;
+}appDataCaptureParam_t;
 
 /* 扩展板应用数据类型定义 */
 typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
@@ -213,6 +251,7 @@ status_t appRegisterPurePacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterPureNetPing(appNetPingParam_t *param);
 status_t appRegisterPureTraceroute(appNetTracerouteParam_t *param);
 status_t appRegisterPureScreenShot(appScreenShotParam_t *param);
+status_t appRegisterDataCapture(appDataCaptureParam_t *param);
 
 bool_t appIsRegistered(appType_e app);
 
