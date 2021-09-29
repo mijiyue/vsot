@@ -254,6 +254,9 @@ typedef enum
     DM_LED_COLOR_ORANGE,
     DM_LED_COLOR_BLUE,
     DM_LED_COLOR_YELLOW,    /* Green+Red */
+    DM_LED_COLOR_CYAN,
+    DM_LED_COLOR_PINK,
+    DM_LED_COLOR_WHITE,
 
     DM_LED_COLOR_MAX,
 }dmLedColor_e;
