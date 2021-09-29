@@ -609,9 +609,9 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     char timeStr[80];
     char mode[40];
     char picture[FILE_NAME_LEN_MAX];
-    int32_t total=0,i=0,Len=0,size;
+    int32_t total=0,i=0,j=0,Len=0,size;
     char *str = NULL;
-    egsFaceInfo_t info;
+    sDbResult_t *searchResult = NULL;
 
     logDebug(egsFaceLogName, "%s.", __FUNCTION__);
 
@@ -638,28 +638,45 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     total = egsFaceListTotalGet();
     while(i < total)
     {
-        memset(&info, 0, sizeof(egsCardInfo_t));
-        if (egsFaceInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
+        searchResult = egsFaceInfoSearch(100, i);
+        if (searchResult)
         {
-            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
-            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
-            memset(picture, 0, sizeof(picture));
-            str = uStrReverseChr(info.picturePath, '/');
-            if (str)
+            if (searchResult->row <= 0)
             {
-                uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
+                logError(egsFaceLogName, "%s: search row failed.", __FUNCTION__);
+                egsSearchResultFree(searchResult);
+                break;
             }
-            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",info.name, mode, info.times, info.relay+1, info.profile, picture, timeStr);
-            size = fwrite(extraHeaderInfo, 1, Len, file);
-            if (size != Len)
+            
+            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
             {
-                logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
-                fclose(file);
-                remove(filePath);
-                return 0;
+                uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+1])));
+                imTimetoStr(timeStr, atoi(searchResult->result[j+2]), sizeof(timeStr));
+                memset(picture, 0, sizeof(picture));
+                str = uStrReverseChr(searchResult->result[j+7], '/');
+                if (str)
+                {
+                    uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
+                }
+                Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",searchResult->result[j+9], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, searchResult->result[j+5], picture, timeStr);
+                size = fwrite(extraHeaderInfo, 1, Len, file);
+                if (size != Len)
+                {
+                    logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
+                    fclose(file);
+                    remove(filePath);
+                    egsSearchResultFree(searchResult);
+                    return 0;
+                }
             }
+            i += searchResult->row;
+            egsSearchResultFree(searchResult);
         }
-        i++;
+        else
+        {
+            logError(egsFaceLogName, "%s: search error.", __FUNCTION__);
+            break;
+        }
     }
 
     fclose(file);

@@ -958,12 +958,12 @@ void egsPwdInfoInit()
 
 int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
 {
-    char extraHeaderInfo[128] = {0};
     char timeStr[80];
     char type[40];
     char mode[40];
-    int32_t total=0,i=0,Len=0;
-    egsPwdInfo_t info;
+    int32_t total=0,i=0,j=0,offset=0;
+    sDbResult_t *searchResult = NULL;
+    char *data = NULL;
 
     logDebug(egsPwdLogName, "%s.", __FUNCTION__);
     if (NULL == query)
@@ -978,31 +978,51 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
         return -1;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=passwordList.csv");
-    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+    data = uMalloc(128*1024);
+    if (NULL == data)
+    {
+        logError(egsPwdLogName, "%s: data malloc error.", __FUNCTION__);
+        return -1;
+    }
 
-    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Mode,Times,Relay,Period,Number,Password,Issuing Time\n",0xEF,0xBB,0xBF);
-    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    sprintf(data, "Content-Disposition: attachment; filename=passwordList.csv");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, data);
+
+    offset = sprintf(data, "%c%c%cName,Type,Mode,Times,Relay,Period,Number,Password,Issuing Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, data, offset);
     total = egsPwdListTotalGet();
     while(i < total)
     {
-        memset(&info, 0, sizeof(egsPwdInfo_t));
-        if (egsPwdInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
+        offset = 0;
+        searchResult = egsPwdInfoSearch(100, i);
+        if (searchResult)
         {
-            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-            uStrSafeCopy(type, sizeof(type), egsPwdTypeStrGet(info.type));
-            uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(info.status));
-            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%d,%d,%s,%s,%s,%s\n",info.name, type, mode, info.times, info.relay+1, info.profile, info.number, info.pwd, timeStr);
+            if (searchResult->row <= 0)
+            {
+                logError(egsPwdLogName, "%s: search row failed.", __FUNCTION__);
+                egsSearchResultFree(searchResult);
+                break;
+            }
             
-            mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+            {
+                uStrSafeCopy(type, sizeof(type), egsPwdTypeStrGet(atoi(searchResult->result[j+1])));
+                uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+2])));
+                imTimetoStr(timeStr, atoi(searchResult->result[j+3]), sizeof(timeStr));
+                offset += sprintf(data+offset, "%s,%s,%s,%d,%d,%s,%s,%s,%s\n",searchResult->result[j+7], type, mode, atoi(searchResult->result[j+4]), atoi(searchResult->result[j+5])+1, searchResult->result[j+6], searchResult->result[j+8], searchResult->result[j+9], timeStr);
+            }
+            i+=searchResult->row;
+            egsSearchResultFree(searchResult);
+            mtHttpSendMsgBody(socket, data, offset);
         }
-        i++;
+        else
+        {
+            logError(egsPwdLogName, "%s: search error.", __FUNCTION__);
+            break;
+        }
     }
-    /*
-    send data
-    */
+    
+    uFree(data);
     mtHttpSendMsgBody(socket, "0", strlen("0"));
 
     return 0;
