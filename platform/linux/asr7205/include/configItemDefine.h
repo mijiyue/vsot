@@ -137,6 +137,7 @@ typedef enum configModuleSerialNumber_e{
 #define NET_PPPOE_ENABLE                "Enable PPPoE       :"
 #define NET_PPPOE_USER                  "PPPoE User         :"
 #define NET_PPPOE_PASSWORD              "PPPoE Password     :"
+#define NET_DHCP_HOSTNAME               "DHCP Hostname      :"
 
 #define NET_ARP_CACHE_LIFE              "ARP Cache Life     :"
 #define NET_MTU_VALUE                   "MTU                :"
@@ -154,6 +155,7 @@ typedef enum configModuleSerialNumber_e{
 #define NET_IPV6_DHCP_AUTO_TIME         "DHCP6 Auto Time     :"
 #define NET_IPV6_USE_VENDOR_CLID        "Use Vendor6 Class ID:"
 #define NET_IPV6_VENDOR_CALID           "Vendor6 Class ID    :"
+#define NET_IPV6_DHCP_HOSTNAME          "DHCP6 Hostname      :"
 
 #define NET_OPTION_HEAD                 "--Net Option--     :"
 #define NET_DHCP_OPTION                 "DHCP Option        :"
