@@ -739,6 +739,8 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
     int32_t index = 0;
     int32_t outputNums = 0;
     char tempPath[64];
+    char cmd[64];
+    char recordPath[64];
     char *str = NULL;
     
     if (NULL == openInfo)
@@ -773,6 +775,13 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
                     memset(tempPath, 0, sizeof(tempPath));
                     uStrnSafeCopy(tempPath, sizeof(tempPath), openInfo->currentPic, str-openInfo->currentPic);
                     snprintf(logsInfo.currentPic, FILE_PATH_LEN_MAX, "%s/fail/%s", tempPath, str+1);
+                    snprintf(recordPath, sizeof(recordPath), "%s/fail", tempPath);
+                    if (0 != access(recordPath, 0))
+                    {
+                        memset(cmd, 0, sizeof(cmd));
+                        snprintf(cmd, sizeof(cmd), "mkdir -p %s", recordPath);
+                        osaSystem(cmd);
+                    }
                     rename(openInfo->currentPic, logsInfo.currentPic);
 
                     uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
