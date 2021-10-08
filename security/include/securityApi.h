@@ -44,6 +44,7 @@ typedef enum
     IM_TABLE_CARD_EXIST = -10,
     IM_TABLE_NAME_EMPTY = -11,
     IM_TABLE_NAME_EXIST = -12,
+    IM_TABLE_INVALID_FACE = -13,
 }imTableExecResult_e;
 
 
