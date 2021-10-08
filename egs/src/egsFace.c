@@ -616,7 +616,7 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     logDebug(egsFaceLogName, "%s.", __FUNCTION__);
 
     memset(filePath, 0, sizeof(filePath));
-    sprintf(filePath, "%s/face.csv", EGS_PICTURE_FACE_PATH);
+    sprintf(filePath, "%s/faceList.csv", EGS_PICTURE_FACE_PATH);
 
     file = fopen(filePath, "w+");
     if (file == NULL)
