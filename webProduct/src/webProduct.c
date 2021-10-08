@@ -73,6 +73,8 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     {
         return ;
     }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
 
     searchResult = egsCardInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
@@ -85,11 +87,9 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         egsSearchResultFree(searchResult);
         return;
     }
-    
-    dataItem = cJSON_CreateArray();
-    cJSON_AddItemToObject(responseData, "data", dataItem);
+
     uParaAddInt(&responseData, "total", egsCardListTotalGet());
-    
+
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
         cardDataItem = cJSON_CreateObject();
@@ -122,6 +122,8 @@ STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     {
         return;
     }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
 
     searchResult = egsPwdInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
@@ -135,8 +137,6 @@ STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return;
     }
 
-    dataItem = cJSON_CreateArray();
-    cJSON_AddItemToObject(responseData, "data", dataItem);
     uParaAddInt(&responseData, "total", egsPwdListTotalGet());
     
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
@@ -172,6 +172,8 @@ STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_
     {
         return;
     }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
 
     searchResult = egsProfileInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
@@ -185,8 +187,6 @@ STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_
         return;
     }
 
-    dataItem = cJSON_CreateArray();
-    cJSON_AddItemToObject(responseData, "data", dataItem);
     uParaAddInt(&responseData, "total", egsProfileListTotalGet());
 
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
@@ -220,6 +220,8 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     {
         return;
     }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
 
     if (0==type)
     {
@@ -263,8 +265,6 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         return;
     }
     
-    dataItem = cJSON_CreateArray();
-    cJSON_AddItemToObject(responseData, "data", dataItem);
     uParaAddInt(&responseData, "total", total);
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
@@ -366,6 +366,8 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     {
         return;
     }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
 
     searchResult = egsFaceInfoSearch(pagecount, (page-1)*pagecount);
     if (NULL==searchResult)
@@ -379,8 +381,6 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return;
     }
 
-    dataItem = cJSON_CreateArray();
-    cJSON_AddItemToObject(responseData, "data", dataItem);
     uParaAddInt(&responseData, "total", egsFaceListTotalGet());
 
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
