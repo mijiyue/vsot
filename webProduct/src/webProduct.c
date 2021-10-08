@@ -900,7 +900,7 @@ status_t webAddEsgCardByJson(cJSON *array, bool_t modify)
 
     if(addResult < 0)
     {
-        return ERROR;
+        return addResult;
     }
 
     return OK;    
@@ -959,7 +959,7 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
 
     if(addResult < 0)
     {
-        return ERROR;
+        return addResult;
     }
 
     return OK;    
@@ -1008,7 +1008,7 @@ status_t webAddEgsProfileByJson(cJSON *array, bool_t modify)
 
     if(addResult < 0)
     {
-        return ERROR;
+        return addResult;
     }
 
     return OK;    
