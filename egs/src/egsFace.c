@@ -432,7 +432,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     }
     else
     {
-        ret = IM_TABLE_ERROR;
+        ret = IM_TABLE_INVALID_FACE;
         logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
         return ret;
     }
