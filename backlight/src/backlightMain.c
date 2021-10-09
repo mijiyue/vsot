@@ -16,7 +16,7 @@
 #include "uEvent.h"
 #include "securityApi.h"
 #include "vSotBaseDefs.h"
-
+#include "ulist.h"
 
 #define BLLogName                   "vsot.backlight.backlightApi"
 
@@ -43,7 +43,7 @@ STATIC int32_t backlightCtrl(int32_t level)
     pre = gPreviousLumina;
     gPreviousLumina = level;
 
-    if(pre != level)
+    if (pre != level)
     {
         while (!uListEol(gBacklightList, pos))
         {
@@ -59,7 +59,7 @@ STATIC int32_t backlightCtrl(int32_t level)
     else
     {
         ret = -1;
-        vSotError(BLLogName, "It must get backlight pwm setting callback function firstly!\n");
+        //vSotError(BLLogName, "It must get backlight pwm setting callback function firstly!\n");
     }
 
     return ret;
@@ -105,7 +105,7 @@ void backlightTimerRefresh()
 {
     int32_t timeInterval = backlightConfigInfoGet(BACKLIGHT_TIME_INTERVAL);
     
-    if(timeInterval >0)
+    if (timeInterval >0)
     {
         if (gSetBacklightStatusTimerId > 0)
         {
@@ -154,6 +154,11 @@ int32_t backlightPwmSetCbRegister(backlightPwmSetCb backlightPwmSetCbFun)
 
     if (NULL != backlightPwmSetCbFun)
     {
+        if (NULL == gBacklightList)
+        {
+            gBacklightList = uListInit(0);
+        }
+        
         uListAppend(gBacklightList, (addr_t)backlightPwmSetCbFun);
         ret = OK;
     }
@@ -321,7 +326,10 @@ int32_t VMDEventProcess(char * eventName, void * handle, int32_t * eventParam, s
 
 void backlightModuleInit()
 {
-    gBacklightList = uListInit(0);
+    if (NULL == gBacklightList)
+    {
+        gBacklightList = uListInit(0);
+    }
 
     uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)VMDEventProcess, NULL);
 }

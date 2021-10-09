@@ -409,7 +409,7 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
     
 }
 
-STATIC STATUS webEgsFacePhotoJsonDataCreat(cJSON *responseData)
+STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 {
     cJSON *dataItem = NULL;
     cJSON *cardDataItem = NULL;
@@ -720,12 +720,19 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         return 0;
     }
 
-    if (errorCode < OK)
+    if (errorCode == OK)
+    {
+        uParaAddString(&responseData, "Result", "OK");
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", OK);
+        uParaAddString(&responseData, "errorCode", msgLenStr);
+    }
+    else
     {
         uParaAddString(&responseData, "Result", "ERROR");
         snprintf(msgLenStr, sizeof(msgLenStr), "%d", errorCode);
         uParaAddString(&responseData, "errorCode", msgLenStr);
     }
+    
     strData = cJSON_Print(responseData);
     memset(msgLenStr, 0, sizeof(msgLenStr));
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData?strData:""));

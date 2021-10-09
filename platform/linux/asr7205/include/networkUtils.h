@@ -82,6 +82,7 @@ typedef struct dhcpConfig_t{
     bool_t useNtp;
     bool_t useVendor;
     char *vendor;
+    char *hostname;
 }dhcpConfig_t;
 
 #define DHCP_OPTION_43 43

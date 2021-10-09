@@ -20,7 +20,7 @@ typedef struct
 typedef enum
 {
     EGS_FP_ERROR_COMMON  = -1,
-    EGS_FP_ERROR_NO_FACE = -2;
+    EGS_FP_ERROR_NO_FACE = -2,
 } EgsFacePhotoError_e;
 
 
