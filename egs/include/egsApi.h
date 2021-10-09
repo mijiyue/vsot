@@ -156,9 +156,9 @@ typedef enum
 typedef enum
 {
     EGS_PWD_NONE = -1,
-    EGS_PWD_LOCAL,
-    EGS_PWD_REMOTE,
-    EGS_PWD_LOCAL_AND_REMOTE,
+    EGS_PWD_LOCAL = 0,
+    EGS_PWD_REMOTE = 1,
+    EGS_PWD_LOCAL_AND_REMOTE = 2,
 }egsPwdType_e;
 
 
@@ -174,10 +174,10 @@ typedef enum
  */
 typedef enum
 {
-    EGS_PROFILE_REPAT_NONE,       /* 不循环 */
-    EGS_PROFILE_REPAT_DAILY,      /* 每天 */
-    EGS_PROFILE_REPAT_WEEKLY,     /* 每周 */
-    EGS_PROFILE_REPAT_MONTHLY,    /* 每月 */
+    EGS_PROFILE_REPAT_NONE = 0,       /* 不循环 */
+    EGS_PROFILE_REPAT_DAILY = 1,      /* 每天 */
+    EGS_PROFILE_REPAT_WEEKLY = 2,     /* 每周 */
+    EGS_PROFILE_REPAT_MONTHLY = 3,    /* 每月 */
     EGS_PROFILE_REPAT_TYPE_MAX
 }egsProfileRepeatType_e;
 

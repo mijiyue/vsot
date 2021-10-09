@@ -566,9 +566,9 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
 
 void egsUpdateRegister()
 {
-    mtUpdateFuncRegister(MT_FILE_UPDATE_CTT, "cardList.csv", cardUpdate);
-    mtUpdateFuncRegister(MT_FILE_UPDATE_CTT, "passwordList.csv", pwdUpdate);
-    mtUpdateFuncRegister(MT_FILE_UPDATE_CTT, "timeProfileList.csv", profileUpdate);
-    mtUpdateFuncRegister(MT_FILE_UPDATE_CTT, "faceList.tar.gz", faceUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_CARDLIST, ".csv", cardUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_PSWDLIST, ".csv", pwdUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_PROFILELIST, ".csv", profileUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar.gz", faceUpdate);
 }
 

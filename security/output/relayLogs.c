@@ -3,6 +3,7 @@
 #include "securityApi.h"
 #include "sqlite3.h"
 #include "logApi.h"
+#include "imUtils.h"
 #include "storageApi.h"
 #include "egsUtils.h"
 #include "storageReset.h"
@@ -744,7 +745,8 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
             uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
             resType = atoi(searchResult->result[i+2]);
             uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
-            imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+            memset(timeStr, 0, sizeof(timeStr));
+            imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
             Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
                 searchResult->result[i+5], searchResult->result[i+6], type, timeStr);
             
@@ -807,7 +809,8 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
                 uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
                 resType = atoi(searchResult->result[i+3]);
                 uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
-                imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+                memset(timeStr, 0, sizeof(timeStr));
+                imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
 
                 memset(picture1, 0, sizeof(picture1));
                 str = uStrReverseChr(searchResult->result[i+7], '/');
@@ -924,7 +927,8 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
                 uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
                 resType = atoi(searchResult->result[i+3]);
                 uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
-                imTimetoStr(timeStr, searchResult->result[i+4], sizeof(timeStr));
+                memset(timeStr, 0, sizeof(timeStr));
+                imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
 
                 memset(picture1, 0, sizeof(picture1));
                 str = uStrReverseChr(searchResult->result[i+8], '/');
