@@ -1374,15 +1374,15 @@ RLSTATUS egsDefaultAddWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
     if (CgiLookup(pEnv, "PeriodName_R", value, 40) == OK)
     {
-        egsProfileAdd(pEnv, pObject, pInputBuf, pArgs);
+        return egsProfileAdd(pEnv, pObject, pInputBuf, pArgs);
     }
     else if (CgiLookup(pEnv, "EgsPwdType", value, 40) == OK)
     {
-        egsPwdAdd(pEnv, pObject, pInputBuf, pArgs);
+        return egsPwdAdd(pEnv, pObject, pInputBuf, pArgs);
     }
     else if (CgiLookup(pEnv, "EgsCardType", value, 40) == OK)
     {
-        egsCardAdd(pEnv, pObject, pInputBuf, pArgs);
+        return egsCardAdd(pEnv, pObject, pInputBuf, pArgs);
     }
     
     if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
