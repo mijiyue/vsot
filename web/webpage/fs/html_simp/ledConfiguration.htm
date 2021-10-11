@@ -195,6 +195,34 @@
 </table>
       </div>
     </form>
+    <form method="post" >
+        <div class="label" style="cursor:pointer" ><span id="XSTR_LBL_SETTINGS_ADV">Advanced settings</span></div>
+        <div class="OptDiv">
+           <table class="tb">
+             <tr>
+               <td width="25%"><span id="XSTR_LBL_SAVE_POWER">Save Power</span>:</td>
+               <td width="25%">
+                  <select name="LED_In_Save_Power_RW" id="LED_In_Save_Power_RW">
+                    <option value="0" id="XSTR_LBL_OFF" $%LED_In_Save_Power_R(0)#$>OFF</option>
+                    <option value="1" id="XSTR_LBL_ON" $%LED_In_Save_Power_R(1)#$>ON</option>
+                  </select>
+                 <img src="help.png" id="fv.sysConf.mm.led.power" class="help-img" alt="help" /></td>
+             </tr>  
+            <tr>
+               <td width="25%"><span id="XSTR_LBL_SAVE_POWER_TIME">Timeout To Power Saving</span>:</td>
+               <td width="25%">
+                  <input type= "text" class="text" name="LED_SAVEPOWR_TIME_RW" value="$%LED_SAVEPOWR_TIME_R#$" oninput ="value=value.replace(/[^\d]/g,'')">
+                  <span id="XSTR_LBL_GEN_TSECOND">second(s)</span>
+                  <img src="help.png" id="fv.sysConf.mm.led.power.time" class="help-img" alt="help" /></td>
+             </tr> 
+             <tr>
+               <td colspan="4" class="center">
+                 <input type="hidden" name="ReturnPage" value="/ledConfiguration.htm" />
+                 <input type="submit" name="DefaultSubmit" class="btninput" lang="XSTR_LBL_GEN_APPLY" value="Apply" /></td>
+             </tr>
+           </table>
+        </div>
+    </form>
 
 <div id="helpBox"></div>
 <div class="note-wrap" id="fv.note.led">
