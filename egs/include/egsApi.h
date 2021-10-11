@@ -46,7 +46,7 @@ extern "C" {
 #define EGS_DEPARTMENT_MAX_LEN     64
 #define EGS_NUMBER_MAX_LEN         40
 #define EGS_TIME_MAX_LEN           64
-#define EGS_LOCAL_PWD_MAX_LEN      12
+#define EGS_LOCAL_PWD_MAX_LEN      20
 #define EGS_DTMF_MAX_LEN           (40)
 #define EGS_PROFILE_ARRAY_NUM      10
 #define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
