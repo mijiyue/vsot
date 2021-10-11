@@ -340,6 +340,9 @@ status_t webModuleInit()
     DB_CreateEntry("LED_In_Sip_Sus_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSipSusColorWrite, NULL, 0);
     DB_CreateEntry("LED_In_Def_Cfg_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedDefaultColorWrite, NULL, 0);
 
+    DB_CreateEntry("LED_SAVEPOWR_TIME_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedSavePowerTimeWrite, NULL, 0);
+    DB_CreateEntry("LED_SAVEPOWR_TIME_R", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webLedSavePowerTimeRead, NULL, NULL, 0);
+    
     DB_CreateEntry("EGS_LEDNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLedNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LED_Index_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLedIndexRead, egsLedIndexWrite, NULL, 0);
 

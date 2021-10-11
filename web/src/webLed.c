@@ -9,6 +9,7 @@
 #include "dsskeyCommon.h"
 #include "uString.h"
 #include "webUnit.h"
+#include "configItemDefine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -646,6 +647,15 @@ RLSTATUS webLedDefaultColorWrite(environment *pEnv,void *pObject,  void *pInputB
     return OK;
 }
 
+void webLedSavePowerTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME, (char *)pOutputBuf);
+}
+RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME, (char *)pInputBuf);
+    return OK;
+}
 
 
 void egsLedNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)

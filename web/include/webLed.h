@@ -49,6 +49,9 @@ void webLedInSipSusColorRead(environment *pEnv, void *pOutputBuf, void *pObject,
 RLSTATUS webLedDefaultColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webLedDefaultColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webLedSavePowerTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void egsLedIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 RLSTATUS egsLedIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
