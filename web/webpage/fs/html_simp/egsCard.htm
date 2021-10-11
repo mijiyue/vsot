@@ -492,7 +492,12 @@ function checkon(id,index){
 		form["EGS_CardProfileSets_RW"].value = lists[index][7];
 	} else if(form["EgsCardId"].value == id){
 		clear_groups();
+        document.getElementById("all_selected").checked = false;
 	}
+	else
+	{
+        document.getElementById("all_selected").checked = false;
+    }
 	init_list();
 }
 
