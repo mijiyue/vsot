@@ -62,7 +62,7 @@ a:hover {
 				<tr>
 					<td width="20%"><span id="XSTR_LBL_CARD_FILE">Choose file</span>:</td>
 					<td width="50%">	
-						<input type="file" name="PHONEBOOK" id="System" onchange="show_select_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
+						<input type="file" name="EGS_PROFILE" id="System" onchange="show_select_file.value=this.value" style="position:absolute;filter:Alpha(opacity=0);opacity:0;" hidefocus />
 						<input type="text" id="show_select_file" name="show_select_file" disabled="disabled"/>
 						<input type="button" lang="XSTR_LBL_GEN_SELECT" value="Browse" class="btninput_l lit_btninput" onclick="System.click();"/>
 					</td>
@@ -165,7 +165,7 @@ a:hover {
 	
         <div class="label"><span id="XSTR_WEB_PERIOD">Period</span> <span id="XSTR_LBL_LIST">List</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsList" class="help-img" alt="help" /></div>
 		<div class="OptDiv">
-				<div><span style="text-align:right" class="block pt"><a href="/cgi-bin/egsTimeProfile?type=csv"><span id="XSTR_LBL_PROFILE_TABLE_SAVE">Right Click here to Save Profile Table</span></a></span></div><br>
+				<div><span style="text-align:right" class="block pt"><a href="/cgi-bin/egsData?type=profile&mode=csv"><span id="XSTR_LBL_PROFILE_TABLE_SAVE">Right Click here to Save Profile Table</span></a></span></div><br>
                 <table class="tb tb_center fourColTable">
                     <tr style="background:#999;" class="bgWhite">
                         <th style="width:3%;"><input type="checkbox" id="period_check_all"/></th>
