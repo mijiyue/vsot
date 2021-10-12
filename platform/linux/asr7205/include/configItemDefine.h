@@ -566,6 +566,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_POWER_IDLE_MUTE_COLOR      "Idle Mute Color         :"
 #define CONFIG_PFM_POWER_REG_FAILED_COLOR     "Register Failed Color   :"
 #define CONFIG_PFM_POWER_SAVING_COLOR         "Powser Saving Color     :"
+#define CONFIG_PFM_EVENT_NOTIFY_LED           "Event Notification LED  :"
 
 #define CONFIG_PFM_LINE_LED             "--Line LED--       :"
 #define CONFIG_PFM_LINE_IDLE_LED_COLOR  "Line Idle Color    :"
@@ -1507,6 +1508,8 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_CONF_PRIO_CHAN_ENABLE "Enable Prio Chan   :"
 #define MCAST_CONF_EMER_CHAN_ENABLE "Enable Emer Chan   :"
 #define MCAST_CONF_MULTICAST_TONE   "Multicast Tone     :"
+#define MCAST_CONF_LISTENING_RENEW_TIME   "Mcast Listening Renew Time:"
+
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
 #define MCAST_PREFIX            "MCAST"

@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/linux/vcore_lib/vcore/build/asr7200//platform/lib'
+libdir='/home/linux/vcore/build/asr7200/platform/lib'
