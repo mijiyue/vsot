@@ -34,6 +34,7 @@
 #define SYSINFO_UPTIME_SIZE_MAX  64
 #define SYSINFO_UPTIME_VALUE_DEFAULT "0x00"
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
+#define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
@@ -382,25 +383,38 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
 
 STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
 {
-    int32_t temp = 0;
-
-    if (NULL==vlanSpeed)
+    unsigned long temp = 0;
+    int32_t sd = 0;
+    char buff[32] = {0};
+    int32_t readSize = 0;
+    
+    if (NULL == vlanSpeed)
     {
-        vSotDebug(sysInfoStatusLogName, "params error!");
+        vSotDebug(sysInfoStatusLogName, "params error!\n");
         return ERROR;
     }
 
-    temp = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_VLAN_SPEED);
-    if (temp > 0)
+    sd = sOpen(SYS_NET_SPEED_PATH, "speed");
+    if (0 >= sd)
     {
-        *vlanSpeed = temp;
+        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/speed!\n", SYS_NET_SPEED_PATH);
+        return ERROR;
     }
-    else
+    
+    readSize = sRead(sd, 0, buff, sizeof(buff));
+    if (0 < sd)
     {
-        *vlanSpeed = 100;
+        sClose(sd);
+    }
+    if (0 >= readSize)
+    {
+        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/speed!\n", SYS_NET_SPEED_PATH);
+        return ERROR;
     }
 
-    vSotDebug(sysInfoStatusLogName, "get=[%l]!", *vlanSpeed);
+    temp = (unsigned long)strtol(buff, NULL, 10);
+    *vlanSpeed = temp;
+    vSotDebug(sysInfoStatusLogName, "get vlan speed=[%lu]!", *vlanSpeed);
     
     return OK;
 }
