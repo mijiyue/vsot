@@ -622,13 +622,19 @@ STATIC int32_t cameraCaptureTriggerByVmdProcessCb(char * eventName, void * handl
     cameraMsg_t msg;
     int32_t on;
 
+    if(NULL == eventParam)
+    {
+        vSotDebug(cameraMainName, "%s eventParam is NULL\n", __FUNCTION__);
+        return ERROR;
+    }
+
     if (TRUE != cameraConfigGetCaptureByVmdEnable())
     {
         vSotDebug(cameraMainName, "%s input triger not enable", __FUNCTION__);
         return 0;
     }
 
-    on = (int32_t)(eventParam);
+    on = *eventParam;
     if (on)
     {
         memset(&msg, 0, sizeof(cameraMsg_t));

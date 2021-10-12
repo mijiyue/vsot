@@ -312,12 +312,11 @@ int32_t VMDEventProcess(char * eventName, void * handle, int32_t * eventParam, s
 
     if(NULL == eventParam)
     {
-        vSotInfo(BLLogName,"VMD eventParam is NULL %d\n");
+        vSotInfo(BLLogName,"VMD eventParam is NULL \n");
         return ERROR;
     }
 
-    on = (int32_t)(eventParam);
-    
+    on = *eventParam;
     gVMDTrigger = on;
 
     backlightTimerRefresh();

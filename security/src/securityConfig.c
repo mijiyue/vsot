@@ -25,6 +25,8 @@
 #define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
 #define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger"
 
+STATIC int32_t gEnableVdmConfig = 0;
+
 typedef struct 
 {
     int32_t enableLogs;
@@ -121,6 +123,21 @@ STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    int status = 0;
+    int preVDM = 0;
+
+    preVDM = gEnableVdmConfig;
+    gEnableVdmConfig = securityConfigGetEnableVdm();
+
+    if(preVDM == gEnableVdmConfig)
+    {
+        return OK;
+    }
+
+    if(!gEnableVdmConfig)
+    {
+        imSecurityVmdOffCb();
+    }
     return OK;
 }
 

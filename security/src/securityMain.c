@@ -608,6 +608,7 @@ STATIC status_t imSecurityVmdTriggerProcess()
     char ringName[40];
     int32_t keyIndex = 0;
     int32_t timeOut = 0;
+    int32_t status = 1;
 
     gSecutityContext.vmdTimerId = 0;
     gSecutityContext.vmdStatus = 1;
@@ -623,8 +624,8 @@ STATIC status_t imSecurityVmdTriggerProcess()
     {
         dmKeyGenerateJob(key+keyIndex);
     }
-    
-    uEventRaise(IM_SECURITY_VMD_TRIGGER, 1, sizeof(int32_t));
+
+    uEventRaise(IM_SECURITY_VMD_TRIGGER, &status, sizeof(int32_t));
 
     memset(ringName, 0, sizeof(ringName));
     securityConfigGetVmdRingName(ringName, sizeof(ringName));
@@ -649,10 +650,12 @@ STATIC status_t imSecurityVmdTriggerProcess()
 
 STATIC status_t imSecurityVmdResetProcess()
 {
+    int32_t status = 0;
+
     gSecutityContext.vmdStatus = 0;
     vSotDebug(imsecurityLogName, "start\n");
     
-    uEventRaise(IM_SECURITY_VMD_TRIGGER, 0, sizeof(int32_t));
+    uEventRaise(IM_SECURITY_VMD_TRIGGER, &status, sizeof(int32_t));
 }
 
 
@@ -1184,6 +1187,21 @@ STATIC int32_t imSecurityVmdCb(char * eventName, void * handle, int32_t * eventP
 
     return 0;
 }
+
+int32_t imSecurityVmdOffCb()
+{
+    int32_t value = 0;
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_VMD;
+    msg.u.vmdReceived.value = 0;
+
+    imSecurityMsgSend(&msg);
+
+    return 0;
+}
+
 
 STATIC status_t infoInputDeviceNumber(char *dotName, char *buf, int32_t size)
 {
