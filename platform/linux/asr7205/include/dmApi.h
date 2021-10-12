@@ -185,6 +185,7 @@ typedef enum
     DM_LED_HANDFREE,
     DM_LED_HEADSET,
     DM_LED_LOCK,
+    DM_LED_OK,
 
     DM_LED_LINE_START,
     DM_LED_LINE1 = DM_LED_LINE_START,

@@ -23,6 +23,7 @@ typedef struct{
     char *urlAddress;   /* path: file path, for example http://ip:port/urlAddress */
     char *urlUserName; 
     char *urlUserpasswd;
+    char *urlExtra;
     int  urlPort;       /* port: 0 if not exist */
 }urlPara_t;
 
