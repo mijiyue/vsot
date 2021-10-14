@@ -26,6 +26,14 @@ status_t pfmRingNameCheck(char *ringName, char *ringPath);
 
 
 /**
+ * @brief 从用户自定义文件中检查铃声是否合法，如果合法就将铃声的全路径赋值给path
+ * @param ringName 要检查的铃声，检查顺序为用户自定义目录，系统自带目录和dsp携带的铃声
+ * @param 如果铃声合法，就保存铃声的全路径，便于UI进行铃声播放
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingNameCheck(const char *ringName, char *ringPath);
+
+/**
  * @brief 铃声名称匹配(不区分大小写)
  * @param standardRingName 自动生成的标准铃声名称, (ringKList)
  * @param cmpRingName 要比较的铃声名称
@@ -90,6 +98,21 @@ int32_t pfmRingNameNumberGet(char *pathName);
  * @return OK/ERROR
  */
 status_t pfmRingNameGet(char *pathName, int32_t index, char *name, int32_t len);
+
+/*
+ * @brief 获取用户自定义铃声
+ * @param ulist_t 用于存储获取到的铃声
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingFileListGet(ulist_t *ringList);
+
+/*
+ * @brief 获取指定sdevSubName下铃声
+ * @param ringList 用于存储获取到的铃声
+ * @param sdevSubName 
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingFileListGetBySdevSubName(ulist_t *ringList, char *sdevSubName);
 
 
 /**

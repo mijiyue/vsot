@@ -48,6 +48,7 @@ typedef enum
     DSS_APP_MCASTLISTEN,
     DSS_APP_DTMF,
     
+    DSS_APP_AUDIO_PLAY,
 }dsskeyAppType_e;
 
 typedef enum
@@ -251,6 +252,16 @@ typedef enum
 }dsskeyActionUrlResult_e;
 
 /**
+ * @brief audio play的状态
+ */
+typedef enum
+{
+    DSS_KEY_AUDIO_PLAY_RUNNING = 0,
+    DSS_KEY_AUDIO_PLAY_STOPPED,
+}dsskeyAudioPlayStatus_e;
+
+
+/**
  * @brief dsskey点灯的类型
  */
 typedef enum
@@ -274,7 +285,7 @@ typedef enum
     DSS_LED_LINE,
     DSS_LED_MCASTLISTEN,
     DSS_LED_DTMF,
-    
+    DSS_LED_AUDIO_PLAY,
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
@@ -376,6 +387,7 @@ typedef struct
         dsskeyActionUrlResult_e actionUrl;   /*执行actionUrl的结果*/
         dsskeyMcastListenStatus_e mcastListenState;      /*上报MCAST Listerning的状态*/
         dsskeyAppDtmf_t dtmf;              /*上报dtmf的状态*/
+        dsskeyAudioPlayStatus_e audioPlay;       /* 上报audioPlay */
     }u;
     
 }dssAppChangedEvent_t;
