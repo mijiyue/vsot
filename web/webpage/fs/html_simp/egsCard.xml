@@ -1,4 +1,5 @@
-<?xml version="1.0"?>			
+<?xml version="1.0"?>
+$%EGS_CardRefresh_R#$
 <egsCard>               
 $%REPEAT(BEGIN,1,EGS_CardTabLen_R)#$
 <record>

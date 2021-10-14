@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
+$%EGS_ProfileRefresh_R#$
 <egsProfile>
 $%REPEAT(BEGIN,1,EGS_ProfileTabLen_R)#$
 <record>
