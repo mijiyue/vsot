@@ -161,6 +161,10 @@ extern "C" {
 #define CONFIG_VSOT_LED_REG_COLOR      "Reg Failed Color   :"
 #define CONFIG_VSOT_LED_DEF_CTL        "Def Ctl            :"
 #define CONFIG_VSOT_LED_DEF_COLOR      "Def Color          :"
+#define CONFIG_VSOT_LED_RST_CTL        "Rst Ctl            :"
+#define CONFIG_VSOT_LED_RST_COLOR      "Rst Color          :"
+#define CONFIG_VSOT_LED_BOOT_CTL       "Boot Ctl           :"
+#define CONFIG_VSOT_LED_BOOT_COLOR     "Boot Color         :"
 
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"

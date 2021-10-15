@@ -98,6 +98,7 @@ typedef enum
     IMLED_EVENT_DSSKEY,           /*收到dsskey的led变化事件*/
     IMLED_EVENT_STATE_UPDATE,     /*LED更新事件*/
     IMLCD_EVENT_WAKEUP,           /*唤醒屏幕，重置熄屏计时器*/
+    IMLED_EVENT_SAVE_POWER,       /*节能模式更新事件*/
 }imCoreEventType_e;
 
 /**
@@ -162,6 +163,15 @@ typedef struct
     dmLedColor_e color;
     
 }imLedUpdateEvent_t;
+
+/**
+ * @brief 节能模式更新事件
+ */
+typedef struct
+{
+    bool_t mode;                    /*节能模式的状态*/
+}imLedSavePowerEvent_t;
+
 /**
  * @brief imCore接收事件的参数定义 
  */
@@ -180,7 +190,7 @@ typedef struct
         imCoreTimerEvent_t timerEvent;          /*定时器超时*/
         imLedDsskeyEvent_t ledKeyEvent;         /*dsskey点灯事件*/
         imLedUpdateEvent_t ledUpdateEvent;      /*更新灯状态的事件*/
-
+        imLedSavePowerEvent_t ledSavePowerEvent;     /*节能模式更新事件*/
     }u;
     
 }imCoreMsg_t;

@@ -1568,6 +1568,8 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         return OK;
     }
     
+    uEventRaise(IM_SECURITY_RECEIVE_CARD_TRIGGER, NULL, sizeof(imInputRaiseInfo_t));
+
     memset(&cardInfo, 0, sizeof(egsCardInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&reportInfo, 0, sizeof(egsCardReport_t));
