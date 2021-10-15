@@ -306,6 +306,8 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
 
         cfmPlayTone(TONE_ERROR_KEY);
         vSotDebug(imToneLogName, "no ring file found, play error tone\n");
+        taskDelay(20);
+        cfmStopTone();
     }
     else
     {
