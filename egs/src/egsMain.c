@@ -1359,6 +1359,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     {
         openInfo.result = RELAY_OPEN_FAILED;
         openInfo.relayIndex = RELAY_1;
+        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, dtmfInfo->number);
     }
 
     logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 

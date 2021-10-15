@@ -19,6 +19,11 @@ STATIC char *vsotEgsWebName = "vsot.egs.web";
 STATIC egsProfileInfo_t gWebEgsProfileInfo;
 STATIC int32_t gWebEgsProfileInfoIndex = -1;
 
+extern void egsProfileRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebEgsProfileInfoIndex = -1;
+}
+
 extern void egsProfileTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int number = egsProfileListTotalGet();
@@ -301,6 +306,11 @@ RLSTATUS egsPwdDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     return OK;
 }
 
+
+extern void egsPwdRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebEgsPwdInfoIndex = -1;
+}
 
 void egsPwdTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -706,6 +716,11 @@ STATIC int32_t egsCardPageNumGet()
         }
     }
     return pageNum;
+}
+
+extern void egsCardRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebEgsCardInfoIndex = -1;
 }
 
 void egsCardTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1475,6 +1490,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDefaultModify", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultModifyWrite, NULL, 0);
     
     /*time profile*/
+    DB_CreateEntry("EGS_ProfileRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileRefresh, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTabLen, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIdRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileNameRead, NULL, NULL, 0);
@@ -1484,6 +1500,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_ProfileIssTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIssTimeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileAllName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileAllNameRead, NULL, NULL, 0);
     /*pwd*/
+    DB_CreateEntry("EGS_PwdRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdRefresh, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdTotalNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageIndexRead, egsPwdPageIndexWrite, NULL, 0);
@@ -1499,6 +1516,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIssTimeRead, NULL, NULL, 0);
     /*Card*/
+    DB_CreateEntry("EGS_CardRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardRefresh, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardTotalNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageIndexRead, egsCardPageIndexWrite, NULL, 0);
