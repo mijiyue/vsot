@@ -27,6 +27,10 @@ extern "C" {
 #define ATE_ID_VALUE_MAX_LEN 24
 #define ATE_QR_CODE_VALUE_MAX_LEN 240
 
+#define ATE_DISTANCE_VALUE_MAX_LEN 8
+#define ATE_CPU_ID_VALUE_MAX_LEN 128
+#define ATE_EMMC_ID_VALUE_MAX_LEN 128
+
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -446,7 +450,7 @@ typedef status_t (*getTouchScreenSensorIdCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
-typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime);
+typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key);
 typedef status_t (*factoryResetCb)();
 typedef status_t (*sysRebootCb)();
 
@@ -485,6 +489,8 @@ typedef status_t (*ateTestRequestCb)(ateTestType_e type, ateTestCmd_e cmd, ateTe
 
 /*****************key process************/
 typedef status_t (*ateKeyProcessCb)(ateTestType_e type, vCoreKeyRaiseInfo_t *keyInfo);
+
+typedef status_t (*ateInfoGetCb)(char *valueBuf, int32_t maxLen);
 
 /************ callback register *******************/
 status_t ateUiInfoCbRegister(ateUiInfoCb);
@@ -614,6 +620,27 @@ void ateLoopTestThreadStop();
  * @return OK/ERROR
  */
 status_t ateSnapShotInfoSend(char *snapShotInfo, int32_t infoLen);
+
+/**
+ * @brief 发送人体感应距离值
+ * @param distanceValue 距离值
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t distanceValueSend(char *distanceValue);
+
+/**
+ * @brief 注册获取cupid回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateCpuIdGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取emmcid回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateEmmcIdGetCbRegister(ateInfoGetCb cb);
 
 #ifdef __cplusplus
 }
