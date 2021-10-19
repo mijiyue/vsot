@@ -27,6 +27,7 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_CARDLIST,
     MT_FILE_UPDATE_PSWDLIST,
     MT_FILE_UPDATE_FACELIST,
+    MT_FILE_UPDATE_PROFILELIST,
 }mtUpdateFileType_e;
 
 /**

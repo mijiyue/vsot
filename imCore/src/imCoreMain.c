@@ -713,6 +713,10 @@ STATIC void imCoreTaskCenter()
                 backlightTimerRefresh();
             }
         }
+        else if(IMLED_EVENT_SAVE_POWER == msg.event)
+        {
+            imLedSavePowerProcess(msg.u.ledSavePowerEvent.mode);
+        }
         else
         {
             vSotInfo(imCoreLogName, "event error");
@@ -726,6 +730,10 @@ STATIC void imCoreTaskCenter()
                 break;
             }
             case IMCALL_EVENT_KEY:
+            {
+                backlightTimerRefresh();
+                break;
+            }
             case IMCALL_EVENT_DTMF_RECEIVED:
             case IMAPP_EVENT_SYSTEM_STARTED:
             case IMAPP_EVENT_ATE_START:

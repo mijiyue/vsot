@@ -17,6 +17,8 @@
 
 #define IM_LED_NUM_MAX  5
 
+STATIC int gEnableSavePower = -1;
+
 /**
  * @brief imLed 配置结构体
  */
@@ -44,6 +46,8 @@ typedef struct
     dmLedColor_e ledBootColor;
     dmLedCtl_e ledDefCtl;        /*默认ledctl*/
     dmLedColor_e ledDefColor;
+    dmLedCtl_e ledRstCtl;        /*恢复出厂提示*/
+    dmLedColor_e ledRstColor;
 }imLedConfigData_t;
 
 typedef struct
@@ -81,6 +85,11 @@ STATIC configItem_t imLedConfigTable[] =
     {CONFIG_VSOT_LED_MSG_COLOR,     (addr_t)&imLedConfData[0].ledMsgColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
     {CONFIG_VSOT_LED_DEF_CTL,       (addr_t)&imLedConfData[0].ledDefCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
     {CONFIG_VSOT_LED_DEF_COLOR,     (addr_t)&imLedConfData[0].ledDefColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_RST_CTL,       (addr_t)&imLedConfData[0].ledRstCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_RST_COLOR,     (addr_t)&imLedConfData[0].ledRstColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_BOOT_CTL,      (addr_t)&imLedConfData[0].ledBootCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_BOOT_COLOR,    (addr_t)&imLedConfData[0].ledBootColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+
 };
 
 
@@ -136,13 +145,20 @@ STATIC status_t imLedConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t gr
 
 STATIC status_t imLedConfigGlobalGroupPreModifyCb(int32_t dataTableIndex)
 {
+    gEnableSavePower = imLedConfigGetSavePower();
     return OK;
 }
 
 STATIC status_t imLedConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
 {
-    imLedCustomerUpadteNotify();
-    imLedSavePowerModePorcess(imLedConfigGetSavePower());
+    int preSavePower = imLedConfigGetSavePower();
+
+    imLedSavePowerModePorcess(preSavePower);
+
+    if(gEnableSavePower != preSavePower)
+    {
+        imLedCustomerUpadteNotify();
+    }
     return OK;
 }
 
@@ -203,6 +219,8 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledBootColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledDefCtl = DM_LED_CTL_ON;
         imLedConfData[i].ledDefColor = DM_LED_COLOR_GREEN;
+        imLedConfData[i].ledRstCtl = DM_LED_CTL_OFF;
+        imLedConfData[i].ledRstColor = DM_LED_COLOR_GREEN;
     }
 }
 STATIC void imLedConfigGlobalByDefault()
@@ -261,17 +279,32 @@ STATIC status_t imLedRegisterToConfigModule()
     imLedConfigRegistry.initByDefault = imLedConfigByDefault;
     moduleConfigRegister(&imLedConfigRegistry);
 
-
-    
-
-
     return OK;
-    
 }
 
 int32_t imLedConfigGetSavePower()
 {
     return imLedConfig.ledSavePower;
+}
+
+int32_t imLedConfigGetResetAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledRstCtl;
+}
+
+int32_t imLedConfigGetResetColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledRstColor;
 }
 
 dmLedCtl_e imLedConfigGetDefaultAction(int32_t index)

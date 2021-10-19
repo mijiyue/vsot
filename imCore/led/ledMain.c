@@ -26,6 +26,7 @@
 #include "uString.h"
 #include "dsskeyApi.h"
 #include "backlightApi.h"
+#include "securityApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,7 +49,8 @@ typedef struct
     bool_t mute;       /*talking mute*/
     bool_t bootPrompt; /*开机提示*/
     bool_t agingtestMark; /*老化测试标志   */
-    
+    bool_t resetPhone; /*恢复出厂提示   */
+
 }imLedEventInfo_t;
 
 /**
@@ -74,7 +76,6 @@ STATIC uMapValue_t imLedMapHardLed[] =
     {IM_LED_INDEX4,  DM_LED_CUSTOM4},
     {ERROR,          DM_LED_NONE},
 };
-
 
 void imLedCustomerUpadteOffNotify()
 {
@@ -229,6 +230,21 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         return ERROR;
     }
+
+    if(gImLedInfo.resetPhone)
+    {
+        value = imLedConfigGetResetAction(index);
+        if (value > DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetResetColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
+
     if (gImLedInfo.agingtestMark)
     {
         *action = DM_LED_CTL_INVALID;
@@ -264,7 +280,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         }
     }
 
-    if (TRUE == gImLedInfo.sipRegFailed )
+    if (TRUE == gImLedInfo.sipRegFailed)
     {
         value = imLedConfigGetRegAction(index);
 
@@ -439,6 +455,23 @@ status_t imLedStateUpdateByState(imLedType_e index)
 
     return OK;
 }
+
+status_t imFunctionLedCtl(bool_t mode)
+{
+    if(mode)
+    {
+        dmLedCtl(DM_LED_KEYBOARD, DM_LED_CTL_ON, 0, 0, 0);
+        dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_ON, 0, 0, 0);
+    }
+    else
+    {
+        dmLedCtl(DM_LED_KEYBOARD, DM_LED_CTL_OFF, 0, 0, 0);
+        dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_OFF, 0, 0, 0);
+    }
+
+    return OK;
+}
+
 /**
  * @brief 更新灯的状态
  * @param index 灯的编号，从1开始
@@ -455,6 +488,17 @@ status_t imLedStateUpdateProcess(imLedType_e index, dmLedCtl_e action, dmLedColo
         imLedStateUpdateByState(index);
     }
 
+    return OK;
+}
+
+/**
+ * @brief 节能模式的处理
+ * @param mode 节能模式状态
+ * @retrun OK/ERROR
+ */
+status_t imLedSavePowerProcess(bool_t mode)
+{
+    imFunctionLedCtl(mode);
     return OK;
 }
 
@@ -690,6 +734,17 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
     return 0;
 }
 
+status_t imLedSavePowerUpdateNotify(bool_t mode)
+{
+    imCoreMsg_t msg;
+
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = IMLED_EVENT_SAVE_POWER;
+    msg.u.ledSavePowerEvent.mode = mode;
+
+    return imCoreMsgSend(&msg);
+}
+
 status_t imLedStateUpdateNotify(imLedType_e index, dmLedCtl_e action, dmLedColor_e color)
 {
     imCoreMsg_t msg;
@@ -803,6 +858,37 @@ STATIC status_t imLedCallSetCallState(int32_t chan, cfmCallState_e state)
 
 }
 
+
+STATIC int32_t imLedEventResetPhoneProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    storageResetType_e resetType;
+    resetType = (storageResetType_e)eventParam;
+
+    if (resetType == STORAGE_RESET_ALL)
+    {
+        gImLedInfo.resetPhone = TRUE;
+        imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
+    }
+}
+
+void imReadCardLedOnProcess(int status)
+{
+    dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
+}
+
+void imReadCardLedOffProcess(int status)
+{
+    dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
+    uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
+}
+
+STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
+
+    uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+}
+
 STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     imCallInfo_t *info = NULL;
@@ -832,10 +918,10 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     return 0;
 }
 
- int32_t ledSavePower(int32_t level)
+int32_t ledSavePower(int32_t level)
 {
     int value = 0;
-
+    bool_t savePowerMode = 0;
     value = imLedConfigGetSavePower();
     if(value != 1)
     {
@@ -847,15 +933,19 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
 
     if(value != level)
     {
+        savePowerMode = 0;
         imLedCustomerUpadteOffNotify();
-        return OK;
     }
     else
     {
+        savePowerMode = 1;
         imLedCustomerUpadteNotify();
-        return ERROR;
     }
+
+    imLedSavePowerUpdateNotify(savePowerMode);
+    return OK;
 }
+
 status_t imLedSavePowerModePorcess(int mode)
 {
     if(mode)
@@ -867,10 +957,13 @@ status_t imLedSavePowerModePorcess(int mode)
         imLedSavePowerUnRegister();
     }
 }
+
 status_t imLedSavePowerUnRegister()
 {
     backlightPwmSetCbUnRegister(ledSavePower);
+    imLedSavePowerUpdateNotify(TRUE);
 }
+
  status_t imLedSavePowerRegister()
  {
      if(TRUE == imLedConfigGetSavePower())    
@@ -906,13 +999,16 @@ status_t imLedModuleInit()
     gLedCallList = uListInit(FALSE);
 
     imLedConfigModuleInit(gImLedNums);
+
+    imLedSavePowerRegister();
+
     gImLedInfo.sipRegFailed = -1;
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
-
+    uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)imLedEventResetPhoneProcess, NULL);
+    uEventCare(IM_SECURITY_RECEIVE_CARD_TRIGGER, (EVENTPROCESS)imLedEventReceiveCardProcess, NULL);
     imLedDsskeyInit();
 
-    imLedSavePowerRegister();
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     
