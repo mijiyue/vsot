@@ -321,10 +321,12 @@ function clean_list(list) {
 function bodyOnload() {
 	var optionTab = document.getElementById("EGS_CardPageIndexShow");
 	var pageNum = "$%EGS_CardPageNum_R#$";
+	var html = "";
 	
     for(var index = 1; index <= pageNum; index++) {
-         optionTab.innerHTML += "<option value='"+ index + "'>" + index + "</option>";
+         html += "<option value='"+ index + "'>" + index + "</option>";
     }
+	optionTab.innerHTML += html;
 	optionTab.value = "$%EGS_CardPageIndex#$";
 	init_list();
 }
