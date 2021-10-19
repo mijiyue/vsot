@@ -31,6 +31,8 @@ a:hover {
 <script language="javascript" type="text/javascript">
 
 var confirmLogClear = getTranslateContent("XSTR_WARNING_DLOG_CLR", "Are you sure to delete all door log?");
+var logInit = "$%EGS_LogInit_R#$";
+var pageNum = "$%EGS_LogPageNum_R#$";
 
 function del_all_confirm() 
 {
@@ -41,10 +43,10 @@ function del_all_confirm()
 } 
 function change_page (val){
 	var curPageVal = parseInt(document.getElementById("EGS_LogPageIndexShow").value);
-	var maxPageVal = parseInt(document.getElementById("EGS_LogPageNum_R").value);
+	
 	if(val > 0)
 	{
-		if (curPageVal < maxPageVal)
+		if (curPageVal < pageNum)
 		{
 			curPageVal = curPageVal + 1;
 		}
@@ -70,11 +72,12 @@ function change_page (val){
 
 function bodyOnload() {
 	var optionTab = document.getElementById("EGS_LogPageIndexShow");
-	var pageNum = "$%EGS_LogPageNum_R#$";
+	var html = "";
 	
     for(var index = 1; index <= pageNum; index++) {
-         optionTab.innerHTML += "<option value='"+ index + "'>" + index + "</option>";
+         html += "<option value='"+ index + "'>" + index + "</option>";
     }
+	optionTab.innerHTML += html;
 	optionTab.value = "$%EGS_LogPageIndex#$";
 }
 </script>
@@ -93,10 +96,9 @@ function bodyOnload() {
 				<tr class="height13rem"><td width="73%">					
 					<span style="display:block;text-align:justify;">
 						<span id="XSTR_LBL_TOTAL">Total</span>:
-						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:45px" name="EGS_LogCount_R" value="$%EGS_LogCount_R#$" />
+						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:auto" name="EGS_LogCount_R" value="$%EGS_LogCount_R#$" />
 						<span id="XSTR_LBL_PAGE" style=" margin:5px">Page</span>:
 						<select id="EGS_LogPageIndexShow" size="1" onchange="change_page(0);"></select>
-						<input type="hidden" name="EGS_LogPageNum_R" id="EGS_LogPageNum_R" value="$%EGS_LogPageNum_R#$"/>
 						<br class="display_none"/>
 						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
 						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			

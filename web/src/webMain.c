@@ -431,6 +431,7 @@ status_t webModuleInit()
 
 
     /*log*/
+    DB_CreateEntry("EGS_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogInit, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogTotalNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageNumRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogPageIndexRead, egsLogPageIndexWrite, NULL, 0);

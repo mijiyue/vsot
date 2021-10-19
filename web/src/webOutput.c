@@ -10,6 +10,7 @@
 #include "uString.h"
 #include "webUnit.h"
 #include "relayLogs.h"
+#include "storageApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1126,77 +1127,96 @@ void webOutputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, 
 
 #define EGS_LOG_PER_PAGE_NUM    10
 STATIC int32_t gEgsLogCurPageIndex = 1;
-STATIC relayLogsInfo_t gWebEgsLogInfo;
-STATIC int32_t gWebEgsLogInfoIndex = -1;
+STATIC int32_t gEgsLogMaxPageIndex = 1;
+STATIC int32_t gEgsLogTotalNumber = 0;
+STATIC sDbResult_t *gWebEgsLogSearchResult = NULL;
+
+static void egsLogRefresh()
+{
+    sDbResult_t *result;
+    int32_t offset = 0;
+
+    if (gWebEgsLogSearchResult)
+    {
+        relayLogsSearchResultFree(gWebEgsLogSearchResult);
+        gWebEgsLogSearchResult = NULL;
+    }
+    
+    offset = (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
+    result = relayLogsNormalInfoSearch(EGS_LOG_PER_PAGE_NUM, offset);
+    if (result == NULL)
+    {
+        vSotError(imWebOutputLogName, "log search falied!\n");
+        return ;
+    }
+    gWebEgsLogSearchResult = result;
+}
+
+void egsLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gEgsLogTotalNumber = relayLogsListTotalGet();
+    if (gEgsLogTotalNumber > 0)
+    {
+        if (gEgsLogTotalNumber%EGS_LOG_PER_PAGE_NUM == 0)
+        {
+            gEgsLogMaxPageIndex = gEgsLogTotalNumber/EGS_LOG_PER_PAGE_NUM;
+        }
+        else
+        {
+            gEgsLogMaxPageIndex = (gEgsLogTotalNumber/EGS_LOG_PER_PAGE_NUM)+1;
+        }
+    }
+    else
+    {
+        gEgsLogMaxPageIndex = 1;
+    }
+
+    if (gEgsLogCurPageIndex > gEgsLogMaxPageIndex)
+    {
+        gEgsLogCurPageIndex = 1;
+    }
+
+    egsLogRefresh();
+    
+}
+
 
 void egsLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%u",relayLogsListTotalGet());
+    sprintf(pOutputBuf,"%u",gEgsLogTotalNumber);
 }
 
 RLSTATUS egsLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     relayLogsInfoDelAll();
-    gWebEgsLogInfoIndex = -1;
     return OK;
 }
 
-STATIC int32_t egsLogPageNumGet()
-{
-    int32_t totalNum = relayLogsListTotalGet();
-    int32_t pageNum = 1;
-
-    if (totalNum > 0)
-    {
-        if (totalNum%EGS_LOG_PER_PAGE_NUM == 0)
-        {
-            pageNum = totalNum/EGS_LOG_PER_PAGE_NUM;
-        }
-        else
-        {
-            pageNum = (totalNum/EGS_LOG_PER_PAGE_NUM)+1;
-        }
-    }
-    return pageNum;
-}
-
-
 void egsLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsLogPageNumGet());
+    sprintf(pOutputBuf,"%d",gEgsLogMaxPageIndex);
 }
 
 void egsLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t totalNum = relayLogsListTotalGet();
-    int32_t pageNum = 1;
-
-    if (gEgsLogCurPageIndex > egsLogPageNumGet())
-    {
-        gEgsLogCurPageIndex = 1;
-    }
     sprintf(pOutputBuf,"%d",gEgsLogCurPageIndex);
 }
 
 RLSTATUS egsLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    if (atoi(pInputBuf) > egsLogPageNumGet())
-    {
-        return ERROR;
-    }
     gEgsLogCurPageIndex = atoi(pInputBuf);
     return OK;
 }
 
 extern void egsLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int logNumber = relayLogsListTotalGet();
+    int logNumber;
 
-    if (logNumber > EGS_LOG_PER_PAGE_NUM)
+    if (gEgsLogTotalNumber > EGS_LOG_PER_PAGE_NUM)
     {
-        if ((logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM) < EGS_LOG_PER_PAGE_NUM)
+        if ((gEgsLogTotalNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM) < EGS_LOG_PER_PAGE_NUM)
         {
-            logNumber = (logNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM);
+            logNumber = (gEgsLogTotalNumber-(gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM);
         }
         else
         {
@@ -1204,127 +1224,98 @@ extern void egsLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sby
         }
 
     }
+    else
+    {
+        logNumber = gEgsLogTotalNumber;
+    }
     sprintf(pOutputBuf,"%d",logNumber);
+    
 }
 
 extern void egsLogRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.relay+1);
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+1])+1);
 }
 
 extern void egsLogResultRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openResult);
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+3]));
 }
 
 
 extern void egsLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
     char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    imTimetoStr(timeStr, gWebEgsLogInfo.openTime, 80);
+    i = index*(gWebEgsLogSearchResult->column);
+    imTimetoStr(timeStr, atoi(gWebEgsLogSearchResult->result[i+4]), 80);
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
 extern void egsLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.userName);
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%s", gWebEgsLogSearchResult->result[i+5]);
 }
 
 extern void egsLogExtraRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    int32_t ret,offset=0;
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex != index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsLogInfo.extra);
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%s", gWebEgsLogSearchResult->result[i+6]);
 }
 
 extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    int32_t ret,offset=0;
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
 
-    if(gEgsLogCurPageIndex < 1 || relayLogsListTotalGet() <= 0)
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
     {
         return;
     }
 
-    index += (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    if (gWebEgsLogInfoIndex == index)
-    {
-        memset(&gWebEgsLogInfo, 0, sizeof(relayLogsInfo_t));
-        relayLogsInfoGetByIndex(index, &gWebEgsLogInfo);
-        gWebEgsLogInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsLogInfo.openType);
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+2]));
 }
 

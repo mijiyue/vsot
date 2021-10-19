@@ -156,7 +156,7 @@ a:hover {
                 <td width="25%"> 
                    <span style="display:block;text-align:justify;">
                     <span id="XSTR_LBL_TOTAL" >Total</span>:
-                    <input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:30px" name="EGS_CardCount_R" value="$%EGS_CardCount_R#$" /></td>
+                    <input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:auto" name="EGS_CardCount_R" value="$%EGS_CardCount_R#$" /></td>
 				<td width="45%">
                     <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
                     <span id="XSTR_LBL_PAGE">Page</span>:
@@ -321,10 +321,12 @@ function clean_list(list) {
 function bodyOnload() {
 	var optionTab = document.getElementById("EGS_CardPageIndexShow");
 	var pageNum = "$%EGS_CardPageNum_R#$";
+	var html = "";
 	
     for(var index = 1; index <= pageNum; index++) {
-         optionTab.innerHTML += "<option value='"+ index + "'>" + index + "</option>";
+         html += "<option value='"+ index + "'>" + index + "</option>";
     }
+	optionTab.innerHTML += html;
 	optionTab.value = "$%EGS_CardPageIndex#$";
 	init_list();
 }

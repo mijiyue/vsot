@@ -137,6 +137,7 @@ void webDoorSensorPromptingNameGet(environment *pEnv, void *pOutputBuf, void *pO
 void webDoorSensorPromptingIndexPlusPlusRead();
 
 
+void egsLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void egsLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS egsLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void egsLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
