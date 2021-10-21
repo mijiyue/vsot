@@ -1460,6 +1460,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     else
     {
         imTonePlay(TONE_DTMF0);
+        taskDelay(10);
         inputLen = strlen(gEgsContext.dtmfBuf);
         gEgsContext.dtmfBuf[inputLen] = dtmf;
         inputLen++;
