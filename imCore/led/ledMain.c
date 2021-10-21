@@ -1007,8 +1007,8 @@ status_t imLedModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)imLedEventResetPhoneProcess, NULL);
     uEventCare(IM_SECURITY_RECEIVE_CARD_TRIGGER, (EVENTPROCESS)imLedEventReceiveCardProcess, NULL);
-    imLedDsskeyInit();
 
+    //imLedDsskeyInit();    /*目前没有产品在用 先不处理*/
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);
     
