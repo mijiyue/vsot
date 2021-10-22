@@ -225,10 +225,18 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
     result = egsPwdInfoAdd(&info);
-    if (result != IM_TABLE_SUCCESS)
+
+    if (result == IM_TABLE_PWD_EMPTY)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10000, NULL);
+        VD_ERROR_RegisterError("IP", -10003, NULL);
+        return ERROR;
+    }
+
+    if (result != IM_TABLE_SUCCESS && result < 0)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10004, NULL);
         return ERROR;
     }
     return OK;
@@ -619,7 +627,15 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
     result = egsCardInfoAdd(&info);
-    if (result != IM_TABLE_SUCCESS)
+
+    if(result == IM_TABLE_CARD_EMPTY)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10001, NULL);
+        return ERROR;
+    }
+
+    if (result != IM_TABLE_SUCCESS && result < 0)
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -10002, NULL);
