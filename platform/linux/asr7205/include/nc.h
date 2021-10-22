@@ -76,6 +76,11 @@ typedef enum
     NC_INIT_FINISHED,
 }ncState_e;
 
+typedef enum
+{
+    NC_SUBSTATE_IDLE = 0,
+    NC_SUBSTATE_PARSING_DATA,   /* nc正在解析数据(file/fd/buffer等) */
+}ncSubstate_e;
 
 typedef enum
 {
@@ -131,6 +136,7 @@ typedef struct
     ncElement_t *root;              /* NC的根节点 */
 
     ncState_e state;                /* 定义ncHandle的逻辑状态 */
+    ncSubstate_e subState;          /* NC的子状态，以便区分某个状态下的不同处理 */
     ncXmlParseType_e xmlParseType;  /* 解析xml文件生成NC的类型, Dot/Normal */
     
     ncOutputLevel_e outputLevel;    /* 输出信息级别，详尽的/只输出name */
@@ -305,6 +311,12 @@ ncElement_t *ncAddInstance(char *dotName);
  */
 status_t ncSetValueByAddInstance(char *dotName, char *value);
 
+/*
+* @brief 获取NC的子状态信息
+* @param ncName 要查找的nc名字
+* @param 返回nc当前子状态
+*/
+ncSubstate_e ncGetSubstate(const char *ncName);
 
 #ifdef __cplusplus
 }
