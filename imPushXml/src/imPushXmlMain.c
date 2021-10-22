@@ -192,6 +192,10 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
                     {
                         on = 1;
                     }
+                    else if (strcmp(itemValue, "off")==0)
+                    {
+                        on = 2;
+                    }
                 }
                 else if (0==strcmp(itemName, "mode"))
                 {
@@ -218,7 +222,20 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
     info.result = RELAY_OPEN_SUCCESS;
     info.type = RELAY_OPEN_TYPE_HTTP_API;
     info.relayIndex = index-1;
-    egsInformRelayOpen(&info);
+    
+    if (on == 1)
+    {
+        egsInformRelayOpen(&info);
+    }
+    else if (on == 2)
+    {
+        egsInformRelayClose(&info);
+    }
+    else
+    {
+        logError(imPushXmlLogName, "%s:action  vaule  error!\n", __FUNCTION__);
+        return ERROR;
+    }
     
     uStrSafeCopy(resPtr, IM_DOOR_OPEN_CMD_LEN, "success");
     
