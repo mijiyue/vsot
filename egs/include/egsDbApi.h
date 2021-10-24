@@ -196,7 +196,7 @@ typedef struct
 }egsFaceInfo_t;
 
 #define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
-#define EGS_PROFILE_LIST_NUMS_MAX  10
+#define EGS_PROFILE_LIST_NUMS_MAX  100
 #define EGS_PROFILE_COLUMN_NUM  8
 #define EGS_ITEM_PROFILE_ID         "ID"
 #define EGS_ITEM_PROFILE_TYPE       "type"
