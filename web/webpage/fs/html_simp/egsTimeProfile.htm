@@ -10,30 +10,6 @@
 <script language="javascript" type="text/javascript" src="help.js"></script>
 <script language="javascript" type="text/javascript" src="config.js"></script>
 <script language="javascript" type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript">
-$(function()
-{
-    var $check_all = $("#period_check_all");	
-    $check_all.prop("checked",false);    
-    $check_all.click(function()
-    {
-        var $checkboxs_black = $("input[name='periodChb']");
-        $checkboxs_black.prop("checked",this.checked);	
-        	
-        $checkboxs_black.click(function()
-        {
-            $checkboxs_black.each(function()
-            {
-                if(!this.checked)
-                {
-                    $check_all.prop("checked",false);
-                }	
-            });		
-        });
-    });
-})
-
-</script>
 <style type="text/css">
 a:link {
 	cursor:pointer;
@@ -162,13 +138,14 @@ a:hover {
             </tr>
         </table>
 		</form>
-	
+
+		<form name="periodListForm" id="periodListForm" method="post" >
         <div class="label"><span id="XSTR_WEB_PERIOD">Period</span> <span id="XSTR_LBL_LIST">List</span><img src="help.png" id="fv.sysConf.system.upgrade.IconsList" class="help-img" alt="help" /></div>
 		<div class="OptDiv">
 				<div><span style="text-align:right" class="block pt"><a href="/cgi-bin/egsData?type=profile&mode=csv"><span id="XSTR_LBL_PROFILE_TABLE_SAVE">Right Click here to Save Profile Table</span></a></span></div><br>
                 <table class="tb tb_center fourColTable">
                     <tr style="background:#999;" class="bgWhite">
-                        <th style="width:3%;"><input type="checkbox" id="period_check_all"/></th>
+                        <th style="width:3%;"><input type="checkbox" id="period_check_all" onclick="periodCheckAll(this)"/></th>
                         <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
                         <th style="width:30%;"><span id="XSTR_LBL_GEN_NAME">Name</th>
                         <th style="width:30%;"><span id="XSTR_WEB_PERIOD_REPEAT">Repetition period</th>
@@ -189,6 +166,7 @@ a:hover {
                     </tr>
                 </table>
          </div>	
+         </form>
 	</div>
 </div>
 
@@ -243,7 +221,7 @@ function getPeriodlist(arra) {
 		var period = getPeriodPeriodStr(arra[i][2],arra[i][3]);
         var time = getPeriodEffectiveTimeStr(arra[i][4]);
 		res += "<tr>";
-		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='periodChb' id='"+arra[i][0]+"' /></td>";
+		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='periodChb' id='"+arra[i][0]+"' onclick='checkon("+arra[i][0]+")'/></td>";
 		res += "<td style='text-align:center;width:5%'>"+ (i+1) +"</td>";
 		res += "<td style='text-align:center;width:30%'>" + arra[i][1] + "</td>";
 		res += "<td style='text-align:center;width:30%'>" + period + "</td>";
@@ -410,6 +388,26 @@ function addPeriod()
     }
     getId("wBox_sets").value = str;
 }
+
+function checkon(id){
+	if(!document.getElementById(id).checked)
+	{
+		document.getElementById("period_check_all").checked = false;
+	}
+}
+
+function periodCheckAll(obj){
+	var t = obj.checked;
+	var form = document.getElementById("periodListForm");
+	var checkboxlength = form.elements.length;
+	
+	for (var i=0;i<checkboxlength;i++) {
+		var e = form.elements[i];
+		if (e.type=='checkbox'){
+			e.checked =t;
+		}		
+	}
+}	
 
 
 periodMonthDivAdd();
