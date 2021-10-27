@@ -223,17 +223,19 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
     info.type = RELAY_OPEN_TYPE_HTTP_API;
     info.relayIndex = index-1;
     
-    if (on == 1)
+    if (1 == on)
     {
         egsInformRelayOpen(&info);
     }
-    else if (on == 2)
+    else if (2 == on)
     {
         egsInformRelayClose(&info);
     }
     else
     {
         logError(imPushXmlLogName, "%s:action  vaule  error!\n", __FUNCTION__);
+        uStrSafeCopy(resPtr, IM_DOOR_OPEN_CMD_LEN, "failed");
+        
         return ERROR;
     }
     
