@@ -248,6 +248,12 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
         VD_ERROR_RegisterError("IP", -10003, NULL);
         return ERROR;
     }
+    else if (result == IM_TABLE_FULL)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10010, NULL);
+        return ERROR;
+    }
 
     if (result != IM_TABLE_SUCCESS && result < 0)
     {
@@ -648,6 +654,12 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -10001, NULL);
+        return ERROR;
+    }
+    else if (result == IM_TABLE_FULL)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10009, NULL);
         return ERROR;
     }
 
