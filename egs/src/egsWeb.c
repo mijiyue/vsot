@@ -53,10 +53,26 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "Period_End_Time_W", info.eTime, EGS_TIME_MAX_LEN);
     info.issuingTime = time(NULL);
     result = egsProfileInfoAdd(&info);
-    if (result != IM_TABLE_SUCCESS)
+    
+    if (result != IM_TABLE_SUCCESS && result < 0)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10003, NULL);
+        if(result == IM_TABLE_NAME_EMPTY)
+        {
+            VD_ERROR_RegisterError("IP", -10005, NULL);
+        }
+        else if(result == IM_TABLE_NAME_EXIST)
+        {
+            VD_ERROR_RegisterError("IP", -10006, NULL);
+        }
+        else if(result == IM_TABLE_FULL)
+        {
+            VD_ERROR_RegisterError("IP", -10007, NULL);
+        }
+        else
+        {
+            VD_ERROR_RegisterError("IP", -10008, NULL);
+        }
         return ERROR;
     }
     //egsCurProfileInfoPrint();
