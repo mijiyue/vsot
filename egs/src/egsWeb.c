@@ -15,6 +15,21 @@
 
 STATIC char *vsotEgsWebName = "vsot.egs.web";
 
+STATIC bool_t egsPwdCheck(char *string)
+{
+    if (NULL==string || 0==strlen(string))
+    {
+        return FALSE;
+    }
+    
+    while ('\0'!=*string && ((*string>='0' && *string<='9') || *string=='*'))
+    {
+        string++;
+    }
+
+    return ('\0'==*string) ? TRUE : FALSE;
+}
+
 
 STATIC egsProfileInfo_t gWebEgsProfileInfo;
 STATIC int32_t gWebEgsProfileInfoIndex = -1;
@@ -237,6 +252,12 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    if (egsPwdCheck(info.pwd) == FALSE)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10011, NULL);
+        return ERROR;
+    }
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
