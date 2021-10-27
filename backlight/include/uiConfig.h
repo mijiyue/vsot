@@ -27,8 +27,8 @@ extern "C" {
 #define UI_OPEN_FAILURE_STATUS_SET_DEFAULT          "Failed"
 #define UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT    "Failed"
 #define UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT   "Temperature Abnormal"
-#define UI_ANOMALY_TEMPERATURE_SET_DEFAULT          "37.3"
 #define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "0.375"
+#define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          "Please look straight at the camera"
 
 /*
  * @brief 自定义提示语配置模块数据结构
@@ -47,15 +47,13 @@ typedef struct
     char anomalyTemperaturePrompt[UI_STRING_MAX_LEN];//温度异常提示语
     /*屏幕设置*/
     int32_t timeoutToScreensaver;                     //屏保超时时间
-    /*人脸设置*/
-    char anomalyTemperature[TEMPERATURE_MAX_LEN];     //温度异常
-    int32_t temperatureDetection;                     //温度检测
 
     int32_t defaultDisplay;                           //默认显示界面选项
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
     char maxSimilarity[TEMPERATURE_MAX_LEN]; //人脸识别最大相似度
     int32_t infraredLightMode;               //红外补光灯模式
+    char faceToScreenText[UI_STRING_MAX_LEN];//正对屏幕
 }uiConfig_t;
 
 /*

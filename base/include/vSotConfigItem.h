@@ -287,7 +287,6 @@ extern "C" {
 #define CONFIG_EGS_FACE_TEMP_CHECK        "Face Temp Check    :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
 
-
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
 #define CONFIG_UI_MODULE_ALIAS                      "ui"
@@ -303,15 +302,13 @@ extern "C" {
 #define CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT        "Anomaly Temper Prompt     :"//温度异常提示语
 /*屏幕设置*/
 #define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
-/*人脸识别*/
-#define CONFIG_UI_ANOMALY_TEMPERATURE               "Anomaly Temperature       :"//温度异常
-#define CONFIG_UI_TEMPERATURE_DETECTION             "Temperature Detection     :"//温度检测
 
 #define CONFIG_UI_DISPLAY_DEFAULT                   "Default Display :"   //默认界面选项值                   
 #define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
 #define CONFIG_UI_FILL_LIGHT_TIME                   "Fill Light Time :"   //补光灯时间
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
 #define CONFIG_UI_INFRARED_LIGHT_MODE               "Infrared Light Mode  :"   //红外补光灯模式
+#define CONFIG_UI_FACE_TO_SCREEN_TEXT               "Face to Screen  :"   //正对屏幕
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
