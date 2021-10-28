@@ -161,8 +161,7 @@ a:hover {
                     <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
                     <span id="XSTR_LBL_PAGE">Page</span>:
                     <select id="EGS_CardPageIndexShow" size="1" onchange="change_page(0);"></select>
-					<input type="hidden" name="EGS_CardPageNum_R" id="EGS_CardPageNum_R" value="$%EGS_CardPageNum_R#$"/>
-                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/></td>
+                    <input name="" type="button" class="btninput_l lit_btninput" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>
                 </span></td>
                 <td width="30%">
                   <span style="display:block;text-align:left;">
@@ -192,7 +191,7 @@ a:hover {
                     <th class="center" width="15%"><span id="XSTR_LBL_ISSUE_TIME">Issuing Date</span></th>
 				</tr>
 				</thead>
-				<tbody id="pwdListTbl"</tbody>
+				<tbody id="cardListTbl"</tbody>
 			</table>
 			</div>
 		</div> 
@@ -222,6 +221,7 @@ function del_all_confirm()
 
 var list_obj = document.cardRuleForm;
 var allPeriod = "$%EGS_ProfileAllName_R#$";
+var pageNum = "$%EGS_CardPageNum_R#$";
 
 function init_list() {
 	var i;
@@ -320,7 +320,6 @@ function clean_list(list) {
 
 function bodyOnload() {
 	var optionTab = document.getElementById("EGS_CardPageIndexShow");
-	var pageNum = "$%EGS_CardPageNum_R#$";
 	var html = "";
 	
     for(var index = 1; index <= pageNum; index++) {
@@ -352,7 +351,7 @@ function getpwdListXML() {
 }
 
 function showListTbl() {
-	document.getElementById("pwdListTbl").innerHTML = "<table class='data_tb data_tb_even sevenColTable width200'>"
+	document.getElementById("cardListTbl").innerHTML = "<table class='data_tb data_tb_even sevenColTable width200'>"
 		+ getList(gArray)
 		+ "</table>";
 }
@@ -410,10 +409,10 @@ function getList(arra) {
 
 function change_page (val){
 	var curPageVal = parseInt(document.getElementById("EGS_CardPageIndexShow").value);
-	var maxPageVal = parseInt(document.getElementById("EGS_CardPageNum_R").value);
+	
 	if(val > 0)
 	{
-		if (curPageVal < maxPageVal)
+		if (curPageVal < pageNum)
 		{
 			curPageVal = curPageVal + 1;
 		}
@@ -434,7 +433,7 @@ function change_page (val){
 		}
 	}
 	document.getElementById("EGS_CardPageIndex").value = curPageVal;
-	document.forms[0].EgsDefaultLoad.click();
+	document.forms[2].EgsDefaultLoad.click();
 }
 
 function egsCheckAll(obj){
