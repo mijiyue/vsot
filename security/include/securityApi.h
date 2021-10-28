@@ -91,11 +91,18 @@ typedef enum
 }relayIndex_e;
 
 /**
- * @brief relay 控制的原因
+ * @brief relay 控制失败的原因
  */
 typedef enum
 {
     RELAY_REASON_NONE = 0,
+    RELAY_REASON_PWD_ERROR,
+    RELAY_REASON_CARD_ERROR,
+    RELAY_REASON_FACE_ERROR,
+    RELAY_REASON_IDENTIFY_ERROR,
+    RELAY_REASON_TIME_FAIL,
+    RELAY_REASON_TEMP_FAIL,
+    RELAY_REASON_DISABLE,
 }relayReason_e;
 
 

@@ -150,7 +150,7 @@ extern void egsLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, s
 extern void egsLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 extern void egsLogExtraRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-
+extern void egsLogReasonRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

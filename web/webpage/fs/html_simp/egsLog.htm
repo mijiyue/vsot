@@ -107,7 +107,7 @@ function bodyOnload() {
 					</span></td>
 					<td>
 					<br class="display_none" style="margin-top:1rem" />
-					<span style="text-align:right" class="block pt"><a href="/cgi-bin/relaylogs?type=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
+					<span style="text-align:right" class="block pt"><a href="/cgi-bin/relaylogs?type=doorLogs&mode=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
 				</tr>
 				<tr><td colspan="6" style="height:1px;"></td></tr>
 			</table>
@@ -119,6 +119,7 @@ function bodyOnload() {
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_NAME">Name</span></th>
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_SOURCE">Source</span></th>
 					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_TYPE">Type</span></th>
+					<th class="center" width="15%"><span id="XSTR_LBL_DLOG_REASON">Reason</span></th>
 					<th class="center" width="20%"><span id="XSTR_LBL_DLOG_TIME">Time</span></th>
 				</tr>	
 			</table>
@@ -148,7 +149,7 @@ function getLOGXML() {
 	if (logXMLHttp != null){
 		if (4 == logXMLHttp.readyState) {
 			if (200 == logXMLHttp.status) {
-				gLOGArray = setXML2Array(loadXML(logXMLHttp.responseText), "record", new Array("relay", "result", "time", "name", "extra", "type"));
+				gLOGArray = setXML2Array(loadXML(logXMLHttp.responseText), "record", new Array("relay", "result", "time", "name", "extra", "type", "reason"));
 				showLogTb();
 			} else if (0 != logXMLHttp.status && logXMLHttp != null){
 				confirm(logXMLHttp.readyState + "/" + logXMLHttp.status + ": Fail to get LogList, please refresh this page to try again!");
@@ -221,6 +222,34 @@ function getlogList(egsLogs)
 				break;
 			case 14:
 				res += "<td width='15%'><span id='XSTR_DLOGOPT_TIME'>Time Plan</span></td>";
+				break;
+			default:
+				res += "<td width='15%'><span id='XSTR_DLOGOPT_UNKNOWN'>Unknown</span></td>";
+		}
+		switch (parseInt(egsLogs[i][6])){
+			case 0:
+				res += "<td width='15%'><span id='XSTR_REASON_NONE'>NONE</span></td>";
+				break;
+			case 1:
+				res += "<td width='15%'><span id='XSTR_REASON_PWD_ERR'>Password Error</span></td>";
+				break;
+			case 2:
+				res += "<td width='15%'><span id='XSTR_REASON_CARD_ERR'>Card Error</span></td>";
+				break;
+			case 3:
+				res += "<td width='15%'><span id='XSTR_REASON_FACE_ERR'>Face Error</span></td>";
+				break;
+			case 4:
+				res += "<td width='15%'><span id='XSTR_REASON_IDENTIFY_ERR'>Identify Error</span></td>";
+				break;
+			case 5:
+				res += "<td width='15%'><span id='XSTR_REASON_TIME_FAIL'>Time Failed</span></td>";
+				break;
+			case 6:
+				res += "<td width='15%'><span id='XSTR_REASON_TEMP_FAIL'>Temperature Failed</span></td>";
+				break;
+			case 7:
+				res += "<td width='15%'><span id='XSTR_REASON_DISABLE'>Disable</span></td>";
 				break;
 			default:
 				res += "<td width='15%'><span id='XSTR_DLOGOPT_UNKNOWN'>Unknown</span></td>";
