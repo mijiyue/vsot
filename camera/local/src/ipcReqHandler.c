@@ -227,6 +227,7 @@ int send_msg(int fd, tMsg *reqMsg,int msTimeout)
 		sockState = WaitForSock(SOCK_WRITE,fd,msTimeout);
 		if(sockState <= SOCK_TIMEOUT)
 		{
+			free(tmpBuff);
 			return sockState;
 		}
 		retVal = send(fd, tmpBuff + offset, dataLen, 0);
@@ -296,12 +297,14 @@ int recv_msg(int fd, tMsg **resMsg,int msTimeout)
 		sockState = WaitForSock(SOCK_READ,fd,msTimeout);
 		if(sockState <= SOCK_TIMEOUT)
 		{
+			free(tmpBuf);
 			return sockState;
 		}
 		retVal = recv(fd,tmpBuf + offset,len,0);
 		if(retVal <= 0)
 		{
 			logInfo(ipcReqLogTag, "%s :%d recv data error, ret=%d",__FUNCTION__,__LINE__, retVal);
+			free(tmpBuf);
 			return SOCK_ERROR;
 		}
 		else

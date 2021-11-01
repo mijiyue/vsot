@@ -665,14 +665,14 @@ STATIC status_t imAppLineInEchoVolumeProcess(bool_t on)
 
 STATIC void imAppLineInEchoKeyCb(imCoreKeyEvent_t *keyEvent)
 {
-    vCoreKey_e newKey = keyEvent->key;
+    vCoreKey_e newKey = 0;
     int32_t volume = 0;
 
     if (keyEvent == NULL)
     {
         return;
     }
-
+    newKey = keyEvent->key;
     newKey = imAppLineInEchoGetKey(keyEvent->key, keyEvent->status);
     if (newKey != keyEvent->key)
     {

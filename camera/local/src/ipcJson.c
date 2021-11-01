@@ -536,10 +536,13 @@ int jsonBuildGetParamMsg(char *msgType, tMsg **reqMsg)
 int jsonParseNetComm(tMsg *msg,tUsrNetComm_XM *paramOut)
 {
     int ret = CA_ERROR;
-    cJSON *root, *netComm, *item;
+    cJSON *root=NULL, *netComm=NULL, *item=NULL;
     char msgName[IPC_USR_COMM_LEN];
     char msgName_[IPC_USR_COMM_LEN];
-    
+
+    memset(msgName, 0 ,sizeof(msgName));
+    memset(msgName_, 0 ,sizeof(msgName_));
+
     if(!paramOut) {
         logInfo(ipcJsonLogTag, "%s %d error",__FUNCTION__,__LINE__);
         goto funcExit;
@@ -638,7 +641,7 @@ int jsonParseEncode(tMsg *msg,tUsrVideoEnc *paramOut)
 {
     int ret = CA_ERROR;
     long gateWay,hostIp;
-    cJSON *root;
+    cJSON *root=NULL;
     
     if(!paramOut) goto funcExit;
     
@@ -904,7 +907,10 @@ int jsonParseVideoWidgetMsg(tMsg *msg, tUsrVideoWidget *paramOut)
     cJSON *root, *widget, *member, *memberList, *item;
     int arraySize,listIndex,index;
     char msgName[IPC_USR_NAME_LEN], msgName_[IPC_USR_NAME_LEN];
-    
+
+    memset(msgName, 0 ,sizeof(msgName));
+    memset(msgName_, 0 ,sizeof(msgName_));
+
     if(!paramOut) {
         return CA_ERROR;
     }
@@ -1311,7 +1317,10 @@ int jsonParseRecordMsg(tMsg *msg, tUsrRecord *paramOut)
     cJSON *root, *record, *array, *array_, *item;
     int arraySize, memberNum, listIndex, index;
     char msgName[IPC_USR_NAME_LEN], msgName_[IPC_USR_NAME_LEN];
-    
+
+    memset(msgName, 0 ,sizeof(msgName));
+    memset(msgName_, 0 ,sizeof(msgName_));
+
     if(!paramOut) {
         return CA_ERROR;
     }
@@ -1505,7 +1514,10 @@ int jsonParseAutoMaintainMsg(tMsg *msg, tUsrAutoMaintain *paramOut)
     cJSON *root, *autoMaintain, *item;
     int arraySize, memberNum, listIndex, index;
     char msgName[IPC_USR_NAME_LEN], msgName_[IPC_USR_NAME_LEN];
-    
+
+    memset(msgName, 0 ,sizeof(msgName));
+    memset(msgName_, 0 ,sizeof(msgName_));
+
     if(!paramOut) {
         return CA_ERROR;
     }
@@ -1635,7 +1647,10 @@ int jsonParseOnlineUpgradeMsg(tMsg *msg, tUsrOnlineUpgrade *paramOut)
     cJSON *root, *autoMaintain, *item;
     int arraySize, memberNum, listIndex, index;
     char msgName[IPC_USR_NAME_LEN], msgName_[IPC_USR_NAME_LEN];
-    
+
+    memset(msgName, 0 ,sizeof(msgName));
+    memset(msgName_, 0 ,sizeof(msgName_));
+
     if(!paramOut) {
         return CA_ERROR;
     }

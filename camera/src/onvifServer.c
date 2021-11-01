@@ -1595,7 +1595,8 @@ STATIC soap_status onvifServerSetNetworkInterfacesProcess(struct soap *soap, str
     if (request->NetworkInterface->IPv6 && request->NetworkInterface->IPv6->Enabled
         && xsd__boolean__true_ == *(request->NetworkInterface->IPv6->Enabled))
     {
-        if (request->NetworkInterface->IPv4->Enabled && xsd__boolean__true_ == *(request->NetworkInterface->IPv4->Enabled))
+        if (request->NetworkInterface->IPv4 && request->NetworkInterface->IPv4->Enabled \
+            && xsd__boolean__true_ == *(request->NetworkInterface->IPv4->Enabled))
         {
             configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_TYPE, "2");
         }

@@ -62,7 +62,8 @@ STATIC void egsReportInfoShow(egsReportInfo_t *reportInfo)
 {
     if (NULL == reportInfo)
     {
-        logDebug(egsMainLogName, "%s reportInfo error \n", __FUNCTION__); 
+        logDebug(egsMainLogName, "%s reportInfo error \n", __FUNCTION__);
+        return;
     }
     logDebug(egsMainLogName, "%s type=%s \n", __FUNCTION__, egsReportToString(reportInfo->type)); 
     switch(reportInfo->type)
@@ -857,7 +858,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 egsRelayCloseTonePlay();
             }
         }
-        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_2))
+        else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_2)
         {
             logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
             if (gEgsContext.relayTimerId[RELAY_1] > 0)
@@ -946,7 +947,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 egsRelayCloseTonePlay();
             }
         }
-        else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_1))
+        else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_1)
         {
             logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
 
@@ -1047,7 +1048,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
-            else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_2))
+            else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_2)
             {
                 if (egsConfigRelaySwitchModeGet(RELAY_1)==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(RELAY_1)==EGS_LOCK_STAUS_OPEN)
                 {
@@ -1162,7 +1163,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 
                 egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
             }
-            else if (!gEgsContext.alwaysOpen || (gEgsContext.alwaysOpen && gEgsContext.alwaysIndex==RELAY_1))
+            else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_1)
             {
                 if (egsConfigRelaySwitchModeGet(RELAY_2)==RELAY_SWITCH_MODE_BISTABLE && egsRelayStatus(RELAY_2)==EGS_LOCK_STAUS_OPEN)
                 {

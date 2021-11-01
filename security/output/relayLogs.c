@@ -1044,6 +1044,7 @@ void relayLogsInfoShow(relayLogsInfo_t *info)
     if (NULL == info)
     {
         printf("%s info error \n", __FUNCTION__);
+        return;
     }
     printf("+++++ id[%d] Show +++++\n", info->id);
 

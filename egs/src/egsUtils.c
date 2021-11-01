@@ -80,6 +80,7 @@ status_t egsIdentityInfoSave(idCardInfo_t *info)
     if (NULL == info)
     {
         logError(egsUtilsLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
     }
 
     logDebug(egsUtilsLogName, "%s ", __FUNCTION__);
