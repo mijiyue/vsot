@@ -1337,10 +1337,19 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
                 }
                 i++;
             }
+            
+            if (openResult == RELAY_OPEN_FAILED)
+            {
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+        }
+        else
+        {
+            openInfo.reason = RELAY_REASON_DISABLE;
         }
 
         openInfo.result = openResult;
@@ -1358,6 +1367,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     else
     {
         openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_PWD_ERROR;
         openInfo.relayIndex = RELAY_1;
         uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, dtmfInfo->number);
     }
@@ -1513,10 +1523,18 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
                 }
                 i++;
             }
+            if (openResult == RELAY_OPEN_FAILED)
+            {
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+        }
+        else 
+        {
+            openInfo.reason = RELAY_REASON_DISABLE;
         }
 
         openInfo.result = openResult;
@@ -1527,6 +1545,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     else
     {
         openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_PWD_ERROR;
         openInfo.relayIndex = RELAY_1;
     }
 
@@ -1699,15 +1718,28 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                         }
                         i++;
                     }
+
+                    if (openResult == RELAY_OPEN_FAILED)
+                    {
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }
                 }
                 else if (cardInfo.status == EGS_TABLE_ENABLE)
                 {
                     openResult = RELAY_OPEN_SUCCESS;
                 }
+                else
+                {
+                    openInfo.reason = RELAY_REASON_DISABLE;
+                }
 
                 openInfo.relayIndex = cardInfo.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
             }
+        }
+        else
+        {
+            openInfo.reason = RELAY_REASON_CARD_ERROR;
         }
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;  
@@ -1787,10 +1819,19 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
                     }
                     i++;
                 }
+
+                if (openInfo.result == RELAY_OPEN_FAILED)
+                {
+                    openInfo.reason = RELAY_REASON_TIME_FAIL;
+                }
             }
             else if (faceInfo.status == EGS_TABLE_ENABLE)
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
+            }
+            else
+            {
+                openInfo.reason = RELAY_REASON_DISABLE;
             }
 
             if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigFaceTempCheckGet())
@@ -1806,6 +1847,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
                 if (num != 2)
                 {
                     openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_TEMP_FAIL;
                     logError(egsMainLogName, "%s tempRange[%s] format error \n", __FUNCTION__, tempRange); 
                 }
                 else
@@ -1814,6 +1856,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
                     if (temp<atoi(tempArray[0]) || temp>tempArray[1])
                     {
                         openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_TEMP_FAIL;
                         logInfo(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, temp);
                     }
                 }
@@ -1841,6 +1884,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
         else
         {
+            openInfo.reason = RELAY_REASON_FACE_ERROR;
             logError(egsMainLogName, "%s  egsFaceInfoGetByFaceId fail\n", __FUNCTION__); 
         }
     }
@@ -1906,6 +1950,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     else
     {
         openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_IDENTIFY_ERROR;
     }
 
     egsRelayOpenProcess(&openInfo);
@@ -1973,10 +2018,19 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
                 }
                 i++;
             }
+
+            if (openResult == RELAY_OPEN_FAILED)
+            {
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+        }
+        else
+        {
+            openInfo.reason = RELAY_REASON_DISABLE;
         }
 
         openInfo.result = openResult;
@@ -1987,6 +2041,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     else
     {
         openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_PWD_ERROR;
         openInfo.relayIndex = RELAY_1;
     }
 
@@ -2071,10 +2126,19 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                             }
                             i++;
                         }
+                        
+                        if (openResult == RELAY_OPEN_FAILED)
+                        {
+                            openInfo.reason = RELAY_REASON_TIME_FAIL;
+                        }
                     }
                     else if (pwdInfo.status == EGS_TABLE_ENABLE)
                     {
                         openResult = RELAY_OPEN_SUCCESS;
+                    }
+                    else
+                    {
+                        openInfo.reason = RELAY_REASON_DISABLE;
                     }
 
                     openInfo.result = openResult;
@@ -2084,6 +2148,7 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                 else
                 {
                     openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_PWD_ERROR;
                     openInfo.relayIndex = RELAY_1;
                 }
 
@@ -2230,6 +2295,7 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
             openInfo.type = RELAY_OPEN_TYPE_FACE;
             openInfo.result = RELAY_OPEN_FAILED;
+            openInfo.reason = RELAY_REASON_IDENTIFY_ERROR;
             openInfo.relayIndex = faceInfo->relay;
             uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.facePath);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo->name);

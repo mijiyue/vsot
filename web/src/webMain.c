@@ -16,6 +16,7 @@
 #include "webLed.h"
 #include "webApi.h"
 #include "vSotBaseDefs.h"
+#include "vSotConfigItem.h"
 #include "rc_database.h"
 
 #include <stdio.h>
@@ -52,6 +53,11 @@ RLSTATUS vsotDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInpu
     return OK;
 }
 
+void webPIDRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, pOutputBuf);
+}
+
 
 /**
  * @brief vSot web 模块的初始化
@@ -67,7 +73,8 @@ status_t webModuleInit()
     }
     DB_CreateEntry("vSotDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultLoadWrite, NULL, 0);
     DB_CreateEntry("vSotDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultDeleteAllWrite, NULL, 0);
-    
+
+    DB_CreateEntry("VSOT_PID_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webPIDRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_INPUT_NUMS_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputNumsRead, NULL, NULL, 0);
     DB_CreateEntry("InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIndexInit, NULL, NULL, 0);
     DB_CreateEntry("InputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputNumsRead, NULL, NULL, 0);
@@ -442,6 +449,7 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogNameRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogReason_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogReasonRead, NULL, NULL, 0);
     
     vSotDebug(imWebLogName, "web module init finished!");
     

@@ -764,6 +764,7 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             logsInfo.relay = openInfo->relayIndex;
             logsInfo.openResult = openInfo->result;
             logsInfo.openType = openInfo->type;
+            logsInfo.reason = openInfo->reason;
             logsInfo.openTime = time(NULL);
             uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
             uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);

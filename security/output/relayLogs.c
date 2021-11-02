@@ -42,6 +42,23 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
     }    
 }
 
+const char *egsOpenReasonStrGet(relayOpenType_e type)
+{
+    switch(type)
+    {
+        case RELAY_REASON_NONE:            return "None";
+        case RELAY_REASON_PWD_ERROR:       return "Password Error";
+        case RELAY_REASON_CARD_ERROR:      return "Card Error";
+        case RELAY_REASON_FACE_ERROR:      return "Face Error";
+        case RELAY_REASON_IDENTIFY_ERROR:  return "Identify Error";
+        case RELAY_REASON_TIME_FAIL:       return "Time Failed";
+        case RELAY_REASON_TEMP_FAIL:       return "Temperature Faile";
+        case RELAY_REASON_DISABLE:         return "Disable";
+
+        default:                           return "Unknown";
+    }    
+}
+
 const char *egsOpenResultStrGet(relayOpenResult_e result)
 {
     if (RELAY_OPEN_FAILED == result)
@@ -695,6 +712,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
     char extraHeaderInfo[1024];
     char timeStr[80];
     char type[24];
+    char reason[40];
     char result[12];
     char picture1[FILE_NAME_LEN_MAX];
     char picture2[FILE_NAME_LEN_MAX];
@@ -719,7 +737,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
         memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-        Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cRelay,Result,Name,Extra,Type,Time\n",0xEF,0xBB,0xBF);
+        Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cRelay,Result,Name,Extra,Type,Reason,Time\n",0xEF,0xBB,0xBF);
         mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         
         total = relayLogsListTotalGetByType(0);
@@ -745,10 +763,12 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
             uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
             resType = atoi(searchResult->result[i+2]);
             uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+            resType = atoi(searchResult->result[i+10]);
+            uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
             memset(timeStr, 0, sizeof(timeStr));
             imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
-                searchResult->result[i+5], searchResult->result[i+6], type, timeStr);
+            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
+                searchResult->result[i+5], searchResult->result[i+6], type, reason, timeStr);
             
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len); 
         }
@@ -905,7 +925,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
             return 0;
         }
 
-        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time,pic\n",0xEF,0xBB,0xBF);
+        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Reason,Time,pic\n",0xEF,0xBB,0xBF);
         size = fwrite(extraHeaderInfo, 1, Len, file);
         if (size != Len)
         {
@@ -925,6 +945,8 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
                 relayIndex = atoi(searchResult->result[i+1]);
                 resType = atoi(searchResult->result[i+2]);
                 uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                resType = atoi(searchResult->result[i+10]);
+                uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
                 resType = atoi(searchResult->result[i+3]);
                 uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
                 memset(timeStr, 0, sizeof(timeStr));
@@ -937,8 +959,8 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
                     uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
                 }
                 
-                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
-                    searchResult->result[i+6], type, timeStr, picture1);
+                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
+                    searchResult->result[i+6], type, reason, timeStr, picture1);
                 
                 fwrite(extraHeaderInfo, 1, Len, file);
             }

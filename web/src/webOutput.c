@@ -1319,3 +1319,17 @@ extern void egsLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+2]));
 }
 
+extern void egsLogReasonRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebEgsLogSearchResult==NULL || index > gWebEgsLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebEgsLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+10]));
+}
+

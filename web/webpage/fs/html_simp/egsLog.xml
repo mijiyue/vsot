@@ -8,6 +8,7 @@ $%REPEAT(BEGIN,1,EGS_LogTabLen_R)#$
 <name>$%EGS_LogName_R#$</name>
 <extra>$%EGS_LogExtra_R#$</extra>
 <type>$%EGS_LogType_R#$</type>
+<reason>$%EGS_LogReason_R#$</reason>
 </record>
 $%REPEAT(END)#$
 </egsLog>
