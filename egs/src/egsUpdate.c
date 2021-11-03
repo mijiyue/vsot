@@ -112,6 +112,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
+        memset(&info, 0, sizeof(egsCardInfo_t));
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_CARD_NAME]]);
         info.type = egsCardTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_TYPE]]);
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_STATUS]]);
@@ -239,6 +240,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
+        memset(&info, 0, sizeof(egsPwdInfo_t));
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PWD_NAME]]);
         info.type = egsPwdTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PWD_TYPE]]);
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_PWD_STATUS]]);
@@ -354,6 +356,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
+        memset(&info, 0, sizeof(egsProfileInfo_t));
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]]);
         info.type = egsProfileTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PROFILE_TYPE]]);
         uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
@@ -530,6 +533,12 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
+        if (0==strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]))
+        {
+            continue;
+        }
+
+        memset(&info, 0, sizeof(egsFaceInfo_t));
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]);
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]);

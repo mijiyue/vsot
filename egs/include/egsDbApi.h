@@ -502,6 +502,8 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info);
  */
 imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id);
 
+imTableExecResult_e egsFaceInfoGetById(int32_t id, egsFaceInfo_t *info);
+
 /**
  * @brief 删除所有的人脸信息
  * @param void
