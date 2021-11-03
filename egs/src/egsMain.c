@@ -1239,6 +1239,12 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
 
+    if (!egsConfigPwdEnableGet())
+    {
+        logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
+        return OK;
+    }
+
     if (NULL == dtmfInfo)
     {
         logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
@@ -1392,6 +1398,12 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     char dtmf;
+
+    if (!egsConfigPwdEnableGet())
+    {
+        logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
+        return OK;
+    }
 
     if (NULL == keypadInfo)
     {
@@ -1569,6 +1581,12 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
 
+    if (!egsConfigCardReaderEnableGet())
+    {
+        logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        return OK;
+    }
+
     if (NULL == recvInfo)
     {
         logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
@@ -1583,12 +1601,6 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         gEgsContext.cardTimerId = 0;
     }
 
-    if (!egsConfigCardReaderEnableGet())
-    {
-        logDebug(egsMainLogName, "%s card reader disable.", __FUNCTION__);
-        return OK;
-    }
-    
     uEventRaise(IM_SECURITY_RECEIVE_CARD_TRIGGER, NULL, sizeof(imInputRaiseInfo_t));
 
     memset(&cardInfo, 0, sizeof(egsCardInfo_t));
@@ -1756,6 +1768,13 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     egsFaceInfo_t faceInfo;
     egsRelayOpenInfo_t openInfo;
     egsProfileInfo_t profileInfo;
+
+    if (!egsConfigFaceEnableGet())
+    {
+        logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
+        remove(recvInfo->picPath);
+        return OK;
+    }
     
     logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
 
@@ -1968,6 +1987,12 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
     egsKeypadReport_t reportInfo;
+
+    if (!egsConfigPwdEnableGet())
+    {
+        logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
+        return OK;
+    }
 
     if (NULL == info)
     {

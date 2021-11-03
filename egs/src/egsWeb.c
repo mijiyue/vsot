@@ -1154,7 +1154,7 @@ RLSTATUS egsWiegandFormatWrite(environment *pEnv,void *pObject,  void *pInputBuf
     return OK;
 }
 
-void egsEnableCardReaderRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void egsRelayOpenCardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (1 == egsConfigCardReaderEnableGet())
     {
@@ -1166,16 +1166,40 @@ void egsEnableCardReaderRead(environment *pEnv, void *pOutputBuf, void *pObject,
     }
 }
 
-RLSTATUS egsEnableCardReaderWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+void egsRelayOpenPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (1 == egsConfigPwdEnableGet())
     {
-        egsConfigCardReaderEnableSet(1);
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
     else
     {
-        egsConfigCardReaderEnableSet(0);
+        sprintf((char *)pOutputBuf, "%s", "\0");
     }
+}
+
+RLSTATUS egsRelayOpenModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char value[8];
+    char mode[FILE_NAME_LEN_MAX];
+    int offset = 0;
+
+    memset(value, 0, sizeof(value));
+    memset(mode, 0, sizeof(mode));
+    CgiLookup(pEnv, "EgsRelayOpenCard", value, 8);
+    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+    {
+        offset = uStrSafeCopy(mode, FILE_NAME_LEN_MAX, "card;");
+    }
+    
+    CgiLookup(pEnv, "EgsRelayOpenPwd", value, 8);
+    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+    {
+        uStrSafeCat(mode, FILE_NAME_LEN_MAX, "pwd;");
+    }
+    
+    egsConfigRelayOpenModeSet(mode);
+
     return OK;
 }
 
@@ -1607,7 +1631,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsWiegandFormat", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandFormatRead, egsWiegandFormatWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
-    DB_CreateEntry("EgsEnableCardReader", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableCardReaderRead, egsEnableCardReaderWrite, NULL, 0);
+    DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
+    DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);
     DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
     DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
 

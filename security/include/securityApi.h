@@ -96,13 +96,13 @@ typedef enum
 typedef enum
 {
     RELAY_REASON_NONE = 0,
-    RELAY_REASON_PWD_ERROR,
-    RELAY_REASON_CARD_ERROR,
-    RELAY_REASON_FACE_ERROR,
-    RELAY_REASON_IDENTIFY_ERROR,
-    RELAY_REASON_TIME_FAIL,
-    RELAY_REASON_TEMP_FAIL,
-    RELAY_REASON_DISABLE,
+    RELAY_REASON_PWD_ERROR,      /*密码错误*/
+    RELAY_REASON_CARD_ERROR,     /*卡号错误*/
+    RELAY_REASON_FACE_ERROR,     /*人脸错误*/
+    RELAY_REASON_IDENTIFY_ERROR, /*身份证错误*/
+    RELAY_REASON_TIME_FAIL,      /*时间段错误*/
+    RELAY_REASON_TEMP_FAIL,      /*温度错误错误*/
+    RELAY_REASON_DISABLE,        /*条目被关闭*/
 }relayReason_e;
 
 

@@ -38,7 +38,6 @@ typedef struct
     char doorSensorPrompting[FILE_NAME_LEN_MAX];
 
     keypadDialMode_e keypadMode;
-    int32_t enableCardReader;
     int32_t fixedCodeLen;
     int32_t faceDoubleCheck;
     int32_t faceTempCheck;
@@ -79,7 +78,6 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_DOOR_SENSOR_PROMPTING,     (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ENABLE_CARD_READER,   (addr_t)&gEgsConfig.enableCardReader,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_DOUBLE_CHECK,    (addr_t)&gEgsConfig.faceDoubleCheck,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_CHECK,      (addr_t)&gEgsConfig.faceTempCheck,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -133,7 +131,6 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
     gEgsConfig.relaySwitchMode[RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relaySwitchMode[RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
-    gEgsConfig.enableCardReader = 1;
     gEgsConfig.relayDuration[RELAY_1] = 5;    
     gEgsConfig.relayDuration[RELAY_2] = 5; 
     gEgsConfig.relay2FollowMode = RELAY_FOLLOW_MODE_INDEP;
@@ -327,14 +324,63 @@ void egsConfigDoorSensorDelaySet(relayIndex_e relayIndex, int value)
     gEgsConfig.doorSensorDelay[relayIndex] = value;
 }
 
-int32_t egsConfigCardReaderEnableGet()
+char *egsConfigRelayOpenModeGet(char *mode, int size)
 {
-    return gEgsConfig.enableCardReader;
+    if (mode)
+    {
+        uStrSafeCopy(mode, size, gEgsConfig.relayOpenMode);
+    }
+    return  gEgsConfig.relayOpenMode;
 }
 
-void egsConfigCardReaderEnableSet(int value)
+void egsConfigRelayOpenModeSet(char *mode)
 {
-    gEgsConfig.enableCardReader = value;
+    memset(gEgsConfig.relayOpenMode, 0, sizeof(gEgsConfig.relayOpenMode));
+    if (mode)
+    {
+        uStrSafeCopy(gEgsConfig.relayOpenMode, FILE_NAME_LEN_MAX, mode);
+    }
+    return ;
+}
+
+int32_t egsConfigCardReaderEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, "card")?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigPwdEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, "pwd")?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigFaceEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, "face")?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigQRCodeEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, "QRCode")?1:0;
+    }
+    
+    return 0;
 }
 
 char* egsConfigOpenSuccessPromptingGet()
