@@ -196,6 +196,7 @@ int32_t relayLogsListTotalGet()
     return ret;
 }
 
+#if 0
 int32_t relayLogsListTotalGetByType(int type)
 {
     searchInfo_t searchInfo;
@@ -267,6 +268,60 @@ int32_t relayLogsListTotalGetByType(int type)
     return total;
     
 }
+#else
+int32_t relayLogsListTotalGetByType(int type)
+{
+    char cmdStr[128];
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+    int32_t num = 0;
+    
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return 0;
+    }
+
+    if (0==type)
+    {
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type!=%d;", 
+            RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE);
+    }
+    else if (1==type)
+    {
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type=%d and result=%d;", 
+        RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, RELAY_OPEN_SUCCESS);
+    }
+    else
+    {
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type=%d and result!=%d;", 
+        RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, RELAY_OPEN_SUCCESS);
+    }
+    
+    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        relayLogsSearchResultFree(searchResult);
+        return 0;
+    }
+
+    if (searchResult && searchResult->result && searchResult->result[1])
+    {
+        num = atoi(searchResult->result[1]);
+    }
+    
+    relayLogsSearchResultFree(searchResult);
+    logDebug(relayLogsLogName, "%s: search result is num=[%d].", __FUNCTION__, num);
+    return num;
+    
+}
+#endif
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。

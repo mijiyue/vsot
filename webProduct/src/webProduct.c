@@ -13,8 +13,7 @@
 #include <sys/types.h>
 #include <fcntl.h>
 #include <time.h>
-
-
+#include <dirent.h>
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "uMem.h"
@@ -279,8 +278,9 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
         //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
         cJSON_AddStringToObject(cardDataItem, "picture1", searchResult->result[i+7]);	
-        cJSON_AddStringToObject(cardDataItem, "picture2", searchResult->result[i+8]);	
-		
+        cJSON_AddStringToObject(cardDataItem, "picture2", searchResult->result[i+8]);
+        cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+9]);
+		cJSON_AddStringToObject(cardDataItem, "reason", searchResult->result[i+10]);
         cJSON_AddItemToArray(dataItem, cardDataItem);
         
     }
@@ -414,8 +414,12 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     cJSON *dataItem = NULL;
     cJSON *cardDataItem = NULL;
     char *photoData = NULL;
-    char * b64Buf = NULL;
+    char photoPath[256] = {0};
+    char cmdStr[256] = {0};
     int32_t length = 0;
+    int32_t fd = 0;
+    time_t activeTime;
+    DIR *dp = NULL;
 
     if (NULL == responseData)
     {
@@ -443,18 +447,37 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
         return EGS_FP_ERROR_NO_FACE;
     }
 
-    b64Buf = uMalloc(length*2);
-    if(b64Buf == NULL)
+    //目录不存在则创建
+    dp = opendir(EGS_PICTURE_PHOTO_PATH);
+    if (!dp) 
     {
-        return EGS_FP_ERROR_COMMON;
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", EGS_PICTURE_PHOTO_PATH);
+        osaSystem(cmdStr);
     }
-    snprintf(b64Buf, length*2, "%s", "data:image/jpeg;base64,");
-    uB64_ntop(photoData, length, b64Buf+strlen("data:image/jpeg;base64,"), length*2-strlen("data:image/jpeg;base64,"));
+    closedir(dp);
 
-    cJSON_AddStringToObject(cardDataItem, "picture", b64Buf);
+    //清空文件
+    memset(cmdStr, 0, sizeof(cmdStr));
+    snprintf(cmdStr, sizeof(cmdStr), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
+    osaSystem(cmdStr);
+    osaSystem("sync");
+
+    activeTime = time(NULL);
+    snprintf(photoPath, sizeof(photoPath), "%s/%d.jpg", EGS_PICTURE_PHOTO_PATH, activeTime);
+    fd = open(photoPath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+    if (fd < 0)
+    {
+        return ERROR;
+    }
+
+    //写入新图片数据
+    write(fd, photoData, length);
+    close(fd);
+
+    cJSON_AddStringToObject(cardDataItem, "picture", photoPath);
     cJSON_AddItemToArray(dataItem, cardDataItem);
 
-    uFree(b64Buf);
     return OK;
 }
 
@@ -673,6 +696,33 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         else
         {
             result = egsInformRelayClose(&openInfo);
+        }
+        
+        if (result < 0)
+        {
+            uParaAddString(&responseData, "Result", "ERROR");   
+        }
+        else
+        {
+            uParaAddString(&responseData, "Result", "OK");   
+        }
+			
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
+        uParaAddString(&responseData, "errorCode", msgLenStr);
+    }
+    else if(0==strcmp(listType,"cardReaderWorkingMode"))
+    {
+        char mode[40] = {0};
+        int32_t result = -1;
+        int32_t egsStatus = egsStatusGet();
+        int intMode = 0;
+        
+        uParaQueryValueGet(queryList, "Mode", mode, sizeof(mode));
+        printf("----------cardReaderWorkingMode----------[%s]\n", mode);
+        intMode = atoi(mode);
+		if (egsStatus != intMode)
+        {
+            egsInformStatusUpdate(intMode);
         }
         
         if (result < 0)
@@ -1074,25 +1124,6 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         return webAddEgsFaceByJson(cJSON_GetArrayItem(array, 0), modify);
     }
 
-    memset(&info, 0, sizeof(egsCardInfo_t));	
-    getItemValueFromObject("mode", modeStr, sizeof(modeStr), array);
-    info.status = atoi(modeStr);
-    getItemValueFromObject("times", timeStr, sizeof(timeStr), array);
-    info.times = atoi(timeStr);
-    getItemValueFromObject("relay", relayStr, sizeof(relayStr), array);
-    info.relay = atoi(relayStr);
-    getItemValueFromObject("faceId", faceIdStr, sizeof(faceIdStr), array);
-    //info.faceId = atoi(faceIdStr);
-    getItemValueFromObject("name", info.name, sizeof(info.name), array);
-    getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
-    info.issuingTime = time(NULL);
-	info.faceId = info.issuingTime;
-    snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
-	
-	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
-    //sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
-    snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
-
     if (0 != access(EGS_PICTURE_FACE_PATH, 0))
     {
         char cmd[64];
@@ -1102,17 +1133,51 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         osaSystem(cmd);
     }
 
+    memset(&info, 0, sizeof(egsCardInfo_t));	
     if(modify)
     {
         getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
         id = atoi(tempmessage);
         if(id > 0)
         {
-            addResult = egsFaceInfoSetById(&info, id);
+            imTableExecResult_e res = 0;
+            
+            //根据id获取原有人像信息
+            res = egsFaceInfoGetById(id, &info);
+            if (IM_TABLE_SUCCESS == res)
+            {
+                getItemValueFromObject("mode", modeStr, sizeof(modeStr), array);
+                info.status = atoi(modeStr);
+                getItemValueFromObject("name", info.name, sizeof(info.name), array);
+
+                addResult = egsFaceInfoSetById(&info, id);
+            }
+            else
+            {
+                addResult = IM_TABLE_ERROR;
+            }
         }
     }
     else
     {
+        getItemValueFromObject("mode", modeStr, sizeof(modeStr), array);
+        info.status = atoi(modeStr);
+        getItemValueFromObject("times", timeStr, sizeof(timeStr), array);
+        info.times = atoi(timeStr);
+        getItemValueFromObject("relay", relayStr, sizeof(relayStr), array);
+        info.relay = atoi(relayStr);
+        getItemValueFromObject("faceId", faceIdStr, sizeof(faceIdStr), array);
+        //info.faceId = atoi(faceIdStr);
+        getItemValueFromObject("name", info.name, sizeof(info.name), array);
+        getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
+        info.issuingTime = time(NULL);
+    	info.faceId = info.issuingTime;
+        snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
+    	
+    	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
+        //sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
+        snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+
         addResult = webEgsFacePictureSave(array, info.picturePath);
         if(addResult < 0)
         {
