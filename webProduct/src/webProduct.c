@@ -1087,16 +1087,29 @@ static int webEgsFacePictureSave(cJSON *array, char *picturePath)
     item = cJSON_GetObjectItem(array, "picture"); 
     if (item && item->valuestring)
     {
-        b64Len = strlen(item->valuestring);
-        pic = uMalloc(b64Len);	
-		//printf("-------------11----------------------[%d]---\n", b64Len);
-        length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
-    
-        fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-        write(fd, pic, length);
-        close(fd);
-        uFree(pic);
-        return 0;
+        if (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/")))
+        {
+            b64Len = strlen(item->valuestring);
+            pic = uMalloc(b64Len);	
+    		//printf("-------------11----------------------[%d]---\n", b64Len);
+            length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
+        
+            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            write(fd, pic, length);
+            close(fd);
+            uFree(pic);
+            return 0;
+        }
+        else
+        {
+            char cmdStr[256] = {0};
+
+            memset(cmdStr, 0, sizeof(cmdStr));
+            snprintf(cmdStr, sizeof(cmdStr), "mv  %s %s", item->valuestring, picturePath);
+            osaSystem(cmdStr);
+            osaSystem("sync");
+            return 0;
+        }
     }
 
     return -1;
