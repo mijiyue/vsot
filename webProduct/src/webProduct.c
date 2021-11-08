@@ -37,6 +37,9 @@
 #include "uParaJson.h"
 #include "uParaUrl.h"
 #include "webProduct.h"
+#include "cfmApi.h"
+#include "imApi.h"
+#include "imCallApi.h"
 
 static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture);
 
@@ -1487,7 +1490,9 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
 STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param) 
 {
     webButtonType_e buttonType = WEB_BUTTON_TYPE_INVALID;
-
+    imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+    int32_t curCallChan = 0;
     if (NULL==param || NULL==param->data || 0==strlen(param->data))
     {
         return ERROR;
@@ -1519,12 +1524,25 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
         case WEB_BUTTON_TYPE_PHOTO:
         {
             //调用接口通知拍照
-            if(g_web_take_photo_cb.f_takePhoto)
-            {
-                g_web_take_photo_cb.f_takePhoto();
-            }
+            curCallChan = imCallCallInfoGetCurrentChan();
+            curCallState = imCallCallInfoGetCallState(curCallChan);
+            curAppState = imAppGetCurrentState();
             printf("------------photo-----------start---\n");
-            mmiSendJsonErrorCode(param->sock, 0, "OK");
+            if(IMCORE_APP_STATE_IDLE == curAppState && CALL_STATE_IDLE == curCallState && g_web_take_photo_cb.f_takePhoto)
+            {
+                if (OK == g_web_take_photo_cb.f_takePhoto())
+                {
+                    mmiSendJsonErrorCode(param->sock, 0, "OK");
+                }
+                else
+                {
+                    mmiSendJsonErrorCode(param->sock, -1, "ERROR");
+                }
+            }
+            else
+            {
+                mmiSendJsonErrorCode(param->sock, -1, "ERROR");
+            }
             break;
         }
         case WEB_BUTTON_TYPE_LOAD:

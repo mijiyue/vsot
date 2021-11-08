@@ -177,7 +177,7 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
     char filePath[FILE_PATH_LEN_MAX] = {'\0'};
     struct sysinfo info;
     
-    sd = sOpen(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
+    sd = sOpen(SDEV_ETC_USER_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
     if (ERROR == sd)
     {
         vSotInfo(sysInfoStatusLogName, "Can not creat or open %s.\n", SYSINFO_REBOOT_INFO_FILE_NAME);
@@ -200,7 +200,7 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
     sClose(sd);
     sd = 0;
 
-    sIoctl(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+    sIoctl(SDEV_ETC_USER_NAME, SYSINFO_REBOOT_INFO_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
 
     time(&endTime);
     startTime = endTime - info.uptime;
@@ -244,7 +244,7 @@ STATIC status_t sysInfoLastUptimeGet(char *lastUptime, int32_t bufLen)
         return OK;
     }
     
-    sd = sOpen(SDEV_ETC_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
+    sd = sOpen(SDEV_ETC_USER_NAME, SYSINFO_REBOOT_INFO_FILE_NAME);
     if (ERROR == sd)
     {
          vSotInfo(sysInfoStatusLogName, "Can not creat or open %s.\n", SYSINFO_REBOOT_INFO_FILE_NAME);

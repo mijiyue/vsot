@@ -722,6 +722,8 @@ status_t imAppModuleInit()
     uEventCare(TR069_MSG_EVENT, imAppTr069EventProcessCb, NULL);
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imAppAteStartEventProcess, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imAppAteExitEventProcess, NULL);
+    uEventCare("ate.broadcast.event.localate.start", (EVENTPROCESS)imAppAteStartEventProcess, NULL);
+    uEventCare("ate.broadcast.event.localate.exit", (EVENTPROCESS)imAppAteExitEventProcess, NULL);
     gAppStateMachine = uFsmCreate();
 
     imAppCmd(gAppStateMachine);
