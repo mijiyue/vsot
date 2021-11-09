@@ -907,6 +907,20 @@ status_t imCoreSetEnableLineIn(lineInAndAecState_e stat)
     return OK;
 }
 
+imCoreAppState_e imCoreAppCurrentStateGet()
+{
+    return imAppGetCurrentState();
+}
+
+cfmCallState_e imCoreCfmCallStateGet()
+{
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+    int32_t curCallChan = 0;
+    curCallChan = imCallCallInfoGetCurrentChan();
+    curCallState = imCallCallInfoGetCallState(curCallChan);
+    return curCallState;
+}
+
 lineInAndAecState_e imCoreGetLineInState()
 {
     return gImCoreSetLineIn;

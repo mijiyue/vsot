@@ -246,8 +246,18 @@ status_t imCoreSetEnableLineIn(lineInAndAecState_e stat);
  * @return line in状态
  **/
 lineInAndAecState_e imCoreGetLineInState();
-
-
+/**
+ * @brief 获取App状态
+ * @param  无
+ * @return line in状态
+ **/
+imCoreAppState_e imCoreAppCurrentStateGet();
+/**
+ * @brief 获取通话状态
+ * @param  无
+ * @return line in状态
+ **/
+cfmCallState_e imCoreCfmCallStateGet();
 
 /**
 * @brief 获取非Idle的通话数量
