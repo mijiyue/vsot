@@ -21,6 +21,12 @@
 #define IM_VIDEO_STREAM_NUMS_MAX  (2)
 #define IM_VIDEO_FRAME_RATE_MIN   (1)
 #define IM_VIDEO_FRAME_RATE_DEFALUT MM_VIDEO_FRAME_RATE_25_FPS 
+/*人脸识别角度*/
+#define FACE_DETECT_ANGLE_MIN  10
+#define FACE_DETECT_ANGLE_MAX  45
+/*人脸识别屏幕比例*/
+#define FACE_DETECT_RATIO_MIN  1
+#define FACE_DETECT_RATIO_MAX  99
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value);
@@ -179,6 +185,7 @@ STATIC configItem_t gFaceSettingConfigTable[] =
     {CONFIG_VSOT_FACE_COMPARE,              (addr_t)&gFaceSettingConfig.faceCompare,        CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingDetectionAndCompareValueErrorCheckCb,     NULL, 0},
     {CONFIG_VSOT_FACE_ANGLE_UP_DOWN,        (addr_t)&gFaceSettingConfig.angleUpDown,        CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingAngleValueErrorCheckCb,                   NULL, 0},
     {CONFIG_VSOT_FACE_ANGLE_LEFT_RIGHT,     (addr_t)&gFaceSettingConfig.angleLeftRight,     CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingAngleValueErrorCheckCb,                   NULL, 0},
+    {CONFIG_VSOT_FACE_ANGLE_ROLL,           (addr_t)&gFaceSettingConfig.angleRoll,          CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingAngleValueErrorCheckCb,                   NULL, 0},
     {CONFIG_VSOT_FACE_MIN_IDENTIFIED_WIDTH, (addr_t)&gFaceSettingConfig.minIdentifiedWidth, CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingRecognitionWidthValueErrorCheckCb,        NULL, 0},
     {CONFIG_VSOT_FACE_MAX_IDENTIFIED_WIDTH, (addr_t)&gFaceSettingConfig.maxIdentifiedWidth, CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingRecognitionWidthValueErrorCheckCb,        NULL, 0},
     {CONFIG_VSOT_FACE_CAPTURE_AREA,         (addr_t)&gFaceSettingConfig.captureArea,        CONFIG_ITEM_DATA_CHAR,  FACE_STRING_MAX_LEN, CONFIG_ITEM_ACCESS_NORMAL,    faceSettingCaptureAreaValueErrorCheckCb,          NULL, 0},
@@ -1376,6 +1383,24 @@ STATIC int32_t imVideoStreamConfigGroupTotalNumberGetCb()
 
 STATIC status_t faceSettingConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    faceSettingConfig_t *group = (faceSettingConfig_t *)groupCacheAddr;
+
+    if (NULL == group)
+    {
+        vSotInfo(cameraConfigLogName, "face param error!\n");
+        return ERROR;
+    }
+
+    gFaceSettingConfig.motionDetection = group->motionDetection;
+    gFaceSettingConfig.faceCompare = group->faceCompare;
+    gFaceSettingConfig.angleUpDown = group->angleUpDown;
+    gFaceSettingConfig.angleLeftRight = group->angleLeftRight;
+    gFaceSettingConfig.angleRoll = group->angleRoll;
+    gFaceSettingConfig.minIdentifiedWidth = group->minIdentifiedWidth;
+    gFaceSettingConfig.maxIdentifiedWidth = group->maxIdentifiedWidth;
+    //TODO:捕获区域
+    gFaceSettingConfig.faceTracking = group->faceTracking;
+    
     return OK;
 }
 
@@ -1386,6 +1411,21 @@ STATIC status_t faceSettingConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t faceSettingConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex<0 || dataTableIndex>=gFaceSettingConfDateTotalNum)
+    {
+        vSotInfo(cameraConfigLogName, "face setting index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+    
+    if (OK != faceSettingValueSet(dataTableIndex, &gFaceSettingConfig))
+    {
+        vSotInfo(cameraConfigLogName, "face config [%d]Set failed", dataTableIndex+1);
+    }
+    else
+    {
+        vSotInfo(cameraConfigLogName, "face config [%d]ModeSet ok", dataTableIndex+1);
+    }
+    
     return OK;
 }
 
@@ -1576,13 +1616,14 @@ STATIC void imVideoStreamConfigInitByDefault()
 }
 
 STATIC void faceSettingConfigInitByDefault()
-{
+{    
     gFaceSettingConfig.motionDetection = BALANCE_OR_OFF_LINE;
     gFaceSettingConfig.faceCompare = BALANCE_OR_OFF_LINE;
     gFaceSettingConfig.angleUpDown = 45;
     gFaceSettingConfig.angleLeftRight = 45;
-    gFaceSettingConfig.minIdentifiedWidth = 1;
-    gFaceSettingConfig.maxIdentifiedWidth = 1;
+    gFaceSettingConfig.angleRoll = 45;
+    gFaceSettingConfig.minIdentifiedWidth = 10;
+    gFaceSettingConfig.maxIdentifiedWidth = 90;
     uStrSafeCopy(gFaceSettingConfig.captureArea, sizeof(gFaceSettingConfig.captureArea), "");
     gFaceSettingConfig.faceTracking = 1;
     gFaceSettingConfig.displayResults= 2;
@@ -1592,6 +1633,7 @@ STATIC void faceSettingConfigInitByDefault()
     gFaceSettingConfig.failureTimes = 3;
     gFaceSettingConfig.identifiedMode = IDENTIFIED_MODE_SINGLETON;
     gFaceSettingConfig.witnessCheck = 1;
+    
 }
 
 
@@ -1701,7 +1743,7 @@ status_t cameraConfigModuleInit(int32_t nums)
     registry.itemTable = gFaceSettingConfigTable;
     registry.itemTotal = FACE_CONFIG_ITEM_NUM;
     registry.groupTable = faceSettingConfigGroupTable;
-    registry.groupTotal = sizeof(faceSettingConfigGroupTable)/sizeof(configGroup_t);;
+    registry.groupTotal = sizeof(faceSettingConfigGroupTable)/sizeof(configGroup_t);
 
     registry.initState = MODULE_CONFIG_INIT_NONE;
     registry.initByDefault = faceSettingConfigInitByDefault;

@@ -126,6 +126,20 @@ bool_t cameraIsLocalIpc()
     return FALSE;
 }
 
+status_t faceSettingValueSet(int32_t devId, faceSettingConfig_t *param)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+
+    if (moduleParam && moduleParam->onFaceConfigSetCb)
+    {
+        return moduleParam->onFaceConfigSetCb(param);
+    }
+
+    return OK;
+}
+
 status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 {
     cameraCbRegistry_t *moduleParam = NULL;
