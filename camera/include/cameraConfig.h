@@ -56,6 +56,7 @@ typedef struct
     int32_t enableOnvif;
     int32_t onvifAuth;
     int32_t rtspAuth;
+    int32_t enableHttpPreview;
     int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
     char snapInputNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个输入口触发，空字符串表示没有启用*/
     char snapState[CAMERA_TRIGGER_VALUE_MAX];  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/

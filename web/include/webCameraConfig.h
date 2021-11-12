@@ -174,6 +174,8 @@ void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 void ReadCameraType(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+RLSTATUS webCameraEnableMjepgWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webCameraEnableMjepgRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 #ifdef __cplusplus
