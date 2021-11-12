@@ -17,6 +17,7 @@ extern "C" {
 
 #define CAMERA_CONFIG_EXPOSURE_GAIN_MAX      100
 #define CAMERA_CAPABILITY_MAX  10
+#define FACE_STRING_MAX_LEN         100
 
 /**
  * @brief ipcamera power ctrl
@@ -220,6 +221,44 @@ typedef struct
     
 }cameraStreamConfigOptions_t;
 
+/*活体检测级别和人脸对比*/
+typedef enum
+{
+    BALANCE_OR_OFF_LINE=1, //均衡
+    SMOOTH_OR_ON_LINE,    //流畅
+    STEADY_OR_ON_OFF_LINE     //稳健
+}detectionAndCompareType_e;
+/*识别模式*/
+typedef enum
+{
+    IDENTIFIED_MODE_SINGLETON=1, //单人模式
+    IDENTIFIED_MODE_PAIR, //双人模式
+}identifiedModeType_e;
+
+/*
+ * @brief faceSettingConfig配置模块数据结构
+ */
+typedef struct 
+{
+    detectionAndCompareType_e motionDetection;//活体检测级别
+    detectionAndCompareType_e faceCompare;    //人脸对比
+    int32_t angleUpDown;                  //刷脸角度上下
+    int32_t angleLeftRight;               //刷脸角度左右
+    int32_t angleRoll;                    //摆头角度
+    int32_t minIdentifiedWidth;           //最小识别宽度
+    int32_t maxIdentifiedWidth;           //最大识别宽度
+    char captureArea[FACE_STRING_MAX_LEN];//捕获区域设置
+    int32_t faceTracking;                //人脸跟踪
+    int32_t displayResults;              //结果显示
+    int32_t identifiedInterval;           //重复识别间隔
+    int32_t failedRepeatedTimes;          //失败识别重复次数
+    int32_t passesTimes;                  //对比通过次数
+    int32_t failureTimes;                 //对比失败次数
+    identifiedModeType_e identifiedMode;  //识别模式
+    int32_t witnessCheck;                 //人证核验
+}faceSettingConfig_t;
+/*人脸设置配置模块 end*/
+
 status_t cameraModuleInit();
 status_t cameraModuleUnInit();
 
@@ -253,6 +292,8 @@ typedef status_t (*vSotCameraOsdParamSetCb)(OsdConfInfo_t *osdConf);
 typedef status_t (*vSotCameraCapParamSetCb)(void);
 typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
 typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfigOptions_t *param);
+typedef status_t (*vSotFaceConfigSetCb)(faceSettingConfig_t *param);
+
 
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
@@ -291,6 +332,7 @@ typedef struct
     vSotCameraVideostreamParamSetCb onCamerastreamParamSetCb;
     vSotCameraStreamOptionGetCb onCameraStreamOptionGetCb;
     vSotCameraVideoMjpegStreamGetCb onCameraMjpegStreamGetCb;
+    vSotFaceConfigSetCb onFaceConfigSetCb;
         
 }cameraCbRegistry_t;
 
@@ -533,6 +575,11 @@ void ipcCtrlCbRegister(ipcCtrlCbRegistry_t *ipcCtrlCb);
  *
  */
 int32_t ipcStatusGet();
+/**
+ * @brief 设置人脸识别相关配置
+ *
+ */
+status_t faceSettingValueSet(int32_t devId, faceSettingConfig_t *param);
 
 
 #ifdef __cplusplus

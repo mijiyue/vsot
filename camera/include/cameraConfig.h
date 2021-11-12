@@ -118,49 +118,12 @@ typedef struct
 }imVideoStreamConfigData_t;
 
 /*人脸设置配置模块 begin*/
-#define FACE_STRING_MAX_LEN         100
 #define FACE_RECOGNITION_ANGLE_MAX  60 
 #define FACE_MIN                    1 
 #define FACE_RECOGNITION_WIDTH_MAX  800
 #define FACE_REPEATED_RECOGNITION_INTERVAL    3600
 #define FACE_REPEATS_TIMES_MAX      10
 
-/*活体检测级别和人脸对比*/
-typedef enum
-{
-    BALANCE_OR_OFF_LINE=1, //均衡
-    SMOOTH_OR_ON_LINE,    //流畅
-    STEADY_OR_ON_OFF_LINE     //稳健
-}detectionAndCompareType_e;
-/*识别模式*/
-typedef enum
-{
-    IDENTIFIED_MODE_SINGLETON=1, //单人模式
-    IDENTIFIED_MODE_PAIR, //双人模式
-}identifiedModeType_e;
-
-/*
- * @brief faceSettingConfig配置模块数据结构
- */
-typedef struct 
-{
-    detectionAndCompareType_e motionDetection;//活体检测级别
-    detectionAndCompareType_e faceCompare;    //人脸对比
-    int32_t angleUpDown;                  //刷脸角度上下
-    int32_t angleLeftRight;               //刷脸角度左右
-    int32_t minIdentifiedWidth;           //最小识别宽度
-    int32_t maxIdentifiedWidth;           //最大识别宽度
-    char captureArea[FACE_STRING_MAX_LEN];//捕获区域设置
-    int32_t faceTracking;                //人脸跟踪
-    int32_t displayResults;              //结果显示
-    int32_t identifiedInterval;           //重复识别间隔
-    int32_t failedRepeatedTimes;          //失败识别重复次数
-    int32_t passesTimes;                  //对比通过次数
-    int32_t failureTimes;                 //对比失败次数
-    identifiedModeType_e identifiedMode;  //识别模式
-    int32_t witnessCheck;                //人证核验
-}faceSettingConfig_t;
-/*人脸设置配置模块 end*/
 
 /*
 * @brief cameraConfig模块初始化
