@@ -180,10 +180,17 @@
               </select>
           </tr>
           <tr>
-            <td><span id="XSTR_LBL_H_264_TYPE">H.264 Payload Type</span>:</td>
-    		<td><input type="text" name="DSP_h264PayloadType" value="$%DSP_h264PayloadType#$" class="shortinput" maxlength="3" size="8" />(96~127)
+            <td width="25%"><span id="XSTR_LBL_H_264_TYPE">H.264 Payload Type</span>:</td>
+    		<td width="25%"><input type="text" name="DSP_h264PayloadType" value="$%DSP_h264PayloadType#$" class="shortinput" maxlength="3" size="8" />(96~127)
 				<img src="help.png" id="" class="help-img" alt="help" />
 			</td>
+            <td width="25%"><span id="XSTR_LBL_MJEPG_ENABLE">Enable Http Url</span>:</td>
+            <td width="25%">
+              <select name="CAMERA_MjepgEnable_RW($%CAMERA_NumIndex_R#$)" id="CAMERA_MjepgEnable_RW">
+               <option value="0" id="XSTR_LBL_DISABLE" $%CAMERA_EnableMjepg_R(0)#$>Disable</option>
+               <option value="1" id="XSTR_LBL_ENABLE" $%CAMERA_EnableMjepg_R(1)#$>Enable</option>
+              </select>
+              <img src="help.png" id="fv.sysConf.mm.camera.enablemjepg" class="help-img" alt="help" /></td>
   		  </tr>
           <tr id="isSupportFillLight" style="display:none;" displaytoken="product">
             <td width="25%"><span id="XSTR_LBL_FILL_LIGHT">Fill Light</span>:</td>

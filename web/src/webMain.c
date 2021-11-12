@@ -317,6 +317,7 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_EnableRtspAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableRtspAuthRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_CallStreamSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraCallStreamRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_FillLightSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigFillLightRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableMjepg_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableMjepgRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_MainVideoCodeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainVideoCodeRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_MainEncodeProfileSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncodeProfileRead, NULL, NULL, 0);
@@ -378,6 +379,7 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
     DB_CreateEntry("CAMERA_CallStream_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraCallStreamWrite, NULL, 0);
     DB_CreateEntry("CAMERA_FillLight_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraFillLightWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MjepgEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableMjepgWrite, NULL, 0);
 
     DB_CreateEntry("LED_In_Save_Power_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSavePowerWrite, NULL, 0);
     DB_CreateEntry("LED_In_Ring_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInRingModeWrite, NULL, 0);

@@ -108,7 +108,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)gCameraGlobal.snapUrl,             CONFIG_ITEM_DATA_CHAR,                URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
     {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)gCameraGlobal.snapUser,            CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)gCameraGlobal.snapPwd,             CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
-
+    {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -1456,6 +1456,7 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.rtspAuth = 1;
     gCameraGlobal.onvifAuth = 1;
     gCameraGlobal.enableOnvif = 0;
+    gCameraGlobal.enableHttpPreview = 1;
 }
 
 STATIC void cameraConfigInitByDefault()
