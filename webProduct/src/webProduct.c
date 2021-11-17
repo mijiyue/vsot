@@ -686,7 +686,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         openInfo.isAlways = atoi(openMode);
         openInfo.result = RELAY_OPEN_SUCCESS;
         openInfo.type = RELAY_OPEN_TYPE_WEB;
-        openInfo.relayIndex = atoi(relay);
+        openInfo.relayIndex = atoi(relay)-1;
         if (clientIp)
         {
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, clientIp);
