@@ -15,7 +15,7 @@
 #include "osa.h"
 #include "storageApi.h"
 #include "vcoreReboot.h"
-
+#include "nmApi.h"
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +35,7 @@
 #define SYSINFO_UPTIME_VALUE_DEFAULT "0x00"
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
 #define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
+#define SYS_WIFI_SPEED_PATH "/sys/class/net/wlan0"
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
@@ -387,6 +388,8 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     int32_t sd = 0;
     char buff[32] = {0};
     int32_t readSize = 0;
+    nmNetType_e netType = NM_NET_TYPE_NONE;
+    char *netSpeedPath = NULL;
     
     if (NULL == vlanSpeed)
     {
@@ -394,9 +397,33 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
         return ERROR;
     }
 
-    sd = sOpen(SYS_NET_SPEED_PATH, "speed");
+    netType = nmGetActiveNetworkType();
+    switch (netType)
+    {
+        case NM_NET_TYPE_ETHERNET:
+            netSpeedPath = SYS_NET_SPEED_PATH;
+            break;
+        case NM_NET_TYPE_WIFI:
+            netSpeedPath = SYS_WIFI_SPEED_PATH;
+            *vlanSpeed = temp;
+            return OK;
+        case NM_NET_TYPE_MOBILE:
+            break;
+        default:
+            break;
+    }
+
+    if (NULL == netSpeedPath)
+    {
+        *vlanSpeed = temp;
+        vSotDebug(sysInfoStatusLogName, "Cannot get network type!\n");
+        return ERROR;
+    }
+    
+    sd = sOpen(netSpeedPath, "speed");
     if (0 >= sd)
     {
+        *vlanSpeed = temp;
         vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/speed!\n", SYS_NET_SPEED_PATH);
         return ERROR;
     }
@@ -408,6 +435,7 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     }
     if (0 >= readSize)
     {
+        *vlanSpeed = temp;
         vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/speed!\n", SYS_NET_SPEED_PATH);
         return ERROR;
     }
