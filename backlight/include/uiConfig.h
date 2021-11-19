@@ -13,7 +13,7 @@
 extern "C" {
 #endif
 
-#define UI_STRING_MAX_LEN   512
+#define UI_STRING_MAX_LEN   256
 #define TEMPERATURE_MAX_LEN   10
 #define TIMEOUT_TO_SCREENSAVER_MAX 21600
 
