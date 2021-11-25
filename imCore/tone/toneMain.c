@@ -9,6 +9,7 @@
 #include "coreKeyDefs.h"
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
+#include "imCoreMain.h"
 #include "ulist.h"
 #include "uString.h"
 #include "uMem.h"
@@ -17,7 +18,7 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "storageApi.h"
-
+#include "pfmEvent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -311,7 +312,7 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
     }
     else
     {
-        cfmStopRingWithReason(reason);
+        //cfmStopRingWithReason(reason);
         cfmPlayRingWithReason(pathStr, times, reason);
         
         gRingToneType = type;
@@ -371,17 +372,21 @@ status_t imRingTonePlayWithoutStop(imToneType_e type)
     return OK;
 }
 
-status_t imRingToneEndNotify(char *name, int32_t result)
+status_t imRingToneEndNotify(pfmEventChanged_t *pfmEvent)
 {
-    if (NULL == name)
+    if (NULL==pfmEvent || NULL==pfmEvent->u.ringResult.ringPath)
     {
         return ERROR;
     }
     
-    if (0==strcmp(gRingName, name))
+    vSotInfo(imToneLogName, "receive ring stop event.\n");
+    
+    if (0==strcmp(gRingName, pfmEvent->u.ringResult.ringPath))
     {
         gRingToneType = IM_TONE_NONE;
     }
+    
+    imRingStopWithEvent(pfmEvent->u.ringResult.ringPath);
     
     return OK;
 }

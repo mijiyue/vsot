@@ -392,7 +392,7 @@ status_t imCmdModuleUnInit();
 
 status_t imRingModuleInit();
 status_t imRingModuleUninit();
-
+status_t imRingStopWithEvent(char *name);
 
 #ifdef __cplusplus
 }

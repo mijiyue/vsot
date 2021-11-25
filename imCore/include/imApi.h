@@ -9,6 +9,7 @@
 #include "coreBaseTypes.h"
 #include "dmApi.h"
 #include "cfmApi.h"
+#include "pfmEvent.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -149,7 +150,7 @@ status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int3
 status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int32_t times, cfmRingReason_e reason);
 status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size);
 
-status_t imRingToneEndNotify(char *name, int32_t res);
+status_t imRingToneEndNotify(pfmEventChanged_t *pfmEvent);
 
 /**
  * @brief imCore提供给外界停止ring和tone的API

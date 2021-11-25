@@ -482,7 +482,7 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         }
         case PFM_RING_RESULT:
         {
-            imRingToneEndNotify(pfmEvent->u.ringResult.ringPath, pfmEvent->u.ringResult.result);
+            imRingToneEndNotify(pfmEvent);
             break;
         }
         default:
