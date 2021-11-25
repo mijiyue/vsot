@@ -31,6 +31,8 @@ int32_t egsDeleteDatabase()
         sDbPtr = NULL;
     }
     sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_EGS, STORAGE_IOCTL_DELETE, NULL);
+
+    return 0;
 }
 
 /**

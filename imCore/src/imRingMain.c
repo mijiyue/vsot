@@ -179,16 +179,9 @@ STATIC status_t imRingInterruptProcess(imRingInfo_t *imRingInfo, const char *rin
     return OK;
 }
 
-STATIC int32_t imRingStopWithEvent(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+status_t imRingStopWithEvent(char *name)
 {
-    pfmEventChanged_t *pfmEvent = (pfmEventChanged_t *)eventParam;
-    if (PFM_RING_RESULT != pfmEvent->type)
-    {
-        return ERROR;
-    }
-    vSotInfo(imRingLogName, "receive ring stop event.\n");
-
-    imRingStopProcess(&gImRingInfo, pfmEvent->u.ringResult.ringPath, 0, -1);
+    imRingStopProcess(&gImRingInfo, name, 0, -1);
     return OK;
 }
 
@@ -281,7 +274,7 @@ status_t imRingModuleInit()
     gImRingInfo.cur_name = gImRingInfo.data1;
     gImRingInfo.restore_name = gImRingInfo.data2;
 
-    uEventCare(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
+    //uEventCare(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
     cfmRingPriorityCheckCbRegister(imRingPriorityCheckProcess);
     cfmRingStopCheckCbRegister(imRingStopCheckProcess);
     return OK;
@@ -289,7 +282,7 @@ status_t imRingModuleInit()
 
 status_t imRingModuleUninit()
 {
-    uEventClear(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
+    //uEventClear(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
     return OK;
 }
 
