@@ -436,7 +436,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         logError(egsFaceLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
         return ret;
     }
-    
+
     column = EGS_FACE_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
@@ -466,18 +466,18 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_SOURCE);
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
     
-    sDbBeginTransaction(sDbPtr);
+    //sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
         logError(egsFaceLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
-        sDbEndTransaction(sDbPtr);
+        //sDbEndTransaction(sDbPtr);
         return IM_TABLE_ERROR;
     }
     
     info->id = ret;
-    sDbEndTransaction(sDbPtr);
+    //sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
     logInfo(egsFaceLogName, "%s add success id=[%d].", __FUNCTION__, ret);

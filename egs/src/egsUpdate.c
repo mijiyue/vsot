@@ -393,6 +393,8 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t itemPos[EGS_FACE_COLUMN_NUM];
     int32_t readLen=0, writeLen=0;
     int32_t num,i,ret,offset=0;
+    int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
+    int32_t cnt = 0;
 
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
@@ -418,46 +420,46 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         return MT_UPDATE_RESULT_ERROR;
     }
 
-    readLen = uSocketReadWithoutSize(updateInfo->fd, &buf);
-    if (readLen <= 0)
+    buf = uMalloc(maxFileSingleOptSize);
+    if (NULL == buf)
     {
-       fclose(file);
-       remove(filePath);
-       logInfo(egsUpdateLogName, "%s Read error !", __FUNCTION__);
-       return MT_UPDATE_RESULT_ERROR;
+        fclose(file);
+        logError(egsUpdateLogName, "%s: malloc error", __FUNCTION__);
+        return MT_UPDATE_RESULT_ERROR;
     }
-    else
-    {
-        if ((NULL != updateInfo->boundary) && strlen(updateInfo->boundary))
-        {
-            /*boundary前面和后面各有0d0a, 所以要减掉4*/
-            char *pStart = buf + readLen - strlen(updateInfo->boundary) - 2;
 
-            if (0 == strncmp(pStart, updateInfo->boundary, strlen(updateInfo->boundary)))
+    while(1)
+    {
+        memset(buf,0,sizeof(buf));
+        readLen = uSocketReadNormalData(updateInfo->fd, buf, maxFileSingleOptSize);
+        if (readLen<=0)
+        {
+            break;
+        }
+        else
+        {
+            writeLen = fwrite(buf, 1, readLen, file);
+            offset += writeLen;
+            if (writeLen != readLen)
             {
-                readLen -= (strlen(updateInfo->boundary)+4);
+                uFree(buf);
+                fclose(file);
+                remove(filePath);
+                logInfo(egsUpdateLogName, "%s write error !", __FUNCTION__);
+                return MT_UPDATE_RESULT_ERROR;
             }
         }
     }
-
-    logDebug(egsUpdateLogName, "%s: fileSize=%d.", __FUNCTION__, readLen);
     
-    while(readLen > 0)
-    {
-        writeLen = (readLen>128?128:readLen);
-        readLen -= writeLen;
-        ret = fwrite(buf+offset, 1, writeLen, file);
-        offset += writeLen;
-        if (ret != writeLen)
-        {
-            fclose(file);
-            remove(filePath);
-            logInfo(egsUpdateLogName, "%s write error !", __FUNCTION__);
-            return MT_UPDATE_RESULT_ERROR;
-        }
-    }
     uFree(buf);
     fclose(file);
+    file = NULL;
+    if (offset <= 0)
+    {
+        remove(filePath);
+        logInfo(egsUpdateLogName, "%s read error !", __FUNCTION__);
+        return MT_UPDATE_RESULT_ERROR;
+    }
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -xzf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
@@ -524,6 +526,8 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         i++;
     }
 
+    sDbBeginTransaction(sDbPtr);
+
     while (fgets(readBuf, sizeof(readBuf), file))
     {
         memset(&itemArray, 0, EGS_FACE_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
@@ -556,7 +560,9 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             remove(info.picturePath);
             logWarn(egsUpdateLogName, "%s: add faile error=%d.", __FUNCTION__, ret);
         }
+        
     }
+    sDbEndTransaction(sDbPtr);
     
     fclose(file);
     remove(filePath);
