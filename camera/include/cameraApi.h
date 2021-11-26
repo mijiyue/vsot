@@ -224,9 +224,9 @@ typedef struct
 /*活体检测级别和人脸对比*/
 typedef enum
 {
-    BALANCE_OR_OFF_LINE=1, //均衡
-    SMOOTH_OR_ON_LINE,    //流畅
-    STEADY_OR_ON_OFF_LINE     //稳健
+    TURN_OFF_LIVE_DETECTION=0,         //关活检
+    GENERAL_LEVEL_LIVE_DETECTION,      //一般
+    HIHNEST_LEVEL_LIVE_DETECTION       //最高
 }detectionAndCompareType_e;
 /*识别模式*/
 typedef enum
@@ -242,9 +242,7 @@ typedef struct
 {
     detectionAndCompareType_e motionDetection;//活体检测级别
     detectionAndCompareType_e faceCompare;    //人脸对比
-    int32_t angleUpDown;                  //刷脸角度上下
-    int32_t angleLeftRight;               //刷脸角度左右
-    int32_t angleRoll;                    //摆头角度
+    int32_t maxRecognitionAngle;              //最大人脸识别角度
     int32_t minIdentifiedWidth;           //最小识别宽度
     int32_t maxIdentifiedWidth;           //最大识别宽度
     char captureArea[FACE_STRING_MAX_LEN];//捕获区域设置

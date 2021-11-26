@@ -314,9 +314,7 @@ extern "C" {
 #define CONFIG_VSOT_FACE_SETTING_ALIAS         "faceSetting"
 #define CONFIG_VSOT_FACE_MOTION_DETECTION      "Motion Detection    :"//活体检测级别
 #define CONFIG_VSOT_FACE_COMPARE               "Face Compare        :"//人脸对比
-#define CONFIG_VSOT_FACE_ANGLE_UP_DOWN         "Angle Up Down       :"//刷脸角度上下
-#define CONFIG_VSOT_FACE_ANGLE_LEFT_RIGHT      "Angle Left Right    :"//刷脸角度左右
-#define CONFIG_VSOT_FACE_ANGLE_ROLL            "Angle Roll          :"//摆头角度
+#define CONFIG_VSOT_FACE_MAX_RECOGNITION_ANGLE "Max Recognition Angle:"//刷脸角度上下
 #define CONFIG_VSOT_FACE_MIN_IDENTIFIED_WIDTH  "Min Identified Width:"//最小识别宽度
 #define CONFIG_VSOT_FACE_MAX_IDENTIFIED_WIDTH  "Max Identified Width:"//最大识别宽度
 #define CONFIG_VSOT_FACE_CAPTURE_AREA          "Capture Area        :"//捕获区域设置
