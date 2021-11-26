@@ -125,6 +125,7 @@ typedef enum
 typedef enum
 {
     CARD_FORMAT_8H10D = 0,
+    CARD_FORMAT_8HR10D,    
     CARD_FORMAT_6H3D5D,
     CARD_FORMAT_6H8D,
     CARD_FORMAT_8HN,

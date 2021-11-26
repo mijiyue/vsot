@@ -17,6 +17,7 @@
 
 STATIC char *relayLogsLogName = "relay.logs";
 STATIC sDB *sRelayDbPtr = NULL;
+STATIC ulist_t *sRelayLogList = NULL;
 
 const char *egsOpenTypeStrGet(relayOpenType_e type)
 {
@@ -681,84 +682,35 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id)
 /**
  * @brief 添加开门记录
  * @param info 要添加的开门信息
- * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ * @return 操作结果
  */
 imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
 {
-    int32_t ret = -1;
-    int32_t column = 0;
-    columnValue_t *columnValueList = NULL;
-    int32_t maxNums = 0;
-    int32_t curNums = 0;
-    relayLogsInfo_t delInfo;
+    relayLogsInfo_t *tempInfo = NULL;
 
+    if (NULL == sRelayLogList)
+    {
+        logError(relayLogsLogName, "%s sRelayLogList error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
     if (NULL == info)
     {
-        logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-
-    maxNums = RELAY_LOGS_LIST_NUMS_MAX;
-    curNums = relayLogsListTotalGet();
-    if (curNums >= maxNums)
-    {
-        /*删除旧的*/
-        relayLogsInfoGetByIndex(0, &delInfo);
-        relayLogsInfoDelById(delInfo.id);
-    }
-
-    if (info->openTime == 0)
-    {
-        info->openTime = time(NULL);
-    }
-
-    column = RELAY_LOGS_COLUMN_NUM - 1;
-    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
-    if (NULL == columnValueList)
-    {
-        logError(relayLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RELAY);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->openType);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->openResult);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->openTime);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
-    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RECORD_PIC);
-    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_CURRENT_PIC);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
-    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
-    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
-    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
-    
-    sDbBeginTransaction(sRelayDbPtr);
-    ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
-    if (ret < 0)
-    {
-        logError(relayLogsLogName, "%s error.", __FUNCTION__);
-        uFree(columnValueList);
-        sDbEndTransaction(sRelayDbPtr);
+        logError(relayLogsLogName, "%s param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
-    info->id = ret;
-    sDbEndTransaction(sRelayDbPtr);
-    uFree(columnValueList);
+    tempInfo = malloc(sizeof(relayLogsInfo_t));
+    if (NULL == tempInfo)
+    {
+        logError(relayLogsLogName, "%s malloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
     
-    logInfo(relayLogsLogName, "%s success id=[%d].", __FUNCTION__, ret);
-    
-    return ret;
-    
+    memcpy(tempInfo, info, sizeof(relayLogsInfo_t));
+    uListAppend(sRelayLogList, tempInfo);
+
+    return IM_TABLE_SUCCESS;
 }
 
 /*1: doorLogs; 1:passlogs; 2:strangerLogs*/
@@ -1219,6 +1171,115 @@ STATIC status_t relayLogsDbTableInit(const char *fileName)
     
 }
 
+STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
+{
+    int32_t ret = -1;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t maxNums = 0;
+    int32_t curNums = 0;
+    relayLogsInfo_t delInfo;
+
+    if (NULL == info)
+    {
+        logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    maxNums = RELAY_LOGS_LIST_NUMS_MAX;
+    curNums = relayLogsListTotalGet();
+    if (curNums >= maxNums)
+    {
+        /*删除旧的*/
+        relayLogsInfoGetByIndex(0, &delInfo);
+        relayLogsInfoDelById(delInfo.id);
+    }
+
+    if (info->openTime == 0)
+    {
+        info->openTime = time(NULL);
+    }
+
+    column = RELAY_LOGS_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(relayLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RELAY);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->openType);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->openResult);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->openTime);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RECORD_PIC);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_CURRENT_PIC);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
+    
+    //sDbBeginTransaction(sRelayDbPtr);
+    ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
+    if (ret < 0)
+    {
+        logError(relayLogsLogName, "%s error.", __FUNCTION__);
+        uFree(columnValueList);
+        //sDbEndTransaction(sRelayDbPtr);
+        return IM_TABLE_ERROR;
+    }
+    
+    info->id = ret;
+    //sDbEndTransaction(sRelayDbPtr);
+    uFree(columnValueList);
+    
+    logInfo(relayLogsLogName, "%s success id=[%d].", __FUNCTION__, ret);
+    
+    return ret;
+    
+}
+
+
+STATIC void relayLogTaskCenter()
+{
+    relayLogsInfo_t *info;
+    
+    while (1)
+    {
+        if (uListSize(sRelayLogList) <= 0)
+        {
+            sleep(5);
+            continue;
+        }
+        
+        sDbBeginTransaction(sRelayDbPtr);
+        while (1)
+        {
+            info = uListRemove(sRelayLogList, 0);
+            if (info)
+            {
+                relayLogsInfoAddToDB(info);
+                uFree(info);
+            }
+            else
+            {
+                break;
+            }
+        }
+        sDbEndTransaction(sRelayDbPtr);
+    }
+}
+
 
 /**
  * @brief 打开数据库
@@ -1227,6 +1288,13 @@ STATIC status_t relayLogsDbTableInit(const char *fileName)
  */
 status_t relayLogsOpenDatabase()
 {
+    sRelayLogList = uListInit(TRUE);
+    if (!sRelayLogList)
+    {
+        logError(relayLogsLogName, "%s: sRelayLogList init error.", __FUNCTION__);
+    }
+    taskSpawn(RELAY_LOG_TASK_NAME, RELAY_LOG_TASK_PRIORITY, 0, RELAY_LOG_TASK_STACK_SIZE, (FUNCPTR)relayLogTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    
     mtAddHttpGetFunc(NULL, RELAY_LOG_EXPORT, (FUNCPTR)relayDataHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
     
     if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_RELAY, STORAGE_IOCTL_FILE_CHECK, NULL))

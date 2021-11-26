@@ -1096,13 +1096,13 @@ STATIC int32_t imSecurityCallStateChangedCb(char * eventName, void * handle, int
     return 0;
 }
 
-STATIC status_t imSecurityEgsReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+STATIC status_t imSecurityEgsOpenCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     imSecurityMsg_t msg;
     egsRelayOpenInfo_t *info = NULL;
-    int on;
+    int on,ret;
 
-    info = (char *)eventParam;
+    info = (egsRelayOpenInfo_t *)eventParam;
     if (NULL == info)
     {
         vSotWarn(imsecurityLogName, "param invalid\n");
@@ -1111,14 +1111,59 @@ STATIC status_t imSecurityEgsReceivedCb(char * eventName, void * handle, int32_t
             
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_EGS;
-    msg.u.egsReceived.on = (int32_t)handle;
-    msg.u.egsReceived.info = uMalloc(sizeof(egsRelayOpenInfo_t));
+    msg.u.egsReceived.on = 1;
+    msg.u.egsReceived.info = malloc(sizeof(egsRelayOpenInfo_t));
+    if (NULL == msg.u.egsReceived.info)
+    {
+        vSotError(imsecurityLogName, "malloc error\n");
+        return ERROR;
+    }
     memcpy(msg.u.egsReceived.info, info, sizeof(egsRelayOpenInfo_t));
     
-    imSecurityMsgSend(&msg);
+    ret = imSecurityMsgSend(&msg);
+    if (ret == ERROR)
+    {
+        vSotError(imsecurityLogName, "send error\n");
+        uFree(msg.u.egsReceived.info);
+    }
 
-    return OK;
+    return ret;
 }
+
+STATIC status_t imSecurityEgsCloseCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    egsRelayOpenInfo_t *info = NULL;
+    int on,ret;
+
+    info = (egsRelayOpenInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+            
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_EGS;
+    msg.u.egsReceived.on = 0;
+    msg.u.egsReceived.info = malloc(sizeof(egsRelayOpenInfo_t));
+    if (NULL == msg.u.egsReceived.info)
+    {
+        vSotError(imsecurityLogName, "malloc error\n");
+        return ERROR;
+    }
+    memcpy(msg.u.egsReceived.info, info, sizeof(egsRelayOpenInfo_t));
+    
+    ret = imSecurityMsgSend(&msg);
+    if (ret == ERROR)
+    {
+        vSotError(imsecurityLogName, "send error\n");
+        uFree(msg.u.egsReceived.info);
+    }
+
+    return ret;
+}
+
 
 
 /**
@@ -1434,8 +1479,8 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
-    uEventCare(IM_EVENT_RELAY_OPEN, (EVENTPROCESS)imSecurityEgsReceivedCb, 1);
-    uEventCare(IM_EVENT_RELAY_CLOSE, (EVENTPROCESS)imSecurityEgsReceivedCb, 0);
+    uEventCare(IM_EVENT_RELAY_OPEN, (EVENTPROCESS)imSecurityEgsOpenCb, 0);
+    uEventCare(IM_EVENT_RELAY_CLOSE, (EVENTPROCESS)imSecurityEgsCloseCb, 0);
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);

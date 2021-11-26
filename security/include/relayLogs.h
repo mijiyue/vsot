@@ -11,6 +11,10 @@ extern "C"
 {
 #endif
 
+#define RELAY_LOG_TASK_NAME            "relayLogTask"
+#define RELAY_LOG_TASK_PRIORITY        100
+#define RELAY_LOG_TASK_STACK_SIZE      4*1024
+
 #define SDEV_DB_FILE_RELAY  "relay.db"
 #define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
 
