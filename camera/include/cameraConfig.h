@@ -120,10 +120,12 @@ typedef struct
 
 /*人脸设置配置模块 begin*/
 #define FACE_RECOGNITION_ANGLE_MAX  45 
-#define FACE_MIN                    10 
+#define FACE_RECOGNITION_ANGLE_MIN  10 
 #define FACE_RECOGNITION_WIDTH_MIN  1
 #define FACE_RECOGNITION_WIDTH_MAX  99
+#define FACE_REPEATED_RECOGNITION_MIN         1
 #define FACE_REPEATED_RECOGNITION_INTERVAL    3600
+#define FACE_REPEATS_TIMES_MIN      1
 #define FACE_REPEATS_TIMES_MAX      10
 
 

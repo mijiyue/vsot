@@ -736,7 +736,7 @@ STATIC configErrNo_e faceSettingAngleValueErrorCheckCb(const char *value)
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if (((atoi(value) >= FACE_MIN) && (atoi(value) <= FACE_RECOGNITION_ANGLE_MAX)) || (atoi(value) == 0))
+    if (((atoi(value) >= FACE_RECOGNITION_ANGLE_MIN) && (atoi(value) <= FACE_RECOGNITION_ANGLE_MAX)) || (atoi(value) == 0))
     {
         return CONF_OK;
     }
@@ -762,7 +762,7 @@ STATIC configErrNo_e faceSettingRecognitionIntervalValueErrorCheckCb(const char 
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if ((atoi(value) >= FACE_MIN) && (atoi(value) <= FACE_REPEATED_RECOGNITION_INTERVAL))
+    if ((atoi(value) >= FACE_REPEATED_RECOGNITION_MIN) && (atoi(value) <= FACE_REPEATED_RECOGNITION_INTERVAL))
     {
         return CONF_OK;
     }
@@ -775,7 +775,7 @@ STATIC configErrNo_e faceSettingRecognitionRepeatsTimesValueErrorCheckCb(const c
     {
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if ((atoi(value) >= FACE_MIN) && (atoi(value) <= FACE_REPEATS_TIMES_MAX))
+    if ((atoi(value) >= FACE_REPEATS_TIMES_MIN) && (atoi(value) <= FACE_REPEATS_TIMES_MAX))
     {
         return CONF_OK;
     }
