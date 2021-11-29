@@ -246,6 +246,14 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     {
         info.relay = RELAY_2;
     }
+
+    if(0 == ck1 && 0 == ck2)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10012, NULL);
+        return ERROR;
+    }
+
     CgiLookup(pEnv, "EgsPwdMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsPwdTimes", value, 8);
@@ -661,6 +669,14 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     {
         info.relay = RELAY_2;
     }
+
+    if(0 == ck1 && 0 == ck2)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -10012, NULL);
+        return ERROR;
+    }
+
     CgiLookup(pEnv, "EgsCardMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsCardTimes", value, 8);
