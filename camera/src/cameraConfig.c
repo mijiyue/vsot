@@ -339,7 +339,7 @@ STATIC configErrNo_e cameraWdrRangeErrorCheckCb(const char *value)
         vSotInfo(cameraConfigLogName, "param error!");
         return CONF_EVAL_OUT_OF_RANGE;
     }
-    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_WDR_RANGE_MAX))
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<CAMERA_CONFIG_WDR_RANGE_MAX))
     {
         return CONF_OK;
     }
