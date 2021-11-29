@@ -396,6 +396,8 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
     int32_t cnt = 0;
 
+    mtEventRaise(MT_STATE_DOWNLOADING);
+
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
     {
@@ -463,7 +465,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -xzf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
-    osaSystem(cmd);
+    vSystem(cmd);
     remove(filePath);
     
     memset(filePath, 0, sizeof(filePath));
