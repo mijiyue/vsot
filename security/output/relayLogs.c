@@ -17,6 +17,7 @@
 
 STATIC char *relayLogsLogName = "relay.logs";
 STATIC sDB *sRelayDbPtr = NULL;
+STATIC ulist_t *sRelayLogList = NULL;
 
 const char *egsOpenTypeStrGet(relayOpenType_e type)
 {
@@ -155,7 +156,7 @@ STATIC status_t relayLogsPicRemove(int32_t id)
                 {
                     memset(cmd, 0, sizeof(cmd));
                     sprintf(cmd, "rm -rf %s/%s", EGS_IDENTITY_PATH, extra);
-                    osaSystem(cmd);
+                    vSystem(cmd);
                     logInfo(relayLogsLogName, "%s remove identity %s.", __FUNCTION__, extra);
                 }
                 
@@ -167,11 +168,11 @@ STATIC status_t relayLogsPicRemove(int32_t id)
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd ,"rm -rf %s", EGS_IDENTITY_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
     }
     return OK;
 }
@@ -295,11 +296,17 @@ int32_t relayLogsListTotalGetByType(int type)
         snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type=%d and result=%d;", 
         RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, RELAY_OPEN_SUCCESS);
     }
-    else
+    else if (2==type)
     {
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type=%d and result!=%d;", 
         RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, RELAY_OPEN_SUCCESS);
+    }
+    else 
+    {
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "select count(*) from %s where type=%d;", 
+            RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE);
     }
     
     status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
@@ -346,8 +353,6 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    searchInfo.sort = SORT_DESC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
     
@@ -438,7 +443,7 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
  *@param faceType 0:过人记录  1:陌生人记录 
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
-sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_t offset)
+sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -452,8 +457,11 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
-    searchInfo.sort = SORT_DESC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    if (sort != SORT_INVALID)
+    {
+        searchInfo.sort = sort;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    }
     searchInfo.offset = offset;
     searchInfo.limitNums = limitNums;
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
@@ -506,7 +514,7 @@ sDbResult_t *relayLogsFaceInfoSearch(int32_t faceType, int32_t limitNums, int32_
     return searchResult;
 }
 
-sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
+sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
     sDbResult_t *searchResult = NULL;
@@ -519,8 +527,11 @@ sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
-    searchInfo.sort = SORT_DESC;
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    if (sort != SORT_INVALID)
+    {
+        searchInfo.sort = sort;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    }
     searchInfo.offset = offset;
     searchInfo.limitNums = limitNums;
     
@@ -549,6 +560,46 @@ sDbResult_t *relayLogsNormalInfoSearch(int32_t limitNums, int32_t offset)
 
     return searchResult;
 }
+
+sDbResult_t *relayLogsInfoAllSearch(int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+    
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
+
 
 /**
  * @brief 删除所有开门记录
@@ -681,84 +732,35 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id)
 /**
  * @brief 添加开门记录
  * @param info 要添加的开门信息
- * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ * @return 操作结果
  */
 imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
 {
-    int32_t ret = -1;
-    int32_t column = 0;
-    columnValue_t *columnValueList = NULL;
-    int32_t maxNums = 0;
-    int32_t curNums = 0;
-    relayLogsInfo_t delInfo;
+    relayLogsInfo_t *tempInfo = NULL;
 
+    if (NULL == sRelayLogList)
+    {
+        logError(relayLogsLogName, "%s sRelayLogList error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
     if (NULL == info)
     {
-        logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-
-    maxNums = RELAY_LOGS_LIST_NUMS_MAX;
-    curNums = relayLogsListTotalGet();
-    if (curNums >= maxNums)
-    {
-        /*删除旧的*/
-        relayLogsInfoGetByIndex(0, &delInfo);
-        relayLogsInfoDelById(delInfo.id);
-    }
-
-    if (info->openTime == 0)
-    {
-        info->openTime = time(NULL);
-    }
-
-    column = RELAY_LOGS_COLUMN_NUM - 1;
-    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
-    if (NULL == columnValueList)
-    {
-        logError(relayLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-
-    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RELAY);
-    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->relay);
-    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
-    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->openType);
-    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
-    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->openResult);
-    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->openTime);
-    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
-    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
-    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RECORD_PIC);
-    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
-    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_CURRENT_PIC);
-    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
-    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
-    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->status);
-    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
-    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
-    
-    sDbBeginTransaction(sRelayDbPtr);
-    ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
-    if (ret < 0)
-    {
-        logError(relayLogsLogName, "%s error.", __FUNCTION__);
-        uFree(columnValueList);
-        sDbEndTransaction(sRelayDbPtr);
+        logError(relayLogsLogName, "%s param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
-    info->id = ret;
-    sDbEndTransaction(sRelayDbPtr);
-    uFree(columnValueList);
+    tempInfo = malloc(sizeof(relayLogsInfo_t));
+    if (NULL == tempInfo)
+    {
+        logError(relayLogsLogName, "%s malloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
     
-    logInfo(relayLogsLogName, "%s success id=[%d].", __FUNCTION__, ret);
-    
-    return ret;
-    
+    memcpy(tempInfo, info, sizeof(relayLogsInfo_t));
+    uListAppend(sRelayLogList, tempInfo);
+
+    return IM_TABLE_SUCCESS;
 }
 
 /*1: doorLogs; 1:passlogs; 2:strangerLogs*/
@@ -774,7 +776,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
     sDbResult_t *searchResult = NULL;
     int32_t total=0;
     int32_t Len=0;
-    int32_t i = 0;
+    int32_t i=0,j=0;
     int32_t relayIndex = 0;
     FILE *file = NULL;
     char filePath[FILE_PATH_LEN_MAX];
@@ -782,11 +784,22 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
     int32_t size = 0;
     char *str = NULL;
     int32_t resType = 0;;
+    char *data = NULL;
+    int32_t supportFace = 0;
 
-    logDebug(relayLogsLogName, "%s.", __FUNCTION__);
+    logDebug(relayLogsLogName, "%s start .", __FUNCTION__);
 
+    data = uMalloc(128*1024);
+    if (NULL == data)
+    {
+        logError(relayLogsLogName, "%s: data malloc error.", __FUNCTION__);
+        return -1;
+    }
+    
     if (0==logs)
     {
+        int32_t faceLogNum = relayLogsListTotalGetByType(3);
+        
         memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
         snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "Content-Disposition: attachment; filename=logList.csv");
         HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
@@ -796,45 +809,54 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         
         total = relayLogsListTotalGetByType(0);
-        searchResult = relayLogsNormalInfoSearch(total, 0);
-        if (NULL==searchResult)
+        i = 0;
+        while(i < total)
         {
-            mtHttpSendMsgBody(socket, "0", strlen("0"));
-            return -1;
-        }
+            Len = 0;
+            if (faceLogNum > 0)
+            {
+                searchResult = relayLogsNormalInfoSearch(SORT_INVALID, 100, i);
+            }
+            else
+            {
+                searchResult = relayLogsInfoAllSearch(100, i);
+            }
+            if (searchResult)
+            {
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+                {
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
+                }
 
-        if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
-        {
-            egsSearchResultFree(searchResult);
-            mtHttpSendMsgBody(socket, "0", strlen("0"));
-            return -1;
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                {
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+10]);
+                    uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
+                        searchResult->result[j+5], searchResult->result[j+6], type, reason, timeStr);
+                }
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                mtHttpSendMsgBody(socket, data, Len);
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
+            }
         }
         
-        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
-        {
-            memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-            relayIndex = atoi(searchResult->result[i+1]);
-            resType = atoi(searchResult->result[i+3]);
-            uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
-            resType = atoi(searchResult->result[i+2]);
-            uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
-            resType = atoi(searchResult->result[i+10]);
-            uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
-            memset(timeStr, 0, sizeof(timeStr));
-            imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
-                searchResult->result[i+5], searchResult->result[i+6], type, reason, timeStr);
-            
-            mtHttpSendMsgBody(socket, extraHeaderInfo, Len); 
-        }
-        
-        egsSearchResultFree(searchResult);
-        
-        /*
-        send data
-        */
+        relayLogsSearchResultFree(searchResult);
         mtHttpSendMsgBody(socket, "0", strlen("0"));
-        
     }
     else if (1==logs)
     {
@@ -842,14 +864,14 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
             logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
         }
         else
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
         }
         
         memset(filePath, 0, sizeof(filePath));
@@ -859,6 +881,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         if (file == NULL)
         {
             logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            uFree(data);
             return 0;
         }
 
@@ -869,46 +892,64 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
             logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
             fclose(file);
             remove(filePath);
+            uFree(data);
             return 0;
         }
         
         total = relayLogsListTotalGetByType(1);
-        searchResult = relayLogsFaceInfoSearch(0, total, 0);
-        if (searchResult && (RELAY_LOGS_COLUMN_NUM == searchResult->column))
+        i = 0;
+        while(i < total)
         {
-            for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+            Len = 0;
+            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 0, 100, i);
+            if (searchResult)
             {
-                memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-                relayIndex = atoi(searchResult->result[i+1]);
-                resType = atoi(searchResult->result[i+2]);
-                uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
-                resType = atoi(searchResult->result[i+3]);
-                uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
-                memset(timeStr, 0, sizeof(timeStr));
-                imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+                {
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
+                }
 
-                memset(picture1, 0, sizeof(picture1));
-                str = uStrReverseChr(searchResult->result[i+7], '/');
-                if (str)
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
                 {
-                    uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+
+                    memset(picture1, 0, sizeof(picture1));
+                    str = uStrReverseChr(searchResult->result[j+7], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    memset(picture2, 0, sizeof(picture2));
+                    str = uStrReverseChr(searchResult->result[j+8], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture2, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[j+5], 
+                        searchResult->result[j+6], type, timeStr, picture1, picture2);
                 }
-                
-                memset(picture2, 0, sizeof(picture2));
-                str = uStrReverseChr(searchResult->result[i+8], '/');
-                if (str)
-                {
-                    uStrSafeCopy(picture2, FILE_NAME_LEN_MAX, str+1);
-                }
-                
-                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
-                    searchResult->result[i+6], type, timeStr, picture1, picture2);
-                
-                fwrite(extraHeaderInfo, 1, Len, file);
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                fwrite(data, 1, Len, file);
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
             }
         }
 
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         fclose(file);
         
         memset(filePath, 0, sizeof(filePath));
@@ -916,21 +957,22 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -rfp %s %s/", EGS_PICTURE_FACE_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         file = fopen(filePath, "r");
         if (file == NULL)
         {
             logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
             remove(filePath);
+            uFree(data);
             return 0;
         }
 
@@ -952,7 +994,6 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         remove(filePath);
 
         mtHttpSendMsgBody(socket, "0", strlen("0"));
-        return 0;
     }
     else if (2==logs)
     {
@@ -960,14 +1001,14 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
             logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
         }
         else
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
         }
         
         memset(filePath, 0, sizeof(filePath));
@@ -977,6 +1018,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         if (file == NULL)
         {
             logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            uFree(data);
             return 0;
         }
 
@@ -987,41 +1029,58 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
             logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
             fclose(file);
             remove(filePath);
+            uFree(data);
             return 0;
         }
         
         total = relayLogsListTotalGetByType(2);
-        searchResult = relayLogsFaceInfoSearch(1, total, 0);
-        if (searchResult && (RELAY_LOGS_COLUMN_NUM == searchResult->column))
+        i = 0;
+        while(i < total)
         {
-            for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+            Len = 0;
+            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 1, 100, i);
+            if (searchResult)
             {
-                memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-                relayIndex = atoi(searchResult->result[i+1]);
-                resType = atoi(searchResult->result[i+2]);
-                uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
-                resType = atoi(searchResult->result[i+10]);
-                uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
-                resType = atoi(searchResult->result[i+3]);
-                uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
-                memset(timeStr, 0, sizeof(timeStr));
-                imTimetoStr(timeStr, atoi(searchResult->result[i+4]), sizeof(timeStr));
-
-                memset(picture1, 0, sizeof(picture1));
-                str = uStrReverseChr(searchResult->result[i+8], '/');
-                if (str)
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
                 {
-                    uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
                 }
                 
-                Len = sprintf(extraHeaderInfo, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[i+5], 
-                    searchResult->result[i+6], type, reason, timeStr, picture1);
-                
-                fwrite(extraHeaderInfo, 1, Len, file);
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                {
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+10]);
+                    uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+
+                    memset(picture1, 0, sizeof(picture1));
+                    str = uStrReverseChr(searchResult->result[j+8], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[j+5], 
+                        searchResult->result[j+6], type, reason, timeStr, picture1);
+                }
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                fwrite(data, 1, Len, file);
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
             }
         }
-
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         fclose(file);
         
         memset(filePath, 0, sizeof(filePath));
@@ -1029,17 +1088,18 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         file = fopen(filePath, "r");
         if (file == NULL)
         {
             logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
             remove(filePath);
+            uFree(data);
             return 0;
         }
 
@@ -1060,14 +1120,14 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         sprintf(filePath, "%s/logList.csv", EGS_DATA_EXPORT_PATH);
         remove(filePath);
 
-        mtHttpSendMsgBody(socket, "0", strlen("0"));
-        return 0;
-        
+        mtHttpSendMsgBody(socket, "0", strlen("0"));        
     }
-    
+
+    uFree(data);
+    logDebug(relayLogsLogName, "%s finish .", __FUNCTION__);
     return 0;
-    
 }
+
 
 int relayDataHttpExport(int32_t socket, const char *clientIp, char *query)
 {
@@ -1219,6 +1279,115 @@ STATIC status_t relayLogsDbTableInit(const char *fileName)
     
 }
 
+STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
+{
+    int32_t ret = -1;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t maxNums = 0;
+    int32_t curNums = 0;
+    relayLogsInfo_t delInfo;
+
+    if (NULL == info)
+    {
+        logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    maxNums = RELAY_LOGS_LIST_NUMS_MAX;
+    curNums = relayLogsListTotalGet();
+    if (curNums >= maxNums)
+    {
+        /*删除旧的*/
+        relayLogsInfoGetByIndex(0, &delInfo);
+        relayLogsInfoDelById(delInfo.id);
+    }
+
+    if (info->openTime == 0)
+    {
+        info->openTime = time(NULL);
+    }
+
+    column = RELAY_LOGS_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(relayLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RELAY);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->relay);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%d", info->openType);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%d", info->openResult);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->openTime);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_NAME);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->userName);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->extra);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RECORD_PIC);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->recordPic);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_CURRENT_PIC);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->currentPic);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%d", info->status);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
+    
+    //sDbBeginTransaction(sRelayDbPtr);
+    ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
+    if (ret < 0)
+    {
+        logError(relayLogsLogName, "%s error.", __FUNCTION__);
+        uFree(columnValueList);
+        //sDbEndTransaction(sRelayDbPtr);
+        return IM_TABLE_ERROR;
+    }
+    
+    info->id = ret;
+    //sDbEndTransaction(sRelayDbPtr);
+    uFree(columnValueList);
+    
+    logInfo(relayLogsLogName, "%s success id=[%d].", __FUNCTION__, ret);
+    
+    return ret;
+    
+}
+
+
+STATIC void relayLogTaskCenter()
+{
+    relayLogsInfo_t *info;
+    
+    while (1)
+    {
+        if (uListSize(sRelayLogList) <= 0)
+        {
+            sleep(5);
+            continue;
+        }
+        
+        sDbBeginTransaction(sRelayDbPtr);
+        while (1)
+        {
+            info = uListRemove(sRelayLogList, 0);
+            if (info)
+            {
+                relayLogsInfoAddToDB(info);
+                uFree(info);
+            }
+            else
+            {
+                break;
+            }
+        }
+        sDbEndTransaction(sRelayDbPtr);
+    }
+}
+
 
 /**
  * @brief 打开数据库
@@ -1227,6 +1396,13 @@ STATIC status_t relayLogsDbTableInit(const char *fileName)
  */
 status_t relayLogsOpenDatabase()
 {
+    sRelayLogList = uListInit(TRUE);
+    if (!sRelayLogList)
+    {
+        logError(relayLogsLogName, "%s: sRelayLogList init error.", __FUNCTION__);
+    }
+    taskSpawn(RELAY_LOG_TASK_NAME, RELAY_LOG_TASK_PRIORITY, 0, RELAY_LOG_TASK_STACK_SIZE, (FUNCPTR)relayLogTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    
     mtAddHttpGetFunc(NULL, RELAY_LOG_EXPORT, (FUNCPTR)relayDataHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
     
     if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_RELAY, STORAGE_IOCTL_FILE_CHECK, NULL))
@@ -1281,5 +1457,4 @@ void relayLogsSearchResultFree(sDbResult_t *searchResult)
     uFree(searchResult);
     searchResult = NULL;
 }
-
 

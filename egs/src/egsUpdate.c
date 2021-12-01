@@ -407,7 +407,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         logInfo(egsUpdateLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_FACE_PATH);
     }
 
@@ -463,7 +463,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -xzf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
-    osaSystem(cmd);
+    vSystem(cmd);
     remove(filePath);
     
     memset(filePath, 0, sizeof(filePath));

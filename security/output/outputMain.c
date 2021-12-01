@@ -781,7 +781,7 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
                     {
                         memset(cmd, 0, sizeof(cmd));
                         snprintf(cmd, sizeof(cmd), "mkdir -p %s", recordPath);
-                        osaSystem(cmd);
+                        vSystem(cmd);
                     }
                     rename(openInfo->currentPic, logsInfo.currentPic);
 

@@ -233,7 +233,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsNormalInfoSearch(pagecount, (page-1)*pagecount);
+        searchResult = relayLogsNormalInfoSearch(SORT_DESC, pagecount, (page-1)*pagecount);
     }
     else if (1==type)
     {
@@ -243,7 +243,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsFaceInfoSearch(0, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 0, pagecount, (page-1)*pagecount);
     }
     else
     {
@@ -253,7 +253,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsFaceInfoSearch(1, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 1, pagecount, (page-1)*pagecount);
     }
     
     if (NULL==searchResult)
@@ -263,7 +263,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 
     if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
     {
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         return;
     }
     
@@ -288,7 +288,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         
     }
     
-    egsSearchResultFree(searchResult);
+    relayLogsSearchResultFree(searchResult);
     
 }
 
@@ -456,15 +456,15 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     {
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", EGS_PICTURE_PHOTO_PATH);
-        osaSystem(cmdStr);
+        vSystem(cmdStr);
     }
     closedir(dp);
 
     //清空文件
     memset(cmdStr, 0, sizeof(cmdStr));
     snprintf(cmdStr, sizeof(cmdStr), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
-    osaSystem(cmdStr);
-    osaSystem("sync");
+    vSystem(cmdStr);
+    vSystem("sync");
 
     activeTime = time(NULL);
     snprintf(photoPath, sizeof(photoPath), "%s/%d.jpg", EGS_PICTURE_PHOTO_PATH, activeTime);
@@ -1109,8 +1109,8 @@ static int webEgsFacePictureSave(cJSON *array, char *picturePath)
 
             memset(cmdStr, 0, sizeof(cmdStr));
             snprintf(cmdStr, sizeof(cmdStr), "mv  %s %s", item->valuestring, picturePath);
-            osaSystem(cmdStr);
-            osaSystem("sync");
+            vSystem(cmdStr);
+            vSystem("sync");
             return 0;
         }
     }
@@ -1146,7 +1146,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         
         memset(cmd, 0, sizeof(cmd));
         snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
     }
 
     memset(&info, 0, sizeof(egsCardInfo_t));	

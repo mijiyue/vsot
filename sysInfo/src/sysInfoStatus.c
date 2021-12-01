@@ -218,7 +218,7 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
         snprintf(inputInfo, sizeof(inputInfo), "sed -i \"1a[%s] [%s] [%s]\" %s", startTimeStr, endTimeStr, sysInfoGetRebootReasonByType(type), filePath);
     }
 
-    if (system(inputInfo) < 0)
+    if (vSystem(inputInfo) < 0)
     {
         vSotWarn(sysInfoStatusLogName, "sed command execute failed!\n");
         return ERROR;

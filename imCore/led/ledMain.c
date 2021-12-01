@@ -65,6 +65,7 @@ typedef struct
 STATIC imLedEventInfo_t gImLedInfo;
 STATIC int32_t gImLedNums = 0;
 STATIC ulist_t *gLedCallList = NULL;  /*通话列表 */
+STATIC uint32_t cardTimeId = 0;
 STATIC char *imLedLogName = "vsot.imCore.ledMain";
 
 STATIC uMapValue_t imLedMapHardLed[] =
@@ -871,22 +872,25 @@ STATIC int32_t imLedEventResetPhoneProcess(char * eventName, void * handle, int3
     }
 }
 
-void imReadCardLedOnProcess(int status)
+STATIC void imReadCardLedOnProcess(int status)
 {
     dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
+    cardTimeId = 0;
 }
 
-void imReadCardLedOffProcess(int status)
+STATIC void imReadCardLedOffProcess(int status)
 {
     dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
-    uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
+    cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
 }
 
 STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
-    imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
-
-    uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+    if (cardTimeId == 0)
+    {
+        imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
+        cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+    }
 }
 
 STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
