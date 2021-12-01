@@ -233,7 +233,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsNormalInfoSearch(pagecount, (page-1)*pagecount);
+        searchResult = relayLogsNormalInfoSearch(SORT_DESC, pagecount, (page-1)*pagecount);
     }
     else if (1==type)
     {
@@ -243,7 +243,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsFaceInfoSearch(0, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 0, pagecount, (page-1)*pagecount);
     }
     else
     {
@@ -253,7 +253,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             return;
         }
         
-        searchResult = relayLogsFaceInfoSearch(1, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 1, pagecount, (page-1)*pagecount);
     }
     
     if (NULL==searchResult)
@@ -263,7 +263,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 
     if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
     {
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         return;
     }
     
@@ -288,7 +288,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         
     }
     
-    egsSearchResultFree(searchResult);
+    relayLogsSearchResultFree(searchResult);
     
 }
 
