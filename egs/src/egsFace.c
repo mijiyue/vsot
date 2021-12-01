@@ -783,7 +783,7 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_PICTURE_FACE_PATH);
-    osaSystem(cmd);
+    vSystem(cmd);
     
     file = fopen(filePath, "r");
     if (file == NULL)

@@ -2409,8 +2409,8 @@ void ipScanTaskCenter(bool_t isIpc)
                                     sscanf(serverIp, "%d.%d.%d.%d", &addr[0], &addr[1], &addr[2], &addr[3]);
                                     snprintf(cmdStr1, CMD_LEN, "ifconfig eth0 %d.%d.%d.%d netmask 255.255.255.0 ", addr[0], addr[1], addr[2], addr[3]+1);
                                     snprintf(cmdStr2, CMD_LEN, "route add default gw %d.%d.%d.1", addr[0], addr[1], addr[2]);
-                                    system(cmdStr1);
-                                    system(cmdStr2);
+                                    vSystem(cmdStr1);
+                                    vSystem(cmdStr2);
                                 }
                             }
 

@@ -2605,19 +2605,19 @@ STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, in
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s", EGS_PICTURE_FACE_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s", EGS_PICTURE_LOGS_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s", EGS_FEATURE_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s", EGS_IDENTITY_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
     }
     return 0;
 }

@@ -33,7 +33,7 @@ status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir -p %s", savePath);
-        osaSystem(cmd);
+        vSystem(cmd);
         logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, savePath);
     }
     
@@ -97,11 +97,11 @@ status_t egsIdentityInfoSave(idCardInfo_t *info)
     logDebug(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, fullPath);
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "mkdir -p %s", fullPath);
-    osaSystem(cmd);
+    vSystem(cmd);
     
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "mv %s %s", info->PicPath, fullPath);
-    osaSystem(cmd);
+    vSystem(cmd);
 
     offset = strlen(fullPath);
     sprintf(fullPath+offset, "/%s.txt", info->IDCardNumber);

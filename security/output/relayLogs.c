@@ -156,7 +156,7 @@ STATIC status_t relayLogsPicRemove(int32_t id)
                 {
                     memset(cmd, 0, sizeof(cmd));
                     sprintf(cmd, "rm -rf %s/%s", EGS_IDENTITY_PATH, extra);
-                    osaSystem(cmd);
+                    vSystem(cmd);
                     logInfo(relayLogsLogName, "%s remove identity %s.", __FUNCTION__, extra);
                 }
                 
@@ -168,11 +168,11 @@ STATIC status_t relayLogsPicRemove(int32_t id)
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd ,"rm -rf %s", EGS_IDENTITY_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
     }
     return OK;
 }
@@ -794,14 +794,14 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
             logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
         }
         else
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
         }
         
         memset(filePath, 0, sizeof(filePath));
@@ -868,15 +868,15 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -rfp %s %s/", EGS_PICTURE_FACE_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         file = fopen(filePath, "r");
         if (file == NULL)
@@ -912,14 +912,14 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
             logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
         }
         else
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
-            osaSystem(cmd);
+            vSystem(cmd);
         }
         
         memset(filePath, 0, sizeof(filePath));
@@ -981,11 +981,11 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
-        osaSystem(cmd);
+        vSystem(cmd);
         
         file = fopen(filePath, "r");
         if (file == NULL)
