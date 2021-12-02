@@ -449,7 +449,7 @@ void webRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, 
 {
     char *fileName = NULL;
     char itemName[40];
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -764,7 +764,7 @@ RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void
 void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
