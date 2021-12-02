@@ -9,6 +9,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "vSotConfigItem.h"
+#include "configApi.h"
+
+
 
 STATIC char *egsPwdLogName = "egs.Pwd";
 
@@ -713,7 +717,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
-    maxNums = EGS_PWD_LIST_NUMS_MAX;
+    maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PASSWORD_NUMS);
     curNums = egsPwdListTotalGet();
     if (curNums >= maxNums)
     {

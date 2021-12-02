@@ -32,6 +32,11 @@ typedef struct
     int32_t supportcameraNums;      /**< 支持的camera 的个数*/
     int32_t wideDynamic;            /**宽动态的模式**/
     int32_t rom;                    /**ROM大小 单位M**/
+    int32_t supportCardNums;
+    int32_t supportPasswordNums;
+    int32_t supportProfileNums;
+    int32_t supportFaceNums;
+    int32_t supportRelaylogsNums;
     char description[SYSINFO_DESCRIPTION_LEN];
     char communityName[SYSINFO_FDMS_INFO_LEN_MAX];/**< 设备所在的社区名称*/
     char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];  /**< 设备所在的楼栋号*/
@@ -80,6 +85,11 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE,  (addr_t)&gSysInfoConfig.skipBootTone,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_VLAN_SPEED,     (addr_t)&gSysInfoConfig.vlanSpeed,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT, (addr_t)&gSysInfoConfig.temperature,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_CARD_NUMS,      (addr_t)&gSysInfoConfig.supportCardNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_PASSWORD_NUMS,  (addr_t)&gSysInfoConfig.supportPasswordNums,     CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_PROFILE_NUMS,   (addr_t)&gSysInfoConfig.supportProfileNums,      CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_FACE_NUMS,      (addr_t)&gSysInfoConfig.supportFaceNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -99,6 +109,11 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.rom = 16;
     gSysInfoConfig.supportLineIn = 1;
     gSysInfoConfig.vlanSpeed = 100;
+    gSysInfoConfig.supportCardNums = 10000;
+    gSysInfoConfig.supportPasswordNums = 10000;
+    gSysInfoConfig.supportProfileNums = 100;
+    gSysInfoConfig.supportFaceNums = 10000;
+    gSysInfoConfig.supportRelaylogsNums = 200000;
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     
 }
