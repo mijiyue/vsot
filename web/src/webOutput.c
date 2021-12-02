@@ -936,7 +936,7 @@ RLSTATUS webDtmfRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf,
 void webDtmfRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -973,7 +973,7 @@ RLSTATUS webUriRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, 
 void webUriRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -1009,7 +1009,7 @@ RLSTATUS webSmsRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, 
 void webSmsRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
     char *fileName = NULL;
-    char temp[20];
+    char temp[FILE_NAME_LEN_MAX];
     ulist_t *fileList = NULL;
 
     fileList = pfmRingListGet();
@@ -1051,7 +1051,7 @@ RLSTATUS webDsskeyRingSelectWrite(environment *pEnv, void *pDest, void *pInputBu
 
 void webDsskeyRingSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
 {
-    char value[VSOT_VALUE_MAX_LEN];
+    char value[FILE_NAME_LEN_MAX];
     char *fileName = NULL;
     ulist_t *fileList = NULL;
 

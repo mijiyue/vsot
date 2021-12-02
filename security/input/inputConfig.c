@@ -13,6 +13,7 @@
 #include "vSotConfigItem.h"
 #include "uString.h"
 #include "imDeviceApi.h"
+#include "coreBaseDefs.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +34,7 @@ typedef struct
     int32_t inputDuration;       /**< 输入信号持续时间*/
     imInputStatus_e inputMode;   /**< 输入口触发方式*/
     char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
-    char inputRing[INPUT_TRIGGER_VALUE_MAX];     /**< 铃声名字*/
+    char inputRing[FILE_NAME_LEN_MAX];     /**< 铃声名字*/
     char deviceName[INPUT_DEVICE_NAME_LEN];     /**< 设备名字*/
     char resetCode[INPUT_DEVICE_RESETCODE_LEN];   /**< 复位码 */
     
@@ -44,6 +45,7 @@ typedef struct
  */
 STATIC configErrNo_e inputModeErrorCheckCB(const char *value);
 STATIC configErrNo_e inputActionErrorCheckCB(const char *value);
+STATIC configErrNo_e inputRingErrorCheckCB(const char *value);
 STATIC configErrNo_e inputDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e inputNameErrorCheckCB(const char *value);
 STATIC configErrNo_e inputResetCodeErrorCheckCB(const char *value);
@@ -63,7 +65,7 @@ STATIC configItem_t gInputConfigTable[] =
   {CONFIG_VSOT_INPUT_MODE,           (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
   {CONFIG_VSOT_INPUT_DURATION,       (addr_t)&gInputConfig[0].inputDuration,   CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,  inputDurationErrorCheckCB,       NULL,          0},
   {CONFIG_VSOT_INPUT_ACTION,         (addr_t)gInputConfig[0].inputAction,      CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
-  {CONFIG_VSOT_INPUT_RING,           (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
+  {CONFIG_VSOT_INPUT_RING,           (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     FILE_NAME_LEN_MAX,             CONFIG_ITEM_ACCESS_NORMAL,  inputRingErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)gInputConfig[0].deviceName,       CONFIG_ITEM_DATA_CHAR,     INPUT_DEVICE_NAME_LEN,         CONFIG_ITEM_ACCESS_NORMAL,  inputNameErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_RES_CODE,(addr_t)gInputConfig[0].resetCode,        CONFIG_ITEM_DATA_CHAR,     INPUT_DEVICE_RESETCODE_LEN,    CONFIG_ITEM_ACCESS_NORMAL,  inputResetCodeErrorCheckCB,      NULL,          0},
 
@@ -88,6 +90,17 @@ STATIC configErrNo_e inputActionErrorCheckCB(const char *value)
 
     return CONF_OK;
 }
+
+STATIC configErrNo_e inputRingErrorCheckCB(const char *value)
+{
+    if (strlen(value) >= FILE_NAME_LEN_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    return CONF_OK;
+}
+
 
 STATIC configErrNo_e inputDurationErrorCheckCB(const char *value)
 {
