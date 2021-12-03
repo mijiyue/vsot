@@ -7,7 +7,7 @@
 #include "sysInfoApi.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
-
+#include "osaSystem.h"
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "uString.h"
@@ -59,7 +59,7 @@ STATIC unsigned long sysMemLeft()
 {
     unsigned long leftMem = 0;
     struct sysinfo info;
-
+    vSystem("echo 1 > /proc/sys/vm/drop_caches");
     memset(&info, 0, sizeof(sysinfo));
     if (0 == sysinfo(&info))
     {
