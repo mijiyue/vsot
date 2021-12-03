@@ -16,6 +16,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "vSotConfigItem.h"
+#include "configApi.h"
+
 
 STATIC char *egsProfileLogName = "egs.profile";
 
@@ -462,7 +465,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         info->issuingTime = time(NULL);
     }
 
-    maxNums = EGS_PROFILE_LIST_NUMS_MAX;
+    maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PROFILE_NUMS);
     curNums = egsProfileListTotalGet();
     if (curNums >= maxNums)
     {

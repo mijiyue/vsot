@@ -29,6 +29,11 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_LINE_IN       "Line In           :"
 #define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 #define CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT "Support Temper    :"
+#define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"
+#define CONFIG_VSOT_SYSINFO_PASSWORD_NUMS     "Password Nums     :"
+#define CONFIG_VSOT_SYSINFO_PROFILE_NUMS      "Profile Nums      :"
+#define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
+#define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs_Nums    :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 

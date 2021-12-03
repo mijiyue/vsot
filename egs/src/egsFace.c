@@ -9,6 +9,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "vSotConfigItem.h"
+#include "configApi.h"
+
+
 
 
 STATIC char *egsFaceLogName = "egs.face";
@@ -410,7 +414,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
-    maxNums = EGS_FACE_LIST_NUMS_MAX;
+    maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_NUMS);
     curNums = egsFaceListTotalGet();
     if (curNums >= maxNums)
     {

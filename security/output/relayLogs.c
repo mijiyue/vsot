@@ -10,6 +10,9 @@
 #include "mtHttp.h"
 #include "uString.h"
 #include "uMem.h"
+#include "vSotConfigItem.h"
+#include "configApi.h"
+
 
 #include <stdio.h>
 #include <string.h>
@@ -1294,7 +1297,7 @@ STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
         return IM_TABLE_ERROR;
     }
 
-    maxNums = RELAY_LOGS_LIST_NUMS_MAX;
+    maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS);
     curNums = relayLogsListTotalGet();
     if (curNums >= maxNums)
     {

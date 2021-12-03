@@ -16,6 +16,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "vSotConfigItem.h"
+#include "configApi.h"
 
 
 STATIC char *egsCardLogName = "egs.card";
@@ -423,7 +425,7 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
         info->issuingTime = time(NULL);
     }
 
-    maxNums = EGS_CARD_LIST_NUMS_MAX;
+    maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CARD_NUMS);
     curNums = egsCardListTotalGet();
     if (curNums >= maxNums)
     {
