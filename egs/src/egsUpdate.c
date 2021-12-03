@@ -396,6 +396,8 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
     int32_t cnt = 0;
 
+    mtEventRaise(MT_STATE_DOWNLOADING);
+
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
     {
