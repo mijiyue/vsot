@@ -356,6 +356,8 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
     
@@ -1302,10 +1304,10 @@ STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
     if (curNums >= maxNums)
     {
         /*删除旧的*/
+        memset(&delInfo, 0, sizeof(relayLogsInfo_t));
         relayLogsInfoGetByIndex(0, &delInfo);
         relayLogsInfoDelById(delInfo.id);
     }
-
     if (info->openTime == 0)
     {
         info->openTime = time(NULL);
@@ -1318,7 +1320,7 @@ STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
         logError(relayLogsLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-
+    
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RELAY);
     snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->relay);
     uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
