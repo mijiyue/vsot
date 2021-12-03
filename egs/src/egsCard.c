@@ -8,6 +8,7 @@
 #include "egsDbApi.h"
 #include "egsApi.h"
 #include "egsUtils.h"
+#include "imUtils.h"
 #include "logApi.h"
 #include "storageApi.h"
 #include "uString.h"

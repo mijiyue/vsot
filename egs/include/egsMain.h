@@ -268,6 +268,8 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
  */
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query);
 
+void egsUpdateRegister();
+
 #ifdef __cplusplus
 }
 #endif

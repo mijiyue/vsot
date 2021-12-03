@@ -36,6 +36,8 @@ const char *egsStatusToString(egsStatus_e status);
 
 const char *egsTimerTypeToString(egsTimerType_e type);
 
+status_t egsIdentityInfoSave(idCardInfo_t *info);
+
 #ifdef __cplusplus
 }
 #endif

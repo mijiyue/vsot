@@ -21,10 +21,14 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "osaSem.h"
+#include "osaSystem.h"
 #include "coreKeyDefs.h"
 #include "uMem.h"
 #include "mtHttp.h"
-
+#include "uParaUrl.h"
+#include "uEvent.h"
+#include "relayLogs.h"
+#include "egsUtils.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

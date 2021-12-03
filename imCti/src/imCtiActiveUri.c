@@ -8,7 +8,8 @@
 #include "imCtiApi.h"
 #include "imCtiConfig.h"
 #include "vSotBaseDefs.h"
-
+#include "uMem.h"
+#include "uEvent.h"
 #include "uParaUrl.h"
 
 #include <stdlib.h>

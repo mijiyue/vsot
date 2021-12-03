@@ -26,6 +26,8 @@ status_t egsConfigInit();
  */
 status_t egsConfigUnInit();
 
+int32_t egsConfigFaceTempCheckGet();
+
 #ifdef __cplusplus
 }
 #endif

@@ -2,7 +2,7 @@
 #include "vSotConfigItem.h"
 #include "egsDbApi.h"
 #include "egsApi.h"
-
+#include "imUtils.h"
 #include "rc_options.h"
 #include "rc_environ.h"
 #include "rc_database.h"
