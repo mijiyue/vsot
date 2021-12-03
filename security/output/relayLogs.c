@@ -12,11 +12,12 @@
 #include "uMem.h"
 #include "vSotConfigItem.h"
 #include "configApi.h"
-
-
+#include "osaSystem.h"
+#include "uParaUrl.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 STATIC char *relayLogsLogName = "relay.logs";
 STATIC sDB *sRelayDbPtr = NULL;
@@ -146,7 +147,7 @@ STATIC status_t relayLogsPicRemove(int32_t id)
                 status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, &searchResult);
                 if (searchInfo.subSearch)
                 {
-                    egsSubSearchInfoFree(searchInfo.subSearch);
+                    relayLogsSubSearchInfoFree(searchInfo.subSearch);
                 }
                 
                 if (OK != status)
@@ -761,7 +762,7 @@ imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
     }
     
     memcpy(tempInfo, info, sizeof(relayLogsInfo_t));
-    uListAppend(sRelayLogList, tempInfo);
+    uListAppend(sRelayLogList, (addr_t)tempInfo);
 
     return IM_TABLE_SUCCESS;
 }

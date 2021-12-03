@@ -518,6 +518,8 @@ imTableExecResult_e egsFaceInfoDelAll();
  */
 imTableExecResult_e egsFaceInfoDelById(int32_t id);
 
+int32_t egsDeleteDatabase();
+
 #ifdef __cplusplus
 }
 #endif

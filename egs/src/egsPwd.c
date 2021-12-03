@@ -6,6 +6,7 @@
 #include "uString.h"
 #include "mtHttp.h"
 #include "uMem.h"
+#include "imUtils.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

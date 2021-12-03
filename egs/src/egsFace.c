@@ -5,7 +5,10 @@
 #include "storageApi.h"
 #include "uString.h"
 #include "uMem.h"
-
+#include "osaSystem.h"
+#include "egsUtils.h"
+#include "egsMain.h"
+#include "imUtils.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -27,9 +30,11 @@ STATIC status_t egsFacePicRemove(int32_t id)
     status_t status = ERROR;
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
-    int32_t i,j,total;
-    searchInfo_t searchInfo;
-    sDbResult_t searchResult;
+    int32_t i = 0;
+    int32_t j = 0;
+    int32_t total = 0;
+    sDbResult_t *searchResult = NULL;
+    int64_t tempTime = 0;
 
     if (id != -1)
     {
@@ -41,7 +46,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
                 uFree(columnValueList);
             }
             logInfo(egsFaceLogName, "%s id=[%d] sDbGetRow error.", __FUNCTION__, id);
-            return;
+            return OK;
         }
 
         for (i = 0; i < column; i++)
@@ -67,56 +72,34 @@ STATIC status_t egsFacePicRemove(int32_t id)
         total = egsFaceListTotalGet();
         if (total == 0)
         {
-            return;
+            return OK;
         }
 
-        memset(&searchInfo, 0, sizeof(searchInfo_t));
-        searchInfo.type = TYPE_ALL;
-        uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-        searchInfo.sort = SORT_ASC;
-        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
-        searchInfo.limitNums = 1;
-        
-        for (i = 0; i < total; i++)
+        while (i < total)
         {
-            searchInfo.offset = i;
-    
-            memset(&searchResult, 0, sizeof(sDbResult_t));
-            status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
-            if (OK != status)
+            searchResult = egsFaceInfoSearch(100, i);
+            if (searchResult)
             {
-                logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-                    searchResult.erroMsg?searchResult.erroMsg:"param invalid");
-                sDbFreeResult(sDbPtr, &searchResult);
-                continue;
-            }
-            
-            column = searchResult.column;
-            for (j = 0; j < column; j++)
-            {
-                if (!searchResult.result[j] || !searchResult.result[column+j])
+                if (searchResult->row <= 0)
                 {
-                    continue;
+                    logError(egsFaceLogName, "%s: search row failed.", __FUNCTION__);
+                    egsSearchResultFree(searchResult);
+                    break;
                 }
-
-                if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[j]))
+                
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
                 {
-                    egsFaceDel(atoi(searchResult.result[column+j]));
-                }
-                else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[j]))
-                {
-                    remove(searchResult.result[column+j]);
-                }
-                else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[j]))
-                {
-                    remove(searchResult.result[column+j]);
+                    egsFaceDel(atoi(searchResult->result[j+6]));
+                    remove(searchResult->result[j+7]);
+                    remove(searchResult->result[j+8]);
                 }
             }
             
-            sDbFreeResult(sDbPtr, &searchResult);
+            i += searchResult->row;
+            egsSearchResultFree(searchResult);
         }
     }
-    return ;
+    return OK;
 }
 
 /**

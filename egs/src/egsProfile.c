@@ -13,6 +13,7 @@
 #include "uString.h"
 #include "uMem.h"
 #include "mtHttp.h"
+#include "imUtils.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

@@ -39,6 +39,7 @@ int32_t inputConfigCheckInputActionWithDoorSensorkey(int32_t index);
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen);
 char *inputConfigGetInputDeviceName(int32_t index, char *name, int32_t maxLen);
 char *inputConfigGetInputResetCode(int32_t index, char *resetCode, int32_t maxLen);
+int32_t inputConfigGetInputDuration(int32_t index);
 
 #ifdef __cplusplus
 }

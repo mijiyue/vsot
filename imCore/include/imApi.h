@@ -267,6 +267,7 @@ cfmCallState_e imCoreCfmCallStateGet();
 */
 int32_t imCallCallInfoGetActiveCallNum();
 
+void imCoreKeyCbRegister(cfmKeyEventNotifyCb cb);
 
 #ifdef __cplusplus
 }
