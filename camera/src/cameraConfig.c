@@ -1591,7 +1591,7 @@ STATIC void imVideoStreamConfigInitByDefault()
 
 STATIC void faceSettingConfigInitByDefault()
 {    
-    gFaceSettingConfig.motionDetection = TURN_OFF_LIVE_DETECTION;
+    gFaceSettingConfig.motionDetection = GENERAL_LEVEL_LIVE_DETECTION;
     gFaceSettingConfig.faceCompare = TURN_OFF_LIVE_DETECTION;
     gFaceSettingConfig.maxRecognitionAngle = 45;
     gFaceSettingConfig.minIdentifiedWidth = 10;
