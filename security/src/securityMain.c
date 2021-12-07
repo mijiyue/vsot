@@ -1384,6 +1384,17 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
     return OK;
 }
 
+STATIC status_t infoDoorSensorStatusNumber(char *dotName, char *buf, int32_t size)
+{
+    if (buf)
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS, buf, size);
+        return OK;
+    }
+
+    return ERROR;
+}
+
 STATIC status_t infoDoorSensorStatus(char *dotName, char *buf, int32_t size)
 {
     int32_t i =0;
@@ -1439,6 +1450,7 @@ status_t securityStateInit()
     infoNcRegister("info.io.output.$N", infoOutputDeviceNumber);
     infoNcRegister("info.io.output.$N.Status", infoOutputDeviceState);
     infoNcRegister("info.io.TamperStatus", infoTamperDeviceState);
+    infoNcRegister("info.io.DoorSensorCheck.$N", infoDoorSensorStatusNumber);
     infoNcRegister("info.io.DoorSensorCheck.$N.Status", infoDoorSensorStatus);
     
     return OK;
