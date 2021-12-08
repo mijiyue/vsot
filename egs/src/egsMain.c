@@ -810,12 +810,14 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
         return ;
     }
     
-    logDebug(egsMainLogName, "%s type=%s,index=%d\n", __FUNCTION__,egsOpenTypeStrGet(closeInfo->type),closeInfo->relayIndex);
+    logDebug(egsMainLogName, "%s type=%s,index=%d Open=%d Index:%d\n", \
+            __FUNCTION__, egsOpenTypeStrGet(closeInfo->type),closeInfo->relayIndex, gEgsContext.alwaysOpen, gEgsContext.alwaysIndex);
+    
     if ((closeInfo->relayIndex==RELAY_1 || closeInfo->relayIndex==RELAY_ALL))
     {
         if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==RELAY_1 || gEgsContext.alwaysIndex==RELAY_ALL))
         {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN)
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API)
             {
                 logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
                 if (gEgsContext.relayTimerId[RELAY_1] > 0)
