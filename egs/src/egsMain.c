@@ -219,7 +219,7 @@ status_t egsFaceAdd(int32_t faceId, char *picPath)
 
 status_t egsFaceDel(int32_t faceId)
 {
-    if (gEgsFaceCtrlFunc.faceAdd)
+    if (gEgsFaceCtrlFunc.faceDel)
     {
         return gEgsFaceCtrlFunc.faceDel(faceId);
     }
