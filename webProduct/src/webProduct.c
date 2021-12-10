@@ -562,24 +562,18 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     egsStatus = egsStatusGet();
     if (egsStatus == EGS_STATUS_CARD_ADD)
     {
-       snprintf(value, sizeof(value), "1");
+       snprintf(value, sizeof(value), "3");
     }
     else if (egsStatus == EGS_STATUS_CARD_DEL)
     {
-        snprintf(value, sizeof(value), "2");
+        snprintf(value, sizeof(value), "4");
     }
     else
     {
         snprintf(value, sizeof(value), "0");
     }
-    if(egsStatus>=0 && egsStatus <=2)
-    {
-        cJSON_AddStringToObject(responseData, "cardReaderMode", value);
-    }
-    else
-    {
-        cJSON_AddStringToObject(responseData, "cardReaderMode", "ERROR");
-    }
+
+    cJSON_AddStringToObject(responseData, "cardReaderMode", value);
     
 }
 
