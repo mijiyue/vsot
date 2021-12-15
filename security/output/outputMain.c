@@ -43,6 +43,20 @@ STATIC char *imOutputLogName = "vsot.output.main";
 STATIC bool_t gOutputInitialized = FALSE;
 STATIC imOutputContext_t gOutputInfo;
 
+int32_t imSecurityOutputStateGet(int32_t index)
+{
+    imOutputStatus_e state = IM_OUTPUT_STATE_UNAVAILABLE;
+
+    if (0>index || index>=outputConfigGetOutputNums())
+    {
+        vSotDebug(imOutputLogName, "%s index=[%d] error\n", __FUNCTION__, index);
+        return ERROR;
+    }
+
+    return gOutputInfo.outputStatus[index];
+}
+
+
 STATIC status_t imSecurityOutputLedTimeOutProcess(int32_t index)
 {
     gOutputInfo.ledTimerId = 0;
