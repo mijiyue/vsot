@@ -1283,7 +1283,8 @@ STATIC status_t infoInputDeviceState(char *dotName, char *buf, int32_t size)
         }
     }
     
-    inputStatue = imDeviceInputStatusGet(num);
+    //inputStatue = imDeviceInputStatusGet(num);
+    inputStatue = imSecurityInputStateGet(num-1);
     
     switch (inputStatue)
     {
@@ -1335,7 +1336,8 @@ STATIC status_t infoOutputDeviceState(char *dotName, char *buf, int32_t size)
             num = atoi(outPutNum);
         }
     }
-    outputStatue = imDeviceOutputStatusGet(num);
+    //outputStatue = imDeviceOutputStatusGet(num);
+    outputStatue = imSecurityOutputStateGet(num-1);
 
     switch (outputStatue)
     {

@@ -41,6 +41,19 @@ STATIC bool_t gInputInitialized = FALSE;
 STATIC imInputContext_t gInputInfo;
 STATIC int32_t gInputTimerId = 0;
 
+int32_t imSecurityInputStateGet(int32_t index)
+{
+    imInputStatus_e status = IM_INPUT_STATE_UNAVAILABLE;
+
+    if (0>index || index>=inputConfigGetInputNums())
+    {
+        vSotDebug(imInputLogName, "%s index=[%d] error\n", __FUNCTION__, index);
+        return IM_INPUT_STATE_UNAVAILABLE;
+    }
+
+    return gInputInfo.inputStatus[index];
+}
+
 STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 {
     char indexStr[E164_LEN_MAX];

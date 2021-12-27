@@ -434,7 +434,8 @@ egsLockStatus_e egsRelayStatus(relayIndex_e index)
         return EGS_LOCK_STAUS_INVALID;
     }
 
-    status = imDeviceOutputStatusGet(index+1);
+    //status = imDeviceOutputStatusGet(index+1);
+    status = imSecurityOutputStateGet(index);
     if (status == IM_OUTPUT_STATE_UNAVAILABLE)
     {
         logError(egsMainLogName, "%s output %d get failed !\n", __FUNCTION__, index+1);
@@ -478,7 +479,8 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index)
         sensorIndex = inputConfigCheckInputActionWithDoorSensorkey(i);
         if (sensorIndex>0 && sensorIndex==(index+1))
         {
-            status = imDeviceInputStatusGet(i+1);
+            //status = imDeviceInputStatusGet(i+1);
+            status = imSecurityInputStateGet(i);
             if (status == IM_INPUT_STATE_UNAVAILABLE)
             {
                 logError(egsMainLogName, "%s input %d get failed !\n", __FUNCTION__, i+1);
