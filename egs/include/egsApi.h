@@ -208,6 +208,18 @@ typedef enum
     EGS_REPORT_MAX,
 }egsReportType_e;
 
+typedef enum
+{
+    EGS_SOURCE_MANUAL = 0,
+    EGS_SOURCE_FILE = 1,
+}egsSource_e;
+
+typedef enum
+{
+    EGS_UPDATE_MODE_ADD,       /*追加的方式*/
+    EGS_UPDATE_MODE_CLEAR,     /*替换的方式*/
+}egsUpdateMode_e;
+
 /**
  * @brief 上报键盘事件
  */

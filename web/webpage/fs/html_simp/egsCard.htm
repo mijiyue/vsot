@@ -182,12 +182,13 @@ a:hover {
                     </th>
 					<th class="center" width="5%"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
                     <th class="center" width="15%"><span id="XSTR_LBL_NAME">Name</span></th>
-                    <th class="center" width="10%"><span id="XSTR_LBL_TYPE">Type</span></th>
+                    <th class="center" width="5%"><span id="XSTR_LBL_TYPE">Type</span></th>
                     <th class="center" width="10%"><span id="XSTR_LBL_CARD_NUM">Card Number</span></th>
                     <th class="center" width="5%"><span id="XSTR_LBL_RELAY">Relay</span></th>
                     <th class="center" width="10%"><span id="XSTR_LBL_MODE">Mode</span></th>
                     <th class="center" width="5%"><span id="XSTR_LBL_TIMES">Times</span></th>
                     <th class="center" width="10%"><span id="XSTR_LBL_PERIOD">Period</span></th>
+                    <th class="center" width="5%"><span id="XSTR_LBL_SOURCE">Source</span></th>
                     <th class="center" width="15%"><span id="XSTR_LBL_ISSUE_TIME">Issuing Date</span></th>
 				</tr>
 				</thead>
@@ -340,7 +341,7 @@ function getpwdListXML() {
 	if (listXMLHttp != null){
 		if (4 == listXMLHttp.readyState) {
 			if (200 == listXMLHttp.status) {
-				gArray = setXML2Array(loadXML(listXMLHttp.responseText), "record", new Array("id","type","relay","mode","times","name","CardNumber","period","issuing"));
+				gArray = setXML2Array(loadXML(listXMLHttp.responseText), "record", new Array("id","type","relay","mode","times","name","CardNumber","period","issuing","source"));
 				showListTbl();	
 				translate();
 			} else {
@@ -364,6 +365,7 @@ function getList(arra) {
 	for (var i=0; i<arra.length; i++) {
         var type = "";
 		var mode = "";
+		var source = "";
 		var relay = arra[i][2] == 3 ? "1&2": arra[i][2];
 	    switch (parseInt(arra[i][1])){
 			case 0:
@@ -391,6 +393,16 @@ function getList(arra) {
 			default:
 				mode = getTranslateContent("XSTR_LBL_ENABLE", "Enable");
 		}
+		switch (parseInt(arra[i][9])){
+			case 0:
+				source = getTranslateContent("XSTR_LBL_MANUAL", "Manual");
+				break;
+			case 1:
+				source = getTranslateContent("XSTR_LBL_FILE", "File");
+				break;
+			default:
+				source = getTranslateContent("XSTR_LBL_MANUAL", "Manual");
+		}
         res += "<tr>";
 		res += "<td class='center'><input type='checkbox' name='dc_chkboxs' id='" + arra[i][0] + "' value='" + arra[i][0] + "' onclick='checkon(" + arra[i][0] + ","+ i +")'/></td>";
 		res += "<td class='center'>"+ (i+1) +"</td>";
@@ -401,6 +413,7 @@ function getList(arra) {
 		res += "<td class='center' name='CardMode'>" + mode + "</td>";
 		res += "<td class='center' name='CardTimes'>" + arra[i][4] + "</td>";
 		res += "<td class='center' name='CardPeriod'>" + arra[i][7] + "</td>";
+		res += "<td class='center' name='CardSource'>" + source + "</td>";
 		res += "<td class='center' name='CardIssue'>" + arra[i][8] + "</td>";
 		res += "</tr>";
 	}

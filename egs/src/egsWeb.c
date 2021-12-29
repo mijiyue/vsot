@@ -8,6 +8,7 @@
 #include "rc_database.h"
 #include "rcw_post.h"
 #include "webUnit.h"
+#include "configItemDefine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -210,6 +211,19 @@ extern void egsProfileAllNameRead(environment *pEnv, void *pOutputBuf, void *pOb
         }
         i++;
     }
+}
+
+extern void egsProfileSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if (gWebEgsProfileInfoIndex != index)
+    {
+        memset(&gWebEgsProfileInfo, 0, sizeof(egsProfileInfo_t));
+        egsProfileInfoGetByIndex(index, &gWebEgsProfileInfo);
+        gWebEgsProfileInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsProfileInfo.source);
 }
 
 
@@ -636,6 +650,26 @@ extern void egsPwdIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObject
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
+extern void egsPwdSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
+    if (gWebEgsPwdInfoIndex != index)
+    {
+        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
+        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
+        gWebEgsPwdInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.source);
+}
+
+
 #define EGS_CARD_PER_PAGE_NUM    10
 STATIC int32_t gEgsCardCurPageIndex = 1;
 STATIC egsCardInfo_t gWebEgsCardInfo;
@@ -1029,6 +1063,24 @@ extern void egsCardIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObjec
     sprintf(pOutputBuf, "%s", timeStr);
 }
 
+extern void egsCardSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
+    if (gWebEgsCardInfoIndex != index)
+    {
+        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
+        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
+        gWebEgsCardInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.source);
+}
 
 
 void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1598,6 +1650,28 @@ RLSTATUS egsDefaultModifyWrite(environment *pEnv,void *pObject,  void *pInputBuf
     return OK;
 }
 
+extern void ReadListUpdateMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{        
+    char value[20] = {0};
+    char pTempString[32] = {0};
+
+    if (OK == WCTOOLS_RetrieveArgument (pArgs, 0, pTempString, 32))
+    {
+        *((sbyte *)pOutputBuf) = '\0';
+        configItemValueGetWithLen(CONFIG_MODULE_MT, "", CONFIG_MT_CONTACT_UPDATE_MODE, value, sizeof(value));
+        if (0 == strcmp(value, pTempString))
+        {
+            uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, kVD_SelectedString);
+        }
+    }
+}
+
+extern RLSTATUS WriteListUpdateMode(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    return configItemValueSet(CONFIG_MODULE_MT, "", CONFIG_MT_CONTACT_UPDATE_MODE, pInputBuf);
+}
+
+
 /**
  * @brief egs web 模块的初始化
  * @param void
@@ -1613,6 +1687,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDefaultDelete", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultDeleteAllWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultModify", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultModifyWrite, NULL, 0);
+    DB_CreateEntry("SYS_LIST_UPDATE_MODE_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadListUpdateMode, WriteListUpdateMode, NULL, 0);
     
     /*time profile*/
     DB_CreateEntry("EGS_ProfileRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileRefresh, NULL, NULL, 0);
@@ -1624,6 +1699,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_ProfileEffTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileTimeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileIssTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIssTimeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileAllName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileAllNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_ProfileSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileSourceRead, NULL, NULL, 0);
     /*pwd*/
     DB_CreateEntry("EGS_PwdRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdRefresh, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdTotalNumRead, NULL, NULL, 0);
@@ -1640,6 +1716,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PwdNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNumberRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIssTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdSourceRead, NULL, NULL, 0);
     /*Card*/
     DB_CreateEntry("EGS_CardRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardRefresh, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardTotalNumRead, NULL, NULL, 0);
@@ -1655,6 +1732,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_CardNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardNumberRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardProfileRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_CardIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardIssTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_CardSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardSourceRead, NULL, NULL, 0);
 
     /*Feature*/
     DB_CreateEntry("EgsRelay1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1ModeRead, egsRelay1ModeWrite, NULL, 0);
