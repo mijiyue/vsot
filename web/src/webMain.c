@@ -58,6 +58,60 @@ void webPIDRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs
     configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, pOutputBuf);
 }
 
+void webSkipBootToneRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t value = 0;
+
+    if (NULL == pOutputBuf)
+    {
+        vSotError(imWebLogName, "get skip boot tone failed! pOutputBuf is null\n");
+        return;
+    }
+
+    value = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE);
+    if (0 > value)
+    {
+        vSotError(imWebLogName, "get skip boot tone failed! value error\n");
+        return;
+    }
+
+    if (1 == value)
+    {
+        snprintf((char *)pOutputBuf, strlen("CHECKED") + 1, "CHECKED");
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+    
+    return;
+}
+
+RLSTATUS webSkipBootToneWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char pValue[8];
+
+    memset(pValue, 0, sizeof(pValue));
+    if(NULL == pInputBuf)
+    {
+        vSotError(imWebLogName, "set skip boot tone failed!\n");
+        return ERROR;
+    }
+
+    if(0 == strncmp((char *)pInputBuf, "ON", 2))
+    {
+        pValue[0] = '1';
+    }
+    else
+    {
+        pValue[0] = '0';
+    }
+    
+    configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE, pValue);
+
+    return OK;
+}
+
 
 /**
  * @brief vSot web 模块的初始化
@@ -437,6 +491,8 @@ status_t webModuleInit()
     DB_CreateEntry("Native_Camera_Connect_Mode_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNativeCameraModeRead, NULL, NULL, 0);
     DB_CreateEntry("Native_Camera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webNativeCameraModeWrite, NULL, 0);
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
+
+    DB_CreateEntry("CSE_SkipBootTone_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webSkipBootToneRead, webSkipBootToneWrite, NULL, 0);
 
 
     /*log*/
