@@ -8,6 +8,9 @@
 #include "coreKeyDefs.h"
 #include "uMem.h"
 #include "mtApi.h"
+#include "uDigest.h"
+#include "configItemDefine.h"
+#include "curl_md5.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,16 +18,78 @@
 #include <time.h>
 
 STATIC char *egsUpdateLogName = "egs.update";
+extern const MD5_params Curl_DIGEST_MD5[1];
+
+STATIC int32_t egsGetLine(char *src, int32_t *srcOffset, char *dst, int32_t dstLen)
+{
+    char *str=NULL,*temp=NULL;
+    int32_t copyLen=0,offset=0;
+    
+    if (!src || !dst)
+    {
+        logError(egsUpdateLogName, "%s param error !\n.", __FUNCTION__);
+        return 0;
+    }
+
+    temp = src;
+    
+    while (*temp != '\0')
+    {
+        str = strchr(temp, '\n');
+        if (str)
+        {
+            copyLen = (str-temp);
+            offset += (copyLen+1);
+            if (*(str-1) == '\r')
+            {
+                copyLen -= 1;
+            }
+        }
+        else
+        {
+            str = strchr(temp, '\r');
+            if (str)
+            {
+                copyLen = (str-temp);
+                offset += (copyLen+1);
+            }
+            else
+            {
+                copyLen = strlen(temp);
+                offset += copyLen;
+            }
+        }
+
+        if (copyLen > 0)
+        {
+            uStrnSafeCopy(dst, dstLen, temp, copyLen);
+            if (srcOffset)
+            {
+                *srcOffset = offset;
+            }
+            break;
+        }
+        else
+        {
+            temp = (src+offset);
+        }
+    }
+
+    return copyLen;
+}
 
 STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     egsCardInfo_t info;
     char readBuf[1024];
-    char nameArray[EGS_CARD_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     char itemArray[EGS_CARD_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     int32_t itemPos[EGS_CARD_COLUMN_NUM];
-    int32_t readLen = 0;
+    int32_t readLen = 0,totalLen=0;
     int32_t num,i,ret;
+    char *data=NULL,*temp=NULL;
+    int32_t offset=0,totalOff=0;
+    int32_t updaeMode = EGS_UPDATE_MODE_ADD;
+    char localDigest[DIGEST_HEX_STR];
 
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
@@ -32,20 +97,44 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         logError(egsUpdateLogName, "%s param error ! \n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
-    
-    memset(readBuf, 0, sizeof(readBuf));
-    readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-    if(0 == readLen)
+
+    totalLen = uSocketReadWithoutSize(updateInfo->fd, &data);
+    if(totalLen <= 0)
     {
-        logError(egsUpdateLogName, "%s head read fail ! \n.", __FUNCTION__);
+        logError(egsUpdateLogName, "%s read fail ! \n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
+
+    logDebug(egsUpdateLogName, "%s: totalLen:%d !!!.", __FUNCTION__,totalLen);
+    if (updateInfo->digest)
+    {
+        memset(localDigest, 0, DIGEST_HEX_STR);
+        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
+        {
+            logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);
+            uFree(data);
+            return MT_UPDATE_RESULT_SAME_FILE;
+        }
+    }
+
+    temp = data;
+    readLen = egsGetLine(temp, &offset, readBuf, 1024);
+    if (readLen <= 0)
+    {
+        logError(egsUpdateLogName, "%s head get failed !.", __FUNCTION__);
+        uFree(data);
+        return MT_UPDATE_RESULT_ERROR;
+    }
+    totalOff += offset;
+    temp = data+totalOff;
     uStrBomCheckAndDelete(readBuf);
-    memset(&nameArray, 0, EGS_CARD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
-    num = uStrListGet(readBuf, nameArray, EGS_CARD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
+    memset(&itemArray, 0, EGS_CARD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
+    num = uStrListGet(readBuf, itemArray, EGS_CARD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
     if (num < 2)
     {
-        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, nameArray);
+        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, readBuf);
+        uFree(data);
         return MT_UPDATE_RESULT_ERROR;
     }
 
@@ -53,58 +142,59 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
     i = 0;
     while (i < num)
     {
-        if (strcmp(nameArray[i], "Name") == 0)
+        if (strcmp(itemArray[i], "Name") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_NAME] = i;
         }
-        else if (strcmp(nameArray[i], "Type") == 0)
+        else if (strcmp(itemArray[i], "Type") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_TYPE] = i;
         }
-        else if (strcmp(nameArray[i], "Mode") == 0)
+        else if (strcmp(itemArray[i], "Mode") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_STATUS] = i;
         }
-        else if (strcmp(nameArray[i], "Times") == 0)
+        else if (strcmp(itemArray[i], "Times") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_TIMES] = i;
         }
-        else if (strcmp(nameArray[i], "Relay") == 0)
+        else if (strcmp(itemArray[i], "Relay") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_RELAY] = i;
         }
-        else if (strcmp(nameArray[i], "Period") == 0)
+        else if (strcmp(itemArray[i], "Period") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_PROFILE] = i;
         }
-        else if (strcmp(nameArray[i], "Card Number") == 0)
+        else if (strcmp(itemArray[i], "Card Number") == 0)
         {
             itemPos[EGS_ITEM_POS_CARD_CARDID] = i;
         }
         i++;
     }
-    
-    while (1)
+
+    updaeMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (updaeMode < 0)
     {
-        memset(readBuf, 0, sizeof(readBuf));
-        readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-        if (readLen == 0)
+        updaeMode = EGS_UPDATE_MODE_ADD;
+    }
+    
+    if (updaeMode == EGS_UPDATE_MODE_CLEAR)
+    {
+        egsCardInfoDelAll();
+    }
+
+    while (totalOff <= totalLen)
+    {
+        readLen = egsGetLine(temp, &offset, readBuf, 1024);
+        if (readLen <= 0)
         {
             logInfo(egsUpdateLogName, "%s: read finish !.", __FUNCTION__);
             break;
         }
-        if (updateInfo->boundary && strlen(updateInfo->boundary))
-        {
-            char *pEnd = readBuf + readLen - strlen(updateInfo->boundary);
-
-            if (0 == strncmp(pEnd, updateInfo->boundary, strlen(updateInfo->boundary)))
-            {
-                readLen = pEnd - readBuf;
-                logInfo(egsUpdateLogName, "read boundary End !\n.");
-                break;
-            }
-        }
-        logDebug(egsUpdateLogName, "%s: readLen:%d !!!.", __FUNCTION__,readLen);
+        totalOff += offset;
+        temp = data+totalOff;
+        
         memset(&itemArray, 0, EGS_CARD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
         if (uStrListGet(readBuf, itemArray, EGS_CARD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',') < 2)
         {
@@ -120,7 +210,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1;
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]]);
         uStrSafeCopy(info.cardId, EGS_CARD_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]]);
-
+        info.source = EGS_SOURCE_FILE;
         ret = egsCardInfoAdd(&info);
         if (ret == IM_TABLE_FULL)
         {
@@ -128,6 +218,13 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         }
     }
 
+    if (updateInfo->digest)
+    {
+        memcpy(updateInfo->digest, localDigest, DIGEST_HEX_LENGTH);
+    }
+
+    uFree(data);
+    
     if (ret == IM_TABLE_FULL)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
@@ -143,11 +240,14 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     egsPwdInfo_t info;
     char readBuf[1024];
-    char nameArray[EGS_PWD_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     char itemArray[EGS_PWD_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     int32_t itemPos[EGS_PWD_COLUMN_NUM];
-    int32_t readLen = 0;
+    int32_t readLen = 0, totalLen=0;
     int32_t num,i,ret;
+    char *data=NULL,*temp=NULL;
+    int32_t offset=0,totalOff=0;
+    int32_t updaeMode = EGS_UPDATE_MODE_ADD;
+    char localDigest[DIGEST_HEX_STR];
 
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
@@ -155,20 +255,44 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         logError(egsUpdateLogName, "%s param error ! \n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
-    
-    memset(readBuf, 0, sizeof(readBuf));
-    readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-    if(0 == readLen)
+
+    totalLen = uSocketReadWithoutSize(updateInfo->fd, &data);
+    if(totalLen <= 0)
     {
-        logError(egsUpdateLogName, "%s head read fail ! \n.", __FUNCTION__);
+        logError(egsUpdateLogName, "%s read fail ! \n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
+
+    logDebug(egsUpdateLogName, "%s: totalLen:%d !!!.", __FUNCTION__,totalLen);
+    if (updateInfo->digest)
+    {
+        memset(localDigest, 0, DIGEST_HEX_STR);
+        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
+        {
+            logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);
+            uFree(data);
+            return MT_UPDATE_RESULT_SAME_FILE;
+        }
+    }
+
+    temp = data;
+    readLen = egsGetLine(temp, &offset, readBuf, 1024);
+    if (readLen <= 0)
+    {
+        logError(egsUpdateLogName, "%s head get failed !.", __FUNCTION__);
+        uFree(data);
+        return MT_UPDATE_RESULT_ERROR;
+    }
+    totalOff += offset;
+    temp = data+totalOff;
     uStrBomCheckAndDelete(readBuf);
-    memset(&nameArray, 0, EGS_PWD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
-    num = uStrListGet(readBuf, nameArray, EGS_PWD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
+    memset(&itemArray, 0, EGS_PWD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
+    num = uStrListGet(readBuf, itemArray, EGS_PWD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
     if (num < 2)
     {
-        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, nameArray);
+        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, readBuf);
+        uFree(data);
         return MT_UPDATE_RESULT_ERROR;
     }
 
@@ -176,63 +300,64 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
     i = 0;
     while (i < num)
     {
-        if (strcmp(nameArray[i], "Name") == 0)
+        if (strcmp(itemArray[i], "Name") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_NAME] = i;
         }
-        else if (strcmp(nameArray[i], "Type") == 0)
+        else if (strcmp(itemArray[i], "Type") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_TYPE] = i;
         }
-        else if (strcmp(nameArray[i], "Mode") == 0)
+        else if (strcmp(itemArray[i], "Mode") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_STATUS] = i;
         }
-        else if (strcmp(nameArray[i], "Times") == 0)
+        else if (strcmp(itemArray[i], "Times") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_TIMES] = i;
         }
-        else if (strcmp(nameArray[i], "Relay") == 0)
+        else if (strcmp(itemArray[i], "Relay") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_RELAY] = i;
         }
-        else if (strcmp(nameArray[i], "Period") == 0)
+        else if (strcmp(itemArray[i], "Period") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_PROFILE] = i;
         }
-        else if (strcmp(nameArray[i], "Number") == 0)
+        else if (strcmp(itemArray[i], "Number") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_NUMBER] = i;
         }
-        else if (strcmp(nameArray[i], "Password") == 0)
+        else if (strcmp(itemArray[i], "Password") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_PWD] = i;
         }
 
         i++;
     }
-    
-    while (1)
+
+    updaeMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (updaeMode < 0)
     {
-        memset(readBuf, 0, sizeof(readBuf));
-        readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-        if (readLen == 0)
+        updaeMode = EGS_UPDATE_MODE_ADD;
+    }
+    
+    if (updaeMode == EGS_UPDATE_MODE_CLEAR)
+    {
+        egsPwdInfoDelAll();
+    }
+
+    while (totalOff <= totalLen)
+    {
+        readLen = egsGetLine(temp, &offset, readBuf, 1024);
+        if (readLen <= 0)
         {
             logInfo(egsUpdateLogName, "%s: read finish !.", __FUNCTION__);
             break;
         }
-        if (updateInfo->boundary && strlen(updateInfo->boundary))
-        {
-            char *pEnd = readBuf + readLen - strlen(updateInfo->boundary);
-
-            if (0 == strncmp(pEnd, updateInfo->boundary, strlen(updateInfo->boundary)))
-            {
-                readLen = pEnd - readBuf;
-                logInfo(egsUpdateLogName, "read boundary End !\n.");
-                break;
-            }
-        }
-        logDebug(egsUpdateLogName, "%s: readLen:%d !!!.", __FUNCTION__,readLen);
+        totalOff += offset;
+        temp = data+totalOff;
+        
         memset(&itemArray, 0, EGS_PWD_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
         if (uStrListGet(readBuf, itemArray, EGS_PWD_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',') < 2)
         {
@@ -249,7 +374,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PROFILE]]);
         uStrSafeCopy(info.number, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_NUMBER]]);
         uStrSafeCopy(info.pwd, EGS_LOCAL_PWD_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PWD]]);
-
+        info.source = EGS_SOURCE_FILE;
         ret = egsPwdInfoAdd(&info);
         if (ret == IM_TABLE_FULL)
         {
@@ -257,12 +382,18 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         }
     }
 
+    if (updateInfo->digest)
+    {
+        memcpy(updateInfo->digest, localDigest, DIGEST_HEX_LENGTH);
+    }
+
+    uFree(data);
+    
     if (ret == IM_TABLE_FULL)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
     }
-
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
     return MT_UPDATE_RESULT_OK;
 }
@@ -272,11 +403,14 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     egsProfileInfo_t info;
     char readBuf[1024];
-    char nameArray[EGS_PROFILE_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     char itemArray[EGS_PROFILE_COLUMN_NUM][EGS_PROFILE_ARRAY_LEN];
     int32_t itemPos[EGS_PROFILE_COLUMN_NUM];
-    int32_t readLen = 0;
+    int32_t readLen = 0, totalLen=0;
     int32_t num,i,ret;
+    char *data=NULL,*temp=NULL;
+    int32_t offset=0,totalOff=0;
+    int32_t updaeMode = EGS_UPDATE_MODE_ADD;
+    char localDigest[DIGEST_HEX_STR];
 
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
     if (NULL == updateInfo)
@@ -285,19 +419,43 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         return MT_UPDATE_RESULT_ERROR;
     }
     
-    memset(readBuf, 0, sizeof(readBuf));
-    readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-    if(0 == readLen)
+    totalLen = uSocketReadWithoutSize(updateInfo->fd, &data);
+    if(totalLen <= 0)
     {
-        logError(egsUpdateLogName, "%s head read fail ! \n.", __FUNCTION__);
+        logError(egsUpdateLogName, "%s read fail ! \n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
+
+    logDebug(egsUpdateLogName, "%s: totalLen:%d !!!.", __FUNCTION__,totalLen);
+    if (updateInfo->digest)
+    {
+        memset(localDigest, 0, DIGEST_HEX_STR);
+        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
+        {
+            logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);
+            uFree(data);
+            return MT_UPDATE_RESULT_SAME_FILE;
+        }
+    }
+
+    temp = data;
+    readLen = egsGetLine(temp, &offset, readBuf, 1024);
+    if (readLen <= 0)
+    {
+        logError(egsUpdateLogName, "%s head get failed !.", __FUNCTION__);
+        uFree(data);
+        return MT_UPDATE_RESULT_ERROR;
+    }
+    totalOff += offset;
+    temp = data+totalOff;
     uStrBomCheckAndDelete(readBuf);
-    memset(&nameArray, 0, EGS_PROFILE_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
-    num = uStrListGet(readBuf, nameArray, EGS_PROFILE_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
+    memset(&itemArray, 0, EGS_PROFILE_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
+    num = uStrListGet(readBuf, itemArray, EGS_PROFILE_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',');
     if (num < 2)
     {
-        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, nameArray);
+        logError(egsUpdateLogName, "%s head [%s] error ! \n.", __FUNCTION__, readBuf);
+        uFree(data);
         return MT_UPDATE_RESULT_ERROR;
     }
 
@@ -305,50 +463,51 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
     i = 0;
     while (i < num)
     {
-        if (strcmp(nameArray[i], "Name") == 0)
+        if (strcmp(itemArray[i], "Name") == 0)
         {
             itemPos[EGS_ITEM_POS_PROFILE_NAME] = i;
         }
-        else if (strcmp(nameArray[i], "Type") == 0)
+        else if (strcmp(itemArray[i], "Type") == 0)
         {
             itemPos[EGS_ITEM_POS_PROFILE_TYPE] = i;
         }
-        else if (strcmp(nameArray[i], "Period") == 0)
+        else if (strcmp(itemArray[i], "Period") == 0)
         {
             itemPos[EGS_ITEM_POS_PROFILE_DATE] = i;
         }
-        else if (strcmp(nameArray[i], "Start Time") == 0)
+        else if (strcmp(itemArray[i], "Start Time") == 0)
         {
             itemPos[EGS_ITEM_POS_PROFILE_STIME] = i;
         }
-        else if (strcmp(nameArray[i], "End Time") == 0)
+        else if (strcmp(itemArray[i], "End Time") == 0)
         {
             itemPos[EGS_ITEM_POS_PROFILE_ETIME] = i;
         }
         i++;
     }
-    
-    while (1)
+
+    updaeMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (updaeMode < 0)
     {
-        memset(readBuf, 0, sizeof(readBuf));
-        readLen = uSocketReadLine(updateInfo->fd, readBuf, sizeof(readBuf));
-        if (readLen == 0)
+        updaeMode = EGS_UPDATE_MODE_ADD;
+    }
+    
+    if (updaeMode == EGS_UPDATE_MODE_CLEAR)
+    {
+        egsProfileInfoDelAll();
+    }
+
+    while (totalOff <= totalLen)
+    {
+        readLen = egsGetLine(temp, &offset, readBuf, 1024);
+        if (readLen <= 0)
         {
             logInfo(egsUpdateLogName, "%s: read finish !.", __FUNCTION__);
             break;
         }
-        if (updateInfo->boundary && strlen(updateInfo->boundary))
-        {
-            char *pEnd = readBuf + readLen - strlen(updateInfo->boundary);
-
-            if (0 == strncmp(pEnd, updateInfo->boundary, strlen(updateInfo->boundary)))
-            {
-                readLen = pEnd - readBuf;
-                logInfo(egsUpdateLogName, "read boundary End !\n.");
-                break;
-            }
-        }
-        logDebug(egsUpdateLogName, "%s: readLen:%d !!!.", __FUNCTION__,readLen);
+        totalOff += offset;
+        temp = data+totalOff;
+        
         memset(&itemArray, 0, EGS_PROFILE_COLUMN_NUM*EGS_PROFILE_ARRAY_LEN);
         if (uStrListGet(readBuf, itemArray, EGS_PROFILE_COLUMN_NUM, EGS_PROFILE_ARRAY_LEN, ',') < 2)
         {
@@ -362,7 +521,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
         uStrSafeCopy(info.sTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_STIME]]);
         uStrSafeCopy(info.eTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_ETIME]]);
-
+        info.source = EGS_SOURCE_FILE;
         ret = egsProfileInfoAdd(&info);
         if (ret == IM_TABLE_FULL)
         {
@@ -370,12 +529,18 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         }
     }
 
+    if (updateInfo->digest)
+    {
+        memcpy(updateInfo->digest, localDigest, DIGEST_HEX_LENGTH);
+    }
+
+    uFree(data);
+    
     if (ret == IM_TABLE_FULL)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
     }
-
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
     return MT_UPDATE_RESULT_OK;
 }
@@ -395,6 +560,10 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t num,i,ret,offset=0;
     int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
     int32_t cnt = 0;
+    MD5_context *ctxt = NULL;
+    unsigned char md[DIGEST_LENGTH];
+    char localDigest[DIGEST_HEX_STR];
+    int32_t updaeMode = EGS_UPDATE_MODE_ADD;
 
     mtEventRaise(MT_STATE_DOWNLOADING);
 
@@ -430,6 +599,11 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         return MT_UPDATE_RESULT_ERROR;
     }
 
+    if (updateInfo->digest)
+    {
+        ctxt = Curl_MD5_init(Curl_DIGEST_MD5);
+    }
+
     while(1)
     {
         memset(buf,0,sizeof(buf));
@@ -447,8 +621,17 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
                 uFree(buf);
                 fclose(file);
                 remove(filePath);
-                logInfo(egsUpdateLogName, "%s write error !", __FUNCTION__);
+                if (updateInfo->digest)
+                {
+                    Curl_MD5_final(ctxt, md);
+                }
+                logError(egsUpdateLogName, "%s write error !", __FUNCTION__);
                 return MT_UPDATE_RESULT_ERROR;
+            }
+
+            if (updateInfo->digest)
+            {
+                Curl_MD5_update(ctxt, buf, readLen);
             }
         }
     }
@@ -459,8 +642,33 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     if (offset <= 0)
     {
         remove(filePath);
-        logInfo(egsUpdateLogName, "%s read error !", __FUNCTION__);
+        if (updateInfo->digest)
+        {
+            Curl_MD5_final(ctxt, md);
+        }
+        logError(egsUpdateLogName, "%s read error !", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
+    }
+
+    if (updateInfo->digest)
+    {
+        Curl_MD5_final(ctxt, md);
+        if (TRUE != uDigestToStr(md, localDigest,sizeof(localDigest)))
+        {
+            remove(filePath);
+            logInfo(egsUpdateLogName, "%s digest to str failed !", __FUNCTION__);
+            return MT_UPDATE_RESULT_ERROR;
+        }
+        if (0 == strncasecmp(updateInfo->digest, localDigest, DIGEST_HEX_LENGTH))
+        {
+            logInfo(egsUpdateLogName, "%s digest is same", __FUNCTION__);
+            remove(filePath);
+            return MT_UPDATE_RESULT_SAME_FILE;
+        }
+        else
+        {
+            memcpy(updateInfo->digest, localDigest, DIGEST_HEX_LENGTH);
+        }
     }
 
     memset(cmd, 0, sizeof(cmd));
@@ -528,6 +736,17 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         i++;
     }
 
+    updaeMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (updaeMode < 0)
+    {
+        updaeMode = EGS_UPDATE_MODE_ADD;
+    }
+    
+    if (updaeMode == EGS_UPDATE_MODE_CLEAR)
+    {
+        egsFaceInfoDelAll();
+    }
+
     sDbBeginTransaction(sDbPtr);
 
     while (fgets(readBuf, sizeof(readBuf), file))
@@ -543,6 +762,13 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             continue;
         }
+        else if (ret == IM_TABLE_FULL)/*将未使用的图片删除*/
+        {
+            memset(info.picturePath, 0, sizeof(info.picturePath));
+            snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+            remove(info.picturePath);
+            continue;
+        }
 
         memset(&info, 0, sizeof(egsFaceInfo_t));
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]);
@@ -553,11 +779,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
 
         ret = egsFaceInfoAdd(&info);
-        if (ret == IM_TABLE_FULL)
-        {
-            break;
-        }
-        else if (ret != IM_TABLE_SUCCESS)
+        if (ret == IM_TABLE_FULL || ret != IM_TABLE_SUCCESS)
         {
             remove(info.picturePath);
             logWarn(egsUpdateLogName, "%s: add faile error=%d.", __FUNCTION__, ret);

@@ -9,6 +9,7 @@ $%REPEAT(BEGIN,1,EGS_ProfileTabLen_R)#$
 <date>$%EGS_ProfileDate_R#$</date>
 <time>$%EGS_ProfileEffTime_R#$</time>
 <issuing>$%EGS_ProfileIssTime_R#$</issuing>
+<source>$%EGS_ProfileSource_R#$</source>
 </record>
 $%REPEAT(END)#$
 </egsProfile>

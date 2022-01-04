@@ -147,9 +147,10 @@ a:hover {
                     <tr style="background:#999;" class="bgWhite">
                         <th style="width:3%;"><input type="checkbox" id="period_check_all" onclick="periodCheckAll(this)"/></th>
                         <th style="width:5%;"><span id="XSTR_LBL_GEN_IDX">Index</span></th>
-                        <th style="width:30%;"><span id="XSTR_LBL_GEN_NAME">Name</th>
+                        <th style="width:20%;"><span id="XSTR_LBL_GEN_NAME">Name</th>
                         <th style="width:30%;"><span id="XSTR_WEB_PERIOD_REPEAT">Repetition period</th>
                         <th style="width:15%;"><span id="XSTR_WEB_EFFECTIVE_TIME">Effective time</th>
+                        <th style="width:10%;"><span id="XSTR_LBL_SOURCE">Source</th>
                         <th style="width:15%;"><span id="XSTR_WEB_ISSUING_TIME">Issuing time</th>
                     </tr>   
 				    <tbody id="periodTbl"</tbody>
@@ -195,7 +196,7 @@ function getPeriodXML(){
 		{
 			if (200 == periodXMLHttp.status)
 			{
-				gPeriodArray = setXML2Array(loadXML(periodXMLHttp.responseText), "record", new Array("id","name","type","date","time","issuing"));
+				gPeriodArray = setXML2Array(loadXML(periodXMLHttp.responseText), "record", new Array("id","name","type","date","time","issuing","source"));
 				showPeriodList();
 				translate();
 			}
@@ -220,12 +221,24 @@ function getPeriodlist(arra) {
 	for (var i=0; i<arra.length; i++) {
 		var period = getPeriodPeriodStr(arra[i][2],arra[i][3]);
         var time = getPeriodEffectiveTimeStr(arra[i][4]);
+		var source = "";
+		switch (parseInt(arra[i][6])){
+			case 0:
+				source = getTranslateContent("XSTR_LBL_MANUAL", "Manual");
+				break;
+			case 1:
+				source = getTranslateContent("XSTR_LBL_FILE", "File");
+				break;
+			default:
+				source = getTranslateContent("XSTR_LBL_MANUAL", "Manual");
+		}
 		res += "<tr>";
 		res += "<td style='text-align:center;width:3%'><input type='checkbox' name='periodChb' id='"+arra[i][0]+"' onclick='checkon("+arra[i][0]+")'/></td>";
 		res += "<td style='text-align:center;width:5%'>"+ (i+1) +"</td>";
-		res += "<td style='text-align:center;width:30%'>" + arra[i][1] + "</td>";
+		res += "<td style='text-align:center;width:20%'>" + arra[i][1] + "</td>";
 		res += "<td style='text-align:center;width:30%'>" + period + "</td>";
 		res += "<td style='text-align:center;width:15%'>" + time + "</td>";
+		res += "<td style='text-align:center;width:10%'>" + source + "</td>";
 		res += "<td style='text-align:center;width:15%'>" + arra[i][5] + "</td>";
 		res += "</tr>";
 	}

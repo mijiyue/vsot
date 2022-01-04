@@ -12,6 +12,7 @@ $%REPEAT(BEGIN,1,EGS_CardTabLen_R)#$
 <CardNumber>$%EGS_CardNumber_R#$</CardNumber>
 <period>$%EGS_CardPeriod_R#$</period>
 <issuing>$%EGS_CardIssuing_R#$</issuing>
+<source>$%EGS_CardSource_R#$</source>
 </record>
 $%REPEAT(END)#$
 </egsCard>
