@@ -32,7 +32,7 @@ typedef struct imRingInfo
 
 STATIC char *imRingLogName = "vsot.imCore.ringMain";
 STATIC imRingInfo_t gImRingInfo;
-const char reason_priority_tab[8][2] = {{CFM_RING_REASON_DEFAULT,     1},
+const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     1},
                                         {CFM_RING_REASON_INCOMING,    9},
                                         {CFM_RING_REASON_TIMEPLAN,    7},
                                         {CFM_RING_REASON_AUDITION,    4},
@@ -85,7 +85,9 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
         {
             vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
                 imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-            cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            //cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            
         }
     }
     return OK;
