@@ -856,12 +856,15 @@ status_t imCoreModuleExtInit()
     
     imAppModuleInit();
     imCallModuleExtInit();
+    backlightModuleInit();
     imLedModuleInit();
     imCoreConfigInit();
     imRingModuleInit();
-    uiConfigModuleUninit();
+    uiConfigModuleInit();
     /*不用cfm处理可编程键*/
     setCallControllerState(FALSE);
+
+    uEventCare(CONFIG_EVENT_NAME, configInfoChangeToRefresh, NULL);
     
     gImCoreInitialized = TRUE;
     vSotDebug(imCoreLogName, "imCore init finished!\n");
@@ -885,6 +888,7 @@ status_t imCoreModuleUnInit()
     imCallModuleUnInit();
     imAppModuleUnInit();
     imRingModuleUninit();
+    uiConfigModuleUninit();
     gImCoreInitialized = FALSE;
     vSotDebug(imCoreLogName, "imCore uninit finished!\n");
     
