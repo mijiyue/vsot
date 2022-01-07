@@ -94,7 +94,8 @@ typedef enum configModuleSerialNumber_e{
     CONFIG_DOTX_MODULE_SN,
 
     CONFIG_IPCAMERA_MODULE_SN,
-
+    CONFIG_RTSP_MODULE_SN,
+    
     CONFIG_MODULE_SN_MAX
 }configModuleSerialNumber_e;
 
@@ -751,7 +752,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_VALUE       "Value               :"
 #define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
 #define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
-
+#define CONFIG_PFM_TIMEPLAN_BACKUP      "Backup              :"
+ 
 #define CONFIG_ANDROID_MODULE               "<ANDROID CONFIG MODULE>"
 #define CONFIG_ANDROID_DIALERCONF_SOFTKEY   "DialerConf Softkey :"
 #define CONFIG_ANDROID_DIDLE_SOFTKEY        "DIdle Softkey      :"
@@ -1617,6 +1619,9 @@ typedef enum configModuleSerialNumber_e{
 #define FDMS_CONF_FLOOR_NUMBER           "Floor Number       :"
 #define FDMS_CONF_ROOM_NUMBER            "Room Number        :"
 
+#define RTSP_CONFIG_MODULE          "<RTSP CONFIG MODULE>"
+#define RTSP_CLIENT_WORK_MODE       "Rtsp Client Work Mode:"
+
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
 #define SIP_P2P_ALIAS               "p2p"
@@ -1703,5 +1708,6 @@ typedef enum configModuleSerialNumber_e{
 #define DM_MODULE_ALIAS             "dm"
 #define ATE_MODULE_ALIAS            "ate"
 #define RECORD_MODULE_ALIAS         "record"
+#define RTSP_MODULE_ALIAS           "rtsp"
 
 #endif
