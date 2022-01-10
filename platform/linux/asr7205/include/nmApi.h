@@ -362,6 +362,21 @@ nmLinkProperties_t *nmGetNonVirtualLinkProperties(nmNetType_e networkType);
  */
 nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType);
 
+/**
+ * @brief 获取ipv4网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv6网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
+
+
 #ifdef __cplusplus
 }
 #endif
