@@ -567,11 +567,19 @@ status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmC
 {
     cfmCallInfo_t *callInfo = NULL;
     char *pTriggerState = outputConfigGetOutputCallState(index, NULL, 0);
+
+    vSotWarn(imOutputLogName, "chan=[%d], index=[%d], state=[%d]", chan, index, state);
     
     getCallInfo(chan, &callInfo);
 
     if (CALL_STATE_TALKING == state)
     {
+        if (NULL==callInfo)
+        {
+            vSotWarn(imOutputLogName, "callInfo error, chan=[%d]", chan);
+            return FALSE;
+        }
+        
         if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pTriggerState, "Talking(Intercom)"))) 
         {
             return TRUE;
