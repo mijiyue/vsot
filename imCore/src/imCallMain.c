@@ -1155,7 +1155,7 @@ STATIC status_t imCallRegisterToCfm2()
     memset(&imRegistry, 0, sizeof(imRegistry));
     strcpy(imRegistry.moduleName, IMCALL_REGISTER_CFM_NAME);
     imRegistry.onCallInfoChanged = imCallInfoChangedCb;
-    imRegistry.onKeyEventNotify = NULL;
+    imRegistry.onKeyEventNotify = imCoreKeyEventInformCb;
     imRegistry.onCurrentCallChanged = imCallCurrentCallChangedCb;
 
     imRegistry.onAudioDeviceModeChanged = NULL;

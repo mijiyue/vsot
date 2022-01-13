@@ -388,6 +388,8 @@ status_t imCmdModuleInit();
  */
 status_t imCmdModuleUnInit();
 
+int32_t imCoreKeyEventInformCb(vCoreKey_e keyType, vCoreKeyStatus_e status);
+
 /*-------------------- ring -------------------*/
 
 status_t imRingModuleInit();
