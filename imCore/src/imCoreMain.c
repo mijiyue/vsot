@@ -943,3 +943,15 @@ void imCoreKeyCbRegister(cfmKeyEventNotifyCb cb)
     gImCoreKeyCb = cb;
 }
 
+int32_t imCoreKeyEventInformCb(vCoreKey_e keyType, vCoreKeyStatus_e status)
+{
+    if (gImCoreKeyCb)
+    {
+        return gImCoreKeyCb(keyType, status);
+    }
+    else
+    {
+        return ERROR;
+    }
+}
+
