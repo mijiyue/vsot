@@ -354,15 +354,35 @@ STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
     sscanf(info->eTime,"%2d:%2d", &eHour, &eMinute);
     localTime->tm_hour = sHour;
     localTime->tm_min = sMinute;
+    localTime->tm_sec = 0;
     startTime = mktime(localTime);
     localTime->tm_hour = eHour;
     localTime->tm_min = eMinute;
+    localTime->tm_sec = 59;
     endTime = mktime(localTime);
     if (endTime < startTime) /* 配置时间允许跨天 比如 9:00~2:00 */
     {
-        endTime += (24*3600);
+        time_t tempTime;
+
+        localTime->tm_hour = 23;
+        localTime->tm_min = 59;
+        localTime->tm_sec = 59;
+        tempTime = mktime(localTime);
+        if (curTime>=startTime && curTime<=tempTime)
+        {
+            return TRUE;
+        }
+        
+        localTime->tm_hour = 0;
+        localTime->tm_min = 0;
+        localTime->tm_sec = 0;
+        tempTime = mktime(localTime);
+        if (curTime>=tempTime && curTime<=endTime)
+        {
+            return TRUE;
+        }
     }
-    if (curTime>=startTime && curTime<=endTime)
+    else if (curTime>=startTime && curTime<=endTime)
     {
         return TRUE;
     }
