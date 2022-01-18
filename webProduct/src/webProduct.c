@@ -560,19 +560,14 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     
     
     egsStatus = egsStatusGet();
-    if (egsStatus == EGS_STATUS_CARD_ADD)
+    if (egsStatus == EGS_STATUS_CARD_ADD || egsStatus == EGS_STATUS_CARD_DEL)
     {
-       snprintf(value, sizeof(value), "3");
-    }
-    else if (egsStatus == EGS_STATUS_CARD_DEL)
-    {
-        snprintf(value, sizeof(value), "4");
+        snprintf(value, sizeof(value), "%d", egsStatus);
     }
     else
     {
         snprintf(value, sizeof(value), "0");
     }
-
     cJSON_AddStringToObject(responseData, "cardReaderMode", value);
     
 }
@@ -668,7 +663,6 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         char relay[40] = {0};
         char action[40] = {0};
         char openMode[40] = {0};
-        int32_t result = -1;
         egsRelayOpenInfo_t openInfo;
         
         uParaQueryValueGet(queryList, "relay", relay, sizeof(relay));
@@ -688,29 +682,16 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         
         if (atoi(action) == 1)/*open*/
         {
-            result = egsInformRelayOpen(&openInfo);
+            errorCode = egsInformRelayOpen(&openInfo);
         }
         else
         {
-            result = egsInformRelayClose(&openInfo);
+            errorCode = egsInformRelayClose(&openInfo);
         }
-        
-        if (result < 0)
-        {
-            uParaAddString(&responseData, "Result", "ERROR");   
-        }
-        else
-        {
-            uParaAddString(&responseData, "Result", "OK");   
-        }
-			
-        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
-        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
     else if(0==strcmp(listType,"cardReaderWorkingMode"))
     {
         char mode[40] = {0};
-        int32_t result = -1;
         int32_t egsStatus = egsStatusGet();
         int intMode = 0;
         
@@ -719,47 +700,22 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         intMode = atoi(mode);
 		if (egsStatus != intMode)
         {
-            egsInformStatusUpdate(intMode);
+            errorCode = egsInformStatusUpdate(intMode);
         }
-        
-        if (result < 0)
-        {
-            uParaAddString(&responseData, "Result", "ERROR");   
-        }
-        else
-        {
-            uParaAddString(&responseData, "Result", "OK");   
-        }
-			
-        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
-        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
     else if(0==strcmp(listType,"tamperReset"))
     {
         int32_t num = 0;
-        int32_t result = -1;
         
         num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_TAMPER_LIST, CONFIG_VSOT_TAMPER_ENABLE);
         if (1 == num)
         {
-            result = imSecurityTamperResetRequest();
+            errorCode = imSecurityTamperResetRequest();
         }
         else
         {
-            result = -1;
+            errorCode = -1;
         }
-
-        if (result < 0)
-        {
-            uParaAddString(&responseData, "Result", "ERROR");   
-        }
-        else
-        {
-            uParaAddString(&responseData, "Result", "OK");   
-        }
-			
-        snprintf(msgLenStr, sizeof(msgLenStr), "%d", result);
-        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
     else
     {
@@ -770,15 +726,13 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     if (errorCode == OK)
     {
         uParaAddString(&responseData, "Result", "OK");
-        snprintf(msgLenStr, sizeof(msgLenStr), "%d", OK);
-        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
     else
     {
         uParaAddString(&responseData, "Result", "ERROR");
-        snprintf(msgLenStr, sizeof(msgLenStr), "%d", errorCode);
-        uParaAddString(&responseData, "errorCode", msgLenStr);
     }
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", errorCode);
+    uParaAddString(&responseData, "errorCode", msgLenStr);
     
     strData = cJSON_Print(responseData);
     memset(msgLenStr, 0, sizeof(msgLenStr));
