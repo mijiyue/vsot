@@ -33,6 +33,16 @@ typedef struct
    SEM_ID  synSem;
 }uSocketRelayMsg_t;
 
+/**
+ *@brief 读socket函数，可以传递最大等待时间，超过指定时间未收到数据，则退出
+ *@param fd 文件描述符
+ *@param recvBuf 数据读到此buffer内
+ *@param totalLen recvBuf长度(最大读取数据长度)
+ *@param maxWaitSeconds socket不可读时等待的秒数
+ *@return 返回实际读取数据长度
+ */
+int32_t uSocketReadWithTimeout(int32_t fd, char *recvBuf, int32_t totalLen, int32_t maxWaitSeconds);
+
 
 /**
  *@brief 读socket函数
@@ -42,6 +52,17 @@ typedef struct
  *@return 返回实际读取数据长度
  */
 int32_t uSocketReadNormalData(int32_t fd, char *recvBuf, int32_t totalLen);
+
+/**
+ *@brief 写socket函数，可以传递最大等待时间，超过指定时间未能写完，则返回
+ *@param fd 文件描述符
+ *@param sendBuf 要写入socket的数据
+ *@param totalLen 要写入的数据长度
+ *@param maxWaitSeconds socket不可写时等待的秒数
+ *@return 返回实际写入数据长度
+ */
+int32_t uSocketWriteWithTimeout(int32_t fd, char *sendBuf, int32_t totalLen, int32_t maxWaitSeconds);
+
 
 /**
  *@brief 写socket函数
@@ -108,6 +129,22 @@ status_t uSocketSetSendBufferSize(int32_t socket, int32_t size);
  *@return OK/ERROR
  */
 status_t uSocketSetRecvBufferSize(int32_t socket, int32_t size);
+
+/**
+ *@brief 设置网络套接字的接收超时时间；
+ *@param socket 要设置的网络套接字
+ *@param waitSeconds 超时时间，单位秒；
+ *@return OK/ERROR
+ */
+status_t uSocketSetRecvTimeout(int32_t socket, int32_t waitSeconds);
+
+/**
+ *@brief 设置网络套接字的发送超时时间；
+ *@param socket 要设置的网络套接字
+ *@param waitSeconds 超时时间，单位秒；
+ *@return OK/ERROR
+ */
+status_t uSocketSetSendTimeout(int32_t socket, int32_t waitSeconds);
 
 #endif /* __U_SOCKET_H__ */
 

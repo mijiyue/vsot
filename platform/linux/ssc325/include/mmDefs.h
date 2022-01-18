@@ -147,7 +147,7 @@ typedef enum mmDevId_t{
 
 
 /* MM Stream Handles */
-typedef int32_t mmStreamId_t;
+typedef int32_t mmStreamId_t;   /* 合法值>=0 */
 
 
 /**
@@ -203,6 +203,7 @@ typedef enum
     MM_CODEC_OPUS,
     MM_CODEC_MPA,
     MM_CODEC_MPA_ROBUST,
+    MM_CODEC_PCM,
    /* --------------------------------------------------------------------------
     ** Wideband voice codecs.
     */
@@ -218,7 +219,8 @@ typedef enum
     MM_CODEC_H264,                         /**< @brief  H.264 */      
     //MM_CODEC_MPEG4,
     MM_CODEC_H265,
-    MM_VIDEO_CODEC_END = MM_CODEC_H265,
+    MM_CODEC_PS,
+    MM_VIDEO_CODEC_END = MM_CODEC_PS,
     
     /* This must be last. */
     MM_MAX_CODECS
@@ -279,6 +281,7 @@ typedef enum
 {
     PACKET_RTP = 0,
     PACKET_RTCP,
+    PACKET_RAW_PCM,
 }mmPacketType_e;
 
 /* 媒体流的数据源类型定义 */
@@ -353,9 +356,15 @@ typedef struct {
 typedef struct {
     mmVideoH264Profile_e profile;   /**< @brief H.264编码的profile*/ 
     mmH264Level_e level;   /**< @brief  H.264编码的level*/ 
-    mmH265Level_e maxRecvLevel; /* 解码的level大于默认level时才设置 */
+    mmH264Level_e maxRecvLevel; /* 解码的level大于默认level时才设置 */
     mmVideoBitRate_e br;  /**< @brief  H.264编码的目标速率*/ 
-    mmH264PacketizationMode_e packetizationMode;  /**< @brief H.26的封包模式*/ 
+    mmH264PacketizationMode_e packetizationMode;  /**< @brief H.264的封包模式*/ 
+    
+    /* 以下两个参数具有两个用法; 表示能力时，表示设备支持的h264编码采用interleaved模式时的参数；
+       表示stream参数时，表示远端发送的H264编码采用interleaved模式时的参数 */
+    int16_t spropInterleavingDepth;    
+    int32_t spropDeintBufReq;      
+    
     int32_t spsLen;  /**< @brief SPS信息的长度*/ 
     int32_t ppsLen;  /**< @brief PPS信息的长度*/ 
     unsigned char sps[MM_H264_SPS_PPS_SIZE_MAX];  /**< @brief SPS信息*/ 
@@ -489,6 +498,10 @@ typedef struct
         uint32_t v4;                     /**< @brief ipv4, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief ipv6, 主机字节序*/
     }remoteAddr;              /**< @brief 发送RTP/RTCP的目的地址，主机字节序*/
+    union{
+        uint32_t v4;                     /**< @brief ipv4, 主机字节序*/
+        uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief ipv6, 主机字节序*/
+    }localAddr;              /**< @brief 发送RTP/RTCP的目的地址，主机字节序*/
     uint16_t localRtpPort;    /**< @brief 接收RTP的端口，主机字节序*/
     uint16_t localRtcpPort;   /**< @brief 接收RTCP的端口，主机字节序*/
     uint16_t remoteRtpPort;   /**< @brief 发送RTP的目的端口，主机字节序*/
@@ -550,15 +563,20 @@ typedef struct
  */
 typedef struct
 {
-    mmMediaSource_e source;
-    char *mediaFile;
+    mmMediaSource_e source; /* 媒体流的媒体来源类型；目前支持设备采集和指定媒体文件 */
+    char *playFile;    /* 当source为文件时，此参数表示源文件目录/完整路径 */
+    int32_t playLimit;  /* 当source为文件时，播放指定媒体文件的次数限制；0:不限制播放的次数；>0:循环播放指定次数；<0:无效 */
+    bool_t playToLocal; /* 当source为文件时，本端喇叭是否也外放媒体文件中的媒体数据 */
     
     mmCodec_e codec;  /**< @brief 媒体流所用的codec */
     mmCodecInfo_t codecInfo; /**< @brief 媒体流编码所用的codec,其中codecInfo.codecParam[0].codec为默认最高优先级codec */
     mmDirType_e direction; /**< @brief 媒体流的方向 */ 
     int32_t bandWidth; /**< @brief 媒体流占用的最大带宽*/ 
+
+    uint32_t ssrc;  /**< 当前媒体流所用ssrc；0:随机产生；非0:用指定的值 */
     
     mmStreamType_e type; /**< @brief 媒体流的类型，语音或者视频 */ 
+    mmPacketType_e packetType; /**< @brief 媒体打包的类型，rtp或者raw pcm*/
     union{
         mmAudioStream_t audio; /**< @brief 语音媒体流的相关参数 */ 
         mmVideoStream_t video; /**< @brief 视频媒体流的相关参数 */ 
@@ -570,6 +588,8 @@ typedef struct
     mmSrtpParam_t srtp; /**< @brief SRTP相关参数 */ 
     mmZrtpParam_t zrtp; /**< @brief ZRTP相关参数 */ 
     mmDscpParam_t dscp; /**< @brief DSCP相关参数 */ 
+
+    bool_t rtpDetect;   /* 此次请求是否需要启动rtp检测; 一次性参数, dsp不需要保存; TRUE:则启动检测, FALSE:不处理即可 */
 }mmStreamParam_t;
 
 
@@ -588,6 +608,7 @@ typedef struct
 /* @brief 本地摄像头选择的设备类型 */
 typedef enum
 {
+    MM_NATIVE_CAMERA_NONE = -1,
     MM_NATIVE_CAMERA_MIPI = 0,  /* 内置摄像头 */
     MM_NATIVE_CAMERA_USB,       /* USB摄像头 */
     MM_NATIVE_CAMERA_IP,        /* IP camera */

@@ -189,7 +189,6 @@ typedef enum
     KEY_PEDAL = 137,  /*脚踏键*/
     KEY_RTP = 138,    /*查看VQ报告的按键*/
     KEY_ECHO_TEST = 139,
-    KEY_AUDIOPLAY = 141,
     KEY_VOLUME_CIRCLE = 140, /* 音量循环按键 */
     KEY_AUDIO_PLAY = 141, /* 音频播放按键 */
 
@@ -251,6 +250,7 @@ typedef enum
     KEY_SWITCH_MAX = 920,
     KEY_TAMPER = 921,      /* 行业防拆信号键值 */
     KEY_SENSITIVE = 922,   /* 行业感光信号键值 */
+    KEY_OUTPUT_RESET = 923, /* 行业重置输入口键值 */
 
     KEY_AGING_TEST = 924,
 
@@ -261,6 +261,12 @@ typedef enum
     KEY_DOOR_SENSOR_DETECT4 = 929,
     KEY_DOOR_SENSOR_DETECT5 = 930,
     KEY_DOOR_SENSOR_DETECT_MAX = 935,
+    
+    KEY_CONF_MANAGE = 936, /* 会议管理按键 */
+    KEY_CONF_REMOVE = 937, /* 会议成员删除按键 */
+    KEY_CONF_HOLD = 938, /* 会议成员hold按键 */
+    KEY_CONF_FAR_MUTE = 939, /* 会议成员静音 */
+    KEY_CONF_FAR_MUTE_ALL = 940,	/* 所有会议成员静音 */
 
     MAX_KEY_NUM,
 }vCoreKey_e;

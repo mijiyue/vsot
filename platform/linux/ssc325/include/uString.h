@@ -325,7 +325,7 @@ char *uStrBomCheckAndDelete(char *s);
  * @param destPort 获取到的端口地址,若字符串中没有端口时认为端口为0
  * @return 成功OK，失败ERROR
  */
-status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *destPort);
+status_t uStrGetIpAndPort(const char *src, char *destIp, int32_t destSize, uint16_t *destPort);
 
 /**
  * @ brief 检查字符串列表中是否包含关键字
@@ -347,6 +347,21 @@ bool_t uStrListMatchKey(char *strList, char *key, char splitChar, bool_t strictM
 void uStrUrlDecode(char *str);
 
 /**
+ * @brief 分解字符串
+ * @param string 待分解字符串
+ * @param delim 分隔符字符串
+ * @return 分解后的字符串list
+ */
+ulist_t *uStrSep(const char *string, const char *delim);
+
+/**
+ * @brief 检查字符串是否是合法的ip地址或者域名形式;
+ * @param str 域名字符串
+ * @return TRUE/FALSE
+ */
+bool_t uStrIsValidIPOrDomain(const char *str);
+
+/**
  * @brief 将源字符指定长度catLen串添加到dest所指字符串的结尾处，并覆盖dest所指字符串结尾的'\0'，从而实现字符串的连接
           当catLen大于等于dest剩余长度时, 拷贝源字符串的前destLen-catLen-1个字符，否则全部拷贝
  *
@@ -359,13 +374,6 @@ void uStrUrlDecode(char *str);
  *
 */
 char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen);
-/**
- * @brief 分解字符串
- * @param string 待分解字符串
- * @param delim 分隔符字符串
- * @return 分解后的字符串list
- */
-ulist_t *uStrSep(const char *string, const char *delim);
 
 #ifdef __cplusplus
 }

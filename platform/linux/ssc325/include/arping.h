@@ -6,12 +6,14 @@ extern "C" {
 #endif
 
 /**
- * @brief æ£€æŸ¥æ˜¯å¦æœ‰ipå†²çª
- * @param iface ç”¨æ¥å‘é€ARP REQUESTåŒ…çš„ç½‘ç»œè®¾å¤‡çš„åç§°
- * @param ipaddr æœ¬æœºipåœ°å€
- * @return 1:å†²çª,0:ä¸å†²çª
+ * @brief ¼ì²éÊÇ·ñÓĞip³åÍ»
+ * @param iface ÓÃÀ´·¢ËÍARP REQUEST°üµÄÍøÂçÉè±¸µÄÃû³Æ
+ * @param ipaddr ±¾»úipµØÖ·
+ * @param conflictMacAddr ³åÍ»ipµÄMacµØÖ·
+ * @param macAddrLen ³åÍ»ipµÄMacµØÖ·µÄ³¤¶È
+ * @return 1:³åÍ»,0:²»³åÍ»
  */
-int arping(char *iface, char *ipaddr);
+int arping(char *iface, char *ipaddr, char *conflictMacAddr, int *macAddrLen);
 
 #ifdef __cplusplus
 }

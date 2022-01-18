@@ -27,6 +27,7 @@ typedef enum
     FIRMWARE_CHECK_FROM_TIMER,                   
     FIRMWARE_CHECK_FROM_WEB,                    
     FIRMWARE_CHECK_FROM_UI,
+    FIRMWARE_CHECK_FROM_CFG,
     
 }fwCheckRequestFrom_e;
 

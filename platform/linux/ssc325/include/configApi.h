@@ -37,7 +37,7 @@ extern "C" {
 /**
  * @brief 定义配置项值的最大长度
  */
-#define CONFIG_ITEM_VALUE_LEN_MAX     256
+#define CONFIG_ITEM_VALUE_LEN_MAX     512
 /**
  * @brief 定义配置项名称前缀的最大长度
  */
@@ -198,12 +198,14 @@ typedef enum
 /* Time_Plan Module errNo definition */
     CONF_ETIMEPLAN_UP_TO_MAX,
     CONF_ETIMEPLAN_ALREADY_EXIST,
+    CONF_ETIMEPLAN_DATE_DEFECT,
     
 /* Wifi Module errNo definition */
     CONF_EWIFI_UP_TO_MAX_CALL,
     CONF_EWIFI_ALREADY_EXIST,
     CONF_EWIFI_DIGITMAP,
     CONF_EWIFI_UNUSABLE,
+    CONF_EWIFI_PASSWORD_FORMAT_ERROR,
 
     /* ip camera err */
     CONF_EIPCAMERA_NAME_CONFLICT,
@@ -212,7 +214,26 @@ typedef enum
     CONF_EIPCAMERA_INVALID_IP,
     CONF_EIPCAMERA_INVALID_PORT,
     CONF_EIPCAMERA_CREATE_FAILED,
+
+    CONF_EGB28181_ID_EXIST,
+    CONF_EGB28181_DEV_ALREADY_CONFIGURED,
+    CONF_EGB28181_DEV_NOT_EXIST,
 }configErrNo_e;
+
+/* 配置项来源 */
+typedef enum
+{
+    CONFIG_SOURCE_DEFAULT,   //默认配置
+    CONFIG_SOURCE_AP,        //自动部署
+    CONFIG_SOURCE_USER,      //用户手动配置
+}configSource_e;
+
+/* 配置项优先级 */
+typedef enum
+{
+    CONFIG_PRIORITY_NORMAL,
+    CONFIG_PRIORITY_USER,    
+}configPriority_e;
 
 typedef struct
 {
@@ -268,15 +289,15 @@ typedef struct
 }configItem_t;
 
 /**
- * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现
+ * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupModifyCb)(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result);
 /**
- * @brief 用于配置修改前的预处理,需要各组自己实现
+ * @brief 用于配置修改前的预处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPreModifyCb)(int32_t dataTableIndex);
 /**
- * @brief 用于配置修改完的后处理,需要各组自己实现
+ * @brief 用于配置修改完的后处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
 /**
@@ -284,7 +305,7 @@ typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
  */  
 typedef int32_t (*configGroupAddCb)();
 /**
- * @brief 用于删除某项配置的对调函数,需要各组自己实现
+ * @brief 用于删除某项配置的对调函数,需要各组自己实现; dataTableIndex:1~N
  */
 typedef status_t (*configGroupDeleteCb)(int32_t dataTableIndex);
 /**
@@ -398,6 +419,7 @@ typedef struct
      */
     void (*initByDefault)(int32_t groupId);
     bool_t isDyncList;
+    bool_t groupDeleteEventNotRaise;     /*是否上报配置组删除事件*/
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
@@ -771,6 +793,15 @@ void configGetActiveCallsCbRegister(FUNCPTR func);
  * @return TRUE/FALSE
  */
 bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
+
+/**
+ * @brief 添加reset不清除的配置项
+ * @param moduleName 模块名
+ * @param subModuleName 子模块名
+ * @param itemName 配置项名字
+ * @return OK/ERROR
+ */
+status_t configAddUnclearedItem(char *moduleName, char *subModuleName, char *itemName);
 
 #ifdef __cplusplus
 }

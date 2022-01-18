@@ -11,6 +11,7 @@
 #include "coreBaseDefs.h"
 #include "coreBaseTypes.h"
 #include "mtHttp.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,6 +38,15 @@ typedef enum {
 }cttXmlMember_e;
 
 /**
+ *@brief 存储字段名和对应字段值
+ */
+typedef struct
+{
+    char *name; /**< 字段名 */
+    char *value; /**< 字段值 */
+}cttCustomAttr_t;
+
+/**
  *存储单个联系人信息
  */
 typedef struct
@@ -49,16 +59,21 @@ typedef struct
         struct menuItem_t {
             char *name;
             char *url;
+            ulist_t *customAttrList;    /* 成员为cttCustomAttr_t * */
         }menuItem;
         
         struct directoryEntry_t {
             char *innerName; /*readable for program, use for searching phonebook. if the name string is assic code, innerName == name; else it is a kind of abstraction of name string*/
             char *name;   /*readable for user*/
             char *number;  /* 显示为办公默认号码 */
+            char *numberLine;
             char *mobile;   /* 手机 */
+            char *mobileLine;
             char *other;      /* 其它 */
+            char *otherLine;
             char *groups;     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
             char *ring;
+            ulist_t *customAttrList;    /* 成员为cttCustomAttr_t * */
         }directoryEntry;
 
         struct xmlHeadInfo_t {
@@ -66,7 +81,7 @@ typedef struct
             char *retcontext;
             char *total;
             char *sum;
-        }xmlHeadInfo;		
+        }xmlHeadInfo;
     }data;
     
 } cttXmlMember_t;
@@ -157,9 +172,11 @@ status_t cttXmlParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxC
  *@param readData 从fd中读数据的函数指针
  *@param addInfo 回调函数，每解析出一个联系人调用此函数
  *@param appHandle 应用自己的数据在addInfo时可能需要
+ *@param customAttrList xml电话本联系人自定义属性集合; 每个成员是一个char*数据，表示属性名称
  *@return OK/ERROR
  */
-status_t cttXmlParse(int fd, char *boundary, cttXmlReadPtr readData, int32_t isAutoPro, cttXmlAddFullInfoPtr addInfo, void *appHandle);
+status_t cttXmlParse(int fd, char *boundary, cttXmlReadPtr readData, int32_t isAutoPro, 
+    cttXmlAddFullInfoPtr addInfo, void *appHandle, ulist_t *customAttrList);
 status_t cttXmlExactSearch(int fd, char *boundary, cttXmlReadPtr readData, int32_t isAutoPro, cttXmlAddFullInfoPtr addInfo, void *appHandle, char *number);
 
 /**
@@ -181,10 +198,13 @@ status_t cttXmlParseFromBuf(char *buf, int32_t readLen, char *boundary, int32_t 
  *@param passwd 密码，可为NULL
  *@param addInfo 回调函数，每解析出一个联系人调用此函数
  *@param appHandle 应用自己的数据在addInfo时可能需要
+ *@param customAttrList xml电话本联系人自定义属性集合; 每个成员是一个char*数据，表示属性名称
  *@return OK/ERROR
  */
-status_t cttXmlParseFromUrl(const char *url, const char *user, const char *passwd, cttXmlAddFullInfoPtr addInfo, void *appHandle);
-status_t cttHwXmlParseFromUrl(const char *url, const char *user, const char *passwd, cttXmlAddFullInfoPtr addInfo, void *appHandle, char *body);
+status_t cttXmlParseFromUrl(const char *url, const char *user, const char *passwd, 
+    cttXmlAddFullInfoPtr addInfo, void *appHandle, ulist_t *customAttrList);
+status_t cttHwXmlParseFromUrl(const char *url, const char *user, const char *passwd, 
+    cttXmlAddFullInfoPtr addInfo, void *appHandle, char *body, ulist_t *customAttrList);
 status_t cttXmlPhoneBookSearch(const char *url, const char *user, const char *passwd, cttXmlAddFullInfoPtr seachResultCb, void *appHandle, char *number);
 
 /**
@@ -274,6 +294,18 @@ int32_t cttParseReadLineFromBuf(char *buf, char *readLine, int32_t maxsize);
  *@return 生成的数据的长度
  */
 int32_t cttGetDataByType(int32_t sock, mtSendDataRequestCb cttSendDataCb, char *data, int32_t len, cttDataType_e type);
+
+/**
+ *@brief 自定义字段数据结构cttCustomAttr_t的释放接口
+ */
+void cttXmlCustomAttrDestroy(cttCustomAttr_t *customAttr);
+
+#if 0
+/**
+ *@brief 判断字段attr是否已经存在于联系人的自定义字段customAttrList中
+ */
+bool_t isAttrInDirectoryCustomAttrList(char *attr, ulist_t *customAttrList);
+#endif
 
 #ifdef __cplusplus
 }

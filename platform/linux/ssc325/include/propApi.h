@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
+#define RESET_ALL_TABLE    "Contact,CallLog,BlockedList,AllowedList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
 #define PROP_INSUFFICIENT_ROM_EVENT_NAME "PROP_INSUFFICIENT_ROM_EVENT_NAME"
 
@@ -231,6 +231,13 @@ const char *propGetSystemName();
 const char *propGetVersionTitle();
 
 /**
+ * @brief 获取设备描述信息，最大长度由宏SYSTEM_DESCRIPTION_LEN_MAX定义
+ * @return 如果产品未定制型号，返回空。
+ */
+const char *propGetSystemDescription();
+
+
+/**
  * @brief 获取设备功耗，最大长度由宏POWER_CONSUMPTION_LEN_MAX定义
  * @return 如果产品未定制型号，返回空。
  */
@@ -432,6 +439,21 @@ int32_t propGetMacNumber();
  * @brief 获取网页Dsskey按键配置输入的最大数量。
  */
 int32_t propGetDsskeyInputMaxNums();
+
+typedef status_t (*propProductVerInfoGetFuncPtr)(char *buf, size_t size);
+
+typedef struct
+{
+    propProductVerInfoGetFuncPtr hwVerGetCb;
+    propProductVerInfoGetFuncPtr ubootVerGetCb;
+}propProductVerInfoGetCbSet_t;
+
+/**
+ * @brief 获取产品版本号
+ */
+extern status_t propProductVerInfoGetCbSetRegister(propProductVerInfoGetCbSet_t *cbSet);
+
+extern const char *propGetUbootVersion(void);
 
 #ifdef __cplusplus
 }

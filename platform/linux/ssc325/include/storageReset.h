@@ -101,6 +101,7 @@ status_t storageResetCbRegister(storageResetCbRegistry_t *registry);
  */
 status_t storageReset(storageResetType_e type);
 
+status_t storageResetAll(void);
 
 #ifdef __cplusplus
 }

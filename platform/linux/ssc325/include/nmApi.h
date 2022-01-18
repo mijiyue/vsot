@@ -41,6 +41,8 @@ extern "C" {
 #define NM_EVENT_DHCP_OPTION          "NM_EVENT_DHCP_OPTION"
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
 #define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
+#define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
+#define NM_EVENT_DHCP_OPTION_ACS      "NM_EVENT_DHCP_OPTION_ACS"
 
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
@@ -116,7 +118,8 @@ typedef enum nmVpnType_e{
     NM_VPN_TYPE_PPTP,
     NM_VPN_TYPE_L2TP,
     NM_VPN_TYPE_OPENVPN,
-    NM_VPN_TYPE_MAX = NM_VPN_TYPE_OPENVPN,
+    NM_VPN_TYPE_SSTP,
+    NM_VPN_TYPE_MAX = NM_VPN_TYPE_SSTP,
 } nmVpnType_e;
 
 
@@ -138,6 +141,12 @@ typedef enum nmIpConnectType_e{
     NM_IPV4_AND_IPV6,
     NM_IP_TYPE_NONE,
 }nmIpConnectType_e;
+
+
+typedef enum nmNetMode_e{
+    NM_NET_MODE_IPV4 = 0,
+    NM_NET_MODE_IPV6,
+}nmNetMode_e;
 
 
 typedef struct nmInetAddress_t{
@@ -237,6 +246,19 @@ typedef struct nmNetworkInfo_t{
 }nmNetworkInfo_t;
 
 
+typedef struct nmNetworkEventInfo_t{
+    nmNetType_e networkType;
+    nmNetMode_e networkMode;
+    nmNetworkDetailedState_e mState;
+    bool_t isNetAvailable;
+}nmNetworkEventInfo_t;
+
+typedef struct nmOptionApInfo_t
+{
+    bool_t upgradeNow;
+    char *url;
+}nmOptionApInfo_t;
+
 typedef void (*nmIpConflictInformCb)(const char *conflictIp);
 typedef void (*nmWifiStartConnectCb)();
 typedef void (*nmWifiStopConnectCb)();
@@ -332,6 +354,36 @@ void nmEthernetStormLevelReport(int32_t netStormLv);
  * @return 配置项的值
  */
 int32_t nmConfigGetInteger(nmNetType_e netType, const char *itemName);
+
+/**
+ * @brief 获取实质的网络连接信息
+ * @networkType 网络类型
+ * @return 获取到的连接信息
+ */
+nmLinkProperties_t *nmGetNonVirtualLinkProperties(nmNetType_e networkType);
+
+/**
+ * @brief 获取网络连接信息
+ * @networkType 网络类型
+ * @linkProperties 值结果参数，获取到的信息
+ * @return OK/ERROR
+ */
+nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv4网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv6网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
+
 
 #ifdef __cplusplus
 }

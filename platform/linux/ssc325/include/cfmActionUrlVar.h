@@ -13,7 +13,7 @@
 extern "C" {
 #endif
 
-#define CTI_MAX_VAR_NAME_LEN   32
+#define CTI_MAX_VAR_NAME_LEN   64
 #define CTI_MAX_VAR_VALUE_LEN  128
 
 typedef struct _ctiVar_t

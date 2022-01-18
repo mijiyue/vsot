@@ -22,7 +22,7 @@ int cstaInformRecv(int cstaLine, char *informBody, char **ret);
 int cstaInviteRecv(int cstaLine, char *inviteBody, char **ret);
 
 /*判断csta通话是否已创建*/
-int uaCstaCallWhetherHaveCreated(int chan, const char *number, const char *hostUri);
+int uaCstaCallWhetherHaveCreated(int chan, const char *number);
 
 int uaCstaConnectBackInService(int cstaLine, const char *cstaBindLineUri);
 
@@ -43,33 +43,33 @@ int uaCstaBeTransferedConnectDelivered(int cstaLine, int chan, const char *oldPe
 int uaCstaConnectEstablished(int cstaLine, int chan, const char *peerNumber, const char *hostUri, const char *peerUri);
 
 /*被转移结束*/
-int uaCstaBeTransferedConnectCleared(int cstaLine, int chan, const char *peerNumber, const char *hostUri, int isFrom);
+int uaCstaBeTransferedConnectCleared(int cstaLine, int chan, const char *peerNumber, int isFrom);
 
 /*结束*/
-int uaCstaConnectCleared(int cstaLine, int chan, const char *peerNumber, const char *hostUri, int isCalling);
+int uaCstaConnectCleared(int cstaLine, int chan, const char *peerNumber, int isCalling);
 /*通话被hold*/
-int uaCstaConnectHeld(int cstaLine, int chan, const char *peerNumber, const char *hostUri);
+int uaCstaConnectHeld(int cstaLine, int chan, const char *peerNumber);
 /*解除hold*/
-int uaCstaConnectRetrieved(int cstaLine, int chan, const char *peerNumber, const char *hostUri);
+int uaCstaConnectRetrieved(int cstaLine, int chan, const char *peerNumber);
 
 /*前转*/
-int uaCstaConnectDiverted(int cstaLine, int chan, const char *peerNumber, const char *divertedTo, const char *hostUri);
+int uaCstaConnectDiverted(int cstaLine, int chan, const char *peerNumber, const char *divertedTo);
 
 /*盲转/出席转/半出席转*/
-int uaCstaConnectTransfered(int cstaLine, int chan, const char *oldCall, int chan2, const char *newCall, const char *hostUri);
+int uaCstaConnectTransfered(int cstaLine, int chan, const char *oldCall, int chan2, const char *newCall);
 /*转移成功*/
-int uaCstaConnectTransferSuccess(int cstaLine, int chan, const char *peerNumber, const char *hostUri);
+int uaCstaConnectTransferSuccess(int cstaLine, int chan, const char *peerNumber);
 /*转移失败*/
 int uaCstaConnectTransferFailed(int cstaLine, int chan, const char *peerNumber, const char *hostUri, const char *remoteUri);
 
 /*建立三方*/
-int uaCstaConnectConferenced(int cstaLine, int activeChan, int holdChan, const char *hostUri);
+int uaCstaConnectConferenced(int cstaLine, int activeChan, int holdChan);
 
 /*解除三方*/
-int uaCstaConnectConferenceSplited(int cstaLine, int activeChan, const char *remoteNumber, const char *hostUri, const char *remoteUri);
+int uaCstaConnectConferenceSplited(int cstaLine, int activeChan, const char *remoteNumber, const char *remoteUri);
 
 /*呼叫失败*/
-int uaCstaConnectFailed(int cstaLine, int chan, const char *peerNumber, const char *hostUri);
+int uaCstaConnectFailed(int cstaLine, int chan, const char *peerNumber);
 
 /* DND 状态*/
 int uaCstaDndStaus(int cstaLine, int status, const char *hostUri);

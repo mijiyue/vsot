@@ -29,6 +29,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,6 +65,7 @@ typedef enum
     CONTACT_SEARCH_ALLINFO,        /* "select * from contacts;" */
     CONTACT_SEARCH_GROUP_ALLINFO,  /* "select * from groups;" */
     CONTACT_SEARCH_CONTACT_GROUP_ALLINFO, /* "select * from contact_group" */
+    CONTACT_SEARCH_REMOTEXML_INFO,        /* "select * from remoteXml where route='str';" */
 }contactSearchType_e;
 
 typedef enum
@@ -103,7 +105,10 @@ typedef struct{
 #define LOCAL_CONTACT_COLUMN_NUM 10
 //#define XML_NET_CONTACT_COLUMN_NUM 7
 //#define LDAP_CONTACT_COLUMN_NUM 8
-#define REMOTE_XML_COLUMN_NUM 8
+#define REMOTE_XML_COLUMN_NUM 20    /* 远程电话本数据存储在本地数据库所用表格列数 */
+#define REMOTE_XML_CUSTOM_COLUMN_NUM 6  /* 自定义属性表格数据列数 ID + xmlIndex + displayAttrs + CONTACT_CUSTOM_COLUMN_NUM */
+
+#define CONTACT_CUSTOM_COLUMN_NUM 3     /* 受限于创建的表格列数，目前不能超过6 */
 
 #define CONTACT_INT_ID "ID"
 #define CONTACT_CHAR_NAME "name"
@@ -118,7 +123,13 @@ typedef struct{
 #define CONTACT_CHAR_MAIL "mail"
 #define CONTACT_INT_ISAUTOPRO "isAutoPro"
 #define CONTACT_CHAR_GROUPS "GROUPS"
+#define CONTACT_INT_TEL1_LINE   "tel1Line"
+#define CONTACT_INT_TEL2_LINE   "tel2Line"
+#define CONTACT_INT_TEL3_LINE   "tel3Line"
+#define CONTACT_CHAR_XML_INDEX  "xmlIndex"
 
+#define CONTACT_CHAR_CUSTOM_NAME    "customXXX"
+#define CONTACT_CHAR_DISPLAY_ATTRS  "displayAttrs"
 /**
  *@brief 
  *  id 为数据库中的主键，不连续
@@ -140,6 +151,9 @@ typedef struct
     char tel1[MAX_CONTACTS_ITEM_LEN];
     char tel2[MAX_CONTACTS_ITEM_LEN];
     char tel3[MAX_CONTACTS_ITEM_LEN];
+    int32_t tel1Line;
+    int32_t tel2Line;
+    int32_t tel3Line;
     char mail[MAX_CONTACTS_ITEM_LEN];
     char url[URL_LEN_MAX];
     char ringId[FILE_NAME_LEN_MAX]; /*the ring id defined in other module.*/
@@ -147,6 +161,7 @@ typedef struct
     int32_t line;
     tIdList groupIdList;
     int32_t isAutoPro;
+    columnValue_t customColumn[CONTACT_CUSTOM_COLUMN_NUM];
 }contactInfo_t;
 
 
@@ -513,9 +528,10 @@ status_t getBwContactInfoByTelNumber(char *telNumber, int32_t line, FUNCPTR noti
  *@param line 线路
  *@param name 回填name
  *@param nameLen name的最大长度
+ *@param chan 通话的chan
  *@return OK/ERROR
  */
-status_t getDsskeyContactNameByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen);
+status_t getDsskeyContactNameByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen, int32_t chan);
 
 /**
  *@brief 通过号码和线路remote电话本联系人，查到调用回调函数
@@ -606,6 +622,26 @@ status_t getContactGroupInfoFromSearchResult(int32_t rowIndex, contactGroupInfo_
  *@return 无
  */
 void pfmRemoteDbUpdateTimerRefresh(int32_t seconds);
+
+void pfmRemoteDbUpdateTimerStop(void);
+/*
+ *@brief获取自定义属性列表
+ *@return 自定义属性列表
+ */
+ulist_t *pfmContactDisplayAttrListGet();
+
+/**
+ *@brief 获取本地电话本的最近联系人
+ *@param total 获取数量
+ *return 查询结果的id list
+ */
+ulist_t *pfmGetRecentLocalContacts(int32_t total);
+
+/**
+ *@brief 释放pfmGetRecentLocalContacts返回的list
+ *@param 联系人Id list
+ */
+void pfmFreeContactIdList(ulist_t *contactIdList);
 
 status_t pfmContactModuleInit();
 
