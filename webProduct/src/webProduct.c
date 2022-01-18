@@ -1160,6 +1160,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
                 info.status = atoi(modeStr);
                 getItemValueFromObject("name", info.name, sizeof(info.name), array);
                 getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
+                info.issuingTime = time(NULL);
                 addResult = egsFaceInfoSetById(&info, id);
             }
             else
