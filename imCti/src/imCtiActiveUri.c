@@ -19,7 +19,7 @@
 #define IM_CTI_IRCUT_ON    1
 #define IM_CTI_IRCUT_OFF   0
 
-STATIC status_t imCtiActiveUriParse(char *queryString);
+STATIC status_t imCtiActiveUriParse(char *queryString, char *result, int32_t resultLen);
 
 STATIC char *imCtiActiveUriLogName = "vsot.imCti.activeUri";
 
@@ -34,7 +34,7 @@ status_t imCtiActiveUriInit()
     return OK; 
 }
 
-STATIC status_t imCtiActiveUriParse(char *queryString)
+STATIC status_t imCtiActiveUriParse(char *queryString, char *result, int32_t resultLen)
 {
     int32_t len = 0;
     int32_t ircutValue = 0;
