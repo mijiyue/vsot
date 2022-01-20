@@ -26,6 +26,7 @@ typedef struct{
     char passwd[PHONEBOOK_ITEM_MIN_LEN];
     int sipLine;        /**<the line used to call,1,2,3...*/
     int bindLine;       /*查询线路。如果该配置线路未查询到将匹配所有设置为AUTO的线路*/
+    char *displayAttr;  /* 用户自定义的显示联系人信息的属性集合；空格分隔，例如: name mobile address */
 }netPhoneBook_t;
 
 #define XML_NET_PHONEBOOK_NAME  "xmlPBook"
@@ -73,6 +74,12 @@ typedef enum {
     LDAP_AUTH_MAX
 }ldapAuthenticate_e;
 
+typedef enum {
+    LDAP_DISPLAY_TYPE_SEARCH,
+    LDAP_DISPLAY_TYPE_LIST,
+
+    LDAP_DISPLAY_TYPE_MAX
+}ldapDisplayType_e;
 
 /* ldap default */
 #ifndef LDAP_DEFAULT_PORT
@@ -99,6 +106,7 @@ typedef struct
     ldapAuthenticate_e  authenticate; /**< ldapAuthenticate_e */
     char *username;
     char password[PHONEBOOK_ITEM_MIN_LEN];  
+    ldapDisplayType_e displayType;           /*0:search,1:list*/
     
     /*configuration of C-serials，not used in D-serials*/
     int32_t version;           /*D-serials: default is version3*/
@@ -155,6 +163,13 @@ bool_t pfmContactConfigGetLdapIncomingSearchEnable();
  * @return TRUE/FALSE
  */
 bool_t pfmContactConfigGetLdapOutgoingSearchEnable();
+
+/**
+ * @brief 获取网络联系人支持的最大条数
+ * @param void
+ * @return 最大条数
+ */
+int32_t netContactNumsSupportGet();
 
 void pfmContactModuleSemInit(void);
 void pfmContactModuleSemUninit(void);

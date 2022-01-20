@@ -239,7 +239,7 @@ status_t mtHttpPostProcessRegisterWithSock(mtHttpPostProcessSockHook_Ptr *mtHttp
  * @param userAgent 用户代理名称，定制请在调用处传参，不要修改curl模块
  * @return 正确返回fd，错误返回-1
  */
-int mtHttpGetRequest(char *url, int timeout, char *user, char *password, char *userAgent);
+int mtHttpGetRequest(char *url, int connectTimeout, int totalTime, char *user, char *password, char *userAgent);
 
 void *mtContactRetrieveFile(int *pFileLen, char *fileName);
 

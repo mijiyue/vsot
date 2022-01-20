@@ -12,6 +12,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "ulist.h"
+#include "coreKeyDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,8 +23,11 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
-#define ATE_DISTANCE_VALUE_MAX_LEN 8
+#define ATE_BATTERY_VALUE_MAX_LEN 8
 #define ATE_TEMPERATURE_MAX_LEN 8
+#define ATE_ID_VALUE_MAX_LEN 24
+#define ATE_QR_CODE_VALUE_MAX_LEN 240
+#define ATE_DISTANCE_VALUE_MAX_LEN 8
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -132,12 +136,34 @@ typedef enum
     AUI_AST_TEST_FINISHED,           //ast测试结束
     AUI_VIDEO_PREVIEW_TEST_START,    //video preview测试开始
     AUI_VIDEO_PREVIEW_TEST_FINISHED, //video preview测试结束
+    AUI_WIFI_TX_TEST_START,          //WIFI耦合发射测试开始
+    AUI_WIFI_TX_TEST_FINISHED,       //WIFI耦合发射测试结束
+    AUI_WIFI_RX_TEST_START,          //WIFI耦合接收开始
+    AUI_WIFI_RX_TEST_FINISHED,       //WIFI耦合接收结束
     AUI_RS232_TEST_START,            //RS232测试开始
     AUI_RS232_TEST_FINISHED,         //RS232测试结束
     AUI_RTC_TEST_START,              //RTC测试开始
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
+    AUI_BATTERY_TEST_START,          //battery测试开始
+    AUI_BATTERY_TEST_FINISHED,       //battery测试结束
+    AUI_AGING_TEST,                  //老化测试开始
+    AUI_AGING_TEST_FINISHED,         //老化测试结束
+    AUI_EXP_LCD_TEST_START,
+    AUI_EXP_LCD_TEST_FINISHED,
+    AUI_EXP_LED_TEST_START,
+    AUI_EXP_LED_TEST_FINISHED,
+    AUI_EXP_USB_TEST_START,
+    AUI_EXP_USB_TEST_FINISHED,
+    AUI_EXP_KEY_TEST_START,
+    AUI_EXP_KEY_TEST_FINISHED,
+    AUI_FACE_RECOGNITION_TEST_START,          //人脸识别测试开始
+    AUI_FACE_RECOGNITION_TEST_FINISHED,       //人脸识别测试结束
+    AUI_ID_CARD_TEST_START,            //身份证测试开始
+    AUI_ID_CARD_TEST_FINISHED,         //身份证测试结束
+    AUI_QR_CODE_TEST_START,            //二维码测试开始
+    AUI_QR_CODE_TEST_FINISHED,         //二维码测试结束
     AUI_DISTANCE_TEST_START,            //距离测试开始
     AUI_DISTANCE_TEST_FINISHED,         //距离测试结束
     AUI_HEAT_TEST_START,            //加热测试开始
@@ -212,9 +238,20 @@ typedef enum
     ATE_WRTTE_CERT_MODULE,
     ATE_CHECK_CERT_MODULE,
     ATE_VIDEO_PREVIEW_TEST_MODULE,
+    ATE_WIFI_TX_TEST_MODULE,
+    ATE_WIFI_RX_TEST_MODULE,
     ATE_RS232_TEST_MODULE,
     ATE_RTC_TEST_MODULE,
     ATE_4G_TEST_MODULE,
+    ATE_BATTERY_TEST_MODULE,
+    ATE_EXP_LCD_TEST_MODULE,
+    ATE_EXP_LED_TEST_MODULE,
+    ATE_EXP_USB_TEST_MODULE,
+    ATE_EXP_KEY_TEST_MODULE, 
+    ATE_FACE_RECOGNITION_TEST_MODULE,    /*人脸识别测试*/
+    ATE_DOWNLOAD_PICTURE_MODULE,    /*下载人脸图片*/
+    ATE_ID_CARD_TEST_MODULE,    /*身份证测试*/
+    ATE_QR_CODE_TEST_MODULE,    /*二维码测试*/
     ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
     ATE_HEAT_TEST_MODULE,    /*加热测试*/
     ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
@@ -249,13 +286,36 @@ typedef enum
     
 }ateAstTestItem_e;
 
+/* @brief 物理层头部前倒码 */
+typedef enum
+{
+    GREED_FIELD_ERROR = -1, 
+    GREED_FIELD_MF,
+    GREED_FIELD_GF,   
+}ateGreedField_e;
 
 /* @brief 抓图通过复用视频预览实现 */
 typedef enum
 {
     ATE_VIDEO_PREVIEW,
     ATE_SNAP_SHORT,
-}ateVideoPreviewMode_e;
+}ateVideoPreviewMode_e;    
+
+typedef enum
+{
+    ATE_EXPANSION_LCD_TEST = 0,
+    ATE_EXPANSION_LED_TEST,
+    ATE_EXPANSION_KEY_TEST,
+    ATE_EXPANSION_USB_TEST,
+}ateExpansionTestType_e;
+
+/* 扩展板测试 */
+typedef struct
+{
+    int32_t expId;  /* 要测试的扩展板ID，按照连接顺序定义ID */
+    ateExpansionTestType_e testType;   /* 扩展板测试类型 */
+    
+}ateExpansionTestParam_t; 
 
 /* @brief ate请求产品执行特定的命令所需传递/返回的参数 值-结果类型参数 */
 typedef union
@@ -297,6 +357,15 @@ typedef union
 
     struct
     {
+        uint32_t channel;               /* 信道 */
+        double rate;                    /* 速率 */
+        uint32_t len;                   /* 发送包大小 */
+        uint32_t bandWidth;             /* 信道带宽 */
+        ateGreedField_e greedField;     /* 物理层头部前导码 */
+    }wifiCoupling;
+
+    struct
+    {
         bool_t isFct;           /* 测试类型是否为fct */
     }led;
 
@@ -321,6 +390,35 @@ typedef union
     {   
         char reason[ATE_REASON_LEN_MAX];   
     }test4G;
+
+    struct
+    {   
+        char value[ATE_BATTERY_VALUE_MAX_LEN];   
+    }battery;
+    
+    ateExpansionTestParam_t expansion;
+
+    struct
+    {
+        char url[URL_LEN_MAX];          /* 图片下载地址 */     
+    }downloadPicture;
+
+    struct
+    {   
+        char temperature[ATE_TEMPERATURE_MAX_LEN];
+        char reason[ATE_REASON_LEN_MAX];
+    }faceRecognition;
+
+    struct
+    {   
+        char id[ATE_ID_VALUE_MAX_LEN];
+        char name[NAME_LEN_MAX];
+    }idCard;
+
+    struct
+    {   
+        char text[ATE_QR_CODE_VALUE_MAX_LEN];         /* 二维码信息 */   
+    }QRCode;
 
     struct
     {   
@@ -411,10 +509,11 @@ typedef status_t (*getScreenResolutionCb)(int32_t *width, int32_t *height);
 typedef status_t (*getNetConnectedTypeCb)(char *value, int32_t maxLen);
 typedef status_t (*getUpdateResultCb)();
 typedef status_t (*getTouchScreenSensorIdCb)(char *value, int32_t maxLen);
+typedef status_t (*getExpandVersionCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
-typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime);
+typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key);
 typedef status_t (*factoryResetCb)();
 typedef status_t (*sysRebootCb)();
 
@@ -450,6 +549,9 @@ typedef status_t (*touchScreenTestPointGetCb)(ulist_t *testPointList);
  * @return OK/ERROR 请求执行成功/失败
  */
 typedef status_t (*ateTestRequestCb)(ateTestType_e type, ateTestCmd_e cmd, ateTestParam_u *param);
+
+/*****************key process************/
+typedef status_t (*ateKeyProcessCb)(ateTestType_e type, vCoreKeyRaiseInfo_t *keyInfo);
 
 /************ callback register *******************/
 status_t ateUiInfoCbRegister(ateUiInfoCb);
@@ -524,6 +626,13 @@ void ateBlueToothTestStopCbRegister(ateVoidParamCb cb);
  */
 status_t ateTestRequestCbRegister(ateTestRequestCb cb);
 
+/**
+ * @brief 获取扩展板版本号的回调函数注册
+ * @param cb 获取扩展板版本号的回调函数
+ * @return OK/ERROR 成功/失败
+ */
+status_t ateGetExpandVersionCbRegister(getExpandVersionCb func);
+
 
 /**
  * @brief 用于产品上报特定类型ate测试结果
@@ -539,6 +648,41 @@ status_t ateTestResultReport(ateTestResult_t *result);
  */
 status_t ateAstTestResultSend(bool_t isBuild, char *reason);
 
+/**
+ * @brief WIFI耦合接收时，结果上报的接口
+ * @param rx   收到数据包的个数
+ * @param fcsErr  帧校验错误包的个数
+ * @param plcpErr 物理层错误包的个数
+ * @return OK/ERROR 
+ */
+status_t wifiRxResultMsgSend(int32_t rx, int32_t fcsErr, int32_t plcpErr);
+
+/**
+ * @brief WIFI耦合测试时，结果上报的接口
+ * @param testType 测试类型 ATE_WIFI_TX_TEST_MODULE或者ATE_WIFI_RX_TEST_MODULE
+ * @param cmd 执行命令
+ * @param sucess 执行结果
+ * @param reason 原因
+ * @return OK/ERROR 
+ */
+status_t wifiCouplingResultSend(ateTestType_e testType, ateTestCmd_e cmd, bool_t sucess, char *reason);
+
+/* 扩展板ate测试结果上报接口 */
+status_t expansionTestResultSend(ateExpansionTestType_e type, bool_t sucess, char *reason);
+
+/**
+ * @brief 注册按键处理函数
+ * @param 回调函数
+ * @return OK/ERROR
+ */
+status_t ateKeyProcessCbRegister(ateKeyProcessCb cb);
+
+/**
+ * @brief 停止循环测试线程
+ * @param 无
+ * @return 无
+ */
+void ateLoopTestThreadStop();
 
 /**
  * @brief 发送抓拍图片信息
@@ -547,6 +691,13 @@ status_t ateAstTestResultSend(bool_t isBuild, char *reason);
  * @return OK/ERROR
  */
 status_t ateSnapShotInfoSend(char *snapShotInfo, int32_t infoLen);
+
+/**
+ * @brief 发送人体感应距离值
+ * @param distanceValue 距离值
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t distanceValueSend(char *distanceValue);
 
 #ifdef __cplusplus
 }

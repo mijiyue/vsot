@@ -82,6 +82,9 @@ CURLcode curlClientErrorCode();
  */
 int32_t  curlClientReadOpen(const char *url, int32_t timeout, const char *user, 
     const char *password, const char *authString, const char *userAgent, int32_t *progress);
+int32_t curlClientReadOpenWithParam(const char *url,int32_t timeout, const char *user, 
+    const char *password, const char *authString, const char *userAgent, int32_t *progress, curlClientUserParam_t *userParam);
+
 
 /**
  * @brief 打开一个 fd, 可以 利用 curl 上传
@@ -115,26 +118,27 @@ int32_t  curlClientRemoteFileTimestamp(const char *url, const char *user, const 
  * @brief 利用curl向服务器发送一个请求，达到通知的目的，而对获取的数据不关心。
  * 该接口不关心服务器的返回值，如果需要异步等结果可以使用 curlActionInformWithCb
  * @param url 要打开的curl
- * @param timeout 超时时间，目前的处理方式，没有太大意义
+ * @param connectTimeout 建立连接的超时时间，单位:秒
+ * @param lifeTime 从开始建立连接起至传输结束所用最长时间，超时后会主动断开；0:表示永不超时；单位:秒
  * @param user 用户名
  * @param password 密码
  * @param userAgent 用户代理
  * @return 成功返回OK, 失败返回ERROR
  */
-status_t curlActionInform(const char *url, int32_t timeout, const char *user, const char *password, const char *userAgent);
+status_t curlActionInform(const char *url, int32_t connectTimeout, int32_t lifeTime, const char *user, const char *password, const char *userAgent);
 
 /**
  * @brief 利用curl向服务器发送一个post请求，达到通知的目的，而对获取的数据不关心。
  * 该接口不关心服务器的返回值，如果需要异步等结果可以使用 curlActionPostWithCb
  * @param url 要打开的curl
- * @param timeout 超时时间，目前的处理方式，没有太大意义
+ * @param connectTimeout 建立连接的超时时间，单位:秒
  * @param user 用户名
  * @param password 密码
  * @param userAgent 用户代理
  * @param post 携带的数据 
  * @return 成功返回OK, 失败返回ERROR
  */
-status_t curlActionPost(const char *url, int32_t timeout, const char *user, const char *password, const char *userAgent, char *postData);
+status_t curlActionPost(const char *url, int32_t connectTimeout, const char *user, const char *password, const char *userAgent, char *postData);
 
 /**
  * @brief 函数功能同curlActionInform, 只是可以传参获取服务器返回值
@@ -142,7 +146,7 @@ status_t curlActionPost(const char *url, int32_t timeout, const char *user, cons
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionInformWithCb(const char *url, int32_t timeout, const char *user, const char *password, 
+status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
     const char *userAgent, curlClientUserCb resultNotify, void *handle);
 
 
@@ -152,7 +156,7 @@ status_t curlActionInformWithCb(const char *url, int32_t timeout, const char *us
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionPostWithCb(const char *url, int32_t timeout, const char *user, const char *password, 
+status_t curlActionPostWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
     const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle);
 
 
@@ -189,6 +193,19 @@ int32_t curlGetRemoteFileSize(char *url, char * user, char * password,long *pFil
  */
 int32_t curlGetRemoteFileSizeWithTimeout(char * url, char * user, char * password, long *pFileSize, int32_t timeout);
 
+/**
+* @brief 利用curl向服务器发送请求，可设置参数获取服务器返回值和返回信息
+* @param curlClientParam curl参数结构体指针
+* @return OK/ERROR
+*/
+status_t curlClientProcess(curlClientParam_t *curlClientParam);
+
+/**
+* @brief 设置curl信任证书和设备证书
+* @param curl CURL handle
+* @return OK/ERROR
+*/
+status_t curlClientSetCert(CURL *curl);
 
 #ifdef __cplusplus
 }

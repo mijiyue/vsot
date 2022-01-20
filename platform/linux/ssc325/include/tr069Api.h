@@ -35,6 +35,11 @@ typedef int (*tr069GetPermissionFileFullPathFuncPtr)(char *, size_t);
  */
 typedef status_t (*tr069AcsReverseAccessFuncPtr)(int sock);
 
+/**
+ * @brief tr069升级文件后是否需要重启再上报升级结果标志回调函数定义
+ */
+typedef void (*tr069DownloadRebootFlagSetFuncPtr)(bool_t flag);
+
 /* Has the ACS been contacted,
 * This is used to determine the type of Inform Event on 
 * startup.
@@ -77,7 +82,6 @@ typedef enum
     TR069_ACS_DOWNLOAD_FINISH = 14,           /*下载完成*/
     TR069_ACS_INFORM_SENDING_PERIOD = 15,     /*cpe周期通知acs时的提前准备*/
     TR069_ACS_INITIATIVE_CONNECT_CPE = 16,    /*tr069服务器主动链接CPE(话机)(即tr069反向连接)*/
-    TR069_ACS_PENDING_EVENT=17,               /*连接acs失败时有 event 需要发送*/
 }tr069MsgType_e;
 
 #define instanceIDMASK "##"
@@ -180,6 +184,11 @@ void stopTR069Session(void *param);
 void tr069Init();
 
 /**
+ * @brief 创建tr069任务函数
+ */
+status_t tr069TaskSpawn(void);
+
+/**
  * @brief tr069lib配置初始化
  */
 void tr069ConfigProcess();
@@ -200,14 +209,6 @@ int Tr069libConfigChange();
  * @param value(1:电信，0:普通);
  */
 void informAcsServerTyreChange(int value);
-
-/**
- * @brief 修改acs的url，user和password，并重新连接;
- * @param url 
- * @param username
- * @param password
- */
-void tr069ConnectAcsServer(char *url, char *user, char *password);
 
 /**
  * @brief 通知tr069按指定url链接
@@ -265,14 +266,6 @@ void tr069UploadNewEgsLog(void);
  * @param url acsUrl
  */
 int isTr069AcsUrlActive(const char *url);
-
-/**
- * @brief 发送 informPendingEventLists 保存的 event
- * @param user 用户名
- * @param pwd 密码
- * @param url acsUrl
- */
-void tr069PendingEventAcsServer(const char *user, const char *pwd, const char *url);
 
 /**
  * @brief 如果设备处于连接状态，inform会保存在informPendingEventLists，但是相同event code只能保存一个，
@@ -397,6 +390,13 @@ status_t tr069AccountSyncAdd(void);
  * @param num 删除第几个
  */
 status_t tr069AccountSyncDelete(int32_t num);
+
+/**
+ * @brief tr069升级文件后是否需要重启上报结果的标记设置回调函数注册接口，目前esight类型服务器用到了这个标记
+ * @param func 回调函数
+ * @return 无
+ */
+void tr069DownloadRebootFlagSetFuncRegister(tr069DownloadRebootFlagSetFuncPtr func);
 
 #ifdef __cplusplus
 }

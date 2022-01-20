@@ -146,10 +146,11 @@ typedef enum mmH264Level_e
  */
 typedef enum mmH264PacketizationMode_e
 {
-   MM_H264_PACK_MODE_SINGLE_NAL_UNIT, /**< @brief 必须使用单一 NALU 单元模式*/
-   MM_H264_PACK_MODE_NON_INTERLEAVED, /**< @brief 必须使用非交错封包模式*/
-   MM_H264_PACK_MODE_INTERLEAVED,     /**< @brief 必须使用交错封包模式*/
+    MM_H264_PACK_MODE_SINGLE_NAL_UNIT = 0, /**< @brief 必须使用单一 NALU 单元模式*/
+    MM_H264_PACK_MODE_NON_INTERLEAVED, /**< @brief 必须使用非交错封包模式*/
+    MM_H264_PACK_MODE_INTERLEAVED,     /**< @brief 必须使用交错封包模式*/
 
+    MM_H264_PACK_MODE_MAX,
 } mmH264PacketizationMode_e;
 
 /**

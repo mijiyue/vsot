@@ -104,6 +104,7 @@ void nmDevUtilsPppGetSecondaryDns(const char *ifaceName, char *buf, int32_t size
 
 void nmDevUtilsDhcpVlanOptSet(uint16_t opt);
 const char *nmDevUtilsGetDhcpCustomOpt(char *ifaceName, char *opt);
+const char *nmDevUtilsGetDhcpAcsOpt(const char *ifaceName, char *buf, size_t size);
 const char *nmDevUtilsGetDhcpOpt43(char *ifaceName, char *opt, int32_t len);
 const char *nmDevUtilsGetDhcp100Option(char *ifaceName, char *opt, int32_t len);
 const char *nmDevUtilsGetDhcp101Option(char *ifaceName, char *opt, int32_t len);

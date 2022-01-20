@@ -84,6 +84,7 @@ typedef struct nmVpnProfile_t{
     char *ipsecCaCert;// = "";    // 13
     char *ipsecServerCert;// = "";// 14
     bool_t saveLogin;  //默认为FALSE
+    bool_t enableUserAuth;  /* 是否使用用户名密码认证 */
 }nmVpnProfile_t;
 
 typedef struct nmVpnResults_t{

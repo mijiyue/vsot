@@ -118,6 +118,8 @@ typedef enum
     PFM_RING_RESULT,        /* 铃声播放结束，结果通知 */
     PFM_RESET_PHONE,
     PFM_INSUFFICIENT_ROM,
+    PFM_REMOTE_CONTROL,     /* 远程联动功能状态通知 */
+    PFM_DISPLAY_CALL_DURATION_CHANGED,
 }pfmEventType_e;
 
 
@@ -182,6 +184,16 @@ typedef enum pfmNetMode_e{
     PFM_NET_MODE_IPV6,
 }pfmNetMode_e;
 
+/**
+ * @brief 键盘锁的类型
+ */
+typedef enum
+{
+    PFM_KEY_LOCK_NONE,    
+    PFM_KEY_LOCK_ALL,   
+    PFM_KEY_LOCK_MENU,        
+    PFM_KEY_LOCK_DSSKEY,
+}pfmKeyLockType_e;
 
 /**
  * @brief 线路注册相关
@@ -267,7 +279,7 @@ typedef struct
 
 typedef struct
 {
-    bool_t status;
+    pfmKeyLockType_e status;
     
 }pfmPhoneLockState_t;
 
@@ -313,7 +325,19 @@ typedef struct
 {
     char *ringPath;     /* 播放铃声的名称，非内置铃声则是播放铃声的完整路径 */
     pfmRingResult_e result; /* 铃声播放结束，播放的结果 */
+    int32_t streamId;     /*播放铃声流id*/
 }pfmRingResultInfo_t;
+
+typedef struct
+{
+    bool_t changed; /* 联动状态是否发生了改变; 例如:启动时的状态上报，是根据启动前保存的联动状态，并非联动状态改变引起的事件 */
+    bool_t on;      /* 联动当前状态; FALSE:关闭; TRUE:开启 */
+}pfmRemoteControl_t;
+
+typedef struct
+{
+    bool_t value; 
+}pfmDisplayCallDuration_t;
 
 /**
  * @brief pfm上报给UI的event事件结构体
@@ -354,6 +378,8 @@ typedef struct
         int32_t netStormLv;
         pfmRingResultInfo_t ringResult;
         storageResetType_e resetType;
+        pfmRemoteControl_t remoteControl;
+        pfmDisplayCallDuration_t displayCallDuration;
     }u;
     
 }pfmEventChanged_t;
@@ -444,8 +470,7 @@ bool_t pfmEventAutoAnswerStateCheck();
 bool_t pfmEventNetConnectedState();
 
 /**
- * @brief 该函数是为了防止IP地址冲突的信息上报时UI还没成功启动添加的。
- * UI 启动之后调用一次，以后有冲突是通过event上报，不用再调
+ * @brief 获取IP地址冲突的信息
  * @return TRUE 有冲突，FALSE 没有冲突
  */
 bool_t pfmEventGetIpConfictState();
@@ -464,12 +489,25 @@ bool_t pfmEventStunNatStatusGet();
 pfmEventMacCheckResult_e pfmEventGetMacCheckResult();
 
 /**
- * @brief 获取锁话机的状态
- * 话机一旦锁住，UI, sip, 按键等都需要锁住
+ * @brief 获取锁话机的状态; 话机一旦锁住，UI, sip, 按键等都需要锁住
  * @param void
  * @return 返回是否需要锁话机
  */
 int32_t pfmEventPhoneLockDownStateGet();
+
+/**
+ * @brief 线路启动/关闭联动功能的通知接口
+ * @param on 联动开启/关闭
+ * @param changed 联动状态是否发生了改变；存在启动时根据配置初始化联动状态情况，联动状态并没有改变
+ * @return 无
+ */
+void pfmEventRemoteControlInform(bool_t on, bool_t changed);
+
+/**
+ * @brief 获取线路联动功能的状态
+ * @return TRUE/FALSE
+ */
+bool_t pfmEventRemoteControlStateGet();
 
 #ifdef  __cplusplus
 }

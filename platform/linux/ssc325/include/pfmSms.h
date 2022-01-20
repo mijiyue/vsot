@@ -127,6 +127,11 @@ status_t delSms(int32_t id);
 status_t delSmsByType(pfmSmsType_e type);
 
 /**
+ *@brief 检查 SMS Save Enable配置项，若配置项为disable，需要删除其它短信息，只保留最新的一条
+ */
+void pfmSmsSaveEnableCheck();
+
+/**
  *@brief delete all the Sms in table.
  */
 status_t delAllSms();
