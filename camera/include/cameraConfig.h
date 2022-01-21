@@ -46,6 +46,8 @@ extern "C" {
 #define CAMERA_CONFIG_FONT_DEFAULT           1
 #define CAMERA_SNAP_USER_PWD_MAX             40
 
+#define CAMERA_HTTP_PREVIEW_NAME             "admin"
+#define CAMERA_HTTP_PREVIEW_PASSWORD         "admin"
 
 /*
 * @brief camera全局配置模块数据结构
@@ -57,6 +59,8 @@ typedef struct
     int32_t onvifAuth;
     int32_t rtspAuth;
     int32_t enableHttpPreview;
+    char httpName[USERNAME_LEN_MAX];          /*http预览的用户名*/
+    char httpPwd[PASSWORD_LEN_MAX];           /*http预览的密码*/
     int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
     char snapInputNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个输入口触发，空字符串表示没有启用*/
     char snapState[CAMERA_TRIGGER_VALUE_MAX];  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/

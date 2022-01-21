@@ -98,6 +98,8 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
 #define CONFIG_VSOT_CAMERA_MODE                 "Camera Mode        :"
 #define CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE "Enable Http Preview:"
+#define CONFIG_VSOT_HTTP_PREVIEW_NAME           "Http Preview Name  :"
+#define CONFIG_VSOT_HTTP_PREVIEW_PASSWORD       "Http Preview Pwd   :"
 
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"

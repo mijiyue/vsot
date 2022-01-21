@@ -175,6 +175,11 @@ void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *p
 RLSTATUS webCameraEnableMjepgWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webCameraEnableMjepgRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+void webCameraHttpPreviewUserNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraHttpPreviewUserNameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webCameraHttpPreviewUserPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webCameraHttpPreviewUserPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

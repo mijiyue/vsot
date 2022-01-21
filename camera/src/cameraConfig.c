@@ -108,7 +108,9 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)gCameraGlobal.snapUrl,             CONFIG_ITEM_DATA_CHAR,                URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
     {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)gCameraGlobal.snapUser,            CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)gCameraGlobal.snapPwd,             CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,          8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)gCameraGlobal.httpName,            CONFIG_ITEM_DATA_CHAR,                8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},        
+    {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)gCameraGlobal.httpPwd,             CONFIG_ITEM_DATA_CHAR,                8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -1473,6 +1475,8 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.onvifAuth = 1;
     gCameraGlobal.enableOnvif = 0;
     gCameraGlobal.enableHttpPreview = 1;
+    uStrSafeCopy(gCameraGlobal.httpName, sizeof(gCameraGlobal.httpName), CAMERA_HTTP_PREVIEW_NAME);
+    uStrSafeCopy(gCameraGlobal.httpPwd, sizeof(gCameraGlobal.httpPwd), CAMERA_HTTP_PREVIEW_PASSWORD);
 }
 
 STATIC void cameraConfigInitByDefault()
@@ -1873,6 +1877,26 @@ char *cameraConfigGetSnapshotUrl(char *url, int32_t len)
     }
 
     return gCameraGlobal.snapUrl;
+}
+
+char *cameraConfigGetHttpPreviewPassword(char *pwd, int32_t len)
+{
+    if (pwd)
+    {
+        snprintf(pwd, len, gCameraGlobal.httpPwd);
+    }
+
+    return gCameraGlobal.httpPwd;
+}
+
+char *cameraConfigGetHttpPreviewUsername(char *usr, int32_t len)
+{
+    if (usr)
+    {
+        snprintf(usr, len, gCameraGlobal.httpName);
+    }
+
+    return gCameraGlobal.httpName;
 }
 
 char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len)

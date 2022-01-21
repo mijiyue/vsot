@@ -2406,6 +2406,44 @@ RLSTATUS webCameraEnableMjepgWrite(environment *pEnv,void *pObject,  void *pInpu
     return OK;
 }
 
+void webCameraHttpPreviewUserNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_NAME, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraHttpPreviewUserNameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_NAME, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
+void webCameraHttpPreviewUserPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_PASSWORD, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraHttpPreviewUserPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_PASSWORD, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
 RLSTATUS webCameraCallStreamWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STREAM, (char *)pInputBuf);
