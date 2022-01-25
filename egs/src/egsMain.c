@@ -928,7 +928,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
     {
         if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==RELAY_2 || gEgsContext.alwaysIndex==RELAY_ALL))
         {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB) /*只有此方式可以关闭持续打开的门*/
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API)
             {
                 logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
                 if (gEgsContext.relayTimerId[RELAY_2] > 0)
