@@ -371,12 +371,12 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
             || NULL != uStrCaseStr(webInputDssKey, KVD_InputSensor))
         {
             sprintf(pValue, "%s;%s", webInputSMS, webInputDssKey);
-            memset(webInputSMS, 0, sizeof(webInputSMS));
         }
         else
         {
             sprintf(pValue, "%s", webInputSMS);
         }
+        memset(webInputSMS, 0, sizeof(webInputSMS));
     }
     else if (NULL != uStrCaseStr(webInputDssKey, KVD_InputDsskey)
         || NULL != uStrCaseStr(webInputDssKey, KVD_InputSwitch)
