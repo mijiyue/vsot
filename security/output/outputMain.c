@@ -27,6 +27,8 @@
 #define OUTPUT_CALL_STATE_VALUES_MAX  12
 #define OUTPUT_CALL_STATE_NUMS_MAX  8
 #define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
+#define MAX_TRIGGER_STATE_NUM       16
+#define MAX_TRIGGER_STATE_LEN       32
 
 typedef struct
 {
@@ -563,13 +565,41 @@ status_t imSecurityOutputResetByCallProcess()
     return OK;
 }
 
+status_t imCallStateTriggerCmp(int16_t number, char (*triggerState)[MAX_TRIGGER_STATE_LEN], char *callState)
+{
+    int16_t i;
+
+    if (NULL == triggerState || NULL == callState)
+    {
+        return ERROR;
+    }
+    
+    for (i = 0; i < number; i++)
+    {
+        if (!strcasecmp(callState, triggerState[i]))
+        {
+            return OK;
+        }
+    }
+
+    return ERROR;
+}
+
 status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmCallState_e state)
 {
     cfmCallInfo_t *callInfo = NULL;
+    char triggerState[MAX_TRIGGER_STATE_NUM][MAX_TRIGGER_STATE_LEN] = {0};
+    int16_t num = 0;
+    
     char *pTriggerState = outputConfigGetOutputCallState(index, NULL, 0);
+    
+    num = uStrListGet(pTriggerState, triggerState, MAX_TRIGGER_STATE_NUM, MAX_TRIGGER_STATE_LEN, ',');
+    if (num > MAX_TRIGGER_STATE_NUM)
+    {
+        num = MAX_TRIGGER_STATE_NUM;
+    }
 
     vSotWarn(imOutputLogName, "chan=[%d], index=[%d], state=[%d]", chan, index, state);
-    
     getCallInfo(chan, &callInfo);
 
     if (CALL_STATE_TALKING == state)
@@ -580,22 +610,22 @@ status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmC
             return FALSE;
         }
         
-        if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pTriggerState, "Talking(Intercom)"))) 
+        if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Intercom)"))) 
         {
             return TRUE;
         }
-        else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pTriggerState, "Talking(Mcast)")))
+        else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Mcast)")))
         {
             return TRUE;
         }
         else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
         {
             if ((CALL_DIR_INCOMING==callInfo->callDirection||CALL_DIR_MISSED==callInfo->callDirection) 
-                && (strstr(pTriggerState, "Talking(Sip)")))
+                && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Sip)")))
             {
                 return TRUE;
             }
-            else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pTriggerState, "Talking(Calling)")))
+            else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Calling)")))
             {
                 return TRUE;
             }
@@ -611,7 +641,7 @@ status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmC
     }
     else if (CALL_STATE_RING == state)
     {
-        if (strstr(pTriggerState, "Ringing"))
+        if (OK == imCallStateTriggerCmp(num, triggerState, "Ringing"))
         {
             return TRUE;
         }
@@ -622,7 +652,7 @@ status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmC
     }
     else if ((CALL_STATE_ALERTING == state) || (CALL_STATE_TRYING == state))
     {
-        if (strstr(pTriggerState, "Calling"))
+        if (OK == imCallStateTriggerCmp(num, triggerState, "Calling"))
         {
             return TRUE;
         }

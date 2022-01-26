@@ -197,7 +197,7 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
 
     if (gImRingInfo.is_start)                       /*当前正在播铃声*/
     {
-        if (imRingCheckPriority(gImRingInfo.cur_reason, reason))
+        if (imRingCheckPriority(gImRingInfo.cur_reason, reason) > 0)
         {
             imRingInterruptProcess(&gImRingInfo, ringName, playTimes, reason);
         }
