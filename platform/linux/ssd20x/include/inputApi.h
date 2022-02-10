@@ -16,9 +16,6 @@ extern "C"
 
 #define INPUT_NUMS_MAX  (10)
 
-#define INPUT_SEND_SMS           "sms"
-#define INPUT_DSSKEY             "dsskey"
-
 /**
  * @brief DM模块上报输入口的状态发生变化的处理
  */

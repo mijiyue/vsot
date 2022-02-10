@@ -19,6 +19,7 @@ extern "C"
 #define CONFIG_IO_PROP_INPUT_NUMS           "Input Nums         :"
 #define CONFIG_IO_PROP_OUTPUT_NUMS          "Output Nums        :"
 #define CONFIG_IO_PROP_TAMPER               "Support Tamper     :"
+#define CONFIG_IO_PROP_NOISE_ALARM          "Support Noise Alarm:"
 #define CONFIG_IO_PROP_DESCRIPTION          "Description        :"
 
 #define CONFIG_INPUT_DEVICE_ALIAS           "Input"
@@ -62,6 +63,15 @@ extern "C"
 #define CONFIG_IO_DEVICE_TAMPER_RING        "Tamper Alarm Ring  :"
 #define CONFIG_IO_DEVICE_TAMPER_RESET       "Tamper Reset Code  :"
 
+#define CONFIG_NOISE_DEVICE_ALIAS           "Noise"
+#define CONFIG_NOISE_DEVICE_LIST            "--Noise Config--   :"
+#define CONFIG_NOISE_DEVICE_PREFIX          "Noise"
+#define CONFIG_NOISE_ALARM_ENABLE           "Noise Alarm Enable :"
+#define CONFIG_NOISE_ALARM_DECIBEL          "Noise Alarm Decibel:"
+#define CONFIG_NOISE_DETECTION_DUR          "Noise Detection Dur:"
+#define CONFIG_NOISE_ALARM_INTERVAL         "Noise Alarm Interval:"
+#define CONFIG_NOISE_ALARM_RING             "Noise Alarm Ring   :"
+#define CONFIG_NOISE_ALARM_ACTION           "Noise Alarm Action :"
 #ifdef __cplusplus
 }
 #endif

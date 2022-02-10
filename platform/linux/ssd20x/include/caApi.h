@@ -9,6 +9,7 @@
 #include "coreBaseTypes.h"
 #include "coreKeyDefs.h"
 #include "coreBaseDefs.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -81,6 +82,14 @@ void caDialingSelectionRequest(int32_t selecChan);
 * @return 存在返回通话的chan，否则返回0
 */
 int32_t caInfoHaveRingCall();
+
+/**
+ * @brief conf selection界面用户选中多路通话进行多方会议操作
+ * @param chanList 被选中的通话chanList
+ * @return 无
+ */
+void caSelectCallsToConference(ulist_t *chanList);
+
 
 #ifdef __cplusplus
 }

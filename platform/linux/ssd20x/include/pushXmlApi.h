@@ -9,15 +9,9 @@ extern "C" {
 #define PUSH_XML_URL_PATH       "/xmlService"
 #define PUSH_XML_EVENT           "PUSH_XML_EVENT"
 
-/* 发送http头的回调函数 */
-typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
-/* 发送http的body的回调函数 */
-typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
-/* 处理ExecuteItem的回调函数 */
-typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf);
-
 typedef enum
 {
+    PUSH_XML_SOURCE_NONE = 0,
     PUSH_XML_SOURCE_HTTP,
     PUSH_XML_SOURCE_SIP,
 }pushXmlSource_e;
@@ -62,6 +56,23 @@ typedef struct xmlExecuteCmd
     bool_t needReboot;
 }xmlExecuteCmd_t;
 
+typedef struct 
+{
+    pushXmlSource_e source;
+    pushXmlSourceInfo_t info;
+    char *id;
+    char *cmd;
+    bool_t noResponse;
+    char *result;
+}pushXmlCbInfo_t;
+
+/* 发送http头的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
+/* 发送http的body的回调函数 */
+typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
+/* 处理ExecuteItem的回调函数 */
+typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf, pushXmlCbInfo_t *info);
+
 /**
  * @brief pushXml对httpPost进行处理并响应处理结果
  * @param postWithSock 需要处理的数据
@@ -98,6 +109,27 @@ void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttp
 void pushXmlExecuteProcessCbRegister(pushXmlExecuteProcessPtr func);
 
 void pushXmlExecuteProcessCbUnregister(pushXmlExecuteProcessPtr func);
+
+/**
+ * @brief 回调数据拷贝
+ * @param cbInfo 回调数据
+ * @return 拷贝后的数据
+ */
+pushXmlCbInfo_t *pushXmlCbInfoCopy(pushXmlCbInfo_t *cbInfo);
+
+/**
+ * @brief 回调数据释放
+ * @param cbInfo 回调数据
+ * @return 无
+ */
+void pushXmlCbInfoDestroy(pushXmlCbInfo_t *cbInfo);
+
+/**
+ * @brief execute消息回复 （目前只支持sip message）
+ * @param info 回调数据 
+ * @return OK/ERROR
+ */
+status_t pushXmlExecuteResponse(pushXmlCbInfo_t *info);
 
 #ifdef  __cplusplus
 }

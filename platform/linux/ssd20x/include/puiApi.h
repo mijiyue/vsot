@@ -64,19 +64,39 @@ int32_t puiPowerLedGetValue(int32_t *color);
 void puiPowerLedPowerSavingStateSet(bool_t state);
 
 /**
+ * @brief 设置DND状态
+ * @param state 如果开启DND就设为TRUE
+ * @return void
+ */
+void puiPowerLedDndStateSet(bool_t state);
+
+/**
  * @brief 平台UI模块的初始化，入口
  * @param void
- * @param void
+ * @return 无
  */
 void puiModuleInit();
 
 /**
  * @brief 平台UI模块的取消初始化函数
  * @param void
- * @param void
+ * @return 无
  */
 void puiModuleUnInit();
 
+/**
+ * @brief 版本升级开始时的处理
+ * @param void
+ * @return 无
+ */
+void puiPowerLedFirmwareUpgradeBegin();
+
+/**
+ * @brief 版本升级结束时的处理
+ * @param void
+ * @return 无
+ */
+void puiPowerLedFirmwareUpgradeFinish();
 
 #ifdef __cplusplus
 }

@@ -113,10 +113,16 @@ typedef enum
 #define SOFTKEY_TAG_TAMPER        "tamper"
 #define SOFTKEY_TAG_HANDSET       "handset"
 #define SOFTKEY_TAG_HANDFREE      "handfree"
+#define SOFTKEY_TAG_OUTPUT_RESET  "outputReset"
 #define SOFTKEY_TAG_UP            "up"
 #define SOFTKEY_TAG_DOWN          "down"
 #define SOFTKEY_TAG_LEFT          "left"
 #define SOFTKEY_TAG_RIGHT         "right"
+#define SOFTKEY_TAG_CONF_MANAGE   "manage"
+#define SOFTKEY_TAG_CONF_REMOVE   "remove"
+#define SOFTKEY_TAG_CONF_HOLD     "farHold"
+#define SOFTKEY_TAG_CONF_FAR_MUTE "farMute"
+#define SOFTKEY_TAG_CONF_FAR_MUTE_ALL   "farMuteAll"
 
 
 typedef enum

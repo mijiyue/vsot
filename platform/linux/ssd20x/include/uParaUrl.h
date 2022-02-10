@@ -23,6 +23,7 @@ typedef struct{
     char *urlAddress;   /* path: file path, for example http://ip:port/urlAddress */
     char *urlUserName; 
     char *urlUserpasswd;
+    char *urlExtra;
     int  urlPort;       /* port: 0 if not exist */
 }urlPara_t;
 
@@ -297,6 +298,7 @@ bool_t uParaUrlParse(const char *url, urlPara_t **urlPara);
  *
 */
 status_t uParaUrlCompose(urlPara_t *urlPara, char *url, int32_t urlLen);
+
 
 /**
  * @brief:  url查询语句解析

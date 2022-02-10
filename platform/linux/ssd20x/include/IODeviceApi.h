@@ -16,10 +16,14 @@ extern "C"
 #define SECURITY_SERVER_ADDR_LEN      128
 #define OUTPUT_CONFIG_RING_NAME_LEN   40
 #define INPUT_DEVICE_NAME_LEN         128
+#define INPUT_TRIGGER_VALUE_MAX       104
+#define INPUT_DEVICE_RESETCODE_LEN    40
 
 #define INPUT_DEVICE_TRIGGER    "INPUT_DEVICE_TRIGGER"
 #define OUTPUT_DEVICE_TRIGGER   "OUTPUT_DEVICE_TRIGGER"
 #define TAMPER_DEVICE_TRIGGER   "TAMPER_DEVICE_TRIGGER"
+#define INPUT_SEND_SMS          "sms"
+#define INPUT_DSSKEY            "dsskey"
 
 /**
  * @brief 电平状态的定义
@@ -40,6 +44,7 @@ typedef enum
     IO_DEVICE_INPUT = 1,
     IO_DEVICE_OUTPUT,
     IO_DEVICE_TAMPER,
+    IO_DEVICE_NOISE,
     
 }IODeviceType_e;
 
@@ -69,6 +74,7 @@ typedef enum
     IO_TONE_INPUT_TRIGGER, /* 输入口触发 */
     IO_TONE_OUTPUT_TRIGGER,/* 输出口触发 */
     IO_TONE_TAMPER_TRIGGER,/* 防拆触发 */
+    IO_TONE_NOISE_TRIGGER, /* 噪音触发 */
 }IOToneType_e;
 
 /**

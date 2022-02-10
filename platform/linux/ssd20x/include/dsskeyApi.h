@@ -50,9 +50,7 @@ typedef enum
     DSS_APP_MCASTLISTEN,
     DSS_APP_DTMF,
     DSS_APP_AFWD,
-    DSS_APP_LED_POLL,
-    DSS_APP_AUTO_BLFLIST,
-    
+    DSS_APP_LED_POLL,    
     DSS_APP_HS_CLIENT,
 }dsskeyAppType_e;
 
@@ -446,7 +444,9 @@ typedef struct
         dsskeyAppLedPoll_t ledPoll;        /*上报ledPoll*/
         dsskeyHsClientInfo_t hsClient;
     }u;
-    
+
+    dmLedCtl_e ledCmd;      /* 平台赋予按键当前状态下的led显示模式:常亮、灭、闪烁等 */
+    dmLedColor_e ledColor;  /* 平台赋予按键当前状态下的led显示颜色:绿色、红色等 */
 }dssAppChangedEvent_t;
 
 /**
@@ -471,6 +471,20 @@ typedef struct
     int32_t status; /*0:terminated 1:ongoing 2:active*/
     
 }dssKeyLineSeizeEvent_t;
+
+typedef struct
+{
+    dsskeyCallStatus_e status;
+    dmLedCtl_e ledCtl;
+    dmLedColor_e ledColor;
+}dsskeyCallStateInfo_t;
+
+typedef struct
+{
+    dsskeyLineStatus_e status;
+    dmLedCtl_e ledCtl;
+    dmLedColor_e ledColor;
+}dsskeyLineStateInfo_t;
 
 /*虽然这个回调函数没有用到，但是这个函数的第二个参数太大，需要修改，如果确认没有用到，需要去掉*/
 typedef status_t (*dsskeyKeyStateChangedCb)(int32_t keyIndex, dssAppChangedEvent_t *appChanged);
@@ -598,8 +612,6 @@ void dsskeyUrlBusyIndexInfoAdd(int32_t index, int32_t id);
 */
 void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
 
-status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
-
 /**
  * @brief 获取dsskey子类型url的类型
  * @param keyIndex 按键索引
@@ -607,6 +619,7 @@ status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientI
  */
 dsskeyUrlType_e dsskeyInfoUrlGetType(int32_t keyIndex);
 
+status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
 
 #ifdef __cplusplus
 }

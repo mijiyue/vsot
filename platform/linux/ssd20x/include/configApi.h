@@ -37,11 +37,15 @@ extern "C" {
 /**
  * @brief 定义配置项值的最大长度
  */
-#define CONFIG_ITEM_VALUE_LEN_MAX     256
+#define CONFIG_ITEM_VALUE_LEN_MAX     512
 /**
  * @brief 定义配置项名称前缀的最大长度
  */
 #define CONFIG_LIST_PREFIX_LEN_MAX    16
+/**
+ * @brief 配置项来源的最大长度
+ */
+#define CONFIG_SOURCE_LEN_MAX    8
 
 /**
  * @brief 用于指定配置项值的实际数据存储类型
@@ -219,6 +223,21 @@ typedef enum
     CONF_EGB28181_DEV_ALREADY_CONFIGURED,
     CONF_EGB28181_DEV_NOT_EXIST,
 }configErrNo_e;
+
+/* 配置项来源 */
+typedef enum
+{
+    CONFIG_SOURCE_DEFAULT,   //默认配置
+    CONFIG_SOURCE_AP,        //自动部署
+    CONFIG_SOURCE_USER,      //用户手动配置
+}configSource_e;
+
+/* 配置项优先级 */
+typedef enum
+{
+    CONFIG_PRIORITY_NORMAL,
+    CONFIG_PRIORITY_USER,    
+}configPriority_e;
 
 typedef struct
 {
@@ -778,6 +797,15 @@ void configGetActiveCallsCbRegister(FUNCPTR func);
  * @return TRUE/FALSE
  */
 bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
+
+/**
+ * @brief 添加reset不清除的配置项
+ * @param moduleName 模块名
+ * @param subModuleName 子模块名
+ * @param itemName 配置项名字
+ * @return OK/ERROR
+ */
+status_t configAddUnclearedItem(char *moduleName, char *subModuleName, char *itemName);
 
 #ifdef __cplusplus
 }

@@ -27,6 +27,25 @@ extern "C" {
  */
 bool_t uDigestToStr(unsigned char *md, char *digest , int32_t len);
 
+/**
+ * @brief 将16字节的二进制校验值 以十六进制形式转换成 32字节的字符串,
+ * 与上一个函数的区别是：不对len进行限制
+ * @param hex 需要转换的数组
+ * @param hexLen 数组长度
+ * @param str 存放转换后的字符串
+ * @param len str的大小
+ * @return 转换成功返回TRUE 失败返回FALSE
+ */
+bool_t uHexToStr(unsigned char *hex, int32_t hexLen, char *str, int32_t len);
+
+/**
+ * @brief 将以十六进制形式存储的32字节的字符串 转为 16字节的二进制校验值
+ * @param str 需要转换的字符串
+ * @param hexArr 转换后的十六进制数组
+ * @param len hexArr的长度
+ * @return 转换成功返回TRUE 失败返回FALSE
+ */
+bool_t uStrToHex(char *str, unsigned char *hexArr, int32_t len);
 
 #ifdef __cplusplus
 }
