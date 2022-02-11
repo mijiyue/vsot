@@ -46,6 +46,7 @@ extern "C" {
 #define POWER_CONSUMPTION_LEN_MAX 32
 #define SYSTEM_NAME_LEN_MAX       16
 #define VERSION_TITLE_LEN_MAX     16
+#define SYSTEM_DESCRIPTION_LEN_MAX 32
 
 #define HTTP_USER_AGENT_LEN_MAX   USER_AGENT_LEN_MAX
 
@@ -95,7 +96,8 @@ extern "C" {
 #define PARAMETER_KEY_LEN_MAX 32
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
-#define ALERT_INFO_LEN_MAX 64
+#define ALERT_INFO_LEN_MAX 64   /**< sip alert-info字段的参数值的最大长度 */
+#define ALERT_INFO_PARAM_LEN    64  /**< sip alert-info字段的info参数值的最大长度 */
 #define DISPLAY_INFO_LEN_MAX 128    /* 线路显示信息最大长度，支持 $name等形式，所以需要长一些 */
 #define LANGUAGE_LEN_MAX 64
 #define TIME_ZONE_LEN_MAX 64
@@ -118,10 +120,10 @@ extern "C" {
 #define HASH_HEX_LEN_MAX 33
 
 #define DISPLAY_NAME_LEN_MAX    64
-
+#define LINE_NAME_LEN_MAX       16  /* 线路默认名称最大长度; 例如:SIP1、Mobile1 */
 #define CALL_ID_FORMAT_LEN_MAX  32
-#define LINE_NAME_LEN_MAX   16
 
+#define PROXY_REQUIRE_LEN_MAX   64
 #if 0
 
 /*应该放在DSSKEY模块*/

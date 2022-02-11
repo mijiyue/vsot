@@ -14,9 +14,6 @@ extern "C"
 {
 #endif
 
-#define INPUT_TRIGGER_VALUE_MAX     104
-#define INPUT_DEVICE_RESETCODE_LEN     40
-
 /**
  * @brief input config 初始化
  * @param nums 输入口的个数

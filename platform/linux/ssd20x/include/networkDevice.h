@@ -84,6 +84,7 @@ typedef struct nmVpnProfile_t{
     char *ipsecCaCert;// = "";    // 13
     char *ipsecServerCert;// = "";// 14
     bool_t saveLogin;  //默认为FALSE
+    bool_t enableUserAuth;  /* 是否使用用户名密码认证 */
 }nmVpnProfile_t;
 
 typedef struct nmVpnResults_t{
@@ -137,6 +138,7 @@ void nmDevBridgeInit();
 
 status_t nmDevMacAddrGet(char *mac);
 status_t nmDevMacGet(const char *ifaceName, char *buf, int32_t size);
+status_t nmDevBTMacAddrGet(char *mac, int len, nmMacAddrFormat_e type);
 status_t nmDevMacCheckCodeGet(char *buf);
 status_t nmDevMacAddrObtain();
 status_t nmDevMacAddrSave(char *macBuf);
@@ -161,6 +163,12 @@ int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
 
 void nmDevMobileConnect();
 void nmDevMobileDisconnect();
+
+/**
+ * @brief 获取设备当前是否具备wifi能力
+ * @return TRUE/FALSE
+ */
+bool_t nmDevHasWifiCapability();
 
 #if 0
 void  pppoeConnect();

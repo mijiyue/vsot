@@ -24,7 +24,6 @@ extern "C"
  */
 status_t pfmRingNameCheck(char *ringName, char *ringPath);
 
-
 /**
  * @brief 铃声名称匹配(不区分大小写)
  * @param standardRingName 自动生成的标准铃声名称, (ringKList)

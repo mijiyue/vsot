@@ -325,7 +325,7 @@ char *uStrBomCheckAndDelete(char *s);
  * @param destPort 获取到的端口地址,若字符串中没有端口时认为端口为0
  * @return 成功OK，失败ERROR
  */
-status_t uStrGetIpAndPort(char *src, char *destIp, int32_t destSize, uint16_t *destPort);
+status_t uStrGetIpAndPort(const char *src, char *destIp, int32_t destSize, uint16_t *destPort);
 
 /**
  * @ brief 检查字符串列表中是否包含关键字
@@ -359,7 +359,7 @@ ulist_t *uStrSep(const char *string, const char *delim);
  * @param str 域名字符串
  * @return TRUE/FALSE
  */
-bool_t uStrIsValidIPOrDomain(char *str);
+bool_t uStrIsValidIPOrDomain(const char *str);
 
 /**
  * @brief 将源字符指定长度catLen串添加到dest所指字符串的结尾处，并覆盖dest所指字符串结尾的'\0'，从而实现字符串的连接

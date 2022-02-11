@@ -608,6 +608,17 @@ typedef enum
     CFM_RING_REASON_IO,
 }cfmRingReason_e;
 
+
+/*
+* @brief 通话的优先级
+*/
+typedef enum
+{
+    CFM_CALL_PRIORITY_URGENT = -2,      /* 能打断其一切非urgent的通话 */
+    CFM_CALL_PRIORITY_DISABLED = -1,    /* 不开启优先级，除urgent外其他通话不能打断此通话，此通话也不能打断其它通话 */
+    CFM_CALL_NO_PRIORITY = 10,          /* 没有优先级 */
+}cfmCallPriority_e;
+
 /*
 * @brief cfm通话时间数据结构
 */
@@ -697,7 +708,7 @@ typedef struct
     char moduleName[UI_MODULE_NAME_MAX_LEN];  /*设置dialNumber的模块名*/
     char genericParam[CALL_GENERIC_PARAM_LEN];  /* 呼叫除了号码外，还有其他信息需要传给协议的都放到此 */
     bool_t requestTelCall;
-    int32_t bindChan;
+    //int32_t bindChan;
     int32_t appearanceIndex; /*临时保存appearanceIndex，便于makeCall时传参*/
     cfmLineSeizeState_e appearanceIndexState; /*临时保存appearanceIndexState，便于makeCall时传参*/
     bool_t noDialplanCheck; /*是否不需要规则替换，默认false规则检查，true不需要规则检查*/
@@ -717,7 +728,7 @@ typedef struct
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/
     char contactNumber[PHONE_NAME_MAX_LENGTH]; /*contactName对应的号码*/
-    
+    ulist_t *displayAttrList;   /* 用户自定义的显示属性和值; 成员为columnValue_t*; */
 }cfmContactInfo_t;
 
 /**
@@ -803,6 +814,7 @@ typedef struct
     cfmRecordInfo_t record; /*录音状态, 录音文件名, 录音时长等*/
     
     char *alertInfo;        /*记录铃声名字,Alert-Info里携带的*/
+    char *alertInfoParam;   /**< 内部使用；记录alert-info字段的info参数值 */
 
     cfmCallEndReason_e endReason;   /*什么原因导致的sessionEnd*/
     bool_t hiddenRemoteReason;      /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
@@ -834,6 +846,8 @@ typedef struct
     char *calledNumber;     /* 来电时协议上呼叫的号码；例如: to字段中的username */
     char *calledDisplayName;/* 来电时协议上呼叫的uri中的displayname；例如：to字段中的displayname */
     bool_t closed;          /* 本路通话是否已经close */
+    int32_t callPriority;   /* 通话的优先级 */
+    bool_t farMute;         /* 远端静音，不播放远端语音 */
 }cfmCallInfo_t;
 
 /**
@@ -850,6 +864,7 @@ typedef struct _cfmConfInfo_t
 
     cfmConfState_e confState;
     int32_t confBindChan;
+    unsigned long startTick;
 }cfmConfInfo_t;
 
 /**
@@ -1049,6 +1064,15 @@ int32_t cfmFirstVaildLineGet();
 status_t cfmNumInfoInitByDefault(cfmDialedNumInfo_t *numInfo);
 
 /*
+* @brief 创建chan，初始化对应chan的callInfo结构,并上报事件
+*
+* @param numInfo 调用者传进来的号码相关参数，可以为空。
+* @param newState 创建call时，call需要进入什么状态。predial或者dialing。cfm不关心这个值，保存下来给ui用。
+* @return 创建的chan值，后续所有call的操作都在这个chan上进行
+*/
+int32_t callCreate(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState);
+
+/*
 * @brief 创建chan，初始化对应chan的callInfo结构
 *
 * 首先要检查配置，是否可以发起呼叫，
@@ -1057,9 +1081,10 @@ status_t cfmNumInfoInitByDefault(cfmDialedNumInfo_t *numInfo);
 *
 * @param numInfo 调用者传进来的号码相关参数，可以为空。
 * @param newState 创建call时，call需要进入什么状态。predial或者dialing。cfm不关心这个值，保存下来给ui用。
+* @param eventState 是否上报事件。
 * @return 创建的chan值，后续所有call的操作都在这个chan上进行
 */
-int32_t callCreate(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState);
+int32_t callCreateWithEvent(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState, bool_t eventState);
 
 /*
 * @brief 对numInfo初始化，设置非法值
@@ -1391,6 +1416,13 @@ status_t setVideoStreamSurface(int32_t chan, int32_t mmStreamId, void *localSurf
 status_t playTone(cfmToneType_e type);
 #endif
 status_t cfmPlayTone(cfmToneType_e type);
+/*
+* @brief 放到Vcc线程播放tone音
+*
+* @param type tone类型，dtmf，alerting tone，
+* @return OK/ERROR
+*/
+status_t cfmAsynPlayTone(cfmToneType_e type);
 
 /*
 * @brief 停止上一次播放的tone音,由mm提供接口实现。
@@ -1975,6 +2007,13 @@ status_t cfmCallCompletionCancel(int line, char *dialNumber);
 mmCodec_e getCallMediaCodec(int32_t chan, cfmCallMediaType_e mediaType);
 
 /**
+ * @brief 语音通道为耳机时，是否检测耳机的状态
+ * @param check TRUE:检测, FALSE:不检测
+ * @return 无
+ */
+void setHeadsetStateCheck(bool_t check);
+
+/**
  * @brief 检测line是否可以呼出（包括ip通话）
  * @param line 需要检测的线路
  * @retrun TRUE/FALSE
@@ -1994,7 +2033,6 @@ int32_t getConferenceAvailableMemberNum(int32_t confId);
  */
 int32_t getPhoneSupportedConfMemberNum();
 
-
 /**
  * @brief 在指定通话上添加一个rtp监听流，将通话的语音/视频转发给指定地址和端口
  * @param chan 通话chan
@@ -2004,7 +2042,7 @@ int32_t getPhoneSupportedConfMemberNum();
  * @param listenPort 监听流发送的rtp的目的端口
  * @return -1:添加失败; >=0添加成功，返回创建的stream id
  */
-mmStreamId_t addListenStream(int32_t chan, cfmCallMediaType_e streamType, mmStreamId_t callStreamId, mmCodec_e listenCodec, int32_t payload, char *listenHost, uint16_t listenPort);
+mmStreamId_t addListenStream(int32_t chan, cfmCallMediaType_e streamType, mmCodec_e listenCodec, char *listenHost, uint16_t listenPort);
 
 /**
  * @brief 播放指定音乐文件转换为rtp发送到指定地址和端口
@@ -2038,6 +2076,14 @@ int32_t cfmGetCallVideoStreamId(int32_t chan, ulist_t *idList);
 void cfmStreamIdListFree(ulist_t *streamIdList);
 
 /**
+ * @brief 更新播放的音乐文件
+ * @param streamId 已经创建好的播放音乐文件的stream流id
+ * @param file 更新后的文件完整路径
+ * @return OK/ERROR
+ */
+status_t updateMusicStreamFile(mmStreamId_t streamId, char *file);
+
+/**
  * @brief 注册检测播放铃声优先级的回调函数
  * @param ringPriorityCheck 回调函数
  * @return 无
@@ -2050,6 +2096,36 @@ void cfmRingPriorityCheckCbRegister(cfmRingPriorityCheckPtr ringPriorityCheck);
  * @return 无
  */
 void cfmRingStopCheckCbRegister(cfmRingStopCheckPtr ringStopCheck);
+
+/**
+ * @brief 将指定通话静音/取消静音
+ * @param chan   静音的通话chan
+ * @param farMute TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t confFarMute(int32_t chan, bool_t farMute);
+
+/**
+ * @brief 将会议中所有通话静音/取消静音
+ * @param confId 会议id
+ * @param farMuteAll TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t confFarMuteAll(int32_t confId, bool_t farMuteAll);
+
+/**
+ * @brief 判断会议是否处于hold状态,即会议所有成员处于hold
+ * @param confId 会议id
+ * @return TRUE/FALSE
+ */
+bool_t cfmConfIsHold(int32_t confId);
+
+/**
+ * @brief 判断会议是否处于held状态,即会议所有成员处于held
+ * @param confId 会议id
+ * @return TRUE/FALSE
+ */
+bool_t cfmConfIsHeld(int32_t confId);
 
 #ifdef __cplusplus
 }

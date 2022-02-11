@@ -21,7 +21,7 @@ extern "C" {
 
 #define CTI_ACTIVE_URI_PREFIX "/cgi-bin/ConfigManApp.com"
 
-typedef status_t (*ctiActiveUriProcessCb)(char *queryString);
+typedef status_t (*ctiActiveUriProcessCb)(char *queryString, char *result, int32_t len);
 /*
 * @brief cti模块初始化
 * @return OK

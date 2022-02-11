@@ -36,6 +36,7 @@ typedef struct nmDhcpResults_t{
     char option101[NM_TM_OPTION_MAX_LEN];
     char option120[NM_SIPSRV_OPTION_LEN_MAX];
     uint16_t option132;
+    char *acsOpt;
 }nmDhcpResults_t;
 
 typedef struct nmDhcpV6Results_t{
@@ -82,6 +83,9 @@ typedef struct dhcpConfig_t{
     bool_t useNtp;
     bool_t useVendor;
     char *vendor;
+    bool_t dhcpRenewAp;
+    char *hostname;
+    int32_t dhcpOptionAcs;
 }dhcpConfig_t;
 
 #define DHCP_OPTION_43 43

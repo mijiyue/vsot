@@ -11,7 +11,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
-
+#include "pfmContact.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -381,6 +381,19 @@ void pfmCacheCallInfoUpdate(pfmCallLogCacheType_e type, pfmCallLogInfo_t *callLo
  *return 获取到的回拨信息结构体，需要调用者手动释放内存，失败返回NULL
  */
 pfmCallLogInfo_t *pfmCallBackInfoGet();
+
+/**
+ *@brief 获取指定联系人的所有通话记录
+ *@param contactInfo 联系人信息结构体指针
+ *return 查询结果的id list,用后需要使用pfmFreeCallLogIdList释放
+ */
+ulist_t *pfmGetAllCalllogInfoByContactInfo(contactInfo_t *contactInfo);
+
+/**
+ *@brief 释放pfmGetAllCalllogInfoByContactInfo获取的list
+ *@callLogIdList id list
+ */
+void pfmFreeCallLogIdList(ulist_t *callLogIdList);
 
 #ifdef __cplusplus
 }

@@ -42,6 +42,7 @@ extern "C" {
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
 #define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
 #define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
+#define NM_EVENT_DHCP_OPTION_ACS      "NM_EVENT_DHCP_OPTION_ACS"
 
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
@@ -117,7 +118,8 @@ typedef enum nmVpnType_e{
     NM_VPN_TYPE_PPTP,
     NM_VPN_TYPE_L2TP,
     NM_VPN_TYPE_OPENVPN,
-    NM_VPN_TYPE_MAX = NM_VPN_TYPE_OPENVPN,
+    NM_VPN_TYPE_SSTP,
+    NM_VPN_TYPE_MAX = NM_VPN_TYPE_SSTP,
 } nmVpnType_e;
 
 
@@ -251,6 +253,12 @@ typedef struct nmNetworkEventInfo_t{
     bool_t isNetAvailable;
 }nmNetworkEventInfo_t;
 
+typedef struct nmOptionApInfo_t
+{
+    bool_t upgradeNow;
+    char *url;
+}nmOptionApInfo_t;
+
 typedef void (*nmIpConflictInformCb)(const char *conflictIp);
 typedef void (*nmWifiStartConnectCb)();
 typedef void (*nmWifiStopConnectCb)();
@@ -309,7 +317,7 @@ status_t nmGetMacAddress(char *macStr, nmMacAddrFormat_e type);
  * @return 如果是默认mac返回TRUE, 否则返回FALSE
  */
 bool_t nmDefaultMacCheck();
-
+status_t nmGetNetMacAddress(nmNetType_e netType, char *macStr, nmMacAddrFormat_e type);
 bool_t nmGetDscpIsEnabled();
 int32_t nmGetSignalDscpValue();
 int32_t nmGetVoiceDscpValue();
@@ -361,6 +369,21 @@ nmLinkProperties_t *nmGetNonVirtualLinkProperties(nmNetType_e networkType);
  * @return OK/ERROR
  */
 nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv4网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv6网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
+
 
 #ifdef __cplusplus
 }

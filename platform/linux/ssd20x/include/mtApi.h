@@ -11,6 +11,14 @@ extern "C" {
 
 #define KEY_LEN_MAX     256
 
+typedef enum
+{
+    MT_FILE_SUBTYPE_IMAGE = 0,
+    MT_FILE_SUBTYPE_WALLPAPER,
+    MT_FILE_SUBTYPE_ICON,
+    MT_FILE_SUBTYPE_SCREENSAVER,
+}mtUpdateFileSubType_e;
+
 /**
  * @brief mt升级文件类型
  */
@@ -23,7 +31,13 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_SYS,
     MT_FILE_UPDATE_ETC,
     MT_FILE_UPDATE_CTT,
-    
+    MT_FILE_UPDATE_EXP, /* 扩展板相关文件升级 */
+    MT_FILE_UPDATE_DPEER,
+    MT_FILE_UPDATE_CARDLIST,
+    MT_FILE_UPDATE_PSWDLIST,
+    MT_FILE_UPDATE_FACELIST,
+    MT_FILE_UPDATE_BOOT_LOGO,
+    MT_FILE_UPDATE_PROFILELIST,
 }mtUpdateFileType_e;
 
 /**
@@ -119,6 +133,7 @@ struct mtUpadateTaskContext
 {
     mtState_e mtState;                      /*mt状态*/
     mtUpdateFileType_e fileType;            /*文件类型*/
+    mtUpdateFileSubType_e subType;          /* 升级文件的具体类型 */
     mtUpdateInterface_e infc;               /*升级的接口*/
     mtUpdateFrom_e from;                    /*接口模式，fd 或者 url*/
     int32_t fd;
@@ -132,7 +147,6 @@ struct mtUpadateTaskContext
     char boundary[BOUNDARY_LEN_MAX];        /*边界*/
     int32_t *progress;                      /*进度百分比  0~100*/
     int32_t fileSize;                       /*文件大小(Byte)*/
-    bool_t mtRunning;
 
     mtEventInformableCheckCb informCheck;
     mtUpdateResult_e updateResult;          /*更新的结果*/   
@@ -148,6 +162,7 @@ typedef struct mtRequestInfo
     mtUpdateInterface_e infc;               /*升级的接口，ap,web...*/
     mtUpdateFrom_e from;                    /*升级的调用来源,fd或者url*/
     mtUpdateFileType_e fileType;            /*升级的文件类型，cfg,etc,sys,ctt*/
+    mtUpdateFileSubType_e subType;          /* 具体升级的文件类别 */
     char *fileName;
     char *sdevPathName;                     /*目的目录名*/
     char *digest;                           /*MD5值 32位*/
