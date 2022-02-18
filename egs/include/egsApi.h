@@ -97,6 +97,14 @@ typedef enum
     EGS_CARD_READER_WIEGAND,
 }egsCardReaderType_e;
 
+typedef enum
+{
+    EGS_ID_CARD_MODULE_OFF,
+    EGS_ID_CARD_MODULE_UART,
+    EGS_ID_CARD_MODULE_NFC,
+    EGS_ID_CARD_MODULE_UART_NFC,
+}egsIdCardModule_e;
+
 
 typedef enum
 {
