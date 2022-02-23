@@ -15,7 +15,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#define SYSINFO_DESCRIPTION_LEN    40
+#define SYSINFO_DESCRIPTION_LEN    64
 #define SYSINFO_FDMS_INFO_LEN_MAX  64
 
 typedef struct 

@@ -340,7 +340,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     char userStr[40];
     char macStr[40];
     char ipStr[40];
-    char desStr[40];
+    char desStr[64];
 
     if (NULL == prefix)
     {
