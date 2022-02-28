@@ -836,6 +836,8 @@ STATIC status_t cameraConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
 {
     if (TRUE == gCallStreamChanged)
     {
+        ipcConnectProcess();
+
         if (OK != imVideoCallStreamConfigSet(gCameraGlobal.callStream))
         {
             vSotInfo(cameraConfigLogName, "Call Stream[%d]Set failed", gCameraGlobal.callStream);
