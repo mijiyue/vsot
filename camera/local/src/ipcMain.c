@@ -5,6 +5,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "configItemDefine.h"
+#include "vSotConfigItem.h"
 #include "logApi.h"
 #include "networkUtils.h"
 #include "ipcMain.h"
@@ -93,19 +94,18 @@ uint32_t ipcLanGet(uint32_t *mask)
     return addr;
 }
 
-static void ipcConnectProcess()
+void ipcConnectProcess()
 {
     int groupNum;
     char itemName[40];
     char temp[URL_LEN_MAX];
     char url[URL_LEN_MAX];
     int changed = 0;
-    static int firstFind = 1;
-
+    int callStream = 0;
+    
     groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
-    if (firstFind && groupNum>0)
+    if (groupNum>0)
     {
-        firstFind = 0;
         configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
     }
 
@@ -118,23 +118,34 @@ static void ipcConnectProcess()
         configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, "auto");
     }
 
-    /*main*/
-    memset(itemName, 0, sizeof(itemName));
-    memset(temp, 0, sizeof(temp));
-    sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 1);
-    configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
-    memset(url, 0, sizeof(url));
-    ipcGetRequestUrl(VIDEO_MAIN_STREAM, url);
-    if (strcmp(temp, url) != 0)
+    callStream = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_CALL_STREAM);
+    if(!callStream)
     {
-        configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)url);
-        changed = 1;
+        /*main*/
+        memset(itemName, 0, sizeof(itemName));
+        memset(temp, 0, sizeof(temp));
+        sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 1);
+        configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
+        memset(url, 0, sizeof(url));
+        ipcGetRequestUrl(VIDEO_MAIN_STREAM, url);
+        if (strcmp(temp, url) != 0)
+        {
+            configItemValueSet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)url);
+            changed = 1;
+        }
     }
 
     /*sub*/
     memset(itemName, 0, sizeof(itemName));
     memset(temp, 0, sizeof(temp));
-    sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 2);
+    if(callStream)
+    {
+        sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 1);
+    }
+    else
+    {
+        sprintf(itemName, "%s%d %s%d:", IPCAMERA_CONF_PREFIX, 1, IPCAMERA_CONF_URL, 2);
+    }
     configItemValueGetWithLen(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, (char *)temp, URL_LEN_MAX);
     memset(url, 0, sizeof(url));
     ipcGetRequestUrl(VIDEO_SUB_STREAM1, url);
