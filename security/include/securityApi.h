@@ -103,8 +103,10 @@ typedef enum
     RELAY_REASON_TIME_FAIL,      /*时间段错误*/
     RELAY_REASON_TEMP_FAIL,      /*温度错误错误*/
     RELAY_REASON_DISABLE,        /*条目被关闭*/
+    RELAY_REASON_QR_CODE_FAIL,   /*二维码错误*/
+    RELAY_REASON_HEALTH_CODE_FAIL, /*健康码错误*/
+    RELAY_REASON_MASK_FAIL,        /*未带口罩*/
 }relayReason_e;
-
 
 
 /**

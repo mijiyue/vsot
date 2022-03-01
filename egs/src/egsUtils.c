@@ -317,7 +317,7 @@ const char *egsTimerTypeToString(egsTimerType_e type)
         case EGS_TIMER_DOOR_SENSOR1:          return "door sensor1";
         case EGS_TIMER_DOOR_SENSOR2:          return "door sensor2";
         case EGS_TIMER_CRAD:                  return "card";
-        case EGS_TIMER_DOUBLE_CHECK:          return "double check";
+        case EGS_TIMER_MULTI_CHECK:           return "multi check";
         default:                              return "invalid type";
     }
 }

@@ -44,7 +44,7 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
     return egsMsgSend(&msg);
 }
 
-status_t egsInformFace(int64_t faceId, char *picData, int32_t picSize)
+status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks)
 {
     egsMsgInfo_t msg;
     int32_t ret;
@@ -65,6 +65,8 @@ status_t egsInformFace(int64_t faceId, char *picData, int32_t picSize)
     }
     msg.event = EGS_EVENT_FACE_RECV;
     msg.u.faceInfo.faceId = faceId;
+    msg.u.faceInfo.temperature = temperature;
+    msg.u.faceInfo.masks = masks;
     
     return egsMsgSend(&msg);
 }

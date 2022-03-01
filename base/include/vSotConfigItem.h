@@ -292,9 +292,9 @@ extern "C" {
 #define CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING   "Revoke Failed Prompting   :"
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
-#define CONFIG_EGS_FACE_DOUBLE_CHECK      "Face Double Check  :"
-#define CONFIG_EGS_FACE_TEMP_CHECK        "Face Temp Check    :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
+#define CONFIG_EGS_MULTI_CHECK_ENABLE     "Multi Check Enable :"
+#define CONFIG_EGS_MULTI_CHECK_PRIORITY   "Multi Check Pri    :"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"

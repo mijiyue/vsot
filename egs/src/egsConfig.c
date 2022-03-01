@@ -40,8 +40,9 @@ typedef struct
 
     keypadDialMode_e keypadMode;
     int32_t fixedCodeLen;
-    int32_t faceDoubleCheck;
-    int32_t faceTempCheck;
+
+    int32_t multiCheckEnable;
+    char multiCheckPriortiy[FILE_NAME_LEN_MAX];
     char faceTempRange[IM_TEMP_VALUE_LEN];
     
 }egsConfig_t;
@@ -81,9 +82,9 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_DOOR_SENSOR_PROMPTING,     (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_FACE_DOUBLE_CHECK,    (addr_t)&gEgsConfig.faceDoubleCheck,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_FACE_TEMP_CHECK,      (addr_t)&gEgsConfig.faceTempCheck,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_MULTI_CHECK_ENABLE,   (addr_t)&gEgsConfig.multiCheckEnable,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},   
+    {CONFIG_EGS_MULTI_CHECK_PRIORITY, (addr_t)gEgsConfig.multiCheckPriortiy,   CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 
@@ -162,6 +163,7 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.revokeCardPrompting,"1");
     strcpy(gEgsConfig.doorSensorPrompting,"1");
     strcpy(gEgsConfig.revokeCardFailedPrompting,"1");
+    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR, EGS_TEMP_STR, EGS_MASK_STR);
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
 
@@ -214,16 +216,6 @@ keypadDialMode_e egsConfigKeypadModeGet()
 void egsConfigKeypadModeSet(int mode)
 {
     gEgsConfig.keypadMode = mode;
-}
-
-int32_t egsConfigFaceDoubleCheckGet()
-{
-    return gEgsConfig.faceDoubleCheck;
-}
-
-int32_t egsConfigFaceTempCheckGet()
-{
-    return gEgsConfig.faceTempCheck;
 }
 
 char *egsConfigFaceTempRangeGet(char *value, int32_t size)
@@ -364,7 +356,7 @@ int32_t egsConfigCardReaderEnableGet()
 {
     if (strlen(gEgsConfig.relayOpenMode))
     {
-        return strcasestr(gEgsConfig.relayOpenMode, "card")?1:0;
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_CARD_STR)?1:0;
     }
     
     return 0;
@@ -374,7 +366,7 @@ int32_t egsConfigPwdEnableGet()
 {
     if (strlen(gEgsConfig.relayOpenMode))
     {
-        return strcasestr(gEgsConfig.relayOpenMode, "pwd")?1:0;
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_PWD_STR)?1:0;
     }
     
     return 0;
@@ -384,7 +376,7 @@ int32_t egsConfigFaceEnableGet()
 {
     if (strlen(gEgsConfig.relayOpenMode))
     {
-        return strcasestr(gEgsConfig.relayOpenMode, "face")?1:0;
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_FACE_STR)?1:0;
     }
     
     return 0;
@@ -394,11 +386,83 @@ int32_t egsConfigQRCodeEnableGet()
 {
     if (strlen(gEgsConfig.relayOpenMode))
     {
-        return strcasestr(gEgsConfig.relayOpenMode, "QRCode")?1:0;
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_QR_CODE_STR)?1:0;
     }
     
     return 0;
 }
+
+int32_t egsConfigIDCardEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_ID_CARD_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigTempEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_TEMP_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigTempAnomalyOpenGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_TEMP_N_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+
+int32_t egsConfigHealthCodeEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigHealthAnomalyOpenGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_N_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigMaskEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_MASK_STR)?1:0;
+    }
+    
+    return 0;
+}
+
+int32_t egsConfigMaskAnomalyOpenGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_MASK_N_STR)?1:0;
+    }
+    
+    return 0;
+}
+
 
 char* egsConfigOpenSuccessPromptingGet()
 {
@@ -440,4 +504,18 @@ char* egsConfigDoorSensorPromptingGet()
     return gEgsConfig.doorSensorPrompting;
 }
 
+int32_t egsConfigMultiCheckEnableGet()
+{
+    return gEgsConfig.multiCheckEnable;
+}
+
+char *egsConfigMultiCheckItemGet(char *value)
+{
+    if (value)
+    {
+        strcpy(value, gEgsConfig.multiCheckPriortiy);
+    }
+    
+    return gEgsConfig.multiCheckPriortiy;
+}
 

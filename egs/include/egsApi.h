@@ -86,8 +86,14 @@ typedef enum
     EGS_STATUS_CARD_DEL,        /*减卡状态*/
     EGS_STATUS_FACE_ADD,        /*加脸状态*/
     EGS_STATUS_FACE_DEL,        /*减脸状态*/
-    EGS_STATUS_CHECK_FACE,      /*人证双验,进入检查人脸状态*/
-    EGS_STATUS_CHECK_IDENTITY,  /*人证双验,进入检查身份证状态*/
+    
+    EGS_STATUS_CHECK_START,
+    EGS_STATUS_CHECK_FACE = EGS_STATUS_CHECK_START,      /*多重认证，进入检查人脸状态*/
+    EGS_STATUS_CHECK_IDENTITY,  /*多重认证,进入检查身份证状态*/
+    EGS_STATUS_CHECK_CARD,      /*多重认证,进入检查卡状态*/
+    EGS_STATUS_CHECK_PWD,       /*多重认证,进入检查密码状态*/
+    EGS_STATUS_CHECK_END = EGS_STATUS_CHECK_PWD,
+    
 }egsStatus_e;
 
 typedef enum
@@ -390,9 +396,11 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param fackeId 刷脸模块匹配到的人脸id，-1表示未在人脸库中查到
  * @param picData 人脸图片数据
  * @param picSize 人脸图片大小
+ * @param temperature 温度
+ * @param masks 是否戴口罩
  * @param OK/ERROR
  */
-status_t egsInformFace(int64_t faceId, char *picData, int32_t picSize);
+status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks);
 
 /**
  * @brief 刷身份证请求

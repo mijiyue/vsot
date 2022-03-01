@@ -28,13 +28,29 @@ extern "C" {
 #define EGS_MSG_NUM_MAX          32
 #define EGS_DTMF_INPUT_TIMEOUT  (5)        /*单位秒*/
 #define EGS_CARD_TIMEOUT        (180) /*单位秒*/
-#define EGS_DOUBLE_CHECK_TIMEOUT        (10) /*单位秒*/
+#define EGS_MULTI_CHECK_TIMEOUT        (10) /*单位秒*/
 
 
 #define EGS_CARD_EXPORT           "/cgi-bin/egsCard"
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
 #define ESG_DATA_EXPORT           "/cgi-bin/egsData"
+
+/**
+ * @brief 多重认证类型
+ */
+typedef enum
+{
+    EGS_MULTI_CARD,
+    EGS_MULTI_PWD,
+    EGS_MULTI_FACE,
+    EGS_MULTI_QR_CODE,
+    EGS_MULTI_ID_CARD,
+    EGS_MULTI_TEMP,
+    EGS_MULTI_HEALTH_CODE,
+    EGS_MULTI_MASK,
+    EGS_MULTI_MAX,
+}egsMultiCheck_e;
 
 /**
  * @brief egs收到的事件类型
@@ -68,7 +84,7 @@ typedef enum
     EGS_TIMER_DOOR_SENSOR1,
     EGS_TIMER_DOOR_SENSOR2,
     EGS_TIMER_CRAD,
-    EGS_TIMER_DOUBLE_CHECK,
+    EGS_TIMER_MULTI_CHECK,
 }egsTimerType_e;
 
 
@@ -129,6 +145,8 @@ typedef struct
 {
     int64_t faceId;
     char picPath[FILE_PATH_LEN_MAX];
+    int32_t temperature;
+    int32_t masks;
 }egsFaceRecvInfo_t;
 
 /**
@@ -189,6 +207,17 @@ typedef struct
 }egsMsgInfo_t;
 
 typedef struct
+{    
+    uint32_t multiTimerId;
+    bool_t multiPass[EGS_MULTI_MAX];
+    char facePath[FILE_PATH_LEN_MAX];
+    int32_t faceDBId;
+    int32_t temperature;
+    int32_t masks;
+}egsMultiInfo_t;
+
+
+typedef struct
 {
     egsStatus_e status;
     int32_t relayOpenedIndex;
@@ -202,9 +231,8 @@ typedef struct
     uint32_t cardTimerId;
     uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
-    uint32_t faceTimerId;
-    char facePath[FILE_PATH_LEN_MAX];
-    void *faceInfo;
+
+    egsMultiInfo_t *multiInfo;
 }egsContext_t;
 
 /**
