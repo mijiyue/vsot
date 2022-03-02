@@ -40,6 +40,9 @@ extern "C" {
 #define EGS_VOICE_DLE_CARD_OK              "deleteCardSuccess.mp3"
 #define EGS_VOICE_DLE_CARD_ERR             "deleteCardFailed.mp3"
 #define EGS_VOICE_DOOR_SENSOR              "doorSensor.mp3"
+#define EGS_VOICE_TEMP_ANOMALY             "tempAnomaly.mp3"
+#define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.mp3"
+#define EGS_VOICE_MASK_ANOMALY             "maskAnomaly.mp3"
 
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40

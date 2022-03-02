@@ -37,6 +37,9 @@ typedef struct
     char revokeCardPrompting[FILE_NAME_LEN_MAX];
     char revokeCardFailedPrompting[FILE_NAME_LEN_MAX];
     char doorSensorPrompting[FILE_NAME_LEN_MAX];
+    char tempAnomalyPrompting[FILE_NAME_LEN_MAX];
+    char healthAnomalyPrompting[FILE_NAME_LEN_MAX];
+    char maskAnomalyPrompting[FILE_NAME_LEN_MAX];
 
     keypadDialMode_e keypadMode;
     int32_t fixedCodeLen;
@@ -79,7 +82,10 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_ISSUING_SUCCESS_PROMPTING,    (addr_t)gEgsConfig.issuingSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_ISSUING_FAILED_PROMPTING,     (addr_t)gEgsConfig.issuingFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,     (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,        (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_TEMP_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.tempAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_HEALTH_ANOMALY_PROMPTING,     (addr_t)gEgsConfig.healthAnomalyPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -163,7 +169,10 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.revokeCardPrompting,"1");
     strcpy(gEgsConfig.doorSensorPrompting,"1");
     strcpy(gEgsConfig.revokeCardFailedPrompting,"1");
-    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR, EGS_TEMP_STR, EGS_MASK_STR);
+    strcpy(gEgsConfig.tempAnomalyPrompting,"2");
+    strcpy(gEgsConfig.healthAnomalyPrompting,"2");
+    strcpy(gEgsConfig.maskAnomalyPrompting,"2");
+    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_TEMP_STR, EGS_MASK_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR);
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
 
@@ -502,6 +511,21 @@ char* egsConfigRevokeCardFailedPromptingGet()
 char* egsConfigDoorSensorPromptingGet()
 {
     return gEgsConfig.doorSensorPrompting;
+}
+
+char* egsConfigTempAnomalyPromptingGet()
+{
+    return gEgsConfig.tempAnomalyPrompting;
+}
+
+char* egsConfigHealthAnomalyPromptingGet()
+{
+    return gEgsConfig.healthAnomalyPrompting;
+}
+
+char* egsConfigMaskAnomalyPromptingGet()
+{
+    return gEgsConfig.maskAnomalyPrompting;
 }
 
 int32_t egsConfigMultiCheckEnableGet()

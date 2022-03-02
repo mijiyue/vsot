@@ -290,6 +290,10 @@ extern "C" {
 #define CONFIG_EGS_ISSUING_FAILED_PROMPTING     "Issuing Failed Prompting  :"
 #define CONFIG_EGS_DOOR_SENSOR_PROMPTING        "Door Sensor Prompting  :"
 #define CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING   "Revoke Failed Prompting   :"
+#define CONFIG_EGS_TEMP_ANOMALY_PROMPTING       "Temp Anomaly Prompting    :"
+#define CONFIG_EGS_HEALTH_ANOMALY_PROMPTING     "Health Anomaly Prompting  :"
+#define CONFIG_EGS_MASK_ANOMALY_PROMPTING       "Mask Anomaly Prompting    :"
+
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"

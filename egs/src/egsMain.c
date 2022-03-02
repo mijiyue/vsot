@@ -588,7 +588,7 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index)
     return lockStatus;
 }
 
-STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result)
+STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e result, relayReason_e reason)
 {
     char *ringTone=NULL;
     char fullPath[FILE_PATH_LEN_MAX];
@@ -597,13 +597,83 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
     memset(fullPath, 0, sizeof(fullPath));
     memset(fileName, 0, sizeof(fileName));
 
+    if (RELAY_REASON_TEMP_FAIL == reason)
+    {
+        ringTone=egsConfigTempAnomalyPromptingGet();
+        if (NULL==ringTone || 0==strlen(ringTone))
+        {
+            logError(egsMainLogName, "%s reason=%d ringTone is error format!", __FUNCTION__, reason);
+            return ERROR;
+        }
+        if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_TEMP_ANOMALY);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+    else if (RELAY_REASON_HEALTH_CODE_FAIL == reason)
+    {
+        ringTone=egsConfigHealthAnomalyPromptingGet();
+        if (NULL==ringTone || 0==strlen(ringTone))
+        {
+            logError(egsMainLogName, "%s reason=%d ringTone is error format!", __FUNCTION__, reason);
+            return ERROR;
+        }
+        if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_HEALTH_ANOMALY);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+    else if (RELAY_REASON_TEMP_FAIL == reason)
+    {
+        ringTone=egsConfigMaskAnomalyPromptingGet();
+        if (NULL==ringTone || 0==strlen(ringTone))
+        {
+            logError(egsMainLogName, "%s reason=%d ringTone is error format!", __FUNCTION__, reason);
+            return ERROR;
+        }
+        if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_MASK_ANOMALY);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_MASK_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_MASK_ANOMALY, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
+        }
+    }
+
     if (RELAY_OPEN_SUCCESS == result)
     {
         ringTone=egsConfigOpenSuccessPromptingGet();
 
         if (NULL==ringTone || 0==strlen(ringTone))
         {
-            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+            logError(egsMainLogName, "%s success ringTone is error format!", __FUNCTION__);
             return ERROR;
         }
 
@@ -632,7 +702,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
 
         if (NULL==ringTone || 0==strlen(ringTone))
         {
-            logError(egsMainLogName, "%s ringTone is error format!", __FUNCTION__);
+            logError(egsMainLogName, "%s failed ringTone is error format!", __FUNCTION__);
             return ERROR;
         }
 
@@ -657,7 +727,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
     }
     else
     {
-        logError(egsMainLogName, "%s result is error format!", __FUNCTION__);
+        logError(egsMainLogName, "%s result is error !", __FUNCTION__);
         return ERROR;
     }    
 }
@@ -885,9 +955,8 @@ STATIC void egsDoorSensorTonePlay()
 
 /*
 type 多重认证类型
-failed 为1表示该类型认证错误，0表示进入该类型认证
 */
-STATIC void egsMultiCheckTonePlay(egsMultiCheck_e type, int32_t failed)
+STATIC void egsMultiCheckTonePlay(egsMultiCheck_e type)
 {
     
 }
@@ -1149,7 +1218,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                 openInfo->relayIndex = relayIndex;
 
-                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS, openInfo->reason);
             }
             else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_2)
             {
@@ -1202,7 +1271,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                     openInfo->relayIndex = relayIndex;
 
-                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS, openInfo->reason);
                 }
             }
 
@@ -1284,7 +1353,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 openInfo->relayIndex = relayIndex;
                 if (openInfo->relayIndex != RELAY_ALL)
                 {
-                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                    egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS, openInfo->reason);
                 }
             }
             else if (!gEgsContext.alwaysOpen || gEgsContext.alwaysIndex==RELAY_1)
@@ -1339,7 +1408,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     openInfo->relayIndex = relayIndex;
                     if (openInfo->relayIndex != RELAY_ALL)
                     {
-                        egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS);
+                        egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS, openInfo->reason);
                     }
                 }
             }
@@ -1355,7 +1424,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
             openInfo->relayIndex = relayIndex;
 
-            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
+            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED, openInfo->reason);
         }
 
         if ((openInfo->relayIndex==RELAY_2 || openInfo->relayIndex==RELAY_ALL))
@@ -1366,7 +1435,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
             egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
             openInfo->relayIndex = relayIndex;
 
-            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED);
+            egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED, openInfo->reason);
         }
     }
 }
@@ -1442,7 +1511,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
                         }
                         gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                         egsStatusUpdate(EGS_STATUS_CHECK_FACE);
-                        egsMultiCheckTonePlay(EGS_MULTI_FACE, 0);
+                        egsMultiCheckTonePlay(EGS_MULTI_FACE);
                         return 1;
                     }
                     else if (EGS_MULTI_QR_CODE == type)
@@ -1462,7 +1531,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
                         }
                         gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                         egsStatusUpdate(EGS_STATUS_CHECK_IDENTITY);
-                        egsMultiCheckTonePlay(EGS_MULTI_ID_CARD, 0);
+                        egsMultiCheckTonePlay(EGS_MULTI_ID_CARD);
                         return 1;
                     }
                     else if (EGS_MULTI_TEMP == type)
@@ -1484,7 +1553,10 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
                         tempNum = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
                         if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>tempArray[1])
                         {
-                            openInfo->reason = RELAY_REASON_TEMP_FAIL;
+                            if (openInfo->reason == RELAY_REASON_NONE)
+                            {
+                                openInfo->reason = RELAY_REASON_TEMP_FAIL;
+                            }
                             logInfo(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, gEgsContext.multiInfo->temperature); 
                             if (!egsConfigTempAnomalyOpenGet())
                             {
@@ -1523,7 +1595,10 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
 
                         if (!gEgsContext.multiInfo->masks)
                         {
-                            openInfo->reason = RELAY_REASON_MASK_FAIL;
+                            if (openInfo->reason == RELAY_REASON_NONE)
+                            {
+                                openInfo->reason = RELAY_REASON_MASK_FAIL;
+                            }
                             logInfo(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, gEgsContext.multiInfo->temperature); 
                             if (!egsConfigMaskAnomalyOpenGet())
                             {
