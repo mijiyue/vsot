@@ -24,7 +24,8 @@ typedef struct
     int32_t relay2DelayTime;
     cardFormat_e rfidFormat;
     cardFormat_e wiegandFormat;
-    int32_t wiegandMode;
+    wiegandMode_e wiegandMode;
+    int32_t wiegandBits;    /*0  26  34*/
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
@@ -48,6 +49,7 @@ typedef struct
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
 
 STATIC char *egsConfigLogName = "egs.config";
+STATIC int gWiegandMode;
 STATIC int32_t gEgsConfigTableTotal = 1;
 STATIC egsConfig_t gEgsConfig;
 STATIC configItem_t gEgsConfigTable[] =
@@ -63,6 +65,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_RFID_FORMAT,          (addr_t)&gEgsConfig.rfidFormat,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_FORMAT,       (addr_t)&gEgsConfig.wiegandFormat,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_MODE,         (addr_t)&gEgsConfig.wiegandMode,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_WIEGAND_BITS,         (addr_t)&gEgsConfig.wiegandBits,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -97,11 +100,19 @@ STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
 
 STATIC status_t egsConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
+    gWiegandMode = gEgsConfig.wiegandMode;
     return OK;
 }
 
 STATIC status_t egsConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (gWiegandMode != gEgsConfig.wiegandMode)
+    {
+        if (sysInfoGetWiegandOutSupport() == 2)/*in和out复用，需要设置当前模式*/
+        {
+            egswiegandModeSet(gEgsConfig.wiegandMode);
+        }
+    }
     return OK;
 }
 
@@ -137,7 +148,8 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.relay2DelayTime = 1;
     gEgsConfig.rfidFormat = CARD_FORMAT_8H10D;
     gEgsConfig.wiegandFormat = CARD_FORMAT_8H10D;
-    gEgsConfig.wiegandMode = 0;
+    gEgsConfig.wiegandMode = WIEGAND_MODE_IN;
+    gEgsConfig.wiegandBits = 26;
     gEgsConfig.phantomPwd = 0;
     gEgsConfig.doorSensorDelay[RELAY_1] = 5;
     gEgsConfig.doorSensorDelay[RELAY_2] = 5;
@@ -291,6 +303,11 @@ int32_t egsConfigWiegandModeGet()
 void egsConfigWiegandModeSet(int value)
 {
     gEgsConfig.wiegandMode = value;
+}
+
+int32_t egsConfigWiegandBitsGet()
+{
+    return gEgsConfig.wiegandBits;
 }
 
 int32_t egsConfigPhantomPwdGet()

@@ -44,6 +44,7 @@ STATIC MSG_Q_ID gEgsMsgQ = NULL;
 STATIC bool_t gEgsInitialized = FALSE;
 STATIC egsContext_t gEgsContext;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
+STATIC egsWiegandCtrlFunc_t gEgsWiegandCtrlFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 
 STATIC char *egsMainLogName = "egs.main";
@@ -242,6 +243,24 @@ int32_t egsFaceTempGet()
         return gEgsFaceCtrlFunc.faceTempGet();
     }
     return 0;
+}
+
+status_t egswiegandModeSet(int32_t mode)
+{
+    if (gEgsWiegandCtrlFunc.modeSet)
+    {
+        return gEgsWiegandCtrlFunc.modeSet(mode);
+    }
+    return ERROR;
+}
+
+status_t egswiegandOutput(char *cardNumber, int32_t bits)
+{
+    if (gEgsWiegandCtrlFunc.output)
+    {
+        return gEgsWiegandCtrlFunc.output(cardNumber, bits);
+    }
+    return ERROR;
 }
 
 
@@ -1653,12 +1672,6 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
 
-    if (!egsConfigCardReaderEnableGet())
-    {
-        logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
-        return OK;
-    }
-
     if (NULL == recvInfo)
     {
         logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
@@ -1666,6 +1679,19 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     }
 
     logDebug(egsMainLogName, "%s type=%d,cardId=%s,egsStatus=%s.", __FUNCTION__, recvInfo->type, recvInfo->cardId, egsStatusToString(egsStatus));
+
+    if (egsConfigWiegandModeGet() == WIEGAND_MODE_OUT)
+    {
+        logDebug(egsMainLogName, "%s wiegand out proces.", __FUNCTION__);
+        egswiegandOutput(recvInfo->cardId, egsConfigWiegandBitsGet());
+        return OK;  
+    }
+
+    if (!egsConfigCardReaderEnableGet())
+    {
+        logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        return OK;
+    }
 
     if (gEgsContext.cardTimerId > 0)
     {
@@ -2618,6 +2644,12 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
     gEgsFaceCtrlFunc.faceTempGet = ctrl->faceTempGet;
 }
 
+status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl)
+{
+    gEgsWiegandCtrlFunc.modeSet = ctrl->modeSet;
+    gEgsWiegandCtrlFunc.output = ctrl->output;
+}
+
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     storageResetType_e resetType;
@@ -2846,6 +2878,17 @@ status_t egsMoudleInit()
     webModuleInitRegister(egsWebModuleInit);
 
     egsConfigInit();
+    if (sysInfoGetWiegandOutSupport() == 2)/*in和out复用，需要设置当前模式*/
+    {
+        if (egsConfigWiegandModeGet() == WIEGAND_MODE_IN)
+        {
+            egswiegandModeSet(WIEGAND_MODE_IN);
+        }
+        else
+        {
+            egswiegandModeSet(WIEGAND_MODE_OUT);
+        }
+    }
 
     memset(&gEgsContext, 0, sizeof(egsContext_t));
     gEgsContext.relayOpenedIndex = RELAY_INVALID;

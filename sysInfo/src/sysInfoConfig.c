@@ -25,7 +25,7 @@ typedef struct
     int32_t supportTamper;      /**< 是否支持防拆*/
     int32_t supportVmd;         /**< 是否支持移动侦测*/
     int32_t supportBodyInduction;   /**< 是否支人体感应*/
-    int32_t supportWiegandOut;      /**< 是否支持韦根输出*/
+    int32_t supportWiegandOut;      /**< 是否支持韦根输出 1支持独立输出  ；2复用in口做输出*/
     int32_t supportCardReaderNums;  /**< 支持的读卡器的个数*/
     int32_t supportDoorNums;        /**< 支持的门锁的个数*/
     int32_t supportLedNums;         /**< 支持的LED 灯的个数*/
@@ -292,6 +292,12 @@ status_t sysInfoGetRoomNumber(char *buf, int32_t size)
     snprintf(buf, size, "%s", gSysInfoConfig.roomNumber);
     return OK;
 }
+
+int32_t sysInfoGetWiegandOutSupport()
+{
+    return gSysInfoConfig.supportWiegandOut;
+}
+
 
 /**
  * @brief sysInfo模块初始化

@@ -87,8 +87,17 @@
                   <option value="1" id="XSTR_LBL_OUTPUT" $%EgsWiegandMode(1)#$>Output</option>
                 </select>
               </td>
+              <td width="25%"><span id="XSTR_LBL_WIEGAND_BITS">Wiegand Type</span></td>
+              <td width="25%">
+                <select name="EgsWiegandBits">
+                  <option value="26"  $%EgsWiegandBits(26)#$>26</option>
+                  <option value="34"  $%EgsWiegandBits(34)#$>34</option>
+                </select>
+              </td>
+              <!--
               <td width="25%"><span id="XSTR_LBL_PHANTOM_PWD">Enable Phantom Password</span></td>
 			  <td width="25%"><input type="checkbox" name="EgsPhantomPwd" value="ON" $%EgsPhantomPwd#$/></td>
+			  -->
 			</tr>
 			<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY_OPEN_MODE">Relay Open Mode</span></td>

@@ -325,6 +325,28 @@ typedef struct
     egsFaceTempGetCb faceTempGet;
 }egsFaceCtrlFunc_t;
 
+/**
+ * @brief 设置韦根模式，只针对in和out复用同一个物理接口的需要设置
+ * @param mode  0:int 1:out
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsWiegandModeSetCb)(int32_t mode);
+
+/**
+ * @brief 通过韦根发送接口
+ * @param cardNumber  要发送的卡号
+ * @param bits  0:auto 26 or 34
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsWiegandOutCb)(char *cardNumber, int32_t bits);
+
+
+typedef struct
+{
+    egsWiegandModeSetCb modeSet;
+    egsWiegandOutCb output;
+}egsWiegandCtrlFunc_t;
+
 
 /**
  * @brief egs 模块初始化接口
@@ -339,6 +361,8 @@ status_t egsMoudleInit();
 status_t egsMoudleUnInit();
 
 status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl);
+
+status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl);
 
 /**
  * @brief egs web 模块的初始化

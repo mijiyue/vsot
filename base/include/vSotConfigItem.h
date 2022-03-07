@@ -276,6 +276,7 @@ extern "C" {
 #define CONFIG_EGS_RFID_FORMAT            "Rfid Format        :"
 #define CONFIG_EGS_WIEGAND_FORMAT         "Wiegand Format     :"
 #define CONFIG_EGS_WIEGAND_MODE           "Wiegand Mode       :"
+#define CONFIG_EGS_WIEGAND_BITS           "Wiegand Bits       :"
 #define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
 #define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
 #define CONFIG_EGS_ENABLE_SENSOR2         "Enable Door Sensor2:"
