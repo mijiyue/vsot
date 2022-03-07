@@ -209,7 +209,7 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
     return OK;
 }
 
-status_t egsFaceAdd(int32_t faceId, char *picPath)
+status_t egsFaceAdd(int64_t faceId, char *picPath)
 {
     if (gEgsFaceCtrlFunc.faceAdd)
     {
@@ -218,7 +218,7 @@ status_t egsFaceAdd(int32_t faceId, char *picPath)
     return ERROR;
 }
 
-status_t egsFaceDel(int32_t faceId)
+status_t egsFaceDel(int64_t faceId)
 {
     if (gEgsFaceCtrlFunc.faceDel)
     {
@@ -1874,7 +1874,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         return OK;
     }
     
-    logDebug(egsMainLogName, "%s faceId=%d picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
+    logDebug(egsMainLogName, "%s faceId=%lld picPath=%s", __FUNCTION__, recvInfo->faceId, recvInfo->picPath);
 
     if (gEgsContext.status == EGS_STATUS_CHECK_IDENTITY)
     {

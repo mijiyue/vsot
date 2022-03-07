@@ -242,7 +242,7 @@ imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
         {
-            info->faceId = atoi(searchResult.result[column+i]);
+            info->faceId = strtoll(searchResult.result[column+i], NULL, 0);
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
         {
@@ -279,7 +279,7 @@ imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
  * @param info 保存获取到的信息，可以为NULL
  * @return 错误码
  */
-imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
+imTableExecResult_e egsFaceInfoGetByFaceId(int64_t faceId, egsFaceInfo_t *info)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -291,7 +291,7 @@ imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
-    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", faceId);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%lld", faceId);
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
@@ -349,7 +349,7 @@ imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info)
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
         {
-            info->faceId = atoi(searchResult.result[column+i]);
+            info->faceId = strtoll(searchResult.result[column+i], NULL, 0);
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
         {
@@ -390,6 +390,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     columnValue_t *columnValueList = NULL;
     int32_t maxNums = 0;
     int32_t curNums = 0;
+    //struct timeval second;
 
     if (NULL == info)
     {
@@ -409,12 +410,20 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     {
         info->issuingTime = time(NULL);
     }
-    
-    info->faceId = info->issuingTime; /*暂时先用时间，后面再优化保证唯一*/
+
+    if (info->faceId == 0)
+    {
+        //gettimeofday(&second,NULL);
+        //info->faceId = (int64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000); /*暂时先用时间，后面再优化保证唯一*/
+        info->faceId = time(NULL);
+    }
+    else
+    {
+    }
     
     if (egsFaceAdd(info->faceId, info->picturePath) == OK)
     {
-        sprintf(info->featurePath ,"%s/%d", EGS_FEATURE_PATH, info->faceId);
+        sprintf(info->featurePath ,"%s/%lld", EGS_FEATURE_PATH, info->faceId);
         logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__, info->featurePath);
     }
     else
@@ -443,7 +452,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->profile);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->faceId);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%lld", info->faceId);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FEATURE);
@@ -510,7 +519,7 @@ imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%s", info->profile);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
-    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->faceId);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%lld", info->faceId);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->picturePath);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FEATURE);
@@ -606,7 +615,7 @@ imTableExecResult_e egsFaceInfoGetById(int32_t id, egsFaceInfo_t *info)
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
         {
-            info->faceId = atoi(searchResult.result[column+i]);
+            info->faceId = strtoll(searchResult.result[column+i], NULL, 0);
         }
         else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
         {
@@ -823,7 +832,7 @@ void egsFaceInfoShow(egsFaceInfo_t *info)
     printf("-> times=%d\n", info->times);
     printf("-> relay=%d\n", info->relay);
     printf("-> profile=%s\n", info->profile);
-    printf("-> faceId=%d\n", info->faceId);
+    printf("-> faceId=%lld\n", info->faceId);
     printf("-> picturePath=%s\n", info->picturePath);
     printf("-> featurePath=%s\n", info->featurePath);
     printf("-> name=%s\n", info->name);

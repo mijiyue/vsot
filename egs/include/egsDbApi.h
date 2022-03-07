@@ -173,7 +173,7 @@ typedef enum
     "EGS_ITEM_FACE_TIMES"    INTEGER,\
     "EGS_ITEM_FACE_RELAY"    INTEGER,\
     "EGS_ITEM_FACE_PROFILE"  text,\
-    "EGS_ITEM_FACE_FACEID"   INTEGER,\
+    "EGS_ITEM_FACE_FACEID"   BIGINT,\
     "EGS_ITEM_FACE_PICTURE"  text,\
     "EGS_ITEM_FACE_FEATURE"  text,\
     "EGS_ITEM_FACE_NAME"     text,\
@@ -188,7 +188,7 @@ typedef struct
     int32_t times;
     relayIndex_e relay;
     char profile[EGS_PROFILE_ARRAY_LEN];
-    int32_t faceId;
+    int64_t faceId;
     char picturePath[FILE_PATH_LEN_MAX];
     char featurePath[FILE_PATH_LEN_MAX];
     char name[NAME_LEN_MAX];
@@ -485,7 +485,7 @@ sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset);
  * @param info 保存获取到的信息，可以为NULL
  * @return 错误码
  */
-imTableExecResult_e egsFaceInfoGetByFaceId(int32_t faceId, egsFaceInfo_t *info);
+imTableExecResult_e egsFaceInfoGetByFaceId(int64_t faceId, egsFaceInfo_t *info);
 
 /**
  * @brief 添加人脸信息

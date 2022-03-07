@@ -83,10 +83,17 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
 
 /**
  *@brief 获取数据库中人脸信息。
- *@param faceType 0:过人记录  1:陌生人记录 
+ *@param faceType 0:过人记录  1:陌生人记录
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
 sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset);
+
+/**
+ *@brief 获取数据库中人脸信息。
+ *@param result:过人记录类型  startTime:开始时间            endTime:结束时间
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int startTime, int endTime, int32_t limitNums, int32_t offset);
 
 sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
 

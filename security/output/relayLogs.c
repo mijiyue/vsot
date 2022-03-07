@@ -520,6 +520,119 @@ sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_
     return searchResult;
 }
 
+/**
+ *@brief 获取数据库中人脸信息。
+ *@param result:过人记录类型  startTime:开始时间            endTime:结束时间
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int startTime, int endTime, int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    subSearchInfo_t *subSearchInfo= NULL;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TYPE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", RELAY_OPEN_TYPE_FACE);
+    if (sort != SORT_INVALID)
+    {
+        searchInfo.sort = sort;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    }
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo->subType = SUB_TYPE_AND;
+    if (startTime)
+    {
+        subSearchInfo->type = TYPE_GREATER;
+    }
+    else
+    {
+
+    }
+    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", startTime);
+    searchInfo.subSearch = subSearchInfo;
+
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo->subType = SUB_TYPE_AND;
+    if (endTime)
+    {
+        subSearchInfo->type = TYPE_LESS;
+    }
+    else
+    {
+
+    }
+    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", endTime);
+    searchInfo.subSearch->next = subSearchInfo;
+
+    if (0 == strcmp(result, "success"))
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", RELAY_OPEN_SUCCESS);
+        searchInfo.subSearch->next->next = subSearchInfo;
+    }
+    else if (0 == strcmp(result, "failed"))
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", RELAY_OPEN_FAILED);
+        searchInfo.subSearch->next->next = subSearchInfo;
+    }
+    else
+    {
+        /*result不为success和failed时，返回全部过人记录*/
+    }
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        if (searchInfo.subSearch)
+        {
+            relayLogsSubSearchInfoFree(searchInfo.subSearch);
+        }
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (searchInfo.subSearch)
+    {
+        relayLogsSubSearchInfoFree(searchInfo.subSearch);
+    }
+
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    if (0 == searchResult->row)
+    {
+        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
+
 sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;

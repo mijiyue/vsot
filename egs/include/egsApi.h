@@ -290,18 +290,18 @@ typedef struct
 
 /**
  * @brief 添加人脸信息
- * @param facedid  人脸Id
+ * @param face_id  人脸Id
  * @param picPath 图片路径
  * @return OK/ERROR 成功后会将特征值存在 EGS_FEATURE_PATH 路径下 名字是faceId
  */
-typedef status_t (*egsFaceAddCb)(int32_t facedid, char *picPath);
+typedef status_t (*egsFaceAddCb)(int64_t face_id, char *picPath);
 
 /**
  * @brief 删除人脸信息
  * @param face Id 
  * @return OK/ERROR
  */
-typedef status_t (*egsFaceDelCb)(int32_t faceId);
+typedef status_t (*egsFaceDelCb)(int64_t faceId);
 
 /**
  * @brief 验证两张图片是否是同一个人
@@ -392,7 +392,7 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param picSize 人脸图片大小
  * @param OK/ERROR
  */
-status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize);
+status_t egsInformFace(int64_t faceId, char *picData, int32_t picSize);
 
 /**
  * @brief 刷身份证请求
