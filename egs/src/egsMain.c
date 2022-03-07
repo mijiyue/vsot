@@ -1445,7 +1445,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
     int32_t num = 0, i = 0, type;
     char itemArray[EGS_MULTI_MAX][NAME_LEN_MAX];
     char item[FILE_NAME_LEN_MAX];
-    char *str=NULL, curValue=NULL;
+    char *str=NULL, *curValue=NULL;
 
     if (gEgsContext.multiInfo == NULL)
     {
@@ -1483,6 +1483,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
         while (i < num)
         {
             type = egsMultiCheckTypeGet(itemArray[i]);
+
             if (type != EGS_MULTI_MAX)
             {
                 if (!gEgsContext.multiInfo->multiPass[type])
@@ -1509,6 +1510,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
                             i++;
                             continue;
                         }
+
                         gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                         egsStatusUpdate(EGS_STATUS_CHECK_FACE);
                         egsMultiCheckTonePlay(EGS_MULTI_FACE);
@@ -1529,6 +1531,7 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
                             i++;
                             continue;
                         }
+
                         gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                         egsStatusUpdate(EGS_STATUS_CHECK_IDENTITY);
                         egsMultiCheckTonePlay(EGS_MULTI_ID_CARD);
@@ -2398,7 +2401,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
 
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
-        if (egsMultiCheckProcess(EGS_MULTI_FACE, &openInfo))
+        if (egsMultiCheckProcess(EGS_MULTI_ID_CARD, &openInfo))
         {
             logDebug(egsMainLogName, "%s enter multiple check \n", __FUNCTION__); 
             return OK;

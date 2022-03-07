@@ -172,7 +172,7 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.tempAnomalyPrompting,"2");
     strcpy(gEgsConfig.healthAnomalyPrompting,"2");
     strcpy(gEgsConfig.maskAnomalyPrompting,"2");
-    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_TEMP_STR, EGS_MASK_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR);
+    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR, EGS_TEMP_STR, EGS_MASK_STR);
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
 
