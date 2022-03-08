@@ -1091,6 +1091,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_DEVICE_ID            "Device Id         :"
 #define CONFIG_PROP_PLATFORM_INFO        "Platform Info     :"
 #define CONFIG_PROP_VOICE_VOLUME_RANGE   "Voice Volume Range:"
+#define CONFIG_PROP_MCAST_NUM            "Mcast Nums        :"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
