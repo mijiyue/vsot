@@ -256,7 +256,7 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
     return OK;
 }
 
-status_t egsFaceAdd(int64_t faceId, char *picPath)
+status_t egsFaceAdd(uint64_t faceId, char *picPath)
 {
     if (gEgsFaceCtrlFunc.faceAdd)
     {
@@ -265,7 +265,7 @@ status_t egsFaceAdd(int64_t faceId, char *picPath)
     return ERROR;
 }
 
-status_t egsFaceDel(int64_t faceId)
+status_t egsFaceDel(uint64_t faceId)
 {
     if (gEgsFaceCtrlFunc.faceDel)
     {
@@ -2205,7 +2205,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         return OK;
     }
     
-    logDebug(egsMainLogName, "%s faceId=%d picPath=%s temperature=%d masks=%d", 
+    logDebug(egsMainLogName, "%s faceId=%llu picPath=%s temperature=%d masks=%d", 
         __FUNCTION__, recvInfo->faceId, recvInfo->picPath, recvInfo->temperature, recvInfo->masks);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))

@@ -44,12 +44,12 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
     return egsMsgSend(&msg);
 }
 
-status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks)
+status_t egsInformFace(uint64_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks)
 {
     egsMsgInfo_t msg;
     int32_t ret;
 
-    logDebug(egsInforLogName, "%s faceId=%lld", __FUNCTION__, faceId); 
+    logDebug(egsInforLogName, "%s faceId=%llu", __FUNCTION__, faceId); 
 
     if (NULL == picData)
     {

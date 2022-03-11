@@ -143,7 +143,7 @@ typedef struct
  */
 typedef struct
 {
-    int64_t faceId;
+    uint64_t faceId;
     char picPath[FILE_PATH_LEN_MAX];
     int32_t temperature;
     int32_t masks;
@@ -241,14 +241,14 @@ typedef struct
  * @param picPath 图片路径
  * @return OK/ERROR
  */
-status_t egsFaceAdd(int64_t faceId, char *picPath);
+status_t egsFaceAdd(uint64_t faceId, char *picPath);
 
 /**
  * @brief 删除人脸信息充人脸处理模块
  * @param faceId 唯一表示
  * @return OK/ERROR
  */
-status_t egsFaceDel(int64_t faceId);
+status_t egsFaceDel(uint64_t faceId);
 
 
 /**

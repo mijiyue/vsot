@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
 #include "securityApi.h"
+#include "stdint.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -303,14 +304,14 @@ typedef struct
  * @param picPath 图片路径
  * @return OK/ERROR 成功后会将特征值存在 EGS_FEATURE_PATH 路径下 名字是faceId
  */
-typedef status_t (*egsFaceAddCb)(int64_t face_id, char *picPath);
+typedef status_t (*egsFaceAddCb)(uint64_t face_id, char *picPath);
 
 /**
  * @brief 删除人脸信息
  * @param face Id 
  * @return OK/ERROR
  */
-typedef status_t (*egsFaceDelCb)(int64_t faceId);
+typedef status_t (*egsFaceDelCb)(uint64_t faceId);
 
 /**
  * @brief 验证两张图片是否是同一个人
@@ -403,7 +404,7 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param masks 是否戴口罩
  * @param OK/ERROR
  */
-status_t egsInformFace(int32_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks);
+status_t egsInformFace(uint64_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks);
 
 /**
  * @brief 刷身份证请求
