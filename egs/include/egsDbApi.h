@@ -15,11 +15,24 @@
 extern "C" {
 #endif
 
-#define SDEV_DB_FILE_EGS  "egs.db"
+typedef enum
+{
+    EGS_DB_V1,
+        
+    /*
+    1. 扩展新字段 refId 记录远端服务器标识 方便执行增删改查
+    2. 将faceid 改为text存储
+    */
+    EGS_DB_V2, 
+}egsVersion_e;
+
+
+#define SDEV_DB_FILE_EGS       "egs.db"
+#define SDEV_DB_FILE_EGS_BACK  "egs_back.db"
 
 #define EGS_CARD_TABLE_NAME_STR  "egsCard"
 #define EGS_CARD_LIST_NUMS_MAX  10000
-#define EGS_CARD_COLUMN_NUM  10
+#define EGS_CARD_COLUMN_NUM  11
 #define EGS_ITEM_CARD_ID          "ID"
 #define EGS_ITEM_CARD_TYPE        "type"
 #define EGS_ITEM_CARD_STATUS      "status"
@@ -30,6 +43,7 @@ extern "C" {
 #define EGS_ITEM_CARD_CARDID      "cardId"
 #define EGS_ITEM_CARD_NAME        "name"
 #define EGS_ITEM_CARD_SOURCE      "source"
+#define EGS_ITEM_CARD_REF_ID      "refId"
 
 typedef enum
 {
@@ -43,6 +57,9 @@ typedef enum
     EGS_ITEM_POS_CARD_CARDID,
     EGS_ITEM_POS_CARD_NAME,
     EGS_ITEM_POS_CARD_SOURCE,
+    EGS_ITEM_POS_CARD_REF_ID,
+    EGS_ITEM_POS_CARD_CMD,
+    EGS_ITEM_POS_CARD_MAX,
 }egsItemPositionCard_e;
 
 #define DB_CREATE_ACCESS_CARD_TABLE \
@@ -56,7 +73,8 @@ typedef enum
     "EGS_ITEM_CARD_PROFILE"  text,\
     "EGS_ITEM_CARD_CARDID"   text,\
     "EGS_ITEM_CARD_NAME"     text,\
-    "EGS_ITEM_CARD_SOURCE"   text\
+    "EGS_ITEM_CARD_SOURCE"   text,\
+    "EGS_ITEM_CARD_REF_ID"   text\
 );"
 
 typedef struct
@@ -71,12 +89,13 @@ typedef struct
     char cardId[EGS_CARD_NUMBER_MAX_LEN];
     char name[NAME_LEN_MAX];
     int32_t source;
+    char refId[EGS_COMMENT_MAX_LEN];
 }egsCardInfo_t;
 
 
 #define EGS_PWD_TABLE_NAME_STR  "egsPwd"
 #define EGS_PWD_LIST_NUMS_MAX  10000
-#define EGS_PWD_COLUMN_NUM  11
+#define EGS_PWD_COLUMN_NUM  12
 #define EGS_ITEM_PWD_ID          "ID"
 #define EGS_ITEM_PWD_TYPE        "type"
 #define EGS_ITEM_PWD_STATUS      "status"
@@ -88,6 +107,7 @@ typedef struct
 #define EGS_ITEM_PWD_NUMBER      "number"
 #define EGS_ITEM_PWD_PWD         "pwd"
 #define EGS_ITEM_PWD_SOURCE      "source"
+#define EGS_ITEM_PWD_REF_ID      "refId"
 
 typedef enum
 {
@@ -102,6 +122,9 @@ typedef enum
     EGS_ITEM_POS_PWD_NUMBER,
     EGS_ITEM_POS_PWD_PWD,
     EGS_ITEM_POS_PWD_SOURCE,
+    EGS_ITEM_POS_PWD_REF_ID,
+    EGS_ITEM_POS_PWD_CMD,
+    EGS_ITEM_POS_PWD_MAX,
 }egsItemPositionPwd_e;
 
 #define DB_CREATE_ACCESS_PWD_TABLE \
@@ -116,7 +139,8 @@ typedef enum
     "EGS_ITEM_PWD_NAME"      text,\
     "EGS_ITEM_PWD_NUMBER"    text,\
     "EGS_ITEM_PWD_PWD"       text,\
-    "EGS_ITEM_PWD_SOURCE"    text\
+    "EGS_ITEM_PWD_SOURCE"    text,\
+    "EGS_ITEM_PWD_REF_ID"    text\
 );"
 
 typedef struct
@@ -132,11 +156,12 @@ typedef struct
     char number[EGS_NUMBER_MAX_LEN];
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
     int32_t source;
+    char refId[EGS_COMMENT_MAX_LEN];
 }egsPwdInfo_t;
 
 #define EGS_FACE_TABLE_NAME_STR  "egsFace"
 #define EGS_FACE_LIST_NUMS_MAX   10000
-#define EGS_FACE_COLUMN_NUM      11
+#define EGS_FACE_COLUMN_NUM      12
 #define EGS_ITEM_FACE_ID          "ID"
 #define EGS_ITEM_FACE_STATUS      "status"
 #define EGS_ITEM_FACE_ISSUING     "issuing"
@@ -148,6 +173,7 @@ typedef struct
 #define EGS_ITEM_FACE_FEATURE     "feature"
 #define EGS_ITEM_FACE_NAME        "name"
 #define EGS_ITEM_FACE_SOURCE      "source"
+#define EGS_ITEM_FACE_REF_ID      "refId"
 
 typedef enum
 {
@@ -162,6 +188,9 @@ typedef enum
     EGS_ITEM_POS_FACE_FEATURE,
     EGS_ITEM_POS_FACE_NAME,
     EGS_ITEM_POS_FACE_SOURCE,
+    EGS_ITEM_POS_FACE_REF_ID,
+    EGS_ITEM_POS_FACE_CMD,
+    EGS_ITEM_POS_FACE_MAX,
 }egsItemPositionFace_e;
 
 
@@ -173,11 +202,12 @@ typedef enum
     "EGS_ITEM_FACE_TIMES"    INTEGER,\
     "EGS_ITEM_FACE_RELAY"    INTEGER,\
     "EGS_ITEM_FACE_PROFILE"  text,\
-    "EGS_ITEM_FACE_FACEID"   BIGINT,\
+    "EGS_ITEM_FACE_FACEID"   text,\
     "EGS_ITEM_FACE_PICTURE"  text,\
     "EGS_ITEM_FACE_FEATURE"  text,\
     "EGS_ITEM_FACE_NAME"     text,\
-    "EGS_ITEM_FACE_SOURCE"   text\
+    "EGS_ITEM_FACE_SOURCE"   text,\
+    "EGS_ITEM_FACE_REF_ID"   text\
 );"
 
 typedef struct
@@ -193,11 +223,12 @@ typedef struct
     char featurePath[FILE_PATH_LEN_MAX];
     char name[NAME_LEN_MAX];
     int32_t source;
+    char refId[EGS_COMMENT_MAX_LEN];
 }egsFaceInfo_t;
 
 #define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
 #define EGS_PROFILE_LIST_NUMS_MAX  100
-#define EGS_PROFILE_COLUMN_NUM  8
+#define EGS_PROFILE_COLUMN_NUM  9
 #define EGS_ITEM_PROFILE_ID         "ID"
 #define EGS_ITEM_PROFILE_TYPE       "type"
 #define EGS_ITEM_PROFILE_NAME       "name"
@@ -206,6 +237,8 @@ typedef struct
 #define EGS_ITEM_PROFILE_ETIME      "etime"
 #define EGS_ITEM_PROFILE_ISSUING    "issuing"
 #define EGS_ITEM_PROFILE_SOURCE     "source"
+#define EGS_ITEM_PROFILE_REF_ID     "refId"
+
 
 typedef enum
 {
@@ -217,6 +250,9 @@ typedef enum
     EGS_ITEM_POS_PROFILE_ETIME,
     EGS_ITEM_POS_PROFILE_ISSUING,
     EGS_ITEM_POS_PROFILE_SOURCE,
+    EGS_ITEM_POS_PROFILE_REF_ID,
+    EGS_ITEM_POS_PROFILE_CMD,
+    EGS_ITEM_POS_PROFILE_MAX,
 }egsItemPositionProfile_e;
 
 #define DB_CREATE_ACCESS_PROFILES_TABLE \
@@ -228,7 +264,8 @@ typedef enum
     "EGS_ITEM_PROFILE_DATE"      text,\
     "EGS_ITEM_PROFILE_STIME"     text,\
     "EGS_ITEM_PROFILE_ETIME"     text,\
-    "EGS_ITEM_PROFILE_SOURCE"    text\
+    "EGS_ITEM_PROFILE_SOURCE"    text,\
+    "EGS_ITEM_PROFILE_REF_ID"    text\
 );"
 
 typedef struct
@@ -241,6 +278,7 @@ typedef struct
     char sTime[EGS_TIME_MAX_LEN];
     char eTime[EGS_TIME_MAX_LEN];
     int32_t source;
+    char refId[EGS_COMMENT_MAX_LEN];
 }egsProfileInfo_t;
 
 

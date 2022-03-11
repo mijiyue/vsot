@@ -82,6 +82,67 @@ sDbResult_t *egsProfileInfoSearch(int32_t limitNums, int32_t offset)
     return searchResult;
 }
 
+int32_t egsProfileGetIDByRefId(char *refId)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = 0;
+
+    if (NULL==refId || strlen(refId)==0)
+    {
+        logWarn(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return id;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(egsProfileLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
+        {
+            id = atoi(searchResult.result[column+i]);
+            break;
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return id;
+}
+
+
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
@@ -169,6 +230,10 @@ imTableExecResult_e egsProfileInfoGetByIndex(int32_t rowIndex, egsProfileInfo_t 
         {
             info->source = atoi(searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_REF_ID, searchResult.result[i]))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -245,6 +310,10 @@ imTableExecResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_SOURCE, columnValueList[i].columnName))
         {
             info->source = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_REF_ID, columnValueList[i].columnName))
+        {
+            uStrSafeCopy(info->refId, sizeof(info->refId), columnValueList[i].columnValue);
         }
     }
     
@@ -358,6 +427,10 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
         {
             info->source = atoi(searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PROFILE_REF_ID, searchResult.result[i]))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -422,6 +495,8 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->eTime);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_SOURCE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%d", info->source);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->refId);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id, column, columnValueList);
@@ -502,6 +577,8 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%s", info->eTime);
     uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_SOURCE);
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%d", info->source);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->refId);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);

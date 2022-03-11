@@ -76,6 +76,67 @@ sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset)
     return searchResult;
 }
 
+int32_t egsPwdGetIDByRefId(char *refId)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = 0;
+
+    if (NULL==refId || strlen(refId)==0)
+    {
+        logWarn(egsPwdLogName, "%s: param error.", __FUNCTION__);
+        return id;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(egsPwdLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PWD_ID, searchResult.result[i]))
+        {
+            id = atoi(searchResult.result[column+i]);
+            break;
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return id;
+}
+
+
 /**
  * @brief 根据ID获取信息
  * @param id
@@ -151,6 +212,10 @@ imTableExecResult_e egsPwdInfoGetById(int32_t id, egsPwdInfo_t *info)
         else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, columnValueList[i].columnName))
         {
             info->source = atoi(columnValueList[i].columnValue);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, columnValueList[i].columnName))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", columnValueList[i].columnValue);
         }
         else
         {
@@ -261,6 +326,10 @@ imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
         else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
         {
             info->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -374,6 +443,10 @@ imTableExecResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
         else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
         {
             pwdInfo->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -520,6 +593,10 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t
         else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
         {
             pwdInfo->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -686,6 +763,10 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
         {
             pwdInfo->source = atoi(searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -788,6 +869,8 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->pwd);
     uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
+    uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+    snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->refId);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, column, columnValueList);
@@ -876,6 +959,8 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->pwd);
     uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
+    uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+    snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->refId);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, column, columnValueList);
