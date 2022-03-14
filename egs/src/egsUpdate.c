@@ -260,7 +260,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1;
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]]);
         uStrSafeCopy(info.cardId, EGS_CARD_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]]);
-        info.source = EGS_SOURCE_FILE;
+        info.source = EGS_SOURCE_FILE_WEB;
         if (updateCmd == 1)
         {
             ret = egsCardInfoSetById(&info, id);
@@ -480,7 +480,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PROFILE]]);
         uStrSafeCopy(info.number, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_NUMBER]]);
         uStrSafeCopy(info.pwd, EGS_LOCAL_PWD_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PWD]]);
-        info.source = EGS_SOURCE_FILE;
+        info.source = EGS_SOURCE_FILE_WEB;
         if (updateCmd == 1)
         {
             ret = egsPwdInfoSetById(&info, id);
@@ -683,7 +683,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
         uStrSafeCopy(info.sTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_STIME]]);
         uStrSafeCopy(info.eTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_ETIME]]);
-        info.source = EGS_SOURCE_FILE;
+        info.source = EGS_SOURCE_FILE_WEB;
         if (updateCmd == 1)
         {
             ret = egsProfileInfoSetById(&info, id);

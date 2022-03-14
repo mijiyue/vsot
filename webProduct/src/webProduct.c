@@ -403,7 +403,8 @@ STATIC void webEgsFaceJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         cJSON_AddStringToObject(cardDataItem, "picture", searchResult->result[i+7]);	
 		
         /*feature*/
-        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+9]);		
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+9]);	
+        cJSON_AddStringToObject(cardDataItem, "source", searchResult->result[i+10]);
         
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }

@@ -228,8 +228,12 @@ typedef enum
 
 typedef enum
 {
-    EGS_SOURCE_MANUAL = 0,
-    EGS_SOURCE_FILE = 1,
+    EGS_SOURCE_MANUAL_WEB = 0,/*<100  本地添加*/
+    EGS_SOURCE_FILE_WEB,
+    EGS_SOURCE_MANUAL_HTTPAPI = 100,/*>=100  服务器添加*/
+    EGS_SOURCE_FILE_HTTPAPI,
+    EGS_SOURCE_MANUAL_WEB_SOCKET,
+    EGS_SOURCE_FILE_WEB_SOCKET
 }egsSource_e;
 
 typedef enum

@@ -53,7 +53,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
         {
             if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, columnValueList[i].columnName))
             {
-                egsFaceDel(atoi(columnValueList[i].columnValue));
+                egsFaceDel(strtoull(columnValueList[i].columnValue, NULL, 0));
             }
             else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, columnValueList[i].columnName))
             {
