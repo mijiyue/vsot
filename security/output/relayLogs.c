@@ -1291,6 +1291,412 @@ int relayDataHttpExport(int32_t socket, const char *clientIp, char *query)
     
 }
 
+status_t relayLogUploadByUrl(char *url, char *user, char *password, int32_t logs)
+{
+    char extraHeaderInfo[1024];
+    char timeStr[80];
+    char type[24];
+    char reason[40];
+    char result[12];
+    char picture1[FILE_NAME_LEN_MAX];
+    char picture2[FILE_NAME_LEN_MAX];
+    sDbResult_t *searchResult = NULL;
+    int32_t total=0;
+    int32_t Len=0,writeLen;
+    int32_t i=0,j=0;
+    int32_t relayIndex = 0;
+    FILE *file = NULL;
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    int32_t size = 0;
+    char *str = NULL;
+    int32_t resType = 0;;
+    char *data = NULL;
+    int32_t fd = 0;
+
+    logDebug(relayLogsLogName, "%s start .", __FUNCTION__);
+
+    data = uMalloc(128*1024);
+    if (NULL == data)
+    {
+        logError(relayLogsLogName, "%s: data malloc error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fd = curlClientWriteOpen(url, 10, user, password, NULL, NULL, NULL, NULL);
+    if (fd < 0)
+    {
+        logError(relayLogsLogName, "%s: open failed.", __FUNCTION__);
+        uFree(data);
+        return ERROR;
+    }
+    
+    if (0==logs)
+    {
+        int32_t faceLogNum = relayLogsListTotalGetByType(3);
+
+        memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+        Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cRelay,Result,Name,Extra,Type,Reason,Time\n",0xEF,0xBB,0xBF);
+        //mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        writeLen = uSocketSafeWriteData(fd, extraHeaderInfo, Len);
+        if (writeLen != Len)
+        {
+            logError(relayLogsLogName, "%s: head write %d error.", __FUNCTION__, writeLen);
+            uFree(data);
+            close(fd);
+            return ERROR;
+        }
+        
+        total = relayLogsListTotalGetByType(0);
+        logDebug(relayLogsLogName, "%s: total=%d.", __FUNCTION__, total);
+        i = 0;
+        while(i < total)
+        {
+            Len = 0;
+            if (faceLogNum > 0)
+            {
+                searchResult = relayLogsNormalInfoSearch(SORT_INVALID, 100, i);
+            }
+            else
+            {
+                searchResult = relayLogsInfoAllSearch(100, i);
+            }
+            if (searchResult)
+            {
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+                {
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
+                }
+
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                {
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+10]);
+                    uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, 
+                        searchResult->result[j+5], searchResult->result[j+6], type, reason, timeStr);
+                }
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                //mtHttpSendMsgBody(socket, data, Len);
+                writeLen = uSocketSafeWriteData(fd, data, Len);
+                if (writeLen != Len)
+                {
+                    logError(relayLogsLogName, "%s: write %d error.", __FUNCTION__, writeLen);
+                    uFree(data);
+                    close(fd);
+                    return ERROR;
+                }                
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
+            }
+        }
+        
+        relayLogsSearchResultFree(searchResult);
+        //mtHttpSendMsgBody(socket, "0", strlen("0"));
+    }
+    else if (1==logs)
+    {
+        if (0 != access(EGS_DATA_EXPORT_PATH, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
+            vSystem(cmd);
+            logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
+        }
+        else
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
+            vSystem(cmd);
+        }
+        
+        memset(filePath, 0, sizeof(filePath));
+        snprintf(filePath, sizeof(filePath), "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+
+        file = fopen(filePath, "w+");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            uFree(data);
+            return ERROR;
+        }
+
+        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Time,face,pic\n",0xEF,0xBB,0xBF);
+        size = fwrite(extraHeaderInfo, 1, Len, file);
+        if (size != Len)
+        {
+            logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
+            fclose(file);
+            remove(filePath);
+            uFree(data);
+            return ERROR;
+        }
+        
+        total = relayLogsListTotalGetByType(1);
+        logDebug(relayLogsLogName, "%s: total=%d.", __FUNCTION__, total);
+        i = 0;
+        while(i < total)
+        {
+            Len = 0;
+            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 0, 100, i);
+            if (searchResult)
+            {
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+                {
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
+                }
+
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                {
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+
+                    memset(picture1, 0, sizeof(picture1));
+                    str = uStrReverseChr(searchResult->result[j+7], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    memset(picture2, 0, sizeof(picture2));
+                    str = uStrReverseChr(searchResult->result[j+8], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture2, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[j+5], 
+                        searchResult->result[j+6], type, timeStr, picture1, picture2);
+                }
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                fwrite(data, 1, Len, file);
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
+            }
+        }
+
+        relayLogsSearchResultFree(searchResult);
+        fclose(file);
+        
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -rfp %s %s/", EGS_PICTURE_FACE_PATH, EGS_DATA_EXPORT_PATH);
+        vSystem(cmd);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        vSystem(cmd);
+        
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/passLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+        
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
+        vSystem(cmd);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+        remove(filePath);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/passLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+        
+        file = fopen(filePath, "r");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
+            close(fd);
+            remove(filePath);
+            uFree(data);
+            return ERROR;
+        }
+        
+        Len = fread(extraHeaderInfo, 1, 256, file);
+        while (Len > 0)
+        {
+            //mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            writeLen = uSocketSafeWriteData(fd, extraHeaderInfo, Len);
+            if (writeLen != Len)
+            {
+                logError(relayLogsLogName, "%s: write %d error.", __FUNCTION__, writeLen);
+                fclose(file);
+                close(fd);
+                remove(filePath);
+                return ERROR;
+            }
+            Len = fread(extraHeaderInfo, 1, 256, file);
+        }
+
+        fclose(file);
+        remove(filePath);
+    }
+    else if (2==logs)
+    {
+        if (0 != access(EGS_DATA_EXPORT_PATH, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_DATA_EXPORT_PATH);
+            vSystem(cmd);
+            logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
+        }
+        else
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
+            vSystem(cmd);
+        }
+        
+        memset(filePath, 0, sizeof(filePath));
+        snprintf(filePath, sizeof(filePath), "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+
+        file = fopen(filePath, "w+");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+            uFree(data);
+            close(fd);
+            return ERROR;
+        }
+
+        Len = sprintf(extraHeaderInfo, "%c%c%cRelay,Result,Name,Extra,Type,Reason,Time,pic\n",0xEF,0xBB,0xBF);
+        size = fwrite(extraHeaderInfo, 1, Len, file);
+        if (size != Len)
+        {
+            logError(relayLogsLogName, "%s: write file error.", __FUNCTION__);
+            close(fd);
+            fclose(file);
+            remove(filePath);
+            uFree(data);
+            return ERROR;
+        }
+        
+        total = relayLogsListTotalGetByType(2);
+        logDebug(relayLogsLogName, "%s: total=%d.", __FUNCTION__, total);
+        i = 0;
+        while(i < total)
+        {
+            Len = 0;
+            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 1, 100, i);
+            if (searchResult)
+            {
+                if (searchResult->row <= 0 || RELAY_LOGS_COLUMN_NUM != searchResult->column)
+                {
+                    logError(relayLogsLogName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                    break;
+                }
+                
+                for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                {
+                    relayIndex = atoi(searchResult->result[j+1]);
+                    resType = atoi(searchResult->result[j+2]);
+                    uStrSafeCopy(type, sizeof(type), egsOpenTypeStrGet(resType));
+                    resType = atoi(searchResult->result[j+10]);
+                    uStrSafeCopy(reason, sizeof(reason), egsOpenReasonStrGet(resType));
+                    resType = atoi(searchResult->result[j+3]);
+                    uStrSafeCopy(result, sizeof(result), egsOpenResultStrGet(resType));
+                    memset(timeStr, 0, sizeof(timeStr));
+                    imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+
+                    memset(picture1, 0, sizeof(picture1));
+                    str = uStrReverseChr(searchResult->result[j+8], '/');
+                    if (str)
+                    {
+                        uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+                    }
+                    
+                    Len += sprintf(data+Len, "%d,%s,%s,%s,%s,%s,%s,%s\n",relayIndex+1, result, searchResult->result[j+5], 
+                        searchResult->result[j+6], type, reason, timeStr, picture1);
+                }
+                i += searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
+                fwrite(data, 1, Len, file);
+            }
+            else
+            {
+                logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
+                break;
+            }
+        }
+        relayLogsSearchResultFree(searchResult);
+        fclose(file);
+        
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/failLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        vSystem(cmd);
+        
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
+        vSystem(cmd);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/logList.csv", EGS_DATA_EXPORT_PATH);
+        remove(filePath);
+
+        memset(filePath, 0, sizeof(filePath));
+        sprintf(filePath, "%s/failLogs.tar.gz", EGS_DATA_EXPORT_PATH);
+        
+        file = fopen(filePath, "r");
+        if (file == NULL)
+        {
+            logError(relayLogsLogName, "%s: tar file open error.", __FUNCTION__);
+            close(fd);
+            remove(filePath);
+            uFree(data);
+            return ERROR;
+        }
+        
+        Len = fread(extraHeaderInfo, 1, 256, file);
+        while (Len > 0)
+        {
+            //mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+            writeLen = uSocketSafeWriteData(fd, extraHeaderInfo, Len);
+            if (writeLen != Len)
+            {
+                logError(relayLogsLogName, "%s: write %d error.", __FUNCTION__, writeLen);
+                fclose(file);
+                close(fd);
+                remove(filePath);
+                return ERROR;
+            }
+            Len = fread(extraHeaderInfo, 1, 256, file);
+        }
+
+        fclose(file);
+        remove(filePath);
+    }
+
+    uFree(data);
+    close(fd);
+    logDebug(relayLogsLogName, "%s finish .", __FUNCTION__);
+
+    return OK;
+}
 
 void relayLogsInfoShow(relayLogsInfo_t *info)
 {

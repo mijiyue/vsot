@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <signal.h>
 #include "vSotConfigItem.h"
 #include "configApi.h"
 
@@ -694,6 +695,96 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
 
     return 0;
 }
+
+status_t egsProfileUploadByUrl(char *url, char *user, char *password)
+{
+    int32_t fd,writeLen,ret=OK;
+    char timeStr[80];
+    char type[40];
+    char mode[40];
+    int32_t total=0,i=0,j=0,offset=0;
+    sDbResult_t *searchResult = NULL;
+    char *data = NULL;
+
+    logInfo(egsProfileLogName, "%s.", __FUNCTION__);
+    if (NULL == url)
+    {
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fd = curlClientWriteOpen(url, 10, user, password, NULL, NULL, NULL, NULL);
+    if (fd < 0)
+    {
+        logError(egsProfileLogName, "%s: open failed.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    data = uMalloc(128*1024);
+    if (NULL == data)
+    {
+        logError(egsProfileLogName, "%s: data malloc error.", __FUNCTION__);
+        close(fd);
+        return ERROR;
+    }
+    signal(SIGPIPE, SIG_IGN);
+    offset = sprintf(data, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    writeLen = uSocketSafeWriteData(fd, data, offset);
+    if (writeLen != offset)
+    {
+        logError(egsProfileLogName, "%s: head write %d error.", __FUNCTION__, writeLen);
+        uFree(data);
+        close(fd);
+        return ERROR;
+    }
+    total = egsProfileListTotalGet();
+    logDebug(egsProfileLogName, "%s: total=%d.", __FUNCTION__, total);
+    while(i < total)
+    {
+        offset = 0;
+        searchResult = egsProfileInfoSearch(100, i);
+        if (searchResult)
+        {
+            if (searchResult->row <= 0)
+            {
+                logError(egsProfileLogName, "%s: search row failed.", __FUNCTION__);
+                egsSearchResultFree(searchResult);
+                ret = ERROR;
+                break;
+            }
+            
+            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+            {
+                uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(atoi(searchResult->result[j+1])));
+                imTimetoStr(timeStr, searchResult->result[j+2], sizeof(timeStr));
+                offset = sprintf(data+offset, "%s,%s,%s,%s,%s,%s\n",(searchResult->result[j+3]), type, (searchResult->result[j+4]),(searchResult->result[j+5]), (searchResult->result[j+6]), timeStr);
+            }
+
+            i+=searchResult->row;
+            egsSearchResultFree(searchResult);
+            
+            writeLen = uSocketSafeWriteData(fd, data, offset);
+            if (writeLen != offset)
+            {
+                logError(egsProfileLogName, "%s: head write %d error.", __FUNCTION__, writeLen);
+                ret = ERROR;
+                break;
+            }
+        }
+        else
+        {
+            logError(egsProfileLogName, "%s: search error.", __FUNCTION__);
+            ret = ERROR;
+            break;
+        }
+    }
+    
+    uFree(data);
+    close(fd);
+    logInfo(egsProfileLogName, "%s: finish ret=%d.", __FUNCTION__, ret);
+    return ret;
+}
+
 
 void egsProfileInfoShow(egsProfileInfo_t *info)
 {
