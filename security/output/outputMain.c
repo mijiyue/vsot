@@ -818,6 +818,8 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             logsInfo.openType = openInfo->type;
             logsInfo.reason = openInfo->reason;
             logsInfo.openTime = time(NULL);
+
+            uStrSafeCopy(logsInfo.refID, IM_EXTRA_DATA_LEN, openInfo->refID);
             uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
             uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);
             if (RELAY_OPEN_TYPE_FACE==logsInfo.openType && RELAY_OPEN_FAILED==logsInfo.openResult)

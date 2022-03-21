@@ -262,6 +262,7 @@ typedef struct
     char recordPic[FILE_PATH_LEN_MAX];
     char currentPic[FILE_PATH_LEN_MAX];
     relayReason_e reason;
+    char refID[IM_EXTRA_DATA_LEN];
 }egsRelayOpenInfo_t;
 
 /**

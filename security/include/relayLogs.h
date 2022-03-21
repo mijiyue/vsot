@@ -6,6 +6,7 @@
 #include "storageApi.h"
 #include "securityApi.h"
 
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -16,10 +17,14 @@ extern "C"
 #define RELAY_LOG_TASK_STACK_SIZE      4*1024
 
 #define SDEV_DB_FILE_RELAY  "relay.db"
+#define SDEV_DB_FILE_RELAY_BACK  "relay_back.db"
+
+#define SDEV_DB_FILE_RELAY_TABLE_NUM   1
+
 #define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
 
-#define RELAY_LOGS_TABLE_NAME_STR  "relaylogs"
-#define RELAY_LOGS_COLUMN_NUM  11
+#define RELAY_LOGS_TABLE_NAME_STR  "relaylogsV1"
+#define RELAY_LOGS_COLUMN_NUM  12
 #define RELAY_LOGS_LIST_NUMS_MAX  200000
 #define RELAY_ITEM_LOGS_ID         "ID"
 #define RELAY_ITEM_LOGS_RELAY      "relay"
@@ -32,6 +37,8 @@ extern "C"
 #define RELAY_ITEM_LOGS_CURRENT_PIC "currentPicture"
 #define RELAY_ITEM_LOGS_STATUS     "status"
 #define RELAY_ITEM_LOGS_REASON     "reason"
+#define RELAY_ITEM_LOGS_REFID      "refID"
+
 
 #define DB_CREATE_RELAY_LOGS_TABLE \
 "CREATE TABLE IF NOT EXISTS "RELAY_LOGS_TABLE_NAME_STR" (\
@@ -45,7 +52,8 @@ extern "C"
     "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
     "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
     "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
-    "RELAY_ITEM_LOGS_REASON"      INTEGER\
+    "RELAY_ITEM_LOGS_REASON"      INTEGER,\
+    "RELAY_ITEM_LOGS_REFID"      text\
 );"
 
 typedef struct
@@ -61,6 +69,7 @@ typedef struct
     char currentPic[FILE_PATH_LEN_MAX];
     int32_t status;
     relayReason_e reason;
+    char refID[IM_EXTRA_DATA_LEN];
 }relayLogsInfo_t;
 
 

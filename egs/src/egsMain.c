@@ -1552,6 +1552,13 @@ STATIC int32_t egsMultiCheckProcess(int32_t curType, egsRelayOpenInfo_t *openInf
 
                         memset(tempRange, 0, sizeof(tempRange));
                         memset(&tempArray, 0, 2*IM_TEMP_VALUE_LEN);
+                        if (strlen(openInfo->extra) == 0)
+                        {
+                            char tempExtra[32] = {'\0'}; 
+                            float temperature = (float)gEgsContext.multiInfo->temperature / 100;
+                            snprintf(tempExtra, sizeof(tempExtra), "%.2f℃", temperature);
+                            uStrSafeCopy(openInfo->extra, IM_EXTRA_DATA_LEN, tempExtra);
+                        }
                         egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
                         tempNum = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
                         if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>tempArray[1])
@@ -2284,6 +2291,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             }
 
             openInfo.relayIndex = faceInfo.relay;
+            uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, faceInfo.refId);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
             uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
             
