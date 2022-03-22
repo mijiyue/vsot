@@ -23,10 +23,14 @@ extern "C" {
 #define EGS_HEALTH_CODE_STR "HealthCode"   /*健康码*/
 #define EGS_MASK_STR        "mask"         /*口罩*/
 
+#define EGS_FACE_N_STR        "face_n"         /*人脸不在库时通过，该条件只能与其他组合      */
 #define EGS_TEMP_N_STR        "temp_n"         /*温度异常开门*/
 #define EGS_HEALTH_CODE_N_STR "HealthCode_n"   /*健康码异常开门*/
 #define EGS_MASK_N_STR        "mask_n"         /*口罩异常开门*/
+#define EGS_ID_CARD_I_STR     "IDCard_i"       /*身份证号认证      ，IDCard缺省是做人脸匹配*/
 
+
+#define EGS_RULE_NUMS_MAX     5
 
 /**
  * @brief egs config模块初始化接口

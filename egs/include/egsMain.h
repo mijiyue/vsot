@@ -214,6 +214,7 @@ typedef struct
     int32_t faceDBId;
     int32_t temperature;
     int32_t masks;
+    int32_t multiRuleIndex;
 }egsMultiInfo_t;
 
 

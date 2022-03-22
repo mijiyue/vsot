@@ -125,7 +125,7 @@ status_t imCallConfigModuleInit()
 
     uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_CFM_MODULE);
     uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_IMCALL_LIST);
-    uStrSafeCopy(registry.prefix, sizeof(registry.subModuleName), "");
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
     
     registry.dataTable = (addr_t)&imCallConfig;
     registry.dataTableSize = sizeof(imCallConfig_t);

@@ -4,6 +4,7 @@
  * @author Candy 2020-03-30
  */
 #include "egsConfig.h"
+#include "egsMain.h"
 #include "egsApi.h"
 #include "logApi.h"
 #include "configApi.h"
@@ -14,6 +15,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+typedef struct
+{
+    char name[USERNAME_LEN_MAX];
+    int32_t status;              /*0:disable  1:enable*/
+    char value[DOMAIN_LEN_MAX];
+}egsRuleConfig_t;
 
 typedef struct
 {
@@ -44,8 +52,6 @@ typedef struct
     keypadDialMode_e keypadMode;
     int32_t fixedCodeLen;
 
-    int32_t multiCheckEnable;
-    char multiCheckPriortiy[FILE_NAME_LEN_MAX];
     char faceTempRange[IM_TEMP_VALUE_LEN];
     
 }egsConfig_t;
@@ -89,10 +95,17 @@ STATIC configItem_t gEgsConfigTable[] =
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_MULTI_CHECK_ENABLE,   (addr_t)&gEgsConfig.multiCheckEnable,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},   
-    {CONFIG_EGS_MULTI_CHECK_PRIORITY, (addr_t)gEgsConfig.multiCheckPriortiy,   CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
+STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
+STATIC egsRuleConfig_t gEgsRuleConfig[EGS_RULE_NUMS_MAX];
+STATIC configItem_t gEgsRuleConfigTable[] =
+{
+    /*name                                               address                 type                                  length         level                         error check                         dscp         group id  */
+    {CONFIG_EGS_RULE_NAME,      (addr_t)gEgsRuleConfig[0].name,        CONFIG_ITEM_DATA_CHAR,               USERNAME_LEN_MAX,        CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+    {CONFIG_EGS_RULE_STATUS,    (addr_t)&gEgsRuleConfig[0].status,     CONFIG_ITEM_DATA_INT32,               8,                      CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+    {CONFIG_EGS_RULE_VALUE,     (addr_t)gEgsRuleConfig[0].value,       CONFIG_ITEM_DATA_CHAR,               DOMAIN_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+};
 
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
@@ -172,9 +185,42 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.tempAnomalyPrompting,"2");
     strcpy(gEgsConfig.healthAnomalyPrompting,"2");
     strcpy(gEgsConfig.maskAnomalyPrompting,"2");
-    sprintf(gEgsConfig.multiCheckPriortiy, "%s;%s;%s;%s;%s;", EGS_FACE_STR, EGS_ID_CARD_STR, EGS_HEALTH_CODE_STR, EGS_TEMP_STR, EGS_MASK_STR);
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
 }
+
+STATIC status_t egsRuleConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t egsRuleConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t egsRuleConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    return OK;
+}
+
+STATIC configGroup_t egsRuleConfigGroupTable[] = 
+{
+    {0, FALSE, 
+    (configGroupModifyCb)egsRuleConfigGroupModifyCb, 
+    (configGroupPreModifyCb)egsRuleConfigGroupPreModifyCb, 
+    (configGroupPostModifyCb)egsRuleConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
+};
+
+STATIC void egsRuleConfigInitByDefault()
+{
+    memset(&gEgsRuleConfig, 0, (EGS_RULE_NUMS_MAX*sizeof(egsRuleConfig_t)));
+}
+
 
 status_t egsConfigInit()
 {
@@ -207,7 +253,33 @@ status_t egsConfigInit()
         logWarn(egsConfigLogName, "%s: egs config register to config module error!\n", __FUNCTION__);
         return ERROR;
     }
+
+    memset(&egsRegistry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_EGS_RULE_LIST);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_EGS_RULE_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    uStrSafeCopy(egsRegistry.moduleName, sizeof(egsRegistry.moduleName), CONFIG_EGS_MODULE);
+    uStrSafeCopy(egsRegistry.subModuleName, sizeof(egsRegistry.subModuleName), CONFIG_EGS_RULE_LIST);
+    uStrSafeCopy(egsRegistry.prefix, sizeof(egsRegistry.prefix), CONFIG_EGS_RULE_PREFIX);
+
+    egsRegistry.dataTable = (addr_t)&gEgsRuleConfig[0];
+    egsRegistry.dataTableSize = sizeof(egsRuleConfig_t);
+    egsRegistry.dataTableTotal = &gEgsRuleConfigTableTotal;
+    egsRegistry.itemTable = gEgsRuleConfigTable;
+    egsRegistry.itemTotal = sizeof(gEgsRuleConfigTable)/sizeof(configItem_t);
+    egsRegistry.groupTable = egsRuleConfigGroupTable;
+    egsRegistry.groupTotal = sizeof(egsRuleConfigGroupTable)/sizeof(configGroup_t);
+    egsRegistry.initByDefault = egsRuleConfigInitByDefault;
+    egsRegistry.initState = MODULE_CONFIG_INIT_NONE;
     
+    if (OK != moduleConfigRegister(&egsRegistry))
+    {
+        logWarn(egsConfigLogName, "egs rule config register error!\n");
+        return ERROR;
+    }
+   
     return OK;
     
 }
@@ -421,32 +493,11 @@ int32_t egsConfigTempEnableGet()
     return 0;
 }
 
-int32_t egsConfigTempAnomalyOpenGet()
-{
-    if (strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_TEMP_N_STR)?1:0;
-    }
-    
-    return 0;
-}
-
-
 int32_t egsConfigHealthCodeEnableGet()
 {
     if (strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_STR)?1:0;
-    }
-    
-    return 0;
-}
-
-int32_t egsConfigHealthAnomalyOpenGet()
-{
-    if (strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_N_STR)?1:0;
     }
     
     return 0;
@@ -461,17 +512,6 @@ int32_t egsConfigMaskEnableGet()
     
     return 0;
 }
-
-int32_t egsConfigMaskAnomalyOpenGet()
-{
-    if (strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_MASK_N_STR)?1:0;
-    }
-    
-    return 0;
-}
-
 
 char* egsConfigOpenSuccessPromptingGet()
 {
@@ -528,18 +568,76 @@ char* egsConfigMaskAnomalyPromptingGet()
     return gEgsConfig.maskAnomalyPrompting;
 }
 
-int32_t egsConfigMultiCheckEnableGet()
+char *egsConfigRuleValueGet(int32_t index, char *dst, int32_t size)
 {
-    return gEgsConfig.multiCheckEnable;
-}
-
-char *egsConfigMultiCheckItemGet(char *value)
-{
-    if (value)
+    if (index<0 || index>EGS_RULE_NUMS_MAX)
     {
-        strcpy(value, gEgsConfig.multiCheckPriortiy);
+        return NULL;
     }
-    
-    return gEgsConfig.multiCheckPriortiy;
+    if (dst)
+    {
+        uStrSafeCopy(dst, size, gEgsRuleConfig[index].value);
+    }
+    return gEgsRuleConfig[index].value;
 }
 
+bool_t egsConfigRuleItemExist(int32_t index, char *item)
+{
+    int32_t i=0,num=0;
+    char itemArray[EGS_MULTI_MAX][NAME_LEN_MAX];
+
+    if (index<0 || index>EGS_RULE_NUMS_MAX || item == NULL)
+    {
+        return FALSE;
+    }
+
+    num = uStrListGet(gEgsRuleConfig[index].value, itemArray, EGS_MULTI_MAX, NAME_LEN_MAX, ';');
+    if (num > 0)
+    {
+        while (i < num)
+        {
+            if (strcasecmp(itemArray[i], item))
+            {
+                return TRUE;
+            }
+            i++;
+        }
+    }
+
+    return FALSE;
+}
+
+
+int32_t egsConfigRuleIndexGetByItem(char *item)
+{
+    int32_t i=0,j=0,num=0;
+    char itemArray[EGS_MULTI_MAX][NAME_LEN_MAX];
+
+    if (item == NULL)
+    {
+        return -1;
+    }
+
+    while (i < EGS_RULE_NUMS_MAX)
+    {
+        if (gEgsRuleConfig[i].status)
+        {
+            num = uStrListGet(gEgsRuleConfig[i].value, itemArray, EGS_MULTI_MAX, NAME_LEN_MAX, ';');
+            if (num > 0)
+            {
+                j = 0;
+                while (j < num)
+                {
+                    if (strcasecmp(itemArray[j], item))
+                    {
+                        return i;
+                    }
+                    j++;
+                }
+            }
+        }
+        i++;
+    }
+
+    return -1;
+}

@@ -61,7 +61,7 @@ status_t imCtiConfigModuleInit()
 
     uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_MODULE_CTI);
     uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_IMCTI_LIST);
-    uStrSafeCopy(registry.prefix, sizeof(registry.subModuleName), "");
+    uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
     
     registry.dataTable = (addr_t)&gImCtiConfig;
     registry.dataTableSize = sizeof(imCtiConfig_t);

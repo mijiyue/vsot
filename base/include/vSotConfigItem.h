@@ -294,11 +294,15 @@ extern "C" {
 #define CONFIG_EGS_HEALTH_ANOMALY_PROMPTING     "Health Anomaly Prompting  :"
 #define CONFIG_EGS_MASK_ANOMALY_PROMPTING       "Mask Anomaly Prompting    :"
 
+#define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"
+#define CONFIG_EGS_RULE_ALIAS             "egsRule"
+#define CONFIG_EGS_RULE_PREFIX            "Rule"
+#define CONFIG_EGS_RULE_NAME              "Name          :"
+#define CONFIG_EGS_RULE_STATUS            "Status        :"
+#define CONFIG_EGS_RULE_VALUE             "Value         :"
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
-#define CONFIG_EGS_MULTI_CHECK_ENABLE     "Multi Check Enable :"
-#define CONFIG_EGS_MULTI_CHECK_PRIORITY   "Multi Check Pri    :"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
