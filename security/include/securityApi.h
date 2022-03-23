@@ -69,7 +69,6 @@ typedef enum
     RELAY_OPEN_TYPE_DSS,          /*dss key*/
     RELAY_OPEN_TYPE_HTTP_API,     /*push xml*/
     RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
-    RELAY_OPEN_TYPE_MULTI_CHECK,  /*多重认证*/
     
     RELAY_OPEN_TYPE_MAX,
     

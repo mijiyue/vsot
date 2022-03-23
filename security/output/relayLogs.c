@@ -42,7 +42,6 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
         case RELAY_OPEN_TYPE_DSS:           return "Dsskey";
         case RELAY_OPEN_TYPE_HTTP_API:      return "Http Api";
         case RELAY_OPEN_TYPE_TIME_PLAN:     return "Time Plan";
-        case RELAY_OPEN_TYPE_MULTI_CHECK:   return "Multiple Check";
         default:                            return "Open Type Unknown";
     }    
 }

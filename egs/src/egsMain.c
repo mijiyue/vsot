@@ -2287,7 +2287,6 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
 
     if (multiIndex != -1)
     {
-        openInfo.type = RELAY_OPEN_TYPE_MULTI_CHECK;
         gEgsContext.multiInfo = uMalloc(sizeof(egsMultiInfo_t));
         if (gEgsContext.multiInfo)
         {
@@ -2373,6 +2372,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
 
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+    openInfo.type = RELAY_OPEN_TYPE_FACE;
     if (gEgsContext.multiInfo->faceDBId > 0)
     {
         memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
@@ -2381,7 +2381,6 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
     }
 
-    openInfo.type = RELAY_OPEN_TYPE_MULTI_CHECK;
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, recvInfo->info->Name);
     uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
@@ -2459,7 +2458,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             openInfo.relayIndex = cardInfo.relay;
         }
     }
-
+    
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
         gEgsContext.multiInfo->multiPass[EGS_MULTI_ID_CARD] = 1;

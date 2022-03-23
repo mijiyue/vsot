@@ -596,7 +596,7 @@ bool_t egsConfigRuleItemExist(int32_t index, char *item)
     {
         while (i < num)
         {
-            if (strcasecmp(itemArray[i], item))
+            if (strcasecmp(itemArray[i], item)==0)
             {
                 return TRUE;
             }
@@ -628,7 +628,7 @@ int32_t egsConfigRuleIndexGetByItem(char *item)
                 j = 0;
                 while (j < num)
                 {
-                    if (strcasecmp(itemArray[j], item))
+                    if (strcasecmp(itemArray[j], item)==0)
                     {
                         return i;
                     }
