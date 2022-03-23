@@ -21,6 +21,7 @@ status_t imCtiInit()
     imCtiConfigModuleInit();
     imCtiEventListenerInit();
     imCtiActiveUriInit();
+    imCtiActionUrlInit();
     
     vSotDebug(imCtiLogName, "imCti init finished!\n");
 
@@ -31,6 +32,7 @@ status_t imCtiUninit()
 {
     imCtiConfigModuleUninit();
     imCtiEventListenerUninit();
+    imCtiActionUrlUninit();
     
     return OK;
 }

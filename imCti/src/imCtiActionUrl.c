@@ -12,12 +12,21 @@
 #include "cfmActionUrlVar.h"
 #include "vSotConfigItem.h"
 #include "outputApi.h"
+#include "relayLogs.h"
+#include "ulist.h"
+#include "cJSON.h"
+#include "nmApi.h"
+#include "osaSem.h"
+
 
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
 STATIC char *imCtiActionUrlLogName = "vsot.imCti.actionUrl";
+STATIC ulist_t *gImCtiAlarmPendingEventList = NULL;     /**< 待发送告警事件 */
+STATIC SEM_ID gImCtiAlarmSem = NULL;
+
 
 status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *nameBuf)
 {
@@ -154,6 +163,380 @@ char *imOutputModeEventToString(outputTriggerMode_e outputMode)
     }
 }
 
+imCtiAlarmReportMsg_t *imCtiActionUrlFindItemMaxNumInList(ctiActionUrlCommonEvent_e eventType, int32_t maxNum)
+{
+    int32_t i = 0;
+    int32_t pos = 0;
+    int32_t nums = 0;
+    imCtiAlarmReportMsg_t *alarmMsg = NULL;
+
+    vSotDebug(imCtiActionUrlLogName, "eventType:[%d] maxNum:[%d].\n", eventType, maxNum);
+
+    semTake(gImCtiAlarmSem, WAIT_FOREVER);
+    for (i=0; i<uListSize(gImCtiAlarmPendingEventList); i++)
+    {
+        alarmMsg = (imCtiAlarmReportMsg_t *)uListGet(gImCtiAlarmPendingEventList, i);
+        if(NULL == alarmMsg)
+        {
+            vSotDebug(imCtiActionUrlLogName, "tmpMsg null.i:[%d].\n", i);
+            continue;
+        }
+        
+        if (eventType == alarmMsg->eventType)
+        {
+            if(0 == nums)
+            {
+                pos = i;
+            }
+            nums++;
+        }
+        else
+        {
+            continue;
+        }
+    }
+    
+    if(nums >= maxNum)
+    {
+        alarmMsg = (imCtiAlarmReportMsg_t *)uListRemove(gImCtiAlarmPendingEventList, pos);
+    }
+    else
+    {
+        alarmMsg = NULL;
+    }
+
+    semGive(gImCtiAlarmSem);
+
+    return alarmMsg;
+}
+
+imCtiAlarmReportMsg_t *imCtiActionUrlMatchMsgInList(ctiActionUrlCommonEvent_e eventType, int32_t index)
+{
+    int32_t i = 0;
+    int32_t nums = 0;
+    bool_t result = FALSE;
+    imCtiAlarmReportMsg_t *alarmMsg = NULL;
+
+    vSotDebug(imCtiActionUrlLogName, "eventType:[%d] index:[%d].\n", eventType, index);
+
+    semTake(gImCtiAlarmSem, WAIT_FOREVER);
+    for (i=0; i<uListSize(gImCtiAlarmPendingEventList); i++)
+    {
+        alarmMsg = (imCtiAlarmReportMsg_t *)uListGet(gImCtiAlarmPendingEventList, i);
+        if(NULL == alarmMsg)
+        {
+            vSotDebug(imCtiActionUrlLogName, "tmpMsg null.i:[%d].\n", i);
+            continue;
+        }
+        
+        if (eventType == alarmMsg->eventType && index == alarmMsg->index)
+        {
+            result = TRUE;
+            break;
+        }
+        else
+        {
+            continue;
+        }
+    }
+    
+    if(TRUE == result)
+    {
+        alarmMsg = (imCtiAlarmReportMsg_t *)uListRemove(gImCtiAlarmPendingEventList, i);
+    }
+    else
+    {
+        alarmMsg = NULL;
+    }
+    semGive(gImCtiAlarmSem);
+
+    return alarmMsg;
+}
+
+status_t imCtiActionUrlAlarmEventListAdd(imCtiAlarmReportMsg_t *alarmReportMsg)
+{
+    imCtiAlarmReportMsg_t *tmpMsg = NULL;
+
+    if (NULL == alarmReportMsg)
+    {
+        vSotDebug(imCtiActionUrlLogName, "alarmReportMsgis is null.\n");
+        return ERROR;
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "eventType:[%d].\n", alarmReportMsg->eventType);
+
+    if(CTI_EGS_LOCK_STATE == alarmReportMsg->eventType || CTI_EGS_RUNNING_STATE == alarmReportMsg->eventType)
+    {
+        tmpMsg = imCtiActionUrlMatchMsgInList(alarmReportMsg->eventType, alarmReportMsg->index);
+    }
+    else if(CTI_EGS_OPENING_LOG == alarmReportMsg->eventType)
+    {
+        tmpMsg = imCtiActionUrlFindItemMaxNumInList(alarmReportMsg->eventType, IMCTI_ACTION_URL_RELAY_LOG_NUMS);
+    }
+    else
+    {
+        vSotDebug(imCtiActionUrlLogName, "eventType not support.\n");
+    }
+
+    if(NULL != tmpMsg)
+    {
+        vSotDebug(imCtiActionUrlLogName, "NULL != tmpMsg.\n");
+        imCtiActionUrlAlarmMsgFree(tmpMsg);
+        tmpMsg = NULL;
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "uListAppend.\n");
+    if (uListAppend(gImCtiAlarmPendingEventList, (addr_t)alarmReportMsg) > 0)
+    {
+        vSotDebug(imCtiActionUrlLogName, "uListAppend success.\n");
+    }
+    else
+    {
+        vSotDebug(imCtiActionUrlLogName, "uListAppend failed.\n");
+        return ERROR;
+    }
+
+    return OK;
+}
+
+STATIC void imCtiActionUrlAlarmResultNotify(void *handle, long rspCode, curlClient_t *curlClient)
+{
+    imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
+
+    if (NULL == curlClient || NULL == handle)
+    {
+        vSotDebug(imCtiActionUrlLogName, "curlClient is null!\n");
+        return;
+    }
+
+    alarmReportMsg = (imCtiAlarmReportMsg_t *)handle;
+
+    if(NULL == alarmReportMsg)
+    {
+        vSotDebug(imCtiActionUrlLogName, "actionUrlMsg is null!\n");
+        return;
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "rspCode:[%ld] eventType:[%d] url:[%s] data:[%s] contentType:[%s]\n", rspCode, alarmReportMsg->eventType, alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
+
+    if (200 == rspCode)
+    {
+        imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+        alarmReportMsg = NULL;
+    }
+    else
+    {
+        if (NULL != gImCtiAlarmPendingEventList)
+        {
+            if (OK != imCtiActionUrlAlarmEventListAdd(alarmReportMsg))
+            {
+                vSotDebug(imCtiActionUrlLogName, "uListAppend error!\n");
+                imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+                alarmReportMsg = NULL;
+                
+            }
+        }
+        else
+        {
+            vSotDebug(imCtiActionUrlLogName, "gImCtiAlarmPendingEventList is NULL!\n");
+            imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+            alarmReportMsg = NULL;
+            
+        }
+    }
+
+    return;
+}
+
+void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data)
+{
+    imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
+    status_t status = ERROR;
+    int ret = -1;
+    char *question = NULL;
+
+    vSotDebug(imCtiActionUrlLogName, "type:[%d] event:[%d].\n", type, event);
+
+    alarmReportMsg = (imCtiAlarmReportMsg_t *)uMalloc(sizeof(imCtiAlarmReportMsg_t));
+    if (NULL == alarmReportMsg)
+    {
+        vSotDebug(imCtiActionUrlLogName, "actionUrlMsg uMalloc error.\n");
+        return;
+    }
+
+    alarmReportMsg->eventType = event;
+    alarmReportMsg->resultNotify = imCtiActionUrlAlarmResultNotify;
+    alarmReportMsg->contentType = uStrGetCopy("application/json");
+
+    if(OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, NULL, CONFIG_CTI_COMMON_EVENTS_URL, alarmReportMsg->url, (sizeof(alarmReportMsg->url)-1)))
+    {
+        vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
+        uFree(alarmReportMsg->contentType);
+        uFree(alarmReportMsg);
+        alarmReportMsg = NULL;
+        return;
+    }
+
+    if ('\0' != alarmReportMsg->url[0])
+    {
+        question = strchr(alarmReportMsg->url, '?');
+        if (NULL != question)
+        {
+            *question = '\0';
+        }
+        uStrUrlEncode(alarmReportMsg->url, strlen(alarmReportMsg->url) + 1, FALSE);
+    }
+    else
+    {
+        uFree(alarmReportMsg->contentType);
+        uFree(alarmReportMsg);
+        alarmReportMsg = NULL;
+        vSotDebug(imCtiActionUrlLogName, "url is null.\n");
+        return;
+    }
+
+    switch(event)
+    {
+        case CTI_EGS_LOCK_STATE:
+        {
+            if (TRUE == ctiActionUrlCommonEventConcerned(event) \
+                && ((VSOT_ACTION_URL_OUTPUT1 <= type && type <= VSOT_ACTION_URL_RST_OUTPUT2) \
+                || (VSOT_ACTION_URL_SENSOR1 <= type && type <= VSOT_ACTION_URL_RST_SENSOR2))
+                )
+            {
+                imCtiRelayStatusReportMsg_t relayStatus;
+
+                do
+                {
+                    if (VSOT_ACTION_URL_OUTPUT1 == type || VSOT_ACTION_URL_RST_OUTPUT1 == type || VSOT_ACTION_URL_SENSOR1 == type || VSOT_ACTION_URL_RST_SENSOR1 == type)
+                    {
+                        relayStatus.index = ACTION_URL_OUTPUT_1;
+                    }
+                    else if (VSOT_ACTION_URL_OUTPUT2 == type || VSOT_ACTION_URL_RST_OUTPUT2 == type || VSOT_ACTION_URL_SENSOR2 == type || VSOT_ACTION_URL_RST_SENSOR2 == type)
+                    {
+                        relayStatus.index = ACTION_URL_OUTPUT_2;
+                    }
+                    else
+                    {
+                        vSotDebug(imCtiActionUrlLogName, "index is error.\n");
+                        break;
+                    }
+
+                    if (VSOT_ACTION_URL_OUTPUT1 == type || VSOT_ACTION_URL_OUTPUT2 == type)
+                    {
+                        relayStatus.relayStatus = RELAY_STATUS_OPEN;
+                    }
+                    else if (VSOT_ACTION_URL_RST_OUTPUT1 == type || VSOT_ACTION_URL_RST_OUTPUT2 == type || VSOT_ACTION_URL_RST_SENSOR1 == type || VSOT_ACTION_URL_RST_SENSOR2 == type)
+                    {
+                        relayStatus.relayStatus = RELAY_STATUS_CLOSE;
+                    }
+                    else if (VSOT_ACTION_URL_SENSOR1 == type || VSOT_ACTION_URL_SENSOR2 == type)
+                    {
+                        relayStatus.relayStatus = RELAY_STATUS_NOT_CLOSE;
+                    }
+                    else
+                    {
+                        vSotDebug(imCtiActionUrlLogName, "relayStatus is error.\n");
+                        break;
+                    }
+
+                    vSotDebug(imCtiActionUrlLogName, "index:[%d] relayStatus:[%d]\n", relayStatus.index, relayStatus.relayStatus);
+
+                    alarmReportMsg->index = relayStatus.index;
+                    alarmReportMsg->data = imCtiActionUrlAlarmMsgJsonGet(event, (void *)&relayStatus);
+                    if (NULL == alarmReportMsg->data)
+                    {
+                        vSotDebug(imCtiActionUrlLogName, "data is null.\n");
+                        break;
+                    }
+                    status = OK;
+                }while (FALSE);
+            }
+            break;
+        }
+        case CTI_EGS_RUNNING_STATE:
+        {
+            if (TRUE == ctiActionUrlCommonEventConcerned(event) && (VSOT_ACTION_URL_TAMPER == type || VSOT_ACTION_URL_RST_TAMPER == type))
+            {
+                imCtiEgsRunningStatus_e egsRunningStatus = EGS_SELF_CHECK_INVALID;
+
+                do
+                {
+                    if (VSOT_ACTION_URL_TAMPER == type)
+                    {
+                        egsRunningStatus = EGS_SELF_CHECK_FORCE_DISMANTLE;
+                    }
+                    else if (VSOT_ACTION_URL_RST_TAMPER == type)
+                    {
+                        egsRunningStatus = EGS_SELF_CHECK_NORMAL;
+                    }
+                    else
+                    {
+                        break;
+                    }
+
+                    alarmReportMsg->data = imCtiActionUrlAlarmMsgJsonGet(event, (void *)&egsRunningStatus);
+                    if (NULL == alarmReportMsg->data)
+                    {
+                        vSotDebug(imCtiActionUrlLogName, "data is null.\n");
+                        break;
+                    }
+                    status = OK;
+                }while (FALSE);
+            }
+            break;
+        }
+        case CTI_EGS_OPENING_LOG:
+        {
+            if ((TRUE == ctiActionUrlCommonEventConcerned(event)) && VSOT_ACTION_URL_NONE == type)
+            {
+                if (NULL == data)
+                {
+                    vSotDebug(imCtiActionUrlLogName, "data is null!\n");
+                    break;
+                }
+
+                do
+                {
+                    alarmReportMsg->data = imCtiActionUrlAlarmMsgJsonGet(event, data);
+                    if (NULL == alarmReportMsg->data)
+                    {
+                        vSotDebug(imCtiActionUrlLogName, "data is null.\n");
+                        break;
+                    }
+                    status = OK;
+                }while (FALSE);
+            }
+            break;
+        }
+        default:
+        {
+            vSotDebug(imCtiActionUrlLogName, "no such event\n");
+        }
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "status:[%d]\n", status);
+
+    if (OK == status)
+    {
+        vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
+        if(OK != curlActionPostWithCb(alarmReportMsg->url, 10, 10, NULL, NULL, NULL, alarmReportMsg->data, alarmReportMsg->resultNotify, (void *)alarmReportMsg, alarmReportMsg->contentType))
+        {
+            vSotDebug(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
+            imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+            alarmReportMsg = NULL;
+        }
+    }
+    else
+    {
+        imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+        alarmReportMsg = NULL;
+    }
+
+    return;
+}
+
+
 /*
 * @brief 负责将action 事件发送给cti线程
 * @param type action url的类型
@@ -168,9 +551,29 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     int inputNum = 0;
     int inputIndex = 0;
     int sensorIndex = 0;
-
-    memset(temp, 0 ,sizeof(temp));
     
+    ctiActionUrlCommonEvent_e commonEvent = 0;
+
+    if ((VSOT_ACTION_URL_OUTPUT1 <= type && type <= VSOT_ACTION_URL_RST_OUTPUT2) || (VSOT_ACTION_URL_SENSOR1 <= type && type <= VSOT_ACTION_URL_RST_SENSOR2))
+    {
+        commonEvent = CTI_EGS_LOCK_STATE;
+    }
+    else if (VSOT_ACTION_URL_TAMPER <= type && type <= VSOT_ACTION_URL_RST_TAMPER)
+    {
+        commonEvent = CTI_EGS_RUNNING_STATE;
+    }
+    else
+    {
+        vSotDebug(imCtiActionUrlLogName, "commonEvent is 0.\n");
+    }
+
+    if(0 != commonEvent)
+    {
+        imCtiActionUrlAlarmReport(type, commonEvent, NULL);
+    }
+    
+    memset(temp, 0 ,sizeof(temp));
+    vSotDebug(imCtiActionUrlLogName, "imCtiActionUrlMsgSendByType start.\n");
     if( VSOT_ACTION_URL_SENSOR1 == tempType || VSOT_ACTION_URL_SENSOR2 == tempType)
     {
         inputNum = sysInfoGetInputNums();
@@ -231,4 +634,211 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     vSotDebug(imCtiActionUrlLogName, "action url message send.\n");
 }
 
+STATIC void imCtiActionUrlTaskCenter()
+{
+    imCtiAlarmReportMsg_t *tmpEvent = NULL;
+
+    vSotDebug(imCtiActionUrlLogName, "imCtiTaskCenter.");
+    while (TRUE)
+    {
+        semTake(gImCtiAlarmSem, WAIT_FOREVER);
+        if(0 != uListSize(gImCtiAlarmPendingEventList))
+        {
+            tmpEvent = (imCtiAlarmReportMsg_t *)uListRemove(gImCtiAlarmPendingEventList, 0);
+            if (NULL != tmpEvent)
+            {
+                vSotDebug(imCtiActionUrlLogName, "ready send events.");
+                if(OK != curlActionPostWithCb(tmpEvent->url, 10, 10, NULL, NULL, NULL, tmpEvent->data, tmpEvent->resultNotify, (void *)tmpEvent, tmpEvent->contentType))
+                {
+                    vSotDebug(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
+                    imCtiActionUrlAlarmMsgFree(tmpEvent);
+                    tmpEvent = NULL;
+                }
+            }
+            else
+            {
+                vSotDebug(imCtiActionUrlLogName, "no pending events.");
+            }
+        }
+        semGive(gImCtiAlarmSem);
+        sleep(1);
+    }
+}
+
+void imCtiActionUrlAlarmMsgFree(imCtiAlarmReportMsg_t *alarmMsg)
+{
+    if (NULL != alarmMsg)
+    {
+        uFree(alarmMsg->data);
+        uFree(alarmMsg->contentType);
+        uFree(alarmMsg);
+    }
+}
+
+char *imCtiActionUrlAlarmMsgJsonGet(ctiActionUrlCommonEvent_e type, void * data)
+{
+    char  mac[MAC_LEN_MAX] = "";
+    char  *msg             = NULL;
+    cJSON *rootObj         = NULL;
+
+    if (NULL == data)
+    {
+        vSotDebug(imCtiActionUrlLogName, "data is null.\n");
+        return NULL;
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "type:[%d]\n", type);
+
+    rootObj = cJSON_CreateObject();
+    if (NULL == rootObj)
+    {
+        vSotDebug(imCtiActionUrlLogName, "create rootObj error.\n");
+        return NULL;
+    }
+
+    cJSON_AddNumberToObject(rootObj, "eventType", type);
+
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    cJSON_AddStringToObject(rootObj, "mac", mac);
+
+    switch(type)
+    {
+        case CTI_EGS_LOCK_STATE:
+        {
+            cJSON *dataArray   = NULL;
+            cJSON *dataItem    = NULL;
+            imCtiRelayStatusReportMsg_t * reportMsg    = NULL;
+
+            dataItem = cJSON_CreateObject();
+            if (NULL == dataItem)
+            {
+                cJSON_Delete(rootObj);
+                return NULL;
+            }
+
+            reportMsg = (imCtiRelayStatusReportMsg_t *)data;
+
+            vSotDebug(imCtiActionUrlLogName, "index:[%d] relayStatus:[%d]\n", reportMsg->index, reportMsg->relayStatus);
+
+            cJSON_AddNumberToObject(dataItem, "num", reportMsg->index);
+            cJSON_AddNumberToObject(dataItem, "status", reportMsg->relayStatus);
+
+            dataArray = cJSON_CreateArray();
+            cJSON_AddItemToArray(dataArray, dataItem);
+            cJSON_AddItemToObject(rootObj, "data", dataArray);
+            break;
+        }
+        case CTI_EGS_RUNNING_STATE:
+        {
+            vSotDebug(imCtiActionUrlLogName, "runningStatus data:[%d]\n", *(imCtiEgsRunningStatus_e *)data);
+
+            cJSON_AddNumberToObject(rootObj, "data", *(imCtiEgsRunningStatus_e *)data);
+            break;
+        }
+        case CTI_EGS_OPENING_LOG:
+        {
+            cJSON *dataObj             = NULL;
+            relayLogsInfo_t *relayLogs = NULL;
+            char  reason[64] = "";
+            char  time[64] = "";
+
+            dataObj = cJSON_CreateObject();
+            if (NULL == dataObj)
+            {
+                vSotDebug(imCtiActionUrlLogName, "create dataObj error!\n");
+                cJSON_Delete(rootObj);
+                return NULL;
+            }
+
+            relayLogs = (relayLogsInfo_t *)data;
+
+            cJSON_AddNumberToObject(dataObj, "index", (relayLogs->relay + 1));
+
+            cJSON_AddStringToObject(dataObj, "result", egsOpenResultStrGet(relayLogs->openResult));
+
+            imTimetoStr(time, relayLogs->openTime, sizeof(time));
+            cJSON_AddStringToObject(dataObj, "time", time);
+
+            cJSON_AddStringToObject(dataObj, "name", relayLogs->userName);
+
+            cJSON_AddStringToObject(dataObj, "extra", relayLogs->extra);
+
+            cJSON_AddStringToObject(dataObj, "type", egsOpenTypeStrGet(relayLogs->openType));
+
+            cJSON_AddStringToObject(dataObj, "reason", egsOpenReasonStrGet(relayLogs->reason));
+            
+            cJSON_AddStringToObject(dataObj, "mac", mac);
+            
+            cJSON_AddStringToObject(dataObj, "recordPic", relayLogs->recordPic);
+            
+            cJSON_AddStringToObject(dataObj, "currentPic", relayLogs->currentPic);
+            
+            cJSON_AddItemToObject(rootObj, "data", dataObj);
+            break;
+        }
+        default:
+        {
+            vSotDebug(imCtiActionUrlLogName, "no such type = [%d]\n", type);
+            return NULL;
+        }
+    }
+
+    msg = cJSON_Print(rootObj);
+    cJSON_Delete(rootObj);
+
+    vSotDebug(imCtiActionUrlLogName, "msg:[%s]\n", msg);
+    return msg;
+}
+
+status_t imCtiActionUrlInit()
+{
+    vSotDebug(imCtiActionUrlLogName, "imCtiActionUrlInit.\n");
+
+    if (NULL == gImCtiAlarmSem)
+    {
+        gImCtiAlarmSem = semMCreate(SEM_Q_FIFO);
+    }
+
+    if (NULL == gImCtiAlarmPendingEventList)
+    {
+        gImCtiAlarmPendingEventList = uListInit(FALSE);
+    }
+    
+    taskSpawn(IMCTI_ACTION_URL_TASK_NAME, IMCTI_ACTION_URL_TASK_PRIORITY, 0, IMCTI_ACTION_URL_TASK_STACK_SIZE, (FUNCPTR)imCtiActionUrlTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    return OK;
+}
+
+status_t imCtiActionUrlUninit()
+{
+    vSotDebug(imCtiActionUrlLogName, "imCtiActionUrlUninit.\n");
+
+    semTake(gImCtiAlarmSem, WAIT_FOREVER);
+
+    if (NULL != gImCtiAlarmPendingEventList)
+    {
+        int i = 0;
+        imCtiAlarmReportMsg_t *tmpMsg = NULL;
+        
+        for(i = 0; i < uListSize(gImCtiAlarmPendingEventList); i++)
+        {
+            tmpMsg = (imCtiAlarmReportMsg_t *)uListRemove(gImCtiAlarmPendingEventList, i);
+            if(NULL != tmpMsg)
+            {
+                imCtiActionUrlAlarmMsgFree(tmpMsg);
+                tmpMsg = NULL;
+            }
+        }
+        
+        uListUninit(gImCtiAlarmPendingEventList);
+        gImCtiAlarmPendingEventList = NULL;
+    }
+    
+    semGive(gImCtiAlarmSem);
+
+    semDelete(gImCtiAlarmSem);
+    gImCtiAlarmSem = NULL;
+
+    return OK;
+}
 

@@ -14,6 +14,8 @@
 #include "configApi.h"
 #include "osaSystem.h"
 #include "uParaUrl.h"
+#include "imCtiActionUrl.h"
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -46,7 +48,7 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
     }    
 }
 
-const char *egsOpenReasonStrGet(relayOpenType_e type)
+const char *egsOpenReasonStrGet(relayReason_e type)
 {
     switch(type)
     {
@@ -878,7 +880,7 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id)
  */
 imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
 {
-    relayLogsInfo_t *tempInfo = NULL;
+    relayLogsInfo_t *tempInfo  = NULL;
 
     if (NULL == sRelayLogList)
     {
@@ -901,6 +903,8 @@ imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
     
     memcpy(tempInfo, info, sizeof(relayLogsInfo_t));
     uListAppend(sRelayLogList, (addr_t)tempInfo);
+
+    imCtiActionUrlAlarmReport(VSOT_ACTION_URL_NONE, CTI_EGS_OPENING_LOG, (void *)info);
 
     return IM_TABLE_SUCCESS;
 }
@@ -2087,6 +2091,7 @@ STATIC void relayLogsDbCompatibleProcess()
     logInfo(relayLogsLogName, "%s status=%d.", __FUNCTION__, status);
     if (OK == status && searchResult && SDEV_DB_FILE_RELAY_TABLE_NUM == searchResult->column)
     {
+        int i = 0;
         column = searchResult->column;
         for (i = 0; i < searchResult->column; i++)
         {        

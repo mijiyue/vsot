@@ -160,11 +160,26 @@ STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,
 
     if (1 == sensorInfo->index)
     {
-        type =  VSOT_ACTION_URL_SENSOR1;
+        if(1 == sensorInfo->trigger)
+        {
+            type =  VSOT_ACTION_URL_SENSOR1;
+        }
+        else
+        {
+            type =  VSOT_ACTION_URL_RST_SENSOR1;
+        }
     }
     else if (2 == sensorInfo->index)
     {
-        type = VSOT_ACTION_URL_SENSOR2;
+        if(1 == sensorInfo->trigger)
+        {
+            type =  VSOT_ACTION_URL_SENSOR2;
+        }
+        else
+        {
+            type =  VSOT_ACTION_URL_RST_SENSOR2;
+        }
+
     }
     else
     {
