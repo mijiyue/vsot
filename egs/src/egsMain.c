@@ -1523,6 +1523,8 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         char tempRange[IM_TEMP_VALUE_LEN];
                         char tempArray[2][IM_TEMP_VALUE_LEN];
                         int32_t tempNum;
+                        char tempExtra[32] = {'\0'}; 
+                        float temperature = (float)gEgsContext.multiInfo->temperature / 100;
 
                         if (!egsConfigTempEnableGet())
                         {
@@ -1533,16 +1535,19 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
 
                         memset(tempRange, 0, sizeof(tempRange));
                         memset(&tempArray, 0, 2*IM_TEMP_VALUE_LEN);
+                        snprintf(tempExtra, sizeof(tempExtra), "%.2f℃", temperature);
                         if (strlen(openInfo->extra) == 0)
                         {
-                            char tempExtra[32] = {'\0'}; 
-                            float temperature = (float)gEgsContext.multiInfo->temperature / 100;
-                            snprintf(tempExtra, sizeof(tempExtra), "%.2f℃", temperature);
                             uStrSafeCopy(openInfo->extra, IM_EXTRA_DATA_LEN, tempExtra);
+                        }
+                        else
+                        {
+                            uStrSafeCat(openInfo->extra, 1, ";");
+                            uStrSafeCat(openInfo->extra, sizeof(tempExtra), tempExtra);
                         }
                         egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
                         tempNum = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
-                        if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>tempArray[1])
+                        if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>atoi(tempArray[1]))
                         {
                             if (openInfo->reason == RELAY_REASON_NONE)
                             {
@@ -2331,6 +2336,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     egsCardInfo_t cardInfo;
     egsProfileInfo_t profileInfo;
     int32_t ret = OK;
+    char itemValue[DOMAIN_LEN_MAX];
     
     if (recvInfo == NULL)
     {
@@ -2382,7 +2388,16 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
 
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, recvInfo->info->Name);
-    uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
+    if (strlen(openInfo.extra) == 0)
+    {
+        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
+    }
+    else
+    {
+        uStrSafeCat(openInfo.extra, 1, ";");
+        uStrSafeCat(openInfo.extra, sizeof(recvInfo->info->IDCardNumber), recvInfo->info->IDCardNumber);
+    }
+    //uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
 
     if (egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_STR))
@@ -2466,6 +2481,14 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         {
             logDebug(egsMainLogName, "%s enter multiple check \n", __FUNCTION__); 
             return OK;
+        }
+    }
+    else
+    {
+        egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
+        if (strlen(itemValue) > 0)
+        {
+            uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
         }
     }
     
@@ -2815,6 +2838,9 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
         {
             egsFaceInfo_t faceInfo;
             egsRelayOpenInfo_t openInfo;
+            char itemValue[DOMAIN_LEN_MAX];
+            
+            memset(itemValue, 0, sizeof(itemValue));
 
             if (gEgsContext.multiInfo)
             {
@@ -2834,6 +2860,13 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                     待添加
                     */
                 }
+                    
+                egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
+                if (strlen(itemValue) > 0)
+                {
+                    uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
+                }
+                
                 openInfo.relayIndex = faceInfo.relay;
                 uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);

@@ -58,7 +58,7 @@ extern "C" {
 #define EGS_GENDER_MAX_LEN         (16)
 
 
-#define EGS_INVALID_FACE_ID      -1
+#define EGS_INVALID_FACE_ID      0
 
 
 #define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"

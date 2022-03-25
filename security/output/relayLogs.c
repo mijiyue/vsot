@@ -202,11 +202,12 @@ int32_t relayLogsListTotalGet()
 
 int32_t relayLogsListTotalGetForName(const char *name)
 {
-    int32_t ret = 0;
+    int32_t ret = -1;
 
-    if (strlen(name) == 0)
+    if (NULL == name || strlen(name) == 0)
     {
         logError(relayLogsLogName, "%s table name error.", __FUNCTION__);
+        return -1;
     }
     
     ret = sDbGetRowsTotal(sRelayDbPtr, name);
@@ -2069,7 +2070,7 @@ STATIC void relayLogsDbCompatibleProcess()
     status_t status = ERROR;
     sDbResult_t *searchResult = NULL;
     sDbResult_t *searchResult1 = NULL;
-    int column = 0, ret = -1;
+    int column = 0, ret = -1, i;
     char tableNameBasic[32] = "relayLogs";
 
     logInfo(relayLogsLogName, "%s start.", __FUNCTION__);
@@ -2087,7 +2088,7 @@ STATIC void relayLogsDbCompatibleProcess()
     if (OK == status && searchResult && SDEV_DB_FILE_RELAY_TABLE_NUM == searchResult->column)
     {
         column = searchResult->column;
-        for (int i = 0; i < searchResult->column; i++)
+        for (i = 0; i < searchResult->column; i++)
         {        
             if (!searchResult->result[i] || !searchResult->result[column+i])
             {
