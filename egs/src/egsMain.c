@@ -1462,7 +1462,6 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
         logError(egsMainLogName, "%s itemValue empty \n", __FUNCTION__);
         return 0;
     }
-    uStrSafeCopy(openInfo->multiCheckItem, DOMAIN_LEN_MAX, itemValue);
 
     num = uStrListGet(itemValue, itemArray, EGS_MULTI_MAX, NAME_LEN_MAX, ';');
     if (num > 1)
@@ -2193,7 +2192,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     bool_t inTable = FALSE;
     int32_t multiIndex = -1;
 
-    if (!egsConfigFaceEnableGet())
+    if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet())
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
         remove(recvInfo->picPath);
@@ -2216,7 +2215,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     openInfo.result = RELAY_OPEN_FAILED;
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, recvInfo->picPath);
-    if (recvInfo->faceId != EGS_INVALID_FACE_ID)
+    if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
     {
         dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
         if (dbRes == IM_TABLE_SUCCESS)
@@ -2473,6 +2472,12 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             openInfo.relayIndex = cardInfo.relay;
         }
     }
+
+    egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
+    if (strlen(itemValue) > 0)
+    {
+        uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
+    }
     
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
@@ -2483,14 +2488,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             return OK;
         }
     }
-    else
-    {
-        egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
-        if (strlen(itemValue) > 0)
-        {
-            uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
-        }
-    }
+
     
 
     egsRelayOpenProcess(&openInfo);
