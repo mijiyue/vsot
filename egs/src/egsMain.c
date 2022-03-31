@@ -12,6 +12,7 @@
 #include "vSotConfigItem.h"
 #include "imApi.h" 
 #include "pfmTimePlan.h"
+#include "tr069Api.h"
 
 #include "storageReset.h"
 #include "logApi.h"
@@ -997,7 +998,8 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
     {
         if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==RELAY_1 || gEgsContext.alwaysIndex==RELAY_ALL))
         {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API)
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN 
+                || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API || closeInfo->type == RELAY_OPEN_TYPE_TR069)
             {
                 logDebug(egsMainLogName, "%s %d relay1 close\n", __FUNCTION__, __LINE__);
                 if (gEgsContext.relayTimerId[RELAY_1] > 0)
@@ -1086,7 +1088,8 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
     {
         if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex==RELAY_2 || gEgsContext.alwaysIndex==RELAY_ALL))
         {
-            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API)
+            if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN 
+                || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API || closeInfo->type == RELAY_OPEN_TYPE_TR069)
             {
                 logDebug(egsMainLogName, "%s %d relay2 close\n", __FUNCTION__, __LINE__);
                 if (gEgsContext.relayTimerId[RELAY_2] > 0)
@@ -3285,6 +3288,87 @@ STATIC status_t egsTimePlanOpenEnd(int32_t uniqueId, char *timePlanParam, void *
     return OK;
 }
 
+TRX_STATUS egsSetAccessController (const char *value)
+{
+    egsRelayOpenInfo_t info;
+    char itemArray[2][4];
+    int32_t num;
+    int action,index;
+
+    logDebug(egsMainLogName, "%s: value=[%s] .", __FUNCTION__, value?value:"null");
+    
+    if (NULL == value)
+    {
+        return TRX_ERR;
+    }
+    
+    num = uStrListGet(value, itemArray, 2, 4, ',');
+    if (num < 2)
+    {
+        logError(egsMainLogName, "%s: value[%s] format error .", __FUNCTION__, value);
+    }
+    else
+    {
+        action = atoi(itemArray[0]);
+        index = atoi(itemArray[1]);
+        memset(&info, 0, sizeof(egsRelayOpenInfo_t));
+        info.type = RELAY_OPEN_TYPE_TR069;
+        info.result = RELAY_OPEN_SUCCESS;
+        if (index == 0)
+        {
+            info.relayIndex = RELAY_ALL;
+        }
+        else 
+        {
+            info.relayIndex = index-1;
+        }
+        if (action > 0)
+        {
+            if (action == 2)
+            {
+                info.isAlways = 1;
+            }
+            egsInformRelayOpen(&info);
+        }
+        else
+        {
+            egsInformRelayClose(&info);
+        }
+    }
+    
+    return TRX_OK;  
+}
+
+TRX_STATUS egsGetAccessController (char **value)
+{
+    return TRX_OK;
+}
+
+TRxObjNode DoorPhoneInstanceDesc[] = {
+    {"AccessController",{{tString,64,0}},
+      egsSetAccessController,
+      egsGetAccessController,
+      NULL,NULL},
+    {NULL, {{tUnknown, 0, 0}}, NULL, NULL, NULL, NULL}
+};
+
+int32_t egsTr069SpecificInit()
+{
+    TRxObjNode *node;
+
+    node = tr069VendorSpecificAvailableObjNodeGet();
+    if (NULL == node)
+    {
+        return ERROR;
+    }
+
+    node->name = "DoorPhone";
+    node->paramAttrib.attrib.etype = tInstance;
+    node->objDetail = DoorPhoneInstanceDesc;
+
+    return OK;
+}
+
 int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
@@ -3418,6 +3502,8 @@ status_t egsMoudleInit()
     proc.startCb = egsTimePlanOpenStart;
     proc.endCb = egsTimePlanOpenEnd;
     pfmTimePlanFuncRegister(&proc);
+
+    egsTr069SpecificInit();
 
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
