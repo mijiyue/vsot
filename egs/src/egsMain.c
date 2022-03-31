@@ -2523,11 +2523,19 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
     {
-        /*
-        待后续扩展
-        */
-        logInfo(egsMainLogName, "%s multiple check do nothing.", __FUNCTION__);
-        return ERROR;
+        /*多重认证模式下收到开门密码时退出认证*/
+        gEgsContext.status = EGS_STATUS_KEYPAD_INPUT;
+        if (gEgsContext.multiInfo)
+        {
+            if (gEgsContext.multiInfo->multiTimerId)
+            {
+                uTimerDel(gEgsContext.multiInfo->multiTimerId);
+            }
+            uFree(gEgsContext.multiInfo);
+            gEgsContext.multiInfo = NULL;
+        }
+        
+        logInfo(egsMainLogName, "%s receive pwd, quit multi check!!.", __FUNCTION__);
     }
             
     memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
