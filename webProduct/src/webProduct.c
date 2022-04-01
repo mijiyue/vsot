@@ -1138,6 +1138,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
         info.issuingTime = time(NULL);
     	info.faceId = info.issuingTime;
+        info.source = EGS_SOURCE_MANUAL_WEB;
         snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
     	
     	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
