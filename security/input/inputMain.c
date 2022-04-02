@@ -271,13 +271,12 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
             {
                 imSecurityInputResetProcess(index); 
             }
+            inputTrigger = FALSE;
+            memset(inputStr, 0, sizeof(inputStr));
+            snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+            imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
         }
     }
-
-    /*输出口处理*/
-    memset(inputStr, 0, sizeof(inputStr));
-    snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
-    imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
    
     return OK;
 }
