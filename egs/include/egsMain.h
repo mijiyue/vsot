@@ -215,6 +215,7 @@ typedef struct
     int32_t temperature;
     int32_t masks;
     int32_t multiRuleIndex;
+    char multiPassItem[FILE_PATH_LEN_MAX];
 }egsMultiInfo_t;
 
 

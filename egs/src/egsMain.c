@@ -87,6 +87,25 @@ STATIC char *egsMultiCheckValueGet(int32_t type)
     return NULL;
 }
 
+STATIC int32_t egsMultiCheckPassItemCopy(char *value)
+{
+    if (NULL == value || NULL == gEgsContext.multiInfo)
+    {
+        return ERROR;
+    }
+
+    if (strlen(gEgsContext.multiInfo->multiPassItem) == 0)
+    {
+        uStrSafeCopy(gEgsContext.multiInfo->multiPassItem, FILE_PATH_LEN_MAX, value);
+    }
+    else
+    {
+        uStrSafeCat(gEgsContext.multiInfo->multiPassItem, FILE_PATH_LEN_MAX, ";");
+        uStrSafeCat(gEgsContext.multiInfo->multiPassItem, FILE_PATH_LEN_MAX, value);
+    }
+
+    return OK;
+}
 
 STATIC status_t egsDtmfInputClear()
 {
@@ -1541,9 +1560,11 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
                         else
                         {
-                            uStrSafeCat(openInfo->extra, 1, ";");
-                            uStrSafeCat(openInfo->extra, sizeof(tempExtra), tempExtra);
+                            uStrSafeCat(openInfo->extra, sizeof(openInfo->extra), ";");
+                            uStrSafeCat(openInfo->extra, sizeof(openInfo->extra), tempExtra);
                         }
+                        
+                        egsMultiCheckPassItemCopy(EGS_TEMP_STR);
                         egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
                         tempNum = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
                         if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>atoi(tempArray[1]))
@@ -1556,6 +1577,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             if (strcasecmp(itemArray[i], EGS_TEMP_N_STR) != 0)
                             {
                                 openInfo->result = RELAY_OPEN_FAILED;
+                                uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
                                 egsRelayOpenProcess(openInfo);
                                 egsStatusUpdate(EGS_STATUS_NORMAL);
                                 return 1;
@@ -1587,7 +1609,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             i++;
                             continue;
                         }
-
+                        egsMultiCheckPassItemCopy(EGS_MASK_STR);
                         if (!gEgsContext.multiInfo->masks)
                         {
                             if (openInfo->reason == RELAY_REASON_NONE)
@@ -2295,6 +2317,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         if (gEgsContext.multiInfo)
         {
             uStrSafeCopy(gEgsContext.multiInfo->facePath, FILE_PATH_LEN_MAX, recvInfo->picPath);
+            egsMultiCheckPassItemCopy(EGS_FACE_STR);
             gEgsContext.multiInfo->faceDBId = faceInfo.id;
             gEgsContext.multiInfo->temperature = recvInfo->temperature;
             gEgsContext.multiInfo->masks = recvInfo->masks;
@@ -2393,8 +2416,8 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
     else
     {
-        uStrSafeCat(openInfo.extra, 1, ";");
-        uStrSafeCat(openInfo.extra, sizeof(recvInfo->info->IDCardNumber), recvInfo->info->IDCardNumber);
+        uStrSafeCat(openInfo.extra, sizeof(openInfo.extra), ";");
+        uStrSafeCat(openInfo.extra, sizeof(openInfo.extra), recvInfo->info->IDCardNumber);
     }
     //uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
@@ -2472,13 +2495,9 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             openInfo.relayIndex = cardInfo.relay;
         }
     }
-
-    egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
-    if (strlen(itemValue) > 0)
-    {
-        uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
-    }
     
+    egsMultiCheckPassItemCopy(EGS_ID_CARD_STR);
+
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
         gEgsContext.multiInfo->multiPass[EGS_MULTI_ID_CARD] = 1;
@@ -2490,7 +2509,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
 
     
-
+    uStrSafeCopy(openInfo.multiCheckItem, sizeof(openInfo.multiCheckItem), gEgsContext.multiInfo->multiPassItem);
     egsRelayOpenProcess(&openInfo);
     
     //egsIdentityInfoSave(recvInfo->info);
