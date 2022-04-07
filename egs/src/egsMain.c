@@ -2422,7 +2422,8 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     //uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
 
-    if (egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_STR))
+    if (egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_STR) ||
+        egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_I_STR))
     {
         ret = egsFaceDoubleCheck(gEgsContext.multiInfo->facePath, recvInfo->info->PicPath);
         if (ret == ERROR)
