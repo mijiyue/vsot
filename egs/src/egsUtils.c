@@ -69,6 +69,43 @@ status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName
     return OK;
 }
 
+status_t egsIdentityPictureSave(idCardInfo_t *info)
+{
+    char fullPath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    
+    if (NULL == info)
+    {
+        logError(egsUtilsLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(egsUtilsLogName, "%s ", __FUNCTION__);
+    
+    if (0 != access(EGS_IDENTITY_PICTURE_PATH, 0))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir -p %s", EGS_IDENTITY_PICTURE_PATH);
+        vSystem(cmd);
+        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, EGS_IDENTITY_PICTURE_PATH);
+    }
+
+    memset(fullPath, 0, sizeof(fullPath));
+    sprintf(fullPath, "%s/%s.bmp", EGS_IDENTITY_PICTURE_PATH, info->IDCardNumber);
+    if (0 == access(fullPath, 0))
+    {
+        remove(info->PicPath);
+        logInfo(egsUtilsLogName, "%s: file already exist.", __FUNCTION__);
+        return OK;
+    }
+    
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "mv %s %s", info->PicPath, EGS_IDENTITY_PICTURE_PATH);
+    vSystem(cmd);
+
+    return OK;
+}
+
 status_t egsIdentityInfoSave(idCardInfo_t *info)
 {
     FILE *file = NULL;

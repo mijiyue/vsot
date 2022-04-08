@@ -1565,6 +1565,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
                         
                         egsMultiCheckPassItemCopy(EGS_TEMP_STR);
+                        uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
                         egsConfigFaceTempRangeGet(tempRange, IM_TEMP_VALUE_LEN);
                         tempNum = uStrListGet(tempRange, tempArray, 2, IM_TEMP_VALUE_LEN, '-');
                         if (tempNum!=2 || gEgsContext.multiInfo->temperature<atoi(tempArray[0]) || gEgsContext.multiInfo->temperature>atoi(tempArray[1]))
@@ -1577,7 +1578,6 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             if (strcasecmp(itemArray[i], EGS_TEMP_N_STR) != 0)
                             {
                                 openInfo->result = RELAY_OPEN_FAILED;
-                                uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
                                 egsRelayOpenProcess(openInfo);
                                 egsStatusUpdate(EGS_STATUS_NORMAL);
                                 return 1;
@@ -1610,13 +1610,14 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             continue;
                         }
                         egsMultiCheckPassItemCopy(EGS_MASK_STR);
+                        uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
                         if (!gEgsContext.multiInfo->masks)
                         {
                             if (openInfo->reason == RELAY_REASON_NONE)
                             {
                                 openInfo->reason = RELAY_REASON_MASK_FAIL;
                             }
-                            logDebug(egsMainLogName, "%s temp[%d] invalid \n", __FUNCTION__, gEgsContext.multiInfo->temperature); 
+                            logDebug(egsMainLogName, "%s masks[%d] invalid \n", __FUNCTION__, gEgsContext.multiInfo->masks); 
                             if (strcasecmp(itemArray[i], EGS_MASK_N_STR) != 0)
                             {
                                 openInfo->result = RELAY_OPEN_FAILED;
@@ -2340,7 +2341,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             logError(egsMainLogName, "%s multiInfo null \n", __FUNCTION__); 
         }
     }
-
+    
     egsRelayOpenProcess(&openInfo);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -2359,6 +2360,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     egsProfileInfo_t profileInfo;
     int32_t ret = OK;
     char itemValue[DOMAIN_LEN_MAX];
+    char idCardPicturePath[DOMAIN_LEN_MAX] = {'\0'};
     
     if (recvInfo == NULL)
     {
@@ -2498,6 +2500,15 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
     
     egsMultiCheckPassItemCopy(EGS_ID_CARD_STR);
+    if (OK == egsIdentityPictureSave(recvInfo->info))
+    {
+        snprintf(idCardPicturePath, sizeof(idCardPicturePath), "%s/%s.bmp", EGS_IDENTITY_PICTURE_PATH, recvInfo->info->IDCardNumber);
+        /*人像不在库时用身份证照片*/
+        if (strlen(openInfo.recordPic) == 0)
+        {
+            uStrSafeCopy(openInfo.recordPic, sizeof(openInfo.recordPic), idCardPicturePath);
+        }
+    }
 
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
@@ -2508,13 +2519,11 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             return OK;
         }
     }
-
     
     uStrSafeCopy(openInfo.multiCheckItem, sizeof(openInfo.multiCheckItem), gEgsContext.multiInfo->multiPassItem);
     egsRelayOpenProcess(&openInfo);
     
     //egsIdentityInfoSave(recvInfo->info);
-
     egsStatusUpdate(EGS_STATUS_NORMAL);
 }
 

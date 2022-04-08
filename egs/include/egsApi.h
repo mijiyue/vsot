@@ -21,6 +21,8 @@ extern "C" {
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_PICTURE_PHOTO_PATH         "/userdata/etc/user/picture/photo"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
+#define EGS_IDENTITY_PICTURE_PATH      "/userdata/etc/user/picture/identity"
+
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
