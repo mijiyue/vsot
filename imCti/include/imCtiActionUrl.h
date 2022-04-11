@@ -11,6 +11,7 @@
 #include "coreBaseDefs.h"
 #include "curlService.h"
 #include "ctiApi.h"
+#include "tamperApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -131,6 +132,8 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
 void imCtiActionUrlAlarmMsgFree(imCtiAlarmReportMsg_t *alarmMsg);
 
 char *imCtiActionUrlAlarmMsgJsonGet(ctiActionUrlCommonEvent_e type, void * data);
+
+void imCtiActionUrlAlarmMsgReport(void);
 
 status_t imCtiActionUrlInit();
 

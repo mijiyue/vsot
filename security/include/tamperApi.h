@@ -44,6 +44,11 @@ status_t imSecurityTamperResetByUriProcess(char *message);
 status_t imSecurityTamperStateUpdate(imTamperStatus_e state);
 
 /**
+ * @brief 获取防拆的状态
+ */
+imTamperStatus_e imSecurityTamperStateGet(void);
+
+/**
  * @brief tamper模块的初始化
  * @param void
  * @param OK/ERROR

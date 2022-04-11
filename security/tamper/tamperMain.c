@@ -226,6 +226,11 @@ status_t imSecurityTamperStateUpdate(imTamperStatus_e state)
     return OK;
 }
 
+imTamperStatus_e imSecurityTamperStateGet(void)
+{
+    return gTamperInfo.tamperStatus;
+}
+
 /**
  * @brief tamper模块的初始化
  * @param void

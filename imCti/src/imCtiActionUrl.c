@@ -634,13 +634,114 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     vSotDebug(imCtiActionUrlLogName, "action url message send.\n");
 }
 
+void imCtiActionUrlAlarmMsgReport(void)
+{
+    egsLockStatus_e lockStatus = EGS_LOCK_STAUS_INVALID;
+    imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
+    int i = 0;
+
+    for (i = 0; i < RELAY_MAX; i++)
+    {
+        lockStatus = egsRelayStatus(i);
+        if (EGS_LOCK_STAUS_CLOSED == lockStatus)
+        {
+            type = VSOT_ACTION_URL_RST_OUTPUT1;
+            if (egsConfigEnableDoorSensorGet(i))
+            {
+                if (EGS_LOCK_STAUS_OPEN == egsDoorSensorStatus(i))
+                {
+                    type = VSOT_ACTION_URL_SENSOR1;
+                }
+            }
+        }
+        else if (EGS_LOCK_STAUS_OPEN == lockStatus)
+        {
+            type = VSOT_ACTION_URL_OUTPUT1;
+        }
+        else
+        {
+            vSotDebug(imCtiActionUrlLogName, "egsRelayStatus get invalid.\n");
+        }
+
+        vSotDebug(imCtiActionUrlLogName, "type:[%d].\n", type);
+        imCtiActionUrlAlarmReport(type, CTI_EGS_LOCK_STATE, NULL);
+    }
+
+    vSotDebug(imCtiActionUrlLogName, "imSecurityTamperStateGet:[%d].\n", imSecurityTamperStateGet());
+
+    if(IM_TAMPER_STATE_ON == imSecurityTamperStateGet())
+    {
+        imCtiActionUrlAlarmReport(VSOT_ACTION_URL_TAMPER, CTI_EGS_RUNNING_STATE, NULL);
+    }
+    else if(IM_TAMPER_STATE_OFF == imSecurityTamperStateGet())
+    {
+        imCtiActionUrlAlarmReport(VSOT_ACTION_URL_RST_TAMPER, CTI_EGS_RUNNING_STATE, NULL);
+    }
+    else
+    {
+        vSotDebug(imCtiActionUrlLogName, "imSecurityTamperStateGet get failed.\n");
+    }
+
+    return;
+}
+
 STATIC void imCtiActionUrlTaskCenter()
 {
     imCtiAlarmReportMsg_t *tmpEvent = NULL;
+    char eventUrl[64];
+    char eventUrlTemp[64];
+
+    memset(eventUrl, 0, sizeof(eventUrl));
+    if(OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, NULL, CONFIG_CTI_COMMON_EVENTS_URL, eventUrl, sizeof(eventUrl) - 1))
+    {
+        vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
+    }
+    else
+    {
+        if(0 < strlen(eventUrl))
+        {
+            imCtiActionUrlAlarmMsgReport();
+        }
+    }
 
     vSotDebug(imCtiActionUrlLogName, "imCtiTaskCenter.");
     while (TRUE)
     {
+        memset(eventUrlTemp, 0, sizeof(eventUrlTemp));
+        if(OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, NULL, CONFIG_CTI_COMMON_EVENTS_URL, eventUrlTemp, sizeof(eventUrlTemp) - 1))
+        {
+            vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
+        }
+        else
+        {
+            if(0 != strncmp(eventUrl, eventUrlTemp, sizeof(eventUrl)))
+            {
+                memset(eventUrl, 0, sizeof(eventUrl));
+                memcpy(eventUrl, eventUrlTemp, sizeof(eventUrlTemp) - 1);
+
+                semTake(gImCtiAlarmSem, WAIT_FOREVER);
+                if (NULL != gImCtiAlarmPendingEventList)
+                {
+                    int i = 0;
+                    imCtiAlarmReportMsg_t *tmpMsg = NULL;
+
+                    for(i = 0; i < uListSize(gImCtiAlarmPendingEventList); i++)
+                    {
+                        tmpMsg = (imCtiAlarmReportMsg_t *)uListGet(gImCtiAlarmPendingEventList, i);
+                        if(NULL != tmpMsg)
+                        {
+                            memset(tmpMsg->url, 0, sizeof(tmpMsg->url));
+                            memcpy(tmpMsg->url, eventUrl, sizeof(eventUrl) - 1);
+                        }
+                    }
+                }
+                semGive(gImCtiAlarmSem);
+
+                imCtiActionUrlAlarmMsgReport();
+            }
+        }
+
+
         semTake(gImCtiAlarmSem, WAIT_FOREVER);
         if(0 != uListSize(gImCtiAlarmPendingEventList))
         {
@@ -661,6 +762,7 @@ STATIC void imCtiActionUrlTaskCenter()
             }
         }
         semGive(gImCtiAlarmSem);
+
         sleep(1);
     }
 }
@@ -803,7 +905,7 @@ status_t imCtiActionUrlInit()
     {
         gImCtiAlarmPendingEventList = uListInit(FALSE);
     }
-    
+
     taskSpawn(IMCTI_ACTION_URL_TASK_NAME, IMCTI_ACTION_URL_TASK_PRIORITY, 0, IMCTI_ACTION_URL_TASK_STACK_SIZE, (FUNCPTR)imCtiActionUrlTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     return OK;
@@ -835,7 +937,6 @@ status_t imCtiActionUrlUninit()
     }
     
     semGive(gImCtiAlarmSem);
-
     semDelete(gImCtiAlarmSem);
     gImCtiAlarmSem = NULL;
 
