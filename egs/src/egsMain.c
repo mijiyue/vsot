@@ -635,6 +635,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_TEMP_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            sleep(1);
         }
         else
         {
@@ -658,6 +659,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_HEALTH_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            sleep(1);
         }
         else
         {
@@ -681,6 +683,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_MASK_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_MASK_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            sleep(1);
         }
         else
         {
