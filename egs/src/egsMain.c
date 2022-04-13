@@ -3288,52 +3288,99 @@ STATIC status_t egsTimePlanOpenEnd(int32_t uniqueId, char *timePlanParam, void *
     return OK;
 }
 
+STATIC char gControllerValue[NAME_LEN_MAX];
+/*
+门状态：
+0 -关门
+1 -开门
+2 -持续开门
+
+门编号：
+0 -全部门
+1 -第一个门
+2 -第二个门
+
+*/
 TRX_STATUS egsSetAccessController (const char *value)
 {
     egsRelayOpenInfo_t info;
+    char actionArray[RELAY_MAX][NAME_LEN_MAX];
     char itemArray[2][4];
-    int32_t num;
-    int action,index;
+    int32_t actionNum,itemNum,action,index,i;
+    int32_t relayCtrl[RELAY_MAX+1] = {-1,-1,-1};
 
     logDebug(egsMainLogName, "%s: value=[%s] .", __FUNCTION__, value?value:"null");
     
     if (NULL == value)
     {
+        logError(egsMainLogName, "%s: value null .", __FUNCTION__);
         return TRX_ERR;
     }
-    
-    num = uStrListGet(value, itemArray, 2, 4, ',');
-    if (num < 2)
+
+    actionNum = uStrListGet(value, actionArray, RELAY_MAX, NAME_LEN_MAX, ';');
+    if (actionNum < 1)
     {
         logError(egsMainLogName, "%s: value[%s] format error .", __FUNCTION__, value);
+        return TRX_ERR;
     }
-    else
+
+    i = 0;
+    while (i < actionNum)
     {
-        action = atoi(itemArray[0]);
-        index = atoi(itemArray[1]);
-        memset(&info, 0, sizeof(egsRelayOpenInfo_t));
-        info.type = RELAY_OPEN_TYPE_TR069;
-        info.result = RELAY_OPEN_SUCCESS;
-        if (index == 0)
+        itemNum = uStrListGet(actionArray[i], itemArray, 2, 4, ',');
+        if (itemNum < 2)
         {
-            info.relayIndex = RELAY_ALL;
-        }
-        else 
-        {
-            info.relayIndex = index-1;
-        }
-        if (action > 0)
-        {
-            if (action == 2)
-            {
-                info.isAlways = 1;
-            }
-            egsInformRelayOpen(&info);
+            logError(egsMainLogName, "%s: actionArray[%d][%s] format error .", __FUNCTION__, i, actionArray[i]);
+            return TRX_ERR;
         }
         else
         {
-            egsInformRelayClose(&info);
+            index = atoi(itemArray[0]);
+            action = atoi(itemArray[1]);
+            if (index > RELAY_MAX || index < 0)
+            {
+                logError(egsMainLogName, "%s: index %d error .", __FUNCTION__, index);
+                return TRX_ERR;
+            }
+
+            if (index == 0)
+            {
+                relayCtrl[RELAY_ALL] = action;
+            }
+            else
+            {
+                relayCtrl[index-1] = action;
+            }
         }
+        
+        i++;
+    }
+
+    uStrSafeCopy(gControllerValue, NAME_LEN_MAX, value);
+    
+    i = 0;
+    while (i <= RELAY_MAX)
+    {
+        if (relayCtrl[i] != -1)
+        {
+            memset(&info, 0, sizeof(egsRelayOpenInfo_t));
+            info.type = RELAY_OPEN_TYPE_TR069;
+            info.result = RELAY_OPEN_SUCCESS;
+            info.relayIndex = i;
+            if (relayCtrl[i] > 0)
+            {
+                if (relayCtrl[i] == 2)
+                {
+                    info.isAlways = 1;
+                }
+                egsInformRelayOpen(&info);
+            }
+            else
+            {
+                egsInformRelayClose(&info);
+            }
+        }
+        i++;
     }
     
     return TRX_OK;  
@@ -3341,6 +3388,7 @@ TRX_STATUS egsSetAccessController (const char *value)
 
 TRX_STATUS egsGetAccessController (char **value)
 {
+    *value = uStrGetCopy(gControllerValue);
     return TRX_OK;
 }
 
@@ -3352,18 +3400,16 @@ TRxObjNode DoorPhoneInstanceDesc[] = {
     {NULL, {{tUnknown, 0, 0}}, NULL, NULL, NULL, NULL}
 };
 
-int32_t egsTr069SpecificInit()
+STATIC status_t egsTr069SpecificInit(TRxObjNode *node)
 {
-    TRxObjNode *node;
-
-    node = tr069VendorSpecificAvailableObjNodeGet();
     if (NULL == node)
     {
+        logError(egsMainLogName, "%s: node error!\n", __FUNCTION__);
         return ERROR;
     }
 
     node->name = "DoorPhone";
-    node->paramAttrib.attrib.etype = tInstance;
+    node->paramAttrib.attrib.etype = tObject;
     node->objDetail = DoorPhoneInstanceDesc;
 
     return OK;
@@ -3503,7 +3549,7 @@ status_t egsMoudleInit()
     proc.endCb = egsTimePlanOpenEnd;
     pfmTimePlanFuncRegister(&proc);
 
-    egsTr069SpecificInit();
+    tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
 
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
