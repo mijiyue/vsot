@@ -30,6 +30,7 @@
 #include "uEvent.h"
 #include "relayLogs.h"
 #include "egsUtils.h"
+#include "ctiApi.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -3415,6 +3416,33 @@ STATIC status_t egsTr069SpecificInit(TRxObjNode *node)
     return OK;
 }
 
+bool_t egsEquipmentCapabilityInit(void)
+{
+    ulist_t *capabilityList = NULL;
+    equipmentSkill_t *capabilityDate = NULL;
+    bool_t ret = FALSE;
+
+    capabilityList = uListInit(FALSE);
+
+    capabilityDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
+    capabilityDate->version = 1;
+    capabilityDate->support = TRUE;
+    capabilityDate->name = uStrGetCopy("doorphone");
+
+    uListAppend(capabilityList, (addr_t)capabilityDate);
+
+    ret = equipmentCapabilityRegister(capabilityList);
+
+    uFree(capabilityDate->name);
+    uFree(capabilityDate);
+    capabilityDate = NULL;
+    uListUninit(capabilityList);
+
+    logInfo(egsMainLogName, "ret:[%d]!\n", ret);
+
+    return ret;
+}
+
 int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
@@ -3550,6 +3578,7 @@ status_t egsMoudleInit()
     pfmTimePlanFuncRegister(&proc);
 
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
+    egsEquipmentCapabilityInit();
 
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
