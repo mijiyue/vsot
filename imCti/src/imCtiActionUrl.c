@@ -688,8 +688,8 @@ void imCtiActionUrlAlarmMsgReport(void)
 STATIC void imCtiActionUrlTaskCenter()
 {
     imCtiAlarmReportMsg_t *tmpEvent = NULL;
-    char eventUrl[64];
-    char eventUrlTemp[64];
+    char eventUrl[URL_LEN_MAX];
+    char eventUrlTemp[URL_LEN_MAX];
 
     memset(eventUrl, 0, sizeof(eventUrl));
     if(OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, NULL, CONFIG_CTI_COMMON_EVENTS_URL, eventUrl, sizeof(eventUrl) - 1))
