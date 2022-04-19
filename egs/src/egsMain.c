@@ -2025,7 +2025,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     {
         logDebug(egsMainLogName, "%s wiegand out proces.", __FUNCTION__);
         egswiegandOutput(recvInfo->cardId, egsConfigWiegandBitsGet());
-        return OK;  
+        //return OK;  
     }
 
     if (!egsConfigCardReaderEnableGet())
