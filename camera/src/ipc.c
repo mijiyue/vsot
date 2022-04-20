@@ -9,3 +9,9 @@ int32_t ipcStatusGet()
 {
   return 0;
 }
+
+void ipcConnectProcess()
+{
+    return;
+}
+
