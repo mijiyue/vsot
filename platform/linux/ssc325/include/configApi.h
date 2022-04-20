@@ -42,6 +42,10 @@ extern "C" {
  * @brief 定义配置项名称前缀的最大长度
  */
 #define CONFIG_LIST_PREFIX_LEN_MAX    16
+/**
+ * @brief 配置项来源的最大长度
+ */
+#define CONFIG_SOURCE_LEN_MAX    8
 
 /**
  * @brief 用于指定配置项值的实际数据存储类型
@@ -169,7 +173,8 @@ typedef enum
 
  /* action plan*/
     CONF_ACTIONPLAN_RTSP_ERROR,
-    
+    CONF_ACTIONPLAN_ALREADY_EXIST,
+
 /* MM Module errNo definition */
     CONF_EMM_PT_DUPLICATED,      /*payloadType is duplicated */  
 

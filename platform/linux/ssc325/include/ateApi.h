@@ -28,6 +28,9 @@ extern "C" {
 #define ATE_ID_VALUE_MAX_LEN 24
 #define ATE_QR_CODE_VALUE_MAX_LEN 240
 #define ATE_DISTANCE_VALUE_MAX_LEN 8
+#define ATE_CPU_ID_VALUE_MAX_LEN 128
+#define ATE_EMMC_ID_VALUE_MAX_LEN 128
+
 
 /*
 * @brief ATE 模块名称，用于log，或者向其它模块注册是携带的标识符
@@ -255,7 +258,7 @@ typedef enum
     ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
     ATE_HEAT_TEST_MODULE,    /*加热测试*/
     ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
-
+    ATE_TEST_RESULT_DOWNLOAD,    /**< @brief 单机ate测试结果上报*/
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -362,6 +365,7 @@ typedef union
         uint32_t len;                   /* 发送包大小 */
         uint32_t bandWidth;             /* 信道带宽 */
         ateGreedField_e greedField;     /* 物理层头部前导码 */
+        char *mode;
     }wifiCoupling;
 
     struct
@@ -513,7 +517,7 @@ typedef status_t (*getExpandVersionCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
-typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key);
+typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key, char *macNum);
 typedef status_t (*factoryResetCb)();
 typedef status_t (*sysRebootCb)();
 
@@ -552,6 +556,8 @@ typedef status_t (*ateTestRequestCb)(ateTestType_e type, ateTestCmd_e cmd, ateTe
 
 /*****************key process************/
 typedef status_t (*ateKeyProcessCb)(ateTestType_e type, vCoreKeyRaiseInfo_t *keyInfo);
+
+typedef status_t (*ateInfoGetCb)(char *valueBuf, int32_t maxLen);
 
 /************ callback register *******************/
 status_t ateUiInfoCbRegister(ateUiInfoCb);
@@ -698,6 +704,34 @@ status_t ateSnapShotInfoSend(char *snapShotInfo, int32_t infoLen);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t distanceValueSend(char *distanceValue);
+
+/**
+ * @brief 注册获取cupid回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateCpuIdGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取emmcid回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateEmmcIdGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 将ate测试类型的枚举转化为对应的字符串
+ * @param testType ateate测试类型的枚举
+ * @return 字符串
+ */
+const char* ateCmdNameGetFromTestType(ateTestType_e testType);
+
+/**
+ * @brief 发送单机ate测试测试结果
+ * @param ateTestResult ate测试结果
+ * @return OK/ERROR
+ */
+status_t ateTestResultSend(char *ateTestResult);
 
 #ifdef __cplusplus
 }

@@ -331,6 +331,15 @@ typedef enum
     URL_RESULT_TYPE_INVALID,
 }dsskeyUrlResult_e;
 
+typedef enum
+{
+    DSS_BLFlIST_AUTO_INVAILD = -1,
+    DSS_BLFlIST_AUTO_TYPE,   /* type是非固定的，也就是由none转换的 */   
+    DSS_BLFlIST_AUTO_LINE,   /* type固定，line、number是随机的 */ 
+    DSS_BLFlIST_AUTO_NUMBER, /* type、line固定，number是随机的 */   
+    DSS_BLFlIST_AUTO_NONE,   /* type、line、number都是固定 */
+}dssBlfListAutoType_e;  
+
 /**
  * @brief URL返回的结果信息
  */
@@ -393,7 +402,7 @@ typedef struct
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
-    bool_t isAuto;
+    dssBlfListAutoType_e autoType;
     dssParkedInfo_t parkedPartyInfo; 
 }dsskeyBlfList_t;
 

@@ -50,9 +50,7 @@ typedef enum
     DSS_APP_MCASTLISTEN,
     DSS_APP_DTMF,
     DSS_APP_AFWD,
-    DSS_APP_LED_POLL,
-    DSS_APP_AUTO_BLFLIST,
-    
+    DSS_APP_LED_POLL,    
     DSS_APP_HS_CLIENT,
     DSS_APP_AUDIO_PLAY,
 }dsskeyAppType_e;

@@ -66,6 +66,7 @@ typedef enum
     CONTACT_SEARCH_GROUP_ALLINFO,  /* "select * from groups;" */
     CONTACT_SEARCH_CONTACT_GROUP_ALLINFO, /* "select * from contact_group" */
     CONTACT_SEARCH_REMOTEXML_INFO,        /* "select * from remoteXml where route='str';" */
+    CONTACT_SEARCH_AVATAR,
 }contactSearchType_e;
 
 typedef enum
@@ -108,7 +109,7 @@ typedef struct{
 #define REMOTE_XML_COLUMN_NUM 20    /* 远程电话本数据存储在本地数据库所用表格列数 */
 #define REMOTE_XML_CUSTOM_COLUMN_NUM 6  /* 自定义属性表格数据列数 ID + xmlIndex + displayAttrs + CONTACT_CUSTOM_COLUMN_NUM */
 
-#define CONTACT_CUSTOM_COLUMN_NUM 3     /* 受限于创建的表格列数，目前不能超过6 */
+#define CONTACT_CUSTOM_COLUMN_NUM 4     /* 受限于创建的表格列数，目前不能超过6 */
 
 #define CONTACT_INT_ID "ID"
 #define CONTACT_CHAR_NAME "name"
@@ -642,6 +643,16 @@ ulist_t *pfmGetRecentLocalContacts(int32_t total);
  *@param 联系人Id list
  */
 void pfmFreeContactIdList(ulist_t *contactIdList);
+
+/**
+ *@brief 通过号码获得华为电话本头像信息
+ *@param tel 通过此电话号码获得信息
+ *@param info 存储联系人信息的结构体指针 调用者负责free掉info->groupIdList.id
+ *@param pb 网络phoneBook描述符，本地电话本传NULL
+ *@param param 网络phoneBook传url，本地电话本传NULL
+ *@return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
+ */
+pfmSearchResult_t *getContactAvatarByTelNumber(const char *tel, sDB *pb, const char *param);
 
 status_t pfmContactModuleInit();
 

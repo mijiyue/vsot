@@ -201,7 +201,7 @@ void tmSntpClientStatusSet(bool_t status);
 /**
  * @brief tm内部设置时间的接口
  */
-status_t tmSettingTime(struct timespec *sntpTime, int32_t dstOffsetSec);
+status_t tmSettingTime(struct timespec *sntpTime);
 
 /**
  * @brief 手动设置时间接口

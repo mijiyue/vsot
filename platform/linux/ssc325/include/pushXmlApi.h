@@ -11,6 +11,7 @@ extern "C" {
 
 typedef enum
 {
+    PUSH_XML_SOURCE_NONE = 0,
     PUSH_XML_SOURCE_HTTP,
     PUSH_XML_SOURCE_SIP,
 }pushXmlSource_e;

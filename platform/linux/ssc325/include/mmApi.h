@@ -602,7 +602,7 @@ status_t mmStreamRegisterRtpDetectNotifyCb(mmStreamRtpDetectNotifyCb cb);
  * @param cb 通知的回调函数
  * @return 成功返回OK, 失败返回ERROR
  */
-status_t mmStreamRegisterRtpLostNotifyCb(mmStreamRtpDetectNotifyCb cb);
+status_t mmStreamRegisterRtpLostNotifyCb(mmStreamRtpLostNotifyCb cb);
 
 /**
  * @brief 向指定的stream播放信号音
@@ -938,6 +938,21 @@ int32_t mmH264PacketizationModeSupportedNumGet(mmDevId_t devId);
  * @return 成功返回该索引所指定的封包模式,失败返回-1
  */
 mmH264PacketizationMode_e mmH264PacketizationModeSupportedGetByIndex(mmDevId_t devId, int32_t index);
+
+/**
+ * @brief 获取指定视频媒体设备支持的H264 profile的个数
+ * @param devId 媒体设备类型
+ * @return 返回支持的H264 profile的个数
+ */
+int32_t mmH264ProfileSupportedNumGet(mmDevId_t devId);
+
+/**
+ * @brief 通过索引获取对应媒体设备支持的H264 profile
+ * @param devId 媒体设备类型
+ * @param index 支持的profile索引，从0开始，最大值可以通过mmH264ProfileSupportedNumGet获取
+ * @return 成功返回该索引所指定的封包模式,失败返回-1
+ */
+mmVideoH264Profile_e mmH264ProfileSupportedGetByIndex(mmDevId_t devId, int32_t index);
 
 /******************************** Device **************************************/
 

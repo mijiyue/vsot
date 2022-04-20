@@ -46,7 +46,8 @@ extern "C" {
 
 
 #define CFM_NONE_STRING_LABEL "none"
-#define CFM_INVALID_LINE_INDEX  -1
+#define CFM_AUTO_LINE_INDEX  -1
+#define CFM_INVALID_LINE_INDEX  -2 /* 改为-2，-1为auto线路 */
 
 
 /**
@@ -623,7 +624,7 @@ typedef enum
 {
     CFM_CALL_PRIORITY_URGENT = -2,      /* 能打断其一切非urgent的通话 */
     CFM_CALL_PRIORITY_DISABLED = -1,    /* 不开启优先级，除urgent外其他通话不能打断此通话，此通话也不能打断其它通话 */
-    CFM_CALL_NO_PRIORITY = 10,          /* 没有优先级 */
+    CFM_CALL_NO_PRIORITY = 50,          /* 没有优先级 */
 }cfmCallPriority_e;
 
 
@@ -760,7 +761,13 @@ typedef struct
     
 }cfmDeviceInfo_t;
 
-
+typedef enum
+{
+    CFM_FNRP_STATE_IDLE = 0,
+    CFM_FNRP_STATE_RUNNING,
+    CFM_FNRP_STATE_SUCCESS,
+    CFM_FNRP_STATE_FAILED,
+}cfmFnrpState_e;
 
 /**
 * @brief cfm call数据结构
@@ -832,6 +839,7 @@ typedef struct
     cfmRecordInfo_t record; /*录音状态, 录音文件名, 录音时长等*/
     
     char *alertInfo;        /*记录铃声名字,Alert-Info里携带的*/
+    char *alertInfoParam;   /**< 内部使用；记录alert-info字段的info参数值 */
 
     cfmCallEndReason_e endReason;   /*什么原因导致的sessionEnd*/
     bool_t hiddenRemoteReason;      /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
@@ -863,7 +871,8 @@ typedef struct
     char *calledNumber;     /* 来电时协议上呼叫的号码；例如: to字段中的username */
     char *calledDisplayName;/* 来电时协议上呼叫的uri中的displayname；例如：to字段中的displayname */
     bool_t closed;          /* 本路通话是否已经close */
-    int32_t callPriority;   /* 通话的优先级 */
+    cfmCallPriority_e callPriority;   /* 通话的优先级 */
+    cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
 }cfmCallInfo_t;
 

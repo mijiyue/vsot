@@ -164,6 +164,12 @@ int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
 void nmDevMobileConnect();
 void nmDevMobileDisconnect();
 
+/**
+ * @brief 获取设备当前是否具备wifi能力
+ * @return TRUE/FALSE
+ */
+bool_t nmDevHasWifiCapability();
+
 #if 0
 void  pppoeConnect();
 bool_t  pppoeSessionStatus();

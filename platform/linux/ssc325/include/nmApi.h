@@ -317,7 +317,7 @@ status_t nmGetMacAddress(char *macStr, nmMacAddrFormat_e type);
  * @return 如果是默认mac返回TRUE, 否则返回FALSE
  */
 bool_t nmDefaultMacCheck();
-
+status_t nmGetNetMacAddress(nmNetType_e netType, char *macStr, nmMacAddrFormat_e type);
 bool_t nmGetDscpIsEnabled();
 int32_t nmGetSignalDscpValue();
 int32_t nmGetVoiceDscpValue();
@@ -384,6 +384,12 @@ nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
  */
 nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
 
+/**
+ * @brief 停止网络服务
+ * @networkType 网络类型
+ * @return OK/ERROR
+ */
+status_t nmStopNetworkService(nmNetType_e networkType);
 
 #ifdef __cplusplus
 }

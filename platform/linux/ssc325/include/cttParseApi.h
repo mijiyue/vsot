@@ -116,6 +116,24 @@ typedef struct{
 }cttCsvInfo_t;
 
 /**
+ *存储华为通讯录鉴权信息
+ */
+typedef struct
+{
+    char *appid;   /* 服务id(鉴权时返回) */
+    char *tag;     /* 第三方服务鉴权密码(鉴权时返回) */
+}cttHwUserAuthInfo_t;
+
+typedef struct
+{
+    bool_t exactSearch;     /* 是否精确查询 */
+    char *value;            /* 查询时匹配的条件值 */
+    int32_t limit;          /* 查询返回的结果最大数量 */
+    int32_t offset;         /* 查询结果的起始偏移 */
+}cttHwXmlSearchInfo_t;
+
+
+/**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
  *@isAutoPro 标识此联系人是否是通过autoprovision下发的
  *@param contact 存储单个联系人信息的结构体指针
@@ -139,15 +157,20 @@ typedef int (*cttVcfReadPtr)(int fd, char *buf, int len);
 
 /**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
- *return OK/ERROR
  */
 typedef int (*cttVcfAddFullInfoPtr)(int32_t isAutoPro, cttVcfInfo_t *contact, void *handle);
 
 /**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
- *return OK/ERROR
  */
 typedef int (*cttCsvAddFullInfoPtr)(int32_t isAutoPro, cttCsvInfo_t *info);
+
+/**
+ * @brief 华为xml电话本数据转发回到函数，负责将指定长度的数据通过指定socket转发出去
+ */
+typedef void (*cttHwXmlDataRelayFuncPtr)(int32_t relaySocket, const char *data, int32_t len);
+
+
 
 /**
  *@brief 使用此函数从fd解析xml电话本内容
@@ -204,7 +227,7 @@ status_t cttXmlParseFromBuf(char *buf, int32_t readLen, char *boundary, int32_t 
 status_t cttXmlParseFromUrl(const char *url, const char *user, const char *passwd, 
     cttXmlAddFullInfoPtr addInfo, void *appHandle, ulist_t *customAttrList);
 status_t cttHwXmlParseFromUrl(const char *url, const char *user, const char *passwd, 
-    cttXmlAddFullInfoPtr addInfo, void *appHandle, char *body, ulist_t *customAttrList);
+    cttXmlAddFullInfoPtr addInfo, void *appHandle, ulist_t *customAttrList, cttHwXmlSearchInfo_t *searchInfo, cttHwUserAuthInfo_t *authInfo);
 status_t cttXmlPhoneBookSearch(const char *url, const char *user, const char *passwd, cttXmlAddFullInfoPtr seachResultCb, void *appHandle, char *number);
 
 /**
@@ -300,12 +323,45 @@ int32_t cttGetDataByType(int32_t sock, mtSendDataRequestCb cttSendDataCb, char *
  */
 void cttXmlCustomAttrDestroy(cttCustomAttr_t *customAttr);
 
+/**
+ *@brief 
+ *@param url 文件url
+ *@param user 登录名，可为NULL
+ *@param passwd 密码，可为NULL
+ *@param body 查询信息
+ *@param avatar 存放头像信息
+ *@return OK/ERROR
+ */
+status_t cttHwXmlAvatarParseFromUrl(const char *url, const char *user, const char *passwd, char *matchNumber,
+    cttHwUserAuthInfo_t *authInfo, char **avatar);
+
 #if 0
 /**
  *@brief 判断字段attr是否已经存在于联系人的自定义字段customAttrList中
  */
 bool_t isAttrInDirectoryCustomAttrList(char *attr, ulist_t *customAttrList);
 #endif
+
+/**
+ *@brief 设置华为电话本请求服务器返回联系人的默认最大数量
+ *@param max 服务器返回联系人的最大数量值
+ *@return 无
+ */
+void cttHwXmlSetContactNumMax(int32_t max);
+
+/**
+ * @brief 从url获取xml电话本数据并直接转发
+ * @param url xml电话本访问url
+ * @param user 登录名，可为NULL
+ * @param passwd 密码，可为NULL
+ * @param searchInfo 查询联系人的过滤条件
+ * @param authInfo 访问xml电话本url需携带的认证信息
+ * @param relaySocket 转发xml数据的socket
+ * @param relayCb 对数据进行转发的用户自定义回调函数
+ * @return OK/ERROR
+ */
+status_t cttHwXmlRawDataRelay(const char *url, const char *user, const char *passwd, 
+    cttHwXmlSearchInfo_t *searchInfo, cttHwUserAuthInfo_t *authInfo, int32_t relaySocket, cttHwXmlDataRelayFuncPtr relayCb);
 
 #ifdef __cplusplus
 }

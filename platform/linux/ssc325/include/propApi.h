@@ -201,6 +201,12 @@ const char *propGetSysKeyFile();
 const char *propGetRecordFilePath();
 
 /**
+ * @brief 获取设备显示的型号
+ * @return 返回显示型号的字符串首地址
+ */
+const char *propGetDisplayModel();
+
+/**
  * @brief 获取设备型号，最大长度由宏MODEL_LEN_MAX定义
  * @return 如果产品未定制型号，返回平台默认的型号名字"vCore"。
  */
@@ -408,6 +414,13 @@ status_t propGetLastUpTimeInfo(char *lastUpTime, int32_t bufLen);
  * @return OK/ERROR
  */
 status_t propGetVlanSpeedInfo(unsigned long *vlanSpeed);
+
+/**
+ * @brief 获取rom空间是否不足
+ * @param reuslt 可用空间少于10%设置为TRUE
+ * @return OK/ERROR
+ */
+status_t propRomIsInsufficient(bool_t *result);
 
 /**
  * @brief 获取系统信息的回调注册接口

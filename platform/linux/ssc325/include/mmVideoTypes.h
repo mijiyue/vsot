@@ -110,8 +110,9 @@ typedef enum mmVideoH264Profile_e
 {
     MM_VIDEO_PROFILE_H264_BASELINE = 0,
     MM_VIDEO_PROFILE_H264_MAIN,
-    MM_VIDEO_PROFILE_H264_HIGH
+    MM_VIDEO_PROFILE_H264_HIGH,
 
+    MM_VIDEO_PROFILE_H264_MAX,
 } mmVideoH264Profile_e;
 
 /* Level of H.264 bitstream operation, specifying the upper limits for the

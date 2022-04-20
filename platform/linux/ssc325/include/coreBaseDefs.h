@@ -96,7 +96,8 @@ extern "C" {
 #define PARAMETER_KEY_LEN_MAX 32
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
-#define ALERT_INFO_LEN_MAX 64
+#define ALERT_INFO_LEN_MAX 64   /**< sip alert-info字段的参数值的最大长度 */
+#define ALERT_INFO_PARAM_LEN    64  /**< sip alert-info字段的info参数值的最大长度 */
 #define DISPLAY_INFO_LEN_MAX 128    /* 线路显示信息最大长度，支持 $name等形式，所以需要长一些 */
 #define LANGUAGE_LEN_MAX 64
 #define TIME_ZONE_LEN_MAX 64

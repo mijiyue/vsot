@@ -18,14 +18,23 @@ extern "C" {
 #define NET_PHONEBOOK_NUMBER_MAX            10 /* 网络电话本最大数量 */
 #define NET_PHONEBOOK_NUMBER_DEFAULT        4
 
+typedef enum
+{
+    XML_PHONEBOOK_TYPE_FIRST = 0,
+    XML_PHONEBOOK_TYPE_NORMAL = XML_PHONEBOOK_TYPE_FIRST,  /* 标准xml格式电话本 */
+    XML_PHONEBOOK_TYPE_HW,       /* 华为企业通讯录；xml格式（有独特的url格式和联系人属性字段） */
+
+    XML_PHONEBOOK_TYPE_LAST = XML_PHONEBOOK_TYPE_HW, 
+}xmlPhonebookType_e;
 
 typedef struct{
     char *phoneBookName;
     char *url;
     char *userName;
     char passwd[PHONEBOOK_ITEM_MIN_LEN];
-    int sipLine;        /**<the line used to call,1,2,3...*/
-    int bindLine;       /*查询线路。如果该配置线路未查询到将匹配所有设置为AUTO的线路*/
+    int32_t sipLine;        /**<the line used to call,1,2,3...*/
+    int32_t bindLine;       /*查询线路。如果该配置线路未查询到将匹配所有设置为AUTO的线路*/
+    xmlPhonebookType_e type;           /*电话本类型。0---标准XML电话本，默认值; 1---华为企业通讯录    */
     char *displayAttr;  /* 用户自定义的显示联系人信息的属性集合；空格分隔，例如: name mobile address */
 }netPhoneBook_t;
 

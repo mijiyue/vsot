@@ -54,7 +54,7 @@ extern "C" {
 #define SDEV_ETC_NAME            "/etc"
 #define SDEV_ETC_TEMP_NAME       "/etc/tmp"
 #define SDEV_ETC_DEFAULT_NAME        "/etc/default"
-#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"
+#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"    /**<@brief 默认铃声存放路径*/
 #define SDEV_ETC_DEFALUT_FONT_NAME   "/etc/default/font"
 #define SDEV_ETC_DEFALUT_CERT_NAME   "/etc/default/cert"
 #define SDEV_ETC_DEFALUT_DATA_NAME   "/etc/default/data"
@@ -64,7 +64,7 @@ extern "C" {
 #define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
-#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"
+#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
 #define SDEV_ETC_USER_FONT_NAME   "/etc/user/font"
 #define SDEV_ETC_USER_CERT_NAME   "/etc/user/cert"
 #define SDEV_ETC_USER_MMISET_NAME "/etc/user/mmiset"
