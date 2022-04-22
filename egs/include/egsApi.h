@@ -59,6 +59,12 @@ extern "C" {
 #define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
 #define EGS_GENDER_MAX_LEN         (16)
 
+#define EGS_BUFFER_LEN_32_BYTES     32
+#define EGS_BUFFER_LEN_64_BYTES     64
+#define EGS_BUFFER_LEN_128_BYTES    128
+#define EGS_BUFFER_LEN_256_BYTES    256
+#define EGS_BUFFER_LEN_512_BYTES    512
+
 
 #define EGS_INVALID_FACE_ID      0
 
@@ -307,6 +313,45 @@ typedef struct
     
 }egsReportInfo_t;
 
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_SUCCESS = 0,      /*查询成功*/
+    EGS_GET_HEALTH_CODE_ING,              /*查询中*/
+    EGS_GET_HEALTH_CODE_FAIL              /*查询失败*/
+}egsGetHealthCodeState_e;
+
+typedef enum
+{
+    EGS_HEALTH_CODE_STATE_NORMAL = 0,/*正常*/
+    EGS_HEALTH_CODE_STATE_BAD,       /*异常*/
+    EGS_HEALTH_CODE_STATE_GENERAL    /*一般*/
+}egsHealthCodeState_e;
+
+typedef struct
+{
+    char name[EGS_BUFFER_LEN_32_BYTES];
+    char img[EGS_BUFFER_LEN_64_BYTES];
+    char idCardNum[EGS_BUFFER_LEN_32_BYTES];
+    char phoneNum[EGS_BUFFER_LEN_32_BYTES];
+    int32_t temp;
+    uint16_t tempState;
+    uint16_t searchResultCode;/*查询结果状态码*/
+}egsIdCardInfoTemp_t;
+
+typedef struct
+{
+    uint16_t qRCodeState;                                /*健康码*/
+    uint16_t natState;                                   /*核酸检测*/
+    uint16_t vaccinationDose;                            /*接种的剂量*/
+    uint16_t searchResultCode;                           /*查询结果状态码*/
+    char qRCodeText[EGS_BUFFER_LEN_32_BYTES];            /*如果获取数据的接口没有这一项，则去掉*/
+    char qRCodeTime[EGS_BUFFER_LEN_32_BYTES];
+    char natText[EGS_BUFFER_LEN_32_BYTES];               /*如果获取数据的接口没有这一项，则去掉*/
+    char natTime[EGS_BUFFER_LEN_32_BYTES];               /*一定要按格式: 2022-02-12 15:25:01*/
+    char vaccinationText[EGS_BUFFER_LEN_32_BYTES];       /*如果获取数据的接口没有这一项，则去掉*/
+    char vaccinationTime[EGS_BUFFER_LEN_32_BYTES];
+}egsHealthStateInfoTemp_t;
+
 /**
  * @brief 添加人脸信息
  * @param face_id  人脸Id
@@ -359,12 +404,33 @@ typedef status_t (*egsWiegandModeSetCb)(int32_t mode);
  */
 typedef status_t (*egsWiegandOutCb)(char *cardNumber, int32_t bits);
 
+/**
+ * @brief ui展示身份证信息接口
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsIdCradInfoDisplayCb)(egsIdCardInfoTemp_t *idCardInfo);
+
+/**
+ * @brief ui展示健康码信息
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsHealthCodeInfoDisplayCb)(egsHealthStateInfoTemp_t *healthCodeInfo);
+
 
 typedef struct
 {
     egsWiegandModeSetCb modeSet;
     egsWiegandOutCb output;
 }egsWiegandCtrlFunc_t;
+
+/**
+ *@brief 健康码回调注册的相关信息
+ */
+typedef struct
+{
+    egsIdCradInfoDisplayCb idCardInfoDisplayCb;
+    egsHealthCodeInfoDisplayCb healthCodeDisplayCb;
+}egsHealthCodeInfoFunc_t;
 
 
 /**
@@ -382,6 +448,9 @@ status_t egsMoudleUnInit();
 status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl);
 
 status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl);
+
+status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl);
+
 
 /**
  * @brief egs web 模块的初始化

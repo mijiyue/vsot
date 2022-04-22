@@ -31,22 +31,36 @@
 #include "relayLogs.h"
 #include "egsUtils.h"
 #include "ctiApi.h"
+#include "curlService.h"
+#include "cJSON.h"
+#include "configItemDefine.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <fcntl.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
 /**
  * @brief 注册到CFM模块的名字
  */
 #define EGSCALL_REGISTER_CFM_NAME    "egs"
+/*获取健康码的url*/
+#define EGS_HEALTH_CODE_GET_URL                 "http://127.0.0.1:8888/v1/api/health-code/id"
+#define EGS_HEALTH_CODE_PERMISSION_GET_URL      "http://127.0.0.1:8888/v1/api/health-data"
 
+/*健康码结果显示*/
+#define EGS_HEALTH_CODE_GREEN_RESULT    "未见异常"
+#define EGS_HEALTH_CODE_YELLOW_RESULT   "居家观察"
+#define EGS_HEALTH_CODE_RED_RESULT      "医学观察"
 
 STATIC MSG_Q_ID gEgsMsgQ = NULL;
 STATIC bool_t gEgsInitialized = FALSE;
 STATIC egsContext_t gEgsContext;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
 STATIC egsWiegandCtrlFunc_t gEgsWiegandCtrlFunc;
+STATIC egsHealthCodeInfoFunc_t gEgsHealthCodeInfoFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] = 
 {
@@ -62,6 +76,31 @@ STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] =
 
 STATIC char *egsMainLogName = "egs.main";
 
+STATIC status_t egsHealthCodeSourceGet(uint8_t index, char *dataSource, int32_t size)
+{
+    if (NULL == dataSource || index >= EGS_HEALTH_CODE_SOURCE_MAX)
+    {
+        return ERROR;
+    }
+
+    switch (index)
+    {
+        case EGS_HEALTH_CODE_SOURCE_SHANGHAI:
+            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_SHANGHAI_STR);
+            break;
+        case EGS_HEALTH_CODE_SOURCE_JIANGXI:
+            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_JIANGXI_STR);
+            break;
+        case EGS_HEALTH_CODE_SOURCE_YUNNAN:
+            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_YUNNAN_STR);
+            break;
+        default:
+            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_UNKNOWN_STR);
+            break;
+    }
+
+    return OK;
+}
 STATIC int32_t egsMultiCheckTypeGet(char *value)
 {
     int i = 0;
@@ -642,7 +681,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
         }
     }
-    else if (RELAY_REASON_HEALTH_CODE_FAIL == reason)
+    else if (RELAY_REASON_HEALTH_CODE_YELLOW == reason || RELAY_REASON_HEALTH_CODE_RED == reason)
     {
         ringTone=egsConfigHealthAnomalyPromptingGet();
         if (NULL==ringTone || 0==strlen(ringTone))
@@ -659,7 +698,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_HEALTH_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
-            sleep(1);
+            usleep(1200000);
         }
         else
         {
@@ -683,7 +722,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_MASK_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
             imRingTonePlayWithReason(IM_TONE_MASK_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
-            sleep(1);
+            usleep(1200000);
         }
         else
         {
@@ -1468,6 +1507,282 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     }
 }
 
+void getIntValueFromObject(char *itemName, int64_t *value, cJSON *array)
+{
+    cJSON * item = NULL;
+    
+    if (NULL==itemName || NULL == value || NULL==array)
+    {
+        return ;
+    }
+
+    item = cJSON_GetObjectItem(array, itemName); 
+    if (item && item->type == cJSON_Number)
+    {
+        *value = item->valueint;
+    }
+
+    return ;
+}
+
+STATIC int16_t getHealthCodePermissionInfo()
+{
+    uint8_t total = 0, i;
+    int16_t fd = -1;
+    uint32_t readLen = 0;
+    cJSON *root = NULL, *healthCode = NULL;
+    char buf[EGS_BUFFER_LEN_256_BYTES] = {'\0'};
+
+    egsHealthCodePermission_t healthCodeInfo;
+
+    memset(&healthCodeInfo, 0, sizeof(egsHealthCodePermission_t));
+    
+    fd = curlClientReadOpen(EGS_HEALTH_CODE_PERMISSION_GET_URL, 10, NULL, NULL, NULL, NULL, NULL);
+    if (fd >= 0)
+    {
+        readLen = uSocketReadNormalData(fd, buf, EGS_BUFFER_LEN_256_BYTES-1); 
+        if (readLen > 0)
+        {
+            root = cJSON_Parse(buf);
+            if (root)
+            {
+                getIntValueFromObject("ret_code", &(healthCodeInfo.returnCode), root);
+                getItemValueFromObject("message", healthCodeInfo.message, sizeof(healthCodeInfo.message), root);
+                getIntValueFromObject("rate_limit", &(healthCodeInfo.rateLimit), root);
+                healthCode = cJSON_GetObjectItem(root, "health_data");
+                if (NULL == healthCode)
+                {
+                    return ERROR;
+                }
+                total = cJSON_GetArraySize(healthCode);
+                for(i = 0; i < total; i++)
+                {
+                    cJSON *personObject = NULL;
+                    personObject = cJSON_GetArrayItem(healthCode, i);
+                    if(NULL == personObject)
+                    {
+                        return ERROR;
+                    }
+                    getIntValueFromObject("data_type", &(healthCodeInfo.data[i].dataType), personObject);
+                    getIntValueFromObject("data_source", &(healthCodeInfo.data[i].dataSource), personObject);
+                    getIntValueFromObject("verification_type", &(healthCodeInfo.data[i].verificationType), personObject);
+                }
+            }
+            else
+            {
+                return ERROR;
+            }
+        }
+        else
+        {
+            return ERROR;
+        }
+    }
+    else
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+STATIC char *getHealthCodeDataByJson(char *idCardNumber, char *name)
+{
+    status_t ret = ERROR;
+    char *strData = NULL;
+    cJSON *getHealthCodeData = NULL;
+    cJSON *deviceInfo = NULL;
+    struct in_addr addr;
+    char ip[32];
+    char communityName[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
+    char dataSourceName[EGS_BUFFER_LEN_64_BYTES] = {'\0'};
+    uint16_t dataSource = 0;
+
+    if (NULL == idCardNumber || NULL == name)
+    {
+        return NULL;
+    }
+
+    getHealthCodeData = cJSON_CreateObject();
+    deviceInfo = cJSON_CreateObject();
+
+    if (NULL == getHealthCodeData || NULL == deviceInfo)
+    {
+        return NULL;
+    }
+
+    memset(ip, 0, sizeof(ip));
+    addr.s_addr = nmGetActiveIp(NULL);
+    inet_ntop(AF_INET, &addr, ip, sizeof(ip));
+
+    ret = configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, communityName);
+    if (OK == ret)
+    {
+        dataSource = atoi(communityName);
+        if (dataSource >= EGS_HEALTH_CODE_SOURCE_MAX)
+        {
+            dataSource = EGS_HEALTH_CODE_SOURCE_UNKUOWN;
+        }
+    }
+    egsHealthCodeSourceGet(dataSource, dataSourceName, sizeof(dataSourceName));
+    uParaAddInt(&getHealthCodeData, "data_source", dataSource);
+    uParaAddObject(&getHealthCodeData, "device_info", &deviceInfo);
+    uParaAddString(&deviceInfo, "ip", ip);
+    uParaAddString(&deviceInfo, "address", dataSourceName);
+    uParaAddString(&deviceInfo, "latitude", "43");
+    uParaAddString(&deviceInfo, "longitude", "100");
+
+    uParaAddString(&getHealthCodeData, "id_card_number", idCardNumber);
+    uParaAddString(&getHealthCodeData, "name", name);
+
+    strData = cJSON_Print(getHealthCodeData);
+    cJSON_Delete(getHealthCodeData);
+
+    return strData;
+}
+STATIC int32_t parseHealthCodeStringInfo(char *strInfo, char *content, int16_t contentLen)
+{
+    cJSON *root = NULL;
+    cJSON *payloadData = NULL;
+    char status[NAME_LEN_MAX] = {'\0'};
+    
+    if (NULL == strInfo || NULL == content)
+    {
+        return EGS_HEALTH_CODE_INVALID;
+    }
+    root = cJSON_Parse(strInfo);
+    if (root)
+    {
+        payloadData = cJSON_GetObjectItem(root, "payload");
+        if (NULL == payloadData)
+        {
+            return EGS_HEALTH_CODE_INVALID;
+        }
+        getItemValueFromObject("content", content, contentLen, payloadData);
+        getItemValueFromObject("status", status, sizeof(status), payloadData);
+
+        if (0 == strcmp(status, "green"))
+        {
+            return EGS_HEALTH_CODE_GREEN;
+        }
+        else if (0 == strcmp(status, "yellow"))
+        {
+            return EGS_HEALTH_CODE_YELLOW;
+        }
+        else if (0 == strcmp(status, "red"))
+        {
+            return EGS_HEALTH_CODE_RED;
+        }
+        else
+        {
+            return EGS_HEALTH_CODE_INVALID;
+        }
+        
+    }
+}
+
+STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo)
+{
+    char *postData = NULL;
+    int32_t curlFd = -1;
+    uint32_t readLen = 0;
+    int32_t healthCodeStatus = -1;
+    int16_t searchResult = -1;
+    char buf[EGS_BUFFER_LEN_256_BYTES] = {'\0'};
+    time_t rawtime;
+    struct tm *timeInfo;
+    egsIdCardInfoTemp_t idCardInfo;
+    egsHealthStateInfoTemp_t healthCodeInfo;
+
+    if (NULL == openInfo)
+    {
+        return ERROR;
+    }
+
+    //getHealthCodePermissionInfo();
+    memset(&idCardInfo, 0, sizeof(egsIdCardInfoTemp_t));
+    memset(&healthCodeInfo, 0, sizeof(egsHealthStateInfoTemp_t));
+    uStrSafeCopy(idCardInfo.idCardNum, sizeof(idCardInfo.idCardNum), gEgsContext.multiInfo->IDCardNumber);
+    uStrSafeCopy(idCardInfo.img, sizeof(idCardInfo.img), openInfo->recordPic);
+    uStrSafeCopy(idCardInfo.name, sizeof(idCardInfo.name), openInfo->userName);
+    idCardInfo.temp = gEgsContext.multiInfo->temperature;
+    
+    if (gEgsHealthCodeInfoFunc.idCardInfoDisplayCb)
+    {
+        gEgsHealthCodeInfoFunc.idCardInfoDisplayCb(&idCardInfo);
+    }
+    postData = getHealthCodeDataByJson(gEgsContext.multiInfo->IDCardNumber, openInfo->userName);
+    if (NULL != postData)
+    {
+        curlFd = curlClientPostOpen(EGS_HEALTH_CODE_GET_URL, 10, NULL, NULL, NULL, NULL, NULL, postData);
+        if (curlFd >= 0)
+        {
+            readLen = uSocketReadNormalData(curlFd, buf, EGS_BUFFER_LEN_256_BYTES-1); 
+            if (readLen > 0)
+            {
+                searchResult = 0;
+                healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
+                healthCodeStatus = parseHealthCodeStringInfo(buf, gEgsContext.multiInfo->healthCodeContent, sizeof(gEgsContext.multiInfo->healthCodeContent));
+                if (healthCodeStatus == EGS_HEALTH_CODE_GREEN)
+                {
+                    healthCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_NORMAL;
+                    uStrSafeCopy(healthCodeInfo.qRCodeText, sizeof(healthCodeInfo.qRCodeText), EGS_HEALTH_CODE_GREEN_RESULT);
+                }
+                else if (healthCodeStatus == EGS_HEALTH_CODE_YELLOW)
+                {
+                    healthCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+                    uStrSafeCopy(healthCodeInfo.qRCodeText, sizeof(healthCodeInfo.qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
+                    if (openInfo->reason == RELAY_REASON_NONE)
+                    {
+                        openInfo->reason = RELAY_REASON_HEALTH_CODE_YELLOW;
+                    }
+                }
+                else if (healthCodeStatus == EGS_HEALTH_CODE_RED)
+                {
+                    healthCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_BAD;
+                    uStrSafeCopy(healthCodeInfo.qRCodeText, sizeof(healthCodeInfo.qRCodeText), EGS_HEALTH_CODE_RED_RESULT);
+                    if (openInfo->reason == RELAY_REASON_NONE)
+                    {
+                        openInfo->reason = RELAY_REASON_HEALTH_CODE_RED;
+                    }
+                }
+                else
+                {
+                    healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+                }
+                
+                
+                time(&rawtime);
+                timeInfo = localtime(&rawtime);
+                strftime(healthCodeInfo.qRCodeTime, sizeof(healthCodeInfo.qRCodeTime), "%Y-%m-%d %H:%M:%S", timeInfo);
+            }
+            else
+            {
+                healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            }
+        }
+        else
+        {
+            healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        }
+        
+        /*ui显示健康码相关信息*/
+        if (gEgsHealthCodeInfoFunc.healthCodeDisplayCb)
+        {
+            gEgsHealthCodeInfoFunc.healthCodeDisplayCb(&healthCodeInfo);
+        }
+
+        uFree(postData);
+        postData = NULL;
+    }
+
+    if (healthCodeInfo.qRCodeState != EGS_HEALTH_CODE_STATE_NORMAL || searchResult != 0)
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
 STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
 {
     int32_t num = 0, i = 0, type;
@@ -1603,10 +1918,27 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             i++;
                             continue;
                         }
-                        /*
-                        待确认方案
-                        */
                         
+                        if (strlen(gEgsContext.multiInfo->IDCardNumber) == 0 || gEgsContext.multiInfo->multiPass[EGS_MULTI_ID_CARD] != TRUE)
+                        {
+                            i++;
+                            continue;
+                        }
+                            
+                        egsMultiCheckPassItemCopy(EGS_HEALTH_CODE_STR);
+                        
+                        if (ERROR == egsHealthCodeProcess(openInfo))
+                        {
+                            if (strcasecmp(itemArray[i], EGS_HEALTH_CODE_N_STR) != 0)
+                            {
+                                openInfo->result = RELAY_OPEN_FAILED;
+                                uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
+                                egsRelayOpenProcess(openInfo);
+                                egsStatusUpdate(EGS_STATUS_NORMAL);
+                                return 1;
+                            }
+                        }
+                        gEgsContext.multiInfo->multiPass[type] = TRUE;
                     }
                     else if (EGS_MULTI_MASK == type)
                     {
@@ -2520,6 +2852,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
         gEgsContext.multiInfo->multiPass[EGS_MULTI_ID_CARD] = 1;
+        uStrSafeCopy(gEgsContext.multiInfo->IDCardNumber, SERIAL_NUMBER_LEN_MAX, recvInfo->info->IDCardNumber);
         if (egsMultiCheckProcess(&openInfo))
         {
             logDebug(egsMainLogName, "%s enter multiple check \n", __FUNCTION__); 
@@ -3149,6 +3482,15 @@ status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl)
     gEgsWiegandCtrlFunc.modeSet = ctrl->modeSet;
     gEgsWiegandCtrlFunc.output = ctrl->output;
 }
+
+status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl)
+{
+    gEgsHealthCodeInfoFunc.idCardInfoDisplayCb = ctrl->idCardInfoDisplayCb;
+    gEgsHealthCodeInfoFunc.healthCodeDisplayCb = ctrl->healthCodeDisplayCb;
+    
+    return OK;
+}
+
 
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
