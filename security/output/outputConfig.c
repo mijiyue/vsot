@@ -22,10 +22,6 @@
 #define OUTPUT_CONFIG_DURATION_MIN  0   /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_DEFAULT  5 /*单位秒*/
-#define OUTPUT_TRIGGER_SMS_CODE_DEFAULT   "ALERT=OUT1_SOS"
-#define OUTPUT_TRIGGER_SMS_RESET_DEFAULT  "ALERT=OUT1_CLR"
-#define OUTPUT_TRIGGER_URI_CODE_DEFAULT   "OUT1_SOS"
-#define OUTPUT_TRIGGER_URI_RESET_DEFAULT  "OUT1_CLR"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
 #define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
@@ -99,6 +95,39 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,       CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},    
 };
 
+//URI、SMS Trigger默认配置
+STATIC char *sOutputTriggerSMSDefault[OUTPUT_NUMS_MAX] = 
+{
+     "ALERT=OUT1_SOS",
+     "ALERT=OUT2_SOS",
+     "ALERT=OUT3_SOS",
+     "ALERT=OUT4_SOS",
+     "ALERT=OUT5_SOS"
+};
+STATIC char *sOutputTriggerSMSResetDefault[OUTPUT_NUMS_MAX] = 
+{
+    "ALERT=OUT1_CLR",
+    "ALERT=OUT2_CLR",
+    "ALERT=OUT3_CLR",
+    "ALERT=OUT4_CLR",
+    "ALERT=OUT5_CLR"
+};
+STATIC char *sOutputTriggerUriDefault[OUTPUT_NUMS_MAX] = 
+{
+    "OUT1_SOS",
+    "OUT2_SOS",
+    "OUT3_SOS",
+    "OUT4_SOS",
+    "OUT5_SOS"
+};
+STATIC char *sOutputTriggerUriResetDefault[OUTPUT_NUMS_MAX] = 
+{
+    "OUT1_CLR",
+    "OUT2_CLR",
+    "OUT3_CLR",
+    "OUT4_CLR",
+    "OUT5_CLR"
+};
 STATIC configErrNo_e outputStateErrorCheckCB(const char *value)
 {
     if ((atoi(value)>=IM_OUTPUT_STATE_LOW) && (atoi(value)<=IM_OUTPUT_STATE_HIGH))
@@ -294,10 +323,10 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].callEnable = 0;
         uStrSafeCopy(gOutputConfig[i].dtmfCode, sizeof(gOutputConfig[i].dtmfCode), OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].dtmfReset, sizeof(gOutputConfig[i].dtmfReset), OUTPUT_TRIGGER_DTMF_RESET_DEFAULT);
-        uStrSafeCopy(gOutputConfig[i].smsCode, sizeof(gOutputConfig[i].smsCode), OUTPUT_TRIGGER_SMS_CODE_DEFAULT);
-        uStrSafeCopy(gOutputConfig[i].smsReset, sizeof(gOutputConfig[i].smsReset), OUTPUT_TRIGGER_SMS_RESET_DEFAULT);
-        uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), OUTPUT_TRIGGER_URI_CODE_DEFAULT);
-        uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), OUTPUT_TRIGGER_URI_RESET_DEFAULT);
+        uStrSafeCopy(gOutputConfig[i].smsCode, sizeof(gOutputConfig[i].smsCode), sOutputTriggerSMSDefault[i]);
+        uStrSafeCopy(gOutputConfig[i].smsReset, sizeof(gOutputConfig[i].smsReset), sOutputTriggerSMSResetDefault[i]);
+        uStrSafeCopy(gOutputConfig[i].uriCode, sizeof(gOutputConfig[i].uriCode), sOutputTriggerUriDefault[i]);
+        uStrSafeCopy(gOutputConfig[i].uriReset, sizeof(gOutputConfig[i].uriReset), sOutputTriggerUriResetDefault[i]);
         uStrSafeCopy(gOutputConfig[i].callState, sizeof(gOutputConfig[i].callState), OUTPUT_TRIGGER_CALL_STATE_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].inputNo, sizeof(gOutputConfig[i].inputNo), OUTPUT_TRIGGER_INPUT_DEFAULT);     
         uStrSafeCopy(gOutputConfig[i].dsskey, sizeof(gOutputConfig[i].dsskey), OUTPUT_TRIGGER_DSSKEY_DEFAULT);     
