@@ -15,8 +15,9 @@
 #include <string.h>
 #include <stdio.h>
 
-#define SYSINFO_DESCRIPTION_LEN    64
-#define SYSINFO_FDMS_INFO_LEN_MAX  64
+#define SYSINFO_DESCRIPTION_LEN         64
+#define SYSINFO_FDMS_INFO_LEN_DEFAULT   64
+#define SYSINFO_FDMS_INFO_LEN_MAX       512
 
 typedef struct 
 {
@@ -75,11 +76,11 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC,   (addr_t)&gSysInfoConfig.wideDynamic,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ROM_SIZE,       (addr_t)&gSysInfoConfig.rom,                     CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_NORMAL,        sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)gSysInfoConfig.floorNumber,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)gSysInfoConfig.roomNumber,               CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)gSysInfoConfig.hardVersion,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)gSysInfoConfig.productId,                CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)gSysInfoConfig.hardVersion,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)gSysInfoConfig.productId,                CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LINE_IN,        (addr_t)&gSysInfoConfig.supportLineIn,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
