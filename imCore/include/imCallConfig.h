@@ -17,7 +17,7 @@ extern "C" {
 #define IM_TALK_DURATION_VALUE_MAX     600 
 #define IM_TALK_DURATION_VALUE_MIN     20
 #define IM_LINEOUT_TRIGGER_SATE_VALUE_MAX    100
-#define IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
+#define IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),All,Media,"
 #define IM_INTERSPK_TRIGGER_SATE_VALUE_MAX    100
 #define IM_INTERSPK_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
 
