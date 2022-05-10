@@ -90,6 +90,11 @@ typedef enum
 typedef void (*imCallInterSpkEnableCb)(imInterSpkOps_e);
 
 /**
+ * @brief 开关line in通道
+ */
+typedef void (*imCallLineInEnableCb)(bool_t);
+
+/**
 * @brief 注册给imCall的回调接口函数数据结构
 * 
 */
@@ -101,6 +106,7 @@ typedef struct
     imCallSpkTypeChangedCb onSpkTypeChange;
     imCallLineOutEnableCb onLineOutEnable;
     imCallInterSpkEnableCb onInterSpkEnable;
+    imCallLineInEnableCb onLineInEnable;
 }imCallCbRegistry_t;
 
 /**
