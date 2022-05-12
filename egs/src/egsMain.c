@@ -1507,7 +1507,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     }
 }
 
-void getIntValueFromObject(char *itemName, int64_t *value, cJSON *array)
+STATIC void egsGetIntValueFromObject(char *itemName, int64_t *value, cJSON *array)
 {
     cJSON * item = NULL;
     
@@ -1524,6 +1524,25 @@ void getIntValueFromObject(char *itemName, int64_t *value, cJSON *array)
 
     return ;
 }
+
+STATIC void egsGetItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array)
+{
+    cJSON * item = NULL;
+    
+    if (NULL==itemName || NULL==value || NULL==array)
+    {
+        return ;
+    }
+
+    item = cJSON_GetObjectItem(array, itemName); 
+    if (item && item->valuestring)
+    {
+        snprintf(value, length, "%s", item->valuestring);
+    }
+
+    return ;
+}
+
 
 STATIC int16_t getHealthCodePermissionInfo()
 {
@@ -1546,9 +1565,9 @@ STATIC int16_t getHealthCodePermissionInfo()
             root = cJSON_Parse(buf);
             if (root)
             {
-                getIntValueFromObject("ret_code", &(healthCodeInfo.returnCode), root);
-                getItemValueFromObject("message", healthCodeInfo.message, sizeof(healthCodeInfo.message), root);
-                getIntValueFromObject("rate_limit", &(healthCodeInfo.rateLimit), root);
+                egsGetIntValueFromObject("ret_code", &(healthCodeInfo.returnCode), root);
+                egsGetItemValueFromObject("message", healthCodeInfo.message, sizeof(healthCodeInfo.message), root);
+                egsGetIntValueFromObject("rate_limit", &(healthCodeInfo.rateLimit), root);
                 healthCode = cJSON_GetObjectItem(root, "health_data");
                 if (NULL == healthCode)
                 {
@@ -1563,9 +1582,9 @@ STATIC int16_t getHealthCodePermissionInfo()
                     {
                         return ERROR;
                     }
-                    getIntValueFromObject("data_type", &(healthCodeInfo.data[i].dataType), personObject);
-                    getIntValueFromObject("data_source", &(healthCodeInfo.data[i].dataSource), personObject);
-                    getIntValueFromObject("verification_type", &(healthCodeInfo.data[i].verificationType), personObject);
+                    egsGetIntValueFromObject("data_type", &(healthCodeInfo.data[i].dataType), personObject);
+                    egsGetIntValueFromObject("data_source", &(healthCodeInfo.data[i].dataSource), personObject);
+                    egsGetIntValueFromObject("verification_type", &(healthCodeInfo.data[i].verificationType), personObject);
                 }
             }
             else
@@ -1657,8 +1676,8 @@ STATIC int32_t parseHealthCodeStringInfo(char *strInfo, char *content, int16_t c
         {
             return EGS_HEALTH_CODE_INVALID;
         }
-        getItemValueFromObject("content", content, contentLen, payloadData);
-        getItemValueFromObject("status", status, sizeof(status), payloadData);
+        egsGetItemValueFromObject("content", content, contentLen, payloadData);
+        egsGetItemValueFromObject("status", status, sizeof(status), payloadData);
 
         if (0 == strcmp(status, "green"))
         {
