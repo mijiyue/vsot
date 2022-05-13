@@ -29,6 +29,8 @@ extern "C" {
 #define UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT   "Temperature Abnormal"
 #define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "0.375"
 #define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          "Please look straight at the camera"
+#define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          "Please look straight at the camera"
+#define UI_BAN_OUTGOING_PROMPT                      "Ban Outgoing"
 
 /*
  * @brief 自定义提示语配置模块数据结构
@@ -54,6 +56,7 @@ typedef struct
     char maxSimilarity[TEMPERATURE_MAX_LEN]; //人脸识别最大相似度
     int32_t infraredLightMode;               //红外补光灯模式
     char faceToScreenText[UI_STRING_MAX_LEN];//正对屏幕
+    char banOutgoingPrompt[UI_STRING_MAX_LEN];//禁止呼叫提示语
 }uiConfig_t;
 
 /*

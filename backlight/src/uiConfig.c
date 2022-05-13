@@ -42,6 +42,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_CHAR,  TEMPERATURE_MAX_LEN, CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -120,6 +121,7 @@ STATIC void uiConfigInitByDefault()
     uStrSafeCopy(gUIConfig.opendoorFailureStatus, sizeof(gUIConfig.opendoorFailureStatus), UI_OPEN_FAILURE_STATUS_SET_DEFAULT);
     uStrSafeCopy(gUIConfig.unsetTimeFailurePrompt, sizeof(gUIConfig.unsetTimeFailurePrompt), UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT);
     uStrSafeCopy(gUIConfig.anomalyTemperaturePrompt, sizeof(gUIConfig.anomalyTemperaturePrompt), UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT);
+    uStrSafeCopy(gUIConfig.banOutgoingPrompt, sizeof(gUIConfig.banOutgoingPrompt), UI_BAN_OUTGOING_PROMPT);
     gUIConfig.timeoutToScreensaver = 30;
     gUIConfig.fillLightCount = 16;
     gUIConfig.fillLightTime = 60;

@@ -658,6 +658,52 @@ status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type)
     switch (type)
     {
         case CALL_BAN_OUTGOING:
+        {
+            if (CALL_STATE_IDLE==state || CALL_STATE_DIALING==state)
+            {
+                char ringNmae[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
+                int32_t ringEnable  = 0;
+                char item[CONFIG_ITEM_NAME_LEN_MAX] = {0};
+
+                snprintf(item, CONFIG_ITEM_NAME_LEN_MAX, "%s%d %s", PORT_PREFIX, 1, CONFIG_CFM_BAN_DIAL_OUT_TONE_MODE);
+                ringEnable = configItemValueGetInteger(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, item);
+
+                if (ERROR == ringEnable)
+                {
+                    return OK;
+                }
+
+                if (0 == ringEnable)
+                {
+                    return OK;
+                }
+                else if (1 == ringEnable)
+                {
+                    imRingTonePlayWithoutStop(IM_TONE_CALL_END);
+                }
+                else if (2 == ringEnable)
+                {
+                    memset(item, 0, sizeof(item));
+                    snprintf(item, CONFIG_ITEM_NAME_LEN_MAX, "%s%d %s", PORT_PREFIX, 1, CONFIG_CFM_BAN_DIAL_OUT_TONE);
+                    configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, item, ringNmae, CONFIG_ITEM_VALUE_LEN_MAX);
+                    if (0 == strlen(ringNmae))
+                    {
+                        logError(imCallLogName, "%s: ringTone is error format!", __FUNCTION__);
+                        return ERROR;
+                    }
+                    else
+                    {
+                        imRingTonePlayWithTimes(IM_TONE_RING, ringNmae, NULL, 1);
+                    }
+               } 
+            }
+            else
+            {
+
+            }
+            
+            break;
+        }
         case INFORM_UP_TO_MAX_CALL:
         case LINE_UNAVAILABLE:
         case INFORM_INVALID_CHAN:

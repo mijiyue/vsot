@@ -326,6 +326,7 @@ extern "C" {
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
 #define CONFIG_UI_INFRARED_LIGHT_MODE               "Infrared Light Mode  :"   //红外补光灯模式
 #define CONFIG_UI_FACE_TO_SCREEN_TEXT               "Face To Screen  :"   //正对屏幕
+#define CONFIG_UI_BAN_OUTGOING_PROMPT               "Ban Outgoing Prompt:" //禁止呼叫提示语
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
