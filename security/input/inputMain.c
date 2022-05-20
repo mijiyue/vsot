@@ -27,6 +27,7 @@
 
 #define IM_SECURITY_OUTPUT_INPUT_PREFIX  "input"
 #define INPUT_DEVICE_RESETCODE_LEN 40
+#define PROGRAMMABLE_KEY_MAX_NUMBER 10
 
 typedef struct
 {
@@ -92,6 +93,35 @@ STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
     return OK;
 }
 
+STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
+{
+    int ret = 0;
+    int32_t num = 0;
+    char keyName[128];
+    char keyList[10][E164_LEN_MAX];
+    int i=0;
+    memset(keyName, 0, sizeof(keyName));
+    memset(&keyList, 0, PROGRAMMABLE_KEY_MAX_NUMBER*E164_LEN_MAX);
+
+    configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_PROGRAMMABLE_KEY, keyName);
+    num = uStrListGet(keyName, keyList, PROGRAMMABLE_KEY_MAX_NUMBER, E164_LEN_MAX, ';');
+
+    for(i = 0; i < PROGRAMMABLE_KEY_MAX_NUMBER; i++)
+    {
+        if(0 == pfmGetSoftkeyValueBySoftkeyName(keyList[i]))
+        {
+            keyIndex++;
+        }
+    }
+
+    if(num > 0)
+    {
+        ret = pfmGetSoftkeyValueBySoftkeyName(keyList[keyIndex-1]);
+    }
+
+    return ret;
+}
+
 STATIC status_t imSecurityInputTriggerProcess(int32_t index)
 {
     vCoreKey_e key = KEY_DSSKEY;
@@ -108,7 +138,15 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     keyIndex = inputConfigCheckInputActionWithDsskey(index);
     if (keyIndex > 0)
     {
-        dmKeyGenerateJob(key+keyIndex);
+        keyIndex = imInputKeyGetProgramKeyValue(keyIndex);
+        if(keyIndex > 0)
+        {
+            dmKeyGenerateJob(keyIndex);
+        }
+        else
+        {
+            dmKeyGenerateJob(key+keyIndex);
+        }
     }
     keyIndex = inputConfigCheckInputActionWithSwitchkey(index);
     if (keyIndex > 0)
@@ -210,7 +248,7 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
     char inputStr[32];
     bool_t inputTrigger = FALSE;
     int32_t InputDuration = 0;
-    
+
     if (0>index || index>=inputConfigGetInputNums())
     {
         vSotDebug(imInputLogName, "index=[%d] error\n", index);
