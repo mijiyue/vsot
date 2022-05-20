@@ -37,26 +37,26 @@ extern "C" {
  */
 typedef struct 
 {
-    char identifySuccessfulTitle[UI_STRING_MAX_LEN];//识别成功标题
-    char identifySuccessfulStatus[UI_STRING_MAX_LEN];//识别成功状态提示
-    char identifySuccessfulPrompt[UI_STRING_MAX_LEN];//识别成功提示语
-    char identifyFailureTitles[UI_STRING_MAX_LEN];   //识别失败标题
-    char identifyFailureStatus[UI_STRING_MAX_LEN];   //识别失败状态提示
-    char identifyFailurePrompt[UI_STRING_MAX_LEN];   //识别失败提示语
-    char opendoorSuccessfulStatus[UI_STRING_MAX_LEN];//开门成功状态提示
-    char opendoorFailureStatus[UI_STRING_MAX_LEN];   //开门失败状态提示
-    char unsetTimeFailurePrompt[UI_STRING_MAX_LEN];  //非时间段失败提示语
-    char anomalyTemperaturePrompt[UI_STRING_MAX_LEN];//温度异常提示语
+    char *identifySuccessfulTitle;//识别成功标题
+    char *identifySuccessfulStatus;//识别成功状态提示
+    char *identifySuccessfulPrompt;//识别成功提示语
+    char *identifyFailureTitles;   //识别失败标题
+    char *identifyFailureStatus;   //识别失败状态提示
+    char *identifyFailurePrompt;   //识别失败提示语
+    char *opendoorSuccessfulStatus;//开门成功状态提示
+    char *opendoorFailureStatus;   //开门失败状态提示
+    char *unsetTimeFailurePrompt;  //非时间段失败提示语
+    char *anomalyTemperaturePrompt;//温度异常提示语
     /*屏幕设置*/
     int32_t timeoutToScreensaver;                     //屏保超时时间
 
     int32_t defaultDisplay;                           //默认显示界面选项
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
-    char maxSimilarity[TEMPERATURE_MAX_LEN]; //人脸识别最大相似度
+    char *maxSimilarity; //人脸识别最大相似度
     int32_t infraredLightMode;               //红外补光灯模式
-    char faceToScreenText[UI_STRING_MAX_LEN];//正对屏幕
-    char banOutgoingPrompt[UI_STRING_MAX_LEN];//禁止呼叫提示语
+    char *faceToScreenText;//正对屏幕
+    char *banOutgoingPrompt;//禁止呼叫提示语
 }uiConfig_t;
 
 /*
