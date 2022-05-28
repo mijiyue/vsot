@@ -1,5 +1,6 @@
 #include "egsMain.h"
 #include "logApi.h"
+#include "egsApi.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -187,6 +188,26 @@ status_t egsInformPwd(char *pwd)
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_PWD_RECV;
     uStrSafeCopy(msg.u.pwdInfo.pwd, EGS_DTMF_MAX_LEN, pwd);
+    egsMsgSend(&msg);
+
+    return OK;
+}
+
+status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
+{
+    egsMsgInfo_t msg;
+
+    if (NULL==qrCodeString || strlen(qrCodeString)==0)
+    {
+        logWarn(egsInforLogName, "%s qrCodeString error", __FUNCTION__); 
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_QRCODE_RECV;
+    msg.u.qrCodeInfo.mode = mode;
+    
+    uStrSafeCopy(msg.u.qrCodeInfo.qrString, EGS_BUFFER_LEN_1024_BYTES, qrCodeString);
     egsMsgSend(&msg);
 
     return OK;

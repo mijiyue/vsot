@@ -21,7 +21,6 @@ extern "C" {
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_PICTURE_PHOTO_PATH         "/userdata/etc/user/picture/photo"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
-#define EGS_IDENTITY_PICTURE_PATH      "/userdata/etc/user/picture/identity"
 
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
@@ -46,6 +45,12 @@ extern "C" {
 #define EGS_VOICE_TEMP_ANOMALY             "tempAnomaly.mp3"
 #define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.mp3"
 #define EGS_VOICE_MASK_ANOMALY             "maskAnomaly.mp3"
+#define EGS_VOICE_NO_ENTRY                 "noEntry.mp3"
+#define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.mp3"
+#define EGS_VOICE_PLEASE_PASS              "pleasePass.mp3"
+#define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.mp3"
+
+
 
 #define EGS_ACCESSCODE_MAX_LEN     40
 #define EGS_CARD_NUMBER_MAX_LEN    40
@@ -64,12 +69,16 @@ extern "C" {
 #define EGS_BUFFER_LEN_128_BYTES    128
 #define EGS_BUFFER_LEN_256_BYTES    256
 #define EGS_BUFFER_LEN_512_BYTES    512
+#define EGS_BUFFER_LEN_1024_BYTES   1024
 
 
 #define EGS_INVALID_FACE_ID      0
 
 
 #define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"
+//#define QR_CODE_EVENT_READ_INFORM  "QR_CODE_EVENT_READ_INFORM"
+#define ID_CARD_INFO_FILE_PATH      "/userdata/etc/user/id_card_info"
+
 
 typedef struct
 {
@@ -84,7 +93,6 @@ typedef struct
     char EndDate[EGS_TIME_MAX_LEN];             /*有效时间结束*/
     char PicPath[FILE_PATH_LEN_MAX];            /*照片路径*/   
 }idCardInfo_t;
-
 
 /**
  * @brief egs收到的事件类型
@@ -104,7 +112,9 @@ typedef enum
     EGS_STATUS_CHECK_IDENTITY,  /*多重认证,进入检查身份证状态*/
     EGS_STATUS_CHECK_CARD,      /*多重认证,进入检查卡状态*/
     EGS_STATUS_CHECK_PWD,       /*多重认证,进入检查密码状态*/
-    EGS_STATUS_CHECK_END = EGS_STATUS_CHECK_PWD,
+    EGS_STATUS_CHECK_HEALTHCODE,/*多重认证,进入检查健康码状态*/
+    EGS_STATUS_CHECK_QRCODE,    /*多重认证,进入检查二维码状态*/
+    EGS_STATUS_CHECK_END = EGS_STATUS_CHECK_QRCODE,
     
 }egsStatus_e;
 
@@ -250,6 +260,19 @@ typedef enum
     EGS_UPDATE_MODE_CLEAR,     /*替换的方式*/
 }egsUpdateMode_e;
 
+typedef enum
+{
+    EGS_QRCODE_MODE_HEALTH_CODE = 0,
+    EGS_QRCODE_MODE_OPEN_DOOR,
+}egsQrCodeDetectMode_e;
+
+typedef enum
+{
+    EGS_LOW_FREQUENCY_CARD_CLOSE = 0,
+    EGS_LOW_FREQUENCY_CARD_OPEN,
+}egsLowFrequencyCardMode_e
+;
+
 /**
  * @brief 上报键盘事件
  */
@@ -274,6 +297,18 @@ typedef struct
     char multiCheckItem[DOMAIN_LEN_MAX];
 
 }egsRelayOpenInfo_t;
+
+/**
+ * @brief Resizable/dynamic vector in C.
+ */
+typedef struct {
+    size_t el_sz;           ///< Size of an element in bytes.
+    size_t space;           ///< Number of allocated elements.
+    size_t size;            ///< Length/size of vector, i.e. # of elements.
+    void* element;          ///< Allocated memory.
+    size_t reserved;        ///< not used
+    bool_t owned;             ///< the vector owned the memory
+}egsXlVector_t;
 
 /**
  * @brief 上报键盘事件
@@ -343,6 +378,7 @@ typedef struct
     uint16_t qRCodeState;                                /*健康码*/
     uint16_t natState;                                   /*核酸检测*/
     uint16_t vaccinationDose;                            /*接种的剂量*/
+    uint16_t antigenDetectionState;/*抗原检测状态*/
     uint16_t searchResultCode;                           /*查询结果状态码*/
     char qRCodeText[EGS_BUFFER_LEN_32_BYTES];            /*如果获取数据的接口没有这一项，则去掉*/
     char qRCodeTime[EGS_BUFFER_LEN_32_BYTES];
@@ -350,6 +386,8 @@ typedef struct
     char natTime[EGS_BUFFER_LEN_32_BYTES];               /*一定要按格式: 2022-02-12 15:25:01*/
     char vaccinationText[EGS_BUFFER_LEN_32_BYTES];       /*如果获取数据的接口没有这一项，则去掉*/
     char vaccinationTime[EGS_BUFFER_LEN_32_BYTES];
+    char antigenDetectionText[EGS_BUFFER_LEN_32_BYTES];
+    char antigenDetectionTime[EGS_BUFFER_LEN_32_BYTES];
 }egsHealthStateInfoTemp_t;
 
 /**
@@ -373,7 +411,7 @@ typedef status_t (*egsFaceDelCb)(uint64_t faceId);
  * @param pic2Path  图片2路径
  * @return OK/ERROR 
  */
-typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path);
+typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path, egsXlVector_t *result);
 
 /**
  * @brief 获取人脸温度
@@ -381,12 +419,29 @@ typedef status_t (*egsFaceDoubleCheckCb)(char *pic1Path, char *pic2Path);
  */
 typedef int32_t (*egsFaceTempGetCb)();
 
+/**
+ * @brief 抽取一张图片的特征值
+ * @param picPath  图片路径
+ * @param result  feature
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsFaceFeatureExtractCb)(char *picPath, egsXlVector_t **result);
+/**
+ * @brief destroy 抽取的人像特征值
+ * @param result  feature
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsFaceFeatureDestroyCb)(egsXlVector_t *result);
+
+
 typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
     egsFaceDoubleCheckCb faceDoubleCheck;
     egsFaceTempGetCb faceTempGet;
+    egsFaceFeatureExtractCb faceFeatureExtract;
+    egsFaceFeatureDestroyCb faceFeatureDestroy;
 }egsFaceCtrlFunc_t;
 
 /**
@@ -416,6 +471,13 @@ typedef status_t (*egsIdCradInfoDisplayCb)(egsIdCardInfoTemp_t *idCardInfo);
  */
 typedef status_t (*egsHealthCodeInfoDisplayCb)(egsHealthStateInfoTemp_t *healthCodeInfo);
 
+/**
+ * @brief 通知读身份证信息接口
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsIdCradInfoNoticeCb)(char *value);
+
+
 
 typedef struct
 {
@@ -430,7 +492,9 @@ typedef struct
 {
     egsIdCradInfoDisplayCb idCardInfoDisplayCb;
     egsHealthCodeInfoDisplayCb healthCodeDisplayCb;
+    egsIdCradInfoNoticeCb idCardNoticeCb;
 }egsHealthCodeInfoFunc_t;
+
 
 
 /**
@@ -513,7 +577,13 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status);
  * @param OK/ERROR
  */
 status_t egsInformPwd(char *pwd);
-
+/**
+ * @brief 刷二维码请求
+ * @param qrCodeString：二维码字符串
+  * @param mode：二维码模式
+ * @param OK/ERROR
+ */
+status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode);
 
 /**
  * @brief 状态变更请求，一版是变更当前读卡器与刷脸状态

@@ -82,16 +82,16 @@ status_t egsIdentityPictureSave(idCardInfo_t *info)
 
     logDebug(egsUtilsLogName, "%s ", __FUNCTION__);
     
-    if (0 != access(EGS_IDENTITY_PICTURE_PATH, 0))
+    if (0 != access(EGS_PICTURE_LOGS_PATH, 0))
     {
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "mkdir -p %s", EGS_IDENTITY_PICTURE_PATH);
+        sprintf(cmd, "mkdir -p %s", EGS_PICTURE_LOGS_PATH);
         vSystem(cmd);
-        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, EGS_IDENTITY_PICTURE_PATH);
+        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_LOGS_PATH);
     }
 
     memset(fullPath, 0, sizeof(fullPath));
-    sprintf(fullPath, "%s/%s.bmp", EGS_IDENTITY_PICTURE_PATH, info->IDCardNumber);
+    sprintf(fullPath, "%s/%s.jpg", EGS_PICTURE_LOGS_PATH, info->IDCardNumber);
     if (0 == access(fullPath, 0))
     {
         remove(info->PicPath);
@@ -100,9 +100,8 @@ status_t egsIdentityPictureSave(idCardInfo_t *info)
     }
     
     memset(cmd, 0, sizeof(cmd));
-    sprintf(cmd, "mv %s %s", info->PicPath, EGS_IDENTITY_PICTURE_PATH);
+    sprintf(cmd, "mv %s %s", info->PicPath, EGS_PICTURE_LOGS_PATH);
     vSystem(cmd);
-
     return OK;
 }
 
@@ -339,6 +338,7 @@ const char *egsStatusToString(egsStatus_e status)
         case EGS_STATUS_FACE_DEL:             return "face del";
         case EGS_STATUS_CHECK_FACE:           return "check face";
         case EGS_STATUS_CHECK_IDENTITY:       return "check identity";
+        case EGS_STATUS_CHECK_HEALTHCODE:     return "health code";
         default:                              return "invalid status";
     }
 }

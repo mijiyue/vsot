@@ -71,6 +71,7 @@ typedef enum
     EGS_EVENT_ACTIVE_URI,     /*收到active uri事件*/
     EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
     EGS_EVENT_PWD_RECV,       /*收到密码*/
+    EGS_EVENT_QRCODE_RECV,    /*收到二维码*/
 }egsEventType_e;
 
 /**
@@ -96,8 +97,18 @@ typedef enum
     EGS_HEALTH_CODE_INVALID,
     EGS_HEALTH_CODE_GREEN,  
     EGS_HEALTH_CODE_YELLOW,  
-    EGS_HEALTH_CODE_RED  
+    EGS_HEALTH_CODE_RED,
+    EGS_HEALTH_CODE_GRAY
 }egsHealthCodeType_e;
+
+/**
+ * @brief 健康码获取方式
+ */
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
+    EGS_GET_HEALTH_CODE_BY_QRCODE,
+}egsGetHealthCodeType_e;
 
 /**
  * @brief 定时器超时
@@ -192,6 +203,15 @@ typedef struct
     char pwd[EGS_DTMF_MAX_LEN];
 }egspwdRecvInfo_t;
 
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    egsQrCodeDetectMode_e mode;
+    char qrString[EGS_BUFFER_LEN_1024_BYTES];
+}egsQrcodeRecvInfo_t;
+
 
 /**
  * @brief egs接收事件的参数定义 
@@ -213,6 +233,7 @@ typedef struct
         egsUriRecvInfo_t uriInfo;
         egsIdentityRecvInfo_t identityInfo;
         egspwdRecvInfo_t pwdInfo;
+        egsQrcodeRecvInfo_t qrCodeInfo;
     }u;
     
 }egsMsgInfo_t;
@@ -229,6 +250,7 @@ typedef struct
     char multiPassItem[FILE_PATH_LEN_MAX];
     char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
     char healthCodeContent[EGS_BUFFER_LEN_128_BYTES];
+    egsXlVector_t faceFeatureResult;
 }egsMultiInfo_t;
 
 typedef struct

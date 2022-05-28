@@ -293,6 +293,9 @@ extern "C" {
 #define CONFIG_EGS_TEMP_ANOMALY_PROMPTING       "Temp Anomaly Prompting    :"
 #define CONFIG_EGS_HEALTH_ANOMALY_PROMPTING     "Health Anomaly Prompting  :"
 #define CONFIG_EGS_MASK_ANOMALY_PROMPTING       "Mask Anomaly Prompting    :"
+#define CONFIG_EGS_NUCLEIC_ACID_PROMPTING       "Nucleic Acid Anomaly Prompting    :"
+#define CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING       "Verification Anomaly Prompting    :"
+
 
 #define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"
 #define CONFIG_EGS_RULE_ALIAS             "egsRule"
@@ -303,6 +306,7 @@ extern "C" {
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
+#define CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD        "Enable Low frequency card:"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
