@@ -257,6 +257,12 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
+    {
+        char cmd[128] = {'\0'};
+        snprintf(cmd, sizeof(cmd), "rm -f %s", ID_CARD_INFO_FILE_PATH);
+        vSystem(cmd);
+    }
 }
 
 
@@ -1843,15 +1849,18 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
     
     if (NULL == strInfo || NULL == content || NULL == idCardInfo || NULL == healthCodeInfo)
     {
-        return EGS_HEALTH_CODE_INVALID;
+        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        return RELAY_REASON_VERIFICATION_FAIL;
     }
+
     root = cJSON_Parse(strInfo);
     if (root)
     {
         payloadData = cJSON_GetObjectItem(root, "payload");
         if (NULL == payloadData)
         {
-            return EGS_HEALTH_CODE_INVALID;
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            return RELAY_REASON_VERIFICATION_FAIL;
         }
 
         healthCodeData = cJSON_GetObjectItem(payloadData, "1");
@@ -1860,9 +1869,10 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         
         if (NULL == healthCodeData || NULL == nucleicAcidData || NULL == antigenDectectionData)
         {
-            return EGS_HEALTH_CODE_INVALID;
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            return RELAY_REASON_VERIFICATION_FAIL;
         }
-        
+        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
         egsGetItemValueFromObject("id_card", idCard, sizeof(idCard), healthCodeData);
         egsGetItemValueFromObject("name", name, sizeof(name), healthCodeData);
         egsGetIntValueFromObject("timestamp", &timestamp, healthCodeData);
@@ -1965,16 +1975,14 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
             uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "未检测");
             //reason = RELAY_REASON_ANTIGEN_INVALID;
         }
-        /*
+        
         seconds = time(NULL);
         if ((seconds - timestamp) > EGS_HEALTH_CODE_SECONDS_48H)
         {
             reason = RELAY_REASON_NUCLEIC_ACID_WITHOUT_48H;
+            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
         }
-        else
-        {
-            reason = RELAY_REASON_NUCLEIC_ACID_WITHIN_48H;
-        }*/
+
         if (timestamp > 0)
         {
             timeInfo = localtime(&timestamp);
@@ -1984,6 +1992,11 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         return reason;
         
     }
+
+    healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+    return RELAY_REASON_VERIFICATION_FAIL;
+
+
 }
 
 STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthCodeType_e type, char *qrString)
@@ -2034,7 +2047,6 @@ STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthC
             if (readLen > 0)
             {
                 searchResult = 0;
-                healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
                 openInfo->reason = parseHealthCodeStringInfo(buf, gEgsContext.multiInfo->healthCodeContent, sizeof(gEgsContext.multiInfo->healthCodeContent), &idCardInfo, &healthCodeInfo);
             }
             else
@@ -2251,7 +2263,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         {
                             if (gEgsContext.multiInfo->multiTimerId > 0)
                             {
-                                uTimerRefresh(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT*1000);
+                                uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
                             }
                             else
                             {
@@ -3348,6 +3360,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             return OK;
         }
     }
+    logDebug(egsMainLogName, "%s recv qrcode string\n", __FUNCTION__);
 
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&idCardInfo, 0, sizeof(egsIdCardInfoTemp_t));
