@@ -268,6 +268,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_CALL_BAR_ENABLE      "Enable CallBar     :"
 #define CONFIG_CFM_MUTE_RINGING         "Mute Ringing       :"
 #define CONFIG_CFM_BAN_DIAL_OUT         "Ban Dial Out       :"
+#define CONFIG_CFM_BAN_DIAL_OUT_TONE_MODE    "Ban Dial Out Tone Mode:"
+#define CONFIG_CFM_BAN_DIAL_OUT_TONE    "Ban Dial Out Tone  :"
 #define CONFIG_CFM_BAN_EMPTY_CID        "Ban Empty CID      :"
 //#define CONFIG_CFM_DIALPLAN_ACCEPTANYCALL "Accept Any Call    :" /*废弃 T14263*/
 #define CONFIG_CFM_CLIP_ENABLE          "Enable CLIP        :"
@@ -547,6 +549,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_PBOOK_DISPLAY_ATTR   "Pbook Display Attr :"
 #define CONFIG_PFM_DISPLAY_CARD_TIMEOUT "Display Business Card Timeout :"
 #define CONFIG_DISPLAY_CALL_DURATION    "Display Call Duration:"
+#define CONFIG_TIMEPLAN_ENABLE          "Enable Time Plan List :"
+#define CONFIG_TIMEPLAN_PAUSE_ENABLE    "Enable Time Plan Pause List:"
 
 /*phone feature config subModule display&Input*/
 #define CONFIG_PFM_DISPLAY_INPUT_SERIAL_NUMBER  CONFIG_PFM_DISPLAY_INPUT_SN
@@ -812,6 +816,13 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
 #define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
 #define CONFIG_PFM_TIMEPLAN_BACKUP      "Backup              :"
+
+#define CONFIG_PFM_TIMEPLAN_PAUSE_LIST   "--Time Plan Pause List--:"
+#define CONFIG_PFM_TIMEPLAN_PAUSE_PREFIX "TimePlanPause"
+#define CONFIG_PFM_TIMEPLAN_PAUSE_NAME        "Name           :"
+#define CONFIG_PFM_TIMEPLAN_PAUSE_STARTTIME   "Start Time     :"
+#define CONFIG_PFM_TIMEPLAN_PAUSE_ENDTIME     "End Time       :"
+
  
 #define CONFIG_ANDROID_MODULE               "<ANDROID CONFIG MODULE>"
 #define CONFIG_ANDROID_DIALERCONF_SOFTKEY   "DialerConf Softkey :"
@@ -1894,6 +1905,7 @@ typedef enum configModuleSerialNumber_e{
 #define PFM_SOFTKEY_ALIAS           "softkey"
 #define PFM_VOLUME_ALIAS            "volume"
 #define PFM_TIMEPLAN_ALIAS          "timePlan"
+#define PFM_TIMEPLAN_PAUSE_ALIAS    "timePlanPause"
 
 #define TR069_MODULE_ALIAS          "tr069"
 #define DM_MODULE_ALIAS             "dm"

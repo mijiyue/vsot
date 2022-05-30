@@ -198,6 +198,13 @@ status_t getSoftkeyValueByState(SOFTKEY_STATE state, softkey_set *softkey);
  */
 vCoreKey_e pfmSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState);
 
+/**
+ * @brief 根据softkey按键的存储字符获取对应的按键值
+ * @param name softkey按键的存储字符
+ * @return 返回转义成功之后的按键值
+ */
+vCoreKey_e pfmGetSoftkeyValueBySoftkeyName(const char *name);
+
 #if 0
 /**
  * @brief 根据状态设置softkey的集合
