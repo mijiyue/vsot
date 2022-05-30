@@ -48,12 +48,14 @@ typedef struct
     char tempAnomalyPrompting[FILE_NAME_LEN_MAX];
     char healthAnomalyPrompting[FILE_NAME_LEN_MAX];
     char maskAnomalyPrompting[FILE_NAME_LEN_MAX];
+    char nucleicAcidAnomalyPrompting[FILE_NAME_LEN_MAX];
+    char verificationAnomalyPrompting[FILE_NAME_LEN_MAX];
 
     keypadDialMode_e keypadMode;
     int32_t fixedCodeLen;
 
     char faceTempRange[IM_TEMP_VALUE_LEN];
-    
+    egsLowFrequencyCardMode_e enableLowFrequencyCard;
 }egsConfig_t;
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
@@ -92,9 +94,12 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_TEMP_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.tempAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_HEALTH_ANOMALY_PROMPTING,     (addr_t)gEgsConfig.healthAnomalyPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_NUCLEIC_ACID_PROMPTING,       (addr_t)gEgsConfig.nucleicAcidAnomalyPrompting,    CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD,     (addr_t)&gEgsConfig.enableLowFrequencyCard,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -185,7 +190,10 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.tempAnomalyPrompting,"2");
     strcpy(gEgsConfig.healthAnomalyPrompting,"2");
     strcpy(gEgsConfig.maskAnomalyPrompting,"2");
+    strcpy(gEgsConfig.nucleicAcidAnomalyPrompting,"2");
+    strcpy(gEgsConfig.verificationAnomalyPrompting,"2");
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
+    gEgsConfig.enableLowFrequencyCard = EGS_LOW_FREQUENCY_CARD_CLOSE;
 }
 
 STATIC status_t egsRuleConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -567,6 +575,22 @@ char* egsConfigMaskAnomalyPromptingGet()
 {
     return gEgsConfig.maskAnomalyPrompting;
 }
+
+char* egsConfigNucleicAcidAnomalyPromptingGet()
+{
+    return gEgsConfig.nucleicAcidAnomalyPrompting;
+}
+
+char* egsConfigVerificationAnomalyPromptingGet()
+{
+    return gEgsConfig.verificationAnomalyPrompting;
+}
+
+egsLowFrequencyCardMode_e egsConfigEnableLowFrequencyGet()
+{
+    return gEgsConfig.enableLowFrequencyCard;
+}
+
 
 char *egsConfigRuleValueGet(int32_t index, char *dst, int32_t size)
 {

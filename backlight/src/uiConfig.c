@@ -9,10 +9,14 @@
 #include "uString.h"
 #include "vSotConfigItem.h"
 #include "uiConfig.h"
+#include "uString.h"
+#include "uMem.h"
+#include "coreBaseDefs.h"
 
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <stddef.h>
 
 STATIC configErrNo_e uiStringLenghtCheckCb(const char *value);
 STATIC configErrNo_e uiTimeoutValueCheckCb(const char *value);
@@ -21,27 +25,29 @@ STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value);
 STATIC char *uiConfigLogName = "vsot.backlight.uiConfig";
 STATIC uiConfig_t gUIConfig;
 STATIC int32_t gUIConfDateTotalNum = 1;
+STATIC SEM_ID gUiModuleSem = NULL;
 
 STATIC configItem_t gUIConfigTable[] = 
 {
-    /*name                                                     address                           type                 length                         level                 error check      dscp   group id  */
-    {CONFIG_UI_IDENTIFY_SUCCESSFUL_TITLES, (addr_t)&gUIConfig.identifySuccessfulTitle,  CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_IDENTIFY_SUCCESSFUL_STATUS, (addr_t)&gUIConfig.identifySuccessfulStatus, CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_IDENTIFY_SUCCESSFUL_PROMPT, (addr_t)&gUIConfig.identifySuccessfulPrompt, CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_IDENTIFY_FAILURE_TITLES,    (addr_t)&gUIConfig.identifyFailureTitles,    CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_IDENTIFY_FAILURE_STATUS,    (addr_t)&gUIConfig.identifyFailureStatus,    CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_IDENTIFY_FAILURE_PROMPT,    (addr_t)&gUIConfig.identifyFailurePrompt,    CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_OPEN_SUCCESSFUL_STATUS,     (addr_t)&gUIConfig.opendoorSuccessfulStatus, CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_OPEN_FAILURE_STATUS,        (addr_t)&gUIConfig.opendoorFailureStatus,    CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_UNSET_TIME_FAILURE_PROMPT,  (addr_t)&gUIConfig.unsetTimeFailurePrompt,   CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT, (addr_t)&gUIConfig.anomalyTemperaturePrompt, CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
-    {CONFIG_UI_TIMEOUT_TO_SCREENSAVER,     (addr_t)&gUIConfig.timeoutToScreensaver,     CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,  uiTimeoutValueCheckCb,      NULL,    0},
-    {CONFIG_UI_DISPLAY_DEFAULT,            (addr_t)&gUIConfig.defaultDisplay,           CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_CHAR,  TEMPERATURE_MAX_LEN, CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,           8,         CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_CHAR,  UI_STRING_MAX_LEN,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    /*name                                                     address                                      type                 length                         level                 error check      dscp   group id  */
+    {CONFIG_UI_IDENTIFY_SUCCESSFUL_TITLES, (addr_t)&gUIConfig.identifySuccessfulTitle,  CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_IDENTIFY_SUCCESSFUL_STATUS, (addr_t)&gUIConfig.identifySuccessfulStatus, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_IDENTIFY_SUCCESSFUL_PROMPT, (addr_t)&gUIConfig.identifySuccessfulPrompt, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_IDENTIFY_FAILURE_TITLES,    (addr_t)&gUIConfig.identifyFailureTitles,    CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_IDENTIFY_FAILURE_STATUS,    (addr_t)&gUIConfig.identifyFailureStatus,    CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_IDENTIFY_FAILURE_PROMPT,    (addr_t)&gUIConfig.identifyFailurePrompt,    CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_OPEN_SUCCESSFUL_STATUS,     (addr_t)&gUIConfig.opendoorSuccessfulStatus, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_OPEN_FAILURE_STATUS,        (addr_t)&gUIConfig.opendoorFailureStatus,    CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_UNSET_TIME_FAILURE_PROMPT,  (addr_t)&gUIConfig.unsetTimeFailurePrompt,   CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT, (addr_t)&gUIConfig.anomalyTemperaturePrompt, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
+    {CONFIG_UI_TIMEOUT_TO_SCREENSAVER,     (addr_t)&gUIConfig.timeoutToScreensaver,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,  uiTimeoutValueCheckCb,      NULL,    0},
+    {CONFIG_UI_DISPLAY_DEFAULT,            (addr_t)&gUIConfig.defaultDisplay,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -107,31 +113,124 @@ STATIC configGroup_t uiConfigGroupTable[] =
     },
 };
 
-STATIC void uiConfigInitByDefault()
+STATIC void uiConfigInitByDefault(int32_t groupId)
 {
     memset(&gUIConfig, 0, sizeof(uiConfig_t));
-    uStrSafeCopy(gUIConfig.identifySuccessfulTitle, sizeof(gUIConfig.identifySuccessfulTitle), UI_IDENTIFY_SUCCESSFUL_TITLE_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.identifySuccessfulStatus, sizeof(gUIConfig.identifySuccessfulStatus), UI_IDENTIFY_SUCCESSFUL_STATUS_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.identifySuccessfulPrompt, sizeof(gUIConfig.identifySuccessfulPrompt), UI_IDENTIFY_SUCCESSFUL_PROMPT_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.identifyFailureTitles, sizeof(gUIConfig.identifyFailureTitles), UI_IDENTIFY_FAILURE_TITLES_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.identifyFailureStatus, sizeof(gUIConfig.identifyFailureStatus), UI_IDENTIFY_FAILURE_STATUS_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.identifyFailurePrompt, sizeof(gUIConfig.identifyFailurePrompt), UI_IDENTIFY_FAILURE_PROMPT_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.opendoorSuccessfulStatus, sizeof(gUIConfig.opendoorSuccessfulStatus), UI_OPEN_SUCCESSFUL_STATUS_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.opendoorFailureStatus, sizeof(gUIConfig.opendoorFailureStatus), UI_OPEN_FAILURE_STATUS_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.unsetTimeFailurePrompt, sizeof(gUIConfig.unsetTimeFailurePrompt), UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT);
-    uStrSafeCopy(gUIConfig.anomalyTemperaturePrompt, sizeof(gUIConfig.anomalyTemperaturePrompt), UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT);
+    
+    gUIConfig.identifySuccessfulTitle = uStrGetCopy(UI_IDENTIFY_SUCCESSFUL_TITLE_SET_DEFAULT);
+    gUIConfig.identifySuccessfulStatus = uStrGetCopy(UI_IDENTIFY_SUCCESSFUL_STATUS_SET_DEFAULT);
+    gUIConfig.identifySuccessfulPrompt = uStrGetCopy(UI_IDENTIFY_SUCCESSFUL_PROMPT_SET_DEFAULT);
+    gUIConfig.identifyFailureTitles = uStrGetCopy(UI_IDENTIFY_FAILURE_TITLES_SET_DEFAULT);
+    gUIConfig.identifyFailureStatus = uStrGetCopy(UI_IDENTIFY_FAILURE_STATUS_SET_DEFAULT);
+    gUIConfig.identifyFailurePrompt = uStrGetCopy(UI_IDENTIFY_FAILURE_PROMPT_SET_DEFAULT);
+    gUIConfig.opendoorSuccessfulStatus = uStrGetCopy(UI_OPEN_SUCCESSFUL_STATUS_SET_DEFAULT);
+    gUIConfig.opendoorFailureStatus = uStrGetCopy(UI_OPEN_FAILURE_STATUS_SET_DEFAULT);
+    gUIConfig.unsetTimeFailurePrompt = uStrGetCopy(UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT);
+    gUIConfig.anomalyTemperaturePrompt = uStrGetCopy(UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT);
+    gUIConfig.banOutgoingPrompt = uStrGetCopy(UI_BAN_OUTGOING_PROMPT);
+
     gUIConfig.timeoutToScreensaver = 30;
     gUIConfig.fillLightCount = 16;
     gUIConfig.fillLightTime = 60;
-    uStrSafeCopy(gUIConfig.maxSimilarity, sizeof(gUIConfig.maxSimilarity), UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
+    gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
+
     gUIConfig.infraredLightMode = 0;
-    uStrSafeCopy(gUIConfig.faceToScreenText, sizeof(gUIConfig.faceToScreenText), UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT);
+    gUIConfig.faceToScreenText = uStrGetCopy(UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT);
+
+}
+
+STATIC void uiConfigTableDestroyCb(addr_t dataTable)
+{
+    uiConfig_t *tmp;
+
+    tmp = (uiConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->identifySuccessfulTitle);
+        uFree(tmp->identifySuccessfulStatus);
+        uFree(tmp->identifySuccessfulPrompt);
+        uFree(tmp->identifyFailureTitles);
+        uFree(tmp->identifyFailureStatus);
+        uFree(tmp->identifyFailurePrompt);
+        uFree(tmp->opendoorSuccessfulStatus);
+        uFree(tmp->opendoorFailureStatus);
+        uFree(tmp->unsetTimeFailurePrompt);
+        uFree(tmp->anomalyTemperaturePrompt);
+        uFree(tmp->maxSimilarity);
+        uFree(tmp->faceToScreenText);
+        uFree(tmp->banOutgoingPrompt);
+        uFree(tmp);
+    }
+}
+
+STATIC addr_t uiConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    uiConfig_t *dataTable;
+
+    dataTable = (uiConfig_t *)uMalloc(sizeof(uiConfig_t));
+
+    if (dataTable)
+    {
+        *dataTable = gUIConfig;
+        dataTable->identifySuccessfulTitle = uStrGetCopy(gUIConfig.identifySuccessfulTitle);
+        dataTable->identifySuccessfulStatus = uStrGetCopy(gUIConfig.identifySuccessfulStatus);
+        dataTable->identifySuccessfulPrompt = uStrGetCopy(gUIConfig.identifySuccessfulPrompt);
+        dataTable->identifyFailureTitles = uStrGetCopy(gUIConfig.identifyFailureTitles);
+        dataTable->identifyFailureStatus = uStrGetCopy(gUIConfig.identifyFailureStatus);
+        dataTable->identifyFailurePrompt = uStrGetCopy(gUIConfig.identifyFailurePrompt);
+        dataTable->opendoorSuccessfulStatus = uStrGetCopy(gUIConfig.opendoorSuccessfulStatus);
+        dataTable->opendoorFailureStatus = uStrGetCopy(gUIConfig.opendoorFailureStatus);
+        dataTable->opendoorSuccessfulStatus = uStrGetCopy(gUIConfig.opendoorSuccessfulStatus);
+        dataTable->opendoorFailureStatus = uStrGetCopy(gUIConfig.opendoorFailureStatus);
+        dataTable->unsetTimeFailurePrompt = uStrGetCopy(gUIConfig.unsetTimeFailurePrompt);
+        dataTable->anomalyTemperaturePrompt = uStrGetCopy(gUIConfig.anomalyTemperaturePrompt);
+        dataTable->maxSimilarity = uStrGetCopy(gUIConfig.maxSimilarity);
+        dataTable->faceToScreenText = uStrGetCopy(gUIConfig.faceToScreenText);
+        dataTable->banOutgoingPrompt = uStrGetCopy(gUIConfig.banOutgoingPrompt);
+    }
+
+    return (addr_t)dataTable;
+}
+
+void uiModuleLockCb(void)
+{
+    if (NULL != gUiModuleSem)
+    {
+        semTake(gUiModuleSem, WAIT_FOREVER);
+    }
+}
+
+void uiModuleUnlockCb(void)
+{
+    if (NULL != gUiModuleSem)
+    {
+        semGive(gUiModuleSem);
+    }
+}
+
+void uiModuleSemInit(void)
+{
+    if (NULL == gUiModuleSem)
+    {
+        gUiModuleSem = semMCreate(SEM_Q_FIFO);
+    }
+}
+
+void uiModuleSemUninit(void)
+{
+    if (NULL != gUiModuleSem)
+    {
+        semDelete(gUiModuleSem);
+        gUiModuleSem = NULL;
+    }
 }
 
 status_t uiConfigModuleInit()
 {
     moduleConfigRegistry_t registry;
     moduleAliasInfo_t moduleAlias;
+
+    uiModuleSemInit();
     
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
@@ -145,7 +244,7 @@ status_t uiConfigModuleInit()
     uStrSafeCopy(registry.prefix, sizeof(registry.prefix), "");
 
     registry.dataTable = (addr_t)&gUIConfig;
-    registry.dataTableSize = sizeof(uiConfig_t);
+    registry.dataTableSize = sizeof(gUIConfig);
     registry.dataTableTotal = &gUIConfDateTotalNum;
     registry.itemTable = gUIConfigTable;
     registry.itemTotal = UI_CONFIG_ITEM_NUM;
@@ -153,8 +252,12 @@ status_t uiConfigModuleInit()
     registry.groupTotal = sizeof(uiConfigGroupTable)/sizeof(configGroup_t);;
 
     registry.initState = MODULE_CONFIG_INIT_NONE;
+    registry.configModuleLockCb = uiModuleLockCb;
+    registry.configModuleUnlockCb = uiModuleUnlockCb;
     registry.initByDefault = uiConfigInitByDefault;
-
+    registry.dataTableCopyCb = uiConfigTableCopyCb;
+    registry.dataTableDestoryCb = uiConfigTableDestroyCb;
+    
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(uiConfigLogName, "ui prompt config register error!\n");
@@ -166,8 +269,8 @@ status_t uiConfigModuleInit()
 
 status_t uiConfigModuleUninit()
 {
+    uiModuleSemUninit();
     moduleConfigUnregister(CONFIG_UI_MODULE, "");
     return OK;
 }
-
 

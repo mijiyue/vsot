@@ -87,7 +87,10 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
                 imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
             //cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
             imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-            
+        }
+        else
+        {
+            imLineoutControlProcess();
         }
     }
     return OK;
@@ -104,6 +107,8 @@ STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_pa
     uStrSafeCopy(imRingInfo->cur_name, IMRING_FILE_SIZE, ring_path);
     imRingInfo->cur_times = times;
     imRingInfo->cur_reason = reason;
+
+    imLineoutControlProcess();
 
     vSotInfo(imRingLogName, "cur_name = [%s] : cur_times = [%d] : cur_reason = [%d].\n",
         imRingInfo->cur_name, imRingInfo->cur_times, imRingInfo->cur_reason);
@@ -225,6 +230,11 @@ bool_t imRingNeedStopCheckByImcomingCall()
     {
         return FALSE;
     }
+}
+
+bool_t imRingStateGet()
+{
+    return gImRingInfo.is_start;
 }
 
 STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)

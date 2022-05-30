@@ -293,6 +293,9 @@ extern "C" {
 #define CONFIG_EGS_TEMP_ANOMALY_PROMPTING       "Temp Anomaly Prompting    :"
 #define CONFIG_EGS_HEALTH_ANOMALY_PROMPTING     "Health Anomaly Prompting  :"
 #define CONFIG_EGS_MASK_ANOMALY_PROMPTING       "Mask Anomaly Prompting    :"
+#define CONFIG_EGS_NUCLEIC_ACID_PROMPTING       "Nucleic Acid Anomaly Prompting    :"
+#define CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING       "Verification Anomaly Prompting    :"
+
 
 #define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"
 #define CONFIG_EGS_RULE_ALIAS             "egsRule"
@@ -303,6 +306,7 @@ extern "C" {
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
+#define CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD        "Enable Low frequency card:"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
@@ -326,6 +330,7 @@ extern "C" {
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
 #define CONFIG_UI_INFRARED_LIGHT_MODE               "Infrared Light Mode  :"   //红外补光灯模式
 #define CONFIG_UI_FACE_TO_SCREEN_TEXT               "Face To Screen  :"   //正对屏幕
+#define CONFIG_UI_BAN_OUTGOING_PROMPT               "Ban Outgoing Prompt:" //禁止呼叫提示语
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"

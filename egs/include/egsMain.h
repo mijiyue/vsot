@@ -36,6 +36,7 @@ extern "C" {
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
 #define ESG_DATA_EXPORT           "/cgi-bin/egsData"
 
+#define EGS_HEALTH_CODE_PERMISSION_MAX      32
 /**
  * @brief 多重认证类型
  */
@@ -70,6 +71,7 @@ typedef enum
     EGS_EVENT_ACTIVE_URI,     /*收到active uri事件*/
     EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
     EGS_EVENT_PWD_RECV,       /*收到密码*/
+    EGS_EVENT_QRCODE_RECV,    /*收到二维码*/
 }egsEventType_e;
 
 /**
@@ -87,6 +89,26 @@ typedef enum
     EGS_TIMER_MULTI_CHECK,
 }egsTimerType_e;
 
+/**
+ * @brief 健康码类型
+ */
+typedef enum
+{
+    EGS_HEALTH_CODE_INVALID,
+    EGS_HEALTH_CODE_GREEN,  
+    EGS_HEALTH_CODE_YELLOW,  
+    EGS_HEALTH_CODE_RED,
+    EGS_HEALTH_CODE_GRAY
+}egsHealthCodeType_e;
+
+/**
+ * @brief 健康码获取方式
+ */
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
+    EGS_GET_HEALTH_CODE_BY_QRCODE,
+}egsGetHealthCodeType_e;
 
 /**
  * @brief 定时器超时
@@ -181,6 +203,15 @@ typedef struct
     char pwd[EGS_DTMF_MAX_LEN];
 }egspwdRecvInfo_t;
 
+/**
+ * @brief 状态事件
+ */
+typedef struct
+{
+    egsQrCodeDetectMode_e mode;
+    char qrString[EGS_BUFFER_LEN_1024_BYTES];
+}egsQrcodeRecvInfo_t;
+
 
 /**
  * @brief egs接收事件的参数定义 
@@ -202,6 +233,7 @@ typedef struct
         egsUriRecvInfo_t uriInfo;
         egsIdentityRecvInfo_t identityInfo;
         egspwdRecvInfo_t pwdInfo;
+        egsQrcodeRecvInfo_t qrCodeInfo;
     }u;
     
 }egsMsgInfo_t;
@@ -216,8 +248,10 @@ typedef struct
     int32_t masks;
     int32_t multiRuleIndex;
     char multiPassItem[FILE_PATH_LEN_MAX];
+    char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
+    char healthCodeContent[EGS_BUFFER_LEN_128_BYTES];
+    egsXlVector_t faceFeatureResult;
 }egsMultiInfo_t;
-
 
 typedef struct
 {
@@ -236,6 +270,22 @@ typedef struct
 
     egsMultiInfo_t *multiInfo;
 }egsContext_t;
+
+
+typedef struct
+{ 
+    uint32_t dataType;
+    uint32_t dataSource;
+    uint32_t verificationType;
+}egsHealthDataInfo_t;
+
+typedef struct
+{    
+    int32_t returnCode;
+    char message[EGS_BUFFER_LEN_128_BYTES];
+    int32_t rateLimit;
+    egsHealthDataInfo_t data[EGS_HEALTH_CODE_PERMISSION_MAX];
+}egsHealthCodePermission_t;
 
 /**
  * @brief 添加人脸信息到人脸处理模块
