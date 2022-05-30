@@ -76,6 +76,25 @@ void pfmTimePlanFuncUnregister(pfmTimePlanType_e planType);
  */
 void pfmTimePlanProcessFinish(uint32_t uniqueId);
 
+/**
+* @brief 添加一个 暂停时间管理
+*
+* @param timePlanConfig 暂停时间管理配置信息
+*
+* @return 无
+*/
+void pfmTimePlanPauseAdd(pfmTimePlanPauseConfig_t *timePlanConfig);
+
+/**
+* @brief 删除一个 暂停时间管理
+*
+* @param timePlanConfig 暂停时间管理配置信息
+*
+* @return 无
+*/
+void pfmTimePlanPauseDel(pfmTimePlanPauseConfig_t *timePlanConfig);
+
+
 #ifdef __cplusplus
 }
 #endif

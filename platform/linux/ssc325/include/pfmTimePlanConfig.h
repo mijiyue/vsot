@@ -1,13 +1,14 @@
 #ifndef _PFM_CONFIG_TIMEPLAN_H_
 #define _PFM_CONFIG_TIMEPLAN_H_
 
+#include "coreBaseDefs.h"
 #include "uTimePlan.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define TIMEPLAN_EXTRA_MAX_LEN     512
+#define TIMEPLAN_EXTRA_MAX_LEN      URL_LEN_MAX
 #define TIMEPLAN_NAME_MAX_LEN      64
 #define TIMEPLAN_PREFIX_LINE       "line"
 #define TIMEPLAN_PREFIX_NUMBER     "number"
@@ -48,31 +49,46 @@ typedef struct
 }pfmTimePlanConfig_t;
 
 /**
- * @ brief ¸ù¾İË÷ÒıÖµ»ñÈ¡ÅäÖÃĞÅÏ¢
- * @ index Ë÷Òı(´Ó0¿ªÊ¼)
- * @ return »ñÈ¡µ½µÄÅäÖÃ
+ * @brief æ—¶é—´ç®¡ç†æš‚åœé…ç½®
+ */
+typedef struct
+{
+    char *name;         /* ç»™æœ¬æ¡timePlanPauseå‘½å */
+    char *startTime;    /* æš‚åœå¼€å§‹æ—¶é—´ */
+    char *stopTime;     /* æš‚åœç»“æŸæ—¶é—´ */
+    uint32_t pauseId;   /* å”¯ä¸€ID */
+}pfmTimePlanPauseConfig_t;
+
+
+/**
+ * @ brief æ ¹æ®ç´¢å¼•å€¼è·å–é…ç½®ä¿¡æ¯
+ * @ index ç´¢å¼•(ä»0å¼€å§‹)
+ * @ return è·å–åˆ°çš„é…ç½®
  */
 pfmTimePlanConfig_t *pfmTimePlanConfigInfoGetByIndex(int32_t index);
 
 /**
- * @ brief ÉèÖÃtimeplanµÄ×´Ì¬
+ * @ brief è®¾ç½®timeplançš„çŠ¶æ€
  * @ uniqueId id
- * @ status ×´Ì¬Öµ
- * @ return »ñÈ¡µ½µÄÅäÖÃ
+ * @ status çŠ¶æ€å€¼
+ * @ return è·å–åˆ°çš„é…ç½®
  */
 void pfmTimePlanConfigStateSet(int32_t uniqueId, char *status);
 
 int32_t pfmTimePlanConfigTotalNumberGetCb();
 
 /**
- * @ brief timePlanÅäÖÃÄ£¿é³õÊ¼»¯
+ * @ brief timePlané…ç½®æ¨¡å—åˆå§‹åŒ–
  */
 void pfmTimePlanConfigModuleInit();
 
 /**
- * @ brief timePlanÅäÖÃÄ£¿éÈ¡Ïû³õÊ¼»¯
+ * @ brief timePlané…ç½®æ¨¡å—å–æ¶ˆåˆå§‹åŒ–
  */
 void pfmTimePlanConfigModuleUnInit();
+
+void pfmTimePlanModuleLockCb();
+void pfmTimePlanModuleUnlockCb();
 
 #ifdef __cplusplus
 }
