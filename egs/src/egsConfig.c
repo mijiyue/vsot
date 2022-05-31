@@ -56,6 +56,7 @@ typedef struct
 
     char faceTempRange[IM_TEMP_VALUE_LEN];
     egsLowFrequencyCardMode_e enableLowFrequencyCard;
+    int32_t nucleicAcidTimeout;
 }egsConfig_t;
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
@@ -100,6 +101,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD,     (addr_t)&gEgsConfig.enableLowFrequencyCard,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -194,6 +196,7 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.verificationAnomalyPrompting,"2");
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
     gEgsConfig.enableLowFrequencyCard = EGS_LOW_FREQUENCY_CARD_CLOSE;
+    gEgsConfig.nucleicAcidTimeout = 72;
 }
 
 STATIC status_t egsRuleConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -591,6 +594,10 @@ egsLowFrequencyCardMode_e egsConfigEnableLowFrequencyGet()
     return gEgsConfig.enableLowFrequencyCard;
 }
 
+int32_t egsNucleicAcidValidTimeGet()
+{
+    return gEgsConfig.nucleicAcidTimeout;
+}
 
 char *egsConfigRuleValueGet(int32_t index, char *dst, int32_t size)
 {

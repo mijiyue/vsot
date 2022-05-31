@@ -270,8 +270,7 @@ typedef enum
 {
     EGS_LOW_FREQUENCY_CARD_CLOSE = 0,
     EGS_LOW_FREQUENCY_CARD_OPEN,
-}egsLowFrequencyCardMode_e
-;
+}egsLowFrequencyCardMode_e;
 
 /**
  * @brief 上报键盘事件

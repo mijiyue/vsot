@@ -310,6 +310,7 @@ extern "C" {
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
 #define CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD        "Enable Low frequency card:"
+#define CONFIG_EGS_NUCLEIC_ACID_TIMEOUT             "Nucleic Acid Timeout:"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"

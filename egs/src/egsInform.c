@@ -202,6 +202,12 @@ status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
         logWarn(egsInforLogName, "%s qrCodeString error", __FUNCTION__); 
         return ERROR;
     }
+    
+    if (FALSE != egsMultiCheckQrStringRecv())
+    {
+        logWarn(egsInforLogName, "%s is multi check mode, do nothing", __FUNCTION__); 
+        return ERROR;
+    }
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_QRCODE_RECV;
@@ -209,7 +215,7 @@ status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
     
     uStrSafeCopy(msg.u.qrCodeInfo.qrString, EGS_BUFFER_LEN_1024_BYTES, qrCodeString);
     egsMsgSend(&msg);
-
+    
     return OK;
 }
 

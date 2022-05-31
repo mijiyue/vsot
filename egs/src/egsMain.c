@@ -61,8 +61,7 @@
 #define EGS_HEALTH_CODE_STATUS_GREY         "01"
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
-#define EGS_HEALTH_CODE_SECONDS_24H         86400
-#define EGS_HEALTH_CODE_SECONDS_48H         172800
+
 
 
 STATIC MSG_Q_ID gEgsMsgQ = NULL;
@@ -259,12 +258,14 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
     {
-        char cmd[128] = {'\0'};
-        snprintf(cmd, sizeof(cmd), "rm -f %s", ID_CARD_INFO_FILE_PATH);
-        vSystem(cmd);
+        remove(ID_CARD_INFO_FILE_PATH);
     }
 }
 
+bool_t egsMultiCheckQrStringRecv()
+{
+    return gEgsContext.recvQrString;
+}
 
 egsStatus_e egsStatusGet()
 {
@@ -292,10 +293,24 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
         logDebug(egsMainLogName, "%s status same !\n", __FUNCTION__);
         return OK;
     }
-    
+
     statusInfo.preStatus = gEgsContext.status;
-    gEgsContext.status = newStatus;
     statusInfo.newStatus = newStatus;
+
+    if (egsStatusIsMultiCheck(statusInfo.preStatus) && !egsStatusIsMultiCheck(statusInfo.newStatus))
+    {
+        if (gEgsContext.multiInfo)
+        {
+            if (gEgsContext.multiInfo->multiTimerId)
+            {
+                uTimerDel(gEgsContext.multiInfo->multiTimerId);
+            }
+            uFree(gEgsContext.multiInfo);
+            gEgsContext.multiInfo = NULL;
+        }
+    }
+
+    gEgsContext.status = newStatus;
 
     if (statusInfo.preStatus == EGS_STATUS_KEYPAD_INPUT || statusInfo.preStatus==EGS_STATUS_REMOTE_INPUT)
     {
@@ -315,18 +330,11 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
             gEgsContext.cardTimerId = 0;
         }
     }
-    if (egsStatusIsMultiCheck(statusInfo.preStatus) && !egsStatusIsMultiCheck(statusInfo.newStatus))
+    else if (statusInfo.preStatus == EGS_STATUS_CHECK_HEALTHCODE || statusInfo.preStatus==EGS_STATUS_CHECK_QRCODE)
     {
-        if (gEgsContext.multiInfo)
-        {
-            if (gEgsContext.multiInfo->multiTimerId)
-            {
-                uTimerDel(gEgsContext.multiInfo->multiTimerId);
-            }
-            uFree(gEgsContext.multiInfo);
-            gEgsContext.multiInfo = NULL;
-        }
+        gEgsContext.recvQrString = FALSE;
     }
+
     egsReport(EGS_REPORT_STATUS_UPDATE, (addr_t)&statusInfo);
 
     return OK;
@@ -745,8 +753,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             usleep(1200000);
         }
     }
-    else if (RELAY_REASON_NUCLEIC_ACID_POSITIVE == reason || RELAY_REASON_NUCLEIC_ACID_WITHOUT_48H == reason
-            || RELAY_REASON_NUCLEIC_ACID_INVALID == reason)
+    else if (RELAY_REASON_NUCLEIC_ACID_POSITIVE == reason || RELAY_REASON_NUCLEIC_ACID_INVALID == reason)
     {
         ringMp3WithNoEntry = TRUE;
         ringTone=egsConfigNucleicAcidAnomalyPromptingGet();
@@ -798,6 +805,11 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             imRingTonePlayWithReason(IM_TONE_VERIFICATION_FAIL, ringTone, NULL, 1, CFM_RING_REASON_DEFAULT);
             usleep(1200000);
         }
+    }
+    else if (RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT == reason || RELAY_REASON_CHECK_IDCARD_TIMEOUT == reason)
+    {
+        /*人证核验和健康码超时暂不播放提示音*/
+        return OK;
     }
     else if (RELAY_REASON_MASK_FAIL == reason)
     {
@@ -1826,7 +1838,21 @@ STATIC char *getHealthCodeDataByQrCode(char *qrString)
     return strData;
 }
 
+STATIC int32_t egsHealthCodeStatusUpdate(int32_t currStatus, int32_t reason)
+{
+    int32_t status;
 
+    if (currStatus != reason && RELAY_REASON_NONE != currStatus)
+    {
+        status = RELAY_REASON_VERIFICATION_FAIL;
+    }
+    else
+    {
+        status = reason;
+    }
+
+    return status;
+}
 
 STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int16_t contentLen, egsIdCardInfoTemp_t *idCardInfo, egsHealthStateInfoTemp_t *healthCodeInfo)
 {
@@ -1872,6 +1898,8 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
             return RELAY_REASON_VERIFICATION_FAIL;
         }
+
+        /*健康码*/
         healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
         egsGetItemValueFromObject("id_card", idCard, sizeof(idCard), healthCodeData);
         egsGetItemValueFromObject("name", name, sizeof(name), healthCodeData);
@@ -1915,73 +1943,61 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         timeInfo = localtime(&timestamp);
         strftime(healthCodeInfo->qRCodeTime, sizeof(healthCodeInfo->qRCodeTime), "%Y-%m-%d %H:%M:%S", timeInfo);
 
+        /*核酸*/
         egsGetItemValueFromObject("status", nucleicAcidStatus, sizeof(nucleicAcidStatus), nucleicAcidData);
         egsGetIntValueFromObject("timestamp", &timestamp, nucleicAcidData);
 
         if (0 == strcmp(nucleicAcidStatus , "1") )
         {
-            healthCodeInfo->natState = 0;
+            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_NORMAL;
             uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "阴性");
         }
         else if (0 == strcmp(nucleicAcidStatus , "-1"))
         {
-            healthCodeInfo->natState = 1;
+            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_BAD;
             uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "阳性");
-            if (RELAY_REASON_NONE == reason)
-            {
-                reason = RELAY_REASON_NUCLEIC_ACID_POSITIVE;
-            }
-            else
-            {
-                reason = RELAY_REASON_VERIFICATION_FAIL;
-            }
+            reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_POSITIVE);
         }
         else {
-            healthCodeInfo->natState = 2;
+            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
             uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "未检测");
-            if (RELAY_REASON_NONE == reason)
-            {
-                reason = RELAY_REASON_NUCLEIC_ACID_INVALID;
-            }
-            else
-            {
-                reason = RELAY_REASON_VERIFICATION_FAIL;
-            }
+            reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_INVALID);
         }
 
-        if (healthCodeInfo->natState != 2 && timestamp > 0)
+        if (healthCodeInfo->natState != EGS_HEALTH_CODE_STATE_GENERAL && timestamp > 0)
         {
             timeInfo = localtime(&timestamp);
             strftime(healthCodeInfo->natTime, sizeof(healthCodeInfo->natTime), "%Y-%m-%d %H:%M:%S", timeInfo);
         }
-
+        
+        seconds = time(NULL);
+        if ((seconds - timestamp) > (3600*egsNucleicAcidValidTimeGet()))
+        {
+            reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_INVALID);
+            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
+        }
+        /*抗原*/
         egsGetItemValueFromObject("status", antigenDectectionStatus, sizeof(antigenDectectionStatus), antigenDectectionData);
         egsGetIntValueFromObject("timestamp", &timestamp, antigenDectectionData);
 
         
         if (0 == strcmp(antigenDectectionStatus , "1") )
         {
-            healthCodeInfo->antigenDetectionState = 0;
+            healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_NORMAL;
             uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阴性");
         }
         else if (0 == strcmp(antigenDectectionStatus , "-1"))
         {
-            healthCodeInfo->antigenDetectionState = 1;
+            healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_BAD;
             uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阳性");
             //reason = RELAY_REASON_ANTIGEN_POSITIVE;
         }
         else {
-            healthCodeInfo->antigenDetectionState = 2;
+            healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_GENERAL;
             uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "未检测");
             //reason = RELAY_REASON_ANTIGEN_INVALID;
         }
         
-        seconds = time(NULL);
-        if ((seconds - timestamp) > EGS_HEALTH_CODE_SECONDS_48H)
-        {
-            reason = RELAY_REASON_NUCLEIC_ACID_WITHOUT_48H;
-            healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
-        }
 
         if (timestamp > 0)
         {
@@ -2053,6 +2069,7 @@ STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthC
             {
                 healthCodeInfo.searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
             }
+            close(curlFd);
         }
         else
         {
@@ -2076,7 +2093,7 @@ STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthC
         postData = NULL;
     }
 
-    if (healthCodeInfo.qRCodeState != EGS_HEALTH_CODE_STATE_NORMAL || searchResult != 0 || healthCodeInfo.natState != EGS_HEALTH_CODE_STATE_NORMAL)
+    if (healthCodeInfo.qRCodeState != EGS_HEALTH_CODE_STATE_NORMAL || searchResult != 0 || openInfo->reason != RELAY_REASON_NONE)
     {
         return ERROR;
     }
@@ -2155,6 +2172,11 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             i++;
                             continue;
                         }
+
+                        if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
+                        {
+                            remove(ID_CARD_INFO_FILE_PATH);
+                        }
                         
                         if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == egsConfigEnableLowFrequencyGet())
                         {
@@ -2229,6 +2251,11 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
                             i++;
                             continue;
+                        }
+
+                        if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
+                        {
+                            remove(ID_CARD_INFO_FILE_PATH);
                         }
 
                         egsMultiCheckPassItemCopy(EGS_HEALTH_CODE_STR);
@@ -3351,6 +3378,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     {
         return ERROR;
     }
+    
     if (egsStatusIsMultiCheck(gEgsContext.status))
     {
         if (gEgsContext.status != EGS_STATUS_CHECK_HEALTHCODE &&
@@ -3360,6 +3388,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             return OK;
         }
     }
+    
     logDebug(egsMainLogName, "%s recv qrcode string\n", __FUNCTION__);
 
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
@@ -3369,6 +3398,8 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     if (EGS_QRCODE_MODE_HEALTH_CODE == info->mode)
     {
         gEgsContext.status = EGS_STATUS_CHECK_HEALTHCODE;
+        gEgsContext.recvQrString = TRUE;
+        
         multiIndex = egsConfigRuleIndexGetByItem(EGS_HEALTH_CODE_STR);
         if (-1 == multiIndex)
         {
@@ -3382,6 +3413,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             if (!gEgsContext.multiInfo)
             {
                 logDebug(egsMainLogName, "%s malloc gEgsContext.multiInfo failed!!\n", __FUNCTION__);
+                gEgsContext.recvQrString = FALSE;
                 return ERROR;
             }
         }
@@ -3427,6 +3459,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     }
     else
     {
+        gEgsContext.recvQrString = FALSE;
         return ERROR;
     }
 
@@ -3690,7 +3723,6 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             egsRelayOpenInfo_t openInfo;
             char itemValue[DOMAIN_LEN_MAX];
             char close[] = "close";
-            char recvSuccess[] = "recvSuccess";
             
             memset(itemValue, 0, sizeof(itemValue));
 
@@ -3704,11 +3736,11 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 openInfo.result = RELAY_OPEN_FAILED;
                 if (gEgsContext.status == EGS_STATUS_CHECK_IDENTITY)
                 {
-                    openInfo.reason = RELAY_REASON_IDENTIFY_ERROR;
+                    openInfo.reason = RELAY_REASON_CHECK_IDCARD_TIMEOUT;
                 }
                 else if (gEgsContext.status == EGS_STATUS_CHECK_HEALTHCODE)
                 {
-                    openInfo.reason = RELAY_REASON_VERIFICATION_FAIL;
+                    openInfo.reason = RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT;
                 }
                 else 
                 {
@@ -3723,9 +3755,7 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 
                 if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
                 {
-                    char cmd[128] = {'\0'};
-                    snprintf(cmd, sizeof(cmd), "rm -f %s", ID_CARD_INFO_FILE_PATH);
-                    vSystem(cmd);
+                    remove(ID_CARD_INFO_FILE_PATH);
                 }
                 egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
                 if (strlen(itemValue) > 0)

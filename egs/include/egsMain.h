@@ -267,6 +267,7 @@ typedef struct
     uint32_t cardTimerId;
     uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
+    bool_t recvQrString;
 
     egsMultiInfo_t *multiInfo;
 }egsContext_t;
@@ -349,6 +350,9 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query);
 
 void egsUpdateRegister();
+bool_t egsMultiCheckQrStringRecv();
+
+
 
 #ifdef __cplusplus
 }
