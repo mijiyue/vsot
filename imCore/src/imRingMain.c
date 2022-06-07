@@ -222,7 +222,7 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
 
 bool_t imRingNeedStopCheckByImcomingCall()
 {
-    if (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING)
+    if ((FALSE == gImRingInfo.is_start) || (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING))
     {
         return TRUE;
     }
