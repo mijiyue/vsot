@@ -2052,7 +2052,6 @@ STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthC
         uStrSafeCopy(url, EGS_BUFFER_LEN_256_BYTES, EGS_HEALTH_CODE_GET_BY_QRCODE_URL);
         postData = getHealthCodeDataByQrCode(qrString);
     }
-
     
     if (NULL != postData)
     {
@@ -2178,7 +2177,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             remove(ID_CARD_INFO_FILE_PATH);
                         }
                         
-                        if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == egsConfigEnableLowFrequencyGet())
+                        if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == sysInfoLowFrequencyCardSupport())
                         {
                             gEgsHealthCodeInfoFunc.idCardNoticeCb(value);
                         }
@@ -2297,7 +2296,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                                 gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                             }
 
-                            if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == egsConfigEnableLowFrequencyGet())
+                            if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == sysInfoLowFrequencyCardSupport())
                             {
                                 gEgsHealthCodeInfoFunc.idCardNoticeCb(value);
                             }
@@ -3748,7 +3747,7 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                     待添加
                     */
                 }
-                if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == egsConfigEnableLowFrequencyGet())
+                if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == sysInfoLowFrequencyCardSupport())
                 {
                     gEgsHealthCodeInfoFunc.idCardNoticeCb(close);
                 }

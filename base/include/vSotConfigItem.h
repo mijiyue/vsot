@@ -35,6 +35,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
+#define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
+
 
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
@@ -309,7 +311,6 @@ extern "C" {
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
-#define CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD        "Enable Low frequency card:"
 #define CONFIG_EGS_NUCLEIC_ACID_TIMEOUT             "Nucleic Acid Timeout:"
 
 /*doorPhone提示语模块*/

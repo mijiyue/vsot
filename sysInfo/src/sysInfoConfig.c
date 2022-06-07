@@ -51,6 +51,7 @@ typedef struct
     int32_t vlanSpeed;              /**VLAN Speed**/
     int32_t temperature;
     int32_t idCardModule;           /*支持的身份证模组类型*/
+    int32_t supportLowFrequencyCard;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -93,6 +94,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_FACE_NUMS,      (addr_t)&gSysInfoConfig.supportFaceNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ID_CARD_MODULE, (addr_t)&gSysInfoConfig.idCardModule,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0}
+
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -118,6 +121,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportFaceNums = 10000;
     gSysInfoConfig.supportRelaylogsNums = 200000;
     gSysInfoConfig.idCardModule = 0;
+    gSysInfoConfig.supportLowFrequencyCard = 0;
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     
 }
@@ -297,6 +301,11 @@ status_t sysInfoGetRoomNumber(char *buf, int32_t size)
 int32_t sysInfoGetWiegandOutSupport()
 {
     return gSysInfoConfig.supportWiegandOut;
+}
+
+int32_t sysInfoLowFrequencyCardSupport()
+{
+    return gSysInfoConfig.supportLowFrequencyCard;
 }
 
 
