@@ -811,6 +811,13 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
         /*人证核验和健康码超时暂不播放提示音*/
         return OK;
     }
+    else if (RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL == reason)
+    {
+        snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_INQUIRE_FAIL);
+        imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+        imRingTonePlayWithReason(IM_TONE_INQUIRE_FAIL, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        return OK;
+    }
     else if (RELAY_REASON_MASK_FAIL == reason)
     {
         ringTone=egsConfigMaskAnomalyPromptingGet();
@@ -2092,6 +2099,11 @@ STATIC status_t egsHealthCodeProcess(egsRelayOpenInfo_t *openInfo, egsGetHealthC
         postData = NULL;
     }
 
+    if (healthCodeInfo.searchResultCode == EGS_GET_HEALTH_CODE_FAIL)
+    {
+        openInfo->reason = RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL;
+    }
+    
     if (healthCodeInfo.qRCodeState != EGS_HEALTH_CODE_STATE_NORMAL || searchResult != 0 || openInfo->reason != RELAY_REASON_NONE)
     {
         return ERROR;

@@ -49,6 +49,7 @@ extern "C" {
 #define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.mp3"
 #define EGS_VOICE_PLEASE_PASS              "pleasePass.mp3"
 #define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.mp3"
+#define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.mp3"
 
 
 

@@ -115,6 +115,7 @@ typedef enum
     RELAY_REASON_VERIFICATION_FAIL,       /*核验异常*/
     RELAY_REASON_CHECK_IDCARD_TIMEOUT,    /*人证核验超时*/
     RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
+    RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
 }relayReason_e;
 
 
