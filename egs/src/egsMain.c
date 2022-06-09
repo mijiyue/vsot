@@ -2313,6 +2313,10 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                                 gEgsHealthCodeInfoFunc.idCardNoticeCb(value);
                             }
                             egsStatusUpdate(EGS_STATUS_CHECK_HEALTHCODE);
+                            if (strlen(gEgsContext.multiInfo->facePath) > 0)
+                            {
+                                egsFaceFeatureExtract(gEgsContext.multiInfo->facePath, &gEgsContext.multiInfo->faceFeatureResult);
+                            }
                             egsMultiCheckTonePlay(EGS_MULTI_HEALTH_CODE);
                             return 1;
                         }
