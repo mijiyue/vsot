@@ -41,7 +41,8 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_UNSET_TIME_FAILURE_PROMPT,  (addr_t)&gUIConfig.unsetTimeFailurePrompt,   CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
     {CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT, (addr_t)&gUIConfig.anomalyTemperaturePrompt, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiStringLenghtCheckCb,      NULL,    0},
     {CONFIG_UI_TIMEOUT_TO_SCREENSAVER,     (addr_t)&gUIConfig.timeoutToScreensaver,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,  uiTimeoutValueCheckCb,      NULL,    0},
-    {CONFIG_UI_DISPLAY_DEFAULT,            (addr_t)&gUIConfig.defaultDisplay,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_DEFAULT_STANDBY_MODE,       (addr_t)&gUIConfig.defaultStandbyMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_DEFAULT_THEME,              (addr_t)&gUIConfig.theme,                    CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -130,6 +131,8 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.banOutgoingPrompt = uStrGetCopy(UI_BAN_OUTGOING_PROMPT);
 
     gUIConfig.timeoutToScreensaver = 30;
+    gUIConfig.defaultStandbyMode = 2;
+    gUIConfig.theme = 2;
     gUIConfig.fillLightCount = 16;
     gUIConfig.fillLightTime = 60;
     gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
