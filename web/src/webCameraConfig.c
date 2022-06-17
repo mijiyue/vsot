@@ -2784,3 +2784,20 @@ void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *p
     configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_MODE, pOutputBuf, sizeof(itemValue));
 }
 
+
+void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    uint64_t total = 0;
+    uint64_t memfree = 0;
+    uint64_t MB = 1048576.0;
+
+    if (OK == sysGetSDCardInfo(&total, &memfree))
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d/%d(M)", (int)(total/MB - memfree/MB) , (int)(total/MB));
+    }
+    else
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "N/A");
+    }
+}
+

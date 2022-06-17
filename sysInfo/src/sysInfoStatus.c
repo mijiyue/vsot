@@ -24,7 +24,13 @@
 #include <sys/vfs.h>
 #include <mntent.h>
 #include <sys/statvfs.h>
+#include <dirent.h>
+#include <sys/stat.h>
 
+#define KB 1024.0
+#define MB 1048576.0
+#define GB 1073741824.0
+#define SYSINFO_SD_PATH     "/mnt/sd"   /*SD卡的挂载路径*/
 #define SYSINFO_MTD_PATH     "/proc/mounts"   /*文件系统描述文件*/
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
 #define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM 下的用户分区，一般存放用户数据*/
@@ -36,10 +42,160 @@
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
 #define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
 #define SYS_WIFI_SPEED_PATH "/sys/class/net/wlan0"
+#define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
+
+typedef struct
+{
+    int creatTime;
+    char name[64];
+}capturePhotoInfo_t;
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
 STATIC char *sysInfoStatusLogName = "vsot.sysInfo.status";
+
+/*查找指定目录下文件创建时间最早的文件和个数*/
+int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
+{
+    DIR *pDir = NULL;
+    struct dirent * pEnt = NULL;
+    unsigned int cnt = 0;
+    char filePath[128] = {0};
+    char oldestFile[128] = {0};
+    time_t timep;
+    time_t oldestTime;
+    int tempTime = 0;
+    int oldTime =0;
+    int maxTimeIndex =0;
+    int i = 0;
+    int flag = 0;
+    struct tm *p;
+    struct stat ob;
+
+    pDir = opendir(dirPath);
+    if (NULL == pDir || NULL == fileName)
+    {
+        return -1;
+    }
+
+    time(&timep);
+    p = localtime(&timep);
+    oldestTime = timep;
+
+    while (1) 
+    {
+        pEnt = readdir(pDir);
+        if(pEnt != NULL) 
+        {
+            if (pEnt->d_type == DT_REG) 
+            {
+            } 
+            else if ((strcmp(pEnt->d_name, ".") == 0) || (strcmp(pEnt->d_name, "..") == 0)) 
+            {
+                continue;
+            }
+            else
+            {
+            }
+            cnt++;
+        } 
+        else 
+        {
+            break;
+        }
+
+        memset(filePath,0,sizeof(filePath));
+        
+        sprintf(filePath, "%s/%s", dirPath, pEnt->d_name);
+
+        if (stat(filePath, &ob) == -1) 
+        {
+            continue;
+        }
+
+        if(cnt <= 10)
+        {
+            (fileName + cnt-1)->creatTime = ob.st_mtime;
+            uStrSafeCopy((fileName + cnt-1)->name, strlen(filePath), filePath);
+            continue;
+        }
+        else
+        {
+            tempTime = ob.st_mtime;
+            flag = FALSE;
+            for(i = 0; i < 10; i++)
+            {
+                if(ob.st_mtime < (fileName + i)->creatTime)
+                {
+                    if(tempTime < (fileName + i)->creatTime)
+                    {
+                        tempTime = (fileName + i)->creatTime;
+                        maxTimeIndex = i ;
+                    }
+                    flag = TRUE;
+                }
+            }
+            if(flag == TRUE)
+            {
+                memset((fileName + maxTimeIndex),0,sizeof(capturePhotoInfo_t));
+                (fileName + i)->creatTime = ob.st_mtime;
+                uStrSafeCopy((fileName + maxTimeIndex)->name, strlen(filePath), filePath);
+            }
+        }
+
+        if (oldestTime > ob.st_mtime) 
+        {
+            memset(oldestFile,0,sizeof(oldestFile));
+            memset((fileName + 10),0,sizeof(capturePhotoInfo_t));
+
+            oldestTime = ob.st_mtime;
+            uStrSafeCopy((fileName + 10)->name, strlen(filePath), filePath);
+        } 
+    }
+
+    vSotWarn(sysInfoStatusLogName, "all file count:%d, oldestFile is: %s\n",cnt ,oldestFile);
+
+    return cnt;
+}
+
+status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree)
+{
+    int result = 0;
+    uint64_t blocksize = 0;
+    uint64_t totalsize = 0;
+    uint64_t freeDisk = 0;
+    uint64_t availableDisk = 0;
+    capturePhotoInfo_t photoInfo[10];
+    int i = 0;
+    struct statfs diskInfo;
+    if (NULL == total || NULL == memfree)
+    {
+        return ERROR;
+    }
+
+    memset(&diskInfo, 0, sizeof(statfs));
+
+    result = statfs(SYSINFO_SD_PATH, &diskInfo);
+    if (result >= 0 && 0 == access("/dev/sdcard", 0))
+    {
+        blocksize = diskInfo.f_bsize;
+        totalsize = blocksize * diskInfo.f_blocks;
+
+        freeDisk = diskInfo.f_bfree * blocksize;
+        availableDisk = diskInfo.f_bavail * blocksize;
+
+        *total = totalsize;
+        *memfree = availableDisk;
+        result = OK;
+    }
+    else
+    {
+        result = ERROR;
+    }
+    sysGetDirOldFileProcess(CAMERA_CAPTURE_PATH,photoInfo);
+
+    return result;
+}
 
 STATIC unsigned long sysMemorySizeInfo()
 {

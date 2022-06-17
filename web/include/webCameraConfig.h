@@ -181,6 +181,8 @@ RLSTATUS webCameraHttpPreviewUserNameWrite(environment *pEnv,void *pObject,  voi
 void webCameraHttpPreviewUserPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webCameraHttpPreviewUserPasswordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 #ifdef __cplusplus
 }
 #endif
