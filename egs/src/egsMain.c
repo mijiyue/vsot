@@ -265,6 +265,7 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    egsRemoveIdCardInfoFile();
 }
 
 bool_t egsMultiCheckQrStringRecv()
@@ -2302,6 +2303,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             continue;
                         }
 
+                        egsRemoveIdCardInfoFile();
                         egsMultiCheckPassItemCopy(EGS_HEALTH_CODE_STR);
                         if (strlen(gEgsContext.multiInfo->IDCardNumber) > 0)
                         {
