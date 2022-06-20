@@ -47,7 +47,7 @@
 typedef struct
 {
     int creatTime;
-    char name[64];
+    char name[128];
 }capturePhotoInfo_t;
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
@@ -115,7 +115,7 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
         if(cnt <= 10)
         {
             (fileName + cnt-1)->creatTime = ob.st_mtime;
-            uStrSafeCopy((fileName + cnt-1)->name, strlen(filePath), filePath);
+            uStrSafeCopy((fileName + cnt-1)->name, sizeof(filePath), filePath);
             continue;
         }
         else
