@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "mmVideoTypes.h"
+#include "mtApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -549,6 +550,8 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
 mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex);
 
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData);
+
+status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query);
 
 /**
  * @brief  配置camera

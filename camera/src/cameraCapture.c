@@ -36,6 +36,12 @@ typedef struct
 
 }captureInputInfo_t;
 
+typedef struct
+{
+    int creatTime;
+    char name[64];
+}capturePhotoInfo_t;
+
 
 typedef struct
 {
@@ -79,12 +85,59 @@ STATIC uMapString_t cameraCaptureModeMap2String[] =
     {-1, ""}, 
 };
 
+status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    FILE *file = NULL;
+    char extraHeaderInfo[1024] = {0};
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    int Len = 0;
+
+    logDebug(cameraCaptureName, "%s photo Export start.", __FUNCTION__);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/cameraPhoto.tar.gz", CAMERA_CAPTURE_PATH);
+    
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "tar -czf %s -C %s .", filePath, CAMERA_CAPTURE_PATH);
+    vSystem(cmd);
+    
+    file = fopen(filePath, "r");
+    if (file == NULL)
+    {
+        logError(cameraCaptureName, "%s: tar file open error.", __FUNCTION__);
+        remove(filePath);
+        return 0;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cameraPhoto.tar.gz");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+    
+    Len = fread(extraHeaderInfo, 1, 256, file);
+    while (Len > 0)
+    {
+        mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        Len = fread(extraHeaderInfo, 1, 256, file);
+    }
+
+    fclose(file);
+    remove(filePath);
+
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+    return 0;    
+}
+
 STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, char *fileName)
 {
     FILE *file = NULL;
     int32_t size = 0;
     char fullPath[128];
     char cmd[128];
+    uint64_t total = 0;
+    uint64_t memfree = 0;
+    char jpegName[128];
+    capturePhotoInfo_t photoInfo[11];
+    int cnt=0,i=0;
     captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
 
     if (saveMode!=CAPTURE_SAVE_SD && saveMode!=CAPTURE_SAVE_BOTH)
@@ -99,6 +152,28 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
         return ERROR;
     }
 
+    sysGetSDCardInfo(&total, &memfree);
+    while((int)memfree + totalLen + 2048 >  (int)(total/1.8))
+    {
+        memset(jpegName,0,sizeof(jpegName));
+        memset(cmd, 0, sizeof(cmd));
+        cnt=sysGetDirOldFileProcess(CAMERA_CAPTURE_PATH,photoInfo);
+        if(cnt>10)
+        {
+            for(i=0;i<10;i++)
+            {
+                sprintf(cmd, "rm %s", photoInfo[i].name);
+                system(cmd);
+            }
+        }
+        else
+        {
+            sprintf(cmd, "rm %s", photoInfo[10].name);
+            system(cmd);
+        }
+        vSotInfo(cameraCaptureName, "rm the oldest photo.");
+    }
+        
     if (0 != access(CAMERA_CAPTURE_PATH, 0))
     {
         vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);

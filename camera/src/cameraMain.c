@@ -17,6 +17,7 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "uEvent.h"
+#include "mtHttp.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -955,7 +956,9 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
-    
+
+    mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

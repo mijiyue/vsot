@@ -436,6 +436,7 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_MjepgEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableMjepgWrite, NULL, 0);
     DB_CreateEntry("VSOT_HttpUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraHttpPreviewUserNameRead, webCameraHttpPreviewUserNameWrite, NULL, 0);
     DB_CreateEntry("VSOT_HttpPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraHttpPreviewUserPasswordRead, webCameraHttpPreviewUserPasswordWrite, NULL, 0);
+    DB_CreateEntry("SYS_SD_CARD_INFO_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webSDCardInfoRead, NULL, NULL, 0);
 
     DB_CreateEntry("LED_In_Save_Power_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSavePowerWrite, NULL, 0);
     DB_CreateEntry("LED_In_Ring_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInRingModeWrite, NULL, 0);
