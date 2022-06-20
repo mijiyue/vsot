@@ -39,9 +39,8 @@ typedef struct
 typedef struct
 {
     int creatTime;
-    char name[64];
+    char name[128];
 }capturePhotoInfo_t;
-
 
 typedef struct
 {
@@ -135,7 +134,6 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     char cmd[128];
     uint64_t total = 0;
     uint64_t memfree = 0;
-    char jpegName[128];
     capturePhotoInfo_t photoInfo[11];
     int cnt=0,i=0;
     captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
@@ -153,9 +151,10 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     }
 
     sysGetSDCardInfo(&total, &memfree);
-    while((int)memfree + totalLen + 2048 >  (int)(total/1.8))
+    
+    while((int)total - (int)memfree + totalLen + 2048 >  (int)(total/1.8))
     {
-        memset(jpegName,0,sizeof(jpegName));
+        memset(photoInfo,0,sizeof(capturePhotoInfo_t));
         memset(cmd, 0, sizeof(cmd));
         cnt=sysGetDirOldFileProcess(CAMERA_CAPTURE_PATH,photoInfo);
         if(cnt>10)
@@ -163,14 +162,16 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
             for(i=0;i<10;i++)
             {
                 sprintf(cmd, "rm %s", photoInfo[i].name);
-                system(cmd);
+                vSystem(cmd);
             }
         }
         else
         {
             sprintf(cmd, "rm %s", photoInfo[10].name);
-            system(cmd);
+            vSystem(cmd);
         }
+
+        sysGetSDCardInfo(&total, &memfree);
         vSotInfo(cameraCaptureName, "rm the oldest photo.");
     }
         
@@ -179,7 +180,7 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
         vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir %s", CAMERA_CAPTURE_PATH);
-        system(cmd);
+        vSystem(cmd);
     }
 
     memset(fullPath, 0, sizeof(fullPath));
