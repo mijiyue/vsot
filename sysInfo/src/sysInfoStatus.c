@@ -61,7 +61,6 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
     struct dirent * pEnt = NULL;
     unsigned int cnt = 0;
     char filePath[128] = {0};
-    char oldestFile[128] = {0};
     time_t timep;
     time_t oldestTime;
     int tempTime = 0;
@@ -145,15 +144,12 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
 
         if (oldestTime > ob.st_mtime) 
         {
-            memset(oldestFile,0,sizeof(oldestFile));
             memset((fileName + 10),0,sizeof(capturePhotoInfo_t));
 
             oldestTime = ob.st_mtime;
             uStrSafeCopy((fileName + 10)->name, strlen(filePath), filePath);
         } 
     }
-
-    vSotWarn(sysInfoStatusLogName, "all file count:%d, oldestFile is: %s\n",cnt ,oldestFile);
 
     return cnt;
 }
@@ -165,9 +161,9 @@ status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree)
     uint64_t totalsize = 0;
     uint64_t freeDisk = 0;
     uint64_t availableDisk = 0;
-    capturePhotoInfo_t photoInfo[10];
     int i = 0;
     struct statfs diskInfo;
+
     if (NULL == total || NULL == memfree)
     {
         return ERROR;
@@ -192,7 +188,6 @@ status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree)
     {
         result = ERROR;
     }
-    sysGetDirOldFileProcess(CAMERA_CAPTURE_PATH,photoInfo);
 
     return result;
 }
