@@ -58,6 +58,7 @@ typedef struct
     int32_t infraredLightMode;               //红外补光灯模式
     char *faceToScreenText;//正对屏幕
     char *banOutgoingPrompt;//禁止呼叫提示语
+    int32_t healthCodeDisplayResult; //健康码结果显示时间
 }uiConfig_t;
 
 /*
