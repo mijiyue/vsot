@@ -87,6 +87,7 @@ typedef enum
     EGS_TIMER_DOOR_SENSOR2,
     EGS_TIMER_CRAD,
     EGS_TIMER_MULTI_CHECK,
+    EGS_TIMER_HEALTHCODE_CHECK,
 }egsTimerType_e;
 
 /**
@@ -250,7 +251,6 @@ typedef struct
     char multiPassItem[FILE_PATH_LEN_MAX];
     char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
     char healthCodeContent[EGS_BUFFER_LEN_128_BYTES];
-    egsXlVector_t faceFeatureResult;
 }egsMultiInfo_t;
 
 typedef struct
@@ -268,6 +268,9 @@ typedef struct
     uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
     bool_t recvQrString;
+    bool_t healtnCodeCheckStatus;
+    uint32_t healtnCodeTimerId;
+    egsXlVector_t faceFeatureResult;
 
     egsMultiInfo_t *multiInfo;
 }egsContext_t;

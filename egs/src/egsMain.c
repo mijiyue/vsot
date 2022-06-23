@@ -85,6 +85,15 @@ STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] =
 
 STATIC char *egsMainLogName = "egs.main";
 
+STATIC status_t egsRemoveIdCardInfoFile()
+{
+    if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
+    {
+        remove(ID_CARD_INFO_FILE_PATH);
+    }
+
+    return OK;
+}
 STATIC status_t egsHealthCodeSourceGet(uint8_t index, char *dataSource, int32_t size)
 {
     if (NULL == dataSource || index >= EGS_HEALTH_CODE_SOURCE_MAX)
@@ -256,10 +265,6 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
-    if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
-    {
-        remove(ID_CARD_INFO_FILE_PATH);
-    }
 }
 
 bool_t egsMultiCheckQrStringRecv()
@@ -280,10 +285,22 @@ bool_t egsStatusIsMultiCheck(egsStatus_e status)
     }
     return FALSE;
 }
+STATIC status_t egsHealthCodeCheckIntervalTimer()
+{
+    egsRemoveIdCardInfoFile();
+    
+    gEgsContext.healtnCodeCheckStatus = TRUE;
+    
+    gEgsContext.healtnCodeTimerId = 0;
+
+
+    return OK;
+}
 
 status_t egsStatusUpdate(egsStatus_e newStatus)
 {
     egsStatusReport_t statusInfo;
+    int32_t healthCodeRepeatSec = 0;
 
     logDebug(egsMainLogName, "%s curStatus=%s,newStatus=%s", 
         __FUNCTION__, egsStatusToString(gEgsContext.status), egsStatusToString(newStatus));
@@ -307,6 +324,20 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
             }
             uFree(gEgsContext.multiInfo);
             gEgsContext.multiInfo = NULL;
+        }
+
+        if (statusInfo.preStatus == EGS_STATUS_CHECK_HEALTHCODE)
+        {
+            healthCodeRepeatSec = configItemValueGetInteger(CONFIG_UI_MODULE, "", CONFIG_UI_HEALTHCODE_DISPLAY_RESULT);
+            if (healthCodeRepeatSec > 0)
+            {
+                gEgsContext.healtnCodeCheckStatus = FALSE;
+                gEgsContext.healtnCodeTimerId = uTimerAddSec(egsHealthCodeCheckIntervalTimer, EGS_TIMER_HEALTHCODE_CHECK, healthCodeRepeatSec);
+            }
+            else
+            {
+                egsRemoveIdCardInfoFile();
+            }
         }
     }
 
@@ -2183,12 +2214,8 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             i++;
                             continue;
                         }
+                        egsRemoveIdCardInfoFile();
 
-                        if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
-                        {
-                            remove(ID_CARD_INFO_FILE_PATH);
-                        }
-                        
                         if (gEgsHealthCodeInfoFunc.idCardNoticeCb && EGS_LOW_FREQUENCY_CARD_OPEN == sysInfoLowFrequencyCardSupport())
                         {
                             gEgsHealthCodeInfoFunc.idCardNoticeCb(value);
@@ -2196,7 +2223,8 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
 
                         gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
                         egsStatusUpdate(EGS_STATUS_CHECK_IDENTITY);
-                        egsFaceFeatureExtract(gEgsContext.multiInfo->facePath, &gEgsContext.multiInfo->faceFeatureResult);
+                        egsFaceFeatureDestroy(&(gEgsContext.faceFeatureResult));
+                        egsFaceFeatureExtract(gEgsContext.multiInfo->facePath, &gEgsContext.faceFeatureResult);
                         egsMultiCheckTonePlay(EGS_MULTI_ID_CARD);
                         return 1;
                     }
@@ -2264,11 +2292,6 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             continue;
                         }
 
-                        if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
-                        {
-                            remove(ID_CARD_INFO_FILE_PATH);
-                        }
-
                         egsMultiCheckPassItemCopy(EGS_HEALTH_CODE_STR);
                         if (strlen(gEgsContext.multiInfo->IDCardNumber) > 0)
                         {
@@ -2299,6 +2322,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
                         else
                         {
+                            egsRemoveIdCardInfoFile();
                             if (gEgsContext.multiInfo->multiTimerId > 0)
                             {
                                 uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
@@ -2315,7 +2339,8 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                             egsStatusUpdate(EGS_STATUS_CHECK_HEALTHCODE);
                             if (strlen(gEgsContext.multiInfo->facePath) > 0)
                             {
-                                egsFaceFeatureExtract(gEgsContext.multiInfo->facePath, &gEgsContext.multiInfo->faceFeatureResult);
+                                egsFaceFeatureDestroy(&(gEgsContext.faceFeatureResult));
+                                egsFaceFeatureExtract(gEgsContext.multiInfo->facePath, &gEgsContext.faceFeatureResult);
                             }
                             egsMultiCheckTonePlay(EGS_MULTI_HEALTH_CODE);
                             return 1;
@@ -2934,7 +2959,6 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     egsProfileInfo_t profileInfo;
     bool_t inTable = FALSE;
     int32_t multiIndex = -1;
-    egsXlVector_t faceFeatureResult;
 
     if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
     {
@@ -2956,7 +2980,6 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
 
     memset(&faceInfo, 0, sizeof(egsFaceInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
-    memset(&faceFeatureResult, 0, sizeof(egsXlVector_t));
     
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     openInfo.result = RELAY_OPEN_FAILED;
@@ -3089,9 +3112,10 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     int32_t ret = OK;
     char itemValue[DOMAIN_LEN_MAX];
     char idCardPicturePath[DOMAIN_LEN_MAX] = {'\0'};
-    
+
     if (recvInfo == NULL)
     {
+        egsRemoveIdCardInfoFile();
         logDebug(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
         return ERROR;
     }
@@ -3100,6 +3124,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
         remove(recvInfo->info->PicPath);
+        egsRemoveIdCardInfoFile();
         return OK;
     }
     
@@ -3113,10 +3138,17 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         {
             logInfo(egsMainLogName, "%s do nothing.", __FUNCTION__);
             remove(recvInfo->info->PicPath);
+            egsRemoveIdCardInfoFile();
             return OK;
         }
         else
         {
+            if (gEgsContext.healtnCodeCheckStatus == FALSE)
+            {
+                logInfo(egsMainLogName, "%s do nothing.", __FUNCTION__);
+                remove(recvInfo->info->PicPath);
+                return OK;
+            }
             gEgsContext.status = EGS_STATUS_CHECK_HEALTHCODE;
         }
     }
@@ -3130,6 +3162,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             logError(egsMainLogName, "%s multiInfo null.", __FUNCTION__);        
             egsStatusUpdate(EGS_STATUS_NORMAL);
             remove(recvInfo->info->PicPath);
+            egsRemoveIdCardInfoFile();
             return ERROR;
         }
     }
@@ -3166,7 +3199,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     if (egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_STR) ||
         egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_I_STR))
     {
-        ret = egsFaceDoubleCheck(gEgsContext.multiInfo->facePath, recvInfo->info->PicPath, &(gEgsContext.multiInfo->faceFeatureResult));
+        ret = egsFaceDoubleCheck(gEgsContext.multiInfo->facePath, recvInfo->info->PicPath, &(gEgsContext.faceFeatureResult));
         if (ret == ERROR)
         {
             openInfo.result = RELAY_OPEN_FAILED;
@@ -3174,7 +3207,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             logInfo(egsMainLogName, "%s double check failed.", __FUNCTION__); 
         }
     }
-    egsFaceFeatureDestroy(&(gEgsContext.multiInfo->faceFeatureResult));
+    egsFaceFeatureDestroy(&(gEgsContext.faceFeatureResult));
     
     if (openInfo.result==RELAY_OPEN_SUCCESS && egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_I_STR))
     {
@@ -3403,7 +3436,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             return OK;
         }
     }
-    
+
     logDebug(egsMainLogName, "%s recv qrcode string\n", __FUNCTION__);
 
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
@@ -3412,6 +3445,11 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
 
     if (EGS_QRCODE_MODE_HEALTH_CODE == info->mode)
     {
+        if (gEgsContext.healtnCodeCheckStatus == FALSE)
+        {
+            logDebug(egsMainLogName, "%s healtnCodeCheckStatus is FALSE!!!\n", __FUNCTION__);
+            return ERROR;
+        }
         gEgsContext.status = EGS_STATUS_CHECK_HEALTHCODE;
         gEgsContext.recvQrString = TRUE;
         
@@ -3768,10 +3806,8 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                     gEgsHealthCodeInfoFunc.idCardNoticeCb(close);
                 }
 
-                if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
-                {
-                    remove(ID_CARD_INFO_FILE_PATH);
-                }
+                egsRemoveIdCardInfoFile();
+
                 egsConfigRuleValueGet(gEgsContext.multiInfo->multiRuleIndex, itemValue, sizeof(itemValue));
                 if (strlen(itemValue) > 0)
                 {
@@ -4439,6 +4475,7 @@ status_t egsMoudleInit()
     memset(&gEgsContext, 0, sizeof(egsContext_t));
     gEgsContext.relayOpenedIndex = RELAY_INVALID;
     gEgsContext.alwaysIndex = RELAY_INVALID;
+    gEgsContext.healtnCodeCheckStatus = TRUE;
 
     egsOpenDatabase();
 
