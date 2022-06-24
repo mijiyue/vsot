@@ -43,13 +43,13 @@ extern "C" {
 #define EGS_VOICE_DLE_CARD_ERR             "deleteCardFailed.mp3"
 #define EGS_VOICE_DOOR_SENSOR              "doorSensor.mp3"
 #define EGS_VOICE_TEMP_ANOMALY             "tempAnomaly.mp3"
-#define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.mp3"
+#define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.wav"
 #define EGS_VOICE_MASK_ANOMALY             "maskAnomaly.mp3"
-#define EGS_VOICE_NO_ENTRY                 "noEntry.mp3"
-#define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.mp3"
-#define EGS_VOICE_PLEASE_PASS              "pleasePass.mp3"
-#define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.mp3"
-#define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.mp3"
+#define EGS_VOICE_NO_ENTRY                 "noEntry.wav"
+#define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.wav"
+#define EGS_VOICE_PLEASE_PASS              "pleasePass.wav"
+#define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.wav"
+#define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.wav"
 
 
 
