@@ -257,6 +257,18 @@ extern "C" {
 #define CONFIG_VSOT_TAMPER_RESET          "Tamper Reset Code :"
 #define CONFIG_VSOT_TAMPER_VALUE          "Tamper Value      :"
 
+/*security noiser*/
+#define CONFIG_VSOT_NOISE_ALIAS             "vnoise"
+#define CONFIG_VSOT_NOISE_LIST              "--Noise Config--   :"
+#define CONFIG_VSOT_NOISE_PREFIX            "Noise"
+#define CONFIG_VSOT_NOISE_ALARM_ENABLE      "Noise Alarm Enable :"
+#define CONFIG_VSOT_NOISE_ALARM_DECIBEL     "Noise Alarm Decibel:"
+#define CONFIG_VSOT_NOISE_DETECTION_DUR     "Noise Detection Dur:"
+#define CONFIG_VSOT_NOISE_ALARM_INTERVAL    "Noise Alarm Interval:"
+#define CONFIG_VSOT_NOISE_ALARM_RING        "Noise Alarm Ring   :"
+#define CONFIG_VSOT_NOISE_ALARM_MESSAGE     "Noise Alarm Message:"
+#define CONFIG_VSOT_NOISE_ALARM_DSSKEY      "Noise Alarm Dsskey :"
+
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
 #define CONFIG_VSOT_IMCTI_ALIAS           "vimCti"

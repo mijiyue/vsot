@@ -380,6 +380,62 @@
       </table>
       </div>
     </form>
+     <form id="noiseAlarm"  method="post" action="">
+        <div class="label" style="cursor:pointer;" onclick="show(3)" ><span id="XSTR_LBL_NOISE_SETTING">Noise Alarm Settings</span> >></div>
+        <div class="OptDiv" id="noiseSet" style="display:">
+        <table class="tb">
+            <tr>
+                <td width="10%"><input type="checkbox" name="VSOT_NoiseAlarm_RW" value="ON" $%VSOT_NoiseAlarm_RW#$ />
+                <span id="XSTR_LBL_NOISE_ENABLE">Noise Alarm</span></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td width="25%"><span id="XSTR_LBL_NOISE_DETECTION">Alarm Detection Duration</span>:</td> 
+                <td width="25%">
+                <input type="text" name="VSOT_NoiseDetectionDur_RW" value="$%VSOT_NoiseDetectionDur_RW#$" class="shortinput" maxlength="3">(0~1440)<span id="XSTR_LBL_GEN_TMIN">min</span>
+                </td>
+                <td width="25%"><span id="XSTR_LBL_NOISE_DECIBEL">Alarm Decibel</span>:</td> 
+                <td width="25%"><input type="text" name="VSOT_NoiseDecibel_RW" id="NoiseDecibel" value="$%VSOT_NoiseDecibel_RW#$" class="shortinput" maxlength="2">(30~85)dB</td>
+            </tr>
+            <tr>
+                <td width="15%"><span id="XSTR_LBL_NOISE_INTERVAL">Alarm Interval</span>:</td> 
+                <td width="15%">
+                <input type="text" name="VSOT_NoiseRingInterval_RW" id="NoiseInterval" value="$%VSOT_NoiseRingInterval_RW#$" class="shortinput" maxlength="3">(1~60)<span id="XSTR_LBL_GEN_TSECOND">second(s)</span></td>
+            <td width="15%"><span id="">Triggered DssKey</span>:</td>
+               <td width="15%"><select name="VSOT_NoiseDssKey_RW" id="VSOT_NoiseDssKey_RW">
+                 <option id="XSTR_LBL_RING_NONE">none</option>
+                 <!$%NoiseDsskeyInit#$>
+                 <!$%REPEAT(BEGIN, 1, NoiseDsskeyNum_R)#$>
+                 <option $%NoiseDsskey_Select_R#$>DssKey$%VSOT_NoiseDssKey_R#$</option>
+                 <!$%NoiseDsskeyIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select>
+           </td>
+            <td width="20%"><span id="XSTR_LBL_INPUT_RING">Triggered Ringtone</span>:</td>
+               <td width="20%"><select name="VSOT_NoiseRing_RW" id="VSOT_NoiseRing_RW">
+                 <option id="XSTR_LBL_RING_NONE">None</option>
+                 <!$%NoiseRingInit#$>
+                 <!$%REPEAT(BEGIN, 1, NoiseRingNum_R)#$>
+                 <option $%NoiseRing_Select_R#$>$%VSOT_NoiseRing_R#$</option>
+                 <!$%NoiseRingIndexPlusPlus#$>
+                 <!$%REPEAT(END)#$>
+               </select>
+           </td>
+            </tr>
+               <td width="25%"><span id="XSTR_LBL_INPUT_ACTION">Triggered Action</span>:</td>
+               <td width="25%"><input type="checkbox" name="VSOT_NoiseSMS_RW" id="NoiseSendSem" value="ON" $%VSOT_NoiseSMS_RW#$ /><span id="XSTR_LBL_INPUT_SENDSMS">Send SMS</span></td>
+             </tr>
+            <tr>
+                <td class="center" colspan="4">
+                <input type="hidden" name="CheckBoxManager" value="VSOT_NoiseAlarm_RW"/>
+                <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply"></td>
+            </tr>
+        </table>
+     </form>
      <div id="div_Tip" name="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px"></div>
   </div>
 </div>
