@@ -90,7 +90,7 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
         }
         else
         {
-            imLineoutControlProcess();
+            imLineoutControlProcess(curCallChan, curCallState);
         }
     }
     return OK;
@@ -98,6 +98,9 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
 
 STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
 {
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+    
     if (imRingInfo == NULL)
     {
         return ERROR;
@@ -108,7 +111,7 @@ STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_pa
     imRingInfo->cur_times = times;
     imRingInfo->cur_reason = reason;
 
-    imLineoutControlProcess();
+    imLineoutControlProcess(curCallChan, curCallState);
 
     vSotInfo(imRingLogName, "cur_name = [%s] : cur_times = [%d] : cur_reason = [%d].\n",
         imRingInfo->cur_name, imRingInfo->cur_times, imRingInfo->cur_reason);
