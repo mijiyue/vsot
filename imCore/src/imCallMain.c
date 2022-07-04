@@ -379,62 +379,61 @@ STATIC void imLineInEnable(bool_t on)
     }
 }
 
-void imLineoutControlProcess()
+void imLineoutControlProcess(int32_t chan, cfmCallState_e state)
 {
     cfmCallInfo_t *callInfo = NULL;
-    cfmCallState_e curCallState = 0;
-    int32_t curChan = 0;
     int32_t curCallLineoutState = 0;
     int32_t curMediaLineoutState = 0;
     addr_t pLineoutTriggerState = imCallConfigGetLineoutTriggerStateSet();
 
-    if (strstr(pLineoutTriggerState, "All"))
+    if (imCallConfigGetEnableLineout())
     {
-        imLineOutEnable(TRUE);
-        return;
-    }
-
-    curChan = currentCallGet();
-    getCallInfo(curChan, &callInfo);
-    curCallState = imCallCallInfoGetCallState(curChan);
-
-    if (CALL_STATE_IDLE != curCallState && imCallConfigGetEnableLineout())
-    {
-        if (CALL_STATE_TALKING == curCallState)
+        if (strstr(pLineoutTriggerState, "All"))
         {
-            if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pLineoutTriggerState, "Talking(Intercom)")))
+            imLineOutEnable(TRUE);
+            return;
+        }
+
+        getCallInfo(chan, &callInfo);
+
+        if (CALL_STATE_IDLE != state)
+        {
+            if (CALL_STATE_TALKING == state)
             {
-                curCallLineoutState = 1;
-            }
-            else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pLineoutTriggerState, "Talking(Mcast)")))
-            {
-                curCallLineoutState = 1;
-            }
-            else if ((pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line)))
-            {
-                if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Sip)")))
+                if ((CALL_FEATURE_TYPE_INTERCOM == callInfo->dialedNumInfo.featureType) && (strstr(pLineoutTriggerState, "Talking(Intercom)")))
                 {
                     curCallLineoutState = 1;
                 }
-                else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Calling)")))
+                else if ((pmValidateMulticateProtocolByLine(callInfo->dialedNumInfo.line)) && (strstr(pLineoutTriggerState, "Talking(Mcast)")))
                 {
                     curCallLineoutState = 1;
                 }
+                else if ((pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line)))
+                {
+                    if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Sip)")))
+                    {
+                        curCallLineoutState = 1;
+                    }
+                    else if ((CALL_DIR_OUTGOING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Calling)")))
+                    {
+                        curCallLineoutState = 1;
+                    }
+                }
+            }
+            else if ((strstr(pLineoutTriggerState, "Ringing")) && (CALL_STATE_RING == state))
+            {
+                curCallLineoutState = 1;
+            }
+            else if(strstr(pLineoutTriggerState, "Talking(Calling)") && ((CALL_STATE_ALERTING == state) || (CALL_STATE_TRYING == state)))
+            {
+                curCallLineoutState = 1;
             }
         }
-        else if ((strstr(pLineoutTriggerState, "Ringing")) && (CALL_STATE_RING == curCallState))
-        {
-            curCallLineoutState = 1;
-        }
-        else if(strstr(pLineoutTriggerState, "Talking(Calling)") && ((CALL_STATE_ALERTING == curCallState) || (CALL_STATE_TRYING == curCallState)))
-        {
-            curCallLineoutState = 1;
-        }
-    }
 
-    if ((TRUE == imRingStateGet()) && (strstr(pLineoutTriggerState, "Media")))
-    {
-        curMediaLineoutState = 1;
+        if ((TRUE == imRingStateGet()) && (strstr(pLineoutTriggerState, "Media")))
+        {
+            curMediaLineoutState = 1;
+        }
     }
 
     if (curCallLineoutState || curMediaLineoutState)
@@ -466,7 +465,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         return ERROR;
     }
 
-    imLineoutControlProcess();
+    imLineoutControlProcess(chan, state);
     val = imCallConfigGetEnableLinein();
     if (val == IMAPP_LINEIN_TALKING || val == IMAPP_LINEIN_ALL)
     {

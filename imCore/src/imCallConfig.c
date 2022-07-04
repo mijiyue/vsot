@@ -174,7 +174,7 @@ int32_t imCallConfigGetEnableLinein()
 
 addr_t imCallConfigGetLineoutTriggerStateSet()
 {
-    return &imCallConfig.lineoutTriggerStateSet;
+    return imCallConfig.lineoutTriggerStateSet;
 }
 
 int32_t imCallConfigGetEnableInterSpk()
@@ -183,7 +183,7 @@ int32_t imCallConfigGetEnableInterSpk()
 }
 addr_t imCallConfigGetInterSpkTriggerStateSet()
 {
-    return &imCallConfig.interSpkTriggerStateSet;
+    return imCallConfig.interSpkTriggerStateSet;
 }
 
 status_t imCallConfigModuleUninit()
