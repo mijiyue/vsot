@@ -218,6 +218,10 @@ imTableExecResult_e egsPwdInfoGetById(int32_t id, egsPwdInfo_t *info)
         {
             snprintf(info->refId, sizeof(info->refId), "%s", columnValueList[i].columnValue);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, columnValueList[i].columnName))
+        {
+            snprintf(info->location, sizeof(info->location), "%s", columnValueList[i].columnValue);
+        }
         else
         {
             /*do nothing*/
@@ -331,6 +335,10 @@ imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
         else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
         {
             snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+        {
+            snprintf(info->location, sizeof(info->location), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -448,6 +456,10 @@ imTableExecResult_e egsPwdInfoGetByPwd(char *pwd, egsPwdInfo_t *pwdInfo)
         else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
         {
             snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -598,6 +610,10 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t
         else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
         {
             snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[column+i]);
         }
         else
         {
@@ -768,6 +784,10 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
         {
             snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -779,6 +799,89 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     return IM_TABLE_SUCCESS;
 }
 
+/**
+ * @brief 根据位置获取号码
+ * @param location 位置
+ * @param number 保存获取到的号码信息，可以为NULL
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
+{
+    searchInfo_t searchInfo;
+    subSearchInfo_t *subSearchInfo= NULL;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    
+    if (NULL==location || strlen(location)==0)
+    {
+        logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_INVALID_INFO;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", location);
+    searchInfo.limitNums = 1;
+
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo->subType = SUB_TYPE_AND;
+    subSearchInfo->type = TYPE_NOT_EQUAL;
+    uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+    snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
+    searchInfo.subSearch = subSearchInfo;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    if (OK != status || EGS_PWD_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == number)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_SUCCESS;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, searchResult.result[i]))
+        {
+            snprintf(number, size, "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
 
 
 /**
@@ -872,6 +975,8 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
     uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
     snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->refId);
+    uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
+    snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->location);
     
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, column, columnValueList);
@@ -962,6 +1067,8 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->source);
     uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
     snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->refId);
+    uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
+    snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->location);
 
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, column, columnValueList);
@@ -1079,7 +1186,7 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
     sprintf(data, "Content-Disposition: attachment; filename=passwordList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, data);
 
-    offset = sprintf(data, "%c%c%cName,Type,Mode,Times,Relay,Period,Number,Password,Issuing Time\n",0xEF,0xBB,0xBF);
+    offset = sprintf(data, "%c%c%cName,Type,Mode,Times,Relay,Period,Number,Password,Location,Issuing Time\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, data, offset);
     total = egsPwdListTotalGet();
     while(i < total)
@@ -1100,7 +1207,7 @@ int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query)
                 uStrSafeCopy(type, sizeof(type), egsPwdTypeStrGet(atoi(searchResult->result[j+1])));
                 uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+2])));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+3]), sizeof(timeStr));
-                offset += sprintf(data+offset, "%s,%s,%s,%d,%d,%s,%s,%s,%s\n",searchResult->result[j+7], type, mode, atoi(searchResult->result[j+4]), atoi(searchResult->result[j+5])+1, searchResult->result[j+6], searchResult->result[j+8], searchResult->result[j+9], timeStr);
+                offset += sprintf(data+offset, "%s,%s,%s,%d,%d,%s,%s,%s,%s,%s\n",searchResult->result[j+7], type, mode, atoi(searchResult->result[j+4]), atoi(searchResult->result[j+5])+1, searchResult->result[j+6], searchResult->result[j+8], searchResult->result[j+9], searchResult->result[j+12], timeStr);
             }
             i+=searchResult->row;
             egsSearchResultFree(searchResult);
@@ -1232,6 +1339,7 @@ void egsPwdInfoShow(egsPwdInfo_t *info)
     printf("-> profile=%s\n", info->profile);
     
     printf("-> name=%s\n", info->name);
+    printf("-> location=%s\n", info->location);
     printf("-> number=%s\n", info->number);
     printf("-> pwd=%s\n", info->pwd);
 }

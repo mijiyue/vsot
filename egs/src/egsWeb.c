@@ -281,6 +281,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
         return ERROR;
     }
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
     result = egsPwdInfoAdd(&info);
@@ -346,6 +347,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
     result = egsPwdInfoSetById(&info, info.id);
@@ -570,6 +572,26 @@ extern void egsPwdNameRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     }
     sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.name);
 }
+
+extern void egsPwdLocationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
+    if (gWebEgsPwdInfoIndex != index)
+    {
+        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
+        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
+        gWebEgsPwdInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.location);
+}
+
 
 extern void egsPwdPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1734,6 +1756,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PwdMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdModeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTimesRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdLocationRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdPwdRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNumberRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
