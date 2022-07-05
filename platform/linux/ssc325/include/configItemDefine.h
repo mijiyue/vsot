@@ -816,6 +816,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_START_INTIME "Start Now In Time   :"
 #define CONFIG_PFM_TIMEPLAN_STATE       "Status              :"
 #define CONFIG_PFM_TIMEPLAN_BACKUP      "Backup              :"
+#define CONFIG_PFM_TIMEPLAN_PLAY_TYPE   "Play Type           :"
+#define CONFIG_PFM_TIMEPLAN_CODEC       "Codec               :"
+#define CONFIG_PFM_TIMEPLAN_MCAST_ADDR  "Mcast Addr          :"
 
 #define CONFIG_PFM_TIMEPLAN_PAUSE_LIST   "--Time Plan Pause List--:"
 #define CONFIG_PFM_TIMEPLAN_PAUSE_PREFIX "TimePlanPause"

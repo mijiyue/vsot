@@ -75,6 +75,7 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
 
     if (curCallState != CALL_STATE_IDLE)    /*这里应该检查声卡是不是空闲状态*/
     {
+        vSotInfo(imRingLogName, "curCallState is not idle.\n");
         return ERROR;
     }
 
@@ -150,6 +151,7 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
 {
     if (imRingInfo == NULL)
     {
+        vSotInfo(imRingLogName, "imRingInfo is null.\n");
         return ERROR;
     }
 
@@ -223,9 +225,21 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
     return TRUE;
 }
 
-bool_t imRingNeedStopCheckByImcomingCall()
+bool_t imRingNeedStopCheckByImcomingCall(int32_t chan)
 {
-    if ((FALSE == gImRingInfo.is_start) || (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING))
+    if (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING)
+    {
+        if (TRUE == cfmCallGetLocalPlay(chan, MM_STREAM_AUDIO))
+        {
+            imRingTransferProcess(&gImRingInfo);
+            return FALSE;
+        }
+        else
+        {
+            return TRUE;
+        }
+    }
+    else if (FALSE == gImRingInfo.is_start && TRUE == gImRingInfo.need_restore)
     {
         return TRUE;
     }

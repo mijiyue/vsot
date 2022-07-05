@@ -902,6 +902,29 @@ mmCodec_e mmCodecCapabilityCodecGetByIndex(mmDevId_t devId, int32_t codecIndex);
 int32_t mmCodecCapabilitySetsCount(mmDevId_t devId);
 
 /**
+ * @brief 获取当前系统支持的codec中指定顺序codec的名字
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec的名字（例如:PCMU） 失败：空字符串.
+ */
+const char *mmGetSysSupportedCodecStringByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec中指定顺序codec的值
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec(类型mmCodec_e); 失败：返回MM_CODEC_INVALID.
+ */
+mmCodec_e mmGetSysSupportedCodecByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec的个数
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @return 返回该支持的所有codec的个数; 0:表示没有支持的codec
+ */
+int32_t mmGetSysSupportedCodecNum(mmStreamType_e type);
+
+/**
  * @brief 通过索引获取对应媒体设备支持的视频编码分辨率的字符串描述
  * @param devId 媒体设备类型
  * @param resoIndex 分辨率的索引，从0开始，最大值可以通过mmVideoResolutionCapabilityGetCount获取
