@@ -391,6 +391,10 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_PWD_PWD] = i;
         }
+        else if (strcasecmp(itemArray[i], "Location") == 0)
+        {
+            itemPos[EGS_ITEM_POS_PWD_LOCATION] = i;
+        }
         else if (strcasecmp(itemArray[i], "ref_id") == 0)
         {
             itemPos[EGS_ITEM_POS_PWD_REF_ID] = i;
@@ -473,6 +477,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
             }
         }
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PWD_NAME]]);
+        uStrSafeCopy(info.location, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PWD_LOCATION]]);
         info.type = egsPwdTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PWD_TYPE]]);
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_PWD_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_PWD_TIMES]]);

@@ -24,6 +24,11 @@ typedef enum
     2. 将faceid 改为text存储
     */
     EGS_DB_V2, 
+
+    /*
+    1. 密码列表添加 位置号;
+    */
+    EGS_DB_V3, 
 }egsVersion_e;
 
 
@@ -95,7 +100,7 @@ typedef struct
 
 #define EGS_PWD_TABLE_NAME_STR  "egsPwd"
 #define EGS_PWD_LIST_NUMS_MAX  10000
-#define EGS_PWD_COLUMN_NUM  12
+#define EGS_PWD_COLUMN_NUM  13
 #define EGS_ITEM_PWD_ID          "ID"
 #define EGS_ITEM_PWD_TYPE        "type"
 #define EGS_ITEM_PWD_STATUS      "status"
@@ -108,6 +113,8 @@ typedef struct
 #define EGS_ITEM_PWD_PWD         "pwd"
 #define EGS_ITEM_PWD_SOURCE      "source"
 #define EGS_ITEM_PWD_REF_ID      "refId"
+#define EGS_ITEM_PWD_LOCATION    "location"
+
 
 typedef enum
 {
@@ -123,6 +130,7 @@ typedef enum
     EGS_ITEM_POS_PWD_PWD,
     EGS_ITEM_POS_PWD_SOURCE,
     EGS_ITEM_POS_PWD_REF_ID,
+    EGS_ITEM_POS_PWD_LOCATION,
     EGS_ITEM_POS_PWD_CMD,
     EGS_ITEM_POS_PWD_MAX,
 }egsItemPositionPwd_e;
@@ -140,7 +148,8 @@ typedef enum
     "EGS_ITEM_PWD_NUMBER"    text,\
     "EGS_ITEM_PWD_PWD"       text,\
     "EGS_ITEM_PWD_SOURCE"    text,\
-    "EGS_ITEM_PWD_REF_ID"    text\
+    "EGS_ITEM_PWD_REF_ID"    text,\
+    "EGS_ITEM_PWD_LOCATION"  text\
 );"
 
 typedef struct
@@ -153,6 +162,7 @@ typedef struct
     relayIndex_e relay;                  /*门锁*/
     char profile[EGS_PROFILE_ARRAY_LEN];
     char name[NAME_LEN_MAX];
+    char location[EGS_NUMBER_MAX_LEN];
     char number[EGS_NUMBER_MAX_LEN];
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
     int32_t source;

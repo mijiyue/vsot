@@ -4261,6 +4261,25 @@ bool_t egsEquipmentCapabilityInit(void)
     return ret;
 }
 
+STATIC status_t egsNumConvert(const char *number, char *dst, int32_t size)
+{
+    if (NULL==number || strlen(number)==0 || NULL==dst)
+    {
+        logError(egsMainLogName, "%s param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (egsPwdNumberGet(number, dst, size) != IM_TABLE_SUCCESS)
+    {
+        logInfo(egsMainLogName, "%s not found\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(egsMainLogName, "%s %s convert %s\n", __FUNCTION__, number, dst);
+    return OK;
+}
+
+
 int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
@@ -4398,6 +4417,7 @@ status_t egsMoudleInit()
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
     egsEquipmentCapabilityInit();
 
+    cfmNumConvertFuncRegister(egsNumConvert);
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
 

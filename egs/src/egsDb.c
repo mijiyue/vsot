@@ -70,7 +70,7 @@ STATIC void egsDbTableDrop(char *tableName)
     return ;
 }
 
-STATIC status_t egsDbTransfer(egsVersion_e srcVer, egsVersion_e dstVer)
+STATIC status_t egsDbTransfer(egsVersion_e srcVer)
 {
     int32_t ret,total,i,j,result=OK;
     sDB *backDbPtr = NULL;
@@ -78,26 +78,25 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer, egsVersion_e dstVer)
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
 
-    logInfo(egsDbLogName, "%s start srcVer=%d,dstVer=%d.", __FUNCTION__, srcVer, dstVer);
-    
-    if(srcVer == EGS_DB_V1 && dstVer == EGS_DB_V2)
+    logInfo(egsDbLogName, "%s start srcVer=%d.", __FUNCTION__, srcVer);
+
+    ret = egsDbTableInit(SDEV_DB_FILE_EGS_BACK);
+    if (ret == ERROR)
     {
-        ret = egsDbTableInit(SDEV_DB_FILE_EGS_BACK);
-        if (ret == ERROR)
-        {
-            logError(egsDbLogName, "%s %s init error.", __FUNCTION__, SDEV_DB_FILE_EGS_BACK);
-            return ERROR;
-        }
-        backDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS_BACK);
+        logError(egsDbLogName, "%s %s init error.", __FUNCTION__, SDEV_DB_FILE_EGS_BACK);
+        return ERROR;
+    }
+    backDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS_BACK);
 
-        columnValueList = (columnValue_t *)uMalloc(20 * sizeof(columnValue_t));
-        if (NULL == columnValueList)
-        {
-            logError(egsDbLogName, "columnValueList uMalloc error.");
-            result = ERROR;
-            goto TRANS_FAIL;
-        }
-
+    columnValueList = (columnValue_t *)uMalloc(20 * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(egsDbLogName, "columnValueList uMalloc error.");
+        return ERROR;
+    }
+    
+    if(srcVer == EGS_DB_V1)
+    {
         /*card*/
         total = egsCardListTotalGet();
         logDebug(egsDbLogName, "%s card total=%d.", __FUNCTION__, total);
@@ -178,6 +177,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer, egsVersion_e dstVer)
             uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
             uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
             uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+            uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
             column = EGS_PWD_COLUMN_NUM-1;
             
             i = 0;
@@ -354,6 +354,75 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer, egsVersion_e dstVer)
             }
         }
     }
+    else if(srcVer == EGS_DB_V2)
+    {
+        total = egsPwdListTotalGet();
+        logDebug(egsDbLogName, "%s pwd total=%d.", __FUNCTION__, total);
+        if (total > 0)
+        {
+            uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
+            uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_STATUS);
+            uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
+            uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TIMES);
+            uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
+            uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
+            uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
+            uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+            uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
+            uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
+            uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+            uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
+            column = EGS_PWD_COLUMN_NUM-1;
+            
+            i = 0;
+            while(i < total)
+            {
+                searchResult = egsPwdInfoSearch(100, i);
+                if (searchResult)
+                {
+                    logDebug(egsDbLogName, "%s pwd row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
+                    if (searchResult->row <= 0)
+                    {
+                        logError(egsDbLogName, "%s: pwd search row failed.", __FUNCTION__);
+                        egsSearchResultFree(searchResult);
+                        result = ERROR;
+                        goto TRANS_FAIL;
+                    }
+                    
+                    for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                    {
+                        uStrSafeCopy(columnValueList[0].columnValue, URL_LEN_MAX, searchResult->result[j+1]);
+                        uStrSafeCopy(columnValueList[1].columnValue, URL_LEN_MAX, searchResult->result[j+2]);
+                        uStrSafeCopy(columnValueList[2].columnValue, URL_LEN_MAX, searchResult->result[j+3]);
+                        uStrSafeCopy(columnValueList[3].columnValue, URL_LEN_MAX, searchResult->result[j+4]);
+                        uStrSafeCopy(columnValueList[4].columnValue, URL_LEN_MAX, searchResult->result[j+5]);
+                        uStrSafeCopy(columnValueList[5].columnValue, URL_LEN_MAX, searchResult->result[j+6]);
+                        uStrSafeCopy(columnValueList[6].columnValue, URL_LEN_MAX, searchResult->result[j+7]);
+                        uStrSafeCopy(columnValueList[7].columnValue, URL_LEN_MAX, searchResult->result[j+8]);
+                        uStrSafeCopy(columnValueList[8].columnValue, URL_LEN_MAX, searchResult->result[j+9]);
+                        uStrSafeCopy(columnValueList[9].columnValue, URL_LEN_MAX, searchResult->result[j+10]);
+                        uStrSafeCopy(columnValueList[10].columnValue, URL_LEN_MAX, searchResult->result[j+11]);
+                        ret = sDbAddRow(backDbPtr, EGS_PWD_TABLE_NAME_STR, column, columnValueList);
+                        if (ret < 0)
+                        {
+                            logError(egsDbLogName, "%s: pwd sDbAddRow failed.", __FUNCTION__);
+                            egsSearchResultFree(searchResult);
+                            result = ERROR;
+                            goto TRANS_FAIL;
+                        }
+                    }
+                    i+=searchResult->row;
+                    egsSearchResultFree(searchResult);
+                }
+                else
+                {
+                    logError(egsDbLogName, "%s: pwd search error.", __FUNCTION__);
+                    result = ERROR;
+                    goto TRANS_FAIL;
+                }
+            }
+        }
+    }
 
 TRANS_FAIL:
     if (backDbPtr)
@@ -391,6 +460,7 @@ STATIC void egsDbCompatibleProcess()
     status_t status = ERROR;
     sDbResult_t *searchResult = NULL;
     int32_t i = 0;
+    int32_t srcVer = EGS_DB_V3;
 
     logInfo(egsDbLogName, "%s start.", __FUNCTION__);
 
@@ -400,19 +470,32 @@ STATIC void egsDbCompatibleProcess()
         logError(egsDbLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
         return ;
     }
-    
+
     //sprintf(cmdStr, "select name from sqlite_master where type ='table'");
-    sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_CARD_REF_ID, EGS_CARD_TABLE_NAME_STR);
+    sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PWD_LOCATION, EGS_PWD_TABLE_NAME_STR);
     status = sDbExec(sDbPtr, cmdStr, searchResult);
-    logInfo(egsDbLogName, "%s status=%d.", __FUNCTION__, status);
     if (OK != status)
     {
-        if (searchResult)
+        logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
+
+        memset(cmdStr, 0, sizeof(cmdStr));
+        sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PWD_REF_ID, EGS_PWD_TABLE_NAME_STR);
+        status = sDbExec(sDbPtr, cmdStr, searchResult);
+        if (OK != status)
         {
+
             logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
                 __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+            srcVer = EGS_DB_V1;
         }
-        if (egsDbTransfer(EGS_DB_V1, EGS_DB_V2) != OK)
+        else
+        {
+            srcVer = EGS_DB_V2;
+        }
+
+        if (egsDbTransfer(srcVer) != OK)
         {
             logError(egsDbLogName, "%s transfer failed.", __FUNCTION__);
         }
