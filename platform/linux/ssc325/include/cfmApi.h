@@ -2222,6 +2222,23 @@ status_t setCallMediaFileRemoteMuted(int32_t chan, cfmCallMediaType_e mediaType,
  */
 cfmPlayMediaFileState_e getCallPlayMediaFileState(int32_t chan, cfmCallMediaType_e mediaType, const char *filePath);
 
+typedef status_t (*pCfmNumConvert_f)(const char *num, char *buf, size_t size);
+
+/**
+ * @brief 号码转换函数注册
+ * @param func 函数指针
+ * @return OK/ERROR
+ */
+status_t cfmNumConvertFuncRegister(pCfmNumConvert_f func);
+
+/**
+ * @brief 组播通话时本地喇叭是否同步播放
+ * @param chan 通话唯一标识
+ * @param type 媒体类型（audio/video）
+ * @return TRUE/FALSE
+ */
+bool_t cfmCallGetLocalPlay(int32_t chan, mmStreamType_e type);
+
 #ifdef __cplusplus
 }
 #endif

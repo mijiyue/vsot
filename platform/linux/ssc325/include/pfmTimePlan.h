@@ -34,6 +34,16 @@ typedef struct
 
 
 /**
+ * @ brief timePlan组播信息结构体
+ */
+typedef struct
+{
+    pfmTimePlanPlayType_e playType;     /**< @brief 组播播放模式*/
+    char codec[CODEC_NAME_LEN_MAX];     /**< @brief 组播编码*/
+    char mcastAddr[IP_ADDRESS_LEN_MAX]; /**< @brief 组播地址 ip:port*/
+}pfmTimePlanMcastInfo_t;
+
+/**
  * @ brief timePlan模块初始化
  */
 void pfmTimePlanMoudleInit();
@@ -93,6 +103,15 @@ void pfmTimePlanPauseAdd(pfmTimePlanPauseConfig_t *timePlanConfig);
 * @return 无
 */
 void pfmTimePlanPauseDel(pfmTimePlanPauseConfig_t *timePlanConfig);
+
+
+/**
+* @brief 获取指定uniqueId对应的组播信息
+* @param uniqueId TimePlanConfig的唯一标识
+* @param mcastInfo 存放组播信息的结构体指针
+* @return OK/ERROR
+*/
+status_t pfmTimePlanConfigMcastInfoGetByUniqueId(int32_t uniqueId, pfmTimePlanMcastInfo_t *mcastInfo);
 
 
 #ifdef __cplusplus
