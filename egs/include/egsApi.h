@@ -21,6 +21,7 @@ extern "C" {
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_PICTURE_PHOTO_PATH         "/userdata/etc/user/picture/photo"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
+#define EGS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/scene"
 
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
@@ -390,6 +391,18 @@ typedef struct
     char antigenDetectionTime[EGS_BUFFER_LEN_32_BYTES];
 }egsHealthStateInfoTemp_t;
 
+
+typedef struct
+{
+    uint64_t faceId;
+    int32_t temperature;
+    int32_t masks;
+    char *facePicData;
+    int32_t facePicSize;
+    char *scenePicData;
+    int32_t scenePicSize;
+}egsFaceValue_t;
+
 /**
  * @brief 添加人脸信息
  * @param face_id  人脸Id
@@ -546,7 +559,7 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param masks 是否戴口罩
  * @param OK/ERROR
  */
-status_t egsInformFace(uint64_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks);
+status_t egsInformFace(egsFaceValue_t *faceInfo);
 
 /**
  * @brief 刷身份证请求

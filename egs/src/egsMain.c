@@ -3050,7 +3050,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             openInfo.relayIndex = faceInfo.relay;
             uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, faceInfo.refId);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
-            uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
+            uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
         }
         else
         {

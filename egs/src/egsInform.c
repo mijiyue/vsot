@@ -45,29 +45,36 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
     return egsMsgSend(&msg);
 }
 
-status_t egsInformFace(uint64_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks)
+status_t egsInformFace(egsFaceValue_t *faceInfo)
 {
     egsMsgInfo_t msg;
     int32_t ret;
 
-    logDebug(egsInforLogName, "%s faceId=%llu", __FUNCTION__, faceId); 
+    logDebug(egsInforLogName, "%s faceId=%llu", __FUNCTION__, faceInfo->faceId); 
 
-    if (NULL == picData)
+    if (NULL == faceInfo->facePicData || NULL == faceInfo->scenePicData)
     {
         logError(egsInforLogName, "%s picData error !", __FUNCTION__); 
         return ERROR;
     }
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
-    ret = egsPicSave(picData, picSize, EGS_PICTURE_LOGS_PATH, msg.u.faceInfo.picPath);
+    ret = egsPicSave(faceInfo->facePicData, faceInfo->facePicSize, EGS_PICTURE_LOGS_PATH, msg.u.faceInfo.picPath);
     if (ret == ERROR)
     {
         logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
     }
+
+    ret = egsPicSave(faceInfo->scenePicData, faceInfo->scenePicSize, EGS_SCENE_LOGS_PATH, msg.u.faceInfo.scenePicPath);
+    if (ret == ERROR)
+    {
+        logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
+    }
+    
     msg.event = EGS_EVENT_FACE_RECV;
-    msg.u.faceInfo.faceId = faceId;
-    msg.u.faceInfo.temperature = temperature;
-    msg.u.faceInfo.masks = masks;
+    msg.u.faceInfo.faceId = faceInfo->faceId;
+    msg.u.faceInfo.temperature = faceInfo->temperature;
+    msg.u.faceInfo.masks = faceInfo->masks;
     
     return egsMsgSend(&msg);
 }
