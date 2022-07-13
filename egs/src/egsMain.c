@@ -2938,6 +2938,15 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 else if (cardInfo.status == EGS_TABLE_ENABLE)
                 {
                     openResult = RELAY_OPEN_SUCCESS;
+                    if (cardInfo.times > 0)
+                    {
+                        cardInfo.times--;
+                        if (cardInfo.times == 0)
+                        {
+                            cardInfo.status = EGS_TABLE_DISABLE;
+                        }
+                        egsCardInfoSetById(&cardInfo, cardInfo.id);
+                    }
                 }
                 else
                 {
@@ -3041,6 +3050,15 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             else if (faceInfo.status == EGS_TABLE_ENABLE)
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
+                if (faceInfo.times > 0)
+                {
+                    faceInfo.times--;
+                    if (faceInfo.times == 0)
+                    {
+                        faceInfo.status = EGS_TABLE_DISABLE;
+                    }
+                    egsFaceInfoSetById(&faceInfo, faceInfo.id);
+                }
             }
             else
             {
@@ -3401,6 +3419,15 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+            if (pwdInfo.times > 0)
+            {
+                pwdInfo.times--;
+                if (pwdInfo.times == 0)
+                {
+                    pwdInfo.status = EGS_TABLE_DISABLE;
+                }
+                egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+            }
         }
         else
         {
