@@ -280,15 +280,6 @@ typedef enum
 }egsLowFrequencyCardMode_e;
 
 /**
- * @brief 健康码获取方式
- */
-typedef enum
-{
-    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
-    EGS_GET_HEALTH_CODE_BY_QRCODE,
-}egsGetHealthCodeType_e;
-
-/**
  * @brief 上报键盘事件
  */
 typedef struct

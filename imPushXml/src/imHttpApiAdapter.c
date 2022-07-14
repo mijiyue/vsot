@@ -1899,7 +1899,7 @@ status_t imConfigChangeProcess(char* eventName, void* handle, int32_t* eventPara
     return OK;
 }
 
-char *imGetHealthCodeDataByJson(egsGetHealthCodeInfo_t *info, imProtocolType_e protocol)
+char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol)
 {
     status_t ret = ERROR;
     char *strData = NULL;
@@ -2028,7 +2028,7 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
     char url[EGS_BUFFER_LEN_256_BYTES] = {'\0'};
 
 
-    egsGetHealthCodeInfo_t *info;
+    egsHealthCodeInfoGet_t *info;
     egsHealthCodeInfo_t healthCodeInfo;
     
     if (NULL == eventParam)
@@ -2038,7 +2038,7 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
 
     //getHealthCodePermissionInfo();
     memset(&healthCodeInfo, 0, sizeof(egsHealthCodeInfo_t));
-    info = (egsGetHealthCodeInfo_t *)eventParam;
+    info = (egsHealthCodeInfoGet_t *)eventParam;
 
     if (EGS_GET_HEALTH_CODE_BY_IDCARD == info->type)
     {

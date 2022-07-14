@@ -60,7 +60,7 @@ status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* 
 
 char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
 
-char *imGetHealthCodeDataByJson(egsGetHealthCodeInfo_t *info, imProtocolType_e protocol);
+char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
 
 
 #ifdef __cplusplus
