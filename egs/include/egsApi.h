@@ -52,6 +52,8 @@ extern "C" {
 #define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.wav"
 #define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.wav"
 
+#define EGS_HEALTH_CODE_INFO_EVENT   "EGS_HEALTH_CODE_INFO"
+#define EGS_HEALTH_CODE_GET_EVENT    "EGS_HEALTH_CODE_GET"
 
 
 #define EGS_ACCESSCODE_MAX_LEN     40
@@ -80,6 +82,9 @@ extern "C" {
 #define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"
 //#define QR_CODE_EVENT_READ_INFORM  "QR_CODE_EVENT_READ_INFORM"
 #define ID_CARD_INFO_FILE_PATH      "/userdata/etc/user/id_card_info"
+/*获取健康码的url*/
+#define EGS_HEALTH_CODE_GET_URL                 "http://127.0.0.1:8888/v1/api/health-code/id"
+#define EGS_HEALTH_CODE_GET_BY_QRCODE_URL       "http://127.0.0.1:8888/v1/api/health-code/qr"
 
 
 typedef struct
@@ -275,6 +280,15 @@ typedef enum
 }egsLowFrequencyCardMode_e;
 
 /**
+ * @brief 健康码获取方式
+ */
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
+    EGS_GET_HEALTH_CODE_BY_QRCODE,
+}egsGetHealthCodeType_e;
+
+/**
  * @brief 上报键盘事件
  */
 typedef struct
@@ -391,7 +405,6 @@ typedef struct
     char antigenDetectionTime[EGS_BUFFER_LEN_32_BYTES];
 }egsHealthStateInfoTemp_t;
 
-
 typedef struct
 {
     uint64_t faceId;
@@ -402,6 +415,20 @@ typedef struct
     char *scenePicData;
     int32_t scenePicSize;
 }egsFaceValue_t;
+
+typedef struct
+{   
+    egsGetHealthCodeType_e type;
+    char name[EGS_BUFFER_LEN_32_BYTES];
+    char IDCardNumber[EGS_BUFFER_LEN_64_BYTES];
+    char qrCodeString[EGS_BUFFER_LEN_1024_BYTES];
+}egsHealthCodeInfoGet_t;
+
+typedef struct
+{   
+    egsGetHealthCodeState_e state;
+    char *buffer;
+}egsHealthCodeInfo_t;
 
 /**
  * @brief 添加人脸信息

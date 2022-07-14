@@ -210,7 +210,7 @@ status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
         return ERROR;
     }
     
-    if (FALSE != egsMultiCheckQrStringRecv())
+    if (egsMultiCheckQrStringRecv() > 0)
     {
         logWarn(egsInforLogName, "%s is multi check mode, do nothing", __FUNCTION__); 
         return ERROR;

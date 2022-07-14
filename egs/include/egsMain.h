@@ -103,15 +103,6 @@ typedef enum
 }egsHealthCodeType_e;
 
 /**
- * @brief 健康码获取方式
- */
-typedef enum
-{
-    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
-    EGS_GET_HEALTH_CODE_BY_QRCODE,
-}egsGetHealthCodeType_e;
-
-/**
  * @brief 定时器超时
  */
 typedef struct
@@ -250,8 +241,11 @@ typedef struct
     int32_t masks;
     int32_t multiRuleIndex;
     char multiPassItem[FILE_PATH_LEN_MAX];
+    char userName[EGS_BUFFER_LEN_32_BYTES];
     char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
     char healthCodeContent[EGS_BUFFER_LEN_128_BYTES];
+    egsXlVector_t faceFeatureResult;
+    char idCardPicPath[EGS_BUFFER_LEN_128_BYTES];
 }egsMultiInfo_t;
 
 typedef struct
@@ -268,7 +262,7 @@ typedef struct
     uint32_t cardTimerId;
     uint32_t doorSensorTimerId[RELAY_MAX];
     uint32_t relay2FollowTimerId;
-    bool_t recvQrString;
+    uint32_t qrStringTimerId;
     bool_t healtnCodeCheckStatus;
     uint32_t healtnCodeTimerId;
     egsXlVector_t faceFeatureResult;
@@ -354,7 +348,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query);
 
 void egsUpdateRegister();
-bool_t egsMultiCheckQrStringRecv();
+uint32_t egsMultiCheckQrStringRecv();
 
 
 
