@@ -1014,8 +1014,52 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
     
 }
 
+STATIC int32_t imCallVolumeChangedPlayRing()
+{
+    char vol[24];
+    char ringName[256] = {0};
+    char ringPath[256] = {0};
+    bool_t  ret = ERROR;
+    int32_t volume = 0;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+
+    curCallState = imCallCallInfoGetCallState(imCallCallInfoGetCurrentChan());
+    if (CALL_STATE_IDLE == curCallState)
+    {
+        if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, vol))
+        {
+            volume = (int32_t)strtol(vol, NULL, 10);
+        }
+
+        if(!getPhoneSilentState() && 0 < volume)
+        {
+            configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_RING_TYPE, ringName);
+
+            pfmRingNameCheck(ringName, ringPath);
+
+            setPhoneAudioDevMode(AUDIO_DEV_HANDFREE);
+
+            cfmPlayRingWithTimes(ringPath, 1);
+
+            ret = OK;
+            vSotDebug(imCallLogName, "ringName=[%s] ringPath=[%s] volume=[%d].\n", ringName, ringPath, volume);
+        }
+        else
+        {
+            vSotDebug(imCallLogName, "phone silent volume=[%d].\n", volume);
+        }
+    }
+    else
+    {
+        vSotDebug(imCallLogName, "curCallState is [%d].\n", curCallState);
+    }
+
+    return ret;
+}
+
 status_t imCallVolumeKeyProcess(bool_t on)
 {
+    bool_t ret = ERROR;
     int32_t volume = 0;
     
     volume = imCallGetOutputVolume();
@@ -1033,29 +1077,35 @@ status_t imCallVolumeKeyProcess(bool_t on)
     {
         if (OK == imCallSetOutputVolume(volume))
         {
-            return configApplySave();
+            ret = configApplySave();
         }
     }
 
-    return OK;
+    imCallVolumeChangedPlayRing();
+
+    return ret;
     
 }
 
 status_t imCallVolumeCircleLongKeyProcess()
 {
+    bool_t ret = ERROR;
     int32_t volume = 1;
 
     if (OK == imCallSetOutputVolume(volume))
     {
-        return configApplySave();
+        ret = configApplySave();
     }
 
-    return OK; 
+    imCallVolumeChangedPlayRing();
+
+    return ret; 
 }
 
 
 status_t imCallVolumeCircleKeyProcess()
 {
+    bool_t ret = ERROR;
     int32_t volume = 0;
     volume = imCallGetOutputVolume();
     imCallVolumeType type = imCallGetVolumeType();
@@ -1078,11 +1128,13 @@ status_t imCallVolumeCircleKeyProcess()
     {
         if (OK == imCallSetOutputVolume(volume))
         {
-            return configApplySave();
+            ret = configApplySave();
         }
     }
-    
-    return OK; 
+
+    imCallVolumeChangedPlayRing();
+
+    return ret; 
 }
 
 /**
