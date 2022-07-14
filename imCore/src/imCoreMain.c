@@ -231,27 +231,14 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         {
             if (newKey>=KEY_DSSKEY && newKey<=KEY_EXTERN_MAX)
             {
-                int32_t index = 0;
+                vCoreKeyRaiseInfo_t keyInfo;
 
-                index = newKey-KEY_SOFTDSS_1;
-                
-                if (SOFTKEY_CALL_CLICK==softKeyState && TRUE==imCallDsskeyNumberBindCheck(index+1, curCallChan))
-                {
-                    /* do nothing */
-                    vSotDebug(imCoreLogName, "current call number is bound memoryKey.\n");
-                    return OK;
-                }
-                else
-                {  
-                    vCoreKeyRaiseInfo_t keyInfo;
-
-                    memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
-                    keyInfo.key = newKey;
-                    keyInfo.keyStatus = status;
-                    uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
-                   
-                    return OK;
-                }
+                memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
+                keyInfo.key = newKey;
+                keyInfo.keyStatus = status;
+                uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+               
+                return OK;
             }
             else
             {
