@@ -326,6 +326,15 @@ typedef struct {
 }egsXlVector_t;
 
 /**
+ * @brief 健康码获取方式
+ */
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
+    EGS_GET_HEALTH_CODE_BY_QRCODE,
+}egsGetHealthCodeType_e;
+
+/**
  * @brief 上报键盘事件
  */
 typedef struct
@@ -446,6 +455,15 @@ typedef status_t (*egsFaceAddCb)(uint64_t face_id, char *picPath);
 typedef status_t (*egsFaceDelCb)(uint64_t faceId);
 
 /**
+ * @brief return the sdk version
+ * @details Description
+ * @param[inout] version version of sdk
+ * @param[in] the lenght of the version buffer
+ * @return Description
+ */
+ typedef status_t (*egsFaceSdkVersionCb)(char* version, int size);
+
+/**
  * @brief 验证两张图片是否是同一个人
  * @param pic1Path  图片1路径
  * @param pic2Path  图片2路径
@@ -478,6 +496,7 @@ typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
+    egsFaceSdkVersionCb faceSdkVersion;
     egsFaceDoubleCheckCb faceDoubleCheck;
     egsFaceTempGetCb faceTempGet;
     egsFaceFeatureExtractCb faceFeatureExtract;

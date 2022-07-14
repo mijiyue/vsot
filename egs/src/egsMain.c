@@ -392,6 +392,15 @@ status_t egsFaceDel(uint64_t faceId)
     return ERROR;
 }
 
+status_t egsFaceSdkVersion(char* version, int size)
+{
+    if (gEgsFaceCtrlFunc.faceSdkVersion)
+    {
+        return gEgsFaceCtrlFunc.faceSdkVersion(version, size);
+    }
+    return ERROR;
+}
+
 status_t egsFaceDoubleCheck(char *pic1Path, char *pic2Path, egsXlVector_t *result)
 {
     if (gEgsFaceCtrlFunc.faceDoubleCheck)
@@ -4103,6 +4112,7 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
 {
     gEgsFaceCtrlFunc.faceAdd = ctrl->faceAdd;
     gEgsFaceCtrlFunc.faceDel = ctrl->faceDel;
+    gEgsFaceCtrlFunc.faceSdkVersion = ctrl->faceSdkVersion;
     gEgsFaceCtrlFunc.faceDoubleCheck = ctrl->faceDoubleCheck;
     gEgsFaceCtrlFunc.faceTempGet = ctrl->faceTempGet;
     gEgsFaceCtrlFunc.faceFeatureExtract = ctrl->faceFeatureExtract;
