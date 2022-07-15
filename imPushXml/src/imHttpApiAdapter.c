@@ -1069,6 +1069,7 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
     cJSON * root = NULL;
     status_t status = ERROR;
     cJSON * typeItem = NULL;
+    cJSON * subType = NULL;
     char cmdStr[64] = {0};
     char conditionStr[64] = {0};
 
@@ -1076,7 +1077,8 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
     if (root)
     {
         typeItem = cJSON_GetObjectItem(root, "type");
-        if (NULL==typeItem)
+        subType = cJSON_GetObjectItem(root, "persons");
+        if (NULL==typeItem || NULL == subType)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
             return ERROR;
@@ -1086,11 +1088,11 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
 
         if (0 == strcmp(cmdStr, "add"))
         {
-            return imApiAddPersonsByJson(param->sock, cJSON_GetObjectItem(root, "persons"));
+            return imApiAddPersonsByJson(param->sock, subType);
         }
         else if(0 == strcmp(cmdStr, "del"))
         {
-            return imApiDelPersonsByJson(param->sock, cJSON_GetObjectItem(root, "persons"));
+            return imApiDelPersonsByJson(param->sock, subType);
         }
         else if(0 == strcmp(cmdStr, "delAll"))
         {
@@ -1100,11 +1102,11 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
         else if(0 == strcmp(cmdStr, "get"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
-            return imApiGetPersonsByJson(param->sock, cJSON_GetObjectItem(root, "persons"), conditionStr);
+            return imApiGetPersonsByJson(param->sock, subType, conditionStr);
         }
         else if(0 == strcmp(cmdStr, "modify"))
         {
-            return imApiModifyPersonsByJson(param->sock, cJSON_GetObjectItem(root, "persons"));
+            return imApiModifyPersonsByJson(param->sock, subType);
         }
     }
 
