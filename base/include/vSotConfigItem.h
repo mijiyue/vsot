@@ -195,7 +195,10 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_SMS_RING        "SMS Trigger Ring   :"
 #define CONFIG_VSOT_OUTPUT_URI_RING        "URI Trigger Ring   :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_RING     "Dsskey Trigger Ring:"
-
+#define CONFIG_VSOT_RELAY_SERVER_PORT       "Relay Log Server Port  :"
+#define CONFIG_VSOT_RELAY_SERVER_ADDR       "Relay Log Server Addr  :"
+#define CONFIG_VSOT_RELAY_INFO              "Relay Log Info         :"
+#define CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE "Relay Log Export Enable:"
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"

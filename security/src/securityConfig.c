@@ -24,6 +24,8 @@
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
 #define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger"
+#define RELAY_LOG_CONFIG_SERVER_INFO       "<8>door$index:$result,$time,$name,$number,$type,$mac"
+#define RELAY_LOG_CONFIG_SERVER_ADDR       "0.0.0.0"
 
 STATIC int32_t gEnableVdmConfig = 0;
 
@@ -44,6 +46,10 @@ typedef struct
     char smsRing[FILE_NAME_LEN_MAX];
     char dsskeyRing[FILE_NAME_LEN_MAX];
     char alarmInfoMsg[SECURITY_MSG_CONFIG_LEN];
+    int32_t relayLogExportEnable;
+    int32_t relayLogSeverPort;
+    char relayLogSeverAddr[FILE_NAME_LEN_MAX];
+    char relayLogSeverInfo[FILE_NAME_LEN_MAX];
 }vSotSecurityConfig_t;
 
 
@@ -73,7 +79,11 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_OUTPUT_URI_RING,           (addr_t)gSecurityConfig.uriRing,         CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_SMS_RING,           (addr_t)gSecurityConfig.smsRing,         CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_RING,        (addr_t)gSecurityConfig.dsskeyRing,      CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_SECURITY_ALARM_MESSAGE,    (addr_t)gSecurityConfig.alarmInfoMsg,    CONFIG_ITEM_DATA_CHAR,    SECURITY_MSG_CONFIG_LEN,        CONFIG_ITEM_ACCESS_NORMAL,   securityAlarmInfoMsgErrorCheckCB,      NULL,          0}
+{CONFIG_VSOT_SECURITY_ALARM_MESSAGE,    (addr_t)gSecurityConfig.alarmInfoMsg,    CONFIG_ITEM_DATA_CHAR,    SECURITY_MSG_CONFIG_LEN,        CONFIG_ITEM_ACCESS_NORMAL,   securityAlarmInfoMsgErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE,   (addr_t)&gSecurityConfig.relayLogExportEnable,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+{CONFIG_VSOT_RELAY_SERVER_PORT,         (addr_t)&gSecurityConfig.relayLogSeverPort,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+{CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)gSecurityConfig.relayLogSeverAddr,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_RELAY_INFO,                (addr_t)gSecurityConfig.relayLogSeverInfo,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -166,6 +176,8 @@ STATIC void securityConfigInitByDefault()
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.enableLogs = 0;
     gSecurityConfig.vmdDuration = 3;
+    gSecurityConfig.relayLogExportEnable = 0;
+    gSecurityConfig.relayLogSeverPort = 514;
     snprintf(gSecurityConfig.vmdRing, sizeof(gSecurityConfig.vmdRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
     snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
@@ -173,6 +185,8 @@ STATIC void securityConfigInitByDefault()
     snprintf(gSecurityConfig.dtmfRing, sizeof(gSecurityConfig.dtmfRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.dsskeyRing, sizeof(gSecurityConfig.dsskeyRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     snprintf(gSecurityConfig.alarmInfoMsg, sizeof(gSecurityConfig.alarmInfoMsg), "%s", SECURITY_CONFIG_ALARM_MSG_DEFAULT);
+    snprintf(gSecurityConfig.relayLogSeverAddr, sizeof(gSecurityConfig.relayLogSeverAddr), "%s", RELAY_LOG_CONFIG_SERVER_ADDR);
+    snprintf(gSecurityConfig.relayLogSeverInfo, sizeof(gSecurityConfig.relayLogSeverInfo), "%s", RELAY_LOG_CONFIG_SERVER_INFO);
 }
 
 status_t securityConfigModuleInit()
@@ -351,5 +365,25 @@ char *securityConfigGetVmdRingName(char *ringName, int32_t maxLen)
     }
     
     return gSecurityConfig.vmdRing;
+}
+
+int32_t securityConfigRelayLogExportEnableGet()
+{
+    return gSecurityConfig.relayLogExportEnable;
+}
+
+char* securityConfigRelayLogSeverAddrGet()
+{
+    return gSecurityConfig.relayLogSeverAddr;
+}
+
+int32_t securityConfigRelayLogSeverPortGet()
+{
+    return gSecurityConfig.relayLogSeverPort;
+}
+
+char* securityConfigRelayLogSeverInfoGet()
+{
+    return gSecurityConfig.relayLogSeverInfo;
 }
 
