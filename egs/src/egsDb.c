@@ -353,6 +353,59 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                 }
             }
         }
+
+        /*person*/
+        total = egsPersonListTotalGet();
+        logDebug(egsDbLogName, "%s profile total=%d.", __FUNCTION__, total);
+        if (total > 0)
+        {
+            uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_REF_ID);
+            uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
+            uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ISSUING);
+            uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ADDRESS);
+            column = EGS_PERSON_COLUMN_NUM-1;
+        
+            i = 0;
+            while(i < total)
+            {
+                searchResult = egsPersonInfoSearch(100, i);
+                if (searchResult)
+                {
+                    logDebug(egsDbLogName, "%s person row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
+                    if (searchResult->row <= 0)
+                    {
+                        logError(egsDbLogName, "%s: person search row failed.", __FUNCTION__);
+                        egsSearchResultFree(searchResult);
+                        result = ERROR;
+                        goto TRANS_FAIL;
+                    }
+                    
+                    for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                    {
+                        uStrSafeCopy(columnValueList[0].columnValue, URL_LEN_MAX, searchResult->result[j+1]);
+                        uStrSafeCopy(columnValueList[1].columnValue, URL_LEN_MAX, searchResult->result[j+2]);
+                        uStrSafeCopy(columnValueList[2].columnValue, URL_LEN_MAX, searchResult->result[j+3]);
+                        uStrSafeCopy(columnValueList[3].columnValue, URL_LEN_MAX, searchResult->result[j+4]);
+                        ret = sDbAddRow(backDbPtr, EGS_PERSON_TABLE_NAME_STR, column, columnValueList);
+                        if (ret < 0)
+                        {
+                            logError(egsDbLogName, "%s: person sDbAddRow failed.", __FUNCTION__);
+                            egsSearchResultFree(searchResult);
+                            result = ERROR;
+                            goto TRANS_FAIL;
+                        }
+                    }
+                    i+=searchResult->row;
+                    egsSearchResultFree(searchResult);
+                }
+                else
+                {
+                    logError(egsDbLogName, "%s: person search error.", __FUNCTION__);
+                    result = ERROR;
+                    goto TRANS_FAIL;
+                }
+            }
+        }
     }
     else if(srcVer == EGS_DB_V2)
     {
@@ -564,6 +617,15 @@ STATIC status_t egsDbTableInit(const char *fileName)
 
     /*face*/
     rc = sqlite3_exec(db, DB_CREATE_ACCESS_FACE_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
+            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+
+    /*person*/
+    rc = sqlite3_exec(db, DB_CREATE_ACCESS_PERSON_TABLE, NULL, NULL, &errmsg);
     if (rc != SQLITE_OK)
     {
         logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 

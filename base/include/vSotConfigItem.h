@@ -32,6 +32,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"
 #define CONFIG_VSOT_SYSINFO_PASSWORD_NUMS     "Password Nums     :"
 #define CONFIG_VSOT_SYSINFO_PROFILE_NUMS      "Profile Nums      :"
+#define CONFIG_VSOT_SYSINFO_PERSON_NUMS       "Person Nums       :"
 #define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"

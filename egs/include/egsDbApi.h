@@ -291,6 +291,42 @@ typedef struct
     char refId[EGS_COMMENT_MAX_LEN];
 }egsProfileInfo_t;
 
+#define EGS_PERSON_TABLE_NAME_STR  "egsPerson"
+#define EGS_PERSON_LIST_NUMS_MAX   10000
+#define EGS_PERSON_COLUMN_NUM      5
+#define EGS_ITEM_PERSON_ID         "ID"
+#define EGS_ITEM_PERSON_REF_ID     "refId"
+#define EGS_ITEM_PERSON_NAME       "name"
+#define EGS_ITEM_PERSON_ISSUING    "issuing"
+#define EGS_ITEM_PERSON_ADDRESS    "address"
+
+typedef enum
+{
+    EGS_ITEM_POS_PERSON_ID = 0,
+    EGS_ITEM_POS_PERSON_REF_ID,
+    EGS_ITEM_POS_PERSON_NAME,
+    EGS_ITEM_POS_PERSON_ISSUING,
+    EGS_ITEM_POS_PERSON_ADDRESS,
+}egsItemPositionPerson_e;
+
+
+#define DB_CREATE_ACCESS_PERSON_TABLE \
+"CREATE TABLE IF NOT EXISTS "EGS_PERSON_TABLE_NAME_STR" (\
+    "EGS_ITEM_PERSON_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "EGS_ITEM_PERSON_ISSUING"   INTEGER,\
+    "EGS_ITEM_PERSON_REF_ID"   text,\
+    "EGS_ITEM_PERSON_NAME"     text,\
+    "EGS_ITEM_PERSON_ADDRESS"  text\
+);"
+
+typedef struct
+{
+    int32_t id;
+    char name[NAME_LEN_MAX];
+    time_t issuingTime;
+    char refId[EGS_COMMENT_MAX_LEN];
+    char address[EGS_BUFFER_LEN_128_BYTES];
+}egsPersonInfo_t;
 
 extern sDB *sDbPtr;
 

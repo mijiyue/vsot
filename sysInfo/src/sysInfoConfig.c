@@ -36,6 +36,7 @@ typedef struct
     int32_t supportCardNums;
     int32_t supportPasswordNums;
     int32_t supportProfileNums;
+    int32_t supportPersonNums;
     int32_t supportFaceNums;
     int32_t supportRelaylogsNums;
     char description[SYSINFO_DESCRIPTION_LEN];
@@ -92,6 +93,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_PASSWORD_NUMS,  (addr_t)&gSysInfoConfig.supportPasswordNums,     CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PROFILE_NUMS,   (addr_t)&gSysInfoConfig.supportProfileNums,      CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_FACE_NUMS,      (addr_t)&gSysInfoConfig.supportFaceNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_PERSON_NUMS,    (addr_t)&gSysInfoConfig.supportPersonNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ID_CARD_MODULE, (addr_t)&gSysInfoConfig.idCardModule,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0}
@@ -119,6 +121,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportPasswordNums = 10000;
     gSysInfoConfig.supportProfileNums = 100;
     gSysInfoConfig.supportFaceNums = 10000;
+    gSysInfoConfig.supportPersonNums = 10000;
     gSysInfoConfig.supportRelaylogsNums = 200000;
     gSysInfoConfig.idCardModule = 0;
     gSysInfoConfig.supportLowFrequencyCard = 0;
