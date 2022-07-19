@@ -67,6 +67,25 @@ static char gHttpServerUrl[128] = {'\0'};
 
 STATIC char *imHttpApiLogName = "i10v.httpapi";
 
+STATIC int32_t imPeriodItemCopy(char *src, char *dest, int destLen)
+{
+    if (NULL == src || NULL == dest)
+    {
+        return ERROR;
+    }
+
+    if (strlen(dest) == 0)
+    {
+        uStrSafeCopy(dest, destLen, src);
+    }
+    else
+    {
+        uStrSafeCat(dest, destLen, ";");
+        uStrSafeCat(dest, destLen, src);
+    }
+    return OK;
+}
+
 STATIC void imWebAddNumberToObject(cJSON *object, char *itemName, int32_t number)
 {
     char numberStr[40] = {0};
@@ -262,14 +281,15 @@ char *imAddPersonsByJson(cJSON *array)
     egsFaceInfo_t info;
     int32_t addResult = -1;
     char fileName[FILE_PATH_LEN_MAX];
-    int total = 0;
-    int i = 0;
+    int total = 0, periodNum = 0;
+    int i = 0, j = 0;
     char *strInfo = NULL;
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
     cJSON *typeItem = NULL;
     cJSON *responseItem = NULL;
     cJSON *result = NULL;
+    cJSON *periodItem = NULL;
     int response = 0;
     char status[64] = {0};
     char face_id[256] = {0};
@@ -313,6 +333,23 @@ char *imAddPersonsByJson(cJSON *array)
         imGetItemValueFromObject("times", times, sizeof(times), personObject);
         info.times = atoi(times);
 
+        imGetItemValueFromObject("times", times, sizeof(times), personObject);
+        info.times = atoi(times);
+        periodItem = cJSON_GetObjectItem(personObject, "period");
+        if (periodItem != NULL)
+        {
+            periodNum = cJSON_GetArraySize(periodItem);
+            for (j = 0; j < periodNum; j++)
+            {
+                cJSON *periodValue = NULL;
+                periodValue = cJSON_GetArrayItem(periodItem, j);
+                if (periodValue)
+                {
+                    imPeriodItemCopy(periodValue->valuestring, info.profile, sizeof(info.profile));
+                }
+            }
+        }
+
         result = imGetItemValueFromObject("refID", info.refId, sizeof(info.refId), personObject);
         if (NULL == result)
         {
@@ -338,7 +375,6 @@ char *imAddPersonsByJson(cJSON *array)
             else if (0 == strcmp(status, "period"))
             {
                 info.status = EGS_TABLE_PERIOD;
-                imGetItemValueFromObject("periodName", info.profile, sizeof(info.profile), personObject);
             }
             else
             {
@@ -548,14 +584,15 @@ char *imModifyPersonsByJson(cJSON *array)
     egsFaceInfo_t delInfo;
     int32_t addResult = -1;
     char fileName[FILE_PATH_LEN_MAX];
-    int total = 0;
-    int i = 0;
+    int total = 0, periodNum = 0;
+    int i = 0, j = 0;
     uint64_t faceID = 0;
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
     cJSON *responseItem = NULL;
     char *strInfo = NULL;
     cJSON *typeItem = NULL;
+    cJSON *periodItem = NULL;
     char status[64] = {0};
     char face_id[256] = {0};
     char times[16] = {'\0'};
@@ -588,6 +625,20 @@ char *imModifyPersonsByJson(cJSON *array)
         imGetItemValueFromObject("times", times, sizeof(times), personObject);
         info.times = atoi(times);
         faceID = strtoull(face_id, NULL, 0);
+        periodItem = cJSON_GetObjectItem(personObject, "period");
+        if (periodItem != NULL)
+        {
+            periodNum = cJSON_GetArraySize(periodItem);
+            for (j = 0; j < periodNum; j++)
+            {
+                cJSON *periodValue = NULL;
+                periodValue = cJSON_GetArrayItem(periodItem, j);
+                if (periodValue)
+                {
+                    imPeriodItemCopy(periodValue->valuestring, info.profile, sizeof(info.profile));
+                }
+            }
+        }
 
         if (strlen(face_id) > 0)
         {
@@ -649,6 +700,7 @@ char *imModifyPersonsByJson(cJSON *array)
         imWebEgsFacePictureSave(personObject, info.picturePath);
         //需要提供通过faceID设置接口
         info.faceId = strtoull(face_id, NULL, 0);
+        info.source = EGS_SOURCE_MANUAL_HTTPAPI;
         addResult = egsFaceInfoAdd(&info);
 
         responseItem = cJSON_CreateObject();
@@ -1311,6 +1363,9 @@ int32_t imParseCardInfoForJson(egsCardInfo_t *cardInfo, cJSON *item)
     char cardNumber[128] = {'\0'};
     char relay[8] = {'\0'};
     char times[16] = {'\0'};
+    cJSON * periodItem = NULL;
+    int periodNum = 0, j = 0;
+
 
     if (NULL == cardInfo || NULL == item)
     {
@@ -1323,6 +1378,23 @@ int32_t imParseCardInfoForJson(egsCardInfo_t *cardInfo, cJSON *item)
     imGetItemValueFromObject("times", times, sizeof(times), item);
     cardInfo->times = atoi(times);
 
+    imGetItemValueFromObject("times", times, sizeof(times), item);
+    cardInfo->times = atoi(times);
+    periodItem = cJSON_GetObjectItem(item, "period");
+    if (periodItem != NULL)
+    {
+        periodNum = cJSON_GetArraySize(periodItem);
+        for (j = 0; j < periodNum; j++)
+        {
+            cJSON *periodValue = NULL;
+            periodValue = cJSON_GetArrayItem(periodItem, j);
+            if (periodValue)
+            {
+                imPeriodItemCopy(periodValue->valuestring, cardInfo->profile, sizeof(cardInfo->profile));
+            }
+        }
+    }
+
     if (0 == strcmp(status, "disable"))
     {
         cardInfo->status = EGS_TABLE_DISABLE;
@@ -1334,7 +1406,6 @@ int32_t imParseCardInfoForJson(egsCardInfo_t *cardInfo, cJSON *item)
     else if (0 == strcmp(status, "period"))
     {
         cardInfo->status = EGS_TABLE_PERIOD;
-        imGetItemValueFromObject("periodName", cardInfo->profile, sizeof(cardInfo->profile), item);
     }
     else
     {

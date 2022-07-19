@@ -31,6 +31,10 @@ typedef enum
     EGS_DB_V3, 
 }egsVersion_e;
 
+#define CATEGORYNUM_MAX 4  //cron表达式时间类别
+#define TIMELENGTH_MAX 100 //每个类别中时间的长短
+#define WEEKLENGTH_MAX 7   //一周
+#define MONTHLENGTH_MAX 31 //一个月
 
 #define SDEV_DB_FILE_EGS       "egs.db"
 #define SDEV_DB_FILE_EGS_BACK  "egs_back.db"
@@ -603,6 +607,13 @@ imTableExecResult_e egsFaceInfoDelAll();
 imTableExecResult_e egsFaceInfoDelById(int32_t id);
 
 int32_t egsDeleteDatabase();
+/**
+ * @brief 将cron表达式转换成profile库存储的形式
+ *
+ * @param conversion 输入的cron结构字符串
+ * @return 无
+ */
+int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info);
 
 #ifdef __cplusplus
 }

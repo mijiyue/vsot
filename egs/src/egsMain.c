@@ -2725,6 +2725,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
+    bool_t periodCheck = FALSE;
 
     if (NULL == recvInfo)
     {
@@ -2863,12 +2864,31 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 {                    
                     int i=0,num=0;
                     char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+                    char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
 
                     num = uStrListGet(cardInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
                     while (i < num)
                     {
                         memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                        if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                        periodCheck = FALSE;
+                        if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+                        {
+                            uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+                            if (OK == egsCronConversion(cronString, &profileInfo))
+                            {
+                                periodCheck = TRUE;
+                            }
+                        }
+                        else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                        {
+                            periodCheck = TRUE;
+                        }
+                        else
+                        {
+
+                        }
+
+                        if (TRUE == periodCheck)
                         {
                             if (egsTimeProfileCheck(&profileInfo))
                             {
@@ -2939,6 +2959,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     egsRelayOpenInfo_t openInfo;
     egsProfileInfo_t profileInfo;
     bool_t inTable = FALSE;
+    bool_t periodCheck = FALSE;
     int32_t multiIndex = -1;
 
     if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
@@ -2975,12 +2996,31 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             {                    
                 int i=0,num=0;
                 char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+                char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
 
                 num = uStrListGet(faceInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
                 while (i < num)
                 {
                     memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                    if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                    periodCheck = FALSE;
+                    if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+                    {
+                        uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+                        if (OK == egsCronConversion(cronString, &profileInfo))
+                        {
+                            periodCheck = TRUE;
+                        }
+                    }
+                    else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                    {
+                        periodCheck = TRUE;
+                    }
+                    else
+                    {
+
+                    }
+                    
+                    if (TRUE == periodCheck)
                     {
                         if (egsTimeProfileCheck(&profileInfo))
                         {
