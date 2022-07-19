@@ -1716,6 +1716,86 @@ extern RLSTATUS WriteListUpdateMode(environment *pEnv, void *pDest, void *pInput
 }
 
 
+void relayLogServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        return;
+    }
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_ADDR, (char *)pOutputBuf, kMagicMarkupBufferSize); 
+}
+
+RLSTATUS relayLogServerAddrWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_ADDR, pInputBuf);
+    return OK;
+}
+
+void relayLogServerPortRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+
+    int32_t port = 0;
+    port = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_PORT);
+
+    sprintf((char *)pOutputBuf, "%d", port);
+}
+
+RLSTATUS relayLogServerPortWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_PORT, pInputBuf);
+    return OK;
+}
+
+void relayLogServerInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        return;
+    }
+
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_INFO, (char *)pOutputBuf, kMagicMarkupBufferSize); 
+}
+
+RLSTATUS relayLogServerInfoWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_INFO, pInputBuf);
+    return OK;
+}
+
+void relayLogExportEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t enable = 0;
+
+    enable = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE);
+    if (TRUE == enable)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+
+}
+
+RLSTATUS relayLogExportEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int8_t pValue[8];
+    memset(pValue, 0, sizeof(pValue));
+    
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        sprintf(pValue, "%s", "1");
+    }
+    else
+    {
+        sprintf(pValue, "%s", "0");
+    }
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE, pValue);
+    return OK;
+}
+
 /**
  * @brief egs web 模块的初始化
  * @param void
@@ -1806,6 +1886,10 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDoorSensor1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsRelaySelect", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsRelayCtrlWrite, NULL, 0);
-    
+
+    DB_CreateEntry("RelayLogServerAddr", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerAddrRead, relayLogServerAddrWrite, NULL, 0);
+    DB_CreateEntry("RelayLogServerPort", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerPortRead, relayLogServerPortWrite, NULL, 0);
+    DB_CreateEntry("RelayLogServerInfo", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerInfoRead, relayLogServerInfoWrite, NULL, 0);
+    DB_CreateEntry("RelayLogExportEnable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogExportEnableRead, relayLogExportEnableWrite, NULL, 0);
     return OK;
 }

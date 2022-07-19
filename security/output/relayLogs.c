@@ -15,6 +15,7 @@
 #include "osaSystem.h"
 #include "uParaUrl.h"
 #include "imCtiActionUrl.h"
+#include "nmApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -848,6 +849,108 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
     
 }
 
+STATIC status_t  egsRelaylogUdpSend(char *date)
+{
+    int sockfd = 0;
+    struct sockaddr_in dst_addr;
+    
+    bzero(&dst_addr, sizeof(dst_addr));
+    sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+    if(sockfd < 0)
+    {
+        return 0;
+    }
+
+    dst_addr.sin_family = AF_INET;
+    dst_addr.sin_port = htons(securityConfigRelayLogSeverPortGet());
+    dst_addr.sin_addr.s_addr = inet_addr(securityConfigRelayLogSeverAddrGet());
+
+    sendto(sockfd, date, strlen(date), 0, (struct sockaddr *)&dst_addr, sizeof(dst_addr));
+
+    close(sockfd);
+}
+
+status_t egsLogInfoVarReplaceProcess(char* udpInfo, relayLogsInfo_t *reportInfo)
+{
+    char mac[MAC_LEN_MAX];
+    char temp[FILE_NAME_LEN_MAX];
+    
+    memset(mac, 0, sizeof(mac));
+
+    if (NULL == reportInfo || NULL == udpInfo)
+    {
+        logError(relayLogsLogName, "%s param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    uStrSafeCopy(udpInfo, FILE_NAME_LEN_MAX-1, securityConfigRelayLogSeverInfoGet());
+    if(udpInfo)
+    {
+        if(uStrCaseStr(udpInfo,"$index"))
+        {
+            memset(temp, 0, sizeof(temp));
+            sprintf(temp, "%d", (reportInfo->relay + 1));
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$index", temp);
+        }
+        
+        if(uStrCaseStr(udpInfo,"$result"))
+        {
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$result", egsOpenResultStrGet(reportInfo->openResult));
+        }
+
+        if(uStrCaseStr(udpInfo, "$time"))
+        {
+            memset(temp, 0, sizeof(temp));
+            imTimetoStr(temp, reportInfo->openTime, sizeof(temp));
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$time", temp);
+        }
+
+        if(uStrCaseStr(udpInfo, "$name"))
+        {
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$name", reportInfo->userName);
+        }
+
+        if(uStrCaseStr(udpInfo, "$number"))
+        {
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$number", reportInfo->extra);
+        }
+
+        if(uStrCaseStr(udpInfo, "$type"))
+        {
+            uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$type", egsOpenTypeStrGet(reportInfo->openType));
+        }
+
+        if(uStrCaseStr(udpInfo, "$mac"))
+        {
+            nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+            if(strlen(mac))
+            {
+                uStrReplaceKey(udpInfo, FILE_NAME_LEN_MAX-1, "$mac", mac);
+            }
+        }
+    }
+}
+
+STATIC status_t egsRelayLogUdpReport(relayLogsInfo_t *relayInfo)
+{
+    char udpInfo[FILE_NAME_LEN_MAX];
+
+    memset(udpInfo, 0, sizeof(udpInfo));
+
+    if (NULL == relayInfo)
+    {
+        logError(relayLogsLogName, "%s param error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    if(securityConfigRelayLogExportEnableGet())
+    {
+        egsLogInfoVarReplaceProcess(udpInfo, relayInfo);
+        egsRelaylogUdpSend(udpInfo);
+        logInfo(relayLogsLogName, "%s udp send msg=[%s].", __FUNCTION__, udpInfo);
+    }
+}
+
 /**
  * @brief 删除指定的开门记录
  * @param id
@@ -903,6 +1006,8 @@ imTableExecResult_e relayLogsInfoAdd(relayLogsInfo_t *info)
     
     memcpy(tempInfo, info, sizeof(relayLogsInfo_t));
     uListAppend(sRelayLogList, (addr_t)tempInfo);
+
+    egsRelayLogUdpReport(info);
 
     imCtiActionUrlAlarmReport(VSOT_ACTION_URL_NONE, CTI_EGS_OPENING_LOG, (void *)info);
 
