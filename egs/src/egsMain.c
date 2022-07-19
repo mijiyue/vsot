@@ -3128,8 +3128,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
     }
     
-    openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
-    openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+    openInfo.faceSimilarity = recvInfo->faceSimilarity;
+    openInfo.faceRect = recvInfo->faceRect;
 
     egsRelayOpenProcess(&openInfo);
 
