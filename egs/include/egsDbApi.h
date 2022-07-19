@@ -606,6 +606,8 @@ imTableExecResult_e egsFaceInfoDelAll();
  */
 imTableExecResult_e egsFaceInfoDelById(int32_t id);
 
+imTableExecResult_e egsDbTableClear(char *tableName);
+
 int32_t egsDeleteDatabase();
 /**
  * @brief 将cron表达式转换成profile库存储的形式
@@ -614,6 +616,7 @@ int32_t egsDeleteDatabase();
  * @return 无
  */
 int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info);
+
 
 #ifdef __cplusplus
 }

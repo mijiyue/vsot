@@ -480,6 +480,75 @@ char *imDelPersonsByJson(cJSON *array)
     cJSON_Delete(responseData);
     return strInfo;
 }
+
+char *imDelAllPersonsByJson(cJSON *array)
+{
+    int32_t result = -1;
+    int32_t ret = 0;
+    int32_t i = 0;
+    int32_t j = 0;
+    int total = 0;	
+    cJSON *responseData = NULL;
+    cJSON *responseItem = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *dataItem = NULL;
+    sDbResult_t *searchResult = NULL;
+    char *strInfo = NULL;
+    char reason[16] = {0};
+
+    responseData = cJSON_CreateObject();	
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "persons");
+    uParaAddString(&typeItem, "cmd", "delAll");
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    total = egsFaceListTotalGet();
+    if (total == 0)
+    {
+        result = IM_TABLE_NO_EXISTING;
+    }
+    while (i < total)
+    {
+       searchResult = egsFaceInfoSearch(100, i);
+       if (searchResult)
+       {
+          if (searchResult->row <= 0)
+          {
+              logError(imHttpApiLogName, "%s: search row failed.", __FUNCTION__);
+              egsSearchResultFree(searchResult);
+              result = IM_TABLE_ERROR;
+              break; 
+          }
+          for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+          {    
+               result = egsFaceDel(atoi(searchResult->result[j+6]));
+               remove(searchResult->result[j+7]);
+               remove(searchResult->result[j+8]);
+               responseItem = cJSON_CreateObject();
+               cJSON_AddStringToObject(responseItem, "faceID", searchResult->result[j+6]);
+               sprintf(reason,"%d",result);
+               cJSON_AddStringToObject(responseItem, "reason", reason);
+               cJSON_AddItemToArray(dataItem, responseItem);
+          }
+       }
+          i += searchResult->row;
+          egsSearchResultFree(searchResult);
+    }	   
+    ret = egsDbTableClear(EGS_FACE_TABLE_NAME_STR);
+    if (result != IM_TABLE_SUCCESS||ret != IM_TABLE_SUCCESS)
+    {
+        uParaAddString(&responseData, "code", "406");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "200");
+    }
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
+
 char *imGetPersonsByJson(cJSON *array, char *condition)
 {
     sDbResult_t *searchResult = NULL;
@@ -1143,6 +1212,7 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
     cJSON * subType = NULL;
     char cmdStr[64] = {0};
     char conditionStr[64] = {0};
+    char *strData = NULL;
 
     root = cJSON_Parse(param->data);
     if (root)
@@ -1167,7 +1237,18 @@ STATIC int32_t imApiPostPersonsProcess(mtHttpPostParam_t *param)
         }
         else if(0 == strcmp(cmdStr, "delAll"))
         {
-            egsFaceInfoDelAll();
+            char msgLenStr[16] = {0};
+            strData = imDelAllPersonsByJson(cJSON_GetObjectItem(root, "persons"));
+            if (strData == NULL)
+            {
+                imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+                return OK;
+            }            
+            memset(msgLenStr, 0, sizeof(msgLenStr));
+            snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
+            HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+            HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
+            uFree(strData);
             return OK;
         }
         else if(0 == strcmp(cmdStr, "get"))

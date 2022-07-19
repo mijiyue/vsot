@@ -70,6 +70,26 @@ STATIC void egsDbTableDrop(char *tableName)
     return ;
 }
 
+imTableExecResult_e egsDbTableClear(char *tableName)
+{
+    status_t status = ERROR;
+
+    if (NULL == tableName)
+    {
+        return IM_TABLE_ERROR;
+    }
+    sDbBeginTransaction(sDbPtr);
+    status = sDbClearTable(sDbPtr, tableName);
+    if (OK != status)
+    {
+        logError(egsDbLogName, "%s error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return IM_TABLE_ERROR;
+    }   
+    sDbEndTransaction(sDbPtr);
+    return IM_TABLE_SUCCESS;
+}
+
 STATIC status_t egsDbTransfer(egsVersion_e srcVer)
 {
     int32_t ret,total,i,j,result=OK;
