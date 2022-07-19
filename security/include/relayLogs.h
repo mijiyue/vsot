@@ -23,8 +23,8 @@ extern "C"
 
 #define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
 
-#define RELAY_LOGS_TABLE_NAME_STR  "relaylogsV1"
-#define RELAY_LOGS_COLUMN_NUM  12
+#define RELAY_LOGS_TABLE_NAME_STR  "relaylogsV2"
+#define RELAY_LOGS_COLUMN_NUM  15
 #define RELAY_LOGS_LIST_NUMS_MAX  200000
 #define RELAY_ITEM_LOGS_ID         "ID"
 #define RELAY_ITEM_LOGS_RELAY      "relay"
@@ -38,6 +38,11 @@ extern "C"
 #define RELAY_ITEM_LOGS_STATUS     "status"
 #define RELAY_ITEM_LOGS_REASON     "reason"
 #define RELAY_ITEM_LOGS_REFID      "refID"
+#define RELAY_ITEM_LOGS_FACE_PIC   "facePicture"
+#define RELAY_ITEM_LOGS_FACE_SIMILARITY   "faceSimilarity"
+#define RELAY_ITEM_LOGS_FACE_RECT   "faceRect"
+
+
 
 
 #define DB_CREATE_RELAY_LOGS_TABLE \
@@ -53,7 +58,10 @@ extern "C"
     "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
     "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
     "RELAY_ITEM_LOGS_REASON"      INTEGER,\
-    "RELAY_ITEM_LOGS_REFID"      text\
+    "RELAY_ITEM_LOGS_REFID"      text,\
+    "RELAY_ITEM_LOGS_FACE_PIC"      text,\
+    "RELAY_ITEM_LOGS_FACE_SIMILARITY"  text,\
+    "RELAY_ITEM_LOGS_FACE_RECT"      text\
 );"
 
 typedef struct
@@ -70,6 +78,9 @@ typedef struct
     int32_t status;
     relayReason_e reason;
     char refID[IM_EXTRA_DATA_LEN];
+    char facePic[FILE_PATH_LEN_MAX];
+    char faceSimilarity[IM_TEMP_VALUE_LEN];
+    char faceRect[NAME_LEN_MAX];
 }relayLogsInfo_t;
 
 

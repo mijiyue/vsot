@@ -491,7 +491,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     else
     {
     }
-    
+
     if (egsFaceAdd(info->faceId, info->picturePath) == OK)
     {
         sprintf(info->featurePath ,"%s/%llu", EGS_FEATURE_PATH, info->faceId);

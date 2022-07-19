@@ -428,8 +428,9 @@ char *imDelPersonsByJson(cJSON *array)
         sprintf(reason,"%d",result);
         cJSON_AddStringToObject(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
+
     }
-  
+
     if (result != IM_TABLE_SUCCESS)
     {
         uParaAddString(&responseData, "code", "406");
@@ -822,15 +823,20 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
             cJSON_AddStringToObject(logDataItem, "extra", searchResult->result[i+6]);
             //pictureData
             imPictureToBase64(searchResult->result[i+7], buffer, IM_BYTE_256K);
-            cJSON_AddStringToObject(logDataItem, "picture1", buffer);
+            cJSON_AddStringToObject(logDataItem, "pictureData", buffer);
             //snapshotData
             memset(buffer, 0 ,sizeof(buffer));
             imPictureToBase64(searchResult->result[i+8], buffer, IM_BYTE_256K);
-            cJSON_AddStringToObject(logDataItem, "picture2", buffer);
+            cJSON_AddStringToObject(logDataItem, "snapshotData", buffer);
+            memset(buffer, 0 ,sizeof(buffer));
+            imPictureToBase64(searchResult->result[i+12], buffer, IM_BYTE_256K);
+            cJSON_AddStringToObject(logDataItem, "faceData", buffer);
             cJSON_AddStringToObject(logDataItem, "relay", searchResult->result[i+1]);
             cJSON_AddStringToObject(logDataItem, "openType", searchResult->result[i+2]);
             cJSON_AddStringToObject(logDataItem, "openResult", searchResult->result[i+3]);
             cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
+            cJSON_AddStringToObject(logDataItem, "faceSimilarity", searchResult->result[i+13]);
+            cJSON_AddStringToObject(logDataItem, "facePosition", searchResult->result[i+14]);
             //reason
             cJSON_AddItemToArray(dataItem, logDataItem);
         }
@@ -1800,6 +1806,7 @@ char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     int32_t openTime = 0;
     char recordPic[IM_BYTE_256K] = {0};
     char currentPic[IM_BYTE_256K] = {0};
+    char facePic[IM_BYTE_256K] = {0};
     char *strInfo = NULL;
     char *str = NULL;
     struct stat statbuf;
@@ -1844,6 +1851,7 @@ char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
         
         imPictureToBase64(receiveInfo->u.openInfo.recordPic, recordPic, IM_BYTE_256K);
         imPictureToBase64(currentPicPath, currentPic, IM_BYTE_256K);
+        imPictureToBase64(receiveInfo->u.openInfo.facePic, facePic, IM_BYTE_256K);
         
         uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
     }
@@ -1863,7 +1871,6 @@ char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-
     openInfoItem = cJSON_CreateObject();
     cJSON_AddStringToObject(openInfoItem, "faceID", openInfo.refID);
     cJSON_AddStringToObject(openInfoItem, "mac", macStr);
@@ -1871,6 +1878,7 @@ char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     cJSON_AddStringToObject(openInfoItem, "extra", openInfo.extra);
     cJSON_AddStringToObject(openInfoItem, "pictureData", recordPic);
     cJSON_AddStringToObject(openInfoItem, "snapshotData", currentPic);
+    cJSON_AddStringToObject(openInfoItem, "faceData", facePic);
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
     cJSON_AddStringToObject(openInfoItem, "relay", temp);
     
@@ -1889,6 +1897,16 @@ char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openTime);
     cJSON_AddStringToObject(openInfoItem, "openTime", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%lf", receiveInfo->u.openInfo.faceSimilarity);
+    cJSON_AddStringToObject(openInfoItem, "faceSimilarity", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%d,%d,%d,%d", receiveInfo->u.openInfo.faceRect.x,  receiveInfo->u.openInfo.faceRect.y, 
+                            receiveInfo->u.openInfo.faceRect.w, receiveInfo->u.openInfo.faceRect.h);
+    cJSON_AddStringToObject(openInfoItem, "facePosition", temp);
+
     
     cJSON_AddItemToArray(dataItem, openInfoItem);
 

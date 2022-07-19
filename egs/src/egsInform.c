@@ -75,6 +75,8 @@ status_t egsInformFace(egsFaceValue_t *faceInfo)
     msg.u.faceInfo.faceId = faceInfo->faceId;
     msg.u.faceInfo.temperature = faceInfo->temperature;
     msg.u.faceInfo.masks = faceInfo->masks;
+    msg.u.faceInfo.faceSimilarity = faceInfo->faceSimilarity;
+    msg.u.faceInfo.faceRect = faceInfo->faceRect;
     
     return egsMsgSend(&msg);
 }

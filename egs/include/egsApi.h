@@ -290,6 +290,14 @@ typedef struct
 
 typedef struct
 {
+    int32_t x; /**< 左上角x坐标 */
+    int32_t y; /**< 左上角y坐标 */
+    int32_t w; /**< 宽度 */
+    int32_t h; /**< 高度 */
+}egsFaceRectInfo_t;
+
+typedef struct
+{
     int32_t isAlways;
     relayOpenResult_e result;
     relayOpenType_e type;
@@ -298,10 +306,12 @@ typedef struct
     char extra[IM_EXTRA_DATA_LEN];
     char recordPic[FILE_PATH_LEN_MAX];
     char currentPic[FILE_PATH_LEN_MAX];
+    char facePic[FILE_PATH_LEN_MAX];
     relayReason_e reason;
     char refID[IM_EXTRA_DATA_LEN];
     char multiCheckItem[DOMAIN_LEN_MAX];
-
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
 }egsRelayOpenInfo_t;
 
 /**
@@ -414,6 +424,8 @@ typedef struct
     int32_t facePicSize;
     char *scenePicData;
     int32_t scenePicSize;
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
 }egsFaceValue_t;
 
 typedef struct

@@ -263,7 +263,6 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 
-    egsRemoveIdCardInfoFile();
 }
 
 uint32_t egsMultiCheckQrStringRecv()
@@ -2296,7 +2295,6 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
                         else
                         {
-                            egsRemoveIdCardInfoFile();
                             if (gEgsContext.multiInfo->multiTimerId > 0)
                             {
                                 uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
@@ -3033,6 +3031,9 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, faceInfo.refId);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
             uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
+            uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, recvInfo->picPath);
+            openInfo.faceSimilarity = recvInfo->faceSimilarity;
+            openInfo.faceRect = recvInfo->faceRect;
         }
         else
         {
@@ -3066,6 +3067,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             gEgsContext.multiInfo->masks = recvInfo->masks;
             gEgsContext.multiInfo->multiRuleIndex = multiIndex;
             gEgsContext.multiInfo->multiPass[EGS_MULTI_FACE] = 1;
+            gEgsContext.multiInfo->faceSimilarity = recvInfo->faceSimilarity;
+            gEgsContext.multiInfo->faceRect = recvInfo->faceRect;
             openInfo.reason = RELAY_REASON_NONE;
 
             if (egsMultiCheckProcess(&openInfo))
@@ -3085,6 +3088,9 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
     }
     
+    openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+    openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+
     egsRelayOpenProcess(&openInfo);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -3516,7 +3522,12 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     {
         uStrSafeCopy(openInfo.multiCheckItem, sizeof(openInfo.multiCheckItem), gEgsContext.multiInfo->multiPassItem);
     }
-    
+
+    if (gEgsContext.multiInfo)
+    {
+        openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+        openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+    }
     egsInformRelayOpen(&openInfo);
     
     egsStatusUpdate(EGS_STATUS_NORMAL);

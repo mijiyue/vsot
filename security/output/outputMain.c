@@ -822,6 +822,9 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             uStrSafeCopy(logsInfo.refID, IM_EXTRA_DATA_LEN, openInfo->refID);
             uStrSafeCopy(logsInfo.userName, NAME_LEN_MAX, openInfo->userName);
             uStrSafeCopy(logsInfo.extra, IM_EXTRA_DATA_LEN, openInfo->extra);
+            uStrSafeCopy(logsInfo.facePic, FILE_PATH_LEN_MAX, openInfo->facePic);
+            snprintf(logsInfo.faceSimilarity, sizeof(logsInfo.faceSimilarity), "%lf", openInfo->faceSimilarity);
+            snprintf(logsInfo.faceRect, sizeof(logsInfo.faceRect), "%d,%d,%d,%d", openInfo->faceRect.x, openInfo->faceRect.y, openInfo->faceRect.w, openInfo->faceRect.h);
             if (RELAY_OPEN_TYPE_FACE==logsInfo.openType && RELAY_OPEN_FAILED==logsInfo.openResult)
             {
                 str = uStrReverseChr(openInfo->currentPic, '/');

@@ -162,6 +162,8 @@ typedef struct
     char scenePicPath[FILE_PATH_LEN_MAX];
     int32_t temperature;
     int32_t masks;
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
 }egsFaceRecvInfo_t;
 
 /**
@@ -246,6 +248,8 @@ typedef struct
     char healthCodeContent[EGS_BUFFER_LEN_128_BYTES];
     egsXlVector_t faceFeatureResult;
     char idCardPicPath[EGS_BUFFER_LEN_128_BYTES];
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
 }egsMultiInfo_t;
 
 typedef struct
