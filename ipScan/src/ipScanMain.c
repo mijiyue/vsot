@@ -2496,6 +2496,8 @@ void ipScanTaskCenter(bool_t isIpc)
 status_t ipScanModuleInit(bool_t isIpCamera)
 {
     taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, isIpCamera, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    fdmpClientStart();
     
     vSotInfo(ipScanLogName, "ipScan init finished!\n");
     
