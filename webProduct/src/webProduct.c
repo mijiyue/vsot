@@ -1478,6 +1478,7 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
         {
             cJSON * root = NULL;
             char relay[40] = {0};
+            status_t status = OK;
             char action[40] = {0};
             char openMode[40] = {0};
             egsRelayOpenInfo_t openInfo;
@@ -1498,11 +1499,20 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
 
             if (atoi(action) == 1)/*open*/
             {
-                egsInformRelayOpen(&openInfo);
+                status = egsInformRelayOpen(&openInfo);
             }
             else
             {
-                egsInformRelayClose(&openInfo);
+                status = egsInformRelayClose(&openInfo);
+            }
+
+            if (OK == status)
+            {
+                mmiSendJsonErrorCode(param->sock, status, "OK");
+            }
+            else
+            {
+                mmiSendJsonErrorCode(param->sock, status, "ERROR");
             }
         }
         default:
