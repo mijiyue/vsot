@@ -2258,7 +2258,6 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
 
                         memset(&healthCodeGet, 0, sizeof(egsHealthCodeInfoGet_t));
-                        egsRemoveIdCardInfoFile();
 
                         egsMultiCheckPassItemCopy(EGS_HEALTH_CODE_STR);
                         if (strlen(gEgsContext.multiInfo->IDCardNumber) > 0)
@@ -2295,6 +2294,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         }
                         else
                         {
+                            egsRemoveIdCardInfoFile();
                             if (gEgsContext.multiInfo->multiTimerId > 0)
                             {
                                 uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
