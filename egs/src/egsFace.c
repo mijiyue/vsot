@@ -36,7 +36,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
     int32_t total = 0;
     sDbResult_t *searchResult = NULL;
     int64_t tempTime = 0;
-
+    int32_t ret = -1;
     if (id != -1)
     {
         status = sDbGetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, &column, &columnValueList);
@@ -47,14 +47,14 @@ STATIC status_t egsFacePicRemove(int32_t id)
                 uFree(columnValueList);
             }
             logInfo(egsFaceLogName, "%s id=[%d] sDbGetRow error.", __FUNCTION__, id);
-            return OK;
+            return IM_TABLE_ERROR;
         }
 
         for (i = 0; i < column; i++)
         {
             if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, columnValueList[i].columnName))
             {
-                egsFaceDel(strtoull(columnValueList[i].columnValue, NULL, 0));
+                ret = egsFaceDel(strtoull(columnValueList[i].columnValue, NULL, 0));
             }
             else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, columnValueList[i].columnName))
             {
@@ -73,7 +73,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
         total = egsFaceListTotalGet();
         if (total == 0)
         {
-            return OK;
+            return IM_TABLE_NUMBER_EMPTY;
         }
 
         while (i < total)
@@ -85,6 +85,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
                 {
                     logError(egsFaceLogName, "%s: search row failed.", __FUNCTION__);
                     egsSearchResultFree(searchResult);
+                    ret = IM_TABLE_ERROR;
                     break;
                 }
                 
@@ -100,7 +101,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
             egsSearchResultFree(searchResult);
         }
     }
-    return OK;
+    return ret;
 }
 
 /**
@@ -116,7 +117,7 @@ int32_t egsFaceListTotalGet()
     if (0 > ret)
     {
         logError(egsFaceLogName, "%s error.", __FUNCTION__);
-        return 0;
+        return IM_TABLE_ERROR ;
     }
     
     return ret;
@@ -379,7 +380,7 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsFaceInfo_t *info)
     if (NULL == info)
     {
         sDbFreeResult(sDbPtr, &searchResult);
-        return IM_TABLE_SUCCESS;
+        return IM_TABLE_INVALID_INFO;
     }
     column = searchResult.column;
     for (i = 0; i < column; i++)
@@ -755,9 +756,9 @@ imTableExecResult_e egsFaceInfoDelAll()
 imTableExecResult_e egsFaceInfoDelById(int32_t id)
 {
     status_t status = ERROR;
+    int32_t ret = -1;
 
-    egsFacePicRemove(id);
-        
+    ret = egsFacePicRemove(id);
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id);
     if (OK != status)
@@ -768,7 +769,7 @@ imTableExecResult_e egsFaceInfoDelById(int32_t id)
     }
     sDbEndTransaction(sDbPtr);
     
-    return IM_TABLE_SUCCESS; 
+    return ret; 
 }
 
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
