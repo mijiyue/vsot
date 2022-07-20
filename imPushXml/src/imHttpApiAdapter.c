@@ -332,9 +332,6 @@ char *imAddPersonsByJson(cJSON *array)
         imGetItemValueFromObject("faceFeatures", info.featurePath, sizeof(info.featurePath), personObject);
         imGetItemValueFromObject("times", times, sizeof(times), personObject);
         info.times = atoi(times);
-
-        imGetItemValueFromObject("times", times, sizeof(times), personObject);
-        info.times = atoi(times);
         periodItem = cJSON_GetObjectItem(personObject, "period");
         if (periodItem != NULL)
         {
@@ -1538,6 +1535,7 @@ char *imPostCardInfoByJson(cJSON *root)
     char *strInfo = NULL;
     int16_t result = ERROR;
     char times[16] = {'\0'};
+    char reason[16] = {0};
     int total = 0;
     int i = 0;
     if (NULL == root)
@@ -1592,6 +1590,8 @@ char *imPostCardInfoByJson(cJSON *root)
             returnData = cJSON_CreateObject();
             uParaAddString(&returnData, "name", info.name);
             uParaAddString(&returnData, "cardNumber", info.cardId);
+            sprintf(reason,"%d",ret);
+            uParaAddString(&returnData, "reason", reason);
             cJSON_AddItemToArray(dataItem, returnData);    
         }
     }
@@ -1610,16 +1610,28 @@ char *imPostCardInfoByJson(cJSON *root)
             }
             imGetItemValueFromObject("cardNumber", cardNumber, sizeof(cardNumber), cardObject);
             dbRes = egsCardInfoGetByCardId(cardNumber, &getCardInfo, -1);
-            ret = egsCardInfoDelById(getCardInfo.id);
-            if (ret >= 0)
-            {   
-                result = OK;
-                logDebug(imHttpApiLogName, "%s egsCardInfoDelById :%s success!!\n", __FUNCTION__, info.cardId);
+            if(dbRes >= 0)
+            {
+                ret = egsCardInfoDelById(getCardInfo.id);
+                if (ret >= 0)
+                {   
+                    result = OK;
+                    logDebug(imHttpApiLogName, "%s egsCardInfoDelById :%s success!!\n", __FUNCTION__, info.cardId);
+                }
+                else
+                {
+                    result = IM_TABLE_ERROR;
+                }
             }
+            else
+            {
+                result= dbRes;
+            }            
             returnData = cJSON_CreateObject();
             uParaAddString(&returnData, "cardNumber", cardNumber);
+            sprintf(reason,"%d",result);
+            uParaAddString(&returnData, "reason", reason);
             cJSON_AddItemToArray(dataItem, returnData);
-
         }
     }
     else if (0 == strcmp(cmdStr, "modify"))
@@ -1653,6 +1665,8 @@ char *imPostCardInfoByJson(cJSON *root)
                 returnData = cJSON_CreateObject();
                 uParaAddString(&returnData, "name", info.name);
                 uParaAddString(&returnData, "cardNumber", info.cardId);
+                sprintf(reason,"%d",ret);
+                uParaAddString(&returnData, "reason", reason);
                 cJSON_AddItemToArray(dataItem, returnData);
             }
     }

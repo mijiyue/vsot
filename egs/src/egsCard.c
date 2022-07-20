@@ -365,7 +365,6 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo
         logError(egsCardLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_INVALID_INFO;
     }
-
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -388,14 +387,13 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo
     {
         egsSubSearchInfoFree(searchInfo.subSearch);
     }
-    if (OK != status || EGS_CARD_COLUMN_NUM != searchResult.column)
+    if (OK != status)
     {
         logError(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_ERROR;
     }
-    
     if (0 == searchResult.row)
     {
         logInfo(egsCardLogName, "%s: get num=0\n", __FUNCTION__);
@@ -560,7 +558,7 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
     
     logInfo(egsCardLogName, "egsCardInfo add success id=[%d].", ret);
     
-    return ret;
+    return IM_TABLE_SUCCESS;
     
 }
 
