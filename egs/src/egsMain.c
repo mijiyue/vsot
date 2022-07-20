@@ -42,6 +42,11 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
+#include <zlib.h>
+#include <openssl/aes.h>
+#include <openssl/evp.h>
+#include <openssl/bio.h>
+#include <openssl/buffer.h>
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -3473,6 +3478,7 @@ char *egsBase64Decode(char *input, int length)
 
     return buffer;
 }
+
 void unpadPkcs5(unsigned char *pData, int *puiLen) 
 {
     unsigned long Left = pData[*puiLen - 1];
@@ -3483,6 +3489,7 @@ void unpadPkcs5(unsigned char *pData, int *puiLen)
     }
     *puiLen = ultLen;
 }
+
 int egsAES128Decrypt(char *in, char *key, char *out)
 {
     AES_KEY aes;
@@ -3521,8 +3528,10 @@ char *egsQrcodeDecrypt(char *qrString)
     egsHexStringToByteArray(strKey, strlen(strKey), hexKey);
 
     sscanf(qrString,"%*[^/]//%[^ ]",compressed);
+
     unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
     memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
+
     if (strstr(qrString, "CIFI-Z://"))
     {
         strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
@@ -3540,6 +3549,7 @@ char *egsQrcodeDecrypt(char *qrString)
     }
 
     strAESDecrypt = (char *)uMalloc(strlen(unCompressed) * sizeof(char *));
+
     memset(strAESDecrypt,0,strlen(unCompressed) * sizeof(char *));
     if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
     {
@@ -3563,7 +3573,12 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     int32_t multiIndex = -1;
     status_t result = ERROR;
     egsIdCardInfoTemp_t idCardInfo;
-    
+    char cardNumber[64] = {0};
+    char validTime[64] = {0};
+    uint64_t actualTime = 0;
+    time_t currentTime = 0;
+    char *strAESDecrypt = NULL;
+
     if (NULL == info)
     {
         return ERROR;

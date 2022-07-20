@@ -147,6 +147,7 @@ typedef enum
     EGS_CARD_READER_RFID,
     EGS_CARD_READER_NFC,
     EGS_CARD_READER_WIEGAND,
+    EGS_CARD_READER_QRCODE,
 }egsCardReaderType_e;
 
 typedef enum
