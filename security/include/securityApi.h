@@ -108,12 +108,14 @@ typedef enum
     RELAY_REASON_HEALTH_CODE_RED,    /*健康码异常(红码)*/
     RELAY_REASON_HEALTH_CODE_GRAY,   /*健康码异常(灰码)*/
     RELAY_REASON_MASK_FAIL,          /*未带口罩*/
-    RELAY_REASON_NUCLEIC_ACID_WITHOUT_48H,/*核酸检测48h外*/
     RELAY_REASON_NUCLEIC_ACID_POSITIVE,   /*核酸异常(阳性)*/
-    RELAY_REASON_NUCLEIC_ACID_INVALID,    /*未检测核酸*/
+    RELAY_REASON_NUCLEIC_ACID_INVALID,    /*核酸无效*/
     RELAY_REASON_ANTIGEN_POSITIVE,        /*抗原异常(阳性)*/
     RELAY_REASON_ANTIGEN_INVALID,         /*抗原结果未知*/
     RELAY_REASON_VERIFICATION_FAIL,       /*核验异常*/
+    RELAY_REASON_CHECK_IDCARD_TIMEOUT,    /*人证核验超时*/
+    RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
+    RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
 }relayReason_e;
 
 

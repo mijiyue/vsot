@@ -21,6 +21,7 @@ extern "C" {
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_PICTURE_PHOTO_PATH         "/userdata/etc/user/picture/photo"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
+#define EGS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/scene"
 
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
@@ -43,13 +44,16 @@ extern "C" {
 #define EGS_VOICE_DLE_CARD_ERR             "deleteCardFailed.mp3"
 #define EGS_VOICE_DOOR_SENSOR              "doorSensor.mp3"
 #define EGS_VOICE_TEMP_ANOMALY             "tempAnomaly.mp3"
-#define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.mp3"
+#define EGS_VOICE_HEALTH_ANOMALY           "healthAnomaly.wav"
 #define EGS_VOICE_MASK_ANOMALY             "maskAnomaly.mp3"
-#define EGS_VOICE_NO_ENTRY                 "noEntry.mp3"
-#define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.mp3"
-#define EGS_VOICE_PLEASE_PASS              "pleasePass.mp3"
-#define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.mp3"
+#define EGS_VOICE_NO_ENTRY                 "noEntry.wav"
+#define EGS_VOICE_NUCLEIC_ACID_ANOMALY     "nucleicAcidAnomaly.wav"
+#define EGS_VOICE_PLEASE_PASS              "pleasePass.wav"
+#define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.wav"
+#define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.wav"
 
+#define EGS_HEALTH_CODE_INFO_EVENT   "EGS_HEALTH_CODE_INFO"
+#define EGS_HEALTH_CODE_GET_EVENT    "EGS_HEALTH_CODE_GET"
 
 
 #define EGS_ACCESSCODE_MAX_LEN     40
@@ -78,6 +82,9 @@ extern "C" {
 #define ID_CARD_EVENT_READ_INFORM  "ID_CARD_EVENT_READ_INFORM"
 //#define QR_CODE_EVENT_READ_INFORM  "QR_CODE_EVENT_READ_INFORM"
 #define ID_CARD_INFO_FILE_PATH      "/userdata/etc/user/id_card_info"
+/*获取健康码的url*/
+#define EGS_HEALTH_CODE_GET_URL                 "http://127.0.0.1:8888/v1/api/health-code/id"
+#define EGS_HEALTH_CODE_GET_BY_QRCODE_URL       "http://127.0.0.1:8888/v1/api/health-code/qr"
 
 
 typedef struct
@@ -270,8 +277,7 @@ typedef enum
 {
     EGS_LOW_FREQUENCY_CARD_CLOSE = 0,
     EGS_LOW_FREQUENCY_CARD_OPEN,
-}egsLowFrequencyCardMode_e
-;
+}egsLowFrequencyCardMode_e;
 
 /**
  * @brief 上报键盘事件
@@ -284,6 +290,14 @@ typedef struct
 
 typedef struct
 {
+    int32_t x; /**< 左上角x坐标 */
+    int32_t y; /**< 左上角y坐标 */
+    int32_t w; /**< 宽度 */
+    int32_t h; /**< 高度 */
+}egsFaceRectInfo_t;
+
+typedef struct
+{
     int32_t isAlways;
     relayOpenResult_e result;
     relayOpenType_e type;
@@ -292,10 +306,12 @@ typedef struct
     char extra[IM_EXTRA_DATA_LEN];
     char recordPic[FILE_PATH_LEN_MAX];
     char currentPic[FILE_PATH_LEN_MAX];
+    char facePic[FILE_PATH_LEN_MAX];
     relayReason_e reason;
     char refID[IM_EXTRA_DATA_LEN];
     char multiCheckItem[DOMAIN_LEN_MAX];
-
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
 }egsRelayOpenInfo_t;
 
 /**
@@ -309,6 +325,15 @@ typedef struct {
     size_t reserved;        ///< not used
     bool_t owned;             ///< the vector owned the memory
 }egsXlVector_t;
+
+/**
+ * @brief 健康码获取方式
+ */
+typedef enum
+{
+    EGS_GET_HEALTH_CODE_BY_IDCARD = 0,
+    EGS_GET_HEALTH_CODE_BY_QRCODE,
+}egsGetHealthCodeType_e;
 
 /**
  * @brief 上报键盘事件
@@ -390,6 +415,33 @@ typedef struct
     char antigenDetectionTime[EGS_BUFFER_LEN_32_BYTES];
 }egsHealthStateInfoTemp_t;
 
+typedef struct
+{
+    uint64_t faceId;
+    int32_t temperature;
+    int32_t masks;
+    char *facePicData;
+    int32_t facePicSize;
+    char *scenePicData;
+    int32_t scenePicSize;
+    double faceSimilarity;
+    egsFaceRectInfo_t faceRect;
+}egsFaceValue_t;
+
+typedef struct
+{   
+    egsGetHealthCodeType_e type;
+    char name[EGS_BUFFER_LEN_32_BYTES];
+    char IDCardNumber[EGS_BUFFER_LEN_64_BYTES];
+    char qrCodeString[EGS_BUFFER_LEN_1024_BYTES];
+}egsHealthCodeInfoGet_t;
+
+typedef struct
+{   
+    egsGetHealthCodeState_e state;
+    char *buffer;
+}egsHealthCodeInfo_t;
+
 /**
  * @brief 添加人脸信息
  * @param face_id  人脸Id
@@ -404,6 +456,15 @@ typedef status_t (*egsFaceAddCb)(uint64_t face_id, char *picPath);
  * @return OK/ERROR
  */
 typedef status_t (*egsFaceDelCb)(uint64_t faceId);
+
+/**
+ * @brief return the sdk version
+ * @details Description
+ * @param[inout] version version of sdk
+ * @param[in] the lenght of the version buffer
+ * @return Description
+ */
+ typedef status_t (*egsFaceSdkVersionCb)(char* version, int size);
 
 /**
  * @brief 验证两张图片是否是同一个人
@@ -438,6 +499,7 @@ typedef struct
 {
     egsFaceAddCb faceAdd;
     egsFaceDelCb faceDel;
+    egsFaceSdkVersionCb faceSdkVersion;
     egsFaceDoubleCheckCb faceDoubleCheck;
     egsFaceTempGetCb faceTempGet;
     egsFaceFeatureExtractCb faceFeatureExtract;
@@ -546,7 +608,7 @@ status_t egsInformRelayOpen(egsRelayOpenInfo_t *info);
  * @param masks 是否戴口罩
  * @param OK/ERROR
  */
-status_t egsInformFace(uint64_t faceId, char *picData, int32_t picSize, int32_t temperature, int32_t masks);
+status_t egsInformFace(egsFaceValue_t *faceInfo);
 
 /**
  * @brief 刷身份证请求

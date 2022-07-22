@@ -659,37 +659,6 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     {
         webRelayInfoJsonDataCreat(responseData);
     }
-    else if(0==strcmp(listType,"relayContro"))
-    {
-        char relay[40] = {0};
-        char action[40] = {0};
-        char openMode[40] = {0};
-        egsRelayOpenInfo_t openInfo;
-        
-        uParaQueryValueGet(queryList, "relay", relay, sizeof(relay));
-        uParaQueryValueGet(queryList, "action", action, sizeof(action));
-        uParaQueryValueGet(queryList, "openMode", openMode, sizeof(openMode));
-        printf("--------------------[%s][%s][%s]\n", relay, action, openMode);
-        
-        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
-        openInfo.isAlways = atoi(openMode);
-        openInfo.result = RELAY_OPEN_SUCCESS;
-        openInfo.type = RELAY_OPEN_TYPE_WEB;
-        openInfo.relayIndex = atoi(relay)-1;
-        if (clientIp)
-        {
-            uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, clientIp);
-        }
-        
-        if (atoi(action) == 1)/*open*/
-        {
-            errorCode = egsInformRelayOpen(&openInfo);
-        }
-        else
-        {
-            errorCode = egsInformRelayClose(&openInfo);
-        }
-    }
     else if(0==strcmp(listType,"cardReaderWorkingMode"))
     {
         char mode[40] = {0};
@@ -773,6 +742,7 @@ typedef enum webButtonType_e
     WEB_BUTTON_TYPE_AUDITION,	   //
     WEB_BUTTON_TYPE_LOAD,	   //
     WEB_BUTTON_TYPE_PHOTO,	   //
+    WEB_BUTTON_TYPE_RELAYCONTRO,     //
 
 }webButtonType_e;
 
@@ -794,6 +764,7 @@ webButtonType_e webGetButtonTypeByResource(char *resource)
     }
 
     buttonStr = resource + len;
+    printf("buttonStr:%s\n",buttonStr);
     if (NULL == buttonStr)
     {
         return WEB_BUTTON_TYPE_INVALID;
@@ -833,6 +804,8 @@ webButtonType_e webGetButtonTypeByResource(char *resource)
         return WEB_BUTTON_TYPE_PHOTO;
     else if (0 == strcmp(buttonStr, "Load"))
         return WEB_BUTTON_TYPE_LOAD;
+    else if (0 == strcmp(buttonStr, "relayContro"))
+        return WEB_BUTTON_TYPE_RELAYCONTRO;
     else
         return WEB_BUTTON_TYPE_INVALID;
 }
@@ -1500,6 +1473,47 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
         {
             //webLoadProcessFromJson(param->sock, param->data);
             break;
+        }
+        case WEB_BUTTON_TYPE_RELAYCONTRO:
+        {
+            cJSON * root = NULL;
+            char relay[40] = {0};
+            status_t status = OK;
+            char action[40] = {0};
+            char openMode[40] = {0};
+            egsRelayOpenInfo_t openInfo;
+
+            root = cJSON_Parse(param->data);
+            if (root)
+            {
+                getItemValueFromObject("relay", relay, sizeof(relay), root);
+                getItemValueFromObject("action", action, sizeof(action), root);
+                getItemValueFromObject("openMode", openMode, sizeof(openMode), root);
+            }
+            printf("--------------------[%s][%s][%s]\n", relay, action, openMode);
+            memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+            openInfo.isAlways = atoi(openMode);
+            openInfo.result = RELAY_OPEN_SUCCESS;
+            openInfo.type = RELAY_OPEN_TYPE_WEB;
+            openInfo.relayIndex = atoi(relay)-1;
+
+            if (atoi(action) == 1)/*open*/
+            {
+                status = egsInformRelayOpen(&openInfo);
+            }
+            else
+            {
+                status = egsInformRelayClose(&openInfo);
+            }
+
+            if (OK == status)
+            {
+                mmiSendJsonErrorCode(param->sock, status, "OK");
+            }
+            else
+            {
+                mmiSendJsonErrorCode(param->sock, status, "ERROR");
+            }
         }
         default:
         {

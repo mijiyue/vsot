@@ -32,9 +32,12 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"
 #define CONFIG_VSOT_SYSINFO_PASSWORD_NUMS     "Password Nums     :"
 #define CONFIG_VSOT_SYSINFO_PROFILE_NUMS      "Profile Nums      :"
+#define CONFIG_VSOT_SYSINFO_PERSON_NUMS       "Person Nums       :"
 #define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
+#define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
+
 
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
@@ -309,7 +312,7 @@ extern "C" {
 
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
-#define CONFIG_EGS_ENANLE_LOW_FREQUENCY_CARD        "Enable Low frequency card:"
+#define CONFIG_EGS_NUCLEIC_ACID_TIMEOUT             "Nucleic Acid Timeout:"
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
@@ -327,13 +330,15 @@ extern "C" {
 /*屏幕设置*/
 #define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
 
-#define CONFIG_UI_DISPLAY_DEFAULT                   "Default Display :"   //默认界面选项值                   
+#define CONFIG_UI_DEFAULT_STANDBY_MODE              "Default Standby Mode:"   //默认界面选项值      
+#define CONFIG_UI_DEFAULT_THEME                     "Default Theme:"   //默认界面选项值     
 #define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
 #define CONFIG_UI_FILL_LIGHT_TIME                   "Fill Light Time :"   //补光灯时间
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度
 #define CONFIG_UI_INFRARED_LIGHT_MODE               "Infrared Light Mode  :"   //红外补光灯模式
 #define CONFIG_UI_FACE_TO_SCREEN_TEXT               "Face To Screen  :"   //正对屏幕
 #define CONFIG_UI_BAN_OUTGOING_PROMPT               "Ban Outgoing Prompt:" //禁止呼叫提示语
+#define CONFIG_UI_HEALTHCODE_DISPLAY_RESULT         "HealthCode Display Result:" //健康码结果显示时间
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"

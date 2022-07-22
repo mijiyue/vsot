@@ -50,13 +50,15 @@ typedef struct
     /*屏幕设置*/
     int32_t timeoutToScreensaver;                     //屏保超时时间
 
-    int32_t defaultDisplay;                           //默认显示界面选项
+    int32_t defaultStandbyMode;                       //默认显示界面选项
+    int32_t theme;                           //默认主题
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
     char *maxSimilarity; //人脸识别最大相似度
     int32_t infraredLightMode;               //红外补光灯模式
     char *faceToScreenText;//正对屏幕
     char *banOutgoingPrompt;//禁止呼叫提示语
+    int32_t healthCodeDisplayResult; //健康码结果显示时间
 }uiConfig_t;
 
 /*

@@ -94,6 +94,7 @@ status_t sysInfoGetRoomNumber(char *buf, int32_t size);
  */
 status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type);
 
+
 /**
  * @brief sysInfo模块初始化
  * @param void

@@ -1,0 +1,71 @@
+#ifndef _HTTP_API_ADAPTER_H_
+#define _HTTP_API_ADAPTER_H_
+
+#include "coreBaseTypes.h"
+#include "cJSON.h"
+#include "egsApi.h"
+
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#define IM_BYTE_256K    1<<18
+
+typedef enum
+{
+    IM_HTTPAPI_RELAY_INVALID,
+    IM_HTTPAPI_RELAY_1,
+    IM_HTTPAPI_RELAY_2,
+    IM_HTTPAPI_RELAY_ALL,
+    IM_HTTPAPI_RELAY_MAX
+}imHttpApiRelay_e;
+
+typedef enum
+{
+    IM_PROTOCOL_TYPE_INVALID = 0,
+    IM_PROTOCOL_TYPE_HTTP_API,
+    IM_PROTOCOL_TYPE_WEB_SOCKET
+}imProtocolType_e;
+
+cJSON *imGetItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array);
+
+char *imGetPersionsInfoByJson();
+
+char *imGetAccessLogInfoByJson();
+
+char *imAddPersonsByJson(cJSON *array);
+
+char *imDelPersonsByJson(cJSON *array);
+
+char *imGetPersonsByJson(cJSON *array, char *condition);
+
+char *imModifyPersonsByJson(cJSON *array);
+
+char *imPostConfigByJson(char *cmdStr, cJSON *array);
+
+char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr);
+
+char *imPostDeviceByJson(cJSON *dooropenItem);
+
+char *imPostCardInfoByJson(cJSON *root);
+
+status_t imApiProductHttpInit();
+int16_t imPictureToBase64(char *path, char *buffer, uint32_t length);
+
+status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
+
+status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
+
+char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
+
+char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+

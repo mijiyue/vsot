@@ -458,6 +458,18 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
         {
             snprintf(info->refID, sizeof(info->refID), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(RELAY_ITEM_LOGS_FACE_PIC, searchResult.result[i]))
+        {
+            snprintf(info->facePic, sizeof(info->facePic), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(RELAY_ITEM_LOGS_FACE_SIMILARITY, searchResult.result[i]))
+        {
+            snprintf(info->faceSimilarity, sizeof(info->faceSimilarity), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(RELAY_ITEM_LOGS_FACE_RECT, searchResult.result[i]))
+        {
+            snprintf(info->faceRect, sizeof(info->faceRect), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -1994,6 +2006,12 @@ STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->reason);
     uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REFID);
     snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->refID);
+    uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_PIC);
+    snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->facePic);
+    uStrSafeCopy(columnValueList[12].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_SIMILARITY);
+    snprintf(columnValueList[12].columnValue, URL_LEN_MAX, "%s", info->faceSimilarity);
+    uStrSafeCopy(columnValueList[13].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_RECT);
+    snprintf(columnValueList[13].columnValue, URL_LEN_MAX, "%s", info->faceRect);
     
     //sDbBeginTransaction(sRelayDbPtr);
     ret = sDbAddRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
@@ -2086,6 +2104,9 @@ STATIC status_t relayLogsDbTransfer(const char *oldTableName)
         uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_STATUS);
         uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REASON);
         uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_REFID);
+        uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_PIC);
+        uStrSafeCopy(columnValueList[12].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_SIMILARITY);
+        uStrSafeCopy(columnValueList[13].columnName, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_FACE_RECT);
         column = RELAY_LOGS_COLUMN_NUM-1;
 
         i = 0;
@@ -2115,6 +2136,11 @@ STATIC status_t relayLogsDbTransfer(const char *oldTableName)
                     uStrSafeCopy(columnValueList[7].columnValue, URL_LEN_MAX, searchResult->result[j+8]);
                     uStrSafeCopy(columnValueList[8].columnValue, URL_LEN_MAX, searchResult->result[j+9]);
                     uStrSafeCopy(columnValueList[9].columnValue, URL_LEN_MAX, searchResult->result[j+10]);
+                    if (0 == strcasecmp("relaylogsV1", oldTableName))
+                    {
+                        uStrSafeCopy(columnValueList[10].columnValue, URL_LEN_MAX, searchResult->result[j+11]);
+                    }
+
                     ret = sDbAddRow(backDbPtr, RELAY_LOGS_TABLE_NAME_STR, column, columnValueList);
                     if (ret < 0)
                     {

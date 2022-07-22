@@ -9,6 +9,7 @@ libvsot_egs_a_SOURCES = src/egsMain.c \
                         src/egsFace.c \
                         src/egsPwd.c \
                         src/egsProfile.c \
+                        src/egsPerson.c \
                         src/egsCard.c 
 
 DEFS+=-D__LINUX_OS__

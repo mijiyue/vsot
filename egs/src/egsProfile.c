@@ -832,3 +832,142 @@ void egsCurProfileInfoPrint()
     }
 }
 
+/**
+ * @brief 将cron表达式转换成profile库存储的形式
+ *
+ * @param conversion 输入的cron结构字符串
+ * @return 无
+ */
+int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
+{
+    char conlist[CATEGORYNUM_MAX][TIMELENGTH_MAX];
+    char *value;
+    int cortl1, cortl2;
+    int judge = 0, weakjudge = 0;
+    int offset = 0;
+    int i = 0;
+    int ArrayNum = 0;
+
+    if (NULL == conversion || NULL == Info)
+    {
+        return ERROR;
+    }
+    
+    memset(conlist, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
+    ArrayNum = uStrListGet(conversion, conlist, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
+    if (ArrayNum != CATEGORYNUM_MAX)
+    {
+        return ERROR;
+    }
+    
+    //小时和分钟
+    sscanf(conlist[0], "%[^-]-%s", Info->sTime, Info->eTime);
+
+    //日期
+    if ('?' == conlist[1][0]) // ？
+    {
+        Info->type = EGS_PROFILE_REPAT_WEEKLY;
+        judge = 1;
+    }
+    else if (NULL != strstr(conlist[1], "-") || NULL != strstr(conlist[1], ",")) // - ,
+    {
+        int cortl1, cortl2;
+        value = strtok(conlist[1], ",");
+        do
+        {
+            if (NULL != strstr(value, "-"))
+            {
+                while (cortl1 <= cortl2)
+                {
+                    offset += sprintf(Info->date + offset, "%d;", cortl1);
+                    cortl1++;
+                }
+            }
+            else
+            {
+                offset += sprintf(Info->date + offset, "%s;", value);
+            }
+            value = strtok(NULL, ",");
+        } while (value != NULL);
+    }
+    else if ('*' == conlist[1][0]) // *
+    {
+        offset = 0;
+        for (i = 1; i <= MONTHLENGTH_MAX; i++)
+        {
+            offset += sprintf(Info->date + offset, "%d;", i);
+        }
+        Info->type = EGS_PROFILE_REPAT_DAILY;
+    }
+    else
+    {
+        sprintf(Info->date, "%s;", conlist[1]);
+    }
+
+    //月
+    if ('*' == conlist[2][0])
+    {
+        Info->type = EGS_PROFILE_REPAT_MONTHLY;
+    }
+    else if (judge == 0)
+    {
+        Info->type = EGS_PROFILE_REPAT_NONE;
+    }
+
+    //星期
+    if ('?' == conlist[3][0])
+    {
+        if (judge)
+        {
+            return ERROR;
+        }
+        else
+        {
+            weakjudge = 1;
+        }
+    }
+    else if (0 == judge && 0 == weakjudge)
+    {
+        return ERROR;
+    }
+    else if ('*' == conlist[3][0])
+    {
+        offset = 0;
+        for (i = 0; i < WEEKLENGTH_MAX; i++)
+        {
+            offset += sprintf(Info->date + offset, "%d;", i);
+        }
+        Info->type = EGS_PROFILE_REPAT_WEEKLY;
+    }
+    else if (NULL != strstr(conlist[3], ",") || NULL != strstr(conlist[3], "-"))
+    {
+        offset = 0;
+        value = strtok(conlist[3], ",");
+
+        do
+        {
+            if (NULL != strstr(value, "-"))
+            {
+                sscanf(value, "%d-%d", &cortl1, &cortl2);
+                while (cortl1 <= cortl2)
+                {
+                    offset += sprintf(Info->date + offset, "%d;", cortl1);
+                    cortl1++;
+                }    
+            }
+            else
+            {
+                sprintf(Info->date, "%s%s;", Info->date, value);
+            }
+            value = strtok(NULL, ",");
+        } while (NULL != value);
+    }
+    else
+    {
+        sprintf(Info->date, "%s;", conlist[3]);
+    }
+
+    //年
+    return OK;
+}
+

@@ -1,1 +1,2 @@
-include_HEADERS = imPushXmlApi.h
+include_HEADERS = imPushXmlApi.h \
+                  imHttpApiAdapter.h
