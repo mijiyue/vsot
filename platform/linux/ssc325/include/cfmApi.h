@@ -1226,7 +1226,7 @@ status_t currentCallSet(int32_t chan);
 * @brief 获取当前call的chan
 *
 * @param none
-* @return OK/ERROR
+* @return 通话的chan
 */
 int32_t currentCallGet();
 
@@ -2238,6 +2238,14 @@ status_t cfmNumConvertFuncRegister(pCfmNumConvert_f func);
  * @return TRUE/FALSE
  */
 bool_t cfmCallGetLocalPlay(int32_t chan, mmStreamType_e type);
+
+/**
+ * @brief 通话中播放音频给远端
+ * @param chan 通话唯一标识
+ * @param ringPath 音频文件路径
+ * @return OK/ERROR
+ */
+status_t cfmPlayRingToRemote(int32_t chan, const char *ringPath);
 
 #ifdef __cplusplus
 }
