@@ -79,7 +79,7 @@ a:hover {
 				<tr>
 					<td width="25%">Mode</td>
 					<td width="25%">
-						<select id="EgsCardMode" name="EgsCardMode">
+						<select id="EgsCardMode" name="EgsCardMode" onchange="egsCardModeUpdate()">
 							<option value="1">Enable</option>
 							<option value="2">Time Profile</option>
 							<option value="0">Disable</option>
@@ -513,6 +513,22 @@ function checkon(id,index){
         document.getElementById("all_selected").checked = false;
     }
 	init_list();
+}
+
+
+function egsCardModeUpdate(){
+    var cardMode = document.getElementById("EgsCardMode");
+    var times = document.getElementById("EgsCardTimes");
+
+    if (0 == cardMode.value)
+    {
+        times.disabled = "disabled";
+        times.value = "";
+    }
+    else
+    {
+        times.disabled = "";
+    }
 }
 
 function getChecked(){
