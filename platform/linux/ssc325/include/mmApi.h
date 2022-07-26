@@ -10,7 +10,7 @@
 #define _MM_API_H_
 
 #include "coreBaseTypes.h"
-
+#include "coreBaseDefs.h"
 #include "ulist.h"
 
 #include "mmVideoTypes.h"
@@ -119,6 +119,7 @@ typedef enum
     MM_SIGNAL_MWIDIAL,         /*DSPSIG_MWIDIAL = 16,  mwi dialing tone  */ 
     MM_SIGNAL_TONE_MAX,
 
+    MM_SIGNAL_FILE,   /**< @brief 通话中将指定音频文件流发给远端*/
 }mmSignalId_e;
 
 #define MM_SIGNAL_TONE_NUM  MM_SIGNAL_TONE_MAX-MM_SIGNAL_TONE_START
@@ -329,6 +330,7 @@ typedef struct mmSignalStandard_t
 typedef struct {
     int32_t duration;  //ms
     mmSignalDir_e direction;
+    char filePath[FILE_PATH_LEN_MAX];
 } mmSignalParam_t;
 
 /**
