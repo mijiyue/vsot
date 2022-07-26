@@ -315,7 +315,22 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
     {
         //cfmStopRingWithReason(reason);
         cfmPlayRingWithReason(pathStr, times, reason);
-        
+
+        if (IM_TONE_DOOR_OPEN_OK == type || IM_TONE_DOOR_OPEN_ERROR == type || IM_TONE_DOOR_CLOSE == type)
+        {
+            cfmCallState_e callState = CALL_STATE_IDLE;
+            int32_t curChan = 0;
+
+            curChan = currentCallGet();
+            callState = cfmCallStateGet(curChan);
+
+            if (CALL_STATE_TALKING == callState)
+            {
+                vSotDebug(imToneLogName, " play ring to remote, curChan=[%d] callState=[%d]\n", curChan, callState);
+                cfmPlayRingToRemote(curChan, pathStr);
+            }
+        }
+
         gRingToneType = type;
         uStrSafeCopy(gRingName, sizeof(gRingName), pathStr);
 
