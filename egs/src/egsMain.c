@@ -2488,6 +2488,15 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+            if (pwdInfo.times > 0)
+            {
+                pwdInfo.times--;
+                if (pwdInfo.times == 0)
+                {
+                    pwdInfo.status = EGS_TABLE_DISABLE;
+                }
+                egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+            }
         }
         else
         {
@@ -2688,6 +2697,15 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
             openResult = RELAY_OPEN_SUCCESS;
+            if (pwdInfo.times > 0)
+            {
+                pwdInfo.times--;
+                if (pwdInfo.times == 0)
+                {
+                    pwdInfo.status = EGS_TABLE_DISABLE;
+                }
+                egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+            }
         }
         else 
         {
