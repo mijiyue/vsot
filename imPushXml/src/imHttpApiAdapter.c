@@ -1049,6 +1049,53 @@ char *imPostDeviceByJson(cJSON *dooropenItem)
     return strInfo;
 }
 
+char *imPostSetTimeByJson(cJSON *timeItem)
+{
+    char timeStr[32] = {0};
+    char timeZoneStr[64] = {0};
+    char *strInfo = NULL;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char dateList[2][32];
+    char setDateList[3][16];
+    char setTimeList[3][16];
+    time_t timeStamp = 0;
+    struct tm* timeInfo;
+    char buffer[128] = {0};
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "time");
+    uParaAddString(&typeItem, "cmd", "set");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    imGetItemValueFromObject("time", timeStr, sizeof(timeStr), timeItem);
+    imGetItemValueFromObject("timeZone", timeZoneStr, sizeof(timeZoneStr), timeItem);
+    timeStamp = strtol(timeStr, NULL, 0);
+
+    timeInfo = localtime(&timeStamp);
+    strftime(buffer,sizeof(buffer),"%Y/%m/%d %H:%M:%S",timeInfo);
+
+    memset(dateList, 0, sizeof(dateList));
+    memset(setDateList, 0, sizeof(setDateList));
+    memset(setTimeList, 0, sizeof(setTimeList));
+    uStrListGet(buffer, dateList, 2, 32, ' ');
+    uStrListGet(dateList[0], setDateList, 3, 16, '/');
+    uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+
+    tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+    tmSettingTimeZone(timeZoneStr);
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
+
 STATIC int32_t imApiProductGetPersionsInfoProcess(int32_t socket, const char *clientIp, char *query)
 {
     char *strData = NULL;
@@ -1438,27 +1485,75 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
 {
     cJSON * root = NULL;
     cJSON * typeItem = NULL;
+    cJSON * timeItem = NULL;
+    cJSON * dataItem = NULL;
     cJSON * dooropenItem = NULL;
+    cJSON * responseData = NULL;
+    char msgLenStr[8] = {0};
     char cmdStr[64] = {0};
+    char *strData = NULL;
 
     root = cJSON_Parse(param->data);
     if (root)
     {
         typeItem = cJSON_GetObjectItem(root, "type");
         dooropenItem = cJSON_GetObjectItem(root, "dooropen");
+        timeItem = cJSON_GetObjectItem(root, "data");
         imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
         if (0 == strcmp(cmdStr, "reboot"))
         {
+            responseData = cJSON_CreateObject();
+            typeItem = cJSON_CreateObject();
+            uParaAddObject(&responseData, "type", &typeItem);
+            uParaAddString(&typeItem, "item", "reboot");
+            uParaAddString(&responseData, "code", "200");
+            dataItem = cJSON_CreateArray();
+            cJSON_AddItemToObject(responseData, "data", dataItem);
+            strData = cJSON_Print(responseData);
+            cJSON_Delete(responseData);
+            responseData = NULL;
+
             vcoreReboot(VCORE_REBOOT_SYS);
+        }
+        else if (0 == strcmp(cmdStr, "reset"))
+        {
+            responseData = cJSON_CreateObject();
+            typeItem = cJSON_CreateObject();
+            uParaAddObject(&responseData, "type", &typeItem);
+            uParaAddString(&typeItem, "item", "reset");
+            uParaAddString(&responseData, "code", "200");
+            dataItem = cJSON_CreateArray();
+            cJSON_AddItemToObject(responseData, "data", dataItem);
+            strData = cJSON_Print(responseData);
+            cJSON_Delete(responseData);
+            responseData = NULL;
+
+            storageResetAll();
         }
         else if(0 == strcmp(cmdStr, "relayCtrl"))
         {
-            imPostDeviceByJson(dooropenItem);
+            strData = imPostDeviceByJson(dooropenItem);
+        }
+        else if(0 == strcmp(cmdStr, "set"))
+        {
+            strData = imPostSetTimeByJson(timeItem);
         }
         else
         {
+            imApiSendResult(param->sock, IM_ERRORCODE_404, "");
         }
-        imApiSendResult(param->sock, IM_SUCCESSCODE_200, "");
+
+        if (strData == NULL)
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            return OK;
+        }
+
+        memset(msgLenStr, 0, sizeof(msgLenStr));
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
+        HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+        HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
+        uFree(strData);
         return OK;
     }
     else
