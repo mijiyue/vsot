@@ -345,6 +345,122 @@ imTableExecResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
 }
 
 /**
+ * @brief 根据refId获取卡信息
+ * @param refId
+ * @param cardInfo 保存获取到的卡信息，可以为NULL
+ * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
+ */
+imTableExecResult_e egsCardInfoGetByRefId(char *refId, egsCardInfo_t *cardInfo)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    subSearchInfo_t *subSearchInfo= NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    
+    if (NULL==refId)
+    {
+        logError(egsCardLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_INVALID_INFO;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_REF_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    if (OK != status || EGS_CARD_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsCardLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == cardInfo)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_SUCCESS;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_CARD_ID, searchResult.result[i]))
+        {
+            cardInfo->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TYPE, searchResult.result[i]))
+        {
+            cardInfo->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_STATUS, searchResult.result[i]))
+        {
+            cardInfo->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_ISSUING, searchResult.result[i]))
+        {
+            cardInfo->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_TIMES, searchResult.result[i]))
+        {
+            cardInfo->times= atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_RELAY, searchResult.result[i]))
+        {
+            cardInfo->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_PROFILE, searchResult.result[i]))
+        {
+            snprintf(cardInfo->profile, sizeof(cardInfo->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_CARDID, searchResult.result[i]))
+        {
+            snprintf(cardInfo->cardId, sizeof(cardInfo->cardId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_NAME, searchResult.result[i]))
+        {
+            snprintf(cardInfo->name, sizeof(cardInfo->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_SOURCE, searchResult.result[i]))
+        {
+            cardInfo->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_CARD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(cardInfo->refId, sizeof(cardInfo->refId), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
+
+/**
  * @brief 根据卡号获取卡信息
  * @param cardId 卡号
  * @param cardInfo 保存获取到的卡信息，可以为NULL

@@ -338,7 +338,114 @@ int32_t egsFaceGetIDByRefId(char *refId)
     return id;
 }
 
+/**
+ * @brief 根据refId获取人脸信息
+ * @param refId 
+ * @param info 保存获取到的信息，可以为NULL
+ * @return 错误码
+ */
+imTableExecResult_e egsFaceInfoGetByRefId(char *refId, egsFaceInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
 
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_REF_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_FACE_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == info)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_INVALID_INFO;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_STATUS, searchResult.result[i]))
+        {
+            info->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_TIMES, searchResult.result[i]))
+        {
+            info->times= atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_RELAY, searchResult.result[i]))
+        {
+            info->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PROFILE, searchResult.result[i]))
+        {
+            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
+        {
+            info->faceId = strtoull(searchResult.result[column+i], NULL, 0);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
+        {
+            snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[i]))
+        {
+            snprintf(info->featurePath, sizeof(info->featurePath), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
+        {
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_SOURCE, searchResult.result[i]))
+        {
+            info->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_FACE_REF_ID, searchResult.result[i]))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
 
 /**
  * @brief 根据卡号获取人脸信息

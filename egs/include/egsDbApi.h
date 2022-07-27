@@ -28,7 +28,12 @@ typedef enum
     /*
     1. 密码列表添加 位置号;
     */
-    EGS_DB_V3, 
+    EGS_DB_V3,
+
+    /*
+    1. 添加新表 qrCode 保存虚拟卡号和唯一标识 refId
+    */
+    EGS_DB_V4, 
 }egsVersion_e;
 
 #define FORMATNUM_MAX 5  //T1:方式带上年份的时间类别
@@ -318,7 +323,7 @@ typedef enum
 #define DB_CREATE_ACCESS_PERSON_TABLE \
 "CREATE TABLE IF NOT EXISTS "EGS_PERSON_TABLE_NAME_STR" (\
     "EGS_ITEM_PERSON_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
-    "EGS_ITEM_PERSON_ISSUING"   INTEGER,\
+    "EGS_ITEM_PERSON_ISSUING"  INTEGER,\
     "EGS_ITEM_PERSON_REF_ID"   text,\
     "EGS_ITEM_PERSON_NAME"     text,\
     "EGS_ITEM_PERSON_ADDRESS"  text\
@@ -327,11 +332,44 @@ typedef enum
 typedef struct
 {
     int32_t id;
+    char refId[EGS_COMMENT_MAX_LEN];
     char name[NAME_LEN_MAX];
     time_t issuingTime;
-    char refId[EGS_COMMENT_MAX_LEN];
     char address[EGS_BUFFER_LEN_128_BYTES];
 }egsPersonInfo_t;
+
+#define EGS_QRCODE_TABLE_NAME_STR   "egsQrCode"
+#define EGS_QRCODE_LIST_NUMS_MAX    10000
+#define EGS_QRCODE_COLUMN_NUM       4
+#define EGS_ITEM_QRCODE_ID          "ID"
+#define EGS_ITEM_QRCODE_REF_ID      "refId"
+#define EGS_ITEM_QRCODE_CARDNUMBER  "cardNumber"
+#define EGS_ITEM_QRCODE_ISSUING     "issuing"
+
+typedef enum
+{
+    EGS_ITEM_POS_QRCODE_ID = 0,
+    EGS_ITEM_POS_QRCODE_REF_ID,
+    EGS_ITEM_POS_QRCODE_CARDNUMBER,
+    EGS_ITEM_POS_QRCODE_ISSUING,
+}egsItemPositionQrCode_e;
+
+
+#define DB_CREATE_ACCESS_QRCODE_TABLE \
+"CREATE TABLE IF NOT EXISTS "EGS_QRCODE_TABLE_NAME_STR" (\
+    "EGS_ITEM_QRCODE_ID"         INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "EGS_ITEM_QRCODE_ISSUING"    INTEGER,\
+    "EGS_ITEM_QRCODE_REF_ID"     text,\
+    "EGS_ITEM_QRCODE_CARDNUMBER" text\
+);"
+
+typedef struct
+{
+    int32_t id;
+    char refId[EGS_COMMENT_MAX_LEN];
+    char cardNumber[EGS_CARD_NUMBER_MAX_LEN];
+    time_t issuingTime;
+}egsQrCodeInfo_t;
 
 extern sDB *sDbPtr;
 
@@ -607,7 +645,84 @@ imTableExecResult_e egsFaceInfoDelAll();
  */
 imTableExecResult_e egsFaceInfoDelById(int32_t id);
 
+
 imTableExecResult_e egsDbTableClear(char *tableName);
+
+/**
+ * @brief 获取列表里面的总数目
+ * @param void
+ * @return 返回获取到的数目
+ */
+int32_t egsPersonListTotalGet();
+
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+imTableExecResult_e egsPersonInfoGetByIndex(int32_t rowIndex, egsPersonInfo_t *info);
+
+sDbResult_t *egsPersonInfoSearch(int32_t limitNums, int32_t offset);
+
+/**
+ * @brief 添加人员信息
+ * @param info 要添加的人脸信息
+ * @return 错误码
+ */
+imTableExecResult_e egsPersonInfoAdd(egsPersonInfo_t *info);
+
+/**
+ * @brief 删除所有的人员信息
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsPersonInfoDelAll();
+
+/**
+ * @brief 删除指定的人员信息
+ * @param id
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsPersonInfoDelById(int32_t id);
+
+/**
+ * @brief 获取列表里面的总数目
+ * @param void
+ * @return 返回获取到的数目
+ */
+int32_t egsQrCodeListTotalGet();
+
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+imTableExecResult_e egsQrCodeInfoGetByIndex(int32_t rowIndex, egsQrCodeInfo_t *info);
+
+sDbResult_t *egsQrCodeInfoSearch(int32_t limitNums, int32_t offset);
+
+/**
+ * @brief 添加二维码信息
+ * @param info 要添加的人脸信息
+ * @return 错误码
+ */
+imTableExecResult_e egsQrCodeInfoAdd(egsQrCodeInfo_t *info);
+
+/**
+ * @brief 删除所有的二维码信息
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsQrCodeInfoDelAll();
+
+/**
+ * @brief 删除指定的二维码信息
+ * @param id
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsQrCodeInfoDelById(int32_t id);
 
 int32_t egsDeleteDatabase();
 

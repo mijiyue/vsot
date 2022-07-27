@@ -3421,7 +3421,6 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
         return ERROR;
     }
 
-    printf("----------------state:%d, healthCodeData->buffer:%s\n", healthCodeData->state, healthCodeData->buffer);
     if (healthCodeData->state == EGS_GET_HEALTH_CODE_SUCCESS )
     {
         openInfo.reason = parseHealthCodeStringInfo(healthCodeData->buffer, gEgsContext.multiInfo->healthCodeContent, 

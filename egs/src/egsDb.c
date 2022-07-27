@@ -376,7 +376,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
 
         /*person*/
         total = egsPersonListTotalGet();
-        logDebug(egsDbLogName, "%s profile total=%d.", __FUNCTION__, total);
+        logDebug(egsDbLogName, "%s person total=%d.", __FUNCTION__, total);
         if (total > 0)
         {
             uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_REF_ID);
@@ -421,6 +421,57 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                 else
                 {
                     logError(egsDbLogName, "%s: person search error.", __FUNCTION__);
+                    result = ERROR;
+                    goto TRANS_FAIL;
+                }
+            }
+        }
+
+        /*qrcode*/
+        total = egsQrCodeListTotalGet();
+        logDebug(egsDbLogName, "%s qrcode total=%d.", __FUNCTION__, total);
+        if (total > 0)
+        {
+            uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_REF_ID);
+            uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
+            uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_ISSUING);
+            column = EGS_QRCODE_COLUMN_NUM-1;
+
+            i = 0;
+            while(i < total)
+            {
+                searchResult = egsQrCodeInfoSearch(100, i);
+                if (searchResult)
+                {
+                    logDebug(egsDbLogName, "%s qrcode row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
+                    if (searchResult->row <= 0)
+                    {
+                        logError(egsDbLogName, "%s: qrcode search row failed.", __FUNCTION__);
+                        egsSearchResultFree(searchResult);
+                        result = ERROR;
+                        goto TRANS_FAIL;
+                    }
+
+                    for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                    {
+                        uStrSafeCopy(columnValueList[0].columnValue, URL_LEN_MAX, searchResult->result[j+1]);
+                        uStrSafeCopy(columnValueList[1].columnValue, URL_LEN_MAX, searchResult->result[j+2]);
+                        uStrSafeCopy(columnValueList[2].columnValue, URL_LEN_MAX, searchResult->result[j+3]);
+                        ret = sDbAddRow(backDbPtr, EGS_QRCODE_TABLE_NAME_STR, column, columnValueList);
+                        if (ret < 0)
+                        {
+                            logError(egsDbLogName, "%s: qrcode sDbAddRow failed.", __FUNCTION__);
+                            egsSearchResultFree(searchResult);
+                            result = ERROR;
+                            goto TRANS_FAIL;
+                        }
+                    }
+                    i+=searchResult->row;
+                    egsSearchResultFree(searchResult);
+                }
+                else
+                {
+                    logError(egsDbLogName, "%s: qrcode search error.", __FUNCTION__);
                     result = ERROR;
                     goto TRANS_FAIL;
                 }
@@ -490,6 +541,58 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                 else
                 {
                     logError(egsDbLogName, "%s: pwd search error.", __FUNCTION__);
+                    result = ERROR;
+                    goto TRANS_FAIL;
+                }
+            }
+        }
+    }
+    else if(srcVer == EGS_DB_V4)
+    {
+        total = egsQrCodeListTotalGet();
+        logDebug(egsDbLogName, "%s qrcode total=%d.", __FUNCTION__, total);
+        if (total > 0)
+        {
+            uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_REF_ID);
+            uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
+            uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_ISSUING);
+            column = EGS_QRCODE_COLUMN_NUM-1;
+
+            i = 0;
+            while(i < total)
+            {
+                searchResult = egsQrCodeInfoSearch(100, i);
+                if (searchResult)
+                {
+                    logDebug(egsDbLogName, "%s qrcode row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
+                    if (searchResult->row <= 0)
+                    {
+                        logError(egsDbLogName, "%s: qrcode search row failed.", __FUNCTION__);
+                        egsSearchResultFree(searchResult);
+                        result = ERROR;
+                        goto TRANS_FAIL;
+                    }
+
+                    for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+                    {
+                        uStrSafeCopy(columnValueList[0].columnValue, URL_LEN_MAX, searchResult->result[j+1]);
+                        uStrSafeCopy(columnValueList[1].columnValue, URL_LEN_MAX, searchResult->result[j+2]);
+                        uStrSafeCopy(columnValueList[2].columnValue, URL_LEN_MAX, searchResult->result[j+3]);
+                        ret = sDbAddRow(backDbPtr, EGS_QRCODE_TABLE_NAME_STR, column, columnValueList);
+                        if (ret < 0)
+                        {
+                            logError(egsDbLogName, "%s: qrcode sDbAddRow failed.", __FUNCTION__);
+                            egsSearchResultFree(searchResult);
+                            result = ERROR;
+                            goto TRANS_FAIL;
+                        }
+                    }
+                    i+=searchResult->row;
+                    egsSearchResultFree(searchResult);
+                }
+                else
+                {
+                    logError(egsDbLogName, "%s: qrcode search error.", __FUNCTION__);
                     result = ERROR;
                     goto TRANS_FAIL;
                 }
@@ -574,6 +677,21 @@ STATIC void egsDbCompatibleProcess()
         }
     }
 
+    memset(cmdStr, 0, sizeof(cmdStr));
+    sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_QRCODE_CARDNUMBER, EGS_QRCODE_TABLE_NAME_STR);
+    status = sDbExec(sDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+    
+        logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        srcVer = EGS_DB_V1;
+    }
+    else
+    {
+        srcVer = EGS_DB_V4;
+    }
+
     egsSearchResultFree(searchResult);
 
     return ;
@@ -652,7 +770,16 @@ STATIC status_t egsDbTableInit(const char *fileName)
             __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
         sqlite3_free(errmsg);
     }
-    
+
+    /*qrcode*/
+    rc = sqlite3_exec(db, DB_CREATE_ACCESS_QRCODE_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
+            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+
     sqlite3_close(db);
 
     return OK;
