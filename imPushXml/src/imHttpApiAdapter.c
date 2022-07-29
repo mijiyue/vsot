@@ -1526,6 +1526,7 @@ char *imPostCardInfoByJson(cJSON *root)
     cJSON * returnData = NULL;
     cJSON * returnType = NULL;
     cJSON * dataItem = NULL;
+    cJSON *cardDataItem = NULL;
     char cmdStr[64] = {0};
     char cardNumber[128] = {'\0'};
     egsCardInfo_t info;
@@ -1533,9 +1534,17 @@ char *imPostCardInfoByJson(cJSON *root)
     int16_t ret = -1;
     imTableExecResult_e dbRes = 0;
     char *strInfo = NULL;
+    char *condition = NULL;
+    char conditionStr[64] = {0};
+    char *indexStr= NULL;
+    char cardIdStr[64] = {0};
+    char indexList[2][8];
+    char numsList[2][8];
     int16_t result = ERROR;
     char times[16] = {'\0'};
     char reason[16] = {0};
+    int32_t res = -1;
+    sDbResult_t *searchResult = NULL;
     int total = 0;
     int i = 0;
     if (NULL == root)
@@ -1547,7 +1556,7 @@ char *imPostCardInfoByJson(cJSON *root)
     memset(&getCardInfo, 0, sizeof(egsCardInfo_t));
 
     typeItem = cJSON_GetObjectItem(root, "type");
-    dooropenItem = cJSON_GetObjectItem(root, "data");
+    dooropenItem = cJSON_GetObjectItem(root, "card");
     if (NULL == typeItem || NULL == dooropenItem)
     {
         return NULL;
@@ -1563,7 +1572,7 @@ char *imPostCardInfoByJson(cJSON *root)
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
-    cJSON_AddItemToObject(responseData, "data", dataItem);
+    cJSON_AddItemToObject(responseData, "card", dataItem);
     
     uParaAddString(&returnType, "item", "card");
     
@@ -1669,6 +1678,89 @@ char *imPostCardInfoByJson(cJSON *root)
                 uParaAddString(&returnData, "reason", reason);
                 cJSON_AddItemToArray(dataItem, returnData);
             }
+    }
+    else if (0 == strcmp(cmdStr, "get"))
+    {       
+            uParaAddString(&returnType, "cmd", "get");		         
+            total = cJSON_GetArraySize(dooropenItem);
+            for(i=0; i<total; i++)
+            {
+                cJSON *cardObject = NULL;
+                cardObject = cJSON_GetArrayItem(dooropenItem, i);
+                if(NULL == cardObject)
+                {
+                   cJSON_Delete(responseData);
+                   return NULL;
+                }
+                 imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
+                 if(conditionStr && 0==strcmp(conditionStr, "index"))
+                 {
+                     indexStr = cJSON_Print(cardObject);         
+                     memset(indexList, 0, sizeof(indexList));
+                     memset(numsList, 0, sizeof(numsList));
+                     uStrListGet(indexStr, indexList, 2, 8, '-');
+                     uStrListGet(indexList[0], numsList, 2, 8, '-');
+                     searchResult = egsCardInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     if (NULL==searchResult)
+                     {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "200");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                     }
+                     uParaAddInt(&responseData, "total", searchResult->row);
+                     uParaAddString(&responseData, "code", "200");
+                     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+                     {
+                         cardDataItem = cJSON_CreateObject();
+                         cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
+                         cJSON_AddStringToObject(cardDataItem, "cardNumber", searchResult->result[i+7]);
+                         cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+2]);
+                         cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+                         cJSON_AddStringToObject(cardDataItem, "period", searchResult->result[i+6]);
+                         cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+                         cJSON_AddItemToArray(dataItem, cardDataItem);
+                     }
+                     egsSearchResultFree(searchResult);
+                     }                    
+                  else if (conditionStr && 0==strcmp(conditionStr, "cardNumber"))
+                  {
+                      imGetItemValueFromObject("cardNumber", cardIdStr, sizeof(cardIdStr), cardObject);
+                      memset(&info, 0, sizeof(egsCardInfo_t));
+                      res = egsCardInfoGetByCardId(cardIdStr, &info,-1);
+                      if(res != IM_TABLE_SUCCESS)
+                      {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "404");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                      }
+                      else
+                      { 
+                         uParaAddString(&responseData, "code", "200");
+                         cardDataItem = cJSON_CreateObject();
+                         cJSON_AddStringToObject(cardDataItem, "name", info.name);
+                         cJSON_AddStringToObject(cardDataItem, "cardNumber", info.cardId);
+                         cJSON_AddNumberToObject(cardDataItem, "status", info.status);
+                         cJSON_AddNumberToObject(cardDataItem, "relay", info.relay);
+                         cJSON_AddStringToObject(cardDataItem, "period", info.profile);
+                         cJSON_AddNumberToObject(cardDataItem, "times", info.times);
+                         cJSON_AddItemToArray(dataItem, cardDataItem);
+                      }
+                  }
+                  else
+                  {
+                      uParaAddString(&responseData, "code", "406");
+                      strInfo = cJSON_Print(responseData);
+                      cJSON_Delete(responseData);
+                      return strInfo;  
+                  }
+                  strInfo = cJSON_Print(responseData);
+                  cJSON_Delete(responseData);
+                  return strInfo;  
+            }   
     }
     else
     {
