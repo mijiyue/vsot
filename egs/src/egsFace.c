@@ -568,7 +568,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     columnValue_t *columnValueList = NULL;
     int32_t maxNums = 0;
     int32_t curNums = 0;
-    //struct timeval second;
+    struct timeval second;
 
     if (NULL == info)
     {
@@ -591,9 +591,8 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
 
     if (info->faceId == 0)
     {
-        //gettimeofday(&second,NULL);
-        //info->faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000); /*暂时先用时间，后面再优化保证唯一*/
-        info->faceId = time(NULL);
+        gettimeofday(&second,NULL);
+        info->faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
     }
     else
     {

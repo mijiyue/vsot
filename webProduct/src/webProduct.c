@@ -1052,6 +1052,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
     int32_t addResult = 0;
     char tempmessage[8] = {0};
     int32_t id = 0;
+    struct timeval second;
     char fileName[FILE_PATH_LEN_MAX];
 
     if (NULL==array)
@@ -1114,11 +1115,12 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         getItemValueFromObject("name", info.name, sizeof(info.name), array);
         getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
         info.issuingTime = time(NULL);
-    	info.faceId = info.issuingTime;
+        info.faceId = info.issuingTime;
         info.source = EGS_SOURCE_MANUAL_WEB;
-        snprintf(fileName, sizeof(fileName), "%d.jpg", info.issuingTime);
-    	
-    	//添加人像图片路径改为 绝对路径，需要产品根据需求修改下
+        gettimeofday(&second,NULL);
+        snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
+
+        //添加人像图片路径改为 绝对路径，需要产品根据需求修改下
         //sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
         snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
 
