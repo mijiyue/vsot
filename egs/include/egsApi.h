@@ -386,6 +386,12 @@ typedef struct
 
 typedef enum
 {
+    EGS_PASS_SUCCESS = 0,      /*请通行*/
+    EGS_PASS_FAILED            /*禁止通行*/
+}egsPassState_e;
+
+typedef enum
+{
     EGS_GET_HEALTH_CODE_SUCCESS = 0,      /*查询成功*/
     EGS_GET_HEALTH_CODE_ING,              /*查询中*/
     EGS_GET_HEALTH_CODE_FAIL              /*查询失败*/
@@ -412,18 +418,53 @@ typedef struct
 typedef struct
 {
     uint16_t qRCodeState;                                /*健康码*/
-    uint16_t natState;                                   /*核酸检测*/
-    uint16_t vaccinationDose;                            /*接种的剂量*/
-    uint16_t antigenDetectionState;/*抗原检测状态*/
-    uint16_t searchResultCode;                           /*查询结果状态码*/
+    uint16_t qRCodeVisible;
     char qRCodeText[EGS_BUFFER_LEN_32_BYTES];            /*如果获取数据的接口没有这一项，则去掉*/
     char qRCodeTime[EGS_BUFFER_LEN_32_BYTES];
+}egsQrCodeStateInfo_t;
+
+typedef struct
+{
+    uint16_t natState;                                   /*核酸检测*/
+    uint16_t natVisible;
     char natText[EGS_BUFFER_LEN_32_BYTES];               /*如果获取数据的接口没有这一项，则去掉*/
     char natTime[EGS_BUFFER_LEN_32_BYTES];               /*一定要按格式: 2022-02-12 15:25:01*/
+}egsNatStateInfo_t;
+
+typedef struct
+{
+    uint16_t vaccinationDose;                            /*接种的剂量*/
+    uint16_t vaccinationVisible;
     char vaccinationText[EGS_BUFFER_LEN_32_BYTES];       /*如果获取数据的接口没有这一项，则去掉*/
     char vaccinationTime[EGS_BUFFER_LEN_32_BYTES];
+}egsVaccinationStateInfo_t;
+
+typedef struct
+{
+    uint16_t antigenDetectionState;/*抗原检测状态*/
+    uint16_t antigenDetectionVisible;
     char antigenDetectionText[EGS_BUFFER_LEN_32_BYTES];
     char antigenDetectionTime[EGS_BUFFER_LEN_32_BYTES];
+}egsAntigenDetectionStateInfo_t;
+
+typedef struct
+{
+    uint16_t tripState;                                  /*行程码*/
+    uint16_t tripVisible;
+    char tripText[EGS_BUFFER_LEN_32_BYTES];
+    char tripTime[EGS_BUFFER_LEN_32_BYTES];
+}egsTripStateInfo_t;
+
+typedef struct
+{
+    egsQrCodeStateInfo_t qRCodeInfo;
+    egsNatStateInfo_t natInfo;
+    egsVaccinationStateInfo_t vaccinationInfo;
+    egsAntigenDetectionStateInfo_t antigenDetectionInfo;
+    egsTripStateInfo_t tripInfo;
+    egsPassState_e passResult;                           /*通行结果*/
+    uint16_t searchResultCode;                           /*查询结果状态码*/
+    uint16_t searchResultNums;                           /*查询结果数量*/
 }egsHealthStateInfoTemp_t;
 
 typedef struct

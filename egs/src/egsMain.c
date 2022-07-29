@@ -1820,6 +1820,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
     cJSON *vaccinationData = NULL;
     cJSON *nucleicAcidData = NULL;
     cJSON *antigenDectectionData = NULL;
+    cJSON *tripData = NULL;
     char healthCodeStatus[NAME_LEN_MAX] = {'\0'};
     char nucleicAcidStatus[NAME_LEN_MAX] = {'\0'};
     char antigenDectectionStatus[NAME_LEN_MAX] = {'\0'};
@@ -1835,6 +1836,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
     if (NULL == strInfo || NULL == content || NULL == idCardInfo || NULL == healthCodeInfo)
     {
         healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        healthCodeInfo->passResult = EGS_PASS_FAILED;
         return RELAY_REASON_VERIFICATION_FAIL;
     }
 
@@ -1845,6 +1847,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         if (NULL == payloadData)
         {
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            healthCodeInfo->passResult = EGS_PASS_FAILED;
             return RELAY_REASON_VERIFICATION_FAIL;
         }
 
@@ -1852,11 +1855,16 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         vaccinationData = cJSON_GetObjectItem(payloadData, "2");
         nucleicAcidData = cJSON_GetObjectItem(payloadData, "3");
         antigenDectectionData = cJSON_GetObjectItem(payloadData, "4");
+        tripData = cJSON_GetObjectItem(payloadData, "5");
+        healthCodeInfo->searchResultNums = 0;
         
         /*健康码*/
         if (NULL != healthCodeData)
         {
+            healthCodeInfo->qRCodeInfo.qRCodeVisible = 1;
+            healthCodeInfo->searchResultNums += 1;
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
+            healthCodeInfo->passResult = EGS_PASS_SUCCESS;
             egsGetItemValueFromObject("id_card", idCard, sizeof(idCard), healthCodeData);
             egsGetItemValueFromObject("name", name, sizeof(name), healthCodeData);
             egsGetIntValueFromObject("timestamp", &timestamp, healthCodeData);
@@ -1868,131 +1876,142 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
 
             if (0 == strcmp(healthCodeStatus , EGS_HEALTH_CODE_STATUS_GREEN))
             {
-                healthCodeInfo->qRCodeState = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->qRCodeText, sizeof(healthCodeInfo->qRCodeText), EGS_HEALTH_CODE_GREEN_RESULT);
+                healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_GREEN_RESULT);
             }
             else if (0 == strcmp(healthCodeStatus, EGS_HEALTH_CODE_STATUS_YELLOW))
             {
-                healthCodeInfo->qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
-                uStrSafeCopy(healthCodeInfo->qRCodeText, sizeof(healthCodeInfo->qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
+                healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+                uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
                 reason = RELAY_REASON_HEALTH_CODE_YELLOW;
             }
             else if (0 == strcmp(healthCodeStatus, EGS_HEALTH_CODE_STATUS_RED))
             {
-                healthCodeInfo->qRCodeState = EGS_HEALTH_CODE_STATE_BAD;
-                uStrSafeCopy(healthCodeInfo->qRCodeText, sizeof(healthCodeInfo->qRCodeText), EGS_HEALTH_CODE_RED_RESULT);
+                healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_BAD;
+                uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_RED_RESULT);
                 reason = RELAY_REASON_HEALTH_CODE_RED;
             }
             else if (0 == strcmp(healthCodeStatus, EGS_HEALTH_CODE_STATUS_GREY))
             {
-                healthCodeInfo->qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
-                uStrSafeCopy(healthCodeInfo->qRCodeText, sizeof(healthCodeInfo->qRCodeText), content);
+                healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+                uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), content);
                 reason = RELAY_REASON_HEALTH_CODE_GRAY;
             }
             else
             {
                 reason = RELAY_REASON_HEALTH_CODE_GRAY;
-                healthCodeInfo->qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+                healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
                 healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+                healthCodeInfo->passResult = EGS_PASS_FAILED;
             }
 
             timeInfo = localtime(&timestamp);
-            strftime(healthCodeInfo->qRCodeTime, sizeof(healthCodeInfo->qRCodeTime), "%Y-%m-%d %H:%M:%S", timeInfo);
+            strftime(healthCodeInfo->qRCodeInfo.qRCodeTime, sizeof(healthCodeInfo->qRCodeInfo.qRCodeTime), "%Y-%m-%d %H:%M:%S", timeInfo);
         }
 
         /*疫苗*/
         if (NULL != vaccinationData)
         {
+            healthCodeInfo->vaccinationInfo.vaccinationVisible = 1;
+            healthCodeInfo->searchResultNums += 1;
             egsGetItemValueFromObject("status", vaccinationData, sizeof(vaccinationData), vaccinationData);
             egsGetIntValueFromObject("timestamp", &timestamp, vaccinationData);
             
             if (0 == strcmp(vaccinationData , "0") )
             {
-                healthCodeInfo->vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->vaccinationText, EGS_BUFFER_LEN_32_BYTES, "零针");
+                healthCodeInfo->vaccinationInfo.vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->vaccinationInfo.vaccinationText, EGS_BUFFER_LEN_32_BYTES, "未检测");
             }
             else if (0 == strcmp(vaccinationData , "1"))
             {
-                healthCodeInfo->vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->vaccinationText, EGS_BUFFER_LEN_32_BYTES, "一针");
+                healthCodeInfo->vaccinationInfo.vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->vaccinationInfo.vaccinationText, EGS_BUFFER_LEN_32_BYTES, "已接种");
             }
             else if (0 == strcmp(vaccinationData , "2"))
             {
-                healthCodeInfo->vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->vaccinationText, EGS_BUFFER_LEN_32_BYTES, "二针");
+                healthCodeInfo->vaccinationInfo.vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->vaccinationInfo.vaccinationText, EGS_BUFFER_LEN_32_BYTES, "未接种");
             }
-            else if (0 == strcmp(vaccinationData , "3"))
-            {
-                healthCodeInfo->vaccinationDose = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->vaccinationText, EGS_BUFFER_LEN_32_BYTES, "三针");
-            }
+
+            timeInfo = localtime(&timestamp);
+            strftime(healthCodeInfo->vaccinationInfo.vaccinationTime, sizeof(healthCodeInfo->vaccinationInfo.vaccinationTime), "%Y-%m-%d %H:%M:%S", timeInfo);
         }
 
         /*核酸*/
         if (NULL != nucleicAcidData)
         {
+            healthCodeInfo->natInfo.natVisible = 1;
+            healthCodeInfo->searchResultNums += 1;
             egsGetItemValueFromObject("status", nucleicAcidStatus, sizeof(nucleicAcidStatus), nucleicAcidData);
             egsGetIntValueFromObject("timestamp", &timestamp, nucleicAcidData);
-
             if (0 == strcmp(nucleicAcidStatus , "1") )
             {
-                healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "阴性");
+                healthCodeInfo->natInfo.natState = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->natInfo.natText, EGS_BUFFER_LEN_32_BYTES, "阴性");
             }
             else if (0 == strcmp(nucleicAcidStatus , "-1"))
             {
-                healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_BAD;
-                uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "阳性");
+                healthCodeInfo->natInfo.natState = EGS_HEALTH_CODE_STATE_BAD;
+                uStrSafeCopy(healthCodeInfo->natInfo.natText, EGS_BUFFER_LEN_32_BYTES, "阳性");
                 reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_POSITIVE);
             }
             else {
-                healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
-                uStrSafeCopy(healthCodeInfo->natText, EGS_BUFFER_LEN_32_BYTES, "未检测");
+                healthCodeInfo->natInfo.natState = EGS_HEALTH_CODE_STATE_GENERAL;
+                uStrSafeCopy(healthCodeInfo->natInfo.natText, EGS_BUFFER_LEN_32_BYTES, "未检测");
                 reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_INVALID);
             }
 
-            if (healthCodeInfo->natState != EGS_HEALTH_CODE_STATE_GENERAL && timestamp > 0)
+            if (healthCodeInfo->natInfo.natState != EGS_HEALTH_CODE_STATE_GENERAL && timestamp > 0)
             {
                 timeInfo = localtime(&timestamp);
-                strftime(healthCodeInfo->natTime, sizeof(healthCodeInfo->natTime), "%Y-%m-%d %H:%M:%S", timeInfo);
+                strftime(healthCodeInfo->natInfo.natTime, sizeof(healthCodeInfo->natInfo.natTime), "%Y-%m-%d %H:%M:%S", timeInfo);
             }
             
             seconds = time(NULL);
             if ((seconds - timestamp) > (3600*egsNucleicAcidValidTimeGet()))
             {
                 reason = egsHealthCodeStatusUpdate(reason, RELAY_REASON_NUCLEIC_ACID_INVALID);
-                healthCodeInfo->natState = EGS_HEALTH_CODE_STATE_GENERAL;
+                healthCodeInfo->natInfo.natState = EGS_HEALTH_CODE_STATE_GENERAL;
             }
         }
         /*抗原*/
         if (NULL != antigenDectectionData)
         {
+            healthCodeInfo->antigenDetectionInfo.antigenDetectionVisible = 1;
+            healthCodeInfo->searchResultNums += 1;
             egsGetItemValueFromObject("status", antigenDectectionStatus, sizeof(antigenDectectionStatus), antigenDectectionData);
             egsGetIntValueFromObject("timestamp", &timestamp, antigenDectectionData);
 
             
             if (0 == strcmp(antigenDectectionStatus , "1") )
             {
-                healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_NORMAL;
-                uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阴性");
+                healthCodeInfo->antigenDetectionInfo.antigenDetectionState = EGS_HEALTH_CODE_STATE_NORMAL;
+                uStrSafeCopy(healthCodeInfo->antigenDetectionInfo.antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阴性");
             }
             else if (0 == strcmp(antigenDectectionStatus , "-1"))
             {
-                healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_BAD;
-                uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阳性");
+                healthCodeInfo->antigenDetectionInfo.antigenDetectionState = EGS_HEALTH_CODE_STATE_BAD;
+                uStrSafeCopy(healthCodeInfo->antigenDetectionInfo.antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "阳性");
                 //reason = RELAY_REASON_ANTIGEN_POSITIVE;
             }
             else {
-                healthCodeInfo->antigenDetectionState = EGS_HEALTH_CODE_STATE_GENERAL;
-                uStrSafeCopy(healthCodeInfo->antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "未检测");
+                healthCodeInfo->antigenDetectionInfo.antigenDetectionState = EGS_HEALTH_CODE_STATE_GENERAL;
+                uStrSafeCopy(healthCodeInfo->antigenDetectionInfo.antigenDetectionText, EGS_BUFFER_LEN_32_BYTES, "未检测");
                 //reason = RELAY_REASON_ANTIGEN_INVALID;
             }
 
-        if (timestamp > 0)
-        {
-            timeInfo = localtime(&timestamp);
-            strftime(healthCodeInfo->antigenDetectionTime, sizeof(healthCodeInfo->antigenDetectionTime), "%Y-%m-%d %H:%M:%S", timeInfo);
+            if (timestamp > 0)
+            {
+                timeInfo = localtime(&timestamp);
+                strftime(healthCodeInfo->antigenDetectionInfo.antigenDetectionTime, sizeof(healthCodeInfo->antigenDetectionInfo.antigenDetectionTime), "%Y-%m-%d %H:%M:%S", timeInfo);
+            }
         }
+        /*行程码*/
+        if (NULL != tripData)
+        {
+            healthCodeInfo->tripInfo.tripVisible = 1;
+            healthCodeInfo->searchResultNums += 1;
+            /*待补充*/
         }
 
         return reason;
@@ -2000,6 +2019,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
     }
 
     healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+    healthCodeInfo->passResult = EGS_PASS_FAILED;
     return RELAY_REASON_VERIFICATION_FAIL;
 
 
@@ -3436,6 +3456,14 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     uStrSafeCopy(idCardInfo.img, sizeof(idCardInfo.img), gEgsContext.multiInfo->idCardPicPath);
     idCardInfo.temp = egsFaceTempGet();
     healthCodeInfo.searchResultCode = healthCodeData->state;
+    if (openInfo.reason == 0)
+    {
+        healthCodeInfo.passResult = EGS_PASS_SUCCESS;
+    }
+    else
+    {
+        healthCodeInfo.passResult = EGS_PASS_FAILED;
+    }
 
     if (gEgsHealthCodeInfoFunc.idCardInfoDisplayCb)
     {
