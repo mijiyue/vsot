@@ -55,7 +55,7 @@ typedef struct
     int32_t idCardModule;           /*支持的身份证模组类型*/
     int32_t supportLowFrequencyCard;
     int32_t otherIpScan;    /*其他Ip扫描 0:关闭，1:华夏智信ice*/
-    
+    char address[SYSINFO_FDMS_INFO_LEN_MAX];      /**< 设备所在的位置*/
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -86,6 +86,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)gSysInfoConfig.roomNumber,               CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)gSysInfoConfig.hardVersion,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)gSysInfoConfig.productId,                CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_ADDRESS,        (addr_t)&gSysInfoConfig.address,                 CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LINE_IN,        (addr_t)&gSysInfoConfig.supportLineIn,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
@@ -254,6 +255,23 @@ int32_t sysInfoGetLedNums()
 int32_t sysInfoGetDoorNums()
 {
     return gSysInfoConfig.supportDoorNums;
+}
+
+/**
+ * @brief 获取设备所在的位置信息
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetAddress(char *buf, int32_t size)
+{
+    if (NULL==buf || size<=0)
+    {
+        return ERROR;
+    }
+    
+    snprintf(buf, size, "%s", gSysInfoConfig.address);
+    return OK;
 }
 
 /**

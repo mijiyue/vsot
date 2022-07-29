@@ -64,6 +64,14 @@ int32_t sysInfoGetLedNums();
 int32_t sysInfoGetDoorNums();
 
 /**
+ * @brief 获取设备所在的位置信息
+ * @param buf 保存获取到的信息的buf
+ * @param size buf的大小
+ * @return OK/ERROR
+ */
+status_t sysInfoGetAddress(char *buf, int32_t size);
+
+/**
  * @brief 获取设备所在的社区名称
  * @param buf 保存获取到的信息的buf
  * @param size buf的大小

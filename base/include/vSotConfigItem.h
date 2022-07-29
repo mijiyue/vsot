@@ -29,6 +29,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_LINE_IN       "Line In           :"
 #define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 #define CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT "Support Temper    :"
+#define CONFIG_VSOT_SYSINFO_ADDRESS           "Address           :" //楼栋;单元;楼层;房间
 #define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"
 #define CONFIG_VSOT_SYSINFO_PASSWORD_NUMS     "Password Nums     :"
 #define CONFIG_VSOT_SYSINFO_PROFILE_NUMS      "Profile Nums      :"
