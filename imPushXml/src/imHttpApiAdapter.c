@@ -52,6 +52,7 @@
 #define IM_HTTP_API_CONFIGFILE_SOURCE_NAME "/api/config_file"
 #define IM_HTTP_API_CARDINFO_SOURCE_NAME "/api/card_info"
 #define IM_HTTP_API_SERVERINFO_SOURCE_NAME "/api/server_sync"
+#define IM_HTTP_API_RELAYLOGS_SOURCE_NAME "/api/device_log"
 
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define IM_ERRORCODE_301 301
@@ -1401,6 +1402,34 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
     return OK;
 }
 
+STATIC int32_t imApiPostDeviceLogProcess(mtHttpPostParam_t *param)
+{
+    cJSON * root = NULL;
+    char *strData = NULL;
+    char msgLenStr[8] = {0};
+
+    if (NULL == param || NULL == param->data)
+    {
+        return ERROR;
+    }
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        strData = imPostDeviceLogsInfoByJson(root);
+    }
+    if (strData == NULL)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
+    HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
+
+    uFree(strData);
+    return OK;
+}
 STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
 {
     cJSON * root = NULL;
@@ -1526,6 +1555,7 @@ char *imPostCardInfoByJson(cJSON *root)
     cJSON * returnData = NULL;
     cJSON * returnType = NULL;
     cJSON * dataItem = NULL;
+    cJSON *cardDataItem = NULL;
     char cmdStr[64] = {0};
     char cardNumber[128] = {'\0'};
     egsCardInfo_t info;
@@ -1533,9 +1563,17 @@ char *imPostCardInfoByJson(cJSON *root)
     int16_t ret = -1;
     imTableExecResult_e dbRes = 0;
     char *strInfo = NULL;
+    char *condition = NULL;
+    char conditionStr[64] = {0};
+    char *indexStr= NULL;
+    char cardIdStr[64] = {0};
+    char indexList[2][8];
+    char numsList[2][8];
     int16_t result = ERROR;
     char times[16] = {'\0'};
     char reason[16] = {0};
+    int32_t res = -1;
+    sDbResult_t *searchResult = NULL;
     int total = 0;
     int i = 0;
     if (NULL == root)
@@ -1547,7 +1585,7 @@ char *imPostCardInfoByJson(cJSON *root)
     memset(&getCardInfo, 0, sizeof(egsCardInfo_t));
 
     typeItem = cJSON_GetObjectItem(root, "type");
-    dooropenItem = cJSON_GetObjectItem(root, "data");
+    dooropenItem = cJSON_GetObjectItem(root, "card");
     if (NULL == typeItem || NULL == dooropenItem)
     {
         return NULL;
@@ -1563,7 +1601,7 @@ char *imPostCardInfoByJson(cJSON *root)
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
-    cJSON_AddItemToObject(responseData, "data", dataItem);
+    cJSON_AddItemToObject(responseData, "card", dataItem);
     
     uParaAddString(&returnType, "item", "card");
     
@@ -1669,6 +1707,89 @@ char *imPostCardInfoByJson(cJSON *root)
                 uParaAddString(&returnData, "reason", reason);
                 cJSON_AddItemToArray(dataItem, returnData);
             }
+    }
+    else if (0 == strcmp(cmdStr, "get"))
+    {       
+            uParaAddString(&returnType, "cmd", "get");		         
+            total = cJSON_GetArraySize(dooropenItem);
+            for(i=0; i<total; i++)
+            {
+                cJSON *cardObject = NULL;
+                cardObject = cJSON_GetArrayItem(dooropenItem, i);
+                if(NULL == cardObject)
+                {
+                   cJSON_Delete(responseData);
+                   return NULL;
+                }
+                 imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
+                 if(conditionStr && 0==strcmp(conditionStr, "index"))
+                 {
+                     indexStr = cJSON_Print(cardObject);         
+                     memset(indexList, 0, sizeof(indexList));
+                     memset(numsList, 0, sizeof(numsList));
+                     uStrListGet(indexStr, indexList, 2, 8, '-');
+                     uStrListGet(indexList[0], numsList, 2, 8, '-');
+                     searchResult = egsCardInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     if (NULL==searchResult)
+                     {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "200");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                     }
+                     uParaAddInt(&responseData, "total", searchResult->row);
+                     uParaAddString(&responseData, "code", "200");
+                     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+                     {
+                         cardDataItem = cJSON_CreateObject();
+                         cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
+                         cJSON_AddStringToObject(cardDataItem, "cardNumber", searchResult->result[i+7]);
+                         cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+2]);
+                         cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+                         cJSON_AddStringToObject(cardDataItem, "period", searchResult->result[i+6]);
+                         cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+                         cJSON_AddItemToArray(dataItem, cardDataItem);
+                     }
+                     egsSearchResultFree(searchResult);
+                     }                    
+                  else if (conditionStr && 0==strcmp(conditionStr, "cardNumber"))
+                  {
+                      imGetItemValueFromObject("cardNumber", cardIdStr, sizeof(cardIdStr), cardObject);
+                      memset(&info, 0, sizeof(egsCardInfo_t));
+                      res = egsCardInfoGetByCardId(cardIdStr, &info,-1);
+                      if(res != IM_TABLE_SUCCESS)
+                      {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "404");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                      }
+                      else
+                      { 
+                         uParaAddString(&responseData, "code", "200");
+                         cardDataItem = cJSON_CreateObject();
+                         cJSON_AddStringToObject(cardDataItem, "name", info.name);
+                         cJSON_AddStringToObject(cardDataItem, "cardNumber", info.cardId);
+                         cJSON_AddNumberToObject(cardDataItem, "status", info.status);
+                         cJSON_AddNumberToObject(cardDataItem, "relay", info.relay);
+                         cJSON_AddStringToObject(cardDataItem, "period", info.profile);
+                         cJSON_AddNumberToObject(cardDataItem, "times", info.times);
+                         cJSON_AddItemToArray(dataItem, cardDataItem);
+                      }
+                  }
+                  else
+                  {
+                      uParaAddString(&responseData, "code", "406");
+                      strInfo = cJSON_Print(responseData);
+                      cJSON_Delete(responseData);
+                      return strInfo;  
+                  }
+                  strInfo = cJSON_Print(responseData);
+                  cJSON_Delete(responseData);
+                  return strInfo;  
+            }   
     }
     else
     {
@@ -1877,6 +1998,102 @@ STATIC int32_t imApiPostServerInfoProcess(mtHttpPostParam_t *param)
     return OK;
 }
 
+char *imPostDeviceLogsInfoByJson(cJSON *root)
+{
+
+    cJSON * typeItem = NULL;
+    cJSON * dooropenItem = NULL;
+    cJSON * responseData = NULL;
+    cJSON * returnType = NULL;
+    cJSON * dataItem = NULL;
+    cJSON *logsDataItem = NULL;
+    char cmdStr[64] = {0};
+    char *strInfo = NULL;
+    char *condition = NULL;
+    char conditionStr[64] = {0};
+    char *indexStr= NULL;
+    char indexList[2][8];
+    char numsList[2][8];
+    int16_t result = ERROR;
+    sDbResult_t *searchResult = NULL;
+    int total = 0;
+    int i = 0;
+    if (NULL == root)
+    {
+            return NULL;
+    }
+    typeItem = cJSON_GetObjectItem(root, "type");
+    dooropenItem = cJSON_GetObjectItem(root, "deviceLog");
+    if (NULL == typeItem || NULL == dooropenItem)
+    {
+        return NULL;
+    }
+    imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+    responseData = cJSON_CreateObject();
+    returnType = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == returnType || NULL == dataItem)
+    {
+        return NULL;
+    }
+    uParaAddObject(&responseData, "type", &returnType);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddString(&returnType, "item", "deviceLog");
+    uParaAddString(&returnType, "cmd", "get");   
+    total = cJSON_GetArraySize(dooropenItem);
+    for(i=0; i<total; i++)
+    {
+        cJSON *devicelogsObject = NULL;
+        devicelogsObject = cJSON_GetArrayItem(dooropenItem, i);
+        if(NULL == devicelogsObject)
+        {
+           cJSON_Delete(responseData);
+           return NULL;
+        }
+        imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
+        if(conditionStr && 0==strcmp(conditionStr, "index"))
+        {
+            indexStr = cJSON_Print(devicelogsObject);         
+            memset(indexList, 0, sizeof(indexList));
+            memset(numsList, 0, sizeof(numsList));
+            uStrListGet(indexStr, indexList, 2, 8, '-');
+            uStrListGet(indexList[0], numsList, 2, 8, '-');
+            searchResult = relayLogsNormalInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+            if (NULL==searchResult)
+            {
+                uParaAddInt(&responseData, "total", 0);
+                uParaAddString(&responseData, "code", "200");
+                strInfo = cJSON_Print(responseData);
+                cJSON_Delete(responseData);
+                return strInfo;
+            }
+            uParaAddInt(&responseData, "total", searchResult->row);
+            uParaAddString(&responseData, "code", "200");
+            for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+            {
+                 logsDataItem = cJSON_CreateObject();
+                 cJSON_AddStringToObject(logsDataItem, "id", searchResult->result[i]);                       
+                 cJSON_AddStringToObject(logsDataItem, "userName", searchResult->result[i+5]);
+                 cJSON_AddStringToObject(logsDataItem, "extra", searchResult->result[i+6]);
+                 cJSON_AddStringToObject(logsDataItem, "relay", searchResult->result[i+1]);
+                 cJSON_AddStringToObject(logsDataItem, "openType", searchResult->result[i+2]);
+                 cJSON_AddStringToObject(logsDataItem, "openResult", searchResult->result[i+3]);
+                 cJSON_AddStringToObject(logsDataItem, "openTime", searchResult->result[i+4]);
+                 cJSON_AddStringToObject(logsDataItem, "reason", searchResult->result[i+10]);
+                 cJSON_AddItemToArray(dataItem, logsDataItem);
+            }
+            egsSearchResultFree(searchResult);
+        }
+        else
+        {
+            uParaAddInt(&responseData, "total", 0);
+            uParaAddString(&responseData, "code", "404");
+        }
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+}
+}
 status_t imHttpApiAuthProcess(const char *userName, const char *password)
 {
     if (NULL == userName || NULL == password)
@@ -2344,6 +2561,7 @@ status_t imApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostPersonsProcess, IM_HTTP_API_PERSONS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigProcess, IM_HTTP_API_CONFIG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostAccessLogProcess, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceLogProcess, IM_HTTP_API_RELAYLOGS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceProcess, IM_HTTP_API_DEVICE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostCardInfoProcess, IM_HTTP_API_CARDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);

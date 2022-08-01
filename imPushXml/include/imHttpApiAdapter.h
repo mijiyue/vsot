@@ -59,6 +59,7 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
 status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 
 char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
+char *imPostDeviceLogsInfoByJson(cJSON *root);
 
 char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
 
