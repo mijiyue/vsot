@@ -204,7 +204,7 @@ typedef struct
 typedef struct
 {
     egsQrCodeDetectMode_e mode;
-    char qrString[EGS_BUFFER_LEN_1024_BYTES];
+    char qrString[EGS_QR_STRING_BUFFER_LEN_BYTES];
 }egsQrcodeRecvInfo_t;
 
 

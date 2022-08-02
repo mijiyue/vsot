@@ -244,7 +244,7 @@ status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
     msg.event = EGS_EVENT_QRCODE_RECV;
     msg.u.qrCodeInfo.mode = mode;
     
-    uStrSafeCopy(msg.u.qrCodeInfo.qrString, EGS_BUFFER_LEN_1024_BYTES, qrCodeString);
+    uStrSafeCopy(msg.u.qrCodeInfo.qrString, EGS_QR_STRING_BUFFER_LEN_BYTES, qrCodeString);
     egsMsgSend(&msg);
     
     return OK;

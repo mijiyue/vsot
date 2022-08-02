@@ -39,15 +39,6 @@ extern "C" {
 #define EGS_RULE_NUMS_MAX     5
 
 
-typedef enum 
-{
-    EGS_HEALTH_CODE_SOURCE_UNKUOWN = 0,
-    EGS_HEALTH_CODE_SOURCE_SHANGHAI,
-    EGS_HEALTH_CODE_SOURCE_JIANGXI,
-    EGS_HEALTH_CODE_SOURCE_YUNNAN = 99,
-    EGS_HEALTH_CODE_SOURCE_MAX
-}egsHealthCodeSource_e;
-
 /**
  * @brief egs config模块初始化接口
  * @return OK/ERROR

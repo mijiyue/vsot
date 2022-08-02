@@ -78,6 +78,9 @@ extern "C" {
 #define EGS_BUFFER_LEN_512_BYTES    512
 #define EGS_BUFFER_LEN_1024_BYTES   1024
 
+#define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
+
+
 
 #define EGS_INVALID_FACE_ID      0
 
@@ -283,6 +286,7 @@ typedef enum
 {
     EGS_QRCODE_MODE_HEALTH_CODE = 0,
     EGS_QRCODE_MODE_OPEN_DOOR,
+    EGS_QRCODE_MODE_HEALTH_CODE_OCR,
 }egsQrCodeDetectMode_e;
 
 typedef enum
@@ -404,6 +408,23 @@ typedef enum
     EGS_HEALTH_CODE_STATE_BAD,       /*异常*/
     EGS_HEALTH_CODE_STATE_GENERAL    /*一般*/
 }egsHealthCodeState_e;
+    
+typedef enum
+{
+    EGS_HEALTH_CODE_FORMAT_JSON_UCLOUD = 0,    /*ucloud json格式*/
+    EGS_HEALTH_CODE_FORMAT_JSON_OCR            /*OCR识别健康码图片信息，不接入健康码平台，json格式*/
+}egsHealthCodeInfoFormat_e;
+
+typedef enum 
+{
+    EGS_HEALTH_CODE_SOURCE_UNKUOWN = 0,
+    EGS_HEALTH_CODE_SOURCE_SHANGHAI,            /*上海大数据中心*/
+    EGS_HEALTH_CODE_SOURCE_SHANGHAI_SANGTIAN,    /*上海-桑田智能（二兔）*/
+    EGS_HEALTH_CODE_SOURCE_YUNNAN,               /*云南*/
+    EGS_HEALTH_CODE_SOURCE_SHANDONG,             /*山东*/
+    EGS_HEALTH_CODE_SOURCE_SHANGHAI_LIANTONG,    /*上海-联通*/
+    EGS_HEALTH_CODE_SOURCE_MAX
+}egsHealthCodeSource_e;
 
 typedef struct
 {
@@ -486,12 +507,13 @@ typedef struct
     egsGetHealthCodeType_e type;
     char name[EGS_BUFFER_LEN_32_BYTES];
     char IDCardNumber[EGS_BUFFER_LEN_64_BYTES];
-    char qrCodeString[EGS_BUFFER_LEN_1024_BYTES];
+    char qrCodeString[EGS_QR_STRING_BUFFER_LEN_BYTES];
 }egsHealthCodeInfoGet_t;
 
 typedef struct
 {   
     egsGetHealthCodeState_e state;
+    egsHealthCodeInfoFormat_e type;
     char *buffer;
 }egsHealthCodeInfo_t;
 

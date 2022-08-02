@@ -92,31 +92,7 @@ STATIC status_t egsRemoveIdCardInfoFile()
 
     return OK;
 }
-STATIC status_t egsHealthCodeSourceGet(uint8_t index, char *dataSource, int32_t size)
-{
-    if (NULL == dataSource || index >= EGS_HEALTH_CODE_SOURCE_MAX)
-    {
-        return ERROR;
-    }
 
-    switch (index)
-    {
-        case EGS_HEALTH_CODE_SOURCE_SHANGHAI:
-            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_SHANGHAI_STR);
-            break;
-        case EGS_HEALTH_CODE_SOURCE_JIANGXI:
-            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_JIANGXI_STR);
-            break;
-        case EGS_HEALTH_CODE_SOURCE_YUNNAN:
-            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_YUNNAN_STR);
-            break;
-        default:
-            uStrSafeCopy(dataSource, size, EGS_HEALTH_CODE_SOURCE_UNKNOWN_STR);
-            break;
-    }
-
-    return OK;
-}
 STATIC int32_t egsMultiCheckTypeGet(char *value)
 {
     int i = 0;
@@ -1856,7 +1832,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         vaccinationData = cJSON_GetObjectItem(payloadData, "2");
         nucleicAcidData = cJSON_GetObjectItem(payloadData, "3");
         antigenDectectionData = cJSON_GetObjectItem(payloadData, "4");
-        tripData = cJSON_GetObjectItem(payloadData, "5");
+        //tripData = cJSON_GetObjectItem(payloadData, "5");
         healthCodeInfo->searchResultNums = 0;
         
         /*健康码*/
@@ -1865,7 +1841,6 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
             healthCodeInfo->qRCodeInfo.qRCodeVisible = 1;
             healthCodeInfo->searchResultNums += 1;
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
-            healthCodeInfo->passResult = EGS_PASS_SUCCESS;
             egsGetItemValueFromObject("id_card", idCard, sizeof(idCard), healthCodeData);
             egsGetItemValueFromObject("name", name, sizeof(name), healthCodeData);
             egsGetIntValueFromObject("timestamp", &timestamp, healthCodeData);
@@ -2026,6 +2001,74 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
 
 }
 
+STATIC relayReason_e parseHealthCodeStringForOCR(char *strInfo, egsIdCardInfoTemp_t *idCardInfo, egsHealthStateInfoTemp_t *healthCodeInfo)
+{
+    cJSON *root = NULL;
+    char name[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
+    char idCardNumber[EGS_BUFFER_LEN_64_BYTES] = {'\0'};
+    char timeString[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
+    char color[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
+    char vaccination[EGS_BUFFER_LEN_64_BYTES] = {'\0'};
+    relayReason_e reason = RELAY_REASON_NONE;
+
+    if (NULL == strInfo || NULL == idCardInfo || NULL == healthCodeInfo)
+    {
+        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        return RELAY_REASON_VERIFICATION_FAIL;
+    }
+    
+    healthCodeInfo->qRCodeInfo.qRCodeVisible = 1;
+    healthCodeInfo->searchResultNums += 1;
+
+    root = cJSON_Parse(strInfo);
+    if (root)
+    {
+        egsGetItemValueFromObject("Name", name, sizeof(name), root);
+        egsGetItemValueFromObject("IDNumber", idCardNumber, sizeof(idCardNumber), root);
+        egsGetItemValueFromObject("Time", timeString, sizeof(timeString), root);
+        egsGetItemValueFromObject("Color", color, sizeof(color), root);
+        egsGetItemValueFromObject("Vaccination", vaccination, sizeof(vaccination), root);
+        //TestingInterval
+        //TestingResult
+        //TestingTime
+        //RequestId
+        uStrSafeCopy(idCardInfo->idCardNum, sizeof(idCardNumber), idCardNumber);
+        uStrSafeCopy(idCardInfo->name, sizeof(name), name);
+        uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeTime, sizeof(healthCodeInfo->qRCodeInfo.qRCodeTime), timeString);
+
+        if (0 == strcmp(color , "绿色"))
+        {
+            healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_NORMAL;
+            uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_GREEN_RESULT);
+        }
+        else if (0 == strcmp(color , "红色"))
+        {
+            healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_BAD;
+            uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_RED_RESULT);
+            reason = RELAY_REASON_HEALTH_CODE_RED;
+
+        }
+        else if (0 == strcmp(color , "黄色"))
+        {
+            healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+            uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
+            reason = RELAY_REASON_HEALTH_CODE_YELLOW;
+        }
+        else
+        {
+            healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
+            uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
+            reason = RELAY_REASON_HEALTH_CODE_GRAY;
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        }
+        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
+        
+        return reason;
+    }
+    
+    healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+    return RELAY_REASON_VERIFICATION_FAIL;
+}
 
 STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
 {
@@ -3494,7 +3537,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     {
         return ERROR;
     }
-    
+
     if (egsStatusIsMultiCheck(gEgsContext.status))
     {
         if (gEgsContext.status != EGS_STATUS_CHECK_HEALTHCODE &&
@@ -3511,9 +3554,12 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     memset(&idCardInfo, 0, sizeof(egsIdCardInfoTemp_t));
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     egsHealthCodeInfoGet_t healthCodeGet;
+    egsHealthCodeInfo_t healthCodeInfo;
+    
     memset(&healthCodeGet, 0, sizeof(egsHealthCodeInfoGet_t));
+    memset(&healthCodeInfo, 0, sizeof(egsHealthCodeInfo_t));
 
-    if (EGS_QRCODE_MODE_HEALTH_CODE == info->mode)
+    if (EGS_QRCODE_MODE_HEALTH_CODE == info->mode || EGS_QRCODE_MODE_HEALTH_CODE_OCR == info->mode)
     {
         if (gEgsContext.healtnCodeCheckStatus == FALSE)
         {
@@ -3557,9 +3603,25 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             gEgsHealthCodeInfoFunc.idCardInfoDisplayCb(&idCardInfo);
         }
         
-        healthCodeGet.type = EGS_GET_HEALTH_CODE_BY_QRCODE;
-        uStrSafeCopy(healthCodeGet.qrCodeString, sizeof(healthCodeGet.qrCodeString), info->qrString);
-        uEventRaise(EGS_HEALTH_CODE_GET_EVENT, &healthCodeGet, sizeof(egsHealthCodeInfoGet_t));
+        
+        if (EGS_QRCODE_MODE_HEALTH_CODE == info->mode)
+        {
+            healthCodeGet.type = EGS_GET_HEALTH_CODE_BY_QRCODE;
+            uStrSafeCopy(healthCodeGet.qrCodeString, sizeof(healthCodeGet.qrCodeString), info->qrString);
+            uEventRaise(EGS_HEALTH_CODE_GET_EVENT, &healthCodeGet, sizeof(egsHealthCodeInfoGet_t));
+        }
+        else if (EGS_QRCODE_MODE_HEALTH_CODE_OCR == info->mode)
+        {
+            healthCodeInfo.type = EGS_HEALTH_CODE_FORMAT_JSON_OCR;
+            healthCodeInfo.state = EGS_GET_HEALTH_CODE_SUCCESS;
+            healthCodeInfo.buffer = uMalloc(EGS_QR_STRING_BUFFER_LEN_BYTES+1);
+            uStrSafeCopy(healthCodeInfo.buffer, (EGS_QR_STRING_BUFFER_LEN_BYTES+1), info->qrString);
+            uEventRaise(EGS_HEALTH_CODE_INFO_EVENT, &healthCodeInfo, sizeof(egsHealthCodeInfo_t));
+        }
+        else
+        {
+
+        }
         //result = egsHealthCodeProcess(&openInfo, EGS_GET_HEALTH_CODE_BY_QRCODE, info->qrString);
         return OK;
     }
@@ -3659,10 +3721,22 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
         return ERROR;
     }
 
-    if (healthCodeData->state == EGS_GET_HEALTH_CODE_SUCCESS )
+    if (healthCodeData->state == EGS_GET_HEALTH_CODE_SUCCESS)
     {
-        openInfo.reason = parseHealthCodeStringInfo(healthCodeData->buffer, gEgsContext.multiInfo->healthCodeContent, 
+        if (healthCodeData->type == EGS_HEALTH_CODE_FORMAT_JSON_UCLOUD)
+        {
+            openInfo.reason = parseHealthCodeStringInfo(healthCodeData->buffer, gEgsContext.multiInfo->healthCodeContent, 
                                                             sizeof(gEgsContext.multiInfo->healthCodeContent), &idCardInfo, &healthCodeInfo);
+        }
+        else if (healthCodeData->type == EGS_HEALTH_CODE_FORMAT_JSON_OCR)
+        {
+            openInfo.reason = parseHealthCodeStringForOCR(healthCodeData->buffer, &idCardInfo, &healthCodeInfo);
+        }
+        else
+        {
+            openInfo.result = RELAY_OPEN_FAILED;
+            openInfo.reason = RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL;
+        }
         uFree(healthCodeData->buffer);
         healthCodeData->buffer = NULL;
     }
@@ -3670,6 +3744,7 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     {
         openInfo.reason = RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL;
         openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL;
     }
     
     uStrSafeCopy(idCardInfo.img, sizeof(idCardInfo.img), gEgsContext.multiInfo->idCardPicPath);
