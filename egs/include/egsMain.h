@@ -149,7 +149,7 @@ typedef struct
 {
     egsCardReaderType_e type;  /*读卡器编号*/
     char cardId[EGS_CARD_NUMBER_MAX_LEN]; /*卡号*/
-    
+    char qrCode[EGS_BUFFER_LEN_128_BYTES]; /*卡号*/
 }egsCardRecvInfo_t;
 
 /**

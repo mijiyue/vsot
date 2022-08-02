@@ -70,6 +70,8 @@ typedef enum
     RELAY_OPEN_TYPE_HTTP_API,     /*push xml*/
     RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
     
+    RELAY_OPEN_TYPE_QR_CODE,      /*二维码*/
+
     RELAY_OPEN_TYPE_MAX,
     
 }relayOpenType_e; /*打开方式*/

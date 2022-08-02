@@ -125,6 +125,22 @@ status_t egsInformCard(egsCardReaderType_e type, char *cardNumber)
     return OK;
 }
 
+status_t egsInformQrCodeCard(egsCardReaderType_e type, char *cardNumber,char *qrCodeStr)
+{
+    egsMsgInfo_t msg;
+
+    logDebug(egsInforLogName, "%s type=%d,number=%s", __FUNCTION__, type, cardNumber);
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_CARD_RECV;
+    msg.u.cardInfo.type = type;
+    uStrSafeCopy(msg.u.cardInfo.cardId, EGS_CARD_NUMBER_MAX_LEN, cardNumber);
+    uStrSafeCopy(msg.u.cardInfo.qrCode, EGS_BUFFER_LEN_128_BYTES, qrCodeStr);
+
+    egsMsgSend(&msg);
+
+    return OK;
+}
+
 status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
 {
     egsMsgInfo_t msg;
@@ -185,6 +201,7 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
             ret = OK;
         }
     }
+
     logDebug(egsInforLogName, "%s ret=%d", __FUNCTION__, ret);
     return ret;
 }

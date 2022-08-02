@@ -58,7 +58,7 @@ int16_t imPictureToBase64(char *path, char *buffer, uint32_t length);
 status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 
 status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
-
+status_t imMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
 char *imPostDeviceLogsInfoByJson(cJSON *root);
 

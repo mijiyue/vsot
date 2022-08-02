@@ -263,6 +263,7 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 
 }
 
@@ -2998,7 +2999,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             }
         }
         else
-        {
+        
+{
             logError(egsMainLogName, "%s multiInfo null \n", __FUNCTION__); 
         }
     }
@@ -3299,6 +3301,188 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     return OK;
 }
 
+int egsGzipDecompress(const char *src, int srcLen, const char *dst, int dstLen)
+{
+    z_stream strm;
+    strm.zalloc=NULL;
+    strm.zfree=NULL;
+    strm.opaque=NULL;
+    strm.avail_in = srcLen;
+    strm.avail_out = dstLen;
+    strm.next_in = (Bytef *)src;
+    strm.next_out = (Bytef *)dst;
+
+    int err=-1, ret=-1;
+    err = inflateInit2(&strm, MAX_WBITS+16);
+    if (err == Z_OK)
+    {
+        err = inflate(&strm, Z_FINISH);
+        if (err == Z_STREAM_END)
+        {
+            ret = strm.total_out;
+        }
+        else
+        {
+            inflateEnd(&strm);
+            return err;
+        }
+    }
+    else
+    {
+        inflateEnd(&strm);
+        return err;
+    }
+
+    inflateEnd(&strm);
+    return err;
+}
+
+int egsStrlen(const char *in)
+{
+    int num = 0;
+
+    if(in == NULL)
+    {
+        return 0;
+    }
+
+    while (!((*(in + num) == NULL) && (*(in + num + 1) == NULL) \
+    && (*(in + num + 2) == NULL) && (*(in + num + 3) == NULL) \
+    && (*(in + num + 4) == NULL)&& (*(in + num + 5) == NULL) \
+    && (*(in + num + 6) == NULL)&& (*(in + num + 7) == NULL)))
+    {
+        num++;
+    }
+
+    return num;
+}
+
+int egsHexStringToByteArray(const char* in, unsigned int inLen, unsigned char* out)
+{
+    unsigned char nibble[2] = {0};
+    unsigned int destlen = inLen / 2;
+
+    if (!in || !in[0] || inLen % 2 || !out)
+    {
+        return 0;
+    }
+
+    for (unsigned int i = 0; i < destlen; i++)
+    {
+        nibble[0] = *in++;
+        nibble[1] = *in++;
+        for (unsigned int j = 0; j < 2; j++)
+        {
+            if (nibble[j] >= 'A' && nibble[j] <= 'F')
+            {
+                nibble[j] = nibble[j] - 'A' + 10;
+            }
+            else if (nibble[j] >= 'a' && nibble[j] <= 'f')
+            {
+                nibble[j] = nibble[j] - 'a' + 10;
+            }
+            else if (nibble[j] >= '0' && nibble[j] <= '9')
+            {
+                nibble[j] = nibble[j] - '0';
+            }
+            else
+            {
+                return -1;
+            }
+        }
+        out[i] = nibble[0] << 4;     // Set the high nibble
+        out[i] |= nibble[1];         // Set the low nibble
+    }
+    return destlen;
+}
+
+char *egsBase64Decode(char *input, int length)
+{
+    BIO *b64 = NULL;
+    BIO *bmem = NULL;
+    char *buffer = NULL;
+    buffer = (char *)malloc(length);
+    memset(buffer, 0, length);
+    b64 = BIO_new(BIO_f_base64());
+    BIO_set_flags(b64, BIO_FLAGS_BASE64_NO_NL);
+    bmem = BIO_new_mem_buf(input, length);
+    bmem = BIO_push(b64, bmem);
+    BIO_read(bmem, buffer, length);
+    BIO_free_all(bmem);
+
+    return buffer;
+}
+
+int egsAES128Decrypt(char *in, char *key, char *out)
+{
+    AES_KEY aes;
+    int32_t len= strlen(in), en_len=0;
+
+    if(!in || !key || !out)
+    {
+        return -1;
+    }
+
+    if(AES_set_decrypt_key((unsigned char*)key, 128, &aes) < 0)
+    {
+        return -1;
+    }
+
+    while(en_len<len)
+    {
+        AES_decrypt((unsigned char*)in, (unsigned char*)out, &aes);
+        in+=AES_BLOCK_SIZE;
+        out+=AES_BLOCK_SIZE;
+        en_len+=AES_BLOCK_SIZE;
+    }
+    return 1;
+}
+
+char *egsQrcodeDecrypt(char *qrString)
+{
+    char *strBase64Decrypt = NULL;
+    char compressed[128] = {0};
+    char *unCompressed = NULL;
+    char *strKey = "4CADB82095639211A1403639D91E9150";
+    char *strAESDecrypt  = NULL;
+    char hexKey[64] = {0};
+
+    egsHexStringToByteArray(strKey, strlen(strKey), hexKey);
+
+    sscanf(qrString,"%*[^/]//%[^ ]",compressed);
+    unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *));
+    if (strstr(qrString, "CIFI-Z://"))
+    {
+        strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
+        egsGzipDecompress(strBase64Decrypt, egsStrlen(strBase64Decrypt), unCompressed, strlen(qrString) * sizeof(char *));
+    }
+    else if (strstr(qrString, "CIFI-A://"))
+    {
+        unCompressed = egsBase64Decode(compressed, strlen(compressed));
+    }
+    else
+    {
+        uFree(unCompressed);
+        unCompressed = NULL;
+        return NULL;
+    }
+
+    strAESDecrypt = (char *)uMalloc(strlen(unCompressed) * sizeof(char *));
+    memset(strAESDecrypt,0,strlen(unCompressed) * sizeof(char *));
+    if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
+    {
+        uFree(unCompressed);
+        unCompressed = NULL;
+        return strAESDecrypt;
+    }
+
+    uFree(strAESDecrypt);
+    strAESDecrypt = NULL;
+    uFree(unCompressed);
+    unCompressed = NULL;
+    return NULL;
+}
+
 STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
 {
     egsRelayOpenInfo_t openInfo;
@@ -3381,7 +3565,39 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     }
     else if (EGS_QRCODE_MODE_OPEN_DOOR == info->mode)
     {
-        /*待补充*/
+        strAESDecrypt = egsQrcodeDecrypt(info->qrString);
+
+        if (strAESDecrypt == NULL)
+        {
+            openInfo.result = RELAY_OPEN_FAILED;
+            openInfo.reason = RELAY_REASON_QR_CODE_FAIL;
+            openInfo.type = RELAY_OPEN_TYPE_CARD;
+            egsRelayOpenProcess(&openInfo);
+
+            uFree(strAESDecrypt);
+            strAESDecrypt = NULL;
+            return ERROR;
+        }
+        sscanf(strAESDecrypt, "%*[^#]#%[^#]",validTime);
+        actualTime = strtoull(validTime, NULL, 0);
+        sscanf(strAESDecrypt, "%[^#]",cardNumber);
+        currentTime = time(NULL);
+        if (actualTime > currentTime)
+        {
+            egsInformQrCodeCard(EGS_CARD_READER_QRCODE, cardNumber,strAESDecrypt);
+        }
+        else
+        {
+            openInfo.result = RELAY_OPEN_FAILED;
+            openInfo.reason = RELAY_REASON_TIME_FAIL;
+            openInfo.type = RELAY_OPEN_TYPE_CARD;
+            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, cardNumber);
+            egsRelayOpenProcess(&openInfo);
+        }
+
+        uFree(strAESDecrypt);
+        strAESDecrypt = NULL;
+        return OK;
     }
     else
     {

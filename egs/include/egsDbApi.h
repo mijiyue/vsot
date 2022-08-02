@@ -711,6 +711,20 @@ sDbResult_t *egsQrCodeInfoSearch(int32_t limitNums, int32_t offset);
 imTableExecResult_e egsQrCodeInfoAdd(egsQrCodeInfo_t *info);
 
 /**
+ * @brief 根据虚拟卡号获取refid
+ * @param cardNumber 虚拟卡号
+ * @return 错误码
+ */
+int32_t egsQrCodeGetRefIdByCardNumber(char *cardNumber,char *refIdStr);
+
+/**
+ * @brief 根据虚拟卡号获取id
+ * @param cardNumber 虚拟卡号
+ * @return 错误码
+ */
+int32_t egsQrCodeGetIDByCardNumber(char *cardNumberStr);
+
+/**
  * @brief 删除所有的二维码信息
  * @param void
  * @return 返回执行结果

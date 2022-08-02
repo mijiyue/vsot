@@ -136,6 +136,125 @@ int32_t egsQrCodeGetIDByRefId(char *refId)
     return id;
 }
 
+int32_t egsQrCodeGetIDByCardNumber(char *cardNumberStr)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = -1;
+
+    if (NULL==cardNumberStr || strlen(cardNumberStr)==0)
+    {
+        logWarn(egsQrCodeLogName, "%s: param error.", __FUNCTION__);
+        return id;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", cardNumberStr);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_QRCODE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsQrCodeLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(egsQrCodeLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return id;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_QRCODE_ID, searchResult.result[i]))
+        {
+            id = atoi(searchResult.result[column+i]);
+            break;
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return id;
+}
+
+int32_t egsQrCodeGetRefIdByCardNumber(char *cardNumber,char *refIdStr)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    if (NULL==cardNumber || strlen(cardNumber)==0 || refIdStr == NULL)
+    {
+        logWarn(egsQrCodeLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", cardNumber);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_QRCODE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(egsQrCodeLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(egsQrCodeLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return ERROR;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_QRCODE_REF_ID, searchResult.result[i]))
+        {
+            uStrSafeCopy(refIdStr,EGS_BUFFER_LEN_128_BYTES,searchResult.result[column+i]);
+            break;
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+    
+    return OK;
+}
+
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行

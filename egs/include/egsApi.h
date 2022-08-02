@@ -26,6 +26,7 @@ extern "C" {
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
+#define EGS_MQTT_AGENT_EVENT_REPORT           "EGS_MQTT_AGENT_EVENT_REPORT"
 
 #define EGS_TONE_DOOR_SENSOR               "6.wav"
 #define EGS_TONE_DOOR_OK                   "8.wav"
@@ -676,6 +677,8 @@ status_t egsInformIdentityCard(idCardInfo_t *info);
  * @param OK/ERROR
  */
 status_t egsInformCard(egsCardReaderType_e type, char *cardNumber);
+
+status_t egsInformQrCodeCard(egsCardReaderType_e type, char *cardNumber,char *qrCodeStr);
 
 /**
  * @brief 按键请求
