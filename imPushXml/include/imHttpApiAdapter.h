@@ -64,7 +64,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root);
 
 char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
 
-int inetNtoa(uint32_t n, char *buf, int len);
+int imInetNtoa(uint32_t n, char *buf, int len);
 
 #ifdef __cplusplus
 }

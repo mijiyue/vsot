@@ -3434,6 +3434,8 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     healthCodeData = (egsHealthCodeInfo_t *)eventParam;
 
+    logDebug(egsMainLogName, "%s recv health code event\n", __FUNCTION__);
+
     if (gEgsContext.multiInfo == NULL)
     {
         uFree(healthCodeData->buffer);
@@ -3450,6 +3452,7 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     }
     else
     {
+        openInfo.reason = RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL;
         openInfo.result = RELAY_OPEN_FAILED;
     }
     
