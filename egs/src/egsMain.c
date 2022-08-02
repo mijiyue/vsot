@@ -3455,7 +3455,16 @@ char *egsBase64Decode(char *input, int length)
 
     return buffer;
 }
-
+void unpadPkcs5(unsigned char *pData, int *puiLen) 
+{
+    unsigned long Left = pData[*puiLen - 1];
+    unsigned long ultLen = 0;//计算补位后的最终长度
+    ultLen = *puiLen - Left;
+    if (pData) {
+        memset(pData + ultLen, 0, Left);
+    }
+    *puiLen = ultLen;
+}
 int egsAES128Decrypt(char *in, char *key, char *out)
 {
     AES_KEY aes;
@@ -3483,6 +3492,7 @@ int egsAES128Decrypt(char *in, char *key, char *out)
 
 char *egsQrcodeDecrypt(char *qrString)
 {
+    int len = -1;
     char *strBase64Decrypt = NULL;
     char compressed[128] = {0};
     char *unCompressed = NULL;
@@ -3493,7 +3503,8 @@ char *egsQrcodeDecrypt(char *qrString)
     egsHexStringToByteArray(strKey, strlen(strKey), hexKey);
 
     sscanf(qrString,"%*[^/]//%[^ ]",compressed);
-    unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *));
+    unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
+    memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
     if (strstr(qrString, "CIFI-Z://"))
     {
         strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
@@ -3514,6 +3525,8 @@ char *egsQrcodeDecrypt(char *qrString)
     memset(strAESDecrypt,0,strlen(unCompressed) * sizeof(char *));
     if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
     {
+        len = strlen(strAESDecrypt);
+        unpadPkcs5(strAESDecrypt,&len);
         uFree(unCompressed);
         unCompressed = NULL;
         return strAESDecrypt;
