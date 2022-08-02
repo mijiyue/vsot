@@ -3820,7 +3820,7 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
         logError(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
         return ERROR;
     }
-    
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     logDebug(egsMainLogName, "%s string = [%s]\n", __FUNCTION__, recvInfo->uriString);
 
     keyValue = uParaUrlGetString(recvInfo->uriString, EGS_CTI_PARAM_KEY, NULL);
