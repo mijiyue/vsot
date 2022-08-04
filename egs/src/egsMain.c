@@ -636,7 +636,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
         {
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_TEMP_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-            imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            imRingTonePlayWithReason(IM_TONE_TEMP_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_HTTP_API);
             sleep(1);
         }
         else
@@ -662,7 +662,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
         {
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_HEALTH_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-            imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            imRingTonePlayWithReason(IM_TONE_HEALTH_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_HTTP_API);
             usleep(1400000);
         }
         else
@@ -688,7 +688,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
         {
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_NUCLEIC_ACID_ANOMALY);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-            imRingTonePlayWithReason(IM_TONE_NUCLEIC_ACID_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            imRingTonePlayWithReason(IM_TONE_NUCLEIC_ACID_ANOMALY, fileName, fullPath, 1, CFM_RING_REASON_HTTP_API);
             usleep(1400000);
         }
         else
@@ -715,7 +715,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
         {
             snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_VERIFICATION_FAIL);
             imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-            imRingTonePlayWithReason(IM_TONE_VERIFICATION_FAIL, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+            imRingTonePlayWithReason(IM_TONE_VERIFICATION_FAIL, fileName, fullPath, 1, CFM_RING_REASON_HTTP_API);
             usleep(1400000);
         }
         else
@@ -733,7 +733,7 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
     {
         snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_INQUIRE_FAIL);
         imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-        imRingTonePlayWithReason(IM_TONE_INQUIRE_FAIL, fileName, fullPath, 1, CFM_RING_REASON_DEFAULT);
+        imRingTonePlayWithReason(IM_TONE_INQUIRE_FAIL, fileName, fullPath, 1, CFM_RING_REASON_HTTP_API);
         return OK;
     }
     else if (RELAY_REASON_MASK_FAIL == reason)
