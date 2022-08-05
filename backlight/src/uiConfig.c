@@ -43,6 +43,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_TIMEOUT_TO_SCREENSAVER,     (addr_t)&gUIConfig.timeoutToScreensaver,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,  uiTimeoutValueCheckCb,      NULL,    0},
     {CONFIG_UI_DEFAULT_STANDBY_MODE,       (addr_t)&gUIConfig.defaultStandbyMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_DEFAULT_THEME,              (addr_t)&gUIConfig.theme,                    CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_BUTTONS_DISPLAY,            (addr_t)&gUIConfig.buttonsDisplay,           CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -134,6 +135,7 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.timeoutToScreensaver = 30;
     gUIConfig.defaultStandbyMode = 2;
     gUIConfig.theme = 2;
+    gUIConfig.buttonsDisplay = uStrGetCopy(UI_BUTTONS_DISPLAY_SET_DEFAULT);
     gUIConfig.fillLightCount = 16;
     gUIConfig.fillLightTime = 60;
     gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
@@ -161,6 +163,7 @@ STATIC void uiConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->opendoorFailureStatus);
         uFree(tmp->unsetTimeFailurePrompt);
         uFree(tmp->anomalyTemperaturePrompt);
+        uFree(tmp->buttonsDisplay);
         uFree(tmp->maxSimilarity);
         uFree(tmp->faceToScreenText);
         uFree(tmp->banOutgoingPrompt);
@@ -189,6 +192,7 @@ STATIC addr_t uiConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->opendoorFailureStatus = uStrGetCopy(gUIConfig.opendoorFailureStatus);
         dataTable->unsetTimeFailurePrompt = uStrGetCopy(gUIConfig.unsetTimeFailurePrompt);
         dataTable->anomalyTemperaturePrompt = uStrGetCopy(gUIConfig.anomalyTemperaturePrompt);
+        dataTable->buttonsDisplay = uStrGetCopy(gUIConfig.buttonsDisplay);
         dataTable->maxSimilarity = uStrGetCopy(gUIConfig.maxSimilarity);
         dataTable->faceToScreenText = uStrGetCopy(gUIConfig.faceToScreenText);
         dataTable->banOutgoingPrompt = uStrGetCopy(gUIConfig.banOutgoingPrompt);

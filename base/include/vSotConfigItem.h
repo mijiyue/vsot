@@ -337,6 +337,7 @@ extern "C" {
 
 #define CONFIG_UI_DEFAULT_STANDBY_MODE              "Default Standby Mode:"   //默认界面选项值      
 #define CONFIG_UI_DEFAULT_THEME                     "Default Theme:"   //默认界面选项值     
+#define CONFIG_UI_BUTTONS_DISPLAY                   "Buttons Display:"    //设置按键是否可见
 #define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
 #define CONFIG_UI_FILL_LIGHT_TIME                   "Fill Light Time :"   //补光灯时间
 #define CONFIG_UI_FACE_MAX_SIMILARITY               "Max Similarity  :"   //人脸识别最大相似度

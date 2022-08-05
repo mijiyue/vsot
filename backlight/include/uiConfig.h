@@ -30,6 +30,7 @@ extern "C" {
 #define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "0.375"
 #define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          "close_to_screen"
 #define UI_BAN_OUTGOING_PROMPT                      "ban_outgoing"
+#define UI_BUTTONS_DISPLAY_SET_DEFAULT              "pwd;dial;face;speeddial"
 
 /*
  * @brief 自定义提示语配置模块数据结构
@@ -51,6 +52,7 @@ typedef struct
 
     int32_t defaultStandbyMode;                       //默认显示界面选项
     int32_t theme;                           //默认主题
+    char *buttonsDisplay;                    //可见按键
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
     char *maxSimilarity; //人脸识别最大相似度
