@@ -11,8 +11,8 @@ extern "C"
 {
 #endif
 
-#define IM_BYTE_256K    1<<18
-#define IM_PIC_BASE64 IM_BYTE_256K * 3
+#define IM_BYTE_256K    (1<<18)
+#define IM_PIC_BASE64 IM_BYTE_256K*3
 
 typedef enum
 {
