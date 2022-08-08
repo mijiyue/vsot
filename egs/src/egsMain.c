@@ -3666,7 +3666,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             openInfo.result = RELAY_OPEN_FAILED;
             openInfo.reason = RELAY_REASON_TIME_FAIL;
             openInfo.type = RELAY_OPEN_TYPE_CARD;
-            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, cardNumber);
+            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, strAESDecrypt);
             egsRelayOpenProcess(&openInfo);
         }
 
