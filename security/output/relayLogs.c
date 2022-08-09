@@ -174,7 +174,7 @@ STATIC status_t relayLogsPicRemove(int32_t id)
     else
     {
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
+        sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH);
         vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
@@ -789,7 +789,7 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
     subDelCondition_t *subCondition = NULL;
     deleteCondition_t deleteCondition;
     status_t res = OK;
-
+    char cmdStr[128] = {0};
     if (0==type)
     {
         memset(&deleteCondition, 0, sizeof(deleteCondition_t));
@@ -817,7 +817,8 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
             snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
             deleteCondition.subCondition = subCondition;
         }
-        
+        sprintf(cmdStr,"rm -rf %s %s",EGS_PICTURE_LOGS_SUCCESS_FACE_PATH,EGS_SUCCESS_SCENE_LOGS_PATH);
+        vSystem(cmdStr);
     }
     else if (2==type)
     {
@@ -839,7 +840,8 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
             snprintf(subCondition->columnValue, MAX_DB_ITEM_LEN, "%s", "0");
             deleteCondition.subCondition = subCondition;
         }
-        
+        sprintf(cmdStr,"rm -rf %s %s",EGS_PICTURE_LOGS_FAIL_FACE_PATH,EGS_FAIL_SCENE_LOGS_PATH);
+        vSystem(cmdStr);
     }
     
     res = sDbDeleteWithConditions(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &deleteCondition);
@@ -1237,7 +1239,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
@@ -1364,7 +1366,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, i
         sprintf(filePath, "%s/failLogs.tar.gz", EGS_DATA_EXPORT_PATH);
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_FAIL_FACE_PATH, EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));
@@ -1664,7 +1666,7 @@ status_t relayLogUploadByUrl(char *url, char *user, char *password, int32_t logs
         vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
         
         memset(filePath, 0, sizeof(filePath));
@@ -1805,7 +1807,7 @@ status_t relayLogUploadByUrl(char *url, char *user, char *password, int32_t logs
         sprintf(filePath, "%s/failLogs.tar.gz", EGS_DATA_EXPORT_PATH);
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "cp -fp %s/fail/* %s/", EGS_PICTURE_LOGS_PATH, EGS_DATA_EXPORT_PATH);
+        sprintf(cmd, "cp -fp %s/* %s/", EGS_PICTURE_LOGS_FAIL_FACE_PATH, EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
         
         memset(cmd, 0, sizeof(cmd));

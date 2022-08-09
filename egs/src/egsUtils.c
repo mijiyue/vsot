@@ -82,16 +82,16 @@ status_t egsIdentityPictureSave(idCardInfo_t *info)
 
     logDebug(egsUtilsLogName, "%s ", __FUNCTION__);
     
-    if (0 != access(EGS_PICTURE_LOGS_PATH, 0))
+    if (0 != access(EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, 0))
     {
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "mkdir -p %s", EGS_PICTURE_LOGS_PATH);
+        sprintf(cmd, "mkdir -p %s", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH);
         vSystem(cmd);
-        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_LOGS_PATH);
+        logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_LOGS_SUCCESS_FACE_PATH);
     }
 
     memset(fullPath, 0, sizeof(fullPath));
-    sprintf(fullPath, "%s/%s.jpg", EGS_PICTURE_LOGS_PATH, info->IDCardNumber);
+    sprintf(fullPath, "%s/%s.jpg", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, info->IDCardNumber);
     if (0 == access(fullPath, 0))
     {
         remove(info->PicPath);
@@ -100,7 +100,7 @@ status_t egsIdentityPictureSave(idCardInfo_t *info)
     }
     
     memset(cmd, 0, sizeof(cmd));
-    sprintf(cmd, "mv %s %s", info->PicPath, EGS_PICTURE_LOGS_PATH);
+    sprintf(cmd, "mv %s %s", info->PicPath, EGS_PICTURE_LOGS_SUCCESS_FACE_PATH);
     vSystem(cmd);
     return OK;
 }

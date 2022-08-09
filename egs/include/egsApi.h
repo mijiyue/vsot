@@ -19,9 +19,13 @@ extern "C" {
 #define EGS_PICTURE_FACE_PATH          "/userdata/etc/user/picture/face"
 #define EGS_FEATURE_PATH               "/userdata/etc/user/feature"
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
+#define EGS_PICTURE_LOGS_SUCCESS_FACE_PATH          "/userdata/etc/user/picture/logs/success/face"
+#define EGS_PICTURE_LOGS_FAIL_FACE_PATH          "/userdata/etc/user/picture/logs/fail/face"
 #define EGS_PICTURE_PHOTO_PATH         "/userdata/etc/user/picture/photo"
 #define EGS_IDENTITY_PATH              "/userdata/etc/user/identity"
-#define EGS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/scene"
+// #define EGS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/scene"
+#define EGS_SUCCESS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/success/scene"
+#define EGS_FAIL_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/fail/scene"
 
 #define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
 

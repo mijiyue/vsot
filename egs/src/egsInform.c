@@ -61,13 +61,13 @@ status_t egsInformFace(egsFaceValue_t *faceInfo)
     }
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
-    ret = egsPicSave(faceInfo->facePicData, faceInfo->facePicSize, EGS_PICTURE_LOGS_PATH, msg.u.faceInfo.picPath);
+    ret = egsPicSave(faceInfo->facePicData, faceInfo->facePicSize, EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, msg.u.faceInfo.picPath);
     if (ret == ERROR)
     {
         logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
     }
 
-    ret = egsPicSave(faceInfo->scenePicData, faceInfo->scenePicSize, EGS_SCENE_LOGS_PATH, msg.u.faceInfo.scenePicPath);
+    ret = egsPicSave(faceInfo->scenePicData, faceInfo->scenePicSize, EGS_SUCCESS_SCENE_LOGS_PATH, msg.u.faceInfo.scenePicPath);
     if (ret == ERROR)
     {
         logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 

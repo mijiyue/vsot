@@ -3214,7 +3214,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     egsMultiCheckPassItemCopy(EGS_ID_CARD_STR);
     if (OK == egsIdentityPictureSave(recvInfo->info))
     {
-        snprintf(idCardPicturePath, sizeof(idCardPicturePath), "%s/%s.jpg", EGS_PICTURE_LOGS_PATH, recvInfo->info->IDCardNumber);
+        snprintf(idCardPicturePath, sizeof(idCardPicturePath), "%s/%s.jpg", EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, recvInfo->info->IDCardNumber);
         /*人像不在库时用身份证照片*/
         if (strlen(openInfo.recordPic) == 0)
         {
