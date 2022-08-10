@@ -872,13 +872,14 @@ int32_t egsTimeJudgment(const char *timeDomain)
         }
     }
 
+    memset(hours, 0, len);
+    strcpy(hours, timeDomain);
+
     if (NULL == strstr(hours, "-"))
     {
         return ERROR;
     }
 
-    memset(hours, 0, len);
-    strcpy(hours, timeDomain);
     eTime = strstr(hours, "-") + 1;
     sTime = strtok(hours, "-");
     if (NULL != strchr(eTime, '-'))
@@ -1096,6 +1097,7 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
 {
     char conList[CATEGORYNUM_MAX][TIMELENGTH_MAX];
     char *timePeriod;
+    char *cronExpression = NULL;
     int cortl1, cortl2;
     int wmTime_Type_Judgment = 1, dmTime_Type_Judgment = 1;
     int offset = 0;
@@ -1108,6 +1110,12 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     }
 
     memset(conList, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
+    sscanf(conversion, "%s", cronExpression);
+    if (cronExpression == NULL)
+    {
+        conversion += 1;
+    }
+
     arrayNum = uStrListGet(conversion, conList, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
     if (arrayNum != CATEGORYNUM_MAX)
     {
@@ -1127,13 +1135,11 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     }
     sscanf(conList[0], "%[^-]-%s", Info->sTime, Info->eTime);
 
-
     //日期
     if (egsDate_WeekJudgment(conList[1]) != OK)
     {
         return ERROR;
     }
-
     if ('?' == conList[1][0])  // ？
     {
         Info->type = EGS_PROFILE_REPAT_WEEKLY;
@@ -1169,6 +1175,7 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
             }
             timePeriod = strtok(NULL, ",");
         } while (timePeriod != NULL);
+        dmTime_Type_Judgment = 0;
     }
     else if ('*' == conList[1][0]) // *
     {
@@ -1182,29 +1189,34 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     }
     else
     {
-        if (atoi(conList[1]) > 6 || atoi(conList[1]) < 0)
+        if (atoi(conList[1]) > 31 || atoi(conList[1]) < 1)
         {
             return ERROR;
         }
         sprintf(Info->date, "%s;", conList[1]);
+        wmTime_Type_Judgment = 0;
+        dmTime_Type_Judgment = 0;
     }
 
     if (egsMonthJudgment(conList[2]) != OK)
     {
         return ERROR;
     }
+    
+    //月
+    if ('*' == conList[2][0])
+    {
+        Info->type = EGS_PROFILE_REPAT_MONTHLY;
+    }
+    else if (wmTime_Type_Judgment == 0)
+    {
+        Info->type = EGS_PROFILE_REPAT_NONE;
+        Info->issuingTime = time(NULL);
+    }
+
     if (dmTime_Type_Judgment)
     {
-        //月
-        if ('*' == conList[2][0])
-        {
-            Info->type = EGS_PROFILE_REPAT_MONTHLY;
-        }
-        else if (wmTime_Type_Judgment == 0)
-        {
-            Info->type = EGS_PROFILE_REPAT_NONE;
-        }
-
+        Info->type = EGS_PROFILE_REPAT_WEEKLY;
         //星期
         if (egsDate_WeekJudgment(conList[3]) != OK)
         {
@@ -1221,7 +1233,6 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
             {
                 offset += sprintf(Info->date + offset, "%d;", i);
             }
-            Info->type = EGS_PROFILE_REPAT_WEEKLY;
         }
         else if (NULL != strstr(conList[3], ",") || NULL != strstr(conList[3], "-"))
         {
