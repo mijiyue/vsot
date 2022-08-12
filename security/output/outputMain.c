@@ -826,8 +826,6 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             uStrSafeCopy(logsInfo.facePic, FILE_PATH_LEN_MAX, openInfo->facePic);
             snprintf(logsInfo.faceSimilarity, sizeof(logsInfo.faceSimilarity), "%lf", openInfo->faceSimilarity);
             snprintf(logsInfo.faceRect, sizeof(logsInfo.faceRect), "%d,%d,%d,%d", openInfo->faceRect.x, openInfo->faceRect.y, openInfo->faceRect.w, openInfo->faceRect.h);
-            printf("[%s][%d]openInfo->currentPic = %s\n",__FUNCTION__,__LINE__,openInfo->currentPic);
-            printf("[%s][%d]openInfo->recordPic = %s\n",__FUNCTION__,__LINE__,openInfo->recordPic);
             if (RELAY_OPEN_TYPE_FACE==logsInfo.openType && RELAY_OPEN_FAILED==logsInfo.openResult)
             {
                 currentPicStr = uStrReverseChr(openInfo->currentPic, '/');
