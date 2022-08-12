@@ -1515,7 +1515,7 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].osdTimeFormat = 0;
         gCameraConfig[i].osdTimeNorm = 0;
         gCameraConfig[i].osdWeekDisplay = 0;
-        gCameraConfig[i].osdTextFont = CAMERA_CONFIG_FONT_DEFAULT;
+        gCameraConfig[i].osdTextFont = 0;
         uStrSafeCopy(gCameraConfig[i].osdTestInfo, sizeof(gCameraConfig[i].osdTestInfo), CAMERA_CONFIG_OSD_TEXT_INFO_DEFAULT);
         
     }
