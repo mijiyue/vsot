@@ -2942,6 +2942,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     openInfo.result = RELAY_OPEN_FAILED;
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, recvInfo->picPath);
+    uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
     if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
     {
         dbRes = egsFaceInfoGetByFaceId(recvInfo->faceId, &faceInfo);
@@ -2989,8 +2990,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             openInfo.relayIndex = faceInfo.relay;
             uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, faceInfo.refId);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
-            uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
-            uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, recvInfo->picPath);
+            uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
             openInfo.faceSimilarity = recvInfo->faceSimilarity;
             openInfo.faceRect = recvInfo->faceRect;
         }
