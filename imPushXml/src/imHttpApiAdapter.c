@@ -1618,6 +1618,7 @@ char *imPostCardInfoByJson(cJSON *root)
                cJSON_Delete(responseData);
                return NULL;
             }
+            memset(&info, 0, sizeof(egsCardInfo_t));
             imParseCardInfoForJson(&info, cardObject);  
             ret = egsCardInfoAdd(&info);
             if (ret >= 0)
