@@ -21,7 +21,6 @@
 #include "vSotConfigItem.h"
 #include "configApi.h"
 
-
 STATIC char *egsProfileLogName = "egs.profile";
 
 /**
@@ -39,7 +38,7 @@ int32_t egsProfileListTotalGet()
         logError(egsProfileLogName, "%s error.", __FUNCTION__);
         return 0;
     }
-    
+
     return ret;
 }
 
@@ -48,7 +47,7 @@ sDbResult_t *egsProfileInfoSearch(int32_t limitNums, int32_t offset)
     searchInfo_t searchInfo;
     sDbResult_t *searchResult = NULL;
     status_t status = ERROR;
-    
+
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -56,23 +55,23 @@ sDbResult_t *egsProfileInfoSearch(int32_t limitNums, int32_t offset)
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
     searchInfo.limitNums = limitNums;
     searchInfo.offset = offset;
-    
-    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+
+    searchResult = (sDbResult_t *)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)
     {
         logInfo(egsProfileLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
         return NULL;
     }
-    
+
     status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
-        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+                searchResult->erroMsg ? searchResult->erroMsg : "param invalid");
         egsSearchResultFree(searchResult);
         return NULL;
     }
-    
+
     if (0 == searchResult->row)
     {
         logInfo(egsProfileLogName, "%s: get num=0\n", __FUNCTION__);
@@ -92,58 +91,56 @@ int32_t egsProfileGetIDByRefId(char *refId)
     int32_t i = 0;
     int32_t id = 0;
 
-    if (NULL==refId || strlen(refId)==0)
+    if (NULL == refId || strlen(refId) == 0)
     {
         logWarn(egsProfileLogName, "%s: param error.", __FUNCTION__);
         return id;
     }
-    
+
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
     searchInfo.limitNums = 1;
-    
+
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status)
     {
-        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+                searchResult.erroMsg ? searchResult.erroMsg : "param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return id;
     }
 
     if (1 != searchResult.row)
     {
-        logInfo(egsProfileLogName, "%s: result error column %d row %d.", 
-            __FUNCTION__, searchResult.column, searchResult.row);
+        logInfo(egsProfileLogName, "%s: result error column %d row %d.",
+                __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
         return id;
     }
-    
+
     column = searchResult.column;
     for (i = 0; i < column; i++)
     {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
+        if (!searchResult.result[i] || !searchResult.result[column + i])
         {
             continue;
         }
-        
+
         if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
         {
-            id = atoi(searchResult.result[column+i]);
+            id = atoi(searchResult.result[column + i]);
             break;
         }
     }
-    
+
     sDbFreeResult(sDbPtr, &searchResult);
-    
+
     return id;
 }
-
-
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
@@ -164,7 +161,7 @@ imTableExecResult_e egsProfileInfoGetByIndex(int32_t rowIndex, egsProfileInfo_t 
         logWarn(egsProfileLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-    
+
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -172,81 +169,79 @@ imTableExecResult_e egsProfileInfoGetByIndex(int32_t rowIndex, egsProfileInfo_t 
     uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
     searchInfo.limitNums = 1;
     searchInfo.offset = rowIndex;
-    
+
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (OK != status)
     {
-        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        logInfo(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+                searchResult.erroMsg ? searchResult.erroMsg : "param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_ERROR;
     }
 
     if (EGS_PROFILE_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
     {
-        logInfo(egsProfileLogName, "%s: result error column %d row %d.", 
-            __FUNCTION__, searchResult.column, searchResult.row);
+        logInfo(egsProfileLogName, "%s: result error column %d row %d.",
+                __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_ERROR;
     }
-    
+
     column = searchResult.column;
     for (i = 0; i < column; i++)
     {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
+        if (!searchResult.result[i] || !searchResult.result[column + i])
         {
             continue;
         }
-        
+
         if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
         {
-            info->id = atoi(searchResult.result[column+i]);
+            info->id = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, searchResult.result[i]))
         {
-            info->type = atoi(searchResult.result[column+i]);
+            info->type = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, searchResult.result[i]))
         {
-            info->issuingTime = atoi(searchResult.result[column+i]);
+            info->issuingTime = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, searchResult.result[i]))
         {
-            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, searchResult.result[i]))
         {
-            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column+i]);
+            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, searchResult.result[i]))
         {
-            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column+i]);
+            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, searchResult.result[i]))
         {
-            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column+i]);
+            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_SOURCE, searchResult.result[i]))
         {
-            info->source = atoi(searchResult.result[column+i]);
+            info->source = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_REF_ID, searchResult.result[i]))
         {
-            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column + i]);
         }
         else
         {
             /*do nothing*/
         }
     }
-    
-    sDbFreeResult(sDbPtr, &searchResult);
-    
-    return IM_TABLE_SUCCESS;
-    
-}
 
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
 
 /**
  * @brief 根据ID获取信息
@@ -260,13 +255,13 @@ imTableExecResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
     int32_t i = 0;
-    
+
     if (NULL == info)
     {
         logError(egsProfileLogName, "param error.");
         return IM_TABLE_INVALID_INFO;
     }
-        
+
     status = sDbGetRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id, &column, &columnValueList);
     if (OK != status || EGS_PROFILE_COLUMN_NUM != column || NULL == columnValueList)
     {
@@ -317,9 +312,9 @@ imTableExecResult_e egsProfileInfoGetById(int32_t id, egsProfileInfo_t *info)
             uStrSafeCopy(info->refId, sizeof(info->refId), columnValueList[i].columnValue);
         }
     }
-    
+
     uFree(columnValueList);
-    
+
     return IM_TABLE_SUCCESS;
 }
 
@@ -334,12 +329,12 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
-    subSearchInfo_t *subSearchInfo= NULL;
+    subSearchInfo_t *subSearchInfo = NULL;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    
-    if (NULL==name)
+
+    if (NULL == name)
     {
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_INVALID_INFO;
@@ -360,7 +355,7 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
         snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
         searchInfo.subSearch = subSearchInfo;
     }
-    
+
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (searchInfo.subSearch)
@@ -369,12 +364,12 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
     }
     if (OK != status || EGS_PROFILE_COLUMN_NUM != searchResult.column)
     {
-        logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+                 searchResult.erroMsg ? searchResult.erroMsg : "param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_ERROR;
     }
-    
+
     if (0 == searchResult.row)
     {
         logInfo(egsProfileLogName, "%s: get num=0\n", __FUNCTION__);
@@ -387,62 +382,61 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_SUCCESS;
     }
-    
+
     column = searchResult.column;
     for (i = 0; i < column; i++)
     {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
+        if (!searchResult.result[i] || !searchResult.result[column + i])
         {
             continue;
         }
-        
+
         if (0 == strcasecmp(EGS_ITEM_PROFILE_ID, searchResult.result[i]))
         {
-            info->id = atoi(searchResult.result[column+i]);
+            info->id = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_TYPE, searchResult.result[i]))
         {
-            info->type = atoi(searchResult.result[column+i]);
+            info->type = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_ISSUING, searchResult.result[i]))
         {
-            info->issuingTime = atoi(searchResult.result[column+i]);
+            info->issuingTime = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_NAME, searchResult.result[i]))
         {
-            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
+            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_DATE, searchResult.result[i]))
         {
-            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column+i]);
+            snprintf(info->date, sizeof(info->date), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_STIME, searchResult.result[i]))
         {
-            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column+i]);
+            snprintf(info->sTime, sizeof(info->sTime), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_ETIME, searchResult.result[i]))
         {
-            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column+i]);
+            snprintf(info->eTime, sizeof(info->eTime), "%s", searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_SOURCE, searchResult.result[i]))
         {
-            info->source = atoi(searchResult.result[column+i]);
+            info->source = atoi(searchResult.result[column + i]);
         }
         else if (0 == strcasecmp(EGS_ITEM_PROFILE_REF_ID, searchResult.result[i]))
         {
-            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column + i]);
         }
         else
         {
             /*do nothing*/
         }
     }
-    
+
     sDbFreeResult(sDbPtr, &searchResult);
 
     return IM_TABLE_SUCCESS;
 }
-
 
 /**
  * @brief 更新权限信息
@@ -455,7 +449,7 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     status_t status = ERROR;
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
-    
+
     if (NULL == info)
     {
         logError(egsProfileLogName, "%s param error.", __FUNCTION__);
@@ -464,7 +458,7 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
 
     if (strlen(info->name) == 0)
     {
-        logError(egsProfileLogName, "%s: name empty.",__FUNCTION__);
+        logError(egsProfileLogName, "%s: name empty.", __FUNCTION__);
         return IM_TABLE_NAME_EMPTY;
     }
 
@@ -473,8 +467,8 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
         logInfo(egsProfileLogName, "%s: name exiting.\n", __FUNCTION__);
         return IM_TABLE_NAME_EXIST;
     }
-    
-    column = EGS_PROFILE_COLUMN_NUM-1;
+
+    column = EGS_PROFILE_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
@@ -504,16 +498,15 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     sDbEndTransaction(sDbPtr);
 
     uFree(columnValueList);
-    
+
     if (OK != status)
     {
         logError(egsProfileLogName, "%s error.", __FUNCTION__);
 
         return IM_TABLE_ERROR;
     }
-    
+
     return IM_TABLE_SUCCESS;
-    
 }
 
 /*加数据库*/
@@ -527,13 +520,13 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
 
     if (NULL == info)
     {
-        logError(egsProfileLogName, "%s: param error.",__FUNCTION__);
+        logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
 
     if (strlen(info->name) == 0)
     {
-        logError(egsProfileLogName, "%s: name empty.",__FUNCTION__);
+        logError(egsProfileLogName, "%s: name empty.", __FUNCTION__);
         return IM_TABLE_NAME_EMPTY;
     }
 
@@ -550,7 +543,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         return IM_TABLE_FULL;
     }
 
-    if (curNums>0 && egsProfileInfoGetByName(info->name, NULL, -1) == IM_TABLE_SUCCESS)
+    if (curNums > 0 && egsProfileInfoGetByName(info->name, NULL, -1) == IM_TABLE_SUCCESS)
     {
         logInfo(egsProfileLogName, "%s: name=[%s] exiting.\n", __FUNCTION__, info->name);
         return IM_TABLE_NAME_EXIST;
@@ -580,7 +573,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%d", info->source);
     uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
     snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->refId);
-    
+
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
@@ -590,15 +583,14 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
         sDbEndTransaction(sDbPtr);
         return IM_TABLE_ERROR;
     }
-    
+
     info->id = ret;
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
-    
+
     logInfo(egsProfileLogName, "%s add success id=[%d].", __FUNCTION__, ret);
-    
+
     return ret;
-    
 }
 
 /**
@@ -609,7 +601,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
 imTableExecResult_e egsProfileInfoDelAll()
 {
     status_t status = ERROR;
-    
+
     sDbBeginTransaction(sDbPtr);
     status = sDbClearTable(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
     if (OK != status)
@@ -618,9 +610,9 @@ imTableExecResult_e egsProfileInfoDelAll()
         sDbEndTransaction(sDbPtr);
         return IM_TABLE_ERROR;
     }
-    
+
     sDbEndTransaction(sDbPtr);
-    
+
     return IM_TABLE_SUCCESS;
 }
 
@@ -632,7 +624,7 @@ imTableExecResult_e egsProfileInfoDelAll()
 imTableExecResult_e egsProfileInfoDelById(int32_t id)
 {
     status_t status = ERROR;
-    
+
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id);
     if (OK != status)
@@ -642,8 +634,8 @@ imTableExecResult_e egsProfileInfoDelById(int32_t id)
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
-    return IM_TABLE_SUCCESS; 
+
+    return IM_TABLE_SUCCESS;
 }
 
 int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
@@ -651,7 +643,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     char extraHeaderInfo[128] = {0};
     char timeStr[80];
     char type[40];
-    int32_t total=0,i=0,Len=0;
+    int32_t total = 0, i = 0, Len = 0;
     egsProfileInfo_t info;
 
     logDebug(egsProfileLogName, "%s.", __FUNCTION__);
@@ -660,7 +652,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
         return -1;
     }
-    
+
     if (strstr(query, "csv") == NULL)
     {
         logError(egsProfileLogName, "%s: expanded name error.", __FUNCTION__);
@@ -671,10 +663,10 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n", 0xEF, 0xBB, 0xBF);
     mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
     total = egsProfileListTotalGet();
-    while(i < total)
+    while (i < total)
     {
         memset(&info, 0, sizeof(egsProfileInfo_t));
         if (egsProfileInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
@@ -682,8 +674,8 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
             uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(info.type));
             imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s,%s,%s\n",info.name, type, info.date, info.sTime, info.eTime, timeStr);
-            
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s,%s,%s\n", info.name, type, info.date, info.sTime, info.eTime, timeStr);
+
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         }
         i++;
@@ -698,11 +690,11 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
 
 status_t egsProfileUploadByUrl(char *url, char *user, char *password)
 {
-    int32_t fd,writeLen,ret=OK;
+    int32_t fd, writeLen, ret = OK;
     char timeStr[80];
     char type[40];
     char mode[40];
-    int32_t total=0,i=0,j=0,offset=0;
+    int32_t total = 0, i = 0, j = 0, offset = 0;
     sDbResult_t *searchResult = NULL;
     char *data = NULL;
 
@@ -719,8 +711,8 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password)
         logError(egsProfileLogName, "%s: open failed.", __FUNCTION__);
         return ERROR;
     }
-    
-    data = uMalloc(128*1024);
+
+    data = uMalloc(128 * 1024);
     if (NULL == data)
     {
         logError(egsProfileLogName, "%s: data malloc error.", __FUNCTION__);
@@ -728,7 +720,7 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password)
         return ERROR;
     }
     signal(SIGPIPE, SIG_IGN);
-    offset = sprintf(data, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n",0xEF,0xBB,0xBF);
+    offset = sprintf(data, "%c%c%cName,Type,Period,Start Time,End Time,Issuing Time\n", 0xEF, 0xBB, 0xBF);
     writeLen = uSocketSafeWriteData(fd, data, offset);
     if (writeLen != offset)
     {
@@ -739,7 +731,7 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password)
     }
     total = egsProfileListTotalGet();
     logDebug(egsProfileLogName, "%s: total=%d.", __FUNCTION__, total);
-    while(i < total)
+    while (i < total)
     {
         offset = 0;
         searchResult = egsProfileInfoSearch(100, i);
@@ -752,17 +744,17 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password)
                 ret = ERROR;
                 break;
             }
-            
-            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+
+            for (j = searchResult->column; j < (searchResult->row + 1) * (searchResult->column); j += searchResult->column)
             {
-                uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(atoi(searchResult->result[j+1])));
-                imTimetoStr(timeStr, searchResult->result[j+2], sizeof(timeStr));
-                offset = sprintf(data+offset, "%s,%s,%s,%s,%s,%s\n",(searchResult->result[j+3]), type, (searchResult->result[j+4]),(searchResult->result[j+5]), (searchResult->result[j+6]), timeStr);
+                uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(atoi(searchResult->result[j + 1])));
+                imTimetoStr(timeStr, searchResult->result[j + 2], sizeof(timeStr));
+                offset = sprintf(data + offset, "%s,%s,%s,%s,%s,%s\n", (searchResult->result[j + 3]), type, (searchResult->result[j + 4]), (searchResult->result[j + 5]), (searchResult->result[j + 6]), timeStr);
             }
 
-            i+=searchResult->row;
+            i += searchResult->row;
             egsSearchResultFree(searchResult);
-            
+
             writeLen = uSocketSafeWriteData(fd, data, offset);
             if (writeLen != offset)
             {
@@ -778,19 +770,18 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password)
             break;
         }
     }
-    
+
     uFree(data);
     close(fd);
     logInfo(egsProfileLogName, "%s: finish ret=%d.", __FUNCTION__, ret);
     return ret;
 }
 
-
 void egsProfileInfoShow(egsProfileInfo_t *info)
 {
     struct tm *tm = NULL;
     char timeStr[64];
-    
+
     if (NULL == info)
     {
         printf("%s info error \n", __FUNCTION__);
@@ -815,7 +806,7 @@ void egsCurProfileInfoPrint()
     int total = egsProfileListTotalGet();
     int i = 0;
     egsProfileInfo_t info;
-    
+
     printf("================ProfileInfo==================\n");
     printf("-> total=%d\n", total);
     if (total > 0)
@@ -833,6 +824,273 @@ void egsCurProfileInfoPrint()
 }
 
 /**
+ * @brief 判断小时:分钟域是否合法
+ * 
+ * @param timeDomain 
+ * @return int32_t 返回OK合法，返回ERROR不合法
+ */
+int32_t egsTimeJudgment(const char *timeDomain)
+{
+    int len = strlen(timeDomain);
+    int hour, minute;
+    int i;
+    char* eTime;
+    char* sTime;
+    char *timeMinute;
+    char hours[len];
+
+    if (NULL == timeDomain)
+    {
+        return ERROR;
+    }
+
+    if (NULL != strstr(timeDomain, ",") || NULL != strstr(timeDomain, "*"))
+    {
+        return ERROR;
+    }
+    else if ('-' == timeDomain[0] || '-' == timeDomain[len - 1])
+    {
+        return ERROR;
+    }
+    else if (':' == timeDomain[0] || ':' == timeDomain[len -1])
+    {
+        return  ERROR;
+    }
+    else if (NULL != strstr(timeDomain, "--") || timeDomain[0] == '-' || timeDomain[len - 1] == '-')
+    {
+        return ERROR;
+    }
+    else if (NULL != strstr(timeDomain, "-:") || NULL != strstr(timeDomain, ":-") || NULL != strstr(timeDomain, "::"))
+    {
+        return ERROR;
+    }
+
+    for (i = 0; i < len; i++)
+    {
+        if (timeDomain[i] > ':' || (timeDomain[i] <'0' && timeDomain[i] != '-'))
+        {
+            return ERROR;
+        }
+    }
+
+    memset(hours, 0, len);
+    strcpy(hours, timeDomain);
+
+    if (NULL == strstr(hours, "-"))
+    {
+        return ERROR;
+    }
+
+    eTime = strstr(hours, "-") + 1;
+    sTime = strtok(hours, "-");
+    if (NULL != strchr(eTime, '-'))
+    {
+        return ERROR;
+    }
+
+    timeMinute = strstr(eTime, ":") + 1;
+    if (NULL != strchr(timeMinute, ':'))
+    {
+        return 1;
+    }
+    sscanf(sTime, "%d:%d", &hour, &minute);
+    if (hour > 23 || minute > 59)
+    {
+        return ERROR;
+    }
+
+    timeMinute = strstr(eTime, ":") + 1;
+    if (NULL != strchr(timeMinute, ':'))
+    {
+        return 1;
+    }
+    sscanf(eTime, "%d:%d", &hour, &minute);
+    if (hour > 23 || minute > 59)
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
+
+/**
+ * @brief 判断日期和星期是否合法输入
+ * 
+ * @param date_WeekDomain 
+ * @return int32_t 返回OK合法，返回ERROR不合法
+ */
+int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
+{
+    int len = strlen(date_WeekDomain);
+    int i;
+    char timeSubstrings[len];
+    char postDomainValue[len];
+    char *timeSubstrings1;
+    char *timeSubstrings2;
+    int preDomainValue;
+
+    if (NULL == date_WeekDomain)
+    {
+        return ERROR;
+    }
+
+    memset(timeSubstrings, 0, len);
+    memset(postDomainValue, 0, len);
+
+
+    if ((NULL != strchr(date_WeekDomain, '*') || NULL != strchr(date_WeekDomain, '?')) && len != 1)
+    {
+        return ERROR;
+    }
+
+    for (i = 0; i < len; i++)
+    {
+        if (date_WeekDomain[i] < '0' && date_WeekDomain[i] != '*'  && date_WeekDomain[i] != ',' && date_WeekDomain[i] != '-')
+        {
+            return ERROR;
+        }
+        else if (date_WeekDomain[i] > '9' && date_WeekDomain[i] != '?')
+        {
+            return ERROR;
+        }
+    }
+
+    if (NULL != strstr(date_WeekDomain, "-"))
+    {
+        timeSubstrings1 = strstr(date_WeekDomain, "-") + 1;
+        strcpy(timeSubstrings, timeSubstrings1);
+    }
+
+    if (NULL != strstr(date_WeekDomain, ",") || NULL != strstr(date_WeekDomain, "-"))
+    {
+        if (NULL != strstr(date_WeekDomain, ",,") || NULL != strstr(date_WeekDomain, "--"))
+        {
+            return ERROR;
+        }
+        else if (NULL != strstr(date_WeekDomain, ",-") || NULL != strstr(date_WeekDomain, "-,"))
+        {
+            return ERROR;
+        }
+        else if (date_WeekDomain[0] == ',' || date_WeekDomain[len - 1] == ',')
+        {
+            return ERROR;
+        }
+        else if (date_WeekDomain[0] == '-' || date_WeekDomain[len - 1] == '-')
+        {
+            return ERROR;
+        }
+        else if (NULL != strstr(timeSubstrings, "-"))
+        {
+            if (NULL == strchr(timeSubstrings, ','))
+            {
+                return ERROR;
+            }
+            else
+            {
+                timeSubstrings2 = strtok(timeSubstrings, ",");
+                do
+                {
+                    sscanf(timeSubstrings2, "%d-%s", &preDomainValue, postDomainValue);
+                    if (NULL != postDomainValue && NULL != strstr(postDomainValue, "-"))
+                    {
+                        return ERROR;
+                    }
+                    timeSubstrings2 = strtok(NULL, ",");
+                } while (timeSubstrings2 != NULL);
+            }
+        }
+    }
+
+    return OK;
+}
+
+/**
+ * @brief 判断月份是否合法
+ * 
+ * @param monthDomain 
+ * @return int32_t 返回OK合法，返回ERROR不合法
+ */
+int32_t egsMonthJudgment(const char* monthDomain)
+{
+    int len = strlen(monthDomain);
+    int month;
+    int i;
+
+    if (NULL == monthDomain)
+    {
+        return ERROR;
+    }
+
+    if ((NULL != strchr(monthDomain, '*') && len != 1) || NULL != strchr(monthDomain, '?'))
+    {
+        return ERROR;
+    }
+    else if (NULL != strchr(monthDomain, '-') || NULL != strchr(monthDomain, ','))
+    {
+        return ERROR;
+    }
+
+    for (i = 0; i < len; i++)
+    {
+        if (monthDomain[i] > '9' || (monthDomain[i] < '0' && monthDomain[i] != '*'))
+        {
+            return ERROR;
+        }
+    }
+
+    if (monthDomain[0] != '*')
+    {
+        sscanf(monthDomain, "%d", &month);
+        if (month > 12)
+        {
+            return ERROR;
+        }
+    }
+
+    return OK;
+}
+
+/**
+ * @brief 判断日期和周期相对应是否正确
+ * 
+ * @param dateDomain 
+ * @param weekDomain 
+ * @return int32_t 返回OK合法，返回ERROR不合法
+ */
+int32_t egsFixedJudgment(const char* dateDomain, const char* weekDomain)
+{
+    if(NULL == dateDomain || NULL == weekDomain)
+    {
+        return ERROR;
+    }
+
+    if (dateDomain[0] == '?' && weekDomain[0] == '?') //判断日期与星期
+    {
+        return ERROR;
+    }
+    else if (dateDomain[0] != '?' && dateDomain[0] != '*' && weekDomain[0] != '?')
+    {
+        return ERROR;
+    }
+    else if (weekDomain[0] != '?' && weekDomain[0] != '*' && dateDomain[0] != '?')
+    {
+        return ERROR;
+    }
+    else if (dateDomain[0] == '*' && (weekDomain[0] != '*' && weekDomain[0] != '?'))
+    {
+        return ERROR;
+    }
+    else if (weekDomain[0] == '*' && (dateDomain[0] != '*' && dateDomain[0] != '?'))
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
+
+/**
  * @brief 将cron表达式转换成profile库存储的形式
  *
  * @param conversion 输入的cron结构字符串
@@ -840,43 +1098,71 @@ void egsCurProfileInfoPrint()
  */
 int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
 {
-    char conlist[CATEGORYNUM_MAX][TIMELENGTH_MAX];
-    char *value;
+    char conList[CATEGORYNUM_MAX][TIMELENGTH_MAX];
+    char *timePeriod;
+    char *cronExpression = NULL;
     int cortl1, cortl2;
-    int judge = 0, weakjudge = 0;
+    int wmTime_Type_Judgment = 1, dmTime_Type_Judgment = 1;
     int offset = 0;
     int i = 0;
-    int ArrayNum = 0;
+    int arrayNum = 0;
+	
+    if (NULL == conversion)
+    {
+        return ERROR;
+    }
 
-    if (NULL == conversion || NULL == Info)
+    memset(conList, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
+    cronExpression = (char *) uMalloc(TIMELENGTH_MAX);
+    uStrListGet(conversion, cronExpression, 1, TIMELENGTH_MAX, ' ');
+    if (strlen(cronExpression) == 0)
+    {
+        conversion += 1;
+    }	
+	
+    arrayNum = uStrListGet(conversion, conList, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
+    if (arrayNum != CATEGORYNUM_MAX)
     {
         return ERROR;
     }
-    
-    memset(conlist, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
-    ArrayNum = uStrListGet(conversion, conlist, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
-    if (ArrayNum != CATEGORYNUM_MAX)
+
+    //固定判断星期与日期相对是否合法
+    if (egsFixedJudgment(conList[1], conList[3]) != OK)
     {
         return ERROR;
     }
-    
+
     //小时和分钟
-    sscanf(conlist[0], "%[^-]-%s", Info->sTime, Info->eTime);
+    if (egsTimeJudgment(conList[0]) != OK)
+    {
+        return ERROR;
+    }
+    sscanf(conList[0], "%[^-]-%s", Info->sTime, Info->eTime);
 
     //日期
-    if ('?' == conlist[1][0]) // ？
+    if (egsDate_WeekJudgment(conList[1]) != OK)
+    {
+        return ERROR;
+    }
+    if ('?' == conList[1][0])  // ？
     {
         Info->type = EGS_PROFILE_REPAT_WEEKLY;
-        judge = 1;
+        wmTime_Type_Judgment = 0;
     }
-    else if (NULL != strstr(conlist[1], "-") || NULL != strstr(conlist[1], ",")) // - ,
+    else if (NULL != strstr(conList[1], "-") || NULL != strstr(conList[1], ","))  // - ,
     {
         int cortl1, cortl2;
-        value = strtok(conlist[1], ",");
+        timePeriod = strtok(conList[1], ",");
         do
         {
-            if (NULL != strstr(value, "-"))
+            if (NULL != strstr(timePeriod, "-"))
             {
+                sscanf(timePeriod, "%d-%d", &cortl1, &cortl2);
+                if (cortl1 > cortl2 || cortl2 > 31 || cortl1 < 1)
+                {
+                    return ERROR;
+                }
+
                 while (cortl1 <= cortl2)
                 {
                     offset += sprintf(Info->date + offset, "%d;", cortl1);
@@ -885,12 +1171,17 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
             }
             else
             {
-                offset += sprintf(Info->date + offset, "%s;", value);
+                if (atoi(timePeriod) > 31 || atoi(timePeriod) < 1)
+                {
+                    return ERROR;
+                }
+                offset += sprintf(Info->date + offset, "%s;", timePeriod);
             }
-            value = strtok(NULL, ",");
-        } while (value != NULL);
+            timePeriod = strtok(NULL, ",");
+        } while (timePeriod != NULL);
+        dmTime_Type_Judgment = 0;
     }
-    else if ('*' == conlist[1][0]) // *
+    else if ('*' == conList[1][0]) // *
     {
         offset = 0;
         for (i = 1; i <= MONTHLENGTH_MAX; i++)
@@ -898,76 +1189,97 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
             offset += sprintf(Info->date + offset, "%d;", i);
         }
         Info->type = EGS_PROFILE_REPAT_DAILY;
+        dmTime_Type_Judgment = 0;
     }
     else
     {
-        sprintf(Info->date, "%s;", conlist[1]);
-    }
-
-    //月
-    if ('*' == conlist[2][0])
-    {
-        Info->type = EGS_PROFILE_REPAT_MONTHLY;
-    }
-    else if (judge == 0)
-    {
-        Info->type = EGS_PROFILE_REPAT_NONE;
-    }
-
-    //星期
-    if ('?' == conlist[3][0])
-    {
-        if (judge)
+        if (atoi(conList[1]) > 31 || atoi(conList[1]) < 1)
         {
             return ERROR;
         }
-        else
-        {
-            weakjudge = 1;
-        }
+        sprintf(Info->date, "%s;", conList[1]);
+        wmTime_Type_Judgment = 0;
+        dmTime_Type_Judgment = 0;
     }
-    else if (0 == judge && 0 == weakjudge)
+
+    if (egsMonthJudgment(conList[2]) != OK)
     {
         return ERROR;
     }
-    else if ('*' == conlist[3][0])
+    
+    //月
+    if ('*' == conList[2][0])
     {
-        offset = 0;
-        for (i = 0; i < WEEKLENGTH_MAX; i++)
-        {
-            offset += sprintf(Info->date + offset, "%d;", i);
-        }
-        Info->type = EGS_PROFILE_REPAT_WEEKLY;
+        Info->type = EGS_PROFILE_REPAT_MONTHLY;
     }
-    else if (NULL != strstr(conlist[3], ",") || NULL != strstr(conlist[3], "-"))
+    else if (wmTime_Type_Judgment == 0)
     {
-        offset = 0;
-        value = strtok(conlist[3], ",");
+        Info->type = EGS_PROFILE_REPAT_NONE;
+        Info->issuingTime = time(NULL);
+    }
 
-        do
-        {
-            if (NULL != strstr(value, "-"))
-            {
-                sscanf(value, "%d-%d", &cortl1, &cortl2);
-                while (cortl1 <= cortl2)
-                {
-                    offset += sprintf(Info->date + offset, "%d;", cortl1);
-                    cortl1++;
-                }    
-            }
-            else
-            {
-                sprintf(Info->date, "%s%s;", Info->date, value);
-            }
-            value = strtok(NULL, ",");
-        } while (NULL != value);
-    }
-    else
+    if (dmTime_Type_Judgment)
     {
-        sprintf(Info->date, "%s;", conlist[3]);
+        Info->type = EGS_PROFILE_REPAT_WEEKLY;
+        //星期
+        if (egsDate_WeekJudgment(conList[3]) != OK)
+        {
+        return ERROR;
+        }
+
+        if ('?' == conList[3][0])
+        {
+        }
+        else if ('*' == conList[3][0])
+        {
+            offset = 0;
+            for (i = 0; i < WEEKLENGTH_MAX; i++)
+            {
+                offset += sprintf(Info->date + offset, "%d;", i);
+            }
+        }
+        else if (NULL != strstr(conList[3], ",") || NULL != strstr(conList[3], "-"))
+        {
+            offset = 0;
+            timePeriod = strtok(conList[3], ",");
+
+            do
+            {
+                if (NULL != strstr(timePeriod, "-"))
+                {
+                    sscanf(timePeriod, "%d-%d", &cortl1, &cortl2);
+                    if (cortl1 > cortl2 || cortl2 > 6 || cortl1 < 0)
+                    {
+                        return ERROR;
+                    }
+
+                    while (cortl1 <= cortl2)
+                    {
+                        offset += sprintf(Info->date + offset, "%d;", cortl1);
+                        cortl1++;
+                    }
+                }
+                else
+                {
+                    if (atoi(timePeriod) > 6 || atoi(timePeriod) < 0)
+                    {
+                        return ERROR;
+                    }
+                    sprintf(Info->date, "%s%s;", Info->date, timePeriod);
+                }
+                timePeriod = strtok(NULL, ",");
+            } while (NULL != timePeriod);
+        }
+        else
+        {
+            if (atoi(conList[3]) > 6 || atoi(conList[3]) < 0)
+            {
+                return ERROR;
+            }
+            sprintf(Info->date, "%s;", conList[3]);
+        }
     }
 
     //年
     return OK;
 }
-

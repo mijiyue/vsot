@@ -2879,11 +2879,11 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             else
             {
                 if (cardInfo.status == EGS_TABLE_PERIOD)
-                {                    
+                {           
                     int i=0,num=0;
                     char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
                     char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-
+					
                     num = uStrListGet(cardInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
                     while (i < num)
                     {
