@@ -833,6 +833,7 @@ int32_t egsTimeJudgment(const char *timeDomain)
 {
     int len = strlen(timeDomain);
     int hour, minute;
+    int i;
     char* eTime;
     char* sTime;
     char *timeMinute;
@@ -864,7 +865,7 @@ int32_t egsTimeJudgment(const char *timeDomain)
         return ERROR;
     }
 
-    for (int i = 0; i < len; i++)
+    for (i = 0; i < len; i++)
     {
         if (timeDomain[i] > ':' || (timeDomain[i] <'0' && timeDomain[i] != '-'))
         {
@@ -922,6 +923,7 @@ int32_t egsTimeJudgment(const char *timeDomain)
 int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
 {
     int len = strlen(date_WeekDomain);
+    int i;
     char timeSubstrings[len];
     char postDomainValue[len];
     char *timeSubstrings1;
@@ -942,7 +944,7 @@ int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
         return ERROR;
     }
 
-    for (int i = 0; i < len; i++)
+    for (i = 0; i < len; i++)
     {
         if (date_WeekDomain[i] < '0' && date_WeekDomain[i] != '*'  && date_WeekDomain[i] != ',' && date_WeekDomain[i] != '-')
         {
@@ -1013,6 +1015,7 @@ int32_t egsMonthJudgment(const char* monthDomain)
 {
     int len = strlen(monthDomain);
     int month;
+    int i;
 
     if (NULL == monthDomain)
     {
@@ -1028,7 +1031,7 @@ int32_t egsMonthJudgment(const char* monthDomain)
         return ERROR;
     }
 
-    for (int i = 0; i < len; i++)
+    for (i = 0; i < len; i++)
     {
         if (monthDomain[i] > '9' || (monthDomain[i] < '0' && monthDomain[i] != '*'))
         {
@@ -1103,19 +1106,20 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     int offset = 0;
     int i = 0;
     int arrayNum = 0;
-
-    if (NULL == conversion || NULL == Info)
+	
+    if (NULL == conversion)
     {
         return ERROR;
     }
 
     memset(conList, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
-    sscanf(conversion, "%s", cronExpression);
-    if (cronExpression == NULL)
+    cronExpression = (char *) uMalloc(TIMELENGTH_MAX);
+    uStrListGet(conversion, cronExpression, 1, TIMELENGTH_MAX, ' ');
+    if (strlen(cronExpression) == 0)
     {
         conversion += 1;
-    }
-
+    }	
+	
     arrayNum = uStrListGet(conversion, conList, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
     if (arrayNum != CATEGORYNUM_MAX)
     {
