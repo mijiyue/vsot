@@ -66,6 +66,7 @@ STATIC imLedEventInfo_t gImLedInfo;
 STATIC int32_t gImLedNums = 0;
 STATIC ulist_t *gLedCallList = NULL;  /*通话列表 */
 STATIC uint32_t cardTimeId = 0;
+STATIC uint32_t backTimeId = 0;
 STATIC char *imLedLogName = "vsot.imCore.ledMain";
 
 STATIC uMapValue_t imLedMapHardLed[] =
@@ -463,11 +464,15 @@ status_t imFunctionLedCtl(bool_t mode)
     {
         dmLedCtl(DM_LED_KEYBOARD, DM_LED_CTL_ON, 0, 0, 0);
         dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_ON, 0, 0, 0);
+        dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+        dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_ON, DM_LED_COLOR_RED, 0, 0);
     }
     else
     {
         dmLedCtl(DM_LED_KEYBOARD, DM_LED_CTL_OFF, 0, 0, 0);
         dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_OFF, 0, 0, 0);
+        dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_OFF, DM_LED_COLOR_GREEN, 0, 0);
+        dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_OFF, DM_LED_COLOR_RED, 0, 0);
     }
 
     return OK;
@@ -893,6 +898,39 @@ STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int
     }
 }
 
+STATIC void imBackLedOnProcess()
+{
+    dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+    backTimeId = 0;
+}
+
+STATIC void imBackLedOffProcess()
+{
+    if (backTimeId == 0)
+    {
+        dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_OFF, DM_LED_COLOR_GREEN, 0, 0);
+        backTimeId = uTimerAdd((void*)imBackLedOnProcess, 0, 1000);
+    }
+}
+
+STATIC void imCallLedProcess(cfmCallState_e state)
+{
+    if (state == CALL_STATE_TRYING || state == CALL_STATE_ALERTING)
+    {
+        dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_ON, DM_LED_COLOR_RED, 0, 0);
+    }
+    else
+    {
+        dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+    }
+
+    if (state == CALL_STATE_IDLE)
+    {
+        imBackLedOffProcess();
+    }
+}
+
+
 STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     imCallInfo_t *info = NULL;
@@ -904,6 +942,8 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
         vSotWarn(imLedLogName, "param invalid\n");
         return -1;
     }
+
+    imCallLedProcess(info->changedState);
 
     if (CALL_STATE_IDLE == info->changedState)
     {
