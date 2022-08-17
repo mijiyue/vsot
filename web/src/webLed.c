@@ -653,7 +653,18 @@ void webLedSavePowerTimeRead(environment *pEnv, void *pOutputBuf, void *pObject,
 }
 RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME, (char *)pInputBuf);
+    char value[8] = {0};
+
+    memset(value, 0, 8);
+    sprintf (value, "%s", pInputBuf);
+    if (0 > atoi(value) || 120 < atoi(value))
+    {
+	VD_ERROR_ClearError("IP");
+	VD_ERROR_RegisterError("IP", -511, NULL);
+	return ERROR;
+    }
+	
+    configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME, value);
     return OK;
 }
 
