@@ -915,7 +915,7 @@ STATIC void imBackLedOffProcess()
 
 STATIC void imCallLedProcess(cfmCallState_e state)
 {
-    if (state == CALL_STATE_TRYING || state == CALL_STATE_ALERTING)
+    if (state == CALL_STATE_TRYING || state == CALL_STATE_ALERTING || state == CALL_STATE_DIALING || state == CALL_STATE_TALKING)
     {
         dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_ON, DM_LED_COLOR_RED, 0, 0);
     }
