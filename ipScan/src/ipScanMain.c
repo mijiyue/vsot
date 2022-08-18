@@ -1982,6 +1982,8 @@ static int ipScanUpdateProcess(char *buf)
     {
         uStrSafeCopy(description, sizeof(description), start+strlen("description:"));
         uStrStripCrlf(description);
+        configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, description);
+        configApply();
     }
     #if 0
     printf("-> %s\n", __FUNCTION__);
