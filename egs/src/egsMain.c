@@ -3696,7 +3696,8 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
     egsProfileInfo_t profileInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
-    
+
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     if (recvInfo==NULL || recvInfo->uriString==NULL)
     {
         logError(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
