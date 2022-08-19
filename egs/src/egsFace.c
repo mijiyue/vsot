@@ -37,6 +37,8 @@ STATIC status_t egsFacePicRemove(int32_t id)
     sDbResult_t *searchResult = NULL;
     int64_t tempTime = 0;
     int32_t ret = -1;
+    uint64_t faceId = 0;
+    
     if (id != -1)
     {
         status = sDbGetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, &column, &columnValueList);
@@ -91,7 +93,8 @@ STATIC status_t egsFacePicRemove(int32_t id)
                 
                 for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
                 {
-                    egsFaceDel(atoi(searchResult->result[j+6]));
+                    faceId = strtoull(searchResult->result[j+6], NULL, 0);
+                    egsFaceDel(faceId);
                     remove(searchResult->result[j+7]);
                     remove(searchResult->result[j+8]);
                 }
