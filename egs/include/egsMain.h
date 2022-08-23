@@ -37,6 +37,16 @@ extern "C" {
 #define ESG_DATA_EXPORT           "/cgi-bin/egsData"
 
 #define EGS_HEALTH_CODE_PERMISSION_MAX      32
+
+#define EGS_EXTRA_ITEM_NUMBER_MAX   7
+#define EGS_LOCALPWD_HEADER         "P:"
+#define EGS_REMOTEPWD_HEADER        "R:"
+#define EGS_CARD_HEADER             "C:"
+#define EGS_QR_CODE_HEADER          "Q:"
+#define EGS_IDCARD_HEADER           "I:"
+#define EGS_TEMPERATURE_HEADER      "T:"
+#define EGS_SIP_NUMBER_HEADER       "S:"
+
 /**
  * @brief 多重认证类型
  */

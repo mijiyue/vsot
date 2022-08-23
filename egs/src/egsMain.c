@@ -140,6 +140,29 @@ STATIC int32_t egsMultiCheckPassItemCopy(char *value)
     return OK;
 }
 
+
+STATIC int32_t egsRelayExtraItemCopy(char *value, char *extra, char *header, uint32_t len)
+{
+    if (NULL == value || NULL == extra || NULL == header || (0 == strlen(value)))
+    {
+        return ERROR;
+    }
+
+    if (strlen(extra) == 0)
+    {
+        uStrSafeCopy(extra, len, header);
+        uStrSafeCat(extra, len, value);
+    }
+    else
+    {
+        uStrSafeCat(extra, len, ";");
+        uStrSafeCat(extra, len, header);
+        uStrSafeCat(extra, len, value);
+    }
+
+    return OK;
+}
+
 STATIC status_t egsDtmfInputClear()
 {
     logDebug(egsMainLogName, "%s \n", __FUNCTION__);
@@ -2173,15 +2196,7 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         memset(tempRange, 0, sizeof(tempRange));
                         memset(&tempArray, 0, 2*IM_TEMP_VALUE_LEN);
                         snprintf(tempExtra, sizeof(tempExtra), "%.2f℃", temperature);
-                        if (strlen(openInfo->extra) == 0)
-                        {
-                            uStrSafeCopy(openInfo->extra, IM_EXTRA_DATA_LEN, tempExtra);
-                        }
-                        else
-                        {
-                            uStrSafeCat(openInfo->extra, sizeof(openInfo->extra), ";");
-                            uStrSafeCat(openInfo->extra, sizeof(openInfo->extra), tempExtra);
-                        }
+                        egsRelayExtraItemCopy(tempExtra, openInfo->extra, EGS_TEMPERATURE_HEADER, IM_EXTRA_DATA_LEN);
                         
                         egsMultiCheckPassItemCopy(EGS_TEMP_STR);
                         uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
@@ -2454,11 +2469,11 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, pwdInfo.name);
         if (strlen(pwdInfo.number) == 0)
         {
-            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, dtmfInfo->number);
+            egsRelayExtraItemCopy(dtmfInfo->number, openInfo.extra, EGS_SIP_NUMBER_HEADER, IM_EXTRA_DATA_LEN);
         }
         else
         {
-            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, pwdInfo.number);
+            egsRelayExtraItemCopy(pwdInfo.number, openInfo.extra, EGS_REMOTEPWD_HEADER, IM_EXTRA_DATA_LEN);
         }
     }
     else
@@ -2466,11 +2481,11 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         openInfo.result = RELAY_OPEN_FAILED;
         openInfo.reason = RELAY_REASON_PWD_ERROR;
         openInfo.relayIndex = RELAY_1;
-        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, dtmfInfo->number);
+        egsRelayExtraItemCopy(dtmfInfo->number, openInfo.extra, EGS_SIP_NUMBER_HEADER, IM_EXTRA_DATA_LEN);
     }
 
     logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
-    openInfo.type = RELAY_OPEN_TYPE_REMOTEPWD;     
+    openInfo.type = RELAY_OPEN_TYPE_REMOTEPWD;
     egsRelayOpenProcess(&openInfo);
     egsDtmfInputClear();
     egsStatusUpdate(EGS_STATUS_NORMAL);
@@ -2823,7 +2838,6 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             egsCardInfoAdd(&cardInfo);
             reportInfo.result = EGS_CTRL_SUCCESS;
         }
-
         egsCardTonePlay(1, reportInfo.result);
         
         reportInfo.type = recvInfo->type;
@@ -2896,16 +2910,16 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 openInfo.relayIndex = cardInfo.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
             }
-        }
-        else
-        {
-            openInfo.reason = RELAY_REASON_CARD_ERROR;
-        }
-        openInfo.result = openResult;
-        openInfo.type = RELAY_OPEN_TYPE_CARD;  
-        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->cardId);
-        egsRelayOpenProcess(&openInfo);
-    }
+            else
+            {
+                openInfo.reason = RELAY_REASON_CARD_ERROR;
+            }
+            openInfo.result = openResult;
+            openInfo.type = RELAY_OPEN_TYPE_CARD;
+            egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+            egsRelayOpenProcess(&openInfo);
+       }
+   }
     
     return OK;
 }
@@ -3141,16 +3155,9 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     }
 
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, recvInfo->info->Name);
-    if (strlen(openInfo.extra) == 0)
-    {
-        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
-    }
-    else
-    {
-        uStrSafeCat(openInfo.extra, sizeof(openInfo.extra), ";");
-        uStrSafeCat(openInfo.extra, sizeof(openInfo.extra), recvInfo->info->IDCardNumber);
-    }
-    //uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, recvInfo->info->IDCardNumber);
+
+    egsRelayExtraItemCopy(recvInfo->info->IDCardNumber, openInfo.extra, EGS_IDCARD_HEADER, IM_EXTRA_DATA_LEN);
+
     uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
 
     if (egsConfigRuleItemExist(gEgsContext.multiInfo->multiRuleIndex, EGS_ID_CARD_STR) ||
@@ -3329,7 +3336,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
         openInfo.result = openResult;
         openInfo.relayIndex = pwdInfo.relay;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, pwdInfo.name);
-        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, pwdInfo.number);
+        egsRelayExtraItemCopy(pwdInfo.pwd, openInfo.extra, EGS_LOCALPWD_HEADER, IM_EXTRA_DATA_LEN);
     }
     else
     {
@@ -3666,7 +3673,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             openInfo.result = RELAY_OPEN_FAILED;
             openInfo.reason = RELAY_REASON_TIME_FAIL;
             openInfo.type = RELAY_OPEN_TYPE_CARD;
-            uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, strAESDecrypt);
+            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
             egsRelayOpenProcess(&openInfo);
         }
 
