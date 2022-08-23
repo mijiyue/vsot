@@ -2785,6 +2785,8 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationsProcess(struct soap *
             configurations->Multicast->AutoStart = xsd__boolean__false_;
         }
 
+        configurations->SessionTimeout = NULL;
+
         configurations++;
         
     }
