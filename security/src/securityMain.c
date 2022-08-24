@@ -1498,6 +1498,7 @@ status_t securityModuleInit()
     uEventCare("ate.broadcast.event.ate.start", (EVENTPROCESS)imSecurityAteStartEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
+    uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
     uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)imSecurityVmdCb, NULL);
