@@ -216,7 +216,7 @@ STATIC int32_t screenSaverTimeOutCB(void * param)
     return screenSaverSet(1);
 }
 
-int32_t screenSaverWakeUp()
+int32_t screenSaverWakeUp(bool_t ifWakeUp)
 {
     imCoreMsg_t msg;
 
@@ -224,6 +224,7 @@ int32_t screenSaverWakeUp()
     printf("%s : wake up lcd and refresh timers.\n", __FUNCTION__);
     memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMLCD_EVENT_WAKEUP;
+    msg.u.ifWakeUp = ifWakeUp;
 
     imCoreMsgSend(&msg);
     return OK;
@@ -260,7 +261,7 @@ void screenSaverCfgUpdateCb()
        }
     }
 }
-void screenSaverTimerRefresh()
+void screenSaverTimerRefresh(bool_t ifWakeUp)
 {
     int32_t timerInterval = screenSaverConfigInfoGet();
     vSotInfo(BLLogName,"current state id is %d\n",imAppGetCurrentState());
@@ -300,9 +301,13 @@ void screenSaverTimerRefresh()
         }
     }
     
-    if(gIsScreenSaverMode == 1)
+    if(gIsScreenSaverMode == 1 && ifWakeUp)
     {
         screenSaverSet(0);
+    }
+    else
+    {
+        gIsScreenSaverMode = 0;
     }
 }
 

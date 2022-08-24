@@ -755,7 +755,7 @@ STATIC void imCoreTaskCenter()
             case IMLCD_EVENT_WAKEUP:
             {
                 backlightTimerRefresh();
-                screenSaverTimerRefresh();
+                screenSaverTimerRefresh(msg.u.ifWakeUp);
                 break;
             }
             default:

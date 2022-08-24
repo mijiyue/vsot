@@ -191,6 +191,7 @@ typedef struct
         imLedDsskeyEvent_t ledKeyEvent;         /*dsskey点灯事件*/
         imLedUpdateEvent_t ledUpdateEvent;      /*更新灯状态的事件*/
         imLedSavePowerEvent_t ledSavePowerEvent;     /*节能模式更新事件*/
+        bool_t ifWakeUp;                        /*是否需要唤醒屏幕，只更新计时器*/
     }u;
     
 }imCoreMsg_t;
