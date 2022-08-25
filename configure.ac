@@ -119,6 +119,8 @@ AC_CONFIG_FILES([Makefile
                  camera/include/Makefile
                  webProduct/Makefile
                  webProduct/include/Makefile
+                 platformAccess/Makefile
+                 platformAccess/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
