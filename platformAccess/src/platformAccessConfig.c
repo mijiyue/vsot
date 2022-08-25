@@ -43,12 +43,12 @@ STATIC configItem_t gPlatformAccessConfigTable[] =
 
 };
 
-int getPlatformEnable()
+int platformAccessEnableGet()
 {
     return gPlatformConfig.platformEnable;
 }
 
-int getPlatformType()
+int platformAccessTypeGet()
 {
     return gPlatformConfig.platformType;
 }

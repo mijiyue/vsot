@@ -42,6 +42,15 @@ typedef struct
     int32_t heartbeatInterval;
 }platformAccessConfig_t;
 
+enum PlatformType 
+{
+    PLATFORM_COMMON = 1,
+    PLATFORM_UCLOUD,
+    PLATFORM_XH,
+    PLATFORM_DS,
+    PLATFORM_MAX,
+};
+
 typedef int (*callBackFunction)(int32_t platformEnable,int32_t platformType);
 
 /*
@@ -70,14 +79,14 @@ status_t platformAccessConfigChangeCb(callBackFunction func);
  * 
  * @return platformEnable 
  */
-int getPlatformEnable();
+int platformAccessEnableGet();
 
 /**
  * @brief 获取平台接入的类型
  * 
  * @return platformType
  */
-int getPlatformType();
+int platformAccessTypeGet();
 
 #ifdef __cplusplus
 }
