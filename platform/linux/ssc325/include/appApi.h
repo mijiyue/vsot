@@ -239,7 +239,7 @@ typedef struct
 
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
-typedef int32_t (*appAudioPlayCb)(char *query);
+typedef int32_t (*appAudioPlayCb)(int32_t socket, char *query);
 typedef int32_t (*appVideoPlayCb)(int32_t socket, const char *clientIp, char *query);
 
 

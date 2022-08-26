@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -201,8 +202,7 @@ typedef enum
  */
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX]; 
-    char secondNumber[DSS_NUMBER_LEN_MAX];
+    ulist_t *numberList;
     char pickup[DSS_NUMBER_LEN_MAX];
     dsskeyMemoryType_e subType;
     dssLineId line;
@@ -229,8 +229,7 @@ typedef struct
         struct
         {
             dssLineId line;  
-            char number[DSS_NUMBER_LEN_MAX]; 
-            char secondNumber[DSS_NUMBER_LEN_MAX];
+            ulist_t *numberList;
             dsskeyCallMediaType_e media;
         }memory;
 

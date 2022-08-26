@@ -900,6 +900,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_RESV_AUDIO_BAND       "Resv Audio Band    :"
 #define CONFIG_MM_H265_PAYLOAD_TYPE     "H265 Payload Type  :"
 #define CONFIG_MM_MPA_ROBUST_PAYLOAD_TYPE  "Mpa-robust Payload Type:"
+#define CONFIG_MM_MP3_PAYLOAD_TYPE      "MP3 Payload Type   :"
 #define CONFIG_MM_PS_PAYLOAD_TYPE       "PS Payload Type    :"
 
 #define CONFIG_MM_HTL_START_PORT        "HTL Start Port     :"
@@ -1315,6 +1316,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_CALL_ID_FORMAT      "SIP P2P Call-ID Format    :"
 #define SIP_P2P_ENABLE_SESSION_TIMER "SIP P2P Session Timer     :"
 #define SIP_P2P_SESSION_TIMEOUT     "SIP P2P S Timer Expires   :"
+#define SIP_P2P_DISPLAY_NAME        "SIP P2P Display Name      :"
+#define SIP_P2P_USER_NAME           "SIP P2P Username          :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
