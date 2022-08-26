@@ -1319,6 +1319,7 @@ bool_t imCallDsskeyNumberBindCheck(int32_t dsskeyIndex, int32_t chan)
     char value[VSOT_VALUE_MAX_LEN];
     char *remoteNumber = NULL;
     dsskeyInfo_t dsskeyInfo;
+    int32_t i = 0;
 
     remoteNumber = imCallCallInfoGetRemoteNumber(chan);
 
@@ -1348,13 +1349,23 @@ bool_t imCallDsskeyNumberBindCheck(int32_t dsskeyIndex, int32_t chan)
 
     dsskeyConfigValueParse(type, value, &dsskeyInfo);
 
-    if (0==strcmp(dsskeyInfo.u.memory.number, remoteNumber) || 0==strcmp(dsskeyInfo.u.memory.secondNumber, remoteNumber))
+    for (i = 0; i < uListSize(dsskeyInfo.u.memory.numberList); i++)
     {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
+        if (0 == strcmp(uListGet(dsskeyInfo.u.memory.numberList, i), remoteNumber))
+        {
+            return TRUE;
+        }
+        else
+        {
+            if (FALSE == uListEol(dsskeyInfo.u.memory.numberList, i))
+            {
+                continue;
+            }
+            else
+            {
+                return FALSE;
+            }
+        }
     }
 }
 
