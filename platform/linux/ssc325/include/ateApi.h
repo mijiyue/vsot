@@ -173,7 +173,8 @@ typedef enum
     AUI_HEAT_TEST_FINISHED,         //加热测试结束
     AUI_TEMPERATURE_TEST_START,            //温度测试开始
     AUI_TEMPERATURE_TEST_FINISHED,         //温度测试结束
-    
+    AUI_WIEGAND_OUT_TEST_START,           //韦根out测试开始
+    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束    
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
 
@@ -258,7 +259,8 @@ typedef enum
     ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
     ATE_HEAT_TEST_MODULE,    /*加热测试*/
     ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
-    ATE_TEST_RESULT_DOWNLOAD,    /**< @brief 单机ate测试结果上报*/
+    ATE_WIEGAND_OUT_TEST_MOUDLE,
+    ATE_TEST_RESULT_DOWNLOAD    /**< @brief 单机ate测试结果上报*/
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -438,6 +440,11 @@ typedef union
     {   
         char value[ATE_TEMPERATURE_MAX_LEN];        
     }temperature;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];
+    }wiegandOut;
  }ateTestParam_u;
 
 /*

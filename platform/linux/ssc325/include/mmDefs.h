@@ -204,6 +204,7 @@ typedef enum
     MM_CODEC_MPA,
     MM_CODEC_MPA_ROBUST,
     MM_CODEC_PCM,
+    MM_CODEC_MP3,
    /* --------------------------------------------------------------------------
     ** Wideband voice codecs.
     */
