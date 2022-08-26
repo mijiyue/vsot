@@ -16,6 +16,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define FACE_LOWEST_TEMP_VALUE 100
+#define FACE_MAXEST_TEMP_VALUE 6000
+
 typedef struct
 {
     char name[USERNAME_LEN_MAX];
@@ -59,6 +62,7 @@ typedef struct
 }egsConfig_t;
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
+STATIC configErrNo_e faceTempRangeErrorCheckCB(const char *value);
 
 STATIC char *egsConfigLogName = "egs.config";
 STATIC int gWiegandMode;
@@ -97,7 +101,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
@@ -120,6 +124,31 @@ STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value)
     }
 
     return CONF_OK;
+}
+
+STATIC configErrNo_e faceTempRangeErrorCheckCB(const char *value)
+{
+    char lowTemp[8] = {0};
+    char maxTemp[8] = {0};
+    int lowTempValue = -1;
+    int maxTempValue = -1;
+    if (NULL == value)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+
+    logDebug(egsConfigLogName, "%s value = %s \n", __FUNCTION__,value);
+    sscanf(value,"%[^-]-%s",lowTemp,maxTemp);
+
+    lowTempValue = atoi(lowTemp);
+    maxTempValue = atoi(maxTemp);
+    if((FACE_LOWEST_TEMP_VALUE <= lowTempValue && FACE_MAXEST_TEMP_VALUE > lowTempValue) && 
+        (FACE_LOWEST_TEMP_VALUE < maxTempValue && FACE_MAXEST_TEMP_VALUE >= maxTempValue) && 
+        (maxTempValue > lowTempValue))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_ILLEGAL;
 }
 
 STATIC status_t egsConfigGroupPreModifyCb(int32_t dataTableIndex)

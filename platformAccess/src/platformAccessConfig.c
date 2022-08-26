@@ -17,7 +17,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#define PLATFORM_ACCESS_CONFIG_ITEM_NUM (sizeof(gPlatformAccessConfigTable)/sizeof(configItem_t))
+
 STATIC callBackFunction gCallBackFunc;
 STATIC configErrNo_e platformAccessConfigUrlErrorCheckCb(const char *url);
 
@@ -42,6 +42,8 @@ STATIC configItem_t gPlatformAccessConfigTable[] =
     {CONFIG_PLATFORM_REGISTER_ADDRESS,      (addr_t)gPlatformConfig.platformRegisterAddress,   CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
 
 };
+
+#define PLATFORM_ACCESS_CONFIG_ITEM_NUM (sizeof(gPlatformAccessConfigTable)/sizeof(configItem_t))
 
 int platformAccessEnableGet()
 {
