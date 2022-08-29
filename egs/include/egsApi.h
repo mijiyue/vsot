@@ -433,7 +433,7 @@ typedef enum
 typedef struct
 {
     char name[EGS_BUFFER_LEN_32_BYTES];
-    char img[EGS_BUFFER_LEN_64_BYTES];
+    char img[EGS_BUFFER_LEN_128_BYTES];
     char idCardNum[EGS_BUFFER_LEN_32_BYTES];
     char phoneNum[EGS_BUFFER_LEN_32_BYTES];
     int32_t temp;
