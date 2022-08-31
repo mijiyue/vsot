@@ -203,3 +203,16 @@ RLSTATUS webActionUrlTamperWrite(environment *pEnv, void *pDest, void *pInputBuf
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_TAMPER_URL, (const char *)pInputBuf);
     return OK;
 }
+
+void webActionUrlUartRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, (char *)pOutputBuf);
+}
+
+RLSTATUS webActionUrlUartWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, (const char *)pInputBuf);
+    return OK;
+}
+
+

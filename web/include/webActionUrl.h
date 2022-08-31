@@ -34,6 +34,10 @@ RLSTATUS webActionUrlOutputRstWrite(environment *pEnv, void *pDest, void *pInput
 void webActionUrlTamperRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webActionUrlTamperWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
+void webActionUrlUartRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webActionUrlUartWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+
+
 #ifdef __cplusplus
 }
 #endif
