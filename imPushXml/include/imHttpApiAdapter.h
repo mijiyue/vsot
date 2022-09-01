@@ -50,6 +50,7 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr);
 char *imPostDeviceByJson(cJSON *dooropenItem);
 
 char *imPostCardInfoByJson(cJSON *root);
+char *imPostPwdInfoByJson(cJSON *root);
 
 status_t imApiProductHttpInit();
 int16_t imPictureToBase64(char *path, char *buffer, uint32_t length);
