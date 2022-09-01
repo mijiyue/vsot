@@ -351,7 +351,119 @@ imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info)
     return IM_TABLE_SUCCESS;
     
 }
+imTableExecResult_e egsPwdInfoGetByRefId(char *refId, egsPwdInfo_t *pwdInfo)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    subSearchInfo_t *subSearchInfo= NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    
+    if (NULL==refId)
+    {
+        logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_INVALID_INFO;
+    }
 
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", refId);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    if (OK != status || EGS_PWD_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == pwdInfo)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_SUCCESS;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_PWD_ID, searchResult.result[i]))
+        {
+            pwdInfo->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_TYPE, searchResult.result[i]))
+        {
+            pwdInfo->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_STATUS, searchResult.result[i]))
+        {
+            pwdInfo->status = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_ISSUING, searchResult.result[i]))
+        {
+            pwdInfo->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_TIMES, searchResult.result[i]))
+        {
+            pwdInfo->times= atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_RELAY, searchResult.result[i]))
+        {
+            pwdInfo->relay = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->name, sizeof(pwdInfo->name), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->number, sizeof(pwdInfo->number), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_PWD, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->pwd, sizeof(pwdInfo->pwd), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
+        {
+            pwdInfo->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+        {
+            snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
 
 /**
  * @brief 根据密码获取卡信息
@@ -885,9 +997,9 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
 
 
 /**
- * @brief 添加卡信息
+ * @brief 添加密码信息
  * @param info 要添加的密码信息
- * @return 添加成功返回卡的数据库索引，添加失败返回错误原因
+ * @return 添加成功返回密码的数据库索引，添加失败返回错误原因
  */
 imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
 {
@@ -999,7 +1111,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
 }
 
 /**
- * @brief 根据密码的数据库索引更新卡信息
+ * @brief 根据密码的数据库索引更新密码信息
  * @param info 要更新的密码信息
  * @param id
  * @return 返回更新结果

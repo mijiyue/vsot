@@ -53,6 +53,8 @@
 #define IM_HTTP_API_CARDINFO_SOURCE_NAME "/api/card_info"
 #define IM_HTTP_API_SERVERINFO_SOURCE_NAME "/api/server_sync"
 #define IM_HTTP_API_RELAYLOGS_SOURCE_NAME "/api/device_log"
+#define IM_HTTP_API_PWDINFO_SOURCE_NAME "/api/password_info"
+
 
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define IM_ERRORCODE_301 301
@@ -1851,6 +1853,356 @@ STATIC int32_t imApiPostCardInfoProcess(mtHttpPostParam_t *param)
 
 }
 
+int32_t imParsePwdInfoForJson(egsPwdInfo_t *pwdInfo, cJSON *item)
+{
+    char type[32] = {'\0'};
+    char userName[32] = {'\0'};
+    char number[128] = {'\0'};
+    char password[128] = {'\0'};
+    char refId[128] = {'\0'};
+    char status[32] = {'\0'};
+    char relay[8] = {'\0'};
+    char times[16] = {'\0'};
+    cJSON * periodItem = NULL;
+    int periodNum = 0, j = 0;
+    int ret = -1;
+    
+    if (NULL == pwdInfo || NULL == item)
+    {
+        return ERROR;
+    }
+    imGetItemValueFromObject("type", type, sizeof(type), item);
+    pwdInfo->type = egsPwdTypeValueGet(&type);
+    imGetItemValueFromObject("name", userName, sizeof(userName), item);
+    imGetItemValueFromObject("number", number, sizeof(number), item);
+    imGetItemValueFromObject("password", password, sizeof(password), item);
+    imGetItemValueFromObject("refid", refId, sizeof(refId), item);
+    imGetItemValueFromObject("status", status, sizeof(status), item);
+    imGetItemValueFromObject("relay", relay, sizeof(relay), item);
+    imGetItemValueFromObject("times", times, sizeof(times), item);
+    pwdInfo->times = atoi(times);
+
+    periodItem = cJSON_GetObjectItem(item, "period");
+    if (periodItem != NULL)
+    {
+        periodNum = cJSON_GetArraySize(periodItem);
+        for (j = 0; j < periodNum; j++)
+        {
+            cJSON *periodValue = NULL;
+            periodValue = cJSON_GetArrayItem(periodItem, j);
+            if (periodValue)
+            {
+                imPeriodItemCopy(periodValue->valuestring, pwdInfo->profile, sizeof(pwdInfo->profile));
+            }
+        }
+    }
+
+    if (0 == strcmp(status, "disable"))
+    {
+        pwdInfo->status = EGS_TABLE_DISABLE;
+    }
+    else if (0 == strcmp(status, "enable"))
+    {
+        pwdInfo->status = EGS_TABLE_ENABLE;
+    }
+    else if (0 == strcmp(status, "period"))
+    {
+        pwdInfo->status = EGS_TABLE_PERIOD;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+    uStrSafeCopy(pwdInfo->name, sizeof(pwdInfo->name), userName);
+    uStrSafeCopy(pwdInfo->refId, sizeof(pwdInfo->refId), refId);
+    uStrSafeCopy(pwdInfo->pwd, sizeof(pwdInfo->pwd), password);  
+    uStrSafeCopy(pwdInfo->number, sizeof(pwdInfo->number), number);
+    time(&pwdInfo->issuingTime);
+    pwdInfo->source = EGS_SOURCE_MANUAL_HTTPAPI;
+    switch (atoi(relay))
+    {
+        case IM_HTTPAPI_RELAY_1:
+        {
+            pwdInfo->relay = RELAY_1;
+            break;
+        }
+        case IM_HTTPAPI_RELAY_2:
+        {
+            pwdInfo->relay = RELAY_2;
+            break;
+        }
+        case IM_HTTPAPI_RELAY_ALL:
+        {
+            pwdInfo->relay = RELAY_ALL;
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+    return OK;
+}
+
+char *imPostPwdInfoByJson(cJSON *root)
+{
+    cJSON * typeItem = NULL;
+    cJSON * dooropenItem = NULL;
+    cJSON * responseData = NULL;
+    cJSON * returnData = NULL;
+    cJSON * returnType = NULL;
+    cJSON * dataItem = NULL;
+    char refId[64] = {0};
+    char cmdStr[64] = {0};
+    egsPwdInfo_t info;
+    egsPwdInfo_t getPwdInfo;
+    int32_t ret = -1;
+    imTableExecResult_e dbRes = 0;
+    char *strInfo = NULL;
+    int32_t result = ERROR;
+    char times[16] = {'\0'};
+    char reason[16] = {0};
+    int total = 0;
+    int i = 0;
+
+    if (NULL == root)
+    {
+        return NULL;
+    }
+    memset(&info, 0, sizeof(egsPwdInfo_t));
+    memset(&getPwdInfo, 0, sizeof(egsPwdInfo_t));
+    typeItem = cJSON_GetObjectItem(root, "type");
+    dooropenItem = cJSON_GetObjectItem(root, "password");
+    if (NULL == typeItem || NULL == dooropenItem)
+    {
+        return NULL;
+    }
+    imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+    logDebug(imHttpApiLogName, "%s cmdStr is:(%s)",__FUNCTION__,cmdStr);
+    responseData = cJSON_CreateObject();
+
+    returnType = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == returnType || NULL == dataItem)
+    {
+        return NULL;
+    }
+    uParaAddObject(&responseData, "type", &returnType);
+    cJSON_AddItemToObject(responseData, "password", dataItem);    
+    uParaAddString(&returnType, "item", "password");
+    
+    if (0 == strcmp(cmdStr, "add"))
+    {
+        uParaAddString(&returnType, "cmd", "add");         
+        total = cJSON_GetArraySize(dooropenItem);
+        for(i=0; i<total; i++)
+        {
+            memset(&info, 0, sizeof(egsPwdInfo_t));
+            cJSON *pwdObject = NULL;
+            pwdObject = cJSON_GetArrayItem(dooropenItem, i);
+            if(NULL == pwdObject)
+            {
+               cJSON_Delete(responseData);
+               return NULL;
+            }
+            imParsePwdInfoForJson(&info, pwdObject); 
+            if(0 != strlen(info.refId))
+            {
+                dbRes = egsPwdInfoGetByRefId(info.refId, &getPwdInfo);
+ 
+                if (dbRes == IM_TABLE_SUCCESS)
+                {
+                    returnData = cJSON_CreateObject();
+                    uParaAddString(&returnData, "name", info.name);
+                    uParaAddString(&returnData, "refid", info.refId);
+                    dbRes -= 80000;
+                    sprintf(reason,"%d",dbRes);
+                    uParaAddString(&returnData, "reason", reason);
+                    cJSON_AddItemToArray(dataItem, returnData); 
+                    uParaAddString(&responseData, "code", "404");
+                    strInfo = cJSON_Print(responseData);
+                    cJSON_Delete(responseData);
+                    
+                    return strInfo;
+                }
+            }
+            ret = egsPwdInfoAdd(&info);
+            if (ret >= 0)
+            {   
+                result = OK;
+                logDebug(imHttpApiLogName, "%s egsPwdInfoAdd :%s success!!\n", __FUNCTION__, info.refId);
+            }
+            returnData = cJSON_CreateObject();
+            uParaAddString(&returnData, "name", info.name);
+            uParaAddString(&returnData, "refid", info.refId);
+
+            if (ret < 0)
+            {
+                ret -= 80000;
+            }
+            sprintf(reason,"%d",ret);
+            uParaAddString(&returnData, "reason", reason);
+            cJSON_AddItemToArray(dataItem, returnData);    
+        }
+    }
+    else if(0 == strcmp(cmdStr, "del"))
+    {
+        uParaAddString(&returnType, "cmd", "del");		         
+        total = cJSON_GetArraySize(dooropenItem);
+        for(i=0; i<total; i++)
+        {	    
+            cJSON *pwdObject = NULL;
+            pwdObject = cJSON_GetArrayItem(dooropenItem, i);
+            if(NULL == pwdObject)
+            {
+               cJSON_Delete(responseData);
+               return NULL;
+            }
+            
+            imGetItemValueFromObject("refid", refId, sizeof(refId), pwdObject);
+            if(0 != strlen(refId))
+            {
+                dbRes = egsPwdInfoGetByRefId(refId, &getPwdInfo);
+            }
+            if(dbRes >= 0)
+            {
+                ret = egsPwdInfoDelById(getPwdInfo.id);
+                if (ret >= 0)
+                {   
+                    result = OK;
+                    logDebug(imHttpApiLogName, "%s egsPwdInfoDelById :%s success!!\n", __FUNCTION__, info.refId);
+                }
+                else
+                {
+                    result = IM_TABLE_ERROR;
+                }
+            }
+            else
+            {
+                result= dbRes;
+            }            
+            returnData = cJSON_CreateObject();
+            uParaAddString(&returnData, "refid", refId);
+
+            if (result < 0)
+            {
+                result -= 80000;
+            }
+            sprintf(reason,"%d",result);
+            uParaAddString(&returnData, "reason", reason);
+            cJSON_AddItemToArray(dataItem, returnData);
+        }
+    }
+    else if (0 == strcmp(cmdStr, "modify"))
+    {
+            uParaAddString(&returnType, "cmd", "modify");        
+            total = cJSON_GetArraySize(dooropenItem);
+            for(i=0; i<total; i++)
+            {
+                cJSON *pwdObject = NULL;
+                pwdObject = cJSON_GetArrayItem(dooropenItem, i);
+                if(NULL == pwdObject)
+                {
+                   cJSON_Delete(responseData);
+                   return NULL;
+                }
+                imParsePwdInfoForJson(&info, pwdObject);
+
+                if(0 != strlen(info.refId))
+                {
+                    dbRes = egsPwdInfoGetByRefId(info.refId, &getPwdInfo);
+                }
+
+                if (dbRes < 0)      /*查询失败重新添加*/
+                {
+                    ret = egsPwdInfoAdd(&info);
+                }
+                else
+                { 
+                    ret = egsPwdInfoSetById(&info, getPwdInfo.id);
+                }
+
+                if (ret >= 0)
+                {   
+                    result = OK;
+                    logDebug(imHttpApiLogName, "%s egsPwdInfomodify :%s success!!\n", __FUNCTION__, info.refId);
+                }
+                returnData = cJSON_CreateObject();
+                uParaAddString(&returnData, "name", info.name);
+                uParaAddString(&returnData, "refid", info.refId);
+
+                if (ret < 0)
+                {
+                    ret -= 80000;
+                }
+                sprintf(reason,"%d",ret);
+                uParaAddString(&returnData, "reason", reason);
+                cJSON_AddItemToArray(dataItem, returnData);
+            }
+    }
+    else
+    {
+        /*do nothing*/
+    }
+    
+    if (result == OK)
+    {
+        uParaAddString(&responseData, "code", "200");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "404");
+    }
+
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+
+    return strInfo;
+
+}
+
+STATIC int32_t imApiPostPwdInfoProcess(mtHttpPostParam_t *param)
+{
+    cJSON * root = NULL;
+    int32_t ret = ERROR;
+    char *strInfo = NULL;
+    char msgLenStr[8] = {0};
+
+    if (NULL == param->data)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+        return ret;
+    }
+    logInfo(imHttpApiLogName, "%s json type get success",__FUNCTION__);
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        strInfo = imPostPwdInfoByJson(root); 
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        return ERROR;
+    }
+    logInfo(imHttpApiLogName, "%s json to Parse OK",__FUNCTION__);
+    if (NULL == strInfo)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        return ERROR;
+    }
+    
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strInfo));
+    HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
+    
+    logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
+
+    uFree(strInfo);
+    return OK;
+
+}
+
 STATIC int32_t imApiPostConfigFileProcess(mtHttpPostParam_t *param)
 {
     status_t result = ERROR;
@@ -2566,6 +2918,7 @@ status_t imApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceProcess, IM_HTTP_API_DEVICE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostCardInfoProcess, IM_HTTP_API_CARDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostPwdInfoProcess, IM_HTTP_API_PWDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostServerInfoProcess, IM_HTTP_API_SERVERINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERSONS_SOURCE_NAME, (FUNCPTR)imApiProductGetPersionsInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);

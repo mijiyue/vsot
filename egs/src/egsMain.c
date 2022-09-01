@@ -2365,6 +2365,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     egsProfileInfo_t profileInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
+    bool_t periodCheck = FALSE;
 
     if (!egsConfigPwdEnableGet())
     {
@@ -2451,12 +2452,30 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         {
             int i=0,num=0;
             char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
 
             num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                periodCheck = FALSE;
+                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+                {
+                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+                    if (OK == egsCronConversion(cronString, &profileInfo))
+                    {
+                        periodCheck = TRUE;
+                    }
+                }
+                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                {
+                    periodCheck = TRUE;
+                }
+                else
+                {
+
+                }
+                if (TRUE == periodCheck)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {
@@ -2543,6 +2562,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     char dtmf;
+    bool_t periodCheck = FALSE;
 
     if (!egsConfigPwdEnableGet())
     {
@@ -2661,12 +2681,30 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         {
             int i=0,num=0;
             char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-
+            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
+            
             num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                periodCheck = FALSE;
+                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+                {
+                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+                    if (OK == egsCronConversion(cronString, &profileInfo))
+                    {
+                        periodCheck = TRUE;
+                    }
+                }
+                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                {
+                    periodCheck = TRUE;
+                }
+                else
+                {
+
+                }
+                if (TRUE == periodCheck)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {
@@ -2689,6 +2727,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
                 }
                 i++;
             }
+
             if (openResult == RELAY_OPEN_FAILED)
             {
                 openInfo.reason = RELAY_REASON_TIME_FAIL;
@@ -3367,6 +3406,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
     egsKeypadReport_t reportInfo;
+    bool_t periodCheck = FALSE;
 
     if (!egsConfigPwdEnableGet())
     {
@@ -3403,7 +3443,6 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
 
     dbRes = egsLocalPwdInfoGet(info->pwd, &pwdInfo, -1);
-    
     logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
 
     if (dbRes == IM_TABLE_SUCCESS)
@@ -3412,12 +3451,30 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
         {
             int i=0,num=0;
             char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-
+            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
+            
             num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
             while (i < num)
             {
                 memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                periodCheck = FALSE;
+                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+                {
+                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+                    if (OK == egsCronConversion(cronString, &profileInfo))
+                    {
+                        periodCheck = TRUE;
+                    }
+                }
+                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                {
+                    periodCheck = TRUE;
+                }
+                else
+                {
+
+                }
+                if (TRUE == periodCheck)
                 {
                     if (egsTimeProfileCheck(&profileInfo))
                     {

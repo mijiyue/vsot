@@ -219,11 +219,11 @@ const char *egsPwdTypeStrGet(egsPwdType_e type)
 
 int32_t egsPwdTypeValueGet(char *type)
 {
-    if (strcmp(type, "Remote") == 0)
+    if (strcasecmp(type, "Remote") == 0)
     {
         return EGS_PWD_REMOTE;
     }
-    else if (strcmp(type, "Local") == 0)
+    else if (strcasecmp(type, "Local") == 0)
     {
         return EGS_PWD_LOCAL;
     }
