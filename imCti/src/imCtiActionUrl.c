@@ -541,6 +541,7 @@ void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommon
 {
     imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
     char *uartMsg = NULL;
+    char url[URL_LEN_MAX] = {0};
 
     if (NULL == data)
     {
@@ -563,7 +564,8 @@ void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommon
     alarmReportMsg->resultNotify = imCtiActionUrlAlarmResultNotify;
     alarmReportMsg->contentType = uStrGetCopy("text/plain");
 
-    if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, alarmReportMsg->url, (sizeof(alarmReportMsg->url)-1))) || 0 >= strlen(alarmReportMsg->url))
+    memset(url, 0, sizeof(url));
+    if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, url, (sizeof(url)-1))) || 0 >= strlen(url))
     {
         vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
         uFree(alarmReportMsg->contentType);
@@ -574,9 +576,11 @@ void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommon
         return;
     }
 
+    cfmActionUrlVarParseUrl(url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
     alarmReportMsg->data = uartMsg;
 
     vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
+
     if(OK != curlActionPostWithCb(alarmReportMsg->url, 10, 10, NULL, NULL, NULL, alarmReportMsg->data, alarmReportMsg->resultNotify, (void *)alarmReportMsg, alarmReportMsg->contentType))
     {
         vSotError(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
