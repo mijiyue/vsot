@@ -2113,9 +2113,9 @@ char *imPostPwdInfoByJson(cJSON *root)
                     dbRes = egsPwdInfoGetByRefId(info.refId, &getPwdInfo);
                 }
 
-                if (dbRes < 0)      /*查询失败重新添加*/
+                if (dbRes < 0)      
                 {
-                    ret = egsPwdInfoAdd(&info);
+                    ret = IM_TABLE_ERROR;
                 }
                 else
                 { 
