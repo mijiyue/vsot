@@ -3708,6 +3708,7 @@ int16_t imPictureToBase64(char *path, char *buffer, uint32_t length)
     return OK;
     
 }
+
 char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
 {
     egsRelayOpenInfo_t openInfo = {0};
@@ -3953,7 +3954,6 @@ char *imIOLogCreatByJson(imInputRaiseInfo_t *inputInfo, int32_t modeFlag, imOutp
 
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
-
     return strInfo;
 }
 

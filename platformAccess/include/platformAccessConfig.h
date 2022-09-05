@@ -47,7 +47,7 @@ enum PlatformType
     PLATFORM_COMMON = 1,
     PLATFORM_UCLOUD,
     PLATFORM_XH,
-    PLATFORM_DS,
+    PLATFORM_WEBSOCKET,
     PLATFORM_MAX,
 };
 

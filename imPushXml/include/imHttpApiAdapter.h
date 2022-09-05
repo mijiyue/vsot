@@ -62,7 +62,7 @@ status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* 
 status_t imMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
 char *imPostDeviceLogsInfoByJson(cJSON *root);
-
+char *imIOLogCreatByJson(imInputRaiseInfo_t *inputInfo, int32_t modeFlag, imOutputRaiseInfo_t *outputInfo);
 char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
 
 int imInetNtoa(uint32_t n, char *buf, int len);
