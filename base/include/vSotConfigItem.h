@@ -345,6 +345,7 @@ extern "C" {
 #define CONFIG_UI_FACE_TO_SCREEN_TEXT               "Face To Screen  :"   //正对屏幕
 #define CONFIG_UI_BAN_OUTGOING_PROMPT               "Ban Outgoing Prompt:" //禁止呼叫提示语
 #define CONFIG_UI_HEALTHCODE_DISPLAY_RESULT         "HealthCode Display Result:" //健康码结果显示时间
+#define CONFIG_UI_DISPLAY_IP                        "Display IP:"   //设置IP是否可见
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
