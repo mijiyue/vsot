@@ -620,7 +620,7 @@ sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int 
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
-        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", RELAY_OPEN_SUCCESS);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", RELAY_OPEN_SUCCESS);
         searchInfo.subSearch->next->next = subSearchInfo;
     }
     else if (0 == strcmp(result, "failed"))
@@ -629,7 +629,7 @@ sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int 
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_RESULT);
-        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", RELAY_OPEN_FAILED);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", RELAY_OPEN_FAILED);
         searchInfo.subSearch->next->next = subSearchInfo;
     }
     else
