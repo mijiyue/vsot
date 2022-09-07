@@ -389,7 +389,7 @@ typedef union
     struct
     {
         bool_t isFct;                       /* 测试类型是否为fct */      
-        char time[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
+        char datetime[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
     }rtc;
 
     struct
