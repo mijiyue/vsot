@@ -75,19 +75,19 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
         VD_ERROR_ClearError("IP");
         if(result == IM_TABLE_NAME_EMPTY)
         {
-            VD_ERROR_RegisterError("IP", -10005, NULL);
+            VD_ERROR_RegisterError("IP", -60005, NULL);
         }
         else if(result == IM_TABLE_NAME_EXIST)
         {
-            VD_ERROR_RegisterError("IP", -10006, NULL);
+            VD_ERROR_RegisterError("IP", -60006, NULL);
         }
         else if(result == IM_TABLE_FULL)
         {
-            VD_ERROR_RegisterError("IP", -10007, NULL);
+            VD_ERROR_RegisterError("IP", -60007, NULL);
         }
         else
         {
-            VD_ERROR_RegisterError("IP", -10008, NULL);
+            VD_ERROR_RegisterError("IP", -60008, NULL);
         }
         return ERROR;
     }
@@ -264,7 +264,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     if(0 == ck1 && 0 == ck2)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10012, NULL);
+        VD_ERROR_RegisterError("IP", -60012, NULL);
         return ERROR;
     }
 
@@ -277,7 +277,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     if (egsPwdCheck(info.pwd) == FALSE)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10011, NULL);
+        VD_ERROR_RegisterError("IP", -60011, NULL);
         return ERROR;
     }
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
@@ -289,20 +289,20 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     if (result == IM_TABLE_PWD_EMPTY)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10003, NULL);
+        VD_ERROR_RegisterError("IP", -60003, NULL);
         return ERROR;
     }
     else if (result == IM_TABLE_FULL)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10010, NULL);
+        VD_ERROR_RegisterError("IP", -60010, NULL);
         return ERROR;
     }
 
     if (result != IM_TABLE_SUCCESS && result < 0)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10004, NULL);
+        VD_ERROR_RegisterError("IP", -60004, NULL);
         return ERROR;
     }
     return OK;
@@ -354,7 +354,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     if (result != IM_TABLE_SUCCESS)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10001, NULL);
+        VD_ERROR_RegisterError("IP", -60001, NULL);
         return ERROR;
     }
     return OK;
@@ -729,7 +729,7 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     if(0 == ck1 && 0 == ck2)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10012, NULL);
+        VD_ERROR_RegisterError("IP", -60012, NULL);
         return ERROR;
     }
 
@@ -746,20 +746,20 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     if(result == IM_TABLE_CARD_EMPTY)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10001, NULL);
+        VD_ERROR_RegisterError("IP", -60001, NULL);
         return ERROR;
     }
     else if (result == IM_TABLE_FULL)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10009, NULL);
+        VD_ERROR_RegisterError("IP", -60009, NULL);
         return ERROR;
     }
 
     if (result != IM_TABLE_SUCCESS && result < 0)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10002, NULL);
+        VD_ERROR_RegisterError("IP", -60002, NULL);
         return ERROR;
     }
     return OK;
@@ -809,7 +809,7 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     if (result != IM_TABLE_SUCCESS)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -10003, NULL);
+        VD_ERROR_RegisterError("IP", -60003, NULL);
         return ERROR;
     }
     return OK;

@@ -660,7 +660,7 @@ RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInput
     if (0 > atoi(value) || 120 < atoi(value))
     {
 	VD_ERROR_ClearError("IP");
-	VD_ERROR_RegisterError("IP", -511, NULL);
+	VD_ERROR_RegisterError("IP", -60014, NULL);
 	return ERROR;
     }
 	

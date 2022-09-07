@@ -60,7 +60,7 @@ RLSTATUS webRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf,
     if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_RING_DURATION, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -96,7 +96,7 @@ RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputB
     if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -11, NULL);
+        VD_ERROR_RegisterError("IP", -60015, NULL);
         return ERROR;
     }
     else

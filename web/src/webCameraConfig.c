@@ -241,7 +241,7 @@ RLSTATUS webCameraEncInitIFrameIntervalWrite(environment *pEnv,void *pObject,  v
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -280,7 +280,7 @@ RLSTATUS webCameraTextInfoWrite(environment *pEnv,void *pObject,  void *pInputBu
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -320,7 +320,7 @@ RLSTATUS webCameraWDRWrite(environment *pEnv,void *pObject,  void *pInputBuf, sb
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -360,7 +360,7 @@ RLSTATUS webCameraSharpnessWrite(environment *pEnv,void *pObject,  void *pInputB
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -400,7 +400,7 @@ RLSTATUS webCameraSaturationWrite(environment *pEnv,void *pObject,  void *pInput
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -440,7 +440,7 @@ RLSTATUS webCameraOsdAlphaValueWrite(environment *pEnv,void *pObject,  void *pIn
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -480,7 +480,7 @@ RLSTATUS webCameraContrstWrite(environment *pEnv,void *pObject,  void *pInputBuf
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -520,7 +520,7 @@ RLSTATUS webCameraBrightnessWrite(environment *pEnv,void *pObject,  void *pInput
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -560,7 +560,7 @@ RLSTATUS webCameraExposureGainWrite(environment *pEnv,void *pObject,  void *pInp
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -600,7 +600,7 @@ RLSTATUS webCameraExposureTimeWrite(environment *pEnv,void *pObject,  void *pInp
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2416,7 +2416,7 @@ RLSTATUS webCameraHttpPreviewUserNameWrite(environment *pEnv,void *pObject,  voi
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_NAME, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2435,7 +2435,7 @@ RLSTATUS webCameraHttpPreviewUserPasswordWrite(environment *pEnv,void *pObject, 
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_HTTP_PREVIEW_PASSWORD, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2529,7 +2529,7 @@ RLSTATUS webCameraSnapshotServerUrlWrite(environment *pEnv,void *pObject,  void 
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_URL, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2548,7 +2548,7 @@ RLSTATUS webCameraSnapshotUserNameWrite(environment *pEnv,void *pObject,  void *
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_USER_NAME, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2567,7 +2567,7 @@ RLSTATUS webCameraSnapshotPasswordWrite(environment *pEnv,void *pObject,  void *
     if (ERROR == configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_PASSWORD, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2679,7 +2679,7 @@ RLSTATUS webCameraTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     if (ERROR ==  configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_CAMERA_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
@@ -2694,7 +2694,7 @@ RLSTATUS webNativeCameraModeWrite(environment *pEnv,void *pObject,  void *pInput
     if (ERROR ==  configItemValueSet(MM_CONF_TABLE_HEAD, MM_PHONE_CONF_TABLE_HEAD, CONFIG_MM_NATIVE_CAMERA_TYPE, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else

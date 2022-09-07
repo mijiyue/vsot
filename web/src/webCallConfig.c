@@ -52,7 +52,7 @@ RLSTATUS webCallConfigTalkDurationWrite(environment *pEnv,void *pObject,  void *
     if (ERROR == configItemValueSet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_TAKING_DURATION, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
 
