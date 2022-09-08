@@ -174,6 +174,8 @@ typedef enum
     CARD_FORMAT_8HN,
     CARD_FORMAT_8HR,
     CARD_FORMAT_6H3D5DR,
+    CARD_FORMAT_14H17D,
+    CARD_FORMAT_14HR17D,
 }cardFormat_e;
 
 typedef enum
