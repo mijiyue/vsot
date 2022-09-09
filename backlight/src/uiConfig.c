@@ -48,6 +48,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_ENTER_SPEEDDIAL_LIST,       (addr_t)&gUIConfig.enterSpeedDialList,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BUTTONS_DISPLAY,            (addr_t)&gUIConfig.buttonsDisplay,           CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FILL_LIGHT_MODE,            (addr_t)&gUIConfig.fillLightMode,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiFaceMaxSimilarityValueCheckCb,            NULL,    0},
     {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -157,6 +158,7 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.enterSpeedDialList = 1;
     gUIConfig.buttonsDisplay = uStrGetCopy(UI_BUTTONS_DISPLAY_SET_DEFAULT);
     gUIConfig.fillLightCount = 16;
+    gUIConfig.fillLightMode = 0;
     gUIConfig.fillLightTime = 60;
     gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
 

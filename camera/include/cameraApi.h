@@ -255,6 +255,7 @@ typedef struct
     int32_t failureTimes;                 //对比失败次数
     identifiedModeType_e identifiedMode;  //识别模式
     int32_t witnessCheck;                 //人证核验
+    int32_t whilteFillLightMode;          //白色补光灯策略
 }faceSettingConfig_t;
 /*人脸设置配置模块 end*/
 
