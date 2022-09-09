@@ -39,6 +39,7 @@ STATIC configItem_t gImCtiConfigTable[] =
     {CONFIG_VSOT_OUTPUT1_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[0],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_OUTPUT2_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[1],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_TAMPER_URL,        (addr_t)&gImCtiConfig.tamper,          CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_UART_URL,          (addr_t)&gImCtiConfig.uart,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
 
 };
 #define IM_CTI_CONFIG_ITEM_NUM (sizeof(gImCtiConfigTable)/sizeof(configItem_t))
@@ -127,6 +128,7 @@ STATIC addr_t imCtiConfigTableCopy(int32_t index)
     }
     
     dataTable->tamper = uStrGetCopy(gImCtiConfig.tamper);
+    dataTable->uart   = uStrGetCopy(gImCtiConfig.uart);
     return (addr_t)dataTable;    
 }
 
@@ -152,6 +154,7 @@ STATIC void imCtiConfigTableDestroy(addr_t dataTable)
         }
         
         uFree(tmp->tamper);
+        uFree(tmp->uart);
         uFree(tmp);
     }
 }
@@ -218,6 +221,11 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
         case VSOT_ACTION_URL_TAMPER:
         {
             uStrSafeCopy(url, maxLen, gImCtiConfig.tamper);
+            break;
+        }
+        case VSOT_ACTION_URL_UART:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.uart);
             break;
         }
         default:

@@ -17,6 +17,7 @@
 #include "cJSON.h"
 #include "nmApi.h"
 #include "osaSem.h"
+#include "imCtiApi.h"
 
 
 #include <stdlib.h>
@@ -536,6 +537,59 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
     return;
 }
 
+void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data)
+{
+    imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
+    char *uartMsg = NULL;
+    char url[URL_LEN_MAX] = {0};
+
+    if (NULL == data)
+    {
+        vSotError(imCtiActionUrlLogName, "data is null.\n");
+        return;
+    }
+
+    uartMsg = (char *)data;
+    alarmReportMsg = (imCtiAlarmReportMsg_t *)uMalloc(sizeof(imCtiAlarmReportMsg_t));
+    if (NULL == alarmReportMsg)
+    {
+        uFree(uartMsg);
+        uartMsg = NULL;
+        vSotError(imCtiActionUrlLogName, "actionUrlMsg uMalloc error.\n");
+        return;
+    }
+
+    memset(alarmReportMsg, 0, sizeof(alarmReportMsg));
+    alarmReportMsg->eventType = event;
+    alarmReportMsg->resultNotify = imCtiActionUrlAlarmResultNotify;
+    alarmReportMsg->contentType = uStrGetCopy("text/plain");
+
+    memset(url, 0, sizeof(url));
+    if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, url, (sizeof(url)-1))) || 0 >= strlen(url))
+    {
+        vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
+        uFree(alarmReportMsg->contentType);
+        uFree(alarmReportMsg);
+        uFree(uartMsg);
+        uartMsg = NULL;
+        alarmReportMsg = NULL;
+        return;
+    }
+
+    cfmActionUrlVarParseUrl(url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
+    alarmReportMsg->data = uartMsg;
+
+    vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
+
+    if(OK != curlActionPostWithCb(alarmReportMsg->url, 10, 10, NULL, NULL, NULL, alarmReportMsg->data, alarmReportMsg->resultNotify, (void *)alarmReportMsg, alarmReportMsg->contentType))
+    {
+        vSotError(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
+        imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+        alarmReportMsg = NULL;
+    }
+
+    return;
+}
 
 /*
 * @brief 负责将action 事件发送给cti线程

@@ -30,6 +30,7 @@ typedef struct
     char *rstOutput[IMCTI_OUTPUT_NUMS_MAX];
     char *tamper;
     char *rstTamper;
+    char *uart;
     
 }imCtiConfig_t;
 
