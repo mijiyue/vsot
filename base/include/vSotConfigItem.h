@@ -52,6 +52,8 @@ extern "C" {
 
 #define CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC   "Wide Dynamic      :"
 #define CONFIG_VSOT_SYSINFO_VLAN_SPEED     "Vlan Speed        :"
+#define CONFIG_VSOT_SYSINFO_IP_SCANNER     "Other IP Scanner  :"
+
 
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"

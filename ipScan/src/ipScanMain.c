@@ -18,6 +18,8 @@
 #include <netinet/in.h>
 #include <sys/select.h>
 #include <sys/time.h>
+#include <linux/if_ether.h>
+#include <linux/if_packet.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -116,6 +118,72 @@ typedef struct {
     char        *data;
     
 }ipScanMsg_t;
+
+typedef struct
+{
+	uint8_t dstMac[6]; 	// 目的地址mac
+	uint8_t srcMac[6]; 	// 源地址mac
+	uint16_t type;   	// 以太网网帧类型 固定 0xF0F0
+	uint16_t devType;	// 机型  0xFFFF 为全部机型
+	uint16_t cmd;		// 命令  命令: 0x0001 搜索， 0x8001  搜索回应, 0x0002 设置网络参数
+	uint16_t dataLen;	// 数据段长度	
+}iceEthernetHeader_t;
+
+typedef struct
+{
+	uint32_t ip; // 网络地址
+	uint32_t netMask;  // 掩码
+	uint32_t gateway;  // 网关
+	char softVersion[128]; // 固件版本
+}iceSearchRsp_t;
+
+typedef struct
+{
+	uint32_t ip; // 网络地址
+	uint32_t netMask;  // 掩码
+	uint32_t gateway;  // 网关
+}iceSetNetworkReq_t;
+
+
+
+// 按照多项式 X^8+X^2+X^1+1 生成。
+STATIC const unsigned int crc8Table[256] =
+{
+	0x00, 0x07, 0x0E, 0x09, 0x1C, 0x1B, 0x12, 0x15, 0x38, 0x3F, 0x36, 0x31, 0x24, 0x23, 0x2A, 0x2D,
+	0x70, 0x77, 0x7E, 0x79, 0x6C, 0x6B, 0x62, 0x65, 0x48, 0x4F, 0x46, 0x41, 0x54, 0x53, 0x5A, 0x5D,
+	0xE0, 0xE7, 0xEE, 0xE9, 0xFC, 0xFB, 0xF2, 0xF5, 0xD8, 0xDF, 0xD6, 0xD1, 0xC4, 0xC3, 0xCA, 0xCD,
+	0x90, 0x97, 0x9E, 0x99, 0x8C, 0x8B, 0x82, 0x85, 0xA8, 0xAF, 0xA6, 0xA1, 0xB4, 0xB3, 0xBA, 0xBD,
+	0xC7, 0xC0, 0xC9, 0xCE, 0xDB, 0xDC, 0xD5, 0xD2, 0xFF, 0xF8, 0xF1, 0xF6, 0xE3, 0xE4, 0xED, 0xEA,
+	0xB7, 0xB0, 0xB9, 0xBE, 0xAB, 0xAC, 0xA5, 0xA2, 0x8F, 0x88, 0x81, 0x86, 0x93, 0x94, 0x9D, 0x9A,
+	0x27, 0x20, 0x29, 0x2E, 0x3B, 0x3C, 0x35, 0x32, 0x1F, 0x18, 0x11, 0x16, 0x03, 0x04, 0x0D, 0x0A,
+	0x57, 0x50, 0x59, 0x5E, 0x4B, 0x4C, 0x45, 0x42, 0x6F, 0x68, 0x61, 0x66, 0x73, 0x74, 0x7D, 0x7A,
+	0x89, 0x8E, 0x87, 0x80, 0x95, 0x92, 0x9B, 0x9C, 0xB1, 0xB6, 0xBF, 0xB8, 0xAD, 0xAA, 0xA3, 0xA4,
+	0xF9, 0xFE, 0xF7, 0xF0, 0xE5, 0xE2, 0xEB, 0xEC, 0xC1, 0xC6, 0xCF, 0xC8, 0xDD, 0xDA, 0xD3, 0xD4,
+	0x69, 0x6E, 0x67, 0x60, 0x75, 0x72, 0x7B, 0x7C, 0x51, 0x56, 0x5F, 0x58, 0x4D, 0x4A, 0x43, 0x44,
+	0x19, 0x1E, 0x17, 0x10, 0x05, 0x02, 0x0B, 0x0C, 0x21, 0x26, 0x2F, 0x28, 0x3D, 0x3A, 0x33, 0x34,
+	0x4E, 0x49, 0x40, 0x47, 0x52, 0x55, 0x5C, 0x5B, 0x76, 0x71, 0x78, 0x7F, 0x6A, 0x6D, 0x64, 0x63,
+	0x3E, 0x39, 0x30, 0x37, 0x22, 0x25, 0x2C, 0x2B, 0x06, 0x01, 0x08, 0x0F, 0x1A, 0x1D, 0x14, 0x13,
+	0xAE, 0xA9, 0xA0, 0xA7, 0xB2, 0xB5, 0xBC, 0xBB, 0x96, 0x91, 0x98, 0x9F, 0x8A, 0x8D, 0x84, 0x83,
+	0xDE, 0xD9, 0xD0, 0xD7, 0xC2, 0xC5, 0xCC, 0xCB, 0xE6, 0xE1, 0xE8, 0xEF, 0xFA, 0xFD, 0xF4, 0xF3
+};
+
+typedef int32_t (*iceTypeCb)(iceEthernetHeader_t *pIceEthHeader, int32_t socket, char *pRecvBuf, int32_t iRecvLen);
+
+typedef struct {
+	uint16_t type;
+	iceTypeCb cb;
+}iceCmdTypeCb_t;
+
+STATIC status_t iceSearchDevice(iceEthernetHeader_t *pIceEthHeader, int32_t socket, char *pRecvBuf, int32_t iRecvLen);
+STATIC status_t iceSetNetworkCfg(iceEthernetHeader_t *pIceEthHeader, int32_t socket, char *pRecvBuf, int32_t iRecvLen);
+
+iceCmdTypeCb_t gIceCmdTypeCbMap[] =
+{
+	{0x0001, iceSearchDevice},
+	{0x0002, iceSetNetworkCfg},	
+	{0x0000, NULL}
+};
+
 
 STATIC char *ipScanLogName = "vsot.ipScanMain";
 STATIC char IPSCAN_UID[64];
@@ -2174,6 +2242,327 @@ static int ipScanSendResponse(int32_t sockfd, char *sendBuf, struct sockaddr_in 
     return result;
 }
 
+// 计算CRC
+STATIC unsigned char crc8(unsigned char *data, unsigned int len)
+{
+	unsigned char crc8 = 0xff;
+    while (len --)
+    {
+        crc8 = crc8 ^ (*data++);
+        crc8 = crc8Table[crc8];
+    }
+
+    return crc8;
+}
+
+//搜索相机
+STATIC status_t iceSearchDevice(iceEthernetHeader_t *pIceEthHeader, int32_t socket, char *pRecvBuf, int32_t iRecvLen)
+{
+	uint8_t u8Crc = 0;
+	char acSendBuf[512] = {0};	
+	int32_t iRet = -1, iSendLen = 0;
+    uint8_t wanMacAddr[6];
+    struct sockaddr_ll tSockAddr;
+    uint8_t myType[4] = {0};
+    uint8_t cmd[4] = {0x80, 0x01};
+    uint8_t dataLen[4] = {0x00, 0x8c};
+    char mode[MODEL_LEN_MAX];
+	iceSearchRsp_t tIceSearchRsp; 
+	iceSearchRsp_t *ptIceSearchRsp = &tIceSearchRsp;
+    
+	memset(ptIceSearchRsp, 0, sizeof(iceSearchRsp_t));	
+
+    nmGetMacAddress(wanMacAddr, NM_MAC_ADDR_HEX);
+
+	//6字节， 填充目的地址
+	memcpy(acSendBuf, pIceEthHeader->srcMac, 6);
+
+	//6字节 填充源地址
+	memcpy(acSendBuf+6, wanMacAddr, 6);
+
+	// 2字节 固定 0xF0F0
+    memset(acSendBuf+12, 0xF0, 2);
+
+	// 2字节，机型
+	// 方位模组   0x0068 i11S, 0x0069 方位 i11SV2 (支持postman 协议对接)
+	uStrSafeCopy(mode, MODEL_LEN_MAX, propGetDeviceModel());
+    if (strcasecmp(mode, "I11S")==0 || strcasecmp(mode, "IntercomI11S")==0)
+    {
+        myType[1] = 0x68;
+    }
+    else if (strcasecmp(mode, "I11SV2")==0 || strcasecmp(mode, "IntercomI11SV2")==0)
+    {
+        myType[1] = 0x69;
+    }
+    else
+    {
+        myType[0] = 0xff;
+        myType[1] = 0xff;
+    }
+    memcpy(acSendBuf+14, myType, 2);
+
+	// 2字节，命令
+	memcpy(acSendBuf+16, cmd, 2);
+
+
+	// 2字节，数据长度 140字节
+	memcpy(acSendBuf+18, dataLen, 2);
+
+    ptIceSearchRsp->ip = nmGetActiveNonVirtualIp(&ptIceSearchRsp->netMask);
+    ptIceSearchRsp->gateway = nmGetActiveNonVirtualGateway();
+    uStrSafeCopy(ptIceSearchRsp->softVersion, sizeof(ptIceSearchRsp->softVersion), propGetSoftwareVersion());
+
+	memcpy(acSendBuf+20, ptIceSearchRsp, sizeof(iceSearchRsp_t));
+
+	// 机型(2字节) + 命令(2字节) + 数据长度(2字节) + 数据(140字节)
+	u8Crc = crc8(acSendBuf+14, 6 + sizeof(iceSearchRsp_t));
+    memcpy(acSendBuf+20+sizeof(iceSearchRsp_t), &u8Crc, 1);
+
+	// 发送长度 = 帧头大小(20字节) + 数据长度(140字节) + crc8 (1字节)
+	iSendLen = (20 + sizeof(iceSearchRsp_t) + 1);
+
+    memset(&tSockAddr, 0, sizeof(struct sockaddr_ll));
+	tSockAddr.sll_family = AF_PACKET;
+	tSockAddr.sll_ifindex = if_nametoindex(nmDevNicFullNameGet());
+	memcpy(tSockAddr.sll_addr, wanMacAddr, 6);
+	tSockAddr.sll_halen = htons(6);
+
+	iRet = sendto(socket, acSendBuf, iSendLen, 0, (struct sockaddr *)&tSockAddr, sizeof(struct sockaddr_ll));
+
+    vSotInfo(ipScanLogName, " ret=%d.\n", iRet);
+	return OK;
+}
+
+
+//设置相机网络配置
+STATIC status_t iceSetNetworkCfg(iceEthernetHeader_t *pIceEthHeader, int32_t socket, char *pRecvBuf, int32_t iRecvLen)
+{
+	struct in_addr tNetAddr = { 0 };		
+	iceSetNetworkReq_t pIceSetNetworkReq;
+	uint8_t u8Crc = 0;	
+	char acSendBuf[512] = {0};	
+	int32_t iRet = -1, iSendLen = 0;
+    uint8_t wanMacAddr[6];
+    uint8_t myType[4] = {0};
+    uint8_t cmd[4] = {0x80, 0x02};
+    uint8_t dataLen[4] = {0x00, 0x04};
+    char mode[MODEL_LEN_MAX];
+    struct sockaddr_ll tSockAddr;
+    char addr[40];
+
+	memset(acSendBuf, 0, sizeof(acSendBuf));
+
+    nmGetMacAddress(wanMacAddr, NM_MAC_ADDR_HEX);
+
+	if(memcmp(pIceEthHeader->dstMac, wanMacAddr, 6))
+	{
+		vSotError(ipScanLogName, "mac not match, dst [%02x %02x %02x %02x %02x %02x], local [%02x %02x %02x %02x %02x %02x] \n",
+			pIceEthHeader->dstMac[0], pIceEthHeader->dstMac[1],
+			pIceEthHeader->dstMac[2], pIceEthHeader->dstMac[3], 
+			pIceEthHeader->dstMac[4], pIceEthHeader->dstMac[5],
+			wanMacAddr[0], wanMacAddr[1],
+			wanMacAddr[2], wanMacAddr[3], 
+			wanMacAddr[4], wanMacAddr[5]);
+		return ERROR;		
+	}    
+
+	//6字节， 填充目的地址
+    memcpy(acSendBuf, pIceEthHeader->srcMac, 6);
+
+	//6字节 填充源地址
+	memcpy(acSendBuf+6, wanMacAddr, 6);
+
+
+	// 2字节 固定 0xF0F0
+    memset(acSendBuf+12, 0xF0, 2);
+
+	// 2字节，机型
+	// 方位模组   0x0068 i11S, 0x0069 方位 i11SV2 (支持postman 协议对接)
+	uStrSafeCopy(mode, MODEL_LEN_MAX, propGetDeviceModel());
+    if (strcasecmp(mode, "I11S")==0 || strcasecmp(mode, "IntercomI11S")==0)
+    {
+        myType[1] = 0x68;
+    }
+    else if (strcasecmp(mode, "I11SV2")==0 || strcasecmp(mode, "IntercomI11SV2")==0)
+    {
+        myType[1] = 0x69;
+    }
+    memcpy(acSendBuf+14, myType, 2);
+
+	// 2字节，命令
+	memcpy(acSendBuf+16, cmd, 2);
+	
+	// 2字节，数据长度 4字节
+    memcpy(acSendBuf+18, dataLen, 2);
+	
+	// 填充修改状态 , 4字节长度
+	iRet = 0x0;  // 修改成功
+	memcpy(acSendBuf+sizeof(iceEthernetHeader_t), &iRet, sizeof(int32_t));
+
+	// 机型(2字节) + 命令(2字节) + 数据长度(2字节) + 数据(4字节)
+	u8Crc = crc8(acSendBuf+14, 6 + 4);
+
+	// 发送长度 = 帧头大小(20字节) + 数据长度(4字节) + crc8 (1字节)
+	iSendLen = sizeof(iceEthernetHeader_t) + 4 + 1;
+
+	// 填充crc, 发送数据最后一个字
+	memcpy(acSendBuf+ (iSendLen - 1), &u8Crc, sizeof(char));
+
+    memset(&tSockAddr, 0, sizeof(struct sockaddr_ll));
+	tSockAddr.sll_family = AF_PACKET;
+	tSockAddr.sll_ifindex = if_nametoindex(nmDevNicFullNameGet());
+	memcpy(tSockAddr.sll_addr, wanMacAddr, 6);
+	tSockAddr.sll_halen = htons(6);
+	
+	iRet = sendto(socket, acSendBuf, iSendLen, 0, (struct sockaddr *)&tSockAddr, sizeof(struct sockaddr_ll));
+
+    memcpy(&pIceSetNetworkReq, pRecvBuf+20, sizeof(iceSetNetworkReq_t));
+
+    /* 设置Ip */
+    tNetAddr.s_addr = pIceSetNetworkReq.ip;
+    sprintf(addr, "%s", inet_ntoa(tNetAddr));
+    vSotInfo(ipScanLogName, "ip %s\n", addr);
+    configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_IP, addr);
+
+    /* 设置网关 */
+    tNetAddr.s_addr = pIceSetNetworkReq.gateway;
+    sprintf(addr, "%s", inet_ntoa(tNetAddr));
+    vSotInfo(ipScanLogName, "gateway %s\n", addr);
+    configItemValueSet(NET_MODULE_HEAD, "", NET_WAN_GATEWAY, addr);
+
+    /* 设置子网掩码 */
+    tNetAddr.s_addr = pIceSetNetworkReq.netMask;
+    sprintf(addr, "%s", inet_ntoa(tNetAddr));
+    vSotInfo(ipScanLogName, "netMask %s\n", addr);
+    configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, addr);
+
+    configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
+    configItemValueSet(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE, "0");
+    
+    configApply();
+    vSotInfo(ipScanLogName, "ret=%d.\n", iRet);
+	return OK;
+}
+
+
+STATIC int32_t iceMsgProcess(char *pData, int32_t dataSize, int32_t socket)
+{
+	uint8_t u8Crc = 0;
+	int32_t i = 0;
+	uint8_t acBcastMac[8] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
+	iceEthernetHeader_t pIceEthHeader;
+    uint8_t wanMacAddr[8];
+    uint16_t myDevType = 0xffff;
+    char mode[MODEL_LEN_MAX];
+    
+    memcpy(&pIceEthHeader.type, pData+12, 2);
+    if (0xF0F0 != ntohs(pIceEthHeader.type))
+	{
+		return -1;
+	}
+
+    memcpy(pIceEthHeader.dstMac, pData, 6);
+    nmGetMacAddress(wanMacAddr, NM_MAC_ADDR_HEX);
+	if (memcmp(pIceEthHeader.dstMac, acBcastMac, 6) && memcmp(pIceEthHeader.dstMac, wanMacAddr, 6))
+	{
+        vSotError(ipScanLogName, "myMac %x, dstMac %x not match.\n", wanMacAddr, pIceEthHeader.dstMac);
+		return -1;
+	}	
+
+    memcpy(&pIceEthHeader.dataLen, pData+18, 2);
+	if (dataSize < (20 + ntohs(pIceEthHeader.dataLen) + 1))
+	{
+        vSotError(ipScanLogName, "dataSize %d error. %d \n", dataSize, ntohs(pIceEthHeader.dataLen));
+		return -1;
+	}	
+    
+	u8Crc = crc8(pData+14, 6 + ntohs(pIceEthHeader.dataLen));
+	if((uint8_t)pData[20 + ntohs(pIceEthHeader.dataLen)] != u8Crc)
+	{
+        vSotError(ipScanLogName, "crc %x , %x not match.\n", u8Crc, (uint8_t)pData[20 + ntohs(pIceEthHeader.dataLen)]);
+		return -1;
+	}	
+
+    memcpy(&pIceEthHeader.devType, pData+14, 2);
+	// 检查机型是否为方位模组 0x0068, 0x0069 或 0xFFFF, 
+	if(0xFFFF != ntohs(pIceEthHeader.devType))
+	{			
+        uStrSafeCopy(mode, MODEL_LEN_MAX, propGetDeviceModel());
+        if (strcasecmp(mode, "I11S")==0 || strcasecmp(mode, "IntercomI11S")==0)
+        {
+            myDevType = 0x0068;
+        }
+        else if (strcasecmp(mode, "I11SV2")==0 || strcasecmp(mode, "IntercomI11SV2")==0)
+        {
+            myDevType = 0x0069;
+        }
+        if (myDevType != ntohs(pIceEthHeader.devType))
+        {
+            vSotError(ipScanLogName, "myDevType %x, devType %x not match.\n", myDevType, pIceEthHeader.devType);
+    		return -1;
+        }
+	}		
+
+    memcpy(&pIceEthHeader.cmd, pData+16, 2);
+    i = 0;
+	while(gIceCmdTypeCbMap[i].type != 0)
+	{		
+		if(ntohs(pIceEthHeader.cmd) == gIceCmdTypeCbMap[i].type)
+		{
+            memcpy(pIceEthHeader.srcMac, pData+6, 6);
+			gIceCmdTypeCbMap[i].cb(&pIceEthHeader, socket, pData, dataSize);
+			break;
+		}
+
+		i++;
+	}
+
+    vSotInfo(ipScanLogName, "Ok .\n");
+	return 0;
+
+}
+
+
+STATIC int32_t iceInit()
+{
+    int32_t pfSocket;
+
+	pfSocket = socket(PF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
+	if (-1 == pfSocket)
+	{
+        vSotError(ipScanLogName, "create raw socket failed.\n");
+		return -1;
+	}
+    vSotInfo(ipScanLogName, "create raw socket success.\n");
+	return pfSocket;
+}
+
+STATIC void iceTaskCenter()
+{
+    char recvMsgBuf[IPSCAN_MSG_LEN_MAX];
+    int iceSockfd = -1;
+    int recvBytes;
+
+    vSotInfo(ipScanLogName, "icePthreadInit start!\n");
+    iceSockfd = iceInit();
+    if (iceSockfd < 0)
+    {
+        vSotError(ipScanLogName, "iceInit error!\n");
+        return ;
+    }
+
+    while (1)
+    {
+        recvBytes = recvfrom(iceSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, 0, NULL, NULL);
+		if(recvBytes > 20)
+		{	
+			iceMsgProcess(recvMsgBuf, recvBytes, iceSockfd);	
+		}
+        usleep(1000);
+    }
+    
+}
+
 
 /**
  * @brief ip扫描线程，创建套接字并监听接收客户发来的数据
@@ -2500,6 +2889,14 @@ status_t ipScanModuleInit(bool_t isIpCamera)
     taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, isIpCamera, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     fdmpClientStart();
+    int32_t otherIpScan = 0;
+
+    otherIpScan = sysInfoGetOtherIpScan();
+    vSotInfo(ipScanLogName, "otherIpScan = %d\n", otherIpScan);
+    if (otherIpScan == 1)
+    {
+        taskSpawn("iceTask", 90, 0, 8*1024, (FUNCPTR)iceTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
     
     vSotInfo(ipScanLogName, "ipScan init finished!\n");
     
