@@ -2012,7 +2012,6 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
             healthCodeInfo->searchResultNums += 1;
             /*待补充*/
         }
-
         return reason;
         
     }
@@ -2027,6 +2026,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
 STATIC relayReason_e parseHealthCodeStringForOCR(char *strInfo, egsIdCardInfoTemp_t *idCardInfo, egsHealthStateInfoTemp_t *healthCodeInfo)
 {
     cJSON *root = NULL;
+    cJSON *healthCodeData = NULL;
     char name[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
     char idCardNumber[EGS_BUFFER_LEN_64_BYTES] = {'\0'};
     char timeString[EGS_BUFFER_LEN_32_BYTES] = {'\0'};
@@ -2042,36 +2042,47 @@ STATIC relayReason_e parseHealthCodeStringForOCR(char *strInfo, egsIdCardInfoTem
     
     healthCodeInfo->qRCodeInfo.qRCodeVisible = 1;
     healthCodeInfo->searchResultNums += 1;
-
     root = cJSON_Parse(strInfo);
     if (root)
     {
-        egsGetItemValueFromObject("Name", name, sizeof(name), root);
-        egsGetItemValueFromObject("IDNumber", idCardNumber, sizeof(idCardNumber), root);
-        egsGetItemValueFromObject("Time", timeString, sizeof(timeString), root);
-        egsGetItemValueFromObject("Color", color, sizeof(color), root);
-        egsGetItemValueFromObject("Vaccination", vaccination, sizeof(vaccination), root);
+        healthCodeData = cJSON_GetObjectItem(root, "Response");
+        if (NULL == healthCodeData)
+        {
+            cJSON_Delete(root);
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            return RELAY_REASON_VERIFICATION_FAIL;
+        }
+        egsGetItemValueFromObject("Name", name, sizeof(name), healthCodeData);
+        egsGetItemValueFromObject("IDNumber", idCardNumber, sizeof(idCardNumber), healthCodeData);
+        egsGetItemValueFromObject("Time", timeString, sizeof(timeString), healthCodeData);
+        egsGetItemValueFromObject("Color", color, sizeof(color), healthCodeData);
+        egsGetItemValueFromObject("Vaccination", vaccination, sizeof(vaccination), healthCodeData);
         //TestingInterval
         //TestingResult
         //TestingTime
         //RequestId
+        if (0 == strlen(color))
+        {
+            cJSON_Delete(root);
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            return RELAY_REASON_VERIFICATION_FAIL;
+        }
         uStrSafeCopy(idCardInfo->idCardNum, sizeof(idCardNumber), idCardNumber);
         uStrSafeCopy(idCardInfo->name, sizeof(name), name);
         uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeTime, sizeof(healthCodeInfo->qRCodeInfo.qRCodeTime), timeString);
-
-        if (0 == strcmp(color , "绿色"))
+        if (NULL != strstr(color , "绿"))
         {
             healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_NORMAL;
             uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_GREEN_RESULT);
         }
-        else if (0 == strcmp(color , "红色"))
+        else if (NULL != strstr(color , "红"))
         {
             healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_BAD;
             uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_RED_RESULT);
             reason = RELAY_REASON_HEALTH_CODE_RED;
 
         }
-        else if (0 == strcmp(color , "黄色"))
+        else if (NULL != strstr(color , "黄"))
         {
             healthCodeInfo->qRCodeInfo.qRCodeState = EGS_HEALTH_CODE_STATE_GENERAL;
             uStrSafeCopy(healthCodeInfo->qRCodeInfo.qRCodeText, sizeof(healthCodeInfo->qRCodeInfo.qRCodeText), EGS_HEALTH_CODE_YELLOW_RESULT);
@@ -2085,7 +2096,7 @@ STATIC relayReason_e parseHealthCodeStringForOCR(char *strInfo, egsIdCardInfoTem
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
         }
         healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_SUCCESS;
-        
+        cJSON_Delete(root);
         return reason;
     }
     
