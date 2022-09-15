@@ -31,6 +31,7 @@
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
 #define IM_CMD_DEFAULT_IP     "192.168.1.128"
 #define IM_CMD_IP_LEN_MAX     64
+#define IM_CMD_VOICE_NETWORK_DISCONNECTED  "networkDisconncted.wav"
 /**
  * @brief 命令行模式下可以处理的命令类型
  */
@@ -118,6 +119,15 @@ void imCmdReadIpTimerProcess()
     
     if (0 == strlen(gCmdStrIp))
     {
+        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
+        {
+            memset(fullPath, 0, sizeof(fullPath));
+            imToneGetRingPathByCurrentLang(IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, sizeof(fullPath));
+            if (OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, 1))
+            {
+                vSotInfo(imCmdLogName, "playing network error.\n");
+            }
+        }
         imCmdEndProcess();
         
         vSotInfo(imCmdLogName, "readIp complete.\n");
@@ -173,50 +183,53 @@ STATIC status_t imCmdUpdateCurrentIpString()
     
     if (NM_IPV6_ONLY != configItemValueGetInteger(NET_MODULE_HEAD, "", NET_WAN_TYPE))
     {
-	int enableDHCP = configItemValueGetInteger(NET_MODULE_HEAD, "", NET_DHCP_ENABLED); 
-	int enablePPPOE =  configItemValueGetInteger(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE); 
+        int enableDHCP = configItemValueGetInteger(NET_MODULE_HEAD, "", NET_DHCP_ENABLED); 
+        int enablePPPOE =  configItemValueGetInteger(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE); 
+	
+        nmLinkProperties_t * property = NULL;
+        nmNetType_e nmType = NM_NET_TYPE_ETHERNET;
+        struct in_addr addr;
+        memset(&addr, 0, sizeof(struct in_addr));
+        for(;nmType < NM_NET_TYPE_MAX; nmType++)
+        {
+            property = nmGetNonVirtualLinkProperties(nmType);
+            if(property && property->mLinkAddress.address.addr.s_addr)
+            {
+                addr.s_addr = property->mLinkAddress.address.addr.s_addr;
+                break;
+            }
+        }
 
-	if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) == NM_STATE_CONNECTED)
-	{
-	    nmLinkProperties_t * property = NULL;
-	    nmNetType_e nmType = NM_NET_TYPE_ETHERNET;
-	    struct in_addr addr;
-	    memset(&addr, 0, sizeof(struct in_addr));
-	    for(;nmType < NM_NET_TYPE_MAX; nmType++)
-	    {
-	        property = nmGetNonVirtualLinkProperties(nmType);
-	        if(property && property->mLinkAddress.address.addr.s_addr)
-	        {
-	            addr.s_addr = property->mLinkAddress.address.addr.s_addr;
-	            break;
-	        }
-	    }
+        inet_ntoa_b(addr, gCmdStrIp);
 
-	    inet_ntoa_b(addr, gCmdStrIp);
-	}
-	else if(!enableDHCP && !enablePPPOE)
-	{
-		configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
-	}
+        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
+        {
+            if(!enableDHCP && !enablePPPOE)
+            {
+                memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+                configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
+            }
+        }
     }
     else
     {
-	if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) == NM_STATE_CONNECTED)
-	{
-	    sockIpAddr_t sockIpAddr;
-	    sockInAddr_t *sockInAddr;
-		    
-	    sockInAddr = nmGetActiveNonVirtualIpv6(NULL);
-	    if (sockInAddr)
-	    {
-	        sockIpAddr.ver = IPVER_IPV6;
-	        memcpy(&(sockIpAddr.addr), sockInAddr, sizeof(sockInAddr_t));
-	        sockIpAddrNtop(&sockIpAddr, gCmdStrIp, sizeof(gCmdStrIp));
-	    }
-        }
-	else if(!configItemValueGetInteger(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED))
+        sockIpAddr_t sockIpAddr;
+        sockInAddr_t *sockInAddr;
+	    
+        sockInAddr = nmGetActiveNonVirtualIpv6(NULL);
+        if (sockInAddr)
         {
- 	    configItemValueGet(NET_MODULE_HEAD, "", NET_IPV6_WAN_IP, gCmdStrIp);
+            sockIpAddr.ver = IPVER_IPV6;
+            memcpy(&(sockIpAddr.addr), sockInAddr, sizeof(sockInAddr_t));
+            sockIpAddrNtop(&sockIpAddr, gCmdStrIp, sizeof(gCmdStrIp));
+        }
+    
+        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
+        {
+            if(!configItemValueGetInteger(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED))
+            {
+                configItemValueGet(NET_MODULE_HEAD, "", NET_IPV6_WAN_IP, gCmdStrIp);
+            }
         }
     }
 
