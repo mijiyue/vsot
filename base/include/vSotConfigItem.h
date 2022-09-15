@@ -255,6 +255,7 @@ extern "C" {
 #define CONFIG_VSOT_TAMPER_ALARM          "Tamper Alarm Code :"
 #define CONFIG_VSOT_TAMPER_RING           "Tamper Alarm Ring :"
 #define CONFIG_VSOT_TAMPER_RESET          "Tamper Reset Code :"
+#define CONFIG_VSOT_TAMPER_VALUE          "Tamper Value      :"
 
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
