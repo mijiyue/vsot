@@ -173,33 +173,50 @@ STATIC status_t imCmdUpdateCurrentIpString()
     
     if (NM_IPV6_ONLY != configItemValueGetInteger(NET_MODULE_HEAD, "", NET_WAN_TYPE))
     {
-        nmLinkProperties_t * property = NULL;
-        nmNetType_e nmType = NM_NET_TYPE_ETHERNET;
-        struct in_addr addr;
-        memset(&addr, 0, sizeof(struct in_addr));
-        for(;nmType < NM_NET_TYPE_MAX; nmType++)
-        {
-            property = nmGetNonVirtualLinkProperties(nmType);
-            if(property && property->mLinkAddress.address.addr.s_addr)
-            {
-                addr.s_addr = property->mLinkAddress.address.addr.s_addr;
-                break;
-            }
-        }
-        
-        inet_ntoa_b(addr, gCmdStrIp);
+	int enableDHCP = configItemValueGetInteger(NET_MODULE_HEAD, "", NET_DHCP_ENABLED); 
+	int enablePPPOE =  configItemValueGetInteger(NET_MODULE_HEAD, "", NET_PPPOE_ENABLE); 
+
+	if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) == NM_STATE_CONNECTED)
+	{
+	    nmLinkProperties_t * property = NULL;
+	    nmNetType_e nmType = NM_NET_TYPE_ETHERNET;
+	    struct in_addr addr;
+	    memset(&addr, 0, sizeof(struct in_addr));
+	    for(;nmType < NM_NET_TYPE_MAX; nmType++)
+	    {
+	        property = nmGetNonVirtualLinkProperties(nmType);
+	        if(property && property->mLinkAddress.address.addr.s_addr)
+	        {
+	            addr.s_addr = property->mLinkAddress.address.addr.s_addr;
+	            break;
+	        }
+	    }
+
+	    inet_ntoa_b(addr, gCmdStrIp);
+	}
+	else if(!enableDHCP && !enablePPPOE)
+	{
+		configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
+	}
     }
     else
     {
-        sockIpAddr_t sockIpAddr;
-        sockInAddr_t *sockInAddr;
-        
-        sockInAddr = nmGetActiveNonVirtualIpv6(NULL);
-        if (sockInAddr)
+	if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) == NM_STATE_CONNECTED)
+	{
+	    sockIpAddr_t sockIpAddr;
+	    sockInAddr_t *sockInAddr;
+		    
+	    sockInAddr = nmGetActiveNonVirtualIpv6(NULL);
+	    if (sockInAddr)
+	    {
+	        sockIpAddr.ver = IPVER_IPV6;
+	        memcpy(&(sockIpAddr.addr), sockInAddr, sizeof(sockInAddr_t));
+	        sockIpAddrNtop(&sockIpAddr, gCmdStrIp, sizeof(gCmdStrIp));
+	    }
+        }
+	else if(!configItemValueGetInteger(NET_MODULE_HEAD, "", NET_IPV6_DHCP_ENABLED))
         {
-            sockIpAddr.ver = IPVER_IPV6;
-            memcpy(&(sockIpAddr.addr), sockInAddr, sizeof(sockInAddr_t));
-            sockIpAddrNtop(&sockIpAddr, gCmdStrIp, sizeof(gCmdStrIp));
+ 	    configItemValueGet(NET_MODULE_HEAD, "", NET_IPV6_WAN_IP, gCmdStrIp);
         }
     }
 
