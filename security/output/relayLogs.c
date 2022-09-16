@@ -719,6 +719,51 @@ sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int
     return searchResult;
 }
 
+sDbResult_t *relayLogsAllInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    if (sort != SORT_INVALID)
+    {
+        searchInfo.sort = sort;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    }
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+    
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
+
 sDbResult_t *relayLogsInfoAllSearchByName(int32_t limitNums, int32_t offset, char *tableName)
 {
     searchInfo_t searchInfo;
