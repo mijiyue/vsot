@@ -45,6 +45,8 @@ static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char
 
 #define HTTP_GET_JSON_DATA_NAME "/api/product/jsonData"
 
+#define VUE_ERROR_BASE  80000
+
 #define WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 
 static takePhotoFunc_t g_web_take_photo_cb;
@@ -1181,11 +1183,11 @@ STATIC void webAddProcessFromJson(int32_t sock, char *data)
 
     if (OK == status)
     {
-        mmiSendJsonErrorCode(sock, status, "OK");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "OK");
     }
     else
     {
-        mmiSendJsonErrorCode(sock, status, "ERROR");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
 }
 
@@ -1236,11 +1238,11 @@ STATIC void webModifyProcessFromJson(int32_t sock, char *data)
 
     if (OK == status)
     {
-        mmiSendJsonErrorCode(sock, status, "OK");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "OK");
     }
     else
     {
-        mmiSendJsonErrorCode(sock, status, "ERROR");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
 }
 
@@ -1292,7 +1294,7 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         item = cJSON_GetArrayItem(root, 0);
         if (NULL == item)
         {
-            mmiSendJsonErrorCode(sock, status, "ERROR");
+            mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
             return;
         }
         
@@ -1338,11 +1340,11 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
 
     if (OK == status)
     {
-        mmiSendJsonErrorCode(sock, status, "OK");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "OK");
     }
     else
     {
-        mmiSendJsonErrorCode(sock, status, "ERROR");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
 }
 
@@ -1405,11 +1407,11 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
 
     if (OK == status)
     {
-        mmiSendJsonErrorCode(sock, status, "OK");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "OK");
     }
     else
     {
-        mmiSendJsonErrorCode(sock, status, "ERROR");
+        mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
 }
 
@@ -1458,16 +1460,16 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
             {
                 if (OK == g_web_take_photo_cb.f_takePhoto())
                 {
-                    mmiSendJsonErrorCode(param->sock, 0, "OK");
+                    mmiSendJsonErrorCode(param->sock, 0-VUE_ERROR_BASE, "OK");
                 }
                 else
                 {
-                    mmiSendJsonErrorCode(param->sock, -1, "ERROR");
+                    mmiSendJsonErrorCode(param->sock, -1-VUE_ERROR_BASE, "ERROR");
                 }
             }
             else
             {
-                mmiSendJsonErrorCode(param->sock, -1, "ERROR");
+                mmiSendJsonErrorCode(param->sock, -1-VUE_ERROR_BASE, "ERROR");
             }
             break;
         }
@@ -1510,11 +1512,11 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
 
             if (OK == status)
             {
-                mmiSendJsonErrorCode(param->sock, status, "OK");
+                mmiSendJsonErrorCode(param->sock, status-VUE_ERROR_BASE, "OK");
             }
             else
             {
-                mmiSendJsonErrorCode(param->sock, status, "ERROR");
+                mmiSendJsonErrorCode(param->sock, status-VUE_ERROR_BASE, "ERROR");
             }
         }
         default:

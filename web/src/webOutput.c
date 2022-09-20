@@ -206,7 +206,7 @@ RLSTATUS webOutputDurationWrite(environment *pEnv,void *pObject,  void *pInputBu
     if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -9001, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
