@@ -22,10 +22,47 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <netdb.h>
+#include <sys/vfs.h>
+
+#define RELAY_LOG_USED_SIZE_RATIO       0.8         //userdata分区使用超过80%后删除部分过人记录
+#define RELAY_LOG_DELETE_NUM_MAX        100         //userdata分区使用超过80%后删除100条
 
 STATIC char *relayLogsLogName = "relay.logs";
 STATIC sDB *sRelayDbPtr = NULL;
 STATIC ulist_t *sRelayLogList = NULL;
+
+STATIC int systemPartitionSizeGet(char *path, uint64_t *totalSize, uint64_t *freeSize)
+{
+    struct statfs diskInfo;
+    uint64_t blocksize = 0;
+    int ret = ERROR;
+    
+    if (NULL == totalSize || NULL == freeSize || NULL == path)
+    {
+        return ERROR;
+    }
+
+    if (-1 != access(path, F_OK))
+    {
+        ret = statfs(path, &diskInfo);
+        if (ret < 0)
+        {
+            return ret;
+        }
+        
+        blocksize = diskInfo.f_bsize;                  //每个block里面包含的字节数
+        
+        *totalSize = blocksize * diskInfo.f_blocks;    //总的字节数
+        *freeSize = blocksize * diskInfo.f_bfree;      //剩余的空间大小
+    }
+    else
+    {
+        logDebug(relayLogsLogName, "%s error, %s not exit.", __FUNCTION__, path);
+
+    }
+
+    return ret;
+}
 const char *egsOpenTypeStrGet(relayOpenType_e type)
 {
     switch(type)
@@ -478,9 +515,51 @@ imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *i
     }
     
     sDbFreeResult(sRelayDbPtr, &searchResult);
-    
     return IM_TABLE_SUCCESS;
     
+}
+/**
+ *@brief 获取数据库中过人记录信息。
+ *@param  limitNums：搜索条数  offset：偏移
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsInfoSearch(int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+
+    searchInfo.limitNums = limitNums;
+    searchInfo.offset = offset;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
 }
 
 /**
@@ -802,7 +881,80 @@ sDbResult_t *relayLogsInfoAllSearchByName(int32_t limitNums, int32_t offset, cha
 
     return searchResult;
 }
+/**
+ * @brief 批量删除relay log
+ * @param delNums:需要删除的条数
+ * @return 返回执行结果
+ */
+imTableExecResult_e relayLogsInfoBatchDel(int32_t start, int32_t end)
+{
+    char cmdStr[128];
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
 
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    memset(cmdStr, 0, sizeof(cmdStr));
+    snprintf(cmdStr, sizeof(cmdStr), "delete  from %s where id Between %d and %d;", 
+                                                        RELAY_LOGS_TABLE_NAME_STR, start, end);
+
+    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        relayLogsSearchResultFree(searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    relayLogsSearchResultFree(searchResult);
+    return IM_TABLE_ERROR;
+}
+
+/**
+ * @brief 删除最早的开门记录
+ * @param delNums:需要删除的条数
+ * @return 返回执行结果
+ */
+imTableExecResult_e relayLogsInfoDelOldestRecord(int32_t delNums)
+{
+    int32_t i = 0, start = 0;
+    sDbResult_t *searchResult = NULL;
+    imTableExecResult_e result = IM_TABLE_ERROR;
+
+    searchResult = relayLogsInfoSearch(delNums, 0);
+
+    if (NULL == searchResult)
+    {
+        logError(relayLogsLogName, "%s relayLogsNormalInfoSearch error", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    start = atoi(searchResult->result[searchResult->column]);
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+
+        if (strlen(searchResult->result[i+7]) > 0)/*recordPicture*/
+        {
+            remove(searchResult->result[i+7]);
+        }
+        if (strlen(searchResult->result[i+8]) > 0)/*currentPicture*/
+        {
+            remove(searchResult->result[i+8]);
+        }
+    }
+    
+    relayLogsSearchResultFree(searchResult);
+
+    result = relayLogsInfoBatchDel(start, start+delNums);
+
+    return result;
+}
 
 /**
  * @brief 删除所有开门记录
@@ -2017,13 +2169,26 @@ STATIC imTableExecResult_e relayLogsInfoAddToDB(relayLogsInfo_t *info)
     int32_t maxNums = 0;
     int32_t curNums = 0;
     relayLogsInfo_t delInfo;
+    uint64_t totalSize = 0, freeSize = 0;
+    double usedRatio = 0.0;
 
     if (NULL == info)
     {
         logError(relayLogsLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-
+    
+    ret = systemPartitionSizeGet("/userdata", &totalSize, &freeSize);
+    if (ret >= 0 && totalSize > 0)
+    {
+        usedRatio = 1.0 - ((double)freeSize / (double)totalSize);
+        if (usedRatio > RELAY_LOG_USED_SIZE_RATIO)
+        {
+            /*删除旧的*/
+            relayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
+        }
+    }
+    
     maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS);
     curNums = relayLogsListTotalGet();
     if (curNums >= maxNums)

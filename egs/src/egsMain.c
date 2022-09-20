@@ -3751,7 +3751,6 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
         healthCodeData->buffer = NULL;
         return ERROR;
     }
-
     if (healthCodeData->state == EGS_GET_HEALTH_CODE_SUCCESS)
     {
         if (healthCodeData->type == EGS_HEALTH_CODE_FORMAT_JSON_UCLOUD)
