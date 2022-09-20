@@ -53,6 +53,8 @@ typedef struct
     int32_t temperature;
     int32_t idCardModule;           /*支持的身份证模组类型*/
     int32_t supportLowFrequencyCard;
+    int32_t otherIpScan;    /*其他Ip扫描 0:关闭，1:华夏智信ice*/
+    
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -96,7 +98,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_PERSON_NUMS,    (addr_t)&gSysInfoConfig.supportPersonNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ID_CARD_MODULE, (addr_t)&gSysInfoConfig.idCardModule,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0}
+{CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_IP_SCANNER,     (addr_t)&gSysInfoConfig.otherIpScan,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 
 };
 
@@ -311,6 +314,15 @@ int32_t sysInfoLowFrequencyCardSupport()
     return gSysInfoConfig.supportLowFrequencyCard;
 }
 
+
+/**
+ * @brief 获取其他扫描工具
+ * @return 扫描方式索引
+ */
+int32_t sysInfoGetOtherIpScan()
+{
+    return gSysInfoConfig.otherIpScan;
+}
 
 /**
  * @brief sysInfo模块初始化
