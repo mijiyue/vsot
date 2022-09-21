@@ -318,8 +318,6 @@ extern "C" {
 #define CONFIG_EGS_KEYPAD_DIAL_MODE       "Keypad Dial Mode   :"
 #define CONFIG_EGS_FACE_TEMP_RANGE        "Face Temp Range    :"
 #define CONFIG_EGS_NUCLEIC_ACID_TIMEOUT             "Nucleic Acid Timeout:"
-#define CONFIG_EGS_SCENE_PICTURE_QUALITY            "Scene Picture Quality:" //场景图质量
-#define CONFIG_EGS_CAPTURE_PICTURE_QUALITY          "Capture Picture Quality:" //抓拍图质量
 
 /*doorPhone提示语模块*/
 #define CONFIG_UI_MODULE                            "<UI CONFIG MODULE>"
@@ -368,6 +366,8 @@ extern "C" {
 #define CONFIG_VSOT_FACE_FAILURE_TIMES         "Failure Times       :"//对比失败次数
 #define CONFIG_VSOT_FACE_IDENTIFIED_MODE       "Identified Mode     :"//识别模式
 #define CONFIG_VSOT_FACE_WITNESS_CHECK         "Witness Check       :"//人证核验
+#define CONFIG_VSOT_FACE_SCENE_PICTURE_QUALITY            "Scene Picture Quality:" //场景图质量
+#define CONFIG_VSOT_FACE_CAPTURE_PICTURE_QUALITY          "Capture Picture Quality:" //抓拍图质量
 
 #ifdef __cplusplus
 }

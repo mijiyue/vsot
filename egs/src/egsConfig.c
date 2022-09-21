@@ -59,8 +59,7 @@ typedef struct
 
     char faceTempRange[IM_TEMP_VALUE_LEN];
     int32_t nucleicAcidTimeout;
-    int32_t scenePictureQuality;
-    int32_t capturePictureQuality;
+
 }egsConfig_t;
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
@@ -105,8 +104,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_SCENE_PICTURE_QUALITY,     (addr_t)&gEgsConfig.scenePictureQuality,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_CAPTURE_PICTURE_QUALITY,     (addr_t)&gEgsConfig.capturePictureQuality,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -225,8 +223,6 @@ STATIC void egsConfigInitByDefault()
     strcpy(gEgsConfig.verificationAnomalyPrompting,"2");
     uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
     gEgsConfig.nucleicAcidTimeout = 72;
-    gEgsConfig.scenePictureQuality = 1;
-    gEgsConfig.capturePictureQuality = 1;
 }
 
 STATIC status_t egsRuleConfigGroupPreModifyCb(int32_t dataTableIndex)

@@ -235,7 +235,12 @@ typedef enum
     IDENTIFIED_MODE_SINGLETON=1, //单人模式
     IDENTIFIED_MODE_PAIR, //双人模式
 }identifiedModeType_e;
-
+/*图片质量*/
+typedef enum
+{
+    PICTURE_QUALITY_MIN=1,         //最低
+    PICTURE_QUALITY_MAX=100,      //最高
+}pictureQualityValue_e;
 /*
  * @brief faceSettingConfig配置模块数据结构
  */

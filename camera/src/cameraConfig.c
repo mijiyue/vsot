@@ -73,7 +73,7 @@ STATIC configErrNo_e faceSettingRecognitionIntervalValueErrorCheckCb(const char 
 STATIC configErrNo_e faceSettingRecognitionRepeatsTimesValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingRecognitionModeValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingCaptureAreaValueErrorCheckCb(const char *value);
-
+STATIC configErrNo_e faceSettingPictureQualityValueErrorCheckCb(const char *value);
 STATIC char *cameraConfigLogName = "vsot.camera.config";
 
 STATIC bool_t gWhiteBalanceChanged[CAMERA_NUMS_MAX];
@@ -191,6 +191,8 @@ STATIC configItem_t gFaceSettingConfigTable[] =
     {CONFIG_VSOT_FACE_FAILURE_TIMES,         (addr_t)&gFaceSettingConfig.failureTimes,       CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingRecognitionRepeatsTimesValueErrorCheckCb, NULL, 0},
     {CONFIG_VSOT_FACE_IDENTIFIED_MODE,       (addr_t)&gFaceSettingConfig.identifiedMode,     CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL, faceSettingRecognitionModeValueErrorCheckCb,         NULL, 0},
     {CONFIG_VSOT_FACE_WITNESS_CHECK,         (addr_t)&gFaceSettingConfig.witnessCheck,       CONFIG_ITEM_DATA_INT32,        8,            CONFIG_ITEM_ACCESS_NORMAL,              checkBoxErrorCheckCB,                   NULL, 0},
+    {CONFIG_VSOT_FACE_SCENE_PICTURE_QUALITY,       (addr_t)&gFaceSettingConfig.scenePictureQuality,     CONFIG_ITEM_DATA_INT32,        8,       CONFIG_ITEM_ACCESS_NORMAL, faceSettingPictureQualityValueErrorCheckCb,          NULL, 0},
+    {CONFIG_VSOT_FACE_CAPTURE_PICTURE_QUALITY,     (addr_t)&gFaceSettingConfig.capturePictureQuality,   CONFIG_ITEM_DATA_INT32,        8,       CONFIG_ITEM_ACCESS_NORMAL, faceSettingPictureQualityValueErrorCheckCb,          NULL, 0},
 };
 
 #define FACE_CONFIG_ITEM_NUM (sizeof(gFaceSettingConfigTable)/sizeof(configItem_t))
@@ -804,6 +806,19 @@ STATIC configErrNo_e faceSettingCaptureAreaValueErrorCheckCb(const char *value)
         return CONF_EVAL_OUT_OF_RANGE;
     }
     if ((strlen(value) >= 0) || (strlen(value) <= FACE_STRING_MAX_LEN))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e faceSettingPictureQualityValueErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value) >= PICTURE_QUALITY_MIN) && (atoi(value) <= PICTURE_QUALITY_MAX))
     {
         return CONF_OK;
     }
@@ -1611,6 +1626,8 @@ STATIC void faceSettingConfigInitByDefault()
     gFaceSettingConfig.failureTimes = 3;
     gFaceSettingConfig.identifiedMode = IDENTIFIED_MODE_SINGLETON;
     gFaceSettingConfig.witnessCheck = 1;
+    gFaceSettingConfig.scenePictureQuality = 1;
+    gFaceSettingConfig.capturePictureQuality = 1;
     
 }
 
