@@ -2526,16 +2526,31 @@ STATIC int32_t iceMsgProcess(char *pData, int32_t dataSize, int32_t socket)
 STATIC int32_t iceInit()
 {
     int32_t pfSocket;
+    struct sockaddr_ll bindaddr;
 
-	pfSocket = socket(PF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
+  	pfSocket = socket(PF_PACKET, SOCK_RAW, htons(ETH_P_ALL));
 	if (-1 == pfSocket)
 	{
-        vSotError(ipScanLogName, "create raw socket failed.\n");
-		return -1;
+	    vSotError(ipScanLogName, "create raw socket failed.\n");
+	    return -1;
 	}
+
+    memset(&bindaddr, 0, sizeof(bindaddr));
+    bindaddr.sll_family = AF_PACKET;
+    bindaddr.sll_protocol = htons(ETH_P_ALL);
+    bindaddr.sll_halen = ETH_ALEN;
+    nmGetMacAddress(bindaddr.sll_addr, NM_MAC_ADDR_HEX);
+    bindaddr.sll_ifindex = if_nametoindex(nmDevNicFullNameGet());
+
+    if (bind(pfSocket, (struct sockaddr *)&bindaddr, sizeof(bindaddr)) < 0) 
+    {
+        vSotInfo(ipScanLogName, "Cannot bind raw socket to interface");
+    }
+    
     vSotInfo(ipScanLogName, "create raw socket success.\n");
-	return pfSocket;
+    return pfSocket;
 }
+
 
 STATIC void iceTaskCenter()
 {
@@ -2552,12 +2567,13 @@ STATIC void iceTaskCenter()
     }
 
     while (1)
-    {
+    {	
+    	memset(recvBytes, 0, sizeof(recvBytes));
         recvBytes = recvfrom(iceSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, 0, NULL, NULL);
-		if(recvBytes > 20)
-		{	
-			iceMsgProcess(recvMsgBuf, recvBytes, iceSockfd);	
-		}
+	if(recvBytes > 20)
+	{	
+	    iceMsgProcess(recvMsgBuf, recvBytes, iceSockfd);	
+	}
         usleep(1000);
     }
     
@@ -2886,10 +2902,10 @@ void ipScanTaskCenter(bool_t isIpc)
  */
 status_t ipScanModuleInit(bool_t isIpCamera)
 {
+    int32_t otherIpScan = 0;
     taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, isIpCamera, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     fdmpClientStart();
-    int32_t otherIpScan = 0;
 
     otherIpScan = sysInfoGetOtherIpScan();
     vSotInfo(ipScanLogName, "otherIpScan = %d\n", otherIpScan);
