@@ -160,6 +160,7 @@ typedef struct
     union
     {
         imOutputResetEvent_t outputReset;  /*输出口复位*/
+        int32_t noiseRingStatus;            /*报警铃声状态*/
     }u;
     
 }imSecurityTimerEvent_t;
@@ -311,14 +312,15 @@ status_t imSecurityNoiseAlarmeIntervalTimeOutInform()
     return OK;
 }
 
-status_t imSecurityNoiseAlarmRingToneTimeOutInform( )
+status_t imSecurityNoiseAlarmRingToneTimeOutInform(int32_t status)
 {
     imSecurityMsg_t msg;
     
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_TIMER;
     msg.u.timerExpire.type = IM_SECURITY_TIMER_NOISE_AlARM;
- 
+    msg.u.timerExpire.u.noiseRingStatus = status;
+
     imSecurityMsgSend(&msg);
 
     return OK;
@@ -619,7 +621,7 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     }
     else if(IM_SECURITY_TIMER_NOISE_AlARM == type)
     {
-        imSecurityNoiseAlarmTimeOutProcess();
+        imSecurityNoiseAlarmTimeOutProcess(expire->u.noiseRingStatus);
     }
     else if(IM_SECURITY_TIMER_NOISE_DECTION == type)
     {

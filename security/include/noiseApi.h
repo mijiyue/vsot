@@ -22,7 +22,7 @@ extern "C"
 void noiseMoudleInit();
 
 
-status_t imSecurityNoiseAlarmRingToneTimeOutInform();
+status_t imSecurityNoiseAlarmRingToneTimeOutInform(int32_t status);
 status_t imSecurityNoiseAlarmeIntervalTimeOutInform();
 STATIC status_t imSecurityNoiseAlarmRingPlayProcess();
 

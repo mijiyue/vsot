@@ -56,7 +56,18 @@ STATIC configErrNo_e noiseAlarmDecibelErrorCheckCB(const char *value)
     }
     return CONF_EVAL_OUT_OF_RANGE;
 }
+
 STATIC configErrNo_e noiseDetectionDurErrorCheckCB(const char *value)
+{
+    if (value && atoi(value)>=1 && atoi(value)<=60)
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+
+}
+
+STATIC configErrNo_e noiseAlarmIntervalErrorCheckCB(const char *value)
 {
     if (value && atoi(value)>=0 && atoi(value)<=1440)
     {
@@ -64,14 +75,7 @@ STATIC configErrNo_e noiseDetectionDurErrorCheckCB(const char *value)
     }
     return CONF_EVAL_OUT_OF_RANGE;
 }
-STATIC configErrNo_e noiseAlarmIntervalErrorCheckCB(const char *value)
-{
-    if (value && atoi(value)>=1 && atoi(value)<=60)
-    {
-        return CONF_OK;
-    }
-	return CONF_EVAL_OUT_OF_RANGE;
-}
+
 STATIC configErrNo_e noiseAlarmRingErrorCheckCB(const char *value)
 {
     if (value && strlen(value)<NAME_LEN_MAX)

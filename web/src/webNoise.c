@@ -55,7 +55,16 @@ void webNoiseDetectionDurRead(environment *pEnv, void *pOutputBuf, void *pObject
 
 RLSTATUS webNoiseDetectionDurWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_DETECTION_DUR, pInputBuf);
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_DETECTION_DUR, pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 
 void webNoiseDecibelRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -65,7 +74,16 @@ void webNoiseDecibelRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 
 RLSTATUS webNoiseDecibelWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_ALARM_DECIBEL, pInputBuf);
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_ALARM_DECIBEL, pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 
 void webNoiseRingIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -75,7 +93,16 @@ void webNoiseRingIntervalRead(environment *pEnv, void *pOutputBuf, void *pObject
 
 RLSTATUS webNoiseRingIntervalWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    return configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_ALARM_INTERVAL, pInputBuf);
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_NOISE_LIST, CONFIG_VSOT_NOISE_ALARM_INTERVAL, pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 
 RLSTATUS webNoiseSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)

@@ -177,14 +177,14 @@ status_t imSecurityNoiseAlarmIntervalTimeOutProcess()
     return OK;
 }
 
-status_t imSecurityNoiseAlarmTimeOutProcess( )
+status_t imSecurityNoiseAlarmTimeOutProcess(int32_t status)
 {
     int intervalTime = 0;
 
     imRingToneStop(IM_TONE_NOISE_ALARM);
     gNoiseInfo.ringTimerId = 0;
 
-    if(gNoiseInfo.gNoiseAlarmStatus = NOISE_STATE_STOP)
+    if(gNoiseInfo.gNoiseAlarmStatus == NOISE_STATE_STOP && status)
     {
         return ERROR;
     }
@@ -258,16 +258,17 @@ STATIC status_t imSecurityNoiseAlarmRingPlayProcess()
     }
     else
     {
-        imRingTonePlay(IM_TONE_NOISE_ALARM, NULL, NULL);
+        return FALSE;
     }
 
-    return OK;
+    return TRUE;
 }
 
 STATIC status_t imSecurityNoiseAlarmTriggerProcess()
 {
     logWarn(gNoiseLogName, "%s: noice alarm work start", __func__);
-
+    int32_t status = 0;
+    
     if(noiseConfigAlarmMsgEnableGet())
     {
         imSecurityNoiseAlarmSendSmsProcess();
@@ -275,15 +276,15 @@ STATIC status_t imSecurityNoiseAlarmTriggerProcess()
 
     imSecurityAlarmDsskeyTriggerProcess();
 
-    imSecurityNoiseAlarmRingPlayProcess();
-
+    status = imSecurityNoiseAlarmRingPlayProcess();
+    
     if(gNoiseInfo.ringTimerId > 0)
     {
         /*do nothig*/
     }
     else
     {
-        gNoiseInfo.ringTimerId = uTimerAddSec((void*)imSecurityNoiseAlarmRingToneTimeOutInform, NULL, securityConfigGetRingToneDuration());
+        gNoiseInfo.ringTimerId = uTimerAddSec((void*)imSecurityNoiseAlarmRingToneTimeOutInform, status, securityConfigGetRingToneDuration());
     }
 
     return OK;
@@ -301,7 +302,7 @@ STATIC status_t imSecurityNoiseAlarmCheckDbProcess(ulist_t * dbList)
 
     if(dbTemp)
     {
-        *dbTemp = imSecurityNoiseAlarmDbGet()+ 86;
+        *dbTemp = imSecurityNoiseAlarmDbGet() + 106;
         uListAppend(dbList, (addr_t)dbTemp);
     }
 
@@ -397,7 +398,6 @@ void noiseAlarmTaskEntry()
             break;
         }
     }
-
 }
 
 status_t imSecurityNoiseAlarmStartProcess()
