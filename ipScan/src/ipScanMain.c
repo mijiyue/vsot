@@ -2568,7 +2568,7 @@ STATIC void iceTaskCenter()
 
     while (1)
     {	
-    	memset(recvBytes, 0, sizeof(recvBytes));
+    	memset(recvMsgBuf, 0, sizeof(recvMsgBuf));
         recvBytes = recvfrom(iceSockfd, recvMsgBuf, IPSCAN_MSG_LEN_MAX, 0, NULL, NULL);
 	if(recvBytes > 20)
 	{	
