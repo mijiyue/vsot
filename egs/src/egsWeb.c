@@ -1152,25 +1152,42 @@ RLSTATUS egsRelay2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
 void egsRelay1DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(RELAY_1));
+    sprintf(pOutputBuf,"%d",outputConfigGetOutputDuration(RELAY_1));
 }
 
 RLSTATUS egsRelay1DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    //egsConfigRelayDurationSet(RELAY_1, atoi(pInputBuf));
-    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY1_DURATION, pInputBuf);
+    char itemName[40];
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, 1, CONFIG_VSOT_OUTPUT_DURATION);
+    
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60013, NULL);
+        return ERROR;
+    }
+
     return OK;
 }
 
 void egsRelay2DutationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsConfigRelayDurationGet(RELAY_2));
+    sprintf(pOutputBuf,"%d",outputConfigGetOutputDuration(RELAY_2));
 }
 
 RLSTATUS egsRelay2DutationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    //egsConfigRelayDurationSet(RELAY_2, atoi(pInputBuf));
-    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY2_DURATION, pInputBuf);
+    char itemName[40];
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, 2, CONFIG_VSOT_OUTPUT_DURATION);
+    
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60013, NULL);
+        return ERROR;
+    }
     return OK;
 }
 

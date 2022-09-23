@@ -27,7 +27,6 @@ typedef struct
 {
     char relayOpenMode[FILE_NAME_LEN_MAX];
     relaySwitchMode_e relaySwitchMode[RELAY_MAX];  /*单稳态或者双稳态*/
-    int32_t relayDuration[RELAY_MAX];
     relayFollowMode_e relay2FollowMode;
     int32_t relay2DelayTime;
     cardFormat_e rfidFormat;
@@ -70,8 +69,6 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)gEgsConfig.relayOpenMode,                CONFIG_ITEM_DATA_CHAR,           FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_RELAY1_DURATION,      (addr_t)&gEgsConfig.relayDuration[RELAY_1],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_RELAY2_DURATION,      (addr_t)&gEgsConfig.relayDuration[RELAY_2],      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_FOLLOW,        (addr_t)&gEgsConfig.relay2FollowMode,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_DELAY,         (addr_t)&gEgsConfig.relay2DelayTime,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RFID_FORMAT,          (addr_t)&gEgsConfig.rfidFormat,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -167,8 +164,6 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
     gEgsConfig.relaySwitchMode[RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relaySwitchMode[RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
-    gEgsConfig.relayDuration[RELAY_1] = 5;    
-    gEgsConfig.relayDuration[RELAY_2] = 5; 
     gEgsConfig.relay2FollowMode = RELAY_FOLLOW_MODE_INDEP;
     gEgsConfig.relay2DelayTime = 1;
     gEgsConfig.rfidFormat = CARD_FORMAT_8H10D;
@@ -324,16 +319,6 @@ int32_t egsConfigRelaySwitchModeGet(relayIndex_e relayIndex)
 void egsConfigRelaySwitchModeSet(relayIndex_e relayIndex, int value)
 {
     gEgsConfig.relaySwitchMode[relayIndex] = value;
-}
-
-int32_t egsConfigRelayDurationGet(relayIndex_e relayIndex)
-{
-    return gEgsConfig.relayDuration[relayIndex];
-}
-
-void egsConfigRelayDurationSet(relayIndex_e relayIndex, int value)
-{
-    gEgsConfig.relayDuration[relayIndex] = value;
 }
 
 int32_t egsConfigRelay2FollowModeGet()

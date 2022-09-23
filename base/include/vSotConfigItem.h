@@ -279,8 +279,6 @@ extern "C" {
 #define CONFIG_EGS_RELAY_OPEN_MODE        "Relay Open Mode    :"
 #define CONFIG_EGS_RELAY1_SWITCH_MODE     "Relay1 Switch Mode :"
 #define CONFIG_EGS_RELAY2_SWITCH_MODE     "Relay2 Switch Mode :"
-#define CONFIG_EGS_RELAY1_DURATION        "Relay1 Duration    :"
-#define CONFIG_EGS_RELAY2_DURATION        "Relay2 Duration    :"
 #define CONFIG_EGS_RELAY2_FOLLOW          "Relay2 Follow Mode :"
 #define CONFIG_EGS_RELAY2_DELAY           "Relay2 Delay Time  :"
 #define CONFIG_EGS_RFID_FORMAT            "Rfid Format        :"

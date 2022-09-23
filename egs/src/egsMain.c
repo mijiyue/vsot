@@ -1485,11 +1485,11 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                         {
                             if (gEgsContext.relayTimerId[RELAY_1] > 0)
                             {
-                                uTimerRefreshSec(gEgsContext.relayTimerId[RELAY_1], egsConfigRelayDurationGet(RELAY_1));
+                                uTimerRefreshSec(gEgsContext.relayTimerId[RELAY_1], outputConfigGetOutputDuration(RELAY_1));
                             }
                             else
                             {
-                                gEgsContext.relayTimerId[RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN1, egsConfigRelayDurationGet(RELAY_1));
+                                gEgsContext.relayTimerId[RELAY_1] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN1, outputConfigGetOutputDuration(RELAY_1));
                             }
                         }
                         else if (gEgsContext.relayTimerId[RELAY_1] > 0)
@@ -1629,11 +1629,11 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     {
                         if (gEgsContext.relayTimerId[RELAY_2] > 0)
                         {
-                            uTimerRefreshSec(gEgsContext.relayTimerId[RELAY_2], egsConfigRelayDurationGet(RELAY_2));
+                            uTimerRefreshSec(gEgsContext.relayTimerId[RELAY_2], outputConfigGetOutputDuration(RELAY_2));
                         }
                         else
                         {
-                            gEgsContext.relayTimerId[RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN2, egsConfigRelayDurationGet(RELAY_2));
+                            gEgsContext.relayTimerId[RELAY_2] = uTimerAddSec(egsTimeOutInform, EGS_TIMER_RELAY_OPEN2, outputConfigGetOutputDuration(RELAY_2));
                         }
                     }
                     else if (gEgsContext.relayTimerId[RELAY_2] > 0)
