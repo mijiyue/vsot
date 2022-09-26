@@ -33,6 +33,7 @@ typedef struct
     cardFormat_e wiegandFormat;
     wiegandMode_e wiegandMode;
     int32_t wiegandBits;    /*0  26  34*/
+    int32_t wiegandParityCheck;
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
@@ -75,6 +76,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_WIEGAND_FORMAT,       (addr_t)&gEgsConfig.wiegandFormat,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_MODE,         (addr_t)&gEgsConfig.wiegandMode,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_BITS,         (addr_t)&gEgsConfig.wiegandBits,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_WIEGAND_PARITY_CHECK, (addr_t)&gEgsConfig.wiegandParityCheck,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -170,6 +172,7 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.wiegandFormat = CARD_FORMAT_8H10D;
     gEgsConfig.wiegandMode = WIEGAND_MODE_IN;
     gEgsConfig.wiegandBits = 26;
+    gEgsConfig.wiegandParityCheck = 1;
     gEgsConfig.phantomPwd = 0;
     gEgsConfig.doorSensorDelay[RELAY_1] = 5;
     gEgsConfig.doorSensorDelay[RELAY_2] = 5;
@@ -375,6 +378,12 @@ int32_t egsConfigWiegandBitsGet()
 {
     return gEgsConfig.wiegandBits;
 }
+
+int32_t egsConfigWiegandParityGet()
+{
+    return gEgsConfig.wiegandParityCheck;
+}
+
 
 int32_t egsConfigPhantomPwdGet()
 {

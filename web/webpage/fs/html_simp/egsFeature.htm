@@ -22,36 +22,36 @@
           	<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY1_MODE">Relay1 Mode</span>:</td>
               <td width="25%">
-              	<select name="EgsRelay1Mode">
+              	<select id="EgsRelay1Mode" name="EgsRelay1Mode" onchange="egsRelayModeUpdate()">
                 <option id="XSTR_LBL_MONOSTABLE" value="0" $%EgsRelay1Mode(0)#$>Monostable</option>
                 <option id="XSTR_LBL_BISTABLE" value="1" $%EgsRelay1Mode(1)#$>Bistable</option>
               	</select>
               </td>
               <td width="25%"><span id="XSTR_LBL_RELAY1_DURATION">Relay1 Open Duration</span></td>
-              <td width="25%"><input type="text" class="shortinput" name="EgsRelay1Duration" value="$%EgsRelay1Duration#$"/></td>
+              <td width="25%"><input type="text" class="shortinput" id="EgsRelay1Duration" name="EgsRelay1Duration" value="$%EgsRelay1Duration#$"/></td>
           	</tr>
           	<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY2_MODE">Relay2 Mode</span>:</td>
               <td width="25%">
-              	<select name="EgsRelay2Mode">
+              	<select id="EgsRelay2Mode" name="EgsRelay2Mode" onchange="egsRelayModeUpdate()">
                 <option id="XSTR_LBL_MONOSTABLE" value="0" $%EgsRelay2Mode(0)#$>Monostable</option>
                 <option id="XSTR_LBL_BISTABLE" value="1" $%EgsRelay2Mode(1)#$>Bistable</option>
               	</select>
               </td>
               <td width="25%"><span id="XSTR_LBL_RELAY2_DURATION">Relay2 Open Duration</span></td>
-              <td width="25%"><input type="text" class="shortinput" name="EgsRelay2Duration" value="$%EgsRelay2Duration#$"/></td>
+              <td width="25%"><input type="text" class="shortinput" id="EgsRelay2Duration" name="EgsRelay2Duration" value="$%EgsRelay2Duration#$"/></td>
           	</tr>
           	<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY2_FOLLOW_MODE">Relay2 Follow Mode</span></td>
               <td width="25%">
-                <select name="EgsRelay2FollowMode">
+                <select id="EgsRelay2FollowMode" name="EgsRelay2FollowMode" onchange="egsEgsRelay2FollowUpdate()">
                   <option value="0" id="XSTR_LBL_INDEP" $%EgsRelay2FollowMode(0)#$>Independence</option>
                   <option value="1" id="XSTR_LBL_SYNC" $%EgsRelay2FollowMode(1)#$>Synchronization</option>
                   <option value="2" id="XSTR_LBL_ASYNC" $%EgsRelay2FollowMode(2)#$>Asynchronization</option>
                 </select>
               </td>
               <td width="25%"><span id="XSTR_LBL_ASYNC_DELAY_TIME">Asynchronization Delay Time</span></td>
-              <td width="25%"><input type="text" class="shortinput" name="EgsRelay2DelayTime" value="$%EgsRelay2DelayTime#$"/></td>
+              <td width="25%"><input type="text" class="shortinput" id="EgsRelay2DelayTime" name="EgsRelay2DelayTime" value="$%EgsRelay2DelayTime#$"/></td>
 			</tr>
 			<tr>
               <td width="25%"><span id="XSTR_LBL_RFID_FORMAT">RFID Format</span></td>
@@ -64,11 +64,13 @@
                   <option value="4" $%EgsRfidFormat(4)#$>8HN</option>
                   <option value="5" $%EgsRfidFormat(5)#$>8HR</option>
                   <option value="6" $%EgsRfidFormat(6)#$>6H3D5D-R</option>-->
+                  <option value="7" $%EgsRfidFormat(7)#$>14H17D</option>
+                  <option value="8" $%EgsRfidFormat(8)#$>4HR17D</option>
                 </select>
               </td>
               <td width="25%"><span id="XSTR_LBL_WIEGAND_FORMAT">Wiegand Format</span></td>
               <td width="25%">
-                <select name="EgsWiegandFormat">
+                <select id="EgsWiegandFormat" name="EgsWiegandFormat">
                   <option value="0" $%EgsWiegandFormat(0)#$>8H10D</option>
                   <option value="1" $%EgsWiegandFormat(1)#$>8HR10D</option>
                   <!--<option value="2" $%EgsWiegandFormat(2)#$>6H3D5D</option>
@@ -82,22 +84,30 @@
           	<tr>
               <td width="25%"><span id="XSTR_LBL_WIEGAND_MODE">Wiegand Mode</span></td>
               <td width="25%">
-                <select name="EgsWiegandMode">
+                <select id="EgsWiegandMode" name="EgsWiegandMode" onchange="wgDisplayChange()">
                   <option value="0" id="XSTR_LBL_INPUT" $%EgsWiegandMode(0)#$>Input</option>
                   <option value="1" id="XSTR_LBL_OUTPUT" $%EgsWiegandMode(1)#$>Output</option>
                 </select>
               </td>
               <td width="25%"><span id="XSTR_LBL_WIEGAND_BITS">Wiegand Type</span></td>
               <td width="25%">
-                <select name="EgsWiegandBits">
+                <select id="EgsWiegandBits" name="EgsWiegandBits">
                   <option value="26"  $%EgsWiegandBits(26)#$>26</option>
                   <option value="34"  $%EgsWiegandBits(34)#$>34</option>
+                  <option value="58"  $%EgsWiegandBits(58)#$>58</option>
                 </select>
               </td>
-              <!--
-              <td width="25%"><span id="XSTR_LBL_PHANTOM_PWD">Enable Phantom Password</span></td>
-			  <td width="25%"><input type="checkbox" name="EgsPhantomPwd" value="ON" $%EgsPhantomPwd#$/></td>
-			  -->
+			</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_WIEGAND_PARITY_CHECK">Wiegand Parity Check</span></td>
+              <td width="25%">
+              	<select id="EgsWiegandParityCheck" name="EgsWiegandParityCheck">
+                  <option value="0" id="XSTR_LBL_EGS_DISABLE" $%EgsWiegandParityCheck(0)#$>Disable</option>
+                  <option value="1" id="XSTR_LBL_EGS_EBABLE" $%EgsWiegandParityCheck(1)#$>Enable</option>
+                </select>
+              </td>
+              <td width="25%"></td>
+              <td width="25%"></td>
 			</tr>
 			<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY_OPEN_MODE">Relay Open Mode</span></td>
@@ -108,40 +118,40 @@
               <td width="25%"><span id="XSTR_LBL_CARD_READER_MODE">Card Reader Working Mode</span></td>
               <td width="25%">
                 <select name="EgsCardReaderMode">
-                  <option value="0" $%EgsCardReaderMode(0)#$>Normal</option>
-                  <option value="1" $%EgsCardReaderMode(1)#$>Card Issuing</option>
-                  <option value="2" $%EgsCardReaderMode(2)#$>Card Revoking</option>
+                  <option id="XSTR_LBL_EGS_NORMAL" value="0" $%EgsCardReaderMode(0)#$>Normal</option>
+                  <option id="XSTR_LBL_EGS_CARD_ISSUING" value="1" $%EgsCardReaderMode(1)#$>Card Issuing</option>
+                  <option id="XSTR_LBL_EGS_CARD_REVOKING" value="2" $%EgsCardReaderMode(2)#$>Card Revoking</option>
                 </select>
               </td>
           	</tr>
-			<tr>
+			<tr id="keypadInputMode" style="display:" displaytoken="product">
               <td width="25%"><span id="XSTR_LBL_KEYPAD_MODE">Keypad Input Mode</span></td>
               <td width="25%">
                 <select name="EgsKeypadMode">
-                  <option value="0" $%EgsKeypadMode(0)#$>Disable</option>
-                  <option value="1" $%EgsKeypadMode(1)#$>Password Only</option>
-                  <option value="2" $%EgsKeypadMode(2)#$>Dial Only</option>
-                  <option value="3" $%EgsKeypadMode(3)#$>Dial & Password</option>
-                  <option value="4" $%EgsKeypadMode(4)#$>Password & Dial</option>
+                  <option id="XSTR_LBL_EGS_DISABLE" value="0" $%EgsKeypadMode(0)#$>Disable</option>
+                  <option id="XSTR_LBL_EGS_PWD_ONLY" value="1" $%EgsKeypadMode(1)#$>Password Only</option>
+                  <option id="XSTR_LBL_EGS_DIAL" value="2" $%EgsKeypadMode(2)#$>Dial Only</option>
+                  <option id="XSTR_LBL_EGS_DIAL_PWD" value="3" $%EgsKeypadMode(3)#$>Dial & Password</option>
+                  <option id="XSTR_LBL_EGS_PWD_DIAL" value="4" $%EgsKeypadMode(4)#$>Password & Dial</option>
                 </select>
               </td>
               <td width="25%"></td>
               <td width="25%"></td>
 			</tr>
 			<tr>
-              <td width="25%"><span id="">Relay Log Export Enable</span></td>
+			<td width="25%"><span id="XSTR_LBL_RELAY_LOG_ENABLE">Relay Log Export Enable</span></td>
 	 		  <td width="25%">
 	 		  <input name="RelayLogExportEnable" type="checkbox" value="ON" $%RelayLogExportEnable#$/>
-                </td>
-              <td width="25%"><span id="">Relay Log Info</span></td>
-              <td width="25%"><input type="text" class="shortinput" id="" name="RelayLogServerInfo" value="$%RelayLogServerInfo#$"/></td>
-           </tr>
-           <tr>
-              <td width="25%"><span id="">Relay Log Server Addr</span></td>
-              <td width="25%"><input type="text" class="shortinput" id="" name="RelayLogServerAddr" value="$%RelayLogServerAddr#$"/></td>
-              <td width="25%"><span id="">Relay Log Server Port</span></td>
-              <td width="25%"><input type="text" class="shortinput" id="" name="RelayLogServerPort" value="$%RelayLogServerPort#$"/></td>
-           </tr>
+	 		  </td>
+              <td width="25%"><span id="XSTR_LBL_RELAY_LOG_INFO">Relay Log Info</span></td>
+              <td width="25%"><input type="text" class="shortinput" name="RelayLogServerInfo" value="$%RelayLogServerInfo#$"/></td>
+			</tr>
+			<tr>
+              <td width="25%"><span id="XSTR_LBL_RELAY_LOG_SERVER_ADDR">Relay Log Server Addr</span></td>
+              <td width="25%"><input type="text" class="shortinput" name="RelayLogServerAddr" value="$%RelayLogServerAddr#$"/></td>
+              <td width="25%"><span id="XSTR_LBL_RELAY_LOG_SERVER_PORT">Relay Log Server Port</span></td>
+              <td width="25%"><input type="text" class="shortinput" name="RelayLogServerPort" value="$%RelayLogServerPort#$"/></td>
+			</tr>
 		  </table>
 		</div> 
 		<div class="OptDiv" align="center">
@@ -149,7 +159,7 @@
           <tr>
             <td style="text-align:center"><input type="hidden" name="ReturnPage" value="/egsFeature.htm" />
               <input type="submit" name="DefaultSubmit" value="Apply" lang="XSTR_LBL_GEN_APPLY" class="btninput"  />
-              <input type="hidden" name="CheckBoxManager" value="EgsRelayOpenCard,EgsRelayOpenPwd,EgsPhantomPwd"/></td>
+              <input type="hidden" name="CheckBoxManager" value="EgsRelayOpenCard,EgsRelayOpenPwd,EgsPhantomPwd,RelayLogExportEnable"/></td>
           </tr>
           </table>
         </div>
@@ -157,7 +167,7 @@
 	</div>
 </div>
 <div id="helpBox"></div>
-<div class="note-wrap" id="fv.note.callList">
+<div class="note-wrap" id="fv.note.egsFeature">
 	<div class="note-top">
 		<span>NOTE</span>
 	</div>
@@ -166,6 +176,86 @@
 </body>
 
 <script language="javascript" type="text/javascript">
+
+getHelpTxt();
+getConfig();
+translate();
+
+egsEgsRelay2FollowUpdate();
+egsRelayModeUpdate();
+wgDisplayChange();
+
+function egsRelayModeUpdate()
+{
+    var mode1 = document.getElementById("EgsRelay1Mode");
+    var duration1 = document.getElementById("EgsRelay1Duration");
+    var mode2 = document.getElementById("EgsRelay2Mode");
+    var duration2 = document.getElementById("EgsRelay2Duration");
+
+    if (0 == mode1.value)
+    {
+        duration1.disabled = "";
+    }
+    else
+    {
+        duration1.disabled = "disabled";
+    }
+
+    if (0 == mode2.value)
+    {
+        duration2.disabled = "";
+    }
+    else
+    {
+        duration2.disabled = "disabled";
+    }
+}
+
+function egsEgsRelay2FollowUpdate()
+{
+    var mode = document.getElementById("EgsRelay2FollowMode");
+    var times = document.getElementById("EgsRelay2DelayTime");
+
+    if (0 == mode.value || 1 == mode.value)
+    {
+        times.disabled = "disabled";
+    }
+    else
+    {
+        times.disabled = "";
+    }
+}
+
+function wgDisplayChange()
+{
+	var wgMode = document.getElementById("EgsWiegandMode");
+            
+    if(0 == wgMode.value) 
+	{
+		displayOn("EgsWiegandFormat");
+		displayOff("EgsWiegandBits");
+		displayOff("EgsWiegandParityCheck");
+    }
+    else 
+    {
+    	displayOff("EgsWiegandFormat");
+        displayOn("EgsWiegandBits");
+		displayOn("EgsWiegandParityCheck");
+    }
+}
+
+function displayOn(id){
+	document.getElementById(id).disabled="";
+	document.getElementById(id).style.backgroundColor="#FFFFFF";
+	document.getElementById(id).style.border="1px solid #7F9DB9";
+	document.getElementById(id).style.color="#1F4251";
+}
+function displayOff(id){
+	document.getElementById(id).disabled="disabled";
+	document.getElementById(id).style.backgroundColor="#F5F4EA";
+	document.getElementById(id).style.border="1px solid #7F9DB9";
+	document.getElementById(id).style.color="#A1A1A1";
+}
 
 </script>
 </html>
