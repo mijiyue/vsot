@@ -646,6 +646,13 @@ typedef struct
 status_t egsMoudleInit();
 
 /**
+ * @brief egs模块的初始化(asr)
+ * @param void
+ * @param OK/ERROR
+ */
+status_t egsMoudleInitKeyProcessAsr();
+
+/**
  * @brief egs 模块退出接口
  * @return OK/ERROR
  */

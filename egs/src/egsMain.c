@@ -4863,6 +4863,92 @@ status_t egsMoudleInit()
 }
 
 /**
+ * @brief egs模块的初始化(asr)
+ * @param void
+ * @param OK/ERROR
+ */
+status_t egsMoudleInitKeyProcessAsr()
+{
+    int32_t doorNum = 0;
+    pfmTimePlanProc_t proc;
+    
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (doorNum <= 0)
+    {
+        logError(egsMainLogName, "%s: doorNum=[%d] not support door!\n", __FUNCTION__, doorNum);
+        return ERROR;
+    }
+    
+    if (TRUE == gEgsInitialized)
+    {
+        logInfo(egsMainLogName, "egs already init!\n");
+        return OK;
+    }
+
+    webModuleInitRegister(egsWebModuleInit);
+
+    egsConfigInit();
+    if (sysInfoGetWiegandOutSupport() == 2)/*in和out复用，需要设置当前模式*/
+    {
+        if (egsConfigWiegandModeGet() == WIEGAND_MODE_IN)
+        {
+            egswiegandModeSet(WIEGAND_MODE_IN);
+        }
+        else
+        {
+            egswiegandModeSet(WIEGAND_MODE_OUT);
+        }
+    }
+
+    memset(&gEgsContext, 0, sizeof(egsContext_t));
+    gEgsContext.relayOpenedIndex = RELAY_INVALID;
+    gEgsContext.alwaysIndex = RELAY_INVALID;
+    gEgsContext.healtnCodeCheckStatus = TRUE;
+
+    egsOpenDatabase();
+
+    gEgsMsgQ = msgQCreate(EGS_MSG_NUM_MAX, sizeof(egsMsgInfo_t), MSG_Q_FIFO);
+
+    taskSpawn(EGS_TASK_NAME, EGS_TASK_PRIORITY, 0, EGS_TASK_STACK_SIZE, (FUNCPTR)egsTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    egsCallRegisterToCfm();
+    
+    // imCoreKeyCbRegister(egsInformKey);
+    
+    uEventCare("EGS_CARD_INFORM", (EVENTPROCESS)egsCardReceivedCb, NULL);
+
+    uEventCare(ID_CARD_EVENT_READ_INFORM, (EVENTPROCESS)egsIdentityReceivedCb, NULL);
+
+    egsUpdateRegister();
+
+    uEventCare(EGS_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)egsActiveUriCb, NULL);
+    
+    //mtAddHttpGetFunc(NULL,EGS_CARD_EXPORT,(FUNCPTR)egsCardHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    //mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    //mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,ESG_DATA_EXPORT,(FUNCPTR)egsDataHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    
+    uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
+
+    uEventCare(EGS_HEALTH_CODE_INFO_EVENT, egsHealthCodeEventHandleProcess, NULL);
+
+    memset(&proc, 0, sizeof(pfmTimePlanProc_t));
+    proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
+    proc.startCb = egsTimePlanOpenStart;
+    proc.endCb = egsTimePlanOpenEnd;
+    pfmTimePlanFuncRegister(&proc);
+
+    tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
+    egsEquipmentCapabilityInit();
+
+    cfmNumConvertFuncRegister(egsNumConvert);
+    gEgsInitialized = TRUE;
+    logInfo(egsMainLogName, "egs init finished.");
+
+    return OK;
+}
+
+/**
  * @brief egs模块的取消初始化函数
  * @param void
  * @param OK/ERROR

@@ -283,6 +283,15 @@ int32_t imCallCallInfoGetActiveCallNum();
 
 void imCoreKeyCbRegister(cfmKeyEventNotifyCb cb);
 
+/**
+ * @brief 注册给UI的回调接口函数，UI不处理的案件发送给此接口
+ * 
+ * @param keyType 按键值
+ * @param status 按键状态
+ * @return int32_t 
+ */
+int32_t imCallKeyEventNotifyCbForUi(vCoreKey_e keyType, vCoreKeyStatus_e status);
+
 #ifdef __cplusplus
 }
 #endif
