@@ -19,7 +19,7 @@ typedef struct
     bool_t enable;     //是否使能
     int32_t decibel;   //触发报警音量的最小值，范围30-85dB,默认值为70dB
     int32_t duration;        //检测持续时间：指噪音触发的持续时长，范围1-60s,默认5s   
-    int32_t interval;  //距离上次报警，再次报警的间隔时间，范围0-1440分，默认值10分
+    int32_t interval;  //距离上次报警，再次报警的间隔时间，范围0-86400秒，默认值600秒
     int32_t sms;       //报警信息会以短信息的方式发送到指定的服务器
     char ringName[NAME_LEN_MAX];        //触发之后的报警声音
     char dsskeyName[NAME_LEN_MAX];        //触发dsskey
@@ -69,7 +69,7 @@ STATIC configErrNo_e noiseDetectionDurErrorCheckCB(const char *value)
 
 STATIC configErrNo_e noiseAlarmIntervalErrorCheckCB(const char *value)
 {
-    if (value && atoi(value)>=0 && atoi(value)<=1440)
+    if (value && atoi(value)>=0 && atoi(value)<=86400)
     {
         return CONF_OK;
     }
@@ -135,7 +135,7 @@ STATIC void noiseConfigInitByDefault()
     noiseConfig.enable = 0;
     noiseConfig.duration = 5;
     noiseConfig.decibel = 70;
-    noiseConfig.interval = 10;
+    noiseConfig.interval = 600;
     uStrSafeCopy(noiseConfig.ringName, sizeof(noiseConfig.ringName), "default");
     uStrSafeCopy(noiseConfig.ringName, sizeof(noiseConfig.dsskeyName), "none");
 }

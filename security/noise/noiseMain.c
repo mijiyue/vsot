@@ -136,7 +136,7 @@ void imSecurityNoiseAlarmStartWork()
         }
         else
         {
-            gNoiseInfo.intervalTimerId = uTimerAddSec((void*)imSecurityNoiseAlarmeIntervalTimeOutInform, NULL, noiseConfigAlarmIntervalGet()*60);
+            gNoiseInfo.intervalTimerId = uTimerAddSec((void*)imSecurityNoiseAlarmeIntervalTimeOutInform, NULL, noiseConfigAlarmIntervalGet());
         }
     }
     else
@@ -191,7 +191,7 @@ status_t imSecurityNoiseAlarmTimeOutProcess(int32_t status)
     
     logWarn(gNoiseLogName, "%s: noice alarm work end,opening interval timer.", __func__);
 
-    intervalTime = noiseConfigAlarmIntervalGet()*60;
+    intervalTime = noiseConfigAlarmIntervalGet();
     if(gNoiseInfo.intervalTimerId > 0)
     {
         /*do nothing*/
