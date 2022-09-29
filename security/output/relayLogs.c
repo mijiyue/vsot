@@ -21,6 +21,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <netdb.h>
 
 STATIC char *relayLogsLogName = "relay.logs";
 STATIC sDB *sRelayDbPtr = NULL;
@@ -864,9 +865,12 @@ imTableExecResult_e relayLogsInfoDelByConduction(int type)
 STATIC status_t  egsRelaylogUdpSend(char *date)
 {
     int sockfd = 0;
+
+    struct hostent *host = NULL;
     struct sockaddr_in dst_addr;
     
     bzero(&dst_addr, sizeof(dst_addr));
+    
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     if(sockfd < 0)
     {
@@ -875,7 +879,17 @@ STATIC status_t  egsRelaylogUdpSend(char *date)
 
     dst_addr.sin_family = AF_INET;
     dst_addr.sin_port = htons(securityConfigRelayLogSeverPortGet());
-    dst_addr.sin_addr.s_addr = inet_addr(securityConfigRelayLogSeverAddrGet());
+
+    host = gethostbyname(securityConfigRelayLogSeverAddrGet());
+    if (host != NULL)
+    {
+        logInfo(relayLogsLogName, "%s dns=[%s] , ip=[%s].", __FUNCTION__, securityConfigRelayLogSeverAddrGet(), inet_ntoa(*(struct in_addr *)host->h_addr_list[0]));
+        dst_addr.sin_addr.s_addr = inet_addr(inet_ntoa(*(struct in_addr *)host->h_addr_list[0]));
+    }
+    else
+    {
+        dst_addr.sin_addr.s_addr = inet_addr(securityConfigRelayLogSeverAddrGet());
+    }
 
     sendto(sockfd, date, strlen(date), 0, (struct sockaddr *)&dst_addr, sizeof(dst_addr));
 
