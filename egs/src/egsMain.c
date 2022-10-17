@@ -2600,6 +2600,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
             imTonePlay(TONE_DIALING);
             gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+            return OK;
         }
         else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
         {
@@ -2608,13 +2609,13 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
                 uTimerDel(gEgsContext.dtmfTimerId);
                 gEgsContext.dtmfTimerId = 0;
             }
-            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+            keypadInfo->key = KEY_POUND;
         }
         else
         {
             logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
+            return OK;
         }
-        return OK;
     }
 
     if (curStatus != EGS_STATUS_KEYPAD_INPUT)
