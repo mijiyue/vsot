@@ -234,6 +234,74 @@ sDbResult_t *egsCardInfoSearch(int32_t limitNums, int32_t offset)
     
 }
 
+sDbResult_t *egsCardInfoQuery(char *type,char *value,int32_t *total,int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    if(0 == strcmp(type, "cardNumber"))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
+    }
+    else if (0 == strcmp(type, "cardName"))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+    }
+    else
+    {
+        logError(egsCardLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    searchInfo.type = TYPE_ANY_LIKE;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s",value);
+    searchInfo.sort = SORT_ASC;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(egsCardLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    *total = searchResult->row;
+    searchInfo.limitNums = limitNums;
+    searchInfo.offset = offset;
+
+    memset(searchResult, 0, sizeof(searchResult));
+    status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsCardLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+    logDebug(egsCardLogName, "%s: total = %d\n", __FUNCTION__,*total);
+    if (0 == searchResult->row)
+    {
+        logInfo(egsCardLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+    
+}
+
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行

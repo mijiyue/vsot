@@ -407,6 +407,16 @@ void egsSearchResultFree(sDbResult_t *searchResult);
 int32_t egsCardListTotalGet();
 
 sDbResult_t *egsCardInfoSearch(int32_t limitNums, int32_t offset);
+/**
+ * @brief 通过关键字查找卡表
+ * 
+ * @param type 查找类型
+ * @param value 查找关键字
+ * @param limitNums 获取条数
+ * @param offset 偏移量
+ * @return sDbResult_t* 
+ */
+sDbResult_t *egsCardInfoQuery(char *type,char *value,int32_t *total,int32_t limitNums, int32_t offset);
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。

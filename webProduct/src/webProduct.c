@@ -575,12 +575,63 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     
 }
 
+STATIC void webSearchCardInfoJsonDataCreat(cJSON *responseData,char * searchType,char *searchValue,
+                                            int32_t page, int32_t pagecount)
+{
+    sDbResult_t *searchResult = NULL;
+    cJSON *cardDataItem = NULL;
+    cJSON *dataItem = NULL;
+    int32_t total = 0;
+    int32_t i = 0;
+
+    if (NULL == responseData)
+    {
+        return ;
+    }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    searchResult = egsCardInfoQuery(searchType,searchValue,&total,pagecount, (page-1)*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_CARD_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+    uParaAddInt(&responseData, "total", total);
+    
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        cardDataItem = cJSON_CreateObject();
+        
+        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(cardDataItem, "type", searchResult->result[i+1]);
+        cJSON_AddStringToObject(cardDataItem, "mode", searchResult->result[i+2]);
+        cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+3]);
+        cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+        cJSON_AddStringToObject(cardDataItem, "profile", searchResult->result[i+6]);
+		cJSON_AddStringToObject(cardDataItem, "number", searchResult->result[i+7]);
+        cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
+        
+        cJSON_AddItemToArray(dataItem, cardDataItem);
+    }
+
+    egsSearchResultFree(searchResult);
+}
+
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
     char listType[40] = {0};
     char page[40] = {0};
     char pagecount[40] = {0};
+    char searchCardType[40] = {0};
+    char searchCardVal[40] = {0};
     cJSON *responseData = NULL;
     char *strData = NULL;
     char msgLenStr[8] = {0};
@@ -688,6 +739,12 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         {
             errorCode = -1;
         }
+    }
+    else if(0==strcmp(listType,"searchCard"))
+    {
+        uParaQueryValueGet(queryList, "searchCardType", searchCardType, sizeof(searchCardType));
+        uParaQueryValueGet(queryList, "searchCardVal", searchCardVal, sizeof(searchCardVal));
+        webSearchCardInfoJsonDataCreat(responseData,searchCardType,searchCardVal,pageInt, countInt);
     }
     else
     {
