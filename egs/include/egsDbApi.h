@@ -34,6 +34,7 @@ typedef enum
     1. 添加新表 qrCode 保存虚拟卡号和唯一标识 refId
     */
     EGS_DB_V4, 
+    EGS_DB_LATEST_VERSION = EGS_DB_V4, //当前egs.db的版本
 }egsVersion_e;
 
 #define FORMATNUM_MAX 5  //T1:方式带上年份的时间类别
@@ -47,6 +48,8 @@ typedef enum
 
 #define EGS_CARD_TABLE_NAME_STR  "egsCard"
 #define EGS_CARD_LIST_NUMS_MAX  10000
+#define EGS_CARD_COLUMN_BASE_NUM  10     //数据库最初始条目数
+
 #define EGS_CARD_COLUMN_NUM  11
 #define EGS_ITEM_CARD_ID          "ID"
 #define EGS_ITEM_CARD_TYPE        "type"
@@ -110,6 +113,8 @@ typedef struct
 
 #define EGS_PWD_TABLE_NAME_STR  "egsPwd"
 #define EGS_PWD_LIST_NUMS_MAX  10000
+#define EGS_PWD_COLUMN_BASE_NUM  11         //数据库最初始条目数
+
 #define EGS_PWD_COLUMN_NUM  13
 #define EGS_ITEM_PWD_ID          "ID"
 #define EGS_ITEM_PWD_TYPE        "type"
@@ -181,6 +186,8 @@ typedef struct
 
 #define EGS_FACE_TABLE_NAME_STR  "egsFace"
 #define EGS_FACE_LIST_NUMS_MAX   10000
+#define EGS_FACE_COLUMN_BASE_NUM      11    //数据库最初始条目数
+
 #define EGS_FACE_COLUMN_NUM      12
 #define EGS_ITEM_FACE_ID          "ID"
 #define EGS_ITEM_FACE_STATUS      "status"
@@ -248,6 +255,8 @@ typedef struct
 
 #define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
 #define EGS_PROFILE_LIST_NUMS_MAX  100
+#define EGS_PROFILE_COLUMN_BASE_NUM  8      //数据库最初始条目数
+
 #define EGS_PROFILE_COLUMN_NUM  9
 #define EGS_ITEM_PROFILE_ID         "ID"
 #define EGS_ITEM_PROFILE_TYPE       "type"
@@ -303,6 +312,8 @@ typedef struct
 
 #define EGS_PERSON_TABLE_NAME_STR  "egsPerson"
 #define EGS_PERSON_LIST_NUMS_MAX   10000
+#define EGS_PERSON_COLUMN_BASE_NUM      5       //数据库最初始条目数
+
 #define EGS_PERSON_COLUMN_NUM      5
 #define EGS_ITEM_PERSON_ID         "ID"
 #define EGS_ITEM_PERSON_REF_ID     "refId"
@@ -340,6 +351,8 @@ typedef struct
 
 #define EGS_QRCODE_TABLE_NAME_STR   "egsQrCode"
 #define EGS_QRCODE_LIST_NUMS_MAX    10000
+#define EGS_QRCODE_COLUMN_BASE_NUM       4          //数据库最初始条目数
+
 #define EGS_QRCODE_COLUMN_NUM       4
 #define EGS_ITEM_QRCODE_ID          "ID"
 #define EGS_ITEM_QRCODE_REF_ID      "refId"
