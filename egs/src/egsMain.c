@@ -493,113 +493,6 @@ bool_t egsIsDtmfCheck(vCoreKey_e key)
     }
 }
 
-STATIC bool_t egsTimeProfileCheck(egsProfileInfo_t *info)
-{
-    time_t curTime,startTime,endTime;
-    struct tm *localTime = NULL;
-    int32_t sHour,sMinute,eHour,eMinute;
-    char dataList[31][4];
-    int32_t num=0,i=0;
-    bool_t ret = FALSE;
-    int data;
-
-    if (NULL == info)
-    {
-        return FALSE;
-    }
-
-    curTime = time(NULL);
-    if (info->type == EGS_PROFILE_REPAT_NONE)
-    {
-        localTime = localtime(&info->issuingTime);
-        localTime->tm_mday = 31;
-        localTime->tm_hour = 23;
-        localTime->tm_min = 59;
-        localTime->tm_sec = 59;
-        endTime = mktime(localTime);        
-        if (curTime > endTime)/*不重复时只在当月设置的几号生效*/
-        {
-            return FALSE;
-        }
-    }
-    
-    localTime = localtime(&curTime);
-    if (NULL == localTime)
-    {
-        return FALSE;
-    }
-
-    if (info->type != EGS_PROFILE_REPAT_DAILY)
-    {
-        num = uStrListGet(info->date, dataList, 31, 4, ';');
-        if (num == 0)
-        {
-            return FALSE;
-        }
-        
-        if (info->type == EGS_PROFILE_REPAT_WEEKLY)
-        {
-            data = localTime->tm_wday;/*0~6*/
-        }
-        else if (info->type == EGS_PROFILE_REPAT_MONTHLY || info->type == EGS_PROFILE_REPAT_NONE)
-        {
-            data = localTime->tm_mday;/*1~31*/
-        }
-        while(i < num)
-        {
-            if (atoi(dataList[i]) == data)
-            {
-                break;
-            }
-            i++;
-        }
-        
-        if (i==num)
-        {
-            return FALSE;
-        }
-    }
-    
-    sscanf(info->sTime,"%2d:%2d", &sHour, &sMinute);
-    sscanf(info->eTime,"%2d:%2d", &eHour, &eMinute);
-    localTime->tm_hour = sHour;
-    localTime->tm_min = sMinute;
-    localTime->tm_sec = 0;
-    startTime = mktime(localTime);
-    localTime->tm_hour = eHour;
-    localTime->tm_min = eMinute;
-    localTime->tm_sec = 59;
-    endTime = mktime(localTime);
-    if (endTime < startTime) /* 配置时间允许跨天 比如 9:00~2:00 */
-    {
-        time_t tempTime;
-
-        localTime->tm_hour = 23;
-        localTime->tm_min = 59;
-        localTime->tm_sec = 59;
-        tempTime = mktime(localTime);
-        if (curTime>=startTime && curTime<=tempTime)
-        {
-            return TRUE;
-        }
-        
-        localTime->tm_hour = 0;
-        localTime->tm_min = 0;
-        localTime->tm_sec = 0;
-        tempTime = mktime(localTime);
-        if (curTime>=tempTime && curTime<=endTime)
-        {
-            return TRUE;
-        }
-    }
-    else if (curTime>=startTime && curTime<=endTime)
-    {
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
 STATIC status_t egsTimeOutInform(egsTimerType_e type)
 {
     egsMsgInfo_t msg;
@@ -2450,59 +2343,23 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     {
         if (pwdInfo.status == EGS_TABLE_PERIOD)
         {
-            int i=0,num=0;
-            char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-
-            num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-            while (i < num)
+            if (TRUE == egsTimeProfileCheck(pwdInfo.profile))
             {
-                memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                periodCheck = FALSE;
-                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-                {
-                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-                    if (OK == egsCronConversion(cronString, &profileInfo))
-                    {
-                        periodCheck = TRUE;
-                    }
-                }
-                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                {
-                    periodCheck = TRUE;
-                }
-                else
-                {
-
-                }
-                if (TRUE == periodCheck)
-                {
-                    if (egsTimeProfileCheck(&profileInfo))
-                    {
-                        openResult = RELAY_OPEN_SUCCESS;
-                        if (pwdInfo.times > 0)
-                        {
-                            pwdInfo.times--;
-                            if (pwdInfo.times == 0)
-                            {
-                                pwdInfo.status = EGS_TABLE_DISABLE;
-                            }
-                            egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-                        }
-                        break;
-                    }
-                    else
-                    {
-                        logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                    }
-                }
-                i++;
+            	openResult = RELAY_OPEN_SUCCESS;
+            	if (pwdInfo.times > 0)
+            	{
+            	    pwdInfo.times--;
+            	    if (pwdInfo.times == 0)
+            	    {
+            		pwdInfo.status = EGS_TABLE_DISABLE;
+            	    }
+            	}
+            	egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
             }
-            
-            if (openResult == RELAY_OPEN_FAILED)
+            else
             {
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
-            }
+            	openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }  
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
@@ -2555,14 +2412,12 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     imTableExecResult_e dbRes = IM_TABLE_ERROR;
     int32_t inputLen = 0;
     egsPwdInfo_t pwdInfo;
-    egsProfileInfo_t profileInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
     egsKeypadReport_t reportInfo;
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     char dtmf;
-    bool_t periodCheck = FALSE;
 
     if (!egsConfigPwdEnableGet())
     {
@@ -2680,59 +2535,23 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     {
         if (pwdInfo.status == EGS_TABLE_PERIOD)
         {
-            int i=0,num=0;
-            char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-            
-            num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-            while (i < num)
+            if (TRUE == egsTimeProfileCheck(pwdInfo.profile))
             {
-                memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                periodCheck = FALSE;
-                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-                {
-                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-                    if (OK == egsCronConversion(cronString, &profileInfo))
-                    {
-                        periodCheck = TRUE;
-                    }
-                }
-                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                {
-                    periodCheck = TRUE;
-                }
-                else
-                {
-
-                }
-                if (TRUE == periodCheck)
-                {
-                    if (egsTimeProfileCheck(&profileInfo))
-                    {
-                        openResult = RELAY_OPEN_SUCCESS;
-                        if (pwdInfo.times > 0)
-                        {
-                            pwdInfo.times--;
-                            if (pwdInfo.times == 0)
-                            {
-                                pwdInfo.status = EGS_TABLE_DISABLE;
-                            }
-                            egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-                        }
-                        break;
-                    }
-                    else
-                    {
-                        logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                    }
-                }
-                i++;
+            	openResult = RELAY_OPEN_SUCCESS;
+            	if (pwdInfo.times > 0)
+            	{
+            	    pwdInfo.times--;
+            	    if (pwdInfo.times == 0)
+            	    {
+            		pwdInfo.status = EGS_TABLE_DISABLE;
+            	    }
+            	}
+            	egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
             }
-
-            if (openResult == RELAY_OPEN_FAILED)
+            else
             {
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
-            }
+            	openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }  
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
@@ -2778,12 +2597,10 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     imTableExecResult_e dbRes = 0;
     egsCardInfo_t cardInfo;
     int32_t doorIndex = 0;
-    egsProfileInfo_t profileInfo;
     egsRelayOpenInfo_t openInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
-    bool_t periodCheck = FALSE;
 
     if (NULL == recvInfo)
     {
@@ -2920,60 +2737,23 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             {
                 if (cardInfo.status == EGS_TABLE_PERIOD)
                 {           
-                    int i=0,num=0;
-                    char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-                    char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-					
-                    num = uStrListGet(cardInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-                    while (i < num)
+                    if (TRUE == egsTimeProfileCheck(cardInfo.profile))
                     {
-                        memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                        periodCheck = FALSE;
-                        if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-                        {
-                            uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-                            if (OK == egsCronConversion(cronString, &profileInfo))
-                            {
-                                periodCheck = TRUE;
-                            }
-                        }
-                        else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                        {
-                            periodCheck = TRUE;
-                        }
-                        else
-                        {
-
-                        }
-
-                        if (TRUE == periodCheck)
-                        {
-                            if (egsTimeProfileCheck(&profileInfo))
-                            {
-                                openResult = RELAY_OPEN_SUCCESS;
-                                if (cardInfo.times > 0)
-                                {
-                                    cardInfo.times--;
-                                    if (cardInfo.times == 0)
-                                    {
-                                        cardInfo.status = EGS_TABLE_DISABLE;
-                                    }
-                                    egsCardInfoSetById(&cardInfo, cardInfo.id);
-                                }
-                                break;
-                            }
-                            else
-                            {
-                                logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                            }
-                        }
-                        i++;
+                    	openResult = RELAY_OPEN_SUCCESS;
+                    	if (cardInfo.times > 0)
+                    	{
+                    	    cardInfo.times--;
+                    	    if (cardInfo.times == 0)
+                    	    {
+                    		cardInfo.status = EGS_TABLE_DISABLE;
+                    	    }
+                    	}
+                    	egsCardInfoSetById(&cardInfo, cardInfo.id);
                     }
-
-                    if (openResult == RELAY_OPEN_FAILED)
+                    else
                     {
-                        openInfo.reason = RELAY_REASON_TIME_FAIL;
-                    }
+                    	openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }  
                 }
                 else if (cardInfo.status == EGS_TABLE_ENABLE)
                 {
@@ -3015,9 +2795,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     imTableExecResult_e dbRes = 0;
     egsFaceInfo_t faceInfo;
     egsRelayOpenInfo_t openInfo;
-    egsProfileInfo_t profileInfo;
     bool_t inTable = FALSE;
-    bool_t periodCheck = FALSE;
     int32_t multiIndex = -1;
 
     if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
@@ -3052,60 +2830,23 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             inTable = TRUE;
             if (faceInfo.status == EGS_TABLE_PERIOD)
             {                    
-                int i=0,num=0;
-                char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-                char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-
-                num = uStrListGet(faceInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-                while (i < num)
-                {
-                    memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                    periodCheck = FALSE;
-                    if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-                    {
-                        uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-                        if (OK == egsCronConversion(cronString, &profileInfo))
-                        {
-                            periodCheck = TRUE;
-                        }
-                    }
-                    else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                    {
-                        periodCheck = TRUE;
-                    }
-                    else
-                    {
-
-                    }
-                    
-                    if (TRUE == periodCheck)
-                    {
-                        if (egsTimeProfileCheck(&profileInfo))
-                        {
-                            openInfo.result = RELAY_OPEN_SUCCESS;
-                            if (faceInfo.times > 0)
-                            {
-                                faceInfo.times--;
-                                if (faceInfo.times == 0)
-                                {
-                                    faceInfo.status = EGS_TABLE_DISABLE;
-                                }
-                                egsFaceInfoSetById(&faceInfo, faceInfo.id);
-                            }
-                            break;
-                        }
-                        else
-                        {
-                            logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                        }
-                    }
-                    i++;
-                }
-
-                if (openInfo.result == RELAY_OPEN_FAILED)
-                {
-                    openInfo.reason = RELAY_REASON_TIME_FAIL;
-                }
+                if (TRUE == egsTimeProfileCheck(faceInfo.profile))
+		{
+		    openInfo.result = RELAY_OPEN_SUCCESS;
+		    if (faceInfo.times > 0)
+		    {
+		        faceInfo.times--;
+		        if (faceInfo.times == 0)
+		        {
+		            faceInfo.status = EGS_TABLE_DISABLE;
+		        }
+		        egsFaceInfoSetById(&faceInfo, faceInfo.id);
+		    }
+	        }
+	        else
+		{
+		    openInfo.reason = RELAY_REASON_TIME_FAIL;
+		}  
             }
             else if (faceInfo.status == EGS_TABLE_ENABLE)
             {
@@ -3204,7 +2945,6 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
     egsRelayOpenInfo_t openInfo;
     egsFaceInfo_t faceInfo;
     egsCardInfo_t cardInfo;
-    egsProfileInfo_t profileInfo;
     int32_t ret = OK;
     char itemValue[DOMAIN_LEN_MAX];
     char idCardPicturePath[DOMAIN_LEN_MAX] = {'\0'};
@@ -3318,45 +3058,27 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         else
         {
             if (cardInfo.status == EGS_TABLE_PERIOD)
-            {                    
-                int i=0,num=0;
-                relayOpenResult_e openResult = RELAY_OPEN_FAILED;
-                char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-
-                num = uStrListGet(cardInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-                while (i < num)
+            {   
+            	if (TRUE == egsTimeProfileCheck(cardInfo.profile))
                 {
-                    memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                    if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                    if (cardInfo.times > 0)
                     {
-                        if (egsTimeProfileCheck(&profileInfo))
-                        {
-                            openResult = RELAY_OPEN_SUCCESS;
-                            if (cardInfo.times > 0)
-                            {
-                                cardInfo.times--;
-                                if (cardInfo.times == 0)
-                                {
-                                    cardInfo.status = EGS_TABLE_DISABLE;
-                                }
-                                egsCardInfoSetById(&cardInfo, cardInfo.id);
-                            }
-                            break;
-                        }
-                        else
-                        {
-                            logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                        }
+                        cardInfo.times--;
+                    	if (cardInfo.times == 0)
+                    	{
+                    		cardInfo.status = EGS_TABLE_DISABLE;
+                    	}
                     }
-                    i++;
+                    egsCardInfoSetById(&cardInfo, cardInfo.id);
                 }
-
-                if (openResult == RELAY_OPEN_FAILED)
+                else
                 {
                     openInfo.result = RELAY_OPEN_FAILED;
                     openInfo.reason = RELAY_REASON_TIME_FAIL;
                     logInfo(egsMainLogName, "%s timeProfile check failed.", __FUNCTION__); 
-                }
+                } 
+                
             }
             else if (cardInfo.status == EGS_TABLE_DISABLE)
             {
@@ -3403,11 +3125,8 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
 {
     imTableExecResult_e dbRes = IM_TABLE_ERROR;
     egsPwdInfo_t pwdInfo;
-    egsProfileInfo_t profileInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
-    egsKeypadReport_t reportInfo;
-    bool_t periodCheck = FALSE;
 
     if (!egsConfigPwdEnableGet())
     {
@@ -3450,59 +3169,23 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     {
         if (pwdInfo.status == EGS_TABLE_PERIOD)
         {
-            int i=0,num=0;
-            char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-            char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
-            
-            num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-            while (i < num)
+            if (TRUE == egsTimeProfileCheck(pwdInfo.profile))
             {
-                memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                periodCheck = FALSE;
-                if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-                {
-                    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-                    if (OK == egsCronConversion(cronString, &profileInfo))
-                    {
-                        periodCheck = TRUE;
-                    }
-                }
-                else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                {
-                    periodCheck = TRUE;
-                }
-                else
-                {
-
-                }
-                if (TRUE == periodCheck)
-                {
-                    if (egsTimeProfileCheck(&profileInfo))
-                    {
-                        openResult = RELAY_OPEN_SUCCESS;
-                        if (pwdInfo.times > 0)
-                        {
-                            pwdInfo.times--;
-                            if (pwdInfo.times == 0)
-                            {
-                                pwdInfo.status = EGS_TABLE_DISABLE;
-                            }
-                            egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-                        }
-                        break;
-                    }
-                    else
-                    {
-                        logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                    }
-                }
-                i++;
+            	openResult = RELAY_OPEN_SUCCESS;
+            	if (pwdInfo.times > 0)
+            	{
+            	    pwdInfo.times--;
+            	    if (pwdInfo.times == 0)
+            	    {
+            		pwdInfo.status = EGS_TABLE_DISABLE;
+            	    }
+            	}
+            	egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
             }
-
-            if (openResult == RELAY_OPEN_FAILED)
+            else
             {
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
-            }
+            	openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }  
         }
         else if (pwdInfo.status == EGS_TABLE_ENABLE)
         {
@@ -3751,7 +3434,6 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
     imTableExecResult_e dbRes = IM_TABLE_ERROR;
     char *keyValue = NULL;
     egsPwdInfo_t pwdInfo;
-    egsProfileInfo_t profileInfo;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
 
@@ -3779,41 +3461,23 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                 {
                     if (pwdInfo.status == EGS_TABLE_PERIOD)
                     {
-                        int i=0,num=0;
-                        char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
-
-                        num = uStrListGet(pwdInfo.profile, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
-                        while (i < num)
-                        {
-                            memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
-                            if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-                            {
-                                if (egsTimeProfileCheck(&profileInfo))
-                                {
-                                    openResult = RELAY_OPEN_SUCCESS;
-                                    if (pwdInfo.times > 0)
-                                    {
-                                        pwdInfo.times--;
-                                        if (pwdInfo.times == 0)
-                                        {
-                                            pwdInfo.status = EGS_TABLE_DISABLE;
-                                        }
-                                        egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-                                    }
-                                    break;
-                                }
-                                else
-                                {
-                                    logDebug(egsMainLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-                                }
-                            }
-                            i++;
-                        }
-                        
-                        if (openResult == RELAY_OPEN_FAILED)
-                        {
-                            openInfo.reason = RELAY_REASON_TIME_FAIL;
-                        }
+                        if (TRUE == egsTimeProfileCheck(pwdInfo.profile))
+			{
+			    openResult = RELAY_OPEN_SUCCESS;
+			    if (pwdInfo.times > 0)
+			    {
+			        pwdInfo.times--;
+			        if (pwdInfo.times == 0)
+			        {
+			            pwdInfo.status = EGS_TABLE_DISABLE;
+			        }
+			    }
+			    egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
+			}
+			else
+			{
+			    openInfo.reason = RELAY_REASON_TIME_FAIL;
+		        } 
                     }
                     else if (pwdInfo.status == EGS_TABLE_ENABLE)
                     {

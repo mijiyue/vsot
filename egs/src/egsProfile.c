@@ -824,6 +824,106 @@ void egsCurProfileInfoPrint()
 }
 
 /**
+ * @brief 新增T1:格式时间
+ * 
+ * @param profile 输入时间
+ * @return int32_t 不符合使用时间返回ERROR 符合返回OK
+ */
+STATIC int32_t egsTimeSyncopation(const char* profile)
+{
+    int32_t sNum, eNum, i;
+    time_t curTime,startTime,endTime;
+    struct tm *localTime = NULL;
+    char *cronExpression = NULL;
+    int32_t  sTime[FORMATNUM_MAX];
+    int32_t  eTime[FORMATNUM_MAX];
+
+
+    memset(sTime, 0, sizeof(sTime));
+    memset(eTime, 0, sizeof(eTime));
+    cronExpression = (char *) uMalloc(TIMELENGTH_MAX);
+    
+    uStrListGet(profile, cronExpression, 1, TIMELENGTH_MAX, ' ');
+    if (strlen(cronExpression) == 0)
+    {
+        profile += 1;
+    }	
+	
+    for (i = 0; i < strlen(profile); i++)
+    {
+        if ((profile[i] > '9' || profile[i] < '0') && profile[i] != ' ' 
+            && profile[i] != '-' && profile[i] != ':')
+        {
+            return ERROR;
+        }
+    }
+
+    sscanf(profile, "%d %d %d %d:%d-%d %d %d %d:%d", &sTime[0], &sTime[1], &sTime[2], &sTime[3], &sTime[4],
+            &eTime[0], &eTime[1], &eTime[2], &eTime[3], &eTime[4]);
+
+    i = 0 ;
+    while(i < FORMATNUM_MAX)
+    {
+        if (eTime[i] == 0 || sTime[i] == 0)
+        {
+            return ERROR;
+        }
+        i++;
+    }
+
+    if (sTime[1] > 12 || sTime[1] < 1 || eTime[1] > 12 || eTime[1] < 1)
+    {
+        return ERROR;
+    }
+    else if (sTime[2] > 31 || sTime[2] < 1 || eTime[2] > 31 || eTime[2] < 1)
+    {
+        return ERROR;
+    }
+    else if (sTime[3] > 23 || sTime[3] < 0 || eTime[3] > 23 || eTime[3] < 0)
+    {
+        return ERROR;
+    }
+    else if (sTime[4] > 59 || sTime[4] < 0 || eTime[4] > 59 || eTime[4] < 0)
+    {
+        return ERROR;
+    }
+
+    curTime = time(NULL);
+    localTime = localtime(&curTime);
+    if (localTime == NULL)
+    {
+        return ERROR;
+    }
+
+    localTime->tm_year = sTime[0] - 1900;
+    localTime->tm_mon = sTime[1] - 1;
+    localTime->tm_mday = sTime[2];
+    localTime->tm_hour = sTime[3];
+    localTime->tm_min = sTime[4];
+    localTime->tm_sec = 0;
+    startTime = mktime(localTime);
+    localTime->tm_year = eTime[0] - 1900;
+    localTime->tm_mon = eTime[1] - 1;
+    localTime->tm_mday = eTime[2];
+    localTime->tm_hour = eTime[3];
+    localTime->tm_min = eTime[4];
+    localTime->tm_sec = 59;
+    endTime = mktime(localTime);
+    if (endTime <= startTime)
+    {
+        return ERROR;
+    }
+
+    if (curTime >= startTime && curTime <= endTime)
+    {
+        return OK;
+    }
+
+    return ERROR;
+}
+
+
+/**
  * @brief 判断小时:分钟域是否合法
  * 
  * @param timeDomain 
@@ -1096,7 +1196,7 @@ int32_t egsFixedJudgment(const char* dateDomain, const char* weekDomain)
  * @param conversion 输入的cron结构字符串
  * @return 无
  */
-int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
+STATIC int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
 {
     char conList[CATEGORYNUM_MAX][TIMELENGTH_MAX];
     char *timePeriod;
@@ -1283,3 +1383,161 @@ int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     //年
     return OK;
 }
+
+STATIC bool_t egsTimeProfileSection(egsProfileInfo_t *info)
+{
+    time_t curTime,startTime,endTime;
+    struct tm *localTime = NULL;
+    int32_t sHour,sMinute,eHour,eMinute;
+    char dataList[31][4];
+    int32_t num=0,i=0;
+    bool_t ret = FALSE;
+    int data;
+
+    if (NULL == info)
+    {
+        return FALSE;
+    }
+
+    curTime = time(NULL);
+    if (info->type == EGS_PROFILE_REPAT_NONE)
+    {
+        localTime = localtime(&info->issuingTime);
+        localTime->tm_mday = 31;
+        localTime->tm_hour = 23;
+        localTime->tm_min = 59;
+        localTime->tm_sec = 59;
+        endTime = mktime(localTime);        
+        if (curTime > endTime)/*不重复时只在当月设置的几号生效*/
+        {
+            return FALSE;
+        }
+    }
+    
+    localTime = localtime(&curTime);
+    if (NULL == localTime)
+    {
+        return FALSE;
+    }
+
+    if (info->type != EGS_PROFILE_REPAT_DAILY)
+    {
+        num = uStrListGet(info->date, dataList, 31, 4, ';');
+        if (num == 0)
+        {
+            return FALSE;
+        }
+        
+        if (info->type == EGS_PROFILE_REPAT_WEEKLY)
+        {
+            data = localTime->tm_wday;/*0~6*/
+        }
+        else if (info->type == EGS_PROFILE_REPAT_MONTHLY || info->type == EGS_PROFILE_REPAT_NONE)
+        {
+            data = localTime->tm_mday;/*1~31*/
+        }
+        while(i < num)
+        {
+            if (atoi(dataList[i]) == data)
+            {
+                break;
+            }
+            i++;
+        }
+        
+        if (i==num)
+        {
+            return FALSE;
+        }
+    }
+    
+    sscanf(info->sTime,"%2d:%2d", &sHour, &sMinute);
+    sscanf(info->eTime,"%2d:%2d", &eHour, &eMinute);
+    localTime->tm_hour = sHour;
+    localTime->tm_min = sMinute;
+    localTime->tm_sec = 0;
+    startTime = mktime(localTime);
+    localTime->tm_hour = eHour;
+    localTime->tm_min = eMinute;
+    localTime->tm_sec = 59;
+    endTime = mktime(localTime);
+    if (endTime < startTime) /* 配置时间允许跨天 比如 9:00~2:00 */
+    {
+        time_t tempTime;
+
+        localTime->tm_hour = 23;
+        localTime->tm_min = 59;
+        localTime->tm_sec = 59;
+        tempTime = mktime(localTime);
+        if (curTime>=startTime && curTime<=tempTime)
+        {
+            return TRUE;
+        }
+        
+        localTime->tm_hour = 0;
+        localTime->tm_min = 0;
+        localTime->tm_sec = 0;
+        tempTime = mktime(localTime);
+        if (curTime>=tempTime && curTime<=endTime)
+        {
+            return TRUE;
+        }
+    }
+    else if (curTime>=startTime && curTime<=endTime)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+bool_t egsTimeProfileCheck(const char* timeGroup)
+{
+    int i=0,num=0;
+    bool_t periodCheck = FALSE;
+    egsProfileInfo_t profileInfo;
+    char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
+    char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
+
+    memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+    num = uStrListGet(timeGroup, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
+    while(i < num)
+    {
+        if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+	{
+	    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+	    if (OK == egsCronConversion(cronString, &profileInfo))
+	    {
+	        periodCheck = TRUE;
+	    }
+	}
+	else if (strstr(dataList[i], "T1:") && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
+	{
+	    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T1:"));
+	    if (OK == egsTimeSyncopation(cronString)) 
+	    {
+	        return TRUE;
+	    }
+	}
+	else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+	{
+	    periodCheck = TRUE;
+	}
+
+	if (TRUE == periodCheck)
+	{
+	    if (egsTimeProfileSection(&profileInfo))
+	    {
+	        return TRUE;
+	    }
+	    else
+	    {
+	        logDebug(egsProfileLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+	    }
+	}
+
+        i++;
+    }
+    return FALSE;
+}
+
