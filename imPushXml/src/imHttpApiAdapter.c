@@ -3226,7 +3226,7 @@ char *imPostCardInfoByJson(cJSON *root)
             returnData = cJSON_CreateObject();
             uParaAddString(&returnData, "name", info.name);
             uParaAddString(&returnData, "cardNumber", info.cardId);
-
+            uParaAddString(&returnData, "refid", info.refId);
             if (ret < 0)
             {
                 ret -= 80000;
