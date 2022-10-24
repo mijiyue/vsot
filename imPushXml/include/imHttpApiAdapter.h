@@ -30,6 +30,14 @@ typedef enum
     IM_PROTOCOL_TYPE_WEB_SOCKET
 }imProtocolType_e;
 
+typedef enum
+{
+    IM_HTTP_API_ACCESS_LOG_NONE = 0,    //不上传抓拍图和场景图
+    IM_HTTP_API_ACCESS_LOG_CAPTURE,     //上传抓拍图
+    IM_HTTP_API_ACCESS_LOG_SCENE,       //上传场景图
+    IM_HTTP_API_ACCESS_LOG_ALL          //上传抓拍图和场景图
+}imHttpApiAccessLogPicType_e;
+
 cJSON *imGetItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array);
 
 char *imGetPersionsInfoByJson();

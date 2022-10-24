@@ -40,6 +40,8 @@ STATIC configItem_t gPlatformAccessConfigTable[] =
     {CONFIG_PLATFORM_ADDRESS,               (addr_t)gPlatformConfig.platformAddress,           CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_HEARTBEAT_INTERVAL,             (addr_t)&gPlatformConfig.heartbeatInterval,        CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_PLATFORM_REGISTER_ADDRESS,      (addr_t)gPlatformConfig.platformRegisterAddress,   CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
+    {CONFIG_REPORT_FACE_PICTURE,            (addr_t)&gPlatformConfig.reportFacePicture,        CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
+    {CONFIG_REPORT_ACCESS_LOG_PICTURE,      (addr_t)&gPlatformConfig.reportAccessLogPicture,   CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
 
 };
 
@@ -122,6 +124,8 @@ STATIC void platformAccessConfigGlobalInitByDefault()
     gPlatformConfig.websocketType = 0;
     gPlatformConfig.heartbeatInterval = 60;
     gPlatformConfig.platformType = 1;
+    gPlatformConfig.reportFacePicture = 1;
+    gPlatformConfig.reportAccessLogPicture = 3;
     uStrSafeCopy(gPlatformConfig.platformAddress, sizeof(gPlatformConfig.platformAddress), "");
 }
 

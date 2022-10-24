@@ -95,7 +95,7 @@ STATIC configErrNo_e uiFaceMaxSimilarityValueCheckCb(const char *value)
         return CONF_EVAL_OUT_OF_RANGE;
     }
     logDebug(uiConfigLogName, "%s value = %s \n", __FUNCTION__,value);
-    if ((atof(value) >= 0.0) && (atof(value) <= 1.0))
+    if ((atof(value) >= 1.0) && (atof(value) <= 100.0))
     {
         return CONF_OK;
     }

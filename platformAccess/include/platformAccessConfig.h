@@ -27,6 +27,8 @@ extern "C" {
 #define CONFIG_PLATFORM_ADDRESS                               "Platform Address              :"
 #define CONFIG_PLATFORM_REGISTER_ADDRESS                      "Platform Register Address     :"
 #define CONFIG_HEARTBEAT_INTERVAL                             "Heartbeat Interval            :"
+#define CONFIG_REPORT_FACE_PICTURE                            "Report Face Picture           :"
+#define CONFIG_REPORT_ACCESS_LOG_PICTURE                      "Report Access Log Picture     :"
 
 #define SERVER_ADDR_MAX_LEN    256
 /*
@@ -40,6 +42,8 @@ typedef struct
     char platformAddress[SERVER_ADDR_MAX_LEN];
     char platformRegisterAddress[SERVER_ADDR_MAX_LEN];
     int32_t heartbeatInterval;
+    int32_t reportFacePicture;
+    int32_t reportAccessLogPicture;
 }platformAccessConfig_t;
 
 enum PlatformType 

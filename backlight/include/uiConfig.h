@@ -27,7 +27,7 @@ extern "C" {
 #define UI_OPEN_FAILURE_STATUS_SET_DEFAULT          ""
 #define UI_UNSET_TIME_FAILURE_PROMPT_SET_DEFAULT    ""
 #define UI_ANOMALY_TEMPERATURE_PROMPT_SET_DEFAULT   ""
-#define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "0.375"
+#define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "85.0"
 #define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          ""
 #define UI_BAN_OUTGOING_PROMPT                      ""
 #define UI_BUTTONS_DISPLAY_SET_DEFAULT              "pwd;dial;face;speedDial"
