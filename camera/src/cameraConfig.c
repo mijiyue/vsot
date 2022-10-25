@@ -1614,7 +1614,7 @@ STATIC void faceSettingConfigInitByDefault()
 {    
     gFaceSettingConfig.motionDetection = GENERAL_LEVEL_LIVE_DETECTION;
     gFaceSettingConfig.faceCompare = TURN_OFF_LIVE_DETECTION;
-    gFaceSettingConfig.maxRecognitionAngle = 45;
+    gFaceSettingConfig.maxRecognitionAngle = 30;
     gFaceSettingConfig.minIdentifiedWidth = 10;
     gFaceSettingConfig.maxIdentifiedWidth = 90;
     uStrSafeCopy(gFaceSettingConfig.captureArea, sizeof(gFaceSettingConfig.captureArea), "");
