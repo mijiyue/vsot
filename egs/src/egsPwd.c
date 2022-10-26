@@ -1088,7 +1088,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
             if (ret == IM_TABLE_SUCCESS)
             {
                 logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
-                return IM_TABLE_EXISTING;
+                return IM_TABLE_PWD_EXIST;
             }
         }
     }
