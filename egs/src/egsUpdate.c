@@ -981,7 +981,7 @@ printf("->>> %s updateCmd=%d,refId=[%s]\n", __FUNCTION__, updateCmd, info.refId)
                 continue;
             }
             
-            id = egsCardGetIDByRefId(info.refId);
+            id = egsFaceGetIDByRefId(info.refId);
             if (!id)
             {
                 memset(info.picturePath, 0, sizeof(info.picturePath));

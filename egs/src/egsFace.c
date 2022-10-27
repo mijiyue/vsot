@@ -601,6 +601,11 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     {
     }
 
+    if (0 == strlen(info->refId))
+    {
+        snprintf(info->refId, sizeof(info->refId), "%lld", info->faceId);
+    }
+
     if (egsFaceAdd(info->faceId, info->picturePath) == OK)
     {
         sprintf(info->featurePath ,"%s/%llu", EGS_FEATURE_PATH, info->faceId);

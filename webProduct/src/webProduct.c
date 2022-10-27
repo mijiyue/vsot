@@ -1074,7 +1074,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         vSystem(cmd);
     }
 
-    memset(&info, 0, sizeof(egsCardInfo_t));	
+    memset(&info, 0, sizeof(egsFaceInfo_t));	
     if(modify)
     {
         getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
