@@ -168,7 +168,7 @@ typedef struct
     char profile[EGS_PROFILE_ARRAY_LEN];
     char name[NAME_LEN_MAX];
     char location[EGS_NUMBER_MAX_LEN];
-    char number[EGS_NUMBER_MAX_LEN];
+    char number[EGS_ALLNUMBER_MAX_LEN];
     char pwd[EGS_LOCAL_PWD_MAX_LEN];
     int32_t source;
     char refId[EGS_COMMENT_MAX_LEN];

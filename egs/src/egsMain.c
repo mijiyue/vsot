@@ -2337,7 +2337,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         }
     }
     
-    logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+    logDebug(egsMainLogName, "%s dbRes=%d number is %s\n", __FUNCTION__, dbRes, pwdInfo.number); 
 
     if (dbRes == IM_TABLE_SUCCESS)
     {
@@ -4221,21 +4221,56 @@ bool_t egsEquipmentCapabilityInit(void)
     return ret;
 }
 
-STATIC status_t egsNumConvert(const char *number, char *dst, int32_t size)
+STATIC status_t egsNumConvert(const char *number, char *dst, int32_t size, int chan)
 {
+    char callForward[EGS_ALLNUMBER_MAX_LEN];
+    char allNumber[EGS_ALLNUMBER_MAX_LEN];
+    char numList[EGS_NUMBER_MAX_NUM][EGS_NUMBER_MAX_LEN];
+    int32_t num, i, offset = 0;
+
+    memset(callForward, 0, EGS_ALLNUMBER_MAX_LEN);	
+    memset(allNumber, 0, sizeof(allNumber));
+    memset(numList, 0, EGS_ALLNUMBER_MAX_LEN);
     if (NULL==number || strlen(number)==0 || NULL==dst)
     {
         logError(egsMainLogName, "%s param error \n", __FUNCTION__);
         return ERROR;
     }
 
-    if (egsPwdNumberGet(number, dst, size) != IM_TABLE_SUCCESS)
+    if (egsPwdNumberGet(number, allNumber, EGS_ALLNUMBER_MAX_LEN) != IM_TABLE_SUCCESS)
     {
         logInfo(egsMainLogName, "%s not found\n", __FUNCTION__);
         return ERROR;
     }
 
-    logDebug(egsMainLogName, "%s %s convert %s\n", __FUNCTION__, number, dst);
+    num = uStrListGet(allNumber, numList, EGS_NUMBER_MAX_NUM, EGS_NUMBER_MAX_LEN, ',');
+    for(i = 0; i < num; i++)
+    {
+	if (0 != strlen(numList[i]))
+	{
+	    if (0 != strlen(dst))
+	    {
+	    	if (offset == 0)
+	    	{
+		    offset += sprintf(offset+callForward, "%s", numList[i]);
+		}
+		else
+		{
+		    offset += sprintf(offset+callForward, ",%s", numList[i]);
+		}
+	    }
+	    else 
+	    {
+		snprintf(dst, size, "%s", numList[i]);
+	    }
+	}
+    } 
+
+    if (0 != strlen(callForward))
+    {
+        cfmOrderDialListSet(chan, callForward, TRUE);
+    }
+    logDebug(egsMainLogName, "%s %s convert %s %s\n", __FUNCTION__, number, dst, callForward);
     return OK;
 }
 

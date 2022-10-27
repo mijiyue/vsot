@@ -1857,7 +1857,9 @@ int32_t imParsePwdInfoForJson(egsPwdInfo_t *pwdInfo, cJSON *item)
 {
     char type[32] = {'\0'};
     char userName[32] = {'\0'};
-    char number[128] = {'\0'};
+    char number[512] = {'\0'};
+    char location[128] = {'\0'};
+    char callForward[256] = {'\0'};
     char password[128] = {'\0'};
     char refId[128] = {'\0'};
     char status[32] = {'\0'};
@@ -1876,12 +1878,13 @@ int32_t imParsePwdInfoForJson(egsPwdInfo_t *pwdInfo, cJSON *item)
     imGetItemValueFromObject("name", userName, sizeof(userName), item);
     imGetItemValueFromObject("number", number, sizeof(number), item);
     imGetItemValueFromObject("password", password, sizeof(password), item);
+    imGetItemValueFromObject("location", location, sizeof(location), item);
     imGetItemValueFromObject("refid", refId, sizeof(refId), item);
     imGetItemValueFromObject("status", status, sizeof(status), item);
     imGetItemValueFromObject("relay", relay, sizeof(relay), item);
     imGetItemValueFromObject("times", times, sizeof(times), item);
     pwdInfo->times = atoi(times);
-
+	
     periodItem = cJSON_GetObjectItem(item, "period");
     if (periodItem != NULL)
     {
@@ -1917,6 +1920,7 @@ int32_t imParsePwdInfoForJson(egsPwdInfo_t *pwdInfo, cJSON *item)
     uStrSafeCopy(pwdInfo->refId, sizeof(pwdInfo->refId), refId);
     uStrSafeCopy(pwdInfo->pwd, sizeof(pwdInfo->pwd), password);  
     uStrSafeCopy(pwdInfo->number, sizeof(pwdInfo->number), number);
+    uStrSafeCopy(pwdInfo->location, sizeof(pwdInfo->location), location);
     time(&pwdInfo->issuingTime);
     pwdInfo->source = EGS_SOURCE_MANUAL_HTTPAPI;
     switch (atoi(relay))

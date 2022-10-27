@@ -236,6 +236,7 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
 {
     imTableExecResult_e result;
     egsPwdInfo_t info;
+    char callNumber[EGS_ALLNUMBER_MAX_LEN];
     char value[8];
     int ck1=0,ck2=0;
 
@@ -282,8 +283,20 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     }
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+    if (callNumber && strlen(callNumber) != 0)
+    {
+    	if (strlen(info.number)!= 0)
+    	{
+    	    sprintf(info.number,"%s,%s", info.number, callNumber);
+    	}
+    	else
+    	{
+	    sprintf(info.number, "%s", callNumber);
+    	}
+    }
     result = egsPwdInfoAdd(&info);
 
     if (result == IM_TABLE_PWD_EMPTY)
@@ -313,6 +326,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     egsPwdInfo_t info;
     char value[8];
     int ck1=0,ck2=0;
+    char callNumber[EGS_ALLNUMBER_MAX_LEN];
     imTableExecResult_e result;
 
     memset(&info, 0, sizeof(egsPwdInfo_t));
@@ -348,8 +362,20 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+    if (callNumber && strlen(callNumber) != 0)
+    {
+    	if (strlen(info.number)!= 0)
+    	{
+    	    sprintf(info.number,"%s,%s", info.number, callNumber);
+    	}
+    	else
+    	{
+	    sprintf(info.number, "%s", callNumber);
+    	}
+    }
     result = egsPwdInfoSetById(&info, info.id);
     if (result != IM_TABLE_SUCCESS)
     {
@@ -616,6 +642,8 @@ extern void egsPwdPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
 extern void egsPwdNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    char allNumber[EGS_ALLNUMBER_MAX_LEN] = { 0 }; 
+    char *number;
 
     if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
     {
@@ -629,8 +657,49 @@ extern void egsPwdNumberRead(environment *pEnv, void *pOutputBuf, void *pObject,
         egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
         gWebEgsPwdInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.number);
+   
+    if (strchr(gWebEgsPwdInfo.number, ',') != NULL)
+    {
+    	strcpy(allNumber, gWebEgsPwdInfo.number); 
+	number = strtok(allNumber, ",");
+	sprintf(pOutputBuf, "%s", number);
+    }
+    else
+    {
+	sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.number);
+    }
 }
+
+extern void egsPwdCallForwardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+    char *number;
+
+    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
+    if (gWebEgsPwdInfoIndex != index)
+    {
+        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
+        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
+        gWebEgsPwdInfoIndex = index;
+    }
+
+   	logDebug(vsotEgsWebName, "%s: %s", __FUNCTION__, gWebEgsPwdInfo.number);
+    if (strchr(gWebEgsPwdInfo.number, ',') != NULL)
+    {
+	number = strchr(gWebEgsPwdInfo.number, ',') + 1;
+	sprintf(pOutputBuf, "%s", number);
+    }
+    else 
+    {
+   	sprintf(pOutputBuf, "");
+    }
+}
+
 
 extern void egsPwdProfileRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1874,7 +1943,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PwdMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdModeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTimesRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNameRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdLocationRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PwdLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdLocationRead, NULL, NULL, 0);  
+    DB_CreateEntry("EGS_PwdCallForward_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdCallForwardRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdPwdRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNumberRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
