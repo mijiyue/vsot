@@ -731,6 +731,7 @@ typedef struct
     int32_t appearanceIndex; /*临时保存appearanceIndex，便于makeCall时传参*/
     cfmLineSeizeState_e appearanceIndexState; /*临时保存appearanceIndexState，便于makeCall时传参*/
     bool_t noDialplanCheck; /*是否不需要规则替换，默认false规则检查，true不需要规则检查*/
+    bool_t skipNumConvert; /**<@brief 是否略过号码转换*/
 }cfmDialedNumInfo_t;
 
 /**
@@ -2222,7 +2223,7 @@ status_t setCallMediaFileRemoteMuted(int32_t chan, cfmCallMediaType_e mediaType,
  */
 cfmPlayMediaFileState_e getCallPlayMediaFileState(int32_t chan, cfmCallMediaType_e mediaType, const char *filePath);
 
-typedef status_t (*pCfmNumConvert_f)(const char *num, char *buf, size_t size);
+typedef status_t (*pCfmNumConvert_f)(const char *num, char *buf, size_t size, int32_t chan);
 
 /**
  * @brief 号码转换函数注册
@@ -2246,6 +2247,15 @@ bool_t cfmCallGetLocalPlay(int32_t chan, mmStreamType_e type);
  * @return OK/ERROR
  */
 status_t cfmPlayRingToRemote(int32_t chan, const char *ringPath);
+
+/**
+ * @brief 设置指定去电的顺序拨号信息，指定去电未接通时将会顺序播设置的号码
+ * @param chan 通话唯一标识
+ * @param numbersStr 号码字符串，通话chan未接通时将会顺序播字符串里的号码，号码与号码用逗号分隔，如"1234,2345,3456"
+ * @param skipNumConvert 拨号时是否跳过号码替换
+ * @return 无
+ */
+void cfmOrderDialListSet(int32_t chan, char *numbersStr, bool_t skipNumConvert);
 
 #ifdef __cplusplus
 }
