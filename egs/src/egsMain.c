@@ -3479,15 +3479,22 @@ char *egsBase64Decode(char *input, int length)
     return buffer;
 }
 
-void unpadPkcs5(unsigned char *pData, int *puiLen) 
+int unpadPkcs5(unsigned char *pData, int *puiLen) 
 {
     unsigned long Left = pData[*puiLen - 1];
-    unsigned long ultLen = 0;//计算补位后的最终长度
+    long ultLen = 0;//计算补位后的最终长度
     ultLen = *puiLen - Left;
+    if(ultLen <= 0 || Left <= 0 || *puiLen<= 0)
+    {
+        logError(egsMainLogName, "%s ultLen (%ld) Left (%ld) puiLen(%d)!", __FUNCTION__,ultLen,Left,*puiLen);
+        return ERROR;
+    }
     if (pData) {
         memset(pData + ultLen, 0, Left);
     }
     *puiLen = ultLen;
+    logDebug(egsMainLogName, "%s puiLen = %d\n", __FUNCTION__,*puiLen);
+    return OK;
 }
 
 int egsAES128Decrypt(char *in, char *key, char *out)
@@ -3518,6 +3525,7 @@ int egsAES128Decrypt(char *in, char *key, char *out)
 char *egsQrcodeDecrypt(char *qrString)
 {
     int len = -1;
+    int ret = -1;
     char *strBase64Decrypt = NULL;
     char compressed[128] = {0};
     char *unCompressed = NULL;
@@ -3554,12 +3562,14 @@ char *egsQrcodeDecrypt(char *qrString)
     if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
     {
         len = strlen(strAESDecrypt);
-        unpadPkcs5(strAESDecrypt,&len);
-        uFree(unCompressed);
-        unCompressed = NULL;
-        return strAESDecrypt;
+        ret = unpadPkcs5(strAESDecrypt,&len);
+        if(ret == OK)
+        {
+            uFree(unCompressed);
+            unCompressed = NULL;
+            return strAESDecrypt;
+        }
     }
-
     uFree(strAESDecrypt);
     strAESDecrypt = NULL;
     uFree(unCompressed);
