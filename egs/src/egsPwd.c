@@ -749,11 +749,14 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
+    char allNumber[EGS_ALLNUMBER_MAX_LEN];
+    char* num;
+    bool_t ret = FALSE;
     sDbResult_t searchResult;
     status_t status = ERROR;
-    int32_t column = 0;
-    int32_t i = 0;
-    
+    int32_t column, row;
+    int32_t i, j;
+	    
     if (NULL==pwd || NULL==number)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
@@ -788,7 +791,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     /*number*/
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     subSearchInfo->subType = SUB_TYPE_AND;
-    subSearchInfo->type = TYPE_EQUAL;
+    subSearchInfo->type = TYPE_ANY_LIKE;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
     snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", number);
     subSearchInfo->brackets = BRACKET_TYPE_LEFT;
@@ -840,74 +843,112 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_SUCCESS;
     }
+    row = searchResult.row;
     column = searchResult.column;
-    for (i = 0; i < column; i++)
+    for (j = 1; j <= row; j++)
     {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
-        {
-            continue;
-        }
-        
-        if (0 == strcasecmp(EGS_ITEM_PWD_ID, searchResult.result[i]))
-        {
-            pwdInfo->id = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_TYPE, searchResult.result[i]))
-        {
-            pwdInfo->type = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_STATUS, searchResult.result[i]))
-        {
-            pwdInfo->status = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_ISSUING, searchResult.result[i]))
-        {
-            pwdInfo->issuingTime = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_TIMES, searchResult.result[i]))
-        {
-            pwdInfo->times= atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_RELAY, searchResult.result[i]))
-        {
-            pwdInfo->relay = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->name, sizeof(pwdInfo->name), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->number, sizeof(pwdInfo->number), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_PWD, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->pwd, sizeof(pwdInfo->pwd), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
-        {
-            pwdInfo->source = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
-        {
-            snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[column+i]);
-        }
-        else
-        {
-            /*do nothing*/
-        }
+	for (i = 0; i < column; i++)
+	{
+       	    if (!searchResult.result[i] || !searchResult.result[column+i])
+ 	    {
+ 	    	continue;
+	    }
+
+	    if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, searchResult.result[i]))
+	    {
+	    	memset(allNumber, 0, sizeof(allNumber));
+	        snprintf(allNumber,EGS_ALLNUMBER_MAX_LEN, "%s", searchResult.result[j*column+i]);
+		if (strchr(allNumber, ','))
+		{
+		    num = strtok(allNumber, ",");
+		    while(num != NULL)
+		    {
+		        if (0 == strcmp(num, number))
+		    	{
+			    ret = TRUE;
+			    break;
+		        }
+		        num = strtok(NULL, ",");
+		    }
+		    	
+		}
+		else if (0 == strcmp(allNumber, number))
+		{
+		    ret = TRUE;
+		}
+
+		if (ret == FALSE)
+		{
+		    break;
+		}
+	        snprintf(pwdInfo->number, sizeof(pwdInfo->number), "%s", searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_ID, searchResult.result[i]))
+	    {
+	        pwdInfo->id = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_TYPE, searchResult.result[i]))
+	    {
+	        pwdInfo->type = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_STATUS, searchResult.result[i]))
+	    {
+	        pwdInfo->status = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_ISSUING, searchResult.result[i]))
+	    {
+	        pwdInfo->issuingTime = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_TIMES, searchResult.result[i]))
+	    {
+	        pwdInfo->times= atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_RELAY, searchResult.result[i]))
+	    {
+	        pwdInfo->relay = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_PROFILE, searchResult.result[i]))
+	    {
+	        snprintf(pwdInfo->profile, sizeof(pwdInfo->profile), "%s", searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_NAME, searchResult.result[i]))
+	    {
+	        snprintf(pwdInfo->name, sizeof(pwdInfo->name), "%s", searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_PWD, searchResult.result[i]))
+	    {
+	        snprintf(pwdInfo->pwd, sizeof(pwdInfo->pwd), "%s", searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_SOURCE, searchResult.result[i]))
+	    {
+	        pwdInfo->source = atoi(searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, searchResult.result[i]))
+	    {
+	        snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[j*column+i]);
+	    }
+	    else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+	    {
+	        snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[j*column+i]);
+	    }
+	    else
+	    {
+	        /*do nothing*/
+	    }
+	}
+	if (ret)
+	{
+	    break;
+	}
     }
-    
+	
     sDbFreeResult(sDbPtr, &searchResult);
 
+    if (ret != TRUE)
+    {
+	return IM_TABLE_ERROR;
+    }
+	
     return IM_TABLE_SUCCESS;
 }
 
@@ -925,13 +966,13 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    
+
     if (NULL==location || strlen(location)==0)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
         return IM_TABLE_INVALID_INFO;
     }
-
+	
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -945,7 +986,7 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
     snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%s", "");
     searchInfo.subSearch = subSearchInfo;
-    
+
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, &searchResult);
     if (searchInfo.subSearch)
@@ -981,7 +1022,7 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
         }
         
         if (0 == strcasecmp(EGS_ITEM_PWD_NUMBER, searchResult.result[i]))
-        {
+        {	
             snprintf(number, size, "%s", searchResult.result[column+i]);
         }
         else
