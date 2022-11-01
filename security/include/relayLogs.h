@@ -83,6 +83,13 @@ typedef struct
     char faceRect[NAME_LEN_MAX];
 }relayLogsInfo_t;
 
+typedef enum
+{
+    RELAY_LOGS_DELETE_TYPE_ALL,       /*删除时不区分type*/
+    RELAY_LOGS_DELETE_TYPE_FACE,      /*只删除过人日志*/
+    RELAY_LOGS_DELETE_INVALID,
+}relayLogsDel_e;
+
 
 /**
  * @brief 获取开门记录总的数目
