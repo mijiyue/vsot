@@ -1,4 +1,6 @@
 #include "egsMain.h"
+#include "imApi.h"
+#include "pfmSoftkey.h"
 #include "logApi.h"
 #include "egsApi.h"
 #include <stdio.h>
@@ -130,10 +132,13 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
     int32_t keypadMode = egsConfigKeypadModeGet();
     int32_t callState = cfmCallStateGet(currentCallGet());
     egsStatus_e egsStatus = egsStatusGet();
-    
+    egsInputMode_e egsInputMode = egsInputModeGet();
+    imCoreAppState_e curAppState = imAppGetCurrentState();
+    vCoreKey_e newKey = 0;
     int32_t ret = ERROR;
 
-    logDebug(egsInforLogName, "%s key=%d,status=%d,keypadMode=%d,callState=%d", __FUNCTION__, key, status, keypadMode,callState);    
+    logDebug(egsInforLogName, "%s key=%d,status=%d,egsStatus=%d,egsInputMode=%d,callState=%d", 
+        __FUNCTION__, key, status, egsStatus,egsInputMode,callState);    
 
     if (key>=KEY_SWITCH1 && key<=KEY_SWITCH_MAX)
     {
@@ -147,39 +152,39 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
         }
         ret = OK;
     }
-    else if (egsIsDtmfCheck(key) || key==KEY_LOCK)
+    else if (keypadMode==KEYPAD_MODE_DISABLE)
     {
-        if (keypadMode==KEYPAD_MODE_DISABLE)
-        {
-            ret = OK;
-        }
-        else if (callState == CALL_STATE_IDLE)
-        {
-            if (key==KEY_LOCK || egsStatus==EGS_STATUS_KEYPAD_INPUT || keypadMode==KEYPAD_MODE_PWD_ONLY || keypadMode==KEYPAD_MODE_PWD_DIAL)
-            {
-                if (status == KEY_STATUS_RELEASED)
-                {
-                    memset(&msg, 0, sizeof(egsMsgInfo_t));
-                    msg.event = EGS_EVENT_KEYPAD_INPUT;
-                    msg.u.keypadInfo.key = key;
-                    egsMsgSend(&msg);
-                }
-                ret = OK;
-            }
-        }
+        logInfo(egsInforLogName, "%s keypad disable \n", __FUNCTION__);
+        ret = OK;
     }
-    else if (key==KEY_RELEASE || key==KEY_CANCEL || key==KEY_EXIT)
+    else if (callState==CALL_STATE_IDLE && curAppState==IMCORE_APP_STATE_IDLE 
+        && (egsStatus==EGS_STATUS_KEYPAD_INPUT || egsStatus==EGS_STATUS_NORMAL))
     {
-        if (egsStatus!=EGS_STATUS_NORMAL && egsStatus!=EGS_STATUS_REMOTE_INPUT)
+        if (egsStatus==EGS_STATUS_KEYPAD_INPUT && egsInputMode==EGS_INPUT_MODE_DIAL)
+        {
+            newKey = imCoreSoftKeyGetProgramKey(key, status, SOFTKEY_DIALER_CLICK);
+        }
+        else
+        {
+            newKey = imCoreSoftKeyGetProgramKey(key, status, SOFTKEY_DESKTOP_CLICK);
+        }
+        
+        logDebug(egsInforLogName, "newKey=[%d].\n", newKey);
+        
+        if (egsIsDtmfCheck(newKey) || newKey==KEY_LOCK 
+            || newKey==KEY_RELEASE || newKey==KEY_CANCEL || newKey==KEY_EXIT
+            || newKey==KEY_DIAL || newKey==KEY_SEND || newKey==KEY_HANDFREE)
         {
             if (status == KEY_STATUS_RELEASED)
             {
-                egsInformStatusUpdate(EGS_STATUS_NORMAL);
+                memset(&msg, 0, sizeof(egsMsgInfo_t));
+                msg.event = EGS_EVENT_KEYPAD_INPUT;
+                msg.u.keypadInfo.key = newKey;
+                egsMsgSend(&msg);
             }
             ret = OK;
         }
     }
-
     logDebug(egsInforLogName, "%s ret=%d", __FUNCTION__, ret);
     return ret;
 }

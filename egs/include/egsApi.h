@@ -109,7 +109,7 @@ typedef struct
 typedef enum
 {
     EGS_STATUS_NORMAL = 0,      /*正常状态*/
-    EGS_STATUS_KEYPAD_INPUT,    /*键盘密码输入状态*/
+    EGS_STATUS_KEYPAD_INPUT,    /*键盘输入状态*/
     EGS_STATUS_REMOTE_INPUT,    /*远端密码输入状态*/
     EGS_STATUS_CARD_ADD,        /*加卡状态*/
     EGS_STATUS_CARD_DEL,        /*减卡状态*/
@@ -126,6 +126,13 @@ typedef enum
     EGS_STATUS_CHECK_END = EGS_STATUS_CHECK_QRCODE,
     
 }egsStatus_e;
+
+typedef enum
+{
+    EGS_INPUT_MODE_NONE,
+    EGS_INPUT_MODE_PWD,
+    EGS_INPUT_MODE_DIAL,
+}egsInputMode_e;
 
 typedef enum
 {

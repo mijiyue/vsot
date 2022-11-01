@@ -59,6 +59,7 @@
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
 
+STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info);
 
 
 STATIC MSG_Q_ID gEgsMsgQ = NULL;
@@ -275,6 +276,11 @@ egsStatus_e egsStatusGet()
     return gEgsContext.status;
 }
 
+egsInputMode_e egsInputModeGet()
+{
+    return gEgsContext.inputMode;
+}
+
 bool_t egsStatusIsMultiCheck(egsStatus_e status)
 {
     if (status>=EGS_STATUS_CHECK_START && status<=EGS_STATUS_CHECK_END)
@@ -348,8 +354,8 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
             uTimerDel(gEgsContext.dtmfTimerId);
             gEgsContext.dtmfTimerId = 0;
         }
-        cfmStopTone();
         egsDtmfInputClear();
+        gEgsContext.inputMode = EGS_INPUT_MODE_NONE;
     }
     else if (statusInfo.preStatus == EGS_STATUS_CARD_ADD || statusInfo.preStatus==EGS_STATUS_CARD_DEL)
     {
@@ -2409,21 +2415,13 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
 
 STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
 {
-    imTableExecResult_e dbRes = IM_TABLE_ERROR;
-    int32_t inputLen = 0;
-    egsPwdInfo_t pwdInfo;
-    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
-    egsRelayOpenInfo_t openInfo;
     egsKeypadReport_t reportInfo;
+    int32_t inputLen = 0;
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
+    egspwdRecvInfo_t pwdRecvinfo;
+    cfmDialedNumInfo_t numInfo;
     char dtmf;
-
-    if (!egsConfigPwdEnableGet())
-    {
-        logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
-        return OK;
-    }
 
     if (NULL == keypadInfo)
     {
@@ -2453,9 +2451,9 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         if (curStatus == EGS_STATUS_NORMAL)
         {
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+            gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
             imTonePlay(TONE_DIALING);
             gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-            return OK;
         }
         else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
         {
@@ -2464,24 +2462,119 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
                 uTimerDel(gEgsContext.dtmfTimerId);
                 gEgsContext.dtmfTimerId = 0;
             }
-            keypadInfo->key = KEY_POUND;
+            
+            if (strlen(gEgsContext.dtmfBuf))
+            {
+                memset(&pwdRecvinfo, 0, sizeof(egspwdRecvInfo_t));
+                uStrSafeCopy(pwdRecvinfo.pwd, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
+                egsPwdReceivedProcess(&pwdRecvinfo);
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            else
+            {
+                if (gEgsContext.inputMode == EGS_INPUT_MODE_DIAL)
+                {
+                    gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
+                    gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+                    logInfo(egsMainLogName, "%s enter pwd input\n", __FUNCTION__);
+                }
+                else
+                {
+                    imRingToneStop(IM_TONE_TONE);
+                    egsStatusUpdate(EGS_STATUS_NORMAL);
+                    logInfo(egsMainLogName, "%s exit pwd input\n", __FUNCTION__);
+                }
+            }
         }
         else
         {
             logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
-            return OK;
         }
+        return OK;
     }
-
+    else if (keypadInfo->key==KEY_DIAL || keypadInfo->key==KEY_SEND || keypadInfo->key==KEY_HANDFREE)
+    {
+        if (curStatus == EGS_STATUS_NORMAL)
+        {
+            egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+            gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
+            imTonePlay(TONE_DIALING);
+            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+        }
+        else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
+        {
+            if (gEgsContext.dtmfTimerId > 0)
+            {
+                uTimerDel(gEgsContext.dtmfTimerId);
+                gEgsContext.dtmfTimerId = 0;
+            }
+            
+            if (strlen(gEgsContext.dtmfBuf))
+            {
+                memset(&numInfo, 0, sizeof(cfmDialedNumInfo_t));
+                numInfo.cursor = strlen(gEgsContext.dtmfBuf);
+                numInfo.line = -1;
+                uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, gEgsContext.dtmfBuf);
+                logDebug(egsMainLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
+                if (makeCall(&numInfo) < 0)
+                {
+                    logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
+                }
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            else
+            {
+                if (gEgsContext.inputMode == EGS_INPUT_MODE_PWD)
+                {
+                    gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
+                    gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+                    logInfo(egsMainLogName, "%s enter dial input\n", __FUNCTION__);
+                }
+                else
+                {
+                    imRingToneStop(IM_TONE_TONE);
+                    egsStatusUpdate(EGS_STATUS_NORMAL);
+                    logInfo(egsMainLogName, "%s exit dial input\n", __FUNCTION__);
+                }
+            }
+        }
+        else
+        {
+            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
+        }
+        return OK;
+    }
+    else if (keypadInfo->key==KEY_RELEASE || keypadInfo->key==KEY_CANCEL || keypadInfo->key==KEY_EXIT)
+    {
+        if (curStatus == EGS_STATUS_KEYPAD_INPUT)
+        {
+            if (strlen(gEgsContext.dtmfBuf) == 0)
+            {
+                imRingToneStop(IM_TONE_TONE);
+            }
+            logInfo(egsMainLogName, "%s exit input\n", __FUNCTION__);
+            egsStatusUpdate(EGS_STATUS_NORMAL);
+        }
+        return OK;
+    }
+    
     if (curStatus != EGS_STATUS_KEYPAD_INPUT)
     {
-        if (curStatus!=EGS_STATUS_NORMAL || keypadMode==KEYPAD_MODE_DIAL_ONLY || keypadMode==KEYPAD_MODE_DIAL_PWD)
+        if (curStatus!=EGS_STATUS_NORMAL)
         {
             logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
             return OK;
         }
         else
         {
+            if (keypadMode==KEYPAD_MODE_DIAL_ONLY || keypadMode==KEYPAD_MODE_DIAL_PWD)
+            {
+                gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
+            }
+            else
+            {
+                gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
+            }
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
         }
     }
@@ -2493,21 +2586,22 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     }
     gEgsContext.callChan = -1;
     
-    memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
-    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     dtmf = dmKeyToChar(keypadInfo->key);
-    if ('#' == dtmf)
+    if ('#' == dtmf && gEgsContext.inputMode==EGS_INPUT_MODE_PWD)
     {
         if (strlen(gEgsContext.dtmfBuf) == 0)
         {
+            imRingToneStop(IM_TONE_TONE);
             logDebug(egsMainLogName, "%s dtmfBuf is empty \n", __FUNCTION__);
-            return ERROR;
         }
         else
         {
             logDebug(egsMainLogName, "%s Fixed character \n", __FUNCTION__);
-            dbRes = egsLocalPwdInfoGet(gEgsContext.dtmfBuf, &pwdInfo, -1);
+            memset(&pwdRecvinfo, 0, sizeof(egspwdRecvInfo_t));
+            uStrSafeCopy(pwdRecvinfo.pwd, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
+            egsPwdReceivedProcess(&pwdRecvinfo);
         }
+        egsStatusUpdate(EGS_STATUS_NORMAL);
     }
     else
     {
@@ -2526,71 +2620,10 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         uStrSafeCopy(reportInfo.dtmfBuf, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
         egsReport(EGS_REPORT_KEYPAD_INPUT, (addr_t)&reportInfo);
         gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-        return OK;
     }
     
-    logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
-
-    if (dbRes == IM_TABLE_SUCCESS)
-    {
-        if (pwdInfo.status == EGS_TABLE_PERIOD)
-        {
-            if (TRUE == egsTimeProfileCheck(pwdInfo.profile))
-            {
-            	openResult = RELAY_OPEN_SUCCESS;
-            	if (pwdInfo.times > 0)
-            	{
-            	    pwdInfo.times--;
-            	    if (pwdInfo.times == 0)
-            	    {
-            		pwdInfo.status = EGS_TABLE_DISABLE;
-            	    }
-            	}
-            	egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-            }
-            else
-            {
-            	openInfo.reason = RELAY_REASON_TIME_FAIL;
-            }  
-        }
-        else if (pwdInfo.status == EGS_TABLE_ENABLE)
-        {
-            openResult = RELAY_OPEN_SUCCESS;
-            if (pwdInfo.times > 0)
-            {
-                pwdInfo.times--;
-                if (pwdInfo.times == 0)
-                {
-                    pwdInfo.status = EGS_TABLE_DISABLE;
-                }
-                egsPwdInfoSetById(&pwdInfo, pwdInfo.id);
-            }
-        }
-        else 
-        {
-            openInfo.reason = RELAY_REASON_DISABLE;
-        }
-
-        openInfo.result = openResult;
-        openInfo.relayIndex = pwdInfo.relay;
-        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, pwdInfo.name);
-        uStrSafeCopy(openInfo.extra, IM_EXTRA_DATA_LEN, pwdInfo.number);
-    }
-    else
-    {
-        openInfo.result = RELAY_OPEN_FAILED;
-        openInfo.reason = RELAY_REASON_PWD_ERROR;
-        openInfo.relayIndex = RELAY_1;
-    }
-
-    logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
-    openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;     
-    egsRelayOpenProcess(&openInfo);
-    egsDtmfInputClear();
-    egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
 }
-
 
 STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 {
@@ -3535,11 +3568,19 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 if (strlen(gEgsContext.dtmfBuf) > 0)
                 {
                     memset(&keypadInfo, 0, sizeof(egsKeypadInputEvent_t));
-                    keypadInfo.key = KEY_POUND;
+                    if (gEgsContext.inputMode == EGS_INPUT_MODE_DIAL)
+                    {
+                        keypadInfo.key = KEY_DIAL;
+                    }
+                    else
+                    {
+                        keypadInfo.key = KEY_LOCK;
+                    }
                     egsKeypadInputReceivedProcess(&keypadInfo);
                 }
                 else
                 {
+                    imRingToneStop(IM_TONE_TONE);
                     egsStatusUpdate(EGS_STATUS_NORMAL);
                 }
             }
