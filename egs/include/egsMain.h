@@ -272,6 +272,7 @@ typedef struct
     egsXlVector_t faceFeatureResult;
 
     egsMultiInfo_t *multiInfo;
+    egsInputMode_e inputMode;
 }egsContext_t;
 
 
