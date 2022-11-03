@@ -31,6 +31,7 @@ typedef struct
     char *tamper;
     char *rstTamper;
     char *uart;
+    char *dsskey;
     
 }imCtiConfig_t;
 

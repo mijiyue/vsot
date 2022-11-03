@@ -270,7 +270,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT2_RST_URL       "Output2 RstUrl     :"
 #define CONFIG_VSOT_TAMPER_URL            "Tamper  Url        :"
 #define CONFIG_VSOT_UART_URL              "Uart  Url          :"
-
+#define CONFIG_VSOT_DSSKEY_URL            "Dsskey  Url        :"
 
 /*egs globle*/
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"

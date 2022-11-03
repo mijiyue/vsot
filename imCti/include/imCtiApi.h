@@ -17,7 +17,6 @@ extern "C" {
 #define IM_EVENT_ACTIVE_URI_EVENT      "IM_EVENT_ACTIVE_URI_EVENT"
 #define IM_EVENT_UART_ACTION_URI_EVENT "IM_EVENT_UART_ACTION_URI_EVENT"
 
-
 status_t imCtiInit();
 status_t imCtiUninit();
 

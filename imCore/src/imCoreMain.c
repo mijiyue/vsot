@@ -200,7 +200,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     {
         /* 通知安防模块dsskey键触发 */
         num = dsskeySoftDsskeyGetNums();
-        
+    	
         if (KEY_STATUS_RELEASED==status && keyType>=KEY_SOFTDSS_1 && keyType<(KEY_SOFTDSS_1+num))
         {
             dsskeyIndex = keyType - KEY_SOFTDSS_1;
@@ -232,13 +232,18 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             if (newKey>=KEY_DSSKEY && newKey<=KEY_EXTERN_MAX)
             {
                 vCoreKeyRaiseInfo_t keyInfo;
+                
+          	if (status == KEY_STATUS_LONG_CLICKED)
+            	{
+            	    status = KEY_STATUS_RELEASED;
+            	}
 
                 memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
                 keyInfo.key = newKey;
                 keyInfo.keyStatus = status;
                 uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
-               
-                return OK;
+
+            	return OK;
             }
             else
             {
