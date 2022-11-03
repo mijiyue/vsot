@@ -215,4 +215,14 @@ RLSTATUS webActionUrlUartWrite(environment *pEnv, void *pDest, void *pInputBuf, 
     return OK;
 }
 
+void webActionUrlDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_DSSKEY_URL, (char *)pOutputBuf);
+}
+
+RLSTATUS webActionUrlDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_DSSKEY_URL, (const char *)pInputBuf);
+    return OK;
+}
 
