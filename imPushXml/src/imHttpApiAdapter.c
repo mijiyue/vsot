@@ -24,6 +24,7 @@
 #include "osa.h"
 #include "mtHttp.h"
 #include "storageApi.h"
+#include "pmProtocol.h"
 #include "configItemDefine.h"
 #include "configApi.h"
 #include "vSotConfigItem.h"
@@ -54,6 +55,7 @@
 #define IM_HTTP_API_SERVERINFO_SOURCE_NAME "/api/server_sync"
 #define IM_HTTP_API_RELAYLOGS_SOURCE_NAME "/api/device_log"
 #define IM_HTTP_API_PWDINFO_SOURCE_NAME "/api/password_info"
+#define IM_HTTP_API_SYSTEMINFO_SOURCE_NAME "/api/device_info"
 
 
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
@@ -2716,6 +2718,107 @@ status_t imConfigChangeProcess(char* eventName, void* handle, int32_t* eventPara
     return OK;
 }
 
+char *imPostSystemInfoByJson(cJSON *root)
+{
+    cJSON * typeItem = NULL;
+    cJSON * deviceItem = NULL;
+    cJSON * responseData = NULL;
+    cJSON * returnData = NULL;
+    cJSON * returnType = NULL;
+    cJSON * dataItem = NULL;
+    char *strInfo;
+    char cmdStr[64] = {0};
+    char data[64] = {0};
+    int32_t i;
+	
+    if (NULL == root)
+    {
+        return NULL;
+    }
+    typeItem = cJSON_GetObjectItem(root, "type");
+    deviceItem = cJSON_GetObjectItem(root, "info");
+    if (NULL == typeItem || NULL == deviceItem)
+    {
+        return NULL;
+    }
+    imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+    logDebug(imHttpApiLogName, "%s cmdStr is:(%s)",__FUNCTION__,cmdStr);
+    responseData = cJSON_CreateObject();
+
+    returnType = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == returnType || NULL == dataItem)
+    {
+        return NULL;
+    }
+    uParaAddObject(&responseData, "type", &returnType);
+    uParaAddObject(&responseData, "info", &returnData);    
+    uParaAddString(&returnType, "item", "device_info");
+	uParaAddString(&returnType, "cmd", cmdStr);
+
+    if (0 == strcmp(cmdStr, "get"))
+    {
+    	for(i = 0; i < cJSON_GetArraySize(deviceItem); i++)
+    	{
+    	    cJSON* sipType = cJSON_GetArrayItem(deviceItem, i);
+    	    memset(data, 0, sizeof(data));
+    	    ncGetValue(sipType->string, data, sizeof(data));
+    	    uParaAddString(&returnData, sipType->string,  data);
+    	}
+    	uParaAddString(&responseData, "code", "200");
+    }
+    else 
+    {
+    	/* do nothing */
+    }
+
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    
+    return strInfo;
+}
+
+STATIC int32_t imApiPostSystemInfoProcess(mtHttpPostParam_t *param)
+{
+    cJSON * root = NULL;
+    int32_t ret = ERROR;
+    char *strInfo = NULL;
+    char msgLenStr[8] = {0};
+
+    if (NULL == param->data)
+    {  
+	imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+	return ret;
+    }
+    logInfo(imHttpApiLogName, "%s json type get success",__FUNCTION__);
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+	strInfo = imPostSystemInfoByJson(root); 
+    }
+    else
+    {
+	imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+	return ERROR;
+    }
+    logInfo(imHttpApiLogName, "%s json to Parse OK",__FUNCTION__);
+    if (NULL == strInfo)
+    {
+	imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+	return ERROR;
+    }
+
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strInfo));
+    HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
+
+    logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
+
+    uFree(strInfo);
+    return OK;
+}
+
 char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol)
 {
     status_t ret = ERROR;
@@ -2914,10 +3017,11 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
 status_t imApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
-    
+
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostPersonsProcess, IM_HTTP_API_PERSONS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigProcess, IM_HTTP_API_CONFIG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostAccessLogProcess, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostSystemInfoProcess, IM_HTTP_API_SYSTEMINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceLogProcess, IM_HTTP_API_RELAYLOGS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceProcess, IM_HTTP_API_DEVICE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
