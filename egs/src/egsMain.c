@@ -2417,12 +2417,13 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
 {
     egsKeypadReport_t reportInfo;
     int32_t inputLen = 0;
+    int32_t dialByPound = 0;
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     egspwdRecvInfo_t pwdRecvinfo;
     cfmDialedNumInfo_t numInfo;
     char dtmf;
-
+    
     if (NULL == keypadInfo)
     {
         logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
@@ -2585,8 +2586,9 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         gEgsContext.dtmfTimerId = 0;
     }
     gEgsContext.callChan = -1;
-    
+
     dtmf = dmKeyToChar(keypadInfo->key);
+    dialByPound = configItemValueGetInteger(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALBYPOUND);
     if ('#' == dtmf && gEgsContext.inputMode==EGS_INPUT_MODE_PWD)
     {
         if (strlen(gEgsContext.dtmfBuf) == 0)
@@ -2600,6 +2602,27 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             memset(&pwdRecvinfo, 0, sizeof(egspwdRecvInfo_t));
             uStrSafeCopy(pwdRecvinfo.pwd, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
             egsPwdReceivedProcess(&pwdRecvinfo);
+        }
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+    }
+    else if(dialByPound && '#' == dtmf && gEgsContext.inputMode==EGS_INPUT_MODE_DIAL)
+    {
+    	if (strlen(gEgsContext.dtmfBuf) == 0)
+        {
+            imRingToneStop(IM_TONE_TONE);
+            logDebug(egsMainLogName, "%s dtmfBuf is empty \n", __FUNCTION__);
+        }
+        else
+        {
+            memset(&numInfo, 0, sizeof(cfmDialedNumInfo_t));
+            numInfo.cursor = strlen(gEgsContext.dtmfBuf);
+            numInfo.line = -1;
+            uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, gEgsContext.dtmfBuf);
+            logDebug(egsMainLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
+            if (makeCall(&numInfo) < 0)
+            {
+                logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
+            }
         }
         egsStatusUpdate(EGS_STATUS_NORMAL);
     }
