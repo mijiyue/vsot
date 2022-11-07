@@ -2926,18 +2926,18 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 openInfo.relayIndex = cardInfo.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
             }
-            else
-            {
-                openInfo.reason = RELAY_REASON_CARD_ERROR;
-            }
-            openInfo.result = openResult;
-            openInfo.type = RELAY_OPEN_TYPE_CARD;
-            egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
-            egsRelayOpenProcess(&openInfo);
        }
+       else
+       {
+           openInfo.reason = RELAY_REASON_CARD_ERROR;
+       }
+        openInfo.result = openResult;
+        openInfo.type = RELAY_OPEN_TYPE_CARD;
+        egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+        egsRelayOpenProcess(&openInfo);
    }
     
-    return OK;
+   return OK;
 }
 
 STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
@@ -3427,17 +3427,18 @@ int egsHexStringToByteArray(const char* in, unsigned int inLen, unsigned char* o
 {
     unsigned char nibble[2] = {0};
     unsigned int destlen = inLen / 2;
+    unsigned int i, j;
 
     if (!in || !in[0] || inLen % 2 || !out)
     {
         return 0;
     }
 
-    for (unsigned int i = 0; i < destlen; i++)
+    for (i = 0; i < destlen; i++)
     {
         nibble[0] = *in++;
         nibble[1] = *in++;
-        for (unsigned int j = 0; j < 2; j++)
+        for (j = 0; j < 2; j++)
         {
             if (nibble[j] >= 'A' && nibble[j] <= 'F')
             {
