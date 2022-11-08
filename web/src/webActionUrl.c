@@ -225,4 +225,3 @@ RLSTATUS webActionUrlDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_DSSKEY_URL, (const char *)pInputBuf);
     return OK;
 }
-

@@ -42,6 +42,7 @@
 #include "uParaUrl.h"
 #include "nc.h"
 #include "imHttpApiAdapter.h"
+#include "imHttpApiConfig.h"
 #include "egsApi.h"
 #include "nmApi.h"
 #include "curl_client.h"
@@ -3627,20 +3628,40 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
 
 status_t imHttpApiAuthProcess(const char *userName, const char *password)
 {
-    if (NULL == userName || NULL == password)
-    {
-        return ERROR;
-    }
-
-    if (0==strncmp(userName, IM_HTTP_API_USERNAME_DEFAULT, strlen(IM_HTTP_API_USERNAME_DEFAULT)) &&
-        0==strncmp(password, IM_HTTP_API_PASSWARD_DEFAULT, strlen(IM_HTTP_API_PASSWARD_DEFAULT)))
-    {
-        return OK;
-    }
-    else
-    {
-        return ERROR;
-    }
+	int32_t enableHttpApi;
+	char name[10];
+	char pwd[10];
+	
+	memset(name, 0, sizeof(name));
+	memset(name, 0, sizeof(password));
+	
+    enableHttpApi = configItemValueGetInteger(CONFIG_PFM_MODULE, "", CONFIG_PFM_ENABLE_PUSH_XML_AUTH);
+	if (enableHttpApi == 1)
+	{
+		if (NULL == userName || NULL == password)
+	    {
+	        return ERROR;
+	    }
+	    
+		configItemValueGet(CONFIG_PFM_MODULE, CONFIG_VSOT_HTTPAPI_LIST, CONFIG_VOST_HTTPAPI_USERNAME, name);
+		configItemValueGet(CONFIG_PFM_MODULE, CONFIG_VSOT_HTTPAPI_LIST, CONFIG_VOST_HTTPAPI_PASSWORD, pwd);
+		if(0==strncmp(userName, name, strlen(name)) &&
+	        0==strncmp(password, pwd, strlen(pwd)))
+	    {
+	       	return OK;
+	    }
+	    if (0==strncmp(userName, IM_HTTP_API_USERNAME_DEFAULT, strlen(IM_HTTP_API_USERNAME_DEFAULT)) &&
+	        0==strncmp(password, IM_HTTP_API_PASSWARD_DEFAULT, strlen(IM_HTTP_API_PASSWARD_DEFAULT)))
+	    {
+	        return OK;
+	    }
+	}
+	else
+	{
+	    return OK;
+	}
+   
+    return ERROR;
 }
 
 int16_t imPictureToBase64(char *path, char *buffer, uint32_t length)
@@ -4427,6 +4448,7 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
 status_t imApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
+    imHttpApiConfigModuleInit();
     
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostPersonsProcess, IM_HTTP_API_PERSONS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostPeopleProcess, IM_HTTP_API_PEOPLE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);

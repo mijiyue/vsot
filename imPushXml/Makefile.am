@@ -1,6 +1,7 @@
 lib_LIBRARIES = libvsot_impushxml.a
 libvsot_impushxml_a_SOURCES = src/imPushXmlMain.c \
-                              src/imHttpApiAdapter.c
+                              src/imHttpApiAdapter.c \
+			      src/imHttpApiConfig.c  
 
 AM_CPPFLAGS = -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/base/include \

@@ -274,6 +274,12 @@ extern "C" {
 #define CONFIG_VSOT_UART_URL              "Uart  Url          :"
 #define CONFIG_VSOT_DSSKEY_URL            "Dsskey  Url        :"
 
+/*phone globle*/
+#define CONFIG_VSOT_HTTPAPI_LIST          "--HTTP API CONFIG--:"
+#define CONFIG_VSOT_HTTPAPI_ALIAS         "vhttpApi"
+#define CONFIG_VOST_HTTPAPI_USERNAME      "HttpApi UserName   :"
+#define CONFIG_VOST_HTTPAPI_PASSWORD	  "HttpApi PassWord   :"
+
 /*egs globle*/
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"
 #define CONFIG_EGS_ALIAS         "egsConf"

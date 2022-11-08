@@ -4,6 +4,7 @@
  * @author Candy 2018-12-04
  */
 
+#include "webHttpApi.h"
 #include "webInput.h"
 #include "webOutput.h"
 #include "webTamper.h"
@@ -497,7 +498,9 @@ status_t webModuleInit()
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 
     DB_CreateEntry("CSE_SkipBootTone_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webSkipBootToneRead, webSkipBootToneWrite, NULL, 0);
-
+	DB_CreateEntry("CSE_HttpApiUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiUserNameRead, webHttpApiUserNameWrite, NULL, 0);
+	DB_CreateEntry("CSE_HttpApiPassWord_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiPassWordRead, webHttpApiPassWordWrite, NULL, 0);
+	
 
     /*log*/
     DB_CreateEntry("EGS_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogInit, NULL, NULL, 0);
