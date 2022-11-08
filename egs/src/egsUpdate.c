@@ -258,6 +258,11 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_TIMES]]);
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1;
+        if (RELAY_INVALID == info.relay || info.relay > RELAY_MAX)
+        {
+            logInfo(egsUpdateLogName, "%s card id %s relay is invalid, use default relay1!\n.", __FUNCTION__, info.cardId);
+            info.relay = RELAY_1;
+        }
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]]);
         uStrSafeCopy(info.cardId, EGS_CARD_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]]);
         info.source = EGS_SOURCE_FILE_WEB;
@@ -482,6 +487,11 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_PWD_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_PWD_TIMES]]);
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_PWD_RELAY]])-1;
+        if (RELAY_INVALID == info.relay || info.relay > RELAY_MAX)
+        {
+            logInfo(egsUpdateLogName, "%s pwd %s relay is invalid, use default relay1!\n.", __FUNCTION__, info.pwd);
+            info.relay = RELAY_1;
+        }
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PROFILE]]);
         uStrSafeCopy(info.number, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_NUMBER]]);
         uStrSafeCopy(info.pwd, EGS_LOCAL_PWD_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD_PWD]]);
@@ -1001,6 +1011,12 @@ printf("->>> %s updateCmd=%d,refId=[%s]\n", __FUNCTION__, updateCmd, info.refId)
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]);
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]])-1;
+        if (RELAY_INVALID == info.relay || info.relay > RELAY_MAX)
+        {
+            logInfo(egsUpdateLogName, "%s face id %llu relay is invalid, use default relay1!\n.", __FUNCTION__, info.faceId);
+            info.relay = RELAY_1;
+        }
+
         uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]);
         snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
         if (updateCmd == 1)
