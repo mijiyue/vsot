@@ -1144,6 +1144,8 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
             res = egsFaceInfoGetById(id, &info);
             if (IM_TABLE_SUCCESS == res)
             {
+                getItemValueFromObject("relay", relayStr, sizeof(relayStr), array);
+                info.relay = atoi(relayStr);
                 getItemValueFromObject("mode", modeStr, sizeof(modeStr), array);
                 info.status = atoi(modeStr);
                 getItemValueFromObject("name", info.name, sizeof(info.name), array);
