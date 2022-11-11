@@ -41,6 +41,12 @@ extern "C" {
 #define DEFAULT_USER_CONFIG_FILE_NAME "default_user_config.txt"
 #define DEFAULT_USER_CONFIG_BACK_FILE_NAME "default_user_config_back.txt"
 #define DEFAULT_USER_TEMPORARY_CONFIG_FILE_NAME "default_user_temporary_config.txt"
+
+/**
+ * @brief reset不清除的配置文件
+ */
+#define DEFAULT_UNCLEARED_CONFIG_FILE_NAME "default_uncleared_config.txt"
+
 #define SDEV_CFG_NAME            "/cfg"
 //#define SDEV_CFG_DEFAULT_NAME    "/cfg/default"
 //#define SDEV_CFG_USER_NAME       "/cfg/user"
@@ -48,7 +54,7 @@ extern "C" {
 #define SDEV_ETC_NAME            "/etc"
 #define SDEV_ETC_TEMP_NAME       "/etc/tmp"
 #define SDEV_ETC_DEFAULT_NAME        "/etc/default"
-#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"
+#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"    /**<@brief 默认铃声存放路径*/
 #define SDEV_ETC_DEFALUT_FONT_NAME   "/etc/default/font"
 #define SDEV_ETC_DEFALUT_CERT_NAME   "/etc/default/cert"
 #define SDEV_ETC_DEFALUT_DATA_NAME   "/etc/default/data"
@@ -58,15 +64,16 @@ extern "C" {
 #define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
-#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"
+#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
 #define SDEV_ETC_USER_FONT_NAME   "/etc/user/font"
 #define SDEV_ETC_USER_CERT_NAME   "/etc/user/cert"
 #define SDEV_ETC_USER_MMISET_NAME "/etc/user/mmiset"
 #define SDEV_ETC_USER_RECORD_NAME "/etc/user/record"
 #define SDEV_ETC_USER_SYSLOG_NAME "/etc/user/syslog"
-
-#define SDEV_ETC_UDISK_RING_NAME   "/etc/uDisk/ring"
-#define SDEV_ETC_SD_RING_NAME   "/etc/sd/ring"
+#define SDEV_ETC_USER_APK_NAME    "/etc/user/apk"
+#define SDEV_ETC_USER_LOCALXML_NAME "/etc/user/localXml"
+#define SDEV_ETC_USER_LOCALXML_PHONEBOOK_NAME "/etc/user/localXml/phonebook"
+#define SDEV_ETC_USER_LOCALXML_PICTURE_NAME "/etc/user/localXml/picture"
 
 #define SDEV_ETC_DEFAULT_CERT_DEFALUT_NAME       "/etc/default/cert/default"
 #define SDEV_ETC_DEFAULT_CERT_PERMISSION_NAME    "/etc/default/cert/permission"
@@ -113,7 +120,9 @@ extern "C" {
 #define SDEV_TAB_LOCAL_MEMO_NAME         "/tab/local/memo"
 #define SDEV_TAB_LOCAL_DOORACCESS_NAME   "/tab/local/doorAccess"
 #define SDEV_TAB_LOCAL_REMOTEXML_NAME    "/tab/local/remoteXml"
+#define SDEV_TAB_LOCAL_REMOTEXML_CUSTOM_NAME    "/tab/local/remoteXmlCustom"
 
+#define SDEV_TAB_HS_NAME                "/tab/hs"
 
 #define SDEV_TAB_HS_EXT_NAME            "sipHsExtTable"
 #define SDEV_TAB_HS_EXT_GROUP_NAME      "sipHsExtGroupTable"
@@ -128,6 +137,21 @@ extern "C" {
 #define SDEV_TAB_BW_DIRECTORY_NAME "/tab/bw/directory"
 #define SDEV_TAB_BW_CALLLOG_NAME   "/tab/bw/calllogs"
 
+/**
+ * @brief 数据库名字
+ */
+#define DB_CONTACT_TABLE_NAME "contacts"
+#define DB_GROUP_TABLE_NAME "groups"
+#define DB_CONTACT_GROUP_TABLE_NAME "contact_group"
+#define DB_BLACKLIST_TABLE_NAME "blackLists"
+#define DB_CALLBARRING_TABLE_NAME "callBarrings"
+#define DB_WHITELIST_TABLE_NAME "whiteLists"
+#define DB_CALLLOG_TABLE_NAME "callLogs"
+#define DB_MEMO_TABLE_NAME "memos"
+#define DB_SMS_TABLE_NAME "smss"
+#define DB_DOORACCESS_TABLE_NAME "doorAccesss"
+#define DB_REMOTE_XML_TABLE_NAME "remoteXml"
+#define DB_REMOTE_XML_CUSTOM_TABLE_NAME "remoteXmlCustom"
 
 typedef struct sDbOpenedFileInfo{
     void *db;
@@ -155,7 +179,7 @@ typedef enum sIoctlCmd{
     STORAGE_IOCTL_PATH_BFREE_GET,       /*获取目录空间剩余大小*/
     STORAGE_IOCTL_PATH_BLOCKS_GET,      /*获取目录空间总大小*/
     STORAGE_IOCTL_FILE_NAME_GET,        /*获取文件名列表，参数类型sIoctlFileNameArg_t*/
-    STORAGE_IOCTL_FILE_SYNC,            /*同步文件*/
+
     STORAGE_IOCTL_INVALID,              /* 最后一个，用于表示无效IOCTL */
 }sIoctlCmd_e;
 
@@ -169,15 +193,6 @@ typedef enum
     STORAGE_CMD_INVALID,
     
 }sSysCmdType_e;
-
-typedef enum
-{
-    STORAGE_AUDIO_PATH_LOCAL,        
-    STORAGE_AUDIO_PATH_SD,
-    STORAGE_AUDIO_PATH_UDISK,
-    STORAGE_AUDIO_PATH_INVALID,
-    
-}sAudioPathType_e;
 
 /**
  *@brief 系统命令参数结构体
@@ -395,6 +410,7 @@ typedef enum{
     SUB_TYPE_OR,
     SUB_TYPE_WHERE_IN,
     SUB_TYPE_UNION,      /**< 合并两个或多个 SELECT 语句的结果，不返回任何重复的行 */
+    SUB_TYPE_INNER_JOIN, /* 多表联立查询 */
 }subSearchType_e;
 
 /**
@@ -419,6 +435,7 @@ struct subSearchInfo{
     char tableName[MAX_DB_ITEM_LEN]; /**< 当前条件作用的表 */
     char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
     char columnValue[MAX_DB_ITEM_LEN]; /**< 当前条件约束值 */
+    bool_t valueIsElement; /* 约束值是数据库元素，不需要用引号 */
     bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
     char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
     subSearchInfo_t *next; /**< 指向下一个子条件 */
@@ -436,6 +453,7 @@ typedef struct searchInfo{
     char sortByColumn[MAX_DB_ITEM_LEN]; /**< 当排序类型有效时，必须在此指定有效的列名，结果会按此列的升序/降序排列 */
     char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
     char columnValue[URL_LEN_MAX]; /**< 当前条件约束值 */
+    char groupByColumn[MAX_DB_ITEM_LEN]; /* 根据该列对结果集进行分组，即此列相同的结果只有一个 */
     bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
     char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
     subSearchInfo_t *subSearch; /**< 指向子条件 */

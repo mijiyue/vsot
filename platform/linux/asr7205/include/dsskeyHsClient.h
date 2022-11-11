@@ -53,7 +53,7 @@ typedef struct
     }u;
 }dsskeyHsClientState_t;
 
-extern status_t dsskeyHsClientAutoBindKey(const char *name, const char *number, int32_t line);
+extern status_t dsskeyHsClientBindKey(const char *name, const char *number, int32_t line);
 extern status_t dsskeyHsClientKeyEventProcess(int32_t keyIndex);
 extern status_t dsskeyHsClientStateChanged(dsskeyHsClientState_t *hsClient);
 extern status_t dsskeyHsClientParamStub(dsskeyHsClientState_t *hsClient);

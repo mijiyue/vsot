@@ -46,7 +46,8 @@ extern "C" {
 
 
 #define CFM_NONE_STRING_LABEL "none"
-#define CFM_INVALID_LINE_INDEX  -1
+#define CFM_AUTO_LINE_INDEX  -1
+#define CFM_INVALID_LINE_INDEX  -2 /* 改为-2，-1为auto线路 */
 
 
 /**
@@ -117,6 +118,12 @@ extern "C" {
 */
 #define CFM_KEY_HOOK_STATE_CHANGED "CFM_KEY_HOOK_STATE_CHANGED"
 
+/**
+* @brief CFM对外广播RTP lost的事件名称
+*/
+#define CFM_STREAM_RTP_LOST_EVENT "CFM_STREAM_RTP_LOST_EVENT"
+
+
 /*自动重拨的枚举值*/
 typedef enum
 {
@@ -148,6 +155,7 @@ typedef enum
     CALL_MEDIA_TYPE_DEFAULT = 0,    /*根据配置去取值*/
     CALL_MEDIA_TYPE_AUDIO,
     CALL_MEDIA_TYPE_VIDEO,
+
 }cfmCallMediaType_e;
 
 /*
@@ -608,6 +616,27 @@ typedef enum
     CFM_RING_REASON_IO,
 }cfmRingReason_e;
 
+
+/*
+* @brief 通话的优先级
+*/
+typedef enum
+{
+    CFM_CALL_PRIORITY_URGENT = -2,      /* 能打断其一切非urgent的通话 */
+    CFM_CALL_PRIORITY_DISABLED = -1,    /* 不开启优先级，除urgent外其他通话不能打断此通话，此通话也不能打断其它通话 */
+    CFM_CALL_NO_PRIORITY = 50,          /* 没有优先级 */
+}cfmCallPriority_e;
+
+
+typedef enum
+{
+    CFM_PLAY_MEDIA_FILE_IDLE = 0,
+    CFM_PLAY_MEDIA_FILE_RUNNING,
+    CFM_PLAY_MEDIA_FILE_FINISHED,
+    CFM_PLAY_MEDIA_FILE_INTERRUPTED,
+}cfmPlayMediaFileState_e;
+
+
 /*
 * @brief cfm通话时间数据结构
 */
@@ -667,6 +696,7 @@ typedef struct
     
 }cfmMediaInfo_t;
 
+
 /**
 * @brief 呼叫时传入的号码信息数据结构
 * 考虑到某些时候可能只是更改部分参数，并不需要全部填充该数据结构内容。此时就需要将
@@ -697,10 +727,11 @@ typedef struct
     char moduleName[UI_MODULE_NAME_MAX_LEN];  /*设置dialNumber的模块名*/
     char genericParam[CALL_GENERIC_PARAM_LEN];  /* 呼叫除了号码外，还有其他信息需要传给协议的都放到此 */
     bool_t requestTelCall;
-    int32_t bindChan;
+    //int32_t bindChan;
     int32_t appearanceIndex; /*临时保存appearanceIndex，便于makeCall时传参*/
     cfmLineSeizeState_e appearanceIndexState; /*临时保存appearanceIndexState，便于makeCall时传参*/
     bool_t noDialplanCheck; /*是否不需要规则替换，默认false规则检查，true不需要规则检查*/
+    bool_t skipNumConvert; /**<@brief 是否略过号码转换*/
 }cfmDialedNumInfo_t;
 
 /**
@@ -717,7 +748,7 @@ typedef struct
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/
     char contactNumber[PHONE_NAME_MAX_LENGTH]; /*contactName对应的号码*/
-    
+    ulist_t *displayAttrList;   /* 用户自定义的显示属性和值; 成员为columnValue_t*; */
 }cfmContactInfo_t;
 
 /**
@@ -731,7 +762,13 @@ typedef struct
     
 }cfmDeviceInfo_t;
 
-
+typedef enum
+{
+    CFM_FNRP_STATE_IDLE = 0,
+    CFM_FNRP_STATE_RUNNING,
+    CFM_FNRP_STATE_SUCCESS,
+    CFM_FNRP_STATE_FAILED,
+}cfmFnrpState_e;
 
 /**
 * @brief cfm call数据结构
@@ -803,6 +840,7 @@ typedef struct
     cfmRecordInfo_t record; /*录音状态, 录音文件名, 录音时长等*/
     
     char *alertInfo;        /*记录铃声名字,Alert-Info里携带的*/
+    char *alertInfoParam;   /**< 内部使用；记录alert-info字段的info参数值 */
 
     cfmCallEndReason_e endReason;   /*什么原因导致的sessionEnd*/
     bool_t hiddenRemoteReason;      /* 隐藏远端end reason，不提示用户远端结束原因(例如半出席转时转移目的方结束通话可以不提示具体原因) */
@@ -834,6 +872,9 @@ typedef struct
     char *calledNumber;     /* 来电时协议上呼叫的号码；例如: to字段中的username */
     char *calledDisplayName;/* 来电时协议上呼叫的uri中的displayname；例如：to字段中的displayname */
     bool_t closed;          /* 本路通话是否已经close */
+    cfmCallPriority_e callPriority;   /* 通话的优先级 */
+    cfmFnrpState_e fnrpState;
+    bool_t farMute;         /* 远端静音，不播放远端语音 */
 }cfmCallInfo_t;
 
 /**
@@ -850,6 +891,7 @@ typedef struct _cfmConfInfo_t
 
     cfmConfState_e confState;
     int32_t confBindChan;
+    unsigned long startTick;
 }cfmConfInfo_t;
 
 /**
@@ -859,8 +901,28 @@ typedef struct
 {
     char number[E164_LEN_MAX]; 
     int32_t line;
-    
+    int32_t chan;
 }cfmMissedCallInfo_t;
+
+
+/**
+ * @brief 音频文件的操作类型
+ */
+typedef enum
+{
+    CFM_PLAY_FILE_START,     /**< @brief 开始播放*/
+    CFM_PLAY_FILE_STOP,      /**< @brief 停止播放*/
+}cfmPlayFileAction_e;
+
+/**
+ * @brief 音频文件的播放类型
+ */
+typedef enum
+{
+    CFM_PLAY_LOCAL,              /**< @brief 本地播放*/
+    CFM_PLAY_REMOTE,             /**< @brief 远端播放*/
+    CFm_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
+}cfmPlayFileType_e;
 
 
 /*******************回调接口，函数指针声明**********************************/
@@ -951,6 +1013,14 @@ typedef struct
     cfmPhoneGroupListeningStateChangedCb groupListeningStateChanged;
     
 }cfmUiCbRegistry_t;
+
+/**
+* @brief cfm rtp lost结果上报信息结构体
+*/
+typedef struct
+{
+    bool_t rtpLost;     /**< @brief rtp丢失*/
+}cfmStreamRtpLostInfo_t;
 
 /***************************CFM 模块API 接口声明**************************/
 
@@ -1049,6 +1119,15 @@ int32_t cfmFirstVaildLineGet();
 status_t cfmNumInfoInitByDefault(cfmDialedNumInfo_t *numInfo);
 
 /*
+* @brief 创建chan，初始化对应chan的callInfo结构,并上报事件
+*
+* @param numInfo 调用者传进来的号码相关参数，可以为空。
+* @param newState 创建call时，call需要进入什么状态。predial或者dialing。cfm不关心这个值，保存下来给ui用。
+* @return 创建的chan值，后续所有call的操作都在这个chan上进行
+*/
+int32_t callCreate(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState);
+
+/*
 * @brief 创建chan，初始化对应chan的callInfo结构
 *
 * 首先要检查配置，是否可以发起呼叫，
@@ -1057,9 +1136,10 @@ status_t cfmNumInfoInitByDefault(cfmDialedNumInfo_t *numInfo);
 *
 * @param numInfo 调用者传进来的号码相关参数，可以为空。
 * @param newState 创建call时，call需要进入什么状态。predial或者dialing。cfm不关心这个值，保存下来给ui用。
+* @param eventState 是否上报事件。
 * @return 创建的chan值，后续所有call的操作都在这个chan上进行
 */
-int32_t callCreate(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState);
+int32_t callCreateWithEvent(cfmDialedNumInfo_t *dialedNumInfo, cfmCallState_e newState, bool_t eventState);
 
 /*
 * @brief 对numInfo初始化，设置非法值
@@ -1167,7 +1247,7 @@ status_t currentCallSet(int32_t chan);
 * @brief 获取当前call的chan
 *
 * @param none
-* @return OK/ERROR
+* @return 通话的chan
 */
 int32_t currentCallGet();
 
@@ -1391,6 +1471,13 @@ status_t setVideoStreamSurface(int32_t chan, int32_t mmStreamId, void *localSurf
 status_t playTone(cfmToneType_e type);
 #endif
 status_t cfmPlayTone(cfmToneType_e type);
+/*
+* @brief 放到Vcc线程播放tone音
+*
+* @param type tone类型，dtmf，alerting tone，
+* @return OK/ERROR
+*/
+status_t cfmAsynPlayTone(cfmToneType_e type);
 
 /*
 * @brief 停止上一次播放的tone音,由mm提供接口实现。
@@ -1754,7 +1841,7 @@ bool_t cfmCallIsInactiveGet(int32_t chan);
 
 int32_t cfmGetMmStreamIdByMediaType(int32_t chan, cfmCallMediaType_e media);
 
-char* cfmKeyCodeToString(vCoreKey_e key);
+void cfmKeyCodeToString(vCoreKey_e key, char *keyString, int32_t keyLen);
 
 /**
  * @brief 获取通话的isRingSplash状态
@@ -1975,6 +2062,13 @@ status_t cfmCallCompletionCancel(int line, char *dialNumber);
 mmCodec_e getCallMediaCodec(int32_t chan, cfmCallMediaType_e mediaType);
 
 /**
+ * @brief 语音通道为耳机时，是否检测耳机的状态
+ * @param check TRUE:检测, FALSE:不检测
+ * @return 无
+ */
+void setHeadsetStateCheck(bool_t check);
+
+/**
  * @brief 检测line是否可以呼出（包括ip通话）
  * @param line 需要检测的线路
  * @retrun TRUE/FALSE
@@ -1993,7 +2087,6 @@ int32_t getConferenceAvailableMemberNum(int32_t confId);
  * @return 支持的会议成员最大数量
  */
 int32_t getPhoneSupportedConfMemberNum();
-
 
 /**
  * @brief 在指定通话上添加一个rtp监听流，将通话的语音/视频转发给指定地址和端口
@@ -2038,6 +2131,14 @@ int32_t cfmGetCallVideoStreamId(int32_t chan, ulist_t *idList);
 void cfmStreamIdListFree(ulist_t *streamIdList);
 
 /**
+ * @brief 更新播放的音乐文件
+ * @param streamId 已经创建好的播放音乐文件的stream流id
+ * @param file 更新后的文件完整路径
+ * @return OK/ERROR
+ */
+status_t updateMusicStreamFile(mmStreamId_t streamId, const char *file);
+
+/**
  * @brief 注册检测播放铃声优先级的回调函数
  * @param ringPriorityCheck 回调函数
  * @return 无
@@ -2050,6 +2151,150 @@ void cfmRingPriorityCheckCbRegister(cfmRingPriorityCheckPtr ringPriorityCheck);
  * @return 无
  */
 void cfmRingStopCheckCbRegister(cfmRingStopCheckPtr ringStopCheck);
+
+/**
+ * @brief 将指定通话静音/取消静音
+ * @param chan   静音的通话chan
+ * @param farMute TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t cfmCallFarMute(int32_t chan, bool_t farMute);
+
+/**
+ * @brief 将会议中指定通话静音/取消静音
+ * @param chan   静音的通话chan
+ * @param farMute TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t confFarMute(int32_t chan, bool_t farMute);
+
+/**
+ * @brief 将会议中所有通话静音/取消静音
+ * @param confId 会议id
+ * @param farMuteAll TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t confFarMuteAll(int32_t confId, bool_t farMuteAll);
+
+/**
+ * @brief 判断会议是否处于hold状态,即会议所有成员处于hold
+ * @param confId 会议id
+ * @return TRUE/FALSE
+ */
+bool_t cfmConfIsHold(int32_t confId);
+
+/**
+ * @brief 判断会议是否处于held状态,即会议所有成员处于held
+ * @param confId 会议id
+ * @return TRUE/FALSE
+ */
+bool_t cfmConfIsHeld(int32_t confId);
+
+/**
+ * @brief 设置通话特定媒体从文件读取媒体数据播放给远端
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @param filePath 媒体文件的路径
+ * @param playTimes 循环播放的次数；0:无限循环; >0:播放指定次数
+ * @param localPlay 本地喇叭是否同步播放媒体文件
+ * @param remoteMuted 远端是否被mute了，TRUE:本端不播放远端的媒体; FALSE:播放
+ * @return OK/ERROR
+ */
+status_t setCallPlayMediaFile(int32_t chan, cfmCallMediaType_e mediaType, const char *filePath, 
+    int32_t playTimes, bool_t localPlay, bool_t remoteMuted);
+
+/**
+ * @brief 清除通话特定媒体播放媒体文件的信息；即停止媒体文件的播放；
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @return OK/ERROR
+ */
+status_t clearCallPlayMediaFile(int32_t chan, cfmCallMediaType_e mediaType);
+
+/**
+ * @brief 更新通话特定媒体从文件读取媒体数据播放给远端
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @param filePath 媒体文件的路径
+ * @param playTimes 循环播放的次数；0:无限循环; >0:播放指定次数
+ * @param localPlay 本地喇叭是否同步播放媒体文件
+ * @param remoteMuted 远端是否被mute了，TRUE:本端不播放远端的媒体; FALSE:播放
+ * @return OK/ERROR
+ */
+status_t updateCallPlayMediaFile(int32_t chan, cfmCallMediaType_e mediaType, const char *filePath, 
+    int32_t playTimes, bool_t localPlay, bool_t remoteMuted);
+
+/**
+ * @brief 设置通话特定媒体播放媒体文件时是否本地播放
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @param enabled TRUE/FALSE
+ * @return OK/ERROR
+ */
+status_t setCallMediaFileLocalPlay(int32_t chan, cfmCallMediaType_e mediaType, bool_t enabled);
+
+/**
+ * @brief 设置通话特定媒体播放媒体文件时是否播放远端的媒体
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @param muted TRUE:不播放; FALSE:播放
+ * @return OK/ERROR
+ */
+status_t setCallMediaFileRemoteMuted(int32_t chan, cfmCallMediaType_e mediaType, bool_t muted);
+
+/**
+ * @brief 获取通话指定媒体播放特定媒体文件的状态
+ * @param chan 通话唯一标识
+ * @param mediaType 媒体类型（audio/video）
+ * @param filePath 播放的媒体文件路径
+ * @return 返回cfmPlayMediaFileState_e播放媒体文件的状态
+ */
+cfmPlayMediaFileState_e getCallPlayMediaFileState(int32_t chan, cfmCallMediaType_e mediaType, const char *filePath);
+
+typedef status_t (*pCfmNumConvert_f)(const char *num, char *buf, size_t size, int32_t chan);
+
+/**
+ * @brief 号码转换函数注册
+ * @param func 函数指针
+ * @return OK/ERROR
+ */
+status_t cfmNumConvertFuncRegister(pCfmNumConvert_f func);
+
+/**
+ * @brief 组播通话时本地喇叭是否同步播放
+ * @param chan 通话唯一标识
+ * @param type 媒体类型（audio/video）
+ * @return TRUE/FALSE
+ */
+bool_t cfmCallGetLocalPlay(int32_t chan, mmStreamType_e type);
+
+/**
+ * @brief 通话中播放音频给远端
+ * @param chan 通话唯一标识
+ * @param ringPath 音频文件路径
+ * @return OK/ERROR
+ */
+status_t cfmPlayRingToRemote(int32_t chan, const char *ringPath);
+
+
+/**
+ * @brief 通话中播放音频
+ * @param chan 通话唯一标识
+ * @param action 对音频文件的操作
+ * @param playTimes 播放次数
+ * @param type 音频文件播放类型
+ * @return OK/ERROR
+ */
+status_t cfmPlayFile(int32_t chan, char *filePath, cfmPlayFileAction_e action, int32_t playTimes, cfmPlayFileType_e type);
+
+/**
+ * @brief 设置指定去电的顺序拨号信息，指定去电未接通时将会顺序播设置的号码
+ * @param chan 通话唯一标识
+ * @param numbersStr 号码字符串，通话chan未接通时将会顺序播字符串里的号码，号码与号码用逗号分隔，如"1234,2345,3456"
+ * @param skipNumConvert 拨号时是否跳过号码替换
+ * @return 无
+ */
+void cfmOrderDialListSet(int32_t chan, char *numbersStr, bool_t skipNumConvert);
 
 #ifdef __cplusplus
 }

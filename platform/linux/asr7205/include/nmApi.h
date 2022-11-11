@@ -42,6 +42,7 @@ extern "C" {
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
 #define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
 #define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
+#define NM_EVENT_DHCP_OPTION_ACS      "NM_EVENT_DHCP_OPTION_ACS"
 
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
@@ -117,7 +118,8 @@ typedef enum nmVpnType_e{
     NM_VPN_TYPE_PPTP,
     NM_VPN_TYPE_L2TP,
     NM_VPN_TYPE_OPENVPN,
-    NM_VPN_TYPE_MAX = NM_VPN_TYPE_OPENVPN,
+    NM_VPN_TYPE_SSTP,
+    NM_VPN_TYPE_MAX = NM_VPN_TYPE_SSTP,
 } nmVpnType_e;
 
 
@@ -251,6 +253,12 @@ typedef struct nmNetworkEventInfo_t{
     bool_t isNetAvailable;
 }nmNetworkEventInfo_t;
 
+typedef struct nmOptionApInfo_t
+{
+    bool_t upgradeNow;
+    char *url;
+}nmOptionApInfo_t;
+
 typedef void (*nmIpConflictInformCb)(const char *conflictIp);
 typedef void (*nmWifiStartConnectCb)();
 typedef void (*nmWifiStopConnectCb)();
@@ -291,6 +299,13 @@ sockInAddr_t * nmGetCurrentDefaultIpv6Gateway();
 
 /*如果是PPPOE，返回PPPOE的IP和name*/
 nmNetType_e nmGetActiveNetworkType();
+
+/**
+ * @brief 获取当前使用的ipv6网络类型
+ * @param void
+ * @return ipv6网络类型
+ */
+nmNetType_e nmGetActiveV6NetworkType();
 uint32_t nmGetActiveIp(uint32_t *mask);
 const char *nmGetActiveInterfaceName();
 uint32_t nmGetCurrentDefaultGateway();
@@ -309,7 +324,7 @@ status_t nmGetMacAddress(char *macStr, nmMacAddrFormat_e type);
  * @return 如果是默认mac返回TRUE, 否则返回FALSE
  */
 bool_t nmDefaultMacCheck();
-
+status_t nmGetNetMacAddress(nmNetType_e netType, char *macStr, nmMacAddrFormat_e type);
 bool_t nmGetDscpIsEnabled();
 int32_t nmGetSignalDscpValue();
 int32_t nmGetVoiceDscpValue();
@@ -376,6 +391,12 @@ nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
  */
 nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
 
+/**
+ * @brief 停止网络服务
+ * @networkType 网络类型
+ * @return OK/ERROR
+ */
+status_t nmStopNetworkService(nmNetType_e networkType);
 
 #ifdef __cplusplus
 }

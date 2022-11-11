@@ -25,6 +25,9 @@ int32_t mmH264MmLevelToLevelValue(mmH264Level_e level);
 
 mmH264Level_e mmGetH264LevelByVideoResolution(mmVideoResolution_e resolution);
 mmVideoResolution_e mmGetVideoResolutionByH264Level(mmH264Level_e h264Level);
+status_t mmH264ParamParseFromFmtp(mmCodecH264_t *h264, const char *fmtp);
+void mmH264ParamCopy(mmCodecH264_t *dst, mmCodecH264_t *src);
+void mmH264ParamResourceRls(mmCodecH264_t *h264);
 
 mmH265Level_e mmH265LevelValueToMmLevel(int32_t value);
 int32_t mmH265MmLevelToLevelValue(mmH264Level_e level);

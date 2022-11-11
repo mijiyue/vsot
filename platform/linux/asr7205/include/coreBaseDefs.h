@@ -35,6 +35,7 @@ extern "C" {
 #define BOUNDARY_LEN_MAX    512
 
 #define USER_AGENT_LEN_MAX 256
+#define PORT_LEN 8
 
 /*根据规范最大可为64位，电信用了32位，我们也沿用32位*/
 #define SERIAL_NUMBER_LEN_MAX   32 + 8 /*多定义8位，防止strcpy时出错*/
@@ -46,6 +47,7 @@ extern "C" {
 #define POWER_CONSUMPTION_LEN_MAX 32
 #define SYSTEM_NAME_LEN_MAX       16
 #define VERSION_TITLE_LEN_MAX     16
+#define SYSTEM_DESCRIPTION_LEN_MAX 32
 
 #define HTTP_USER_AGENT_LEN_MAX   USER_AGENT_LEN_MAX
 
@@ -95,7 +97,8 @@ extern "C" {
 #define PARAMETER_KEY_LEN_MAX 32
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
-#define ALERT_INFO_LEN_MAX 64
+#define ALERT_INFO_LEN_MAX 64   /**< sip alert-info字段的参数值的最大长度 */
+#define ALERT_INFO_PARAM_LEN    64  /**< sip alert-info字段的info参数值的最大长度 */
 #define DISPLAY_INFO_LEN_MAX 128    /* 线路显示信息最大长度，支持 $name等形式，所以需要长一些 */
 #define LANGUAGE_LEN_MAX 64
 #define TIME_ZONE_LEN_MAX 64
@@ -118,10 +121,27 @@ extern "C" {
 #define HASH_HEX_LEN_MAX 33
 
 #define DISPLAY_NAME_LEN_MAX    64
-
+#define LINE_NAME_LEN_MAX       16  /* 线路默认名称最大长度; 例如:SIP1、Mobile1 */
 #define CALL_ID_FORMAT_LEN_MAX  32
-#define LINE_NAME_LEN_MAX   16
+#define SIP_CALLID_LEN_MAX      128 /* sip消息callid的最大长度 */
+#define PROXY_REQUIRE_LEN_MAX   64
 
+//sysTime
+#define TIME_DATE_BUF_LEN                32
+#define TIME_START_YEAR                  1900
+#define TIME_STAMP_MSECOND_BUF_LEN       14 //13+'\0'
+#define TIME_STAMP_SECOND_BUF_LEN        11 //10+'\0'
+#define TIME_STAMP_BUF_LEN               16
+
+#define TIME_UTC_FORMAT_BUF_LEN          10 //UTC格式时间值 UTC(+/-)(x/xx)[:(x/xx)] : UTC+13:30
+
+//timeZone
+#define TIMEZONE_SINGLE_COUNTRY_BUF_LEN  64
+#define TIMEZONE_COUNTRYS_SET_BUF_LEN    1024
+#define DECIMAL_LEN_MAX 16
+
+/** 按键名称的长度*/
+#define KEY_NAME_LEN 32
 #if 0
 
 /*应该放在DSSKEY模块*/

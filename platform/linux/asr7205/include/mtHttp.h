@@ -43,6 +43,15 @@ typedef int (*httpGetFuncType0)(char *url,char *queryString, char *messageType, 
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
 typedef int (*httpGetFuncType1)(int socket, int clientIp, char *query);
+
+/**
+ *@brief mtAddHttpGetFuncWithAuth需要认证的回调函数，支持注册自定义认证方式
+ *@param userName 用户名
+ *@param password 密码
+ *@return 认证结果 OK:认证通过，ERROR:认证失败
+ */
+typedef status_t (*cgiHttpAuthCb)(const char *userName, const char *password);
+
 /**
  *@brief 添加http协议Get请求的处理函数
  *@param clientIp 有效IP值只接受某个IP发来的GET请求 IP为null表示全部接受 IP为""表示不接受任何IP的
@@ -52,6 +61,29 @@ typedef int (*httpGetFuncType1)(int socket, int clientIp, char *query);
  *@return OK/ERROR
  */
 status_t mtAddHttpGetFunc(const char *clientIp, const char *cgiName, FUNCPTR cgiProcessFunc, mtHttpGetType_e type);
+
+/**
+ *@brief 添加http协议Get请求的处理函数,并指定认证方式是否需要独立认证
+ *@param clientIp 有效IP值只接受某个IP发来的GET请求 IP为null表示全部接受 IP为""表示不接受任何IP的
+ *@param cgiName 指定cgiName
+ *@param cgiProcessFunc 对应cgiName的GET处理函数
+ *@param type type为0，cgiProcessFunc函数类型为httpGetFuncType0；type为1，cgiProcessFunc函数类型为httpGetFuncType1
+ *@param customAuth 是否需要独立认证
+ *@param cgiHttpAuthFunc 认证的回调函数，支持注册自定义认证方式
+ *@return OK/ERROR
+ */
+status_t mtAddHttpGetFuncWithAuth(const char *clientIp, const char *cgiName, FUNCPTR cgiProcessFunc, mtHttpGetType_e type, bool_t customAuth, cgiHttpAuthCb cgiHttpAuthFunc);
+
+/**
+ *@brief 对特定cgiName的请求，判断其是否需要独立认证，结果回填参数customAuth，并进行认证，返回认证结果
+ *@param cgiName 指定cgiName
+ *@param userName 用户名
+ *@param password 密码
+ *@param customAuth 判断其是否需要独立认证
+ *@return OK/ERROR 认证结果
+ */
+status_t mtHttpProcessCustomAuthByRequestMethod(const char *cgiName, const char *userName, const char *password, const char *requestMethod, bool_t *customAuth);
+
 /**
  *@brief 移除http协议Get请求的处理函数，当所有参数全部匹配才会移除成功，否则失败
  *@param clientIp 注册时的clientIp，可以为NULL
@@ -105,6 +137,7 @@ typedef status_t (*HttpPostSockFunc)(mtHttpPostParam_t *postWithSock);
  *@return OK/ERROR
  */
 status_t mtAddHttpPostFunc(char *clientIp, HttpPostFunc func);
+ 
  /**
   *@brief 添加http协议Post请求的处理函数
   *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
@@ -114,6 +147,16 @@ status_t mtAddHttpPostFunc(char *clientIp, HttpPostFunc func);
   */
 status_t mtAddHttpPostSockFunc(char *clientIp, FUNCPTR cgiProcessFunc, const char *postUrlPrefix);
 
+/**
+ *@brief 添加http协议Post请求的处理函数,并指定认证方式是否需要独立认证
+ *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
+ *@param cgiProcessFunc 带有socket的POST处理函数
+ *@param postUrlPrefix 处理post请求的特定url path，只有符合url path的post才交给cgiProcessFunc处理
+ *@param customAuth 是否需要独立认证
+ *@param cgiHttpAuthFunc 认证的回调函数，支持注册自定义认证方式
+ *@return OK/ERROR
+ */
+status_t mtAddHttpPostSockFuncWithAuth(char *clientIp, FUNCPTR cgiProcessFunc, const char *postUrlPrefix, bool_t customAuth, cgiHttpAuthCb cgiHttpAuthFunc);
 
 /**
  *@brief 删除http协议Post请求的处理函数

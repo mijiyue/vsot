@@ -7,6 +7,8 @@ extern "C" {
 
 void cttInit();
 
+void cttUploadLocalxmlToDb();
+
 #ifdef __cplusplus
 }
 #endif

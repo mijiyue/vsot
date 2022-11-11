@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
+#define RESET_ALL_TABLE    "Contact,CallLog,BlockedList,AllowedList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
 #define PROP_INSUFFICIENT_ROM_EVENT_NAME "PROP_INSUFFICIENT_ROM_EVENT_NAME"
 
@@ -207,6 +207,12 @@ const char *propGetSysKeyFile();
 const char *propGetRecordFilePath();
 
 /**
+ * @brief 获取设备显示的型号
+ * @return 返回显示型号的字符串首地址
+ */
+const char *propGetDisplayModel();
+
+/**
  * @brief 获取设备型号，最大长度由宏MODEL_LEN_MAX定义
  * @return 如果产品未定制型号，返回平台默认的型号名字"vCore"。
  */
@@ -235,6 +241,13 @@ const char *propGetSystemName();
  * @return 如果产品未定制型号，返回空。
  */
 const char *propGetVersionTitle();
+
+/**
+ * @brief 获取设备描述信息，最大长度由宏SYSTEM_DESCRIPTION_LEN_MAX定义
+ * @return 如果产品未定制型号，返回空。
+ */
+const char *propGetSystemDescription();
+
 
 /**
  * @brief 获取设备功耗，最大长度由宏POWER_CONSUMPTION_LEN_MAX定义
@@ -409,6 +422,13 @@ status_t propGetLastUpTimeInfo(char *lastUpTime, int32_t bufLen);
 status_t propGetVlanSpeedInfo(unsigned long *vlanSpeed);
 
 /**
+ * @brief 获取rom空间是否不足
+ * @param reuslt 可用空间少于10%设置为TRUE
+ * @return OK/ERROR
+ */
+status_t propRomIsInsufficient(bool_t *result);
+
+/**
  * @brief 获取系统信息的回调注册接口
  * 系统信息比如RAM大小，由产品通过此接口注册进来，供其他模块使用
  * @param sysCbRegistry 回调函数集合
@@ -438,6 +458,23 @@ int32_t propGetMacNumber();
  * @brief 获取网页Dsskey按键配置输入的最大数量。
  */
 int32_t propGetDsskeyInputMaxNums();
+
+typedef status_t (*propProductInfoGetFuncPtr)(char *buf, size_t size);
+
+typedef struct
+{
+    propProductInfoGetFuncPtr hwVerGetCb;
+    propProductInfoGetFuncPtr ubootVerGetCb;
+    propProductInfoGetFuncPtr serialNumGetCb;
+}propProductInfoCbSet_t;
+
+/**
+ * @brief 获取产品版本号
+ */
+extern status_t propProductInfoCbSetRegister(propProductInfoCbSet_t *cbSet);
+
+extern const char *propGetUbootVersion(void);
+extern status_t propGetProductSerialNum(char *buf, size_t size);
 
 #ifdef __cplusplus
 }

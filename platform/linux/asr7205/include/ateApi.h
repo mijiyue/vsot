@@ -23,13 +23,14 @@ extern "C" {
 #define ATE_SERVER_ADDR_MAX_LEN  32
 #define ATE_DIGEST_HEX_STR 40
 #define ATE_TIME_STR_MAX_LEN  24
+#define ATE_BATTERY_VALUE_MAX_LEN 8
 #define ATE_TEMPERATURE_MAX_LEN 8
 #define ATE_ID_VALUE_MAX_LEN 24
 #define ATE_QR_CODE_VALUE_MAX_LEN 240
-
 #define ATE_DISTANCE_VALUE_MAX_LEN 8
 #define ATE_CPU_ID_VALUE_MAX_LEN 128
 #define ATE_EMMC_ID_VALUE_MAX_LEN 128
+#define ATE_FREQUENCY_MAX_LEN 64
 
 
 /*
@@ -149,14 +150,46 @@ typedef enum
     AUI_RTC_TEST_FINISHED,           //RTC测试结束
     AUI_4G_TEST_START,               //4g模块测试开始
     AUI_4G_TEST_FINISHED,            //4g模块测试结束
+    AUI_BATTERY_TEST_START,          //battery测试开始
+    AUI_BATTERY_TEST_FINISHED,       //battery测试结束
+    AUI_AGING_TEST,                  //老化测试开始
+    AUI_AGING_TEST_FINISHED,         //老化测试结束
+    AUI_EXP_LCD_TEST_START,
+    AUI_EXP_LCD_TEST_FINISHED,
+    AUI_EXP_LED_TEST_START,
+    AUI_EXP_LED_TEST_FINISHED,
+    AUI_EXP_USB_TEST_START,
+    AUI_EXP_USB_TEST_FINISHED,
+    AUI_EXP_KEY_TEST_START,
+    AUI_EXP_KEY_TEST_FINISHED,
     AUI_FACE_RECOGNITION_TEST_START,          //人脸识别测试开始
     AUI_FACE_RECOGNITION_TEST_FINISHED,       //人脸识别测试结束
     AUI_ID_CARD_TEST_START,            //身份证测试开始
     AUI_ID_CARD_TEST_FINISHED,         //身份证测试结束
     AUI_QR_CODE_TEST_START,            //二维码测试开始
     AUI_QR_CODE_TEST_FINISHED,         //二维码测试结束
+    AUI_DISTANCE_TEST_START,            //距离测试开始
+    AUI_DISTANCE_TEST_FINISHED,         //距离测试结束
+    AUI_HEAT_TEST_START,            //加热测试开始
+    AUI_HEAT_TEST_FINISHED,         //加热测试结束
+    AUI_TEMPERATURE_TEST_START,            //温度测试开始
+    AUI_TEMPERATURE_TEST_FINISHED,         //温度测试结束
+    AUI_HARDWARE_INFO_TEST_START,           //硬件参数测试开始
+    AUI_HARDWARE_INFO_TEST_FINISHED,        //硬件参数测试结束    
+    AUI_FACE_TEMPERATURE_TEST_START,           //人脸温度测试开始
+    AUI_FACE_TEMPERATURE_TEST_FINISHED,        //人脸温度测试结束   
+    AUI_WIEGAND_OUT_TEST_START,           //韦根out测试开始
+    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束  
+
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
+
+typedef enum
+{
+    ATE_SYNC_RESPONSE = 0,  //平台同步等待测试运行结果返回，平台上报测试结果。
+    ATE_ASYNC_RESPONSE      //产品异步运行测试并上报测试结果。
+
+}ateResponseType_e;
 
 /*按键测试时需要在话机端显示键值。处理时将键值和按键状态保存在了uiInfo中
   (keyStatus左移11位保存在了AUI_KEY_VALUE_INFORM_START最高位的下一位),上报给产品*/
@@ -227,11 +260,22 @@ typedef enum
     ATE_RS232_TEST_MODULE,
     ATE_RTC_TEST_MODULE,
     ATE_4G_TEST_MODULE,
+    ATE_BATTERY_TEST_MODULE,
+    ATE_EXP_LCD_TEST_MODULE,
+    ATE_EXP_LED_TEST_MODULE,
+    ATE_EXP_USB_TEST_MODULE,
+    ATE_EXP_KEY_TEST_MODULE, 
     ATE_FACE_RECOGNITION_TEST_MODULE,    /*人脸识别测试*/
     ATE_DOWNLOAD_PICTURE_MODULE,    /*下载人脸图片*/
     ATE_ID_CARD_TEST_MODULE,    /*身份证测试*/
     ATE_QR_CODE_TEST_MODULE,    /*二维码测试*/
-
+    ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
+    ATE_HEAT_TEST_MODULE,    /*加热测试*/
+    ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
+    ATE_HARDWARE_INFO_TEST_MOUDLE,
+    ATE_FACE_TEMPERATURE_TEST_MOUDLE,    /**< @brief 人脸温度测试*/
+    ATE_WIEGAND_OUT_TEST_MOUDLE,
+    ATE_TEST_RESULT_DOWNLOAD    /**< @brief 单机ate测试结果上报*/
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -275,9 +319,26 @@ typedef enum
 {
     ATE_VIDEO_PREVIEW,
     ATE_SNAP_SHORT,
-}ateVideoPreviewMode_e;
+}ateVideoPreviewMode_e;    
+
+typedef enum
+{
+    ATE_EXPANSION_LCD_TEST = 0,
+    ATE_EXPANSION_LED_TEST,
+    ATE_EXPANSION_KEY_TEST,
+    ATE_EXPANSION_USB_TEST,
+}ateExpansionTestType_e;
+
+/* 扩展板测试 */
+typedef struct
+{
+    int32_t expId;  /* 要测试的扩展板ID，按照连接顺序定义ID */
+    ateExpansionTestType_e testType;   /* 扩展板测试类型 */
+    
+}ateExpansionTestParam_t; 
 
 /* @brief ate请求产品执行特定的命令所需传递/返回的参数 值-结果类型参数 */
+/*        注意有些结构体中含有申请的内存，由平台负责释放。如果回调中传入了该参数，请先拷贝一份使用，避免在异步处理时被平台释放出错。 */
 typedef union
 {
     /* 根据需要添加特定参数类型定义 struct类型 */
@@ -285,6 +346,9 @@ typedef union
     {
         char *peerBTMac;                        /* 辅助测试蓝牙mac地址 */
         char ipAddr[ATE_SERVER_ADDR_MAX_LEN];   /* 辅助测试话机的ip地址 */
+        char *rssi;   /* ate测试中接受的Rssi参数 */
+        int16_t responseRssi;   /* 蓝牙测试所返回的信号强度，如果需要平台同步上报结果，则需要产品赋值 */
+        ateResponseType_e responseType;   /* 蓝牙测试中的结果上报的模式，为0，平台同步等待并上报结果，默认值为1 为产品上报 */
     }bluetooth;
     struct
     {
@@ -322,6 +386,7 @@ typedef union
         uint32_t len;                   /* 发送包大小 */
         uint32_t bandWidth;             /* 信道带宽 */
         ateGreedField_e greedField;     /* 物理层头部前导码 */
+        char *mode;
     }wifiCoupling;
 
     struct
@@ -343,13 +408,20 @@ typedef union
     struct
     {
         bool_t isFct;                       /* 测试类型是否为fct */      
-        char time[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
+        char datetime[ATE_TIME_STR_MAX_LEN];    /* 实时时钟(值结果参数) */    
     }rtc;
 
     struct
     {   
         char reason[ATE_REASON_LEN_MAX];   
     }test4G;
+
+    struct
+    {   
+        char value[ATE_BATTERY_VALUE_MAX_LEN];   
+    }battery;
+    
+    ateExpansionTestParam_t expansion;
 
     struct
     {
@@ -372,6 +444,37 @@ typedef union
     {   
         char text[ATE_QR_CODE_VALUE_MAX_LEN];         /* 二维码信息 */   
     }QRCode;
+
+    struct
+    {   
+        char value[ATE_DISTANCE_VALUE_MAX_LEN];   
+    }distance;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];          
+    }heat;
+
+    struct
+    {   
+        char value[ATE_TEMPERATURE_MAX_LEN];        
+    }temperature;
+
+    struct
+    {   
+        char frequency[ATE_FREQUENCY_MAX_LEN];        
+    }hardwareInfo;
+
+    struct
+    {   
+        char value[ATE_TEMPERATURE_MAX_LEN];        
+    }faceTemperature;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];
+        ateResponseType_e responseType;   /* 韦根out测试中的结果上报的模式，为0，平台同步等待并上报结果，默认值为1 为产品上报 */
+    }wiegandOut;
  }ateTestParam_u;
 
 /*
@@ -447,10 +550,11 @@ typedef status_t (*getScreenResolutionCb)(int32_t *width, int32_t *height);
 typedef status_t (*getNetConnectedTypeCb)(char *value, int32_t maxLen);
 typedef status_t (*getUpdateResultCb)();
 typedef status_t (*getTouchScreenSensorIdCb)(char *value, int32_t maxLen);
+typedef status_t (*getExpandVersionCb)(char *value, int32_t maxLen);
 
 /************ sys func **************/
 typedef status_t (*getDevMacCb)(char *valueBuf, int32_t maxLen);
-typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key);
+typedef status_t (*setDevMacCb)(const char *mac, const char *macCode, const char *macTime, const char *sn, const char *key, char *macNum);
 typedef status_t (*factoryResetCb)();
 typedef status_t (*sysRebootCb)();
 
@@ -565,6 +669,13 @@ void ateBlueToothTestStopCbRegister(ateVoidParamCb cb);
  */
 status_t ateTestRequestCbRegister(ateTestRequestCb cb);
 
+/**
+ * @brief 获取扩展板版本号的回调函数注册
+ * @param cb 获取扩展板版本号的回调函数
+ * @return OK/ERROR 成功/失败
+ */
+status_t ateGetExpandVersionCbRegister(getExpandVersionCb func);
+
 
 /**
  * @brief 用于产品上报特定类型ate测试结果
@@ -598,6 +709,18 @@ status_t wifiRxResultMsgSend(int32_t rx, int32_t fcsErr, int32_t plcpErr);
  * @return OK/ERROR 
  */
 status_t wifiCouplingResultSend(ateTestType_e testType, ateTestCmd_e cmd, bool_t sucess, char *reason);
+
+/**
+ * @brief 内置蓝牙测试时，结果上报的接口，如果产品通过异步上报结果，需要自己调用该接口上报，否则平台同步上报。
+ * @param sucess TRUE/FALSE 执行结果
+ * @param responseRssi 通过扫描获取到的信号强度,合法值为负数，如果测试中不带Rssi请传0。
+ * @param reason 测试失败原因，可选，如果没有就传NULL。
+ * @return OK/ERROR 
+ */
+status_t ateBlueToothResultSend(bool_t success, int16_t responseRssi, char *reason);
+
+/* 扩展板ate测试结果上报接口 */
+status_t expansionTestResultSend(ateExpansionTestType_e type, bool_t sucess, char *reason);
 
 /**
  * @brief 注册按键处理函数
@@ -641,6 +764,34 @@ void ateCpuIdGetCbRegister(ateInfoGetCb cb);
  * @return 无
  */
 void ateEmmcIdGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取Wifi Mac回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateWifiMacGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取BlueTooth Mac回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateBlueToothMacGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 将ate测试类型的枚举转化为对应的字符串
+ * @param testType ateate测试类型的枚举
+ * @return 字符串
+ */
+const char* ateCmdNameGetFromTestType(ateTestType_e testType);
+
+/**
+ * @brief 发送单机ate测试测试结果
+ * @param ateTestResult ate测试结果
+ * @return OK/ERROR
+ */
+status_t ateTestResultSend(char *ateTestResult);
 
 #ifdef __cplusplus
 }

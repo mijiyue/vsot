@@ -50,10 +50,11 @@ typedef enum
     DSS_APP_MCASTLISTEN,
     DSS_APP_DTMF,
     DSS_APP_AFWD,
-    DSS_APP_LED_POLL,
-    DSS_APP_AUTO_BLFLIST,
-    
+    DSS_APP_LED_POLL,    
     DSS_APP_HS_CLIENT,
+    DSS_APP_AUDIO_PLAY,
+    DSS_APP_SIMPLEX_MODE,
+    DSS_APP_VISUAL_PARK,
 }dsskeyAppType_e;
 
 typedef enum
@@ -256,6 +257,17 @@ typedef enum
     
 }dsskeyAgentStatus_e;
 
+
+/**
+ * @brief simplex mode的状态
+ */
+typedef enum
+{
+    DSS_SIMPLEX_MODE_OFF = 0,
+    DSS_SIMPLEX_MODE_IDLE,      /**< @brief 没有使用simplex mode按键或非Talking时按下simplex mode按键*/
+    DSS_SIMPLEX_MODE_USING ,    /**< @brief 通话处于Talking时按下simplex mode按键*/
+}dsskeySimplexModeStatus_e;
+
 /**
  * @brief actionUrl的结果
  */
@@ -266,6 +278,16 @@ typedef enum
     DSS_ACTIONURL_RESULT_ERROR = 2,
     
 }dsskeyActionUrlResult_e;
+
+/**
+ * @brief audio play的状态
+ */
+typedef enum
+{
+    DSS_KEY_AUDIO_PLAY_RUNNING = 0,
+    DSS_KEY_AUDIO_PLAY_STOPPED,
+}dsskeyAudioPlayStatus_e;
+
 
 /**
  * @brief dsskey点灯的类型
@@ -293,6 +315,9 @@ typedef enum
     DSS_LED_DTMF,
     DSS_LED_AFWD,
     DSS_LED_HS_CLIENT,
+    DSS_LED_AUDIO_PLAY,
+    DSS_LED_SIMPLEX_MODE,
+    DSS_LED_VISUAL_CALLPARK,
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
@@ -315,6 +340,7 @@ typedef union
     dsskeyPowerLedStatus_e powerled; /*电源灯的状态*/
     dsskeyScaStatus_e shareLine;
     dsskeyAfwdStatus_e afwd;
+    dsskeyVisualCallParkStatus_e visualCallPark;
 }dsskeyLedStatus_u;
 
 /**
@@ -420,6 +446,7 @@ typedef struct
     char remoteNum[DSS_NUMBER_LEN_MAX];
 }dsskeyHsClientInfo_t;
 
+
 /**
  * @brief 应用状态发生变化时上报的结构体类型
  */
@@ -445,8 +472,13 @@ typedef struct
         dsskeyAppAfwd_t afwd;              /*上报afwd的状态*/
         dsskeyAppLedPoll_t ledPoll;        /*上报ledPoll*/
         dsskeyHsClientInfo_t hsClient;
+        dsskeyAudioPlayStatus_e audioPlay;       /* 上报audioPlay */
+        dsskeySimplexModeStatus_e simplexMode;
+        dsskeyVisualCallParkStatus_e visualCallPark;
     }u;
-    
+
+    dmLedCtl_e ledCmd;      /* 平台赋予按键当前状态下的led显示模式:常亮、灭、闪烁等 */
+    dmLedColor_e ledColor;  /* 平台赋予按键当前状态下的led显示颜色:绿色、红色等 */
 }dssAppChangedEvent_t;
 
 /**
@@ -471,6 +503,20 @@ typedef struct
     int32_t status; /*0:terminated 1:ongoing 2:active*/
     
 }dssKeyLineSeizeEvent_t;
+
+typedef struct
+{
+    dsskeyCallStatus_e status;
+    dmLedCtl_e ledCtl;
+    dmLedColor_e ledColor;
+}dsskeyCallStateInfo_t;
+
+typedef struct
+{
+    dsskeyLineStatus_e status;
+    dmLedCtl_e ledCtl;
+    dmLedColor_e ledColor;
+}dsskeyLineStateInfo_t;
 
 /*虽然这个回调函数没有用到，但是这个函数的第二个参数太大，需要修改，如果确认没有用到，需要去掉*/
 typedef status_t (*dsskeyKeyStateChangedCb)(int32_t keyIndex, dssAppChangedEvent_t *appChanged);
@@ -598,14 +644,22 @@ void dsskeyUrlBusyIndexInfoAdd(int32_t index, int32_t id);
 */
 void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
 
-status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
-
 /**
  * @brief 获取dsskey子类型url的类型
  * @param keyIndex 按键索引
  * @return url的类型
  */
 dsskeyUrlType_e dsskeyInfoUrlGetType(int32_t keyIndex);
+
+status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
+
+
+/**
+ * @brief 通过chan获取chan绑定的按键索引
+ * @param chan 通话的chan
+ * @return 按键索引
+ */
+int32_t dsskeyInfoKeyIndexGetByChan(dssChanId chan);
 
 
 #ifdef __cplusplus

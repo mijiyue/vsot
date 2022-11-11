@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -144,6 +145,7 @@ typedef enum
     DSSKEY_INFORM_OP_CANNOT_PROCESS,
     DSSKEY_BLOCK_XML_WHEN_CALL,
     DSSKEY_DOWNLOAD_FAILED,
+    DSSKEY_UP_TO_MAX_CALL,
 }dsskeyNotifyType_e;
 
 /***************** 配置解析相关 *******************/
@@ -196,12 +198,22 @@ typedef enum
 }dsskeyCallParkStatus_e;
 
 /**
+ * @brief dsskey keyEvent visual callPark state
+ */
+typedef enum
+{
+    DSS_VISUAL_CALLPARK_IDLE = 0,
+    DSS_VISUAL_CALLPARK_BUSY,
+    DSS_VISUAL_CALLPARK_NONE,
+    
+}dsskeyVisualCallParkStatus_e;
+
+/**
  * @brief 存储MemoryKey的信息
  */
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX]; 
-    char secondNumber[DSS_NUMBER_LEN_MAX];
+    ulist_t *numberList;
     char pickup[DSS_NUMBER_LEN_MAX];
     dsskeyMemoryType_e subType;
     dssLineId line;
@@ -228,8 +240,7 @@ typedef struct
         struct
         {
             dssLineId line;  
-            char number[DSS_NUMBER_LEN_MAX]; 
-            char secondNumber[DSS_NUMBER_LEN_MAX];
+            ulist_t *numberList;
             dsskeyCallMediaType_e media;
         }memory;
 
@@ -274,7 +285,8 @@ typedef struct
     dssLineId line;
     char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
     char codec[DSS_CODEC_LEN_MAX];
-    
+    char fileName[DSS_VALUE_LEN_MAX];   /* 音乐文件的完整路径名 */
+    bool_t localPlay;   /* 音乐组播是否本地播放 */
 }dsskeyMulticast_t;
 
 /**
@@ -328,6 +340,15 @@ typedef enum
     URL_RESULT_TYPE_FAIL,
     URL_RESULT_TYPE_INVALID,
 }dsskeyUrlResult_e;
+
+typedef enum
+{
+    DSS_BLFlIST_AUTO_INVAILD = -1,
+    DSS_BLFlIST_AUTO_TYPE,   /* type是非固定的，也就是由none转换的 */   
+    DSS_BLFlIST_AUTO_LINE,   /* type固定，line、number是随机的 */ 
+    DSS_BLFlIST_AUTO_NUMBER, /* type、line固定，number是随机的 */   
+    DSS_BLFlIST_AUTO_NONE,   /* type、line、number都是固定 */
+}dssBlfListAutoType_e;  
 
 /**
  * @brief URL返回的结果信息
@@ -391,7 +412,7 @@ typedef struct
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
-    bool_t isAuto;
+    dssBlfListAutoType_e autoType;
     dssParkedInfo_t parkedPartyInfo; 
 }dsskeyBlfList_t;
 
@@ -517,6 +538,13 @@ int32_t dsskeyGetSideBlockNums();
 int32_t dsskeyGetExternKeyNums();
 
 /**
+ * @brief 获取扩展板可以配置的页数
+ * @param 无
+ * @return 返回扩展板可以配置的页数
+ */
+int32_t dsskeyGetExternPageNums();
+
+/**
  * @brief 获取externKey的页数
  * @param 无
  * @return 返回externKey的页数
@@ -536,6 +564,12 @@ int32_t dsskeyConfigGetPageNums();
  * @return 返回softDsskey的数目
  */
 int32_t dsskeySoftDsskeyGetNums();
+
+/**
+ * @brief 获取已连接的扩展板数量
+ * @return 返回实际连接的扩展板数量
+ */
+int32_t dsskeyConfigGetConnectedExternBlocks();
 
 /**
  * @brief 获取扩展板的总页数
@@ -617,6 +651,13 @@ int32_t dsskeyExternConfigGroupAdd();
 int32_t dsskeySidekeyConfigGroupAdd();
 
 void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
+
+/**
+ * @brief 释放dsskeyInfo
+ * @param dsskeyInfo
+ * @return 无
+ */
+void dsskeyInfoFree(dsskeyInfo_t *dsskeyInfo);
 
 #ifdef __cplusplus
 }

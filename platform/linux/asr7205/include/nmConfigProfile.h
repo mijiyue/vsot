@@ -33,11 +33,12 @@ typedef struct nmBasicAccessProfile_t{
     int32_t useOpt100And101;
     bool_t useDhcpVendor;
     char * dhcpVendor;
+    bool_t dhcpRenewAp;
     char * dhcpHostname;
     
     char *pppoeUser;
     char *pppoePassword;
-    
+    int32_t dhcpOptionAcs;
 }nmBasicAccessProfile_t;
 
 

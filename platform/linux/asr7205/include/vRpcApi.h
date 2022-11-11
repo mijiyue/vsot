@@ -32,10 +32,9 @@ typedef void *(*vRpcCbFuncPtr)();
 */
 typedef enum
 {
-    VRPC_COMM_MSG_REQUEST  = 0,
-    VRPC_COMM_MSG_RESPONSE = 1,
-    VRPC_CONN_MSG_DETECTION = 3,
-    
+    VRPC_COMM_MSG_SEND  = 0,
+    VRPC_COMM_MSG_RECV,
+    VRPC_COMM_MSG_TIMER_EXPIRE,
 }vRpcCommMsgType_e;
 
 
@@ -72,7 +71,7 @@ typedef enum
  */
 typedef enum
 {
-    VRPC_SESSION_STATE_IDEL = 0,     /*空闲*/
+    VRPC_SESSION_STATE_IDLE = 0,     /*空闲*/
     VRPC_SESSION_STATE_REQUEST,  /*调用请求*/
     VRPC_SESSION_STATE_RESPONSE, /*对端回复*/
     VRPC_SESSION_STATE_CALLBACK, /*回调函数*/
@@ -99,6 +98,7 @@ struct vRpcParam
     vRpcParamDirection_e dir;
     int32_t dataLen;
     uint32_t offset;
+    bool_t isDynamic;    /* data是否是动态分配的空间 */
 
     //如果是基本类型值就是buf（包括基本类型的数组），
     //对于数据结构和回调指针，就嵌套vRpcParam_t
@@ -115,27 +115,26 @@ struct vRpcParam
  */
 typedef struct
 {
-    addr_t handle;
-    vRpcCbFuncPtr cbFunc;
-    
+    addr_t handle;          /* 函数的名字，一般是点分法表示 */
+    vRpcCbFuncPtr cbFunc;   /* 函数地址 */
 }vRpcCbFunc_t;
 
 /*
- * @brief vRpc Session 数据结构定义
+ * @brief vRpc Session 数据结构定义，每个rpc调用创建一个
  */
 typedef struct
 {
-    int32_t sessionId;
-    SEM_ID lockSem;
+    int32_t sessionId;  /* session的唯一id */
+    SEM_ID syncSem;     /* 应用创建的binary semphore，由应用释放，这里只是使用 */
     uint32_t sTimer;
-    char *name;  /*接口名字*/
+    char *name;     /* 调用的rpc接口名字 */
+    char *timeStamp;    /* 每次会话的时间戳，唯一标识一个session */
     vRpcSessionState_e state;
     vRpcResultState_e result;
-    int32_t moduleId;  /*socket*/
+    int32_t moduleId;  /* session远端的唯一id */
     ulist_t *vBusParams; //参数从左到右依次add进来，
     vRpcParam_t *callResult;  //此次调用的返回值
     ulist_t *paramPtr;
-    
 }vRpcSession_t;
 
 /*
@@ -143,10 +142,27 @@ typedef struct
 */
 typedef struct
 {
-    int32_t id;
-    int32_t len;
-    char *msgData;
-    
+    vRpcCommMsgType_e msgType;
+    union
+    {
+        struct
+        {
+            int32_t id;     /* 唯一ID, 每个客户端有一个 */
+            int32_t len;
+            char *msgData;
+        }recv;
+        
+        struct
+        {
+            vRpcSession_t *sessionInfo;
+            //SEM_ID syncSem; /* 同步等待执行结果时需要创建该参数 */
+        }send;
+
+        struct
+        {
+            int32_t sessionId;
+        }timer;
+    }u;
 }vRpcCommMsg_t;
 
 
@@ -154,10 +170,9 @@ typedef struct
 
 /**
  * @brief vRpc模块的初始化函数
- * @param isServer TRUE是server端初始化，否则是client端初始化
  * @return OK/ERROR
  */
-status_t vRpcModuleInit(bool_t isServer);
+status_t vRpcModuleInit();
 
 /**
  * @brief vRpc模块的取消初始化函数
@@ -194,14 +209,14 @@ status_t vBusServerSetListenIp(char *ip, uint32_t port);
  * @param ip vRpc通信IP
  * @return OK/ERROR
  */
-status_t vBusServerGetListenIp(char *ip);
+status_t vBusServerGetListenIp(char *ip, int32_t size);
 
 /**
  * @brief 接口API的存根函数调用vRpc的接口
  * @param callName 调用的接口名称，点分法表示
  * @param withBlock TRUE表示阻塞调用，FALSE表示非阻塞调用
  * @param result 返回值信息
- * @param ... 接口参数，统一用vRpcParam_t 传递
+ * @param ... 接口参数，统一用vRpcParam_t 传递; 注意！！！可变参数最后一个必须是空指针 NULL
  * @return OK/ERROR
  */
 status_t vRpcCall(const char *callName, bool_t withBlock, vRpcParam_t *result, ...);
@@ -386,7 +401,16 @@ void vRpcRequestFileClose(char *fileName);
 */
 void vRpcFileSetLocalIp(int32_t ip);
 
-
+/**
+ * @brief vRpc调用远端方法接口
+ * @param remoteId vbus给提供方法的远端分配的唯一ID
+ * @param callName 调用的接口名称
+ * @param withBlock TRUE表示阻塞调用，FALSE表示非阻塞调用
+ * @param result 返回值信息
+ * @param ... 调用方法的参数(可变参数)，根据接口定义传递合适的参数
+ * @return OK/ERROR
+ */
+status_t vRpcCallRemoteMethod(int32_t remoteId, const char *callName, bool_t withBlock, vRpcParam_t *result, ...);
 
 #ifdef __cplusplus
 }
