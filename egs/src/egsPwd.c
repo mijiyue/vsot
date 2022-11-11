@@ -1288,14 +1288,8 @@ imTableExecResult_e egsPwdInfoDelById(int32_t id)
 void egsPwdInfoInit()
 {
     egsPwdInfo_t pwdInfo;
-    char value[20]; 
     
     memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
-    memset(&value, 0, sizeof(value));
-    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, value);
-    
-    if(atoi(value) == 3943)
-    {
 	pwdInfo.type = EGS_PWD_LOCAL;
 	pwdInfo.status = EGS_TABLE_ENABLE;
 	pwdInfo.issuingTime = time(NULL);
@@ -1303,7 +1297,6 @@ void egsPwdInfoInit()
 	pwdInfo.relay = RELAY_1;
 	uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
 	egsPwdInfoAdd(&pwdInfo);
-    }
 	
     pwdInfo.type = EGS_PWD_REMOTE;
     pwdInfo.status = EGS_TABLE_ENABLE;
