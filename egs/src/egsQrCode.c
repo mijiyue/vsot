@@ -465,17 +465,20 @@ imTableExecResult_e egsQrCodeInfoAdd(egsQrCodeInfo_t *info)
     ret = sDbAddRow(sDbPtr, EGS_QRCODE_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(egsQrCodeLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
+        logError(egsQrCodeLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-    
+
     info->id = ret;
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(egsQrCodeLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    logInfo(egsQrCodeLogName, "[%s] add success id=[%d]."
+                                    "refId = [%s] cardNumber = [%s] issuingTime = [%d]",
+                                __FUNCTION__,ret,
+                                    info->refId,info->cardNumber,info->issuingTime);
     
     return ret;
     
@@ -525,7 +528,8 @@ imTableExecResult_e egsQrCodeInfoSetById(egsQrCodeInfo_t *info, int32_t id)
 
         return IM_TABLE_ERROR;
     }
-    
+    logInfo(egsQrCodeLogName, "[%s] refId = [%s] cardNumber = [%s] issuingTime = [%d]",
+                        __FUNCTION__,info->refId,info->cardNumber,info->issuingTime);     
     return IM_TABLE_SUCCESS;
     
 }
@@ -543,13 +547,13 @@ imTableExecResult_e egsQrCodeInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_QRCODE_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsQrCodeLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsQrCodeLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsQrCodeLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -567,11 +571,11 @@ imTableExecResult_e egsQrCodeInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_QRCODE_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsQrCodeLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
+        logError(egsQrCodeLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsQrCodeLogName, "%s id=[%d]OK.", __FUNCTION__, id);
     return status; 
 }

@@ -1094,13 +1094,13 @@ imTableExecResult_e relayLogsInfoDelAll()
     status = sDbClearTable(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(relayLogsLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sRelayDbPtr);
+        logError(relayLogsLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sRelayDbPtr);
-    
+    logInfo(relayLogsLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -1314,12 +1314,12 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id)
     status = sDbDeleteRow(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(relayLogsLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sRelayDbPtr);
+        logError(relayLogsLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sRelayDbPtr);
-    
+    logError(relayLogsLogName, "%s id=[%d]OK.", __FUNCTION__, id);
     return IM_TABLE_SUCCESS; 
 }
 

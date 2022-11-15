@@ -881,6 +881,7 @@ char *imDelAllPersonsByJson(cJSON *array)
     }
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
+    logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
     return strInfo;
 }
 
@@ -2058,7 +2059,6 @@ STATIC int32_t imApiGetPersonsByJson(int32_t sock, cJSON *array, char *condition
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
     HTTP11_RESP_SendMsgHdr (sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(sock, strData, strlen(strData));
-    logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strData);
     uFree(strData);
     return OK;
 }
@@ -2080,7 +2080,6 @@ STATIC int32_t imApiGetPeopleByJson(int32_t sock, cJSON *array, char *condition)
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
     HTTP11_RESP_SendMsgHdr (sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(sock, strData, strlen(strData));
-    logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strData);
     uFree(strData);
     return OK;
 }
@@ -2541,6 +2540,7 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
         snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
         HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
         HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
+        logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
         uFree(strData);
         return OK;
     }
