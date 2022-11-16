@@ -39,7 +39,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
-
+#define CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE   "KeyBoard Enable   :"
 
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"

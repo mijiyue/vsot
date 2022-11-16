@@ -56,6 +56,7 @@ typedef struct
     int32_t supportLowFrequencyCard;
     int32_t otherIpScan;    /*其他Ip扫描 0:关闭，1:华夏智信ice*/
     char address[SYSINFO_FDMS_INFO_LEN_MAX];      /**< 设备所在的位置*/
+    int32_t keyBoardEnable;         /*是否支持键盘 0：不支持 1：支持*/
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -103,6 +104,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_ID_CARD_MODULE, (addr_t)&gSysInfoConfig.idCardModule,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_IP_SCANNER,     (addr_t)&gSysInfoConfig.otherIpScan,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE,(addr_t)&gSysInfoConfig.keyBoardEnable,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NOT_EXPORT,        NULL,          NULL,          0},
 
 };
 
@@ -132,6 +134,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportRelaylogsNums = 200000;
     gSysInfoConfig.idCardModule = 0;
     gSysInfoConfig.supportLowFrequencyCard = 0;
+    gSysInfoConfig.keyBoardEnable = 0;
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     
 }

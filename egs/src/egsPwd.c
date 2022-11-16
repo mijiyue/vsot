@@ -1300,15 +1300,20 @@ imTableExecResult_e egsPwdInfoDelById(int32_t id)
 void egsPwdInfoInit()
 {
     egsPwdInfo_t pwdInfo;
+    int32_t keyBoardEnable = 0;
     
-    memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
-	pwdInfo.type = EGS_PWD_LOCAL;
-	pwdInfo.status = EGS_TABLE_ENABLE;
-	pwdInfo.issuingTime = time(NULL);
-	pwdInfo.times = 0;
-	pwdInfo.relay = RELAY_1;
-	uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
-	egsPwdInfoAdd(&pwdInfo);
+    keyBoardEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO,"",CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE);
+    if(1 == keyBoardEnable)
+    {
+        memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
+        pwdInfo.type = EGS_PWD_LOCAL;
+        pwdInfo.status = EGS_TABLE_ENABLE;
+        pwdInfo.issuingTime = time(NULL);
+        pwdInfo.times = 0;
+        pwdInfo.relay = RELAY_1;
+        uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
+        egsPwdInfoAdd(&pwdInfo);
+    }
 	
 	memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
     pwdInfo.type = EGS_PWD_REMOTE;
