@@ -1432,7 +1432,11 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__PullMessages(struct soap *soap)
 	if (soap->error)
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
+
 	soap_serializeheader(soap);
+    
+	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessagesResponse");
+
 	soap_serialize__tev__PullMessagesResponse(soap, &tev__PullMessagesResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
@@ -1551,7 +1555,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__Unsubscribe(struct soap *soap)
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
 		return soap->error;
-	soap->error = __tev__Unsubscribe(soap, soap_tmp___tev__Unsubscribe.wsnt__Unsubscribe, &wsnt__UnsubscribeResponse);
+	//暂时使用__tev__Unsubscribe_
+	soap->error = __tev__Unsubscribe_(soap, soap_tmp___tev__Unsubscribe.wsnt__Unsubscribe, &wsnt__UnsubscribeResponse);
 	if (soap->error)
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
@@ -1638,6 +1643,7 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__CreatePullPointSubscription(struct s
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
+	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/CreatePullPointSubscriptionResponse");
 	soap_serialize__tev__CreatePullPointSubscriptionResponse(soap, &tev__CreatePullPointSubscriptionResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
@@ -1674,11 +1680,13 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__GetEventProperties(struct soap *soap
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
 		return soap->error;
+
 	soap->error = __tev__GetEventProperties(soap, soap_tmp___tev__GetEventProperties.tev__GetEventProperties, &tev__GetEventPropertiesResponse);
 	if (soap->error)
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
+	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/GetEventPropertiesResponse");
 	soap_serialize__tev__GetEventPropertiesResponse(soap, &tev__GetEventPropertiesResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
