@@ -17299,6 +17299,11 @@ SOAP_FMAC3 struct wsnt__SubscriptionPolicyType * SOAP_FMAC4 soap_get_wsnt__Subsc
 
 #endif
 
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tt__Message(struct soap *soap, const char *tag, int id, const struct _tt__Message *a, const char *type);
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageSource(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type);
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageData(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type);
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageItem(struct soap *soap, const char *tag, int id, const struct _tt__ItemList_SimpleItem *a, const char *type);
+
 #ifndef SOAP_TYPE_wsnt__TopicExpressionType_DEFINED
 #define SOAP_TYPE_wsnt__TopicExpressionType_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default_wsnt__TopicExpressionType(struct soap*, struct wsnt__TopicExpressionType *);

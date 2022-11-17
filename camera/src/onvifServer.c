@@ -1214,16 +1214,16 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
     response->Capabilities->Device->Security->KerberosToken = xsd__boolean__false_;
     response->Capabilities->Device->Security->RELToken = xsd__boolean__false_;
     response->Capabilities->Device->Security->Extension = NULL;
-    response->Capabilities->Device->Extension = NULL;
+    response->Capabilities->Device->Extension = NULL;   
 
     response->Capabilities->Events = NULL;
-    //response->Capabilities->Events = (struct tt__EventCapabilities *)soap_malloc(soap, sizeof(struct tt__EventCapabilities));
-    //soap_default_tt__EventCapabilities(soap, response->Capabilities->Events);
-    //response->Capabilities->Events->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
-    //uStrSafeCopy(response->Capabilities->Events->XAddr, ONVIF_INFO_LENGTH, probeInfo.eventAddr);
-    //response->Capabilities->Events->WSSubscriptionPolicySupport = xsd__boolean__false_;
-    //response->Capabilities->Events->WSPullPointSupport = xsd__boolean__false_;
-    //response->Capabilities->Events->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;
+    response->Capabilities->Events = (struct tt__EventCapabilities *)soap_malloc(soap, sizeof(struct tt__EventCapabilities));
+    soap_default_tt__EventCapabilities(soap, response->Capabilities->Events);
+    response->Capabilities->Events->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    uStrSafeCopy(response->Capabilities->Events->XAddr, ONVIF_INFO_LENGTH, probeInfo.eventAddr);
+    response->Capabilities->Events->WSSubscriptionPolicySupport = xsd__boolean__true_;                  //订阅管理
+    response->Capabilities->Events->WSPullPointSupport = xsd__boolean__false_;
+    response->Capabilities->Events->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;  //暂停订阅管理
 
     response->Capabilities->Imaging = NULL;
     //response->Capabilities->Imaging = (struct tt__ImagingCapabilities *)soap_malloc(soap, sizeof(struct tt__ImagingCapabilities));
@@ -1758,11 +1758,87 @@ STATIC soap_status onvifServerGetCertificatesStatusProcess(struct soap *soap, st
     return SOAP_OK;
 }
 
+/************************************************************************
+**函数：onvifServerTevGetServiceCapabilitiesProcess
+**功能：获取信息进程
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
 STATIC soap_status onvifServerTevPullMessagesProcess(struct soap *soap, struct _tev__PullMessages *request, struct _tev__PullMessagesResponse *response)
 {
     if (NULL == response || NULL == soap)
     {
         return SOAP_OK;
+    }
+
+    response->CurrentTime = time(NULL);
+    response->TerminationTime = response->CurrentTime + 60;
+    response->__sizeNotificationMessage = 1;
+    response->wsnt__NotificationMessage = (struct wsnt__NotificationMessageHolderType *)soap_malloc(soap, sizeof(struct wsnt__NotificationMessageHolderType));
+    if (response->wsnt__NotificationMessage)
+    {
+        memset(response->wsnt__NotificationMessage, 0, sizeof(struct wsnt__NotificationMessageHolderType));
+        response->wsnt__NotificationMessage->Topic = (struct wsnt__TopicExpressionType *)soap_malloc(soap, sizeof(struct wsnt__TopicExpressionType));
+        if(response->wsnt__NotificationMessage->Topic)
+        {
+            response->wsnt__NotificationMessage->Topic->Dialect = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+            if (response->wsnt__NotificationMessage->Topic->Dialect)
+            {
+                response->wsnt__NotificationMessage->Topic->Dialect=uStrGetCopy("http://www.onvif.org/ver10/tet/topicExpression/ConcreteSet");
+            }
+
+            response->wsnt__NotificationMessage->Topic->__mixed = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+            if (response->wsnt__NotificationMessage->Topic->__mixed)
+            {
+                response->wsnt__NotificationMessage->Topic->__mixed = uStrGetCopy("tns1:RuleEngine/CellMotionDetector/Motion");
+            }
+        }
+        
+        {
+            response->wsnt__NotificationMessage->Message.tt__Message = (struct _tt__Message *)soap_malloc(soap, sizeof(struct _tt__Message));
+            if(response->wsnt__NotificationMessage->Message.tt__Message)
+            {
+                response->wsnt__NotificationMessage->Message.tt__Message->Data = (struct tt__ItemList *)soap_malloc(soap, sizeof(struct tt__ItemList));
+                if(response->wsnt__NotificationMessage->Message.tt__Message->Data)
+                {
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->ElementItem = (struct _tt__ItemList_ElementItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_ElementItem));
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->ElementItem->Name = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);                    
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->ElementItem->Name = uStrGetCopy("Motion");
+
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->SimpleItem->Name = uStrGetCopy("IsMotion");
+
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+                    response->wsnt__NotificationMessage->Message.tt__Message->Data->SimpleItem->Value = uStrGetCopy("false");
+                }
+
+                response->wsnt__NotificationMessage->Message.tt__Message->Source = (struct tt__ItemList *)soap_malloc(soap, sizeof(struct tt__ItemList));
+                if(response->wsnt__NotificationMessage->Message.tt__Message->Source)
+                {
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->ElementItem = (struct _tt__ItemList_ElementItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_ElementItem));
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->ElementItem->Name = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->ElementItem->Name = uStrGetCopy("Motion");
+
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->SimpleItem->Name = uStrGetCopy("VideoSourceConfigurationToken");
+
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+                    response->wsnt__NotificationMessage->Message.tt__Message->Source->SimpleItem->Value = uStrGetCopy("MyMotionDetectorRule");
+                }
+
+                response->wsnt__NotificationMessage->Message.tt__Message->PropertyOperation = Changed;
+                response->wsnt__NotificationMessage->Message.tt__Message->UtcTime = time(NULL) + 28800;
+            }
+            
+
+        }
+        //订阅引用
+        //response->wsnt__NotificationMessage->SubscriptionReference;
+        //订阅参考
+        //response->wsnt__NotificationMessage->ProducerReference;
     }
 
     onvifLog("onvifServerTevPullMessagesProcess .\n");
@@ -1777,28 +1853,106 @@ STATIC soap_status onvifServerTevGetServiceCapabilitiesProcess(struct soap *soap
         return SOAP_OK;
     }
 
+    response->Capabilities->WSPullPointSupport = xsd__boolean__false_;
+    response->Capabilities->WSSubscriptionPolicySupport = xsd__boolean__true_;
+    response->Capabilities->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;
+    
     onvifLog("onvifServerTevGetServiceCapabilitiesProcess .\n");
     
     return SOAP_OK;
 }
-
+/************************************************************************
+**函数：onvifServerTevCreatePullPointSubscriptionProcess
+**功能：使用Pull-Point方式订阅事件
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
 STATIC soap_status onvifServerTevCreatePullPointSubscriptionProcess(struct soap *soap, struct _tev__CreatePullPointSubscription *request, struct _tev__CreatePullPointSubscriptionResponse *response)
 {
+    char strIp[64];
+    char ipStr[ONVIF_UUID_LEN] = {0};
+    struct in_addr addr;
+    
     if (NULL == response || NULL == soap)
     {
         return SOAP_OK;
     }
+
+    memset(strIp, 0, sizeof(strIp));
+    memset(ipStr, 0, sizeof(ipStr));
+    memset(&addr, 0, sizeof(struct in_addr));
+
+    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+    inet_ntoa_b(addr, strIp);
+    
+    response->SubscriptionReference.Address = (char *)soap_malloc(soap, sizeof(char) * 128);
+    snprintf(ipStr, sizeof(ipStr), "http://%s:%d/onvif/device_service/Event_12345678", strIp, ONVIF_SERVER_PORT);
+    response->SubscriptionReference.Address = uStrGetCopy(ipStr);
+    response->wsnt__CurrentTime = time(NULL);
+    response->wsnt__TerminationTime = response->wsnt__CurrentTime + 115200;
 
     onvifLog("onvifServerTevCreatePullPointSubscriptionProcess .\n");
     
     return SOAP_OK;
 }
 
+/************************************************************************
+**函数：onvifServerTevGetEventPropertiesProcess
+**功能：事件属性进程
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
 STATIC soap_status onvifServerTevGetEventPropertiesProcess(struct soap *soap, struct _tev__GetEventProperties *request, struct _tev__GetEventPropertiesResponse *response)
 {
     if (NULL == response || NULL == soap)
     {
         return SOAP_OK;
+    }
+    response = (struct _tev__GetEventPropertiesResponse *)soap_malloc(soap, sizeof(struct _tev__GetEventPropertiesResponse));
+    
+    response->__sizeTopicNamespaceLocation = 1000;
+    response->wsnt__FixedTopicSet = xsd__boolean__true_;
+
+    response->TopicNamespaceLocation = (char **)soap_malloc(soap, sizeof(char*)*1);
+    response->TopicNamespaceLocation[0] = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (response->TopicNamespaceLocation[0])
+    {
+        uStrSafeCopy(response->TopicNamespaceLocation[0], ONVIF_INFO_LENGTH, "http://www.onvif.org/onvif/ver10/topics/topicns.xml");
+    }
+
+    response->wsnt__TopicExpressionDialect = (char **)soap_malloc(soap, sizeof(char*)*1);
+    response->wsnt__TopicExpressionDialect[0] = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (response->wsnt__TopicExpressionDialect[0])
+    {
+        uStrSafeCopy(response->wsnt__TopicExpressionDialect[0], ONVIF_INFO_LENGTH, "http://www.onvif.org/onvif/ver10/topics/topicns.xml");
+    }
+    response->MessageContentFilterDialect = (char **)soap_malloc(soap, sizeof(char*)*1);
+    response->MessageContentFilterDialect[0] = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (response->MessageContentFilterDialect[0])
+    {
+        uStrSafeCopy(response->MessageContentFilterDialect[0], ONVIF_INFO_LENGTH, "http://www.onvif.org/ver10/tev/messageContentFilter/ItemFilter");
+    }
+    response->MessageContentSchemaLocation = (char **)soap_malloc(soap, sizeof(char*)*1);
+    response->MessageContentSchemaLocation[0] = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (response->MessageContentSchemaLocation[0])
+    {
+        uStrSafeCopy(response->MessageContentSchemaLocation[0], ONVIF_INFO_LENGTH, "http://www.onvif.org/onvif/ver10/schema/onvif.xsd");
+    }
+
+    response->wstop__TopicSet = (struct wstop__TopicSetType *)soap_malloc(soap, sizeof(struct wstop__TopicSetType));
+    if(response->wstop__TopicSet)
+    {
+        response->wstop__TopicSet->documentation = (struct wstop__Documentation *)soap_malloc(soap, sizeof(struct wstop__Documentation));
+        if(response->wstop__TopicSet->documentation)
+        {        
+            response->wstop__TopicSet->documentation->__mixed = (char *) soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
+            if (response->wstop__TopicSet->documentation->__mixed )
+            {
+                response->wstop__TopicSet->documentation->__mixed  = uStrGetCopy("Event");
+            }
+        }
     }
 
     onvifLog("onvifServerTevGetEventPropertiesProcess .\n");
@@ -1812,6 +1966,9 @@ STATIC soap_status onvifServerTevRenewProcess(struct soap *soap, struct _wsnt__R
     {
         return SOAP_OK;
     }
+
+    response->CurrentTime = NULL;
+    response->TerminationTime = time(NULL)+60;
 
     onvifLog("onvifServerTevRenewProcess .\n");
     
