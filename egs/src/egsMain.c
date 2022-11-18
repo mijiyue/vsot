@@ -1683,6 +1683,9 @@ STATIC int16_t getHealthCodePermissionInfo()
         {
             return ERROR;
         }
+
+        close(fd);
+        fd = 0;
     }
     else
     {

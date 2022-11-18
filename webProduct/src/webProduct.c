@@ -575,6 +575,56 @@ STATIC void webRelayInfoJsonDataCreat(cJSON *responseData)
     
 }
 
+STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
+{
+    int fd = 0;
+    cJSON *root = NULL;
+    cJSON *msgItem = NULL;
+    cJSON *dataItem = NULL;
+    char status[16] = {0};
+    char *url[128] = {0};
+    char buf[32] = {0};
+    uint32_t activeIp = 0;
+    uint32_t readLen = 0;
+    int state = 0;
+    char stateStr[8] = {0};
+    char strInfo[128] = {0};
+
+    if (NULL == responseData)
+    {
+        return ;
+    }
+
+    dataItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "data", &dataItem);
+
+    activeIp = nmGetActiveIp(NULL);
+    imInetNtoa(activeIp, buf, sizeof(buf));
+    snprintf(url, sizeof(url), "http://%s:8888/v1/api/mqtt_status",buf);
+    fd = curlClientReadOpen((const char *)url, NULL, NULL, NULL, NULL, NULL, NULL);
+    if (fd >= 0)
+    {
+        readLen = uSocketReadNormalData(fd, strInfo, sizeof(strInfo));
+        close(fd);
+        fd = 0;
+    }
+
+    if (readLen > 0)
+    {
+        root = cJSON_Parse(strInfo);
+        if (root)
+        {
+            msgItem = cJSON_GetObjectItem(root, "msg");
+            
+            imGetItemValueFromObject("status", status, sizeof(status), msgItem);
+            state = atoi(status);
+
+            snprintf(stateStr, sizeof(stateStr), "%d", state);
+            uParaAddString(&dataItem, "connectionStatus", stateStr);
+        }
+    }
+}
+
 STATIC void webSearchCardInfoJsonDataCreat(cJSON *responseData,char * searchType,char *searchValue,
                                             int32_t page, int32_t pagecount)
 {
@@ -711,6 +761,10 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     else if(0==strcmp(listType,"relayInfo"))
     {
         webRelayInfoJsonDataCreat(responseData);
+    }
+    else if (0==strcmp(listType,"platformAccess"))
+    {
+        webConnectionStateJsonDataCreat(responseData);
     }
     else if(0==strcmp(listType,"cardReaderWorkingMode"))
     {
