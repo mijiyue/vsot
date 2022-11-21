@@ -198,6 +198,17 @@ typedef enum
 }dsskeyCallParkStatus_e;
 
 /**
+ * @brief dsskey keyEvent visual callPark state
+ */
+typedef enum
+{
+    DSS_VISUAL_CALLPARK_IDLE = 0,
+    DSS_VISUAL_CALLPARK_BUSY,
+    DSS_VISUAL_CALLPARK_NONE,
+    
+}dsskeyVisualCallParkStatus_e;
+
+/**
  * @brief 存储MemoryKey的信息
  */
 typedef struct
@@ -640,6 +651,13 @@ int32_t dsskeyExternConfigGroupAdd();
 int32_t dsskeySidekeyConfigGroupAdd();
 
 void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
+
+/**
+ * @brief 释放dsskeyInfo
+ * @param dsskeyInfo
+ * @return 无
+ */
+void dsskeyInfoFree(dsskeyInfo_t *dsskeyInfo);
 
 #ifdef __cplusplus
 }

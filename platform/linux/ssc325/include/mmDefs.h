@@ -411,6 +411,7 @@ typedef struct
     int32_t ptime; /**< @brief 音频码流包的时间长度，单位为ms*/ 
     mmSilenceSuppresion_e silsupp; /**< @brief 音频码流的静音压缩的参数*/ 
     mmDtmf_t dtmf; /**< @brief 音频码流中用到DTMF的参数*/ 
+    int32_t audioDelay; /**< @brief 音频延迟参数，单位ms */
     struct{
         mmCodecIlbc_t iLBC;   /**< @brief ILBC编码的相关参数 */ 
         mmCodecG723_t g723;   /**< @brief G.723编码的相关参数 */ 

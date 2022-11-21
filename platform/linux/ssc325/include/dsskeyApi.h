@@ -53,6 +53,8 @@ typedef enum
     DSS_APP_LED_POLL,    
     DSS_APP_HS_CLIENT,
     DSS_APP_AUDIO_PLAY,
+    DSS_APP_SIMPLEX_MODE,
+    DSS_APP_VISUAL_PARK,
 }dsskeyAppType_e;
 
 typedef enum
@@ -255,6 +257,17 @@ typedef enum
     
 }dsskeyAgentStatus_e;
 
+
+/**
+ * @brief simplex mode的状态
+ */
+typedef enum
+{
+    DSS_SIMPLEX_MODE_OFF = 0,
+    DSS_SIMPLEX_MODE_IDLE,      /**< @brief 没有使用simplex mode按键或非Talking时按下simplex mode按键*/
+    DSS_SIMPLEX_MODE_USING ,    /**< @brief 通话处于Talking时按下simplex mode按键*/
+}dsskeySimplexModeStatus_e;
+
 /**
  * @brief actionUrl的结果
  */
@@ -303,6 +316,8 @@ typedef enum
     DSS_LED_AFWD,
     DSS_LED_HS_CLIENT,
     DSS_LED_AUDIO_PLAY,
+    DSS_LED_SIMPLEX_MODE,
+    DSS_LED_VISUAL_CALLPARK,
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
@@ -325,6 +340,7 @@ typedef union
     dsskeyPowerLedStatus_e powerled; /*电源灯的状态*/
     dsskeyScaStatus_e shareLine;
     dsskeyAfwdStatus_e afwd;
+    dsskeyVisualCallParkStatus_e visualCallPark;
 }dsskeyLedStatus_u;
 
 /**
@@ -430,6 +446,7 @@ typedef struct
     char remoteNum[DSS_NUMBER_LEN_MAX];
 }dsskeyHsClientInfo_t;
 
+
 /**
  * @brief 应用状态发生变化时上报的结构体类型
  */
@@ -456,6 +473,8 @@ typedef struct
         dsskeyAppLedPoll_t ledPoll;        /*上报ledPoll*/
         dsskeyHsClientInfo_t hsClient;
         dsskeyAudioPlayStatus_e audioPlay;       /* 上报audioPlay */
+        dsskeySimplexModeStatus_e simplexMode;
+        dsskeyVisualCallParkStatus_e visualCallPark;
     }u;
 
     dmLedCtl_e ledCmd;      /* 平台赋予按键当前状态下的led显示模式:常亮、灭、闪烁等 */
@@ -633,6 +652,15 @@ void dsskeyUrlBusyIndexInfoDel(int32_t index, int32_t id);
 dsskeyUrlType_e dsskeyInfoUrlGetType(int32_t keyIndex);
 
 status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientInfo);
+
+
+/**
+ * @brief 通过chan获取chan绑定的按键索引
+ * @param chan 通话的chan
+ * @return 按键索引
+ */
+int32_t dsskeyInfoKeyIndexGetByChan(dssChanId chan);
+
 
 #ifdef __cplusplus
 }

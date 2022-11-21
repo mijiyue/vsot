@@ -30,6 +30,7 @@ extern "C" {
 #define ATE_DISTANCE_VALUE_MAX_LEN 8
 #define ATE_CPU_ID_VALUE_MAX_LEN 128
 #define ATE_EMMC_ID_VALUE_MAX_LEN 128
+#define ATE_FREQUENCY_MAX_LEN 64
 
 
 /*
@@ -173,10 +174,22 @@ typedef enum
     AUI_HEAT_TEST_FINISHED,         //加热测试结束
     AUI_TEMPERATURE_TEST_START,            //温度测试开始
     AUI_TEMPERATURE_TEST_FINISHED,         //温度测试结束
+    AUI_HARDWARE_INFO_TEST_START,           //硬件参数测试开始
+    AUI_HARDWARE_INFO_TEST_FINISHED,        //硬件参数测试结束    
+    AUI_FACE_TEMPERATURE_TEST_START,           //人脸温度测试开始
+    AUI_FACE_TEMPERATURE_TEST_FINISHED,        //人脸温度测试结束   
     AUI_WIEGAND_OUT_TEST_START,           //韦根out测试开始
-    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束    
+    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束  
+
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
+
+typedef enum
+{
+    ATE_SYNC_RESPONSE = 0,  //平台同步等待测试运行结果返回，平台上报测试结果。
+    ATE_ASYNC_RESPONSE      //产品异步运行测试并上报测试结果。
+
+}ateResponseType_e;
 
 /*按键测试时需要在话机端显示键值。处理时将键值和按键状态保存在了uiInfo中
   (keyStatus左移11位保存在了AUI_KEY_VALUE_INFORM_START最高位的下一位),上报给产品*/
@@ -259,6 +272,8 @@ typedef enum
     ATE_DISTANCE_TEST_MODULE,    /*距离测试*/
     ATE_HEAT_TEST_MODULE,    /*加热测试*/
     ATE_TEMPERATURE_TEST_MODULE,    /*温度测试*/
+    ATE_HARDWARE_INFO_TEST_MOUDLE,
+    ATE_FACE_TEMPERATURE_TEST_MOUDLE,    /**< @brief 人脸温度测试*/
     ATE_WIEGAND_OUT_TEST_MOUDLE,
     ATE_TEST_RESULT_DOWNLOAD    /**< @brief 单机ate测试结果上报*/
 }ateTestType_e;
@@ -323,6 +338,7 @@ typedef struct
 }ateExpansionTestParam_t; 
 
 /* @brief ate请求产品执行特定的命令所需传递/返回的参数 值-结果类型参数 */
+/*        注意有些结构体中含有申请的内存，由平台负责释放。如果回调中传入了该参数，请先拷贝一份使用，避免在异步处理时被平台释放出错。 */
 typedef union
 {
     /* 根据需要添加特定参数类型定义 struct类型 */
@@ -330,6 +346,9 @@ typedef union
     {
         char *peerBTMac;                        /* 辅助测试蓝牙mac地址 */
         char ipAddr[ATE_SERVER_ADDR_MAX_LEN];   /* 辅助测试话机的ip地址 */
+        char *rssi;   /* ate测试中接受的Rssi参数 */
+        int16_t responseRssi;   /* 蓝牙测试所返回的信号强度，如果需要平台同步上报结果，则需要产品赋值 */
+        ateResponseType_e responseType;   /* 蓝牙测试中的结果上报的模式，为0，平台同步等待并上报结果，默认值为1 为产品上报 */
     }bluetooth;
     struct
     {
@@ -443,7 +462,18 @@ typedef union
 
     struct
     {   
+        char frequency[ATE_FREQUENCY_MAX_LEN];        
+    }hardwareInfo;
+
+    struct
+    {   
+        char value[ATE_TEMPERATURE_MAX_LEN];        
+    }faceTemperature;
+
+    struct
+    {   
         char reason[ATE_REASON_LEN_MAX];
+        ateResponseType_e responseType;   /* 韦根out测试中的结果上报的模式，为0，平台同步等待并上报结果，默认值为1 为产品上报 */
     }wiegandOut;
  }ateTestParam_u;
 
@@ -680,6 +710,15 @@ status_t wifiRxResultMsgSend(int32_t rx, int32_t fcsErr, int32_t plcpErr);
  */
 status_t wifiCouplingResultSend(ateTestType_e testType, ateTestCmd_e cmd, bool_t sucess, char *reason);
 
+/**
+ * @brief 内置蓝牙测试时，结果上报的接口，如果产品通过异步上报结果，需要自己调用该接口上报，否则平台同步上报。
+ * @param sucess TRUE/FALSE 执行结果
+ * @param responseRssi 通过扫描获取到的信号强度,合法值为负数，如果测试中不带Rssi请传0。
+ * @param reason 测试失败原因，可选，如果没有就传NULL。
+ * @return OK/ERROR 
+ */
+status_t ateBlueToothResultSend(bool_t success, int16_t responseRssi, char *reason);
+
 /* 扩展板ate测试结果上报接口 */
 status_t expansionTestResultSend(ateExpansionTestType_e type, bool_t sucess, char *reason);
 
@@ -725,6 +764,20 @@ void ateCpuIdGetCbRegister(ateInfoGetCb cb);
  * @return 无
  */
 void ateEmmcIdGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取Wifi Mac回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateWifiMacGetCbRegister(ateInfoGetCb cb);
+
+/**
+ * @brief 注册获取BlueTooth Mac回调函数
+ * @param 回调函数
+ * @return 无
+ */
+void ateBlueToothMacGetCbRegister(ateInfoGetCb cb);
 
 /**
  * @brief 将ate测试类型的枚举转化为对应的字符串

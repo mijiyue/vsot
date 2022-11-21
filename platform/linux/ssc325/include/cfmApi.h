@@ -901,8 +901,28 @@ typedef struct
 {
     char number[E164_LEN_MAX]; 
     int32_t line;
-    
+    int32_t chan;
 }cfmMissedCallInfo_t;
+
+
+/**
+ * @brief 音频文件的操作类型
+ */
+typedef enum
+{
+    CFM_PLAY_FILE_START,     /**< @brief 开始播放*/
+    CFM_PLAY_FILE_STOP,      /**< @brief 停止播放*/
+}cfmPlayFileAction_e;
+
+/**
+ * @brief 音频文件的播放类型
+ */
+typedef enum
+{
+    CFM_PLAY_LOCAL,              /**< @brief 本地播放*/
+    CFM_PLAY_REMOTE,             /**< @brief 远端播放*/
+    CFm_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
+}cfmPlayFileType_e;
 
 
 /*******************回调接口，函数指针声明**********************************/
@@ -1821,7 +1841,7 @@ bool_t cfmCallIsInactiveGet(int32_t chan);
 
 int32_t cfmGetMmStreamIdByMediaType(int32_t chan, cfmCallMediaType_e media);
 
-char* cfmKeyCodeToString(vCoreKey_e key);
+void cfmKeyCodeToString(vCoreKey_e key, char *keyString, int32_t keyLen);
 
 /**
  * @brief 获取通话的isRingSplash状态
@@ -2077,7 +2097,7 @@ int32_t getPhoneSupportedConfMemberNum();
  * @param listenPort 监听流发送的rtp的目的端口
  * @return -1:添加失败; >=0添加成功，返回创建的stream id
  */
-mmStreamId_t addListenStream(int32_t chan, cfmCallMediaType_e streamType, mmCodec_e listenCodec, char *listenHost, uint16_t listenPort);
+mmStreamId_t addListenStream(int32_t chan, cfmCallMediaType_e streamType, mmStreamId_t callStreamId, mmCodec_e listenCodec, int32_t payload, char *listenHost, uint16_t listenPort);
 
 /**
  * @brief 播放指定音乐文件转换为rtp发送到指定地址和端口
@@ -2116,7 +2136,7 @@ void cfmStreamIdListFree(ulist_t *streamIdList);
  * @param file 更新后的文件完整路径
  * @return OK/ERROR
  */
-status_t updateMusicStreamFile(mmStreamId_t streamId, char *file);
+status_t updateMusicStreamFile(mmStreamId_t streamId, const char *file);
 
 /**
  * @brief 注册检测播放铃声优先级的回调函数
@@ -2134,6 +2154,14 @@ void cfmRingStopCheckCbRegister(cfmRingStopCheckPtr ringStopCheck);
 
 /**
  * @brief 将指定通话静音/取消静音
+ * @param chan   静音的通话chan
+ * @param farMute TURE/FALSE 静音/取消静音
+ * @return OK/ERROR
+ */
+status_t cfmCallFarMute(int32_t chan, bool_t farMute);
+
+/**
+ * @brief 将会议中指定通话静音/取消静音
  * @param chan   静音的通话chan
  * @param farMute TURE/FALSE 静音/取消静音
  * @return OK/ERROR
@@ -2247,6 +2275,17 @@ bool_t cfmCallGetLocalPlay(int32_t chan, mmStreamType_e type);
  * @return OK/ERROR
  */
 status_t cfmPlayRingToRemote(int32_t chan, const char *ringPath);
+
+
+/**
+ * @brief 通话中播放音频
+ * @param chan 通话唯一标识
+ * @param action 对音频文件的操作
+ * @param playTimes 播放次数
+ * @param type 音频文件播放类型
+ * @return OK/ERROR
+ */
+status_t cfmPlayFile(int32_t chan, char *filePath, cfmPlayFileAction_e action, int32_t playTimes, cfmPlayFileType_e type);
 
 /**
  * @brief 设置指定去电的顺序拨号信息，指定去电未接通时将会顺序播设置的号码

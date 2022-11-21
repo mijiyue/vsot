@@ -15,6 +15,10 @@
 extern "C"
 {
 #endif
+#define PFM_RING_TYPE_SILENT    "None"
+#define PFM_RING_TYPE_DEFAULT   "Default"
+#define PFM_RING_PATH_LOCAL     "Local"
+#define PFM_SYS_RING_PREFIX     "Type "
 
 /**
  * @brief 检查联系人对应的铃声是否合法，如果合法就将铃声的全路径赋值给path

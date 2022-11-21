@@ -163,6 +163,7 @@ typedef struct
     tIdList groupIdList;
     int32_t isAutoPro;
     columnValue_t customColumn[CONTACT_CUSTOM_COLUMN_NUM];
+    int32_t customColumnNums;
 }contactInfo_t;
 
 

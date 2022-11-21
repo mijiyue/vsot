@@ -177,6 +177,13 @@ void  pppoeDisConnect();
 uint32_t gwGetActiveIp(uint32_t *netmask);
 #endif
 
+/**
+* @brief 获取l2tp网络接口名字
+* @param buf 存放名称的缓冲区，动态内存
+* @return OK/ERROR
+*/
+status_t nmDevVpnGetL2tpIfaceName(char **buf);
+
 #ifdef __cplusplus
 }
 #endif

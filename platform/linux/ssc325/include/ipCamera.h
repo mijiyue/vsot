@@ -112,7 +112,8 @@ typedef struct {
 }ipCameraConfig_t;
 #endif
 
-typedef mmRtpRelay_t *(*ipCameraRtpRelayGenerateFuncPtr)(mmStreamParam_t *streamParam);
+typedef mmRtpRelay_t *(*ipCameraRtpRelayGenerateFuncPtr)(uint16_t relayBindPort, const char *sourceIp, uint16_t sourcePort, const mmStreamParam_t *param);
+typedef status_t (*ipCameraRtpRelayUpdateFuncPtr)(mmRtpRelay_t *oldRelay, uint16_t relayBindPort, const char *sourceIp, uint16_t sourcePort, const mmStreamParam_t *param);
 
 /**
  * @brief IP camera的能力级参数，可以参考mmDspParam_t的注释描述
@@ -182,6 +183,7 @@ typedef struct
     ipCameraCapability_t *cap; /**< @brief 根据所有entry的参数，组合出的能力级参数 */
     ulist_t *stream; /**< @brief 创建的所有的码流 ipCameraStream_t*/
     ipCameraRtpRelayGenerateFuncPtr rtpRelayGenerateCb;
+    ipCameraRtpRelayUpdateFuncPtr rtpRelayUpdateCb;
 }ipCamera_t;
  
 /**
