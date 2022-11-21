@@ -69,7 +69,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
         return OK;
     }
 
-    if (-1 != imNumberIsIp(number))
+    if (-1 == imNumberIsIp(number))
     {
         line = cfmFirstVaildLineGet();
     }
