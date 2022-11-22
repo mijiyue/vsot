@@ -70,9 +70,6 @@
 #define IM_ERRORCODE_406 406
 #define IM_ERRORCODE_500 500
 #define IM_SUCCESSCODE_200 200
-#define IM_HTTP_API_USERNAME_DEFAULT      "root"
-#define IM_HTTP_API_PASSWARD_DEFAULT      "mkmgreat"
-#define IM_HTTP_API_VERIFY_DEFAULT      "root:mkmgreat"
 #define IM_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:8888/v1/api/device_log"
 #define IM_MQTT_AGENT_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:9999/v1/api/device_log"
 
@@ -3649,11 +3646,6 @@ status_t imHttpApiAuthProcess(const char *userName, const char *password)
 	        0==strncmp(password, pwd, strlen(pwd)))
 	    {
 	       	return OK;
-	    }
-	    if (0==strncmp(userName, IM_HTTP_API_USERNAME_DEFAULT, strlen(IM_HTTP_API_USERNAME_DEFAULT)) &&
-	        0==strncmp(password, IM_HTTP_API_PASSWARD_DEFAULT, strlen(IM_HTTP_API_PASSWARD_DEFAULT)))
-	    {
-	        return OK;
 	    }
 	}
 	else

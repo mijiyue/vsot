@@ -16,6 +16,9 @@
 #include <string.h>
 #include <stdio.h>
 
+#define IM_HTTP_API_USERNAME_DEFAULT      "admin"
+#define IM_HTTP_API_PASSWARD_DEFAULT      "admin"
+
 STATIC configErrNo_e imHttpApiConfigUrlErrorCheckCb(const char *url);
 STATIC addr_t imHttpApiConfigTableCopy(int32_t index);
 STATIC void imHttpApiConfigTableDestroy(addr_t dataTable);
@@ -28,7 +31,7 @@ STATIC configItem_t gImHttpApiConfigTable[] =
 {
     /*name                                   address                                        type                       length                         level                    error check                dscp         group id  */
     {CONFIG_VOST_HTTPAPI_USERNAME,        (addr_t)&gImHttpApiConfig.userName,        CONFIG_ITEM_DATA_STRING,            10,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
-    {CONFIG_VOST_HTTPAPI_PASSWORD,        (addr_t)&gImHttpApiConfig.passWord,        CONFIG_ITEM_DATA_STRING,            10,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
+    {CONFIG_VOST_HTTPAPI_PASSWORD,        (addr_t)&gImHttpApiConfig.passWard,        CONFIG_ITEM_DATA_STRING,            10,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
 };
 #define IM_HTTPAPI_CONFIG_ITEM_NUM (sizeof(gImHttpApiConfigTable)/sizeof(configItem_t))
 
@@ -37,13 +40,19 @@ STATIC configErrNo_e imHttpApiConfigUrlErrorCheckCb(const char *url)
     return CONF_OK;
 }
 
+STATIC void imHttpApiConfigInitByDefault()
+{
+    memset(&gImHttpApiConfig, 0, sizeof(imHttpApiConfig_t));
+   	gImHttpApiConfig.userName  = uStrGetCopy(IM_HTTP_API_USERNAME_DEFAULT);
+    gImHttpApiConfig.passWard  = uStrGetCopy(IM_HTTP_API_PASSWARD_DEFAULT);
+}
+
+
 status_t imHttpApiConfigModuleInit()
 {
     moduleConfigRegistry_t registry;
     moduleAliasInfo_t moduleAlias;
 
-	gImHttpApiConfig.userName = uStrGetCopy("admin");
-	gImHttpApiConfig.passWord = uStrGetCopy("admin");
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_HTTPAPI_LIST);
@@ -62,6 +71,7 @@ status_t imHttpApiConfigModuleInit()
     registry.groupTable = NULL;
     registry.groupTotal = 0;
 
+	registry.initByDefault = imHttpApiConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
     registry.dataTableCopyCb = imHttpApiConfigTableCopy;
     registry.dataTableDestoryCb = imHttpApiConfigTableDestroy;
@@ -91,7 +101,7 @@ STATIC addr_t imHttpApiConfigTableCopy(int32_t index)
     }
 
     dataTable->userName  = uStrGetCopy(gImHttpApiConfig.userName);
-    dataTable->passWord  = uStrGetCopy(gImHttpApiConfig.passWord);
+    dataTable->passWard  = uStrGetCopy(gImHttpApiConfig.passWard);
     return (addr_t)dataTable;    
 }
 
@@ -105,7 +115,7 @@ STATIC void imHttpApiConfigTableDestroy(addr_t dataTable)
     if (NULL != tmp)
     {        
         uFree(tmp->userName);
-        uFree(tmp->passWord);
+        uFree(tmp->passWard);
         uFree(tmp);
     }
 }
