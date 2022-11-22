@@ -356,9 +356,9 @@ imTableExecResult_e egsPersonInfoAdd(egsPersonInfo_t *info)
     ret = sDbAddRow(sDbPtr, EGS_PERSON_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(egsPersonLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
+        logError(egsPersonLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
@@ -366,7 +366,12 @@ imTableExecResult_e egsPersonInfoAdd(egsPersonInfo_t *info)
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(egsPersonLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    logInfo(egsPersonLogName, "[%s] add success id=[%d]."
+                                    "refId = [%s] name = [%s] issuingTime = [%d] "
+                                    "address = [%s]",
+                                __FUNCTION__,ret,
+                                    info->refId,info->name,info->issuingTime,
+                                    info->address);
     
     return ret;
     
@@ -418,7 +423,10 @@ imTableExecResult_e egsPersonInfoSetById(egsPersonInfo_t *info, int32_t id)
 
         return IM_TABLE_ERROR;
     }
-    
+    logInfo(egsPersonLogName, "[%s] refId = [%s] name = [%s] issuingTime = [%d] "
+                                    "address = [%s]",
+                        __FUNCTION__,info->refId,info->name,info->issuingTime,
+                                    info->address);       
     return IM_TABLE_SUCCESS;
     
 }
@@ -436,13 +444,13 @@ imTableExecResult_e egsPersonInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_PERSON_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsPersonLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsPersonLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsPersonLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -460,12 +468,12 @@ imTableExecResult_e egsPersonInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_PERSON_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsPersonLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
+        logError(egsPersonLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsPersonLogName, "%s id=[%d]OK.", __FUNCTION__, id);
     return status; 
 }
 

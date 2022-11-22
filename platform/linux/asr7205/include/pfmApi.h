@@ -249,7 +249,7 @@ pfmSearchResult_t *pfmDbSearch(searchTableType_e type, int32_t groupType, int32_
  * @brief 添加查询子条件，用不到的填NULL或0
  */
 status_t pfmSubSearchInfoAdd(searchInfo_t *searchInfo, subSearchType_e subType, searchType_e type, char *targetColumn,
-    char *tableName, char *column, char *columnValue, bracketsType_e brackets, char *bracketValue);
+    char *tableName, char *column, char *columnValue, bool_t valueIsElement, bracketsType_e brackets, char *bracketValue);
 
 /**
  * @brief 删除符合约束条件的数据库表中内容

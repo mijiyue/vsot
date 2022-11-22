@@ -730,9 +730,9 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
     ret = sDbAddRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(egsCardLogName, "egsCardInfoAdd error.");
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
+        logError(egsCardLogName, "egsCardInfoAdd error.");
         return IM_TABLE_ERROR;
     }
     
@@ -740,7 +740,14 @@ imTableExecResult_e egsCardInfoAdd(egsCardInfo_t *info)
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(egsCardLogName, "egsCardInfo add success id=[%d].", ret);
+    logInfo(egsCardLogName, "[%s] egsCardInfo add success id=[%d] "
+                                "cardType = [%d] cardStatus = [%d] cardId = [%s] "
+                                "cardSource = [%d] cardRefid = [%s] cardTime = [%d] "
+                                "cardIssuingTime = [%d]",
+                            __FUNCTION__,ret,
+                                info->type,info->status,info->cardId,
+                                info->source,info->refId,info->times,
+                                info->issuingTime);
     
     return IM_TABLE_SUCCESS;
     
@@ -812,7 +819,12 @@ imTableExecResult_e egsCardInfoSetById(egsCardInfo_t *info, int32_t id)
 
         return IM_TABLE_ERROR;
     }
-    
+    logInfo(egsCardLogName, "[%s] cardType = [%d] cardStatus = [%d] cardId = [%s] "
+                                "cardSource = [%d] cardRefid = [%s] cardTime = [%d] "
+                                "cardIssuingTime = [%d]",
+                            __FUNCTION__,info->type,info->status,info->cardId,
+                                info->source,info->refId,info->times,
+                                info->issuingTime);
     return IM_TABLE_SUCCESS;    
 }
 
@@ -829,13 +841,13 @@ imTableExecResult_e egsCardInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_CARD_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsCardLogName, "egsCardInfoDelAll error.");
         sDbEndTransaction(sDbPtr);
+        logError(egsCardLogName, "egsCardInfoDelAll error.");
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsCardLogName, "[%s] OK.",__FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -852,12 +864,12 @@ imTableExecResult_e egsCardInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_CARD_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsCardLogName, "egsCardInfoDelById id=[%d]error.", id);
         sDbEndTransaction(sDbPtr);
+        logError(egsCardLogName, "egsCardInfoDelById id=[%d]error.", id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsCardLogName, "[%s] id = %d",__FUNCTION__,id);
     return IM_TABLE_SUCCESS; 
 }
 

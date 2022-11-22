@@ -1088,7 +1088,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
             if (ret == IM_TABLE_SUCCESS)
             {
                 logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
-                return IM_TABLE_EXISTING;
+                return IM_TABLE_PWD_EXIST;
             }
         }
     }
@@ -1135,17 +1135,24 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     ret = sDbAddRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(egsPwdLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
+        logError(egsPwdLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-    
+
     info->id = ret;
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(egsPwdLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    logInfo(egsPwdLogName, "[%s] add success id=[%d]."
+                                "pwdType = [%d] pwdStatus = [%d] pwdId = [%s] "
+                                "pwdSource = [%d] pwdRefid = [%s] pwdTime = [%d] "
+                                "pwdIssuingTime = [%d]",
+                            __FUNCTION__,ret,
+                                info->type,info->status,info->pwd,
+                                info->source,info->refId,info->times,
+                                info->issuingTime);
     
     return IM_TABLE_SUCCESS;
     
@@ -1234,7 +1241,12 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
 
         return IM_TABLE_ERROR;
     }
-    
+    logInfo(egsPwdLogName, "[%s] pwdType = [%d] pwdStatus = [%d] pwdId = [%s] "
+                                "pwdSource = [%d] pwdRefid = [%s] pwdTime = [%d] "
+                                "pwdIssuingTime = [%d]",
+                         __FUNCTION__,info->type,info->status,info->pwd,
+                                    info->source,info->refId,info->times,
+                                    info->issuingTime);
     return IM_TABLE_SUCCESS;    
 }
 
@@ -1253,13 +1265,13 @@ imTableExecResult_e egsPwdInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_PWD_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsPwdLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsPwdLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsPwdLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -1276,35 +1288,34 @@ imTableExecResult_e egsPwdInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsPwdLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
+        logError(egsPwdLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsPwdLogName, "%s id=[%d]delete OK.", __FUNCTION__, id);
     return IM_TABLE_SUCCESS; 
 }
 
 void egsPwdInfoInit()
 {
     egsPwdInfo_t pwdInfo;
-    char value[20]; 
+    int32_t keyBoardEnable = 0;
     
-    memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
-    memset(&value, 0, sizeof(value));
-    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, value);
-    
-    if(atoi(value) == 3943)
+    keyBoardEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO,"",CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE);
+    if(1 == keyBoardEnable)
     {
-	pwdInfo.type = EGS_PWD_LOCAL;
-	pwdInfo.status = EGS_TABLE_ENABLE;
-	pwdInfo.issuingTime = time(NULL);
-	pwdInfo.times = 0;
-	pwdInfo.relay = RELAY_1;
-	uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
-	egsPwdInfoAdd(&pwdInfo);
+        memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
+        pwdInfo.type = EGS_PWD_LOCAL;
+        pwdInfo.status = EGS_TABLE_ENABLE;
+        pwdInfo.issuingTime = time(NULL);
+        pwdInfo.times = 0;
+        pwdInfo.relay = RELAY_1;
+        uStrSafeCopy(pwdInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
+        egsPwdInfoAdd(&pwdInfo);
     }
 	
+	memset(&pwdInfo, 0, sizeof(egsPwdInfo_t));
     pwdInfo.type = EGS_PWD_REMOTE;
     pwdInfo.status = EGS_TABLE_ENABLE;
     pwdInfo.issuingTime = time(NULL);

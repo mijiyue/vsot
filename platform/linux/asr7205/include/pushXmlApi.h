@@ -11,9 +11,16 @@ extern "C" {
 
 typedef enum
 {
+    PUSH_XML_SOURCE_NONE = 0,
     PUSH_XML_SOURCE_HTTP,
     PUSH_XML_SOURCE_SIP,
 }pushXmlSource_e;
+
+typedef enum {
+     XML_HTTP_POST = 0, //é»˜è®¤post
+     XML_HTTP_GET, 
+     XML_HTTP_PUT,
+}xmlHttpType_e;
 
 typedef union
 {
@@ -28,13 +35,14 @@ typedef union
         int32_t line;
         char *number;
     }sip;
+
 }pushXmlSourceInfo_t;
 
 typedef struct
 {
     pushXmlSource_e source;
     pushXmlSourceInfo_t info;
-    char *data;         /* http postÊı¾İÄÚÈİ */
+    char *data;         /* http postæ•°æ®å†…å®¹ */
 }pushXmlHttpPost_t;
 
 typedef enum {
@@ -42,10 +50,10 @@ typedef enum {
      PUSH_XML_KEY,
 }pushXmlEventType_e;
 
-/* pushXmlÉÏ±¨ÊÂ¼ş½á¹¹Ìå */
+/* pushXmlä¸ŠæŠ¥äº‹ä»¶ç»“æ„ä½“ */
 typedef struct{
-     pushXmlEventType_e pushXmlEventType; /* ÊÂ¼şÀàĞÍ */
-     char keyName[24];                    /* °´¼üÃû³Æ */
+     pushXmlEventType_e pushXmlEventType; /* äº‹ä»¶ç±»å‹ */
+     char keyName[24];                    /* æŒ‰é”®åç§° */
 }pushXmlEvent_t;
 
 typedef struct xmlExecuteCmd
@@ -65,67 +73,67 @@ typedef struct
     char *result;
 }pushXmlCbInfo_t;
 
-/* ·¢ËÍhttpÍ·µÄ»Øµ÷º¯Êı */
+/* å‘é€httpå¤´çš„å›è°ƒå‡½æ•° */
 typedef status_t (*pushXmlHttpSendMsgHeaderCb)(int socket, char *pResponseLine,  char *pContentType, char *pContentLength, char *pExtra);
-/* ·¢ËÍhttpµÄbodyµÄ»Øµ÷º¯Êı */
+/* å‘é€httpçš„bodyçš„å›è°ƒå‡½æ•° */
 typedef status_t (*pushXmlHttpSendMsgBodyCb)(int socket, char *pBody, int pBodyLen);
-/* ´¦ÀíExecuteItemµÄ»Øµ÷º¯Êı */
+/* å¤„ç†ExecuteItemçš„å›è°ƒå‡½æ•° */
 typedef status_t (*pushXmlExecuteProcessPtr)(char *item, char **retBuf, pushXmlCbInfo_t *info);
 
 /**
- * @brief pushXml¶ÔhttpPost½øĞĞ´¦Àí²¢ÏìÓ¦´¦Àí½á¹û
- * @param postWithSock ĞèÒª´¦ÀíµÄÊı¾İ
+ * @brief pushXmlå¯¹httpPostè¿›è¡Œå¤„ç†å¹¶å“åº”å¤„ç†ç»“æœ
+ * @param postWithSock éœ€è¦å¤„ç†çš„æ•°æ®
  * @return OK/ERROR 
  */
 status_t pushXmlConfigProcess(pushXmlHttpPost_t *postWithSock);
 
 /**
- * @brief ÉèÖÃpushXmlÏÂÏµÍ³ĞÅÏ¢±êÊ¶·û
- * @param ncName ÏµÍ³ĞÅÏ¢±êÊ¶·û
+ * @brief è®¾ç½®pushXmlä¸‹ç³»ç»Ÿä¿¡æ¯æ ‡è¯†ç¬¦
+ * @param ncName ç³»ç»Ÿä¿¡æ¯æ ‡è¯†ç¬¦
  * @return void
  */
 void pushXmlInfoNcNameSet(char *ncName);
 
 /**
- * @brief ÉèÖÃpushXmlÏÂµÄÅäÖÃµÄÃû×Ö
- * @param sysNcName ÅäÖÃµÄÃû×Ö
+ * @brief è®¾ç½®pushXmlä¸‹çš„é…ç½®çš„åå­—
+ * @param sysNcName é…ç½®çš„åå­—
  * @return void
  */
 void pushXmlSysNcNameSet(char *sysNcName);
 
 /**
-  *@brief ÏòpushXml×¢²á»Øµ÷º¯Êı
-  *@param httpSendMsgHeader ·¢ËÍhttpÍ·µÄº¯Êı
-  *@param httpSendMsgBody   ·¢ËÍhttpµÄbodyµÄº¯Êı
-  *@return ÎŞ
+  *@brief å‘pushXmlæ³¨å†Œå›è°ƒå‡½æ•°
+  *@param httpSendMsgHeader å‘é€httpå¤´çš„å‡½æ•°
+  *@param httpSendMsgBody   å‘é€httpçš„bodyçš„å‡½æ•°
+  *@return æ— 
   */
 void pushXmlCbRegister(pushXmlHttpSendMsgHeaderCb httpSendMsgHeader, pushXmlHttpSendMsgBodyCb httpSendMsgBody);
 
 /** 
- * @brief ×¢²á´¦ÀíexecuteµÄ»Øµ÷º¯Êı
- * @param func »Øµ÷º¯Êı
+ * @brief æ³¨å†Œå¤„ç†executeçš„å›è°ƒå‡½æ•°
+ * @param func å›è°ƒå‡½æ•°
  */
 void pushXmlExecuteProcessCbRegister(pushXmlExecuteProcessPtr func);
 
 void pushXmlExecuteProcessCbUnregister(pushXmlExecuteProcessPtr func);
 
 /**
- * @brief »Øµ÷Êı¾İ¿½±´
- * @param cbInfo »Øµ÷Êı¾İ
- * @return ¿½±´ºóµÄÊı¾İ
+ * @brief å›è°ƒæ•°æ®æ‹·è´
+ * @param cbInfo å›è°ƒæ•°æ®
+ * @return æ‹·è´åçš„æ•°æ®
  */
 pushXmlCbInfo_t *pushXmlCbInfoCopy(pushXmlCbInfo_t *cbInfo);
 
 /**
- * @brief »Øµ÷Êı¾İÊÍ·Å
- * @param cbInfo »Øµ÷Êı¾İ
- * @return ÎŞ
+ * @brief å›è°ƒæ•°æ®é‡Šæ”¾
+ * @param cbInfo å›è°ƒæ•°æ®
+ * @return æ— 
  */
 void pushXmlCbInfoDestroy(pushXmlCbInfo_t *cbInfo);
 
 /**
- * @brief executeÏûÏ¢»Ø¸´ £¨Ä¿Ç°Ö»Ö§³Ösip message£©
- * @param info »Øµ÷Êı¾İ 
+ * @brief executeæ¶ˆæ¯å›å¤ ï¼ˆç›®å‰åªæ”¯æŒsip messageï¼‰
+ * @param info å›è°ƒæ•°æ® 
  * @return OK/ERROR
  */
 status_t pushXmlExecuteResponse(pushXmlCbInfo_t *info);

@@ -11,7 +11,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
-
+#include "pfmContact.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -244,12 +244,16 @@ status_t delCallLog(int32_t id);
 
 status_t delNetCallLog(sDB *pb, int32_t id, const char *param);
 
+status_t pfmCallLogFullDeleteCheck();
+
 /**
  *@brief delete all the callLog in table.
  */
 status_t delAllCallLog();
 
 status_t delAllNetCallLog(sDB *pb, const char *param);
+
+
 
 /**
  *@brief add a callLog to callLog table.
@@ -289,9 +293,9 @@ status_t pfmGetCallLogNameByNumber(char *number, int32_t line, char *name, int32
  *@brief 按类型搜索打入,打出,已接,未接...电话的总数目
  *@param type 要搜索的类型 :打入,打出...
  *@param idList 回填id数目跟id集合,调用者需要ufree(idList->id)
- *@return OK/ERROR
+ *@return 通话总数
  */
-status_t getCallLogIdBySearchType(callLogSearchType_e searchType,tIdList *idList);
+int32_t getCallLogIdBySearchType(callLogSearchType_e searchType,tIdList *idList);
 
 /**
  *@brief 按类型搜索打入,打出,已接,未接...电话的总数目，调用者需要用pfmFreeSearchResult释放内存
@@ -381,6 +385,19 @@ void pfmCacheCallInfoUpdate(pfmCallLogCacheType_e type, pfmCallLogInfo_t *callLo
  *return 获取到的回拨信息结构体，需要调用者手动释放内存，失败返回NULL
  */
 pfmCallLogInfo_t *pfmCallBackInfoGet();
+
+/**
+ *@brief 获取指定联系人的所有通话记录
+ *@param contactInfo 联系人信息结构体指针
+ *return 查询结果的id list,用后需要使用pfmFreeCallLogIdList释放
+ */
+ulist_t *pfmGetAllCalllogInfoByContactInfo(contactInfo_t *contactInfo);
+
+/**
+ *@brief 释放pfmGetAllCalllogInfoByContactInfo获取的list
+ *@callLogIdList id list
+ */
+void pfmFreeCallLogIdList(ulist_t *callLogIdList);
 
 #ifdef __cplusplus
 }

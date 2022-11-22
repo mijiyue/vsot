@@ -38,7 +38,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
     int64_t tempTime = 0;
     int32_t ret = -1;
     uint64_t faceId = 0;
-    
+    logInfo(egsFaceLogName, "%s id=[%d] delete.", __FUNCTION__, id);
     if (id != -1)
     {
         status = sDbGetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, &column, &columnValueList);
@@ -57,14 +57,17 @@ STATIC status_t egsFacePicRemove(int32_t id)
             if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, columnValueList[i].columnName))
             {
                 ret = egsFaceDel(strtoull(columnValueList[i].columnValue, NULL, 0));
+                logInfo(egsFaceLogName, "%s delete face id = %ld.", __FUNCTION__, columnValueList[i].columnValue);
             }
             else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, columnValueList[i].columnName))
             {
                 remove(columnValueList[i].columnValue);
+                logInfo(egsFaceLogName, "%s delete picture path = %s.", __FUNCTION__, columnValueList[i].columnValue);
             }
             else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, columnValueList[i].columnName))
             {
                 remove(columnValueList[i].columnValue);
+                logInfo(egsFaceLogName, "%s delete feature path = %s.", __FUNCTION__, columnValueList[i].columnValue);
             }
         }
         
@@ -658,12 +661,19 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         //sDbEndTransaction(sDbPtr);
         return IM_TABLE_ERROR;
     }
-    
+
     info->id = ret;
     //sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
     
-    logInfo(egsFaceLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    logInfo(egsFaceLogName, "[%s] add success id=[%d]."
+                                "faceName = [%s] faceStatus = [%d] faceId = [%llu] "
+                                "faceSource = [%d] faceRefid = [%s] faceTime = [%d] "
+                                "facePicturePath = [%s] faceFeaturePath = [%s] faceIssuingTime = [%d]",
+                            __FUNCTION__,ret,
+                                info->name,info->status,info->faceId,
+                                info->source,info->refId,info->times,
+                                info->picturePath,info->featurePath,info->issuingTime);
     
     return IM_TABLE_SUCCESS;
     
@@ -729,7 +739,12 @@ imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
 
         return IM_TABLE_ERROR;
     }
-    
+    logInfo(egsFaceLogName, "[%s] faceName = [%s] faceStatus = [%d] faceId = [%llu] "
+                                "faceSource = [%d] faceRefid = [%s] faceTime = [%d] "
+                                "facePicturePath = [%s] faceFeaturePath = [%s] faceIssuingTime = [%d]",
+                        __FUNCTION__,info->name,info->status,info->faceId,
+                                info->source,info->refId,info->times,
+                                info->picturePath,info->featurePath,info->issuingTime);
     return IM_TABLE_SUCCESS;
     
 }
@@ -852,13 +867,13 @@ imTableExecResult_e egsFaceInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_FACE_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsFaceLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsFaceLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
     
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsFaceLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -877,12 +892,12 @@ imTableExecResult_e egsFaceInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsFaceLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
+        logError(egsFaceLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-    
+    logInfo(egsFaceLogName, "%s id=[%d] delete OK.", __FUNCTION__, id);
     return ret; 
 }
 

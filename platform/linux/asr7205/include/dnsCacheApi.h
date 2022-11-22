@@ -51,6 +51,9 @@ status_t dnsCacheDelById(int32_t uniqueId);
 */
 ulist_t *dnsCacheResolve(const char *name, queryType_e type, queryIPMode_e ipMode);
 
+void dnsCacheInit();
+void dnsCacheUninit();
+
 #ifdef __cplusplus
 }
 #endif

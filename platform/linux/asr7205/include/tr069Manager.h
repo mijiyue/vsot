@@ -59,5 +59,8 @@ tr069Msg_t *tr069MsgGetById(uint32_t msgId, int32_t offset);
  */
 void tr069ManagerInit();
 
+int32_t tr069VcoreIsInit(void);
+void tr069ReconnectStop(void);
+
 #endif
 

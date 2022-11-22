@@ -188,6 +188,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
+    char keyString[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
     
@@ -214,7 +215,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         return OK;
     }
     
-    vSotDebug(imCoreLogName, "key=[%s].\n", cfmKeyCodeToString(keyType));
+    cfmKeyCodeToString(keyType, keyString, sizeof(keyString));
+    vSotDebug(imCoreLogName, "key=[%s].\n", keyString);
 
     curCallChan = imCallCallInfoGetCurrentChan();
     curCallState = imCallCallInfoGetCallState(curCallChan);
@@ -753,7 +755,7 @@ STATIC void imCoreTaskCenter()
             case IMLCD_EVENT_WAKEUP:
             {
                 backlightTimerRefresh();
-                screenSaverTimerRefresh();
+                screenSaverTimerRefresh(msg.u.ifWakeUp);
                 break;
             }
             default:

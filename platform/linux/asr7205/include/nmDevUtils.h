@@ -102,8 +102,12 @@ void nmDevUtilsPppGetPrimaryDns(const char *ifaceName, char *buf, int32_t size);
 void nmDevUtilsPppGetSecondaryDns(const char *ifaceName, char *buf, int32_t size);
 
 
+status_t nmDevUtilsGetDhcpRouter(char *ifaceName, char *buf, int32_t size);
+
+
 void nmDevUtilsDhcpVlanOptSet(uint16_t opt);
 const char *nmDevUtilsGetDhcpCustomOpt(char *ifaceName, char *opt);
+const char *nmDevUtilsGetDhcpAcsOpt(const char *ifaceName, char *buf, size_t size);
 const char *nmDevUtilsGetDhcpOpt43(char *ifaceName, char *opt, int32_t len);
 const char *nmDevUtilsGetDhcp100Option(char *ifaceName, char *opt, int32_t len);
 const char *nmDevUtilsGetDhcp101Option(char *ifaceName, char *opt, int32_t len);
@@ -161,6 +165,39 @@ int32_t nmDevCdpUtilsPackageRecv(char *buffer, int32_t len);
 
 status_t nmDevIpConflictMonitorStart(char *device, char *ipAddr);
 status_t nmDevIpConflictMonitorStop(char *device);
+
+typedef struct
+{
+    char *server;
+    char *username;
+    char *password;
+}nmDevUtilsL2tpArg_t;
+
+typedef status_t (*pNmDevUtilsGetL2tpCmd_f)(nmDevUtilsL2tpArg_t *l2tpArg, ulist_t *cmdList);
+typedef status_t (*pNmDevUtilsGetL2tpIfaceName_f)(char **buf);
+typedef status_t (*pNmDevUtilsGetL2tpProcessName_f)(ulist_t *processNameList);
+
+typedef struct
+{
+    pNmDevUtilsGetL2tpCmd_f pGetL2tpCmdFunc; /**<获取l2tp执行命令*/
+    pNmDevUtilsGetL2tpIfaceName_f pGetL2tpIfaceNameFunc; /**<获取l2tp网络接口名字*/
+    pNmDevUtilsGetL2tpProcessName_f pGetL2tpProcessNameFunc; /**<获取l2tp进程名字*/
+}nmDevUtilsGetL2tpInfoFunc_t;
+
+/**
+* @brief 获取l2tp信息函数注册
+* @param func 回调函数集合
+* @return OK/ERROR
+*/
+status_t nmDevVpnUtilsGetL2tpInfoFuncRegister(nmDevUtilsGetL2tpInfoFunc_t *func);
+
+/**
+* @brief 获取l2tp网络接口名字
+* @param buf 存放名称的缓冲区，动态内存
+* @return OK/ERROR
+*/
+status_t nmDevVpnUtilsGetL2tpIfaceName(char **buf);
+
 #ifdef __cplusplus
 }
 #endif

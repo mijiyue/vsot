@@ -113,10 +113,16 @@ typedef enum
 #define SOFTKEY_TAG_TAMPER        "tamper"
 #define SOFTKEY_TAG_HANDSET       "handset"
 #define SOFTKEY_TAG_HANDFREE      "handfree"
+#define SOFTKEY_TAG_OUTPUT_RESET  "outputReset"
 #define SOFTKEY_TAG_UP            "up"
 #define SOFTKEY_TAG_DOWN          "down"
 #define SOFTKEY_TAG_LEFT          "left"
 #define SOFTKEY_TAG_RIGHT         "right"
+#define SOFTKEY_TAG_CONF_MANAGE   "manage"
+#define SOFTKEY_TAG_CONF_REMOVE   "remove"
+#define SOFTKEY_TAG_CONF_HOLD     "farHold"
+#define SOFTKEY_TAG_CONF_FAR_MUTE "farMute"
+#define SOFTKEY_TAG_CONF_FAR_MUTE_ALL   "farMuteAll"
 
 
 typedef enum
@@ -191,6 +197,13 @@ status_t getSoftkeyValueByState(SOFTKEY_STATE state, softkey_set *softkey);
  * @return 返回转义成功之后的按键值
  */
 vCoreKey_e pfmSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState);
+
+/**
+ * @brief 根据softkey按键的存储字符获取对应的按键值
+ * @param name softkey按键的存储字符
+ * @return 返回转义成功之后的按键值
+ */
+vCoreKey_e pfmGetSoftkeyValueBySoftkeyName(const char *name);
 
 #if 0
 /**

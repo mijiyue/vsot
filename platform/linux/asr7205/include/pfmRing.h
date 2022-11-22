@@ -15,6 +15,10 @@
 extern "C"
 {
 #endif
+#define PFM_RING_TYPE_SILENT    "None"
+#define PFM_RING_TYPE_DEFAULT   "Default"
+#define PFM_RING_PATH_LOCAL     "Local"
+#define PFM_SYS_RING_PREFIX     "Type "
 
 /**
  * @brief 检查联系人对应的铃声是否合法，如果合法就将铃声的全路径赋值给path
@@ -24,6 +28,13 @@ extern "C"
  */
 status_t pfmRingNameCheck(char *ringName, char *ringPath);
 
+/**
+ * @brief 从用户自定义文件中检查铃声是否合法，如果合法就将铃声的全路径赋值给path
+ * @param ringName 要检查的铃声，检查顺序为用户自定义目录，系统自带目录和dsp携带的铃声
+ * @param 如果铃声合法，就保存铃声的全路径，便于UI进行铃声播放
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingNameCheck(const char *ringName, char *ringPath);
 
 /**
  * @brief 铃声名称匹配(不区分大小写)
@@ -122,6 +133,20 @@ int32_t pfmRingNameNumberGet(char *pathName);
  */
 status_t pfmRingNameGet(char *pathName, int32_t index, char *name, int32_t len);
 
+/*
+ * @brief 获取用户自定义铃声
+ * @param ulist_t 用于存储获取到的铃声
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingFileListGet(ulist_t *ringList);
+
+/*
+ * @brief 获取指定sdevSubName下铃声
+ * @param ringList 用于存储获取到的铃声
+ * @param sdevSubName 
+ * @return OK/ERROR
+ */
+status_t pfmCustomRingFileListGetBySdevSubName(ulist_t *ringList, char *sdevSubName);
 
 /**
  * @brief PFM ringTone 模块初始化
@@ -136,6 +161,15 @@ void pfmRingModuleInit();
  * @return 无
  */
 void pfmRingModuleUninit();
+
+/**
+ * @brief 获取指定文件夹里所有音频文件的真实路径
+ * @param folder 文件夹名字
+ * @param list 存放音频文件的list
+ */
+void pfmRingGetAllFilePathByFolder(const char *folder, ulist_t *list);
+
+
 
 status_t pfmCustomRingRegister(const char *sdevSubName, const char *pathName, const char *fileName);
 status_t pfmCustomRingUnregister(const char *sdevSubName, const char *fileName);

@@ -23,6 +23,7 @@ typedef struct
     char tamperCode[TAMPER_CODE_MAX];   /**< 防拆报警指令*/
     char tamperReset[TAMPER_CODE_MAX];  /**< 防拆复位指令*/
     char tamperRing[TAMPER_CODE_MAX];   /**< 防拆报警铃声*/
+    char tamperValue[TAMPER_CODE_MAX];  /**< 三维检测标准值*/
     
 }vSotTamperConfig_t;
 
@@ -41,6 +42,7 @@ STATIC configItem_t gtamperConfigTable[] =
 {CONFIG_VSOT_TAMPER_ALARM,     (addr_t)gTamperConfig.tamperCode,      CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_TAMPER_RING,      (addr_t)gTamperConfig.tamperRing,      CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_TAMPER_RESET,     (addr_t)gTamperConfig.tamperReset,     CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_TAMPER_VALUE,     (addr_t)gTamperConfig.tamperValue,     CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NOT_EXPORT,   tamperCodeErrorCheckCB,      NULL,          0},
 };
 
 STATIC configErrNo_e tamperCodeErrorCheckCB(const char *value)
@@ -122,6 +124,7 @@ STATIC void tamperConfigInitByDefault()
     snprintf(gTamperConfig.tamperCode, sizeof(gTamperConfig.tamperCode), "Tamper_Alarm");
     snprintf(gTamperConfig.tamperReset, sizeof(gTamperConfig.tamperReset), "Tamper_Reset");
     snprintf(gTamperConfig.tamperRing, sizeof(gTamperConfig.tamperRing), "default");
+    snprintf(gTamperConfig.tamperValue, sizeof(gTamperConfig.tamperValue), "x:0;y:0;z:0");
 }
 
 status_t tamperConfigModuleInit()

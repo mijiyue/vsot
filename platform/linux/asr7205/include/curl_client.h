@@ -82,6 +82,9 @@ CURLcode curlClientErrorCode();
  */
 int32_t  curlClientReadOpen(const char *url, int32_t timeout, const char *user, 
     const char *password, const char *authString, const char *userAgent, int32_t *progress);
+int32_t curlClientReadOpenWithParam(const char *url,int32_t timeout, const char *user, 
+    const char *password, const char *authString, const char *userAgent, int32_t *progress, curlClientUserParam_t *userParam);
+
 
 /**
  * @brief 打开一个 fd, 可以 利用 curl 上传
@@ -153,8 +156,8 @@ status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, const c
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionPostWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
-    const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle);
+status_t curlActionPostWithCb(const char *url, int32_t connectTimeout, int32_t lifeTime, const char *user, const char *password, 
+    const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle, const char *contentType);
 
 
 /*废弃这个函数*/
@@ -196,6 +199,13 @@ int32_t curlGetRemoteFileSizeWithTimeout(char * url, char * user, char * passwor
 * @return OK/ERROR
 */
 status_t curlClientProcess(curlClientParam_t *curlClientParam);
+
+/**
+* @brief 设置curl信任证书和设备证书
+* @param curl CURL handle
+* @return OK/ERROR
+*/
+status_t curlClientSetCert(CURL *curl);
 
 #ifdef __cplusplus
 }

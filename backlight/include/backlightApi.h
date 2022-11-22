@@ -36,9 +36,9 @@ void backlightTimerRefresh(void);
 
 int32_t screeSaverSetCbRegister(screenSaverSetCb screenSaverSetCbFun);
 
-void screenSaverTimerRefresh(void);
+void screenSaverTimerRefresh(bool_t ifWakeUp);
 
-int32_t screenSaverWakeUp(void);
+int32_t screenSaverWakeUp(bool_t ifWakeUp);
 
 void screenSaverCfgUpdateCb(void);
 

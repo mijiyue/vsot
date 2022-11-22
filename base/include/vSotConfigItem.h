@@ -39,7 +39,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
-
+#define CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE   "KeyBoard Enable   :"
 
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
@@ -255,6 +255,7 @@ extern "C" {
 #define CONFIG_VSOT_TAMPER_ALARM          "Tamper Alarm Code :"
 #define CONFIG_VSOT_TAMPER_RING           "Tamper Alarm Ring :"
 #define CONFIG_VSOT_TAMPER_RESET          "Tamper Reset Code :"
+#define CONFIG_VSOT_TAMPER_VALUE          "Tamper Value      :"
 
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
@@ -273,6 +274,12 @@ extern "C" {
 #define CONFIG_VSOT_TAMPER_URL            "Tamper  Url        :"
 #define CONFIG_VSOT_UART_URL              "Uart  Url          :"
 #define CONFIG_VSOT_DSSKEY_URL            "Dsskey  Url        :"
+
+/*phone globle*/
+#define CONFIG_VSOT_HTTPAPI_LIST          "--HTTP API CONFIG--:"
+#define CONFIG_VSOT_HTTPAPI_ALIAS         "vhttpApi"
+#define CONFIG_VOST_HTTPAPI_USERNAME      "HttpApi UserName   :"
+#define CONFIG_VOST_HTTPAPI_PASSWORD	  "HttpApi PassWord   :"
 
 /*egs globle*/
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"

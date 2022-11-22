@@ -84,6 +84,7 @@ typedef struct nmVpnProfile_t{
     char *ipsecCaCert;// = "";    // 13
     char *ipsecServerCert;// = "";// 14
     bool_t saveLogin;  //默认为FALSE
+    bool_t enableUserAuth;  /* 是否使用用户名密码认证 */
 }nmVpnProfile_t;
 
 typedef struct nmVpnResults_t{
@@ -163,12 +164,25 @@ int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
 void nmDevMobileConnect();
 void nmDevMobileDisconnect();
 
+/**
+ * @brief 获取设备当前是否具备wifi能力
+ * @return TRUE/FALSE
+ */
+bool_t nmDevHasWifiCapability();
+
 #if 0
 void  pppoeConnect();
 bool_t  pppoeSessionStatus();
 void  pppoeDisConnect();
 uint32_t gwGetActiveIp(uint32_t *netmask);
 #endif
+
+/**
+* @brief 获取l2tp网络接口名字
+* @param buf 存放名称的缓冲区，动态内存
+* @return OK/ERROR
+*/
+status_t nmDevVpnGetL2tpIfaceName(char **buf);
 
 #ifdef __cplusplus
 }

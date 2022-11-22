@@ -578,9 +578,9 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     ret = sDbAddRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
     {
-        logError(egsProfileLogName, "%s error.", __FUNCTION__);
         uFree(columnValueList);
         sDbEndTransaction(sDbPtr);
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
 
@@ -588,7 +588,12 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
 
-    logInfo(egsProfileLogName, "%s add success id=[%d].", __FUNCTION__, ret);
+    logInfo(egsProfileLogName, "[%s] add success id=[%d]."
+                                    "pwdType = [%d] name = [%s] pwdSource = [%d] "
+                                    "pwdRefid = [%s] pwdIssuingTime = [%d]",
+                                __FUNCTION__,ret,
+                                    info->type,info->name,info->source,
+                                    info->refId,info->issuingTime);
 
     return ret;
 }
@@ -606,13 +611,13 @@ imTableExecResult_e egsProfileInfoDelAll()
     status = sDbClearTable(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
     if (OK != status)
     {
-        logError(egsProfileLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsProfileLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
 
     sDbEndTransaction(sDbPtr);
-
+    logInfo(egsProfileLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
 
@@ -629,12 +634,12 @@ imTableExecResult_e egsProfileInfoDelById(int32_t id)
     status = sDbDeleteRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id);
     if (OK != status)
     {
-        logError(egsProfileLogName, "%s id=[%d]error.", __FUNCTION__, id);
         sDbEndTransaction(sDbPtr);
+        logError(egsProfileLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sDbPtr);
-
+    logInfo(egsProfileLogName, "%s id = [%d] OK.", __FUNCTION__, id);
     return IM_TABLE_SUCCESS;
 }
 

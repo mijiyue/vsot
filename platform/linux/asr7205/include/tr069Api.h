@@ -35,6 +35,11 @@ typedef int (*tr069GetPermissionFileFullPathFuncPtr)(char *, size_t);
  */
 typedef status_t (*tr069AcsReverseAccessFuncPtr)(int sock);
 
+/**
+ * @brief tr069升级文件后是否需要重启再上报升级结果标志回调函数定义
+ */
+typedef void (*tr069DownloadRebootFlagSetFuncPtr)(bool_t flag);
+
 /* Has the ACS been contacted,
 * This is used to determine the type of Inform Event on 
 * startup.
@@ -77,7 +82,6 @@ typedef enum
     TR069_ACS_DOWNLOAD_FINISH = 14,           /*下载完成*/
     TR069_ACS_INFORM_SENDING_PERIOD = 15,     /*cpe周期通知acs时的提前准备*/
     TR069_ACS_INITIATIVE_CONNECT_CPE = 16,    /*tr069服务器主动链接CPE(话机)(即tr069反向连接)*/
-    TR069_ACS_PENDING_EVENT=17,               /*连接acs失败时有 event 需要发送*/
 }tr069MsgType_e;
 
 #define instanceIDMASK "##"
@@ -207,14 +211,6 @@ int Tr069libConfigChange();
 void informAcsServerTyreChange(int value);
 
 /**
- * @brief 修改acs的url，user和password，并重新连接;
- * @param url 
- * @param username
- * @param password
- */
-void tr069ConnectAcsServer(char *url, char *user, char *password);
-
-/**
  * @brief 通知tr069按指定url链接
  * @param url 
  * @param username
@@ -272,14 +268,6 @@ void tr069UploadNewEgsLog(void);
 int isTr069AcsUrlActive(const char *url);
 
 /**
- * @brief 发送 informPendingEventLists 保存的 event
- * @param user 用户名
- * @param pwd 密码
- * @param url acsUrl
- */
-void tr069PendingEventAcsServer(const char *user, const char *pwd, const char *url);
-
-/**
  * @brief 如果设备处于连接状态，inform会保存在informPendingEventLists，但是相同event code只能保存一个，
           使用parameterName注册，向informPendingEventLists添加parameterName消息          不限制数量
  * @param parameterName 参数名
@@ -291,18 +279,6 @@ void addInformPendingListFilter(const char *parameterName);
  * @param parameterName 参数名
  */
 void delInformPendingListFilter(const char *parameterName);
-
-/**
- * @brief 注册 tr069 产品节点初始化处理函数
- * @param func 注册函数
- */
-void tr069VendorSpecificInitFuncSet(FUNCPTR func);
-
-/**
- * @brief 获取 acsDeviceName.X_VENDOR_SPECIFIC 下的可用节点，获取到后填充节点信息
- * @return 成功返回可用节点地址，失败返回 NULL
- */
-TRxObjNode *tr069VendorSpecificAvailableObjNodeGet(void);
 
 /**
  * @brief 创建新的 InstanceDesc 并链接到节点 n
@@ -402,6 +378,16 @@ status_t tr069AccountSyncAdd(void);
  * @param num 删除第几个
  */
 status_t tr069AccountSyncDelete(int32_t num);
+
+/**
+ * @brief tr069升级文件后是否需要重启上报结果的标记设置回调函数注册接口，目前esight类型服务器用到了这个标记
+ * @param func 回调函数
+ * @return 无
+ */
+void tr069DownloadRebootFlagSetFuncRegister(tr069DownloadRebootFlagSetFuncPtr func);
+
+typedef status_t (*pTr069GetVendorObj_f)(TRxObjNode *node);
+status_t tr069GetVendorObjFuncRegister(pTr069GetVendorObj_f func);
 
 #ifdef __cplusplus
 }

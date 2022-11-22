@@ -9,7 +9,8 @@ libvsot_web_a_SOURCES = src/webMain.c \
                         src/webCallConfig.c \
                         src/webFunckey.c \
                         src/webCameraConfig.c \
-                        src/webLed.c 
+                        src/webLed.c \
+						src/webHttpApi.c
 
 
 
@@ -25,6 +26,7 @@ DEFS+=-D__POSIX_OS__
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/web/include \
+			  -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/imDevice/include \

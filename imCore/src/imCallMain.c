@@ -1212,6 +1212,17 @@ STATIC int32_t imCallKeyEventNotifyCb(vCoreKey_e keyType, vCoreKeyStatus_e statu
     return imCoreMsgSend(&msg);
 }
 
+int32_t imCallKeyEventNotifyCbForUi(vCoreKey_e keyType, vCoreKeyStatus_e status)
+{
+    if((keyType <= KEY_INVALID || keyType >= MAX_KEY_NUM) || 
+        (status < KEY_STATUS_PRESSED || status > KEY_STATUS_LONGLONG_CLICKED))
+    {
+        return ERROR;
+    }
+    imCallKeyEventNotifyCb(keyType, status);
+    return OK;
+}
+
 /*
  * @brief 监听cfm当前通话路变化
  * @param chan 通话的chan

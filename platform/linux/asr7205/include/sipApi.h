@@ -19,6 +19,12 @@ extern "C"
 
 typedef enum
 {
+    SIP_NUM_ALIAS_NORMAL = 0,
+    SIP_NUM_ALIAS_GB28181,
+    
+}sipNumAliasType_e;
+typedef enum
+{
     SIP_DMCAST_ACTION_SET = 0,
     SIP_DMCAST_ACTION_CLEAR,
 }sipDynamicMcastAction_e;
@@ -37,6 +43,8 @@ typedef struct
     char *mcastAddr;    /* 组播监听的地址 */
     uint16_t mcastPort; /* 组播监听的端口 */
     uint16_t priority;  /* 组播优先级 */
+    int32_t volume;     /* 组播通话播放的音量大小 */
+    
     char *codecName;    /* 组播发送的rtp编码名字，例如: PCMU */
     char *fmtp;         /* 组播发送语音/视频编码所对应的fmtp参数 */
     int32_t payload;    /* 组播发送语音/视频编码对应的payload */
@@ -44,13 +52,6 @@ typedef struct
     char *caller;       /* type为stream时附属的通话所对应的主叫号码 */
     char *callee;       /* type为stream时附属的通话所对应的被叫号码 */
 }sipDynamicMcast_t;
-
-typedef enum
-{
-    SIP_NUM_ALIAS_NORMAL = 0,
-    SIP_NUM_ALIAS_GB28181,
-    
-}sipNumAliasType_e;
 
 
 status_t sipModuleInit();

@@ -82,11 +82,12 @@ imTableExecResult_e egsDbTableClear(char *tableName)
     status = sDbClearTable(sDbPtr, tableName);
     if (OK != status)
     {
-        logError(egsDbLogName, "%s error.", __FUNCTION__);
         sDbEndTransaction(sDbPtr);
+        logError(egsDbLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }   
     sDbEndTransaction(sDbPtr);
+    logInfo(egsDbLogName, "%s OK.(tableName = %s)", __FUNCTION__,tableName);
     return IM_TABLE_SUCCESS;
 }
 
@@ -178,6 +179,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: card sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);
@@ -254,6 +256,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: pwd sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);
@@ -324,6 +327,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: face sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);
@@ -391,6 +395,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: profile sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);
@@ -446,6 +451,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: person sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);
@@ -500,6 +506,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
                        result = ERROR;
                        goto TRANS_FAIL;
                    }
+                   logInfo(egsDbLogName, "%s: qrcode sDbAddRow OK.", __FUNCTION__);
                }
                i+=searchResult->row;
                egsSearchResultFree(searchResult);

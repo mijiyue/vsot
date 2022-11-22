@@ -23,7 +23,7 @@ extern "C"
 
 #define NC_ELEMENT_NAME_LEN_MAX 64
 #define NC_DOT_NAME_LEN_MAX     256
-#define NC_VALUE_LEN_MAX        256
+#define NC_VALUE_LEN_MAX        512
 #define NC_ATTR_KEY_LEN_MAX     32
 #define NC_ATTR_VALUE_LEN_MAX   96
 #define NC_ELEMENT_LEN_MAX  (NC_ELEMENT_NAME_LEN_MAX+NC_VALUE_LEN_MAX)

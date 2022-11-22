@@ -32,6 +32,13 @@ typedef enum
     PFM_TIMEPLAN_TYPE_MAX,
 }pfmTimePlanType_e;
 
+typedef enum
+{
+    PFM_TIMEPLAN_PLAY_LOCAL,
+    PFM_TIMEPLAN_PLAY_MCAST,
+    PFM_TIMEPLAN_PLAY_LOCAL_AND_MCAST,
+}pfmTimePlanPlayType_e;
+
 typedef struct
 {
     pfmTimePlanType_e planType;         /* 操作类型 */       
@@ -46,7 +53,22 @@ typedef struct
     int32_t uniqueId;                   /* 标记这个配置的唯一id */
     char *name;                         /* 给本条timePlan命名 */
     char *backup;                       /* 保存需要备份的信息 */
+    pfmTimePlanPlayType_e playType;     /**< @brief 组播播放模式*/
+    char *codec;                        /**< @brief 组播编码*/
+    char *mcastAddr;                    /**< @brief 组播地址 ip:port*/
 }pfmTimePlanConfig_t;
+
+/**
+ * @brief 时间管理暂停配置
+ */
+typedef struct
+{
+    char *name;         /* 给本条timePlanPause命名 */
+    char *startTime;    /* 暂停开始时间 */
+    char *stopTime;     /* 暂停结束时间 */
+    uint32_t pauseId;   /* 唯一ID */
+}pfmTimePlanPauseConfig_t;
+
 
 /**
  * @ brief 根据索引值获取配置信息
