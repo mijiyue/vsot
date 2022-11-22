@@ -476,6 +476,12 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
     }
 
+    //作为主叫没有接通挂断和拒接需要恢复防拆报警铃声
+    if(state == CALL_STATE_ALERTING || state == CALL_STATE_TRYING)
+    {
+        imRingNeedStopCheckByAlertingCallAndTryingCall();
+    }
+
     if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)    /*通话时状态是IDLE,其它状态下的call change不处理*/
     {
          if ((state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING)
