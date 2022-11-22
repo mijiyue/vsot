@@ -281,6 +281,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_BUSY_NO_LINE         "Busy No Line       :"
 #define CONFIG_CFM_AUTO_ONHOOK          "Auto Onhook        :"
 #define CONFIG_CFM_AUTO_ONHOOK_TIME     "Auto Onhook Time   :"
+#define CONFIG_CFM_AUTO_HANGUP_TONE     "Auto HangUp Tone   :"
 #define CONFIG_CFM_INTERCOM_ENABLE      "Enable Intercom    :"
 #define CONFIG_CFM_INTERCOM_MUTE        "Intercom Mute      :"
 #define CONFIG_CFM_INTERCOM_TONE        "Intercom Tone      :"
@@ -317,6 +318,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_REJECT_RETURN_CODE   "Reject Return Code :"
 #define CONFIG_CFM_AUTO_HANDLE_VIDEO    "Auto Handle Video  :"
 #define CONFIG_CFM_CONTACT_TYPE         "Contact Type       :"
+#define CONFIG_CFM_DISABLE_SPEAKER_MODE  "Disable Speaker Mode :"
 
 #define CONFIG_CFM_COUNTRY_CODE_ENABLE  "Enable Country Code:"
 #define CONFIG_CFM_COUNTRY_CODE         "Country Code       :"
@@ -336,6 +338,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_AUTO_ANSWER_TONE     "Auto Answer Tone   :"
 #define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
 #define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
+#define CONFIG_CFM_SNAPSHOT_TIMEOUT     "Snapshot Timeout   :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -546,6 +549,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_PICKUP_VISUAL_ALERT  "Pickup Visual Alert:"  /* 显示抢接提示窗口 */
 #define CONFIG_PFM_PICKUP_VUDIO_ALERT   "Pickup Audio Alert :"  /* 播放抢接提示音 */
 #define CONFIG_PFM_PICKUP_TONETYPE      "Pickup Ring Type   :"  /* 抢接铃声类型 */
+#define CONFIG_PFM_CALL_PARK_VISUAL_ALERT "Callpark Visual Alert:"  /* 显示抢接提示窗口 */
+#define CONFIG_PFM_CALL_PARK_VUDIO_ALERT "Callpark Audio Alert:"    /* 播放抢接提示音 */
+#define CONFIG_PFM_CALL_PARK_TONETYPE   "Callpark Ring Type :"     /* 抢接铃声类型 */
 #define CONFIG_PFM_PBOOK_DISPLAY_ATTR   "Pbook Display Attr :"
 #define CONFIG_PFM_DISPLAY_CARD_TIMEOUT "Display Business Card Timeout :"
 #define CONFIG_DISPLAY_CALL_DURATION    "Display Call Duration:"
@@ -920,6 +926,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
 #define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
 #define CONFIG_MM_USE_LOCAL_IP_CAMERA_INDEX   "Local IP Cam Index :"
+#define CONFIG_MM_AUDIO_DELAY   "Audio Delay        :"
 
 #define CONFIG_MM_SIGNAL_DIAL_TONE      "Dial Tone          :"
 #define CONFIG_MM_SIGNAL_RINGBACK_TONE  "Ringback Tone      :"
@@ -937,6 +944,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIGNAL_WAR_TONE       "Warning Tone       :"
 #define CONFIG_MM_SIGNAL_RECORD_TONE    "Record Tone        :"
 #define CONFIG_MM_SIGNAL_AUTOANSWER_TONE    "Auto Answer Tone   :"
+
+#define CONFIG_MM_H264_PACKET_MODE_CHECK "H264 Packet Mode Check:"
 
 #define CONFIG_VQM_MODULE_SERIAL_NUMBER  CONFIG_VQM_MODULE_SN 
 #define CONFIG_VQM_MODULE               "<VQM CONFIG MODULE>"
@@ -1061,6 +1070,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
+#define CONFIG_PROP_EXTERNAL_PATH        "EXTERNAL Path     :"
 #define CONFIG_PROP_LDAP_NUMS            "Ldap Nums         :"  /*ldap服务器的数目*/
 #define CONFIG_PROP_NET_PHONEBOOK_NUMS   "Net Phonebook Nums:"  /*xml服务器的数目*/
 #define CONFIG_PROP_NET_CONTACT_NUMS     "Net Contact Nums  :"  /*网络电话本联系人的数目*/
@@ -1113,6 +1123,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_MCAST_NUM            "Mcast Nums        :"
 #define CONFIG_PROP_DTMF_PLAN_NUM        "Dtmf Plan Num     :"
 #define CONFIG_PROP_DTMF_PLAN_ZONE_NUM   "Dtmf Plan Zone Num:"
+#define CONFIG_PROP_DEVICE_CERT_KEY_LEN  "Device Crt Key Len:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1269,6 +1280,7 @@ typedef enum configModuleSerialNumber_e{
 #define TR069_STUN_MAX_PERIOD      "STUN Max Period    :"
 #define TR069_STUN_MIN_PERIOD      "STUN Min Period    :"
 #define TR069_DOMAIN_WITH_AREA     "Domain With Area   :"
+#define TR069_ACS_SECRET           "ACS Secret         :"
 
 #define CONFIG_SIP_MODULE_SERIAL_NUMBER  CONFIG_SIP_MODULE_SN
 #define SIP_CONF_TABLE_HEAD         "<SIP CONFIG MODULE>"
@@ -1298,6 +1310,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SMS_DIRECT_ENABLE       "SMS direct Enabled :"
 #define SIP_SMS_SAVE_ENABLE         "SMS Save Enabled   :"
 #define SIP_SMS_RING_ENABLE         "SMS Ring Enabled   :"
+#define SIP_SERVER_DOMAIN_SUFFIX    "Server Suffix      :"
 
 #define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
 #define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"
@@ -1547,6 +1560,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_AUTHORIZE_HA1           "Authorize Ha1      :"
 #define SIP_GB28181_MODE            "GB28181 Mode       :"
 #define SIP_PROXY_REQUIRE           "Proxy Require      :"
+#define SIP_BLOCK_RTP_WHEN_ALERTING "Block RTP When Alerting:"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1686,6 +1700,10 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_URL4          "URL4               :"
 #define IPCAMERA_CONF_URL           "URL"
 
+#define PLATFORM_ACCESS_CONF_TABLE_HEAD                     "<PLATFORM ACCESS CONFIG MODULE>"
+#define PLATFORM_ACCESS_CONF_ENABLE_WEBSOCKET               "Enable Websocket"
+#define PLATFORM_ACCESS_CONF_WEBSOCKET_ADDRESS              "Websocket Address"
+#define PLATFORM_ACCESS_CONF_WEBSOCKET_HEARTBEAT_INTERVAL   "Websocket Heartbeat Interval"
 
 #define APP_CONF_TABLE_HEAD   "<APP CONFIG MODULE>"
 #define ACCESS_LIST_PREFIX    "Item"

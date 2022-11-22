@@ -299,6 +299,13 @@ sockInAddr_t * nmGetCurrentDefaultIpv6Gateway();
 
 /*如果是PPPOE，返回PPPOE的IP和name*/
 nmNetType_e nmGetActiveNetworkType();
+
+/**
+ * @brief 获取当前使用的ipv6网络类型
+ * @param void
+ * @return ipv6网络类型
+ */
+nmNetType_e nmGetActiveV6NetworkType();
 uint32_t nmGetActiveIp(uint32_t *mask);
 const char *nmGetActiveInterfaceName();
 uint32_t nmGetCurrentDefaultGateway();

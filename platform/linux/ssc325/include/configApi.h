@@ -435,6 +435,7 @@ typedef struct
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
+    bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
 }moduleConfigRegistry_t;
 
 
@@ -811,6 +812,27 @@ bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
  * @return OK/ERROR
  */
 status_t configAddUnclearedItem(char *moduleName, char *subModuleName, char *itemName);
+
+/**
+ * @brief 设置配置项和来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param value 配置项的参数值
+ * @param source 配置项的来源
+ * @retval OK/ERROR
+ */
+status_t configItemValueSetWithSource(const char *moduleName, const char *subModuleName, const char *itemName, const char *value, configSource_e source);
+
+/**
+ * @brief 从config模块获取某个配置项的来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param source 配置项的来源存放在此
+ * @return OK/ERROR
+ */
+status_t configItemConfigSourceGet(const char *module, const char *subModule, const char *itemName, configSource_e *source);
 
 #ifdef __cplusplus
 }

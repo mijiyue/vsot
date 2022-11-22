@@ -183,6 +183,12 @@ const char *propGetRomfsPath();
 const char *propGetRomfsName();
 
 /**
+ * @brief 获取网页支持注册外部的访问路径
+ * @return 如果产品未定制，返回平台默认的名称"/etc/default/mmiset"。
+ */
+const char *propGetExternalPath();
+
+/**
  * @brief 获取按键映射表
  * @return 如果产品未定制，返回默认值"./keymaps.txt"。
  */
@@ -453,20 +459,22 @@ int32_t propGetMacNumber();
  */
 int32_t propGetDsskeyInputMaxNums();
 
-typedef status_t (*propProductVerInfoGetFuncPtr)(char *buf, size_t size);
+typedef status_t (*propProductInfoGetFuncPtr)(char *buf, size_t size);
 
 typedef struct
 {
-    propProductVerInfoGetFuncPtr hwVerGetCb;
-    propProductVerInfoGetFuncPtr ubootVerGetCb;
-}propProductVerInfoGetCbSet_t;
+    propProductInfoGetFuncPtr hwVerGetCb;
+    propProductInfoGetFuncPtr ubootVerGetCb;
+    propProductInfoGetFuncPtr serialNumGetCb;
+}propProductInfoCbSet_t;
 
 /**
  * @brief 获取产品版本号
  */
-extern status_t propProductVerInfoGetCbSetRegister(propProductVerInfoGetCbSet_t *cbSet);
+extern status_t propProductInfoCbSetRegister(propProductInfoCbSet_t *cbSet);
 
 extern const char *propGetUbootVersion(void);
+extern status_t propGetProductSerialNum(char *buf, size_t size);
 
 #ifdef __cplusplus
 }

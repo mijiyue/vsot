@@ -20,7 +20,7 @@ extern "C" {
 typedef struct
 {
     char *userName;
-    char *passWord;
+    char *passWard;
     
 }imHttpApiConfig_t;
 

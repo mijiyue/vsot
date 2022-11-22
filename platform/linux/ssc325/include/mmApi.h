@@ -383,6 +383,38 @@ typedef struct
 }mmStreamPlayFileResult_t;
 
 /**
+ * @brief 音频文件的操作类型
+ */
+typedef enum
+{
+    MM_PLAY_FILE_START,     /**< @brief 开始播放*/
+    MM_PLAY_FILE_STOP,      /**< @brief 停止播放*/
+}mmStreamPlayFileAction_e;
+
+/**
+ * @brief 音频文件的播放类型
+ */
+typedef enum
+{
+    MM_PLAY_LOCAL,              /**< @brief 本地播放*/
+    MM_PLAY_REMOTE,             /**< @brief 远端播放*/
+    MM_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
+}mmStreamPlayType_e;
+
+
+/**
+ * @brief 播放音频相关的参数
+ */
+typedef struct
+{
+    int32_t playTimes;          /**< @brief 播放次数，0:不限制播放的次数；>0:循环播放指定次数；<0:无效*/
+    mmStreamPlayType_e type;    /**< @brief 播放类型 */
+    char *filePath;             /**< @brief 播放的媒体文件完整路径 */
+    mmStreamPlayFileAction_e action;    /**< @brief 音频文件的操作类型 */
+}mmStreamPlayFileInfo_t;
+
+
+/**
  * @brief MM模块上报给应用，录音相关事件的回调函数，由应用注册
  */
 typedef void (*mmRecordEventCb)(mmStreamRecordEvent_e event, mmStreamId_t streamId);
@@ -434,6 +466,7 @@ typedef struct mmStreamOps_t {
     int32_t (*signal)(int32_t streamId, mmSignalId_e sig, mmSignalParam_t *param);
     int32_t (*attach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
     int32_t (*detach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
+    status_t (*playFile)(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
 }mmStreamOps_t;
 
 /**
@@ -681,6 +714,14 @@ mmStreamId_t mmStreamCreate(mmStreamParam_t *param);
  */
 status_t mmStreamDestroy(mmStreamId_t streamId);
 
+/**
+ * @brief 在stream中播放/停止文件
+ * @param streamId stream的ID
+ * @param playFileInfo 文件操作相关信息结构体
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmStreamPlayFile(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
+
 
 /****************************** Stream Param **********************************/
 
@@ -717,7 +758,7 @@ mmStreamParam_t *mmStreamGetParam(mmStreamId_t streamId);
  * @param src 原数据地址
  * @return 返回新克隆的stream Param结构的指针
  */
-void mmStreamParamCopy(mmStreamParam_t *dst, mmStreamParam_t *src);
+void mmStreamParamCopy(mmStreamParam_t *dst, const mmStreamParam_t *src);
 
 /**
  * @brief 分配一个新的stream Param结构
@@ -978,6 +1019,19 @@ int32_t mmH264ProfileSupportedNumGet(mmDevId_t devId);
  * @return 成功返回该索引所指定的封包模式,失败返回-1
  */
 mmVideoH264Profile_e mmH264ProfileSupportedGetByIndex(mmDevId_t devId, int32_t index);
+/**
+ * @brief 检查codec是否是语音编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsAudio(mmCodec_e codec);
+
+/**
+ * @brief 检查codec是否是视频编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsVideo(mmCodec_e codec);
 
 /******************************** Device **************************************/
 

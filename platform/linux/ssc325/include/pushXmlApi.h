@@ -16,6 +16,12 @@ typedef enum
     PUSH_XML_SOURCE_SIP,
 }pushXmlSource_e;
 
+typedef enum {
+     XML_HTTP_POST = 0, //默认post
+     XML_HTTP_GET, 
+     XML_HTTP_PUT,
+}xmlHttpType_e;
+
 typedef union
 {
     struct
@@ -29,6 +35,7 @@ typedef union
         int32_t line;
         char *number;
     }sip;
+
 }pushXmlSourceInfo_t;
 
 typedef struct

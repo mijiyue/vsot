@@ -80,6 +80,30 @@ typedef enum
 
 typedef enum
 {
+    PM_MCAST_TYPE_CONFIG = 0,
+    PM_MCAST_TYPE_DYNAMIC,
+    PM_MCAST_TYPE_LISTEN,
+    PM_MCAST_TYPE_RELAY,
+
+    PM_MCAST_TYPE_MAX,  /* 总是最后一个 */
+}pmMcastType_e;
+
+/* vcore和组播交互的xml关键字定义 */
+typedef enum
+{
+    PM_MCAST_KEY_ROOT = 0,  /* 组播的根节点描述名称 */
+    PM_MCAST_KEY_TYPE,      /* 组播的类型，数值，由pm定义 */
+    PM_MCAST_KEY_PRIORITY,  /* 组播优先级，数字 */
+    PM_MCAST_KEY_CHANNEL,   /* 组播频道，数字 */
+    PM_MCAST_KEY_LOCAL,     /* relay组播的本地信息 */
+    PM_MCAST_KEY_REMOTE,    /* relay组播的远端信息 */
+    PM_MCAST_KEY_RTP_PORT,  /* relay组播的本地/远端rtp端口，数值 */
+    PM_MCAST_KEY_RTCP_PORT, /* relay组播的本地/远端rtcp端口，数值 */
+    PM_MCAST_KEY_HOST,      /* relay组播的远端地址，字符串 */
+}pmMcastXmlKey_e;
+
+typedef enum
+{
     PM_INFO_STUN_NAT = 0,
     PM_INFO_REGISTER,
     PM_INFO_CALL_PEER_URI,
@@ -525,6 +549,8 @@ int32_t pmConfigGetSipLineNums();
 bool_t pmGetLineEditable(int32_t line);
 
 bool_t pmValidateRtspProtocolByLine(int32_t line);
+
+char *pmGetMcastXmlKeyName(pmMcastXmlKey_e key);
 
 #ifdef __cplusplus
 }

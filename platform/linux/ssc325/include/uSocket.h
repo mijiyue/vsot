@@ -12,9 +12,11 @@
 
 /*#define URL_NEWLINE_CODE '\n'*/
 
-typedef enum {
+typedef enum 
+{
     SOCKET_RELAY_ADD = 0,
     SOCKET_RELAY_DEL = 1,
+    SOCKET_RELAY_FREE,
 }uSocketRelayAction_e;
 
 typedef void (*uSocketRelayCb)(int32_t relaySocket, addr_t handle);

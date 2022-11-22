@@ -39,13 +39,23 @@ bool_t uDigestToStr(unsigned char *md, char *digest , int32_t len);
 bool_t uHexToStr(unsigned char *hex, int32_t hexLen, char *str, int32_t len);
 
 /**
- * @brief 将以十六进制形式存储的32字节的字符串 转为 16字节的二进制校验值
- * @param str 需要转换的字符串
- * @param hexArr 转换后的十六进制数组
- * @param len hexArr的长度
- * @return 转换成功返回TRUE 失败返回FALSE
+ * @brief 将16进制形式的字符串转为16进制数值
+ * @param src 需要转换的字符串
+ * @param dst 存储转换结果缓冲区
+ * @param dstSize 缓冲区大小
+ * @return 转换长度
  */
-bool_t uStrToHex(char *str, unsigned char *hexArr, int32_t len);
+uint32_t uStrToHex(const char *src, unsigned char *dst, size_t dstSize);
+
+/**
+ * @brief 计算sha256 digest
+ * @param input 输入字符串
+ * @param inLen 输入字符串长度
+ * @param output 输出缓冲区
+ * @param outLen 输出缓冲区大小
+ * @return OK/ERROR
+ */
+status_t uDigestSha256it(const unsigned char *input, uint32_t inLen, unsigned char *output, uint32_t outSize);
 
 #ifdef __cplusplus
 }

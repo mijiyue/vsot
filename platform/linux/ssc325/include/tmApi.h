@@ -292,6 +292,14 @@ typedef struct
 status_t tmSyncRtcTimeRegister(tmSyncRtcTime_t *reg);
 void tmSyncRtcTimeUnregister(void);
 
+/**
+ * @brief 获取当前系统的时区描述信息
+ * 
+ * @param buf 存储信息的空间
+ * @param size buf大小
+ * @return status_t 
+ */
+status_t tmTzVariableGet(char *buf, size_t size);
 #ifdef __cplusplus
 }
 #endif

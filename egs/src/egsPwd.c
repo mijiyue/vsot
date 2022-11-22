@@ -858,7 +858,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
 	    {
 	    	memset(allNumber, 0, sizeof(allNumber));
 	        snprintf(allNumber,EGS_ALLNUMBER_MAX_LEN, "%s", searchResult.result[j*column+i]);
-		if (strchr(allNumber, ','))
+	   	if (strlen(allNumber) == 0)
+	    	{
+	    		ret = TRUE;
+	    	}
+		else if (strchr(allNumber, ','))
 		{
 		    num = strtok(allNumber, ",");
 		    while(num != NULL)

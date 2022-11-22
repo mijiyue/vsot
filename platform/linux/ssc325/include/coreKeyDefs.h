@@ -191,6 +191,8 @@ typedef enum
     KEY_ECHO_TEST = 139,
     KEY_VOLUME_CIRCLE = 140, /* 音量循环按键 */
     KEY_AUDIO_PLAY = 141, /* 音频播放按键 */
+    KEY_SIMPLEX_MODE = 142, /* 单工模式按键 */
+    KEY_VISUAL_PARK = 143,  /* visual park按键 */
 
     KEY_DSS_PAGE_1 = 145, /* dss 页编辑键*/
     KEY_DSS_PAGE_2 = 146, /* dss 页编辑键*/
