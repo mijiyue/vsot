@@ -33,7 +33,8 @@ typedef struct imRingInfo
 STATIC char *imRingLogName = "vsot.imCore.ringMain";
 STATIC imRingInfo_t gImRingInfo;
 const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     1},
-                                        {CFM_RING_REASON_INCOMING,    9},
+                                        {CFM_RING_REASON_INCOMING,    10},
+                                        {CFM_RING_REASON_TAMPER,       9},
                                         {CFM_RING_REASON_TIMEPLAN,    7},
                                         {CFM_RING_REASON_AUDITION,    4},
                                         {CFM_RING_REASON_ACTIVE_URI,  6},
@@ -87,7 +88,14 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
             vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
                 imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
             //cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-            imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            if(CFM_RING_REASON_TAMPER == imRingInfo->restore_reason)
+            {
+                imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            }
+            else
+            {
+                imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+            }
         }
         else
         {
@@ -223,6 +231,15 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
     }
 
     return TRUE;
+}
+
+status_t imRingNeedStopCheckByAlertingCallAndTryingCall()
+{
+    if (gImRingInfo.is_start && gImRingInfo.cur_reason == CFM_RING_REASON_TAMPER)
+    {
+        imRingTransferProcess(&gImRingInfo);
+    }
+    return OK;
 }
 
 bool_t imRingNeedStopCheckByImcomingCall(int32_t chan)
