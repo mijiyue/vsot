@@ -617,7 +617,10 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
             msgItem = cJSON_GetObjectItem(root, "msg");
             
             imGetItemValueFromObject("status", status, sizeof(status), msgItem);
-            state = atoi(status);
+            if (0 == strcmp(status, "true"))
+            {
+                state = 1;
+            }
 
             snprintf(stateStr, sizeof(stateStr), "%d", state);
             uParaAddString(&dataItem, "connectionStatus", stateStr);
