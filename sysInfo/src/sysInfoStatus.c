@@ -247,7 +247,7 @@ STATIC unsigned long getFreeDiskSizes()
     unsigned long freeSize = 0;
     FILE* mount_table = NULL;
     struct mntent *mount_entry = NULL;
-    struct statvfs s;
+    struct statfs s;
 
     memset(&s, 0, sizeof(statfs));
     mount_table = setmntent(SYSINFO_MTD_PATH, "r");
@@ -262,17 +262,26 @@ STATIC unsigned long getFreeDiskSizes()
                 {
                     if (s.f_blocks > 0)
                     {
-                        freeSize += (unsigned long)((s.f_bavail >> 10) * s.f_frsize); /* 非root用户的剩余空间 */
+                        freeSize += (unsigned long)(s.f_bavail * s.f_bsize); /* 非root用户的剩余空间 */
                     }
                 }
                 else
                 {
-                    vSotDebug(sysInfoStatusLogName, "statfs %s failed!\n", mount_entry->mnt_dir);
+                    vSotWarn(sysInfoStatusLogName, "statfs %s failed!\n", mount_entry->mnt_dir);
                 }
                 
             }
         }
         endmntent(mount_table);
+    }
+    else
+    {
+        vSotWarn(sysInfoStatusLogName, "setmntent %s failed!\n", SYSINFO_MTD_PATH);
+    }
+    
+    if (freeSize)
+    {
+        freeSize /= 1024;
     }
     return freeSize;
 }
