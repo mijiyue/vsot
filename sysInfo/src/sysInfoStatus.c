@@ -598,6 +598,27 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     return OK;
 }
 
+STATIC status_t sysSnInfoGet(char *snBuf, int32_t bufLen)
+{
+    char cmd[128] = {0};
+    char buf[128] = {0};
+    FILE * p_file = NULL; 
+
+    snprintf(cmd, sizeof(cmd), "%s", "printctrl -p|grep SN | cut -f 2 -d ':'");
+
+    p_file = popen(cmd, "r");  
+    if (!p_file)
+    {  
+        fprintf(stderr, "Erro to popen"); 
+        return -1;
+    }  
+    fgets(buf, sizeof(buf), p_file);
+    strncpy(snBuf, buf, strlen(buf)-1);
+    pclose(p_file);
+
+    return OK;
+}
+
 /**
  * @brief 设备状态信息初始化
  * @param void
@@ -613,6 +634,7 @@ status_t sysInfoStatusInit()
     sysCbRegistry.romCb = sysInfoRomInfoGet;
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
+    sysCbRegistry.snInfoCb = sysSnInfoGet;
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
     
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");

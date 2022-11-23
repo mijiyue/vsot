@@ -1285,9 +1285,14 @@ char *imModifyPersonsByJson(cJSON *array)
                     info.status = EGS_TABLE_PERIOD;
                 }
             }
-            if(strlen(info.profile) > 0)
+
+            if(strlen(info.profile) > 0 && info.status == EGS_TABLE_PERIOD)
             {
                 uStrSafeCopy(delInfo.profile, sizeof(delInfo.profile), info.profile);
+            }
+            else
+            {
+                memset(delInfo.profile, 0, sizeof(delInfo.profile));
             }
 
             delInfo.status = info.status;
