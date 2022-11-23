@@ -581,12 +581,11 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
     cJSON *root = NULL;
     cJSON *msgItem = NULL;
     cJSON *dataItem = NULL;
-    char status[16] = {0};
+    cJSON *status = NULL;
     char *url[128] = {0};
     char buf[32] = {0};
     uint32_t activeIp = 0;
     uint32_t readLen = 0;
-    int state = 0;
     char stateStr[8] = {0};
     char strInfo[128] = {0};
 
@@ -615,14 +614,9 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
         if (root)
         {
             msgItem = cJSON_GetObjectItem(root, "msg");
-            
-            imGetItemValueFromObject("status", status, sizeof(status), msgItem);
-            if (0 == strcmp(status, "true"))
-            {
-                state = 1;
-            }
+            status = cJSON_GetObjectItem(msgItem, "status");
 
-            snprintf(stateStr, sizeof(stateStr), "%d", state);
+            snprintf(stateStr, sizeof(stateStr), "%d", status->type);
             uParaAddString(&dataItem, "connectionStatus", stateStr);
         }
     }
