@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/workspace/8-12/vcore/build/asr7200/platform/lib'
+libdir='/home/fanvil/workspace/lib_for_test/platform/lib'
