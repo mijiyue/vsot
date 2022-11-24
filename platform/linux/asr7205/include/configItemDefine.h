@@ -1331,6 +1331,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_SESSION_TIMEOUT     "SIP P2P S Timer Expires   :"
 #define SIP_P2P_DISPLAY_NAME        "SIP P2P Display Name      :"
 #define SIP_P2P_USER_NAME           "SIP P2P Username          :"
+#define SIP_P2P_BLOCK_RTP_WHEN_ALERTING "SIP P2P Block RTP When Alerting:"
+#define SIP_P2P_DEAL_WITH_180       "SIP P2P Enable Deal 180   :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1576,6 +1578,7 @@ typedef enum configModuleSerialNumber_e{
 #define MMI_LOGON_RETRY_TIMES_MAX "Maximum Retry Times:"
 #define MMI_LOGON_LOCK_TIMEOUT    "Lockdown Timeout   :"
 #define MMI_ACCOUNT_PSWD_COMPLEXITY    "Account Password Complexity :"
+#define MMI_DEFAULT_PSWD_RESET         "Default Password Resetting  :"
 
 #define CONFIG_LOG_MODULE_SERIAL_NUMBER  CONFIG_LOG_MODULE_SN
 #define LOG_CONF_TABLE_HEAD    "<LOG CONFIG MODULE>"

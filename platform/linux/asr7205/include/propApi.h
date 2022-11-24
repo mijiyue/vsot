@@ -24,7 +24,7 @@ extern "C" {
 #define RESET_ALL_TABLE    "Contact,CallLog,BlockedList,AllowedList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
 #define PROP_INSUFFICIENT_ROM_EVENT_NAME "PROP_INSUFFICIENT_ROM_EVENT_NAME"
-
+#define SNINFO_MAX_LEN 64
 /**
  * @brief 枚举ROM的分区类型
  * ROM可以划分为系统分区和用户分区，
@@ -71,13 +71,21 @@ typedef status_t (*sysLastUpTimeInfoGetCb)(char *lastUpTime, int32_t bufLen);
  */
 typedef status_t (*sysVlanSpeedInfoGetCb)(unsigned long *vlanSpeed);
 
+/**
+ * @brief 获取sn信息的回调函数定义
+ * @param snBuf sn信息
+ * @param bufLen sn最大长度
+ * @return OK/ERROR
+ */
+typedef status_t (*sysSnInfoGetCb)(char *snBuf, int32_t bufLen);
+
 typedef struct 
 {
     sysRamInfoGetCb ramCb; /*获取RAM信息的回调*/
     sysRomInfoGetCb romCb; /*获取ROM信息的回调*/
     sysLastUpTimeInfoGetCb lastUpTimeCb; /*获取最后运行时间信息的回调*/
     sysVlanSpeedInfoGetCb vlanSpeedCb; /*获取最后运行时间信息的回调*/
-    
+    sysSnInfoGetCb snInfoCb; /*获取系统sn信息的回调*/
 }sysInfoGetCbRegistry_t;
 
 
@@ -413,6 +421,14 @@ status_t propGetSystemRomInfo(unsigned long *total, unsigned long *memfree, sysR
  * @return OK/ERROR
  */
 status_t propGetLastUpTimeInfo(char *lastUpTime, int32_t bufLen);
+
+/**
+ * @brief 获取系统sn字符串的回调函数定义
+ * @param snBuf 系统sn信息
+ * @param bufLen sn信息最大长度
+ * @return status_t OK/ERROR
+ */
+status_t propGetSnInfo(char *snBuf, int32_t bufLen);
 
 /**
  * @brief 获取vlan传输速率的回调函数定义
