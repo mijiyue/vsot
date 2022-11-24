@@ -614,6 +614,7 @@ typedef enum
     CFM_RING_REASON_ATE,
     CFM_RING_REASON_DSSKEY,
     CFM_RING_REASON_IO,
+    CFM_RING_REASON_TAMPER,
 }cfmRingReason_e;
 
 
@@ -875,6 +876,7 @@ typedef struct
     cfmCallPriority_e callPriority;   /* 通话的优先级 */
     cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
+    bool_t alertMute;       /* alerting时是否mute了mic; 配合block rtp when alerting功能在alerting时不采集设备语音, 发送静音rtp */
 }cfmCallInfo_t;
 
 /**
