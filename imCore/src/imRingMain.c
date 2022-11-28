@@ -90,7 +90,8 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
             //cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
             if(CFM_RING_REASON_TAMPER == imRingInfo->restore_reason)
             {
-                imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+                // imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+                cfmPlayRingWithReason(imRingInfo->restore_name,0,CFM_RING_REASON_TAMPER);
             }
             else
             {
