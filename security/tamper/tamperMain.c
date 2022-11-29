@@ -71,6 +71,7 @@ STATIC status_t imSecurityTamperTriggerSendSms()
 STATIC status_t imSecurityTamperTriggerProcess()
 {
     char ringName[40];
+    char fullPath[40];
     int32_t trigger = 1;
 
     memset(ringName, 0, sizeof(ringName));
@@ -79,7 +80,9 @@ STATIC status_t imSecurityTamperTriggerProcess()
     {
         /*start ring*/
         // imRingTonePlay(IM_TONE_TAMPER_TRIGGER, ringName, NULL);
-        imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, ringName, NULL,0,CFM_RING_REASON_TAMPER);
+        // imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, ringName, NULL,0,CFM_RING_REASON_TAMPER);
+        pfmRingNameCheck(ringName, fullPath);
+        cfmPlayRingWithReason(fullPath,0,CFM_RING_REASON_TAMPER);
         gTamperInfo.isRing = TRUE;
     }
     else
@@ -110,7 +113,8 @@ STATIC status_t imSecurityTamperResetProcess()
     if (TRUE==gTamperInfo.isRing)
     {
         // imRingToneStop(IM_TONE_TAMPER_TRIGGER);
-        imRingToneStopWithReason(IM_TONE_TAMPER_TRIGGER,CFM_RING_REASON_TAMPER);
+        // imRingToneStopWithReason(IM_TONE_TAMPER_TRIGGER,CFM_RING_REASON_TAMPER);
+        cfmStopRingWithReason(CFM_RING_REASON_TAMPER);
         gTamperInfo.isRing = FALSE;
     }
 
