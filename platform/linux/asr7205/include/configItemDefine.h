@@ -1124,6 +1124,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_DTMF_PLAN_NUM        "Dtmf Plan Num     :"
 #define CONFIG_PROP_DTMF_PLAN_ZONE_NUM   "Dtmf Plan Zone Num:"
 #define CONFIG_PROP_DEVICE_CERT_KEY_LEN  "Device Crt Key Len:"
+#define CONFIG_PROP_SUPPORTED_RING_FILE_SUFFIX  "Supported Ring File Suffix:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"

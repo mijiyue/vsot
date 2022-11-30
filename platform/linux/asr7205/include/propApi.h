@@ -492,6 +492,24 @@ extern status_t propProductInfoCbSetRegister(propProductInfoCbSet_t *cbSet);
 extern const char *propGetUbootVersion(void);
 extern status_t propGetProductSerialNum(char *buf, size_t size);
 
+/**
+ * @brief 获取设备支持的铃声文件后缀
+ * @param dstRingSuffix 存储可支持音频文件后缀；内容举例: *.wav|*.mp3
+ * @param length dstRingSuffix长度
+ * @return ERROR/OK
+ */
+status_t propGetSupportedRingFileSuffix(char *dstRingSuffixBuf, int32_t length);
+
+/**
+ * @brief 获取设备支持的铃声升级文件后缀
+ * @param dstUpgradeFileSuffix 存储可支持的文件后缀; 内容举例: *.wav|*.tar.gz
+ * @param length dstUpgradeFileSuffix长度
+ * @return ERROR/OK
+ */
+status_t propGetSupportedRingUpgradeFileSuffix(char *dstUpgradeFileSuffixBuf, int32_t length);
+
+
+
 #ifdef __cplusplus
 }
 #endif
