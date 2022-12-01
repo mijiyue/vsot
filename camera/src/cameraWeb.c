@@ -4,21 +4,22 @@
  * @author Tom 2019-07-22
  */
 
-#include "webCameraConfig.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "cameraApi.h"
-
-#include "nmApi.h"
-#include "cfmApi.h"
+#include "rc_options.h"
+#include "rc_environ.h"
+#include "rc_database.h"
 #include "rcw_post.h"
 #include "webUnit.h"
-#include "rc_database.h"
+#include "configItemDefine.h"
 #include "uMap.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#define WEB_VSOT_CAMERA_LEN   15
 
 STATIC char *imWebCameraConfigName = "vsot.web.cameraConfig";
 
@@ -2784,20 +2785,138 @@ void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *p
     configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_MODE, pOutputBuf, sizeof(itemValue));
 }
 
-
-void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+status_t cameraWebInit()
 {
-    uint64_t total = 0;
-    uint64_t memfree = 0;
-    uint64_t MB = 1048576.0;
+    DB_CreateEntry("Camera_InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraInputNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexPlusRead, NULL, NULL, 0);
 
-    if (OK == sysGetSDCardInfo(&total, &memfree))
-    {
-        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d/%d(M)", (int)(total/MB - memfree/MB) , (int)(total/MB));
-    }
-    else
-    {
-        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "N/A");
-    }
+    DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Len", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Num_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Snapshot_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotIndexPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CAMERA_Video_Stream_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Video_Stream_Num_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Video_Stream_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Stream_Len", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Stream_Num_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Video_Stream_Code_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraVideoStreamCodeRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CAMERA_WhiteBalanceSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigWhiteBalanceModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigExposureModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_WideDynamiSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigWideDynamiModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableRotateSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigEnableRotateRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableMirrorSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigEnableMirrorRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_ContrastModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigContrastModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_SaturationModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigSaturationModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_SharpnessModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigSharpnessModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdColorSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdColorRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOsdTimeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigEnableOsdTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOsdTextSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigEnableOsdTextRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTimePositionSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdTimePositionRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTextPositionSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdTextPositionRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOsdWeekDisplaySelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdWeekDisplayRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTimeNormSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdTimeNormRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTextFontSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdTextFontRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTimeFormatSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigOsdTimeFormatRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_IRCutModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigIRCutModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_IRSwapSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigIRSwapModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_DaynightModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigDaynightModeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOnvif_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOnvifAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifAuthRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableRtspAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableRtspAuthRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_CallStreamSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraCallStreamRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_FillLightSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigFillLightRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableMjepg_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableMjepgRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CAMERA_MainVideoCodeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainVideoCodeRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncodeProfileSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncodeProfileRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncFRateSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncFRateRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncBitRateSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncBitRateRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncResolutionSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncResolutionRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncBitrateControlSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoConfigMainEncBitrateControlRead, NULL, NULL, 0);
+
+    DB_CreateEntry("CAMERA_ContrastMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraContrastModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_SaturationMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraSaturationModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_SharpnessMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraSharpnessModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_WhiteBalanceMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraWhiteBalanceModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureModeMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraExposureModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_WideDynamic_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraWideDynamicModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableRotate_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRotateWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableMirror_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableMirrorWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdColorMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdColorModeModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOsdTime_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOsdTimeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOsdText_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOsdTextWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_TimePositionMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTimePositionModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_TextPositionMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTextPositionModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_TimeWeekDisplay_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTimeWeekDisplayWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTimeNorm_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTimeNormWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTextFont_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTextFontWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OsdTimeFormatMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraOsdTimeFormatModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_IRCut_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraIRCutModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_IR_Swap_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraIRswapModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_DaynightMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraDaynightModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OnvifEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OnvifEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifAuthWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_CallStream_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraCallStreamWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_FillLight_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraFillLightWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MjepgEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableMjepgWrite, NULL, 0);
+    DB_CreateEntry("VSOT_HttpUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraHttpPreviewUserNameRead, webCameraHttpPreviewUserNameWrite, NULL, 0);
+    DB_CreateEntry("VSOT_HttpPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraHttpPreviewUserPasswordRead, webCameraHttpPreviewUserPasswordWrite, NULL, 0);
+
+    DB_CreateEntry("CAMERA_MainVideoCodeMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainVideoCodeModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncodeProfileMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncodeProfileModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncFRateMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncFrameRateModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncBitRateMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncBitRateModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncResolutionMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncResolutionModeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_MainEncBitrateControlMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webVideoMainEncBitrateControlModeWrite, NULL, 0);
+
+
+    DB_CreateEntry("CAMERA_ExposureTime_I10V_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureTimeRead, webCameraExposureTimeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureGain_I10V_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureGainRead, webCameraExposureGainWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureTime_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureTimeRead, webCameraExposureTimeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_ExposureGain_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraExposureGainRead, webCameraExposureGainWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Brightness_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraBrightnessRead, webCameraBrightnessWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Contrst_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraContrstRead, webCameraContrstWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Saturation_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSaturationRead, webCameraSaturationWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Sharpness_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSharpnessRead, webCameraSharpnessWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Sharpness_I10V_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSharpnessRead, webCameraSharpnessWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_WDR_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraWDRRead, webCameraWDRWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_TextInfo_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraTextInfoRead, webCameraTextInfoWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EncInitIFrameInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webVideoEncInitIFrameIntervalRead, webCameraEncInitIFrameIntervalWrite, NULL, 0);
+
+    DB_CreateEntry("VSOT_RTSP_H264_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspMainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspSubStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265MainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265SubStreamUrlRead, NULL, NULL, 0);    
+    DB_CreateEntry("CAMERA_OsdAlphaValue_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraOsdAlphaValueRead, webCameraOsdAlphaValueWrite, NULL, 0);
+
+    DB_CreateEntry("CameraResolutionInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionInit, NULL, NULL, 0);
+    DB_CreateEntry("CameraResolutionNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionNumRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraResolution_Value_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraResolutionIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webVideoResolutionIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_ResolutionName_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webVideoResolutionNameRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotByInputRead, webCameraSnapshotByInputWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotCallStateRead, webCameraSnapshotCallStateWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotServerUrl_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotServerUrlRead, webCameraSnapshotServerUrlWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotUserNameRead, webCameraSnapshotUserNameWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotPasswordRead, webCameraSnapshotPasswordWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotByVMD_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotByVMDRead, webCameraSnapshotByVMDWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotSave_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotSaveRead, webCameraSnapshotSaveWrite, NULL, 0);
+
+    DB_CreateEntry("CAMERA_ConnectSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("IpCamera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraTypeWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_Status_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraStatusRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Type_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadCameraType, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_Mode_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadCameraMode, NULL, NULL, 0);
+    DB_CreateEntry("Native_Camera_Connect_Mode_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNativeCameraModeRead, NULL, NULL, 0);
+    DB_CreateEntry("Native_Camera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webNativeCameraModeWrite, NULL, 0);
 }
 

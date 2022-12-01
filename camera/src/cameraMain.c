@@ -3,10 +3,10 @@
  * @brief vSot的视频管理模块主处理函数
  * @author Tom 2019-07-25
  */
-
 #include "cameraApi.h"
 #include "cameraMain.h"
 #include "cameraConfig.h"
+#include "cameraWeb.h"
 #include "onvifServer.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
@@ -946,6 +946,8 @@ STATIC void cameraTaskCenter()
         vRtspServerModuleInit();       
     }
     onvifServerModuleInit();
+
+    webModuleInitRegister(cameraWebInit);/*mmiModuleInit 调用要在 cameraModuleInit 之后*/
     
     gCameraMsgQ = msgQCreate(CAMERA_MSG_NUM_MAX, sizeof(cameraMsg_t), MSG_Q_FIFO);
     taskSpawn(CAMERA_TASK_NAME, CAMERA_TASK_PRIORITY, 0, CAMERA_TASK_STACK_SIZE, (FUNCPTR)cameraTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -958,7 +960,8 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
 
     mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
-
+    imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);
+    imAppAgingTestCameraRegister(cameraVideoCatchStart, cameraVideoCatchStop);
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

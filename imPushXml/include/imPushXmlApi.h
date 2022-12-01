@@ -16,6 +16,8 @@ extern "C" {
 
 typedef status_t (*pushXmlUpdateCb)(char *url);
 
+typedef status_t (*mjpegGetFuncPtr)(int32_t mode, int32_t chan, char **mjpegData);
+
 /**
  * @brief push xml版本升级的注册函数
  * @param func 产品注册的升级函数

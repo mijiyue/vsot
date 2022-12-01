@@ -1911,7 +1911,6 @@ RLSTATUS relayLogExportEnableWrite(environment *pEnv,void *pObject,  void *pInpu
 status_t egsWebModuleInit()
 {   
     printf("->  %s ========================================\n", __FUNCTION__);
-    webModuleInit();
     /*EGS*/
     DB_CreateEntry("EgsDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultLoadWrite, NULL, 0);
     DB_CreateEntry("EgsDefaultAdd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsDefaultAddWrite, NULL, 0);

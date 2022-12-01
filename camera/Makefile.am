@@ -7,6 +7,8 @@ libvsot_camera_a_SOURCES =src/cameraMain.c \
                            src/onvifServer.c \
                            src/rtspServer.c \
                            src/cameraCapture.c \
+                           src/cameraWeb.c \
+                           src/cameraAgingTest.c \
                            local/src/ipcConfig.c \
                            local/src/ipcConfigSet_Fanvil.c \
                            local/src/ipcConfigSet_XM.c \
@@ -27,13 +29,25 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/onvifServer.c \
                            src/rtspServer.c \
                            src/cameraCapture.c \
+                           src/cameraWeb.c \
+                           src/cameraAgingTest.c \
 			   src/ipc.c
 endif
+
+DEFS+=-D__LINUX_OS__
+DEFS+=-DLIB_V2LIN
+DEFS+=-DMMI_CONFIG
+DEFS+=-D__RLI_SSL_ENABLED__
+DEFS+=-DIPTABLES_ACCESS
+DEFS+=-DWEBSOCKET_SUPPORT
+DEFS+=-DWEBSOCKET_TEST
+DEFS+=-D__POSIX_OS__
 
 AM_CPPFLAGS = -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/camera/local/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/onvif/include \
+              -I$(top_srcdir)/web/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include
               

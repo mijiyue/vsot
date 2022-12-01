@@ -17,6 +17,9 @@ extern "C"
 
 status_t cameraCaptureTriggerByCallProcess(cfmCallState_e state, int32_t chan);
 status_t cameraCaptureTriggerByInputProcess(int32_t inputIndex);
+status_t cameraVideoCatchStart();
+status_t cameraVideoCatchStop();
+
 
 #ifdef __cplusplus
 }

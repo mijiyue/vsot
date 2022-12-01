@@ -92,6 +92,7 @@ void imAppSetCmdState(bool_t value);
 void imAppSetAgingTestState(bool_t value);
 void imAppSetLineInEchoState(bool_t value);
 void imAppAgingTestEventCbRegister(uStatemachine_t *imAppStateMachine);
+void imAppAgingTestCameraRegister(FUNCPTR videoStart, FUNCPTR videoStop);
 void imAppLineInEchoStopUnconditional(void *arg);
 vCoreKey_e imAppLineInEchoGetKey(vCoreKey_e key, vCoreKeyStatus_e keyState);
 

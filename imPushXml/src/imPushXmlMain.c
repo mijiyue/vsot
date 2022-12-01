@@ -60,6 +60,7 @@ typedef struct imPushXmlExecuteCmd
 
 STATIC char *imPushXmlLogName = "vsot.imPushXml.main";
 STATIC pushXmlUpdateCb gPushXmlUpdateCb = NULL;
+STATIC mjpegGetFuncPtr mjpegGetCb = NULL;
 
 STATIC void imPushXmlExecuteTimeSet(char *timeStr, char **retBuf);
 STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf);
@@ -433,7 +434,10 @@ STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf)
         return;
     }
 
-    cameraCaptureTriggerWithData(CAPTURE_TRIGGER_BY_HTTPAPI, atoi(pValueStr), retBuf);
+    if (mjpegGetCb)
+    {
+        mjpegGetCb(CAPTURE_TRIGGER_BY_HTTPAPI, atoi(pValueStr), retBuf);
+    }
 
     vSotInfo(imPushXmlLogName, "imPushXmlExecuteSnapShot end snapshotStr=[%s]!\n", snapshotStr);
 }
@@ -502,6 +506,11 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
     }
     return ret;
     
+}
+
+status_t imPushXmlMjpegGetRegister(mjpegGetFuncPtr func)
+{
+    mjpegGetCb = func;
 }
 
 /**

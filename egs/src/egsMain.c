@@ -4802,7 +4802,7 @@ status_t egsMoudleInit()
         return OK;
     }
 
-    webModuleInitRegister(egsWebModuleInit);
+    webModuleInitRegister(egsWebModuleInit);/*mmiModuleInit 调用要在 egsMoudleInit 之后*/
 
     egsConfigInit();
     if (sysInfoGetWiegandOutSupport() == 2)/*in和out复用，需要设置当前模式*/
