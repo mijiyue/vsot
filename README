@@ -29,6 +29,20 @@ This is vSot, providing all industry features for all series of Fanvil Industry 
  $ ../../../configure --host=arm-asr7200-linux-gnueabi   --enable-asr7205 --prefix=xxxx (xxxx是库编译的安装目录)
  $ make 
  $ make install
+ 
+ 编译SSD21X glibc的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/ssd21x
+ $ ../../../configure --host=arm-linux-gnueabihf  --enable-ssd21x_glibc --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
+ 
+ 编译SSD21X uclibc的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/ssd21x
+ $ ../../../configure --host=arm-sigmastar-linux-uclibcgnueabihf  --enable-ssd21x_uclibc --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
 
 Linux:
  $ autoreconf --install

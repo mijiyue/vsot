@@ -60,6 +60,24 @@ AC_ARG_ENABLE([asr7205],
 esac],[asr7205=false])
 AM_CONDITIONAL([ASR7205], [test x$asr7205 = xtrue])
 
+AC_ARG_ENABLE([ssd21x_glibc],
+[  --enable-ssd21x_glibc    Build ssd21x_glibc],
+[case "${enableval}" in
+  yes) ssd21x_glibc=true ;;
+  no)  ssd21x_glibc=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssd21x_glibc]) ;;
+esac],[ssd21x_glibc=false])
+AM_CONDITIONAL([SSD21X_GLIBC], [test x$ssd21x_glibc = xtrue])
+
+AC_ARG_ENABLE([ssd21x_uclibc],
+[  --enable-ssd21x_uclibc    Build ssd21x_uclibc],
+[case "${enableval}" in
+  yes) ssd21x_uclibc=true ;;
+  no)  ssd21x_uclibc=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssd21x_uclibc]) ;;
+esac],[ssd21x_uclibc=false])
+AM_CONDITIONAL([SSD21X_UCLIBC], [test x$ssd21x_uclibc = xtrue])
+
 if test "x$fh8632" = "xtrue"; then
     CHIP=fh8632
 elif test "x$fh8852" = "xtrue"; then
@@ -70,6 +88,10 @@ elif test "x$ssd20x" = "xtrue"; then
     CHIP=ssd20x
 elif test "x$asr7205" = "xtrue"; then
     CHIP=asr7205
+elif test "x$ssd21x_uclibc" = "xtrue"; then
+    CHIP=ssd21x_uclibc
+elif test "x$ssd21x_glibc" = "xtrue"; then
+    CHIP=ssd21x_glibc
 else
     CHIP=x86
 fi
