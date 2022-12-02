@@ -1770,22 +1770,39 @@ char *imPostSetTimeByJson(cJSON *timeItem)
 
     imGetItemValueFromObject("time", timeStr, sizeof(timeStr), timeItem);
     imGetItemValueFromObject("timeZone", timeZoneStr, sizeof(timeZoneStr), timeItem);
-    timeStamp = strtol(timeStr, NULL, 0);
 
-    timeInfo = localtime(&timeStamp);
-    strftime(buffer,sizeof(buffer),"%Y/%m/%d %H:%M:%S",timeInfo);
+    if (0 < strlen(timeZoneStr))
+    {
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_TIME_ZONE_NAME, timeZoneStr);
+    }
 
-    memset(dateList, 0, sizeof(dateList));
-    memset(setDateList, 0, sizeof(setDateList));
-    memset(setTimeList, 0, sizeof(setTimeList));
-    uStrListGet(buffer, dateList, 2, 32, ' ');
-    uStrListGet(dateList[0], setDateList, 3, 16, '/');
-    uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+    if (0 < strlen(timeStr))
+    {
+        timeStamp = strtol(timeStr, NULL, 0);
 
-    tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
-    tmSettingTimeZone(timeZoneStr);
+        timeInfo = localtime(&timeStamp);
+        strftime(buffer,sizeof(buffer),"%Y/%m/%d %H:%M:%S",timeInfo);
 
-    uParaAddString(&responseData, "code", "200");
+        memset(dateList, 0, sizeof(dateList));
+        memset(setDateList, 0, sizeof(setDateList));
+        memset(setTimeList, 0, sizeof(setTimeList));
+        uStrListGet(buffer, dateList, 2, 32, ' ');
+        uStrListGet(dateList[0], setDateList, 3, 16, '/');
+        uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
+        tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+    }
+
+    if (OK == configApplySave())
+    {
+        uParaAddString(&responseData, "code", "200");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "406");
+    }
+
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
     return strInfo;
