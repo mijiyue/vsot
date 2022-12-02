@@ -258,6 +258,11 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_STATUS]]);
         info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_TIMES]]);
         info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1;
+        if(EGS_TABLE_DISABLE > info.status || EGS_TABLE_PERIOD < info.status)
+        {
+            logInfo(egsUpdateLogName, "%s card id %s use default status!\n.", __FUNCTION__, info.cardId);
+            info.status = EGS_TABLE_ENABLE;
+        }
         if (RELAY_INVALID == info.relay || info.relay > RELAY_MAX)
         {
             logInfo(egsUpdateLogName, "%s card id %s relay is invalid, use default relay1!\n.", __FUNCTION__, info.cardId);
