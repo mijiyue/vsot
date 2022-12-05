@@ -231,14 +231,14 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         
         if (newKey != keyType)
         {
-            if (newKey>=KEY_DSSKEY && newKey<=KEY_EXTERN_MAX)
+            if (newKey>=KEY_SOFTDSS_1 && newKey<=KEY_EXTERN_MAX)
             {
                 vCoreKeyRaiseInfo_t keyInfo;
                 
-          	if (status == KEY_STATUS_LONG_CLICKED)
-            	{
-            	    status = KEY_STATUS_RELEASED;
-            	}
+                if (status == KEY_STATUS_LONG_CLICKED)
+                {
+                    status = KEY_STATUS_RELEASED;
+                }
 
                 memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
                 keyInfo.key = newKey;
