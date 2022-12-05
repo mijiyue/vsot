@@ -1,4 +1,5 @@
 #include "webHttpApi.h"
+#include "coreBaseDefs.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "rc_database.h"

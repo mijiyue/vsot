@@ -6,6 +6,7 @@
 
 #include "imHttpApiConfig.h"
 #include "configApi.h"
+#include "coreBaseDefs.h"
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
