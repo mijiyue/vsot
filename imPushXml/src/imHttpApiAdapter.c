@@ -3631,8 +3631,8 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
 status_t imHttpApiAuthProcess(const char *userName, const char *password)
 {
 	int32_t enableHttpApi;
-	char name[10];
-	char pwd[10];
+	char name[USERNAME_LEN_MAX];
+	char pwd[PASSWORD_LEN_MAX];
 	
 	memset(name, 0, sizeof(name));
 	memset(name, 0, sizeof(password));
@@ -3647,8 +3647,8 @@ status_t imHttpApiAuthProcess(const char *userName, const char *password)
 	    
 		configItemValueGet(CONFIG_PFM_MODULE, CONFIG_VSOT_HTTPAPI_LIST, CONFIG_VOST_HTTPAPI_USERNAME, name);
 		configItemValueGet(CONFIG_PFM_MODULE, CONFIG_VSOT_HTTPAPI_LIST, CONFIG_VOST_HTTPAPI_PASSWORD, pwd);
-		if(0==strncmp(userName, name, strlen(name)) &&
-	        0==strncmp(password, pwd, strlen(pwd)))
+		if(0==strncmp(userName, name, USERNAME_LEN_MAX) &&
+	        0==strncmp(password, pwd, PASSWORD_LEN_MAX))
 	    {
 	       	return OK;
 	    }
