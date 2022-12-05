@@ -30,8 +30,8 @@ STATIC int32_t gImHttpApiConfDateTotalNum = 1;
 STATIC configItem_t gImHttpApiConfigTable[] =
 {
     /*name                                   address                                        type                       length                         level                    error check                dscp         group id  */
-    {CONFIG_VOST_HTTPAPI_USERNAME,        (addr_t)&gImHttpApiConfig.userName,        CONFIG_ITEM_DATA_STRING,            10,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
-    {CONFIG_VOST_HTTPAPI_PASSWORD,        (addr_t)&gImHttpApiConfig.passWard,        CONFIG_ITEM_DATA_STRING,            10,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
+    {CONFIG_VOST_HTTPAPI_USERNAME,        (addr_t)&gImHttpApiConfig.userName,        CONFIG_ITEM_DATA_STRING,       USERNAME_LEN_MAX,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
+    {CONFIG_VOST_HTTPAPI_PASSWORD,        (addr_t)&gImHttpApiConfig.passWard,        CONFIG_ITEM_DATA_STRING,       PASSWORD_LEN_MAX,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
 };
 #define IM_HTTPAPI_CONFIG_ITEM_NUM (sizeof(gImHttpApiConfigTable)/sizeof(configItem_t))
 

@@ -26,7 +26,7 @@ RLSTATUS webHttpApiUserNameWrite(environment *pEnv,void *pObject,  void *pInputB
         return ERROR;
     }
 
-    if (strlen(pInputBuf) > 10)
+    if (strlen(pInputBuf) > USERNAME_LEN_MAX)
     {
 		VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60015, NULL);
@@ -51,7 +51,7 @@ RLSTATUS webHttpApiPassWordWrite(environment *pEnv,void *pObject,  void *pInputB
         return ERROR;
     }
 
-    if (strlen(pInputBuf) > 10)
+    if (strlen(pInputBuf) > PASSWORD_LEN_MAX)
     {
 		VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60015, NULL);
