@@ -235,6 +235,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_DOTX_MODULE_SERIAL_NUMBER CONFIG_DOTX_MODULE_SN
 #define CONFIG_DOTX_MODULE              "<DOT1X CONFIG MODULE>"
+#define CONFIG_DOTX_MODULE_WIFI         "--Wifi Config--    :"
 #define CONFIG_DOTX_ENABLE_MODE         "Xsup Enable        :"
 #define CONFIG_DOTX_MODE                "Xsup Mode          :"
 #define CONFIG_DOTX_USER                "Xsup User          :"
@@ -468,6 +469,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSS_AUTO_BLF_LIST        "Auto BLF List        :"
 #define CONFIG_DSS_HIDE_ICON            "Hide DSS Icon      :"
 #define CONFIG_DSS_HIDE_UNUSED          "Hide Unused DSS    :"
+#define CONFIG_DSS_RETURN_HOME_TIMEOUT  "DSS Timeout To Home  :"
 
 #define CONFIG_DSS_EXTERN_PAGE_MODE     "DSS Extern Page Mode:"
 #define CONFIG_DSS_EXTERN_PAGE_NUM      "DSS Extern Page Num :"
@@ -1747,6 +1749,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_POPUP_DEVICE_CONNECT    "Device Connect Popup   :"
 #define CONFIG_POPUP_SMS               "SMS Popup              :"
 #define CONFIG_POPUP_OTHER             "Other Popup            :"
+#define CONFIG_POPUP_HANDSET           "Handset Popup          :"
 #define CONFIG_PORT_MIRROR_ENABLED     "Enable Port Mirror     :"
 #define CONFIG_AUTO_CLOSE_LED_ENABLED  "Auto Close Led         :"
 #define CONFIG_IDLE_TIME_FONT_COLOR    "Idle Time Font Color   :"
@@ -1785,6 +1788,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_HEADSET_PATTERN         "Headset pattern        :"
 #define CONFIG_ENABLE_DISPLAY_TO_INFO  "Enable Display To Info:"
 #define CONFIG_DSSKEY_FONT_SIZE        "Dsskey Font Size:"
+#define CONFIG_TIMEOUT_TO_SLEEP        "Timeout To Sleep       :"
+#define CONFIG_DND_LARGE_ICON          "Enable DND Large Icon:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"

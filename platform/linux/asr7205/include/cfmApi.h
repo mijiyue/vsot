@@ -2298,6 +2298,17 @@ status_t cfmPlayFile(int32_t chan, char *filePath, cfmPlayFileAction_e action, i
  */
 void cfmOrderDialListSet(int32_t chan, char *numbersStr, bool_t skipNumConvert);
 
+/**
+ * @brief 通话中按指定方向播放tone
+ * @param chan 通话唯一标识
+ * @param tone 播放的tone
+ * @param action 操作类型
+ * @param playTimes 播放的次数
+ * @param direction 播放的方向 
+ * @return OK/ERROR
+ */
+status_t cfmPlayToneWithDirection(int32_t chan, cfmToneType_e tone, cfmPlayFileAction_e action, int32_t playTimes, cfmPlayFileType_e direction);
+
 #ifdef __cplusplus
 }
 #endif

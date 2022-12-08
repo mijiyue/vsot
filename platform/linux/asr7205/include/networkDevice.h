@@ -57,10 +57,11 @@ typedef struct nmQosProfile_t{
 }nmQosProfile_t;
 
 typedef struct nmDot1xProfile_t{
-    nmDot1xMode_e dot1xMode;
-    char *identity;
-    char *password;
-
+    nmDot1xMode_e dot1xMode;  /* 802.1x认证方式 */
+    char *identity;           /* 802.1x认证用到的账号 */
+    char *password;           /* 802.1x认证用到的密码 */
+    nmNetType_e networkType;  /* 那种网络类型进行802.1x认证 */
+    char *networkInterface;   /* 要进行认证的网口名 */ 
 }nmDot1xProfile_t;
 
 typedef struct nmVpnProfile_t{
@@ -129,8 +130,8 @@ void nmDevLldpPacketRecvTaskHandle();
 status_t nmDevDot1xInit();
 status_t nmDevDot1xUninit();
 void nmDevDot1xStart(const nmDot1xProfile_t *profile);
-void nmDevDot1xStop();
-status_t nmDevGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+void nmDevDot1xStop(const char *networkInterface);
+status_t nmDevGetDot1xCertName(nmNetType_e netType, nmDot1xCertType_e type, bool_t oldFileSuffixComplete, char* caCert, int32_t size);
 
 void nmDevHighLevelInit();
 void nmDevRouterModeInit();
