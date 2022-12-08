@@ -401,15 +401,28 @@ typedef enum
     MM_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
 }mmStreamPlayType_e;
 
+/**
+ * @brief 播放源类型
+ */
+typedef enum
+{
+    MM_PLAY_SRC_FILE,              /**< @brief 音频文件*/
+    MM_PLAY_SRC_TONE,              /**< @brief tone*/
+}mmStreamPlaySrcType_e;
 
 /**
  * @brief 播放音频相关的参数
  */
 typedef struct
 {
+    mmStreamPlaySrcType_e srcType;  /**< @brief 播放源类型 */
+    union
+    {
+        char *filePath;             /**< @brief 播放的媒体文件完整路径 */
+        mmSignalId_e sig;         /**< @brief 播放tone类型 */
+    }u;
     int32_t playTimes;          /**< @brief 播放次数，0:不限制播放的次数；>0:循环播放指定次数；<0:无效*/
     mmStreamPlayType_e type;    /**< @brief 播放类型 */
-    char *filePath;             /**< @brief 播放的媒体文件完整路径 */
     mmStreamPlayFileAction_e action;    /**< @brief 音频文件的操作类型 */
 }mmStreamPlayFileInfo_t;
 
@@ -1466,6 +1479,12 @@ mmDspId_t mmDspRegister(const mmDspParam_t *param);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmDspUnRegister(mmDspId_t dspId);
+
+/**
+ * @brief 释放mmStreamPlayFileInfo_t资源
+ * @playFileInfo mmStreamPlayFileInfo_t 指针
+ */
+void mmStreamPlayFileInfoFree(mmStreamPlayFileInfo_t *playFileInfo);
 
 
 /******************************** Module **************************************/

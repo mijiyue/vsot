@@ -225,14 +225,23 @@ typedef enum
     KEY_SOFT9 = 188,
     KEY_SOFT10 = 189,
 
+    KEY_DSS_PAGE_4 = 190, /* dss 页编辑键*/
+    KEY_DSS_PAGE_5 = 191, /* dss 页编辑键*/
+    KEY_DSS_PAGE_6 = 192, /* dss 页编辑键*/
+    KEY_DSS_PAGE_7 = 193, /* dss 页编辑键*/
+    KEY_DSS_PAGE_8 = 194, /* dss 页编辑键*/
+    KEY_DSS_PAGE_9 = 195, /* dss 页编辑键*/
+    KEY_DSS_PAGE_10 = 196, /* dss 页编辑键*/
+
+    KEY_SOFTDSS_1 = 201,
+    KEY_SOFTDSS_MAX = 230, /*soft dsskey 最多支持30个按键*/
+
     KEY_HARD_SUB_DSS_1 = 250, /*副屏按键*/
     KEY_HARD_SUB_DSS_MAX = 299,
 
     KEY_DSSKEY = 300,
     KEY_DSSKEY_1 = 301,
     KEY_DSSKEY_MAX = 480,  /*本地dsskey最多支持180个按键*/
-    KEY_SOFTDSS_1 = 481,
-    KEY_SOFTDSS_MAX = 500, /*soft dsskey 最多支持20个按键*/
     KEY_SIDEDSS_1 = 501,
     KEY_SIDEDSS_MAX = 600, /*side dsskey 最多支持100个按键*/
     KEY_EXTERN_1 = 601,
