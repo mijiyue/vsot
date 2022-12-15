@@ -1041,14 +1041,17 @@ STATIC int32_t imCallVolumeChangedPlayRing()
         {
             configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_RING_TYPE, ringName);
 
-            pfmRingNameCheck(ringName, ringPath);
-
-            setPhoneAudioDevMode(AUDIO_DEV_HANDFREE);
-
-            cfmPlayRingWithTimes(ringPath, 1);
-
-            ret = OK;
-            vSotDebug(imCallLogName, "ringName=[%s] ringPath=[%s] volume=[%d].\n", ringName, ringPath, volume);
+            if (TRUE == pfmRingNameCheck(ringName, ringPath))
+            {
+                setPhoneAudioDevMode(AUDIO_DEV_HANDFREE);
+                cfmPlayRingWithTimes(ringPath, 1);
+                ret = OK;
+                vSotDebug(imCallLogName, "ringName=[%s] ringPath=[%s] volume=[%d].\n", ringName, ringPath, volume);
+            }
+            else
+            {
+                vSotError(imCallLogName, "ringName=[%s] is not exist.\n", ringName);
+            }
         }
         else
         {
