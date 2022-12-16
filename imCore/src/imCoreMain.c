@@ -197,7 +197,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         vSotInfo(imCoreLogName, "%s Other module processing.\n", __FUNCTION__);
         return OK;
     }
-    if (keyType>=KEY_DSSKEY && keyType<=KEY_EXTERN_MAX)
+    if (keyType>=KEY_SOFTDSS_1 && keyType<=KEY_EXTERN_MAX)
     {
         /* 通知安防模块dsskey键触发 */
         num = dsskeySoftDsskeyGetNums();
