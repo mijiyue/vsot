@@ -629,12 +629,12 @@ STATIC void imCoreTaskCenter()
         }
         else if (IMCALL_EVENT_CALL_CHANGED == msg.event)
         {
-            if (IMCORE_APP_STATE_CMD==imAppGetCurrentState() && CALL_STATE_INCOMING==msg.u.callInfo.state)
+            if (IMCORE_APP_STATE_CMD==imAppGetCurrentState() && (CALL_STATE_INCOMING==msg.u.callInfo.state || CALL_STATE_TALKING==msg.u.callInfo.state))
             {
                 imCmdInterruptedProcess();
             }
 
-            if (IMCORE_APP_STATE_AGINGTEST==imAppGetCurrentState() && CALL_STATE_INCOMING==msg.u.callInfo.state)
+            if (IMCORE_APP_STATE_AGINGTEST==imAppGetCurrentState() && (CALL_STATE_INCOMING==msg.u.callInfo.state || CALL_STATE_TALKING==msg.u.callInfo.state))
             {
                 imAgingTestExitProcess();
             }
