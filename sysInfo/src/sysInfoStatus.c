@@ -30,13 +30,13 @@
 #define KB 1024.0
 #define MB 1048576.0
 #define GB 1073741824.0
-#define SYSINFO_SD_PATH     "/mnt/sd"   /*SD¿¨µÄ¹ÒÔØÂ·¾¶*/
-#define SYSINFO_MTD_PATH     "/proc/mounts"   /*ÎÄ¼şÏµÍ³ÃèÊöÎÄ¼ş*/
-#define SYSINFO_ROM_DIR_SYS  "/"              /*ROM ÏÂµÄÏµÍ³·ÖÇø*/ 
-#define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM ÏÂµÄÓÃ»§·ÖÇø£¬Ò»°ã´æ·ÅÓÃ»§Êı¾İ*/
+#define SYSINFO_SD_PATH     "/mnt/sd"   /*SDå¡çš„æŒ‚è½½è·¯å¾„*/
+#define SYSINFO_MTD_PATH     "/proc/mounts"   /*æ–‡ä»¶ç³»ç»Ÿæè¿°æ–‡ä»¶*/
+#define SYSINFO_ROM_DIR_SYS  "/"              /*ROM ä¸‹çš„ç³»ç»Ÿåˆ†åŒº*/ 
+#define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM ä¸‹çš„ç”¨æˆ·åˆ†åŒºï¼Œä¸€èˆ¬å­˜æ”¾ç”¨æˆ·æ•°æ®*/
 #define SYSINFO_PA3_ROM_DIR_USER "/userdata"  /*ROM For PA3 userdata*/
 #define SYSINFO_ROM_SIZE_MAX 16
-#define SYSINFO_REBOOT_INFO_FILE_NAME "sys_reboot_info.txt" /*¼ÇÂ¼Éè±¸ÉÏ´ÎÔËĞĞÊ±¼äµÈÖØÆôĞÅÏ¢*/
+#define SYSINFO_REBOOT_INFO_FILE_NAME "sys_reboot_info.txt" /*è®°å½•è®¾å¤‡ä¸Šæ¬¡è¿è¡Œæ—¶é—´ç­‰é‡å¯ä¿¡æ¯*/
 #define SYSINFO_UPTIME_SIZE_MAX  64
 #define SYSINFO_UPTIME_VALUE_DEFAULT "0x00"
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
@@ -54,7 +54,7 @@ char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
 STATIC char *sysInfoStatusLogName = "vsot.sysInfo.status";
 
-/*²éÕÒÖ¸¶¨Ä¿Â¼ÏÂÎÄ¼ş´´½¨Ê±¼ä×îÔçµÄÎÄ¼şºÍ¸öÊı*/
+/*æŸ¥æ‰¾æŒ‡å®šç›®å½•ä¸‹æ–‡ä»¶åˆ›å»ºæ—¶é—´æœ€æ—©çš„æ–‡ä»¶å’Œä¸ªæ•°*/
 int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
 {
     DIR *pDir = NULL;
@@ -258,11 +258,11 @@ STATIC unsigned long getFreeDiskSizes()
         {   
             if(strcmp(mount_entry->mnt_type, "ubifs")==0 || 0==strcmp(mount_entry->mnt_type, "jffs2") || strcmp(mount_entry->mnt_type, "ext4") == 0)
             {
-                if (0 == statfs(mount_entry->mnt_dir, &s))/* ²éÑ¯ÎÄ¼şÏµÍ³Ïà¹ØĞÅÏ¢ */
+                if (0 == statfs(mount_entry->mnt_dir, &s))/* æŸ¥è¯¢æ–‡ä»¶ç³»ç»Ÿç›¸å…³ä¿¡æ¯ */
                 {
                     if (s.f_blocks > 0)
                     {
-                        freeSize += (unsigned long)(s.f_bavail * s.f_bsize); /* ·ÇrootÓÃ»§µÄÊ£Óà¿Õ¼ä */
+                        freeSize += (unsigned long)((s.f_bfree >> 1) * s.f_bsize); /* érootç”¨æˆ·çš„å‰©ä½™ç©ºé—´ */
                     }
                 }
                 else
@@ -278,18 +278,18 @@ STATIC unsigned long getFreeDiskSizes()
     {
         vSotWarn(sysInfoStatusLogName, "setmntent %s failed!\n", SYSINFO_MTD_PATH);
     }
-    
-    if (freeSize)
+    if(freeSize)
     {
-        freeSize /= 1024;
+        freeSize /= 512;
     }
+    vSotInfo(sysInfoStatusLogName, "freeSize = %lu.\n", freeSize);
     return freeSize;
 }
 
 /**
-* @brief ½«time_tÖµ½âÎö³É¸ñÊ½»¯×Ö·û´®
-* @param buf ÓÃÓÚ±£´æ½âÎöºóµÄÖµ
-* @param bufSize bufµÄ´óĞ¡
+* @brief å°†time_tå€¼è§£ææˆæ ¼å¼åŒ–å­—ç¬¦ä¸²
+* @param buf ç”¨äºä¿å­˜è§£æåçš„å€¼
+* @param bufSize bufçš„å¤§å°
 * @return OK/ERROR
 */
 STATIC status_t sysInfoGetTimeStr(time_t time, char *buf, int32_t bufSize)
@@ -355,7 +355,7 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
         return ERROR;
     }
         
-    /* ÉÏ´ÎÔËĞĞÊ±¼ä¼ÓÔÚµÚÒ»ĞĞ£¬ÖØÆôÊ±¼ä¡¢ÖØÆôÔ­Òò²åÔÚµÚ¶şĞĞ  */  
+    /* ä¸Šæ¬¡è¿è¡Œæ—¶é—´åŠ åœ¨ç¬¬ä¸€è¡Œï¼Œé‡å¯æ—¶é—´ã€é‡å¯åŸå› æ’åœ¨ç¬¬äºŒè¡Œ  */  
     snprintf(inputInfo, sizeof(inputInfo), "0x%x\r\n", info.uptime);
     sWrite(sd, 0, inputInfo, strlen(inputInfo));    
     sClose(sd);
@@ -629,7 +629,7 @@ STATIC status_t sysSnInfoGet(char *snBuf, int32_t bufLen)
 }
 
 /**
- * @brief Éè±¸×´Ì¬ĞÅÏ¢³õÊ¼»¯
+ * @brief è®¾å¤‡çŠ¶æ€ä¿¡æ¯åˆå§‹åŒ–
  * @param void
  * @return OK/ERROR
  */
@@ -652,7 +652,7 @@ status_t sysInfoStatusInit()
 }
 
 /**
- * @brief Éè±¸×´Ì¬ĞÅÏ¢È¡Ïû³õÊ¼»¯
+ * @brief è®¾å¤‡çŠ¶æ€ä¿¡æ¯å–æ¶ˆåˆå§‹åŒ–
  * @param void
  * @return OK/ERROR
  */
