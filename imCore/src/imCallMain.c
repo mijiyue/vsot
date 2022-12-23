@@ -1041,7 +1041,7 @@ STATIC int32_t imCallVolumeChangedPlayRing()
         {
             configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_RING_TYPE, ringName);
 
-            if (TRUE == pfmRingNameCheck(ringName, ringPath))
+            if (OK == pfmRingNameCheck(ringName, ringPath))
             {
                 setPhoneAudioDevMode(AUDIO_DEV_HANDFREE);
                 cfmPlayRingWithTimes(ringPath, 1);
