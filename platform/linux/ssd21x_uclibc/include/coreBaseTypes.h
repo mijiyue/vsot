@@ -100,7 +100,8 @@ typedef unsigned char uint8_t;
  *  如果变量明确为字符串或者字符串指针,还是用char和char*。
  */
 #if !defined __ANDROID__ && !defined __VXWORKS_OS__
-typedef char int8_t;
+#include <sys/types.h>
+//typedef char int8_t;
 #endif
 #endif  /*end of __int8_t_defined*/
 
