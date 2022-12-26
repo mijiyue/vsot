@@ -117,6 +117,12 @@ status_t sysInfoModuleInit();
  */
 status_t sysInfoModuleUnInit();
 
+status_t sysInfoSnGet(char* snBuf, int32_t bufLen);
+
+typedef status_t (*sysInfoSnGetCb)(char* snBuf, int32_t bufLen);
+
+void sysInfoSnGetCbRegister(sysInfoSnGetCb cb);
+
 
 #ifdef __cplusplus
 }

@@ -31,6 +31,7 @@
 #include "vSotConfigItem.h"
 #include "propApi.h"
 #include "osaSocket.h"
+#include "sysInfoApi.h"
 #include "uString.h"
 #include "cJSON.h"
 #include "egsDbApi.h"
@@ -283,26 +284,6 @@ int imInetNtoa(uint32_t n, char *buf, int len)
     return OK;
 }
 
-int imGetDeviceSerialNumber(char *sn)
-{
-    char cmd[128] = {0};
-    char buf[128] = {0};
-    FILE * p_file = NULL; 
-
-    snprintf(cmd, sizeof(cmd), "%s", "printctrl -p|grep SN | cut -f 2 -d ':'");
-
-    p_file = popen(cmd, "r");  
-    if (!p_file)
-    {  
-        fprintf(stderr, "Erro to popen"); 
-        return -1;
-    }  
-    fgets(buf, sizeof(buf), p_file);
-    strncpy(sn, buf, strlen(buf)-1);
-    pclose(p_file);
-
-    return OK;
-}
 STATIC void imWebAddNumberToObject(cJSON *object, char *itemName, int32_t number)
 {
     char numberStr[40] = {0};
@@ -1829,7 +1810,7 @@ char *imPostGetDeviceByJson()
     sysInfoGetAddress(addressStr,sizeof(addressStr));
     activeIp = nmGetActiveIp(NULL);
     imInetNtoa(activeIp, buf, sizeof(buf));
-    imGetDeviceSerialNumber(sn);
+    sysInfoSnGet(sn, sizeof(sn));
 
     uParaAddString(&responseData, "macStr", macStr);
     uParaAddString(&responseData, "ipAddr", buf);
