@@ -47,13 +47,13 @@ status_t imAgingTestStartProcess()
     nameStr = imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB);
     memset(fullPath, 0, sizeof(fullPath));
     ret = pfmRingNameCheck(nameStr, fullPath);
-    if (ret == OK)
+    if (ret == OK && NULL != strstr(fullPath, nameStr))
     {
         imRingTonePlay(IM_TONE_RING_1KHZ_0DB, nameStr, fullPath);
     }
     else
     {
-        cfmPlayTone(TONE_DIALING);
+        imTonePlay(TONE_DIALING);
     }
 
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
@@ -85,16 +85,16 @@ status_t imAgingTestExitProcess()
         vSotInfo(imAgingTestLogName, "no need stop aging Test.\n");
         return OK;
     }
-    
+
     memset(fullPath, 0, sizeof(fullPath));
     ret = pfmRingNameCheck(imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB), fullPath);
-    if (ret == OK)
+    if (ret == OK && NULL != strstr(fullPath, imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB)))
     {
         imRingToneStop(IM_TONE_RING_1KHZ_0DB);
     }
     else
     {
-        cfmStopTone();
+        imRingToneStop(TONE_DIALING);
     }
 
     if (1 == configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SUPPORT_VIDEO))
