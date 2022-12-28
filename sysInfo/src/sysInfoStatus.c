@@ -53,6 +53,8 @@ typedef struct
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
 STATIC char *sysInfoStatusLogName = "vsot.sysInfo.status";
+STATIC sysInfoSnGetCb gSnGetCb = NULL;
+
 
 /*查找指定目录下文件创建时间最早的文件和个数*/
 int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
@@ -607,25 +609,20 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     return OK;
 }
 
-STATIC status_t sysSnInfoGet(char *snBuf, int32_t bufLen)
+status_t sysInfoSnGet(char* snBuf, int32_t bufLen)
 {
-    char cmd[128] = {0};
-    char buf[128] = {0};
-    FILE * p_file = NULL; 
+	if (gSnGetCb != NULL)
+	{
+		gSnGetCb(snBuf, bufLen);
+		return OK;
+	}
+	
+	return ERROR;
+}
 
-    snprintf(cmd, sizeof(cmd), "%s", "printctrl -p|grep SN | cut -f 2 -d ':'");
-
-    p_file = popen(cmd, "r");  
-    if (!p_file)
-    {  
-        fprintf(stderr, "Erro to popen"); 
-        return -1;
-    }  
-    fgets(buf, sizeof(buf), p_file);
-    strncpy(snBuf, buf, strlen(buf)-1);
-    pclose(p_file);
-
-    return OK;
+void sysInfoSnGetCbRegister(sysInfoSnGetCb cb)
+{
+	gSnGetCb = cb;
 }
 
 /**
@@ -643,7 +640,7 @@ status_t sysInfoStatusInit()
     sysCbRegistry.romCb = sysInfoRomInfoGet;
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
-    sysCbRegistry.snInfoCb = sysSnInfoGet;
+    sysCbRegistry.snInfoCb = sysInfoSnGet;
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
     
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");
