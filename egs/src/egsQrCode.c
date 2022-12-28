@@ -413,6 +413,83 @@ imTableExecResult_e egsQrCodeInfoGetByRefId(char *refId, egsQrCodeInfo_t *info)
     return IM_TABLE_SUCCESS;
 }
 
+/**
+ * @brief 根据卡号获取二维码信息
+ * @param refId 
+ * @param info 保存获取到的信息，可以为NULL
+ * @return 错误码
+ */
+imTableExecResult_e egsQrCodeInfoGetByCardNumber(char *cardNumber, egsQrCodeInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", cardNumber);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_QRCODE_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_QRCODE_COLUMN_NUM != searchResult.column)
+    {
+        logError(egsQrCodeLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(egsQrCodeLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == info)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_INVALID_INFO;
+    }
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(EGS_ITEM_QRCODE_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_QRCODE_REF_ID, searchResult.result[i]))
+        {
+            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_QRCODE_CARDNUMBER, searchResult.result[i]))
+        {
+            snprintf(info->cardNumber, sizeof(info->cardNumber), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(EGS_ITEM_QRCODE_ISSUING, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
+
 imTableExecResult_e egsQrCodeInfoAdd(egsQrCodeInfo_t *info)
 {
     int32_t ret = -1;

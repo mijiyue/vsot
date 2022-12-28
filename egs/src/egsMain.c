@@ -3592,6 +3592,8 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
     uint64_t actualTime = 0;
     time_t currentTime = 0;
     char *strAESDecrypt = NULL;
+    imTableExecResult_e dbRes = 0;
+    egsQrCodeInfo_t qrCodeInfo = {'\0'};
 
     if (NULL == info)
     {
@@ -3693,7 +3695,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
         {
             openInfo.result = RELAY_OPEN_FAILED;
             openInfo.reason = RELAY_REASON_QR_CODE_FAIL;
-            openInfo.type = RELAY_OPEN_TYPE_CARD;
+            openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
             egsRelayOpenProcess(&openInfo);
 
             uFree(strAESDecrypt);
@@ -3706,14 +3708,26 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
         currentTime = time(NULL);
         if (actualTime > currentTime)
         {
-            egsInformQrCodeCard(EGS_CARD_READER_QRCODE, cardNumber,strAESDecrypt);
+            dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
+            if (IM_TABLE_SUCCESS == dbRes)
+            {
+                openInfo.result = RELAY_OPEN_SUCCESS;
+            }
+            else
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_CARD_ERROR;
+            }
+            openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+            egsRelayOpenProcess(&openInfo);
         }
         else
         {
             openInfo.result = RELAY_OPEN_FAILED;
             openInfo.reason = RELAY_REASON_TIME_FAIL;
-            openInfo.type = RELAY_OPEN_TYPE_CARD;
-            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+            openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
             egsRelayOpenProcess(&openInfo);
         }
 
