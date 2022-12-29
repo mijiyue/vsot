@@ -111,6 +111,7 @@ extern "C" {
 #define SDEV_ETC_USER_MMISET_LOGO_NAME        "/etc/user/mmiset/logo"
 #define SDEV_ETC_USER_MMISET_SCREENLOGO_NAME  "/etc/user/mmiset/screenLogo"
 #define SDEV_ETC_USER_ICON_DSSICON_NAME       "/etc/user/icon/dssicon"
+#define SDEV_ETC_USER_ICON_KEYICON_NAME       "/etc/user/icon/keyicon"
 
 
 #define SDEV_TAB_NAME                    "/tab"
