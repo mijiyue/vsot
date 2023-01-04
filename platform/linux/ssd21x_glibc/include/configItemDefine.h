@@ -1798,6 +1798,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_BT_AUDIO_CODEC            "BT Audio Codec:"
 #define CONFIG_BLUETOOTH_RING_MODE       "Bluetooth Ring Mode:"
 #define CONFIG_CONTACT_EDIT_IME          "Contact Edit Ime:"
+#define CONFIG_UI_ENTER_SPEEDDIAL_LIST   "Enter SpeedDial List"
 
 #define FDMS_CONF_TABLE_HEAD             "<FDMS CONFIG MODULE>"
 #define FDMS_CONF_COMMUNITY_NAME         "Community Name     :"
