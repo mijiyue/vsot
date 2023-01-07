@@ -606,11 +606,11 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
             if (strstr(pInterSpkTriggerState, "Ringing"))
             {
-                imInterSpkEnable(TRUE);
+                imInterSpkEnable(IM_INTERSPK_SW_ON);
             }
             else
             {
-                imInterSpkEnable(FALSE);
+                imInterSpkEnable(IM_INTERSPK_SW_OFF);
             }
         }
 
@@ -623,11 +623,11 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
             if (strstr(plineoutTriggerState, "Talking(Calling)"))
             {
-                imInterSpkEnable(TRUE);
+                imInterSpkEnable(IM_INTERSPK_SW_ON);
             }
             else
             {
-                imInterSpkEnable(FALSE);
+                imInterSpkEnable(IM_INTERSPK_SW_OFF);
             }
         }
         
