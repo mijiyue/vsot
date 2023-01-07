@@ -621,7 +621,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (imCallConfigGetEnableInterSpk())
         {
             addr_t pInterSpkTriggerState = imCallConfigGetInterSpkTriggerStateSet();
-            if (strstr(plineoutTriggerState, "Talking(Calling)"))
+            if (strstr(pInterSpkTriggerState, "Talking(Calling)"))
             {
                 imInterSpkEnable(IM_INTERSPK_SW_ON);
             }
