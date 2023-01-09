@@ -412,6 +412,10 @@ typedef struct
      */
     int32_t *dataTableTotal; 
     /**
+    * @brief 该模块支持的实例数量最大值
+    */
+    int32_t dataTableMax;
+    /**
      * @brief 该模块的所有配置项的分组的数据结构首地址
      */
     configGroup_t *groupTable;

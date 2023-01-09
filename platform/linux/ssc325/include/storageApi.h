@@ -96,6 +96,12 @@ extern "C" {
 #define SDEV_ETC_USER_CERT_SIPS_NAME          "/etc/user/cert/sips"
 #define SDEV_ETC_USER_CERT_OPENVPN_NAME       "/etc/user/cert/openvpn"
 #define SDEV_ETC_USER_CERT_DOT1X_NAME         "/etc/user/cert/dot1x"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH                "/etc/user/cert/dot1x/eth"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CA         "/etc/user/cert/dot1x/eth/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CLIENT     "/etc/user/cert/dot1x/eth/client"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI               "/etc/user/cert/dot1x/wifi"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CA        "/etc/user/cert/dot1x/wifi/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CLIENT    "/etc/user/cert/dot1x/wifi/client"
 #define SDEV_ETC_USER_CERT_CLIENT_NAME        "/etc/user/cert/client"
 #define SDEV_ETC_USER_MMISET_FRAMEWORK_NAME   "/etc/user/mmiset/framework"
 #define SDEV_ETC_USER_MMISET_LANGUAGE_NAME    "/etc/user/mmiset/language"
@@ -105,6 +111,7 @@ extern "C" {
 #define SDEV_ETC_USER_MMISET_LOGO_NAME        "/etc/user/mmiset/logo"
 #define SDEV_ETC_USER_MMISET_SCREENLOGO_NAME  "/etc/user/mmiset/screenLogo"
 #define SDEV_ETC_USER_ICON_DSSICON_NAME       "/etc/user/icon/dssicon"
+#define SDEV_ETC_USER_ICON_KEYICON_NAME       "/etc/user/icon/keyicon"
 
 
 #define SDEV_TAB_NAME                    "/tab"

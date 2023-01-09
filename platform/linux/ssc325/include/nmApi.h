@@ -44,6 +44,8 @@ extern "C" {
 #define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
 #define NM_EVENT_DHCP_OPTION_ACS      "NM_EVENT_DHCP_OPTION_ACS"
 
+
+#define NM_NET_INTERFACE_LEN 32       /* 网口名长度 */
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
 #define NM_TM_OPTION_MAX_LEN   64
@@ -330,7 +332,17 @@ int32_t nmGetSignalDscpValue();
 int32_t nmGetVoiceDscpValue();
 int32_t nmGetVideoDscpValue();
 status_t nmEnableTelnet(bool_t enabled, uint16_t port);
-status_t nmGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+
+/**
+ * @brief 获取指定网络类型的指定证书名
+ * @param netType 获取那种网略类型的证书
+ * @param type 获取证书类型
+ * @param oldFileSuffixComplete 获取到的旧文件名是否裁剪(TRUE:不做裁剪|FALSE:裁剪.pem-DOT1X_CA-=>.pem)
+ * @param caCert 获取到的证书名
+ * @param size 证书名大小
+ * @return OK/ERROR
+ */
+status_t nmGetDot1xCertName(nmNetType_e netType, nmDot1xCertType_e type, bool_t oldFileSuffixComplete, char* caCert, int32_t size);
 
 int16_t nmActiveVlanIdGet();
 
@@ -397,6 +409,15 @@ nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
  * @return OK/ERROR
  */
 status_t nmStopNetworkService(nmNetType_e networkType);
+
+/**
+ * @brief 获取指定网络类型的控制接口名字
+ * @param netType 获取接口名的网络类型
+ * @param nameBuf 存放获取到的控制接口名
+ * @param nameBufSize nameBuf的大小
+ * @return void
+ */
+void nmNicFullNameGet(nmNetType_e netType, char *nameBuf, int32_t nameBufSizes);
 
 #ifdef __cplusplus
 }

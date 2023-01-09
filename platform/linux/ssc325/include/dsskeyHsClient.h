@@ -53,12 +53,22 @@ typedef struct
     }u;
 }dsskeyHsClientState_t;
 
-extern status_t dsskeyHsClientBindKey(const char *name, const char *number, int32_t line);
+/**
+ * @brief 热点分机绑定dsskey
+ * @param name 分机名字
+ * @param number 分机号码
+ * @param line 分机线路
+ * @param extId 分机id
+ * @return OK/ERROR
+ */
+extern status_t dsskeyHsClientBindKey(const char *name, const char *number, int32_t line, int32_t extId);
 extern status_t dsskeyHsClientKeyEventProcess(int32_t keyIndex);
 extern status_t dsskeyHsClientStateChanged(dsskeyHsClientState_t *hsClient);
 extern status_t dsskeyHsClientParamStub(dsskeyHsClientState_t *hsClient);
 extern void dsskeyHsClientNameGet(int32_t keyIndex, char *buf, size_t bufSize);
 extern status_t dsskeyHsClientInfoGetThroughIdAndLine(int32_t extId, int32_t line, dsskeyHsClientInfo_t *hsClientInfo);
+extern void dsskeyHsClientInit(void);
+extern void dsskeyHsClientUninit(void);
 
 #ifdef __cplusplus
 }

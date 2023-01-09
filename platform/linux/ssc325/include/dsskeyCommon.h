@@ -433,8 +433,9 @@ typedef struct
 
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX];
-    dssLineId line;
+    char number[DSS_NUMBER_LEN_MAX]; /**<热点分机号码*/
+    dssLineId line; /**<热点分机线路*/
+    int32_t extId; /**<热点分机id*/
 }dsskeyHsClient_t;
 
 typedef union

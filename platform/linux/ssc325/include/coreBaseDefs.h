@@ -142,6 +142,8 @@ extern "C" {
 
 /** 按键名称的长度*/
 #define KEY_NAME_LEN 32
+
+#define DECIMAL_LEN_MAX 16
 #if 0
 
 /*应该放在DSSKEY模块*/
