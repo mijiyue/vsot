@@ -235,6 +235,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_DOTX_MODULE_SERIAL_NUMBER CONFIG_DOTX_MODULE_SN
 #define CONFIG_DOTX_MODULE              "<DOT1X CONFIG MODULE>"
+#define CONFIG_DOTX_MODULE_WIFI         "--Wifi Config--    :"
 #define CONFIG_DOTX_ENABLE_MODE         "Xsup Enable        :"
 #define CONFIG_DOTX_MODE                "Xsup Mode          :"
 #define CONFIG_DOTX_USER                "Xsup User          :"
@@ -468,6 +469,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSS_AUTO_BLF_LIST        "Auto BLF List        :"
 #define CONFIG_DSS_HIDE_ICON            "Hide DSS Icon      :"
 #define CONFIG_DSS_HIDE_UNUSED          "Hide Unused DSS    :"
+#define CONFIG_DSS_RETURN_HOME_TIMEOUT  "DSS Timeout To Home  :"
 
 #define CONFIG_DSS_EXTERN_PAGE_MODE     "DSS Extern Page Mode:"
 #define CONFIG_DSS_EXTERN_PAGE_NUM      "DSS Extern Page Num :"
@@ -1124,6 +1126,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_DTMF_PLAN_NUM        "Dtmf Plan Num     :"
 #define CONFIG_PROP_DTMF_PLAN_ZONE_NUM   "Dtmf Plan Zone Num:"
 #define CONFIG_PROP_DEVICE_CERT_KEY_LEN  "Device Crt Key Len:"
+#define CONFIG_PROP_SUPPORTED_RING_FILE_SUFFIX  "Supported Ring File Suffix:"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1331,6 +1334,8 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_SESSION_TIMEOUT     "SIP P2P S Timer Expires   :"
 #define SIP_P2P_DISPLAY_NAME        "SIP P2P Display Name      :"
 #define SIP_P2P_USER_NAME           "SIP P2P Username          :"
+#define SIP_P2P_BLOCK_RTP_WHEN_ALERTING "SIP P2P Block RTP When Alerting:"
+#define SIP_P2P_DEAL_WITH_180       "SIP P2P Enable Deal 180   :"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1576,6 +1581,7 @@ typedef enum configModuleSerialNumber_e{
 #define MMI_LOGON_RETRY_TIMES_MAX "Maximum Retry Times:"
 #define MMI_LOGON_LOCK_TIMEOUT    "Lockdown Timeout   :"
 #define MMI_ACCOUNT_PSWD_COMPLEXITY    "Account Password Complexity :"
+#define MMI_DEFAULT_PSWD_RESET         "Default Password Resetting  :"
 
 #define CONFIG_LOG_MODULE_SERIAL_NUMBER  CONFIG_LOG_MODULE_SN
 #define LOG_CONF_TABLE_HEAD    "<LOG CONFIG MODULE>"
@@ -1743,6 +1749,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_POPUP_DEVICE_CONNECT    "Device Connect Popup   :"
 #define CONFIG_POPUP_SMS               "SMS Popup              :"
 #define CONFIG_POPUP_OTHER             "Other Popup            :"
+#define CONFIG_POPUP_HANDSET           "Handset Popup          :"
 #define CONFIG_PORT_MIRROR_ENABLED     "Enable Port Mirror     :"
 #define CONFIG_AUTO_CLOSE_LED_ENABLED  "Auto Close Led         :"
 #define CONFIG_IDLE_TIME_FONT_COLOR    "Idle Time Font Color   :"
@@ -1781,6 +1788,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_HEADSET_PATTERN         "Headset pattern        :"
 #define CONFIG_ENABLE_DISPLAY_TO_INFO  "Enable Display To Info:"
 #define CONFIG_DSSKEY_FONT_SIZE        "Dsskey Font Size:"
+#define CONFIG_TIMEOUT_TO_SLEEP        "Timeout To Sleep       :"
+#define CONFIG_DND_LARGE_ICON          "Enable DND Large Icon:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"
@@ -1789,6 +1798,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_BT_AUDIO_CODEC            "BT Audio Codec:"
 #define CONFIG_BLUETOOTH_RING_MODE       "Bluetooth Ring Mode:"
 #define CONFIG_CONTACT_EDIT_IME          "Contact Edit Ime:"
+#define CONFIG_UI_ENTER_SPEEDDIAL_LIST   "Enter SpeedDial List"
 
 #define FDMS_CONF_TABLE_HEAD             "<FDMS CONFIG MODULE>"
 #define FDMS_CONF_COMMUNITY_NAME         "Community Name     :"

@@ -614,6 +614,7 @@ typedef enum
     CFM_RING_REASON_ATE,
     CFM_RING_REASON_DSSKEY,
     CFM_RING_REASON_IO,
+    CFM_RING_REASON_TAMPER,
 }cfmRingReason_e;
 
 
@@ -875,6 +876,7 @@ typedef struct
     cfmCallPriority_e callPriority;   /* 通话的优先级 */
     cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
+    bool_t alertMute;       /* alerting时是否mute了mic; 配合block rtp when alerting功能在alerting时不采集设备语音, 发送静音rtp */
 }cfmCallInfo_t;
 
 /**
@@ -2295,6 +2297,17 @@ status_t cfmPlayFile(int32_t chan, char *filePath, cfmPlayFileAction_e action, i
  * @return 无
  */
 void cfmOrderDialListSet(int32_t chan, char *numbersStr, bool_t skipNumConvert);
+
+/**
+ * @brief 通话中按指定方向播放tone
+ * @param chan 通话唯一标识
+ * @param tone 播放的tone
+ * @param action 操作类型
+ * @param playTimes 播放的次数
+ * @param direction 播放的方向 
+ * @return OK/ERROR
+ */
+status_t cfmPlayToneWithDirection(int32_t chan, cfmToneType_e tone, cfmPlayFileAction_e action, int32_t playTimes, cfmPlayFileType_e direction);
 
 #ifdef __cplusplus
 }

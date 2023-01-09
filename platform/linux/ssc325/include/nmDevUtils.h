@@ -8,7 +8,7 @@
 #ifndef _NM_DEV_UTILS_H_
 #define _NM_DEV_UTILS_H_
 #include "networkDevice.h"
-
+#include "nmApi.h"
 #include "ulist.h"
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
@@ -18,6 +18,11 @@ extern "C" {
 #endif
 
 #define NM_DEV_EVENT_DHCP_RENEW "NM_DEV_EVENT_DHCP_RENEW"
+
+#define NM_DEV_DOT1X_PEM_CA          "pem-DOT1X_CA-"
+#define NM_DEV_DOT1X_PEM_CLIENT      "pem-DOT1X_CLIENT-"
+#define NM_DEV_DOT1X_PEM             "pem"
+#define NM_DEV_DOT1X_CRT             "crt"
 
 typedef enum
 {
@@ -57,7 +62,7 @@ typedef enum
 typedef struct nmDevUtilDot1xInfo_t
 {
     char *ctrlFileWithPath;
-    char *configFileWithPath;
+    char *configFileWithPath[NM_NET_TYPE_MAX];   /* 0-ethernet/1-wifi/2-mobile */
     bool_t eapMd5Supported;
     char *eapMd5ConfigFileWithPath;
     bool_t eapTlsSupported;
@@ -150,14 +155,36 @@ status_t nmDevVpnUtilsParametersGet(nmVpnResults_t *result);
 
 status_t nmDevUtilsDot1xInit(const nmDevUtilDot1xInfo_t *info);
 status_t nmDevUtilsDot1xUnInit();
+
+/**
+ * @brief 开始进行802.1x认证
+ * @param profile 相关认证信息
+ * @return void
+ */
 void nmDevUtilsDot1xStart(const nmDot1xProfile_t *profile);
-void nmDevUtilsDot1xStop();
+
+/**
+ * @brief 结束指定网口的802.1x认证
+ * @param networkInterFace 要结束认证的网口名
+ * @return void
+ */
+void nmDevUtilsDot1xStop(const char *networkInterface);
 
 status_t nmDevLldpUtilsInit(char *ifaceName);
 status_t nmDevLldpUtilsPacketSend(char *dataBuf, int32_t dataLen);
 status_t nmDevLldpUtilsPacketRecvCbRegister(nmLldpRxCb cb);
 void nmDevLldpUtilsPacketRecvTaskHandle();
-status_t nmDevUtilsGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+
+/**
+ * @brief 获取指定网络类型、文件类型的认证文件
+ * @param netType 获取那种网络类型的证书
+ * @param type 获取证书类型
+ * @param oldFileSuffixComplete 获取到的旧文件名是否裁剪(TRUE:不做裁剪|FALSE:裁剪.pem-DOT1X_CA-=>.pem)
+ * @param caCert 存放获取到的认证文件名
+ * @param size caCert的大小
+ * @return 获取成功返回Ok,失败返回ERROR
+ */
+status_t nmDevUtilsGetDot1xCertName(nmNetType_e netType, nmDot1xCertType_e type, bool_t oldFileSuffixComplete, char* caCert, int32_t size);
 
 bool_t nmDevCdpUtilsInit(char *iface);
 status_t nmDevCdpUtilsPackageSend(char *buffer, int32_t len);
