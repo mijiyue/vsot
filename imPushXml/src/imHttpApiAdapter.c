@@ -76,6 +76,8 @@
 
 #define PLATFORM_ACCESS_CONFIG_ENABLE       1
 
+STATIC char *imPostDeviceLogsInfoByDatetimeGet(cJSON *logItem);
+
 static char gHttpServerUrl[128] = {'\0'};
 
 STATIC char *imHttpApiLogName = "i10v.httpapi";
@@ -1542,6 +1544,12 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
     cJSON *typeItem = NULL;
     char buffer[IM_PIC_BASE64] = {'\0'};
     char *extraJsonInfo = NULL;
+
+    if(NULL == logItem || 0 == strlen(subtypeStr))
+    {
+        return NULL;
+    }
+
     imGetItemValueFromObject("datetime", dateStr, sizeof(dateStr), logItem);
 
     memset(dateList, 0, sizeof(dateList));
@@ -1647,6 +1655,391 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
         uParaAddString(&responseData, "code", "200");
     }
 
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
+/**
+ * @brief httpApi删除全部过人记录
+ * 
+ * @return char* 
+ */
+STATIC char * imPostAccessLogByJsonDelAll()
+{
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+    responseData = cJSON_CreateObject();
+
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "access_log");
+    uParaAddString(&typeItem, "cmd", "delAll");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    relayLogsInfoDelByConduction(1);
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    
+    return strInfo;
+}
+/**
+ * @brief httpApi通过index删除过人记录
+ * 
+ * @param logItem 
+ * @return STATIC* 
+ */
+STATIC char * imPostAccessLogByIndexDel(cJSON *logItem)
+{
+    imTableExecResult_e ret = 0;
+    relayLogsDelInfo_t delInfo;
+    int32_t limit = 0;
+    int32_t faceTotal = 0;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+    char typeStr[64] = {0};
+    char indexList[2][8];
+
+    if(NULL == logItem)
+    {
+        return NULL;
+    }
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+    memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
+    faceTotal = relayLogsListTotalGetByType(3);
+    imGetItemValueFromObject("index", typeStr, sizeof(typeStr), logItem);
+    uStrListGet(typeStr, indexList, 2, 8, '-');
+    if(atoi(indexList[1]) > atoi(indexList[0]))
+    {
+        limit = atoi(indexList[1]) - atoi(indexList[0]);
+    }
+    else if(atoi(indexList[1]) == atoi(indexList[0]))
+    {
+        limit = 0;
+    }
+    else
+    {
+        return NULL;
+    }
+    delInfo.type = RELAY_LOGS_ACCESS_INDEX;
+    delInfo.limit = limit+1;
+    delInfo.offset = atoi(indexList[0])-1;
+    ret = relayLogsDel(&delInfo);
+    if(IM_TABLE_SUCCESS != ret)
+    {
+        return NULL;
+    }
+    faceTotal = atoi(indexList[1]) <= faceTotal ? (limit+1):(faceTotal-atoi(indexList[0])+1);
+    
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "access_log");
+    uParaAddString(&typeItem, "cmd", "del");
+    uParaAddString(&typeItem, "condition", "index");
+
+    uParaAddInt(&responseData, "total", faceTotal);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+
+    return strInfo;
+}
+/**
+ * @brief httpApi通过时间段删除过人记录
+ * 
+ * @param logItem 时间短数据
+ * @return STATIC* 
+ */
+STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem)
+{
+    imTableExecResult_e ret = 0;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    sDbResult_t *searchResult = NULL;
+    char *strInfo = NULL;
+    char typeStr[64] = {0};
+    char dateList[2][32];
+    char startList[2][32];
+    char endList[2][32];
+    char startDateList[3][16];
+    char startTimeList[3][16];
+    char endDateList[3][16];
+    char endTimeList[3][16];
+    int startTime = 0;
+    int endTime = 0;
+    if(NULL == logItem)
+    {
+        return NULL;
+    }
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    uParaAddObject(&responseData, "type", &typeItem);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddString(&typeItem, "item", "access_log");
+    uParaAddString(&typeItem, "cmd", "del");
+    uParaAddString(&typeItem, "condition", "datetime");
+    uParaAddString(&responseData, "code", "200");
+    
+    imGetItemValueFromObject("datetime", typeStr, sizeof(typeStr), logItem);
+
+    memset(dateList, 0, sizeof(dateList));
+    uStrListGet(typeStr, dateList, 2, 32, '-');
+    uStrListGet(dateList[0], startList, 2, 32, ' ');
+
+    memset(startDateList, 0, sizeof(startDateList));
+    memset(startTimeList, 0, sizeof(startTimeList));
+    uStrListGet(dateList[0], startDateList, 3, 16, '.');
+    uStrListGet(startList[1], startTimeList, 3, 16, ':');
+    startTime = imApiGetSecTime(atoi(startDateList[0]), atoi(startDateList[1])-1, atoi(startDateList[2]), atoi(startTimeList[0]), atoi(startTimeList[1]), atoi(startTimeList[2]), 0);
+    if (strlen(dateList[1]))
+    {
+        uStrListGet(dateList[1], endList, 3, 32, ' ');
+
+        memset(endDateList, 0, sizeof(endDateList));
+        memset(endTimeList, 0, sizeof(endTimeList));
+        uStrListGet(dateList[1], endDateList, 3, 16, '.');
+        uStrListGet(endList[1], endTimeList, 3, 16, ':');
+        endTime = imApiGetSecTime(atoi(endDateList[0]), atoi(endDateList[1])-1, atoi(endDateList[2]), atoi(endTimeList[0]), atoi(endTimeList[1]), atoi(endTimeList[2]), 0);
+    }
+    else
+    {
+        endTime = time(NULL);
+    }
+    searchResult = relayLogsFaceInfoSearchByTime(SORT_INVALID, "all", startTime, endTime, 0, 0);
+    if (NULL != searchResult)
+    {
+        uParaAddInt(&responseData, "total", searchResult->row);
+        egsSearchResultFree(searchResult);
+
+        relayLogsDelInfo_t delInfo;
+        memset(&delInfo, 0, sizeof(relayLogsDelInfo_t));
+        delInfo.type = RELAY_LOGS_ACCESS_DATETIME;
+        delInfo.startTime = startTime;
+        delInfo.endTime = endTime;
+
+        ret = relayLogsDel(&delInfo);
+        if(IM_TABLE_SUCCESS != ret)
+        {
+            uParaAddInt(&responseData, "total", 0);
+        }
+    }
+    else
+    {
+        uParaAddInt(&responseData, "total", 0);
+    }
+    
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
+/**
+ * @brief httpApi删除全部开门日志
+ * 
+ * @return char* 
+ */
+STATIC char * imPostDeviceLogByJsonDelAll()
+{
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+    responseData = cJSON_CreateObject();
+
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "device_log");
+    uParaAddString(&typeItem, "cmd", "delAll");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    relayLogsInfoClean();
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    
+    return strInfo;
+}
+
+/**
+ * @brief httpApi通过index删除开门日志
+ * 
+ * @return char* 
+ */
+STATIC char * imPostDeviceLogByindexDel(cJSON *logItem)
+{
+    imTableExecResult_e ret = 0;
+    int32_t limit = 0;
+    int32_t Total = 0;
+    relayLogsDelInfo_t delInfo;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+    char typeStr[64] = {0};
+    char indexList[2][8];
+
+    if(NULL == logItem)
+    {
+        return NULL;
+    }
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+    Total = relayLogsListTotalGet();
+    imGetItemValueFromObject("index", typeStr, sizeof(typeStr), logItem);
+    uStrListGet(typeStr, indexList, 2, 8, '-');
+    if(atoi(indexList[1]) > atoi(indexList[0]))
+    {
+        limit = atoi(indexList[1]) - atoi(indexList[0]);
+    }
+    else if(atoi(indexList[1]) == atoi(indexList[0]))
+    {
+        limit = 0;
+    }
+    else
+    {
+        return NULL;
+    }
+    memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
+    delInfo.type = RELAY_LOGS_DEVICE_INDEX;
+    delInfo.limit = limit+1;
+    delInfo.offset = atoi(indexList[0])-1;
+    ret = relayLogsDel(&delInfo);
+    if(IM_TABLE_SUCCESS != ret)
+    {
+        return NULL;
+    }
+    Total = atoi(indexList[1]) <= Total ? (limit+1):(Total-atoi(indexList[0])+1);
+    
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "device_log");
+    uParaAddString(&typeItem, "cmd", "del");
+    uParaAddString(&typeItem, "condition", "index");
+
+    uParaAddInt(&responseData, "total", Total);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+
+    return strInfo;
+}
+
+/**
+ * @brief httpApi通过时间段删除过人记录
+ * 
+ * @param logItem 时间短数据
+ * @return STATIC* 
+ */
+STATIC char * imPostDeviceLogByDatetimeDel(cJSON *logItem)
+{
+    imTableExecResult_e ret = 0;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    sDbResult_t *searchResult = NULL;
+    char *strInfo = NULL;
+    char typeStr[64] = {0};
+    char dateList[2][32];
+    char startList[2][32];
+    char endList[2][32];
+    char startDateList[3][16];
+    char startTimeList[3][16];
+    char endDateList[3][16];
+    char endTimeList[3][16];
+    int startTime = 0;
+    int endTime = 0;
+    if(NULL == logItem)
+    {
+        return NULL;
+    }
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    uParaAddObject(&responseData, "type", &typeItem);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddString(&typeItem, "item", "device_log");
+    uParaAddString(&typeItem, "cmd", "del");
+    uParaAddString(&typeItem, "condition", "datetime");
+    uParaAddString(&responseData, "code", "200");
+    
+    imGetItemValueFromObject("datetime", typeStr, sizeof(typeStr), logItem);
+
+    memset(dateList, 0, sizeof(dateList));
+    uStrListGet(typeStr, dateList, 2, 32, '-');
+    uStrListGet(dateList[0], startList, 2, 32, ' ');
+
+    memset(startDateList, 0, sizeof(startDateList));
+    memset(startTimeList, 0, sizeof(startTimeList));
+    uStrListGet(dateList[0], startDateList, 3, 16, '.');
+    uStrListGet(startList[1], startTimeList, 3, 16, ':');
+    startTime = imApiGetSecTime(atoi(startDateList[0]), atoi(startDateList[1])-1, atoi(startDateList[2]), atoi(startTimeList[0]), atoi(startTimeList[1]), atoi(startTimeList[2]), 0);
+    if (strlen(dateList[1]))
+    {
+        uStrListGet(dateList[1], endList, 3, 32, ' ');
+
+        memset(endDateList, 0, sizeof(endDateList));
+        memset(endTimeList, 0, sizeof(endTimeList));
+        uStrListGet(dateList[1], endDateList, 3, 16, '.');
+        uStrListGet(endList[1], endTimeList, 3, 16, ':');
+        endTime = imApiGetSecTime(atoi(endDateList[0]), atoi(endDateList[1])-1, atoi(endDateList[2]), atoi(endTimeList[0]), atoi(endTimeList[1]), atoi(endTimeList[2]), 0);
+    }
+    else
+    {
+        endTime = time(NULL);
+    }
+    searchResult = relayLogsAllInfoSearchByTime(startTime,endTime);
+    if (NULL != searchResult)
+    {
+        uParaAddInt(&responseData, "total", searchResult->row);
+        egsSearchResultFree(searchResult);
+
+        relayLogsDelInfo_t delInfo;
+        memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
+        delInfo.type = RELAY_LOGS_DEVICE_DATETIME;
+        delInfo.startTime = startTime;
+        delInfo.endTime = endTime;
+
+        ret = relayLogsDel(&delInfo);
+        if(IM_TABLE_SUCCESS != ret)
+        {
+            uParaAddInt(&responseData, "total", 0);
+        }
+    }
+    else
+    {
+        uParaAddInt(&responseData, "total", 0);
+    }
+    
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
     return strInfo;
@@ -2418,9 +2811,43 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
         imGetItemValueFromObject("subtype", subtypeStr, sizeof(subtypeStr), typeItem);
         logItem = cJSON_GetObjectItem(root, "accessLog");
     }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
 
-    strData = imPostAccessLogByJson(logItem, subtypeStr);
-    
+    if (0 == strcmp(cmdStr, "get"))
+    {
+        strData = imPostAccessLogByJson(logItem, subtypeStr);
+    }
+    else if (0 == strcmp(cmdStr, "delAll"))
+    {
+        strData = imPostAccessLogByJsonDelAll();
+    }
+    else if (0 == strcmp(cmdStr, "del"))
+    {
+        if(0 == strcmp(conditionStr, "index"))
+        {
+            strData = imPostAccessLogByIndexDel(logItem);
+        }
+        else if(0 == strcmp(conditionStr, "datetime"))
+        {
+            strData = imPostAccessLogByDatetimeDel(logItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+            logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            return OK;
+        }
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+        logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,cmdStr);
+        return OK;
+    }
     if (strData == NULL)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_500, "");
@@ -2431,7 +2858,7 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
     HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
-
+    logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
     uFree(strData);
     return OK;
 }
@@ -2439,8 +2866,12 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
 STATIC int32_t imApiPostDeviceLogProcess(mtHttpPostParam_t *param)
 {
     cJSON * root = NULL;
+    cJSON * typeItem = NULL;
+    cJSON * logItem = NULL;
     char *strData = NULL;
     char msgLenStr[8] = {0};
+    char cmdStr[64] = {0};
+    char conditionStr[64] = {0};
 
     if (NULL == param || NULL == param->data)
     {
@@ -2449,11 +2880,69 @@ STATIC int32_t imApiPostDeviceLogProcess(mtHttpPostParam_t *param)
     root = cJSON_Parse(param->data);
     if (root)
     {
-        strData = imPostDeviceLogsInfoByJson(root);
+        typeItem = cJSON_GetObjectItem(root, "type");
+        imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+        imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
+        logItem = cJSON_GetObjectItem(root, "deviceLog");
     }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        logError(imHttpApiLogName, "%s root json info error\n", __FUNCTION__);
+        return OK;
+    }
+
+    if (0 == strcmp(cmdStr, "get"))
+    {
+        if(0 == strcmp(conditionStr, "index"))
+        {
+            strData = imPostDeviceLogsInfoByJson(root);
+        }
+        else if(0 == strcmp(conditionStr, "datetime"))
+        {
+            strData = imPostDeviceLogsInfoByDatetimeGet(logItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+            logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            return OK;
+        }
+        
+    }
+    else if(0 == strcmp(cmdStr, "delAll"))
+    {
+        strData = imPostDeviceLogByJsonDelAll();
+    }
+    else if(0 == strcmp(cmdStr, "del"))
+    {
+        if(0 == strcmp(conditionStr, "index"))
+        {
+            strData = imPostDeviceLogByindexDel(logItem);
+        }
+        else if(0 == strcmp(conditionStr, "datetime"))
+        {
+            strData = imPostDeviceLogByDatetimeDel(logItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+            logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            return OK;
+        }
+
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+        logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,cmdStr);
+        return OK;
+    }
+
     if (strData == NULL)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        logError(imHttpApiLogName, "%s strData == NULL.\n", __FUNCTION__);
         return OK;
     }
     memset(msgLenStr, 0, sizeof(msgLenStr));
@@ -3535,6 +4024,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
     uParaAddObject(&responseData, "type", &returnType);
     cJSON_AddItemToObject(responseData, "data", dataItem);
     uParaAddString(&returnType, "item", "deviceLog");
+    uParaAddString(&returnType, "condition", "index");
     uParaAddString(&returnType, "cmd", "get");   
     total = cJSON_GetArraySize(dooropenItem);
     for(i=0; i<total; i++)
@@ -3624,6 +4114,136 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
         cJSON_Delete(responseData);
         return strInfo;
 }
+}
+
+STATIC char *imPostDeviceLogsInfoByDatetimeGet(cJSON *logItem)
+{
+    int i = 0;
+    int startTime = 0;
+    int endTime = 0;
+    sDbResult_t *searchResult = NULL;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *logsDataItem = NULL;
+    char *strInfo = NULL;
+    char typeStr[64] = {0};
+    char dateList[2][32];
+    char startList[2][32];
+    char endList[2][32];
+    char startDateList[3][16];
+    char startTimeList[3][16];
+    char endDateList[3][16];
+    char endTimeList[3][16];
+    char buffer[IM_PIC_BASE64] = {'\0'};
+    char *extraJsonInfo = NULL;
+    
+    if(NULL == logItem)
+    {
+        return NULL;
+    }
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    
+    uParaAddObject(&responseData, "type", &typeItem);
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    uParaAddString(&typeItem, "item", "device_log");
+    uParaAddString(&typeItem, "cmd", "get");
+    uParaAddString(&typeItem, "condition", "datetime");
+    uParaAddString(&responseData, "code", "200");
+    
+    imGetItemValueFromObject("datetime", typeStr, sizeof(typeStr), logItem);
+
+    memset(dateList, 0, sizeof(dateList));
+    uStrListGet(typeStr, dateList, 2, 32, '-');
+    uStrListGet(dateList[0], startList, 2, 32, ' ');
+
+    memset(startDateList, 0, sizeof(startDateList));
+    memset(startTimeList, 0, sizeof(startTimeList));
+    uStrListGet(dateList[0], startDateList, 3, 16, '.');
+    uStrListGet(startList[1], startTimeList, 3, 16, ':');
+    startTime = imApiGetSecTime(atoi(startDateList[0]), atoi(startDateList[1])-1, atoi(startDateList[2]), atoi(startTimeList[0]), atoi(startTimeList[1]), atoi(startTimeList[2]), 0);
+    if (strlen(dateList[1]))
+    {
+        uStrListGet(dateList[1], endList, 3, 32, ' ');
+
+        memset(endDateList, 0, sizeof(endDateList));
+        memset(endTimeList, 0, sizeof(endTimeList));
+        uStrListGet(dateList[1], endDateList, 3, 16, '.');
+        uStrListGet(endList[1], endTimeList, 3, 16, ':');
+        endTime = imApiGetSecTime(atoi(endDateList[0]), atoi(endDateList[1])-1, atoi(endDateList[2]), atoi(endTimeList[0]), atoi(endTimeList[1]), atoi(endTimeList[2]), 0);
+    }
+    else
+    {
+        endTime = time(NULL);
+    }
+    searchResult = relayLogsAllInfoSearchByTime(startTime, endTime);
+    if (NULL==searchResult)
+    {
+        uParaAddInt(&responseData, "total", 0);
+        uParaAddString(&responseData, "code", "200");
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+    }
+    uParaAddInt(&responseData, "total", searchResult->row);
+    uParaAddString(&responseData, "code", "200");
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        logsDataItem = cJSON_CreateObject();
+        cJSON_AddStringToObject(logsDataItem, "id", searchResult->result[i]); 
+        cJSON_AddStringToObject(logsDataItem, "faceID", searchResult->result[i+11]);
+        cJSON_AddStringToObject(logsDataItem, "userName", searchResult->result[i+5]);
+        cJSON_AddStringToObject(logsDataItem, "extra", searchResult->result[i+6]);
+        //pictureData
+        imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
+        cJSON_AddStringToObject(logsDataItem, "pictureData", buffer);
+        //snapshotData
+        memset(buffer, 0 ,sizeof(buffer));
+        imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
+        cJSON_AddStringToObject(logsDataItem, "snapshotData", buffer);
+        memset(buffer, 0 ,sizeof(buffer));
+        imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
+        cJSON_AddStringToObject(logsDataItem, "faceData", buffer);
+        cJSON_AddStringToObject(logsDataItem, "relay", searchResult->result[i+1]);
+        cJSON_AddStringToObject(logsDataItem, "openType", searchResult->result[i+2]);
+        cJSON_AddStringToObject(logsDataItem, "openResult", searchResult->result[i+3]);
+        cJSON_AddStringToObject(logsDataItem, "openTime", searchResult->result[i+4]);
+        cJSON_AddStringToObject(logsDataItem, "reason", searchResult->result[i+10]);
+        cJSON_AddStringToObject(logsDataItem, "faceSimilarity", searchResult->result[i+13]);
+        cJSON_AddStringToObject(logsDataItem, "facePosition", searchResult->result[i+14]);
+        if (OK == imRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
+        {
+            extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
+            if (extraJsonInfo)
+            {
+                cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                free(extraJsonInfo);
+            }
+        }
+        else if (strlen(searchResult->result[i+6]) > 0)/*兼容*/
+        {
+            extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
+            if (extraJsonInfo)
+            {
+                cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                free(extraJsonInfo);
+            }
+        }
+        else
+        {
+            cJSON_AddStringToObject(logsDataItem, "extraJson", "");
+        }
+        cJSON_AddItemToArray(dataItem, logsDataItem);
+    }
+    egsSearchResultFree(searchResult);
+    
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
 }
 
 status_t imHttpApiAuthProcess(const char *userName, const char *password)
