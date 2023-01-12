@@ -1496,6 +1496,194 @@ STATIC bool_t egsTimeProfileSection(egsProfileInfo_t *info)
     return FALSE;
 }
 
+STATIC bool_t egsTimeProfileNone(char* profile)
+{
+    time_t curTime,startTime,endTime;
+    struct tm *localTime = NULL;
+    int32_t  sTime[FORMATNUM_MAX];
+    int32_t  eTime[FORMATNUM_MAX];
+
+    curTime = time(NULL);
+    sscanf(profile, "%d %d %d %d:%d-%d %d %d %d:%d", &sTime[0], &sTime[1], &sTime[2], &sTime[3], &sTime[4],
+            &eTime[0], &eTime[1], &eTime[2], &eTime[3], &eTime[4]);
+
+    localTime = localtime(&curTime);
+    localTime->tm_year = sTime[0] - 1900;
+    localTime->tm_mon = sTime[1] - 1;
+    localTime->tm_mday = sTime[2];
+    localTime->tm_hour = sTime[3];
+    localTime->tm_min = sTime[4];
+    localTime->tm_sec = 0;
+    startTime = mktime(localTime);
+
+    localTime->tm_hour = eTime[3];
+    localTime->tm_min = eTime[4];
+    localTime->tm_sec = 59;
+    endTime = mktime(localTime);
+    if(startTime <= curTime && curTime <= endTime)
+    {
+        return TRUE;
+    }
+
+    localTime->tm_year = eTime[0] - 1900;
+    localTime->tm_mon = eTime[1] - 1;
+    localTime->tm_mday = eTime[2];
+    localTime->tm_hour = sTime[3];
+    localTime->tm_min = sTime[4];
+    localTime->tm_sec = 0;
+    startTime = mktime(localTime);
+
+    localTime->tm_hour = eTime[3];
+    localTime->tm_min = eTime[4];
+    localTime->tm_sec = 59;
+    endTime = mktime(localTime);
+    if(startTime <= curTime && curTime <= endTime)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+STATIC bool_t egsTimeProfileDaily(egsProfileInfo_t *info)
+{
+    return TRUE;
+}
+
+STATIC bool_t egsTimeProfileWeeklyAndMonthly(egsProfileInfo_t *info)
+{
+    time_t curTime,startTime,endTime;
+    struct tm *localTime = NULL;
+    int32_t  sTime[FORMATNUM_MAX];
+    int32_t  eTime[FORMATNUM_MAX];
+    char dataList[31][4];
+    int32_t num=0,i=0;
+    int32_t data;
+
+    num = uStrListGet(info->date, dataList, 31, 4, ';');
+    if (num == 0)
+    {
+        return FALSE;
+    }
+
+    curTime = time(NULL);
+    localTime = localtime(&curTime);
+    
+    if (NULL == localTime)
+    {
+        return FALSE;
+    }
+
+    if (info->type == EGS_PROFILE_REPAT_WEEKLY)
+    {
+        data = localTime->tm_wday;/*0~6*/
+    }
+    else if (info->type == EGS_PROFILE_REPAT_MONTHLY)
+    {
+        data = localTime->tm_mday;/*1~31*/
+    }
+    else
+    {
+        return FALSE;
+    }
+    while(i < num)
+    {
+        if (atoi(dataList[i]) == data)
+        {
+            break;
+        }
+        i++;
+    }
+    
+    if (i==num)
+    {
+        return FALSE;
+    }
+    else
+    {
+        sscanf(info->sTime,"%d %d %d %d:%d", &sTime[0], &sTime[1], &sTime[2], &sTime[3], &sTime[4]);
+        sscanf(info->eTime,"%d %d %d %d:%d", &eTime[0], &eTime[1], &eTime[2], &eTime[3], &eTime[4]);
+        localTime->tm_hour = sTime[3];
+        localTime->tm_min = sTime[4];
+        localTime->tm_sec = 0;
+        startTime = mktime(localTime);
+
+        localTime->tm_hour = eTime[3];
+        localTime->tm_min = eTime[4];
+        localTime->tm_sec = 59;
+        endTime = mktime(localTime);
+        if(startTime <= curTime && curTime <= endTime)
+        {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+STATIC bool_t egsTimeProfileSectionNewSpecifications(egsProfileInfo_t *info)
+{
+    char cronStr[EGS_BUFFER_LEN_128_BYTES] = {0};
+    bool_t ret = FALSE;
+
+    if (NULL == info)
+    {
+        return ret;
+    }
+
+    sprintf(cronStr,"%s-%s",info->sTime,info->eTime);
+    logDebug(egsProfileLogName, "%s cronStr = [%s] info->type = [%d]\n", __FUNCTION__,cronStr,info->type);
+    if (OK == egsTimeSyncopation(cronStr))
+    {
+        if(EGS_PROFILE_REPAT_NONE == info->type)
+        {
+            ret = egsTimeProfileNone(cronStr);
+        }
+        else if(EGS_PROFILE_REPAT_DAILY == info->type)
+        {
+            ret = egsTimeProfileDaily(info);
+        }
+        else if (EGS_PROFILE_REPAT_WEEKLY == info->type)
+        {
+            ret = egsTimeProfileWeeklyAndMonthly(info);
+        }
+        else if (EGS_PROFILE_REPAT_MONTHLY == info->type)
+        {
+            ret = egsTimeProfileWeeklyAndMonthly(info);
+        }
+        else
+        {
+            ret = FALSE;
+        }
+    }
+    else
+    {
+        ret = FALSE;
+    }
+
+    return ret;
+}
+
+STATIC bool_t egsTimeProfileSectionTypeSelect(egsProfileInfo_t *info)
+{
+    bool_t ret = FALSE;
+    char cronStr[EGS_BUFFER_LEN_128_BYTES] = {0};
+    if (NULL == info || 0 == strlen(info->name))
+    {
+        return FALSE;
+    }
+    logDebug(egsProfileLogName, "%s sTime = %s eTime = %s\n", __FUNCTION__, info->sTime,info->eTime);
+    if(NULL == strstr(info->sTime," ") && NULL == strstr(info->eTime," "))
+    {
+        ret = egsTimeProfileSection(info);
+    }
+    else
+    {
+        ret = egsTimeProfileSectionNewSpecifications(info);
+    }
+    return ret;
+}
+
 bool_t egsTimeProfileCheck(const char* timeGroup)
 {
     int i=0,num=0;
@@ -1531,7 +1719,7 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
 
 	if (TRUE == periodCheck)
 	{
-	    if (egsTimeProfileSection(&profileInfo))
+	    if (egsTimeProfileSectionTypeSelect(&profileInfo))
 	    {
 	        return TRUE;
 	    }
