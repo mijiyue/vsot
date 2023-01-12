@@ -224,6 +224,16 @@ STATIC status_t relayLogsPicRemove(int32_t id)
     return OK;
 }
 
+STATIC status_t relayLogsAllPicClean()
+{
+    char cmd[EGS_BUFFER_LEN_128_BYTES];
+
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
+    vSystem(cmd);
+
+    return OK;
+}
 
 /**
  * @brief 获取开门记录总的数目
@@ -903,6 +913,39 @@ sDbResult_t *relayLogsAllInfoSearch(searchSort_e sort, int32_t limitNums, int32_
     return searchResult;
 }
 
+/**
+ *@brief 获取开门日志信息。
+ *@param result:过人记录类型  startTime:开始时间            endTime:结束时间
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsAllInfoSearchByTime(int startTime, int endTime)
+{
+    char cmdStr[128];
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+
+    memset(cmdStr, 0, sizeof(cmdStr));
+    snprintf(cmdStr, sizeof(cmdStr), "select * from %s where time >= %d and time <= %d;", 
+                                                        RELAY_LOGS_TABLE_NAME_STR,startTime,endTime);
+    
+    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        relayLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    return searchResult;
+}
+
 sDbResult_t *relayLogsInfoAllSearchByName(int32_t limitNums, int32_t offset, char *tableName)
 {
     searchInfo_t searchInfo;
@@ -1089,6 +1132,31 @@ imTableExecResult_e relayLogsInfoDelAll()
     status_t status = ERROR;
 
     relayLogsPicRemove(-1);
+    
+    sDbBeginTransaction(sRelayDbPtr);
+    status = sDbClearTable(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR);
+    if (OK != status)
+    {
+        sDbEndTransaction(sRelayDbPtr);
+        logError(relayLogsLogName, "%s error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
+    sDbEndTransaction(sRelayDbPtr);
+    logInfo(relayLogsLogName, "%s OK.", __FUNCTION__);
+    return IM_TABLE_SUCCESS;
+}
+
+/**
+ * @brief 删除所有开门记录
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e relayLogsInfoClean()
+{
+    status_t status = ERROR;
+
+    relayLogsAllPicClean();
     
     sDbBeginTransaction(sRelayDbPtr);
     status = sDbClearTable(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR);
@@ -2709,3 +2777,56 @@ void relayLogsSearchResultFree(sDbResult_t *searchResult)
     searchResult = NULL;
 }
 
+/**
+ * @brief 删除relaylog数据内容
+ * 
+ * @param delInfo 删除信息的约束结构体
+ * @return imTableExecResult_e 
+ */
+imTableExecResult_e relayLogsDel(relayLogsDelInfo_t *delInfo)
+{
+    char cmdStr[128];
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    memset(cmdStr, 0, sizeof(cmdStr));
+    switch (delInfo->type)
+    {
+        case RELAY_LOGS_ACCESS_INDEX:
+            snprintf(cmdStr, sizeof(cmdStr), "delete from %s where id in (select id from %s where type = %d limit %d offset %d);", 
+                            RELAY_LOGS_TABLE_NAME_STR, RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, delInfo->limit,delInfo->offset);
+            break;
+        case RELAY_LOGS_ACCESS_DATETIME:
+            snprintf(cmdStr, sizeof(cmdStr), "delete from %s where  type = %d and time >=%d and time <=%d ;", 
+                            RELAY_LOGS_TABLE_NAME_STR,RELAY_OPEN_TYPE_FACE,delInfo->startTime,delInfo->endTime);
+            break;
+        case RELAY_LOGS_DEVICE_INDEX:
+            snprintf(cmdStr, sizeof(cmdStr), "delete from %s where id in (select id from %s limit %d offset %d);", 
+                                    RELAY_LOGS_TABLE_NAME_STR,RELAY_LOGS_TABLE_NAME_STR,delInfo->limit,delInfo->offset);
+            break;
+        case RELAY_LOGS_DEVICE_DATETIME:
+            snprintf(cmdStr, sizeof(cmdStr), "delete from %s where time >=%d and time <= %d;", 
+                                            RELAY_LOGS_TABLE_NAME_STR,delInfo->startTime,delInfo->endTime);
+            break;
+        default:
+            break;
+    }
+    logInfo(relayLogsLogName, "%s cmdStr = [%s].", __FUNCTION__, cmdStr);
+    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+        relayLogsSearchResultFree(searchResult);
+        return IM_TABLE_ERROR;
+    }
+    relayLogsSearchResultFree(searchResult);
+    return IM_TABLE_SUCCESS;
+}

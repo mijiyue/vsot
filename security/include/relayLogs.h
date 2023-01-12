@@ -90,6 +90,23 @@ typedef enum
     RELAY_LOGS_DELETE_INVALID,
 }relayLogsDel_e;
 
+typedef enum
+{
+    RELAY_LOGS_ACCESS_INDEX,
+    RELAY_LOGS_ACCESS_DATETIME,
+    RELAY_LOGS_DEVICE_INDEX,
+    RELAY_LOGS_DEVICE_DATETIME,
+}relayLogsTypeDel_e;
+
+typedef struct
+{
+    relayLogsTypeDel_e type;
+    int startTime;
+    int endTime;
+    int limit;
+    int offset;
+}relayLogsDelInfo_t;
+
 
 /**
  * @brief 获取开门记录总的数目
@@ -125,6 +142,13 @@ sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int 
 sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
 
 sDbResult_t *relayLogsAllInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
+
+/**
+ *@brief 通过时间段获取开门日志信息。
+ *@param result:过人记录类型  startTime:开始时间            endTime:结束时间
+ *@return 搜索结果 要用 relayLogsSearchResultFree 释放
+ */
+sDbResult_t *relayLogsAllInfoSearchByTime(int startTime, int endTime);
 
 /**
  * @brief 添加开门记录
@@ -169,6 +193,14 @@ status_t relayLogsSubSearchInfoFree(subSearchInfo_t *subSearch);
 void relayLogsSearchResultFree(sDbResult_t *searchResult);
 
 imTableExecResult_e relayLogsInfoDelByConduction(int type);
+
+/**
+ * @brief 删除relaylog数据内容
+ * 
+ * @param delInfo 删除信息的约束结构体
+ * @return imTableExecResult_e 
+ */
+imTableExecResult_e relayLogsDel(relayLogsDelInfo_t *delInfo);
 
 #ifdef __cplusplus
 }
