@@ -4740,6 +4740,7 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     ulist_t *queryList = NULL;
     char listType[40] = {0};
     char listMode[40] = {0};
+    char listSelect[EGS_BUFFER_LEN_64_BYTES] = {0};
     
     if (NULL==query)
     {
@@ -4767,7 +4768,16 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     }
     else if (0==strcasecmp("face", listType))
     {
-        return egsFaceHttpExport(socket, clientIp, listMode);
+        memset(listSelect, 0, sizeof(listSelect));
+        uParaQueryValueGet(queryList, "selectItem", listSelect, sizeof(listSelect));
+        if(0 == strlen(listSelect))
+        {
+            return egsFaceHttpExport(socket, clientIp, listMode);
+        }
+        else
+        {
+            return egsFaceHttpSelectExport(socket, clientIp, listMode,listSelect);
+        }
     }
     else if (0==strcasecmp("profile", listType))
     {

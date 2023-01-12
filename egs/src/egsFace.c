@@ -13,6 +13,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <signal.h>
+#include <unistd.h>
 #include "vSotConfigItem.h"
 #include "configApi.h"
 
@@ -1019,6 +1020,149 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
 
     mtHttpSendMsgBody(socket, "0", strlen("0"));
     return 0;
+}
+
+int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *query,char *selectItem)
+{
+    FILE *file = NULL;
+    int32_t i=0,Len=0,size,num;
+    egsFaceInfo_t info;
+    imTableExecResult_e res = 0;
+    char extraHeaderInfo[1024] = {0};
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    char selectList[20][3];
+    char timeStr[80];
+    char picture[FILE_NAME_LEN_MAX];
+    char tarPath[FILE_NAME_LEN_MAX];
+    char *str = NULL;
+
+    logDebug(egsFaceLogName, "%s selectItem = [%s].", __FUNCTION__,selectItem);
+    
+    num = uStrListGet(selectItem, selectList, 20, 3, ';');
+    if(0 == num)
+    {
+        return ERROR;
+    }
+    sprintf(tarPath,"%s/selectItemFile",EGS_PICTURE_FACE_PATH);
+    if(0 == access(tarPath,F_OK))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s",tarPath);
+        vSystem(cmd);
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir %s",tarPath);
+        vSystem(cmd);
+    }
+    else
+    {
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir %s",tarPath);
+        vSystem(cmd);
+    }
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/faceList.csv", tarPath);
+
+    file = fopen(filePath, "w+");
+    if (file == NULL)
+    {
+        logError(egsFaceLogName, "%s: file[%s] open error.", __FUNCTION__, filePath);
+        return OK;
+    }
+
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Issuing Time\n",0xEF,0xBB,0xBF);
+    size = fwrite(extraHeaderInfo, 1, Len, file);
+    if (size != Len)
+    {
+        logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
+        fclose(file);
+        remove(filePath);
+        return OK;
+    }
+
+    while (num > i)
+    {
+        memset(&info, 0, sizeof(egsFaceInfo_t));
+        res = egsFaceInfoGetById(atoi(selectList[i]), &info);
+        if (IM_TABLE_SUCCESS == res)
+        {
+            imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
+            memset(picture, 0, sizeof(picture));
+            str = uStrReverseChr(info.picturePath, '/');
+
+            if (str)
+            {
+
+                uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
+            }
+
+            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile, picture, timeStr);
+            size = fwrite(extraHeaderInfo, 1, Len, file);
+            if (size != Len)
+            {
+                logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
+                fclose(file);
+                remove(filePath);
+                return OK;
+            }
+
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd,"cp %s/%s %s",EGS_PICTURE_FACE_PATH,picture,tarPath);
+            vSystem(cmd);
+            i++;
+
+        }
+        else
+        {
+            logError(egsFaceLogName, "%s: search error.", __FUNCTION__);
+            break;
+        }
+        
+    }
+    fclose(file);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/face.tar.gz", tarPath);
+
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "tar -czf %s -C %s .", filePath, tarPath);
+    vSystem(cmd);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/faceList.csv", tarPath);
+    remove(filePath);
+
+    memset(filePath, 0, sizeof(filePath));
+    sprintf(filePath, "%s/face.tar.gz", tarPath);
+
+    file = fopen(filePath, "r");
+    if (file == NULL)
+    {
+        logError(egsFaceLogName, "%s: tar file open error.", __FUNCTION__);
+        remove(filePath);
+        return OK;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=faceList.tar.gz");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    Len = fread(extraHeaderInfo, 1, 256, file);
+    while (Len > 0)
+    {
+        mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+        Len = fread(extraHeaderInfo, 1, 256, file);
+    }
+ 
+    fclose(file);
+    remove(filePath);
+
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "rm -rf %s",tarPath);
+    vSystem(cmd);
+
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return OK;
 }
 
 status_t egsFaceUploadByUrl(char *url, char *user, char *password)

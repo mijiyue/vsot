@@ -362,6 +362,17 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query);
  */
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query);
 
+/**
+ * @brief web导出指定的人脸信息的http GET处理函数
+ * 
+ * @param socket 
+ * @param clientIp 发起请求的客户端地址
+ * @param query url参数
+ * @param selectItem web选中的人脸信息的ID
+ * @return int32_t 
+ */
+int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *query,char *selectItem);
+
 void egsUpdateRegister();
 uint32_t egsMultiCheckQrStringRecv();
 
