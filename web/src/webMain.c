@@ -29,11 +29,11 @@ STATIC bool_t gWebInitialized = FALSE;
 /*******************************************  common  *************************************/
 RLSTATUS vsotDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    char returnPage[40];
+    /*char returnPage[40];
     if(OK == CgiLookup(pEnv, "ReturnPage", returnPage, 40))
     {
         RESPONSE_SendResource(pEnv->sock, pEnv, returnPage);
-    }
+    }*/
     return OK;
 }
 

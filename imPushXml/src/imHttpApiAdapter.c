@@ -3583,13 +3583,20 @@ char *imPostPwdInfoByJson(cJSON *root)
     cJSON * returnData = NULL;
     cJSON * returnType = NULL;
     cJSON * dataItem = NULL;
+    cJSON * pwdDataItem = NULL;
     char refId[64] = {0};
     char cmdStr[64] = {0};
+    char conditionStr[64] = {0};
+    char pwdIdStr[64] = {0};
+    char *indexStr= NULL;
+    char indexList[2][8];
+    char numsList[2][8];
     egsPwdInfo_t info;
     egsPwdInfo_t getPwdInfo;
     int32_t ret = -1;
     imTableExecResult_e dbRes = 0;
     char *strInfo = NULL;
+    sDbResult_t *searchResult = NULL;
     int32_t result = ERROR;
     char times[16] = {'\0'};
     char reason[16] = {0};
@@ -3771,9 +3778,93 @@ char *imPostPwdInfoByJson(cJSON *root)
                 cJSON_AddItemToArray(dataItem, returnData);
             }
     }
-    else
-    {
-        /*do nothing*/
+    else if (0 == strcmp(cmdStr, "get"))
+    {       
+            uParaAddString(&returnType, "cmd", "get");		         
+            total = cJSON_GetArraySize(dooropenItem);
+            for(i=0; i<total; i++)
+            {
+                cJSON *pwdObject = NULL;
+                pwdObject = cJSON_GetArrayItem(dooropenItem, i);
+                if(NULL == pwdObject)
+                {
+                   cJSON_Delete(responseData);
+                   return NULL;
+                }
+                 imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
+                 if(conditionStr && 0==strcmp(conditionStr, "index"))
+                 {
+                     indexStr = cJSON_Print(pwdObject);         
+                     memset(indexList, 0, sizeof(indexList));
+                     memset(numsList, 0, sizeof(numsList));
+                     uStrListGet(indexStr, indexList, 2, 8, '-');
+                     uStrListGet(indexList[0], numsList, 2, 8, '-');
+                     searchResult = egsPwdInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     if (NULL==searchResult)
+                     {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "200");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                     }
+                     uParaAddInt(&responseData, "total", searchResult->row);
+                     uParaAddString(&responseData, "code", "200");
+                     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+                     {
+                         pwdDataItem = cJSON_CreateObject();
+                         cJSON_AddStringToObject(pwdDataItem, "type", searchResult->result[i+1]);
+                         cJSON_AddStringToObject(pwdDataItem, "name", searchResult->result[i+7]);
+                         cJSON_AddStringToObject(pwdDataItem, "Number", searchResult->result[i+8]);
+                         cJSON_AddStringToObject(pwdDataItem, "password", searchResult->result[i+9]);
+                         cJSON_AddStringToObject(pwdDataItem, "refid", searchResult->result[i+11]);
+                         cJSON_AddStringToObject(pwdDataItem, "status", searchResult->result[i+2]);
+                         cJSON_AddStringToObject(pwdDataItem, "relay", searchResult->result[i+5]);
+                         cJSON_AddStringToObject(pwdDataItem, "period", searchResult->result[i+6]);
+                         cJSON_AddStringToObject(pwdDataItem, "times", searchResult->result[i+4]);
+                         cJSON_AddItemToArray(dataItem, pwdDataItem);
+                     }
+                     egsSearchResultFree(searchResult);
+                     }                    
+                  else if (conditionStr && 0==strcmp(conditionStr, "refid"))
+                  {
+                      imGetItemValueFromObject("refid", pwdIdStr, sizeof(pwdIdStr), pwdObject);
+                      ret = egsPwdInfoGetByRefId(pwdIdStr, &info);
+                      if(ret != IM_TABLE_SUCCESS)
+                      {
+                         uParaAddInt(&responseData, "total", 0);
+                         uParaAddString(&responseData, "code", "404");
+                         strInfo = cJSON_Print(responseData);
+                         cJSON_Delete(responseData);
+                         return strInfo;
+                      }
+                      else
+                      { 
+                         uParaAddString(&responseData, "code", "200");
+                         pwdDataItem = cJSON_CreateObject();
+                         cJSON_AddNumberToObject(pwdDataItem, "type", info.type);
+                         cJSON_AddStringToObject(pwdDataItem, "name", info.name);
+                         cJSON_AddStringToObject(pwdDataItem, "Number", info.number);
+                         cJSON_AddStringToObject(pwdDataItem, "password", info.pwd);
+                         cJSON_AddStringToObject(pwdDataItem, "refid", info.refId);
+                         cJSON_AddNumberToObject(pwdDataItem, "status", info.status);
+                         cJSON_AddNumberToObject(pwdDataItem, "relay", info.relay);
+                         cJSON_AddStringToObject(pwdDataItem, "period", info.profile);
+                         cJSON_AddNumberToObject(pwdDataItem, "times", info.times);
+                         cJSON_AddItemToArray(dataItem, pwdDataItem);
+                      }
+                  }
+                  else
+                  {
+                      uParaAddString(&responseData, "code", "406");
+                      strInfo = cJSON_Print(responseData);
+                      cJSON_Delete(responseData);
+                      return strInfo;  
+                  }
+                  strInfo = cJSON_Print(responseData);
+                  cJSON_Delete(responseData);
+                  return strInfo;  
+            }   
     }
     
     if (result == OK)
