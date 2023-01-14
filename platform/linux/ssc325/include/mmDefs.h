@@ -412,6 +412,7 @@ typedef struct
     mmSilenceSuppresion_e silsupp; /**< @brief 音频码流的静音压缩的参数*/ 
     mmDtmf_t dtmf; /**< @brief 音频码流中用到DTMF的参数*/ 
     int32_t audioDelay; /**< @brief 音频延迟参数，单位ms */
+    bool_t localMute;   /**< @brief 音频流静音，不从mic采集语音 */
     struct{
         mmCodecIlbc_t iLBC;   /**< @brief ILBC编码的相关参数 */ 
         mmCodecG723_t g723;   /**< @brief G.723编码的相关参数 */ 
