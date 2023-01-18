@@ -3,6 +3,7 @@
 #include "pfmSoftkey.h"
 #include "logApi.h"
 #include "egsApi.h"
+#include "nmApi.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -155,6 +156,11 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
 
     logDebug(egsInforLogName, "%s key=%d,status=%d,egsStatus=%d,egsInputMode=%d,callState=%d", 
         __FUNCTION__, key, status, egsStatus,egsInputMode,callState);    
+
+    if (TRUE==nmDefaultMacCheck())
+    {
+        return ERROR;
+    }
 
     if (key>=KEY_SWITCH1 && key<=KEY_SWITCH_MAX)
     {
