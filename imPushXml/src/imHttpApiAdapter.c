@@ -3188,6 +3188,7 @@ char *imPostCardInfoByJson(cJSON *root)
         total = cJSON_GetArraySize(dooropenItem);
         for(i=0; i<total; i++)
         {
+            memset(&info, 0, sizeof(egsCardInfo_t));
             cJSON *cardObject = NULL;
             cardObject = cJSON_GetArrayItem(dooropenItem, i);
             if(NULL == cardObject)
@@ -3294,6 +3295,7 @@ char *imPostCardInfoByJson(cJSON *root)
             total = cJSON_GetArraySize(dooropenItem);
             for(i=0; i<total; i++)
             {
+                memset(&info, 0, sizeof(egsCardInfo_t));
                 cJSON *cardObject = NULL;
                 cardObject = cJSON_GetArrayItem(dooropenItem, i);
                 if(NULL == cardObject)
@@ -3737,6 +3739,7 @@ char *imPostPwdInfoByJson(cJSON *root)
             total = cJSON_GetArraySize(dooropenItem);
             for(i=0; i<total; i++)
             {
+                memset(&info, 0, sizeof(egsPwdInfo_t));
                 cJSON *pwdObject = NULL;
                 pwdObject = cJSON_GetArrayItem(dooropenItem, i);
                 if(NULL == pwdObject)
