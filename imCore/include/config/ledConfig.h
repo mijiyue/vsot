@@ -34,6 +34,9 @@ dmLedCtl_e imLedConfigGetNetAction(int32_t index);
 dmLedColor_e imLedConfigGetNetColor(int32_t index);
 dmLedCtl_e imLedConfigGetRegAction(int32_t index);
 dmLedColor_e imLedConfigGetRegColor(int32_t index);
+dmLedCtl_e imLedConfigGetDndAction(int32_t index);
+dmLedColor_e imLedConfigGetDndColor(int32_t index);
+
 
 /**
  * @brief imLed配置初始化

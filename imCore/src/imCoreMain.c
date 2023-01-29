@@ -51,6 +51,27 @@ STATIC MSG_Q_ID gImCoreMsgQ = NULL;
 STATIC lineInAndAecState_e gImCoreSetLineIn = LINEIN_DISABLE_ONLY;
 STATIC cfmKeyEventNotifyCb gImCoreKeyCb = NULL;
 
+STATIC imCoreDndStartProcess()
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+    char setDndValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+    
+    sprintf(itemName, "%s1 %s", PORT_PREFIX, CONFIG_CFM_DND_MODE);
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, itemValue);
+    if (atoi(itemValue) == 1 || atoi(itemValue) == 2)
+    {
+	sprintf(setDndValue,"%d", 0);
+    }
+    else 
+    {
+        sprintf(setDndValue,"%d", 1);
+    }
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, setDndValue);
+    configApply();
+    configSave();
+}
+
 STATIC SOFTKEY_STATE imCoreSoftkeyStateGetByCallState(cfmCallState_e curCallState)
 {
     switch(curCallState)
@@ -191,6 +212,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     char keyString[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
+
     
     if (gImCoreKeyCb && gImCoreKeyCb(keyType, status)==OK)
     {
@@ -253,7 +275,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             }
         }
     }
-
+	
     if (KEY_TAMPER == keyType)
     {
         type = imCallConfigGetTamperReuseType();
@@ -501,6 +523,10 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 {
                     return OK;
                 }
+            }
+            else if (KEY_DND==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
+            {
+            	imCoreDndStartProcess();
             }
             else
             {

@@ -48,6 +48,8 @@ typedef struct
     dmLedColor_e ledDefColor;
     dmLedCtl_e ledRstCtl;        /*恢复出厂提示*/
     dmLedColor_e ledRstColor;
+    dmLedCtl_e ledDndCtl;        /*开启DND提示*/
+    dmLedColor_e ledDndColor;
 }imLedConfigData_t;
 
 typedef struct
@@ -89,7 +91,8 @@ STATIC configItem_t imLedConfigTable[] =
     {CONFIG_VSOT_LED_RST_COLOR,     (addr_t)&imLedConfData[0].ledRstColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
     {CONFIG_VSOT_LED_BOOT_CTL,      (addr_t)&imLedConfData[0].ledBootCtl,         CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
     {CONFIG_VSOT_LED_BOOT_COLOR,    (addr_t)&imLedConfData[0].ledBootColor,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
-
+	{CONFIG_VSOT_LED_DND_CTL,       (addr_t)&imLedConfData[0].ledDndCtl,          CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_DND_COLOR,     (addr_t)&imLedConfData[0].ledDndColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
 };
 
 
@@ -221,6 +224,8 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledDefColor = DM_LED_COLOR_GREEN;
         imLedConfData[i].ledRstCtl = DM_LED_CTL_OFF;
         imLedConfData[i].ledRstColor = DM_LED_COLOR_GREEN;
+        imLedConfData[i].ledDndCtl = DM_LED_CTL_BLINK_FAST;
+        imLedConfData[i].ledDndColor = DM_LED_COLOR_GREEN;
     }
 }
 STATIC void imLedConfigGlobalByDefault()
@@ -526,6 +531,27 @@ dmLedColor_e imLedConfigGetBootColor(int32_t index)
 
     return imLedConfData[index].ledBootColor;
 }
+
+dmLedCtl_e imLedConfigGetDndAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledDndCtl;
+}
+
+dmLedColor_e imLedConfigGetDndColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
+    return imLedConfData[index].ledDndColor;
+}
+
 
 /**
  * @brief imLed配置初始化

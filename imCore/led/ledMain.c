@@ -50,6 +50,7 @@ typedef struct
     bool_t bootPrompt; /*开机提示*/
     bool_t agingtestMark; /*老化测试标志   */
     bool_t resetPhone; /*恢复出厂提示   */
+    bool_t dndStatus;  /*DND状态*/
 
 }imLedEventInfo_t;
 
@@ -174,6 +175,7 @@ STATIC void imLedStateShow()
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMwi?"newMwi":"not newMwi");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.agingtestMark?"agingtestMark":"not agingtestMark");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.dndStatus?"dndStatus":"not dndStatus");
 }
 
 char *imLedActionToString(dmLedCtl_e action)
@@ -236,7 +238,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if(gImLedInfo.resetPhone)
     {
         value = imLedConfigGetResetAction(index);
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetResetColor(index);
 
@@ -257,7 +259,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.bootPrompt)
     {
         value = imLedConfigGetBootAction(index);
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetBootColor(index);
 
@@ -271,7 +273,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     if (gImLedInfo.ethernetDown || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
     {
         value = imLedConfigGetNetAction(index);
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetNetColor(index);
 
@@ -286,7 +288,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         value = imLedConfigGetRegAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetRegColor(index);
 
@@ -301,7 +303,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         value = imLedConfigGetRingAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetRingColor(index);
 
@@ -316,7 +318,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         value = imLedConfigGetHoldAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetHoldColor(index);
 
@@ -331,7 +333,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         value = imLedConfigGetMuteAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetMuteColor(index);
 
@@ -346,7 +348,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
     {
         value = imLedConfigGetInUsingAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetInUsingColor(index);
 
@@ -357,20 +359,27 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         }
     }
 
-    /*只要有通话状态，就按通话的设置*/
-    if (gImLedInfo.ring || gImLedInfo.hold || gImLedInfo.mute || gImLedInfo.inUsing)
+    if (gImLedInfo.dndStatus)
     {
-        *action = DM_LED_CTL_OFF;
-        *color = DM_LED_COLOR_GREEN;
+    	value = imLedConfigGetDndAction(index);
 
-        return OK;
+    	if (value >= DM_LED_CTL_OFF)
+    	{
+	    val = imLedConfigGetDndColor(index);
+
+    	    *action = value;
+    	    *color = val;
+
+    	    return OK;
+    	}
+    	
     }
-
+    
     if (FALSE == gImLedInfo.sipRegFailed)
     {
         value = imLedConfigGetIdleAction(index);
 
-        if (value > DM_LED_CTL_OFF)
+        if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetIdleColor(index);
 
@@ -380,6 +389,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
             return OK;
         }
     }
+
 #if 0
     if (gImLedInfo.missedCall)
     {
@@ -550,6 +560,22 @@ STATIC int32_t imLedCheckAllLineRegisterState()
     return TRUE;
 }
 
+STATIC int32_t imLedDndState()
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
+
+    sprintf (itemName, "%s1 %s", PORT_PREFIX, CONFIG_CFM_DND_MODE);
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, itemValue);
+    if (atoi(itemValue) == 1 || atoi(itemValue) == 2)
+    {
+    	return TRUE;
+    }
+
+    return FALSE;
+}
+
+
 STATIC status_t imLedStateInit()
 {
     if (TRUE == nmIsNetworkAvailable())
@@ -581,6 +607,15 @@ STATIC status_t imLedStateInit()
     else
     {
         gImLedInfo.sipRegFailed = -1;
+    }
+
+    if (TRUE == imLedDndState())
+    {
+	gImLedInfo.dndStatus = TRUE;
+    }
+    else
+    {
+	gImLedInfo.dndStatus = FALSE;
     }
 
     #if 0
@@ -723,9 +758,22 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
             imLedStateInit();
             break;
         }
-	case PFM_IP_CONFLICT:
+    	case PFM_IP_CONFLICT:
         {
             gImLedInfo.ipConflict = pfmEventGetIpConfictState();
+            break;
+        }
+        case PFM_DND_MODE_CHANGED:
+        {
+            if (TRUE == imLedDndState())
+            {
+        	gImLedInfo.dndStatus = TRUE;
+            }
+            else 
+            {
+        	gImLedInfo.dndStatus = FALSE;
+            }
+            vSotDebug(imLedLogName, "type=[%d] DND process\n", pfmEvent->type);
             break;
         }
         default:
@@ -956,9 +1004,8 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
 
     imLedWithCallStateDefault();
     imLedWithCallStateUpdate();
-
+    
     imLedCustomerUpadteNotify();
-
     return 0;
 }
 

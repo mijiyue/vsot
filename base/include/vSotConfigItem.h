@@ -164,6 +164,8 @@ extern "C" {
 #define CONFIG_VSOT_LED_MSG_COLOR      "New Message Color  :"
 #define CONFIG_VSOT_LED_USING_CTL      "Call Ctl           :"
 #define CONFIG_VSOT_LED_USING_COLOR    "Call Color         :"
+#define CONFIG_VSOT_LED_DND_CTL        "DND Ctl            :"
+#define CONFIG_VSOT_LED_DND_COLOR      "DND Color          :"
 #define CONFIG_VSOT_LED_RING_CTL       "Ring Ctl           :"
 #define CONFIG_VSOT_LED_RING_COLOR     "Ring Color         :"
 #define CONFIG_VSOT_LED_HOLD_CTL       "Hold Ctl           :"
