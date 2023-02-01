@@ -254,7 +254,15 @@ bool_t imRingNeedStopCheckByImcomingCall(int32_t chan)
         }
         else
         {
-            return TRUE;
+            /* T56745 解决 按键组播播音乐(remote only) 打断 按键 audioPlay 播音乐, 组播播音乐结束, audioPlay 未恢复播放音乐的问题. */
+            if (gImRingInfo.cur_reason == CFM_RING_REASON_DSSKEY)
+            {
+                return FALSE;
+            }
+            else
+            {
+                return TRUE;
+            }
         }
     }
     else if (FALSE == gImRingInfo.is_start && TRUE == gImRingInfo.need_restore)
