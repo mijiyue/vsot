@@ -276,7 +276,7 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
         }
         else
         {
-            cfmStopRing();
+            cfmStopRingWithReason(reason);//相同优先级Ring需要播放新的 T56959
         }
     }
     
