@@ -47,10 +47,10 @@ RLSTATUS vsotDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInpu
         egsLogDelAll(pEnv, pObject, pInputBuf, pArgs);
     }
 
-    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    /*if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
     {
         RESPONSE_SendResource(pEnv->sock, pEnv, value);
-    }
+    }*/
     return OK;
 }
 
