@@ -1153,6 +1153,7 @@ STATIC status_t imSecurityActiveUriReceivedCb(char * eventName, void * handle, i
 STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     char *dsskeyStr = NULL;
+    int32_t num, dsskeyNum;
     imSecurityMsg_t msg;
 
     dsskeyStr = (char *)eventParam;
@@ -1161,9 +1162,18 @@ STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int3
         vSotWarn(imsecurityLogName, "param invalid\n");
         return ERROR;
     }
-            
+
+    num = dsskeySoftDsskeyGetNums();
+    dsskeyNum = atoi (dsskeyStr);
+    if (dsskeyNum < KEY_SOFTDSS_1 || dsskeyNum >= (KEY_SOFTDSS_1 + num))
+    {
+    	vSotDebug(imsecurityLogName, "key is not dsskey");
+    	return ERROR;
+    }
+    
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_DSSKEY;
+    sprintf(dsskeyStr, "dsskey%d", (dsskeyNum - KEY_SOFTDSS_1 + 1));
     uStrSafeCopy(msg.u.dsskeyReceived.dsskeyStr, sizeof(msg.u.dsskeyReceived.dsskeyStr), dsskeyStr);
 
     vSotInfo(imsecurityLogName, "dsskeyStr=[%s]", dsskeyStr);
