@@ -62,6 +62,7 @@ typedef struct
     char httpName[USERNAME_LEN_MAX];          /*http预览的用户名*/
     char httpPwd[PASSWORD_LEN_MAX];           /*http预览的密码*/
     int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
+    char snapRelayNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个门锁触发，空字符串表示没有启用*/
     char snapInputNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个输入口触发，空字符串表示没有启用*/
     char snapState[CAMERA_TRIGGER_VALUE_MAX];  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/
     int32_t snapVMD;                          /*视频移动侦测触发 Video Motion Detection*/
@@ -169,6 +170,8 @@ mmVideoResolution_e cameraConvertVsizeToResolution(mmVideoSize_t *vsize);
 float cameraGetH264LevelByVideoResolution(mmVideoResolution_e resolution);
 int onvifH264ProfileLevelGetByCameraConfig(mmVideoH264Profile_e profile);
 
+bool_t cameraConfigGetCaptureByRelayEnable();
+bool_t cameraConfigCheckCaptureByRelay(char* relay);
 bool_t cameraConfigGetCaptureByInputEnable();
 bool_t cameraConfigCheckCaptureByInput(char *input);
 bool_t cameraConfigGetCaptureCallEnable();

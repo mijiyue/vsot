@@ -1105,6 +1105,8 @@ STATIC void egsMultiCheckTonePlay(egsMultiCheck_e type)
 
 STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
 {
+    bool_t relay1Sign = FALSE;
+    bool_t relay2Sign = FALSE; 
     relayIndex_e relayIndex;
     
     if (NULL == closeInfo)
@@ -1161,7 +1163,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 {
                     gEgsContext.relayOpenedIndex = RELAY_2;
                 }
-                uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
+                relay1Sign = TRUE;
                 egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
                 closeInfo->relayIndex = relayIndex;
 
@@ -1198,7 +1200,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
             {
                 gEgsContext.relayOpenedIndex = RELAY_2;
             }
-            uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
+            relay1Sign = TRUE;
             egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
             closeInfo->relayIndex = relayIndex;
 
@@ -1251,7 +1253,7 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
                 {
                     gEgsContext.relayOpenedIndex = RELAY_1;
                 }
-                uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
+                relay2Sign = TRUE;
                 egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
                 closeInfo->relayIndex = relayIndex;
 
@@ -1289,18 +1291,40 @@ STATIC void egsRelayCloseProcess(egsRelayOpenInfo_t *closeInfo)
             {
                 gEgsContext.relayOpenedIndex = RELAY_1;
             }
-            uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
+            relay2Sign = TRUE;
             egsReport(EGS_REPORT_RELAY_CLOSE, (addr_t)closeInfo);
             closeInfo->relayIndex = relayIndex;
 
             egsRelayCloseTonePlay();
         }
     }
+
+    if (relay1Sign || relay2Sign)
+    {
+        relayIndex = closeInfo->relayIndex;
+        if (relay1Sign && relay2Sign)
+        {
+            closeInfo->relayIndex = RELAY_ALL;
+	}
+	else if (relay1Sign)
+	{
+	    closeInfo->relayIndex = RELAY_1;
+	}
+	else
+	{	
+	    closeInfo->relayIndex = RELAY_2;
+	}
+	    
+	uEventRaise(IM_EVENT_RELAY_CLOSE, closeInfo, sizeof(egsRelayOpenInfo_t));
+	closeInfo->relayIndex = relayIndex;
+    }
 }
 
 STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 {
     int32_t saveLogs = 1;
+    bool_t relay1Sign = FALSE;
+    bool_t relay2Sign = FALSE;
     relayIndex_e relayIndex;
     relayFollowMode_e followMode;
     egsRelayOpenInfo_t *followOpenInfo = NULL;
@@ -1358,7 +1382,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 {
                     gEgsContext.relayOpenedIndex = RELAY_ALL;
                 }
-                uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
+                relay1Sign = TRUE;
                 egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                 openInfo->relayIndex = relayIndex;
 
@@ -1401,7 +1425,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                             uTimerDel(gEgsContext.relayTimerId[RELAY_1]);
                             gEgsContext.relayTimerId[RELAY_1] = 0;
                         }
-
+                        
                         relayIndex = openInfo->relayIndex;
                         openInfo->relayIndex = RELAY_1;
                         if (gEgsContext.relayOpenedIndex == RELAY_INVALID)
@@ -1412,7 +1436,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                         {
                             gEgsContext.relayOpenedIndex = RELAY_ALL;
                         }
-                        uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
+                        relay1Sign = TRUE;
                         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                         openInfo->relayIndex = relayIndex;
 
@@ -1502,7 +1526,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 {
                     gEgsContext.relayOpenedIndex = RELAY_ALL;
                 }
-                uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
+                relay2Sign = TRUE;
                 egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                 openInfo->relayIndex = relayIndex;
                 if (openInfo->relayIndex != RELAY_ALL)
@@ -1556,8 +1580,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     {
                         gEgsContext.relayOpenedIndex = RELAY_ALL;
                     }
-                    
-                    uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
+                    relay2Sign = TRUE;
                     egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
                     openInfo->relayIndex = relayIndex;
                     if (openInfo->relayIndex != RELAY_ALL)
@@ -1566,6 +1589,26 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                     }
                 }
             }
+        }
+
+        if (relay1Sign || relay2Sign)
+        {
+            relayIndex = openInfo->relayIndex;
+            if (relay1Sign && relay2Sign)
+            {
+	        openInfo->relayIndex = RELAY_ALL;
+	    }
+	    else if (relay1Sign)
+	    {
+	        openInfo->relayIndex = RELAY_1;
+	    }
+	    else
+	    {	
+	        openInfo->relayIndex = RELAY_2;
+	    }
+	    
+	    uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
+	    openInfo->relayIndex = relayIndex;
         }
     }
     else

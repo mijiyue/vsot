@@ -110,6 +110,7 @@ extern "C" {
 #define CONFIG_VSOT_HTTP_PREVIEW_NAME           "Http Preview Name  :"
 #define CONFIG_VSOT_HTTP_PREVIEW_PASSWORD       "Http Preview Pwd   :"
 
+#define CONFIG_VSOT_CAMERA_RELAY_ENABLE         "Snapshot By relay  :"
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
 #define CONFIG_VSOT_CAMERA_SERVER_URL           "Snapshot Server Url:"

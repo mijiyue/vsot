@@ -101,6 +101,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)gCameraGlobal.snapRelayNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)gCameraGlobal.snapInputNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)gCameraGlobal.snapState,           CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_SNAP_VMD,           (addr_t)&gCameraGlobal.snapVMD,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
@@ -1937,6 +1938,19 @@ char *cameraConfigGetSnapshotUsername(char *usr, int32_t len)
 }
 
 /**
+ * @brief 配置为0表示不启用
+ */
+bool_t cameraConfigGetCaptureByRelayEnable()
+{
+    if (0==strlen(gCameraGlobal.snapRelayNo))
+    {
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/**
  * @brief 没有配置表示不启用
  */
 bool_t cameraConfigGetCaptureByInputEnable()
@@ -1968,6 +1982,32 @@ bool_t cameraConfigGetCaptureByVmdEnable()
 int32_t cameraConfigGetCaptureSaveMode()
 {
     return gCameraGlobal.snapSaveMode;
+}
+
+/**
+ * @brief 获取抓拍是否启用了指定的继电器触发
+ */
+bool_t cameraConfigCheckCaptureByRelay(char* relay)
+{	
+    if (NULL==relay || 0==strlen(relay))
+    {
+        return FALSE;
+    }
+	
+    if (0==strlen(gCameraGlobal.snapRelayNo))
+    {
+        return FALSE;
+    }
+
+    if (strstr(gCameraGlobal.snapRelayNo, relay) || strstr(relay, gCameraGlobal.snapRelayNo))
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
+
 }
 
 /**

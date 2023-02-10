@@ -18,6 +18,7 @@
 #include "osaTask.h"
 #include "uEvent.h"
 #include "mtHttp.h"
+#include "egsMain.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +29,7 @@
 #define CAMERA_TASK_PRIORITY        104
 #define CAMERA_TASK_STACK_SIZE      10*1024
 #define CAMERA_MSG_NUM_MAX          32
+#define CAMERA_EXTRA_DATA_LEN       128
 
 /**
  * @brief 通话的相关信息
@@ -56,7 +58,8 @@ typedef enum
     CAMERA_CAPTURE_EVENT_INPUT,        /*输入口触发抓拍*/
     CAMERA_CAPTURE_EVENT_CALL,         /*通话状态触发抓拍*/
     CAMERA_EVENT_DETECTION_LIGHT,      /*感光检测*/
-    CAMERA_CAPTURE_EVENT_VMD,          /*移动侦测*/
+    CAMERA_CAPTURE_EVENT_VMD,          /*移动侦测*/    
+    CAMERA_CAPTURE_EVENT_RELAY,        /*开门触发抓拍*/
 }cameraEventType_e;
 
 
@@ -68,6 +71,16 @@ typedef struct
     cameraIrcutStatus_e state;
 
 }ircutChangedEvent_t;
+
+/**
+ * @brief 输入口状态变化的相关信息
+ */
+typedef struct
+{
+    relayIndex_e relayIndex;  /*发生变化的门锁编号，从0开始*/
+    char name[128]; /*用户名或者卡号、密码*/
+
+}cameraCaptureRelayChangedEvent_t;
 
 /**
  * @brief 输入口状态变化的相关信息
@@ -104,7 +117,8 @@ typedef struct
 
     union
     {
-        ircutChangedEvent_t ircutChanged;    /*ircut模式切换*/
+        ircutChangedEvent_t ircutChanged;    /*ircut模式切换*/        
+        cameraCaptureRelayChangedEvent_t relayChanged;   /*门锁状态变化*/
         cameraCaptureInputChangedEvent_t inputChanged;   /*输入口状态变化*/
         cameraCaptureCallEvent_t callChanged;   /*通话状态发生变化*/
         cameraDetectionLightChangedEvent_t detectionChanged; /*感光检测*/
@@ -598,6 +612,47 @@ STATIC int32_t cameraCaptureCallStateChangedCb(char * eventName, void * handle, 
 
 }
 
+STATIC int32_t cameraCaptureTriggerByRelayProcessCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+    egsRelayOpenInfo_t *info = NULL;
+
+    info = (egsRelayOpenInfo_t *)eventParam;
+    if (NULL == info)
+    {
+	return -1;
+    }
+
+    if (info->result != 0)
+    {
+	vSotDebug(cameraMainName, "door is not open", __FUNCTION__);
+	return 0;
+    }
+	
+    if (TRUE != cameraConfigGetCaptureByRelayEnable())
+    {
+	vSotDebug(cameraMainName, "%s relay triger not enable", __FUNCTION__);
+	return 0;
+    }
+
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_CAPTURE_EVENT_RELAY;
+    msg.u.relayChanged.relayIndex = info->relayIndex;
+    if (info->userName != NULL && strlen(info->userName) != 0)
+    {
+        uStrSafeCopy(msg.u.relayChanged.name, sizeof(msg.u.relayChanged.name), info->userName);
+    }
+    else if (info->extra != NULL && strlen(info->extra) != 0)
+    {
+        uStrSafeCopy(msg.u.relayChanged.name, sizeof(msg.u.relayChanged.name), info->extra);
+    }
+
+    cameraMsgSend(&msg);
+
+    return 0;
+    
+}
+
 STATIC int32_t cameraCaptureTriggerByInputProcessCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     cameraMsg_t msg;
@@ -881,6 +936,10 @@ STATIC void cameraTaskCenter()
         {
             cameraIrcutRequestProcess(0, msg.u.ircutChanged.state);
         }
+        else if (CAMERA_CAPTURE_EVENT_RELAY == msg.event)
+        {
+            cameraCaptureTriggerByRelayProcess(msg.u.relayChanged.relayIndex, msg.u.relayChanged.name);
+        }
         else if (CAMERA_CAPTURE_EVENT_INPUT == msg.event)
         {
             cameraCaptureTriggerByInputProcess(msg.u.inputChanged.index);
@@ -958,6 +1017,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
+    uEventCare("IM_EVENT_RELAY_OPEN", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
 
     mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);

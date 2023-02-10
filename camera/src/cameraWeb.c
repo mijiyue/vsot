@@ -28,6 +28,7 @@ STATIC int32_t gWebCameraSnapshotNumsIndex = 0;
 STATIC int32_t gWebCameraVideoStreamNumsIndex = 0;
 STATIC int32_t gWebCameraResolutionIndex = 0;
 STATIC int32_t gWebCameraCurrentInputIndex = 0;
+STATIC int32_t gWebCameraCurrentRelayIndex = 0;
 
 STATIC uMapString_t gCameraStatusMap[] = {
       { IPC_STATUS_NONE,            "N/A" },    /*根据配置去取值*/
@@ -102,6 +103,40 @@ void webCameraInputIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObj
     gWebCameraCurrentInputIndex++;
 }
 
+void webCameraRelayIndexInit()
+{
+    gWebCameraCurrentRelayIndex = 0;
+}
+
+void webCameraRelayNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (num < 0)
+    {
+        vSotError(imWebCameraConfigName, "get relay number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebCameraConfigName, "num=[%d]\n", num);
+
+}
+
+void webCameraRelayNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (gWebCameraCurrentRelayIndex+1));
+}
+
+void webCameraRelayIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebCameraCurrentRelayIndex++;
+}
 
 void webCameraNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -2495,6 +2530,17 @@ void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObj
     imVideoRtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
 }
 
+void webCameraSnapshotByRelayRead(environment * pEnv, void * pOutputBuf, void * pObject, sbyte * pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_RELAY_ENABLE, (char *)pOutputBuf);
+}
+
+RLSTATUS webCameraSnapshotByRelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_RELAY_ENABLE, pInputBuf);
+
+    return OK;
+}
 
 void webCameraSnapshotByInputRead(environment * pEnv, void * pOutputBuf, void * pObject, sbyte * pArgs)
 {
@@ -2791,6 +2837,10 @@ status_t cameraWebInit()
     DB_CreateEntry("CameraInputLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumsRead, NULL, NULL, 0);
     DB_CreateEntry("CameraInputNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CameraInputNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("Camera_RelayIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraRelayIndexInit, NULL, NULL, 0);
+    DB_CreateEntry("CameraRelayLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraRelayNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraRelayNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraRelayNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("CameraRelayNum_IndexPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraRelayIndexPlusRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_Snapshot_NumIndex_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotNumIndexRead, NULL, NULL, 0);

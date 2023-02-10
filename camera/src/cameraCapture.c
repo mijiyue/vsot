@@ -14,6 +14,7 @@
 #include "cameraMain.h"
 #include "cameraConfig.h"
 #include "cameraApi.h"
+#include "securityApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -38,6 +39,11 @@ typedef struct
 
 typedef struct
 {
+    char relay[128];
+}captureRelayInfo_t;
+
+typedef struct
+{
     int creatTime;
     char name[128];
 }capturePhotoInfo_t;
@@ -49,7 +55,8 @@ typedef struct
     union
     {
         captureInputInfo_t inputInfo;
-        captureCallInfo_t callInfo;
+        captureCallInfo_t callInfo;        
+        captureRelayInfo_t openInfo;
     }u;
 
 }cameraCaptureInfo_t;
@@ -80,7 +87,8 @@ STATIC uMapString_t cameraCaptureModeMap2String[] =
     {CAPTURE_TRIGGER_BY_INPUT,    "input"},
     {CAPTURE_TRIGGER_BY_CALL,     "call"},
     {CAPTURE_TRIGGER_BY_HTTPAPI,  "httpApi"},
-    {CAPTURE_TRIGGER_BY_VMD,      "vmd"},
+    {CAPTURE_TRIGGER_BY_VMD,      "vmd"},    
+    {CAPTURE_TRIGGER_BY_RELAY,    "relay"},
     {-1, ""}, 
 };
 
@@ -324,6 +332,20 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
             break;
         }
+        case CAPTURE_TRIGGER_BY_RELAY:
+        {
+            if (info)
+            {
+                if (NULL != strstr(info->u.openInfo.relay, ":"))
+                {
+                    uStrReplaceKey(info->u.openInfo.relay, sizeof(info->u.openInfo.relay), ":", "_");
+                }
+                
+                uStrSafeCopy(number, sizeof(number), info->u.openInfo.relay);
+            }
+
+            break;
+        }
         default:
         {
             break;
@@ -335,7 +357,14 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     memset(&fileName, 0, sizeof(fileName));
     memset(&timeStr, 0, sizeof(timeStr));
     strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", &tmNow);
-    snprintf(fileName, sizeof(fileName), "%s_%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr, number);
+    if (number != NULL && strlen(number) != 0)
+    {
+        snprintf(fileName, sizeof(fileName), "%s_%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr, number);
+    }
+    else
+    {
+        snprintf(fileName, sizeof(fileName), "%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr);
+    }
 
     cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
     cameraCaptureDataSaveSdProcess(stream.start, stream.length, fileName);
@@ -384,6 +413,34 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
 
 }
 
+status_t cameraCaptureTriggerByRelayProcess(relayIndex_e relayIndex, char* userName)
+{
+    relayIndex_e i = RELAY_2;
+    int32_t offset = 0;
+    char relayStr[32];
+    cameraCaptureInfo_t info;    
+    
+    memset(&relayStr, 0, sizeof(relayStr));
+    if (relayIndex == RELAY_ALL)
+    {
+        for (;i <= relayIndex; i++)
+        {
+    	     offset += snprintf(offset+relayStr, sizeof(relayStr),"relay%d;", i);
+        }
+    }
+    else
+    {
+    	snprintf(relayStr, sizeof(relayStr), "relay%d", relayIndex+1);
+    }
+
+    if (TRUE == cameraConfigCheckCaptureByRelay(relayStr))
+    {
+        memset(&info, 0, sizeof(cameraCaptureInfo_t));
+        info.mode = CAPTURE_TRIGGER_BY_RELAY;
+        uStrSafeCopy(info.u.openInfo.relay, sizeof(info.u.openInfo.relay), userName);
+        return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_RELAY, &info);
+    }
+}
 
 status_t cameraCaptureTriggerByInputProcess(int32_t inputIndex)
 {
