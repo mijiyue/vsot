@@ -281,18 +281,6 @@ void addInformPendingListFilter(const char *parameterName);
 void delInformPendingListFilter(const char *parameterName);
 
 /**
- * @brief 注册 tr069 产品节点初始化处理函数
- * @param func 注册函数
- */
-void tr069VendorSpecificInitFuncSet(FUNCPTR func);
-
-/**
- * @brief 获取 acsDeviceName.X_VENDOR_SPECIFIC 下的可用节点，获取到后填充节点信息
- * @return 成功返回可用节点地址，失败返回 NULL
- */
-TRxObjNode *tr069VendorSpecificAvailableObjNodeGet(void);
-
-/**
  * @brief 创建新的 InstanceDesc 并链接到节点 n
  * @return 成功返回 InstanceDesc 地址，失败返回 NULL
  */
@@ -397,6 +385,9 @@ status_t tr069AccountSyncDelete(int32_t num);
  * @return 无
  */
 void tr069DownloadRebootFlagSetFuncRegister(tr069DownloadRebootFlagSetFuncPtr func);
+
+typedef status_t (*pTr069GetVendorObj_f)(TRxObjNode *node);
+status_t tr069GetVendorObjFuncRegister(pTr069GetVendorObj_f func);
 
 #ifdef __cplusplus
 }

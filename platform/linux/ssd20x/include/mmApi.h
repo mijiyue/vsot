@@ -10,7 +10,7 @@
 #define _MM_API_H_
 
 #include "coreBaseTypes.h"
-
+#include "coreBaseDefs.h"
 #include "ulist.h"
 
 #include "mmVideoTypes.h"
@@ -119,6 +119,7 @@ typedef enum
     MM_SIGNAL_MWIDIAL,         /*DSPSIG_MWIDIAL = 16,  mwi dialing tone  */ 
     MM_SIGNAL_TONE_MAX,
 
+    MM_SIGNAL_FILE,   /**< @brief 通话中将指定音频文件流发给远端*/
 }mmSignalId_e;
 
 #define MM_SIGNAL_TONE_NUM  MM_SIGNAL_TONE_MAX-MM_SIGNAL_TONE_START
@@ -207,6 +208,8 @@ typedef enum
 
     MM_STREAM_EVENT_VIDEO_ERROR,  /*视频编解码错误*/
     MM_STREAM_EVENT_RTP_DETECT_RESULT,  /* 检测stream上rtp是否存在的结果通知 */
+    MM_STREAM_EVENT_RTP_LOST_RESULT,   /**< @brief stream上rtp丢失结果通知,参数为TRUE或FALSE */
+    MM_STREAM_EVENT_PLAY_FILE_RESULT,   /* Stream播放媒体文件结果通知事件 */
 }mmStreamEvent_e;
 
 typedef enum
@@ -327,6 +330,7 @@ typedef struct mmSignalStandard_t
 typedef struct {
     int32_t duration;  //ms
     mmSignalDir_e direction;
+    char filePath[FILE_PATH_LEN_MAX];
 } mmSignalParam_t;
 
 /**
@@ -362,6 +366,68 @@ typedef struct
 }mmStreamRtpDetectResult_t;
 
 /**
+ * @brief DSP上报rtp丢失事件的参数结构体
+ */
+typedef struct
+{
+    bool_t lost;   /**< @brief 是否丢失rtp */
+}mmStreamRtpLostEventParam_t;
+
+/**
+ * @brief DSP上报给应用媒体流播放指定文件结束后的结果通知参数
+ */
+typedef struct
+{
+    char *playFile;     /* 播放的媒体文件完整路径 */
+    bool_t success;     /* 是否播放成功 */
+}mmStreamPlayFileResult_t;
+
+/**
+ * @brief 音频文件的操作类型
+ */
+typedef enum
+{
+    MM_PLAY_FILE_START,     /**< @brief 开始播放*/
+    MM_PLAY_FILE_STOP,      /**< @brief 停止播放*/
+}mmStreamPlayFileAction_e;
+
+/**
+ * @brief 音频文件的播放类型
+ */
+typedef enum
+{
+    MM_PLAY_LOCAL,              /**< @brief 本地播放*/
+    MM_PLAY_REMOTE,             /**< @brief 远端播放*/
+    MM_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
+}mmStreamPlayType_e;
+
+/**
+ * @brief 播放源类型
+ */
+typedef enum
+{
+    MM_PLAY_SRC_FILE,              /**< @brief 音频文件*/
+    MM_PLAY_SRC_TONE,              /**< @brief tone*/
+}mmStreamPlaySrcType_e;
+
+/**
+ * @brief 播放音频相关的参数
+ */
+typedef struct
+{
+    mmStreamPlaySrcType_e srcType;  /**< @brief 播放源类型 */
+    union
+    {
+        char *filePath;             /**< @brief 播放的媒体文件完整路径 */
+        mmSignalId_e sig;         /**< @brief 播放tone类型 */
+    }u;
+    int32_t playTimes;          /**< @brief 播放次数，0:不限制播放的次数；>0:循环播放指定次数；<0:无效*/
+    mmStreamPlayType_e type;    /**< @brief 播放类型 */
+    mmStreamPlayFileAction_e action;    /**< @brief 音频文件的操作类型 */
+}mmStreamPlayFileInfo_t;
+
+
+/**
  * @brief MM模块上报给应用，录音相关事件的回调函数，由应用注册
  */
 typedef void (*mmRecordEventCb)(mmStreamRecordEvent_e event, mmStreamId_t streamId);
@@ -392,6 +458,15 @@ typedef void (*mmRingResultNotifyCb)(const char *ringName, mmRingResult_e result
  */
 typedef void (*mmStreamRtpDetectNotifyCb)(mmStreamId_t streamId, bool_t exist);
 
+/**
+ * @brief MM模块上报给应用，检测rtp 丢失结果通知回调函数，由应用注册
+ */
+typedef void (*mmStreamRtpLostNotifyCb)(mmStreamId_t streamId, bool_t lost);
+
+/**
+ * @brief MM模块stream播放指定媒体文件结束后的通知回调函数，由应用注册
+ */
+typedef void (*mmStreamPlayFileResultNotifyCb)(mmStreamId_t streamId, mmStreamPlayFileResult_t *result);
 
 /**
  * @brief 媒体流相关操作的回调函数
@@ -404,6 +479,7 @@ typedef struct mmStreamOps_t {
     int32_t (*signal)(int32_t streamId, mmSignalId_e sig, mmSignalParam_t *param);
     int32_t (*attach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
     int32_t (*detach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
+    status_t (*playFile)(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
 }mmStreamOps_t;
 
 /**
@@ -570,6 +646,13 @@ status_t mmStreamRegisterVideoNotifyCb(mmStreamVideoNotifyCb cb);
 status_t mmStreamRegisterRtpDetectNotifyCb(mmStreamRtpDetectNotifyCb cb);
 
 /**
+ * @brief 应用注册stream上rtp丢失结果通知回调函数，当dsp检测到stream上的rtp丢失或恢复后通过回调通知应用
+ * @param cb 通知的回调函数
+ * @return 成功返回OK, 失败返回ERROR
+ */
+status_t mmStreamRegisterRtpLostNotifyCb(mmStreamRtpLostNotifyCb cb);
+
+/**
  * @brief 向指定的stream播放信号音
  * @param streamId 需要播放信号音的stream的ID
  * @param sig 需要播放信号音的的ID
@@ -644,6 +727,14 @@ mmStreamId_t mmStreamCreate(mmStreamParam_t *param);
  */
 status_t mmStreamDestroy(mmStreamId_t streamId);
 
+/**
+ * @brief 在stream中播放/停止文件
+ * @param streamId stream的ID
+ * @param playFileInfo 文件操作相关信息结构体
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmStreamPlayFile(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
+
 
 /****************************** Stream Param **********************************/
 
@@ -680,7 +771,7 @@ mmStreamParam_t *mmStreamGetParam(mmStreamId_t streamId);
  * @param src 原数据地址
  * @return 返回新克隆的stream Param结构的指针
  */
-void mmStreamParamCopy(mmStreamParam_t *dst, mmStreamParam_t *src);
+void mmStreamParamCopy(mmStreamParam_t *dst, const mmStreamParam_t *src);
 
 /**
  * @brief 分配一个新的stream Param结构
@@ -867,6 +958,29 @@ mmCodec_e mmCodecCapabilityCodecGetByIndex(mmDevId_t devId, int32_t codecIndex);
 int32_t mmCodecCapabilitySetsCount(mmDevId_t devId);
 
 /**
+ * @brief 获取当前系统支持的codec中指定顺序codec的名字
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec的名字（例如:PCMU） 失败：空字符串.
+ */
+const char *mmGetSysSupportedCodecStringByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec中指定顺序codec的值
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec(类型mmCodec_e); 失败：返回MM_CODEC_INVALID.
+ */
+mmCodec_e mmGetSysSupportedCodecByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec的个数
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @return 返回该支持的所有codec的个数; 0:表示没有支持的codec
+ */
+int32_t mmGetSysSupportedCodecNum(mmStreamType_e type);
+
+/**
  * @brief 通过索引获取对应媒体设备支持的视频编码分辨率的字符串描述
  * @param devId 媒体设备类型
  * @param resoIndex 分辨率的索引，从0开始，最大值可以通过mmVideoResolutionCapabilityGetCount获取
@@ -918,6 +1032,19 @@ int32_t mmH264ProfileSupportedNumGet(mmDevId_t devId);
  * @return 成功返回该索引所指定的封包模式,失败返回-1
  */
 mmVideoH264Profile_e mmH264ProfileSupportedGetByIndex(mmDevId_t devId, int32_t index);
+/**
+ * @brief 检查codec是否是语音编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsAudio(mmCodec_e codec);
+
+/**
+ * @brief 检查codec是否是视频编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsVideo(mmCodec_e codec);
 
 /******************************** Device **************************************/
 
@@ -1352,6 +1479,12 @@ mmDspId_t mmDspRegister(const mmDspParam_t *param);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmDspUnRegister(mmDspId_t dspId);
+
+/**
+ * @brief 释放mmStreamPlayFileInfo_t资源
+ * @playFileInfo mmStreamPlayFileInfo_t 指针
+ */
+void mmStreamPlayFileInfoFree(mmStreamPlayFileInfo_t *playFileInfo);
 
 
 /******************************** Module **************************************/

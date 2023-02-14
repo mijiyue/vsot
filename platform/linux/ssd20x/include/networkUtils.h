@@ -150,6 +150,7 @@ void networkUtilsGetDhcpv6Domain(const char *ifaceName, char *buf, int32_t size)
 void networkUtilsGetDhcpPrimaryDns(const char *ifaceName, char *buf, int32_t size);
 void networkUtilsGetDhcpSecondaryDns(const char *ifaceName, char *buf, int32_t size);
 void networkUtilsGetDhcpDomain(const char *ifaceName, char *buf, int32_t size);
+status_t networkUtilsGetDhcpRouter(const char *ifaceName, char *buf, int32_t size);
 
 void networkUtilsInit();
 

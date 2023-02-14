@@ -173,7 +173,8 @@ typedef enum
 
  /* action plan*/
     CONF_ACTIONPLAN_RTSP_ERROR,
-    
+    CONF_ACTIONPLAN_ALREADY_EXIST,
+
 /* MM Module errNo definition */
     CONF_EMM_PT_DUPLICATED,      /*payloadType is duplicated */  
 
@@ -203,7 +204,8 @@ typedef enum
     CONF_ETIMEPLAN_UP_TO_MAX,
     CONF_ETIMEPLAN_ALREADY_EXIST,
     CONF_ETIMEPLAN_DATE_DEFECT,
-    
+    CONF_ETIMEPLAN_MCAST_ADDR_INVALID,
+
 /* Wifi Module errNo definition */
     CONF_EWIFI_UP_TO_MAX_CALL,
     CONF_EWIFI_ALREADY_EXIST,
@@ -222,6 +224,9 @@ typedef enum
     CONF_EGB28181_ID_EXIST,
     CONF_EGB28181_DEV_ALREADY_CONFIGURED,
     CONF_EGB28181_DEV_NOT_EXIST,
+
+    CONF_ETIMEPLANPAUSE_UP_TO_MAX,
+    CONF_ETIMEPLANPAUSE_ALREADY_EXIST,
 }configErrNo_e;
 
 /* 配置项来源 */
@@ -407,6 +412,10 @@ typedef struct
      */
     int32_t *dataTableTotal; 
     /**
+    * @brief 该模块支持的实例数量最大值
+    */
+    int32_t dataTableMax;
+    /**
      * @brief 该模块的所有配置项的分组的数据结构首地址
      */
     configGroup_t *groupTable;
@@ -430,6 +439,7 @@ typedef struct
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
+    bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
 }moduleConfigRegistry_t;
 
 
@@ -806,6 +816,27 @@ bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
  * @return OK/ERROR
  */
 status_t configAddUnclearedItem(char *moduleName, char *subModuleName, char *itemName);
+
+/**
+ * @brief 设置配置项和来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param value 配置项的参数值
+ * @param source 配置项的来源
+ * @retval OK/ERROR
+ */
+status_t configItemValueSetWithSource(const char *moduleName, const char *subModuleName, const char *itemName, const char *value, configSource_e source);
+
+/**
+ * @brief 从config模块获取某个配置项的来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param source 配置项的来源存放在此
+ * @return OK/ERROR
+ */
+status_t configItemConfigSourceGet(const char *module, const char *subModule, const char *itemName, configSource_e *source);
 
 #ifdef __cplusplus
 }
