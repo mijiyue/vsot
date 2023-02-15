@@ -731,7 +731,7 @@ STATIC void imCoreTaskCenter()
         }
         else
         {
-            vSotInfo(imCoreLogName, "event error");
+            //vSotInfo(imCoreLogName, "event error");
         }
 
         switch(msg.event)
@@ -755,7 +755,7 @@ STATIC void imCoreTaskCenter()
             case IMLCD_EVENT_WAKEUP:
             {
                 backlightTimerRefresh();
-                screenSaverTimerRefresh(msg.u.ifWakeUp);
+                screenSaverTimerRefresh();
                 break;
             }
             default:
