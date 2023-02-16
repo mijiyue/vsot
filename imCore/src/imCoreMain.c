@@ -135,6 +135,8 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
     callState = cfmCallStateGet(curChan);
     switch(callState)
     {
+        case CALL_STATE_TRYING:
+        case CALL_STATE_ALERTING:
         case CALL_STATE_PREDIAL:
         case CALL_STATE_DIALING:
         {
