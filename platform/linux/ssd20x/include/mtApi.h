@@ -241,9 +241,10 @@ int32_t mtGetFdFromUrl(char *url, char *user, char *passwd, int32_t *progress);
  * @param fileName 从完整url中解析出来的文件名
  * @param user 从完整url中解析出来的用户名
  * @param password 从完整url中解析出来的密码
+ * @param withSuffix 文件名解析规则是否带后缀 True只有带后缀及不带后缀的特殊文件名才做为文件名处理/False表示'/'后存在内容都当做文件名处理
  * @return 返回结果 OK/ERROR
  */
-status_t mtUrlParse(char *fullUrl, char *dstUrl, char *fileName, char *user, char *password);
+status_t mtUrlParse(char *fullUrl, char *dstUrl, char *fileName, char *user, char *password, bool_t withSuffix);
 
 /**
  * @brief 请求mt进行升级的接口

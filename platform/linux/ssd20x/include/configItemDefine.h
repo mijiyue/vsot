@@ -602,22 +602,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_POWER_IDLE_MUTE_COLOR      "Idle Mute Color         :"
 #define CONFIG_PFM_POWER_REG_FAILED_COLOR     "Register Failed Color   :"
 #define CONFIG_PFM_POWER_SAVING_COLOR         "Power Saving Color      :"
-#define CONFIG_PFM_EVENT_NOTIFY_LED           "Event Notification LED  :"
 #define CONFIG_PFM_POWER_DND_COLOR            "DND Color               :"
-
-#define CONFIG_PFM_STANDBY_LAMP_EFFECT        "Standby Lamp Effect      :"
-#define CONFIG_PFM_LAMP_EFFECT_PLAY_TIME      "Lamp Effect Play Time    :"
-#define CONFIG_PFM_LAMP_EFFECT_CUSTOM_TIME    "Custom Lamp Effect Time  :"
-#define CONFIG_PFM_STANDBY_LAMP_EFFECT_TYPE   "Standby Lamp Effect Type :"
-#define CONFIG_PFM_OFFHOOK_LAMP_EFFECT        "Offhook Lamp Effect      :"
-#define CONFIG_PFM_OFFHOOK_LAMP_EFFECT_COLOR  "Offhook Lamp Effect Color:"
-#define CONFIG_PFM_RINGING_LAMP_EFFECT        "Ringing Lamp Effect      :"
-#define CONFIG_PFM_RINGING_LAMP_EFFECT_TYPE   "Ringing Lamp Effect Type :"
-#define CONFIG_PFM_TALKING_LAMP_EFFECT        "Talking Lamp Effect      :"
-#define CONFIG_PFM_TALKING_LAMP_EFFECT_TYPE   "Talking Lamp Effect Type :"
-#define CONFIG_PFM_CALLING_LAMP_EFFECT        "Calling Lamp Effect      :"
-#define CONFIG_PFM_CALLING_LAMP_EFFECT_TYPE   "Calling Lamp Effect Type :"
-
 
 #define CONFIG_PFM_LINE_LED             "--Line LED--       :"
 #define CONFIG_PFM_LINE_IDLE_LED_COLOR  "Line Idle Color    :"
