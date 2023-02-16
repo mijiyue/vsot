@@ -613,6 +613,7 @@ STATIC void imAppLineInEchoStartCb(void *arg)
         imCoreSetEnableLineIn(LINEIN_ENABLE_AEC_DISABLE);            /*使能line in,关闭AEC*/
         imAppSetLineInEchoState(TRUE);          /*进入line in echo 状态*/
         imLineInVoiceEcho(TRUE);                /*开启回环*/
+        imLineoutControlProcess(curCallChan, curCallState); /*判断是否开始lineout*/
     }
 }
 
