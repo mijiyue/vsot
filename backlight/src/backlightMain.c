@@ -205,6 +205,10 @@ STATIC int32_t screenSaverSet(int on)
                 return OK;
             }
         }
+        else
+        {
+            vSotInfo(BLLogName, "app state is %d and call number is %d\n", imAppGetCurrentState(), imCallCallInfoGetActiveCallNum());
+        }
     }
     
     return OK;
@@ -216,15 +220,13 @@ STATIC int32_t screenSaverTimeOutCB(void * param)
     return screenSaverSet(1);
 }
 
-int32_t screenSaverWakeUp(bool_t ifWakeUp)
+int32_t screenSaverWakeUp()
 {
     imCoreMsg_t msg;
 
     vSotInfo(BLLogName, "%s : wake up lcd and refresh timers.\n", __FUNCTION__);
-    printf("%s : wake up lcd and refresh timers.\n", __FUNCTION__);
     memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMLCD_EVENT_WAKEUP;
-    msg.u.ifWakeUp = ifWakeUp;
 
     imCoreMsgSend(&msg);
     return OK;
@@ -252,7 +254,7 @@ void screenSaverCfgUpdateCb()
            }
            else
            {
-                printf("timerInterval is 0,  turn on screen now\n");
+                vSotInfo(BLLogName, "timerInterval is 0,  turn on screen now\n");
                 if(gIsScreenSaverMode == 1)
                 {
                     screenSaverSet(0);
@@ -261,16 +263,18 @@ void screenSaverCfgUpdateCb()
        }
     }
 }
-void screenSaverTimerRefresh(bool_t ifWakeUp)
+
+void screenSaverTimerRefresh()
 {
     int32_t timerInterval = screenSaverConfigInfoGet();
-    vSotInfo(BLLogName,"current state id is %d\n",imAppGetCurrentState());
+    vSotInfo(BLLogName,"current app state id is %d\n", imAppGetCurrentState());
     if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum())
     {      
-        printf("Set screen save timer to %d\n",timerInterval);
         if(timerInterval > 0)
         {
-            vSotInfo(BLLogName,"Set screen save timer to %d\n",timerInterval);
+            vSotInfo(BLLogName, "Set screen save timer to %d\n", timerInterval);
+            vSotInfo(BLLogName, "screen saver timer id is %d\n", gSetScreenSaverTimerId);
+            
             if (gSetScreenSaverTimerId > 0)
             {
                 uTimerRefreshSec(gSetScreenSaverTimerId, timerInterval);
@@ -292,23 +296,21 @@ void screenSaverTimerRefresh(bool_t ifWakeUp)
     }
     else
     {
-        vSotInfo(BLLogName,"screen save timer should be cleared when state is %d and have a call\n", imAppGetCurrentState());
-        printf("clear screen save timer clear\n");
+        vSotInfo(BLLogName,"screen save timer should be cleared when state is %d and have %d call(s)\n", imAppGetCurrentState(), imCallCallInfoGetActiveCallNum());
         if (gSetScreenSaverTimerId > 0)
         {
             uTimerDel(gSetScreenSaverTimerId);
             gSetScreenSaverTimerId = 0;
         }
     }
-    
-    if(gIsScreenSaverMode == 1 && ifWakeUp)
+
+    vSotInfo(BLLogName, "current screen saver state is %d.\n", gIsScreenSaverMode);
+
+    if(gIsScreenSaverMode == 1)
     {
         screenSaverSet(0);
     }
-    else
-    {
-        gIsScreenSaverMode = 0;
-    }
+
 }
 
 int32_t VMDEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
