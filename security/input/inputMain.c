@@ -19,6 +19,7 @@
 #include "imApi.h"
 #include "uTimer.h"
 #include "configApi.h"
+#include "inputLogsApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -129,6 +130,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     char ringName[40];
     int32_t keyIndex = 0;
     int32_t timeOut = 0;
+    inputLogInfo_t logsInfo;
 
     if (TRUE==inputConfigCheckInputActionWithSms(index))
     {
@@ -160,6 +162,16 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     inputConfigGetInputDeviceName(index, info.deviceName, sizeof(info.deviceName));
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
 
+    if (securityConfigGetEnableLogs())
+    {
+        memset(&logsInfo, 0, sizeof(inputLogInfo_t));
+        logsInfo.trigger = 1;
+        logsInfo.index = index+1;
+        inputConfigGetInputDeviceName(index, logsInfo.deviceName, sizeof(logsInfo.deviceName));
+        logsInfo.issuingTime = time(NULL);
+        inputLogsInfoAdd(&logsInfo);
+    }
+
     memset(ringName, 0, sizeof(ringName));
     inputConfigGetInputRingName(index, ringName, sizeof(ringName));
     if (TRUE == imSecurityCheckRingNameIsValid(ringName))
@@ -189,6 +201,7 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     vCoreKey_e key = KEY_DSSKEY;
     imInputRaiseInfo_t info;
     int32_t keyIndex = 0;
+    inputLogInfo_t logsInfo;
 
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 0;
@@ -214,6 +227,19 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     {
         dmKeyGenerateProcess(KEY_DOOR_SENSOR_DETECT1+keyIndex-1, KEY_STATUS_RELEASED);
     }
+
+    /*暂不添加输入口复位日志*/
+    /*
+    if (securityConfigGetEnableLogs())
+    {
+        memset(&logsInfo, 0, sizeof(inputLogInfo_t));
+        logsInfo.trigger = 0;
+        logsInfo.index = index+1;
+        inputConfigGetInputDeviceName(index, logsInfo.deviceName, sizeof(logsInfo.deviceName));
+        logsInfo.issuingTime = time(NULL);
+        inputLogsInfoAdd(&logsInfo);
+    }
+    */
     return OK;
 }
 
@@ -380,7 +406,9 @@ status_t inputModuleInit()
         defaultState = inputConfigGetInputTriggerMode(i);
         gInputInfo.inputStatus[i] = abs(1-defaultState);
     }
-    
+
+    inputLogsOpenDatabase();
+
     gInputInitialized = TRUE;
     vSotDebug(imInputLogName, "input init finished, inputNums=[%d]!\n", inputNums);
     

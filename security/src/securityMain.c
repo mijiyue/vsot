@@ -54,6 +54,7 @@
 #define IM_SECURITY_MSG_NUM_MAX          32
 #define IM_SECURITY_DSSKEY_STR_LEN       16 
 #define IM_SECURITY_MESSAGE_TRIGGER      "$trigger"
+#define IM_SECURITY_MESSAGE_TRIGGER_NAME "$triggerName"
 #define IM_SECURITY_MESSAGE_MAC          "$mac"
 #define IM_SECURITY_MESSAGE_SPLIT        ';'
 
@@ -396,11 +397,27 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     char macStr[40];
     char ipStr[40];
     char desStr[64];
+    char triggerName[INPUT_DEVICE_NAME_LEN];
+    int32_t index = 0;
+    char *ptr = NULL;
 
     if (NULL == prefix)
     {
         memset(value, 0, sizeof(value));
         configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, value, sizeof(value));    
+
+        if (portStr && strstr(value, IM_SECURITY_MESSAGE_TRIGGER_NAME))
+        {
+            ptr = uStrCaseStr(portStr, "Input");
+            if(ptr && strlen(ptr) > strlen("Input"))
+            {
+                ptr += strlen("Input");
+                index = atoi(ptr);
+                memset(triggerName, 0, sizeof(triggerName));
+                inputConfigGetInputDeviceName(index-1, triggerName, sizeof(triggerName));
+                uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER_NAME, triggerName);
+            }
+        }
 
         if (portStr && strstr(value, IM_SECURITY_MESSAGE_TRIGGER))
         {
@@ -435,9 +452,12 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
         memset(userStr, 0, sizeof(userStr));
         cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
 
+        memset(triggerName, 0, sizeof(triggerName));
+        inputConfigGetInputDeviceName(index, triggerName, strlen(triggerName)-1);
+
         memset(message, 0, sizeof(message));
-        snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s", 
-                prefix, desStr, userStr, macStr, ipStr);
+        snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s,Name=%s",
+                prefix, desStr, userStr, macStr, ipStr, triggerName);
     }
 
     vSotInfo(imsecurityLogName, "message=[%s]\n", message);

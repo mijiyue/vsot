@@ -1,5 +1,6 @@
 lib_LIBRARIES = libvsot_security.a
-libvsot_security_a_SOURCES = input/inputConfig.c \
+libvsot_security_a_SOURCES = input/inputLogs.c \
+                             input/inputConfig.c \
                              input/inputMain.c \
                              output/relayLogs.c \
                              output/outputConfig.c \

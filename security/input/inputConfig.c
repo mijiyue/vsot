@@ -261,6 +261,7 @@ STATIC void inputConfigInitByDefault()
         gInputConfig[i].inputDuration = 0;
         snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
         snprintf(gInputConfig[i].resetCode, sizeof(gInputConfig[i].resetCode), "%s", INPUT_TRIGGER_RESET_DEFAULT);
+        snprintf(gInputConfig[i].deviceName, sizeof(gInputConfig[i].deviceName), "Input%d", i+1);
     }
 
     memset(gInputEnableChanged, 0, sizeof(gInputEnableChanged));

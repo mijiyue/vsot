@@ -40,6 +40,7 @@ typedef struct
     int32_t supportQrCodeNums;
     int32_t supportFaceNums;
     int32_t supportRelaylogsNums;
+    int32_t supportInputlogsNums;
     char description[SYSINFO_DESCRIPTION_LEN];
     char communityName[SYSINFO_FDMS_INFO_LEN_MAX];/**< 设备所在的社区名称*/
     char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];  /**< 设备所在的楼栋号*/
@@ -101,6 +102,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_PERSON_NUMS,    (addr_t)&gSysInfoConfig.supportPersonNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_QRCODE_NUMS,    (addr_t)&gSysInfoConfig.supportQrCodeNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportInputlogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ID_CARD_MODULE, (addr_t)&gSysInfoConfig.idCardModule,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_IP_SCANNER,     (addr_t)&gSysInfoConfig.otherIpScan,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
@@ -132,6 +134,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportPersonNums = 10000;
     gSysInfoConfig.supportQrCodeNums = 10000;
     gSysInfoConfig.supportRelaylogsNums = 200000;
+    gSysInfoConfig.supportInputlogsNums = 10000;
     gSysInfoConfig.idCardModule = 0;
     gSysInfoConfig.supportLowFrequencyCard = 0;
     gSysInfoConfig.keyBoardEnable = 0;

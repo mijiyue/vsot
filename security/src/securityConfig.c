@@ -23,7 +23,7 @@
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
-#define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger"
+#define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger,Name=$triggerName"
 #define RELAY_LOG_CONFIG_SERVER_INFO       "<8>door$index:$result,$time,$name,$number,$type,$mac"
 #define RELAY_LOG_CONFIG_SERVER_ADDR       "0.0.0.0"
 
