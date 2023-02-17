@@ -21,7 +21,7 @@ extern "C" {
 #define MAX_SMSS_ITEM_LEN  (E164_LEN_MAX)
 
 #define DB_SMS_TABLE_NAME_STR SDEV_TAB_LOCAL_SMS_NAME
-#define SMS_COLUMN_NUM 8
+#define SMS_COLUMN_NUM 9
 
 #define SMS_INT_ID "ID"
 #define SMS_CHAR_CONTACTNAME "contactName"
@@ -59,6 +59,7 @@ typedef struct
     pfmSmsType_e type;/* send = 0 or received = 1*/ 
     pfmSmsFlag_e flag; /*Judgment on type send (success = 0,or failed = 1),received(readed = 0,or unread = 1)*/
     int32_t line;
+    char msgId[MAX_SMS_ITEM_LEN];
 }smsInfo_t;
 
 typedef enum
@@ -229,6 +230,14 @@ status_t pfmSmsSendRequest(int32_t id, int32_t line, char *number, char *message
  * @return 无
  */
 void pfmSmsPlainRecvCallBackRegister(const char *name, pfmSmsRecvFunc callBack);
+
+/**
+ * @brief 已读消息处理
+ * @param id 消息的ID
+ * @param info 要更新的信息
+ */
+void pfmSmsHasBeenReadReportProcess(smsInfo_t *smsInfo);
+
 
 /**
  * @brief pfm SMS模块初始化

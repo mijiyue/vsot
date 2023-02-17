@@ -8,6 +8,7 @@
 #include "webInput.h"
 #include "webOutput.h"
 #include "webTamper.h"
+#include "webNoise.h"
 #include "webSecurity.h"
 #include "webActionUrl.h"
 #include "webFdms.h"
@@ -161,6 +162,7 @@ status_t webModuleInit()
     DB_CreateEntry("InputDssKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyInit, NULL, NULL, 0);
     DB_CreateEntry("InputSwitchKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputSwitchKeyInit, NULL, NULL, 0);
     DB_CreateEntry("InputSensorKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputSensorKeyInit, NULL, NULL, 0);
+
     DB_CreateEntry("VSOT_DssKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDssKeyNumberRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputDssKey_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyIndexRead, NULL, NULL, 0);
@@ -401,7 +403,28 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogReason_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogReasonRead, NULL, NULL, 0);
-    
+
+    /*noise*/
+    DB_CreateEntry("VSOT_NoiseAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseEnableRead, webNoiseEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_NoiseDetectionDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseDetectionDurRead, webNoiseDetectionDurWrite, NULL, 0);
+    DB_CreateEntry("VSOT_NoiseDecibel_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseDecibelRead, webNoiseDecibelWrite, NULL, 0);
+    DB_CreateEntry("VSOT_NoiseRingInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseRingIntervalRead, webNoiseRingIntervalWrite, NULL, 0);
+    DB_CreateEntry("VSOT_NoiseSMS_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webNoiseSendSmsRead, webNoiseSendSmsWrite, NULL, 0);
+
+    DB_CreateEntry("VSOT_NoiseDssKey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webNoiseDsskeyWrite, NULL, 0);
+    DB_CreateEntry("NoiseDsskeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webNoiseDsskeyTabInit, NULL, NULL, 0);
+    DB_CreateEntry("NoiseDsskeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webNoiseDssKeyNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("NoiseDsskey_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseDsskeySelectRead, NULL, NULL, 0);    
+    DB_CreateEntry("VSOT_NoiseDssKey_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseDsskeyNameGet, NULL, NULL, 0);
+    DB_CreateEntry("NoiseDsskeyIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseDsskeyTabIndexPlusRead, NULL, NULL, 0);
+
+    DB_CreateEntry("VSOT_NoiseRing_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webNoiseRingWrite, NULL, 0);
+    DB_CreateEntry("NoiseRingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webNoiseRingTabInit, NULL, NULL, 0);
+    DB_CreateEntry("NoiseRingNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webNoiseRingNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("NoiseRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseRingSelectRead, NULL, NULL, 0);    
+    DB_CreateEntry("VSOT_NoiseRing_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseRingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("NoiseRingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseRingTabIndexPlusRead, NULL, NULL, 0);
+
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

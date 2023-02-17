@@ -375,6 +375,16 @@ bool_t uStrIsValidIPOrDomain(const char *str);
 */
 char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen);
 
+/**
+ * @brief 解析文件的文件名和文件后缀
+ * @param fullName 要解析的源字符串
+ * @param fileName 存放解析好的文件名
+ * @param fileNameLen 文件名的大小
+ * @param fileSuffix 存放解析好的文件后缀
+ * @param fileSuffixLen 文件后缀的大小
+ */
+void uStrParseFileName(const char *fullName, char *fileName, int32_t fileNameLen, char *fileSuffix, int32_t fileSuffixLen);
+
 #ifdef __cplusplus
 }
 #endif

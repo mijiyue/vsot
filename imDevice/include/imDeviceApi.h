@@ -47,6 +47,16 @@ typedef enum
 }imTamperStatus_e;
 
 /**
+ * @brief nosieAlarm的状态定义
+ */
+typedef enum
+{
+    NOISE_STATE_START            = 0,  //喧哗报警检测状态
+    NOISE_STATE_STOP,                  //喧哗报警停止检测状态
+    NOISE_STATE_MAX
+}noiseStatusType_e;
+
+/**
  * @brief 获取输入口状态的回调函数定义
  */
 typedef imInputStatus_e (*imDeviceInputStatusGetCb)(int32_t index);
@@ -66,6 +76,16 @@ typedef status_t (*imDeviceOutputStatusSetCb)(int32_t index, imOutputStatus_e st
  */
 typedef imTamperStatus_e (*imDeviceTamperStatusGetCb)();
 
+/*
+ * @brief 噪音检测回调函数
+ */
+typedef status_t (*imDeviceNoiseDecibelEnable)(int32_t enable);
+
+/*
+ * @brief 噪音检测回调函数
+ */
+typedef float (*imDeviceNoiseDecibelGet)();
+
 /**
  * @brief vSot设备管理模块支持的device类型
  */
@@ -77,6 +97,7 @@ typedef enum
     IM_DEVICE_TAMPER,
     IM_DEVICE_DOORLOCK,
     IM_DEVICE_CARDREADER,
+    IM_DEVICE_NOISE_ALARM,
 
     IM_DEVICE_MAX
     
@@ -111,6 +132,16 @@ typedef struct
 }imTamperDeviceInfo_t;
 
 /**
+ *@brief 喧哗报警回调开关
+ */
+typedef struct
+{
+    imDeviceNoiseDecibelEnable enableCb;
+    imDeviceNoiseDecibelGet    decibelGetCb;
+}imNoiseDeviceInfo_t;
+
+
+/**
  * @brief 行业设备注册到vSot设备管理模块的参数定义
  */
 typedef struct
@@ -121,6 +152,7 @@ typedef struct
         imInputDeviceInfo_t inputDevice;
         imOutputDeviceInfo_t outputDevice;
         imTamperDeviceInfo_t tamperDevice;
+        imNoiseDeviceInfo_t noiseDevice;
     }u;
     
 }imDeviceParam_t;
@@ -217,6 +249,20 @@ status_t imDeviceOutputStatusSet(int32_t index, imOutputStatus_e status);
  * @return 返回获取到的防拆口的状态，获取失败返回-1
  */
 imTamperStatus_e imDeviceTamperStatusGet();
+
+/**
+ * @brief 通知产品进行或者关闭喧哗报警检测
+ * @param enable 要设置的开启关闭的状态
+ * @return OK/ERROR
+ */
+status_t imSecurityNoiseAlarmEnableSet(bool_t enable);
+
+/**
+ * @brief 获取产品上报的db值
+ * @param  void
+ * @return 返回获取到的分贝值
+ */
+float imSecurityNoiseAlarmDbGet();
 
 
 #ifdef __cplusplus

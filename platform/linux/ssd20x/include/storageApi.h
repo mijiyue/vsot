@@ -54,7 +54,7 @@ extern "C" {
 #define SDEV_ETC_NAME            "/etc"
 #define SDEV_ETC_TEMP_NAME       "/etc/tmp"
 #define SDEV_ETC_DEFAULT_NAME        "/etc/default"
-#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"
+#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"    /**<@brief 默认铃声存放路径*/
 #define SDEV_ETC_DEFALUT_FONT_NAME   "/etc/default/font"
 #define SDEV_ETC_DEFALUT_CERT_NAME   "/etc/default/cert"
 #define SDEV_ETC_DEFALUT_DATA_NAME   "/etc/default/data"
@@ -64,7 +64,7 @@ extern "C" {
 #define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
-#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"
+#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
 #define SDEV_ETC_USER_FONT_NAME   "/etc/user/font"
 #define SDEV_ETC_USER_CERT_NAME   "/etc/user/cert"
 #define SDEV_ETC_USER_MMISET_NAME "/etc/user/mmiset"
@@ -96,6 +96,12 @@ extern "C" {
 #define SDEV_ETC_USER_CERT_SIPS_NAME          "/etc/user/cert/sips"
 #define SDEV_ETC_USER_CERT_OPENVPN_NAME       "/etc/user/cert/openvpn"
 #define SDEV_ETC_USER_CERT_DOT1X_NAME         "/etc/user/cert/dot1x"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH                "/etc/user/cert/dot1x/eth"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CA         "/etc/user/cert/dot1x/eth/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CLIENT     "/etc/user/cert/dot1x/eth/client"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI               "/etc/user/cert/dot1x/wifi"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CA        "/etc/user/cert/dot1x/wifi/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CLIENT    "/etc/user/cert/dot1x/wifi/client"
 #define SDEV_ETC_USER_CERT_CLIENT_NAME        "/etc/user/cert/client"
 #define SDEV_ETC_USER_MMISET_FRAMEWORK_NAME   "/etc/user/mmiset/framework"
 #define SDEV_ETC_USER_MMISET_LANGUAGE_NAME    "/etc/user/mmiset/language"
@@ -103,7 +109,9 @@ extern "C" {
 #define SDEV_ETC_USER_MMISET_WALLPAPER_NAME   "/etc/user/mmiset/wallpaper"
 #define SDEV_ETC_USER_MMISET_SCREENSAVER_NAME "/etc/user/mmiset/screensaver"
 #define SDEV_ETC_USER_MMISET_LOGO_NAME        "/etc/user/mmiset/logo"
+#define SDEV_ETC_USER_MMISET_SCREENLOGO_NAME  "/etc/user/mmiset/screenLogo"
 #define SDEV_ETC_USER_ICON_DSSICON_NAME       "/etc/user/icon/dssicon"
+#define SDEV_ETC_USER_ICON_KEYICON_NAME       "/etc/user/icon/keyicon"
 
 
 #define SDEV_TAB_NAME                    "/tab"

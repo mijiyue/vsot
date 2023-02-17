@@ -6,6 +6,7 @@
 
 #include "outputApi.h"
 #include "inputApi.h"
+#include "noiseApi.h"
 #include "securityApi.h"
 #include "egsApi.h"
 #include "securityConfig.h"
@@ -65,6 +66,8 @@ typedef enum
     IM_SECURITY_EVENT_INPUT,        /*输入口相关*/
     IM_SECURITY_EVENT_OUTPUT,       /*输出口相关*/
     IM_SECURITY_EVENT_TAMPER,       /*防拆相关*/
+    IM_SECURITY_EVENT_NOISE,        /*喧哗报警相关*/
+    IM_SECURITY_EVENT_RING,         /*收到Ring状态变化的事件*/
     IM_SECURITY_EVENT_SMS,          /*收到短消息*/
     IM_SECURITY_EVENT_DTMF,         /*收到DTMF*/
     IM_SECURITY_EVENT_URI,          /*收到ActiveUri*/
@@ -86,7 +89,8 @@ typedef enum
     IM_SECURITY_TIMER_OUTPUT_RESET,  /*输出口复位*/
     IM_SECURITY_TIMER_CLEAR, /*清dtmfBuf*/
     IM_SECURITY_TIMER_HANGUP, /*挂机*/
-    
+    IM_SECURITY_TIMER_NOISE_AlARM, /*喧哗报警时长*/
+    IM_SECURITY_TIMER_NOISE_DECTION, /*喧哗报警间隔*/
 }imSecurityTimerType_e;
 
 
@@ -121,6 +125,22 @@ typedef struct
 }imTamperChangedEvent_t;
 
 /**
+ * @brief 喧哗报警的相关信息
+ */
+typedef struct
+{
+    noiseStatusType_e status;      //喧哗报警状态
+}imNoiseReceivedEvent_t;
+
+/**
+ * @brief Ring状态变化的相关信息
+ */
+typedef struct
+{
+    int32_t state;      //当前是否有Ring在播
+}imRingReceivedEvent_t;
+
+/**
  * @brief 输出口状态变化的相关信息
  */
 typedef struct
@@ -140,6 +160,7 @@ typedef struct
     union
     {
         imOutputResetEvent_t outputReset;  /*输出口复位*/
+        int32_t noiseRingStatus;            /*报警铃声状态*/
     }u;
     
 }imSecurityTimerEvent_t;
@@ -215,6 +236,8 @@ typedef struct
         imInputChangedEvent_t inputChanged;    /*输入口状态变化*/
         imOutputChangedEvent_t outputChanged;  /*输出口状态变化*/
         imTamperChangedEvent_t tamperChanged;  /*防拆状态变化*/
+        imNoiseReceivedEvent_t noiseReceived;  /*收到喧哗事件*/
+        imRingReceivedEvent_t ringChanged;     /*RING状态发生变化*/
         imSecurityTimerEvent_t timerExpire;    /*定时器超时*/
         imSecuritySmsEvent_t smsReceived;      /*收到短消息事件*/
         imSecurityUriEvent_t uriReceived;      /*收到active uri事件*/
@@ -276,6 +299,33 @@ STATIC uMapString_t imSecutityCallStateMap2String[] =
     {-1, ""}, 
 };
 
+status_t imSecurityNoiseAlarmeIntervalTimeOutInform()
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_NOISE_DECTION;
+ 
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
+status_t imSecurityNoiseAlarmRingToneTimeOutInform(int32_t status)
+{
+    imSecurityMsg_t msg;
+    
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_NOISE_AlARM;
+    msg.u.timerExpire.u.noiseRingStatus = status;
+
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
 status_t imSecurityOutputResetTimeOutInform(int32_t index, outputTriggerMode_e mode)
 {
     imSecurityMsg_t msg;
@@ -324,6 +374,11 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName)
     }
 
     if (0==strcasecmp(ringName, "NONE"))
+    {
+        return FALSE;
+    }
+    
+    if (0==strcasecmp(ringName, "Default"))
     {
         return FALSE;
     }
@@ -564,6 +619,14 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     {
         imSecurityOutputHangupProcess();
     }
+    else if(IM_SECURITY_TIMER_NOISE_AlARM == type)
+    {
+        imSecurityNoiseAlarmTimeOutProcess(expire->u.noiseRingStatus);
+    }
+    else if(IM_SECURITY_TIMER_NOISE_DECTION == type)
+    {
+        imSecurityNoiseAlarmIntervalTimeOutProcess();
+    }
 
     return OK;
 }
@@ -764,6 +827,24 @@ STATIC void imSecurityTaskCenter()
         {
             imSecurityTamperStateChangedProcess(msg.u.tamperChanged.state);
         }
+        else if (IM_SECURITY_EVENT_NOISE == msg.event)
+        {
+            imSecurityNoiseAlarmStateChangedProcess(msg.u.noiseReceived.status);
+        }
+        else if (IM_SECURITY_EVENT_RING == msg.event)
+        {
+            int32_t status = 0;
+            
+            state = msg.u.ringChanged.state;
+            if(state)
+            {
+                imSecurityNoiseAlarmStopWork();
+            }
+            else
+            {
+                imSecurityNoiseAlarmStartWork();
+            }
+        }
         else if (IM_SECURITY_EVENT_TIMER == msg.event)
         {
             imSecurityTimerExpireProcess(&msg.u.timerExpire);
@@ -804,7 +885,12 @@ STATIC void imSecurityTaskCenter()
 
             if (CALL_STATE_IDLE == state)
             {
+                imSecurityNoiseAlarmStartWork();
                 imSecurityContentClearProcess();
+            }
+            else
+            {
+                imSecurityNoiseAlarmStopWork();
             }
             
         }
@@ -968,6 +1054,50 @@ STATIC int32_t imSecurityTamperStateChangedCb(char * eventName, void * handle, i
     imSecurityMsgSend(&msg);
 
     vSotInfo(imsecurityLogName, "tamper status=[%d]", tamperInfo->tamperStatus);
+
+    return 0;
+}
+
+STATIC int32_t imSecurityNoiseAlarmStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    int32_t state = 0;
+
+    if (NULL == eventParam)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return -1;
+    }
+    state = *eventParam;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_NOISE;
+    msg.u.noiseReceived.status = state;
+
+    imSecurityMsgSend(&msg);
+
+    return 0;
+}
+
+STATIC int32_t imSecurityRingStateChangedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    int32_t state = 0;
+
+    if(NULL == eventParam)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+
+    state = *eventParam;
+    
+    msg.event = IM_SECURITY_EVENT_RING;
+    msg.u.ringChanged.state = state;
+
+    imSecurityMsgSend(&msg);
+
+    vSotDebug(imsecurityLogName, "ring now is =[%s]", state?"start":"end");
 
     return 0;
 }
@@ -1484,12 +1614,15 @@ status_t securityModuleInit()
     inputModuleInit();
     outputModuleInit();
     tamperModuleInit();
+    noiseMoudleInit();
 
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSecuritySysStartProcess, NULL);
     uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_OUTPUT_STATE, (EVENTPROCESS)imSecurityOutputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_TAMPER_STATE, (EVENTPROCESS)imSecurityTamperStateChangedCb, NULL);
 
+    uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imSecurityNoiseAlarmStateChangedCb, NULL);
+    uEventCare("IM_EVENT_RING_CHANGED", (EVENTPROCESS)imSecurityRingStateChangedCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
     uEventCare(IM_EVENT_ACTIVE_URI_EVENT, (EVENTPROCESS)imSecurityActiveUriReceivedCb, NULL);
@@ -1523,6 +1656,7 @@ status_t securityModuleUnInit()
         return OK;
     }
 
+    noiseMoudleUninit();
     tamperModuleUnInit();
     outputModuleUnInit();
     inputModuleUnInit();

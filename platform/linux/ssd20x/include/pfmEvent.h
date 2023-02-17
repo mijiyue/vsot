@@ -120,6 +120,7 @@ typedef enum
     PFM_INSUFFICIENT_ROM,
     PFM_REMOTE_CONTROL,     /* 远程联动功能状态通知 */
     PFM_DISPLAY_CALL_DURATION_CHANGED,
+    PFM_SCREENSAVER_CHANGED,      /*屏保目录发生变化*/
 }pfmEventType_e;
 
 

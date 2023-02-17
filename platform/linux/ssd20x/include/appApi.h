@@ -91,6 +91,7 @@ typedef struct {
 typedef enum {
     APP_EXPORT_WLAN_LOG,           //wifilog导出
     APP_EXPORT_DEBUGINFO,   //一键导出调试信息
+    APP_EXPORT_SBC_LOG,     //SBC Log信息导出，最大20mb
 }appExportFileType_e;
 
 typedef status_t (*fileExportCb)(int32_t sock, appExportFileType_e fileType);
@@ -239,7 +240,7 @@ typedef struct
 
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
-typedef int32_t (*appAudioPlayCb)(char *query);
+typedef int32_t (*appAudioPlayCb)(int32_t socket, char *query);
 typedef int32_t (*appVideoPlayCb)(int32_t socket, const char *clientIp, char *query);
 
 

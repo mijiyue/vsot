@@ -71,7 +71,7 @@ status_t certMGetCertFileFullPath(certAppType_e application, certUseType_e useTy
 /**
  * @brief 获取系统指定路径下制定文件的完整路径(包括文件名)
  * @param sdevName  要获取的证书路径(sdev name)
- * @param file  要获取的证书文件名, 全称/后缀(*.crt/*.pem)/*(任意类型文件, 存在多个时取第一个)
+ * @param file  要获取的证书文件名, 全称/后缀(*.crt/ *.pem)/ *(任意类型文件, 存在多个时取第一个)
  * @param buf  保存证书全路径的存储空间
  * @param size  buf的大小
  * @return OK/ERROR  OK:证书存在; ERROR:证书不存在

@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -197,12 +198,22 @@ typedef enum
 }dsskeyCallParkStatus_e;
 
 /**
+ * @brief dsskey keyEvent visual callPark state
+ */
+typedef enum
+{
+    DSS_VISUAL_CALLPARK_IDLE = 0,
+    DSS_VISUAL_CALLPARK_BUSY,
+    DSS_VISUAL_CALLPARK_NONE,
+    
+}dsskeyVisualCallParkStatus_e;
+
+/**
  * @brief 存储MemoryKey的信息
  */
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX]; 
-    char secondNumber[DSS_NUMBER_LEN_MAX];
+    ulist_t *numberList;
     char pickup[DSS_NUMBER_LEN_MAX];
     dsskeyMemoryType_e subType;
     dssLineId line;
@@ -229,8 +240,7 @@ typedef struct
         struct
         {
             dssLineId line;  
-            char number[DSS_NUMBER_LEN_MAX]; 
-            char secondNumber[DSS_NUMBER_LEN_MAX];
+            ulist_t *numberList;
             dsskeyCallMediaType_e media;
         }memory;
 
@@ -275,7 +285,8 @@ typedef struct
     dssLineId line;
     char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
     char codec[DSS_CODEC_LEN_MAX];
-    
+    char fileName[DSS_VALUE_LEN_MAX];   /* 音乐文件的完整路径名 */
+    bool_t localPlay;   /* 音乐组播是否本地播放 */
 }dsskeyMulticast_t;
 
 /**
@@ -422,8 +433,9 @@ typedef struct
 
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX];
-    dssLineId line;
+    char number[DSS_NUMBER_LEN_MAX]; /**<热点分机号码*/
+    dssLineId line; /**<热点分机线路*/
+    int32_t extId; /**<热点分机id*/
 }dsskeyHsClient_t;
 
 typedef union
@@ -640,6 +652,13 @@ int32_t dsskeyExternConfigGroupAdd();
 int32_t dsskeySidekeyConfigGroupAdd();
 
 void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
+
+/**
+ * @brief 释放dsskeyInfo
+ * @param dsskeyInfo
+ * @return 无
+ */
+void dsskeyInfoFree(dsskeyInfo_t *dsskeyInfo);
 
 #ifdef __cplusplus
 }

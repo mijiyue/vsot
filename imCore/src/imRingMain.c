@@ -108,6 +108,7 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
 
 STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
 {
+    int32_t status = TRUE;
     int32_t curCallChan = imCallCallInfoGetCurrentChan();
     cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
     
@@ -122,6 +123,8 @@ STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_pa
     imRingInfo->cur_reason = reason;
 
     imLineoutControlProcess(curCallChan, curCallState);
+
+    uEventRaise("IM_EVENT_RING_CHANGED", &status, sizeof(int32_t));
 
     vSotInfo(imRingLogName, "cur_name = [%s] : cur_times = [%d] : cur_reason = [%d].\n",
         imRingInfo->cur_name, imRingInfo->cur_times, imRingInfo->cur_reason);
@@ -158,6 +161,8 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
 
 STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
 {
+    int32_t status = FALSE;
+
     if (imRingInfo == NULL)
     {
         vSotInfo(imRingLogName, "imRingInfo is null.\n");
@@ -180,6 +185,11 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
         imRingInfo->is_start = FALSE;
         imRingInfo->cur_reason = -1;
         memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
+    }
+
+    if(imRingInfo->need_restore == FALSE && imRingInfo->is_start == FALSE)
+    {
+        uEventRaise("IM_EVENT_RING_CHANGED", &status, sizeof(int32_t));
     }
 
     imRingRestore(imRingInfo);

@@ -8,17 +8,20 @@
 #ifndef __AUDIOPLAYER_H__
 #define __AUDIOPLAYER_H__
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 #include "coreBaseTypes.h"
 #include "ulist.h"
 #include "cfmApi.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define AUDIO_PLAYER_EVENT_NAME "AUDIO_PLAYER_EVENT_NAME"
+
 /* 播放器状态 */
 typedef enum
 {
-    AUDIOPLAYER_STATE_STOP = 0,
+    AUDIOPLAYER_STATE_STOPPED = 0,
     AUDIOPLAYER_STATE_PLAYING,
 }audioPlayerState_e;
 
@@ -38,14 +41,20 @@ typedef enum
     AUDIOPLAYER_ACTION_PLAY_NEXT,
 }audioPlayerAction_e;
 
+typedef struct
+{
+    audioPlayerState_e state;
+    int32_t audioPlayerId;
+}audioPlayerEventInfo_t;
+
 /**
  * @brief  设置播放列表和播放模式
  * @param  playList  播放列表（文件的完整路径）
  * @param  mode      播放模式
  * @param  reason    播放原因
- * @return OK/ERROR
+ * @return audioPlayerId 
  */
-status_t audioPlayerStart(ulist_t *playList, audioPlayerMode_e mode, cfmRingReason_e reason);
+int32_t audioPlayerCreate(ulist_t *playList, audioPlayerMode_e mode, cfmRingReason_e reason);
 
 /**
  * @brief  释放音频播放器

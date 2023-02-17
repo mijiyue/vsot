@@ -39,6 +39,10 @@ status_t imDeviceParamRegister(imDeviceParam_t *param)
         {
             return imDeviceTamperRegister(&(param->u.tamperDevice));
         }
+        case IM_DEVICE_NOISE_ALARM:
+        {
+            return imDeviceNoiseRegister(&(param->u.noiseDevice));
+        }
         default:
         {
             vSotInfo(imDeviceLogName, "type=[%d] not process\n", param->type);

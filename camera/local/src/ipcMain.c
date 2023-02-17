@@ -414,7 +414,7 @@ static int32_t ipcMjpegGet(char *path, cameraH264StreamInfo_t *stream, int32_t h
         return 0;
     }
 
-    fd = curlClientReadOpen(cmd, 5, NULL, NULL, NULL, NULL);
+    fd = curlClientReadOpen(cmd, 5, NULL, NULL, NULL, NULL, NULL);
     if (fd > 0)
     {
         pictureSize = uSocketReadWithoutSize(fd, &pictureBuf);
@@ -548,6 +548,11 @@ static status_t ipcStreamRelease(int32_t chan, int32_t index)
     }
 }
 
+STATIC status_t ipcStreamStart(int32_t chan, videoConfInfo_t *conf)
+{
+    return TRUE;
+}
+
 static void ipcRegister()
 {
     cameraCbRegistry_t registry;  
@@ -563,6 +568,7 @@ static void ipcRegister()
     registry.onCameraStreamOptionGetCb = ipcStreamOptionGet;
     registry.onCameraMaxChannelGetCb = ipcMaxChannelGet;
     registry.onCameraStreamReleaseCb = ipcStreamRelease;
+    registry.onCameraVideoStartCb = ipcStreamStart;
 
     cameraDevCbRegister(&registry);
     

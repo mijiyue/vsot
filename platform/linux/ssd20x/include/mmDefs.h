@@ -204,6 +204,7 @@ typedef enum
     MM_CODEC_MPA,
     MM_CODEC_MPA_ROBUST,
     MM_CODEC_PCM,
+    MM_CODEC_MP3,
    /* --------------------------------------------------------------------------
     ** Wideband voice codecs.
     */
@@ -410,6 +411,8 @@ typedef struct
     int32_t ptime; /**< @brief 音频码流包的时间长度，单位为ms*/ 
     mmSilenceSuppresion_e silsupp; /**< @brief 音频码流的静音压缩的参数*/ 
     mmDtmf_t dtmf; /**< @brief 音频码流中用到DTMF的参数*/ 
+    int32_t audioDelay; /**< @brief 音频延迟参数，单位ms */
+    bool_t localMute;   /**< @brief 音频流静音，不从mic采集语音 */
     struct{
         mmCodecIlbc_t iLBC;   /**< @brief ILBC编码的相关参数 */ 
         mmCodecG723_t g723;   /**< @brief G.723编码的相关参数 */ 
@@ -563,8 +566,10 @@ typedef struct
  */
 typedef struct
 {
-    mmMediaSource_e source;
-    char *mediaFile;
+    mmMediaSource_e source; /* 媒体流的媒体来源类型；目前支持设备采集和指定媒体文件 */
+    char *playFile;    /* 当source为文件时，此参数表示源文件目录/完整路径 */
+    int32_t playLimit;  /* 当source为文件时，播放指定媒体文件的次数限制；0:不限制播放的次数；>0:循环播放指定次数；<0:无效 */
+    bool_t playToLocal; /* 当source为文件时，本端喇叭是否也外放媒体文件中的媒体数据 */
     
     mmCodec_e codec;  /**< @brief 媒体流所用的codec */
     mmCodecInfo_t codecInfo; /**< @brief 媒体流编码所用的codec,其中codecInfo.codecParam[0].codec为默认最高优先级codec */

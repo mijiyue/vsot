@@ -1,1 +1,1 @@
-include_HEADERS = tamperApi.h inputApi.h outputApi.h securityApi.h relayLogs.h 
+include_HEADERS = tamperApi.h inputApi.h outputApi.h securityApi.h relayLogs.h noiseApi.h

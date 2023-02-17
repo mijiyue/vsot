@@ -156,8 +156,8 @@ status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, const c
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionPostWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
-    const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle);
+status_t curlActionPostWithCb(const char *url, int32_t connectTimeout, int32_t lifeTime, const char *user, const char *password, 
+    const char *userAgent, char *postData, curlClientUserCb resultNotify, void *handle, const char *contentType);
 
 
 /*废弃这个函数*/
