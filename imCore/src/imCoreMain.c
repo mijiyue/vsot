@@ -480,6 +480,10 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     imAgingTestStartProcess();
                     return OK;
                 }
+                else if(KEY_RESET == keyType && KEY_STATUS_LONG_CLICKED == status)
+                {
+                    imCmdStartProcess();
+                }
                 else
                 {
                     return OK;
