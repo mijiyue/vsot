@@ -14,6 +14,7 @@
 #include "cfmApi.h"
 #include "pfmTimePlan.h"
 #include "tr069Api.h"
+#include "vSotBaseDefs.h"
 
 #include "storageReset.h"
 #include "logApi.h"
@@ -2561,6 +2562,8 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
 {
     egsKeypadReport_t reportInfo;
     int32_t inputLen = 0;
+    char enableOverTime[VSOT_VALUE_MAX_LEN] = {'\0'};
+    char overTime[VSOT_VALUE_MAX_LEN] = {'\0'};
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     egspwdRecvInfo_t pwdRecvinfo;
@@ -2783,7 +2786,16 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             reportInfo.dtmf = dtmf;
             uStrSafeCopy(reportInfo.dtmfBuf, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
             egsReport(EGS_REPORT_KEYPAD_INPUT, (addr_t)&reportInfo);
-            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+            configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALBYTIMEOUT, enableOverTime);
+            if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && atoi(enableOverTime))
+            {
+                configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALTIMEOUT, overTime);
+                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, atoi(overTime));
+            }
+            else
+            {
+                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
+            }
         }
     }
     
