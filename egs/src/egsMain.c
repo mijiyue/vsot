@@ -457,11 +457,11 @@ status_t egswiegandModeSet(int32_t mode)
     return ERROR;
 }
 
-status_t egswiegandOutput(char *cardNumber, int32_t bits)
+status_t egswiegandOutput(char *cardNumber, int32_t bits, int32_t cardFormat)
 {
     if (gEgsWiegandCtrlFunc.output)
     {
-        return gEgsWiegandCtrlFunc.output(cardNumber, bits);
+        return gEgsWiegandCtrlFunc.output(cardNumber, bits, cardFormat);
     }
     return ERROR;
 }
@@ -2810,8 +2810,19 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 
     if (egsConfigWiegandModeGet() == WIEGAND_MODE_OUT)
     {
+        int32_t format = CARD_FORMAT_8H10D;
+        
         logDebug(egsMainLogName, "%s wiegand out proces.", __FUNCTION__);
-        egswiegandOutput(recvInfo->cardId, egsConfigWiegandBitsGet());
+        if (recvInfo->type == EGS_CARD_READER_NFC)
+        {
+            format = egsConfigRfidFormatGet();
+        }
+        else if (recvInfo->type == EGS_CARD_READER_WIEGAND)
+        {
+            format = egsConfigWiegandFormatGet();
+        }
+
+        egswiegandOutput(recvInfo->cardId, egsConfigWiegandBitsGet(), format);
         //return OK;  
     }
 

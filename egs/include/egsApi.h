@@ -597,9 +597,10 @@ typedef status_t (*egsWiegandModeSetCb)(int32_t mode);
  * @brief 通过韦根发送接口
  * @param cardNumber  要发送的卡号
  * @param bits  0:auto 26 or 34
+ * @param format  卡格式
  * @return OK/ERROR 
  */
-typedef status_t (*egsWiegandOutCb)(char *cardNumber, int32_t bits);
+typedef status_t (*egsWiegandOutCb)(char *cardNumber, int32_t bits, int32_t format);
 
 /**
  * @brief ui展示身份证信息接口
