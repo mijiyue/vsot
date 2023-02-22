@@ -162,7 +162,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     inputConfigGetInputDeviceName(index, info.deviceName, sizeof(info.deviceName));
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
 
-    if (securityConfigGetEnableLogs())
+    if (securityConfigGetInputEnableLogs())
     {
         memset(&logsInfo, 0, sizeof(inputLogInfo_t));
         logsInfo.trigger = 1;
@@ -230,7 +230,7 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
 
     /*暂不添加输入口复位日志*/
     /*
-    if (securityConfigGetEnableLogs())
+    if (securityConfigGetInputEnableLogs())
     {
         memset(&logsInfo, 0, sizeof(inputLogInfo_t));
         logsInfo.trigger = 0;

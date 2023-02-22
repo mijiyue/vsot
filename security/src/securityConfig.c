@@ -32,6 +32,7 @@ STATIC int32_t gEnableVdmConfig = 0;
 typedef struct 
 {
     int32_t enableLogs;
+    int32_t enableInputLogs;
     int32_t logsServerType;
     char logsServerAddr[SECURITY_SERVER_ADDR_LEN];
     char logsFormat[IM_EXTRA_DATA_LEN];
@@ -84,6 +85,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_SERVER_PORT,         (addr_t)&gSecurityConfig.relayLogSeverPort,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 {CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)gSecurityConfig.relayLogSeverAddr,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_RELAY_INFO,                (addr_t)gSecurityConfig.relayLogSeverInfo,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -175,6 +177,7 @@ STATIC void securityConfigInitByDefault()
 {
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.enableLogs = 0;
+    gSecurityConfig.enableInputLogs = 0;
     gSecurityConfig.vmdDuration = 3;
     gSecurityConfig.relayLogExportEnable = 0;
     gSecurityConfig.relayLogSeverPort = 514;
@@ -241,6 +244,11 @@ char *securityConfigGetServerAddr(char *addr, int32_t addrLen)
 int32_t securityConfigGetEnableLogs()
 {
     return gSecurityConfig.enableLogs;
+}
+
+int32_t securityConfigGetInputEnableLogs()
+{
+    return gSecurityConfig.enableInputLogs;
 }
 
 int32_t securityConfigGetRingToneDuration()
