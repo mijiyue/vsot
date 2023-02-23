@@ -1,0 +1,12 @@
+<?xml version="1.0"?>			
+<inputLog>               
+$%REPEAT(BEGIN,1,INPUT_LogTabLen_R)#$
+<record>
+<input>$%INPUT_LogIndex_R#$</input>
+<status>$%INPUT_LogStatus_R#$</status>
+<name>$%INPUT_LogName_R#$</name>
+<time>$%INPUT_LogTime_R#$</time>
+<type>$%INPUT_LogType_R#$</type>
+</record>
+$%REPEAT(END)#$
+</inputLog>

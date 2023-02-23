@@ -16,6 +16,8 @@ extern "C"
 {
 #endif
 
+#define INPUT_LOG_EXPORT            "/cgi-bin/inputlogs"
+
 #define INPUT_LOGS_TASK_NAME            "inputLogsTask"
 #define INPUT_LOGS_TASK_PRIORITY        100
 #define INPUT_LOGS_TASK_STACK_SIZE      4*1024
@@ -27,12 +29,13 @@ extern "C"
 
 #define INPUT_LOGS_TABLE_NAME_STR  "inputLogs"
 #define INPUT_LOGS_LIST_NUMS_MAX   10000
-#define INPUT_LOGS_COLUMN_NUM      5
+#define INPUT_LOGS_COLUMN_NUM      6
 #define INPUT_LOGS_ITEM_ID         "ID"
 #define INPUT_LOGS_ITEM_INDEX      "inputIndex"
 #define INPUT_LOGS_ITEM_TRIGGER    "trigger"
 #define INPUT_LOGS_ITEM_NAME       "name"
 #define INPUT_LOGS_ITEM_TIME       "time"
+#define INPUT_LOGS_ITEM_TYPE       "type"
 
 #define DB_CREATE_INPUT_TABLE \
 "CREATE TABLE IF NOT EXISTS "INPUT_LOGS_TABLE_NAME_STR" (\
@@ -40,8 +43,16 @@ extern "C"
     "INPUT_LOGS_ITEM_INDEX"    INTEGER,\
     "INPUT_LOGS_ITEM_TRIGGER"  INTEGER,\
     "INPUT_LOGS_ITEM_NAME"     text,\
-    "INPUT_LOGS_ITEM_TIME"  INTEGER\
+    "INPUT_LOGS_ITEM_TIME"     INTEGER,\
+    "INPUT_LOGS_ITEM_TYPE"     INTEGER\
 );"
+
+typedef enum
+{
+    INPUT_TYPE_IO,
+    INPUT_TYPE_ALARM,
+    INPUT_TYPE_MAX
+}inputLogsType_e;
 
 /**
  * @brief 输入口触发/复位日志信息
@@ -53,6 +64,7 @@ typedef struct
     int32_t trigger;  /*0是复位，1是触发*/
     char deviceName[INPUT_DEVICE_NAME_LEN]; /*设备名字*/
     time_t issuingTime; /*触发时间*/
+    inputLogsType_e type; /**< 输入口类型*/
 }inputLogInfo_t;
 
 /**
@@ -61,6 +73,13 @@ typedef struct
  * @return OK/ERROR
  */
 status_t inputLogsOpenDatabase();
+
+/**
+ * @brief 获取列表里面的总数目
+ * @param void
+ * @return 返回获取到的数目
+ */
+int32_t inputLogsDbListTotalGet();
 
 /**
  * @brief 添加输入口记录
@@ -82,6 +101,22 @@ sDbResult_t *inputLogsInfoGetNewRecords(int32_t newNums);
  * @param searchResult 的地址
  */
 void inputLogsSearchResultFree(sDbResult_t *searchResult);
+
+/**
+ * @brief 获取输入口的数据
+ * @param sort 排序方式 limitNums  条数  offset 偏移
+ * @return searchResult 查询的结果
+ *需要调用 去释放inputLogsSearchResultFree 释放
+ */
+sDbResult_t *inputLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
+
+/**
+ * @brief 删除所有输入口记录
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e inputLogsInfoDelAll();
+
 
 #ifdef __cplusplus
 }

@@ -13,6 +13,7 @@
 #include "dsskeyCommon.h"
 #include "uString.h"
 #include "webUnit.h"
+#include "storageApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -798,4 +799,194 @@ RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *p
 
     return OK;
 }
+
+/*input logs*/
+
+/************************************************ input Log ************************************/
+
+#define INPUT_LOG_PER_PAGE_NUM    10
+STATIC int32_t gInputLogCurPageIndex = 1;
+STATIC int32_t gInputLogMaxPageIndex = 1;
+STATIC int32_t gInputLogTotalNumber = 0;
+STATIC sDbResult_t *gWebInputLogSearchResult = NULL;
+
+static void webInputLogRefresh()
+{
+    sDbResult_t *result = NULL;
+    int32_t offset = 0;
+
+    if (gWebInputLogSearchResult)
+    {
+        inputLogsSearchResultFree(gWebInputLogSearchResult);
+        gWebInputLogSearchResult = NULL;
+    }
+    
+    offset = (gInputLogCurPageIndex-1)*INPUT_LOG_PER_PAGE_NUM;
+    result = inputLogsNormalInfoSearch(SORT_DESC, INPUT_LOG_PER_PAGE_NUM, offset);
+    if (result == NULL)
+    {
+        vSotError(imWebInputLogName, "log search falied!\n");
+        return ;
+    }
+    
+    gWebInputLogSearchResult = result;
+}
+
+void webInputLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gInputLogTotalNumber = inputLogsDbListTotalGet();
+    
+    if (gInputLogTotalNumber > 0)
+    {
+        if (gInputLogTotalNumber%INPUT_LOG_PER_PAGE_NUM == 0)
+        {
+            gInputLogMaxPageIndex = gInputLogTotalNumber/INPUT_LOG_PER_PAGE_NUM;
+        }
+        else
+        {
+            gInputLogMaxPageIndex = (gInputLogTotalNumber/INPUT_LOG_PER_PAGE_NUM)+1;
+        }
+    }
+    else
+    {
+        gInputLogMaxPageIndex = 1;
+    }
+
+    if (gInputLogCurPageIndex > gInputLogMaxPageIndex)
+    {
+        gInputLogCurPageIndex = 1;
+    }
+
+    webInputLogRefresh();
+
+}
+
+
+void webInputLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%u",gInputLogTotalNumber);
+}
+
+RLSTATUS webInputLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    inputLogsInfoDelAll();
+    return OK;
+}
+
+void webInputLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",gInputLogMaxPageIndex);
+}
+
+void webInputLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",gInputLogCurPageIndex);
+}
+
+RLSTATUS webInputLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    gInputLogCurPageIndex = atoi(pInputBuf);
+    return OK;
+}
+
+extern void webInputLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int logNumber=0;
+
+    if (gInputLogTotalNumber > INPUT_LOG_PER_PAGE_NUM)
+    {
+        if ((gInputLogTotalNumber-(gInputLogCurPageIndex-1)*INPUT_LOG_PER_PAGE_NUM) < INPUT_LOG_PER_PAGE_NUM)
+        {
+            logNumber = (gInputLogTotalNumber-(gInputLogCurPageIndex-1)*INPUT_LOG_PER_PAGE_NUM);
+        }
+        else
+        {
+            logNumber = INPUT_LOG_PER_PAGE_NUM;
+        }
+
+    }
+    else
+    {
+        logNumber = gInputLogTotalNumber;
+    }
+    sprintf(pOutputBuf,"%d",logNumber);
+    
+}
+
+extern void webInputLogIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebInputLogSearchResult==NULL || index > gWebInputLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebInputLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebInputLogSearchResult->result[i+1]));
+}
+
+extern void webInputLogStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebInputLogSearchResult==NULL || index > gWebInputLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebInputLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebInputLogSearchResult->result[i+2]));
+}
+
+extern void webInputLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebInputLogSearchResult==NULL || index > gWebInputLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebInputLogSearchResult->column);
+    sprintf(pOutputBuf, "%s", gWebInputLogSearchResult->result[i+3]);
+}
+
+
+extern void webInputLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    char timeStr[80];
+    int32_t i;
+
+    if(gWebInputLogSearchResult==NULL || index > gWebInputLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebInputLogSearchResult->column);
+    imTimetoStr(timeStr, atoi(gWebInputLogSearchResult->result[i+4]), 80);
+    sprintf(pOutputBuf, "%s", timeStr);
+}
+
+extern void webInputLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebInputLogSearchResult==NULL || index > gWebInputLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebInputLogSearchResult->column);
+    sprintf(pOutputBuf, "%d", atoi(gWebInputLogSearchResult->result[i+5]));
+}
+
+/*input logs  end*/
+
+
 

@@ -1,0 +1,193 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<style type="text/css">
+th, td {
+	text-align:center;
+}
+a:link {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:visited {
+	cursor:pointer;
+	display:block;
+	color:#0066FF;
+	text-decoration:underline;
+}
+a:hover {
+	color:#FF0000;
+}
+</style>
+<script language="javascript" type="text/javascript">
+
+var confirmLogClear = getTranslateContent("XSTR_WARNING_DLOG_CLR", "Are you sure to delete all input log?");
+var logInit = "$%INPUT_LogInit_R#$";
+var pageNum = "$%INPUT_LogPageNum_R#$";
+
+function del_all_confirm() 
+{
+    if(confirm(confirmLogClear)) 
+    {
+         document.forms[0].vSotDefaultDeleteAll.click();
+    } 
+} 
+function change_page (val){
+	var curPageVal = parseInt(document.getElementById("INPUT_LogPageIndexShow").value);
+	if(val > 0)
+	{
+		if (curPageVal < pageNum)
+		{
+			curPageVal = curPageVal + 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	else if(val < 0)
+	{
+		if (curPageVal > 1)
+		{
+			curPageVal = curPageVal - 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	document.getElementById("INPUT_LogPageIndex").value = curPageVal;
+	document.forms[0].vSotDefaultLoad.click();
+}
+
+function bodyOnload() {
+	var optionTab = document.getElementById("INPUT_LogPageIndexShow");
+	var html = "";
+	
+    for(var index = 1; index <= pageNum; index++) {
+         html += "<option value='"+ index + "'>" + index + "</option>";
+    }
+    optionTab.innerHTML += html;
+	optionTab.value = "$%INPUT_LogPageIndex#$";
+}
+</script>
+</head>
+<body onload="bodyOnload()">
+<div class="content" >
+	<div class="navbar">
+	<form method="post">
+		<span style="visibility:hidden; display:none" >
+		<input type="hidden" name ="INPUT_LogPageIndex" id="INPUT_LogPageIndex"  value="$%INPUT_LogPageIndex#$">
+		<input type="submit" value="Load" name="vSotDefaultLoad" class="btninput">
+		<input type="hidden" name="ReturnPage" value="/inputLog.htm"></span>
+		<div class="label_f"><span id="">Input Logs</span></div>
+		<div class="OptDiv bgWhite" style="z-index:50; width:800px; background:#EEF6F8; padding-top:5px;" id="operateNav">
+			<table class='data_tb' action="" align="center">
+				<tr class="height13rem"><td width="73%">					
+					<span style="display:block;text-align:justify;">
+						<span id="XSTR_LBL_TOTAL">Total</span>:
+						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:auto" name="INPUT_LogCount_R" value="$%INPUT_LogCount_R#$" />
+						<span id="XSTR_LBL_PAGE" style=" margin:5px">Page</span>:
+						<select id="INPUT_LogPageIndexShow" size="1" onchange="change_page(0);"></select>
+						<br class="display_none"/>
+						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
+						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			
+						<input type="button" class="btninput_l lit_btninput mr width13rem mt" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" style="width:80px" onclick="del_all_confirm()" />			
+						<span style="display:none"><input name="vSotDefaultDeleteAll" type="submit" class="btninput" id="" value="InputLogDelete"/></span>										
+					</span></td>
+					<td>
+					<br class="display_none" style="margin-top:1rem" />
+					<span style="text-align:right" class="block pt"><a href="/cgi-bin/inputlogs?type=inputLogs&mode=csv"><span id="XSTR_LBL_DLOG_SAVE">Right Click here to Save Logs</span></a></span></td> 
+				</tr>
+				<tr><td colspan="6" style="height:1px;"></td></tr>
+			</table>
+			<div class="table-container">
+			<table class='data_tb sevenColTable width200' action="" align="center">
+				<tr>
+					<th class="center" width="5%"><span id="">Input</span></th>	
+					<th class="center" width="20%"><span id="">Type</span></th>	
+					<th class="center" width="15%"><span id="">Status</span></th>		  
+					<th class="center" width="15%"><span id="">Name</span></th>
+					<th class="center" width="20%"><span id="">Time</span></th>
+				</tr>	
+			</table>
+		
+			<div id="logTb" align="center" class="width200 overflowY" style="overflow-y: auto;height: 400px; width: 800px;">
+			</div>
+			</div>
+		</div>
+	</form>
+	</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.inputLog">
+	<div class="note-top">
+		<span>NOTE</span>
+	</div>
+	<div id="noteContent" class="note-body"></div>
+</div>
+</div>
+</body>
+<script language="javascript" type="text/javascript">
+translate();
+window.onscroll = function() {
+	viewSuspend(document.getElementById("operateNav"));
+}
+</script>
+<script type="text/javascript">
+var gLOGArray = null;
+
+var logAJax  = new xAjax("GET", "inputLog.xml?now=" + new Date().getTime(), true, getLOGXML);
+logAJax.send(null);
+var logXMLHttp   = logAJax.xmlHttp;
+
+function getLOGXML() {
+	if (logXMLHttp != null){
+		if (4 == logXMLHttp.readyState) {
+			if (200 == logXMLHttp.status) {
+				gLOGArray = setXML2Array(loadXML(logXMLHttp.responseText), "record", new Array("input", "type", "status", "name", "time"));
+				showLogTb();
+			} else if (0 != logXMLHttp.status && logXMLHttp != null){
+				confirm(logXMLHttp.readyState + "/" + logXMLHttp.status + ": Fail to get LogList, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showLogTb()
+{
+	document.getElementById("logTb").innerHTML = "<table class='data_tb data_tb_even sevenColTable width100 center'>"
+		+getlogList(gLOGArray)
+		+"</table>";
+	translate();
+}
+
+function getlogList(inputLogs)
+{
+	var id = 0;
+	var res = "";
+	for (var i=0; i<gLOGArray.length; i++) 
+	{
+		res += "<tr>";
+		res += "<td width='5%'>" + inputLogs[i][0] + "</td>";
+		res += "<td width='20%'>" + inputLogs[i][1] + "</td>";
+		res += "<td width='15%'>" + inputLogs[i][2] + "</td>";
+		res += "<td width='15%'>" + inputLogs[i][3] + "</td>";
+		res += "<td width='20%'>" + inputLogs[i][4] + "</td>";
+
+		res += "</tr>";
+	}
+
+	return res;
+}
+
+</script>	
+</html>

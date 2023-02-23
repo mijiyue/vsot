@@ -4,6 +4,7 @@
 #include "sqlite3.h"
 #include "logApi.h"
 #include "storageApi.h"
+#include "mtHttp.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -33,6 +34,29 @@ int32_t inputLogsDbListTotalGet()
     }
     
     return ret;
+}
+
+/**
+ * @brief 删除所有输入口记录
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e inputLogsInfoDelAll()
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sInputDbPtr);
+    status = sDbClearTable(sInputDbPtr, INPUT_LOGS_TABLE_NAME_STR);
+    if (OK != status)
+    {
+        sDbEndTransaction(sInputDbPtr);
+        logError(inputLogsName, "%s error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
+    sDbEndTransaction(sInputDbPtr);
+    logInfo(inputLogsName, "%s OK.", __FUNCTION__);
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -158,6 +182,51 @@ sDbResult_t *inputLogsInfoSearch(int32_t limitNums, int32_t offset)
     {
         logInfo(inputLogsName, "%s: get num=0\n", __FUNCTION__);
         egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
+
+
+sDbResult_t *inputLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = sort;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_ID);
+    
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(inputLogsName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+
+    status = sDbSearch(sInputDbPtr, INPUT_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+
+    if (OK != status)
+    {
+        logError(inputLogsName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        inputLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(inputLogsName, "%s: get num=0\n", __FUNCTION__);
+        inputLogsSearchResultFree(searchResult);
         return NULL;
     }
 
@@ -319,6 +388,7 @@ STATIC imTableExecResult_e inputLogsInfoAddToDB(inputLogInfo_t *info)
     {
         info->issuingTime = time(NULL);
     }
+    info->type = 0;
 
     column = INPUT_LOGS_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
@@ -335,6 +405,8 @@ STATIC imTableExecResult_e inputLogsInfoAddToDB(inputLogInfo_t *info)
     snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->deviceName);
     uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_TIME);
     snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->issuingTime);    
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_TYPE);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->type);    
 
     ret = sDbAddRow(sInputDbPtr, INPUT_LOGS_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
@@ -406,6 +478,112 @@ STATIC void inputLogsDbCompatibleProcess()//兼容
 
 }
 
+int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    char extraHeaderInfo[1024];
+    char timeStr[80];
+    char type[24];
+    sDbResult_t *searchResult = NULL;
+    int32_t total=0;
+    int32_t Len=0;
+    int32_t i=0,j=0;
+    int32_t inputIndex = 0;
+    int32_t resType = 0;;
+    char *data = NULL;
+
+    logDebug(inputLogsName, "%s start .", __FUNCTION__);
+
+    data = uMalloc(128*1024);
+    if (NULL == data)
+    {
+        logError(inputLogsName, "%s: data malloc error.", __FUNCTION__);
+        return -1;
+    }
+    
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "Content-Disposition: attachment; filename=inputList.csv");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+    Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cIndex,Type,Status,Name,Time\n",0xEF,0xBB,0xBF);
+    mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
+    
+    total = inputLogsDbListTotalGet();
+    i = 0;
+    while(i < total)
+    {
+        searchResult = inputLogsNormalInfoSearch(SORT_INVALID, 100, i);
+        if (searchResult)
+        {
+            if (searchResult->row <= 0 || INPUT_LOGS_COLUMN_NUM != searchResult->column)
+            {
+                logError(inputLogsName, "%s: search row=%d column=%d failed.", __FUNCTION__, searchResult->row, searchResult->column);
+                break;
+            }
+
+            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+            {
+                inputIndex = atoi(searchResult->result[j+1]);
+                memset(timeStr, 0, sizeof(timeStr));
+                imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
+                //Index,Type,Status,Name,Time
+                Len += sprintf(data+Len, "%d,%d,%d,%s,%s\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr);
+            }
+            i += searchResult->row;
+            inputLogsSearchResultFree(searchResult);
+            searchResult = NULL;
+            mtHttpSendMsgBody(socket, data, Len);
+        }
+        else
+        {
+            logError(inputLogsName, "%s: search error.", __FUNCTION__);
+            break;
+        }
+    }
+    
+    inputLogsSearchResultFree(searchResult);
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    uFree(data);
+    logDebug(inputLogsName, "%s finish .", __FUNCTION__);
+    return 0;
+}
+
+int inputDataHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    ulist_t *queryList = NULL;
+    char listType[40] = {0};
+    char listMode[40] = {0};
+    
+    if (NULL==query)
+    {
+        return -1;
+    }
+    
+    queryList = uParaUrlQuery(query);
+    if (NULL == queryList)
+    {
+        return -1;
+    }
+    
+    memset(listMode, 0, sizeof(listMode));
+    memset(listType, 0, sizeof(listType));
+    uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
+    uParaQueryValueGet(queryList, "mode", listMode, sizeof(listMode));
+    
+    if (0==strcasecmp("inputLogs", listType))
+    {
+        return inputLogsHttpExport(socket, clientIp, listMode);
+    }
+    else
+    {
+        logError(inputLogsName, "%s: listType=[%s] not support.", __FUNCTION__, listType);
+    }
+    
+    return 0;
+    
+}
+
 STATIC status_t inputLogsDbTableInit(const char *fileName)
 {
     int32_t i = 0;
@@ -461,6 +639,8 @@ status_t inputLogsOpenDatabase()
     }
 
     taskSpawn(INPUT_LOGS_TASK_NAME, INPUT_LOGS_TASK_PRIORITY, 0, INPUT_LOGS_TASK_STACK_SIZE, (FUNCPTR)inputLogsTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    mtAddHttpGetFunc(NULL, INPUT_LOG_EXPORT, (FUNCPTR)inputDataHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
 
     if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_INPUT_LOGS, STORAGE_IOCTL_FILE_CHECK, NULL))
     {

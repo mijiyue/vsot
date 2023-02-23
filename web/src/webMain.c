@@ -30,11 +30,6 @@ STATIC bool_t gWebInitialized = FALSE;
 /*******************************************  common  *************************************/
 RLSTATUS vsotDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    /*char returnPage[40];
-    if(OK == CgiLookup(pEnv, "ReturnPage", returnPage, 40))
-    {
-        RESPONSE_SendResource(pEnv->sock, pEnv, returnPage);
-    }*/
     return OK;
 }
 
@@ -47,10 +42,11 @@ RLSTATUS vsotDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInpu
         egsLogDelAll(pEnv, pObject, pInputBuf, pArgs);
     }
 
-    /*if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    if (strcmp(pInputBuf, "InputLogDelete")==0)
     {
-        RESPONSE_SendResource(pEnv->sock, pEnv, value);
-    }*/
+        webInputLogDelAll(pEnv, pObject, pInputBuf, pArgs);
+    }
+
     return OK;
 }
 
@@ -425,6 +421,21 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_NoiseRing_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseRingNameGet, NULL, NULL, 0);
     DB_CreateEntry("NoiseRingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseRingTabIndexPlusRead, NULL, NULL, 0);
 
+
+    /*input logs*/
+    DB_CreateEntry("INPUT_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogInit, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogPageIndexRead, webInputLogPageIndexWrite, NULL, 0);
+    DB_CreateEntry("INPUT_LogTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTabLen, NULL, NULL, 0);
+    
+    DB_CreateEntry("INPUT_LogIndex_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogNameRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogStatus_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogStatusRead, NULL, NULL, 0);
+    DB_CreateEntry("INPUT_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTypeRead, NULL, NULL, 0);
+
+    
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

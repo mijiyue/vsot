@@ -65,6 +65,26 @@ RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void
 void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
+
+
+/*input logs*/
+void webInputLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputLogDelAll(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webInputLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+extern void webInputLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+extern void webInputLogIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void webInputLogStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void webInputLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void webInputLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+extern void webInputLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+
+
+
 #ifdef __cplusplus
 }
 #endif
