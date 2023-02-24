@@ -11,11 +11,13 @@
 #include "uDigest.h"
 #include "configItemDefine.h"
 #include "curl_md5.h"
+#include "uSocket.h"
+
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
+#include <sys/time.h>
 
 STATIC char *egsUpdateLogName = "egs.update";
 extern const MD5_params Curl_DIGEST_MD5[1];
@@ -735,26 +737,52 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
     return MT_UPDATE_RESULT_OK;
 }
 
+STATIC status_t moveItemArrayToFaceInfo(char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos,egsFaceInfo_t *info)
+{
+    if(NULL == itemArray || NULL == itemPos || NULL == info)
+    {
+        return ERROR;
+    }
+    if (itemPos[EGS_ITEM_POS_FACE_REF_ID])
+    {
+        uStrSafeCopy(info->refId, EGS_COMMENT_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_FACE_REF_ID]]);
+    }
+    uStrSafeCopy(info->name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]);
+    info->status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]);
+    info->times = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]);
+    info->relay = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]])-1;
+    if (RELAY_INVALID == info->relay || info->relay > RELAY_MAX)
+    {
+        logInfo(egsUpdateLogName, "%s face id %llu relay is invalid, use default relay1!\n.", __FUNCTION__, info->faceId);
+        info->relay = RELAY_1;
+    }
+
+    uStrSafeCopy(info->profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]);
+    snprintf(info->picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+    info->source = EGS_SOURCE_FILE_WEB;
+    return OK;
+}
 STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
 {
-    FILE *file = NULL;
-    char filePath[FILE_PATH_LEN_MAX];
-    char cmd[FILE_PATH_LEN_MAX];
-    egsFaceInfo_t info;
-    char *buf = NULL;
-    char readBuf[1024];
-    char nameArray[EGS_ITEM_POS_FACE_MAX][EGS_PROFILE_ARRAY_LEN];
-    char itemArray[EGS_ITEM_POS_FACE_MAX][EGS_PROFILE_ARRAY_LEN];
+    egsFaceInfo_t addInfo[100];
+    egsFaceInfo_t otherInfo;
+    int32_t addCmd = 0;
+    int id,tableFull=0;
+    int32_t addSum = 0;
     int32_t itemPos[EGS_ITEM_POS_FACE_MAX];
     int32_t readLen=0, writeLen=0;
     int32_t num,i,ret,offset=0;
     int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
-    int32_t cnt = 0;
+    FILE *file = NULL;
     MD5_context *ctxt = NULL;
+    char filePath[FILE_PATH_LEN_MAX];
+    char cmd[FILE_PATH_LEN_MAX];
+    char *buf = NULL;
+    char readBuf[1024];
+    char nameArray[EGS_ITEM_POS_FACE_MAX][EGS_PROFILE_ARRAY_LEN];
+    char itemArray[EGS_ITEM_POS_FACE_MAX][EGS_PROFILE_ARRAY_LEN];
     unsigned char md[DIGEST_LENGTH];
     char localDigest[DIGEST_HEX_STR];
-    int32_t updateCmd = 0; /*0:add 1:update 2:delete*/
-    int id,tableFull=0;
 
     mtEventRaise(MT_STATE_DOWNLOADING);
 
@@ -940,8 +968,6 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         egsFaceInfoDelAll();
     }
 
-    sDbBeginTransaction(sDbPtr);
-
     while (fgets(readBuf, sizeof(readBuf), file))
     {
         memset(&itemArray, 0, EGS_ITEM_POS_FACE_MAX*EGS_PROFILE_ARRAY_LEN);
@@ -957,94 +983,105 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             continue;
         }
 
-        updateCmd = 0;
         if (itemPos[EGS_ITEM_POS_FACE_CMD])
         {
             if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_FACE_CMD]], "u") == 0)
             {
-                updateCmd = 1;
+                addCmd = FALSE;
+                memset(&otherInfo,0,sizeof(egsFaceInfo_t));
+                moveItemArrayToFaceInfo(itemArray,&itemPos,&otherInfo);
+                if (strlen(otherInfo.refId) == 0)
+                {
+                    memset(otherInfo.picturePath, 0, sizeof(otherInfo.picturePath));
+                    snprintf(otherInfo.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+                    remove(otherInfo.picturePath);
+                    logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                    continue;
+                }
+                
+                id = egsFaceGetIDByRefId(otherInfo.refId);
+                if (!id)
+                {
+                    memset(otherInfo.picturePath, 0, sizeof(otherInfo.picturePath));
+                    snprintf(otherInfo.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+                    remove(otherInfo.picturePath);
+                    logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, otherInfo.refId);
+                    continue;
+                }
+                egsFaceInfoSetById(&otherInfo, id);
             }
             else if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_FACE_CMD]], "d") == 0)
             {
-                updateCmd = 2;
-            }
-        }
-
-        if (tableFull && updateCmd==0)
-        {
-            memset(info.picturePath, 0, sizeof(info.picturePath));
-            snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
-            remove(info.picturePath);
-            logError(egsUpdateLogName, "%s: table full continue !!!.", __FUNCTION__);
-            continue;
-        }
-
-        memset(&info, 0, sizeof(egsFaceInfo_t));
-        if (itemPos[EGS_ITEM_POS_FACE_REF_ID])
-        {
-            uStrSafeCopy(info.refId, EGS_COMMENT_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_FACE_REF_ID]]);
-        }
-printf("->>> %s updateCmd=%d,refId=[%s]\n", __FUNCTION__, updateCmd, info.refId);
-        if (updateCmd != 0)
-        {
-            if (strlen(info.refId) == 0)
-            {
-                memset(info.picturePath, 0, sizeof(info.picturePath));
-                snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
-                remove(info.picturePath);
-                logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
-                continue;
-            }
-            
-            id = egsFaceGetIDByRefId(info.refId);
-            if (!id)
-            {
-                memset(info.picturePath, 0, sizeof(info.picturePath));
-                snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
-                remove(info.picturePath);
-                logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, info.refId);
-                continue;
-            }
-
-            if (updateCmd == 2)/*delete*/
-            {
+                addCmd = FALSE;
+                memset(&otherInfo,0,sizeof(egsFaceInfo_t));
+                moveItemArrayToFaceInfo(itemArray,&itemPos,&otherInfo);
+                if (strlen(otherInfo.refId) == 0)
+                {
+                    memset(otherInfo.picturePath, 0, sizeof(otherInfo.picturePath));
+                    snprintf(otherInfo.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+                    remove(otherInfo.picturePath);
+                    logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                    continue;
+                }
+                
+                id = egsFaceGetIDByRefId(otherInfo.refId);
+                if (!id)
+                {
+                    memset(otherInfo.picturePath, 0, sizeof(otherInfo.picturePath));
+                    snprintf(otherInfo.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+                    remove(otherInfo.picturePath);
+                    logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, otherInfo.refId);
+                    continue;
+                }
                 egsFaceInfoDelById(id);
-                continue;
             }
-        }     
-        uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]);
-        info.status = egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]);
-        info.times = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]);
-        info.relay = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]])-1;
-        if (RELAY_INVALID == info.relay || info.relay > RELAY_MAX)
-        {
-            logInfo(egsUpdateLogName, "%s face id %llu relay is invalid, use default relay1!\n.", __FUNCTION__, info.faceId);
-            info.relay = RELAY_1;
-        }
-
-        uStrSafeCopy(info.profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]);
-        snprintf(info.picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
-        if (updateCmd == 1)
-        {
-            ret = egsFaceInfoSetById(&info, id);
+            else
+            {
+                addCmd = TRUE;
+            }
         }
         else
         {
-            ret = egsFaceInfoAdd(&info);
+            addCmd = TRUE;
         }
-        if (ret == IM_TABLE_FULL || ret != IM_TABLE_SUCCESS)
+        if(TRUE == addCmd)
         {
-            remove(info.picturePath);
-            logWarn(egsUpdateLogName, "%s: add faile error=%d.", __FUNCTION__, ret);
+            if(1 == tableFull)
+            {
+                continue;
+            }
+            moveItemArrayToFaceInfo(itemArray,&itemPos,&addInfo[addSum]);
+            addSum++;
+        }
+        else
+        {
+            continue;
+        }
+        if(EGS_UPDATE_NUM == addSum)
+        {
+            ret = faceUpdateInsert((egsFaceInfo_t*)addInfo,addSum);
+            if (ret == IM_TABLE_FULL)
+            {
+                tableFull = 1;
+                continue;
+            }
+            memset(&addInfo,0,sizeof(egsFaceInfo_t)*EGS_UPDATE_NUM);
+            addSum = 0;
+        }
+    }
+    if(0 != addSum)
+    {
+        if(1 != tableFull)
+        {
+            ret = faceUpdateInsert((egsFaceInfo_t*)addInfo,addSum);
             if (ret == IM_TABLE_FULL)
             {
                 tableFull = 1;
             }
+            memset(&addInfo,0,sizeof(egsFaceInfo_t)*EGS_UPDATE_NUM);
+            addSum = 0;
         }
-        
     }
-    sDbEndTransaction(sDbPtr);
-    
     fclose(file);
     remove(filePath);
 
@@ -1058,7 +1095,6 @@ printf("->>> %s updateCmd=%d,refId=[%s]\n", __FUNCTION__, updateCmd, info.refId)
     //egsCurFaceInfoPrint();
     return MT_UPDATE_RESULT_OK;
 }
-
 
 void egsUpdateRegister()
 {

@@ -14,9 +14,10 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/time.h>
 #include "vSotConfigItem.h"
 #include "configApi.h"
-
+#include "sqlite3.h"
 
 
 
@@ -160,6 +161,63 @@ sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset)
         return NULL;
     }
     
+    if (0 == searchResult->row)
+    {
+        logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+    
+}
+
+sDbResult_t *egsFaceInfoQuery(char *value,int32_t *total,int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+
+    searchInfo.type = TYPE_ANY_LIKE;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s",value);
+    searchInfo.sort = SORT_ASC;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(egsFaceLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    *total = searchResult->row;
+    searchInfo.limitNums = limitNums;
+    searchInfo.offset = offset;
+
+    memset(searchResult, 0, sizeof(searchResult));
+    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+    logDebug(egsFaceLogName, "%s: total = %d\n", __FUNCTION__,*total);
     if (0 == searchResult->row)
     {
         logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
@@ -902,18 +960,142 @@ imTableExecResult_e egsFaceInfoDelById(int32_t id)
     return ret; 
 }
 
+
+STATIC int32_t egsFaceInfoToStr(char* data, int32_t index, egsFaceInfo_t* info)
+{
+    int32_t len = 0;
+    char timeStr[64] = {0};
+    char picture1[FILE_NAME_LEN_MAX];
+    char *str = NULL;
+
+    if (NULL == data || NULL == info || index >= EGS_HTTP_SEND_SIZE)
+    {
+        return 0;
+    }
+
+    imTimetoStr(timeStr, info->issuingTime, sizeof(timeStr));
+
+    memset(picture1, 0, sizeof(picture1));
+    str = uStrReverseChr(info->picturePath, '/');
+    if (str)
+    {
+        uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
+    }
+    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
+                                                            info->relay,info->profile,picture1,timeStr);
+
+    return len;
+}
+
+STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE *file)
+{
+    sqlite3_stmt* stmt = NULL;
+    int32_t result = -1;
+
+    if ((NULL == sql || 0 == strlen(sql)) ||(NULL == file || (NULL == sDbPtr->db)))
+    {
+        return ERROR;
+    }
+
+    sDbBeginTransaction(sDbPtr);
+
+    result = sqlite3_prepare_v2(sDbPtr->db, sql, sqlLen, &stmt, NULL);
+
+    if (SQLITE_OK != result)
+    {
+        sqlite3_finalize(stmt);
+        logError(egsFaceLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return ERROR;
+    }
+    else
+    {
+        int32_t num = 0, len = 0;
+        char* data = NULL;
+        char extraHeaderInfo[256] = {0};
+
+        data = (char*)uMalloc(EGS_HTTP_SEND_SIZE);
+
+        if (NULL == data)
+        {
+            logError(egsFaceLogName, "%s: data malloc error.", __FUNCTION__);
+            sDbEndTransaction(sDbPtr);
+            return ERROR;
+        }
+
+        memset(data, 0, EGS_HTTP_SEND_SIZE);
+
+        len = 0;
+
+        while (SQLITE_ROW == sqlite3_step(stmt))
+        {
+            egsFaceInfo_t info = {0};
+            const char* msg = NULL;
+
+            info.id = sqlite3_column_int(stmt, 0);
+            info.status = sqlite3_column_int(stmt, 1);
+            info.issuingTime = sqlite3_column_int(stmt, 2);
+            info.times = sqlite3_column_int(stmt, 3);
+            info.relay = sqlite3_column_int(stmt, 4);
+
+            msg = sqlite3_column_text(stmt, 5);
+            snprintf(info.profile, sizeof(info.profile), "%s", msg);
+
+            info.faceId = sqlite3_column_int64(stmt, 6);
+
+            msg = sqlite3_column_text(stmt, 7);
+            snprintf(info.picturePath, sizeof(info.picturePath), "%s", msg);
+
+            msg = sqlite3_column_text(stmt, 8);
+            snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
+
+            msg = sqlite3_column_text(stmt, 9);
+            snprintf(info.name, sizeof(info.name), "%s", msg);
+
+            info.source = sqlite3_column_int64(stmt, 10);
+
+            msg = sqlite3_column_text(stmt, 11);
+            snprintf(info.refId, sizeof(info.refId), "%s", msg);
+
+            if (EGS_HTTP_SEND_NUM - 1 <= num)
+            {
+                fwrite(data, 1, len, file);
+                len = 0;
+                num = 0;
+                
+                memset(data, 0, EGS_HTTP_SEND_NUM);
+                len += egsFaceInfoToStr(data, len, &info);
+                num++;
+            }
+            else
+            {
+                len += egsFaceInfoToStr(data, len, &info);
+                num++;
+            }
+        }
+        sqlite3_finalize(stmt);
+        stmt = NULL;
+        sDbEndTransaction(sDbPtr);
+        if (0 < len)
+        {
+            fwrite(data, 1, len, file);
+        }
+
+        uFree(data);
+        data = NULL;
+    }
+
+    return OK;
+}
+
 int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
 {
     FILE *file = NULL;
+    int32_t Len=0,size;
     char extraHeaderInfo[1024] = {0};
     char filePath[FILE_PATH_LEN_MAX];
     char cmd[FILE_PATH_LEN_MAX];
-    char timeStr[80];
-    char mode[40];
-    char picture[FILE_NAME_LEN_MAX];
-    int32_t total=0,i=0,j=0,Len=0,size;
-    char *str = NULL;
-    sDbResult_t *searchResult = NULL;
+    char sql[EGS_BUFFER_LEN_128_BYTES] = {0};
 
     logDebug(egsFaceLogName, "%s.", __FUNCTION__);
 
@@ -937,57 +1119,20 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
         return 0;
     }
 
-    total = egsFaceListTotalGet();
-    while(i < total)
+    snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", EGS_FACE_TABLE_NAME_STR, EGS_ITEM_FACE_ISSUING);
+
+    if(OK != egsFaceHttpExportBySqlStr(sql, strlen(sql), file))
     {
-        searchResult = egsFaceInfoSearch(100, i);
-        if (searchResult)
-        {
-            if (searchResult->row <= 0)
-            {
-                logError(egsFaceLogName, "%s: search row failed.", __FUNCTION__);
-                egsSearchResultFree(searchResult);
-                break;
-            }
-            
-            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-            {
-                uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+1])));
-                imTimetoStr(timeStr, atoi(searchResult->result[j+2]), sizeof(timeStr));
-                memset(picture, 0, sizeof(picture));
-                str = uStrReverseChr(searchResult->result[j+7], '/');
-                if (str)
-                {
-                    uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
-                }
-                Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",searchResult->result[j+9], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, searchResult->result[j+5], picture, timeStr);
-                size = fwrite(extraHeaderInfo, 1, Len, file);
-                if (size != Len)
-                {
-                    logError(egsFaceLogName, "%s: write file error.", __FUNCTION__);
-                    fclose(file);
-                    remove(filePath);
-                    egsSearchResultFree(searchResult);
-                    return 0;
-                }
-            }
-            i += searchResult->row;
-            egsSearchResultFree(searchResult);
-        }
-        else
-        {
-            logError(egsFaceLogName, "%s: search error.", __FUNCTION__);
-            break;
-        }
+        logError(egsFaceLogName, "%s: search error.", __FUNCTION__);
     }
 
     fclose(file);
 
     memset(filePath, 0, sizeof(filePath));
-    sprintf(filePath, "%s/face.tar.gz", EGS_PICTURE_FACE_PATH);
-    
+    sprintf(filePath, "%s/face.tar", EGS_PICTURE_FACE_PATH);
+ 
     memset(cmd, 0, sizeof(cmd));
-    sprintf(cmd, "tar -czf %s -C %s .", filePath, EGS_PICTURE_FACE_PATH);
+    sprintf(cmd, "tar -cf %s -C %s .", filePath, EGS_PICTURE_FACE_PATH);
     vSystem(cmd);
 
     memset(filePath, 0, sizeof(filePath));
@@ -995,7 +1140,7 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     remove(filePath);
 
     memset(filePath, 0, sizeof(filePath));
-    sprintf(filePath, "%s/face.tar.gz", EGS_PICTURE_FACE_PATH);
+    sprintf(filePath, "%s/face.tar", EGS_PICTURE_FACE_PATH);
     
     file = fopen(filePath, "r");
     if (file == NULL)
@@ -1005,14 +1150,14 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
         return 0;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=faceList.tar.gz");
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=faceList.tar");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
     
-    Len = fread(extraHeaderInfo, 1, 256, file);
+    Len = fread(extraHeaderInfo, 1, 512, file);
     while (Len > 0)
     {
         mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
-        Len = fread(extraHeaderInfo, 1, 256, file);
+        Len = fread(extraHeaderInfo, 1, 512, file);
     }
 
     fclose(file);
@@ -1350,3 +1495,102 @@ void egsCurFaceInfoPrint()
     }
 }
 
+STATIC int32_t insertFaceInfoTotalGet()
+{
+    int32_t ret = -1;
+    int32_t maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_NUMS);;
+    int32_t curNums = egsFaceListTotalGet();
+
+    if(EGS_UPDATE_NUM <= (maxNums-curNums))
+    {
+        ret = EGS_UPDATE_NUM;
+    }
+    else if(0 >= (maxNums-curNums))
+    {
+        ret = 0;
+    }
+    else
+    {
+        ret = (maxNums-curNums);
+    }
+
+    return ret;
+}
+
+imTableExecResult_e faceUpdateInsert(egsFaceInfo_t *faceInfo,int32_t addCount)
+{
+    // const char* cmdStr = "INSERT INTO egsCard(type,status,issuing,times,relay,profile,cardId,name,source,refId) VALUES(?,?,?,?,?,?,?,?,?,?);";
+    struct timeval second;
+    sqlite3_stmt* stmt = NULL;
+    int32_t result = -1;
+    int32_t i = 0;
+    int32_t subtractNum = 0;
+    int32_t num = insertFaceInfoTotalGet();
+    char cmdStr[EGS_BUFFER_LEN_128_BYTES] = {0};
+
+    if(NULL == faceInfo)
+    {
+        return IM_TABLE_ERROR;
+    }
+    snprintf(cmdStr,EGS_BUFFER_LEN_128_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?);",
+                                    EGS_FACE_TABLE_NAME_STR,EGS_ITEM_FACE_STATUS,EGS_ITEM_FACE_ISSUING,EGS_ITEM_FACE_TIMES,
+                                    EGS_ITEM_FACE_RELAY,EGS_ITEM_FACE_PROFILE,EGS_ITEM_FACE_FACEID,EGS_ITEM_FACE_PICTURE,
+                                    EGS_ITEM_FACE_FEATURE,EGS_ITEM_FACE_NAME,EGS_ITEM_FACE_SOURCE,EGS_ITEM_FACE_REF_ID);
+    num = num >= addCount?addCount:num;
+    sDbBeginTransaction(sDbPtr);
+    result = sqlite3_prepare_v2(sDbPtr->db, cmdStr, strlen(cmdStr), &stmt, NULL);
+    if (SQLITE_OK != result)
+    {
+        sqlite3_finalize(stmt);
+        logError(egsFaceLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return IM_TABLE_ERROR;
+    }
+    else
+    {
+        for (i = 0; i < num; i++)
+        {
+            if (0 == strlen(faceInfo[i].refId))
+            {
+                snprintf(faceInfo[i].refId, sizeof(faceInfo[i].refId), "%lld", faceInfo[i].faceId);
+            }
+            if (0 == faceInfo[i].faceId)
+            {
+                gettimeofday(&second,NULL);
+                faceInfo[i].faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
+            }
+            if (egsFaceAdd(faceInfo[i].faceId, faceInfo[i].picturePath) == OK)
+            {
+                sprintf(faceInfo[i].featurePath ,"%s/%llu", EGS_FEATURE_PATH, faceInfo[i].faceId);
+                logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__, faceInfo[i].featurePath);
+            }
+            else
+            {
+                remove(faceInfo[i].picturePath);
+                logWarn(egsFaceLogName, "%s: add faile error=%d.", __FUNCTION__, IM_TABLE_INVALID_FACE);
+                subtractNum++;
+                continue;
+            }
+            sqlite3_reset(stmt);
+            sqlite3_bind_int(stmt, 1, faceInfo[i].status);/*sql语句的第1个问号*/
+            sqlite3_bind_int(stmt, 2, time(NULL));/*sql语句的第2个问号*/
+            sqlite3_bind_int(stmt, 3, faceInfo[i].times);/*sql语句的第3个问号*/
+            sqlite3_bind_int(stmt, 4, faceInfo[i].relay);
+            sqlite3_bind_text(stmt, 5, faceInfo[i].profile, strlen(faceInfo[i].profile), NULL);
+            sqlite3_bind_int64(stmt, 6, faceInfo[i].faceId);
+            sqlite3_bind_text(stmt, 7, faceInfo[i].picturePath, strlen(faceInfo[i].picturePath), NULL);
+            sqlite3_bind_text(stmt, 8, faceInfo[i].featurePath, strlen(faceInfo[i].featurePath), NULL);
+            sqlite3_bind_text(stmt, 9, faceInfo[i].name, strlen(faceInfo[i].name), NULL);
+            sqlite3_bind_int(stmt, 10, faceInfo[i].source);
+            sqlite3_bind_text(stmt, 11, faceInfo[i].refId, strlen(faceInfo[i].refId), NULL);
+            sqlite3_step(stmt);
+        }
+        sqlite3_finalize(stmt);
+        sDbEndTransaction(sDbPtr);
+    }
+    if((addCount -=subtractNum) > num)
+    {
+        return IM_TABLE_FULL;
+    }
+    return IM_TABLE_SUCCESS;
+}

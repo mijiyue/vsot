@@ -46,6 +46,8 @@ typedef enum
 #define SDEV_DB_FILE_EGS       "egs.db"
 #define SDEV_DB_FILE_EGS_BACK  "egs_back.db"
 
+#define EGS_UPDATE_NUM 100
+
 #define EGS_CARD_TABLE_NAME_STR  "egsCard"
 #define EGS_CARD_LIST_NUMS_MAX  10000
 #define EGS_CARD_COLUMN_BASE_NUM  10     //数据库最初始条目数
@@ -554,7 +556,17 @@ int32_t egsPwdListTotalGet();
 imTableExecResult_e egsPwdInfoGetByIndex(int32_t rowIndex, egsPwdInfo_t *info);
 
 sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset);
-
+/**
+ * @brief 根据网页提供的关键字搜索满足条件的密码信息
+ * 
+ * @param type 网页搜索类型
+ * @param value 关键字
+ * @param total 返回数据的总数
+ * @param limitNums 获取条数
+ * @param offset 偏移量
+ * @return sDbResult_t* 
+ */
+sDbResult_t *egsPwdInfoQuery(char *type,char *value,int32_t *total,int32_t limitNums, int32_t offset);
 /**
  * @brief 根据密码获取卡信息
  * @param pwd 密码
@@ -628,7 +640,16 @@ int32_t egsFaceListTotalGet();
 imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info);
 
 sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset);
-
+/**
+ * @brief 根据网页提供的关键字搜索满足条件的密码信息
+ * 
+ * @param value 关键字
+ * @param total 返回数据的总数
+ * @param limitNums 获取条数
+ * @param offset 偏移量
+ * @return sDbResult_t* 
+ */
+sDbResult_t *egsFaceInfoQuery(char *value,int32_t *total,int32_t limitNums, int32_t offset);
 /**
  * @brief 根据卡号获取人脸信息
  * @param faceId 
@@ -764,7 +785,14 @@ imTableExecResult_e egsQrCodeInfoDelById(int32_t id);
 int32_t egsDeleteDatabase();
 
 bool_t egsTimeProfileCheck(const char* timeGroup);
-
+/**
+ * @brief 人脸批量导入
+ * 
+ * @param faceInfo 人脸信息结构体
+ * @param addCount 结构体数组大小（人脸添加条数）
+ * @return imTableExecResult_e 
+ */
+imTableExecResult_e faceUpdateInsert(egsFaceInfo_t *faceInfo,int32_t addCount);
 #ifdef __cplusplus
 }
 #endif

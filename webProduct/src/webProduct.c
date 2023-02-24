@@ -621,7 +621,58 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
         }
     }
 }
+STATIC void webSearchFaceInfoJsonDataCreat(cJSON *responseData,char *searchValue,
+                                            int32_t page, int32_t pagecount)
+{
+    sDbResult_t *searchResult = NULL;
+    cJSON *faceDataItem = NULL;
+    cJSON *dataItem = NULL;
+    int32_t total = 0;
+    int32_t i = 0;
 
+    if (NULL == responseData)
+    {
+        return ;
+    }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    searchResult = egsFaceInfoQuery(searchValue,&total,pagecount,(page-1)*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_FACE_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+    uParaAddInt(&responseData, "total", total);
+    
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        faceDataItem = cJSON_CreateObject();
+        
+        cJSON_AddStringToObject(faceDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(faceDataItem, "mode", searchResult->result[i+1]);
+        cJSON_AddStringToObject(faceDataItem, "issuingTime", searchResult->result[i+2]);
+        cJSON_AddStringToObject(faceDataItem, "times", searchResult->result[i+3]);
+        cJSON_AddStringToObject(faceDataItem, "relay", searchResult->result[i+4]);
+        cJSON_AddStringToObject(faceDataItem, "profile", searchResult->result[i+5]);
+        cJSON_AddStringToObject(faceDataItem, "faceId", searchResult->result[i+6]);
+
+        cJSON_AddStringToObject(faceDataItem, "picture", searchResult->result[i+7]);	
+		
+        /*feature*/
+        cJSON_AddStringToObject(faceDataItem, "name", searchResult->result[i+9]);	
+        cJSON_AddStringToObject(faceDataItem, "source", searchResult->result[i+10]);
+        
+        cJSON_AddItemToArray(dataItem, faceDataItem);
+    }
+
+    egsSearchResultFree(searchResult);
+}
 STATIC void webSearchCardInfoJsonDataCreat(cJSON *responseData,char * searchType,char *searchValue,
                                             int32_t page, int32_t pagecount)
 {
@@ -671,14 +722,63 @@ STATIC void webSearchCardInfoJsonDataCreat(cJSON *responseData,char * searchType
     egsSearchResultFree(searchResult);
 }
 
+STATIC void webSearchPwdInfoJsonDataCreat(cJSON *responseData,char * searchType,char *searchValue,
+                                            int32_t page, int32_t pagecount)
+{
+    sDbResult_t *searchResult = NULL;
+    cJSON *PwdDataItem = NULL;
+    cJSON *dataItem = NULL;
+    int32_t total = 0;
+    int32_t i = 0;
+
+    if (NULL == responseData)
+    {
+        return ;
+    }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    searchResult = egsPwdInfoQuery(searchType,searchValue,&total,pagecount, (page-1)*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (EGS_PWD_COLUMN_NUM != searchResult->column)
+    {
+        egsSearchResultFree(searchResult);
+        return;
+    }
+    uParaAddInt(&responseData, "total", total);
+    
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        PwdDataItem = cJSON_CreateObject();
+        
+        cJSON_AddStringToObject(PwdDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(PwdDataItem, "type", searchResult->result[i+1]);
+        cJSON_AddStringToObject(PwdDataItem, "mode", searchResult->result[i+2]);
+        cJSON_AddStringToObject(PwdDataItem, "issuingTime", searchResult->result[i+3]);
+        cJSON_AddStringToObject(PwdDataItem, "times", searchResult->result[i+4]);
+        cJSON_AddStringToObject(PwdDataItem, "relay", searchResult->result[i+5]);
+        cJSON_AddStringToObject(PwdDataItem, "profile", searchResult->result[i+6]);
+        cJSON_AddStringToObject(PwdDataItem, "name", searchResult->result[i+7]);
+        cJSON_AddStringToObject(PwdDataItem, "number", searchResult->result[i+8]);
+        cJSON_AddStringToObject(PwdDataItem, "password", searchResult->result[i+9]);
+        
+        cJSON_AddItemToArray(dataItem, PwdDataItem);
+    }
+
+    egsSearchResultFree(searchResult);
+}
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
     char listType[40] = {0};
     char page[40] = {0};
     char pagecount[40] = {0};
-    char searchCardType[40] = {0};
-    char searchCardVal[40] = {0};
+    char searchType[40] = {0};
+    char searchVal[40] = {0};
     cJSON *responseData = NULL;
     char *strData = NULL;
     char msgLenStr[8] = {0};
@@ -791,11 +891,22 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
             errorCode = -1;
         }
     }
+    else if(0==strcmp(listType,"searchFace"))
+    {
+        uParaQueryValueGet(queryList, "searchVal", searchVal, sizeof(searchVal));
+        webSearchFaceInfoJsonDataCreat(responseData,searchVal,pageInt, countInt);
+    }
     else if(0==strcmp(listType,"searchCard"))
     {
-        uParaQueryValueGet(queryList, "searchCardType", searchCardType, sizeof(searchCardType));
-        uParaQueryValueGet(queryList, "searchCardVal", searchCardVal, sizeof(searchCardVal));
-        webSearchCardInfoJsonDataCreat(responseData,searchCardType,searchCardVal,pageInt, countInt);
+        uParaQueryValueGet(queryList, "searchType", searchType, sizeof(searchType));
+        uParaQueryValueGet(queryList, "searchVal", searchVal, sizeof(searchVal));
+        webSearchCardInfoJsonDataCreat(responseData,searchType,searchVal,pageInt, countInt);
+    }
+    else if(0==strcmp(listType,"searchPwd"))
+    {
+        uParaQueryValueGet(queryList, "searchType", searchType, sizeof(searchType));
+        uParaQueryValueGet(queryList, "searchVal", searchVal, sizeof(searchVal));
+        webSearchPwdInfoJsonDataCreat(responseData,searchType,searchVal,pageInt, countInt);
     }
     else
     {

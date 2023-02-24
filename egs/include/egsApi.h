@@ -84,8 +84,8 @@ extern "C" {
 
 #define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
 
-
-
+#define EGS_HTTP_SEND_SIZE  128 * 1024
+#define EGS_HTTP_SEND_NUM   100
 #define EGS_INVALID_FACE_ID      0
 
 

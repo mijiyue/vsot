@@ -76,6 +76,88 @@ sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset)
 
     return searchResult;
 }
+/**
+ * @brief 根据网页提供的关键字搜索满足条件的密码信息
+ * 
+ * @param type 网页搜索类型
+ * @param value 关键字
+ * @param total 返回数据的总数
+ * @param limitNums 获取条数
+ * @param offset 偏移量
+ * @return sDbResult_t* 
+ */
+sDbResult_t *egsPwdInfoQuery(char *type,char *value,int32_t *total,int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    if(0 == strcmp(type, "pwdName"))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
+    }
+    else if (0 == strcmp(type, "pwdNum"))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
+    }
+    else if (0 == strcmp(type, "pwd"))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
+    }
+    else
+    {
+        logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    searchInfo.type = TYPE_ANY_LIKE;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s",value);
+    searchInfo.sort = SORT_ASC;
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(egsPwdLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    *total = searchResult->row;
+    searchInfo.limitNums = limitNums;
+    searchInfo.offset = offset;
+
+    memset(searchResult, 0, sizeof(searchResult));
+    status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsPwdLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+    logDebug(egsPwdLogName, "%s: total = %d\n", __FUNCTION__,*total);
+    if (0 == searchResult->row)
+    {
+        logInfo(egsPwdLogName, "%s: get num=0\n", __FUNCTION__);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+    
+}
 
 int32_t egsPwdGetIDByRefId(char *refId)
 {
