@@ -10,6 +10,7 @@
 #include "nmApi.h"
 #include "uMem.h"
 #include "uString.h"
+#include "fddpApi.h"
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -2905,7 +2906,7 @@ status_t ipScanModuleInit(bool_t isIpCamera)
     int32_t otherIpScan = 0;
     taskSpawn("ipScanTask", 90, 0, 8*1024, (FUNCPTR)ipScanTaskCenter, isIpCamera, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
-    fdmpClientStart();
+    fddpServerInit(nmGetActiveInterfaceName());
 
     otherIpScan = sysInfoGetOtherIpScan();
     vSotInfo(ipScanLogName, "otherIpScan = %d\n", otherIpScan);
