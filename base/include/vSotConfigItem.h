@@ -15,6 +15,7 @@ extern "C" {
 #define VSOT_SYSINFO_MODULE_ALIAS         "sysInfo"
 #define CONFIG_VSOT_MODULE_SYSINFO        "<PRODUCT CONFIG MODULE>"
 #define CONFIG_VSOT_SYSINFO_INPUT_NUMS    "Input Nums        :"
+#define CONFIG_VSOT_SYSINFO_INPUT_ALARM_NUMS    "Input Alarm Nums  :"
 #define CONFIG_VSOT_SYSINFO_OUTPUT_NUMS   "Output Nums       :"
 #define CONFIG_VSOT_SYSINFO_TAMPER        "Support Tamper    :"
 #define CONFIG_VSOT_SYSINFO_VMD           "Support VMD       :"

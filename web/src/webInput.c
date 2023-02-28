@@ -59,9 +59,60 @@ void webInputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
     
 }
 
+/**
+ * @brief 获取IO输入口个数
+ */
+void webInputIONumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = sysInfoGetInputNums() - sysInfoGetAlarmInputNums();
+    if (num < 0)
+    {
+        vSotError(imWebInputLogName, "get input number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebInputLogName, "num=[%d]\n", num);
+    
+}
+
+/**
+ * @brief 获取报警输入口个数
+ */
+void webInputAlarmNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = sysInfoGetInputNums() - sysInfoGetAlarmInputNums() + 1;
+    if (num < 0)
+    {
+        vSotError(imWebInputLogName, "get input number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebInputLogName, "num=[%d]\n", num);
+    
+}
+
 void webInputIndexInit()
 {
     sgWebCurrentInputIndex = 0;
+}
+
+void webInputAlarmIndexInit()
+{
+    sgWebCurrentInputIndex = sysInfoGetInputNums() - sysInfoGetAlarmInputNums();
 }
 
 void webInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -79,9 +130,10 @@ void webInputEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     memset(itemName, 0 ,sizeof(itemName));
     memset(pValue, 0 ,sizeof(pValue));
     index = sgWebCurrentInputIndex+1;
-    
+
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+    
     if (1 == num)
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
@@ -107,6 +159,7 @@ RLSTATUS webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
     {
         index = atoi( pTempString );
     }
+
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
 
     if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))

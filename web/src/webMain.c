@@ -435,7 +435,9 @@ status_t webModuleInit()
     DB_CreateEntry("INPUT_LogStatus_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogStatusRead, NULL, NULL, 0);
     DB_CreateEntry("INPUT_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTypeRead, NULL, NULL, 0);
 
-    
+    DB_CreateEntry("InputAlarmLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("InputIOLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIONumsRead, NULL, NULL, 0);
+    DB_CreateEntry("InputAlarmIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmIndexInit, NULL, NULL, 0);
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

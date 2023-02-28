@@ -22,6 +22,7 @@
 typedef struct 
 {
     int32_t supportInputNuns;   /**< 支持输入口的个数*/
+    int32_t supportAlarmInputNums;   /**< 支持报警输入口的个数*/
     int32_t supportOutputNums;  /**< 支持输出口的个数*/
     int32_t supportTamper;      /**< 是否支持防拆*/
     int32_t supportVmd;         /**< 是否支持移动侦测*/
@@ -107,6 +108,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT, (addr_t)&gSysInfoConfig.supportLowFrequencyCard, CONFIG_ITEM_DATA_INT32,        8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_IP_SCANNER,     (addr_t)&gSysInfoConfig.otherIpScan,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE,(addr_t)&gSysInfoConfig.keyBoardEnable,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NOT_EXPORT,        NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_INPUT_ALARM_NUMS,     (addr_t)&gSysInfoConfig.supportAlarmInputNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 
 };
 
@@ -202,6 +204,16 @@ STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value)
 int32_t sysInfoGetInputNums()
 {
     return gSysInfoConfig.supportInputNuns;
+}
+
+/**
+ * @brief 获取系统支持的报警输入口的个数
+ * @param void
+ * @return 返回支持的输入口的个数
+ */
+int32_t sysInfoGetAlarmInputNums()
+{
+    return gSysInfoConfig.supportAlarmInputNums;
 }
 
 /**
