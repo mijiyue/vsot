@@ -1920,7 +1920,7 @@ int ipScanAccountCheck(char *UID, char *auth)
             memset(cmd, 0, sizeof(cmd));
             memset(md5Str, 0, sizeof(md5Str));
             len = snprintf(cmd, sizeof(cmd), "%s:%s:%s", accountName, accountPassword, UID);
-            mtGetHEXDigestByMemory(cmd, len, md5Str);
+            uDigestCalculateHex(cmd, len, md5Str, sizeof(md5Str));
             if (strcasecmp(auth, md5Str) == 0)
             {
                 return 1;
