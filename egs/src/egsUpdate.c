@@ -112,7 +112,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
     if (updateInfo->digest)
     {
         memset(localDigest, 0, DIGEST_HEX_STR);
-        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        uDigestCalculateHex(data, totalLen, localDigest, sizeof(localDigest));
         if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
         {
             logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);
@@ -338,7 +338,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
     if (updateInfo->digest)
     {
         memset(localDigest, 0, DIGEST_HEX_STR);
-        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        uDigestCalculateHex(data, totalLen, localDigest, sizeof(localDigest));
         if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
         {
             logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);
@@ -567,7 +567,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
     if (updateInfo->digest)
     {
         memset(localDigest, 0, DIGEST_HEX_STR);
-        mtGetHEXDigestByMemory(data, totalLen, localDigest);
+        uDigestCalculateHex(data, totalLen, localDigest, sizeof(localDigest));
         if (0 == memcmp(localDigest, updateInfo->digest, DIGEST_HEX_LENGTH))
         {
             logInfo(egsUpdateLogName, "%s Digest is same, not update!.", __FUNCTION__);

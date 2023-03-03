@@ -55,6 +55,7 @@ typedef enum
     DSS_APP_AUDIO_PLAY,
     DSS_APP_SIMPLEX_MODE,
     DSS_APP_VISUAL_PARK,
+    DSS_APP_MEDIA_PLAY,
 }dsskeyAppType_e;
 
 typedef enum
@@ -288,6 +289,15 @@ typedef enum
     DSS_KEY_AUDIO_PLAY_STOPPED,
 }dsskeyAudioPlayStatus_e;
 
+/**
+ * @brief media play的状态
+ */
+typedef enum
+{
+    DSS_KEY_MEDIA_PLAY_INVALID = -1,
+    DSS_KEY_MEDIA_PLAY_RUNNING = 0,
+    DSS_KEY_MEDIA_PLAY_STOPPED,
+}dsskeyMediaPlayStatus_e;
 
 /**
  * @brief dsskey点灯的类型
@@ -318,6 +328,7 @@ typedef enum
     DSS_LED_AUDIO_PLAY,
     DSS_LED_SIMPLEX_MODE,
     DSS_LED_VISUAL_CALLPARK,
+    DSS_LED_MEDIA_PLAY,
     DSS_LED_MAX,
 }dsskeyLedType_e;
 
@@ -475,6 +486,7 @@ typedef struct
         dsskeyAudioPlayStatus_e audioPlay;       /* 上报audioPlay */
         dsskeySimplexModeStatus_e simplexMode;
         dsskeyVisualCallParkStatus_e visualCallPark;
+        dsskeyMediaPlayStatus_e mediaPlay;       /* 上报mediaPlay */
     }u;
 
     dmLedCtl_e ledCmd;      /* 平台赋予按键当前状态下的led显示模式:常亮、灭、闪烁等 */
@@ -660,7 +672,6 @@ status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientI
  * @return 按键索引
  */
 int32_t dsskeyInfoKeyIndexGetByChan(dssChanId chan);
-
 
 #ifdef __cplusplus
 }

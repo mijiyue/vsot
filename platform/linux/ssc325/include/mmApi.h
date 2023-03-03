@@ -269,6 +269,15 @@ typedef enum
     MM_IP_CAMERA_TYPE_LOCAL,
 }mmIpCameraType_e;
 
+typedef enum
+{
+    MM_NOISE_REDUCTION_CLOSE = 0,       /* 关闭降噪 */
+    MM_NOISE_REDUCTION_HIGH,            /* 降噪等级高 */
+    MM_NOISE_REDUCTION_MID,             /* 降噪等级中 */
+    MM_NOISE_REDUCTION_LOW,             /* 降噪等级低 */
+}mmNoiseReductionLevel_e;
+
+
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct
 {

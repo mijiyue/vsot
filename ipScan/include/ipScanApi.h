@@ -21,8 +21,6 @@ extern "C"
  */
 status_t ipScanModuleInit(bool_t isIpCamera);
 
-void fdmpClientStart();
-
 #ifdef __cplusplus
 }
 #endif
