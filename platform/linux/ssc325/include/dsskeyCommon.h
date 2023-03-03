@@ -34,6 +34,7 @@ typedef int32_t dssChanId;
 #define BLF_TYPE_TAG_AXFER "ba"   /* busy lamp field /attended transfer*/
 #define BLF_TYPE_TAG_CONFE "bf"   /* busy lamp field /conference call*/
 #define BLF_TYPE_TAG_DTMF  "bd"   /* busy lamp field /dtmf */
+#define BLF_TYPE_TAG_END   "be"
 
 /**************** 公用的类型定义 *******************/
 
@@ -61,6 +62,7 @@ typedef enum
     DSS_KEY_MCAST_LISTENING = 22,
     DSS_KEY_PTT             = 24,
     DSS_KEY_HS_CLIENT       = 25,
+    DSS_KEY_MEDIA_PLAY      = 26,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -158,6 +160,7 @@ typedef enum
     DSSKEY_BLF_TYPE_AXFER = 3,  /*"ba"*/
     DSSKEY_BLF_TYPE_CONFE = 4,  /*"bf"*/
     DSSKEY_BLF_TYPE_DTMF  = 5,  /*"bd"*/
+    DSSKEY_BLF_TYPE_END   = 6,  /*"be"*/
 }dsskeyBlfType_e;
 
 typedef enum
@@ -438,6 +441,22 @@ typedef struct
     int32_t extId; /**<热点分机id*/
 }dsskeyHsClient_t;
 
+/* 音频播放类型 */
+typedef enum
+{
+    DSSKEY_MEDIA_SUBTYPE_INVALID = -1,
+    DSSKEY_MEDIA_SUBTYPE_LOCAL = 0,  /* 本地播放类型 */
+    DSSKEY_MEDIA_SUBTYPE_CALL,       /* 通话播放类型 */
+}dsskeyMediaPlaySubType_e;
+
+/* 记录音频按键相关信息 */
+typedef struct
+{
+    dsskeyMediaPlaySubType_e subtype;   /* 播放类型 */
+    char name[TITLE_LEN_MAX];  /* 设置的播放模块名 */
+    int32_t playerId;              /* 设置的播放模块触发的播放器ID */
+}dsskeyMediaPlay_t;
+
 typedef union
 {
     dsskeyLine_t       line;
@@ -457,6 +476,7 @@ typedef union
     dsskeyMcastListenInfo_t  mcastListen;
     dsskeyPtt_t        ptt;
     dsskeyHsClient_t   hsClient;
+    dsskeyMediaPlay_t  mediaPlay;
 }dsskeyInfo_u;
 
 /**
