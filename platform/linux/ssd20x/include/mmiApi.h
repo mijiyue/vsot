@@ -29,6 +29,33 @@ typedef void *(*webResourceRetrieveFuncPtr)(int32_t *dataBytes, const char *rela
 typedef void (*webResourceReleaseFuncPtr)(void *data);
 
 /**
+ * @brief wp模块设置配对目标的index值
+ * 
+ * @param index 指定的要配对的目标
+ */
+typedef void (*mmiWpDstIndexSetFuncPtr)(int32_t index);
+
+/**
+ * @brief 设置wp模块的配置模式.开/关
+ * 
+ * @param mode 要设定的模式
+ */
+typedef void (*mmiWpMatchModeSetFuncPtr)(int32_t mode);
+
+/**
+ * @brief 重设wp模块中对于index的配置
+ * 
+ * @param index 重设的目标
+ */
+typedef void (*mmiWpConfigResetFuncPtr)(int32_t index);
+
+/**
+ * @brief 获取当期支持的最大数量
+ * 
+ */
+typedef int (*mmiWpGetTotalNumFuncPtr)();
+
+/**
  * @brief 将指定目录下的文件以一定的目录形式注册给web服务，以便可以通过web服务访问；注意！！！注册的文件最终所对应url需要唯一，否则注册失败
  * @param rootPath 文件实际存储的目录；
  * @param relativePath 相对于rootPath的文件目录；要求以/开头；同时也是注册给web服务的url路径；
@@ -76,6 +103,11 @@ typedef status_t (*mmiAccountSyncAddFuncPtr)(void);
 typedef status_t (*mmiAccountSyncDeleteFuncPtr)(int32_t num);
 void mmiAccountSyncAddFuncRegister(mmiAccountSyncAddFuncPtr func);
 void mmiAccountSyncDeleteFuncRegister(mmiAccountSyncDeleteFuncPtr func);
+
+void mmiWpDstIndexSetFuncRegister(mmiWpDstIndexSetFuncPtr func);
+void mmiWpMatchModeSetFuncRegister(mmiWpMatchModeSetFuncPtr func);
+void mmiWpConfigResetFuncRegister(mmiWpConfigResetFuncPtr func);
+void mmiWpGetTotalNumFuncRegister(mmiWpGetTotalNumFuncPtr func);
 
 #ifdef __cplusplus
 }

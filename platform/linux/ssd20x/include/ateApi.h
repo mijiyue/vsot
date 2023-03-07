@@ -31,6 +31,7 @@ extern "C" {
 #define ATE_CPU_ID_VALUE_MAX_LEN 128
 #define ATE_EMMC_ID_VALUE_MAX_LEN 128
 #define ATE_FREQUENCY_MAX_LEN 64
+#define ATE_433_RSSI_MAX_LEN 32
 
 
 /*
@@ -179,7 +180,15 @@ typedef enum
     AUI_FACE_TEMPERATURE_TEST_START,           //人脸温度测试开始
     AUI_FACE_TEMPERATURE_TEST_FINISHED,        //人脸温度测试结束   
     AUI_WIEGAND_OUT_TEST_START,           //韦根out测试开始
-    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束  
+    AUI_WIEGAND_OUT_TEST_FINISHED,        //韦根out测试结束     
+    AUI_SDK_CHECK_TEST_START,           //可信模块测试开始
+    AUI_SDK_CHECK_TEST_FINISHED,        //可信模块测试结束    
+    AUI_RF_POWER_TEST_START,                /**< @brief 射频功率测试开始*/
+    AUI_RF_POWER_TEST_FINISHED,             /**< @brief 射频功率测试结束*/
+    AUI_433_TEST_START,                  /* 433测试开始 */
+    AUI_433_TEST_FINISHED,               /* 433测试结束 */
+    AUI_MOTOR_TEST_START,                /**< @brief 马达测试开始*/
+    AUI_MOTOR_TEST_FINISHED,             /**< @brief 马达测试结束*/
 
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
@@ -275,7 +284,11 @@ typedef enum
     ATE_HARDWARE_INFO_TEST_MOUDLE,
     ATE_FACE_TEMPERATURE_TEST_MOUDLE,    /**< @brief 人脸温度测试*/
     ATE_WIEGAND_OUT_TEST_MOUDLE,
-    ATE_TEST_RESULT_DOWNLOAD    /**< @brief 单机ate测试结果上报*/
+    ATE_TEST_RESULT_DOWNLOAD,    /**< @brief 单机ate测试结果上报*/
+    ATE_SDK_CHECK_TEST_MOUDLE,    /**< @brief 可信模块测试*/
+    ATE_RF_POWER_TEST_MODULE,   /**< @brief 射频(radio-frequency)功率测试*/
+    ATE_433_TEST_MODULE,     /* 433功能测试 */
+    ATE_MOTOR_TEST_MODULE,   /**< @brief 马达振动测试*/
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -284,6 +297,14 @@ typedef struct
     ateTestType_e type;     /* ate测试类型 */
     bool_t success;         /* 测试结果 TRUE/FALSE */
     char reason[ATE_REASON_LEN_MAX];    /* 测试失败时的原因(可选) */
+    union 
+    {
+        struct
+        {
+            char rssi[ATE_433_RSSI_MAX_LEN];   /* 测试结果信号强度值 */
+        }test433;
+    }data;
+    
 }ateTestResult_t;
 
 /* @brief ate请求产品执行特定的命令定义，包含通用的也包括特定类型用到的特殊命令 */
@@ -471,10 +492,27 @@ typedef union
     }faceTemperature;
 
     struct
-    {   
+    {
         char reason[ATE_REASON_LEN_MAX];
         ateResponseType_e responseType;   /* 韦根out测试中的结果上报的模式，为0，平台同步等待并上报结果，默认值为1 为产品上报 */
     }wiegandOut;
+
+    struct
+    {   
+        char reason[ATE_REASON_LEN_MAX];
+    }sdkCheck;
+
+    struct
+    {
+        char reason[ATE_REASON_LEN_MAX];
+        char frequency[ATE_FREQUENCY_MAX_LEN];  /**< @brief 对讲频率*/
+    }RfPower;
+
+    struct
+    {
+        char id[ATE_ID_VALUE_MAX_LEN];   /* 设备的唯一id */
+        char rssi[ATE_433_RSSI_MAX_LEN];   /* 设备信号强度 */
+    }key433;
  }ateTestParam_u;
 
 /*
@@ -483,7 +521,6 @@ typedef union
 * @return OK/ERROR, 返回ERROR时，表示初始化失败，ate模块会释放资源，自动退出。
 */
 status_t ateInit();
-
 /*
 * @brief ate模块退出接口
 * 结束线程，释放资源，恢复数据结构
@@ -510,7 +547,7 @@ typedef status_t (*lcdContrastCb)(int32_t dir);
 typedef status_t (*lcdResetCb)();
 
 /********* ip call *******************/
-typedef status_t (*ipCallStartCb)(const char *ipAddr);
+typedef status_t (*ipCallStartCb)(const char *ipAddr, const char *frequency);
 typedef status_t (*ipCallStopCb)();
 typedef status_t (*ipCallADevSetCb)(ateAudioDev_e dev);
 typedef status_t (*ipCallVolumeSetCb)(int32_t dir);

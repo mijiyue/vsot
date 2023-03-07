@@ -333,6 +333,9 @@ void uParaUrlQueryListDestroy(ulist_t *queryList);
 */
 status_t uParaQueryValueGet(ulist_t *queryList, const char *name, char *value, int32_t length);
 
+void uParaUrlUnInit(ulist_t *list);
+
+void uParaUrlDelete(ulist_t *list);
 
 #ifdef __cplusplus
 }

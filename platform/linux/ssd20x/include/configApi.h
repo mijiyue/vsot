@@ -227,6 +227,10 @@ typedef enum
 
     CONF_ETIMEPLANPAUSE_UP_TO_MAX,
     CONF_ETIMEPLANPAUSE_ALREADY_EXIST,
+
+/* dm Module VoiceMenu errNo definition */
+    CONF_DM_VOICE_MENU_EXIST,
+
 }configErrNo_e;
 
 /* 配置项来源 */
@@ -440,6 +444,7 @@ typedef struct
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
     bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
+    void (*defaultCfgProcessCb)(void); /**<默认配置文件初始化完毕后执行应用的回调函数，以便处理默认配置*/
 }moduleConfigRegistry_t;
 
 

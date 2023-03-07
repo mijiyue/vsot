@@ -235,7 +235,7 @@ typedef enum
 {
     MM_DTMF_INBAND, /**< @brief 采用语音中携带DTMF的方式，不适合压缩率比较大的编码*/
     MM_DTMF_2833,   /**< @brief 采用RFC2833协议的方法发送DTMF,不受语音编码的限制 */
-
+    MM_DTMF_INBAND_AND_2833,
     MM_DTMF_NONE,
    
 } mmDtmfMode_e;
