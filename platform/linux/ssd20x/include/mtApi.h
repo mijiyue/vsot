@@ -284,7 +284,6 @@ status_t mtUpdateFuncRegister(mtUpdateFileType_e fileType, char *fileName, fileU
  */
 status_t mtWebUpdateFuncRegister(webFileUpdateFuncCb FileUpdateFunc);
 
-
 /**
  * @brief 计算内存中信息的Digest
  * @param address 要计算Digest的内容地址

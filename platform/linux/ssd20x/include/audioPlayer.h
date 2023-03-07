@@ -52,9 +52,10 @@ typedef struct
  * @param  playList  播放列表（文件的完整路径）
  * @param  mode      播放模式
  * @param  reason    播放原因
+ * @param  times     播放循环次数,0:无限循环,大于0:循环指定次数,小于0非法
  * @return audioPlayerId 
  */
-int32_t audioPlayerCreate(ulist_t *playList, audioPlayerMode_e mode, cfmRingReason_e reason);
+int32_t audioPlayerCreate(ulist_t *playList, audioPlayerMode_e mode, cfmRingReason_e reason, int32_t times);
 
 /**
  * @brief  释放音频播放器

@@ -251,7 +251,10 @@ void rtspClientInit();
  */
 void rtspClientUninit();
 
-
+status_t rtspClientGetCapability(rtspClient_t *rtsp, bool_t reuseConn);
+status_t rtspClientStreamPrepare(rtspClient_t *rtsp, mmStreamType_e type);
+void rtspMediaParamResouceRls(rtspMediaParam_t *media);
+void rtspClientSetServerIp(rtspClient_t *rtsp, char *ip);
 #ifdef __cplusplus
 }
 #endif
