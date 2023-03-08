@@ -18,6 +18,8 @@ void ncInstanceInit();
 
 void ncInstanceUninit();
 
+void infoNcRegister(char *name, FUNCPTR infoElementValueGet);
+
 #ifdef __cplusplus
 }
 #endif

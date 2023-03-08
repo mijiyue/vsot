@@ -16,7 +16,7 @@
 extern "C" {
 #endif
 
-#define FIRMWARE_VERSION_LEN_MAX  40
+#define FIRMWARE_VERSION_LEN_MAX  128
 #define FIRMWARE_CHECK_EVENT_NAME "FIRMWARE_CHECK_EVENT_NAME"
 
 /**
@@ -27,6 +27,7 @@ typedef enum
     FIRMWARE_CHECK_FROM_TIMER,                   
     FIRMWARE_CHECK_FROM_WEB,                    
     FIRMWARE_CHECK_FROM_UI,
+    FIRMWARE_CHECK_FROM_CFG,
     
 }fwCheckRequestFrom_e;
 

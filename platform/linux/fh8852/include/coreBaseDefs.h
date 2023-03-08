@@ -31,9 +31,11 @@ extern "C" {
 
 #define USERNAME_LEN_MAX 200
 #define PASSWORD_LEN_MAX 200
+#define BASE64_ENCRYPTED_PASSWORD_LEN_MAX (PASSWORD_LEN_MAX + PASSWORD_LEN_MAX/3 + (PASSWORD_LEN_MAX%3 ? 1 : 0) + 1)
 #define BOUNDARY_LEN_MAX    512
 
 #define USER_AGENT_LEN_MAX 256
+#define PORT_LEN 8
 
 /*根据规范最大可为64位，电信用了32位，我们也沿用32位*/
 #define SERIAL_NUMBER_LEN_MAX   32 + 8 /*多定义8位，防止strcpy时出错*/
@@ -45,6 +47,7 @@ extern "C" {
 #define POWER_CONSUMPTION_LEN_MAX 32
 #define SYSTEM_NAME_LEN_MAX       16
 #define VERSION_TITLE_LEN_MAX     16
+#define SYSTEM_DESCRIPTION_LEN_MAX 32
 
 #define HTTP_USER_AGENT_LEN_MAX   USER_AGENT_LEN_MAX
 
@@ -57,6 +60,8 @@ extern "C" {
 #define CALL_GENERIC_PARAM_LEN_MAX  256
 
 #define VENDOR_MAC_RANGE_LEN_MAX    256
+
+#define DM_VOICE_MENU_LEN_MAX        32
 
 
 #define GET_HIGH32(x)                   (0xffffffff & ((unsigned long)(x) >> 32))
@@ -94,8 +99,9 @@ extern "C" {
 #define PARAMETER_KEY_LEN_MAX 32
 #define AREA_CODE_LEN_MAX 8
 #define WAN_MODE_LEN_MAX 40
-#define ALERT_INFO_LEN_MAX 64
-#define DISPLAY_INFO_LEN_MAX 64
+#define ALERT_INFO_LEN_MAX 64   /**< sip alert-info字段的参数值的最大长度 */
+#define ALERT_INFO_PARAM_LEN    64  /**< sip alert-info字段的info参数值的最大长度 */
+#define DISPLAY_INFO_LEN_MAX 128    /* 线路显示信息最大长度，支持 $name等形式，所以需要长一些 */
 #define LANGUAGE_LEN_MAX 64
 #define TIME_ZONE_LEN_MAX 64
 #define SOFTKEY_CONFIG_LEN_MAX 256
@@ -114,6 +120,88 @@ extern "C" {
 #define TR069_URL_LEN_MAX 256
 #define TR069_USERNAME_LEN_MAX 256
 #define TR069_PASSWORD_LEN_MAX 256
+#define HASH_HEX_LEN_MAX 33
+
+#define DISPLAY_NAME_LEN_MAX    64
+#define LINE_NAME_LEN_MAX       16  /* 线路默认名称最大长度; 例如:SIP1、Mobile1 */
+#define CALL_ID_FORMAT_LEN_MAX  32
+#define SIP_CALLID_LEN_MAX      128 /* sip消息callid的最大长度 */
+#define PROXY_REQUIRE_LEN_MAX   64
+
+//sysTime
+#define TIME_DATE_BUF_LEN                32
+#define TIME_START_YEAR                  1900
+#define TIME_STAMP_MSECOND_BUF_LEN       14 //13+'\0'
+#define TIME_STAMP_SECOND_BUF_LEN        11 //10+'\0'
+#define TIME_STAMP_BUF_LEN               16
+
+#define TIME_UTC_FORMAT_BUF_LEN          10 //UTC格式时间值 UTC(+/-)(x/xx)[:(x/xx)] : UTC+13:30
+
+//timeZone
+#define TIMEZONE_SINGLE_COUNTRY_BUF_LEN  64
+#define TIMEZONE_COUNTRYS_SET_BUF_LEN    1024
+#define DECIMAL_LEN_MAX 16
+
+/** 按键名称的长度*/
+#define KEY_NAME_LEN 32
+
+#define IP_LIST_MAX_LEN     512     /**< @brief ip列表的最大长度; ip list是指172.16.1.1,172.16.2.1,172.16.3.1*/
+#define IP_LIST_BREAK       ','     /**< @brief ip list的分割字符 */
+
+#define SQL_CMD_LEN_MAX     1024    /**< @brief sql语句的最大长度 */
+
+/**
+ * @brief 定义设备支持的http api名称 例如: http://ip:port/api path/xxx[?parameters]中的xxx
+ */
+#define HTTP_API_NAME_REBOOT            "reboot"
+#define HTTP_API_NAME_AUTOPROVISION     "autoProvision"
+#define HTTP_API_NAME_CLEARCONTACT      "clearContact"
+#define HTTP_API_NAME_GETRUNTIMEINFO    "getRuntimeInformation"
+
+#define HTTP_API_NAME_SETITEMVALUE      "setItemValue"  /**< http://ip:port/api path/setItemValue */
+#define HTTP_API_NAME_GETITEMVALUE      "getItemValue"  /**< http://ip:port/api path/getItemValue */
+
+#define HTTP_API_ITEM_ENABLEEXPORTLOG   "enableExportLog"
+
+
+/**
+ * @brief 定义设备支持的http相关服务的路径 例如: http://ip:port/xxx[?parameters]中的xxx
+ */
+#define HTTP_SERVICE_PATH_API           "device"
+#define HTTP_SERVICE_PATH_WEBCAPTURE    "cgi-bin/WebCapture"
+#define HTTP_SERVICE_PATH_WEBWIFICAPTURE    "cgi-bin/WebWifiCapture"
+#define HTTP_SERVICE_PATH_EXPORTLOG     "cgi-bin/syslog"
+#define HTTP_SERVICE_PATH_EXPORTCONTACT "cgi-bin/phonebook"
+#define HTTP_SERVICE_PATH_ACTIVEURI     "cgi-bin/ConfigManApp.com"
+#define HTTP_SERVICE_PATH_PUSHXML       "xmlService"
+
+#define HTTP_SERVICE_PATH_IPCTTERMINALINFO      "ipct/terminal/information"
+#define HTTP_SERVICE_PATH_IPCTTERMINALCALLLOG   "ipct/terminal/callLog"
+#define HTTP_SERVICE_PATH_IPCTTERMINALCONFIG    "ipct/terminal/config"
+#define HTTP_SERVICE_PATH_IPCTTERMINALLINECFG   "ipct/terminal/line/config"
+/**
+ * @brief 定义JSON数据字段名
+ */
+#define JSON_OBJ_RUNTIME        "runtime"
+#define JSON_OBJ_INFORMATION    "information"
+
+#define JSON_ITEM_UPTIME        "upTime"
+#define JSON_ITEM_RAMTOTAL      "ramTotal"
+#define JSON_ITEM_RAMFREE       "ramFree"
+#define JSON_ITEM_ROMTOTAL      "romTotal"
+#define JSON_ITEM_ROMFREE       "romFree"
+#define JSON_ITEM_BATTERYPOWER  "batteryPower"
+
+#define JSON_ITEM_MAC           "mac"
+#define JSON_ITEM_MODEL         "model"
+#define JSON_ITEM_VENDOR        "vendor"
+#define JSON_ITEM_SWVERSION     "softwareVersion"
+#define JSON_ITEM_HWVERSION     "hardwareVersion"
+#define JSON_ITEM_HTTPAPIURL    "httpApiUrl"
+
+#define JSON_ITEM_NAME      "name"
+#define JSON_ITEM_VALUE     "value"
+#define JSON_ITEM_ITEMS     "items"
 
 #if 0
 

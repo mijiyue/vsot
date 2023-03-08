@@ -29,6 +29,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,6 +44,7 @@ extern "C" {
 
 
 #define MAX_SEARCH_RES_NUM 512
+#define MAX_CONTACT_SEARCH_NUM 100
 
 typedef enum
 {
@@ -63,6 +65,8 @@ typedef enum
     CONTACT_SEARCH_ALLINFO,        /* "select * from contacts;" */
     CONTACT_SEARCH_GROUP_ALLINFO,  /* "select * from groups;" */
     CONTACT_SEARCH_CONTACT_GROUP_ALLINFO, /* "select * from contact_group" */
+    CONTACT_SEARCH_REMOTEXML_INFO,        /* "select * from remoteXml where route='str';" */
+    CONTACT_SEARCH_AVATAR,
 }contactSearchType_e;
 
 typedef enum
@@ -102,6 +106,10 @@ typedef struct{
 #define LOCAL_CONTACT_COLUMN_NUM 10
 //#define XML_NET_CONTACT_COLUMN_NUM 7
 //#define LDAP_CONTACT_COLUMN_NUM 8
+#define REMOTE_XML_COLUMN_NUM 20    /* 远程电话本数据存储在本地数据库所用表格列数 */
+#define REMOTE_XML_CUSTOM_COLUMN_NUM 6  /* 自定义属性表格数据列数 ID + xmlIndex + displayAttrs + CONTACT_CUSTOM_COLUMN_NUM */
+
+#define CONTACT_CUSTOM_COLUMN_NUM 4     /* 受限于创建的表格列数，目前不能超过6 */
 
 #define CONTACT_INT_ID "ID"
 #define CONTACT_CHAR_NAME "name"
@@ -116,7 +124,13 @@ typedef struct{
 #define CONTACT_CHAR_MAIL "mail"
 #define CONTACT_INT_ISAUTOPRO "isAutoPro"
 #define CONTACT_CHAR_GROUPS "GROUPS"
+#define CONTACT_INT_TEL1_LINE   "tel1Line"
+#define CONTACT_INT_TEL2_LINE   "tel2Line"
+#define CONTACT_INT_TEL3_LINE   "tel3Line"
+#define CONTACT_CHAR_XML_INDEX  "xmlIndex"
 
+#define CONTACT_CHAR_CUSTOM_NAME    "customXXX"
+#define CONTACT_CHAR_DISPLAY_ATTRS  "displayAttrs"
 /**
  *@brief 
  *  id 为数据库中的主键，不连续
@@ -138,6 +152,9 @@ typedef struct
     char tel1[MAX_CONTACTS_ITEM_LEN];
     char tel2[MAX_CONTACTS_ITEM_LEN];
     char tel3[MAX_CONTACTS_ITEM_LEN];
+    int32_t tel1Line;
+    int32_t tel2Line;
+    int32_t tel3Line;
     char mail[MAX_CONTACTS_ITEM_LEN];
     char url[URL_LEN_MAX];
     char ringId[FILE_NAME_LEN_MAX]; /*the ring id defined in other module.*/
@@ -145,6 +162,8 @@ typedef struct
     int32_t line;
     tIdList groupIdList;
     int32_t isAutoPro;
+    columnValue_t customColumn[CONTACT_CUSTOM_COLUMN_NUM];
+    int32_t customColumnNums;
 }contactInfo_t;
 
 
@@ -188,6 +207,20 @@ typedef enum
     CONTACT_COLUMN_ISAUTOPRO,
     CONTACT_COLUMN_MAX
 }contactColumn_e;
+
+typedef enum
+{
+    CONTACT_GROUP_COLUMN_ID = 0,
+    CONTACT_GROUP_COLUMN_GROUPID,
+    CONTACT_GROUP_COLUMN_CONTACTID
+}contactGroupColumn_e;
+
+typedef enum
+{
+    GROUP_COLUMN_ID = 0,
+    GROUP_COLUMN_NAME,
+    GROUP_COLUMN_RINGTYPE
+}groupColumn_e;
 
 /*Contact API*/
 
@@ -395,6 +428,17 @@ status_t delAllGroup(sDB *pb, const char *param);
 pfmSearchResult_t *contactSearch(contactSearchInfo_t *info, sDB *pb, const char *param);
 
 /**
+ *@brief 分页搜索电话本内容, info中可以设置排序方法
+ *@param info 设置搜索信息
+ *@param pb 网络phoneBook描述符，本地电话本传NULL
+ *@param param 网络phoneBook传url，本地电话本传NULL
+ *@param page 从第几页开始返回结果, 从1开始
+ *@param pagecount 表示的是一页的最大个数.小于等于0查全部联系人
+ *return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
+ */
+pfmSearchResult_t *contactSearchByPage(contactSearchInfo_t *info, sDB *pb, const char *param, int32_t page, int32_t pagecount);
+
+/**
  *@brief get the num of all the contact_group
  *@param pb 网络phoneBook描述符，本地电话本传NULL
  *@param param 网络phoneBook传"groups"，本地电话本传NULL
@@ -486,9 +530,10 @@ status_t getBwContactInfoByTelNumber(char *telNumber, int32_t line, FUNCPTR noti
  *@param line 线路
  *@param name 回填name
  *@param nameLen name的最大长度
+ *@param chan 通话的chan
  *@return OK/ERROR
  */
-status_t getDsskeyContactNameByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen);
+status_t getDsskeyContactNameByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen, int32_t chan);
 
 /**
  *@brief 通过号码和线路remote电话本联系人，查到调用回调函数
@@ -579,6 +624,36 @@ status_t getContactGroupInfoFromSearchResult(int32_t rowIndex, contactGroupInfo_
  *@return 无
  */
 void pfmRemoteDbUpdateTimerRefresh(int32_t seconds);
+
+void pfmRemoteDbUpdateTimerStop(void);
+/*
+ *@brief获取自定义属性列表
+ *@return 自定义属性列表
+ */
+ulist_t *pfmContactDisplayAttrListGet();
+
+/**
+ *@brief 获取本地电话本的最近联系人
+ *@param total 获取数量
+ *return 查询结果的id list
+ */
+ulist_t *pfmGetRecentLocalContacts(int32_t total);
+
+/**
+ *@brief 释放pfmGetRecentLocalContacts返回的list
+ *@param 联系人Id list
+ */
+void pfmFreeContactIdList(ulist_t *contactIdList);
+
+/**
+ *@brief 通过号码获得华为电话本头像信息
+ *@param tel 通过此电话号码获得信息
+ *@param info 存储联系人信息的结构体指针 调用者负责free掉info->groupIdList.id
+ *@param pb 网络phoneBook描述符，本地电话本传NULL
+ *@param param 网络phoneBook传url，本地电话本传NULL
+ *@return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
+ */
+pfmSearchResult_t *getContactAvatarByTelNumber(const char *tel, sDB *pb, const char *param);
 
 status_t pfmContactModuleInit();
 

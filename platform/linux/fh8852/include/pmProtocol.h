@@ -39,6 +39,7 @@ typedef enum
     MCAST_PROTOCOL = 6,
     RTSP_PROTOCOL = 7,
     BT_PROTOCOL = 8,
+    INOVANCE_PRIVATE_PROTOCOL = 9, //汇川路由器私有协议
 }pmProtocolType_e;
 
 /*注册状态宏定义*/
@@ -79,6 +80,30 @@ typedef enum
 
 typedef enum
 {
+    PM_MCAST_TYPE_CONFIG = 0,
+    PM_MCAST_TYPE_DYNAMIC,
+    PM_MCAST_TYPE_LISTEN,
+    PM_MCAST_TYPE_RELAY,
+
+    PM_MCAST_TYPE_MAX,  /* 总是最后一个 */
+}pmMcastType_e;
+
+/* vcore和组播交互的xml关键字定义 */
+typedef enum
+{
+    PM_MCAST_KEY_ROOT = 0,  /* 组播的根节点描述名称 */
+    PM_MCAST_KEY_TYPE,      /* 组播的类型，数值，由pm定义 */
+    PM_MCAST_KEY_PRIORITY,  /* 组播优先级，数字 */
+    PM_MCAST_KEY_CHANNEL,   /* 组播频道，数字 */
+    PM_MCAST_KEY_LOCAL,     /* relay组播的本地信息 */
+    PM_MCAST_KEY_REMOTE,    /* relay组播的远端信息 */
+    PM_MCAST_KEY_RTP_PORT,  /* relay组播的本地/远端rtp端口，数值 */
+    PM_MCAST_KEY_RTCP_PORT, /* relay组播的本地/远端rtcp端口，数值 */
+    PM_MCAST_KEY_HOST,      /* relay组播的远端地址，字符串 */
+}pmMcastXmlKey_e;
+
+typedef enum
+{
     PM_INFO_STUN_NAT = 0,
     PM_INFO_REGISTER,
     PM_INFO_CALL_PEER_URI,
@@ -98,7 +123,7 @@ typedef enum
 
 typedef struct
 {
-    int32_t line;
+    int32_t line;   /* 对于vcore是外线值，对于协议是线路索引0~N */
     char *number;
     int32_t expires;
     int32_t periodic;
@@ -117,6 +142,25 @@ typedef struct
     char *accept;
 }pmUnsubscribe_t;
 
+typedef struct
+{
+    int32_t line;   /* instance:0~N */
+    char *number;
+    char *event;
+    char *contentType;
+    char *body;
+}pmNotify_t;
+
+/* 协议上的info消息参数定义 */
+typedef struct
+{
+    int32_t line;   /* 对于vcore是外线值，对于协议是线路索引0~N */
+    char *number;
+    char *contentType;
+    char *body;
+}pmInfo_t;
+
+/* 平台获取协议相关信息(information)的参数定义 */
 typedef union
 {
     struct
@@ -149,12 +193,15 @@ typedef status_t (*pmSubscribeSendFunc)(pmSubscribe_t *param);
 typedef status_t (*pmUnsubscribeFunc)(pmUnsubscribe_t *param);
 typedef status_t (*pmCallRequestFunc)(void *, void *);
 typedef status_t (*pmInfoGetFunc)(pmInfoType_e, pmInfoParam_t *);
+typedef status_t (*pmSendInfoFunc)(pmInfo_t *);
 typedef status_t (*pmCtlFunc)(int32_t, char *, pmCtlType_e, pmCtlParam_t *);
+typedef status_t (*pmNotifyFunc)(pmNotify_t *param);
 
 typedef void *(*pmCreatHandleFunc)(int32_t);
 typedef void (*pmReleaseHandleFunc)(void *);
 typedef void *(*pmDupHandleFunc)(void *);
 typedef void (*pmBindCmChanFunc)(void *, int32_t);
+
 
 #if 0
 typedef status_t (*pmGetInformation)(pmInfoType_e, pmInfoParam_t *);
@@ -169,9 +216,11 @@ typedef struct
     pmUnsubscribeFunc unsubscribe;
     pmMessageSendFunc message;
     pmPublishSendFunc publish;
-    pmInfoGetFunc info;
+    pmInfoGetFunc info;     /* 协议保存的相关信息获取接口 */
+    pmSendInfoFunc sendInfo;    /* 协议上的一种消息类型info的发送，通知协议发送info消息给远端 */
     pmInviteRequestFunc invite;
     pmCtlFunc ctl;
+    pmNotifyFunc notify;
     
 //    pmBindCmChanFunc bindCmChan;
     pmCreatHandleFunc createHandle;
@@ -498,6 +547,10 @@ int32_t pmConfigGetSipLineNums();
  * @return TRUE/FALSE
  */
 bool_t pmGetLineEditable(int32_t line);
+
+bool_t pmValidateRtspProtocolByLine(int32_t line);
+
+char *pmGetMcastXmlKeyName(pmMcastXmlKey_e key);
 
 #ifdef __cplusplus
 }

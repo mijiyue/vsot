@@ -26,6 +26,23 @@ typedef struct
     char recFile[URL_LEN_MAX];
 }recordAdaptorEvent_t;
 
+#define RECORD_ADAPTOR_NOTIFY_EVENT "RECORD_ADAPTOR_NOTIFY_EVENT"
+
+typedef enum
+{
+    REC_ADPT_NOTIFY_RECORD_FAILED = 0,
+    REC_ADPT_NOTIFY_RECORD_STOPPED,
+    REC_ADPT_NOTIFY_INVALID_RECORD_SERVER_ADDR,
+    REC_ADPT_NOTIFY_CONNECT_RECORD_SERVER_FAILED,
+}recAdptNotify_e;
+
+typedef struct
+{
+    int32_t chan;
+    recAdptNotify_e notify;
+}recAdptNotifyEvent_t;
+
+void recordAdaptorNotifyEvent(int32_t chan, recAdptNotify_e notify);
 
 /**
  * @brief 录音适配模块初始化接口

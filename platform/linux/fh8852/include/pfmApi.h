@@ -249,7 +249,16 @@ pfmSearchResult_t *pfmDbSearch(searchTableType_e type, int32_t groupType, int32_
  * @brief 添加查询子条件，用不到的填NULL或0
  */
 status_t pfmSubSearchInfoAdd(searchInfo_t *searchInfo, subSearchType_e subType, searchType_e type, char *targetColumn,
-    char *tableName, char *column, char *columnValue, bracketsType_e brackets, char *bracketValue);
+    char *tableName, char *column, char *columnValue, bool_t valueIsElement, bracketsType_e brackets, char *bracketValue);
+
+/**
+ * @brief 删除符合约束条件的数据库表中内容
+ * @param pb 网络phoneBook描述符，本地电话本传NULL
+ * @param tableName 指定删除的表
+ * @param deleteCondition 删除的约束条件
+ * @return OK/ERROR
+ */
+status_t pfmDbDeleteWithConditions(sDB *pb, const char *tableName, deleteCondition_t *deleteCondition);
 
 /**
  * @brief pfm 模块初始化函数

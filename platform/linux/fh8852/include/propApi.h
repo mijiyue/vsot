@@ -21,9 +21,10 @@
 extern "C" {
 #endif
 
-#define RESET_ALL_TABLE    "Contact,CallLog,BlackList,WhiteList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
+#define RESET_ALL_TABLE    "Contact,CallLog,BlockedList,AllowedList,Sms,Memo,CallBarring,Group,HotspotExtension,HotspotGroup"
 #define RESET_ALL_ETC      "ring,font,cert,permission,https,sips,openVpn,dot1x,mmiset,frameWork,language,menu,wallpaper,screensaver,logo,dssIcon"
-
+#define PROP_INSUFFICIENT_ROM_EVENT_NAME "PROP_INSUFFICIENT_ROM_EVENT_NAME"
+#define SNINFO_MAX_LEN 64
 /**
  * @brief 枚举ROM的分区类型
  * ROM可以划分为系统分区和用户分区，
@@ -63,12 +64,28 @@ typedef status_t (*sysRomInfoGetCb)(unsigned long *total, unsigned long *memfree
  */
 typedef status_t (*sysLastUpTimeInfoGetCb)(char *lastUpTime, int32_t bufLen);
 
+/**
+ * @brief 获取vlan传输速率的回调函数定义
+ * @param vlanSpeed  vlan传输速率，单位Mbps
+ * @return OK/ERROR
+ */
+typedef status_t (*sysVlanSpeedInfoGetCb)(unsigned long *vlanSpeed);
+
+/**
+ * @brief 获取sn信息的回调函数定义
+ * @param snBuf sn信息
+ * @param bufLen sn最大长度
+ * @return OK/ERROR
+ */
+typedef status_t (*sysSnInfoGetCb)(char *snBuf, int32_t bufLen);
+
 typedef struct 
 {
     sysRamInfoGetCb ramCb; /*获取RAM信息的回调*/
     sysRomInfoGetCb romCb; /*获取ROM信息的回调*/
     sysLastUpTimeInfoGetCb lastUpTimeCb; /*获取最后运行时间信息的回调*/
-    
+    sysVlanSpeedInfoGetCb vlanSpeedCb; /*获取最后运行时间信息的回调*/
+    sysSnInfoGetCb snInfoCb; /*获取系统sn信息的回调*/
 }sysInfoGetCbRegistry_t;
 
 
@@ -174,6 +191,12 @@ const char *propGetRomfsPath();
 const char *propGetRomfsName();
 
 /**
+ * @brief 获取网页支持注册外部的访问路径
+ * @return 如果产品未定制，返回平台默认的名称"/etc/default/mmiset"。
+ */
+const char *propGetExternalPath();
+
+/**
  * @brief 获取按键映射表
  * @return 如果产品未定制，返回默认值"./keymaps.txt"。
  */
@@ -190,6 +213,12 @@ const char *propGetSysKeyFile();
  * @return 如果产品未定制，返回默认值"./record"。
  */
 const char *propGetRecordFilePath();
+
+/**
+ * @brief 获取设备显示的型号
+ * @return 返回显示型号的字符串首地址
+ */
+const char *propGetDisplayModel();
 
 /**
  * @brief 获取设备型号，最大长度由宏MODEL_LEN_MAX定义
@@ -220,6 +249,13 @@ const char *propGetSystemName();
  * @return 如果产品未定制型号，返回空。
  */
 const char *propGetVersionTitle();
+
+/**
+ * @brief 获取设备描述信息，最大长度由宏SYSTEM_DESCRIPTION_LEN_MAX定义
+ * @return 如果产品未定制型号，返回空。
+ */
+const char *propGetSystemDescription();
+
 
 /**
  * @brief 获取设备功耗，最大长度由宏POWER_CONSUMPTION_LEN_MAX定义
@@ -387,6 +423,28 @@ status_t propGetSystemRomInfo(unsigned long *total, unsigned long *memfree, sysR
 status_t propGetLastUpTimeInfo(char *lastUpTime, int32_t bufLen);
 
 /**
+ * @brief 获取系统sn字符串的回调函数定义
+ * @param snBuf 系统sn信息
+ * @param bufLen sn信息最大长度
+ * @return status_t OK/ERROR
+ */
+status_t propGetSnInfo(char *snBuf, int32_t bufLen);
+
+/**
+ * @brief 获取vlan传输速率的回调函数定义
+ * @param vlanSpeed  vlan传输速率，单位Mbps
+ * @return OK/ERROR
+ */
+status_t propGetVlanSpeedInfo(unsigned long *vlanSpeed);
+
+/**
+ * @brief 获取rom空间是否不足
+ * @param reuslt 可用空间少于10%设置为TRUE
+ * @return OK/ERROR
+ */
+status_t propRomIsInsufficient(bool_t *result);
+
+/**
  * @brief 获取系统信息的回调注册接口
  * 系统信息比如RAM大小，由产品通过此接口注册进来，供其他模块使用
  * @param sysCbRegistry 回调函数集合
@@ -411,6 +469,46 @@ const char *propGetresetEtcAggregate();
  * @return 
  */
 int32_t propGetMacNumber();
+
+/**
+ * @brief 获取网页Dsskey按键配置输入的最大数量。
+ */
+int32_t propGetDsskeyInputMaxNums();
+
+typedef status_t (*propProductInfoGetFuncPtr)(char *buf, size_t size);
+
+typedef struct
+{
+    propProductInfoGetFuncPtr hwVerGetCb;
+    propProductInfoGetFuncPtr ubootVerGetCb;
+    propProductInfoGetFuncPtr serialNumGetCb;
+}propProductInfoCbSet_t;
+
+/**
+ * @brief 获取产品版本号
+ */
+extern status_t propProductInfoCbSetRegister(propProductInfoCbSet_t *cbSet);
+
+extern const char *propGetUbootVersion(void);
+extern status_t propGetProductSerialNum(char *buf, size_t size);
+
+/**
+ * @brief 获取设备支持的铃声文件后缀
+ * @param dstRingSuffix 存储可支持音频文件后缀；内容举例: *.wav|*.mp3
+ * @param length dstRingSuffix长度
+ * @return ERROR/OK
+ */
+status_t propGetSupportedRingFileSuffix(char *dstRingSuffixBuf, int32_t length);
+
+/**
+ * @brief 获取设备支持的铃声升级文件后缀
+ * @param dstUpgradeFileSuffix 存储可支持的文件后缀; 内容举例: *.wav|*.tar.gz
+ * @param length dstUpgradeFileSuffix长度
+ * @return ERROR/OK
+ */
+status_t propGetSupportedRingUpgradeFileSuffix(char *dstUpgradeFileSuffixBuf, int32_t length);
+
+
 
 #ifdef __cplusplus
 }

@@ -31,7 +31,7 @@ extern "C" {
  * @param timeout timer的超时时间，单位为毫秒
  * @return uint32_t timer ID
  */
-uint32_t uTimerAdd(void * cb, void *param, int32_t timeout);
+uint32_t uTimerAdd(void * cb, void *param, long long int timeout);
 
 /**
  * @brief 添加一个新的timer
@@ -88,7 +88,7 @@ void uTimerRun(int32_t time_gap);
  * @param t2 本次执行uTimerRun的时间
  * @return 实际的时间偏移量.
  */
-uint32_t uTimerAdjust(struct timeval t1, struct timeval t2);
+uint32_t uTimerAdjust(struct timeval t1, struct timeval t2, uint32_t *usec);
 
 /**
  * @brief 添加一个新的timer,timer的超时时间会根据系统时间不断更新
@@ -116,10 +116,16 @@ void checktimeoutCb(uint32_t elapses);
  */
 void uTimerInit(int32_t timerTotal);
 
+/**
+ * @brief timer定时器的心跳；需要外部应用定时执行一次，以便timer进行计时
+ * @return 无
+ */
+void uTimerHeartBeat();
+
+uint32_t uTimerAddSecWithWakeup(void * cb, void *param, int32_t seconds);
+uint32_t uTimerAddWithWakeup(void *cb, void *param, long long int ms);
 #ifdef __cplusplus
 }
 #endif
 
 #endif /* _U_TIMER_H_ */
-
-

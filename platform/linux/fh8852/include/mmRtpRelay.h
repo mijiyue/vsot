@@ -9,6 +9,7 @@
 #include "mmRtpRecvPolicy.h"
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "osaSocket.h"
 #ifdef __LINUX_OS__
 
 #include <sys/prctl.h>
@@ -21,6 +22,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+typedef enum
+{
+    MM_RTP_RELAY_STATE_IDLE = 0,
+    MM_RTP_RELAY_STATE_WORKING,
+    MM_RTP_RELAY_STATE_PAUSING,
+}mmRtpRelayState_e;
 
 /**
  * @brief 创建RTP中转服务时，是提供的端口，还是直接提供的已经创建好的socket ID.
@@ -43,16 +51,20 @@ typedef void (*mmRtpRelayPacketListen)(mmListenDirType_e streamDir, mmPacketType
 /**
  * @brief 创建RTP中转服务所需要的各种参数
  */
-typedef struct mmRtpRelayParam_t{
+typedef struct mmRtpRelayParam_t
+{
     mmRtpRelayPortGetCb portGetCb; /**< @brief 用于动态分配端口的回调函数 */
     mmRtpRelayPacketListen relayPacketListenCb;  /**< @brief 处理relay收到的数据包 */
     void *portGetHandle;
+    uint16_t listenPort;
 
     bool_t  isDscpActive; /**< @brief 是否使能DSCP */ 
     int32_t dscpValue; /**< @brief DSCP的value */ 
-    
+
+    /* local一定是用rtprelay监听端口和socket发送给local port */
     bool_t sendtoLocal; /**< @brief 该中转的媒体流是否需要发给本地DSP */ 
-    uint8_t sendtoLocalPt; /**< @brief payload type ,0 表示不用转换 */ 
+    uint8_t sendtoLocalPt; /**< @brief payload type ,0 表示不用转换 */
+    char sendtoLocalAddr[SOCK_IP_MAX_LEN];  /**< @brief 转发给local的地址(可以是本地地址, 也可以是非本机地址; 以实现数据的复制发送); 为空表示本地回环地址(默认情况) */
     uint16_t sendtoDisplayLocalPort; /**< @brief 用于接收该中转的媒体流的本地DSP端口 */ 
     
     uint8_t sendtoRemotePt; /**< @brief payload type ,0 表示不用转换 */ 
@@ -60,13 +72,16 @@ typedef struct mmRtpRelayParam_t{
     uint16_t sendtoRemoteUsingPort; /**< @brief 发给远端所使用的端口，根据这个端口创建socket */ 
     int32_t sendRtp2RemoteUsingSock;  /**< @brief 发给远端RTP所使用的socket的ID */  
     int32_t sendRtcp2RemoteUsingSock; /**< @brief 发给远端RTCP所使用的socket的ID */   
+    
     mmIpVer_e sendtoRemoteAddrVer;  /**< @brief 远端的地址版本 ipv4/ipv6 */ 
     union{
         uint32_t v4;                     /**< @brief 远端地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 远端地址, 主机字节序*/
     }sendtoRemoteAddr;
-    
     uint16_t sendtoRemotePort; /**< @brief 远端的端口 */ 
+
+    mmDirType_e sendtoRemoteDir;
+    
     mmIpVer_e sourceAddrVer; /**< @brief 源的地址版本 ipv4/ipv6 */ 
     union{
         uint32_t v4;                     /**< @brief 源地址, 主机字节序*/
@@ -78,6 +93,7 @@ typedef struct mmRtpRelayParam_t{
         uint32_t v4;                     /**< @brief 接收源地址rtp包要绑定的本地IPv4地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 接收源地址rtp包要绑定的本地IPv6地址, 主机字节序*/
     }recvSourceBindLocalAddr;
+    
     union{
         uint32_t v4;                     /**< @brief 发送给远端地址rtp包要绑定的本地IPv4地址, 主机字节序*/
         uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 发送给远端地址rtp包要绑定的本地IPv6地址, 主机字节序*/
@@ -90,13 +106,27 @@ typedef struct mmRtpRelayParam_t{
 /**
  * @brief 创建RTP中转服务的context
  */
-typedef struct mmRtpRelay_t{
+typedef struct mmRtpRelay_t
+{
     mmRtpRelayParam_t param; /**< @brief 用于实现中转的各种所需参数 */ 
-    rtpRecvPolicy_t  *policy;
+    rtpRecvPolicy_t *policy;
     uint8_t originalPt; /**< @brief 数据包原本的payload type */
     uint16_t relayPort;  /**< @brief 该中转socket用于接收媒体流的port */ 
     int32_t relayRtpSock; /**< @brief 中转rtp所使用的socket的ID */ 
     int32_t relayRtcpSock; /**< @brief 中转rtcp所使用的socket的ID */ 
+
+    bool_t sendtoLocalUseCustom;    /**< @brief 发送给local的地址是自定义的, 而非默认回环地址, 需要使用sendtoLocalAddr去发送 */ 
+    mmIpVer_e sendtoLocalAddrVer;
+    union
+    {
+        uint32_t v4;                     /**< @brief 发送给local rtp包的IPv4地址, 主机字节序*/
+        uint8_t v6[MM_MAXIPV6_ADDR_LEN]; /**< @brief 发送给local rtp包的IPv6地址, 主机字节序*/
+    }sendtoLocalAddr;
+    
+    int32_t sendtoLocalSock;    /**< @brief 转发媒体数据给local的socket;在local地址非本机地址时使用 */ 
+
+    mmRtpRelayState_e state;    /* rtp转发的状态 */
+    SEM_ID mutexSem;    /* rtp relay的互斥锁 */
 }mmRtpRelay_t;
 
 /**
@@ -127,6 +157,8 @@ status_t mmRtpRelayDelete(mmRtpRelay_t *rtpRelay);
          回调函数，以便于用户程序不需要自己创建线程，去做select。
 */
 void mmRtpRelaySocketInit();
+
+status_t mmRtpRelayUpdate(mmRtpRelay_t *relay, mmRtpRelayParam_t *param);
 
 #ifdef __cplusplus
 }

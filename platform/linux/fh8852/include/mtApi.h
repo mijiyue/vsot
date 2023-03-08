@@ -11,6 +11,14 @@ extern "C" {
 
 #define KEY_LEN_MAX     256
 
+typedef enum
+{
+    MT_FILE_SUBTYPE_IMAGE = 0,
+    MT_FILE_SUBTYPE_WALLPAPER,
+    MT_FILE_SUBTYPE_ICON,
+    MT_FILE_SUBTYPE_SCREENSAVER,
+}mtUpdateFileSubType_e;
+
 /**
  * @brief mt升级文件类型
  */
@@ -23,7 +31,13 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_SYS,
     MT_FILE_UPDATE_ETC,
     MT_FILE_UPDATE_CTT,
-    
+    MT_FILE_UPDATE_EXP, /* 扩展板相关文件升级 */
+    MT_FILE_UPDATE_DPEER,
+    MT_FILE_UPDATE_CARDLIST,
+    MT_FILE_UPDATE_PSWDLIST,
+    MT_FILE_UPDATE_FACELIST,
+    MT_FILE_UPDATE_BOOT_LOGO,
+    MT_FILE_UPDATE_PROFILELIST,
 }mtUpdateFileType_e;
 
 /**
@@ -119,6 +133,7 @@ struct mtUpadateTaskContext
 {
     mtState_e mtState;                      /*mt状态*/
     mtUpdateFileType_e fileType;            /*文件类型*/
+    mtUpdateFileSubType_e subType;          /* 升级文件的具体类型 */
     mtUpdateInterface_e infc;               /*升级的接口*/
     mtUpdateFrom_e from;                    /*接口模式，fd 或者 url*/
     int32_t fd;
@@ -147,6 +162,7 @@ typedef struct mtRequestInfo
     mtUpdateInterface_e infc;               /*升级的接口，ap,web...*/
     mtUpdateFrom_e from;                    /*升级的调用来源,fd或者url*/
     mtUpdateFileType_e fileType;            /*升级的文件类型，cfg,etc,sys,ctt*/
+    mtUpdateFileSubType_e subType;          /* 具体升级的文件类别 */
     char *fileName;
     char *sdevPathName;                     /*目的目录名*/
     char *digest;                           /*MD5值 32位*/
@@ -225,9 +241,10 @@ int32_t mtGetFdFromUrl(char *url, char *user, char *passwd, int32_t *progress);
  * @param fileName 从完整url中解析出来的文件名
  * @param user 从完整url中解析出来的用户名
  * @param password 从完整url中解析出来的密码
+ * @param withSuffix 文件名解析规则是否带后缀 True只有带后缀及不带后缀的特殊文件名才做为文件名处理/False表示'/'后存在内容都当做文件名处理
  * @return 返回结果 OK/ERROR
  */
-status_t mtUrlParse(char *fullUrl, char *dstUrl, char *fileName, char *user, char *password);
+status_t mtUrlParse(char *fullUrl, char *dstUrl, char *fileName, char *user, char *password, bool_t withSuffix);
 
 /**
  * @brief 请求mt进行升级的接口
@@ -266,7 +283,6 @@ status_t mtUpdateFuncRegister(mtUpdateFileType_e fileType, char *fileName, fileU
  * @return 返回ok or error
  */
 status_t mtWebUpdateFuncRegister(webFileUpdateFuncCb FileUpdateFunc);
-
 
 /**
  * @brief 计算内存中信息的Digest

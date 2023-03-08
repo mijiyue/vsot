@@ -110,6 +110,39 @@ typedef enum
 #define SOFTKEY_TAG_DSS8          "dss8"
 #define SOFTKEY_TAG_DSS9          "dss9"
 #define SOFTKEY_TAG_DSS10         "dss10"
+#define SOFTKEY_TAG_DSS11         "dss11"
+#define SOFTKEY_TAG_DSS12         "dss12"
+#define SOFTKEY_TAG_DSS13         "dss13"
+#define SOFTKEY_TAG_DSS14         "dss14"
+#define SOFTKEY_TAG_DSS15         "dss15"
+#define SOFTKEY_TAG_DSS16         "dss16"
+#define SOFTKEY_TAG_DSS17         "dss17"
+#define SOFTKEY_TAG_DSS18         "dss18"
+#define SOFTKEY_TAG_DSS19         "dss19"
+#define SOFTKEY_TAG_DSS20         "dss20"
+#define SOFTKEY_TAG_DSS21         "dss21"
+#define SOFTKEY_TAG_DSS22         "dss22"
+#define SOFTKEY_TAG_DSS23         "dss23"
+#define SOFTKEY_TAG_DSS24         "dss24"
+#define SOFTKEY_TAG_DSS25         "dss25"
+#define SOFTKEY_TAG_DSS26         "dss26"
+#define SOFTKEY_TAG_DSS27         "dss27"
+#define SOFTKEY_TAG_DSS28         "dss28"
+#define SOFTKEY_TAG_DSS29         "dss29"
+#define SOFTKEY_TAG_DSS30         "dss30"
+#define SOFTKEY_TAG_TAMPER        "tamper"
+#define SOFTKEY_TAG_HANDSET       "handset"
+#define SOFTKEY_TAG_HANDFREE      "handfree"
+#define SOFTKEY_TAG_OUTPUT_RESET  "outputReset"
+#define SOFTKEY_TAG_UP            "up"
+#define SOFTKEY_TAG_DOWN          "down"
+#define SOFTKEY_TAG_LEFT          "left"
+#define SOFTKEY_TAG_RIGHT         "right"
+#define SOFTKEY_TAG_CONF_MANAGE   "manage"
+#define SOFTKEY_TAG_CONF_REMOVE   "remove"
+#define SOFTKEY_TAG_CONF_HOLD     "farHold"
+#define SOFTKEY_TAG_CONF_FAR_MUTE "farMute"
+#define SOFTKEY_TAG_CONF_FAR_MUTE_ALL   "farMuteAll"
 
 
 typedef enum
@@ -184,6 +217,13 @@ status_t getSoftkeyValueByState(SOFTKEY_STATE state, softkey_set *softkey);
  * @return 返回转义成功之后的按键值
  */
 vCoreKey_e pfmSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState);
+
+/**
+ * @brief 根据softkey按键的存储字符获取对应的按键值
+ * @param name softkey按键的存储字符
+ * @return 返回转义成功之后的按键值
+ */
+vCoreKey_e pfmGetSoftkeyValueBySoftkeyName(const char *name);
 
 #if 0
 /**

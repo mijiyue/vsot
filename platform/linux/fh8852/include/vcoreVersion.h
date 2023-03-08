@@ -10,6 +10,6 @@
 
 /* This file just defines the current version number of vcore.  */
 
-#define VCORE_VERSION "0.18.17.6"
+#define VCORE_VERSION "0.22.75"
 
 #define  VCORE_BUILD_DATE_TIME      __DATE__" "__TIME__

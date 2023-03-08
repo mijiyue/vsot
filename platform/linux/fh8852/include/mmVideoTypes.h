@@ -110,8 +110,10 @@ typedef enum mmVideoH264Profile_e
 {
     MM_VIDEO_PROFILE_H264_BASELINE = 0,
     MM_VIDEO_PROFILE_H264_MAIN,
-    MM_VIDEO_PROFILE_H264_HIGH
+    MM_VIDEO_PROFILE_H264_EXTENDED,
+    MM_VIDEO_PROFILE_H264_HIGH,
 
+    MM_VIDEO_PROFILE_H264_MAX,
 } mmVideoH264Profile_e;
 
 /* Level of H.264 bitstream operation, specifying the upper limits for the
@@ -146,11 +148,44 @@ typedef enum mmH264Level_e
  */
 typedef enum mmH264PacketizationMode_e
 {
-   MM_H264_PACK_MODE_SINGLE_NAL_UNIT, /**< @brief 必须使用单一 NALU 单元模式*/
-   MM_H264_PACK_MODE_NON_INTERLEAVED, /**< @brief 必须使用非交错封包模式*/
-   MM_H264_PACK_MODE_INTERLEAVED,     /**< @brief 必须使用交错封包模式*/
+    MM_H264_PACK_MODE_SINGLE_NAL_UNIT = 0, /**< @brief 必须使用单一 NALU 单元模式*/
+    MM_H264_PACK_MODE_NON_INTERLEAVED, /**< @brief 必须使用非交错封包模式*/
+    MM_H264_PACK_MODE_INTERLEAVED,     /**< @brief 必须使用交错封包模式*/
 
+    MM_H264_PACK_MODE_MAX,
 } mmH264PacketizationMode_e;
+
+/**
+ * @brief H.265视频编码的profile
+ */
+typedef enum mmVideoH265Profile_e
+{
+    MM_VIDEO_PROFILE_H265_MAIN = 1,
+    MM_VIDEO_PROFILE_H265_MAIN10,
+    MM_VIDEO_PROFILE_H265_MAIN_STILL,
+
+} mmVideoH265Profile_e;
+
+/**
+ * @brief H.265视频编码的level
+ */
+typedef enum mmH265Level_e
+{
+   MM_H265_LEVEL_1_0,
+   MM_H265_LEVEL_2_0,
+   MM_H265_LEVEL_2_1,
+   MM_H265_LEVEL_3_0,
+   MM_H265_LEVEL_3_1,
+   MM_H265_LEVEL_4_0,
+   MM_H265_LEVEL_4_1,
+   MM_H265_LEVEL_5_0,
+   MM_H265_LEVEL_5_1,
+   MM_H265_LEVEL_5_2,
+   MM_H265_LEVEL_6_0,
+   MM_H265_LEVEL_6_1,
+   MM_H265_LEVEL_6_2,
+} mmH265Level_e;
+   
 #ifdef __cplusplus
 }
 #endif

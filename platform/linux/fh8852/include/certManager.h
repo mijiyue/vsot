@@ -41,7 +41,15 @@ typedef enum
 status_t certMGetPermissionFileFullPath(char *buf, int32_t size);
 
 /**
- * @brief 获取系统中内置的或用户自定义的设备证书完整路径
+ * @brief 获取系统中内置的可用设备证书完整路径，优先使用客户自定义的设备证书，其次使用ca生成的设备证书
+ * @param buf  用于保存设备证书列表完整路径的存储空间
+ * @param size  buf的大小
+ * @return OK/ERROR  OK:证书已生并存放到buf中的路径里; ERROR:证书不存在或者不合法，buf中为空
+ */
+status_t certMGetDefaultDeviceCertFullPath(char *buf, int32_t size);
+
+/**
+ * @brief 获取系统中正在使用的设备证书完整路径，根据配置决定使用内置的还是用户自定义的
  * @param buf  用于保存设备证书列表完整路径的存储空间
  * @param size  buf的大小
  * @return OK/ERROR  OK:证书已生并存放到buf中的路径里; ERROR:证书产生失败，buf中为空
@@ -63,7 +71,7 @@ status_t certMGetCertFileFullPath(certAppType_e application, certUseType_e useTy
 /**
  * @brief 获取系统指定路径下制定文件的完整路径(包括文件名)
  * @param sdevName  要获取的证书路径(sdev name)
- * @param file  要获取的证书文件名, 全称/后缀(*.crt/*.pem)/*(任意类型文件, 存在多个时取第一个)
+ * @param file  要获取的证书文件名, 全称/后缀(*.crt/ *.pem)/ *(任意类型文件, 存在多个时取第一个)
  * @param buf  保存证书全路径的存储空间
  * @param size  buf的大小
  * @return OK/ERROR  OK:证书存在; ERROR:证书不存在

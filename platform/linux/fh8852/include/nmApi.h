@@ -41,7 +41,11 @@ extern "C" {
 #define NM_EVENT_DHCP_OPTION          "NM_EVENT_DHCP_OPTION"
 #define NM_EVENT_VLAN_ID              "NM_EVENT_VLAN_ID"
 #define NM_EVENT_NET_STORM_LEVEL      "NM_EVENT_NET_STORM_LEVEL"
+#define NM_EVENT_NET_DETAIL           "NM_EVENT_NET_DETAIL"
+#define NM_EVENT_DHCP_OPTION_ACS      "NM_EVENT_DHCP_OPTION_ACS"
 
+
+#define NM_NET_INTERFACE_LEN 32       /* 网口名长度 */
 #define NETWORK_TYPE_NAME_LEN_MAX 32
 #define NM_IPV6_ADDR_LEN_MAX IP_ADDRESS_LEN_MAX
 #define NM_TM_OPTION_MAX_LEN   64
@@ -116,7 +120,8 @@ typedef enum nmVpnType_e{
     NM_VPN_TYPE_PPTP,
     NM_VPN_TYPE_L2TP,
     NM_VPN_TYPE_OPENVPN,
-    NM_VPN_TYPE_MAX = NM_VPN_TYPE_OPENVPN,
+    NM_VPN_TYPE_SSTP,
+    NM_VPN_TYPE_MAX = NM_VPN_TYPE_SSTP,
 } nmVpnType_e;
 
 
@@ -136,7 +141,14 @@ typedef enum nmIpConnectType_e{
     NM_IPV4_ONLY = 0,
     NM_IPV6_ONLY,
     NM_IPV4_AND_IPV6,
+    NM_IP_TYPE_NONE,
 }nmIpConnectType_e;
+
+
+typedef enum nmNetMode_e{
+    NM_NET_MODE_IPV4 = 0,
+    NM_NET_MODE_IPV6,
+}nmNetMode_e;
 
 
 typedef struct nmInetAddress_t{
@@ -236,6 +248,19 @@ typedef struct nmNetworkInfo_t{
 }nmNetworkInfo_t;
 
 
+typedef struct nmNetworkEventInfo_t{
+    nmNetType_e networkType;
+    nmNetMode_e networkMode;
+    nmNetworkDetailedState_e mState;
+    bool_t isNetAvailable;
+}nmNetworkEventInfo_t;
+
+typedef struct nmOptionApInfo_t
+{
+    bool_t upgradeNow;
+    char *url;
+}nmOptionApInfo_t;
+
 typedef void (*nmIpConflictInformCb)(const char *conflictIp);
 typedef void (*nmWifiStartConnectCb)();
 typedef void (*nmWifiStopConnectCb)();
@@ -276,6 +301,13 @@ sockInAddr_t * nmGetCurrentDefaultIpv6Gateway();
 
 /*如果是PPPOE，返回PPPOE的IP和name*/
 nmNetType_e nmGetActiveNetworkType();
+
+/**
+ * @brief 获取当前使用的ipv6网络类型
+ * @param void
+ * @return ipv6网络类型
+ */
+nmNetType_e nmGetActiveV6NetworkType();
 uint32_t nmGetActiveIp(uint32_t *mask);
 const char *nmGetActiveInterfaceName();
 uint32_t nmGetCurrentDefaultGateway();
@@ -294,13 +326,23 @@ status_t nmGetMacAddress(char *macStr, nmMacAddrFormat_e type);
  * @return 如果是默认mac返回TRUE, 否则返回FALSE
  */
 bool_t nmDefaultMacCheck();
-
+status_t nmGetNetMacAddress(nmNetType_e netType, char *macStr, nmMacAddrFormat_e type);
 bool_t nmGetDscpIsEnabled();
 int32_t nmGetSignalDscpValue();
 int32_t nmGetVoiceDscpValue();
 int32_t nmGetVideoDscpValue();
 status_t nmEnableTelnet(bool_t enabled, uint16_t port);
-status_t nmGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+
+/**
+ * @brief 获取指定网络类型的指定证书名
+ * @param netType 获取那种网略类型的证书
+ * @param type 获取证书类型
+ * @param oldFileSuffixComplete 获取到的旧文件名是否裁剪(TRUE:不做裁剪|FALSE:裁剪.pem-DOT1X_CA-=>.pem)
+ * @param caCert 获取到的证书名
+ * @param size 证书名大小
+ * @return OK/ERROR
+ */
+status_t nmGetDot1xCertName(nmNetType_e netType, nmDot1xCertType_e type, bool_t oldFileSuffixComplete, char* caCert, int32_t size);
 
 int16_t nmActiveVlanIdGet();
 
@@ -325,6 +367,57 @@ bool_t gatewayErrorCheckCB(uint32_t ip, uint32_t mask, uint32_t gateway);//传�
  */
 void nmEthernetStormLevelReport(int32_t netStormLv);
 
+/**
+ * @brief 根据网络类型，获取配置项的值
+ * @param itemName 配置项名字
+ * @return 配置项的值
+ */
+int32_t nmConfigGetInteger(nmNetType_e netType, const char *itemName);
+
+/**
+ * @brief 获取实质的网络连接信息
+ * @networkType 网络类型
+ * @return 获取到的连接信息
+ */
+nmLinkProperties_t *nmGetNonVirtualLinkProperties(nmNetType_e networkType);
+
+/**
+ * @brief 获取网络连接信息
+ * @networkType 网络类型
+ * @linkProperties 值结果参数，获取到的信息
+ * @return OK/ERROR
+ */
+nmLinkProperties_t *nmLinkPropertiesGet(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv4网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState(nmNetType_e networkType);
+
+/**
+ * @brief 获取ipv6网络连接状态
+ * @networkType 网络类型
+ * @return 网络连接状态
+ */
+nmNetworkState_e nmGetNetworkState6(nmNetType_e networkType);
+
+/**
+ * @brief 停止网络服务
+ * @networkType 网络类型
+ * @return OK/ERROR
+ */
+status_t nmStopNetworkService(nmNetType_e networkType);
+
+/**
+ * @brief 获取指定网络类型的控制接口名字
+ * @param netType 获取接口名的网络类型
+ * @param nameBuf 存放获取到的控制接口名
+ * @param nameBufSize nameBuf的大小
+ * @return void
+ */
+void nmNicFullNameGet(nmNetType_e netType, char *nameBuf, int32_t nameBufSizes);
 
 #ifdef __cplusplus
 }
