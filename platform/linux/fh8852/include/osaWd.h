@@ -51,6 +51,8 @@ extern status_t wdStart(WDOG_ID wdId, int32_t delay, FUNCPTR f, addr_t parm);
  */
 extern status_t wdCancel(WDOG_ID wdId);
 
+void process_wdog(void);
+
 #ifdef __cplusplus
 }
 #endif

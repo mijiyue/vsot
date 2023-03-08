@@ -10,6 +10,7 @@
 
 #include "configItemDefine.h"
 #include "coreBaseTypes.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,11 +37,15 @@ extern "C" {
 /**
  * @brief 定义配置项值的最大长度
  */
-#define CONFIG_ITEM_VALUE_LEN_MAX     256
+#define CONFIG_ITEM_VALUE_LEN_MAX     512
 /**
  * @brief 定义配置项名称前缀的最大长度
  */
 #define CONFIG_LIST_PREFIX_LEN_MAX    16
+/**
+ * @brief 配置项来源的最大长度
+ */
+#define CONFIG_SOURCE_LEN_MAX    8
 
 /**
  * @brief 用于指定配置项值的实际数据存储类型
@@ -123,12 +128,16 @@ typedef enum
     CONF_ENO_MORE_MEMORY,
     CONF_EMODULE_NOT_FOUND,
     CONF_EITEM_NOT_FOUND,
-    CONF_EITEM_INDEX,  
+    CONF_EITEM_INDEX, 
+
+    CONF_EGROUP_INDEX,
     
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
     CONF_EVAL_ILLEGAL,
+
+    CONF_EHAVE_ACTIVE_CALL,
    
 /* SIP Module errNo definition */
     CONF_ESIP_FWD_NUM_EQUAL_PHONE_NUM,
@@ -164,7 +173,8 @@ typedef enum
 
  /* action plan*/
     CONF_ACTIONPLAN_RTSP_ERROR,
-    
+    CONF_ACTIONPLAN_ALREADY_EXIST,
+
 /* MM Module errNo definition */
     CONF_EMM_PT_DUPLICATED,      /*payloadType is duplicated */  
 
@@ -193,8 +203,50 @@ typedef enum
 /* Time_Plan Module errNo definition */
     CONF_ETIMEPLAN_UP_TO_MAX,
     CONF_ETIMEPLAN_ALREADY_EXIST,
-    
+    CONF_ETIMEPLAN_DATE_DEFECT,
+    CONF_ETIMEPLAN_MCAST_ADDR_INVALID,
+
+/* Wifi Module errNo definition */
+    CONF_EWIFI_UP_TO_MAX_CALL,
+    CONF_EWIFI_ALREADY_EXIST,
+    CONF_EWIFI_DIGITMAP,
+    CONF_EWIFI_UNUSABLE,
+    CONF_EWIFI_PASSWORD_FORMAT_ERROR,
+
+    /* ip camera err */
+    CONF_EIPCAMERA_NAME_CONFLICT,
+    CONF_EIPCAMERA_INVALID_NAME,
+    CONF_EIPCAMERA_FULL,
+    CONF_EIPCAMERA_INVALID_IP,
+    CONF_EIPCAMERA_INVALID_PORT,
+    CONF_EIPCAMERA_CREATE_FAILED,
+
+    CONF_EGB28181_ID_EXIST,
+    CONF_EGB28181_DEV_ALREADY_CONFIGURED,
+    CONF_EGB28181_DEV_NOT_EXIST,
+
+    CONF_ETIMEPLANPAUSE_UP_TO_MAX,
+    CONF_ETIMEPLANPAUSE_ALREADY_EXIST,
+
+/* dm Module VoiceMenu errNo definition */
+    CONF_DM_VOICE_MENU_EXIST,
+
 }configErrNo_e;
+
+/* 配置项来源 */
+typedef enum
+{
+    CONFIG_SOURCE_DEFAULT,   //默认配置
+    CONFIG_SOURCE_AP,        //自动部署
+    CONFIG_SOURCE_USER,      //用户手动配置
+}configSource_e;
+
+/* 配置项优先级 */
+typedef enum
+{
+    CONFIG_PRIORITY_NORMAL,
+    CONFIG_PRIORITY_USER,    
+}configPriority_e;
 
 typedef struct
 {
@@ -250,15 +302,15 @@ typedef struct
 }configItem_t;
 
 /**
- * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现
+ * @brief 用于检查组内各配置项的值之间是否有冲突等,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupModifyCb)(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result);
 /**
- * @brief 用于配置修改前的预处理,需要各组自己实现
+ * @brief 用于配置修改前的预处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPreModifyCb)(int32_t dataTableIndex);
 /**
- * @brief 用于配置修改完的后处理,需要各组自己实现
+ * @brief 用于配置修改完的后处理,需要各组自己实现; dataTableIndex:0~N
  */
 typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
 /**
@@ -266,7 +318,7 @@ typedef status_t (*configGroupPostModifyCb)(int32_t dataTableIndex);
  */  
 typedef int32_t (*configGroupAddCb)();
 /**
- * @brief 用于删除某项配置的对调函数,需要各组自己实现
+ * @brief 用于删除某项配置的对调函数,需要各组自己实现; dataTableIndex:1~N
  */
 typedef status_t (*configGroupDeleteCb)(int32_t dataTableIndex);
 /**
@@ -364,6 +416,10 @@ typedef struct
      */
     int32_t *dataTableTotal; 
     /**
+    * @brief 该模块支持的实例数量最大值
+    */
+    int32_t dataTableMax;
+    /**
      * @brief 该模块的所有配置项的分组的数据结构首地址
      */
     configGroup_t *groupTable;
@@ -380,11 +436,15 @@ typedef struct
      */
     void (*initByDefault)(int32_t groupId);
     bool_t isDyncList;
+    bool_t groupDeleteEventNotRaise;     /*是否上报配置组删除事件*/
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
     addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
     void (*dataTableDestoryCb)(addr_t dataTable);
+    status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
+    bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
+    void (*defaultCfgProcessCb)(void); /**<默认配置文件初始化完毕后执行应用的回调函数，以便处理默认配置*/
 }moduleConfigRegistry_t;
 
 
@@ -746,6 +806,42 @@ int32_t configModuleFirstSnGet();
 int32_t configModuleLastSnGet();
 
 void configGetActiveCallsCbRegister(FUNCPTR func);
+
+/**
+ * @brief 判断配置模块注册时是否有prefix，是则认为是list形式
+ * @return TRUE/FALSE
+ */
+bool_t checkSubModulePrefix(const char *moduleName, const char *subModuleName);
+
+/**
+ * @brief 添加reset不清除的配置项
+ * @param moduleName 模块名
+ * @param subModuleName 子模块名
+ * @param itemName 配置项名字
+ * @return OK/ERROR
+ */
+status_t configAddUnclearedItem(char *moduleName, char *subModuleName, char *itemName);
+
+/**
+ * @brief 设置配置项和来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param value 配置项的参数值
+ * @param source 配置项的来源
+ * @retval OK/ERROR
+ */
+status_t configItemValueSetWithSource(const char *moduleName, const char *subModuleName, const char *itemName, const char *value, configSource_e source);
+
+/**
+ * @brief 从config模块获取某个配置项的来源
+ * @param module 配置项所属的模块名
+ * @param subModule 配置项所属的子模块名
+ * @param itemName 配置项的名字
+ * @param source 配置项的来源存放在此
+ * @return OK/ERROR
+ */
+status_t configItemConfigSourceGet(const char *module, const char *subModule, const char *itemName, configSource_e *source);
 
 #ifdef __cplusplus
 }

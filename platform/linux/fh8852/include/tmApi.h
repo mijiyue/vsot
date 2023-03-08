@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 #define VCORE_TMSET_EVENT      "VCORE_TMSET_EVENT"
+#define IS_LEAP_YEAR(year) ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0)
 
 /**
  * @brief 设置夏令时获取的方式
@@ -56,8 +57,18 @@ typedef enum
     TIME_SOURCE_MANUAL,  
     TIME_SOURCE_VERSION,   
     TIME_SOURCE_SYS,  
-    
+    TIME_SOURCE_RTC,
 }tmSourceType_e;
+
+/**
+* @brief 时间比较结果类型
+*/
+typedef enum
+{
+    TIME_EARLIER,
+    TIME_SAME,
+    TIME_LATTER,
+}tmCompareType_e;
 
 /**
  * @brief 同步SIP的时间，如果解析成功，就会进行设置(正常来说，解析部分不应该
@@ -226,7 +237,7 @@ status_t tmModuleUnInit();
 /**
  * @brief 设置时间的回调定义
  */
-typedef status_t (*tmTimeSettingCb)(struct timespec *sntpTime);
+typedef status_t (*tmTimeSettingCb)(struct timespec *sntpTime, int32_t dstOffsetSec);
 
 /**
  * @brief 设置时间的回调定义
@@ -270,7 +281,25 @@ tmSourceType_e tmSettingSourceGet();
 /* 设置时间来源接口 */
 void tmSettingSourceSet(tmSourceType_e source);
 
+typedef status_t (*tmSyncRtcTimePtr)(void);
 
+typedef struct
+{
+    tmSyncRtcTimePtr tmSyncRtcToSysTimeCb;
+    tmSyncRtcTimePtr tmSyncSysTimeToRtcCb;
+}tmSyncRtcTime_t;
+
+status_t tmSyncRtcTimeRegister(tmSyncRtcTime_t *reg);
+void tmSyncRtcTimeUnregister(void);
+
+/**
+ * @brief 获取当前系统的时区描述信息
+ * 
+ * @param buf 存储信息的空间
+ * @param size buf大小
+ * @return status_t 
+ */
+status_t tmTzVariableGet(char *buf, size_t size);
 #ifdef __cplusplus
 }
 #endif

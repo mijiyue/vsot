@@ -23,7 +23,7 @@ extern "C"
 
 #define NC_ELEMENT_NAME_LEN_MAX 64
 #define NC_DOT_NAME_LEN_MAX     256
-#define NC_VALUE_LEN_MAX        256
+#define NC_VALUE_LEN_MAX        512
 #define NC_ATTR_KEY_LEN_MAX     32
 #define NC_ATTR_VALUE_LEN_MAX   96
 #define NC_ELEMENT_LEN_MAX  (NC_ELEMENT_NAME_LEN_MAX+NC_VALUE_LEN_MAX)
@@ -76,6 +76,11 @@ typedef enum
     NC_INIT_FINISHED,
 }ncState_e;
 
+typedef enum
+{
+    NC_SUBSTATE_IDLE = 0,
+    NC_SUBSTATE_PARSING_DATA,   /* nc正在解析数据(file/fd/buffer等) */
+}ncSubstate_e;
 
 typedef enum
 {
@@ -95,6 +100,7 @@ typedef status_t (*ncSetFuncPtr)(char *dotName, char *value);
 typedef status_t (*ncGetFuncPtr)(char *dotName, char *buf, int32_t size);
 typedef status_t (*ncMapFuncPtr)(char *inputDotName, char *mapDotName, char *realDotName, int32_t size);
 typedef status_t (*ncDelFuncPtr)(char *dotName);
+typedef int32_t (*ncAddFuncPtr)(char *dotName);
 
 typedef struct ncElement_t ncElement_t;
 
@@ -111,6 +117,7 @@ struct ncElement_t
     ncSetFuncPtr setFunc;       /*element值设置函数*/
     ncGetFuncPtr getFunc;       /*element值读函数*/
     ncDelFuncPtr delFunc;       /*element的删除函数*/
+    ncAddFuncPtr addFunc;       /*element的添加函数*/
 };
 
 
@@ -129,6 +136,7 @@ typedef struct
     ncElement_t *root;              /* NC的根节点 */
 
     ncState_e state;                /* 定义ncHandle的逻辑状态 */
+    ncSubstate_e subState;          /* NC的子状态，以便区分某个状态下的不同处理 */
     ncXmlParseType_e xmlParseType;  /* 解析xml文件生成NC的类型, Dot/Normal */
     
     ncOutputLevel_e outputLevel;    /* 输出信息级别，详尽的/只输出name */
@@ -288,6 +296,41 @@ status_t ncOutputToFd(ncHandle_t *ncHandle, int32_t fd, ncFileFormat_e dstFormat
 */
 void ncSetError(ncErr_e errCode);
 
+/**
+ * @brief 根据点分路径增加索引,(顺序添加，如果索引存在就直接返回节点指针)
+ * @param name 要添加的nc的名字
+ * @return 新添加的节点指针
+ */
+ncElement_t *ncAddInstance(char *dotName);
+
+/**
+ * @brief 根据点分路径增加索引并设置值(顺序添加，如果索引存在就直接设值)
+ * @param name 要添加的nc的名字
+ * @param value 要设置的参数值
+ * @return OK/ERROR
+ */
+status_t ncSetValueByAddInstance(char *dotName, char *value);
+
+/*
+* @brief 获取NC的子状态信息
+* @param ncName 要查找的nc名字
+* @param 返回nc当前子状态
+*/
+ncSubstate_e ncGetSubstate(const char *ncName);
+
+/**
+ * @brief 给NC加锁
+ * @param nc 需要加锁的NC地址
+ * @return 无
+ */
+void ncLock(ncHandle_t *nc);
+
+/**
+ * @brief 为NC解锁
+ * @param nc 需要解锁的NC地址
+ * @return 无
+ */
+void ncUnlock(ncHandle_t *nc);
 #ifdef __cplusplus
 }
 #endif

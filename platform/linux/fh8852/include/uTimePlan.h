@@ -42,7 +42,8 @@ typedef enum
  * @ 当开始时间等于结束时间时，表示一整天都在做某个操作
  */
 typedef struct
-{
+{   
+   char *moduleName;                    /* 所属模块名称 */
    char startTime[TIMEPLAN_TIEMSTR_LEN];/* 开始时间, 格式固定为: 时:分，比如15:30 */
    timePlanCbPtr startCb;               /* 开始时执行的函数 */
    void *startParam;                    /* 开始函数的参数 */
@@ -54,6 +55,50 @@ typedef struct
    bool_t needRandom;                   /* 是否需要随机开始 */
    bool_t startNowInTime;               /* 如果当前时间正好在时间段内，是否立即执行开始函数 */
 }timePlanInfo_t;
+
+/**
+ * @brief 时间管理暂停类型
+ */
+typedef enum
+{
+    TIMEPLAN_PAUSE_TYPE_MODULE,     /**< 暂停指定模块的所有timePlan */
+        
+}timePlanPauseType_e;
+
+
+/**
+ * @brief 添加时间管理暂停
+ */
+typedef struct
+{
+    timePlanPauseType_e pauseType;          /**< 时间管理暂停类型 */
+    union
+    {
+        struct
+        {   
+            char *name;             /**< 暂停时间管理的模块名称 */              
+        }module;
+    }u;             /**< 时间管理暂停参数 */
+    char startTime[TIMEPLAN_TIEMSTR_LEN];   /**< 暂停时间管理的开始时间 */ 
+    char endTime[TIMEPLAN_TIEMSTR_LEN];     /**< 暂停时间管理的结束时间 */  
+}timePlanPauseAdd_t;
+
+/**
+ * @ brief 删除时间管理暂停
+ */
+typedef struct
+{
+    timePlanPauseType_e pauseType;   /**< 时间管理暂停类型 */
+    union
+    {
+        struct
+        {   
+            char *name;             /**< 暂停时间管理的模块名称 */              
+        }module;
+    }u;   
+    uint32_t pauseId;                /**< 恢复时间管理的唯一ID */             
+}timePlanPauseDel_t;
+
 
 /* @ brief 添加一个timePlan
  * @ param timePlanInfo 
@@ -86,6 +131,24 @@ time_t uTimePlanTimeCompose(const char * timeStr, timePlanRepeatType_e repeatTyp
  * @ return 无
  */
 void uTimePlanStatusQuery(int32_t timePlanId, timePlanState_e *state, time_t *startTime, time_t *endTime);
+
+/**
+* @brief 添加暂停时间管理
+*
+* @param pauseInfo 添加暂停时间管理信息
+*
+* @return pauseId
+*/
+uint32_t uTimePlanPauseAdd(timePlanPauseAdd_t *pauseAddInfo);
+
+/**
+* @brief 删除暂停时间管理
+*
+* @param resumeInfo 删除暂停时间管理信息
+*
+* @return 无
+*/
+void uTimePlanPauseDel(timePlanPauseDel_t *pauseDelInfo);
 
 /* @ brief timePlan初始化
  * @ return 无

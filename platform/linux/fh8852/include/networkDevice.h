@@ -57,10 +57,11 @@ typedef struct nmQosProfile_t{
 }nmQosProfile_t;
 
 typedef struct nmDot1xProfile_t{
-    nmDot1xMode_e dot1xMode;
-    char *identity;
-    char *password;
-
+    nmDot1xMode_e dot1xMode;  /* 802.1x认证方式 */
+    char *identity;           /* 802.1x认证用到的账号 */
+    char *password;           /* 802.1x认证用到的密码 */
+    nmNetType_e networkType;  /* 那种网络类型进行802.1x认证 */
+    char *networkInterface;   /* 要进行认证的网口名 */ 
 }nmDot1xProfile_t;
 
 typedef struct nmVpnProfile_t{
@@ -84,6 +85,7 @@ typedef struct nmVpnProfile_t{
     char *ipsecCaCert;// = "";    // 13
     char *ipsecServerCert;// = "";// 14
     bool_t saveLogin;  //默认为FALSE
+    bool_t enableUserAuth;  /* 是否使用用户名密码认证 */
 }nmVpnProfile_t;
 
 typedef struct nmVpnResults_t{
@@ -110,6 +112,7 @@ status_t nmDot1xCurrentProfileGet(nmDot1xProfile_t *profile);*/
 
 char *nmDevNicFullNameGet();
 char *nmDevWifiNicFullNameGet();
+char *nmDevMobileNicFullNameGet();
 void nmDevLowLevelInit();
 void nmDevMiddleLevelInit();
 
@@ -127,14 +130,16 @@ void nmDevLldpPacketRecvTaskHandle();
 status_t nmDevDot1xInit();
 status_t nmDevDot1xUninit();
 void nmDevDot1xStart(const nmDot1xProfile_t *profile);
-void nmDevDot1xStop();
-status_t nmDevGetDot1xCertName(char* caCert, int32_t size, nmDot1xCertType_e type);
+void nmDevDot1xStop(const char *networkInterface);
+status_t nmDevGetDot1xCertName(nmNetType_e netType, nmDot1xCertType_e type, bool_t oldFileSuffixComplete, char* caCert, int32_t size);
 
 void nmDevHighLevelInit();
 void nmDevRouterModeInit();
 void nmDevBridgeInit();
 
 status_t nmDevMacAddrGet(char *mac);
+status_t nmDevMacGet(const char *ifaceName, char *buf, int32_t size);
+status_t nmDevBTMacAddrGet(char *mac, int len, nmMacAddrFormat_e type);
 status_t nmDevMacCheckCodeGet(char *buf);
 status_t nmDevMacAddrObtain();
 status_t nmDevMacAddrSave(char *macBuf);
@@ -156,12 +161,29 @@ bool_t nmDevCdpInit(char *iface);
 status_t nmDevCdpPackageSend(char *buffer, int32_t len);
 int32_t nmDevCdpPackageRecv(char *buffer, int32_t len);
 
+
+void nmDevMobileConnect();
+void nmDevMobileDisconnect();
+
+/**
+ * @brief 获取设备当前是否具备wifi能力
+ * @return TRUE/FALSE
+ */
+bool_t nmDevHasWifiCapability();
+
 #if 0
 void  pppoeConnect();
 bool_t  pppoeSessionStatus();
 void  pppoeDisConnect();
 uint32_t gwGetActiveIp(uint32_t *netmask);
 #endif
+
+/**
+* @brief 获取l2tp网络接口名字
+* @param buf 存放名称的缓冲区，动态内存
+* @return OK/ERROR
+*/
+status_t nmDevVpnGetL2tpIfaceName(char **buf);
 
 #ifdef __cplusplus
 }

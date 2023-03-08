@@ -36,6 +36,7 @@ typedef struct nmDhcpResults_t{
     char option101[NM_TM_OPTION_MAX_LEN];
     char option120[NM_SIPSRV_OPTION_LEN_MAX];
     uint16_t option132;
+    char *acsOpt;
 }nmDhcpResults_t;
 
 typedef struct nmDhcpV6Results_t{
@@ -82,6 +83,9 @@ typedef struct dhcpConfig_t{
     bool_t useNtp;
     bool_t useVendor;
     char *vendor;
+    bool_t dhcpRenewAp;
+    char *hostname;
+    int32_t dhcpOptionAcs;
 }dhcpConfig_t;
 
 #define DHCP_OPTION_43 43
@@ -124,7 +128,40 @@ void networkUtilsFdmpSetMasterIp(char *masterIp);
 
 void networkUtilsArpCacheTimeSet(int32_t time);
 void networkUtilsMtuValueSet(int32_t mtu);
+void networkUtilsSetIpv6Disable(char *iface, bool_t disable);
+void networkUtilsRemoveDefaultRoute(const char *ifname);
+void networkUtilsRemoveDefaultRoute6(const char *ifname);
+status_t networkUtilsAddDefaultRoute(const char *ifname, const char *ipStr);
+status_t networkUtilsAddDefaultRoute6(const char *ifname, const char *ipStr);
 
+status_t networkUtilsIpConflictMonitorStop(const char *ifaceName);
+
+status_t networkUtilsIpConflictMonitorStart(const char *ifaceName, char *ipAddr);
+
+void networkUtilsGetPppoePrimaryDns(const char *ifaceName, char *buf, int32_t size);
+
+void networkUtilsGetPppoeSecondaryDns(const char *ifaceName, char *buf, int32_t size);
+
+/* 返回的list为动态分配空间创建的，需要调用者释放资源 */
+ulist_t *networkUtilsGetDhcpV6Dns(const char *ifaceName);
+void networkUtilsGetDhcpv6Domain(const char *ifaceName, char *buf, int32_t size);
+
+
+void networkUtilsGetDhcpPrimaryDns(const char *ifaceName, char *buf, int32_t size);
+void networkUtilsGetDhcpSecondaryDns(const char *ifaceName, char *buf, int32_t size);
+void networkUtilsGetDhcpDomain(const char *ifaceName, char *buf, int32_t size);
+status_t networkUtilsGetDhcpRouter(const char *ifaceName, char *buf, int32_t size);
+
+/**
+* @brief 获取上级设备的Mac(01:02:03:ab:cd:ef)
+* @param ifaceName 网口名字
+* @param buf 用来存放mac
+* @param size buf的大小
+* @return 无
+*/
+void networkUtilsGetUpperMac(const char *ifaceName, char *buf, int32_t size);
+
+void networkUtilsInit();
 
 #ifdef __cplusplus
 }

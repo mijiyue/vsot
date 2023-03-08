@@ -18,30 +18,51 @@ extern "C" {
 
 #define WEB_PACKETS_CAPTURE "/cgi-bin/WebCapture"
 #define WEB_HCI_CAPTURE     "/cgi-bin/WebHciCapture"
+#define WEB_WIFI_CAPTURE     "/cgi-bin/WebWifiCapture"
+#define WEB_SOUND_CAPTURE     "/cgi-bin/WebSoundCapture"
 #define WEB_SCREEN_SHOT     "/cgi-bin/scnShot"
 #define WEB_SCREEN_RECORD     "/cgi-bin/ScreenRecord"
 #define MAX_ACCESS_LIST_ENTRIES     10  /* max # of input or output list entries */
 #define WEB_EXPORT_FILE    "/cgi-bin/exportFile"
 #define WEB_SNAP_SHOT      "/cgi-bin/snapShot"
+#define WEB_AUDIO_PLAY     "/cgi-bin/audio_play"
+#define WEB_VIDEO_PLAY     "/cgi-bin/video"
+#define WEB_APP_DIAGNOSTICS_CLOSE_MSG     "WEB_APP_DIAGNOSTICS_CLOSE_MSG"
 
 typedef enum {
     APP_WATCH_DOG,
     APP_SCREEN_SHOT,
     APP_PACKET_CAPTURE,
     APP_PACKET_HCICAPTURE,
+    APP_PACKET_WIFICAPTURE,
     APP_SCREEN_RECORD,
     APP_ACCESS_LIST,
     APP_NET_PING,
     APP_EXPORT_FILE,
     APP_SNAP_SHOT,
-    
+    APP_AUDIO_PLAY,
+    APP_TRACEROUTE,
+    APP_VIDEO_PLAY,
+    APP_PACKET_SOUND,
+    APP_PURE_PACKET_CAPTURE,
+    APP_PURE_NET_PING,
+    APP_PURE_TRACEROUTE,
+    APP_PURE_SCREEN_SHOT,
+    APP_APK_PROCESS,
     APP_TYPE_END,
 }appType_e;
 
 typedef enum {
+    APP_SCREEN_SHOT_TYPE_INVALID = -1,
     APP_SCREEN_SHOT_MAIN,
     APP_SCREEN_SHOT_SUB,
 }appScreenShotType_e;
+
+typedef enum {
+    APP_SCREEN_SHOT_MODE_INVALID = -1,
+    APP_SCREEN_SHOT_DOWNLOAD,
+    APP_SCREEN_SHOT_DISPLAY,
+}appScreenShotMode_e;
 
 typedef enum {
     ACCESS_LIST_DIR_INPUT = 0,
@@ -59,8 +80,8 @@ typedef struct {
     watchDogCtrlCb cb;
 }appWatchDogParam_t;
 
-typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type);
-typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type);
+typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
+typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 typedef struct {
     screentShotCb cb;
@@ -68,7 +89,9 @@ typedef struct {
 }appScreenShotParam_t;
 
 typedef enum {
-    APP_EXPORT_WLAN_LOG,
+    APP_EXPORT_WLAN_LOG,           //wifilog导出
+    APP_EXPORT_DEBUGINFO,   //一键导出调试信息
+    APP_EXPORT_SBC_LOG,     //SBC Log信息导出，最大20mb
 }appExportFileType_e;
 
 typedef status_t (*fileExportCb)(int32_t sock, appExportFileType_e fileType);
@@ -102,6 +125,33 @@ typedef struct
     ulist_t *streamUriList;
 }ipcInfo_t;
 
+typedef enum
+{
+    SOUND_CHANNEL_HANDFREE = 0,
+    SOUND_CHANNEL_HANDSET,
+    SOUND_CHANNEL_HEADSET,
+    SOUND_CHANNEL_BLUETOOTH,
+    SOUND_CHANNEL_USB_HEADSET,
+}soundChannel_e;
+
+/**
+ *存储数据抓包使用参数的数据结构
+ */
+typedef struct
+{
+    appType_e type;
+    
+    union
+    {
+        struct soundCapture_t 
+        {
+            soundChannel_e channel;
+        }soundCapture;
+        
+    }data;
+
+} appDataCaptureInfo_t;
+
 typedef status_t (*appIpcInfoListGetCb)(ulist_t *ipcList);
 typedef status_t (*appIpcStreamUriGetCb)(ipcInfo_t *ipcInfo);
 
@@ -123,9 +173,21 @@ typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
 typedef int32_t (*stateWebCapturePacketCb)();
 
 typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
-typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun, int32_t count);
 typedef void (*stopNetPingCb)();
 typedef int32_t (*stateNetPingCb)();
+
+typedef status_t (*startDataCapturePacketCb)(int32_t sock, const char *peerIp, appDataCaptureInfo_t *info);
+typedef void (*stopDataCapturePacketCb)(appDataCaptureInfo_t *info);
+typedef int32_t (*stateDataCapturePacketCb)(appType_e type);
+
+//获取可卸载应用总数
+typedef int32_t (*apkNumberGetCb)();
+//根据索引将应用描述回填到name
+typedef status_t (*apkNameGetByIndexCb)(int32_t index, char *name, int32_t length);
+//卸载
+typedef status_t (*apkUninstallCb)(char *name);
+
 
 typedef struct {
     startWebCapturePacketCb startCb;
@@ -145,6 +207,23 @@ typedef struct {
     stateNetPingCb stateGetCb;
 }appNetPingParam_t;
 
+typedef struct {
+    startNetPingCb startCb;
+    stopNetPingCb stopCb;
+    stateNetPingCb stateGetCb;
+}appNetTracerouteParam_t;
+
+typedef struct {
+    startDataCapturePacketCb startCb;
+    stopDataCapturePacketCb stopCb;
+    stateDataCapturePacketCb stateCb;
+}appDataCaptureParam_t;
+
+typedef struct {
+    apkNumberGetCb getNumCb;
+    apkNameGetByIndexCb getNameCb;
+    apkUninstallCb uninstallCb;
+}appApkParam_t;
 
 /* 扩展板应用数据类型定义 */
 typedef status_t (*appGetExpandVersionFuncPtr)(int32_t expandId, char *version, int32_t size);
@@ -161,6 +240,9 @@ typedef struct
 
 typedef int32_t (*appSnapShotCb)(int32_t socket, const char *clientIp, char *query);
 
+typedef int32_t (*appAudioPlayCb)(int32_t socket, char *query);
+typedef int32_t (*appVideoPlayCb)(int32_t socket, const char *clientIp, char *query);
+
 
 status_t appWatchDogStart();
 status_t appWatchDogStop();
@@ -170,14 +252,30 @@ status_t appNetPingStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pin
 status_t appNetPingStop();
 int32_t appNetPingStateGet();
 
+status_t appTracerouteStart(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun);
+status_t appTracerouteStop();
+int32_t appTracerouteStateGet();
+
+int32_t appGetApkNums();
+status_t appGetApkNameByIndex(int32_t index, char *name, int32_t length);
+status_t appApkUninstall(char *name);
+
 status_t appRegisterAccessList(appAccessListParam_t *param);
 status_t appRegisterWatchDog(appWatchDogParam_t *param);
 status_t appRegisterScreenShot(appScreenShotParam_t *param);
 status_t appRegisterPacketCapture(appPacketCaptureParam_t *param);
 status_t appRegisterHciCapture(appPacketCaptureParam_t *param);
+status_t appRegisterWifiCapture(appPacketCaptureParam_t *param);
 status_t appRegisterScreenRecord(appPacketCaptureParam_t *param);
 status_t appRegisterNetPing(appNetPingParam_t *param);
+status_t appRegisterTraceroute(appNetTracerouteParam_t *param);
 status_t appRegisterExportFile(fileExportCb cgiProcessFunc);
+status_t appRegisterDataCapture(appDataCaptureParam_t *param);
+status_t appRegisterPurePacketCapture(appPacketCaptureParam_t *param);
+status_t appRegisterPureNetPing(appNetPingParam_t *param);
+status_t appRegisterPureTraceroute(appNetTracerouteParam_t *param);
+status_t appRegisterPureScreenShot(appScreenShotParam_t *param);
+status_t appRegisterApkInstall(appApkParam_t *param);
 
 bool_t appIsRegistered(appType_e app);
 
@@ -279,6 +377,20 @@ status_t appProcessSocketBeClosed(int32_t sock);
 status_t appRegisterSnapShot(appSnapShotCb snapShotFunc);
 
 /**
+* @brief 提供给外部的注册接口，用来处理http音频播放
+* @param audioPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisteraAudioPlay(appAudioPlayCb audioPlayFunc);
+
+/**
+* @brief 提供给外部的注册接口，用来处理http视频播放
+* @param videoPlayFunc 回调函数
+* @return TRUE/FALSE
+*/
+status_t appRegisterVideoPlay(appVideoPlayCb videoPlayFunc);
+
+/**
  * @brief APP初始化函数
  * @param 无
  * @return 成功返回OK，失败返回ERROR
@@ -291,6 +403,20 @@ status_t appModuleInit();
  * @return 成功返回OK，失败返回ERROR
  */
 status_t appModuleUnInit();
+
+status_t appUploadPurePacketCaptureStart(int32_t sockFd, const char *peerIp);
+status_t appUploadPurePacketCaptureStop(void);
+
+int32_t appUploadPureSyslogStart(int32_t sockFd);
+status_t appUploadPureSyslogStop(int32_t sockFd);
+
+status_t appUploadPureNetPingStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureNetPingStop(void);
+
+status_t appUploadPureTracerouteStart(int32_t sockFd, const char *destHost, int32_t count);
+status_t appUploadPureTracerouteStop(void);
+
+status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 
 #ifdef __cplusplus
 }

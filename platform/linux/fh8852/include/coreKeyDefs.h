@@ -2,7 +2,7 @@
  * @file coreKeyDefs.h
  * @brief 定义vcore处理的所有按键
  *
- * @author 2015-5-12 
+ * @author 2015-5-12
  */
 
 #ifndef _CORE_KEY_DEFS_H_
@@ -55,7 +55,7 @@ typedef enum
     KEY_ARROW_RIGHT = 14,
     KEY_ARROW_UP = 15,
     KEY_ARROW_DOWN = 16,
-    
+
     KEY_VOLUME_UP = 17,
     KEY_VOLUME_DOWN = 18,
     KEY_MUTE = 19,
@@ -67,14 +67,14 @@ typedef enum
 
     KEY_BACK = 24,
     KEY_OK = 25,
-    KEY_MENU = 26,    
+    KEY_MENU = 26,
     KEY_HOME = 27,
     KEY_OPTION = 28,
     KEY_DELETE = 29,
-    KEY_RELEASE = 30,    
+    KEY_RELEASE = 30,
     KEY_CANCEL = 31,
     KEY_EXIT = 32,
-    
+
     KEY_HOLD = 33,
     KEY_CONFERENCE = 34,
     KEY_TRANSFER = 35,
@@ -97,7 +97,7 @@ typedef enum
     KEY_PREV_LINE = 52,
     KEY_NEXT_LINE = 53,
     KEY_NEXT_CALL = 54,
-    KEY_PREV_CALL = 55,    
+    KEY_PREV_CALL = 55,
     KEY_NEWCALL = 56,
     KEY_FLASH = 57,
     KEY_ADDCONF = 58,
@@ -140,7 +140,7 @@ typedef enum
     KEY_CAPSET = 92,
     KEY_CALLCOMPLETE = 93,
 
-    KEY_SAVE = 94, 
+    KEY_SAVE = 94,
     KEY_STATUS = 95,
     KEY_PREV_ACCOUNT = 96,
     KEY_NEXT_ACCOUNT = 97,
@@ -152,14 +152,14 @@ typedef enum
     KEY_2aB = 103,
     KEY_BLIST = 104,
     KEY_WLIST = 105,
-    
+
     KEY_CALLRECORD = 106,  /*查看通话记录*/
     KEY_HOT_DESK = 107,    /*一键清sip账号*/
     KEY_PHONEBOOK = 108,   /*查看电话本*/
     //KEY_HIDEDTMF = 109,  /*与KEY_SDTMF定义重复，所以去掉, dsskey解析需注意一下*/
     KEY_INTERCOM = 110,
     //KEY_GROUPPAGING = 111,  /*废弃*/
-    
+
     KEY_OPEN = 112,   /*一键开门按键*/
     KEY_SWITCH_SCN = 113, /*x5 dss 翻页键*/
     KEY_PAGE_SCN = 114, /*x5 dss 页编辑键*/
@@ -189,6 +189,10 @@ typedef enum
     KEY_PEDAL = 137,  /*脚踏键*/
     KEY_RTP = 138,    /*查看VQ报告的按键*/
     KEY_ECHO_TEST = 139,
+    KEY_VOLUME_CIRCLE = 140, /* 音量循环按键 */
+    KEY_AUDIO_PLAY = 141, /* 音频播放按键 */
+    KEY_SIMPLEX_MODE = 142, /* 单工模式按键 */
+    KEY_VISUAL_PARK = 143,  /* visual park按键 */
 
     KEY_DSS_PAGE_1 = 145, /* dss 页编辑键*/
     KEY_DSS_PAGE_2 = 146, /* dss 页编辑键*/
@@ -219,7 +223,18 @@ typedef enum
     KEY_SOFT7 = 186,
     KEY_SOFT8 = 187,
     KEY_SOFT9 = 188,
-    KEY_SOFT10 = 189,    
+    KEY_SOFT10 = 189,
+
+    KEY_DSS_PAGE_4 = 190, /* dss 页编辑键*/
+    KEY_DSS_PAGE_5 = 191, /* dss 页编辑键*/
+    KEY_DSS_PAGE_6 = 192, /* dss 页编辑键*/
+    KEY_DSS_PAGE_7 = 193, /* dss 页编辑键*/
+    KEY_DSS_PAGE_8 = 194, /* dss 页编辑键*/
+    KEY_DSS_PAGE_9 = 195, /* dss 页编辑键*/
+    KEY_DSS_PAGE_10 = 196, /* dss 页编辑键*/
+
+    KEY_SOFTDSS_1 = 201,
+    KEY_SOFTDSS_MAX = 230, /*soft dsskey 最多支持30个按键*/
 
     KEY_HARD_SUB_DSS_1 = 250, /*副屏按键*/
     KEY_HARD_SUB_DSS_MAX = 299,
@@ -227,8 +242,6 @@ typedef enum
     KEY_DSSKEY = 300,
     KEY_DSSKEY_1 = 301,
     KEY_DSSKEY_MAX = 480,  /*本地dsskey最多支持180个按键*/
-    KEY_SOFTDSS_1 = 481,
-    KEY_SOFTDSS_MAX = 500, /*soft dsskey 最多支持20个按键*/
     KEY_SIDEDSS_1 = 501,
     KEY_SIDEDSS_MAX = 600, /*side dsskey 最多支持100个按键*/
     KEY_EXTERN_1 = 601,
@@ -248,8 +261,25 @@ typedef enum
     KEY_SWITCH_MAX = 920,
     KEY_TAMPER = 921,      /* 行业防拆信号键值 */
     KEY_SENSITIVE = 922,   /* 行业感光信号键值 */
+    KEY_OUTPUT_RESET = 923, /* 行业重置输入口键值 */
 
-    MAX_KEY_NUM = 922,
+    KEY_AGING_TEST = 924,
+
+    KEY_BODY_SENSING = 925, /*人体感应按键 */
+    KEY_DOOR_SENSOR_DETECT1 = 926, /*门磁检测按键 */
+    KEY_DOOR_SENSOR_DETECT2 = 927,
+    KEY_DOOR_SENSOR_DETECT3 = 928,
+    KEY_DOOR_SENSOR_DETECT4 = 929,
+    KEY_DOOR_SENSOR_DETECT5 = 930,
+    KEY_DOOR_SENSOR_DETECT_MAX = 935,
+    
+    KEY_CONF_MANAGE = 936, /* 会议管理按键 */
+    KEY_CONF_REMOVE = 937, /* 会议成员删除按键 */
+    KEY_CONF_HOLD = 938, /* 会议成员hold按键 */
+    KEY_CONF_FAR_MUTE = 939, /* 会议成员静音 */
+    KEY_CONF_FAR_MUTE_ALL = 940,	/* 所有会议成员静音 */
+
+    MAX_KEY_NUM,
 }vCoreKey_e;
 
 typedef enum
@@ -259,7 +289,7 @@ typedef enum
     KEY_STATUS_LONG_CLICKED,
     KEY_STATUS_LONG_RELEASED,
     KEY_STATUS_LONGLONG_CLICKED,
-    
+
 }vCoreKeyStatus_e;
 
 typedef struct vCoreKeyRaiseInfo_t

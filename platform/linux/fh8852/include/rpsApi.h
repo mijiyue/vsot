@@ -21,6 +21,7 @@ extern "C" {
 #define RPS_MODULE_NAME_DIGIUN   "digium"
 #define RPS_MODULE_NAME_KCT      "kct"
 #define RPS_MODULE_NAME_ALE      "ale"
+#define RPS_MODULE_NAME_RTK      "rtk"
 
 #define RPS_RESULT_EVENT      "RPS_RESULT_EVENT"  /*rps result 结果通知*/
 #define RPS_AP_REQUEST        "RPS_AP_REQUEST"       /*通知AP执行本地的autoProvision*/

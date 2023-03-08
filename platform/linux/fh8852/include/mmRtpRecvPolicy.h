@@ -1,6 +1,6 @@
 /*
  * @file mmRtpRecvPolicy.h
- * @brief RTP receive policy Ìá¹©µÄ¶ÔÍâ½Ó¿Ú
+ * @brief RTP receive policy æä¾›çš„å¯¹å¤–æ¥å£
 */
 
 #ifndef RTP_RECV_POLICY_H
@@ -26,55 +26,61 @@ typedef enum
     
 }rtpRecvDelayType_e;
 
+typedef union
+{
+    uint32_t v4;
+    uint8_t v6[MM_MAXIPV6_ADDR_LEN];
+}rtpRecvPolicyAddr_u;
+
 typedef struct
 {
-    uint32_t addr;         /**< @brief  Ğ­ÉÌµÄipµØÖ· */
-    uint16_t rtpPort;      /**< @briefĞ­ÉÌµÄrtp¶Ë¿Ú */
-    uint16_t rtcpPort;     /**< @briefĞ­ÉÌµÄrtcp¶Ë¿Ú */
-    uint32_t usingAddr;    /**< @briefÊµ¼ÊÉúĞ§µÄipµØÖ· */
-    uint16_t usingRtpPort; /**< @briefÊµ¼ÊÉúĞ§µÄrtp¶Ë¿Ú */
-    uint16_t usingRtcpPort;/**< @briefÊµ¼ÊÉúĞ§µÄrtcp¶Ë¿Ú */
-    int16_t count1;        /**< @briefÊ¹ÓÃĞ­ÉÌµÄÊı¾İÊÕ·¢°üÊ±ÊÕµ½ÆäËûrtp°üµÄ²ßÂÔ¿ØÖÆ£¬(Á¬ĞøÊÕµ½5¸ö°üÊ±,½ÓÊÕ¸ÃµØÖ·ÏÂµÄrtp°ü) */
-    int16_t count2;        /**< @briefÊ¹ÓÃ·ÇĞ­ÉÌµÄÊı¾İÊÕ·¢°üÊ±ÊÕµ½ÆäËûrtp°üµÄ²ßÂÔ¿ØÖÆ (Á¬ĞøÊÕµ½5¸ö°üÊ±,½ÓÊÕ¸ÃµØÖ·ÏÂµÄrtp°ü) */
-    rtpRecvDelayType_e delayType;  /**< @brief rtpdelay ²ßÂÔ£¬ 0²»ÑÓ³Ù£¬1ÑÓ³ÙÒ»´Î£¬2Ã¿¸ö°ü¶¼ÑÓ³Ù*/
-    uint32_t delayTime;            /**< @brief ÒªÑÓ³ÙµÄtickÊıÄ¿*/
+    rtpRecvPolicyAddr_u *addr;         /**< @brief åå•†çš„ipåœ°å€ */
+    uint16_t rtpPort;      /**< @brief åå•†çš„rtpç«¯å£ */
+    uint16_t rtcpPort;     /**< @brief åå•†çš„rtcpç«¯å£ */
+    rtpRecvPolicyAddr_u *usingAddr;    /**< @brief å®é™…ç”Ÿæ•ˆçš„ipåœ°å€ */
+    uint16_t usingRtpPort; /**< @brief å®é™…ç”Ÿæ•ˆçš„rtpç«¯å£ */
+    uint16_t usingRtcpPort;/**< @brief å®é™…ç”Ÿæ•ˆçš„rtcpç«¯å£ */
+    int16_t count1;        /**< @brief ä½¿ç”¨åå•†çš„æ•°æ®æ”¶å‘åŒ…æ—¶æ”¶åˆ°å…¶ä»–rtpåŒ…çš„ç­–ç•¥æ§åˆ¶ï¼Œ(è¿ç»­æ”¶åˆ°5ä¸ªåŒ…æ—¶,æ¥æ”¶è¯¥åœ°å€ä¸‹çš„rtpåŒ…) */
+    int16_t count2;        /**< @brief ä½¿ç”¨éåå•†çš„æ•°æ®æ”¶å‘åŒ…æ—¶æ”¶åˆ°å…¶ä»–rtpåŒ…çš„ç­–ç•¥æ§åˆ¶ (è¿ç»­æ”¶åˆ°5ä¸ªåŒ…æ—¶,æ¥æ”¶è¯¥åœ°å€ä¸‹çš„rtpåŒ…) */
+    rtpRecvDelayType_e delayType;  /**< @brief rtpdelay ç­–ç•¥ï¼Œ 0ä¸å»¶è¿Ÿï¼Œ1å»¶è¿Ÿä¸€æ¬¡ï¼Œ2æ¯ä¸ªåŒ…éƒ½å»¶è¿Ÿ*/
+    uint32_t delayTime;            /**< @brief è¦å»¶è¿Ÿçš„tickæ•°ç›®*/
 }rtpRecvPolicy_t;
 
 /**
- * @brief ´´½¨Ò»¸öRTP recvPolicy
- * @param addr ·¢ËÍÔ´ IP
- * @param rtpPort ·¢ËÍÔ´ RTP port
- * @param rtcpPort ·¢ËÍÔ´ RTCP port
+ * @brief åˆ›å»ºä¸€ä¸ªRTP recvPolicy
+ * @param addr å‘é€æº IP
+ * @param rtpPort å‘é€æº RTP port
+ * @param rtcpPort å‘é€æº RTCP port
  * @return policyId or 0
  */
-rtpRecvPolicy_t* rtpRecvPolicyNew(uint32_t addr, uint16_t rtpPort, uint16_t rtcpPort);
+rtpRecvPolicy_t* rtpRecvPolicyNew(rtpRecvPolicyAddr_u addr, uint16_t rtpPort, uint16_t rtcpPort);
 
 /**
- * @brief ÊÍ·ÅÒ»¸öRTP recvPolicy
+ * @brief é‡Šæ”¾ä¸€ä¸ªRTP recvPolicy
  * @return void
  */
 void rtpRecvPolicyDel(rtpRecvPolicy_t *rtpPolicy);
 
 /*
-* @brief ĞŞ¸ÄRTP recvPolicyÅäÖÃ
+* @brief ä¿®æ”¹RTP recvPolicyé…ç½®
 * @param rrp  recvPolicy
-* @param addr ·¢ËÍÔ´ IP
-* @param rtpPort ·¢ËÍÔ´ RTP port
-* @param rtcpPort ·¢ËÍÔ´ RTCP port
+* @param addr å‘é€æº IP
+* @param rtpPort å‘é€æº RTP port
+* @param rtcpPort å‘é€æº RTCP port
 * @return policyId
 */
-void rtpRecvPolicySet(rtpRecvPolicy_t *rrp, uint32_t addr, uint16_t rtpPort, uint16_t rtcpPort);
+void rtpRecvPolicySet(rtpRecvPolicy_t *rrp, rtpRecvPolicyAddr_u addr, uint16_t rtpPort, uint16_t rtcpPort);
 
 /*
-* @brief ¼ì²éRTP/RTCPÊÇ·ñÒª½ÓÊÕ
+* @brief æ£€æŸ¥RTP/RTCPæ˜¯å¦è¦æ¥æ”¶
 * @param policy recvPolicy
-* @param addr ·¢ËÍÔ´ IP
-* @param rtpPort ·¢ËÍÔ´ port
-* @param portType portÀàĞÍ: RRP_RTCP/RRP_RTP
-* @return rrp_ret_e - RRP_DROPPED¶ªÆú; RRP_PASSED ½ÓÊÕ
-* @NOTE ×¢ÒâÕâÀïµÄ×Ö½ÚĞòÒ»¶¨ÒªºÍrtpRecvPolicyNew»òrtpRecvPolicySetÀïµÄ×Ö½ÚĞò±£³ÖÒ»ÖÂ
+* @param addr å‘é€æº IP
+* @param rtpPort å‘é€æº port
+* @param portType portç±»å‹: RRP_RTCP/RRP_RTP
+* @return rrp_ret_e - RRP_DROPPEDä¸¢å¼ƒ; RRP_PASSED æ¥æ”¶
+* @NOTE æ³¨æ„è¿™é‡Œçš„å­—èŠ‚åºä¸€å®šè¦å’ŒrtpRecvPolicyNewæˆ–rtpRecvPolicySeté‡Œçš„å­—èŠ‚åºä¿æŒä¸€è‡´
 */
-rtpRecvPolicy_e rtpRecvCheck(rtpRecvPolicy_t *policy, uint32_t addr, uint16_t port, mmPacketType_e portType);
+rtpRecvPolicy_e rtpRecvCheck(rtpRecvPolicy_t *policy, rtpRecvPolicyAddr_u addr, uint16_t port, mmPacketType_e portType);
 
 
 #ifdef __cplusplus

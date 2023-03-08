@@ -10,12 +10,12 @@
 #define _MM_API_H_
 
 #include "coreBaseTypes.h"
-
+#include "coreBaseDefs.h"
 #include "ulist.h"
 
 #include "mmVideoTypes.h"
 #include "mmAudioTypes.h"
-#include "mmDefs.h"
+#include "mmCommon.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -119,6 +119,7 @@ typedef enum
     MM_SIGNAL_MWIDIAL,         /*DSPSIG_MWIDIAL = 16,  mwi dialing tone  */ 
     MM_SIGNAL_TONE_MAX,
 
+    MM_SIGNAL_FILE,   /**< @brief 通话中将指定音频文件流发给远端*/
 }mmSignalId_e;
 
 #define MM_SIGNAL_TONE_NUM  MM_SIGNAL_TONE_MAX-MM_SIGNAL_TONE_START
@@ -206,7 +207,9 @@ typedef enum
     MM_STREAM_EVENT_I_FRAME_NOT_RECEIVED, /**< @brief  参数为mmStreamIntraFrameRequestEventParam_t，也可以为空，默认用sip info方式 */
 
     MM_STREAM_EVENT_VIDEO_ERROR,  /*视频编解码错误*/
-
+    MM_STREAM_EVENT_RTP_DETECT_RESULT,  /* 检测stream上rtp是否存在的结果通知 */
+    MM_STREAM_EVENT_RTP_LOST_RESULT,   /**< @brief stream上rtp丢失结果通知,参数为TRUE或FALSE */
+    MM_STREAM_EVENT_PLAY_FILE_RESULT,   /* Stream播放媒体文件结果通知事件 */
 }mmStreamEvent_e;
 
 typedef enum
@@ -252,11 +255,28 @@ typedef enum
     MM_REQUEST_INTRA_FRAME_MAX
 } mmRequestIntraFrameWay_e;
 
+
 typedef enum
 {
-    VIDEO_WINDOW_MODE_SHARED = 0,
-    VIDEO_WINDOW_MODE_UNSHARED,
-}mmVideoWindowMode_e;
+    MM_RING_RESULT_SUCCESS = 0,
+    MM_RING_RESULT_FAILED,
+}mmRingResult_e;
+
+
+typedef enum
+{
+    MM_IP_CAMERA_TYPE_REMOTE = 0,
+    MM_IP_CAMERA_TYPE_LOCAL,
+}mmIpCameraType_e;
+
+typedef enum
+{
+    MM_NOISE_REDUCTION_CLOSE = 0,       /* 关闭降噪 */
+    MM_NOISE_REDUCTION_HIGH,            /* 降噪等级高 */
+    MM_NOISE_REDUCTION_MID,             /* 降噪等级中 */
+    MM_NOISE_REDUCTION_LOW,             /* 降噪等级低 */
+}mmNoiseReductionLevel_e;
+
 
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct
@@ -319,6 +339,7 @@ typedef struct mmSignalStandard_t
 typedef struct {
     int32_t duration;  //ms
     mmSignalDir_e direction;
+    char filePath[FILE_PATH_LEN_MAX];
 } mmSignalParam_t;
 
 /**
@@ -340,9 +361,80 @@ typedef struct {
 /**
  * @brief DSP上报I帧缺失，向对端请求I帧的参数结构体
  */    
-typedef struct {
+typedef struct 
+{
     mmRequestIntraFrameWay_e way;
 }mmStreamIntraFrameRequestEventParam_t;
+
+/**
+ * @brief DSP上报rtp检测结果
+ */
+typedef struct
+{
+    bool_t exist;   /* 是否有接收到rtp */
+}mmStreamRtpDetectResult_t;
+
+/**
+ * @brief DSP上报rtp丢失事件的参数结构体
+ */
+typedef struct
+{
+    bool_t lost;   /**< @brief 是否丢失rtp */
+}mmStreamRtpLostEventParam_t;
+
+/**
+ * @brief DSP上报给应用媒体流播放指定文件结束后的结果通知参数
+ */
+typedef struct
+{
+    char *playFile;     /* 播放的媒体文件完整路径 */
+    bool_t success;     /* 是否播放成功 */
+}mmStreamPlayFileResult_t;
+
+/**
+ * @brief 音频文件的操作类型
+ */
+typedef enum
+{
+    MM_PLAY_FILE_START,     /**< @brief 开始播放*/
+    MM_PLAY_FILE_STOP,      /**< @brief 停止播放*/
+}mmStreamPlayFileAction_e;
+
+/**
+ * @brief 音频文件的播放类型
+ */
+typedef enum
+{
+    MM_PLAY_LOCAL,              /**< @brief 本地播放*/
+    MM_PLAY_REMOTE,             /**< @brief 远端播放*/
+    MM_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
+}mmStreamPlayType_e;
+
+/**
+ * @brief 播放源类型
+ */
+typedef enum
+{
+    MM_PLAY_SRC_FILE,              /**< @brief 音频文件*/
+    MM_PLAY_SRC_TONE,              /**< @brief tone*/
+}mmStreamPlaySrcType_e;
+
+/**
+ * @brief 播放音频相关的参数
+ */
+typedef struct
+{
+    mmStreamPlaySrcType_e srcType;  /**< @brief 播放源类型 */
+    union
+    {
+        char *filePath;             /**< @brief 播放的媒体文件完整路径 */
+        mmSignalId_e sig;         /**< @brief 播放tone类型 */
+    }u;
+    int32_t playTimes;          /**< @brief 播放次数，0:不限制播放的次数；>0:循环播放指定次数；<0:无效*/
+    mmStreamPlayType_e type;    /**< @brief 播放类型 */
+    mmStreamPlayFileAction_e action;    /**< @brief 音频文件的操作类型 */
+}mmStreamPlayFileInfo_t;
+
 
 /**
  * @brief MM模块上报给应用，录音相关事件的回调函数，由应用注册
@@ -362,7 +454,28 @@ typedef void (*mmStreamIntraFrameRequestCb)(mmStreamId_t streamId);
 /**
  * @brief MM模块上报给应用，检测到视频编解码失败的回调函数，由应用注册
  */
-typedef void (*mmStreamVideoNotifyCb)(mmStreamId_t streamId, int32_t reason);
+typedef void (*mmStreamVideoNotifyCb)(mmStreamId_t streamId, mmVideoErrorType_e reason);
+
+
+/**
+ * @brief 铃声播放结束结果通知回调，应用注册回调到mm模块
+ */
+typedef void (*mmRingResultNotifyCb)(const char *ringName, mmRingResult_e result, mmStreamId_t streamId);
+
+/**
+ * @brief MM模块上报给应用，检测rtp后的结果通知回调函数，由应用注册
+ */
+typedef void (*mmStreamRtpDetectNotifyCb)(mmStreamId_t streamId, bool_t exist);
+
+/**
+ * @brief MM模块上报给应用，检测rtp 丢失结果通知回调函数，由应用注册
+ */
+typedef void (*mmStreamRtpLostNotifyCb)(mmStreamId_t streamId, bool_t lost);
+
+/**
+ * @brief MM模块stream播放指定媒体文件结束后的通知回调函数，由应用注册
+ */
+typedef void (*mmStreamPlayFileResultNotifyCb)(mmStreamId_t streamId, mmStreamPlayFileResult_t *result);
 
 /**
  * @brief 媒体流相关操作的回调函数
@@ -375,6 +488,7 @@ typedef struct mmStreamOps_t {
     int32_t (*signal)(int32_t streamId, mmSignalId_e sig, mmSignalParam_t *param);
     int32_t (*attach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
     int32_t (*detach)(int32_t streamId1, int32_t streamId2, mmTopologyMode_e mode);
+    status_t (*playFile)(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
 }mmStreamOps_t;
 
 /**
@@ -387,7 +501,12 @@ typedef struct mmDeviceOps_t{
     int32_t (*attach)(mmDevId_t devId, int32_t streamId);
     int32_t (*detach)(mmDevId_t devId, int32_t streamId);
     int32_t (*change)(mmDevId_t newDevId);
+
+    /* on为TRUE时，无限循环播放；on为FALSE时，停止播放 */
     int32_t (*ring)(mmDevId_t devId, const char *ringName, bool_t on);
+    
+    /* on为TRUE时 times>0播放指定次数后自动停止循环, times<=0非法；on为FALSE时，忽略times参数 */
+    int32_t (*loopRing)(mmDevId_t devId, const char *ringName, bool_t on, int32_t times);   
     int32_t (*volume)(mmDevId_t devId, mmVolumeType_e type, mmVolumeLevel_e level);
 }mmDeviceOps_t;
 
@@ -413,13 +532,17 @@ typedef int32_t (*mmSignalConfiguationCb)(mmSignalStandard_t *sig);
  */
 typedef struct
 {
-
     bool_t handsetSuppoted; /**< @brief 是否支持手柄    */ 
     bool_t headsetSuppoted; /**< @brief 是否支持耳机    */
     bool_t handsfreeSuppoted; /**< @brief 是否支持免提    */
+    
     bool_t frontCameraSupported; /**< @brief @brief 是否支持前置摄像头    */
     bool_t backCameraSupported; /**< @brief 是否支持后置摄像头    */
-
+    
+    bool_t usbCameraSupported;      /* 是否支持USB摄像头 */
+    bool_t usbCameraSupportAudio;   /* USB摄像头是否支持语音 */
+    int32_t usbCameraNumber;        /* 支持的camera数量 */
+    
     mmVideoWindowMode_e supportSharedWin;  /**< @brief 是否支持共享window,默认共享  */
 
     bool_t fxsSupported; /**< @brief 是否支持FXS    */
@@ -428,6 +551,7 @@ typedef struct
     bool_t ipCameraSupported; /**< @brief 是否支持IP camera    */
     bool_t ipCameraSupportAudio; /**< @brief IP camera是否支持语音    */
     int32_t ipCameraNumber; /**< @brief 支持的IP camera的数量    */
+    mmIpCameraType_e ipCameraType;  /* ipcamera的类型，用途(local/remote) */
 
     bool_t audioIvrSupported; /**< @brief 是否语音IVR   */
     int32_t audioIvrNumber; /**< @brief 支持的语音IVR的数量    */
@@ -445,8 +569,10 @@ typedef struct
     int32_t bandWidthMax; /**< @brief 支持(占用)的最大带宽*/
     mmVideoFrameRate_e framerateMax; /**< @brief 支持的最高帧速率*/
     mmCodecH264_t h264Max; /**< @brief 支持的H.264的最高参数*/
-
-
+    bool_t supportedH264PackMode[MM_H264_PACK_MODE_MAX];    /* H264编码支持的打包模式 */
+    
+    mmCodecH265_t h265Cap;  /* H265支持的最大能力集 */
+    
     bool_t supportRecord[MM_STREAM_TYPE_MAX]; /**< @brief 是否支持录音    */
     bool_t supportPlayRecord[MM_STREAM_TYPE_MAX];  /**< @brief 是否支持播放录音*/
     
@@ -455,10 +581,11 @@ typedef struct
     bool_t supportConf[MM_STREAM_TYPE_MAX]; /**< @brief 是否支持会议*/
     int32_t confMembersMax[MM_STREAM_TYPE_MAX]; /**< @brief 支持的会议的最大成员数*/
 
+    bool_t supportRtpDetect;    /* dsp是否支持rtp检测功能 */
+
     mmStreamOps_t stream; /**< @brief stream相关操作的回调函数*/
     mmDeviceOps_t device; /**< @brief device相关操作的回调函数*/
     mmStreamRecordOps_t record; /**< @brief 录音相关操作的回调函数*/
-
 
     mmSignalConfiguationCb sigCfg; /**< @brief Signal configuration Callback.*/
 }mmDspParam_t;
@@ -519,6 +646,20 @@ status_t mmStreamRegisterIntraFrameRequestCb(mmStreamIntraFrameRequestCb cb);
  * @return 成功返回OK, 失败返回ERROR
  */
 status_t mmStreamRegisterVideoNotifyCb(mmStreamVideoNotifyCb cb);
+
+/**
+ * @brief 应用注册stream上rtp检测结果通知回调函数，当dsp检测到stream上的rtp状态后通过回调通知应用
+ * @param cb 通知的回调函数
+ * @return 成功返回OK, 失败返回ERROR
+ */
+status_t mmStreamRegisterRtpDetectNotifyCb(mmStreamRtpDetectNotifyCb cb);
+
+/**
+ * @brief 应用注册stream上rtp丢失结果通知回调函数，当dsp检测到stream上的rtp丢失或恢复后通过回调通知应用
+ * @param cb 通知的回调函数
+ * @return 成功返回OK, 失败返回ERROR
+ */
+status_t mmStreamRegisterRtpLostNotifyCb(mmStreamRtpLostNotifyCb cb);
 
 /**
  * @brief 向指定的stream播放信号音
@@ -595,6 +736,14 @@ mmStreamId_t mmStreamCreate(mmStreamParam_t *param);
  */
 status_t mmStreamDestroy(mmStreamId_t streamId);
 
+/**
+ * @brief 在stream中播放/停止文件
+ * @param streamId stream的ID
+ * @param playFileInfo 文件操作相关信息结构体
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmStreamPlayFile(mmStreamId_t streamId, mmStreamPlayFileInfo_t *playFileInfo);
+
 
 /****************************** Stream Param **********************************/
 
@@ -609,11 +758,29 @@ status_t mmStreamDestroy(mmStreamId_t streamId);
 status_t mmStreamParamInitWithFmtp(mmDevId_t devId, mmStreamParam_t *param, mmCodec_e codec, char *fmtp);
 
 /**
- * @brief 克隆一个已有的stream Param
- * @param streamId 需要克隆的stream 的ID
+ * @brief 通过远端offer/answer fmtp更新已经初始化过的stream Param
+ * @param devId 媒体设备类型
+ * @param param 需要更新的的stream param结构
+ * @param codec 该fmtp所对应的codec
+ * @param fmtp 用来更新的fmtp字符串
+ * @return 成功返回OK，失败返回ERROR
+ */
+status_t mmStreamParamUpdateWithCapabilityFmtp(mmDevId_t devId, mmStreamParam_t *param, mmCodec_e codec, char *fmtp);
+
+/**
+ * @brief 获取指定stream上的Param数据；返回动态分配的mmStreamParam_t数据；
+ * @param streamId 需要获取参数的stream 的ID
+ * @return 返回新的stream Param结构的指针
+ */
+mmStreamParam_t *mmStreamGetParam(mmStreamId_t streamId);
+
+/**
+ * @brief mmStreamParam_t数据拷贝接口，动态分配内存会重新分配空间保存
+ * @param dst 目的数据地址
+ * @param src 原数据地址
  * @return 返回新克隆的stream Param结构的指针
  */
-mmStreamParam_t *mmStreamParamClone(mmStreamId_t streamId);
+void mmStreamParamCopy(mmStreamParam_t *dst, const mmStreamParam_t *src);
 
 /**
  * @brief 分配一个新的stream Param结构
@@ -622,43 +789,57 @@ mmStreamParam_t *mmStreamParamClone(mmStreamId_t streamId);
 mmStreamParam_t *mmStreamParamCreate();
 
 /**
+ * @brief 释放stream Param结构中动态分配的空间
+ * @param param 需要释放的stream Param
+ * @return 无
+ */
+void mmStreamParamResouceRls(mmStreamParam_t *param);
+
+/**
  * @brief 销毁一个已有的stream Param结构
  * @param sp 需要释放的stream Param的指针
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmStreamParamDestroy(mmStreamParam_t *sp);
 
+/**
+ * @brief 获取指定stream当前direction属性值
+ * @param streamId 需要获取参数的stream 的ID
+ * @return mmDirType_e:当前stream的direction类型
+ */
+mmDirType_e mmStreamDirGet(mmStreamId_t streamId);
+
+/**
+ * @brief 获取指定stream当前所占用的dsp stream id值
+ * @param streamId 需要获取参数的stream 的ID
+ * @return dsp stream资源的id
+ */
+int32_t mmStreamDspStreamIdGet(mmStreamId_t streamId);
+
+/**
+ * @brief 设置指定stream的rtpDetect参数；注意：这里并不会立刻更新dsp，需要后续使用相关接口来实现更新dsp的作用
+ * @param streamId 需要设置的stream的ID
+ * @param needDetect 设置rtpDetect的值; TRUE/FALSE
+ * @return OK/ERROR
+ */
+status_t mmStreamSetRtpDetect(mmStreamId_t streamId, bool_t needDetect);
+
+/**
+ * @brief 设置指定stream的direction参数；注意：这里并不会立刻更新dsp，需要后续使用相关接口来实现更新dsp的作用
+ * @param streamId 需要设置的stream的ID
+ * @param dir 新的direction参数值
+ * @return OK/ERROR
+ */
+status_t mmStreamSetDirection(mmStreamId_t streamId, mmDirType_e dir);
+
+/**
+ * @brief 指定stream上关闭rtpkeepalive（不受相关配置的影响）
+ * @param streamId 需要设置的stream的ID
+ * @return OK/ERROR
+ */
+status_t mmStreamDisableRtpKeepAlive(mmStreamId_t streamId);
+
 /***************************** Media Config ***********************************/
-
-/**
- * @brief 用于生成srtp的明文的秘钥
- * @param octKey 用于存放秘钥的buffer，要大于等于MM_SRTP_KEY_LEN_MAX
- * @param octKeyLen 用于存放生成的秘钥的长度
- * @return 成功返回OK,失败返回ERROR
- */
-status_t mmSrtpKeyGenerate(uint8_t *octKey, int32_t *octKeyLen);
-
-/**
- * @brief 通过Codec枚举值，获取该codec的mime描述
- * @param codec 本模块定义的codec的枚举值ID
- * @return 成功返回对应的名称，失败返回NULL
- */
-char *mmCodecToString(mmCodec_e codec);
-
-/**
- * @brief 将视频大小转换成分辨率
- * @param vsize mm定义的视频大小参数
- * @return 返回对应mm定义的分辨率
- */
-mmVideoResolution_e mmConvertVsizeToResolution(mmVideoSize_t *vsize);
-
-/**
- * @brief 通过video的size，获取分辨率的名称
- * @param width 视频图像的宽
- * @param height 视频图像的高
- * @return 成功返回对应的名称，失败返回NULL
- */
-char *mmVideoResolutionToString(int32_t width, int32_t height);
 
 /**
  * @brief 根据提供的参数，生成FMTP(工具类函数)
@@ -675,7 +856,14 @@ int32_t mmH264FmtpGenerate(char *buf, mmCodecH264_t *h264,
     mmVideoResolution_e resolution, bool_t resAudioBand);
 
 /**
- * @brief 通过MIME值，获取其对应的codec类型
+ * @brief 通过MIME值，获取其对应的codec类型(不匹配channel参数)
+ * @param mime 用于存放该类型的codec的MIME值
+ * @return 成功返回对应的codec类型,失败返回ERROR
+ */
+mmCodec_e mmCodecGetByMimeLoosely(char *mime);
+
+/**
+ * @brief 通过MIME值，获取其对应的codec类型(完全匹配:mime/clockRate/channel)
  * @param mime 用于存放该类型的codec的MIME值
  * @return 成功返回对应的codec类型,失败返回ERROR
  */
@@ -779,6 +967,29 @@ mmCodec_e mmCodecCapabilityCodecGetByIndex(mmDevId_t devId, int32_t codecIndex);
 int32_t mmCodecCapabilitySetsCount(mmDevId_t devId);
 
 /**
+ * @brief 获取当前系统支持的codec中指定顺序codec的名字
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec的名字（例如:PCMU） 失败：空字符串.
+ */
+const char *mmGetSysSupportedCodecStringByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec中指定顺序codec的值
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @param index 要获取的codec索引; 0~N
+ * @return 成功：返回对应的codec(类型mmCodec_e); 失败：返回MM_CODEC_INVALID.
+ */
+mmCodec_e mmGetSysSupportedCodecByIndex(mmStreamType_e type, int32_t index);
+
+/**
+ * @brief 获取当前系统支持的codec的个数
+ * @param type 媒体类型(MM_STREAM_AUDIO/MM_STREAM_VIDEO)
+ * @return 返回该支持的所有codec的个数; 0:表示没有支持的codec
+ */
+int32_t mmGetSysSupportedCodecNum(mmStreamType_e type);
+
+/**
  * @brief 通过索引获取对应媒体设备支持的视频编码分辨率的字符串描述
  * @param devId 媒体设备类型
  * @param resoIndex 分辨率的索引，从0开始，最大值可以通过mmVideoResolutionCapabilityGetCount获取
@@ -801,6 +1012,49 @@ mmVideoResolution_e mmVideoResolutionCapabilityGetByIndex(mmDevId_t devId, int32
  */
 int32_t mmVideoResolutionCapabilityGetCount(mmDevId_t devId);
 
+/**
+ * @brief 获取指定视频媒体设备支持的H264封包模式的个数
+ * @param devId 媒体设备类型
+ * @return 返回该媒体设备能支持的H264封包模式的个数
+ */
+int32_t mmH264PacketizationModeSupportedNumGet(mmDevId_t devId);
+
+/**
+ * @brief 通过索引获取对应媒体设备支持的H264封包类型
+ * @param devId 媒体设备类型
+ * @param index 支持的封包模式索引，从0开始，最大值可以通过mmH264PacketizationModeSupportedNumGet获取
+ * @return 成功返回该索引所指定的封包模式,失败返回-1
+ */
+mmH264PacketizationMode_e mmH264PacketizationModeSupportedGetByIndex(mmDevId_t devId, int32_t index);
+
+/**
+ * @brief 获取指定视频媒体设备支持的H264 profile的个数
+ * @param devId 媒体设备类型
+ * @return 返回支持的H264 profile的个数
+ */
+int32_t mmH264ProfileSupportedNumGet(mmDevId_t devId);
+
+/**
+ * @brief 通过索引获取对应媒体设备支持的H264 profile
+ * @param devId 媒体设备类型
+ * @param index 支持的profile索引，从0开始，最大值可以通过mmH264ProfileSupportedNumGet获取
+ * @return 成功返回该索引所指定的封包模式,失败返回-1
+ */
+mmVideoH264Profile_e mmH264ProfileSupportedGetByIndex(mmDevId_t devId, int32_t index);
+/**
+ * @brief 检查codec是否是语音编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsAudio(mmCodec_e codec);
+
+/**
+ * @brief 检查codec是否是视频编码
+ * @param codec 类型
+ * @return TRUE/FALSE
+ */
+bool_t mmCodecIsVideo(mmCodec_e codec);
+
 /******************************** Device **************************************/
 
 /**
@@ -816,9 +1070,10 @@ status_t mmDeviceVolumeSet(mmDevId_t devId, mmVolumeType_e type, mmVolumeLevel_e
  * @brief 在某个device的播放ring
  * @param devId 需要播放ring的device的ID
  * @param ringName 需要播放的ring的name
+ * @param playTimes 循环播放的次数；<=0无限循环；>0播放指定次数
  * @return 成功返回OK，失败返回ERROR
  */
-status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName);
+status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName, int32_t playTimes);
 
 /**
  * @brief 在某个device的停止播放ring
@@ -826,6 +1081,24 @@ status_t mmDeviceRingPlay(mmDevId_t devId, const char *ringName);
  * @return 成功返回OK，失败返回ERROR
  */
 status_t mmDeviceRingStop(mmDevId_t devId);
+
+/**
+ * @brief 供应用注册铃声播放结束后的结果通知的回调函数
+ * @param cb 应用注册的回调函数
+ * @return 成功返回OK, 失败返回ERROR
+ */
+status_t mmRingResultCbRegister(mmRingResultNotifyCb cb);
+
+/**
+ * @brief DSP铃声播放结果通知MM接口
+ * @param dspId 播放铃声的dsp ID
+ * @param name 播放的铃声
+ * @param result 铃声播放结果
+ * @return 无
+ */
+void mmRingResultInform(mmDspId_t dspId, const char *name, mmRingResult_e result);
+void mmRingResultInformWithStreamId(mmDspId_t dspId, int32_t dspStreamId, const char *name, mmRingResult_e result);
+
 
 /**
  * @brief 在某个device的播放tone
@@ -1034,9 +1307,11 @@ void mmStreamRecordEventInform(mmDspId_t dspId, int32_t dspStreamId, mmStreamRec
 void mmStreamRecordEventProcess(mmDspId_t dspId, int32_t dspStreamId, mmStreamRecordEvent_e event);
 
 /**
- * @brief DSP上报的录音相关的事件处理函数
- * @param dspStreamId 产生录音相关事件的stream的ID
- * @param event 该stream产生的录音相关的event
+ * @brief DSP上报的stream相关的事件处理函数
+ * @param dspId 产生事件的dsp id
+ * @param dspStreamId 产生相关事件的stream的ID
+ * @param event 该stream产生的相关event
+ * @param param 产生的event所带参数; 每个event有一个不同的参数
  * @return 成功返回OK，失败返回ERROR
  */
 void mmStreamEventInform(mmDspId_t dspId, int32_t dspStreamId, mmStreamEvent_e event, void *param);
@@ -1115,6 +1390,49 @@ mmDirType_e mmDevSupportedDirectionGet(mmDevId_t devId);
  */
 mmDirType_e mmDevDirectionGet(mmDevId_t devId);
 
+/**
+ * @brief 获取dev支持的H265能力
+ * @param devId device的ID
+ * @return 返回H265的能力集
+ */
+mmCodecH265_t *mmDevH265CapabilityGet(mmDevId_t devId);
+
+/**
+ * @brief 获取dev支持的dsp是否还有能力支持更多的stream，超过dsp能力时则返回FALSE;
+ * @param dev device的ID
+ * @return TRUE/FALSE
+ */
+bool_t mmDspHaveMoreCapability(mmDevId_t dev);
+
+/**
+ * @brief 获取dev支持的dsp空余的stream资源数量;
+ * @param dev device的ID
+ * @return 空余stream数量
+ */
+int32_t mmDspGetAvailableCapability(mmDevId_t dev);
+
+/**
+ * @brief 获取dev对应dsp支持的特定类型stream数量;
+ * @param dev device的ID
+ * @param streamType 媒体类型
+ * @return 支持的stream数量
+ */
+int32_t mmDspGetSupportedStreamNumMax(mmDevId_t dev, mmStreamType_e streamType);
+
+/**
+ * @brief 获取dev对应dsp支持的特定类型stream会议成员数量最大值;
+ * @param dev device的ID
+ * @param streamType 媒体类型
+ * @return 支持的会议成员数量最大值
+ */
+int32_t mmDevSupportedMediaConfMemberTotalGet(mmDevId_t devId, mmStreamType_e streamType);
+
+/**
+ * @brief 获取dev对应dsp是否支持rtp检测功能;
+ * @param dev mm模块定义的设备ID
+ * @return TRUE/FALSE
+ */
+bool_t mmDevSupportRtpDetectGet(mmDevId_t devId);
 
 /**
  * @brief 通多device ID获取该device的字符串描述
@@ -1152,6 +1470,13 @@ void mmStreamHookDelete(mmListenDirType_e streamDir, mmPacketType_e packetType, 
 void mmStreamListen(mmListenDirType_e streamDir, mmPacketType_e packetType, mmListenInfo_t listernInfo);
 
 /**
+ * @brief 根据设备id获取所属dsp的id
+ * @param devId mm定义的设备id
+ * @return -1:设备所属dsp未找到; >=0:设备所属dsp id
+ */
+mmDspId_t mmDspIdGetByDevId(mmDevId_t devId);
+
+/**
  * @brief 注册所有DSP的处理函数
  * @param  ops DSP注册的处理函数
  * @return 成功返回OK，失败返回ERROR
@@ -1165,10 +1490,11 @@ mmDspId_t mmDspRegister(const mmDspParam_t *param);
 status_t mmDspUnRegister(mmDspId_t dspId);
 
 /**
- * @brief 获取编码的rtp时钟频率
- * @return rtp时钟频率
+ * @brief 释放mmStreamPlayFileInfo_t资源
+ * @playFileInfo mmStreamPlayFileInfo_t 指针
  */
-int32_t mmRtpClockRateGet(mmCodec_e codec);
+void mmStreamPlayFileInfoFree(mmStreamPlayFileInfo_t *playFileInfo);
+
 
 /******************************** Module **************************************/
 /**

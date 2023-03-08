@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -26,12 +27,14 @@ typedef int32_t dssChanId;
 #endif
 #define DSS_NAME_LEN_MAX         64
 #define DSS_CODEC_LEN_MAX        64
+#define DSS_DIALOG_LEN_MAX       64
 
 #define BLF_TYPE_TAG_NCALL "bc"    /*busy lamp field /new call*/
 #define BLF_TYPE_TAG_BXFER "bb"   /* busy lamp field /blind transfer*/
 #define BLF_TYPE_TAG_AXFER "ba"   /* busy lamp field /attended transfer*/
 #define BLF_TYPE_TAG_CONFE "bf"   /* busy lamp field /conference call*/
 #define BLF_TYPE_TAG_DTMF  "bd"   /* busy lamp field /dtmf */
+#define BLF_TYPE_TAG_END   "be"
 
 /**************** 公用的类型定义 *******************/
 
@@ -57,8 +60,9 @@ typedef enum
     DSS_KEY_ACTIONURL       = 20,
     DSS_KEY_XML_BROWSER     = 21,
     DSS_KEY_MCAST_LISTENING = 22,
-    DSS_KEY_BLFLIST_SWITCH  = 23,
     DSS_KEY_PTT             = 24,
+    DSS_KEY_HS_CLIENT       = 25,
+    DSS_KEY_MEDIA_PLAY      = 26,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -143,6 +147,7 @@ typedef enum
     DSSKEY_INFORM_OP_CANNOT_PROCESS,
     DSSKEY_BLOCK_XML_WHEN_CALL,
     DSSKEY_DOWNLOAD_FAILED,
+    DSSKEY_UP_TO_MAX_CALL,
 }dsskeyNotifyType_e;
 
 /***************** 配置解析相关 *******************/
@@ -155,6 +160,7 @@ typedef enum
     DSSKEY_BLF_TYPE_AXFER = 3,  /*"ba"*/
     DSSKEY_BLF_TYPE_CONFE = 4,  /*"bf"*/
     DSSKEY_BLF_TYPE_DTMF  = 5,  /*"bd"*/
+    DSSKEY_BLF_TYPE_END   = 6,  /*"be"*/
 }dsskeyBlfType_e;
 
 typedef enum
@@ -195,16 +201,28 @@ typedef enum
 }dsskeyCallParkStatus_e;
 
 /**
+ * @brief dsskey keyEvent visual callPark state
+ */
+typedef enum
+{
+    DSS_VISUAL_CALLPARK_IDLE = 0,
+    DSS_VISUAL_CALLPARK_BUSY,
+    DSS_VISUAL_CALLPARK_NONE,
+    
+}dsskeyVisualCallParkStatus_e;
+
+/**
  * @brief 存储MemoryKey的信息
  */
 typedef struct
 {
-    char number[DSS_NUMBER_LEN_MAX]; 
-    char secondNumber[DSS_NUMBER_LEN_MAX];
+    ulist_t *numberList;
     char pickup[DSS_NUMBER_LEN_MAX];
     dsskeyMemoryType_e subType;
     dssLineId line;
     dsskeyCallMediaType_e media;
+    int32_t blfAllStatus;
+    uint32_t blfTimerId;
 
     union
     {
@@ -225,8 +243,7 @@ typedef struct
         struct
         {
             dssLineId line;  
-            char number[DSS_NUMBER_LEN_MAX]; 
-            char secondNumber[DSS_NUMBER_LEN_MAX];
+            ulist_t *numberList;
             dsskeyCallMediaType_e media;
         }memory;
 
@@ -271,7 +288,8 @@ typedef struct
     dssLineId line;
     char addr[DOMAIN_LEN_MAX];  /* IP address:port */ 
     char codec[DSS_CODEC_LEN_MAX];
-    
+    char fileName[DSS_VALUE_LEN_MAX];   /* 音乐文件的完整路径名 */
+    bool_t localPlay;   /* 音乐组播是否本地播放 */
 }dsskeyMulticast_t;
 
 /**
@@ -301,8 +319,54 @@ typedef struct
     
 }dsskeyBwPb_t;
 
+/**
+ * @brief dsskey设置的URL类型
+ */
+typedef enum
+{
+    DSSKEY_URL_TYPE_AUTO = 0,
+    DSSKEY_URL_TYPE_XML_PHONEBOOK,
+    DSSKEY_URL_TYPE_LDAP,
+    DSSKEY_URL_TYPE_IP_CAMERA,
+    DSSKEY_URL_TYPE_OPEN_DOOR,
+    DSSKEY_URL_TYPE_INVALID,
+    
+}dsskeyUrlType_e;
+
+
+/**
+ * @brief URL返回的结果类型
+ */
+typedef enum
+{
+    URL_RESULT_TYPE_SUCCESS = 0,
+    URL_RESULT_TYPE_FAIL,
+    URL_RESULT_TYPE_INVALID,
+}dsskeyUrlResult_e;
+
+typedef enum
+{
+    DSS_BLFlIST_AUTO_INVAILD = -1,
+    DSS_BLFlIST_AUTO_TYPE,   /* type是非固定的，也就是由none转换的 */   
+    DSS_BLFlIST_AUTO_LINE,   /* type固定，line、number是随机的 */ 
+    DSS_BLFlIST_AUTO_NUMBER, /* type、line固定，number是随机的 */   
+    DSS_BLFlIST_AUTO_NONE,   /* type、line、number都是固定 */
+}dssBlfListAutoType_e;  
+
+/**
+ * @brief URL返回的结果信息
+ */
 typedef struct
 {
+    int32_t keyIndex;
+    dsskeyUrlType_e type;
+    dsskeyUrlResult_e result;
+}dsskeyUrlResult_t;
+
+
+typedef struct
+{
+    dsskeyUrlType_e type;
     char value[VALUE_LEN_MAX];
     
 }dsskeyUrl_t;
@@ -321,12 +385,38 @@ typedef struct
     
 }dsskeyDtmf_t;
 
+/**
+ * @brief blf 有通话parked到blflist号码上，被parked的通话的信息
+ */
+typedef struct
+{
+    char number[DSS_NUMBER_LEN_MAX];    /*被parked的号码*/
+    char displayName[DSS_NAME_LEN_MAX]; /*被parked的名字*/
+}dssParkedInfo_t;
+
+/**
+ * @brief blf 抢接信息
+ */
+typedef struct
+{
+    int32_t line;                           /* 线路 */
+    dsskeyCallMediaType_e media;            /* 媒体类型 */
+    char callerNumber[DSS_NUMBER_LEN_MAX];  /* 被抢接的号码 */
+    char pickUpNumber[DSS_NUMBER_LEN_MAX];  /* 抢接码 */   
+    char memoryNumber[DSS_NUMBER_LEN_MAX];  /* memoryKey配置的号码 */  
+    char memoryNumName[DSS_NAME_LEN_MAX]; /* memoryKey配置的号码的名字 */
+    char title[DSS_TITLE_LEN_MAX];          /* dsskey按键名 */ 
+    char dialogId[DSS_DIALOG_LEN_MAX];
+    int32_t keyIndex;                       /* 标记一下是否有dsskey上报这个抢接信息 */
+}dssPickUpInfo_t;
+
 typedef struct
 {
     char number[DSS_NUMBER_LEN_MAX];
     char ext[DSS_NUMBER_LEN_MAX]; /*broadsoft blflist 携带分机号*/
     int32_t line;
-    char parkedPartyInfo[DSS_NAME_LEN_MAX]; /* 有通话parked到blflist号码上，优先显示被park的名字，其次是号码 */    
+    dssBlfListAutoType_e autoType;
+    dssParkedInfo_t parkedPartyInfo; 
 }dsskeyBlfList_t;
 
 typedef struct
@@ -343,6 +433,29 @@ typedef struct
     bool_t status;
     bool_t isCandidate;     /* 通话绑定mcast listening时优先绑定此参数为true的dsskey */
 }dsskeyMcastListenInfo_t;
+
+typedef struct
+{
+    char number[DSS_NUMBER_LEN_MAX]; /**<热点分机号码*/
+    dssLineId line; /**<热点分机线路*/
+    int32_t extId; /**<热点分机id*/
+}dsskeyHsClient_t;
+
+/* 音频播放类型 */
+typedef enum
+{
+    DSSKEY_MEDIA_SUBTYPE_INVALID = -1,
+    DSSKEY_MEDIA_SUBTYPE_LOCAL = 0,  /* 本地播放类型 */
+    DSSKEY_MEDIA_SUBTYPE_CALL,       /* 通话播放类型 */
+}dsskeyMediaPlaySubType_e;
+
+/* 记录音频按键相关信息 */
+typedef struct
+{
+    dsskeyMediaPlaySubType_e subtype;   /* 播放类型 */
+    char name[TITLE_LEN_MAX];  /* 设置的播放模块名 */
+    int32_t playerId;              /* 设置的播放模块触发的播放器ID */
+}dsskeyMediaPlay_t;
 
 typedef union
 {
@@ -362,6 +475,8 @@ typedef union
     dsskeyUrl_t        xmlBrowser;
     dsskeyMcastListenInfo_t  mcastListen;
     dsskeyPtt_t        ptt;
+    dsskeyHsClient_t   hsClient;
+    dsskeyMediaPlay_t  mediaPlay;
 }dsskeyInfo_u;
 
 /**
@@ -373,7 +488,6 @@ typedef struct
     dsskeyInfo_u u;
     
 }dsskeyInfo_t;
-
 
 
 /****************** 解析函数 **************************/
@@ -445,6 +559,13 @@ int32_t dsskeyGetSideBlockNums();
 int32_t dsskeyGetExternKeyNums();
 
 /**
+ * @brief 获取扩展板可以配置的页数
+ * @param 无
+ * @return 返回扩展板可以配置的页数
+ */
+int32_t dsskeyGetExternPageNums();
+
+/**
  * @brief 获取externKey的页数
  * @param 无
  * @return 返回externKey的页数
@@ -464,6 +585,12 @@ int32_t dsskeyConfigGetPageNums();
  * @return 返回softDsskey的数目
  */
 int32_t dsskeySoftDsskeyGetNums();
+
+/**
+ * @brief 获取已连接的扩展板数量
+ * @return 返回实际连接的扩展板数量
+ */
+int32_t dsskeyConfigGetConnectedExternBlocks();
 
 /**
  * @brief 获取扩展板的总页数
@@ -543,6 +670,15 @@ int32_t dsskeyExternConfigGroupAdd();
  * @return 返回添加之后的编号，从1开始
  */
 int32_t dsskeySidekeyConfigGroupAdd();
+
+void dsskeyUrlParse(const char *confValue, char *urlValue, int32_t urlValueLen, dsskeyUrlType_e *type);
+
+/**
+ * @brief 释放dsskeyInfo
+ * @param dsskeyInfo
+ * @return 无
+ */
+void dsskeyInfoFree(dsskeyInfo_t *dsskeyInfo);
 
 #ifdef __cplusplus
 }

@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "osaTask.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +41,12 @@ extern "C" {
 #define DEFAULT_USER_CONFIG_FILE_NAME "default_user_config.txt"
 #define DEFAULT_USER_CONFIG_BACK_FILE_NAME "default_user_config_back.txt"
 #define DEFAULT_USER_TEMPORARY_CONFIG_FILE_NAME "default_user_temporary_config.txt"
+
+/**
+ * @brief reset不清除的配置文件
+ */
+#define DEFAULT_UNCLEARED_CONFIG_FILE_NAME "default_uncleared_config.txt"
+
 #define SDEV_CFG_NAME            "/cfg"
 //#define SDEV_CFG_DEFAULT_NAME    "/cfg/default"
 //#define SDEV_CFG_USER_NAME       "/cfg/user"
@@ -47,21 +54,26 @@ extern "C" {
 #define SDEV_ETC_NAME            "/etc"
 #define SDEV_ETC_TEMP_NAME       "/etc/tmp"
 #define SDEV_ETC_DEFAULT_NAME        "/etc/default"
-#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"
+#define SDEV_ETC_DEFALUT_RING_NAME   "/etc/default/ring"    /**<@brief 默认铃声存放路径*/
 #define SDEV_ETC_DEFALUT_FONT_NAME   "/etc/default/font"
 #define SDEV_ETC_DEFALUT_CERT_NAME   "/etc/default/cert"
 #define SDEV_ETC_DEFALUT_DATA_NAME   "/etc/default/data"
 #define SDEV_ETC_DEFALUT_MMISET_NAME "/etc/default/mmiset"
 #define SDEV_ETC_DEFALUT_KEYMAP_NAME "/etc/default/keymap"
 #define SDEV_ETC_DEFALUT_SYMBOL_NAME "/etc/default/symbol"
+#define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
-#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"
+#define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
 #define SDEV_ETC_USER_FONT_NAME   "/etc/user/font"
 #define SDEV_ETC_USER_CERT_NAME   "/etc/user/cert"
 #define SDEV_ETC_USER_MMISET_NAME "/etc/user/mmiset"
 #define SDEV_ETC_USER_RECORD_NAME "/etc/user/record"
 #define SDEV_ETC_USER_SYSLOG_NAME "/etc/user/syslog"
+#define SDEV_ETC_USER_APK_NAME    "/etc/user/apk"
+#define SDEV_ETC_USER_LOCALXML_NAME "/etc/user/localXml"
+#define SDEV_ETC_USER_LOCALXML_PHONEBOOK_NAME "/etc/user/localXml/phonebook"
+#define SDEV_ETC_USER_LOCALXML_PICTURE_NAME "/etc/user/localXml/picture"
 
 #define SDEV_ETC_DEFAULT_CERT_DEFALUT_NAME       "/etc/default/cert/default"
 #define SDEV_ETC_DEFAULT_CERT_PERMISSION_NAME    "/etc/default/cert/permission"
@@ -84,6 +96,12 @@ extern "C" {
 #define SDEV_ETC_USER_CERT_SIPS_NAME          "/etc/user/cert/sips"
 #define SDEV_ETC_USER_CERT_OPENVPN_NAME       "/etc/user/cert/openvpn"
 #define SDEV_ETC_USER_CERT_DOT1X_NAME         "/etc/user/cert/dot1x"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH                "/etc/user/cert/dot1x/eth"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CA         "/etc/user/cert/dot1x/eth/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_ETH_CLIENT     "/etc/user/cert/dot1x/eth/client"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI               "/etc/user/cert/dot1x/wifi"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CA        "/etc/user/cert/dot1x/wifi/ca"
+#define SDEV_ETC_USER_CERT_DOT1X_NAME_WIFI_CLIENT    "/etc/user/cert/dot1x/wifi/client"
 #define SDEV_ETC_USER_CERT_CLIENT_NAME        "/etc/user/cert/client"
 #define SDEV_ETC_USER_MMISET_FRAMEWORK_NAME   "/etc/user/mmiset/framework"
 #define SDEV_ETC_USER_MMISET_LANGUAGE_NAME    "/etc/user/mmiset/language"
@@ -91,7 +109,9 @@ extern "C" {
 #define SDEV_ETC_USER_MMISET_WALLPAPER_NAME   "/etc/user/mmiset/wallpaper"
 #define SDEV_ETC_USER_MMISET_SCREENSAVER_NAME "/etc/user/mmiset/screensaver"
 #define SDEV_ETC_USER_MMISET_LOGO_NAME        "/etc/user/mmiset/logo"
+#define SDEV_ETC_USER_MMISET_SCREENLOGO_NAME  "/etc/user/mmiset/screenLogo"
 #define SDEV_ETC_USER_ICON_DSSICON_NAME       "/etc/user/icon/dssicon"
+#define SDEV_ETC_USER_ICON_KEYICON_NAME       "/etc/user/icon/keyicon"
 
 
 #define SDEV_TAB_NAME                    "/tab"
@@ -107,11 +127,14 @@ extern "C" {
 #define SDEV_TAB_LOCAL_MEMO_NAME         "/tab/local/memo"
 #define SDEV_TAB_LOCAL_DOORACCESS_NAME   "/tab/local/doorAccess"
 #define SDEV_TAB_LOCAL_REMOTEXML_NAME    "/tab/local/remoteXml"
+#define SDEV_TAB_LOCAL_REMOTEXML_CUSTOM_NAME    "/tab/local/remoteXmlCustom"
 
+#define SDEV_TAB_HS_NAME                "/tab/hs"
 
 #define SDEV_TAB_HS_EXT_NAME            "sipHsExtTable"
 #define SDEV_TAB_HS_EXT_GROUP_NAME      "sipHsExtGroupTable"
 #define SDEV_TAB_HS_EXT_REF_GROUP_NAME  "sipHsExtRefGroupTable"
+#define SDEV_TAB_HS_EXT_LINE_NUM_NAME   "sipHsExtLineNumberTable"
 
 #define SDEV_TAB_NET_NAME        "/tab/net"
 #define SDEV_TAB_NET_XML_NAME    "/tab/net/xml"
@@ -121,6 +144,21 @@ extern "C" {
 #define SDEV_TAB_BW_DIRECTORY_NAME "/tab/bw/directory"
 #define SDEV_TAB_BW_CALLLOG_NAME   "/tab/bw/calllogs"
 
+/**
+ * @brief 数据库名字
+ */
+#define DB_CONTACT_TABLE_NAME "contacts"
+#define DB_GROUP_TABLE_NAME "groups"
+#define DB_CONTACT_GROUP_TABLE_NAME "contact_group"
+#define DB_BLACKLIST_TABLE_NAME "blackLists"
+#define DB_CALLBARRING_TABLE_NAME "callBarrings"
+#define DB_WHITELIST_TABLE_NAME "whiteLists"
+#define DB_CALLLOG_TABLE_NAME "callLogs"
+#define DB_MEMO_TABLE_NAME "memos"
+#define DB_SMS_TABLE_NAME "smss"
+#define DB_DOORACCESS_TABLE_NAME "doorAccesss"
+#define DB_REMOTE_XML_TABLE_NAME "remoteXml"
+#define DB_REMOTE_XML_CUSTOM_TABLE_NAME "remoteXmlCustom"
 
 typedef struct sDbOpenedFileInfo{
     void *db;
@@ -147,7 +185,8 @@ typedef enum sIoctlCmd{
     STORAGE_IOCTL_FILE_PATH_CLEAR,      /*清空对应的目录*/
     STORAGE_IOCTL_PATH_BFREE_GET,       /*获取目录空间剩余大小*/
     STORAGE_IOCTL_PATH_BLOCKS_GET,      /*获取目录空间总大小*/
-    
+    STORAGE_IOCTL_FILE_NAME_GET,        /*获取文件名列表，参数类型sIoctlFileNameArg_t*/
+
     STORAGE_IOCTL_INVALID,              /* 最后一个，用于表示无效IOCTL */
 }sIoctlCmd_e;
 
@@ -378,6 +417,7 @@ typedef enum{
     SUB_TYPE_OR,
     SUB_TYPE_WHERE_IN,
     SUB_TYPE_UNION,      /**< 合并两个或多个 SELECT 语句的结果，不返回任何重复的行 */
+    SUB_TYPE_INNER_JOIN, /* 多表联立查询 */
 }subSearchType_e;
 
 /**
@@ -402,6 +442,7 @@ struct subSearchInfo{
     char tableName[MAX_DB_ITEM_LEN]; /**< 当前条件作用的表 */
     char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
     char columnValue[MAX_DB_ITEM_LEN]; /**< 当前条件约束值 */
+    bool_t valueIsElement; /* 约束值是数据库元素，不需要用引号 */
     bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
     char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
     subSearchInfo_t *next; /**< 指向下一个子条件 */
@@ -419,10 +460,43 @@ typedef struct searchInfo{
     char sortByColumn[MAX_DB_ITEM_LEN]; /**< 当排序类型有效时，必须在此指定有效的列名，结果会按此列的升序/降序排列 */
     char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
     char columnValue[URL_LEN_MAX]; /**< 当前条件约束值 */
+    char groupByColumn[MAX_DB_ITEM_LEN]; /* 根据该列对结果集进行分组，即此列相同的结果只有一个 */
     bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
     char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
     subSearchInfo_t *subSearch; /**< 指向子条件 */
 }searchInfo_t;
+
+struct subDelCondition;
+typedef struct subDelCondition subDelCondition_t;
+typedef searchType_e deleteType_e;
+typedef subSearchType_e subDelType_e;
+/**
+ *@brief 删除子条件
+ */
+struct subDelCondition{
+    subDelType_e subType; /**< 当前与其它条件关系 AND/OR */
+    deleteType_e type; /**< 当前条件类型 */
+    char targetColumn[MAX_DB_ITEM_LEN]; /**< search结果为此列的值 */
+    char tableName[MAX_DB_ITEM_LEN]; /**< 当前条件作用的表 */
+    char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
+    char columnValue[MAX_DB_ITEM_LEN]; /**< 当前条件约束值 */
+    bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
+    char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
+    subDelCondition_t *next; /**< 指向下一个子条件 */
+};
+
+/**
+ *@brief 删除条件
+ */
+typedef struct
+{
+    deleteType_e type; /**< 当前条件类型 */
+    char column[MAX_DB_ITEM_LEN]; /**< 当前条件作用的列 */
+    char columnValue[URL_LEN_MAX]; /**< 当前条件约束值 */
+    bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
+    char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
+    subDelCondition_t *subCondition; /**< 指向子条件 */
+}deleteCondition_t;
 
 /**
  *@brief 存储字段名和对应字段值
@@ -502,6 +576,14 @@ typedef int32_t (*sdevDbAddRowFuncptr)(void *db, const char *tableName, int colu
  */
 typedef status_t (*sdevDbDeleteRowFuncptr)(void *db, const char *tableName, int id);
 /**
+ *@brief 删除特定条件的数据
+ *@param db 数据库指针
+ *@param tableName 表名
+ *@param deleteInfo 删除条件
+ *@return OK/ERROR
+ */
+typedef status_t (*sdevDbDeleteWithConditionsFuncPtr)(void *db, const char *tableName, deleteCondition_t *deleteCondition);
+/**
  *@brief 获取指定id的行，行的值回填到columnValList参数
  *@param db 数据库指针
  *@param tableName 要查找数据的表名
@@ -568,7 +650,7 @@ typedef status_t (*sdevDbLoadDataFuncptr)(void *db, const char *tableName);
  */
  typedef status_t (*sdevDbTableNameMapFuncptr)(const char *tableName, char *devName, int32_t len);
 
-typedef status_t (*sdebDbUpdateFuncptr)(void *db, void *dstDb, const char *dstTableName, int32_t index);
+typedef int32_t (*sdebDbUpdateFuncptr)(void *db, const char *tableName);
 
 typedef struct sdevDbFuncptr
 {
@@ -580,6 +662,7 @@ typedef struct sdevDbFuncptr
     sdevDbFreeResultFuncptr freeResult;
     sdevDbAddRowFuncptr addRow;
     sdevDbDeleteRowFuncptr deleteRow;
+    sdevDbDeleteWithConditionsFuncPtr deleteWithConditions;
     sdevDbGetRowFuncptr getRow;
     sdevDbSetRowFuncptr setRow;
     sdevDbGetRowsTotalFuncptr getRowsTotal;
@@ -651,6 +734,16 @@ int32_t sDbAddRow(sDB *sdb, const char *tableName, int column, columnValue_t *co
  *@return OK/ERROR
  */
 status_t sDbDeleteRow(sDB *sdb, const char *tableName, int id);
+
+/**
+ *@brief 删除特定条件的数据
+ *@param sdb sDB数据库指针
+ *@param tableName 表名
+ *@param deleteInfo 删除条件
+ *@return OK/ERROR
+ */
+status_t sDbDeleteWithConditions(sDB *sdb, const char *tableName, deleteCondition_t *deleteCondition);
+
 /**
  *@brief 获取指定id的行，行的值回填到columnValList参数
  *@param sdb sDB数据库指针
@@ -718,9 +811,9 @@ status_t sDbLoadData(sDB *sdb, const char *tableName);
  *@param dstDb 保存sdb数据的数据库
  *@param dstTableName dstDb中对应的表名
  *@param index 同一类型多个实例的数据库索引，例如remote xml phonebook 1~N
- *@return OK/ERROR
+ *@return 电话本条数
  */
-status_t sDbUpdate(sDB *sdb, sDB *dstDb, const char *dstTableName, int32_t index);
+int32_t sDbUpdate(sDB *sdb, const char *tableName);
 
 /**
  *@brief 向storage模块注册Db设备
@@ -766,6 +859,11 @@ typedef struct
  */
 status_t storageModuleInit();
 
+typedef struct
+{
+    char *pattern;    //文件名或通配符，多个用'|'分隔
+    ulist_t *fileList;
+}sIoctlFileNameArg_t;
 
 #ifdef __cplusplus
 }

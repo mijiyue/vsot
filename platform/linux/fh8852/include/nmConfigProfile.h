@@ -33,10 +33,12 @@ typedef struct nmBasicAccessProfile_t{
     int32_t useOpt100And101;
     bool_t useDhcpVendor;
     char * dhcpVendor;
+    bool_t dhcpRenewAp;
+    char * dhcpHostname;
     
     char *pppoeUser;
     char *pppoePassword;
-    
+    int32_t dhcpOptionAcs;
 }nmBasicAccessProfile_t;
 
 
@@ -44,12 +46,15 @@ typedef struct nmBasicAccessProfile_t{
 //void netVpnStop();
 nmBasicAccessProfile_t *nmBasicAccessProfileMalloc();
 void nmBasicAccessProfileFree(nmBasicAccessProfile_t *profile);
-status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile);
+status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile, nmNetType_e netType);
 
 void nmCfgPreModifyProcess();
-void nmCfgPostModifyProcess();
-void nmIpv6CfgPreModifyProcess();
+void nmCfgPostModifyProcess(nmNetType_e netType);
+void nmIpv6CfgPreModifyProcess(nmNetType_e netType);
 void nmIpv6CfgPostModifyProcess();
+void nmCfgIpConflictMonitor();
+void nmEthernetCfgPostModifyProcess();
+void nmEthernetCfgPreModifyProcess();
 #ifdef __cplusplus
 }
 #endif

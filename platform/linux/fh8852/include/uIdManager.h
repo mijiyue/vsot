@@ -24,7 +24,7 @@ extern "C"
  * @param idNum ID的数量
  * @return void
  */
-void uIdRegisterUniqueIdModule(char *moduleName, int32_t startId, int32_t idNum);
+void uIdRegisterUniqueIdModule(const char *moduleName, int32_t startId, int32_t idNum);
 
 /**
  * @brief 取消注册，取消后将不能根据名字获取到改名字对应的ID
@@ -38,7 +38,7 @@ void uIdUnregisterUniqueIdModule(const char *moduleName);
  * @param ID资源所属的名字
  * @return 返回获取到的ID
  */
-int32_t uIdGetModuleAvailableUniqueId(char *moduleName);
+int32_t uIdGetModuleAvailableUniqueId(const char *moduleName);
 
 /**
  * @brief 释放产生的ID资源
@@ -46,7 +46,7 @@ int32_t uIdGetModuleAvailableUniqueId(char *moduleName);
  * @param uniqueId 要释放的ID
  * @return void
  */
-void uIdReleaseModuleUniqueId(char *moduleName, int32_t uniqueId);
+void uIdReleaseModuleUniqueId(const char *moduleName, int32_t uniqueId);
 
 
 #ifdef __cplusplus
