@@ -235,7 +235,7 @@ typedef enum
 {
     MM_DTMF_INBAND, /**< @brief 采用语音中携带DTMF的方式，不适合压缩率比较大的编码*/
     MM_DTMF_2833,   /**< @brief 采用RFC2833协议的方法发送DTMF,不受语音编码的限制 */
-
+    MM_DTMF_INBAND_AND_2833,
     MM_DTMF_NONE,
    
 } mmDtmfMode_e;
@@ -412,6 +412,7 @@ typedef struct
     mmSilenceSuppresion_e silsupp; /**< @brief 音频码流的静音压缩的参数*/ 
     mmDtmf_t dtmf; /**< @brief 音频码流中用到DTMF的参数*/ 
     int32_t audioDelay; /**< @brief 音频延迟参数，单位ms */
+    bool_t localMute;   /**< @brief 音频流静音，不从mic采集语音 */
     struct{
         mmCodecIlbc_t iLBC;   /**< @brief ILBC编码的相关参数 */ 
         mmCodecG723_t g723;   /**< @brief G.723编码的相关参数 */ 

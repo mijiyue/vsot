@@ -152,6 +152,15 @@ void networkUtilsGetDhcpSecondaryDns(const char *ifaceName, char *buf, int32_t s
 void networkUtilsGetDhcpDomain(const char *ifaceName, char *buf, int32_t size);
 status_t networkUtilsGetDhcpRouter(const char *ifaceName, char *buf, int32_t size);
 
+/**
+* @brief 获取上级设备的Mac(01:02:03:ab:cd:ef)
+* @param ifaceName 网口名字
+* @param buf 用来存放mac
+* @param size buf的大小
+* @return 无
+*/
+void networkUtilsGetUpperMac(const char *ifaceName, char *buf, int32_t size);
+
 void networkUtilsInit();
 
 #ifdef __cplusplus

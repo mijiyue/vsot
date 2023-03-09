@@ -85,6 +85,10 @@ mmPayloadType_t *mmPayloadTypeGetByCodec(mmCodec_e codec);
  */
 status_t mmSrtpKeyGenerate(uint8_t *octKey, int32_t *octKeyLen);
 
+void mmCodecH265ParamResouceRls(mmCodecH265_t *h265Param);
+void mmCodecH265ParamCopy(mmCodecH265_t *dst, mmCodecH265_t *src);
+mmCodec_e mmMimeToCodec(char *mime);
+status_t mmH265ParamParseFromFmtp(mmCodecH265_t *h265, const char *fmtp);
 
 #ifdef __cplusplus
 }

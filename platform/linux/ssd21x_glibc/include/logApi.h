@@ -127,6 +127,8 @@ void logOutputDataWrite(char *data, int32_t dataLen, logLevel_e log_level);
 /* 获取系统内存使用情况,导出log时会一块导出内存信息 */
 status_t logGetMemeryInfo(char *buf, int32_t bufLen);
 
+void enableLog();
+
 void logModuleInit();
 
 void logModuleUnInit();

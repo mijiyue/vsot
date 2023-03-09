@@ -57,6 +57,16 @@ uint32_t uStrToHex(const char *src, unsigned char *dst, size_t dstSize);
  */
 status_t uDigestSha256it(const unsigned char *input, uint32_t inLen, unsigned char *output, uint32_t outSize);
 
+/**
+ * @brief 计算内存中信息的Digest
+ * @param data 要计算Digest的内容地址
+ * @param len 要计算Digest的内容长度
+ * @param digest 存放Digest的地址
+ * @param size 存放Digest的buffer的长度
+ * @return OK/ERROR
+ */
+status_t uDigestCalculateHex(char *data, int32_t len, char *digest, int32_t size);
+
 #ifdef __cplusplus
 }
 #endif

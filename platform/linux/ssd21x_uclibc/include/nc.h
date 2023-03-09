@@ -318,6 +318,19 @@ status_t ncSetValueByAddInstance(char *dotName, char *value);
 */
 ncSubstate_e ncGetSubstate(const char *ncName);
 
+/**
+ * @brief 给NC加锁
+ * @param nc 需要加锁的NC地址
+ * @return 无
+ */
+void ncLock(ncHandle_t *nc);
+
+/**
+ * @brief 为NC解锁
+ * @param nc 需要解锁的NC地址
+ * @return 无
+ */
+void ncUnlock(ncHandle_t *nc);
 #ifdef __cplusplus
 }
 #endif
