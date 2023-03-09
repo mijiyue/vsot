@@ -389,6 +389,14 @@ void tr069DownloadRebootFlagSetFuncRegister(tr069DownloadRebootFlagSetFuncPtr fu
 typedef status_t (*pTr069GetVendorObj_f)(TRxObjNode *node);
 status_t tr069GetVendorObjFuncRegister(pTr069GetVendorObj_f func);
 
+void tr069SipRegisterSuccess(int32_t line);
+void tr069SipRegisterFailed(int32_t line);
+
+/**
+ * @brief tr069随机延时启动
+ * @return OK/ERROR
+ */
+status_t tr069RandomDelayPerform(void);
 #ifdef __cplusplus
 }
 #endif

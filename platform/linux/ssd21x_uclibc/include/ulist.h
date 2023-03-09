@@ -155,7 +155,7 @@ int32_t uListPosGetByElement(ulist_t *list, addr_t element);
  */
 addr_t uListFirst(ulist_t *list);
 
-
+int32_t uListSearch(ulist_t *list, addr_t element, uListElementCompareFuncPtr compareFunc);
 
 #ifdef __cplusplus
 }

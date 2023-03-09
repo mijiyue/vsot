@@ -116,10 +116,16 @@ void checktimeoutCb(uint32_t elapses);
  */
 void uTimerInit(int32_t timerTotal);
 
+/**
+ * @brief timer定时器的心跳；需要外部应用定时执行一次，以便timer进行计时
+ * @return 无
+ */
+void uTimerHeartBeat();
+
+uint32_t uTimerAddSecWithWakeup(void * cb, void *param, int32_t seconds);
+uint32_t uTimerAddWithWakeup(void *cb, void *param, long long int ms);
 #ifdef __cplusplus
 }
 #endif
 
 #endif /* _U_TIMER_H_ */
-
-

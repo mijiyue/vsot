@@ -81,6 +81,7 @@ unsigned int osaIntTimeSpanCompute(unsigned int val1, unsigned int val2);
 
 unsigned long osaGetSysUpMs();
 unsigned long osaGetSysUpSeconds();
+struct timeval osaGetSysUpTime();
 
 status_t osaSetTimer(int tm_year,int tm_mon,int tm_mday,int tm_hour,int tm_min, int tm_sec, int secOffset);
 status_t osaSetTime(int tm_year,int tm_mon,int tm_mday,int tm_hour,int tm_min, int tm_sec, int secOffset);

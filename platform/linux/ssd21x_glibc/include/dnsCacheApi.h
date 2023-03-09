@@ -51,6 +51,10 @@ status_t dnsCacheDelById(int32_t uniqueId);
 */
 ulist_t *dnsCacheResolve(const char *name, queryType_e type, queryIPMode_e ipMode);
 
+/* dnsCache自己解析域名返回结果后只做更新 */
+status_t dnsCacheUpdate(const char *name, queryType_e type, ulist_t *resAnswerList);
+int32_t dnsCacheAddWithAnswerList(const char *name, queryType_e type, queryIPMode_e ipMode, dnsCacheChangedFuncPtr cb, void *handle, ulist_t *answerList);
+
 void dnsCacheInit();
 void dnsCacheUninit();
 

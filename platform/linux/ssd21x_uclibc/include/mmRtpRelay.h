@@ -158,6 +158,8 @@ status_t mmRtpRelayDelete(mmRtpRelay_t *rtpRelay);
 */
 void mmRtpRelaySocketInit();
 
+status_t mmRtpRelayUpdate(mmRtpRelay_t *relay, mmRtpRelayParam_t *param);
+
 #ifdef __cplusplus
 }
 #endif
