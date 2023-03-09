@@ -86,6 +86,7 @@ extern void webInputLogTypeRead(environment *pEnv, void *pOutputBuf, void *pObje
 void webInputAlarmNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputIONumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputAlarmIndexInit();
+void webInputAlarmNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 
 #ifdef __cplusplus

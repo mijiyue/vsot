@@ -115,6 +115,11 @@ void webInputAlarmIndexInit()
     sgWebCurrentInputIndex = sysInfoGetInputNums() - sysInfoGetAlarmInputNums();
 }
 
+void webInputAlarmNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (sgWebCurrentInputIndex + 1 - sysInfoGetInputNums() + sysInfoGetAlarmInputNums()));
+}
+
 void webInputNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sprintf((char *)pOutputBuf, "%d", (sgWebCurrentInputIndex+1));
