@@ -561,14 +561,14 @@ sDbResult_t *relayLogsInfoSearch(int32_t limitNums, int32_t offset)
     {
         logInfo(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         return NULL;
     }
     
     if (0 == searchResult->row)
     {
         logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
-        egsSearchResultFree(searchResult);
+        relayLogsSearchResultFree(searchResult);
         return NULL;
     }
 

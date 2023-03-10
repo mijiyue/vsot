@@ -1,4 +1,3 @@
-#include "egsDbApi.h"
 #include "inputLogsApi.h"
 #include "inputApi.h"
 #include "sqlite3.h"
@@ -174,14 +173,14 @@ sDbResult_t *inputLogsInfoSearch(int32_t limitNums, int32_t offset)
     {
         logInfo(inputLogsName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        egsSearchResultFree(searchResult);
+        inputLogsSearchResultFree(searchResult);
         return NULL;
     }
     
     if (0 == searchResult->row)
     {
         logInfo(inputLogsName, "%s: get num=0\n", __FUNCTION__);
-        egsSearchResultFree(searchResult);
+        inputLogsSearchResultFree(searchResult);
         return NULL;
     }
 
