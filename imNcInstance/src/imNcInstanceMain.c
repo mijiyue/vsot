@@ -111,26 +111,6 @@ STATIC void imNcRpcGetDeviceInfo(char *buf, int32_t size)
     snprintf(buf + len, size - len, "&positionA=%s&positionB=%s&positionC=%s", communityName, floorNumber, roomNumber);
 }
 
-STATIC status_t imRpcUploadEgsCard(char *url, char *username, char *password)
-{
-    return egsCardUploadByUrl(url, username, password);
-}
-
-STATIC status_t imRpcUploadEgsPwd(char *url, char *username, char *password)
-{
-    return egsPwdUploadByUrl(url, username, password);
-}
-
-STATIC status_t imRpcUploadEgsFace(char *url, char *username, char *password)
-{
-    return egsFaceUploadByUrl(url, username, password);
-}
-
-STATIC status_t imRpcUploadEgsProfile(char *url, char *username, char *password)
-{
-    return egsProfileUploadByUrl(url, username, password);
-}
-
 STATIC status_t imRpcUploadEgsRelayLog(char *url, char *username, char *password)
 {
     return relayLogUploadByUrl(url, username, password, 0);
@@ -151,14 +131,6 @@ status_t imNcInstanceInit()
     int32_t doorNum;
     
     ncRegisterExecElement("rpc.sys.getDeviceInfo", "void rpcGetDeviceInfo(char *buf, int32_t size)", (ncExecFuncPtr)imNcRpcGetDeviceInfo);
-    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
-    if (doorNum > 0)
-    {
-        ncRegisterExecElement("rpc.sys.uploadEgsCard", "status_t imRpcUploadEgsCard(char *url, char *username, char *password)", imRpcUploadEgsCard);
-        ncRegisterExecElement("rpc.sys.uploadEgsPassword", "status_t imRpcUploadEgsPwd(char *url, char *username, char *password)", imRpcUploadEgsPwd);
-        ncRegisterExecElement("rpc.sys.uploadEgsFaceImage", "status_t imRpcUploadEgsFace(char *url, char *username, char *password)", imRpcUploadEgsFace);
-        ncRegisterExecElement("rpc.sys.uploadEgsTimeProfile", "status_t imRpcUploadEgsProfile(char *url, char *username, char *password)", imRpcUploadEgsProfile);
-    }
     ncRegisterExecElement("rpc.sys.uploadDoorPhoneLog", "status_t imRpcUploadEgsRelayLog(char *url, char *username, char *password)", imRpcUploadEgsRelayLog);
     ncRegisterExecElement("rpc.sys.uploadEgsPassingRecord", "status_t imRpcUploadEgsPassingRecord(char *url, char *username, char *password)", imRpcUploadEgsPassingRecord);
     ncRegisterExecElement("rpc.sys.uploadEgsStrangerRecord", "status_t imRpcUploadEgsStrangerRecord(char *url, char *username, char *password)", imRpcUploadEgsStrangerRecord);

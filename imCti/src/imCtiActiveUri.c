@@ -56,7 +56,18 @@ STATIC status_t imCtiActiveUriParse(char *queryString, char *result, int32_t res
     {
         if (0 == strcmp(keyValue, IM_CTI_PARAM_VALUE_LOCK))
         {
-            uEventRaise("EGS_EVENT_ACTIVE_URI_EVENT", queryString, strlen(queryString));
+            imCtiUriRecvInfo_t info;
+            info.uriString = uStrGetCopy(queryString);
+            
+            if (OK ==imCtiEgsOpen(&info))
+            {
+                strcpy(result, "success");
+            }
+            else
+            {
+                strcpy(result, "fail");
+            }
+            uFree(info.uriString);
             ret = OK;
         }
         else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))

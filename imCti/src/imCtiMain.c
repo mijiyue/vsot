@@ -7,6 +7,7 @@
 #include "imCtiApi.h"
 #include "vSotBaseDefs.h"
 #include "imCtiActiveUri.h"
+#include "imCtiActionUrl.h"
 #include "imCtiConfig.h"
 #include "imCtiEventListener.h"
 
@@ -15,9 +16,11 @@
 #include <stdio.h>
 
 STATIC char *imCtiLogName = "vsot.imCti.main";
+STATIC imCtiGetCbRegister_t gImCtiCb;
 
 status_t imCtiInit()
 {
+    memset(&gImCtiCb, 0, sizeof(imCtiGetCbRegister_t));
     imCtiConfigModuleInit();
     imCtiEventListenerInit();
     imCtiActiveUriInit();
@@ -35,5 +38,53 @@ status_t imCtiUninit()
     imCtiActionUrlUninit();
     
     return OK;
+}
+
+status_t propImCtiGetRegisterCb(imCtiGetCbRegister_t *imCtiCbRegister)
+{
+    if (NULL == imCtiCbRegister)
+    {
+        logWarn(imCtiLogName, "%s: param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memcpy(&gImCtiCb, imCtiCbRegister, sizeof(imCtiGetCbRegister_t));
+    return OK;
+}
+
+status_t imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo)
+{
+    if (gImCtiCb.egsOpenCb)
+    { 
+        return gImCtiCb.egsOpenCb(recvInfo);
+    }
+    return ret;
+}
+
+status_t imCtiRelayStatus(int32_t relay)
+{
+    if (gImCtiCb.relayStatusCb)
+    {
+        return gImCtiCb.relayStatusCb(relay);
+    }
+    return ERROR;
+}
+
+status_t imCtiEnableDoorSensorGet(int32_t relay)
+{
+    if (gImCtiCb.doorSensorGetCb)
+    {
+        return gImCtiCb.doorSensorGetCb(relay);
+    }
+    return OK;
+}
+
+status_t imCtiDoorSensorStatus(int32_t relay)
+{
+    if (gImCtiCb.sensorStatusCb)
+    {
+        return gImCtiCb.sensorStatusCb(relay);
+    }
+    return ERROR;
 }
 

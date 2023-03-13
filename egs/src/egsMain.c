@@ -9,8 +9,10 @@
 #include "egsDbApi.h"
 #include "egsApi.h"
 #include "imDeviceApi.h"
+#include "imPushXmlApi.h"
 #include "vSotConfigItem.h"
 #include "imApi.h" 
+#include "imCtiApi.h"
 #include "cfmApi.h"
 #include "pfmTimePlan.h"
 #include "tr069Api.h"
@@ -4023,6 +4025,11 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
         }
         uFree(keyValue);
     }
+
+    if (openInfo.result == RELAY_OPEN_FAILED)
+    {
+        return ERROR;
+    }
         
     return OK;
 }
@@ -4869,6 +4876,87 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     
 }
 
+STATIC status_t egsInfoDoorSensorStatusNumber(char *dotName, char *buf, int32_t size)
+{
+    if (buf)
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS, buf, size);
+        return OK;
+    }
+
+    return ERROR;
+}
+
+STATIC status_t egsInfoDoorSensorStatus(char *dotName, char *buf, int32_t size)
+{
+    int32_t i =0;
+    int32_t num = 0; 
+    int32_t doorNums = 0;
+    char doorNum[5] = {0};
+    egsLockStatus_e doorSensorStatus = EGS_LOCK_STAUS_INVALID;
+
+    doorNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    
+    for(i=1; i<=doorNums; i++)
+    {
+        snprintf(doorNum, sizeof(doorNum), "%d", i);
+        if (NULL != uStrCaseStr(dotName, doorNum))
+        {
+            num = atoi(doorNum);
+        }
+    }
+    doorSensorStatus = egsDoorSensorStatus(num - 1);
+
+    switch (doorSensorStatus)
+    {
+        case EGS_LOCK_STAUS_CLOSED:
+        {
+            uStrSafeCopy(buf, size, "close");
+            break;
+        }
+        case EGS_LOCK_STAUS_OPEN:
+        {
+            uStrSafeCopy(buf, size, "open");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(buf, size, "fail");
+            break;
+        }
+     }
+
+    return OK;
+}
+
+STATIC status_t egsRelayOpenProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+{
+    egsRelayOpenInfo_t *info = NULL;
+
+    info = (egsRelayOpenInfo_t*)eventParam;
+    if (NULL==info)
+    {
+        logWarn(egsMainLogName, "param invalid\n");
+        return ERROR;
+    }
+
+    egsInformRelayOpen(info);
+}
+
+STATIC status_t egsRelayCloseProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+{
+    egsRelayOpenInfo_t *info = NULL;
+
+    info = (egsRelayOpenInfo_t*)eventParam;
+    if (NULL==info)
+    {
+        logWarn(egsMainLogName, "param invalid\n");
+        return ERROR;
+    }
+
+    egsInformRelayClose(info);
+}
+
 
 /**
  * @brief egs模块的初始化
@@ -4879,6 +4967,7 @@ status_t egsMoudleInit()
 {
     int32_t doorNum = 0;
     pfmTimePlanProc_t proc;
+    imCtiGetCbRegister_t infoCb;
     
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum <= 0)
@@ -4940,17 +5029,39 @@ status_t egsMoudleInit()
 
     uEventCare(EGS_HEALTH_CODE_INFO_EVENT, egsHealthCodeEventHandleProcess, NULL);
 
+    uEventCare(IM_PUSHXML_EVENT_RELAY_OPEN, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
+
+    uEventCare(IM_PUSHXML_EVENT_RELAY_CLOSE, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
+
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
     proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
     proc.startCb = egsTimePlanOpenStart;
     proc.endCb = egsTimePlanOpenEnd;
     pfmTimePlanFuncRegister(&proc);
 
+    memset(&infoCb, 0, sizeof(imCtiGetCbRegister_t));
+    infoCb.egsOpenCb = egsActiveUriProcess;
+    infoCb.relayStatusCb = egsRelayStatus;
+    infoCb.doorSensorGetCb = egsConfigEnableDoorSensorGet;
+    infoCb.sensorStatusCb = egsDoorSensorStatus;
+    propImCtiGetRegisterCb(&infoCb);
+
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
     egsEquipmentCapabilityInit();
 
     cfmNumConvertFuncRegister(egsNumConvert);
     gEgsInitialized = TRUE;
+    infoNcRegister("info.io.DoorSensorCheck.$N", egsInfoDoorSensorStatusNumber);
+    infoNcRegister("info.io.DoorSensorCheck.$N.Status", egsInfoDoorSensorStatus);
+
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (doorNum > 0)
+    {
+        ncRegisterExecElement("rpc.sys.uploadEgsCard", "status_t egsCardUploadByUrl(char *url, char *username, char *password)", egsCardUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsPassword", "status_t egsPwdUploadByUrl(char *url, char *username, char *password)", egsPwdUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsFaceImage", "status_t egsFaceUploadByUrl(char *url, char *username, char *password)", egsFaceUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsTimeProfile", "status_t egsProfileUploadByUrl(char *url, char *username, char *password)", egsProfileUploadByUrl);
+    }
     logInfo(egsMainLogName, "egs init finished.");
 
     return OK;

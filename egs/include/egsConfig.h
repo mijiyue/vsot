@@ -51,6 +51,9 @@ status_t egsConfigInit();
  */
 status_t egsConfigUnInit();
 
+int32_t egsConfigEnableDoorSensorGet(relayIndex_e relayIndex);
+
+
 #ifdef __cplusplus
 }
 #endif
