@@ -46,7 +46,7 @@
 #define IM_DOOR_OPEN_CMD_LEN  64
 
 
-typedef void (*imPushXmlExecuteFuncPtr) (char *value, char **retBuf);
+typedef void (*imPushXmlExecuteFuncPtr) (char *value, char **retBuf, pushXmlCbInfo_t *info);
 
 /**
  * @brief push xml执行命令的相关信息
@@ -62,12 +62,12 @@ STATIC char *imPushXmlLogName = "vsot.imPushXml.main";
 STATIC pushXmlUpdateCb gPushXmlUpdateCb = NULL;
 STATIC mjpegGetFuncPtr mjpegGetCb = NULL;
 
-STATIC void imPushXmlExecuteTimeSet(char *timeStr, char **retBuf);
-STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf);
-STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf);
+STATIC void imPushXmlExecuteTimeSet(char *timeStr, char **retBuf, pushXmlCbInfo_t *info);
+STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf, pushXmlCbInfo_t *info);
+STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf, pushXmlCbInfo_t *info);
 
 /*"1.wav" action="start" times="1"*/
-STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
+STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf, pushXmlCbInfo_t *info)
 {
     char valueStr[IM_AUDIO_PLAY_CMD_NUM][IM_AUDIO_PLAY_CMD_LEN];
     char remainStr[IM_AUDIO_PLAY_CMD_LEN];
@@ -110,6 +110,13 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
     tempPtr = strstr(valueStr[1], "=");
     if (tempPtr)
     {
+        if (TRUE == info->isBeep)
+        {
+            pushXmlPlayBeepTone();
+            info->isBeep = FALSE;
+            usleep(1000 * 900);
+        }
+
         actionStr = uStrStripDoubleQoute(tempPtr+1);
         if (0==strcmp(actionStr, "start"))
         {
@@ -150,7 +157,7 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf)
     return OK;
 }
 
-STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf)
+STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf, pushXmlCbInfo_t *xmlInfo)
 {
     char itemName[IM_DOOR_OPEN_CMD_LEN];
     char itemValue[IM_DOOR_OPEN_CMD_LEN];
@@ -264,7 +271,7 @@ status_t imPushXmlUpdateRegister(pushXmlUpdateCb func)
  * @brief 版本升级
  * @param url 传入的url字符串(格式举例: "http://172.16.10.31:45678/ipcImage.z")
  */
-STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf)
+STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf, pushXmlCbInfo_t *info)
 {
     char tempUrl[URL_LEN_MAX] = {0};
     char *pValueStr = NULL;
@@ -309,7 +316,7 @@ STATIC void imPushXmlExecuteUpdate(char *url, char **retBuf)
  * @brief 设置系统时间
  * @param timeValue 传入的时间字符串(格式举例: "2019-10-29 16:39:00")
  */
-STATIC void imPushXmlExecuteTimeSet(char *timeValue, char **retBuf)
+STATIC void imPushXmlExecuteTimeSet(char *timeValue, char **retBuf, pushXmlCbInfo_t *info)
 {
     bool_t sntpEnabled = FALSE;
     char calendarStr[IM_PUSH_XML_TIME_LEN] = {'\0'};
@@ -400,7 +407,7 @@ STATIC void imPushXmlExecuteTimeSet(char *timeValue, char **retBuf)
     uEventRaise(VCORE_TMSET_EVENT, NULL, 0); 
 }
 
-STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf)
+STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf, pushXmlCbInfo_t *info)
 {
     char *pValueStr = NULL;
     char valueBuf[32] = {'\0'};
@@ -442,7 +449,7 @@ STATIC void imPushXmlExecuteSnapShot(char *snapshotStr, char **retBuf)
     vSotInfo(imPushXmlLogName, "imPushXmlExecuteSnapShot end snapshotStr=[%s]!\n", snapshotStr);
 }
 
-STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value, char **retBuf)
+STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value, char **retBuf, pushXmlCbInfo_t *info)
 {
     int32_t size = 0;
     int32_t i = 0;
@@ -457,7 +464,7 @@ STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value, char **retBuf)
     {
         if (0 == strcasecmp(imPushXmlExecuteCmds[i].cmd, cmd))
         {
-            imPushXmlExecuteCmds[i].executeFunc(value, retBuf);
+            imPushXmlExecuteCmds[i].executeFunc(value, retBuf, info);
             return OK;
         }
     }
@@ -469,7 +476,7 @@ STATIC status_t imPushXmlExecuteCmd(char *cmd, char *value, char **retBuf)
  * @brief push xml的执行函数
  * @param item 传入的执行内容字符串(格式举例: URI="cmd:timeSet" time="2019-10-29 16:39:00")
  */
-STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
+STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf, pushXmlCbInfo_t *info)
 {
     char cmd[16] = {'\0'};
     char value[IM_PUSH_XML_VALUE_LEN_MAX] = {'\0'};
@@ -497,7 +504,7 @@ STATIC status_t imPushXmlExecuteProcess(char *item, char **retBuf)
 
         vSotWarn(imPushXmlLogName, "cmd=[%s], value=[%s]\n", cmd, value);
 
-        ret = imPushXmlExecuteCmd(cmd, value, retBuf);
+        ret = imPushXmlExecuteCmd(cmd, value, retBuf, info);
           
     }
     else
