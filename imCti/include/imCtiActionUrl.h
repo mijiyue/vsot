@@ -141,7 +141,6 @@ status_t imCtiActionUrlInit();
 
 status_t imCtiActionUrlUninit();
 
-
 #ifdef __cplusplus
 }
 #endif

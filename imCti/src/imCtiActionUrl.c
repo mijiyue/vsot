@@ -696,13 +696,13 @@ void imCtiActionUrlAlarmMsgReport(void)
 
     for (i = 0; i < RELAY_MAX; i++)
     {
-        lockStatus = egsRelayStatus(i);
+        lockStatus = imCtiRelayStatus(i);
         if (EGS_LOCK_STAUS_CLOSED == lockStatus)
         {
             type = VSOT_ACTION_URL_RST_OUTPUT1;
-            if (egsConfigEnableDoorSensorGet(i))
+            if (imCtiEnableDoorSensorGet(i))
             {
-                if (EGS_LOCK_STAUS_OPEN == egsDoorSensorStatus(i))
+                if (EGS_LOCK_STAUS_OPEN == imCtiDoorSensorStatus(i))
                 {
                     type = VSOT_ACTION_URL_SENSOR1;
                 }

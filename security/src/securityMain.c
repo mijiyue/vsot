@@ -1546,59 +1546,6 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
     return OK;
 }
 
-STATIC status_t infoDoorSensorStatusNumber(char *dotName, char *buf, int32_t size)
-{
-    if (buf)
-    {
-        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS, buf, size);
-        return OK;
-    }
-
-    return ERROR;
-}
-
-STATIC status_t infoDoorSensorStatus(char *dotName, char *buf, int32_t size)
-{
-    int32_t i =0;
-    int32_t num = 0; 
-    int32_t doorNums = 0;
-    char doorNum[5] = {0};
-    egsLockStatus_e doorSensorStatus = EGS_LOCK_STAUS_INVALID;
-
-    doorNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
-    
-    for(i=1; i<=doorNums; i++)
-    {
-        snprintf(doorNum, sizeof(doorNum), "%d", i);
-        if (NULL != uStrCaseStr(dotName, doorNum))
-        {
-            num = atoi(doorNum);
-        }
-    }
-    doorSensorStatus = egsDoorSensorStatus(num - 1);
-
-    switch (doorSensorStatus)
-    {
-        case EGS_LOCK_STAUS_CLOSED:
-        {
-            uStrSafeCopy(buf, size, "close");
-            break;
-        }
-        case EGS_LOCK_STAUS_OPEN:
-        {
-            uStrSafeCopy(buf, size, "open");
-            break;
-        }
-        default:
-        {
-            uStrSafeCopy(buf, size, "fail");
-            break;
-        }
-     }
-
-    return OK;
-}
-
 
 /**
  * @brief security输入输出等口的状态获取
@@ -1612,8 +1559,6 @@ status_t securityStateInit()
     infoNcRegister("info.io.output.$N", infoOutputDeviceNumber);
     infoNcRegister("info.io.output.$N.Status", infoOutputDeviceState);
     infoNcRegister("info.io.TamperStatus", infoTamperDeviceState);
-    infoNcRegister("info.io.DoorSensorCheck.$N", infoDoorSensorStatusNumber);
-    infoNcRegister("info.io.DoorSensorCheck.$N.Status", infoDoorSensorStatus);
     
     return OK;
 }

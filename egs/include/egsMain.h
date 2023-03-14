@@ -376,6 +376,13 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
 void egsUpdateRegister();
 uint32_t egsMultiCheckQrStringRecv();
 
+status_t egsCardUploadByUrl(char *url, char *user, char *password);
+
+status_t egsPwdUploadByUrl(char *url, char *user, char *password);
+
+status_t egsFaceUploadByUrl(char *url, char *user, char *password);
+
+status_t egsProfileUploadByUrl(char *url, char *user, char *password);
 
 
 #ifdef __cplusplus

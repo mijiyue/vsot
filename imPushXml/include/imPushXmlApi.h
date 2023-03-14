@@ -14,6 +14,9 @@
 extern "C" {
 #endif
 
+#define IM_PUSHXML_EVENT_RELAY_OPEN   "IM_PUSHXML_EVENT_RELAY_OPEN"
+#define IM_PUSHXML_EVENT_RELAY_CLOSE   "IM_PUSHXML_EVENT_RELAY_CLOSE"
+
 typedef status_t (*pushXmlUpdateCb)(char *url);
 
 typedef status_t (*mjpegGetFuncPtr)(int32_t mode, int32_t chan, char **mjpegData);
