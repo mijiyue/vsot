@@ -58,7 +58,7 @@ status_t imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo)
     { 
         return gImCtiCb.egsOpenCb(recvInfo);
     }
-    return ret;
+    return ERROR;
 }
 
 status_t imCtiRelayStatus(int32_t relay)
