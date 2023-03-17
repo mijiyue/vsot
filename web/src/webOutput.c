@@ -1143,7 +1143,7 @@ static void egsLogRefresh()
     }
     
     offset = (gEgsLogCurPageIndex-1)*EGS_LOG_PER_PAGE_NUM;
-    result = relayLogsNormalInfoSearch(SORT_DESC, EGS_LOG_PER_PAGE_NUM, offset);
+    result = relayLogsInfoWebDisplay(0, EGS_LOG_PER_PAGE_NUM, offset,NULL);
     if (result == NULL)
     {
         vSotError(imWebOutputLogName, "log search falied!\n");
@@ -1154,7 +1154,7 @@ static void egsLogRefresh()
 
 void egsLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    gEgsLogTotalNumber = relayLogsListTotalGet();
+    gEgsLogTotalNumber = relayLogsListTotalGetByType(RELAY_LOGS_NORMAL_TABLE);
     if (gEgsLogTotalNumber > 0)
     {
         if (gEgsLogTotalNumber%EGS_LOG_PER_PAGE_NUM == 0)

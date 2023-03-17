@@ -4881,15 +4881,15 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     }
     else if (0==strcasecmp("doorLogs", listType))
     {
-        return relayLogsHttpExport(socket, clientIp, listMode, 0);
+        return relayLogsHttpExport(socket, clientIp, listMode, RELAY_LOGS_NORMAL_TABLE);
     }
     else if (0==strcasecmp("passLogs", listType))
     {
-        return relayLogsHttpExport(socket, clientIp, listMode, 1);
+        return relayLogsHttpExport(socket, clientIp, listMode, RELAY_LOGS_PASS_TABLE);
     }
     else if (0==strcasecmp("strangerLogs", listType))
     {
-        return relayLogsHttpExport(socket, clientIp, listMode, 2);
+        return relayLogsHttpExport(socket, clientIp, listMode, RELAY_LOGS_STRANGER_TABLE);
     }
     else
     {

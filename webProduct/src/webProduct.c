@@ -49,6 +49,8 @@ static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char
 
 #define WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 
+#define WEB_PRODUCT_BUFFER_LEN_128_BYTES  128
+
 static takePhotoFunc_t g_web_take_photo_cb;
 
 void webProductTakePhotoCbRegister(takePhotoFunc_t * funcs)
@@ -219,7 +221,11 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     cJSON *dataItem = NULL;
     int32_t i = 0;
     int32_t total = 0;
-
+    int32_t maxId = -1;
+    int32_t pageSum = 0;
+    int32_t lastNum = -1;
+    char sql[WEB_PRODUCT_BUFFER_LEN_128_BYTES] = {0};
+    
     if (NULL == responseData)
     {
         return;
@@ -229,33 +235,15 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
 
     if (0==type)
     {
-        total = relayLogsListTotalGetByType(0);
-        if (0==total)
-        {
-            return;
-        }
-        
-        searchResult = relayLogsNormalInfoSearch(SORT_DESC, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsInfoWebDisplay(0,pagecount,(page-1)*pagecount,&total);
     }
     else if (1==type)
     {
-        total = relayLogsListTotalGetByType(1);
-        if (0==total)
-        {
-            return;
-        }
-        
-        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 0, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsInfoWebDisplay(1,pagecount,(page-1)*pagecount,&total);
     }
     else
     {
-        total = relayLogsListTotalGetByType(2);
-        if (0==total)
-        {
-            return;
-        }
-        
-        searchResult = relayLogsFaceInfoSearch(SORT_DESC, 1, pagecount, (page-1)*pagecount);
+        searchResult = relayLogsInfoWebDisplay(2,pagecount,(page-1)*pagecount,&total);
     }
     
     if (NULL==searchResult)
@@ -1608,15 +1596,15 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         }
         else if (0 == strcmp(item->valuestring, "doorLogs"))
         {
-            relayLogsInfoDelByConduction(0);
+            relayLogsInfoDelByType(RELAY_LOGS_NORMAL_TABLE);
         }
         else if (0 == strcmp(item->valuestring, "passLogs"))
         {
-            relayLogsInfoDelByConduction(1);
+            relayLogsInfoDelByType(RELAY_LOGS_PASS_TABLE);
         }
         else if (0 == strcmp(item->valuestring, "strangerLogs"))
         {
-            relayLogsInfoDelByConduction(2);
+            relayLogsInfoDelByType(RELAY_LOGS_STRANGER_TABLE);
         }
         else if (0 == strcmp(item->valuestring, "egsFace"))
         {

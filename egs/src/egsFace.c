@@ -19,7 +19,8 @@
 #include "configApi.h"
 #include "sqlite3.h"
 
-
+#define EGS_HTTP_SEND_SIZE  (sizeof(egsFaceInfo_t) * (EGS_HTTP_SEND_NUM + 4))
+#define EGS_HTTP_SEND_NUM   100
 
 STATIC char *egsFaceLogName = "egs.face";
 
@@ -1032,45 +1033,43 @@ STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE
             egsFaceInfo_t info = {0};
             const char* msg = NULL;
 
-            info.id = sqlite3_column_int(stmt, 0);
-            info.status = sqlite3_column_int(stmt, 1);
-            info.issuingTime = sqlite3_column_int(stmt, 2);
-            info.times = sqlite3_column_int(stmt, 3);
-            info.relay = sqlite3_column_int(stmt, 4);
+            info.id = sqlite3_column_int(stmt, EGS_ITEM_FACE_ID_DB_NUM);
+            info.status = sqlite3_column_int(stmt, EGS_ITEM_FACE_STATUS_DB_NUM);
+            info.issuingTime = sqlite3_column_int(stmt, EGS_ITEM_FACE_ISSUING_DB_NUM);
+            info.times = sqlite3_column_int(stmt, EGS_ITEM_FACE_TIMES_DB_NUM);
+            info.relay = sqlite3_column_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM);
 
-            msg = sqlite3_column_text(stmt, 5);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_PROFILE_DB_NUM);
             snprintf(info.profile, sizeof(info.profile), "%s", msg);
 
-            info.faceId = sqlite3_column_int64(stmt, 6);
+            info.faceId = sqlite3_column_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM);
 
-            msg = sqlite3_column_text(stmt, 7);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_PICTURE_DB_NUM);
             snprintf(info.picturePath, sizeof(info.picturePath), "%s", msg);
 
-            msg = sqlite3_column_text(stmt, 8);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM);
             snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
 
-            msg = sqlite3_column_text(stmt, 9);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_NAME_DB_NUM);
             snprintf(info.name, sizeof(info.name), "%s", msg);
 
-            info.source = sqlite3_column_int64(stmt, 10);
+            info.source = sqlite3_column_int64(stmt, EGS_ITEM_FACE_SOURCE_DB_NUM);
 
-            msg = sqlite3_column_text(stmt, 11);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_REF_ID_DB_NUM);
             snprintf(info.refId, sizeof(info.refId), "%s", msg);
 
+            len += egsFaceInfoToStr(data, len, &info);
+            num++;
             if (EGS_HTTP_SEND_NUM - 1 <= num)
             {
                 fwrite(data, 1, len, file);
                 len = 0;
                 num = 0;
-                
-                memset(data, 0, EGS_HTTP_SEND_NUM);
-                len += egsFaceInfoToStr(data, len, &info);
-                num++;
+                memset(data, 0, EGS_HTTP_SEND_NUM);   
             }
             else
             {
-                len += egsFaceInfoToStr(data, len, &info);
-                num++;
+                //do nothing
             }
         }
         sqlite3_finalize(stmt);
@@ -1494,103 +1493,93 @@ void egsCurFaceInfoPrint()
         }
     }
 }
-
-STATIC int32_t insertFaceInfoTotalGet()
+imTableExecResult_e egsFaceUpdateInsertInit(sqlite3_stmt **stmt)
 {
-    int32_t ret = -1;
-    int32_t maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_NUMS);;
-    int32_t curNums = egsFaceListTotalGet();
-
-    if(EGS_UPDATE_NUM <= (maxNums-curNums))
-    {
-        ret = EGS_UPDATE_NUM;
-    }
-    else if(0 >= (maxNums-curNums))
-    {
-        ret = 0;
-    }
-    else
-    {
-        ret = (maxNums-curNums);
-    }
-
-    return ret;
-}
-
-imTableExecResult_e faceUpdateInsert(egsFaceInfo_t *faceInfo,int32_t addCount)
-{
-    // const char* cmdStr = "INSERT INTO egsCard(type,status,issuing,times,relay,profile,cardId,name,source,refId) VALUES(?,?,?,?,?,?,?,?,?,?);";
-    struct timeval second;
-    sqlite3_stmt* stmt = NULL;
     int32_t result = -1;
-    int32_t i = 0;
-    int32_t subtractNum = 0;
-    int32_t num = insertFaceInfoTotalGet();
-    char cmdStr[EGS_BUFFER_LEN_128_BYTES] = {0};
-
-    if(NULL == faceInfo)
-    {
-        return IM_TABLE_ERROR;
-    }
-    snprintf(cmdStr,EGS_BUFFER_LEN_128_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?);",
+    char sqlStr[EGS_BUFFER_LEN_256_BYTES] = {0};
+    snprintf(sqlStr,EGS_BUFFER_LEN_128_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?);",
                                     EGS_FACE_TABLE_NAME_STR,EGS_ITEM_FACE_STATUS,EGS_ITEM_FACE_ISSUING,EGS_ITEM_FACE_TIMES,
                                     EGS_ITEM_FACE_RELAY,EGS_ITEM_FACE_PROFILE,EGS_ITEM_FACE_FACEID,EGS_ITEM_FACE_PICTURE,
                                     EGS_ITEM_FACE_FEATURE,EGS_ITEM_FACE_NAME,EGS_ITEM_FACE_SOURCE,EGS_ITEM_FACE_REF_ID);
-    num = num >= addCount?addCount:num;
-    sDbBeginTransaction(sDbPtr);
-    result = sqlite3_prepare_v2(sDbPtr->db, cmdStr, strlen(cmdStr), &stmt, NULL);
+    result = sqlite3_prepare_v2(sDbPtr->db, sqlStr, strlen(sqlStr), stmt, NULL);
     if (SQLITE_OK != result)
     {
-        sqlite3_finalize(stmt);
+        sqlite3_finalize(*stmt);
         logError(egsFaceLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
-        sDbEndTransaction(sDbPtr);
         return IM_TABLE_ERROR;
+    }
+    return IM_TABLE_SUCCESS;
+}
+imTableExecResult_e egsFaceUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos)
+{
+    struct timeval second;
+    int32_t res;
+    uint64_t faceId;
+    imTableExecResult_e ret = IM_TABLE_ERROR;
+    char refId[EGS_COMMENT_MAX_LEN];
+    char picturePath[FILE_PATH_LEN_MAX];
+    char featurePath[FILE_PATH_LEN_MAX];
+    if(NULL == stmt || NULL == itemArray || NULL == itemPos)
+    {
+        return ret;
+    }
+
+    gettimeofday(&second,NULL);
+    faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
+
+    if(itemPos[EGS_ITEM_POS_CARD_REF_ID])
+    {
+        snprintf(refId, sizeof(refId), "%lld",faceId);
     }
     else
     {
-        for (i = 0; i < num; i++)
-        {
-            if (0 == strlen(faceInfo[i].refId))
-            {
-                snprintf(faceInfo[i].refId, sizeof(faceInfo[i].refId), "%lld", faceInfo[i].faceId);
-            }
-            if (0 == faceInfo[i].faceId)
-            {
-                gettimeofday(&second,NULL);
-                faceInfo[i].faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
-            }
-            if (egsFaceAdd(faceInfo[i].faceId, faceInfo[i].picturePath) == OK)
-            {
-                sprintf(faceInfo[i].featurePath ,"%s/%llu", EGS_FEATURE_PATH, faceInfo[i].faceId);
-                logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__, faceInfo[i].featurePath);
-            }
-            else
-            {
-                remove(faceInfo[i].picturePath);
-                logWarn(egsFaceLogName, "%s: add faile error=%d.", __FUNCTION__, IM_TABLE_INVALID_FACE);
-                subtractNum++;
-                continue;
-            }
-            sqlite3_reset(stmt);
-            sqlite3_bind_int(stmt, 1, faceInfo[i].status);/*sql语句的第1个问号*/
-            sqlite3_bind_int(stmt, 2, time(NULL));/*sql语句的第2个问号*/
-            sqlite3_bind_int(stmt, 3, faceInfo[i].times);/*sql语句的第3个问号*/
-            sqlite3_bind_int(stmt, 4, faceInfo[i].relay);
-            sqlite3_bind_text(stmt, 5, faceInfo[i].profile, strlen(faceInfo[i].profile), NULL);
-            sqlite3_bind_int64(stmt, 6, faceInfo[i].faceId);
-            sqlite3_bind_text(stmt, 7, faceInfo[i].picturePath, strlen(faceInfo[i].picturePath), NULL);
-            sqlite3_bind_text(stmt, 8, faceInfo[i].featurePath, strlen(faceInfo[i].featurePath), NULL);
-            sqlite3_bind_text(stmt, 9, faceInfo[i].name, strlen(faceInfo[i].name), NULL);
-            sqlite3_bind_int(stmt, 10, faceInfo[i].source);
-            sqlite3_bind_text(stmt, 11, faceInfo[i].refId, strlen(faceInfo[i].refId), NULL);
-            sqlite3_step(stmt);
-        }
-        sqlite3_finalize(stmt);
-        sDbEndTransaction(sDbPtr);
+        snprintf(refId, sizeof(refId), "%s","");
     }
-    if((addCount -=subtractNum) > num)
+    snprintf(picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
+    if (egsFaceAdd(faceId,picturePath) == OK)
     {
-        return IM_TABLE_FULL;
+        sprintf(featurePath,"%s/%llu", EGS_FEATURE_PATH, faceId);
+        logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__,featurePath);
     }
-    return IM_TABLE_SUCCESS;
+    else
+    {
+        remove(picturePath);
+        logWarn(egsFaceLogName, "%s: add faile error=%d.", __FUNCTION__, IM_TABLE_INVALID_FACE);
+        return ret;
+    }
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_STATUS_DB_NUM, egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]));/*sql语句的第1个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_ISSUING_DB_NUM, time(NULL));/*sql语句的第2个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_TIMES_DB_NUM, atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]));/*sql语句的第3个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM, (atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]])-1));
+    sqlite3_bind_text(stmt, EGS_ITEM_FACE_PROFILE_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]], strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]), NULL);
+    sqlite3_bind_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM, faceId);
+    sqlite3_bind_text(stmt, EGS_ITEM_FACE_PICTURE_DB_NUM, picturePath, strlen(picturePath), NULL);
+    sqlite3_bind_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM, featurePath, strlen(featurePath), NULL);
+    sqlite3_bind_text(stmt, EGS_ITEM_FACE_NAME_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]], strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]), NULL);
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_SOURCE_DB_NUM, EGS_SOURCE_FILE_WEB);
+    sqlite3_bind_text(stmt, EGS_ITEM_FACE_REF_ID_DB_NUM, refId, strlen(refId), NULL);
+
+    res = sqlite3_step(stmt);
+    if(SQLITE_DONE == res)
+    {
+        ret = IM_TABLE_SUCCESS;
+    }
+    else
+    {
+        ret = IM_TABLE_ERROR;
+    }
+    sqlite3_reset(stmt);
+    logDebug(egsFaceLogName, "%s add res = [%d]", __FUNCTION__, res);
+    return ret;
+}
+imTableExecResult_e egsFaceUpdateInsertDestroy(sqlite3_stmt* stmt)
+{
+    if(stmt != NULL)
+    {
+        sqlite3_finalize(stmt);
+        stmt = NULL;
+        return IM_TABLE_SUCCESS;
+    }
+    logError(egsFaceLogName, "%s: sqlite3 finalize error.", __FUNCTION__);
+    return IM_TABLE_ERROR;
 }

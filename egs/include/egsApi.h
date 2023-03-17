@@ -27,7 +27,7 @@ extern "C" {
 #define EGS_SUCCESS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/success/scene"
 #define EGS_FAIL_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/fail/scene"
 
-#define EGS_DATA_EXPORT_PATH           "/tmp/egsLogs"
+#define EGS_DATA_EXPORT_PATH           "/userdata/etc/user/picture/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
 #define EGS_MQTT_AGENT_EVENT_REPORT           "EGS_MQTT_AGENT_EVENT_REPORT"
@@ -84,8 +84,7 @@ extern "C" {
 
 #define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
 
-#define EGS_HTTP_SEND_SIZE  128 * 1024
-#define EGS_HTTP_SEND_NUM   100
+
 #define EGS_INVALID_FACE_ID      0
 
 

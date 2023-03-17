@@ -38,6 +38,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_QRCODE_NUMS       "QrCode Nums       :"
 #define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
+#define CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS   "FaceRelaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS   "Inputlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
