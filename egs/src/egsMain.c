@@ -2564,8 +2564,10 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
 {
     egsKeypadReport_t reportInfo;
     int32_t inputLen = 0;
+    bool_t isDefaultTimer = FALSE;
     char enableOverTime[VSOT_VALUE_MAX_LEN] = {'\0'};
     char overTime[VSOT_VALUE_MAX_LEN] = {'\0'};
+    int32_t customTimeOut = 0;
     int32_t curStatus = egsStatusGet();
     int32_t keypadMode = egsConfigKeypadModeGet();
     egspwdRecvInfo_t pwdRecvinfo;
@@ -2770,17 +2772,34 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, gEgsContext.dtmfBuf);
         logDebug(egsMainLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
         
-        if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && dialPlanCheck(&numInfo, DIAL_PLAN_CHECK_ALL, 0))
+        if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && dialPlanCheck(&numInfo, DIAL_PLAN_CHECK_ALL, &customTimeOut))
         {
             if ('#' == dtmf)
             {
                 uStrSafeCopy(numInfo.dialedNumber, inputLen, gEgsContext.dtmfBuf);
             }
-            if (makeCall(&numInfo) < 0)
+            
+            if (customTimeOut > 0)
             {
-                logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
+                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, customTimeOut);
             }
-            egsStatusUpdate(EGS_STATUS_NORMAL);
+            else if (customTimeOut == 0)
+            {
+                if (makeCall(&numInfo) < 0)
+                {
+                    logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
+                }
+                egsStatusUpdate(EGS_STATUS_NORMAL);
+            }
+            else if (customTimeOut == -2)
+            {
+                imTonePlay(TONE_DIALING);
+                isDefaultTimer = TRUE;
+            }
+            else
+            {
+                isDefaultTimer = TRUE;
+            }
         }
         else
         {
@@ -2788,6 +2807,11 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             reportInfo.dtmf = dtmf;
             uStrSafeCopy(reportInfo.dtmfBuf, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
             egsReport(EGS_REPORT_KEYPAD_INPUT, (addr_t)&reportInfo);
+            isDefaultTimer = TRUE;
+        }
+
+        if (isDefaultTimer)
+        {
             configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALBYTIMEOUT, enableOverTime);
             if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && atoi(enableOverTime))
             {
