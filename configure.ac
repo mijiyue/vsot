@@ -136,6 +136,8 @@ AC_CONFIG_FILES([Makefile
                  ipScan/include/Makefile
                  egs/Makefile
                  egs/include/Makefile
+                 mqtt/Makefile
+                 mqtt/include/Makefile
                  onvif/Makefile
                  camera/Makefile
                  camera/include/Makefile

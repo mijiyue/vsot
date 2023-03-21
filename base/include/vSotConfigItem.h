@@ -44,6 +44,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
 #define CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE   "KeyBoard Enable   :"
 
+#define CONFIG_VSOT_SYSINFO_MQTT_LOGS_NUMS    "Mqtt logs Nums    :"
 
 #define CONFIG_VSOT_SYSINFO_DESCRIPTION   "Description        :"
 
@@ -394,6 +395,30 @@ extern "C" {
 #define CONFIG_VSOT_FACE_WITNESS_CHECK         "Witness Check       :"//人证核验
 #define CONFIG_VSOT_FACE_SCENE_PICTURE_QUALITY            "Scene Picture Quality:" //场景图质量
 #define CONFIG_VSOT_FACE_CAPTURE_PICTURE_QUALITY          "Capture Picture Quality:" //抓拍图质量
+
+/*mqtt globle*/
+#define CONFIG_MQTT_MODULE        "<MQTT CONFIG MODULE>"
+#define CONFIG_MQTT_ALIAS         "mqttConf"
+
+#define CONFIG_MQTT_ENABLE        "MQTT Enable        :"
+#define CONFIG_MQTT_TYPE          "MQTT Server Type   :"
+#define CONFIG_MQTT_SERVER        "MQTT Server Address:"
+#define CONFIG_MQTT_PORT          "MQTT Server Port   :"
+#define CONFIG_MQTT_USER          "MQTT Server User   :"
+#define CONFIG_MQTT_PWD           "MQTT Server Password:"
+#define CONFIG_MQTT_INTERVAL      "MQTT Interval       :"
+#define CONFIG_MQTT_ALARM_RING    "MQTT Alarm Ring    :"
+#define CONFIG_MQTT_LOGS_ENABLE   "MQTT Logs Enable   :"
+
+#define CONFIG_MQTT_TOPIC_LIST              "--MQTT TOPIC LIST--:"
+#define CONFIG_MQTT_TOPIC_ALIAS             "mqttTopic"
+#define CONFIG_MQTT_TOPIC_PREFIX            "Topic"
+#define CONFIG_MQTT_TOPIC_NAME              "Name          :"
+#define CONFIG_MQTT_TOPIC_QOS               "QOS           :"
+#define CONFIG_MQTT_TOPIC_FILTER            "Filter        :"
+#define CONFIG_MQTT_TOPIC_ALARM_MSG         "Alarm Message :"
+#define CONFIG_MQTT_TOPIC_RESET_MSG         "Reset Message :"
+
 
 #ifdef __cplusplus
 }
