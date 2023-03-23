@@ -769,6 +769,698 @@ SOAP_FMAC3 enum tt__MoveStatus * SOAP_FMAC4 soap_get_tt__MoveStatus(struct soap*
 #else
 #define soap_default_tt__OSDType(soap, a) (*(a) = (enum tt__OSDType)0)
 #endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__AudioClassType_DEFINED
+#define SOAP_TYPE_tt__AudioClassType_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__AudioClassType
+#define soap_default_tt__AudioClassType(soap, a) (*(a) = SOAP_DEFAULT_tt__AudioClassType)
+#else
+#define soap_default_tt__AudioClassType(soap, a) (*(a) = (enum tt__AudioClassType)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioClassType(struct soap*, const char*, int, const enum tt__AudioClassType *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__AudioClassType2s(struct soap*, enum tt__AudioClassType);
+SOAP_FMAC3 enum tt__AudioClassType * SOAP_FMAC4 soap_in_tt__AudioClassType(struct soap*, const char*, enum tt__AudioClassType *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__AudioClassType(struct soap*, const char*, enum tt__AudioClassType *);
+
+SOAP_FMAC3 enum tt__AudioClassType * SOAP_FMAC4 soap_new_tt__AudioClassType(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioClassType(struct soap*, const enum tt__AudioClassType *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioClassType
+#define soap_write_tt__AudioClassType(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__AudioClassType(soap, data, "tt:AudioClassType", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioClassType
+#define soap_PUT_tt__AudioClassType(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__AudioClassType(soap, data, "tt:AudioClassType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioClassType
+#define soap_PATCH_tt__AudioClassType(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__AudioClassType(soap, data, "tt:AudioClassType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioClassType
+#define soap_POST_send_tt__AudioClassType(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__AudioClassType(soap, data, "tt:AudioClassType", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__AudioClassType * SOAP_FMAC4 soap_get_tt__AudioClassType(struct soap*, enum tt__AudioClassType *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioClassType
+#define soap_read_tt__AudioClassType(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__AudioClassType(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioClassType
+#define soap_GET_tt__AudioClassType(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioClassType(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioClassType
+#define soap_POST_recv_tt__AudioClassType(soap, data) ( soap_read_tt__AudioClassType(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__ModeOfOperation_DEFINED
+#define SOAP_TYPE_tt__ModeOfOperation_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__ModeOfOperation
+#define soap_default_tt__ModeOfOperation(soap, a) (*(a) = SOAP_DEFAULT_tt__ModeOfOperation)
+#else
+#define soap_default_tt__ModeOfOperation(soap, a) (*(a) = (enum tt__ModeOfOperation)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__ModeOfOperation(struct soap*, const char*, int, const enum tt__ModeOfOperation *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__ModeOfOperation2s(struct soap*, enum tt__ModeOfOperation);
+SOAP_FMAC3 enum tt__ModeOfOperation * SOAP_FMAC4 soap_in_tt__ModeOfOperation(struct soap*, const char*, enum tt__ModeOfOperation *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__ModeOfOperation(struct soap*, const char*, enum tt__ModeOfOperation *);
+
+SOAP_FMAC3 enum tt__ModeOfOperation * SOAP_FMAC4 soap_new_tt__ModeOfOperation(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__ModeOfOperation(struct soap*, const enum tt__ModeOfOperation *, const char*, const char*);
+
+#ifndef soap_write_tt__ModeOfOperation
+#define soap_write_tt__ModeOfOperation(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__ModeOfOperation(soap, data, "tt:ModeOfOperation", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__ModeOfOperation
+#define soap_PUT_tt__ModeOfOperation(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ModeOfOperation(soap, data, "tt:ModeOfOperation", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__ModeOfOperation
+#define soap_PATCH_tt__ModeOfOperation(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ModeOfOperation(soap, data, "tt:ModeOfOperation", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__ModeOfOperation
+#define soap_POST_send_tt__ModeOfOperation(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ModeOfOperation(soap, data, "tt:ModeOfOperation", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__ModeOfOperation * SOAP_FMAC4 soap_get_tt__ModeOfOperation(struct soap*, enum tt__ModeOfOperation *, const char*, const char*);
+
+#ifndef soap_read_tt__ModeOfOperation
+#define soap_read_tt__ModeOfOperation(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__ModeOfOperation(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__ModeOfOperation
+#define soap_GET_tt__ModeOfOperation(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__ModeOfOperation(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__ModeOfOperation
+#define soap_POST_recv_tt__ModeOfOperation(soap, data) ( soap_read_tt__ModeOfOperation(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__TrackType_DEFINED
+#define SOAP_TYPE_tt__TrackType_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__TrackType
+#define soap_default_tt__TrackType(soap, a) (*(a) = SOAP_DEFAULT_tt__TrackType)
+#else
+#define soap_default_tt__TrackType(soap, a) (*(a) = (enum tt__TrackType)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__TrackType(struct soap*, const char*, int, const enum tt__TrackType *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__TrackType2s(struct soap*, enum tt__TrackType);
+SOAP_FMAC3 enum tt__TrackType * SOAP_FMAC4 soap_in_tt__TrackType(struct soap*, const char*, enum tt__TrackType *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__TrackType(struct soap*, const char*, enum tt__TrackType *);
+
+SOAP_FMAC3 enum tt__TrackType * SOAP_FMAC4 soap_new_tt__TrackType(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__TrackType(struct soap*, const enum tt__TrackType *, const char*, const char*);
+
+#ifndef soap_write_tt__TrackType
+#define soap_write_tt__TrackType(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__TrackType(soap, data, "tt:TrackType", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__TrackType
+#define soap_PUT_tt__TrackType(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__TrackType(soap, data, "tt:TrackType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__TrackType
+#define soap_PATCH_tt__TrackType(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__TrackType(soap, data, "tt:TrackType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__TrackType
+#define soap_POST_send_tt__TrackType(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__TrackType(soap, data, "tt:TrackType", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__TrackType * SOAP_FMAC4 soap_get_tt__TrackType(struct soap*, enum tt__TrackType *, const char*, const char*);
+
+#ifndef soap_read_tt__TrackType
+#define soap_read_tt__TrackType(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__TrackType(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__TrackType
+#define soap_GET_tt__TrackType(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__TrackType(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__TrackType
+#define soap_POST_recv_tt__TrackType(soap, data) ( soap_read_tt__TrackType(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__RecordingStatus_DEFINED
+#define SOAP_TYPE_tt__RecordingStatus_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__RecordingStatus
+#define soap_default_tt__RecordingStatus(soap, a) (*(a) = SOAP_DEFAULT_tt__RecordingStatus)
+#else
+#define soap_default_tt__RecordingStatus(soap, a) (*(a) = (enum tt__RecordingStatus)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RecordingStatus(struct soap*, const char*, int, const enum tt__RecordingStatus *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__RecordingStatus2s(struct soap*, enum tt__RecordingStatus);
+SOAP_FMAC3 enum tt__RecordingStatus * SOAP_FMAC4 soap_in_tt__RecordingStatus(struct soap*, const char*, enum tt__RecordingStatus *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__RecordingStatus(struct soap*, const char*, enum tt__RecordingStatus *);
+
+SOAP_FMAC3 enum tt__RecordingStatus * SOAP_FMAC4 soap_new_tt__RecordingStatus(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__RecordingStatus(struct soap*, const enum tt__RecordingStatus *, const char*, const char*);
+
+#ifndef soap_write_tt__RecordingStatus
+#define soap_write_tt__RecordingStatus(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__RecordingStatus(soap, data, "tt:RecordingStatus", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__RecordingStatus
+#define soap_PUT_tt__RecordingStatus(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__RecordingStatus(soap, data, "tt:RecordingStatus", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__RecordingStatus
+#define soap_PATCH_tt__RecordingStatus(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__RecordingStatus(soap, data, "tt:RecordingStatus", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__RecordingStatus
+#define soap_POST_send_tt__RecordingStatus(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__RecordingStatus(soap, data, "tt:RecordingStatus", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__RecordingStatus * SOAP_FMAC4 soap_get_tt__RecordingStatus(struct soap*, enum tt__RecordingStatus *, const char*, const char*);
+
+#ifndef soap_read_tt__RecordingStatus
+#define soap_read_tt__RecordingStatus(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__RecordingStatus(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__RecordingStatus
+#define soap_GET_tt__RecordingStatus(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__RecordingStatus(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__RecordingStatus
+#define soap_POST_recv_tt__RecordingStatus(soap, data) ( soap_read_tt__RecordingStatus(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__SearchState_DEFINED
+#define SOAP_TYPE_tt__SearchState_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__SearchState
+#define soap_default_tt__SearchState(soap, a) (*(a) = SOAP_DEFAULT_tt__SearchState)
+#else
+#define soap_default_tt__SearchState(soap, a) (*(a) = (enum tt__SearchState)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__SearchState(struct soap*, const char*, int, const enum tt__SearchState *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__SearchState2s(struct soap*, enum tt__SearchState);
+SOAP_FMAC3 enum tt__SearchState * SOAP_FMAC4 soap_in_tt__SearchState(struct soap*, const char*, enum tt__SearchState *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__SearchState(struct soap*, const char*, enum tt__SearchState *);
+
+SOAP_FMAC3 enum tt__SearchState * SOAP_FMAC4 soap_new_tt__SearchState(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__SearchState(struct soap*, const enum tt__SearchState *, const char*, const char*);
+
+#ifndef soap_write_tt__SearchState
+#define soap_write_tt__SearchState(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__SearchState(soap, data, "tt:SearchState", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__SearchState
+#define soap_PUT_tt__SearchState(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__SearchState(soap, data, "tt:SearchState", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__SearchState
+#define soap_PATCH_tt__SearchState(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__SearchState(soap, data, "tt:SearchState", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__SearchState
+#define soap_POST_send_tt__SearchState(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__SearchState(soap, data, "tt:SearchState", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__SearchState * SOAP_FMAC4 soap_get_tt__SearchState(struct soap*, enum tt__SearchState *, const char*, const char*);
+
+#ifndef soap_read_tt__SearchState
+#define soap_read_tt__SearchState(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__SearchState(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__SearchState
+#define soap_GET_tt__SearchState(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__SearchState(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__SearchState
+#define soap_POST_recv_tt__SearchState(soap, data) ( soap_read_tt__SearchState(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__ReceiverState_DEFINED
+#define SOAP_TYPE_tt__ReceiverState_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__ReceiverState
+#define soap_default_tt__ReceiverState(soap, a) (*(a) = SOAP_DEFAULT_tt__ReceiverState)
+#else
+#define soap_default_tt__ReceiverState(soap, a) (*(a) = (enum tt__ReceiverState)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__ReceiverState(struct soap*, const char*, int, const enum tt__ReceiverState *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__ReceiverState2s(struct soap*, enum tt__ReceiverState);
+SOAP_FMAC3 enum tt__ReceiverState * SOAP_FMAC4 soap_in_tt__ReceiverState(struct soap*, const char*, enum tt__ReceiverState *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__ReceiverState(struct soap*, const char*, enum tt__ReceiverState *);
+
+SOAP_FMAC3 enum tt__ReceiverState * SOAP_FMAC4 soap_new_tt__ReceiverState(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__ReceiverState(struct soap*, const enum tt__ReceiverState *, const char*, const char*);
+
+#ifndef soap_write_tt__ReceiverState
+#define soap_write_tt__ReceiverState(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__ReceiverState(soap, data, "tt:ReceiverState", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__ReceiverState
+#define soap_PUT_tt__ReceiverState(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverState(soap, data, "tt:ReceiverState", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__ReceiverState
+#define soap_PATCH_tt__ReceiverState(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverState(soap, data, "tt:ReceiverState", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__ReceiverState
+#define soap_POST_send_tt__ReceiverState(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverState(soap, data, "tt:ReceiverState", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__ReceiverState * SOAP_FMAC4 soap_get_tt__ReceiverState(struct soap*, enum tt__ReceiverState *, const char*, const char*);
+
+#ifndef soap_read_tt__ReceiverState
+#define soap_read_tt__ReceiverState(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__ReceiverState(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__ReceiverState
+#define soap_GET_tt__ReceiverState(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__ReceiverState(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__ReceiverState
+#define soap_POST_recv_tt__ReceiverState(soap, data) ( soap_read_tt__ReceiverState(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__ReceiverMode_DEFINED
+#define SOAP_TYPE_tt__ReceiverMode_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__ReceiverMode
+#define soap_default_tt__ReceiverMode(soap, a) (*(a) = SOAP_DEFAULT_tt__ReceiverMode)
+#else
+#define soap_default_tt__ReceiverMode(soap, a) (*(a) = (enum tt__ReceiverMode)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__ReceiverMode(struct soap*, const char*, int, const enum tt__ReceiverMode *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__ReceiverMode2s(struct soap*, enum tt__ReceiverMode);
+SOAP_FMAC3 enum tt__ReceiverMode * SOAP_FMAC4 soap_in_tt__ReceiverMode(struct soap*, const char*, enum tt__ReceiverMode *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__ReceiverMode(struct soap*, const char*, enum tt__ReceiverMode *);
+
+SOAP_FMAC3 enum tt__ReceiverMode * SOAP_FMAC4 soap_new_tt__ReceiverMode(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__ReceiverMode(struct soap*, const enum tt__ReceiverMode *, const char*, const char*);
+
+#ifndef soap_write_tt__ReceiverMode
+#define soap_write_tt__ReceiverMode(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__ReceiverMode(soap, data, "tt:ReceiverMode", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__ReceiverMode
+#define soap_PUT_tt__ReceiverMode(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverMode(soap, data, "tt:ReceiverMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__ReceiverMode
+#define soap_PATCH_tt__ReceiverMode(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverMode(soap, data, "tt:ReceiverMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__ReceiverMode
+#define soap_POST_send_tt__ReceiverMode(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ReceiverMode(soap, data, "tt:ReceiverMode", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__ReceiverMode * SOAP_FMAC4 soap_get_tt__ReceiverMode(struct soap*, enum tt__ReceiverMode *, const char*, const char*);
+
+#ifndef soap_read_tt__ReceiverMode
+#define soap_read_tt__ReceiverMode(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__ReceiverMode(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__ReceiverMode
+#define soap_GET_tt__ReceiverMode(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__ReceiverMode(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__ReceiverMode
+#define soap_POST_recv_tt__ReceiverMode(soap, data) ( soap_read_tt__ReceiverMode(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__Direction_DEFINED
+#define SOAP_TYPE_tt__Direction_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__Direction
+#define soap_default_tt__Direction(soap, a) (*(a) = SOAP_DEFAULT_tt__Direction)
+#else
+#define soap_default_tt__Direction(soap, a) (*(a) = (enum tt__Direction)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__Direction(struct soap*, const char*, int, const enum tt__Direction *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__Direction2s(struct soap*, enum tt__Direction);
+SOAP_FMAC3 enum tt__Direction * SOAP_FMAC4 soap_in_tt__Direction(struct soap*, const char*, enum tt__Direction *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__Direction(struct soap*, const char*, enum tt__Direction *);
+
+SOAP_FMAC3 enum tt__Direction * SOAP_FMAC4 soap_new_tt__Direction(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__Direction(struct soap*, const enum tt__Direction *, const char*, const char*);
+
+#ifndef soap_write_tt__Direction
+#define soap_write_tt__Direction(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__Direction(soap, data, "tt:Direction", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__Direction
+#define soap_PUT_tt__Direction(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__Direction(soap, data, "tt:Direction", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__Direction
+#define soap_PATCH_tt__Direction(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__Direction(soap, data, "tt:Direction", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__Direction
+#define soap_POST_send_tt__Direction(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__Direction(soap, data, "tt:Direction", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__Direction * SOAP_FMAC4 soap_get_tt__Direction(struct soap*, enum tt__Direction *, const char*, const char*);
+
+#ifndef soap_read_tt__Direction
+#define soap_read_tt__Direction(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__Direction(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__Direction
+#define soap_GET_tt__Direction(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__Direction(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__Direction
+#define soap_POST_recv_tt__Direction(soap, data) ( soap_read_tt__Direction(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__PropertyOperation_DEFINED
+#define SOAP_TYPE_tt__PropertyOperation_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__PropertyOperation
+#define soap_default_tt__PropertyOperation(soap, a) (*(a) = SOAP_DEFAULT_tt__PropertyOperation)
+#else
+#define soap_default_tt__PropertyOperation(soap, a) (*(a) = (enum tt__PropertyOperation)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__PropertyOperation(struct soap*, const char*, int, const enum tt__PropertyOperation *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__PropertyOperation2s(struct soap*, enum tt__PropertyOperation);
+SOAP_FMAC3 enum tt__PropertyOperation * SOAP_FMAC4 soap_in_tt__PropertyOperation(struct soap*, const char*, enum tt__PropertyOperation *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__PropertyOperation(struct soap*, const char*, enum tt__PropertyOperation *);
+
+SOAP_FMAC3 enum tt__PropertyOperation * SOAP_FMAC4 soap_new_tt__PropertyOperation(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__PropertyOperation(struct soap*, const enum tt__PropertyOperation *, const char*, const char*);
+
+#ifndef soap_write_tt__PropertyOperation
+#define soap_write_tt__PropertyOperation(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__PropertyOperation(soap, data, "tt:PropertyOperation", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__PropertyOperation
+#define soap_PUT_tt__PropertyOperation(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__PropertyOperation(soap, data, "tt:PropertyOperation", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__PropertyOperation
+#define soap_PATCH_tt__PropertyOperation(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__PropertyOperation(soap, data, "tt:PropertyOperation", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__PropertyOperation
+#define soap_POST_send_tt__PropertyOperation(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__PropertyOperation(soap, data, "tt:PropertyOperation", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__PropertyOperation * SOAP_FMAC4 soap_get_tt__PropertyOperation(struct soap*, enum tt__PropertyOperation *, const char*, const char*);
+
+#ifndef soap_read_tt__PropertyOperation
+#define soap_read_tt__PropertyOperation(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__PropertyOperation(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__PropertyOperation
+#define soap_GET_tt__PropertyOperation(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__PropertyOperation(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__PropertyOperation
+#define soap_POST_recv_tt__PropertyOperation(soap, data) ( soap_read_tt__PropertyOperation(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__ImageSendingType_DEFINED
+#define SOAP_TYPE_tt__ImageSendingType_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__ImageSendingType
+#define soap_default_tt__ImageSendingType(soap, a) (*(a) = SOAP_DEFAULT_tt__ImageSendingType)
+#else
+#define soap_default_tt__ImageSendingType(soap, a) (*(a) = (enum tt__ImageSendingType)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__ImageSendingType(struct soap*, const char*, int, const enum tt__ImageSendingType *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__ImageSendingType2s(struct soap*, enum tt__ImageSendingType);
+SOAP_FMAC3 enum tt__ImageSendingType * SOAP_FMAC4 soap_in_tt__ImageSendingType(struct soap*, const char*, enum tt__ImageSendingType *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__ImageSendingType(struct soap*, const char*, enum tt__ImageSendingType *);
+
+SOAP_FMAC3 enum tt__ImageSendingType * SOAP_FMAC4 soap_new_tt__ImageSendingType(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__ImageSendingType(struct soap*, const enum tt__ImageSendingType *, const char*, const char*);
+
+#ifndef soap_write_tt__ImageSendingType
+#define soap_write_tt__ImageSendingType(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__ImageSendingType(soap, data, "tt:ImageSendingType", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__ImageSendingType
+#define soap_PUT_tt__ImageSendingType(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ImageSendingType(soap, data, "tt:ImageSendingType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__ImageSendingType
+#define soap_PATCH_tt__ImageSendingType(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ImageSendingType(soap, data, "tt:ImageSendingType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__ImageSendingType
+#define soap_POST_send_tt__ImageSendingType(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ImageSendingType(soap, data, "tt:ImageSendingType", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__ImageSendingType * SOAP_FMAC4 soap_get_tt__ImageSendingType(struct soap*, enum tt__ImageSendingType *, const char*, const char*);
+
+#ifndef soap_read_tt__ImageSendingType
+#define soap_read_tt__ImageSendingType(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__ImageSendingType(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__ImageSendingType
+#define soap_GET_tt__ImageSendingType(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__ImageSendingType(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__ImageSendingType
+#define soap_POST_recv_tt__ImageSendingType(soap, data) ( soap_read_tt__ImageSendingType(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__DefoggingMode_DEFINED
+#define SOAP_TYPE_tt__DefoggingMode_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__DefoggingMode
+#define soap_default_tt__DefoggingMode(soap, a) (*(a) = SOAP_DEFAULT_tt__DefoggingMode)
+#else
+#define soap_default_tt__DefoggingMode(soap, a) (*(a) = (enum tt__DefoggingMode)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__DefoggingMode(struct soap*, const char*, int, const enum tt__DefoggingMode *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__DefoggingMode2s(struct soap*, enum tt__DefoggingMode);
+SOAP_FMAC3 enum tt__DefoggingMode * SOAP_FMAC4 soap_in_tt__DefoggingMode(struct soap*, const char*, enum tt__DefoggingMode *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__DefoggingMode(struct soap*, const char*, enum tt__DefoggingMode *);
+
+SOAP_FMAC3 enum tt__DefoggingMode * SOAP_FMAC4 soap_new_tt__DefoggingMode(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__DefoggingMode(struct soap*, const enum tt__DefoggingMode *, const char*, const char*);
+
+#ifndef soap_write_tt__DefoggingMode
+#define soap_write_tt__DefoggingMode(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__DefoggingMode(soap, data, "tt:DefoggingMode", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__DefoggingMode
+#define soap_PUT_tt__DefoggingMode(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__DefoggingMode(soap, data, "tt:DefoggingMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__DefoggingMode
+#define soap_PATCH_tt__DefoggingMode(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__DefoggingMode(soap, data, "tt:DefoggingMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__DefoggingMode
+#define soap_POST_send_tt__DefoggingMode(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__DefoggingMode(soap, data, "tt:DefoggingMode", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__DefoggingMode * SOAP_FMAC4 soap_get_tt__DefoggingMode(struct soap*, enum tt__DefoggingMode *, const char*, const char*);
+
+#ifndef soap_read_tt__DefoggingMode
+#define soap_read_tt__DefoggingMode(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__DefoggingMode(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__DefoggingMode
+#define soap_GET_tt__DefoggingMode(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__DefoggingMode(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__DefoggingMode
+#define soap_POST_recv_tt__DefoggingMode(soap, data) ( soap_read_tt__DefoggingMode(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__ToneCompensationMode_DEFINED
+#define SOAP_TYPE_tt__ToneCompensationMode_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__ToneCompensationMode
+#define soap_default_tt__ToneCompensationMode(soap, a) (*(a) = SOAP_DEFAULT_tt__ToneCompensationMode)
+#else
+#define soap_default_tt__ToneCompensationMode(soap, a) (*(a) = (enum tt__ToneCompensationMode)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__ToneCompensationMode(struct soap*, const char*, int, const enum tt__ToneCompensationMode *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__ToneCompensationMode2s(struct soap*, enum tt__ToneCompensationMode);
+SOAP_FMAC3 enum tt__ToneCompensationMode * SOAP_FMAC4 soap_in_tt__ToneCompensationMode(struct soap*, const char*, enum tt__ToneCompensationMode *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__ToneCompensationMode(struct soap*, const char*, enum tt__ToneCompensationMode *);
+
+SOAP_FMAC3 enum tt__ToneCompensationMode * SOAP_FMAC4 soap_new_tt__ToneCompensationMode(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__ToneCompensationMode(struct soap*, const enum tt__ToneCompensationMode *, const char*, const char*);
+
+#ifndef soap_write_tt__ToneCompensationMode
+#define soap_write_tt__ToneCompensationMode(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__ToneCompensationMode(soap, data, "tt:ToneCompensationMode", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__ToneCompensationMode
+#define soap_PUT_tt__ToneCompensationMode(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ToneCompensationMode(soap, data, "tt:ToneCompensationMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__ToneCompensationMode
+#define soap_PATCH_tt__ToneCompensationMode(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ToneCompensationMode(soap, data, "tt:ToneCompensationMode", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__ToneCompensationMode
+#define soap_POST_send_tt__ToneCompensationMode(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__ToneCompensationMode(soap, data, "tt:ToneCompensationMode", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__ToneCompensationMode * SOAP_FMAC4 soap_get_tt__ToneCompensationMode(struct soap*, enum tt__ToneCompensationMode *, const char*, const char*);
+
+#ifndef soap_read_tt__ToneCompensationMode
+#define soap_read_tt__ToneCompensationMode(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__ToneCompensationMode(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__ToneCompensationMode
+#define soap_GET_tt__ToneCompensationMode(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__ToneCompensationMode(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__ToneCompensationMode
+#define soap_POST_recv_tt__ToneCompensationMode(soap, data) ( soap_read_tt__ToneCompensationMode(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__IrCutFilterAutoBoundaryType_DEFINED
+#define SOAP_TYPE_tt__IrCutFilterAutoBoundaryType_DEFINED
+
+#ifdef SOAP_DEFAULT_tt__IrCutFilterAutoBoundaryType
+#define soap_default_tt__IrCutFilterAutoBoundaryType(soap, a) (*(a) = SOAP_DEFAULT_tt__IrCutFilterAutoBoundaryType)
+#else
+#define soap_default_tt__IrCutFilterAutoBoundaryType(soap, a) (*(a) = (enum tt__IrCutFilterAutoBoundaryType)0)
+#endif
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__IrCutFilterAutoBoundaryType(struct soap*, const char*, int, const enum tt__IrCutFilterAutoBoundaryType *, const char*);
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__IrCutFilterAutoBoundaryType2s(struct soap*, enum tt__IrCutFilterAutoBoundaryType);
+SOAP_FMAC3 enum tt__IrCutFilterAutoBoundaryType * SOAP_FMAC4 soap_in_tt__IrCutFilterAutoBoundaryType(struct soap*, const char*, enum tt__IrCutFilterAutoBoundaryType *, const char*);
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__IrCutFilterAutoBoundaryType(struct soap*, const char*, enum tt__IrCutFilterAutoBoundaryType *);
+
+SOAP_FMAC3 enum tt__IrCutFilterAutoBoundaryType * SOAP_FMAC4 soap_new_tt__IrCutFilterAutoBoundaryType(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__IrCutFilterAutoBoundaryType(struct soap*, const enum tt__IrCutFilterAutoBoundaryType *, const char*, const char*);
+
+#ifndef soap_write_tt__IrCutFilterAutoBoundaryType
+#define soap_write_tt__IrCutFilterAutoBoundaryType(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || soap_put_tt__IrCutFilterAutoBoundaryType(soap, data, "tt:IrCutFilterAutoBoundaryType", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__IrCutFilterAutoBoundaryType
+#define soap_PUT_tt__IrCutFilterAutoBoundaryType(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__IrCutFilterAutoBoundaryType(soap, data, "tt:IrCutFilterAutoBoundaryType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__IrCutFilterAutoBoundaryType
+#define soap_PATCH_tt__IrCutFilterAutoBoundaryType(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__IrCutFilterAutoBoundaryType(soap, data, "tt:IrCutFilterAutoBoundaryType", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__IrCutFilterAutoBoundaryType
+#define soap_POST_send_tt__IrCutFilterAutoBoundaryType(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put_tt__IrCutFilterAutoBoundaryType(soap, data, "tt:IrCutFilterAutoBoundaryType", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 enum tt__IrCutFilterAutoBoundaryType * SOAP_FMAC4 soap_get_tt__IrCutFilterAutoBoundaryType(struct soap*, enum tt__IrCutFilterAutoBoundaryType *, const char*, const char*);
+
+#ifndef soap_read_tt__IrCutFilterAutoBoundaryType
+#define soap_read_tt__IrCutFilterAutoBoundaryType(soap, data) ( soap_begin_recv(soap) || !soap_get_tt__IrCutFilterAutoBoundaryType(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__IrCutFilterAutoBoundaryType
+#define soap_GET_tt__IrCutFilterAutoBoundaryType(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__IrCutFilterAutoBoundaryType(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__IrCutFilterAutoBoundaryType
+#define soap_POST_recv_tt__IrCutFilterAutoBoundaryType(soap, data) ( soap_read_tt__IrCutFilterAutoBoundaryType(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__OSDType(struct soap*, const char*, int, const enum tt__OSDType *, const char*);
 SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__OSDType2s(struct soap*, enum tt__OSDType);
 SOAP_FMAC3 enum tt__OSDType * SOAP_FMAC4 soap_in_tt__OSDType(struct soap*, const char*, enum tt__OSDType *, const char*);
@@ -4703,6 +5395,889 @@ SOAP_FMAC3 struct __trt__GetVideoSources * SOAP_FMAC4 soap_get___trt__GetVideoSo
 
 #endif
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetRelayOutputs(struct soap*, struct __tmd__GetRelayOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetRelayOutputs(struct soap*, const struct __tmd__GetRelayOutputs *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetRelayOutputs(struct soap*, const char*, int, const struct __tmd__GetRelayOutputs *, const char*);
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_in___tmd__GetRelayOutputs(struct soap*, const char*, struct __tmd__GetRelayOutputs *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_new___tmd__GetRelayOutputs(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetRelayOutputs(struct soap*, const struct __tmd__GetRelayOutputs *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetRelayOutputs
+#define soap_write___tmd__GetRelayOutputs(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetRelayOutputs(soap, data), 0) || soap_put___tmd__GetRelayOutputs(soap, data, "-tmd:GetRelayOutputs", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetRelayOutputs
+#define soap_PUT___tmd__GetRelayOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputs(soap, data), 0) || soap_put___tmd__GetRelayOutputs(soap, data, "-tmd:GetRelayOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetRelayOutputs
+#define soap_PATCH___tmd__GetRelayOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputs(soap, data), 0) || soap_put___tmd__GetRelayOutputs(soap, data, "-tmd:GetRelayOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetRelayOutputs
+#define soap_POST_send___tmd__GetRelayOutputs(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputs(soap, data), 0) || soap_put___tmd__GetRelayOutputs(soap, data, "-tmd:GetRelayOutputs", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_get___tmd__GetRelayOutputs(struct soap*, struct __tmd__GetRelayOutputs *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetRelayOutputs
+#define soap_read___tmd__GetRelayOutputs(soap, data) ( ((data) ? (soap_default___tmd__GetRelayOutputs(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetRelayOutputs(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetRelayOutputs
+#define soap_GET___tmd__GetRelayOutputs(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetRelayOutputs(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetRelayOutputs
+#define soap_POST_recv___tmd__GetRelayOutputs(soap, data) ( soap_read___tmd__GetRelayOutputs(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE___tmd__GetAudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioOutputConfigurationOptions(struct soap*, struct __tmd__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioOutputConfigurationOptions(struct soap*, const struct __tmd__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioOutputConfigurationOptions(struct soap*, const char*, int, const struct __tmd__GetAudioOutputConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_in___tmd__GetAudioOutputConfigurationOptions(struct soap*, const char*, struct __tmd__GetAudioOutputConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_new___tmd__GetAudioOutputConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioOutputConfigurationOptions(struct soap*, const struct __tmd__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioOutputConfigurationOptions
+#define soap_write___tmd__GetAudioOutputConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioOutputConfigurationOptions(soap, data, "-tmd:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioOutputConfigurationOptions
+#define soap_PUT___tmd__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioOutputConfigurationOptions(soap, data, "-tmd:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioOutputConfigurationOptions
+#define soap_PATCH___tmd__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioOutputConfigurationOptions(soap, data, "-tmd:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioOutputConfigurationOptions
+#define soap_POST_send___tmd__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioOutputConfigurationOptions(soap, data, "-tmd:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_get___tmd__GetAudioOutputConfigurationOptions(struct soap*, struct __tmd__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioOutputConfigurationOptions
+#define soap_read___tmd__GetAudioOutputConfigurationOptions(soap, data) ( ((data) ? (soap_default___tmd__GetAudioOutputConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioOutputConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioOutputConfigurationOptions
+#define soap_GET___tmd__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioOutputConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioOutputConfigurationOptions
+#define soap_POST_recv___tmd__GetAudioOutputConfigurationOptions(soap, data) ( soap_read___tmd__GetAudioOutputConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE___tmd__GetAudioSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioSourceConfigurationOptions(struct soap*, struct __tmd__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioSourceConfigurationOptions(struct soap*, const struct __tmd__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioSourceConfigurationOptions(struct soap*, const char*, int, const struct __tmd__GetAudioSourceConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_in___tmd__GetAudioSourceConfigurationOptions(struct soap*, const char*, struct __tmd__GetAudioSourceConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_new___tmd__GetAudioSourceConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioSourceConfigurationOptions(struct soap*, const struct __tmd__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioSourceConfigurationOptions
+#define soap_write___tmd__GetAudioSourceConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioSourceConfigurationOptions(soap, data, "-tmd:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioSourceConfigurationOptions
+#define soap_PUT___tmd__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioSourceConfigurationOptions(soap, data, "-tmd:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioSourceConfigurationOptions
+#define soap_PATCH___tmd__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioSourceConfigurationOptions(soap, data, "-tmd:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioSourceConfigurationOptions
+#define soap_POST_send___tmd__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetAudioSourceConfigurationOptions(soap, data, "-tmd:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_get___tmd__GetAudioSourceConfigurationOptions(struct soap*, struct __tmd__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioSourceConfigurationOptions
+#define soap_read___tmd__GetAudioSourceConfigurationOptions(soap, data) ( ((data) ? (soap_default___tmd__GetAudioSourceConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioSourceConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioSourceConfigurationOptions
+#define soap_GET___tmd__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioSourceConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioSourceConfigurationOptions
+#define soap_POST_recv___tmd__GetAudioSourceConfigurationOptions(soap, data) ( soap_read___tmd__GetAudioSourceConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE___tmd__GetVideoOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoOutputConfigurationOptions(struct soap*, struct __tmd__GetVideoOutputConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoOutputConfigurationOptions(struct soap*, const struct __tmd__GetVideoOutputConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoOutputConfigurationOptions(struct soap*, const char*, int, const struct __tmd__GetVideoOutputConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfigurationOptions * SOAP_FMAC4 soap_in___tmd__GetVideoOutputConfigurationOptions(struct soap*, const char*, struct __tmd__GetVideoOutputConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfigurationOptions * SOAP_FMAC4 soap_new___tmd__GetVideoOutputConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoOutputConfigurationOptions(struct soap*, const struct __tmd__GetVideoOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_PUT___tmd__GetVideoOutputConfigurationOptions
+#define soap_PUT___tmd__GetVideoOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoOutputConfigurationOptions(soap, data, "-tmd:GetVideoOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoOutputConfigurationOptions
+#define soap_PATCH___tmd__GetVideoOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoOutputConfigurationOptions(soap, data, "-tmd:GetVideoOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoOutputConfigurationOptions
+#define soap_POST_send___tmd__GetVideoOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoOutputConfigurationOptions(soap, data, "-tmd:GetVideoOutputConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfigurationOptions * SOAP_FMAC4 soap_get___tmd__GetVideoOutputConfigurationOptions(struct soap*, struct __tmd__GetVideoOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoOutputConfigurationOptions
+#define soap_read___tmd__GetVideoOutputConfigurationOptions(soap, data) ( ((data) ? (soap_default___tmd__GetVideoOutputConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoOutputConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoOutputConfigurationOptions
+#define soap_GET___tmd__GetVideoOutputConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoOutputConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoOutputConfigurationOptions
+#define soap_POST_recv___tmd__GetVideoOutputConfigurationOptions(soap, data) ( soap_read___tmd__GetVideoOutputConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE___tmd__GetVideoSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoSourceConfigurationOptions(struct soap*, struct __tmd__GetVideoSourceConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoSourceConfigurationOptions(struct soap*, const struct __tmd__GetVideoSourceConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoSourceConfigurationOptions(struct soap*, const char*, int, const struct __tmd__GetVideoSourceConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_in___tmd__GetVideoSourceConfigurationOptions(struct soap*, const char*, struct __tmd__GetVideoSourceConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_new___tmd__GetVideoSourceConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoSourceConfigurationOptions(struct soap*, const struct __tmd__GetVideoSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetVideoSourceConfigurationOptions
+#define soap_write___tmd__GetVideoSourceConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetVideoSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoSourceConfigurationOptions(soap, data, "-tmd:GetVideoSourceConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetVideoSourceConfigurationOptions
+#define soap_PUT___tmd__GetVideoSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoSourceConfigurationOptions(soap, data, "-tmd:GetVideoSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoSourceConfigurationOptions
+#define soap_PATCH___tmd__GetVideoSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoSourceConfigurationOptions(soap, data, "-tmd:GetVideoSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoSourceConfigurationOptions
+#define soap_POST_send___tmd__GetVideoSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfigurationOptions(soap, data), 0) || soap_put___tmd__GetVideoSourceConfigurationOptions(soap, data, "-tmd:GetVideoSourceConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_get___tmd__GetVideoSourceConfigurationOptions(struct soap*, struct __tmd__GetVideoSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoSourceConfigurationOptions
+#define soap_read___tmd__GetVideoSourceConfigurationOptions(soap, data) ( ((data) ? (soap_default___tmd__GetVideoSourceConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoSourceConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoSourceConfigurationOptions
+#define soap_GET___tmd__GetVideoSourceConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoSourceConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoSourceConfigurationOptions
+#define soap_POST_recv___tmd__GetVideoSourceConfigurationOptions(soap, data) ( soap_read___tmd__GetVideoSourceConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__SetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___tmd__SetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__SetAudioOutputConfiguration(struct soap*, struct __tmd__SetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__SetAudioOutputConfiguration(struct soap*, const struct __tmd__SetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__SetAudioOutputConfiguration(struct soap*, const char*, int, const struct __tmd__SetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__SetAudioOutputConfiguration * SOAP_FMAC4 soap_in___tmd__SetAudioOutputConfiguration(struct soap*, const char*, struct __tmd__SetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__SetAudioOutputConfiguration * SOAP_FMAC4 soap_new___tmd__SetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__SetAudioOutputConfiguration(struct soap*, const struct __tmd__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__SetAudioOutputConfiguration
+#define soap_write___tmd__SetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__SetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__SetAudioOutputConfiguration(soap, data, "-tmd:SetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__SetAudioOutputConfiguration
+#define soap_PUT___tmd__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__SetAudioOutputConfiguration(soap, data, "-tmd:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__SetAudioOutputConfiguration
+#define soap_PATCH___tmd__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__SetAudioOutputConfiguration(soap, data, "-tmd:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__SetAudioOutputConfiguration
+#define soap_POST_send___tmd__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__SetAudioOutputConfiguration(soap, data, "-tmd:SetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__SetAudioOutputConfiguration * SOAP_FMAC4 soap_get___tmd__SetAudioOutputConfiguration(struct soap*, struct __tmd__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__SetAudioOutputConfiguration
+#define soap_read___tmd__SetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___tmd__SetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__SetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__SetAudioOutputConfiguration
+#define soap_GET___tmd__SetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__SetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__SetAudioOutputConfiguration
+#define soap_POST_recv___tmd__SetAudioOutputConfiguration(soap, data) ( soap_read___tmd__SetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__SetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE___tmd__SetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__SetAudioSourceConfiguration(struct soap*, struct __tmd__SetAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__SetAudioSourceConfiguration(struct soap*, const struct __tmd__SetAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__SetAudioSourceConfiguration(struct soap*, const char*, int, const struct __tmd__SetAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__SetAudioSourceConfiguration * SOAP_FMAC4 soap_in___tmd__SetAudioSourceConfiguration(struct soap*, const char*, struct __tmd__SetAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__SetAudioSourceConfiguration * SOAP_FMAC4 soap_new___tmd__SetAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__SetAudioSourceConfiguration(struct soap*, const struct __tmd__SetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__SetAudioSourceConfiguration
+#define soap_write___tmd__SetAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__SetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__SetAudioSourceConfiguration(soap, data, "-tmd:SetAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__SetAudioSourceConfiguration
+#define soap_PUT___tmd__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__SetAudioSourceConfiguration(soap, data, "-tmd:SetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__SetAudioSourceConfiguration
+#define soap_PATCH___tmd__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__SetAudioSourceConfiguration(soap, data, "-tmd:SetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__SetAudioSourceConfiguration
+#define soap_POST_send___tmd__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__SetAudioSourceConfiguration(soap, data, "-tmd:SetAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__SetAudioSourceConfiguration * SOAP_FMAC4 soap_get___tmd__SetAudioSourceConfiguration(struct soap*, struct __tmd__SetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__SetAudioSourceConfiguration
+#define soap_read___tmd__SetAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default___tmd__SetAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__SetAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__SetAudioSourceConfiguration
+#define soap_GET___tmd__SetAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__SetAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__SetAudioSourceConfiguration
+#define soap_POST_recv___tmd__SetAudioSourceConfiguration(soap, data) ( soap_read___tmd__SetAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__SetVideoOutputConfiguration_DEFINED
+#define SOAP_TYPE___tmd__SetVideoOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__SetVideoOutputConfiguration(struct soap*, struct __tmd__SetVideoOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__SetVideoOutputConfiguration(struct soap*, const struct __tmd__SetVideoOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__SetVideoOutputConfiguration(struct soap*, const char*, int, const struct __tmd__SetVideoOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__SetVideoOutputConfiguration * SOAP_FMAC4 soap_in___tmd__SetVideoOutputConfiguration(struct soap*, const char*, struct __tmd__SetVideoOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__SetVideoOutputConfiguration * SOAP_FMAC4 soap_new___tmd__SetVideoOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__SetVideoOutputConfiguration(struct soap*, const struct __tmd__SetVideoOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__SetVideoOutputConfiguration
+#define soap_write___tmd__SetVideoOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__SetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__SetVideoOutputConfiguration(soap, data, "-tmd:SetVideoOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__SetVideoOutputConfiguration
+#define soap_PUT___tmd__SetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__SetVideoOutputConfiguration(soap, data, "-tmd:SetVideoOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__SetVideoOutputConfiguration
+#define soap_PATCH___tmd__SetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__SetVideoOutputConfiguration(soap, data, "-tmd:SetVideoOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__SetVideoOutputConfiguration
+#define soap_POST_send___tmd__SetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__SetVideoOutputConfiguration(soap, data, "-tmd:SetVideoOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__SetVideoOutputConfiguration * SOAP_FMAC4 soap_get___tmd__SetVideoOutputConfiguration(struct soap*, struct __tmd__SetVideoOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__SetVideoOutputConfiguration
+#define soap_read___tmd__SetVideoOutputConfiguration(soap, data) ( ((data) ? (soap_default___tmd__SetVideoOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__SetVideoOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__SetVideoOutputConfiguration
+#define soap_GET___tmd__SetVideoOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__SetVideoOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__SetVideoOutputConfiguration
+#define soap_POST_recv___tmd__SetVideoOutputConfiguration(soap, data) ( soap_read___tmd__SetVideoOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__SetVideoSourceConfiguration_DEFINED
+#define SOAP_TYPE___tmd__SetVideoSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__SetVideoSourceConfiguration(struct soap*, struct __tmd__SetVideoSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__SetVideoSourceConfiguration(struct soap*, const struct __tmd__SetVideoSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__SetVideoSourceConfiguration(struct soap*, const char*, int, const struct __tmd__SetVideoSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__SetVideoSourceConfiguration * SOAP_FMAC4 soap_in___tmd__SetVideoSourceConfiguration(struct soap*, const char*, struct __tmd__SetVideoSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__SetVideoSourceConfiguration * SOAP_FMAC4 soap_new___tmd__SetVideoSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__SetVideoSourceConfiguration(struct soap*, const struct __tmd__SetVideoSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__SetVideoSourceConfiguration
+#define soap_write___tmd__SetVideoSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__SetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__SetVideoSourceConfiguration(soap, data, "-tmd:SetVideoSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__SetVideoSourceConfiguration
+#define soap_PUT___tmd__SetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__SetVideoSourceConfiguration(soap, data, "-tmd:SetVideoSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__SetVideoSourceConfiguration
+#define soap_PATCH___tmd__SetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__SetVideoSourceConfiguration(soap, data, "-tmd:SetVideoSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__SetVideoSourceConfiguration
+#define soap_POST_send___tmd__SetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__SetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__SetVideoSourceConfiguration(soap, data, "-tmd:SetVideoSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__SetVideoSourceConfiguration * SOAP_FMAC4 soap_get___tmd__SetVideoSourceConfiguration(struct soap*, struct __tmd__SetVideoSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__SetVideoSourceConfiguration
+#define soap_read___tmd__SetVideoSourceConfiguration(soap, data) ( ((data) ? (soap_default___tmd__SetVideoSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__SetVideoSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__SetVideoSourceConfiguration
+#define soap_GET___tmd__SetVideoSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__SetVideoSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__SetVideoSourceConfiguration
+#define soap_POST_recv___tmd__SetVideoSourceConfiguration(soap, data) ( soap_read___tmd__SetVideoSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___tmd__GetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioOutputConfiguration(struct soap*, struct __tmd__GetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioOutputConfiguration(struct soap*, const struct __tmd__GetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioOutputConfiguration(struct soap*, const char*, int, const struct __tmd__GetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfiguration * SOAP_FMAC4 soap_in___tmd__GetAudioOutputConfiguration(struct soap*, const char*, struct __tmd__GetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfiguration * SOAP_FMAC4 soap_new___tmd__GetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioOutputConfiguration(struct soap*, const struct __tmd__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioOutputConfiguration
+#define soap_write___tmd__GetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__GetAudioOutputConfiguration(soap, data, "-tmd:GetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioOutputConfiguration
+#define soap_PUT___tmd__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__GetAudioOutputConfiguration(soap, data, "-tmd:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioOutputConfiguration
+#define soap_PATCH___tmd__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__GetAudioOutputConfiguration(soap, data, "-tmd:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioOutputConfiguration
+#define soap_POST_send___tmd__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputConfiguration(soap, data), 0) || soap_put___tmd__GetAudioOutputConfiguration(soap, data, "-tmd:GetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputConfiguration * SOAP_FMAC4 soap_get___tmd__GetAudioOutputConfiguration(struct soap*, struct __tmd__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioOutputConfiguration
+#define soap_read___tmd__GetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___tmd__GetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioOutputConfiguration
+#define soap_GET___tmd__GetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioOutputConfiguration
+#define soap_POST_recv___tmd__GetAudioOutputConfiguration(soap, data) ( soap_read___tmd__GetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE___tmd__GetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioSourceConfiguration(struct soap*, struct __tmd__GetAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioSourceConfiguration(struct soap*, const struct __tmd__GetAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioSourceConfiguration(struct soap*, const char*, int, const struct __tmd__GetAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfiguration * SOAP_FMAC4 soap_in___tmd__GetAudioSourceConfiguration(struct soap*, const char*, struct __tmd__GetAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfiguration * SOAP_FMAC4 soap_new___tmd__GetAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioSourceConfiguration(struct soap*, const struct __tmd__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioSourceConfiguration
+#define soap_write___tmd__GetAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__GetAudioSourceConfiguration(soap, data, "-tmd:GetAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioSourceConfiguration
+#define soap_PUT___tmd__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__GetAudioSourceConfiguration(soap, data, "-tmd:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioSourceConfiguration
+#define soap_PATCH___tmd__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__GetAudioSourceConfiguration(soap, data, "-tmd:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioSourceConfiguration
+#define soap_POST_send___tmd__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSourceConfiguration(soap, data), 0) || soap_put___tmd__GetAudioSourceConfiguration(soap, data, "-tmd:GetAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioSourceConfiguration * SOAP_FMAC4 soap_get___tmd__GetAudioSourceConfiguration(struct soap*, struct __tmd__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioSourceConfiguration
+#define soap_read___tmd__GetAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default___tmd__GetAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioSourceConfiguration
+#define soap_GET___tmd__GetAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioSourceConfiguration
+#define soap_POST_recv___tmd__GetAudioSourceConfiguration(soap, data) ( soap_read___tmd__GetAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoOutputConfiguration_DEFINED
+#define SOAP_TYPE___tmd__GetVideoOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoOutputConfiguration(struct soap*, struct __tmd__GetVideoOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoOutputConfiguration(struct soap*, const struct __tmd__GetVideoOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoOutputConfiguration(struct soap*, const char*, int, const struct __tmd__GetVideoOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfiguration * SOAP_FMAC4 soap_in___tmd__GetVideoOutputConfiguration(struct soap*, const char*, struct __tmd__GetVideoOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfiguration * SOAP_FMAC4 soap_new___tmd__GetVideoOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoOutputConfiguration(struct soap*, const struct __tmd__GetVideoOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetVideoOutputConfiguration
+#define soap_write___tmd__GetVideoOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__GetVideoOutputConfiguration(soap, data, "-tmd:GetVideoOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetVideoOutputConfiguration
+#define soap_PUT___tmd__GetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__GetVideoOutputConfiguration(soap, data, "-tmd:GetVideoOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoOutputConfiguration
+#define soap_PATCH___tmd__GetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__GetVideoOutputConfiguration(soap, data, "-tmd:GetVideoOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoOutputConfiguration
+#define soap_POST_send___tmd__GetVideoOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputConfiguration(soap, data), 0) || soap_put___tmd__GetVideoOutputConfiguration(soap, data, "-tmd:GetVideoOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputConfiguration * SOAP_FMAC4 soap_get___tmd__GetVideoOutputConfiguration(struct soap*, struct __tmd__GetVideoOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoOutputConfiguration
+#define soap_read___tmd__GetVideoOutputConfiguration(soap, data) ( ((data) ? (soap_default___tmd__GetVideoOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoOutputConfiguration
+#define soap_GET___tmd__GetVideoOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoOutputConfiguration
+#define soap_POST_recv___tmd__GetVideoOutputConfiguration(soap, data) ( soap_read___tmd__GetVideoOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoSourceConfiguration_DEFINED
+#define SOAP_TYPE___tmd__GetVideoSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoSourceConfiguration(struct soap*, struct __tmd__GetVideoSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoSourceConfiguration(struct soap*, const struct __tmd__GetVideoSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoSourceConfiguration(struct soap*, const char*, int, const struct __tmd__GetVideoSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfiguration * SOAP_FMAC4 soap_in___tmd__GetVideoSourceConfiguration(struct soap*, const char*, struct __tmd__GetVideoSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfiguration * SOAP_FMAC4 soap_new___tmd__GetVideoSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoSourceConfiguration(struct soap*, const struct __tmd__GetVideoSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetVideoSourceConfiguration
+#define soap_write___tmd__GetVideoSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__GetVideoSourceConfiguration(soap, data, "-tmd:GetVideoSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetVideoSourceConfiguration
+#define soap_PUT___tmd__GetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__GetVideoSourceConfiguration(soap, data, "-tmd:GetVideoSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoSourceConfiguration
+#define soap_PATCH___tmd__GetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__GetVideoSourceConfiguration(soap, data, "-tmd:GetVideoSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoSourceConfiguration
+#define soap_POST_send___tmd__GetVideoSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSourceConfiguration(soap, data), 0) || soap_put___tmd__GetVideoSourceConfiguration(soap, data, "-tmd:GetVideoSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoSourceConfiguration * SOAP_FMAC4 soap_get___tmd__GetVideoSourceConfiguration(struct soap*, struct __tmd__GetVideoSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoSourceConfiguration
+#define soap_read___tmd__GetVideoSourceConfiguration(soap, data) ( ((data) ? (soap_default___tmd__GetVideoSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoSourceConfiguration
+#define soap_GET___tmd__GetVideoSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoSourceConfiguration
+#define soap_POST_recv___tmd__GetVideoSourceConfiguration(soap, data) ( soap_read___tmd__GetVideoSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoOutputs_DEFINED
+#define SOAP_TYPE___tmd__GetVideoOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoOutputs(struct soap*, struct __tmd__GetVideoOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoOutputs(struct soap*, const struct __tmd__GetVideoOutputs *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoOutputs(struct soap*, const char*, int, const struct __tmd__GetVideoOutputs *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoOutputs * SOAP_FMAC4 soap_in___tmd__GetVideoOutputs(struct soap*, const char*, struct __tmd__GetVideoOutputs *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputs * SOAP_FMAC4 soap_new___tmd__GetVideoOutputs(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoOutputs(struct soap*, const struct __tmd__GetVideoOutputs *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetVideoOutputs
+#define soap_write___tmd__GetVideoOutputs(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetVideoOutputs(soap, data), 0) || soap_put___tmd__GetVideoOutputs(soap, data, "-tmd:GetVideoOutputs", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetVideoOutputs
+#define soap_PUT___tmd__GetVideoOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputs(soap, data), 0) || soap_put___tmd__GetVideoOutputs(soap, data, "-tmd:GetVideoOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoOutputs
+#define soap_PATCH___tmd__GetVideoOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputs(soap, data), 0) || soap_put___tmd__GetVideoOutputs(soap, data, "-tmd:GetVideoOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoOutputs
+#define soap_POST_send___tmd__GetVideoOutputs(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoOutputs(soap, data), 0) || soap_put___tmd__GetVideoOutputs(soap, data, "-tmd:GetVideoOutputs", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoOutputs * SOAP_FMAC4 soap_get___tmd__GetVideoOutputs(struct soap*, struct __tmd__GetVideoOutputs *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoOutputs
+#define soap_read___tmd__GetVideoOutputs(soap, data) ( ((data) ? (soap_default___tmd__GetVideoOutputs(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoOutputs(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoOutputs
+#define soap_GET___tmd__GetVideoOutputs(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoOutputs(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoOutputs
+#define soap_POST_recv___tmd__GetVideoOutputs(soap, data) ( soap_read___tmd__GetVideoOutputs(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetVideoSources_DEFINED
+#define SOAP_TYPE___tmd__GetVideoSources_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetVideoSources(struct soap*, struct __tmd__GetVideoSources *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetVideoSources(struct soap*, const struct __tmd__GetVideoSources *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetVideoSources(struct soap*, const char*, int, const struct __tmd__GetVideoSources *, const char*);
+SOAP_FMAC3 struct __tmd__GetVideoSources * SOAP_FMAC4 soap_in___tmd__GetVideoSources(struct soap*, const char*, struct __tmd__GetVideoSources *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetVideoSources * SOAP_FMAC4 soap_new___tmd__GetVideoSources(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetVideoSources(struct soap*, const struct __tmd__GetVideoSources *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetVideoSources
+#define soap_write___tmd__GetVideoSources(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetVideoSources(soap, data), 0) || soap_put___tmd__GetVideoSources(soap, data, "-tmd:GetVideoSources", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetVideoSources
+#define soap_PUT___tmd__GetVideoSources(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSources(soap, data), 0) || soap_put___tmd__GetVideoSources(soap, data, "-tmd:GetVideoSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetVideoSources
+#define soap_PATCH___tmd__GetVideoSources(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSources(soap, data), 0) || soap_put___tmd__GetVideoSources(soap, data, "-tmd:GetVideoSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetVideoSources
+#define soap_POST_send___tmd__GetVideoSources(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetVideoSources(soap, data), 0) || soap_put___tmd__GetVideoSources(soap, data, "-tmd:GetVideoSources", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetVideoSources * SOAP_FMAC4 soap_get___tmd__GetVideoSources(struct soap*, struct __tmd__GetVideoSources *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetVideoSources
+#define soap_read___tmd__GetVideoSources(soap, data) ( ((data) ? (soap_default___tmd__GetVideoSources(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetVideoSources(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetVideoSources
+#define soap_GET___tmd__GetVideoSources(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetVideoSources(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetVideoSources
+#define soap_POST_recv___tmd__GetVideoSources(soap, data) ( soap_read___tmd__GetVideoSources(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioOutputs_DEFINED
+#define SOAP_TYPE___tmd__GetAudioOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioOutputs(struct soap*, struct __tmd__GetAudioOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioOutputs(struct soap*, const struct __tmd__GetAudioOutputs *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioOutputs(struct soap*, const char*, int, const struct __tmd__GetAudioOutputs *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioOutputs * SOAP_FMAC4 soap_in___tmd__GetAudioOutputs(struct soap*, const char*, struct __tmd__GetAudioOutputs *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputs * SOAP_FMAC4 soap_new___tmd__GetAudioOutputs(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioOutputs(struct soap*, const struct __tmd__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioOutputs
+#define soap_write___tmd__GetAudioOutputs(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioOutputs(soap, data), 0) || soap_put___tmd__GetAudioOutputs(soap, data, "-tmd:GetAudioOutputs", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioOutputs
+#define soap_PUT___tmd__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputs(soap, data), 0) || soap_put___tmd__GetAudioOutputs(soap, data, "-tmd:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioOutputs
+#define soap_PATCH___tmd__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputs(soap, data), 0) || soap_put___tmd__GetAudioOutputs(soap, data, "-tmd:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioOutputs
+#define soap_POST_send___tmd__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioOutputs(soap, data), 0) || soap_put___tmd__GetAudioOutputs(soap, data, "-tmd:GetAudioOutputs", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioOutputs * SOAP_FMAC4 soap_get___tmd__GetAudioOutputs(struct soap*, struct __tmd__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioOutputs
+#define soap_read___tmd__GetAudioOutputs(soap, data) ( ((data) ? (soap_default___tmd__GetAudioOutputs(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioOutputs(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioOutputs
+#define soap_GET___tmd__GetAudioOutputs(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioOutputs(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioOutputs
+#define soap_POST_recv___tmd__GetAudioOutputs(soap, data) ( soap_read___tmd__GetAudioOutputs(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetAudioSources_DEFINED
+#define SOAP_TYPE___tmd__GetAudioSources_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetAudioSources(struct soap*, struct __tmd__GetAudioSources *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetAudioSources(struct soap*, const struct __tmd__GetAudioSources *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetAudioSources(struct soap*, const char*, int, const struct __tmd__GetAudioSources *, const char*);
+SOAP_FMAC3 struct __tmd__GetAudioSources * SOAP_FMAC4 soap_in___tmd__GetAudioSources(struct soap*, const char*, struct __tmd__GetAudioSources *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetAudioSources * SOAP_FMAC4 soap_new___tmd__GetAudioSources(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetAudioSources(struct soap*, const struct __tmd__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetAudioSources
+#define soap_write___tmd__GetAudioSources(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetAudioSources(soap, data), 0) || soap_put___tmd__GetAudioSources(soap, data, "-tmd:GetAudioSources", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetAudioSources
+#define soap_PUT___tmd__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSources(soap, data), 0) || soap_put___tmd__GetAudioSources(soap, data, "-tmd:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetAudioSources
+#define soap_PATCH___tmd__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSources(soap, data), 0) || soap_put___tmd__GetAudioSources(soap, data, "-tmd:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetAudioSources
+#define soap_POST_send___tmd__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetAudioSources(soap, data), 0) || soap_put___tmd__GetAudioSources(soap, data, "-tmd:GetAudioSources", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetAudioSources * SOAP_FMAC4 soap_get___tmd__GetAudioSources(struct soap*, struct __tmd__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetAudioSources
+#define soap_read___tmd__GetAudioSources(soap, data) ( ((data) ? (soap_default___tmd__GetAudioSources(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetAudioSources(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetAudioSources
+#define soap_GET___tmd__GetAudioSources(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetAudioSources(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetAudioSources
+#define soap_POST_recv___tmd__GetAudioSources(soap, data) ( soap_read___tmd__GetAudioSources(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetRelayOutputOptions_DEFINED
+#define SOAP_TYPE___tmd__GetRelayOutputOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetRelayOutputOptions(struct soap*, struct __tmd__GetRelayOutputOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetRelayOutputOptions(struct soap*, const struct __tmd__GetRelayOutputOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetRelayOutputOptions(struct soap*, const char*, int, const struct __tmd__GetRelayOutputOptions *, const char*);
+SOAP_FMAC3 struct __tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_in___tmd__GetRelayOutputOptions(struct soap*, const char*, struct __tmd__GetRelayOutputOptions *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_new___tmd__GetRelayOutputOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetRelayOutputOptions(struct soap*, const struct __tmd__GetRelayOutputOptions *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetRelayOutputOptions
+#define soap_write___tmd__GetRelayOutputOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetRelayOutputOptions(soap, data), 0) || soap_put___tmd__GetRelayOutputOptions(soap, data, "-tmd:GetRelayOutputOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetRelayOutputOptions
+#define soap_PUT___tmd__GetRelayOutputOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputOptions(soap, data), 0) || soap_put___tmd__GetRelayOutputOptions(soap, data, "-tmd:GetRelayOutputOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetRelayOutputOptions
+#define soap_PATCH___tmd__GetRelayOutputOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputOptions(soap, data), 0) || soap_put___tmd__GetRelayOutputOptions(soap, data, "-tmd:GetRelayOutputOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetRelayOutputOptions
+#define soap_POST_send___tmd__GetRelayOutputOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetRelayOutputOptions(soap, data), 0) || soap_put___tmd__GetRelayOutputOptions(soap, data, "-tmd:GetRelayOutputOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_get___tmd__GetRelayOutputOptions(struct soap*, struct __tmd__GetRelayOutputOptions *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetRelayOutputOptions
+#define soap_read___tmd__GetRelayOutputOptions(soap, data) ( ((data) ? (soap_default___tmd__GetRelayOutputOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetRelayOutputOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetRelayOutputOptions
+#define soap_GET___tmd__GetRelayOutputOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetRelayOutputOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetRelayOutputOptions
+#define soap_POST_recv___tmd__GetRelayOutputOptions(soap, data) ( soap_read___tmd__GetRelayOutputOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___tmd__GetServiceCapabilities_DEFINED
+#define SOAP_TYPE___tmd__GetServiceCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetServiceCapabilities(struct soap*, struct __tmd__GetServiceCapabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetServiceCapabilities(struct soap*, const struct __tmd__GetServiceCapabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetServiceCapabilities(struct soap*, const char*, int, const struct __tmd__GetServiceCapabilities *, const char*);
+SOAP_FMAC3 struct __tmd__GetServiceCapabilities * SOAP_FMAC4 soap_in___tmd__GetServiceCapabilities(struct soap*, const char*, struct __tmd__GetServiceCapabilities *, const char*);
+
+SOAP_FMAC3 struct __tmd__GetServiceCapabilities * SOAP_FMAC4 soap_new___tmd__GetServiceCapabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___tmd__GetServiceCapabilities(struct soap*, const struct __tmd__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_write___tmd__GetServiceCapabilities
+#define soap_write___tmd__GetServiceCapabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___tmd__GetServiceCapabilities(soap, data), 0) || soap_put___tmd__GetServiceCapabilities(soap, data, "-tmd:GetServiceCapabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___tmd__GetServiceCapabilities
+#define soap_PUT___tmd__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetServiceCapabilities(soap, data), 0) || soap_put___tmd__GetServiceCapabilities(soap, data, "-tmd:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___tmd__GetServiceCapabilities
+#define soap_PATCH___tmd__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetServiceCapabilities(soap, data), 0) || soap_put___tmd__GetServiceCapabilities(soap, data, "-tmd:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___tmd__GetServiceCapabilities
+#define soap_POST_send___tmd__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___tmd__GetServiceCapabilities(soap, data), 0) || soap_put___tmd__GetServiceCapabilities(soap, data, "-tmd:GetServiceCapabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __tmd__GetServiceCapabilities * SOAP_FMAC4 soap_get___tmd__GetServiceCapabilities(struct soap*, struct __tmd__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_read___tmd__GetServiceCapabilities
+#define soap_read___tmd__GetServiceCapabilities(soap, data) ( ((data) ? (soap_default___tmd__GetServiceCapabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___tmd__GetServiceCapabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___tmd__GetServiceCapabilities
+#define soap_GET___tmd__GetServiceCapabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___tmd__GetServiceCapabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___tmd__GetServiceCapabilities
+#define soap_POST_recv___tmd__GetServiceCapabilities(soap, data) ( soap_read___tmd__GetServiceCapabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___timg__GetPresets_DEFINED
 #define SOAP_TYPE___timg__GetPresets_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___timg__GetPresets(struct soap*, struct __timg__GetPresets *);
@@ -37873,6 +39448,11 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put__saml1__AuthorityBinding(struct soap*, const 
 
 #endif
 /* _saml1__SubjectLocality is a typedef synonym of saml1__SubjectLocalityType */
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__RelayOutput(struct soap*, const struct tt__RelayOutput *);
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs *);
+SOAP_FMAC3 struct _tds__GetRelayOutputs * SOAP_FMAC4 soap_in__tds__GetRelayOutputs(struct soap*, const char*, struct _tds__GetRelayOutputs *, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__GetRelayOutputs(struct soap*, const char*, int, const struct _tds__GetRelayOutputs *, const char*);
 
 #ifndef SOAP_TYPE__saml1__SubjectLocality_DEFINED
 #define SOAP_TYPE__saml1__SubjectLocality_DEFINED
@@ -42787,12 +44367,19 @@ SOAP_FMAC3 struct _tev__GetEventPropertiesResponse ** SOAP_FMAC4 soap_get_Pointe
 
 #ifndef SOAP_TYPE_PointerTo_tev__GetEventProperties_DEFINED
 #define SOAP_TYPE_PointerTo_tev__GetEventProperties_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tds__GetRelayOutputs(struct soap*, struct __tds__GetRelayOutputs *);
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_tev__GetEventProperties(struct soap*, struct _tev__GetEventProperties *const*);
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tev__GetEventProperties(struct soap*, const char *, int, struct _tev__GetEventProperties *const*, const char *);
 SOAP_FMAC3 struct _tev__GetEventProperties ** SOAP_FMAC4 soap_in_PointerTo_tev__GetEventProperties(struct soap*, const char*, struct _tev__GetEventProperties **, const char*);
 SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_tev__GetEventProperties(struct soap*, struct _tev__GetEventProperties *const*, const char*, const char*);
 SOAP_FMAC3 struct _tev__GetEventProperties ** SOAP_FMAC4 soap_get_PointerTo_tev__GetEventProperties(struct soap*, struct _tev__GetEventProperties **, const char*, const char*);
 #endif
+SOAP_FMAC3 struct __tds__GetRelayOutputs * SOAP_FMAC4 soap_get___tds__GetRelayOutputs(struct soap*, struct __tds__GetRelayOutputs *, const char*, const char*);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__GetRelayOutputsResponse(struct soap*, const struct _tds__GetRelayOutputsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tds__GetRelayOutputsResponse(struct soap*, const struct _tds__GetRelayOutputsResponse *, const char*, const char*);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__RelayOutputSettings(struct soap*, const struct tt__RelayOutputSettings *);
+
+
 
 #ifndef SOAP_TYPE_PointerTo_tev__CreatePullPointSubscriptionResponse_DEFINED
 #define SOAP_TYPE_PointerTo_tev__CreatePullPointSubscriptionResponse_DEFINED
@@ -48872,6 +50459,53 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put__wsdd__Id(struct soap*, char *const*, const c
 #define soap_POST_send__wsdd__Id(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || soap_put__wsdd__Id(soap, data, "wsdd:Id", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
 #endif
 
+#ifndef SOAP_TYPE_PointerTo_tds__GetRelayOutputs_DEFINED
+#define SOAP_TYPE_PointerTo_tds__GetRelayOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_tds__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tds__GetRelayOutputs(struct soap*, const char *, int, struct _tds__GetRelayOutputs *const*, const char *);
+SOAP_FMAC3 struct _tds__GetRelayOutputs ** SOAP_FMAC4 soap_in_PointerTo_tds__GetRelayOutputs(struct soap*, const char*, struct _tds__GetRelayOutputs **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_tds__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs *const*, const char*, const char*);
+SOAP_FMAC3 struct _tds__GetRelayOutputs ** SOAP_FMAC4 soap_get_PointerTo_tds__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs **, const char*, const char*);
+SOAP_FMAC3 struct _tds__GetRelayOutputsResponse ** SOAP_FMAC4 soap_in_PointerTo_tds__GetRelayOutputsResponse(struct soap*, const char*, struct _tds__GetRelayOutputsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__GetRelayOutputsResponse(struct soap*, const char*, int, const struct _tds__GetRelayOutputsResponse *, const char*);
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__GetRelayOutputsResponse(struct soap*, struct _tds__GetRelayOutputsResponse *);
+SOAP_FMAC3 struct _tds__GetRelayOutputsResponse * SOAP_FMAC4 soap_in__tds__GetRelayOutputsResponse(struct soap*, const char*, struct _tds__GetRelayOutputsResponse *, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tds__GetRelayOutputsResponse(struct soap*, const char *, int, struct _tds__GetRelayOutputsResponse *const*, const char *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tds__GetRelayOutputs(struct soap*, const struct __tds__GetRelayOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__RelayOutput(struct soap*, const struct tt__RelayOutput *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__RelayOutputSettings(struct soap*, const char *, int, struct tt__RelayOutputSettings *const*, const char *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RelayOutputSettings(struct soap*, const char*, int, const struct tt__RelayOutputSettings *, const char*);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__SetRelayOutputSettingsResponse(struct soap*, const struct _tds__SetRelayOutputSettingsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tds__SetRelayOutputSettingsResponse(struct soap*, const struct _tds__SetRelayOutputSettingsResponse *, const char*, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__SetRelayOutputSettingsResponse(struct soap*, const char*, int, const struct _tds__SetRelayOutputSettingsResponse *, const char*);
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__SetRelayOutputStateResponse(struct soap*, struct _tds__SetRelayOutputStateResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tds__SetRelayOutputState(struct soap*, struct __tds__SetRelayOutputState *);
+SOAP_FMAC3 struct __tds__SetRelayOutputSettings * SOAP_FMAC4 soap_get___tds__SetRelayOutputSettings(struct soap*, struct __tds__SetRelayOutputSettings *, const char*, const char*);
+
+#ifdef SOAP_DEFAULT_tt__RelayLogicalState
+#define soap_default_tt__RelayLogicalState(soap, a) (*(a) = SOAP_DEFAULT_tt__RelayLogicalState)
+#else
+#define soap_default_tt__RelayLogicalState(soap, a) (*(a) = (enum tt__RelayLogicalState)0)
+#endif
+
+
+#ifdef SOAP_DEFAULT_tt__RelayIdleState
+#define soap_default_tt__RelayIdleState(soap, a) (*(a) = SOAP_DEFAULT_tt__RelayIdleState)
+#else
+#define soap_default_tt__RelayIdleState(soap, a) (*(a) = (enum tt__RelayIdleState)0)
+#endif
+
+
+#ifdef SOAP_DEFAULT_tt__RelayMode
+#define soap_default_tt__RelayMode(soap, a) (*(a) = SOAP_DEFAULT_tt__RelayMode)
+#else
+#define soap_default_tt__RelayMode(soap, a) (*(a) = (enum tt__RelayMode)0)
+#endif
+
+/* struct _tds__GetRelayOutputsResponse * has binding name 'PointerTo_tds__GetRelayOutputsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_tds__GetRelayOutputsResponse
+#define SOAP_TYPE_PointerTo_tds__GetRelayOutputsResponse (1710)
+#endif
 
 #define soap_get__wsdd__Id soap_get_string
 
@@ -51159,7 +52793,8 @@ SOAP_FMAC3 char ** SOAP_FMAC4 soap_get_string(struct soap*, char **, const char*
 #endif
 
 #endif
-
+ 
 #endif
+
 
 /* End of soapH.h */
