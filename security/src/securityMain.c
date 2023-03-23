@@ -33,6 +33,7 @@
 #include "dsskeyCommon.h"
 #include "cfmActionUrlVar.h"
 #include "imDeviceApi.h"
+#include "onvifServer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -78,6 +79,7 @@ typedef enum
     IM_SECURITY_EVENT_DSSKEY,       /*收到Dsskey键*/
     IM_SECURITY_EVENT_EGS,          /*收到门禁事件*/
     IM_SECURITY_EVENT_VMD,          /*收到移动侦测事件*/
+    IM_SECURITY_EVENT_ONVIF,        /*收到ONVIF事件*/
 }imSecurityEventType_e;
 
 /**
@@ -247,6 +249,7 @@ typedef struct
         imSecurityDsskeyEvent_t dsskeyReceived;/*收到dsskey事件*/
         imSecurityEgsEvent_t egsReceived;      /*收到egs模块事件*/
         imSecurityVMDEvent_t vmdReceived;      /*收到移动侦测事件*/
+        imSecurityOnvifEvent_t onvifReceived;      /*收到onvif事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -741,7 +744,6 @@ STATIC status_t imSecurityVmdResetProcess()
     uEventRaise(IM_SECURITY_VMD_TRIGGER, &status, sizeof(int32_t));
 }
 
-
 STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
 {
     int32_t dur = 0;
@@ -808,6 +810,7 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_DSSKEY: return "dsskey";
         case IM_SECURITY_EVENT_EGS:    return "egs";
         case IM_SECURITY_EVENT_VMD:    return "vmd";
+        case IM_SECURITY_EVENT_ONVIF:    return "onvif";
         default:  return "invalid event";
     }
 }
@@ -941,6 +944,10 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_VMD == msg.event)
         {            
             imSecurityVmdProcess(&msg.u.vmdReceived);
+        }
+        else if(IM_SECURITY_EVENT_ONVIF == msg.event)
+        {
+            imSecurityOutputTriggerByOnvifProcess(msg.u.onvifReceived);
         }
         else
         {
@@ -1169,6 +1176,29 @@ STATIC status_t imSecurityActiveUriReceivedCb(char * eventName, void * handle, i
 
     return OK;
 }
+
+STATIC status_t imSecurityOnvifReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    onvifRelayStatusInfo_t *info = NULL;
+
+    info = (onvifRelayStatusInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return -1;
+    }
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+
+    msg.event = IM_SECURITY_EVENT_ONVIF;
+    msg.u.onvifReceived.relayIndex = info->relayIndex;
+    msg.u.onvifReceived.relayStatus = info->relayStatus;
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
 
 STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
@@ -1608,6 +1638,9 @@ status_t securityModuleInit()
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
+    
+    uEventCare("IM_EVENT_ONVIF_EVENT", (EVENTPROCESS)imSecurityOnvifReceivedCb, NULL);
+    
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
     uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)imSecurityVmdCb, NULL);

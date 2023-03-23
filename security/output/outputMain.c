@@ -264,7 +264,8 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     }
 
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
-            || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index))))
+            || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
+            || (OUTPUT_TRIGGER_BY_ONVIF==mode))
     {
         /*起定时器复位*/
         outputDuration = outputConfigGetOutputDuration(index);
@@ -563,6 +564,20 @@ status_t imSecurityOutputResetByCallProcess()
     }
 
     return OK;
+}
+
+status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
+{
+    if (event.relayStatus)
+    {
+        /*inactive : 1*/
+        imSecurityOutputResetProcess(event.relayIndex-1, OUTPUT_TRIGGER_BY_ONVIF);
+    }
+    else
+    {
+        /*active : 0*/
+        imSecurityOutputTriggerProcess(event.relayIndex-1, OUTPUT_TRIGGER_BY_ONVIF);
+    }
 }
 
 status_t imCallStateTriggerCmp(int16_t number, char (*triggerState)[MAX_TRIGGER_STATE_LEN], char *callState)

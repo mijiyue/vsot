@@ -121,6 +121,15 @@ typedef enum
     RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
 }relayReason_e;
 
+/**
+ * @brief onvif事件信息
+ */
+typedef struct
+{
+    int32_t relayIndex;
+    bool_t relayStatus;
+}imSecurityOnvifEvent_t;
+
 
 /**
  * @brief 输入口触发/复位事件通知其他模块
