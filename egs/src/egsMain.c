@@ -51,6 +51,7 @@
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <openssl/buffer.h>
+#include <dirent.h>
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -4981,6 +4982,80 @@ STATIC status_t egsRelayCloseProcessCb(char* eventName, void* handle, int32_t* e
     egsInformRelayClose(info);
 }
 
+STATIC status_t egsAccessLogsHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    DIR *dir = NULL;
+    struct dirent *ptr = NULL;
+    FILE *file = NULL;
+    char data[512];
+    char filePath[FILE_PATH_LEN_MAX];
+    int len,tempNum,maxNum=-1;
+    
+    logDebug(egsMainLogName, "%s start.", __FUNCTION__);
+    
+    memset(filePath, 0, sizeof(filePath));
+    strcpy(filePath, "/userdata/etc/user/syslog");
+    dir = opendir(filePath);
+    if (!dir) 
+    {
+        logError(egsMainLogName, "%s: open [%s] directory error.", __FUNCTION__, filePath); 
+        return ERROR;
+    }
+
+    memset(data, 0, sizeof(data));
+    sprintf(data, "Content-Disposition: attachment; filename=egsAccessLogs.txt");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, data);
+
+    while ((ptr = readdir(dir)))
+    {
+        if (strcmp(ptr->d_name, ".")!=0 && strcmp(ptr->d_name, "..")!=0)
+        {
+            if (strncmp(ptr->d_name, "accessCtrl_", 11) == 0)
+            {
+                tempNum = atoi(ptr->d_name+11);
+                maxNum = MAX(tempNum, maxNum);
+            }
+        }
+    }
+    closedir(dir);
+
+    maxNum++;
+    
+    while (maxNum >= 0)
+    {
+        memset(filePath, 0, sizeof(filePath));
+        if (maxNum == 0)
+        {
+            sprintf(filePath, "/userdata/etc/user/syslog/accessCtrl.log");
+        }
+        else
+        {
+            sprintf(filePath, "/userdata/etc/user/syslog/accessCtrl_%d.log", maxNum-1);
+        }
+        file = fopen(filePath, "r");
+        if (file == NULL)
+        {
+            logError(egsMainLogName, "%s: file %s open error.", __FUNCTION__, filePath);
+            maxNum--;
+            continue;
+        }
+        logDebug(egsMainLogName, "%s file %s open success.", __FUNCTION__, filePath);
+        len = fread(data, 1, 256, file);
+        while (len > 0)
+        {
+            mtHttpSendMsgBody(socket, data, len);
+            len = fread(data, 1, 256, file);
+        }
+        fclose(file);
+        maxNum--;
+    }
+
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    logDebug(egsMainLogName, "%s finish .", __FUNCTION__);
+    return OK;
+}
+
 
 /**
  * @brief egs模块的初始化
@@ -5048,6 +5123,8 @@ status_t egsMoudleInit()
     //mtAddHttpGetFunc(NULL,EGS_PWD_EXPORT,(FUNCPTR)egsPwdHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     //mtAddHttpGetFunc(NULL,ESG_TIME_PROFILE_EXPORT,(FUNCPTR)egsProfileHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL,ESG_DATA_EXPORT,(FUNCPTR)egsDataHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+
+    mtAddHttpGetFunc(NULL,ESG_ACCESS_LOGS_EXPORT,(FUNCPTR)egsAccessLogsHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     
     uEventCare(STORAGE_RESET_EVENT_NAME, egsEventResetPhoneProcess, NULL);
 

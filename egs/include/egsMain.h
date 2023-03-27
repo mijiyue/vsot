@@ -35,6 +35,7 @@ extern "C" {
 #define EGS_PWD_EXPORT            "/cgi-bin/egsPwd"
 #define ESG_TIME_PROFILE_EXPORT   "/cgi-bin/egsTimeProfile"
 #define ESG_DATA_EXPORT           "/cgi-bin/egsData"
+#define ESG_ACCESS_LOGS_EXPORT    "/cgi-bin/egsAccessLogs"
 
 #define EGS_HEALTH_CODE_PERMISSION_MAX      32
 
