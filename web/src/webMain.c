@@ -138,7 +138,7 @@ status_t webModuleInit()
         vSotInfo(imWebLogName, "vsot web already init!\n");
         return OK;
     }
-    mqttWebModuleInit();
+    
     DB_CreateEntry("vSotDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultLoadWrite, NULL, 0);
     DB_CreateEntry("vSotDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, vsotDefaultDeleteAllWrite, NULL, 0);
 

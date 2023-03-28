@@ -83,6 +83,7 @@ typedef struct
     mqttConnectInfo_t *connectInfo;
 }mqttContext_t;
 
+status_t mqttWebModuleInit();
 
 #ifdef __cplusplus
 }

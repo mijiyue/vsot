@@ -701,7 +701,9 @@ client_state_t mqttClientStateGet()
 status_t mqttMoudleInit()
 {
     mqttConfigInit();
-
+    
+    webModuleInitRegister(mqttWebModuleInit);
+    
     mqttLogsOpenDatabase();
     
     mqttStart();
