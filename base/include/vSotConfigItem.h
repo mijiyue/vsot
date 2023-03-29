@@ -398,7 +398,7 @@ extern "C" {
 
 /*mqtt globle*/
 #define CONFIG_MQTT_MODULE        "<MQTT CONFIG MODULE>"
-#define CONFIG_MQTT_ALIAS         "mqttConf"
+#define CONFIG_MQTT_ALIAS         "mqtt"
 
 #define CONFIG_MQTT_ENABLE        "MQTT Enable        :"
 #define CONFIG_MQTT_TYPE          "MQTT Server Type   :"
@@ -411,7 +411,7 @@ extern "C" {
 #define CONFIG_MQTT_LOGS_ENABLE   "MQTT Logs Enable   :"
 
 #define CONFIG_MQTT_TOPIC_LIST              "--MQTT TOPIC LIST--:"
-#define CONFIG_MQTT_TOPIC_ALIAS             "mqttTopic"
+#define CONFIG_MQTT_TOPIC_ALIAS             "topic"
 #define CONFIG_MQTT_TOPIC_PREFIX            "Topic"
 #define CONFIG_MQTT_TOPIC_NAME              "Name          :"
 #define CONFIG_MQTT_TOPIC_QOS               "QOS           :"

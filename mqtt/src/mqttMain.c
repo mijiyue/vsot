@@ -70,20 +70,20 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
         mqttLogsInfoAdd(&info);
     }
 
-    memset(ringName, 0, FILE_NAME_LEN_MAX);
-    mqttConfigAlarmRingGet(ringName, FILE_NAME_LEN_MAX);
-    if (strlen(ringName)!=0 && strcasecmp(ringName, "None")!=0)
-    {
-        imRingTonePlayWithReason(IM_TONE_RING, ringName, NULL, 0, CFM_RING_REASON_DEFAULT);
-        gMqttContext.alarmRingStart = TRUE;           
-    }
-
     index = mqttTopicIndexGetByFilter(info.name);
     if (index >= 0)
     {
         mqttTopicConfigAlarmMsgGet(index, message, VALUE_LEN_MAX);
         if (strcmp(message, info.data) == 0)
         {
+            memset(ringName, 0, FILE_NAME_LEN_MAX);
+            mqttConfigAlarmRingGet(ringName, FILE_NAME_LEN_MAX);
+            if (strlen(ringName)!=0 && strcasecmp(ringName, "None")!=0)
+            {
+                imRingTonePlayWithReason(IM_TONE_RING, ringName, NULL, 0, CFM_RING_REASON_DEFAULT);
+                gMqttContext.alarmRingStart = TRUE;           
+            }
+            logInfo(mqttMainLogName, "%s MQTT_EVENT_ALARM_MESSAGE !\n", __FUNCTION__);
             uEventRaise(MQTT_EVENT_ALARM_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
         }
         else
@@ -91,10 +91,17 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
             mqttTopicConfigResetMsgGet(index, message, VALUE_LEN_MAX);
             if (strcmp(message, info.data) == 0)
             {
+                if (gMqttContext.alarmRingStart = TRUE)
+                {
+                    imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
+                    gMqttContext.alarmRingStart = FALSE;
+                }
+                logInfo(mqttMainLogName, "%s MQTT_EVENT_RESET_MESSAGE !\n", __FUNCTION__);
                 uEventRaise(MQTT_EVENT_RESET_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
             }
             else
             {
+                logInfo(mqttMainLogName, "%s MQTT_EVENT_NORMAL_MESSAGE !\n", __FUNCTION__);
                 uEventRaise(MQTT_EVENT_NORMAL_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
             }
         }
