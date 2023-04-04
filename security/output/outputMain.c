@@ -577,6 +577,18 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
     {
         /*active : 0*/
         imSecurityOutputTriggerProcess(event.relayIndex-1, OUTPUT_TRIGGER_BY_ONVIF);
+
+        if (securityConfigGetEnableLogs())
+        {
+            relayLogsInfo_t logsInfo;
+
+            memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+            logsInfo.relay = event.relayIndex-1;
+            logsInfo.openResult = RELAY_OPEN_SUCCESS;
+            logsInfo.openType = RELAY_OPEN_TYPE_ONVIF;
+            logsInfo.openTime = time(NULL);
+            relayLogsInfoAdd(&logsInfo);
+        }
     }
 }
 
