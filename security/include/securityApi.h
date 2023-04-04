@@ -71,6 +71,7 @@ typedef enum
     RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
     
     RELAY_OPEN_TYPE_QR_CODE,      /*二维码*/
+    RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
 
     RELAY_OPEN_TYPE_MAX,
     
