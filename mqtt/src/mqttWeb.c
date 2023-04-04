@@ -18,6 +18,7 @@
 #include "ulist.h"
 #include "vSotBaseDefs.h"
 #include "pfmRing.h"
+#include "storageApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -416,9 +417,194 @@ RLSTATUS mqttLogsEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, 
 }
 
 
+RLSTATUS mqttDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    return OK;
+}
+
+RLSTATUS mqttDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char value[40];
+
+    if (strcmp(pInputBuf, "MqttLogDelete")==0)
+    {
+        mqttLogsInfoDelAll();
+    }
+
+    return OK;
+}
+
+/************************************************ MQTT Log ************************************/
+
+#define MQTT_LOG_PER_PAGE_NUM    10
+STATIC int32_t gMqttLogCurPageIndex = 1;
+STATIC int32_t gMqttLogMaxPageIndex = 1;
+STATIC int32_t gMqttLogTotalNumber = 0;
+STATIC sDbResult_t *gWebMqttLogSearchResult = NULL;
+
+static void mqttLogRefresh()
+{
+    sDbResult_t *result;
+    int32_t offset = 0;
+
+    if (gWebMqttLogSearchResult)
+    {
+        mqttLogsSearchResultFree(gWebMqttLogSearchResult);
+        gWebMqttLogSearchResult = NULL;
+    }
+    
+    offset = (gMqttLogCurPageIndex-1)*MQTT_LOG_PER_PAGE_NUM;
+    result = mqttLogsInfoSearch(SORT_DESC, MQTT_LOG_PER_PAGE_NUM, offset);
+    if (result == NULL)
+    {
+        logWarn(mqttWebLogName, "log search falied!\n");
+        return ;
+    }
+    gWebMqttLogSearchResult = result;
+}
+
+void mqttLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gMqttLogTotalNumber = mqttLogsListTotalGet();
+    if (gMqttLogTotalNumber > 0)
+    {
+        if (gMqttLogTotalNumber%MQTT_LOG_PER_PAGE_NUM == 0)
+        {
+            gMqttLogMaxPageIndex = gMqttLogTotalNumber/MQTT_LOG_PER_PAGE_NUM;
+        }
+        else
+        {
+            gMqttLogMaxPageIndex = (gMqttLogTotalNumber/MQTT_LOG_PER_PAGE_NUM)+1;
+        }
+    }
+    else
+    {
+        gMqttLogMaxPageIndex = 1;
+    }
+
+    if (gMqttLogCurPageIndex > gMqttLogMaxPageIndex)
+    {
+        gMqttLogCurPageIndex = 1;
+    }
+
+    mqttLogRefresh();
+    
+}
+
+
+void mqttLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",gMqttLogTotalNumber);
+}
+
+void mqttLogPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",gMqttLogMaxPageIndex);
+}
+
+void mqttLogPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",gMqttLogCurPageIndex);
+}
+
+RLSTATUS mqttLogPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    gMqttLogCurPageIndex = atoi(pInputBuf);
+    return OK;
+}
+
+extern void mqttLogTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int logNumber;
+
+    if (gMqttLogTotalNumber > MQTT_LOG_PER_PAGE_NUM)
+    {
+        if ((gMqttLogTotalNumber-(gMqttLogCurPageIndex-1)*MQTT_LOG_PER_PAGE_NUM) < MQTT_LOG_PER_PAGE_NUM)
+        {
+            logNumber = (gMqttLogTotalNumber-(gMqttLogCurPageIndex-1)*MQTT_LOG_PER_PAGE_NUM);
+        }
+        else
+        {
+            logNumber = MQTT_LOG_PER_PAGE_NUM;
+        }
+
+    }
+    else
+    {
+        logNumber = gMqttLogTotalNumber;
+    }
+    sprintf(pOutputBuf,"%d",logNumber);
+    
+}
+
+
+extern void mqttLogIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int num;
+
+    num = (gMqttLogCurPageIndex-1)*MQTT_LOG_PER_PAGE_NUM+index;
+    sprintf(pOutputBuf, "%d", num);
+}
+
+extern void mqttLogTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    char timeStr[80];
+    int32_t i;
+
+    if(gWebMqttLogSearchResult==NULL || index > gWebMqttLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebMqttLogSearchResult->column);
+    imTimetoStr(timeStr, atoi(gWebMqttLogSearchResult->result[i+4]), 80);
+    sprintf(pOutputBuf, "%s", timeStr);
+}
+
+extern void mqttLogNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebMqttLogSearchResult==NULL || index > gWebMqttLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebMqttLogSearchResult->column);
+    sprintf(pOutputBuf, "%s", gWebMqttLogSearchResult->result[i+1]);
+}
+
+extern void mqttLogDataRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs);
+    int32_t i;
+
+    if(gWebMqttLogSearchResult==NULL || index > gWebMqttLogSearchResult->row)
+    {
+        return;
+    }
+
+    i = index*(gWebMqttLogSearchResult->column);
+    sprintf(pOutputBuf, "%s", gWebMqttLogSearchResult->result[i+2]);
+}
+
 status_t mqttWebModuleInit()
 {   
     printf("->  %s ========================================\n", __FUNCTION__);
+    DB_CreateEntry("mqttDefaultLoad", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, mqttDefaultLoadWrite, NULL, 0);
+    DB_CreateEntry("mqttDefaultDeleteAll", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, mqttDefaultDeleteAllWrite, NULL, 0);
+    DB_CreateEntry("MQTT_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttLogInit, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttLogTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttLogPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttLogPageIndexRead, mqttLogPageIndexWrite, NULL, 0);
+    DB_CreateEntry("MQTT_LogTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, mqttLogTabLen, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogIndex_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, mqttLogIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, mqttLogTimeRead, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, mqttLogNameRead, NULL, NULL, 0);
+    DB_CreateEntry("MQTT_LogData_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, mqttLogDataRead, NULL, NULL, 0);
     
     DB_CreateEntry("MQTT_EN_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttEnableRead, mqttEnableWrite, NULL, 0);
     DB_CreateEntry("MQTT_CLIENT_STATE_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, mqttClientStateRead, NULL, NULL, 0);

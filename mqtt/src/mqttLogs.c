@@ -29,6 +29,65 @@ int32_t mqttLogsListTotalGet()
     return ret;
 }
 
+void mqttLogsSearchResultFree(sDbResult_t *searchResult)
+{
+    if (NULL == searchResult)
+    {
+        logWarn(mqttLogsLogName, "%s: param error\n", __FUNCTION__);
+        return;
+    }
+    
+    sDbFreeResult(sMqttDbPtr, (sDbResult_t*)searchResult);
+    uFree(searchResult);
+    searchResult = NULL;
+}
+
+sDbResult_t *mqttLogsInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    if (sort != SORT_INVALID)
+    {
+        searchInfo.sort = sort;
+        uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, MQTT_ITEM_LOGS_TIME);
+    }
+    searchInfo.offset = offset;
+    searchInfo.limitNums = limitNums;
+    
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(mqttLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return NULL;
+    }
+    
+    status = sDbSearch(sMqttDbPtr, MQTT_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logError(mqttLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        mqttLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+    
+    if (0 == searchResult->row)
+    {
+        logInfo(mqttLogsLogName, "%s: get num=0\n", __FUNCTION__);
+        mqttLogsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
+
+
 imTableExecResult_e mqttLogsInfoGetById(int32_t id, mqttLogsInfo_t *info)
 {
     status_t status = ERROR;
@@ -152,10 +211,27 @@ imTableExecResult_e mqttLogsInfoDelById(int32_t id)
         return IM_TABLE_ERROR;
     }
     sDbEndTransaction(sMqttDbPtr);
-    logError(mqttLogsLogName, "%s id=[%d]OK.", __FUNCTION__, id);
+    logDebug(mqttLogsLogName, "%s id=[%d]OK.", __FUNCTION__, id);
     return IM_TABLE_SUCCESS; 
 }
 
+imTableExecResult_e mqttLogsInfoDelAll()
+{
+    status_t status = ERROR;
+    
+    sDbBeginTransaction(sMqttDbPtr);
+    status = sDbClearTable(sMqttDbPtr, MQTT_LOGS_TABLE_NAME_STR);
+    if (OK != status)
+    {
+        logError(mqttLogsLogName, "%s error.", __FUNCTION__);
+        sDbEndTransaction(sMqttDbPtr);
+        return IM_TABLE_ERROR;
+    }
+    
+    sDbEndTransaction(sMqttDbPtr);
+    
+    return IM_TABLE_SUCCESS;
+}
 
 imTableExecResult_e mqttLogsInfoGetByIndex(int32_t rowIndex, mqttLogsInfo_t *info)
 {
