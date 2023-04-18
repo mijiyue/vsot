@@ -136,7 +136,7 @@ int32_t propGetBlacklistMaxNums();
  * @param void
  * @return 返回允许存储的限制呼出号码的最大数量
  */
-int32_t propGetRestrictOutMaxNums();
+int32_t propGetCallBarringMaxNums();
 
 /**
  * @brief 获取白名单支持的最大数量

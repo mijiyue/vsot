@@ -29,6 +29,29 @@ typedef enum scale
     SCALE_0 = 0,
 }scale_e;
 
+typedef enum 
+{
+    URL_COMPONENT_SCHEME = 1,  /*协议部分*/     
+    URL_COMPONENT_AUTH,        /*认证部分*/
+    URL_COMPONENT_HOST,        /*host部分*/
+    URL_COMPONENT_PORT,        /*port部分*/
+    URL_COMPONENT_PATH,        /*路径部分*/
+    URL_COMPONENT_QUERY,       /*查询部分*/
+    URL_COMPONENT_FRAGMENT,    /*片段部分*/
+}urlComponent_e;
+
+typedef struct
+{
+    char *scheme;
+    char *user;
+    char *pswd;
+    char *host;
+    char *port;
+    char *query;
+    char *path;
+    char *fragment;
+}uStrUrlPara_t;
+
 /**
  * @brief 获取一个字符串的拷贝
  *
@@ -384,6 +407,51 @@ char *uStrnSafeCat(char *dest, int32_t destLen, const char *src, int32_t catLen)
  * @param fileSuffixLen 文件后缀的大小
  */
 void uStrParseFileName(const char *fullName, char *fileName, int32_t fileNameLen, char *fileSuffix, int32_t fileSuffixLen);
+
+/**
+ * @brief //以rfc3986标准转义url
+ * 
+ * @param str 源url
+ * @param size 源url大小
+ * @return status_t ERROR/OK
+ */
+status_t uStrUrlEncodeWithRfc(char* urlStr, int32_t size);
+
+/**
+ * @brief 传入url各个部分去单独转义
+ * 
+ * @param part url具体部分
+ * @param partString 转义url内容
+ * @param size 转义内容大小
+ */
+void uStrUrlEncodeComponent(urlComponent_e component, char *value, char *dst, int32_t size);
+
+/**
+ * @brief 将传入的urlStr解析的组成部分的结果放到urlParseRes中,需要使用时释放urlParseRes
+ * 
+ * @param urlStr   传入的需要解析的url
+ * @param size  url大小
+ * @param urlParse 缓存解析的组成部分的结果
+ * @return status_t ERROR/OK
+ */
+status_t uStrUrlParse(char *urlStr , uStrUrlPara_t **urlParse);
+
+/**
+ * @brief 对url解析的结果进行内存释放
+ * 
+ * @param urlParseRes 需要释放的目标
+ */
+void uStrUrlParaFree(uStrUrlPara_t *urlParse);
+
+/**
+ * @brief 根据urlParseRes拼接成一个url
+ * 
+ * @param urlParseRes 经过uStrUrlParse得到的uStrUrlPara_t结构
+ * @param url 目标url
+ * @param size 目标url大小
+ * @return status_t OK/ERROR
+ */
+status_t uStrUrlParaToStr(uStrUrlPara_t *urlParseRes, char *url, int32_t size);
 
 #ifdef __cplusplus
 }

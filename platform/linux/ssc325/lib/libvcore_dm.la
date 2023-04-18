@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/workspace/ssc325/vcore/build/ssc325/platform/lib'
+libdir='/home/fanvil/workspace/ssd21x/vcore/build/ssc325/platform/lib'

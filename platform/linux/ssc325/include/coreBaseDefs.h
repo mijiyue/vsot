@@ -55,7 +55,7 @@ extern "C" {
 #define VERSION_LEN_MAX          32
 #define BUILD_DATE_LEN_MAX       32
 
-#define HOST_NAME_LEN_MAX        32
+#define HOST_NAME_LEN_MAX        64
 
 #define CALL_GENERIC_PARAM_LEN_MAX  256
 
