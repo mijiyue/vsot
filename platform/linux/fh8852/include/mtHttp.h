@@ -194,6 +194,7 @@ typedef void (*mtHttpCloseSocketHook_Ptr)(int sock);
 typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
 typedef void (*mtSendDataRequestCb)(int32_t sock, char *data);
 typedef int32_t (*mtGetCttDataByFileName_ptr)(int32_t sock, mtSendDataRequestCb mtSendDataCb, char *data, int32_t len, char* name);
+typedef int32_t (*mtGetCallListDataByFileName_ptr)(int32_t sock, mtSendDataRequestCb mtSendDataCb, char *callListType, char *fileExten);
 
 
 /**
@@ -291,6 +292,12 @@ void *mtConatctReleaseFile(void *pFile);
 #define HTTP_GET_SYS_LOG_NAME "/cgi-bin/syslog"
 
 #define HTTP_GET_CTT_CGI_NAME "/cgi-bin/phonebook"
+
+#define HTTP_IPCT_GET_REQUEST "/cgi-bin/ipct/terminal"
+
+#define HTTP_IPCT_LINEACCOUNT_GET_REQUEST "/cgi-bin/ipct/lineAccount"
+
+#define HTTP_GET_CALL_LIST_CGI_NAME "/cgi-bin/callList"
 /**
  *@brief web导出ctt的http GET处理函数
  *@param socket 
@@ -348,9 +355,17 @@ void mtHttpCloseSocket(int32_t sock);
  */
 
 void mtGetCttDataByFileNameCbRegister(mtGetCttDataByFileName_ptr func);
+
+/*
+ * @brief 通话名单的数据生成接口注册函数
+ * @param func 生成通话名单数据的函数 
+ * @return 无
+ */
+void mtRegisterGetCallListDataByFileNameCb(mtGetCallListDataByFileName_ptr func);
+
 status_t mtHttpProcessWillCloseSocket(int32_t sock);
 
-
+status_t mtHttpSendMsgDefault2xx(int32_t sock);
 #ifdef  __cplusplus
 }
 #endif

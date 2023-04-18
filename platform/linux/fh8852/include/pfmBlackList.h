@@ -18,12 +18,13 @@ extern "C" {
 #define MAX_BLACKLIST_ITEM_LEN (E164_LEN_MAX)
 
 #define DB_BLACKLIST_TABLE_NAME_STR SDEV_TAB_LOCAL_BLACKLIST_NAME
-#define BLACKLIST_COLUMN_NUM 4
+#define BLACKLIST_COLUMN_NUM 5
 
 #define BLACKLIST_INT_ID "ID"
 #define BLACKLIST_INT_CONTACTID "contactId"
 #define BLACKLIST_CHAR_NUMBER "number"
 #define BLACKLIST_INT_LINE "line"
+#define BLACKLIST_INT_ISAUTOPRO "isAutoPro"
 
 typedef enum
 {
@@ -40,6 +41,7 @@ typedef struct
     int32_t contactId; /**<the contact_id is ID from contact table if number is in contact table, else contact_id is 0*/
     char number[MAX_BLACKLIST_ITEM_LEN];
     int32_t line;
+    int32_t isAutoPro;
 }blackListInfo_t;
 
 /*******************BlackList API********************/

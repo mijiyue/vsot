@@ -27,6 +27,13 @@ void pushXmlManagerInit();
  */
 void pushXmlManagerUninit();
 
+/**
+ * @brief 提供产品播放beep音
+ * @param 无
+ * @return 无
+ */
+void pushXmlPlayBeepTone();
+
 #ifdef __cplusplus
 }
 #endif
