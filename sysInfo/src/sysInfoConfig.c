@@ -59,6 +59,8 @@ typedef struct
     int32_t otherIpScan;    /*其他Ip扫描 0:关闭，1:华夏智信ice*/
     char address[SYSINFO_FDMS_INFO_LEN_MAX];      /**< 设备所在的位置*/
     int32_t keyBoardEnable;         /*是否支持键盘 0：不支持 1：支持*/
+    int32_t supportFaceRelaylogsNums;
+    int32_t mqttLogsNum;            /*mqtt log */
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -109,7 +111,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_IP_SCANNER,     (addr_t)&gSysInfoConfig.otherIpScan,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE,(addr_t)&gSysInfoConfig.keyBoardEnable,          CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NOT_EXPORT,        NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_INPUT_ALARM_NUMS,     (addr_t)&gSysInfoConfig.supportAlarmInputNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-
+{CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportFaceRelaylogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_MQTT_LOGS_NUMS, (addr_t)&gSysInfoConfig.mqttLogsNum,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -141,7 +144,8 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportLowFrequencyCard = 0;
     gSysInfoConfig.keyBoardEnable = 0;
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
-    
+    gSysInfoConfig.supportFaceRelaylogsNums = 200000;
+    gSysInfoConfig.mqttLogsNum = 100;
 }
 
 STATIC status_t sysInfoConfigInit()

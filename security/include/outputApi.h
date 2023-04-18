@@ -44,6 +44,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_ATE,
     OUTPUT_TRIGGER_BY_DSSKEY,
     OUTPUT_TRIGGER_BY_EGS,
+    OUTPUT_TRIGGER_BY_ONVIF,
 }outputTriggerMode_e;
 
 /**
@@ -80,6 +81,12 @@ status_t imSecurityOutputResetByCallProcess();
  * @brief 通话状态触发输出口
  */
 status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state);
+
+/**
+ * @brief onvif状态触发输出口
+ */
+
+status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event);
 
 /**
  * @brief ate 退出时，输出口状态恢复

@@ -20,10 +20,14 @@ extern "C"
 #define SDEV_DB_FILE_RELAY_BACK  "relay_back.db"
 
 #define SDEV_DB_FILE_RELAY_TABLE_NUM   1
+#define SDEV_DB_FILE_RELAY_TABLE_NUM_V3   3
 
 #define RELAY_LOG_EXPORT            "/cgi-bin/relaylogs"
 
 #define RELAY_LOGS_TABLE_NAME_STR  "relaylogsV2"
+#define NORMAL_RELAY_LOGS_TABLE_NAME_STR  "normalRelaylogsV3"
+#define PASS_FACE_RELAY_LOGS_TABLE_NAME_STR  "passFaceRelaylogsV3"
+#define STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR  "strangerFaceRelaylogsV3"
 #define RELAY_LOGS_COLUMN_NUM  15
 #define RELAY_LOGS_LIST_NUMS_MAX  200000
 #define RELAY_ITEM_LOGS_ID         "ID"
@@ -42,11 +46,81 @@ extern "C"
 #define RELAY_ITEM_LOGS_FACE_SIMILARITY   "faceSimilarity"
 #define RELAY_ITEM_LOGS_FACE_RECT   "faceRect"
 
-
-
+#define RELAY_ITEM_LOGS_ID_DB_NUM         0
+#define RELAY_ITEM_LOGS_RELAY_DB_NUM      1
+#define RELAY_ITEM_LOGS_TYPE_DB_NUM       2
+#define RELAY_ITEM_LOGS_RESULT_DB_NUM     3
+#define RELAY_ITEM_LOGS_TIME_DB_NUM       4
+#define RELAY_ITEM_LOGS_NAME_DB_NUM       5
+#define RELAY_ITEM_LOGS_EXTRA_DB_NUM      6
+#define RELAY_ITEM_LOGS_RECORD_PIC_DB_NUM 7
+#define RELAY_ITEM_LOGS_CURRENT_PIC_DB_NUM 8
+#define RELAY_ITEM_LOGS_STATUS_DB_NUM     9
+#define RELAY_ITEM_LOGS_REASON_DB_NUM     10
+#define RELAY_ITEM_LOGS_REFID_DB_NUM      11
+#define RELAY_ITEM_LOGS_FACE_PIC_DB_NUM   12
+#define RELAY_ITEM_LOGS_FACE_SIMILARITY_DB_NUM   13
+#define RELAY_ITEM_LOGS_FACE_RECT_DB_NUM   14
 
 #define DB_CREATE_RELAY_LOGS_TABLE \
 "CREATE TABLE IF NOT EXISTS "RELAY_LOGS_TABLE_NAME_STR" (\
+    "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "RELAY_ITEM_LOGS_RELAY"     INTEGER,\
+    "RELAY_ITEM_LOGS_TYPE"      INTEGER,\
+    "RELAY_ITEM_LOGS_RESULT"    INTEGER,\
+    "RELAY_ITEM_LOGS_TIME"      INTEGER,\
+    "RELAY_ITEM_LOGS_NAME"      text,\
+    "RELAY_ITEM_LOGS_EXTRA"     text,\
+    "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
+    "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
+    "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
+    "RELAY_ITEM_LOGS_REASON"      INTEGER,\
+    "RELAY_ITEM_LOGS_REFID"      text,\
+    "RELAY_ITEM_LOGS_FACE_PIC"      text,\
+    "RELAY_ITEM_LOGS_FACE_SIMILARITY"  text,\
+    "RELAY_ITEM_LOGS_FACE_RECT"      text\
+);"
+
+#define DB_CREATE_NORMAL_RELAY_LOGS_TABLE \
+"CREATE TABLE IF NOT EXISTS "NORMAL_RELAY_LOGS_TABLE_NAME_STR" (\
+    "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "RELAY_ITEM_LOGS_RELAY"     INTEGER,\
+    "RELAY_ITEM_LOGS_TYPE"      INTEGER,\
+    "RELAY_ITEM_LOGS_RESULT"    INTEGER,\
+    "RELAY_ITEM_LOGS_TIME"      INTEGER,\
+    "RELAY_ITEM_LOGS_NAME"      text,\
+    "RELAY_ITEM_LOGS_EXTRA"     text,\
+    "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
+    "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
+    "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
+    "RELAY_ITEM_LOGS_REASON"      INTEGER,\
+    "RELAY_ITEM_LOGS_REFID"      text,\
+    "RELAY_ITEM_LOGS_FACE_PIC"      text,\
+    "RELAY_ITEM_LOGS_FACE_SIMILARITY"  text,\
+    "RELAY_ITEM_LOGS_FACE_RECT"      text\
+);"
+
+#define DB_CREATE_PASS_FACE_RELAY_LOGS_TABLE \
+"CREATE TABLE IF NOT EXISTS "PASS_FACE_RELAY_LOGS_TABLE_NAME_STR" (\
+    "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "RELAY_ITEM_LOGS_RELAY"     INTEGER,\
+    "RELAY_ITEM_LOGS_TYPE"      INTEGER,\
+    "RELAY_ITEM_LOGS_RESULT"    INTEGER,\
+    "RELAY_ITEM_LOGS_TIME"      INTEGER,\
+    "RELAY_ITEM_LOGS_NAME"      text,\
+    "RELAY_ITEM_LOGS_EXTRA"     text,\
+    "RELAY_ITEM_LOGS_RECORD_PIC"  text,\
+    "RELAY_ITEM_LOGS_CURRENT_PIC" text,\
+    "RELAY_ITEM_LOGS_STATUS"      INTEGER,\
+    "RELAY_ITEM_LOGS_REASON"      INTEGER,\
+    "RELAY_ITEM_LOGS_REFID"      text,\
+    "RELAY_ITEM_LOGS_FACE_PIC"      text,\
+    "RELAY_ITEM_LOGS_FACE_SIMILARITY"  text,\
+    "RELAY_ITEM_LOGS_FACE_RECT"      text\
+);"
+
+#define DB_CREATE_STRANGER_FACE_RELAY_LOGS_TABLE \
+"CREATE TABLE IF NOT EXISTS "STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR" (\
     "RELAY_ITEM_LOGS_ID"        INTEGER PRIMARY KEY AUTOINCREMENT,\
     "RELAY_ITEM_LOGS_RELAY"     INTEGER,\
     "RELAY_ITEM_LOGS_TYPE"      INTEGER,\
@@ -92,39 +166,38 @@ typedef enum
 
 typedef enum
 {
-    RELAY_LOGS_ACCESS_INDEX,
-    RELAY_LOGS_ACCESS_DATETIME,
-    RELAY_LOGS_DEVICE_INDEX,
-    RELAY_LOGS_DEVICE_DATETIME,
+    RELAY_LOGS_DELETE_BY_INDEX,
+    RELAY_LOGS_DELETE_BY_DATETIME,
 }relayLogsTypeDel_e;
 
 typedef struct
 {
     relayLogsTypeDel_e type;
+    char tableName[32];
     int startTime;
     int endTime;
     int limit;
     int offset;
 }relayLogsDelInfo_t;
 
+typedef enum
+{
+    RELAY_LOGS_NORMAL_TABLE = 0,
+    RELAY_LOGS_PASS_TABLE,
+    RELAY_LOGS_STRANGER_TABLE,
+    RELAY_LOGS_FACE_ALL_TABLE
+}relayLogsTable_e;
 
-/**
- * @brief 获取开门记录总的数目
- * @param void
- * @return 成功返回获取到的数目，失败返回错误码
- */
-int32_t relayLogsListTotalGet();
-
-int32_t relayLogsListTotalGetByType(int type);
+int32_t relayLogsListTotalGetByType(relayLogsTable_e type);
 
 /**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param tableName 数据库表名字
  *@param rowIndex 指定第几行
  *@param info 存储获取的信息
  *@return OK/ERROR
  */
-imTableExecResult_e relayLogsInfoGetByIndex(int32_t rowIndex, relayLogsInfo_t *info);
-
+imTableExecResult_e relayLogsInfoGetByIndex(const char *tableName,int32_t rowIndex, relayLogsInfo_t *info);
 /**
  *@brief 获取数据库中人脸信息。
  *@param faceType 0:过人记录  1:陌生人记录
@@ -137,7 +210,7 @@ sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_
  *@param result:过人记录类型  startTime:开始时间            endTime:结束时间
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
-sDbResult_t *relayLogsFaceInfoSearchByTime(searchSort_e sort, char *result, int startTime, int endTime, int32_t limitNums, int32_t offset);
+sDbResult_t *relayLogsFaceInfoSearchByTime(char *result, int startTime, int endTime, int32_t limitNums, int32_t offset);
 
 sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
 
@@ -169,8 +242,7 @@ imTableExecResult_e relayLogsInfoDelAll();
  * @param id
  * @return 返回执行结果
  */
-imTableExecResult_e relayLogsInfoDelById(int32_t id);
-
+imTableExecResult_e relayLogsInfoDelById(const char *tableName,int32_t id);
 
 /**
  *@brief web导出日志信息的http GET处理函数
@@ -179,7 +251,7 @@ imTableExecResult_e relayLogsInfoDelById(int32_t id);
  *@param query url参数
  *@return keepConnection 返回1表示还要有后续操作，返回0表示处理完了，不操作了
  */
-int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, int type);
+int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, relayLogsTable_e type);
 
 /**
  * @brief 打开数据库
@@ -192,7 +264,7 @@ status_t relayLogsSubSearchInfoFree(subSearchInfo_t *subSearch);
 
 void relayLogsSearchResultFree(sDbResult_t *searchResult);
 
-imTableExecResult_e relayLogsInfoDelByConduction(int type);
+imTableExecResult_e relayLogsInfoDelByType(relayLogsTable_e type);
 
 /**
  * @brief 删除relaylog数据内容

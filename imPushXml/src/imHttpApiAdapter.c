@@ -467,10 +467,10 @@ char *imGetAccessLogInfoByJson()
     uParaAddObject(&responseData, "data", &dataItem);
 
     //成功过人记录总数
-    success = relayLogsListTotalGetByType(1);
+    success = relayLogsListTotalGetByType(RELAY_LOGS_PASS_TABLE);
     uParaAddInt(&dataItem, "success", success);
     //识别过人记录总数
-    failed = relayLogsListTotalGetByType(2);
+    failed = relayLogsListTotalGetByType(RELAY_LOGS_STRANGER_TABLE);
     uParaAddInt(&dataItem, "failed", failed);
     uParaAddString(&responseData, "code", "200");
 
@@ -1590,7 +1590,7 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
     cJSON_AddItemToObject(responseData, "data", dataItem);
 
     //添加根据开始/结束时间查询过人记录接口
-    searchResult = relayLogsFaceInfoSearchByTime(SORT_INVALID, subtypeStr, startTime, endTime, 100, 0);
+    searchResult = relayLogsFaceInfoSearchByTime(subtypeStr, startTime, endTime, 100, 0);
 
     if (NULL != searchResult)
     {
@@ -1664,7 +1664,7 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
  * 
  * @return char* 
  */
-STATIC char * imPostAccessLogByJsonDelAll()
+STATIC char * imPostAccessLogByJsonDelAll(char *subtypeStr)
 {
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
@@ -1681,8 +1681,19 @@ STATIC char * imPostAccessLogByJsonDelAll()
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-
-    relayLogsInfoDelByConduction(1);
+    if (0 == strcmp(subtypeStr, "success"))
+    {
+        relayLogsInfoDelByType(RELAY_LOGS_PASS_TABLE);
+    }
+    else if (0 == strcmp(subtypeStr, "failed"))
+    {
+        relayLogsInfoDelByType(RELAY_LOGS_STRANGER_TABLE);
+    }
+    else
+    {
+        relayLogsInfoDelByType(RELAY_LOGS_PASS_TABLE);
+        relayLogsInfoDelByType(RELAY_LOGS_STRANGER_TABLE);
+    }
 
     uParaAddString(&responseData, "code", "200");
     strInfo = cJSON_Print(responseData);
@@ -1696,7 +1707,7 @@ STATIC char * imPostAccessLogByJsonDelAll()
  * @param logItem 
  * @return STATIC* 
  */
-STATIC char * imPostAccessLogByIndexDel(cJSON *logItem)
+STATIC char * imPostAccessLogByIndexDel(cJSON *logItem, char *subtypeStr)
 {
     imTableExecResult_e ret = 0;
     relayLogsDelInfo_t delInfo;
@@ -1716,7 +1727,6 @@ STATIC char * imPostAccessLogByIndexDel(cJSON *logItem)
 
     logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
     memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
-    faceTotal = relayLogsListTotalGetByType(3);
     imGetItemValueFromObject("index", typeStr, sizeof(typeStr), logItem);
     uStrListGet(typeStr, indexList, 2, 8, '-');
     if(atoi(indexList[1]) > atoi(indexList[0]))
@@ -1731,16 +1741,29 @@ STATIC char * imPostAccessLogByIndexDel(cJSON *logItem)
     {
         return NULL;
     }
-    delInfo.type = RELAY_LOGS_ACCESS_INDEX;
+    delInfo.type = RELAY_LOGS_DELETE_BY_INDEX;
     delInfo.limit = limit+1;
     delInfo.offset = atoi(indexList[0])-1;
+    if (0 == strcmp(subtypeStr, "success"))
+    {
+        faceTotal = relayLogsListTotalGetByType(RELAY_LOGS_PASS_TABLE);
+        uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
+    }
+    else if (0 == strcmp(subtypeStr, "failed"))
+    {
+        faceTotal = relayLogsListTotalGetByType(RELAY_LOGS_STRANGER_TABLE);
+        uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
+    }
+    else
+    {
+        //do nothing
+    }
     ret = relayLogsDel(&delInfo);
     if(IM_TABLE_SUCCESS != ret)
     {
         return NULL;
     }
     faceTotal = atoi(indexList[1]) <= faceTotal ? (limit+1):(faceTotal-atoi(indexList[0])+1);
-    
     responseData = cJSON_CreateObject();
     typeItem = cJSON_CreateObject();
     dataItem = cJSON_CreateArray();
@@ -1765,7 +1788,7 @@ STATIC char * imPostAccessLogByIndexDel(cJSON *logItem)
  * @param logItem 时间短数据
  * @return STATIC* 
  */
-STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem)
+STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem, char *subtypeStr)
 {
     imTableExecResult_e ret = 0;
     cJSON *responseData = NULL;
@@ -1824,7 +1847,7 @@ STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem)
     {
         endTime = time(NULL);
     }
-    searchResult = relayLogsFaceInfoSearchByTime(SORT_INVALID, "all", startTime, endTime, 0, 0);
+    searchResult = relayLogsFaceInfoSearchByTime(subtypeStr, startTime, endTime, 0, 0);
     if (NULL != searchResult)
     {
         uParaAddInt(&responseData, "total", searchResult->row);
@@ -1832,14 +1855,27 @@ STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem)
 
         relayLogsDelInfo_t delInfo;
         memset(&delInfo, 0, sizeof(relayLogsDelInfo_t));
-        delInfo.type = RELAY_LOGS_ACCESS_DATETIME;
+        delInfo.type = RELAY_LOGS_DELETE_BY_DATETIME;
         delInfo.startTime = startTime;
         delInfo.endTime = endTime;
 
+        if (0 == strcmp(subtypeStr, "success"))
+        {
+            uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
+        }
+        else if (0 == strcmp(subtypeStr, "failed"))
+        {
+            uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
+        }
+        else
+        {
+            //do nothing
+        }
         ret = relayLogsDel(&delInfo);
         if(IM_TABLE_SUCCESS != ret)
         {
-            uParaAddInt(&responseData, "total", 0);
+            cJSON_Delete(responseData);
+            return NULL;
         }
     }
     else
@@ -1907,7 +1943,7 @@ STATIC char * imPostDeviceLogByindexDel(cJSON *logItem)
     }
 
     logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
-    Total = relayLogsListTotalGet();
+    Total = relayLogsListTotalGetByType(RELAY_LOGS_NORMAL_TABLE);
     imGetItemValueFromObject("index", typeStr, sizeof(typeStr), logItem);
     uStrListGet(typeStr, indexList, 2, 8, '-');
     if(atoi(indexList[1]) > atoi(indexList[0]))
@@ -1923,9 +1959,10 @@ STATIC char * imPostDeviceLogByindexDel(cJSON *logItem)
         return NULL;
     }
     memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
-    delInfo.type = RELAY_LOGS_DEVICE_INDEX;
+    delInfo.type = RELAY_LOGS_DELETE_BY_INDEX;
     delInfo.limit = limit+1;
     delInfo.offset = atoi(indexList[0])-1;
+    uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),NORMAL_RELAY_LOGS_TABLE_NAME_STR);
     ret = relayLogsDel(&delInfo);
     if(IM_TABLE_SUCCESS != ret)
     {
@@ -2025,10 +2062,10 @@ STATIC char * imPostDeviceLogByDatetimeDel(cJSON *logItem)
 
         relayLogsDelInfo_t delInfo;
         memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
-        delInfo.type = RELAY_LOGS_DEVICE_DATETIME;
+        delInfo.type = RELAY_LOGS_DELETE_BY_DATETIME;
         delInfo.startTime = startTime;
         delInfo.endTime = endTime;
-
+        uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),NORMAL_RELAY_LOGS_TABLE_NAME_STR);
         ret = relayLogsDel(&delInfo);
         if(IM_TABLE_SUCCESS != ret)
         {
@@ -2823,17 +2860,17 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
     }
     else if (0 == strcmp(cmdStr, "delAll"))
     {
-        strData = imPostAccessLogByJsonDelAll();
+        strData = imPostAccessLogByJsonDelAll(subtypeStr);
     }
     else if (0 == strcmp(cmdStr, "del"))
     {
         if(0 == strcmp(conditionStr, "index"))
         {
-            strData = imPostAccessLogByIndexDel(logItem);
+            strData = imPostAccessLogByIndexDel(logItem, subtypeStr);
         }
         else if(0 == strcmp(conditionStr, "datetime"))
         {
-            strData = imPostAccessLogByDatetimeDel(logItem);
+            strData = imPostAccessLogByDatetimeDel(logItem, subtypeStr);
         }
         else
         {
@@ -2858,7 +2895,7 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
     HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
-    logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
+    logDebug(imHttpApiLogName, "%s strlen(strData) = %d",__FUNCTION__,strlen(strData));
     uFree(strData);
     return OK;
 }

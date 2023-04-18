@@ -1,0 +1,11 @@
+<?xml version="1.0"?>			
+<mqttLog>               
+$%REPEAT(BEGIN,1,MQTT_LogTabLen_R)#$
+<record>
+<index>$%MQTT_LogIndex_R#$</index>
+<name>$%MQTT_LogName_R#$</name>
+<data>$%MQTT_LogData_R#$</data>
+<time>$%MQTT_LogTime_R#$</time>
+</record>
+$%REPEAT(END)#$
+</mqttLog>

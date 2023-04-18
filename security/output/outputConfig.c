@@ -24,7 +24,7 @@
 #define OUTPUT_CONFIG_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
-#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Sip),Talking(Intercom),Talking(Mcast),"
+#define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Called),Talking(Intercom),Talking(Mcast),"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
 #define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "NONE"
 

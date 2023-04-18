@@ -237,6 +237,13 @@ typedef soap_status (*onvifSvrTdsGetCertificatesFuncPtr)(struct soap *soap, stru
  */
 typedef soap_status (*onvifSvrTdsGetCertificatesStatusFuncPtr)(struct soap *soap, struct _tds__GetCertificatesStatus *request, struct _tds__GetCertificatesStatusResponse *response);
 
+// relay
+typedef soap_status (*onvifGetRelayOutputsFuncPtr)(struct soap *soap, struct _tds__GetRelayOutputs *request, struct _tds__GetRelayOutputsResponse *response);
+
+typedef soap_status (*onvifSetRelayOutputsFuncPtr)(struct soap *soap, struct _tds__SetRelayOutputSettings *request, struct _tds__SetRelayOutputSettingsResponse *response);
+
+typedef soap_status (*onvifSetRelayOutputsStatusFuncPtr)(struct soap *soap, struct _tds__SetRelayOutputState *request, struct _tds__SetRelayOutputStateResponse *response);
+
 /**
  * @brief 服务端SvrTevPullMessages回掉函数定义
  * @param soap 环境变量
@@ -643,6 +650,12 @@ extern void onvifSvrTdsGetNetworkInterfacesFuncRegister(onvifSvrTdsGetNetworkInt
  * @param func 回掉函数
  */
 extern void onvifSvrTdsSetNetworkInterfacesFuncRegister(onvifSvrTdsSetNetworkInterfacesFuncPtr func);
+
+/**
+ * @brief 服务端ServerGetRelayProcess回掉函数注册
+ * @param func 回掉函数
+ */
+extern void onvifTdsGetRelayOutputsFuncRegister(onvifGetRelayOutputsFuncPtr func);
 
 void onvifSvrTdsGetNetworkProtocolsFuncRegister(onvifSvrTdsGetNetworkProtocolsFuncPtr func);
 void onvifSvrTdsGetNetworkDefaultGatewayFuncRegister(onvifSvrTdsGetNetworkDefaultGatewayFuncPtr func);

@@ -10,6 +10,7 @@
 #include "coreBaseTypes.h"
 #include "storageApi.h"
 #include "egsApi.h"
+#include "sqlite3.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,6 +65,17 @@ typedef enum
 #define EGS_ITEM_CARD_NAME        "name"
 #define EGS_ITEM_CARD_SOURCE      "source"
 #define EGS_ITEM_CARD_REF_ID      "refId"
+
+#define EGS_ITEM_CARD_TYPE_DB_NUM        1
+#define EGS_ITEM_CARD_STATUS_DB_NUM      2
+#define EGS_ITEM_CARD_ISSUING_DB_NUM     3
+#define EGS_ITEM_CARD_TIMES_DB_NUM       4
+#define EGS_ITEM_CARD_RELAY_DB_NUM       5
+#define EGS_ITEM_CARD_PROFILE_DB_NUM     6
+#define EGS_ITEM_CARD_CARDID_DB_NUM      7
+#define EGS_ITEM_CARD_NAME_DB_NUM        8
+#define EGS_ITEM_CARD_SOURCE_DB_NUM      9
+#define EGS_ITEM_CARD_REF_ID_DB_NUM      10
 
 typedef enum
 {
@@ -132,6 +144,18 @@ typedef struct
 #define EGS_ITEM_PWD_REF_ID      "refId"
 #define EGS_ITEM_PWD_LOCATION    "location"
 
+#define EGS_ITEM_PWD_TYPE_DB_NUM        1
+#define EGS_ITEM_PWD_STATUS_DB_NUM      2
+#define EGS_ITEM_PWD_ISSUING_DB_NUM     3
+#define EGS_ITEM_PWD_TIMES_DB_NUM       4
+#define EGS_ITEM_PWD_RELAY_DB_NUM       5
+#define EGS_ITEM_PWD_PROFILE_DB_NUM     6
+#define EGS_ITEM_PWD_NAME_DB_NUM        7
+#define EGS_ITEM_PWD_NUMBER_DB_NUM      8
+#define EGS_ITEM_PWD_PWD_DB_NUM         9
+#define EGS_ITEM_PWD_SOURCE_DB_NUM      10
+#define EGS_ITEM_PWD_REF_ID_DB_NUM      11
+#define EGS_ITEM_PWD_LOCATION_DB_NUM    12
 
 typedef enum
 {
@@ -204,6 +228,19 @@ typedef struct
 #define EGS_ITEM_FACE_SOURCE      "source"
 #define EGS_ITEM_FACE_REF_ID      "refId"
 
+#define EGS_ITEM_FACE_ID_DB_NUM          0
+#define EGS_ITEM_FACE_STATUS_DB_NUM      1
+#define EGS_ITEM_FACE_ISSUING_DB_NUM     2
+#define EGS_ITEM_FACE_TIMES_DB_NUM       3
+#define EGS_ITEM_FACE_RELAY_DB_NUM       4
+#define EGS_ITEM_FACE_PROFILE_DB_NUM     5
+#define EGS_ITEM_FACE_FACEID_DB_NUM      6
+#define EGS_ITEM_FACE_PICTURE_DB_NUM     7
+#define EGS_ITEM_FACE_FEATURE_DB_NUM     8
+#define EGS_ITEM_FACE_NAME_DB_NUM        9
+#define EGS_ITEM_FACE_SOURCE_DB_NUM      10
+#define EGS_ITEM_FACE_REF_ID_DB_NUM      11
+
 typedef enum
 {
     EGS_ITEM_POS_FACE_ID = 0,
@@ -252,7 +289,7 @@ typedef struct
     char featurePath[FILE_PATH_LEN_MAX];
     char name[NAME_LEN_MAX];
     int32_t source;
-    char refId[EGS_COMMENT_MAX_LEN];
+    char refId[EGS_BUFFER_LEN_32_BYTES];
 }egsFaceInfo_t;
 
 #define EGS_PROFILE_TABLE_NAME_STR  "egsProfile"
@@ -785,14 +822,17 @@ imTableExecResult_e egsQrCodeInfoDelById(int32_t id);
 int32_t egsDeleteDatabase();
 
 bool_t egsTimeProfileCheck(const char* timeGroup);
-/**
- * @brief 人脸批量导入
- * 
- * @param faceInfo 人脸信息结构体
- * @param addCount 结构体数组大小（人脸添加条数）
- * @return imTableExecResult_e 
- */
-imTableExecResult_e faceUpdateInsert(egsFaceInfo_t *faceInfo,int32_t addCount);
+imTableExecResult_e egsFaceUpdateInsertInit(sqlite3_stmt **stmt);
+imTableExecResult_e egsFaceUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos);
+imTableExecResult_e egsFaceUpdateInsertDestroy(sqlite3_stmt* stmt);
+
+imTableExecResult_e egsCardUpdateInsertInit(sqlite3_stmt **stmt);
+imTableExecResult_e egsCardUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos);
+imTableExecResult_e egsCardUpdateInsertDestroy(sqlite3_stmt* stmt);
+
+imTableExecResult_e egsPwdUpdateInsertInit(sqlite3_stmt **stmt);
+imTableExecResult_e egsPwdUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos);
+imTableExecResult_e egsPwdUpdateInsertDestroy(sqlite3_stmt* stmt);
 #ifdef __cplusplus
 }
 #endif

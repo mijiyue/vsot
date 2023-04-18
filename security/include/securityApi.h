@@ -71,6 +71,7 @@ typedef enum
     RELAY_OPEN_TYPE_TIME_PLAN,    /*定时*/
     
     RELAY_OPEN_TYPE_QR_CODE,      /*二维码*/
+    RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
 
     RELAY_OPEN_TYPE_MAX,
     
@@ -119,6 +120,15 @@ typedef enum
     RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
     RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
 }relayReason_e;
+
+/**
+ * @brief onvif事件信息
+ */
+typedef struct
+{
+    int32_t relayIndex;
+    bool_t relayStatus;
+}imSecurityOnvifEvent_t;
 
 
 /**

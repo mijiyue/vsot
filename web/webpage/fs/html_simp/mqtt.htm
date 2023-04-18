@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" >
+<link rel="stylesheet" type ="text/css" href="style.css" id="cssLink">
+<script language="javascript" type="text/javascript" src="comm.js"></script>
+<script language="javascript" type="text/javascript" src="cookieUtil.js"></script>
+<script language="javascript" type="text/javascript" src="dialog.js"></script>
+<script language="javascript" type="text/javascript" src="config.js"></script>
+<script language="javascript" type="text/javascript" src="help.js"></script>
+<script language="javascript" type="text/javascript" src="xmlUtil.js"></script>
+<script language="javascript" type="text/javascript">
+var logInit = "$%MQTT_LogInit_R#$";
+var pageNum = "$%MQTT_LogPageNum_R#$";
+</script>
+</head>
+
+<body onload="bodyOnload()">
+<div class="content">
+  <div class="nav" id="nav">
+        <ul id="navUl">
+        </ul>
+  </div>
+  <div class="navbar">
+    <form method="post">
+      <div class="label_f"><span id="XSTR_LBL_MQTT_SET">MQTT Settings</span></div>
+      <div class="OptDiv" align="center">
+        <table class="tb" align="center">
+          <tr>
+			<td width="30%"><span id="XSTR_LBL_MQTT_STATE">MQTT Client State</span></td>
+			<td width="60%" style="color:#FF0000" id="mqttState"></td>
+		  </tr>
+          <tr>
+            <td width="30%"><span id="XSTR_LBL_MQTT_EN">MQTT Enable</span>:</td>
+			<td width="60%"><input type="checkbox" name="MQTT_EN_RW" value="ON"$%MQTT_EN_RW#$ /></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_SERVER">Server Type</span>:</td>
+            <td width="60%" >
+            	<select name="MQTT_SERVER_TYPE_RW">
+					<option value="0" $%MQTT_SERVER_TYPE_RW(0)#$>Normal</option>
+					<!--
+					<option value="1" $%MQTT_SERVER_TYPE_RW#(1)#$>Fanvil</option>
+					<option value="2" $%MQTT_SERVER_TYPE_RW#(2)#$>DJX</option>
+					<option value="3" $%MQTT_SERVER_TYPE_RW#$(3)#$>NCS</option>
+					-->
+				</select>
+			</td>
+		  </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_SERVER">Server Address</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="MQTT_SERVER_RW" value="$%MQTT_SERVER_RW#$"></td>
+		  </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_PORT">Port</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="MQTT_PORT_RW" value="$%MQTT_PORT_RW#$"></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_USER">User</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="MQTT_USER_RW" value="$%MQTT_USER_RW#$"></td>
+		  </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_PWD">Password</span>:</td>
+            <td width="60%" ><input type="password" class="text" name="MQTT_PWD_RW" value="$%MQTT_PWD_RW#$"></td>
+          </tr>
+          <tr>
+            <td width="30%" ><span id="XSTR_LBL_INTERVAL">Interval</span>:</td>
+            <td width="60%" ><input type="text" class="text" name="MQTT_INTERVAL_RW" value="$%MQTT_INTERVAL_RW#$">(s)</td>
+          </tr>
+          <tr>
+              <td width="30%"><span id="XSTR_LBL_MQTT_LOG_EN">Auto Save Logs</span>:</td>
+              <td width="60%"><input type="checkbox" name="MQTT_LOGS_EN_RW" value="ON" $%MQTT_LOGS_EN_RW#$ /></td>
+          </tr>
+          <tr>
+	          <td><span id="XSTR_LBL_ALARMRING">AlarmRing</span>:</td>
+	          <td><select name="MQTT_AlarmRing_RW">
+	            <option>None</option>
+	            <!$%MQTT_AlarmRingInit#$>
+	            <!$%REPEAT(BEGIN, 1, MQTT_AlarmRingNum_R)#$>
+	            <option $%MQTT_AlarmRing_RW#$>$%MQTT_AlarmRingName_R#$</option>
+	            <!$%MQTT_AlarmRingIndexPlus#$>
+	            <!$%REPEAT(END)#$>
+	          </select></td>
+	      <tr>
+        </table>
+        <div class="label_f"><span id="XSTR_LBL_SUB_LIST">Subcribe List</span></div>
+		<table class="tb threeColTable">
+			<tr>
+				<th width="5%" style="text-align:center"><span id="XSTR_LBL_GEN_ID">Index</span></th>
+				<th width="15%" style="text-align:center"><span id="XSTR_LBL_GEN_NAME">Name</span></th>
+				<th width="25%" style="text-align:center"><span id="XSTR_LBL_GEN_TOPIC">Topic</span></th>
+				<th width="5%" style="text-align:center"><span id="XSTR_LBL_GEN_QOS">Qos</span></th>
+				<th width="25%" style="text-align:center"><span id="XSTR_LBL_GEN_ALARM_MSG">Alarm Message</span></th>
+				<th width="25%" style="text-align:center"><span id="XSTR_LBL_GEN_RESET_MSG">Reset Message</span></th>
+			</tr>
+			<!$%MQTT_TOPIC_TabInit#$>
+			<!$%REPEAT(BEGIN,1,MQTT_TOPOC_Num_R)#$>
+			<tr>
+				<td style="text-align:center">$%MQTT_TOPIC_IndexShow#$&nbsp;</td>
+				<td style="text-align:center"><input name="MQTT_TOPIC_Name($%MQTT_TOPIC_IndexShow#$)" type="text" class="text" value="$%MQTT_TOPIC_Name#$"/></td>
+				<td style="text-align:center"><input name="MQTT_TOPIC_FILTER($%MQTT_TOPIC_IndexShow#$)" type="text" class="text" value="$%MQTT_TOPIC_FILTER#$"/></td>
+				<td style="text-align:center">
+					<select name="MQTT_TOPIC_QOS($%MQTT_TOPIC_IndexShow#$)">
+						<option value="0" $%MQTT_TOPIC_QOS(0)#$>0</option>
+						<option value="1" $%MQTT_TOPIC_QOS(1)#$>1</option>
+						<option value="2" $%MQTT_TOPIC_QOS(2)#$>2</option>
+					</select>
+				</td>
+				<td style="text-align:center"><input name="MQTT_TOPIC_ALARM($%MQTT_TOPIC_IndexShow#$)" type="text" class="text" value="$%MQTT_TOPIC_ALARM#$"/></td>
+				<td style="text-align:center"><input name="MQTT_TOPIC_RESET($%MQTT_TOPIC_IndexShow#$)" type="text" class="text" value="$%MQTT_TOPIC_RESET#$"/></td>
+			</tr>
+			<!$%MQTT_TOPIC_TabIndexPlusPlus#$> 
+			<!$%REPEAT(END)#$>
+		</table>
+        <table class="tb">
+          <tr>
+            <td colspan="2" class="center"><input type="hidden" name="ReturnPage" value="/mqtt.htm" />
+              <input type="submit" name="DefaultSubmit" lang="XSTR_LBL_GEN_APPLY" class="btninput" value="Apply" />
+              <input type="hidden" name="CheckBoxManager" value="MQTT_EN_RW,MQTT_LOGS_EN_RW" ></td>
+          </tr>
+        </table>
+      </div>
+    </form>
+    <form method="post">
+		<span style="visibility:hidden; display:none" >
+		<input type="hidden" name ="MQTT_LogPageIndex" id="MQTT_LogPageIndex"  value="$%MQTT_LogPageIndex#$">
+		<input type="submit" value="Load" name="mqttDefaultLoad" class="btninput">
+		<input type="hidden" name="ReturnPage" value="/mqtt.htm"></span>
+		<div class="label_f"><span id="XSTR_LBL_MQTT_LOG">MQTT Logs</span></div>
+		<div class="OptDiv bgWhite" style="z-index:50; width:800px; background:#EEF6F8; padding-top:5px;" id="operateNav">
+			<table class='data_tb' action="" align="center">
+				<tr class="height13rem"><td width="73%">					
+					<span style="display:block;text-align:justify;">
+						<span id="XSTR_LBL_TOTAL">Total</span>:
+						<input class="bgWhite" type="text" readOnly="true" style="border:none;background-color:#dcdcdc;width:auto" value="$%MQTT_LogCount_R#$" />
+						<span id="XSTR_LBL_PAGE" style=" margin:5px">Page</span>:
+						<select id="MQTT_LogPageIndexShow" size="1" onchange="change_page(0);"></select>
+						<br class="display_none"/>
+						<input type="button" class="btninput_l lit_btninput mr ml mt" lang="XSTR_HLP_WZD_PREV" value="Prev" onclick="change_page(-1);" style="width:auto"/>
+						<input type="button" class="btninput_l lit_btninput mr mt" lang="XSTR_HLP_WZD_NEXT" value="Next" onclick="change_page(1);"  style="width:auto"/>			
+						<input type="button" class="btninput_l lit_btninput mr width13rem mt" lang="XSTR_LBL_GEN_DEL_ALL" value="Delete All" style="width:80px" onclick="del_all_confirm()" />			
+						<span style="display:none"><input name="mqttDefaultDeleteAll" type="submit" class="btninput" id="" value="MqttLogDelete"/></span>										
+					</span></td>
+					<td>
+				</tr>
+				<tr><td colspan="6" style="height:1px;"></td></tr>
+			</table>
+			<div class="table-container">
+			<table class='data_tb sevenColTable width200' action="" align="center">
+				<tr>
+					<th class="center" width="5%"><span id="XSTR_LBL_INDEX">Index</span></th>		  
+					<th class="center" width="25%"><span id="XSTR_LBL_TOPOIC_NAME">Topic Name</span></th>
+					<th class="center" width="50%"><span id="XSTR_LBL_DATA">Data</span></th>
+					<th class="center" width="20%"><span id="XSTR_LBL_TIME">Time</span></th>
+				</tr>	
+			</table>
+		
+			<div id="logTb" align="center" class="width200 overflowY" style="overflow-y: auto;height: 400px; width: 800px;">
+			</div>
+			</div>
+		</div>
+	</form>
+  </div>
+</div>
+<div id="helpBox"></div>
+<div class="note-wrap" id="fv.note.mqttNote">
+  <div class="note-top">
+    <span>NOTE</span>
+  </div>
+  <div id="noteContent" class="note-body"></div>
+</div>
+</body>
+<div id="div_Tip" style="BORDER: #666699 1px solid; DISPLAY: none; PADDING: 5px; Z-INDEX: 500; VERTICAL-ALIGN: baseline; COLOR: #000000;POSITION: absolute; BACKGROUND-COLOR: #efeff9; TEXT-ALIGN: left" width="50px" name="div_Tip"><span id="XSTR_LBL_MQTT_NOTE">Note:MQTT NOTE.</span><br/>
+</div>
+<script language="javascript" type="text/javascript">
+
+function bodyOnload() {
+	getMqttStatus();
+	logShowInit();
+}
+
+function getMqttStatus() {
+	var status = "$%MQTT_CLIENT_STATE_R#$";
+	var tbl_td 	  = document.getElementById("mqttState");
+	if (status == -1) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_INVALID", "Invalid");
+	} else if (status == 0) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_INITIALIZING", "Initializing");
+	} else if (status == 1) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_CONNECTED", "Connected");
+	} else if (status == 2) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_DISCONNECTED", "Disconnected");
+	} else if (status == 3) {
+		tbl_td.innerHTML = getTranslateContent("XSTR_LBL_CLEAN_SESSION", "Clean Session");
+	} 
+}
+
+var confirmLogClear = getTranslateContent("XSTR_WARNING_MQTTLOG_CLR", "Are you sure to delete all mqtt log?");
+function del_all_confirm() 
+{
+    if(confirm(confirmLogClear)) 
+    {
+         document.forms[1].mqttDefaultDeleteAll.click();
+    } 
+} 
+function change_page (val){
+	var curPageVal = parseInt(document.getElementById("MQTT_LogPageIndexShow").value);
+	
+	if(val > 0)
+	{
+		if (curPageVal < pageNum)
+		{
+			curPageVal = curPageVal + 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	else if(val < 0)
+	{
+		if (curPageVal > 1)
+		{
+			curPageVal = curPageVal - 1;
+		}
+		else
+		{
+			return ;
+		}
+	}
+	document.getElementById("MQTT_LogPageIndex").value = curPageVal;
+	document.forms[1].mqttDefaultLoad.click();
+}
+
+function logShowInit() {
+	var optionTab = document.getElementById("MQTT_LogPageIndexShow");
+	var html = "";
+	
+    for(var index = 1; index <= pageNum; index++) {
+         html += "<option value='"+ index + "'>" + index + "</option>";
+    }
+	optionTab.innerHTML += html;
+	optionTab.value = "$%MQTT_LogPageIndex#$";
+}
+
+var gLOGArray = null;
+
+var logAJax  = new xAjax("GET", "mqtt.xml?now=" + new Date().getTime(), true, getLOGXML);
+logAJax.send(null);
+var logXMLHttp   = logAJax.xmlHttp;
+
+function getLOGXML() {
+	if (logXMLHttp != null){
+		if (4 == logXMLHttp.readyState) {
+			if (200 == logXMLHttp.status) {
+				gLOGArray = setXML2Array(loadXML(logXMLHttp.responseText), "record", new Array("index", "name", "data", "time"));
+				showLogTb();
+			} else if (0 != logXMLHttp.status && logXMLHttp != null){
+				confirm(logXMLHttp.readyState + "/" + logXMLHttp.status + ": Fail to get LogList, please refresh this page to try again!");
+			}
+		}
+	}
+}
+
+function showLogTb()
+{		
+	document.getElementById("logTb").innerHTML = "<table class='data_tb data_tb_even sevenColTable width100 center'>"
+		+getlogList(gLOGArray)
+		+"</table>";
+}
+
+function getlogList(logs)
+{
+	var id = 0;
+	var res = "";
+	for (var i=0; i<gLOGArray.length; i++) {
+		res += "<tr>";
+		res += "<td class='center' width='5%'>" + logs[i][0] + "</td>";
+		res += "<td class='center' width='25%'>" + logs[i][1] + "</td>";
+		res += "<td class='center' width='50%'>" + logs[i][2] + "</td>";
+		res += "<td class='center' width='20%'>" + logs[i][3] + "</td>";
+		res += "</tr>";
+	}
+	
+	return res;
+}
+
+getConfig();
+getHelpTxt();
+translate();
+</script>
+</html>

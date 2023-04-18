@@ -21,7 +21,7 @@
 #include "vSotConfigItem.h"
 #include "configApi.h"
 #include "curl_client.h"
-
+#include "sqlite3.h"
 
 STATIC char *egsCardLogName = "egs.card";
 
@@ -1082,3 +1082,71 @@ void egsCurCardInfoPrint()
     }
 }
 
+imTableExecResult_e egsCardUpdateInsertInit(sqlite3_stmt **stmt)
+{
+    int32_t result = -1;
+    char sqlStr[EGS_BUFFER_LEN_256_BYTES] = {0};
+    snprintf(sqlStr,EGS_BUFFER_LEN_256_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?);",
+                                    EGS_CARD_TABLE_NAME_STR,EGS_ITEM_CARD_TYPE,EGS_ITEM_CARD_STATUS,EGS_ITEM_CARD_ISSUING,
+                                    EGS_ITEM_CARD_TIMES,EGS_ITEM_CARD_RELAY,EGS_ITEM_CARD_PROFILE,EGS_ITEM_CARD_CARDID,
+                                    EGS_ITEM_CARD_NAME,EGS_ITEM_CARD_SOURCE,EGS_ITEM_CARD_REF_ID);
+    result = sqlite3_prepare_v2(sDbPtr->db, sqlStr, strlen(sqlStr), stmt, NULL);
+    if (SQLITE_OK != result)
+    {
+        sqlite3_finalize(*stmt);
+        logError(egsCardLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    return IM_TABLE_SUCCESS;
+}
+imTableExecResult_e egsCardUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos)
+{
+    int32_t res;
+    imTableExecResult_e ret = IM_TABLE_ERROR;
+    if(NULL == stmt || NULL == itemArray || NULL == itemPos)
+    {
+        return ret;
+    }
+
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_TYPE_DB_NUM, egsCardTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_TYPE]]));/*sql语句的第1个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_STATUS_DB_NUM, egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_STATUS]]));/*sql语句的第2个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_ISSUING_DB_NUM, time(NULL));/*sql语句的第3个问号*/
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_TIMES_DB_NUM, atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_TIMES]]));
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_RELAY_DB_NUM, (atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1));
+    sqlite3_bind_text(stmt, EGS_ITEM_CARD_PROFILE_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]]), NULL);
+    sqlite3_bind_text(stmt, EGS_ITEM_CARD_CARDID_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]]), NULL);
+    sqlite3_bind_text(stmt, EGS_ITEM_CARD_NAME_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_NAME]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_NAME]]), NULL);
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_SOURCE_DB_NUM, EGS_SOURCE_FILE_WEB);
+    if(itemPos[EGS_ITEM_POS_CARD_REF_ID])
+    {
+        sqlite3_bind_text(stmt, EGS_ITEM_CARD_REF_ID_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_REF_ID]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_REF_ID]]), NULL);
+    }
+    else
+    {
+        sqlite3_bind_text(stmt, EGS_ITEM_CARD_REF_ID_DB_NUM, "", strlen(""), NULL);
+    }
+
+    res = sqlite3_step(stmt);
+    if(SQLITE_DONE == res)
+    {
+        ret = IM_TABLE_SUCCESS;
+    }
+    else
+    {
+        ret = IM_TABLE_ERROR;
+    }
+    sqlite3_reset(stmt);
+    logDebug(egsCardLogName, "%s add res = [%d]", __FUNCTION__, res);
+    return ret;
+}
+imTableExecResult_e egsCardUpdateInsertDestroy(sqlite3_stmt* stmt)
+{
+    if(stmt != NULL)
+    {
+        sqlite3_finalize(stmt);
+        stmt = NULL;
+        return IM_TABLE_SUCCESS;
+    }
+    logError(egsCardLogName, "%s: sqlite3 finalize error.", __FUNCTION__);
+    return IM_TABLE_ERROR;
+}

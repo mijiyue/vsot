@@ -1107,6 +1107,7 @@ STATIC status_t onvifServerGetDeviceInfo(onvifProbeInfo_t *probeInfo)
     snprintf(probeInfo->deviceAddr, sizeof(probeInfo->deviceAddr), "http://%s:%d/onvif/device_service", strIp, ONVIF_SERVER_PORT);
     snprintf(probeInfo->imagingAddr, sizeof(probeInfo->imagingAddr), "http://%s:%d/onvif/imaging_service", strIp, ONVIF_SERVER_PORT);
     snprintf(probeInfo->ptzAddr, sizeof(probeInfo->ptzAddr), "http://%s:%d/onvif/ptz", strIp, ONVIF_SERVER_PORT);
+    snprintf(probeInfo->ioAddr, sizeof(probeInfo->ioAddr), "http://%s:%d/onvif/DeviceIO", strIp, ONVIF_SERVER_PORT);
     
     return OK;
 }
@@ -1201,7 +1202,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
     response->Capabilities->Device->IO->InputConnectors = (int *)soap_malloc(soap, sizeof(int));
     *(response->Capabilities->Device->IO->InputConnectors) = 0;
     response->Capabilities->Device->IO->RelayOutputs = (int *)soap_malloc(soap, sizeof(int));
-    *(response->Capabilities->Device->IO->RelayOutputs) = 0;
+    *(response->Capabilities->Device->IO->RelayOutputs) = sysInfoGetOutputNums();
     response->Capabilities->Device->IO->Extension = NULL;
 
     response->Capabilities->Device->Security = (struct tt__SecurityCapabilities *)soap_malloc(soap, sizeof(struct tt__SecurityCapabilities));
@@ -1959,6 +1960,190 @@ STATIC soap_status onvifServerTevGetEventPropertiesProcess(struct soap *soap, st
     
     return SOAP_OK;
 }
+
+/************************************************************************
+**函数：onvifServerGetRelayProcess
+**功能：relay  属性获取进程
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
+STATIC soap_status onvifServerGetRelayProcess(struct soap *soap, struct _tds__GetRelayOutputs *request, struct _tds__GetRelayOutputsResponse *response)
+{
+    int i = 0;
+    int32_t value = 0;
+    char relayName[ONVIF_TOKEN_LEN];
+    char delayTime[ONVIF_TOKEN_LEN];
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    struct tt__RelayOutput *relay = NULL;
+
+    if (NULL == soap || NULL == request)
+    {
+        return SOAP_OK;
+    }
+
+    if(response)
+    {
+        response->__sizeRelayOutputs = sysInfoGetOutputNums(); 
+        response->RelayOutputs = (struct tt__RelayOutput *)soap_malloc(soap, sizeof(struct tt__RelayOutput)*sysInfoGetOutputNums());
+        relay = response->RelayOutputs;
+
+        for(i = 0; i < response->__sizeRelayOutputs; i++)
+        {
+            relay += i; 
+            if(relay)
+            {
+                relay->token =(char *)soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
+                if (relay->token)
+                {
+                    memset(relayName,0,sizeof(relayName));
+                    snprintf(relayName, sizeof(relayName), "RELAY_%d", i+1);
+                    relay->token  = uStrGetCopy(relayName);
+                }
+                relay->Properties = (struct tt__RelayOutputSettings *)soap_malloc(soap, sizeof(struct tt__RelayOutputSettings));
+                if(relay->Properties)
+                {
+                    relay->Properties->DelayTime =(char *)soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
+
+                    memset(delayTime,0,sizeof(delayTime));
+                    memset(itemName, 0, sizeof(itemName));
+                    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, i+1, CONFIG_VSOT_OUTPUT_DURATION);
+                    value = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+                    if(0 == i)
+                    {
+                        snprintf(delayTime, sizeof(delayTime), "PT%dS", value);
+                    }
+                    else if(1 == i)
+                    {
+                        snprintf(delayTime, sizeof(delayTime), "PT%dS", value);
+                    }
+                    else
+                    {
+                        snprintf(delayTime, sizeof(delayTime), "PT0S");
+                    }
+                    relay->Properties->DelayTime  = uStrGetCopy(delayTime); // onvif格式 PT(秒数) S
+
+                    relay->Properties->Mode =  0;
+ 
+                    memset(itemName, 0, sizeof(itemName));
+                    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, i+1, CONFIG_VSOT_OUTPUT_STATE);
+                    value = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+                    relay->Properties->IdleState = value;
+                }
+            }
+
+        }
+    }
+    
+    return SOAP_OK;
+}
+
+STATIC int onvifServerGetRelayIndexByToken(char *relayOutputToken)
+{    
+    char *ptr = NULL;
+    int index = 0;
+
+    if(relayOutputToken)
+    {
+        ptr = uStrCaseStr(relayOutputToken, "RELAY_");
+        if(ptr && strlen(ptr) > strlen("RELAY_"))
+        {
+            ptr += strlen("RELAY_");
+            index = atoi(ptr);
+        }
+        else
+        {
+            return ERROR;
+        }
+    }
+    return index;
+}
+
+
+/************************************************************************
+**函数：onvifServerSetRelayProcess
+**功能：relay  set
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
+STATIC soap_status onvifServerSetRelayProcess(struct soap *soap, struct _tds__SetRelayOutputSettings *request, struct _tds__SetRelayOutputSettingsResponse *response)
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];    
+    char value[16];    
+    int32_t relayOutputIndex = 0;
+    int32_t relayOutputDelayTime = 0;
+    
+    if (NULL == soap || NULL == request)
+    {
+        return SOAP_OK;
+    }
+    
+    sscanf(request->Properties->DelayTime,"PT%dS", &relayOutputDelayTime);
+    relayOutputIndex = onvifServerGetRelayIndexByToken(request->RelayOutputToken);
+
+    memset(value, 0, sizeof(value));
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(value, sizeof(value), "%d", request->Properties->IdleState);
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, relayOutputIndex, CONFIG_VSOT_OUTPUT_STATE);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, value);
+    
+    memset(value, 0, sizeof(value));
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(value, sizeof(value), "%d",relayOutputDelayTime);
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, relayOutputIndex, CONFIG_VSOT_OUTPUT_DURATION);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName,value);
+
+    /*
+    //单双稳态处理
+    memset(value, 0, sizeof(value));
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(value, sizeof(value), "%d",request->Properties->Mode);
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, relayOutputIndex, CONFIG_VSOT_OUTPUT_MODE);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName,value);
+    */
+    configApplySave();
+
+    return SOAP_OK;
+}
+
+
+/************************************************************************
+**函数：onvifServerSetRelayProcess
+**功能：relay  set
+**参数：
+**返回：
+        0表明成功，非0表明失败
+************************************************************************/
+STATIC soap_status onvifServerSetRelayStatusProcess(struct soap *soap, struct _tds__SetRelayOutputState *request, struct _tds__SetRelayOutputStateResponse *response)
+{
+    int32_t relayOutputIndex = 0;
+    onvifRelayStatusInfo_t info;
+
+    if (NULL == soap || NULL == request)
+    {
+        return SOAP_OK;
+    }
+
+    relayOutputIndex = onvifServerGetRelayIndexByToken(request->RelayOutputToken);
+
+    memset(&info, 0, sizeof(onvifRelayStatusInfo_t));
+    
+    info.relayIndex = relayOutputIndex;
+    info.relayStatus = request->LogicalState;
+    
+    if(request->LogicalState)
+    {
+        uEventRaise("IM_EVENT_ONVIF_EVENT", &info, sizeof(onvifRelayStatusInfo_t));
+    }
+    else
+    {
+        uEventRaise("IM_EVENT_ONVIF_EVENT", &info, sizeof(onvifRelayStatusInfo_t));
+    }
+
+    return SOAP_OK;
+}
+
 
 STATIC soap_status onvifServerTevRenewProcess(struct soap *soap, struct _wsnt__Renew *wsnt__Renew, struct _wsnt__RenewResponse *response)
 {
@@ -3453,6 +3638,9 @@ STATIC status_t onvifServerCbRegister()
     onvifSvrTdsGetNetworkDefaultGatewayFuncRegister((onvifSvrTdsGetNetworkDefaultGatewayFuncPtr)onvifServerGetNetworkDefaultGatewayProcess);
     onvifSvrTdsGetCertificatesFuncRegister((onvifSvrTdsGetCertificatesFuncPtr)onvifServerGetCertificatesProcess);
     onvifSvrTdsGetCertificatesStatusFuncRegister((onvifSvrTdsGetCertificatesStatusFuncPtr)onvifServerGetCertificatesStatusProcess);
+    onvifTdsGetRelayOutputsFuncRegister((onvifGetRelayOutputsFuncPtr)onvifServerGetRelayProcess);
+    onvifTdsSetRelayOutputsFuncRegister((onvifSetRelayOutputsFuncPtr)onvifServerSetRelayProcess);
+    onvifTdsSetRelayOutputsStatusFuncRegister((onvifSetRelayOutputsStatusFuncPtr)onvifServerSetRelayStatusProcess);
     onvifSvrTevPullMessagesFuncRegister((onvifSvrTevPullMessagesFuncPtr)onvifServerTevPullMessagesProcess);
     onvifSvrTevGetServiceCapabilitiesFuncRegister((onvifSvrTevGetServiceCapabilitiesFuncPtr)onvifServerTevGetServiceCapabilitiesProcess);
     onvifSvrTevCreatePullPointSubscriptionFuncRegister((onvifSvrTevCreatePullPointSubscriptionFuncPtr)onvifServerTevCreatePullPointSubscriptionProcess);

@@ -85,6 +85,7 @@ typedef struct
     char *cmd;                  /* 回复消息时内容值 */
     bool_t noResponse;          /* xml模块不需要回复响应数据, 一般是应用自己已经回复了响应情况 */
     char *result;               /* execute命令的执行结果 */
+    bool_t isBeep;              /* 是否是提示音 */
 }pushXmlCbInfo_t;
 
 /* 发送http头的回调函数 */

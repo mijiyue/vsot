@@ -355,6 +355,7 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
     status_t status = ERROR;
     int ret = -1;
     char *question = NULL;
+    status_t addStatus = ERROR;
 
     vSotDebug(imCtiActionUrlLogName, "type:[%d] event:[%d].\n", type, event);
 
@@ -518,20 +519,17 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
 
     vSotDebug(imCtiActionUrlLogName, "status:[%d]\n", status);
 
-    if (OK == status)
+    if (OK == status && NULL != gImCtiAlarmPendingEventList)
     {
-        vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
-        if(OK != curlActionPostWithCb(alarmReportMsg->url, 10, 10, NULL, NULL, NULL, alarmReportMsg->data, alarmReportMsg->resultNotify, (void *)alarmReportMsg, alarmReportMsg->contentType))
+        semTake(gImCtiAlarmSem, WAIT_FOREVER);
+        addStatus = imCtiActionUrlAlarmEventListAdd(alarmReportMsg);
+        semGive(gImCtiAlarmSem);
+        if (OK != addStatus)
         {
-            vSotDebug(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
             imCtiActionUrlAlarmMsgFree(alarmReportMsg);
             alarmReportMsg = NULL;
+            vSotDebug(imCtiActionUrlLogName, "uListAppend error!\n");
         }
-    }
-    else
-    {
-        imCtiActionUrlAlarmMsgFree(alarmReportMsg);
-        alarmReportMsg = NULL;
     }
 
     return;
@@ -542,6 +540,7 @@ void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommon
     imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
     char *uartMsg = NULL;
     char url[URL_LEN_MAX] = {0};
+    status_t addStatus = ERROR;
 
     if (NULL == data)
     {
@@ -581,11 +580,17 @@ void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommon
 
     vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
 
-    if(OK != curlActionPostWithCb(alarmReportMsg->url, 10, 10, NULL, NULL, NULL, alarmReportMsg->data, alarmReportMsg->resultNotify, (void *)alarmReportMsg, alarmReportMsg->contentType))
+    if (NULL != gImCtiAlarmPendingEventList)
     {
-        vSotError(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
-        imCtiActionUrlAlarmMsgFree(alarmReportMsg);
-        alarmReportMsg = NULL;
+        semTake(gImCtiAlarmSem, WAIT_FOREVER);
+        addStatus = imCtiActionUrlAlarmEventListAdd(alarmReportMsg);
+        semGive(gImCtiAlarmSem);
+        if (OK != addStatus)
+        {
+            imCtiActionUrlAlarmMsgFree(alarmReportMsg);
+            alarmReportMsg = NULL;
+            vSotDebug(imCtiActionUrlLogName, "uListAppend error!\n");
+        }
     }
 
     return;
@@ -795,27 +800,18 @@ STATIC void imCtiActionUrlTaskCenter()
             }
         }
 
-
-        semTake(gImCtiAlarmSem, WAIT_FOREVER);
         if(0 != uListSize(gImCtiAlarmPendingEventList))
         {
+            semTake(gImCtiAlarmSem, WAIT_FOREVER);
             tmpEvent = (imCtiAlarmReportMsg_t *)uListRemove(gImCtiAlarmPendingEventList, 0);
+            semGive(gImCtiAlarmSem);
             if (NULL != tmpEvent)
             {
-                vSotDebug(imCtiActionUrlLogName, "ready send events.");
-                if(OK != curlActionPostWithCb(tmpEvent->url, 10, 10, NULL, NULL, NULL, tmpEvent->data, tmpEvent->resultNotify, (void *)tmpEvent, tmpEvent->contentType))
-                {
-                    vSotDebug(imCtiActionUrlLogName, "curlActionPostWithCb error.\n");
-                    imCtiActionUrlAlarmMsgFree(tmpEvent);
-                    tmpEvent = NULL;
-                }
-            }
-            else
-            {
-                vSotDebug(imCtiActionUrlLogName, "no pending events.");
+                curlActionPostWithCb(tmpEvent->url, 10, 10, NULL, NULL, NULL, tmpEvent->data, NULL, (void *)tmpEvent, tmpEvent->contentType);
+                imCtiActionUrlAlarmMsgFree(tmpEvent);
+                tmpEvent = NULL;
             }
         }
-        semGive(gImCtiAlarmSem);
 
         sleep(1);
     }
