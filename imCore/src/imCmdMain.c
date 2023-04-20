@@ -123,7 +123,7 @@ void imCmdReadIpTimerProcess()
         {
             memset(fullPath, 0, sizeof(fullPath));
             imToneGetRingPathByCurrentLang(IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, sizeof(fullPath));
-            if (OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, 1))
+            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, 1))
             {
                 vSotInfo(imCmdLogName, "playing network error.\n");
             }
