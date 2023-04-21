@@ -80,6 +80,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___tds__GetServices(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetServiceCapabilities"))
 		return soap_serve___tds__GetServiceCapabilities(soap);
+	if (!soap_match_tag(soap, soap->tag, "tmd:GetRelayOutputOptions"))
+		return soap_serve___tmd__GetRelayOutputOptions(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetDeviceInformation"))
 		return soap_serve___tds__GetDeviceInformation(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:SetSystemDateAndTime"))
@@ -124,8 +126,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___tev__PullMessages(soap);
 	if (!soap_match_tag(soap, soap->tag, "tev:Seek"))
 		return soap_serve___tev__Seek(soap);
-	if (!soap_match_tag(soap, soap->tag, "tev:SetSynchronizationPoint"))
-		return soap_serve___tev__SetSynchronizationPoint(soap);
+	//if (!soap_match_tag(soap, soap->tag, "tev:SetSynchronizationPoint"))
+	//	return soap_serve___tev__SetSynchronizationPoint(soap);
 	if (!soap_match_tag(soap, soap->tag, "wsnt:Unsubscribe"))
 		return soap_serve___tev__Unsubscribe(soap);
 	if (!soap_match_tag(soap, soap->tag, "tev:GetServiceCapabilities"))
@@ -166,8 +168,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___timg__SetImagingSettings(soap);
 	if (!soap_match_tag(soap, soap->tag, "timg:GetOptions"))
 		return soap_serve___timg__GetOptions(soap);
-	if (!soap_match_tag(soap, soap->tag, "timg:GetPresets"))
-		return soap_serve___timg__GetPresets(soap);
+//	if (!soap_match_tag(soap, soap->tag, "timg:GetPresets"))
+//		return soap_serve___timg__GetPresets(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetRelayOutputs"))
 		return soap_serve___tmd__GetRelayOutputs(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetVideoSources"))
@@ -212,10 +214,14 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___trt__GetVideoSourceConfigurationOptions(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetVideoEncoderConfigurationOptions"))
 		return soap_serve___trt__GetVideoEncoderConfigurationOptions(soap);
+	if (!soap_match_tag(soap, soap->tag, "trt:GetAudioEncoderConfigurationOptions"))
+		return soap_serve___trt__GetAudioEncoderConfigurationOptions(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetMetadataConfigurationOptions"))
 		return soap_serve___trt__GetMetadataConfigurationOptions(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetStreamUri"))
 		return soap_serve___trt__GetStreamUri(soap);
+	if (!soap_match_tag(soap, soap->tag, "trt:SetSynchronizationPoint"))
+		return soap_serve___trt__SetSynchronizationPoint(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetSnapshotUri"))
 		return soap_serve___trt__GetSnapshotUri(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetVideoSourceModes"))
@@ -234,9 +240,185 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___trt__CreateOSD(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:DeleteOSD"))
 		return soap_serve___trt__DeleteOSD(soap);
+	if (!soap_match_tag(soap, soap->tag, "tan:GetAnalyticsModules"))
+		return soap_serve___tan__GetAnalyticsModules(soap);
+	if (!soap_match_tag(soap, soap->tag, "tptz:GetConfigurations"))
+		return soap_serve___tptz__GetConfigurations(soap);
+	if (!soap_match_tag(soap, soap->tag, "tptz:GetPresets"))
+		return soap_serve___tptz__GetPresets(soap);
+	if (!soap_match_tag(soap, soap->tag, "tan:GetRules"))
+		return soap_serve___tan__GetRules(soap);
 	return soap->error = SOAP_NO_METHOD;
 }
 #endif
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tan__GetRules(struct soap *soap)
+{	struct __tan__GetRules soap_tmp___tan__GetRules;
+	struct _tan__GetRulesResponse tan__GetRulesResponse;
+	soap_default__tan__GetRulesResponse(soap, &tan__GetRulesResponse);
+	soap_default___tan__GetRules(soap, &soap_tmp___tan__GetRules);
+	if (!soap_get___tan__GetRules(soap, &soap_tmp___tan__GetRules, "-tan:GetRules", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tan__GetRules(soap, soap_tmp___tan__GetRules.tan__GetRules, &tan__GetRulesResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tan__GetRulesResponse(soap, &tan__GetRulesResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tan__GetRulesResponse(soap, &tan__GetRulesResponse, "tan:GetRulesResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tan__GetRulesResponse(soap, &tan__GetRulesResponse, "tan:GetRulesResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tptz__GetPresets(struct soap *soap)
+{	struct __tptz__GetPresets soap_tmp___tptz__GetPresets;
+	struct _tptz__GetPresetsResponse tptz__GetPresetsResponse;
+	soap_default__tptz__GetPresetsResponse(soap, &tptz__GetPresetsResponse);
+	soap_default___tptz__GetPresets(soap, &soap_tmp___tptz__GetPresets);
+	if (!soap_get___tptz__GetPresets(soap, &soap_tmp___tptz__GetPresets, "-tptz:GetPresets", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tptz__GetPresets(soap, soap_tmp___tptz__GetPresets.tptz__GetPresets, &tptz__GetPresetsResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tptz__GetPresetsResponse(soap, &tptz__GetPresetsResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tptz__GetPresetsResponse(soap, &tptz__GetPresetsResponse, "tptz:GetPresetsResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tptz__GetPresetsResponse(soap, &tptz__GetPresetsResponse, "tptz:GetPresetsResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tptz__GetConfigurations(struct soap *soap)
+{	struct __tptz__GetConfigurations soap_tmp___tptz__GetConfigurations;
+	struct _tptz__GetConfigurationsResponse tptz__GetConfigurationsResponse;
+	soap_default__tptz__GetConfigurationsResponse(soap, &tptz__GetConfigurationsResponse);
+	soap_default___tptz__GetConfigurations(soap, &soap_tmp___tptz__GetConfigurations);
+	if (!soap_get___tptz__GetConfigurations(soap, &soap_tmp___tptz__GetConfigurations, "-tptz:GetConfigurations", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tptz__GetConfigurations(soap, soap_tmp___tptz__GetConfigurations.tptz__GetConfigurations, &tptz__GetConfigurationsResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tptz__GetConfigurationsResponse(soap, &tptz__GetConfigurationsResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tptz__GetConfigurationsResponse(soap, &tptz__GetConfigurationsResponse, "tptz:GetConfigurationsResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tptz__GetConfigurationsResponse(soap, &tptz__GetConfigurationsResponse, "tptz:GetConfigurationsResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tan__GetAnalyticsModules(struct soap *soap)
+{	struct __tan__GetAnalyticsModules soap_tmp___tan__GetAnalyticsModules;
+	struct _tan__GetAnalyticsModulesResponse tan__GetAnalyticsModulesResponse;
+	soap_default__tan__GetAnalyticsModulesResponse(soap, &tan__GetAnalyticsModulesResponse);
+	soap_default___tan__GetAnalyticsModules(soap, &soap_tmp___tan__GetAnalyticsModules);
+	if (!soap_get___tan__GetAnalyticsModules(soap, &soap_tmp___tan__GetAnalyticsModules, "-tan:GetAnalyticsModules", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tan__GetAnalyticsModules(soap, soap_tmp___tan__GetAnalyticsModules.tan__GetAnalyticsModules, &tan__GetAnalyticsModulesResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tan__GetAnalyticsModulesResponse(soap, &tan__GetAnalyticsModulesResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tan__GetAnalyticsModulesResponse(soap, &tan__GetAnalyticsModulesResponse, "tan:GetAnalyticsModulesResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tan__GetAnalyticsModulesResponse(soap, &tan__GetAnalyticsModulesResponse, "tan:GetAnalyticsModulesResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
+//Analytics end
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve_SOAP_ENV__Fault(struct soap *soap)
 {	struct SOAP_ENV__Fault soap_tmp_SOAP_ENV__Fault;
@@ -547,6 +729,48 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetServiceCapabilities(struct soap *
 		return soap->error;
 	return soap_closesock(soap);
 }
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tmd__GetRelayOutputOptions(struct soap *soap)
+{	struct __tmd__GetRelayOutputOptions soap_tmp___tmd__GetRelayOutputOptions;
+	struct _tmd__GetRelayOutputOptionsResponse tmd__GetRelayOutputOptionsResponse;
+	soap_default__tmd__GetRelayOutputOptionsResponse(soap, &tmd__GetRelayOutputOptionsResponse);
+	soap_default___tmd__GetRelayOutputOptions(soap, &soap_tmp___tmd__GetRelayOutputOptions);
+	if (!soap_get___tmd__GetRelayOutputOptions(soap, &soap_tmp___tmd__GetRelayOutputOptions, "-tmd:GetRelayOutputOptions", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tmd__GetRelayOutputOptions(soap, soap_tmp___tmd__GetRelayOutputOptions.tmd__GetRelayOutputOptions, &tmd__GetRelayOutputOptionsResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tmd__GetRelayOutputOptionsResponse(soap, &tmd__GetRelayOutputOptionsResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tmd__GetRelayOutputOptionsResponse(soap, &tmd__GetRelayOutputOptionsResponse, "tmd:GetRelayOutputOptionsResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tmd__GetRelayOutputOptionsResponse(soap, &tmd__GetRelayOutputOptionsResponse, "tmd:GetRelayOutputOptionsResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetDeviceInformation(struct soap *soap)
 {	struct __tds__GetDeviceInformation soap_tmp___tds__GetDeviceInformation;
@@ -1379,15 +1603,11 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetRelayOutputs(struct soap *soap)
 	if (soap_body_end_in(soap)
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
-    {
-        return soap->error;
-    }
+		return soap->error;
 
 	soap->error = __tds__GetRelayOutputs(soap, soap_tmp___tds__GetRelayOutputs.tds__GetRelayOutputs, &tds__GetRelayOutputsResponse);
 	if (soap->error)
-    {
-        return soap->error;
-    } 
+		return soap->error;
 
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
@@ -1508,12 +1728,16 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__SetSynchronizationPoint(struct soap 
 	struct _tev__SetSynchronizationPointResponse tev__SetSynchronizationPointResponse;
 	soap_default__tev__SetSynchronizationPointResponse(soap, &tev__SetSynchronizationPointResponse);
 	soap_default___tev__SetSynchronizationPoint(soap, &soap_tmp___tev__SetSynchronizationPoint);
+    
 	if (!soap_get___tev__SetSynchronizationPoint(soap, &soap_tmp___tev__SetSynchronizationPoint, "-tev:SetSynchronizationPoint", NULL))
+	{
 		return soap->error;
+    }
 	if (soap_body_end_in(soap)
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
 		return soap->error;
+
 	soap->error = __tev__SetSynchronizationPoint(soap, soap_tmp___tev__SetSynchronizationPoint.tev__SetSynchronizationPoint, &tev__SetSynchronizationPointResponse);
 	if (soap->error)
 		return soap->error;
@@ -1521,7 +1745,9 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__SetSynchronizationPoint(struct soap 
 	soap_serializeheader(soap);
 	soap_serialize__tev__SetSynchronizationPointResponse(soap, &tev__SetSynchronizationPointResponse);
 	if (soap_begin_count(soap))
+	{
 		return soap->error;
+	}
 	if ((soap->mode & SOAP_IO_LENGTH))
 	{	if (soap_envelope_begin_out(soap)
 		 || soap_putheader(soap)
@@ -1810,9 +2036,11 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__Subscribe(struct soap *soap)
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
+
 	soap_serialize__wsnt__SubscribeResponse(soap, &wsnt__SubscribeResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
+    
 	if ((soap->mode & SOAP_IO_LENGTH))
 	{	if (soap_envelope_begin_out(soap)
 		 || soap_putheader(soap)
@@ -3224,6 +3452,48 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetVideoSourceConfigurationOptions(s
 	return soap_closesock(soap);
 }
 
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioEncoderConfigurationOptions(struct soap *soap)
+{	struct __trt__GetAudioEncoderConfigurationOptions soap_tmp___trt__GetAudioEncoderConfigurationOptions;
+	struct _trt__GetAudioEncoderConfigurationOptionsResponse trt__GetAudioEncoderConfigurationOptionsResponse;
+	soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(soap, &trt__GetAudioEncoderConfigurationOptionsResponse);
+	soap_default___trt__GetAudioEncoderConfigurationOptions(soap, &soap_tmp___trt__GetAudioEncoderConfigurationOptions);
+	if (!soap_get___trt__GetAudioEncoderConfigurationOptions(soap, &soap_tmp___trt__GetAudioEncoderConfigurationOptions, "-trt:GetAudioEncoderConfigurationOptions", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __trt__GetAudioEncoderConfigurationOptions(soap, soap_tmp___trt__GetAudioEncoderConfigurationOptions.trt__GetAudioEncoderConfigurationOptions, &trt__GetAudioEncoderConfigurationOptionsResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, &trt__GetAudioEncoderConfigurationOptionsResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, &trt__GetAudioEncoderConfigurationOptionsResponse, "trt:GetAudioEncoderConfigurationOptionsResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, &trt__GetAudioEncoderConfigurationOptionsResponse, "trt:GetAudioEncoderConfigurationOptionsResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
+
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetVideoEncoderConfigurationOptions(struct soap *soap)
 {	struct __trt__GetVideoEncoderConfigurationOptions soap_tmp___trt__GetVideoEncoderConfigurationOptions;
 	struct _trt__GetVideoEncoderConfigurationOptionsResponse trt__GetVideoEncoderConfigurationOptionsResponse;
@@ -3350,6 +3620,55 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetStreamUri(struct soap *soap)
 	 || soap_envelope_end_out(soap)
 	 || soap_end_send(soap))
 		return soap->error;
+	return soap_closesock(soap);
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetSynchronizationPoint(struct soap *soap)
+{	struct __trt__SetSynchronizationPoint soap_tmp___trt__SetSynchronizationPoint;
+	struct _trt__SetSynchronizationPointResponse trt__SetSynchronizationPointResponse;
+	soap_default__trt__SetSynchronizationPointResponse(soap, &trt__SetSynchronizationPointResponse);
+	soap_default___trt__SetSynchronizationPoint(soap, &soap_tmp___trt__SetSynchronizationPoint);
+    
+	if (!soap_get___trt__SetSynchronizationPoint(soap, &soap_tmp___trt__SetSynchronizationPoint, "-trt:SetSynchronizationPoint", NULL))
+    {
+    return soap->error;
+    }
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+    {
+    return soap->error;
+    }
+	soap->error = __trt__SetSynchronizationPoint(soap, soap_tmp___trt__SetSynchronizationPoint.trt__SetSynchronizationPoint, &trt__SetSynchronizationPointResponse);
+	if (soap->error)
+	{
+		return soap->error;
+	}
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__trt__SetSynchronizationPointResponse(soap, &trt__SetSynchronizationPointResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__trt__SetSynchronizationPointResponse(soap, &trt__SetSynchronizationPointResponse, "trt:SetSynchronizationPointResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__trt__SetSynchronizationPointResponse(soap, &trt__SetSynchronizationPointResponse, "trt:SetSynchronizationPointResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+			 return soap->error;
 	return soap_closesock(soap);
 }
 

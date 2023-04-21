@@ -10,6 +10,7 @@ libvsot_onvif_a_SOURCES = src/dom.c \
                               src/threads.c \
                               src/wsaapi.c \
                               src/wsseapi.c \
+                              src/onvifClient.c \
                               src/onvifServerCtrl.c \
                               src/onvifServerSide.c \
                               src/onvifUtils.c

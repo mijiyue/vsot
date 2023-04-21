@@ -18,6 +18,7 @@ extern "C"
 
 #define ONVIF_UUID_LEN  (128)
 #define ONVIF_INFO_LENGTH (128)
+#define ONVIF_TOPIC_INFO_LENGTH (1024)
 #define ONVIF_CLIENT_TIMEOUT (5)
 
 #define ONVIF_USERINFO_LEN   40

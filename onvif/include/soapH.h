@@ -7265,6 +7265,11 @@ SOAP_FMAC3 struct __tev__Unsubscribe * SOAP_FMAC4 soap_get___tev__Unsubscribe(st
 
 #endif
 
+#ifndef SOAP_TYPE___trt__SetSynchronizationPoint_DEFINED
+#define SOAP_TYPE___trt__SetSynchronizationPoint_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetSynchronizationPoint(struct soap*, struct __trt__SetSynchronizationPoint *);
+#endif
+
 #ifndef SOAP_TYPE___tev__SetSynchronizationPoint_DEFINED
 #define SOAP_TYPE___tev__SetSynchronizationPoint_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___tev__SetSynchronizationPoint(struct soap*, struct __tev__SetSynchronizationPoint *);
