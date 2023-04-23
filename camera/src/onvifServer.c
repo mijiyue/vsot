@@ -55,14 +55,6 @@ char *onvifServerGetClientAddr()
     return gOnvifClientInfo.clientAddr;
 }
 
-void onvifServerBaseEventInitSendPorcess()
-{
-    if(onvifServerGetClientAddr())
-    {
-        onvifClientSendBaseEventPostRequest(0,0);
-    }
-}
-
 int32_t onvifServerVMDEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     int32_t on = 0;
@@ -80,6 +72,16 @@ int32_t onvifServerVMDEventProcess(char * eventName, void * handle, int32_t * ev
     }
     
     return on;
+}
+
+void onvifServerBaseEventInitSendPorcess()
+{
+    if(onvifServerGetClientAddr())
+    {
+        onvifClientSendBaseEventPostRequest(0,0);
+        
+        uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)onvifServerVMDEventProcess, NULL);
+    }
 }
 
 STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
@@ -2364,9 +2366,9 @@ STATIC soap_status onvifServerTevRenewProcess(struct soap *soap, struct _wsnt__R
 
 STATIC soap_status onvifServerTevUnsubscribeProcess(struct soap *soap, struct _wsnt__Unsubscribe *wsnt__Unsubscribe, struct _wsnt__UnsubscribeResponse *response)
 {
-    if (NULL == response || NULL == soap)
+    if(gOnvifClientInfo.clientAddr)
     {
-        return SOAP_OK;
+        gOnvifClientInfo.clientAddr = NULL;
     }
 
     onvifLog("onvifServerTevUnsubscribeProcess .\n");
@@ -4027,8 +4029,6 @@ status_t onvifServerModuleInit()
         onvifServerRestart();
     }
     
-    uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)onvifServerVMDEventProcess, NULL);
-
     onvifLog("onvifServerModuleInit... OK.\n");
 
     return OK;
