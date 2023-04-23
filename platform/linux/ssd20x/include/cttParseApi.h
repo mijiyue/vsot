@@ -27,6 +27,26 @@ typedef enum {
     CTT_DATA_XML
 }cttDataType_e;
 
+/**
+ *@brief 通话名单类型
+ */
+typedef enum {
+    CTT_BLACKLIST,
+    CTT_WHITELIST,
+    CTT_CALLBARRING,
+    CTT_CALL_LIST_INVALID,
+}cttCallListType_e;
+
+/**
+ *@brief 通话名单添加数据库结果
+ */
+typedef enum
+{
+    CALLLIST_ADD_SUCCESS = 0,
+    CALLLIST_ADD_ERROR = -1,
+    CALLLIST_FULL = -2,
+}cttCallListAddResult_e;
+
 typedef enum {
     CTT_INVALID,
     CTT_TITLE,
@@ -132,6 +152,18 @@ typedef struct
     int32_t offset;         /* 查询结果的起始偏移 */
 }cttHwXmlSearchInfo_t;
 
+/**
+ *存储单个通话名单信息
+ */
+typedef struct
+{
+    cttCallListType_e type;
+    
+    char *number;
+    char *line;
+    char *whiteListType;
+    
+} cttCallListInfo_t;
 
 /**
  *@brief 回调函数类型，每解析出一个联系人，调用此函数
@@ -170,7 +202,14 @@ typedef int (*cttCsvAddFullInfoPtr)(int32_t isAutoPro, cttCsvInfo_t *info);
  */
 typedef void (*cttHwXmlDataRelayFuncPtr)(int32_t relaySocket, const char *data, int32_t len);
 
-
+/**
+ *@brief 回调函数类型，每解析出一个通话名单，调用此函数
+ *@isAutoPro 是否是通过autoprovision下发的
+ *@param callListInfo 存储单个通话名单信息的结构体指针
+ *@param handle 应用需要处理的数据
+ *return OK/ERROR
+ */
+typedef cttCallListAddResult_e (*cttCallListAddFullInfoPtr)(int32_t isAutoPro, cttCallListInfo_t *callListInfo);
 
 /**
  *@brief 使用此函数从fd解析xml电话本内容
@@ -362,6 +401,49 @@ void cttHwXmlSetContactNumMax(int32_t max);
  */
 status_t cttHwXmlRawDataRelay(const char *url, const char *user, const char *passwd, 
     cttHwXmlSearchInfo_t *searchInfo, cttHwUserAuthInfo_t *authInfo, int32_t relaySocket, cttHwXmlDataRelayFuncPtr relayCb);
+
+
+/**
+ *@brief 使用此函数从fd解析xml格式通话名单内容
+ *@param fd 文件描述符，此参数只由readData函数指针指向的函数调用
+ *@param fileSize fd中数据长度
+ *@param maxCttNums 最大联系人条数
+ *@param isAutoPro 是否是autoProvision 升级的
+ *@param digest 校验值
+ *@param boundary xml数据可能存在特定数据标记
+ *@param appHandle 应用自己的数据在addInfo时可能需要
+ *@param readData 从fd中读数据的函数指针
+ *@param addInfo 回调函数，每解析出一个童话名单调用此函数
+ *@param type 名单类型
+ *@param delCallListCb 删除通话名单回调
+ *@return OK/ERROR
+ */
+status_t cttXmlCallListParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxNums, int32_t isAutoPro, char *digest, 
+    char *boundary, cttXmlReadPtr readData, cttCallListAddFullInfoPtr addInfo, cttCallListType_e type, FUNCPTR delCallListCb);
+
+/**
+ *@brief 使用此函数从fd解析csv格式通话名单内容
+ *@param fd 文件描述符，此参数只由readData函数指针指向的函数调用
+ *@param fileSize fd中数据长度
+ *@param maxCttNums 最大联系人条数
+ *@param isAutoPro 是否是autoProvision 升级的
+ *@param digest 校验值
+ *@param boundary xml数据可能存在特定数据标记
+ *@param readData 从fd中读数据的函数指针
+ *@param addInfo 回调函数，每解析出一个童话名单调用此函数
+ *@param type 名单类型
+ *@param delCallListCb 删除通话名单回调
+ *@return OK/ERROR
+ */
+status_t cttCsvCallListParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int32_t maxCttNums, int32_t isAutoPro, char *digest,
+    char *boundary, cttCsvReadPtr readData, cttCallListAddFullInfoPtr addInfo, cttCallListType_e type, FUNCPTR delCallListCb);
+
+/**
+ *@brief 通话名单数据结构释放接口
+ *@param callListInfo 通话名单信息数据结构
+ *@return OK/ERROR
+ */
+status_t cttCallListFreeNode(cttCallListInfo_t *callListInfo);
 
 #ifdef __cplusplus
 }
