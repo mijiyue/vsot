@@ -246,11 +246,6 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             {
                 vCoreKeyRaiseInfo_t keyInfo;
                 
-                if (status == KEY_STATUS_LONG_CLICKED)
-                {
-                    status = KEY_STATUS_RELEASED;
-                }
-
                 memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
                 keyInfo.key = newKey;
                 keyInfo.keyStatus = status;
