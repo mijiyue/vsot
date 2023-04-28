@@ -1188,6 +1188,13 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_AP_FACELIST_DIGEST       "FaceList Digest    :"
 #define CONFIG_AP_AUTO_BOOT_LOGO_URL    "Auto Boot Logo Url :"
 #define CONFIG_AP_AUTO_BOOT_LOGO_DIGEST "Auto Boot Logo Digest:"
+#define CONFIG_AP_AUTO_LANGUAGE_URL     "Auto Language Url:"
+#define CONFIG_AP_RESTRICT_IN_LIST_URL  "Auto RestrictInList Url  :"
+#define CONFIG_AP_ALLOW_IN_LIST_URL     "Auto AllowInList Url     :"
+#define CONFIG_AP_RESTRICT_OUT_LIST_URL "Auto RestrictOutList Url :"
+#define CONFIG_AP_RESTRICT_IN_LIST_DIGEST  "Auto RestrictInList Digest  :"
+#define CONFIG_AP_ALLOW_IN_LIST_DIGEST     "Auto AllowInList Digest     :"
+#define CONFIG_AP_RESTRICT_OUT_LIST_DIGEST "Auto RestrictOutList Digest :"
 
 #define CONFIG_AP_FLASH_COMMON_CFG_DIGEST       "Flash Common Digest:"
 #define CONFIG_AP_FLASH_DEVICE_CFG_DIGEST       "Flash Device Digest:"
