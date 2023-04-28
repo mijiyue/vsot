@@ -18,13 +18,14 @@ extern "C" {
 #define MAX_WHITELIST_ITEM_LEN (E164_LEN_MAX)
 
 #define DB_WHITELIST_TABLE_NAME_STR SDEV_TAB_LOCAL_WHITELIST_NAME
-#define WHITELIST_COLUMN_NUM 5
+#define WHITELIST_COLUMN_NUM 6
 
 #define WHITELIST_INT_ID "ID"
 #define WHITELIST_INT_CONTACTID "contactId"
 #define WHITELIST_CHAR_NUMBER "number"
 #define WHITELIST_INT_LINE "line"
 #define WHITELIST_INT_TYPE "type"
+#define WHITELIST_INT_ISAUTOPRO "isAutoPro"
 
 typedef enum
 {
@@ -53,6 +54,7 @@ typedef struct
     int32_t line;
     whiteListType_e type;
     char number[MAX_WHITELIST_ITEM_LEN];
+    int32_t isAutoPro;
 }whiteListInfo_t;
 
 

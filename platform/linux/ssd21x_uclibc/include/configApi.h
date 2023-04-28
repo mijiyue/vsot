@@ -231,6 +231,8 @@ typedef enum
 /* dm Module VoiceMenu errNo definition */
     CONF_DM_VOICE_MENU_EXIST,
 
+/* 433 */
+    CONF_WP_ADDRID_EXIST,
 }configErrNo_e;
 
 /* 配置项来源 */
