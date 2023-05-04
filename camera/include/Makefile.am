@@ -1,1 +1,1 @@
-include_HEADERS = cameraApi.h
+include_HEADERS = cameraApi.h vRtspClient.h

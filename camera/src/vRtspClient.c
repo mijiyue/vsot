@@ -1,0 +1,117 @@
+#include <string.h>
+#include <stdio.h>
+
+#include "logApi.h"
+#include "vRtspClient.h"
+#include "liveRtspClient.h"
+
+STATIC const char *rtspClientLogTag = "rtsp.client";
+STATIC RtpH264DataStreamReceiveCb gReceiveCb = NULL;
+STATIC RtpH264DataStreamCloseCb gCloseCb = NULL;
+
+STATIC void vRtspClientDataStreamReceiveCb(uint32_t flag, const liveRtspDataStream_t* dataStream)
+{
+    if (NULL == dataStream || NULL == dataStream->data)
+    {
+        return;
+    }
+
+    if (gReceiveCb)
+    {
+        gReceiveCb(flag, (const vRtspH264DataStream_t*)dataStream);
+    }
+    else
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+    }
+}
+
+STATIC void vRtspClientDataStreamCloseCb(uint32_t flag)
+{
+    if (gCloseCb)
+    {
+        gCloseCb(flag);
+    }
+    else
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+    }
+}
+
+status_t vRtspClientDataStreamCbRegister(RtpH264DataStreamReceiveCb receiveCb, RtpH264DataStreamCloseCb closeCb)
+{
+    if (NULL == receiveCb)
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+        return ERROR;
+    }
+
+    gReceiveCb = receiveCb;
+    gCloseCb = closeCb;
+    
+    logInfo(rtspClientLogTag, "%s: init register!\n",  __FUNCTION__);
+    return OK;
+}
+
+uint32_t vRtspClientCreate(const char* url)
+{
+    uint32_t ret = 0;
+    liveRtspDataStreamCb_t dataStreamCb = {0};
+    if (NULL == url || 0 == strlen(url))
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+        return ret;
+    }
+
+    dataStreamCb.receiveCb = vRtspClientDataStreamReceiveCb;
+    dataStreamCb.closeCb = vRtspClientDataStreamCloseCb;
+    ret = liveRtspClientCreate(url, &dataStreamCb);
+    if (ret > 0)
+    {
+        logInfo(rtspClientLogTag, "%s: created successfully!\n",  __FUNCTION__);
+    }
+    else
+    {
+        logError(rtspClientLogTag, "%s: created unsuccessfully!\n",  __FUNCTION__);
+    }
+
+    return ret;
+}
+
+void vRtspClientShutDown(uint32_t flag)
+{
+    
+    if (0 == flag)
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+        return;
+    }
+
+    liveRtspClientShutDown(flag);
+    logInfo(rtspClientLogTag, "%s: shutdown successfully!\n",  __FUNCTION__);
+}
+
+void vRtspClientPause(uint32_t flag)
+{
+    if (0 == flag)
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+        return;
+    }
+
+    liveRtspClientPause(flag);
+    logInfo(rtspClientLogTag, "%s: Pause successfully!\n",  __FUNCTION__);
+}
+
+void vRtspClientContinuePlay(uint32_t flag)
+{
+    if (0 == flag)
+    {
+        logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
+    }
+
+    liveRtspClientContinuePlay(flag);
+    logInfo(rtspClientLogTag, "%s: ContinuePlay successfully!\n",  __FUNCTION__);
+}
+
+

@@ -6,6 +6,7 @@ libvsot_camera_a_SOURCES =src/cameraMain.c \
                            src/cameraUtils.c \
                            src/onvifServer.c \
                            src/rtspServer.c \
+                           src/vRtspClient.c \
                            src/cameraCapture.c \
                            src/cameraWeb.c \
                            src/cameraAgingTest.c \
@@ -28,10 +29,11 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraUtils.c \
                            src/onvifServer.c \
                            src/rtspServer.c \
+                           src/vRtspClient.c \
                            src/cameraCapture.c \
                            src/cameraWeb.c \
                            src/cameraAgingTest.c \
-			   src/ipc.c
+                           src/ipc.c
 endif
 
 DEFS+=-D__LINUX_OS__
