@@ -44,6 +44,13 @@ This is vSot, providing all industry features for all series of Fanvil Industry 
  $ make 
  $ make install
 
+编译RV1109的方法：
+ $ autoreconf --install
+ $ cd bulid/linux/rv1109
+ $ ../../../configure --host=arm-linux-gnueabihf --enable-rv1109 --prefix=xxxx (xxxx是库编译的安装目录)
+ $ make 
+ $ make install
+
 Linux:
  $ autoreconf --install
  $ cd bulid/linux/x86

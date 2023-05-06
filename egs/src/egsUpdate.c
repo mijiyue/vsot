@@ -10,6 +10,7 @@
 #include "mtApi.h"
 #include "uDigest.h"
 #include "configItemDefine.h"
+#include "curl.h"
 #include "curl_md5.h"
 #include "uSocket.h"
 #include "vSotConfigItem.h"

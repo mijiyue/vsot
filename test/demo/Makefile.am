@@ -26,6 +26,11 @@ EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/asr7205
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/asr7205
 endif
 
+if RV1109
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/rv1109
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/rv1109
+endif
+
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \
