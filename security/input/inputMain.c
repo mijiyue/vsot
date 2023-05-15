@@ -107,7 +107,7 @@ STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
     configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_PROGRAMMABLE_KEY, keyName);
     num = uStrListGet(keyName, keyList, PROGRAMMABLE_KEY_MAX_NUMBER, E164_LEN_MAX, ';');
 
-    for(i = 0; i < PROGRAMMABLE_KEY_MAX_NUMBER; i++)
+    for(i = 0; i < num; i++)
     {
         if(0 == pfmGetSoftkeyValueBySoftkeyName(keyList[i]))
         {
@@ -118,6 +118,10 @@ STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
     if(num > 0)
     {
         ret = pfmGetSoftkeyValueBySoftkeyName(keyList[keyIndex-1]);
+    }
+    else
+    {
+        ret = ERROR;
     }
 
     return ret;
@@ -131,6 +135,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     int32_t keyIndex = 0;
     int32_t timeOut = 0;
     inputLogInfo_t logsInfo;
+    int32_t programKey = 0;
 
     if (TRUE==inputConfigCheckInputActionWithSms(index))
     {
@@ -140,10 +145,10 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     keyIndex = inputConfigCheckInputActionWithDsskey(index);
     if (keyIndex > 0)
     {
-        keyIndex = imInputKeyGetProgramKeyValue(keyIndex);
-        if(keyIndex > 0)
+        programKey = imInputKeyGetProgramKeyValue(keyIndex);
+        if(programKey > 0)
         {
-            dmKeyGenerateProcess(keyIndex, KEY_STATUS_PRESSED);
+            dmKeyGenerateProcess(programKey, KEY_STATUS_PRESSED);
         }
         else
         {
@@ -202,6 +207,7 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     imInputRaiseInfo_t info;
     int32_t keyIndex = 0;
     inputLogInfo_t logsInfo;
+    int32_t programKey = 0;
 
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 0;
@@ -211,10 +217,10 @@ STATIC status_t imSecurityInputResetProcess(int32_t index)
     keyIndex = inputConfigCheckInputActionWithDsskey(index);
     if (keyIndex > 0)
     {
-        keyIndex = imInputKeyGetProgramKeyValue(keyIndex);
-        if(keyIndex > 0)
+        programKey = imInputKeyGetProgramKeyValue(keyIndex);
+        if(programKey > 0)
         {
-            dmKeyGenerateProcess(keyIndex, KEY_STATUS_RELEASED);
+            dmKeyGenerateProcess(programKey, KEY_STATUS_RELEASED);
         }
         else
         {
