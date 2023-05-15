@@ -410,7 +410,7 @@ void imLineoutControlProcess(int32_t chan, cfmCallState_e state)
                 }
                 else if ((pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line)))
                 {
-                    if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Sip)")))
+                    if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Called)") || strstr(pLineoutTriggerState, "Talking(Sip)")))/*兼容之前Talking(Sip)配置*/
                     {
                         curCallLineoutState = 1;
                     }
@@ -584,7 +584,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             }
             else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
             {
-                if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Sip)")))
+                if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pInterSpkTriggerState, "Talking(Called)") || strstr(pInterSpkTriggerState, "Talking(Sip)")))/*兼容Talking(Sip)配置*/
                 {
                     imInterSpkEnable(IM_INTERSPK_SW_ON);
                 }
