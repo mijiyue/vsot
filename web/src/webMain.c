@@ -441,6 +441,7 @@ status_t webModuleInit()
     DB_CreateEntry("InputIOLen", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputIONumsRead, NULL, NULL, 0);
     DB_CreateEntry("InputAlarmIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmIndexInit, NULL, NULL, 0);
     DB_CreateEntry("InputAlarmNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmNumIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_TotalDssKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyNumRead, NULL, NULL, 0);
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;

@@ -14,6 +14,7 @@
 #include "uString.h"
 #include "webUnit.h"
 #include "storageApi.h"
+#include "configItemDefine.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,6 +36,33 @@ STATIC char webInputDssKey[WEB_INPUT_SMS_VALUE_MAX];
 
 STATIC char webVmdSMS[WEB_INPUT_SMS_VALUE_MAX];
 STATIC char webVmdDssKey[WEB_INPUT_SMS_VALUE_MAX];
+
+
+/**
+ * @brief 获取输入口,Dsskey,SoftKey的总数
+ */
+void webInputDssKeyNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    /*默认funkey或softkey是携带了input个数*/
+    num = configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_FUNCKEY_NUMS);
+    num += configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_SOFTDSSKEY_NUMS);
+
+    if (num < 0)
+    {
+        vSotError(imWebInputLogName, "get number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+
+    vSotDebug(imWebInputLogName, "num=[%d]\n", num);
+
+}
 
 /**
  * @brief 获取输入口个数
