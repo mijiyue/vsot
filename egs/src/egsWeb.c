@@ -286,6 +286,17 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
     CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+
+    if (info.status == EGS_TABLE_PERIOD)
+    {
+        if (info.profile == NULL || 0 == strlen(info.profile))
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60017, NULL);
+            return ERROR;
+        }
+    }
+    
     if (callNumber && strlen(callNumber) != 0)
     {
     	if (strlen(info.number)!= 0)
@@ -365,6 +376,17 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+
+    if (info.status == EGS_TABLE_PERIOD)
+    {
+        if (info.profile == NULL || 0 == strlen(info.profile))
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60017, NULL);
+            return ERROR;
+        }
+    }
+    
     if (callNumber && strlen(callNumber) != 0)
     {
     	if (strlen(info.number)!= 0)
@@ -810,6 +832,17 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+
+    if (info.status == EGS_TABLE_PERIOD)
+    {
+        if (info.profile == NULL || 0 == strlen(info.profile))
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60017, NULL);
+            return ERROR;
+        }
+    }
+    
     result = egsCardInfoAdd(&info);
 
     if(result == IM_TABLE_CARD_EMPTY)
@@ -874,6 +907,17 @@ RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
     CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
+    
+    if (info.status == EGS_TABLE_PERIOD)
+    {
+        if (info.profile == NULL || 0 == strlen(info.profile))
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60017, NULL);
+            return ERROR;
+        }
+    }
+    
     result = egsCardInfoSetById(&info, info.id);
     if (result != IM_TABLE_SUCCESS)
     {

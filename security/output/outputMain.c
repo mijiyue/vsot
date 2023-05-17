@@ -648,7 +648,7 @@ status_t imSecurityOutputCallStateTriggerCheck(int32_t chan, int32_t index, cfmC
         else if (pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line))
         {
             if ((CALL_DIR_INCOMING==callInfo->callDirection||CALL_DIR_MISSED==callInfo->callDirection) 
-                && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Sip)")))
+                && (OK == imCallStateTriggerCmp(num, triggerState, "Talking(Called)") || OK == imCallStateTriggerCmp(num, triggerState, "Talking(Sip)")))/*兼容Talking(Sip)配置*/
             {
                 return TRUE;
             }
