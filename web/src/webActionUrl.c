@@ -225,3 +225,14 @@ RLSTATUS webActionUrlDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_DSSKEY_URL, (const char *)pInputBuf);
     return OK;
 }
+
+void webActionUrlNoiseRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_NOISE_URL, (char *)pOutputBuf);
+}
+
+RLSTATUS webActionUrlNoiseWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_NOISE_URL, (const char *)pInputBuf);
+    return OK;
+}

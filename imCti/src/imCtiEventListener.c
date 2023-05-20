@@ -25,6 +25,7 @@ STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int3
 STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiUartEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiDsskeyEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiNoiseEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 
 
 STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
@@ -37,6 +38,7 @@ status_t imCtiEventListenerInit()
     uEventCare(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
     uEventCare(IM_EVENT_UART_ACTION_URI_EVENT, (EVENTPROCESS)imCtiUartEventProcess, NULL);
     uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imCtiDsskeyEventProcess, NULL);
+    uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imCtiNoiseEventProcess, NULL);
     
     return OK;
 }
@@ -235,3 +237,15 @@ STATIC int32_t imCtiDsskeyEventProcess(char *eventName, void *handle,int32_t *ev
     return 0;
 }
 
+STATIC int32_t imCtiNoiseEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+	
+    if (NULL == eventParam)
+    {
+	vSotError(imCtiEvtListenerLogName, "param invalid.\n");
+	return -1;
+    }
+	
+    imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_NOISE, -1);
+    return 0;
+}
