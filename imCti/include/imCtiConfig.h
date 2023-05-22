@@ -32,6 +32,7 @@ typedef struct
     char *rstTamper;
     char *uart;
     char *dsskey;
+    char *noise;
     
 }imCtiConfig_t;
 

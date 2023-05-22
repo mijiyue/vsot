@@ -40,6 +40,8 @@ RLSTATUS webActionUrlUartWrite(environment *pEnv, void *pDest, void *pInputBuf, 
 void webActionUrlDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webActionUrlDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
+void webActionUrlNoiseRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webActionUrlNoiseWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }
