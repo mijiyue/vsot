@@ -29,6 +29,18 @@ status_t egsInformRelayClose(egsRelayOpenInfo_t *info)
     return egsMsgSend(&msg);
 }
 
+status_t egsInformStatusUpdate(egsStatus_e status)
+{
+    egsMsgInfo_t msg;
+
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_STATUS_UPDATE;
+    msg.u.statusInfo.status = status;
+
+    egsMsgSend(&msg);
+
+    return OK;
+}
 
 status_t egsInformRelayOpen(egsRelayOpenInfo_t *info)
 {
@@ -146,16 +158,19 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
 {
     egsMsgInfo_t msg;
     egsRelayOpenInfo_t openInfo;
+    cfmDialedNumInfo_t numInfo;
+    cfmCallInfo_t *callInfo = NULL;
     int32_t keypadMode = egsConfigKeypadModeGet();
-    int32_t callState = cfmCallStateGet(currentCallGet());
+    int32_t callChan = currentCallGet();
+    int32_t callState = cfmCallStateGet(callChan);
     egsStatus_e egsStatus = egsStatusGet();
-    egsInputMode_e egsInputMode = egsInputModeGet();
     imCoreAppState_e curAppState = imAppGetCurrentState();
-    vCoreKey_e newKey = 0;
+    char phoneNumber[EGS_DTMF_MAX_LEN] = {'\0'};
+    vCoreKey_e newKey = KEY_INVALID;
     int32_t ret = ERROR;
 
-    logDebug(egsInforLogName, "%s key=%d,status=%d,egsStatus=%d,egsInputMode=%d,callState=%d", 
-        __FUNCTION__, key, status, egsStatus,egsInputMode,callState);    
+    logDebug(egsInforLogName, "%s key=%d,status=%d,egsStatus=%d,callState=%d", 
+        __FUNCTION__, key, status, egsStatus,callState);    
 
     if (TRUE==nmDefaultMacCheck())
     {
@@ -179,32 +194,88 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
         logInfo(egsInforLogName, "%s keypad disable \n", __FUNCTION__);
         ret = OK;
     }
-    else if (callState==CALL_STATE_IDLE && curAppState==IMCORE_APP_STATE_IDLE 
-        && (egsStatus==EGS_STATUS_KEYPAD_INPUT || egsStatus==EGS_STATUS_NORMAL))
+    else if (curAppState==IMCORE_APP_STATE_IDLE && status == KEY_STATUS_RELEASED)
     {
-        if (egsStatus==EGS_STATUS_KEYPAD_INPUT && egsInputMode==EGS_INPUT_MODE_DIAL)
+        if (callState==CALL_STATE_IDLE)
         {
-            newKey = imCoreSoftKeyGetProgramKey(key, status, SOFTKEY_DIALER_CLICK);
-        }
-        else
-        {
-            newKey = imCoreSoftKeyGetProgramKey(key, status, SOFTKEY_DESKTOP_CLICK);
-        }
-        
-        logDebug(egsInforLogName, "newKey=[%d].\n", newKey);
-        
-        if (egsIsDtmfCheck(newKey) || newKey==KEY_LOCK 
-            || newKey==KEY_RELEASE || newKey==KEY_CANCEL || newKey==KEY_EXIT
-            || newKey==KEY_DIAL || newKey==KEY_SEND || newKey==KEY_HANDFREE)
-        {
-            if (status == KEY_STATUS_RELEASED)
+            if (egsStatus==EGS_STATUS_KEYPAD_INPUT)
             {
-                memset(&msg, 0, sizeof(egsMsgInfo_t));
-                msg.event = EGS_EVENT_KEYPAD_INPUT;
-                msg.u.keypadInfo.key = newKey;
-                egsMsgSend(&msg);
+                if (egsIsDtmfCheck(key) || key==KEY_LOCK)
+                {
+                    memset(&msg, 0, sizeof(egsMsgInfo_t));
+                    msg.event = EGS_EVENT_KEYPAD_INPUT;
+                    msg.u.keypadInfo.key = key;
+                    egsMsgSend(&msg);
+                    return OK;
+                }
+
+                if (OK == egsGetDtmfBuf(phoneNumber))
+                {
+                    if (key==KEY_DIAL || key==KEY_SEND || key==KEY_HANDFREE)
+                    {
+                        memset(&numInfo, 0, sizeof(cfmDialedNumInfo_t));
+                        numInfo.cursor = strlen(phoneNumber);
+                        numInfo.line = -1;
+                        uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, phoneNumber);
+                        logDebug(egsInforLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
+                        if (makeCall(&numInfo) < 0)
+                        {
+                            logInfo(egsInforLogName, "%s: make call error\n", __FUNCTION__);
+                        }                        
+                        egsInformStatusUpdate(EGS_STATUS_NORMAL);
+                        ret = OK;
+                    }
+                    else if (key==KEY_RELEASE || key==KEY_CANCEL || key==KEY_EXIT)
+                    {
+                        egsInformStatusUpdate(EGS_STATUS_NORMAL);
+                        ret = OK;
+                    }
+                }
+                else 
+                {
+                    if (key==KEY_RELEASE || key==KEY_CANCEL || key==KEY_EXIT)
+                    {
+                        egsInformStatusUpdate(EGS_STATUS_NORMAL);
+                        ret = OK;
+                    }
+                }
             }
-            ret = OK;
+            else if (egsStatus==EGS_STATUS_NORMAL)
+            {
+                if ((egsIsDtmfCheck(key) && (keypadMode==KEYPAD_MODE_PWD_ONLY 
+                || keypadMode==KEYPAD_MODE_PWD_DIAL)) || key==KEY_LOCK)
+                {
+                    memset(&msg, 0, sizeof(egsMsgInfo_t));
+                    msg.event = EGS_EVENT_KEYPAD_INPUT;
+                    msg.u.keypadInfo.key = key;
+                    egsMsgSend(&msg);
+                    ret = OK;
+                }
+            }
+        }
+        else if (callState==CALL_STATE_DIALING)
+        {                        
+            if (key==KEY_LOCK)
+            {
+                getCallInfo(callChan, &callInfo);
+                imCallKeyPrcocess(KEY_RELEASE, status);
+
+                if (strlen(callInfo->dialedNumInfo.dialedNumber) != 0)
+                {
+                    memset(&msg, 0, sizeof(egsMsgInfo_t));
+                    msg.event = EGS_EVENT_PWD_RECV;
+                    snprintf(msg.u.pwdInfo.pwd, EGS_DTMF_MAX_LEN, callInfo->dialedNumInfo.dialedNumber);
+                    egsMsgSend(&msg);
+                }
+                else
+                {
+                    memset(&msg, 0, sizeof(egsMsgInfo_t));
+                    msg.event = EGS_EVENT_KEYPAD_INPUT;
+                    msg.u.keypadInfo.key = key;
+                    egsMsgSend(&msg);
+                }
+                ret = OK;
+            }
         }
     }
 
@@ -256,17 +327,4 @@ status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode)
     return OK;
 }
 
-
-status_t egsInformStatusUpdate(egsStatus_e status)
-{
-    egsMsgInfo_t msg;
-
-    memset(&msg, 0, sizeof(egsMsgInfo_t));
-    msg.event = EGS_EVENT_STATUS_UPDATE;
-    msg.u.statusInfo.status = status;
-
-    egsMsgSend(&msg);
-
-    return OK;
-}
 
