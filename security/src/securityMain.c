@@ -456,7 +456,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
         cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
 
         memset(triggerName, 0, sizeof(triggerName));
-        inputConfigGetInputDeviceName(index, triggerName, strlen(triggerName)-1);
+        inputConfigGetInputDeviceName(index, triggerName, sizeof(triggerName));
 
         memset(message, 0, sizeof(message));
         snprintf(message, sizeof(message), "%s:Description=%s;SIP User=%s;Mac=%s;IP=%s,Name=%s",
