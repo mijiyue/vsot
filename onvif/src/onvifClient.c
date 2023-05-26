@@ -8,6 +8,13 @@
 #define ONVIF_ClIENT_MSG_ID_LEN  (100)
 
 STATIC char *onvifClientlogName = "onvif.client";
+typedef struct
+{
+    int status;
+    int sendTimerId;
+}onvifClientBaseEventInfo_t;
+
+STATIC onvifClientBaseEventInfo_t gOnvifClientEventStatus;
 
 STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *notify, int on ,int operation)
 {
@@ -408,16 +415,48 @@ STATIC int onvifClientBaseEventProcess(int on, int operation)
     return retval; 
 }
 
-void  onvifClientSendBaseEventPostRequest(int32_t on, int operation)
+void onvifClientSendEventTimerProcess(int on)
 {
-    if(onvifServerGetClientAddr())
+    if(gOnvifClientEventStatus.sendTimerId > 0)
     {
-        onvifClientBaseEventProcess(on, operation);
+        uTimerDel(gOnvifClientEventStatus.sendTimerId);
+        gOnvifClientEventStatus.sendTimerId = 0;
+    }
+}
+
+void  onvifClientSendBaseEventPostRequest(int32_t on, int operation)
+{    
+    if(0 == operation)
+    {
+        if(onvifServerGetClientAddr())
+        {
+            onvifClientBaseEventProcess(on, operation);
+            gOnvifClientEventStatus.status = on;
+            if(gOnvifClientEventStatus.sendTimerId > 0)
+            {
+                uTimerDel(gOnvifClientEventStatus.sendTimerId);
+                gOnvifClientEventStatus.sendTimerId = 0;
+            }
+        }
+        else
+        {
+            vSotWarn(onvifClientlogName, "onvif client addr is NULL!\n");
+        }
     }
     else
     {
-        vSotWarn(onvifClientlogName, "onvif client addr is NULL!\n");
+        if(gOnvifClientEventStatus.status != on && operation == 1 && gOnvifClientEventStatus.sendTimerId == 0)
+        {
+            if(onvifServerGetClientAddr())
+            {
+                gOnvifClientEventStatus.sendTimerId = uTimerAdd((void*) onvifClientSendEventTimerProcess, NULL, 2000);
+                gOnvifClientEventStatus.status = on;
+                onvifClientBaseEventProcess(on, operation);
+            }
+        }
     }
+    
+    return ;
 }
 
 

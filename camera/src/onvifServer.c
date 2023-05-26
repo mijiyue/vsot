@@ -1824,9 +1824,9 @@ STATIC soap_status onvifServerGetRulesProcess(struct soap *soap, struct _tan__Ge
     if(response->Rule)
     {
         response->Rule->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-        response->Rule->Name = uStrGetCopy("MyMotionDetectorRule");
+        uStrSafeCopy(response->Rule->Name, ONVIF_INFO_LENGTH, "MyMotionDetectorRule");
         response->Rule->Type = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-        response->Rule->Type = uStrGetCopy("tt:CellMotionDetector");
+        uStrSafeCopy(response->Rule->Type, ONVIF_INFO_LENGTH, "tt:CellMotionDetector");
         
         response->Rule->Parameters = (struct tt__ItemList *)soap_malloc(soap, sizeof(struct tt__ItemList));
         if(response->Rule->Parameters)
@@ -1838,36 +1838,36 @@ STATIC soap_status onvifServerGetRulesProcess(struct soap *soap, struct _tan__Ge
             if(tmpPtr)
             {
                 tmpPtr->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Name = uStrGetCopy("MinCount");
+                uStrSafeCopy(tmpPtr->Name, ONVIF_INFO_LENGTH, "MinCount");
                 tmpPtr->Value = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Value = uStrGetCopy("1");
+                uStrSafeCopy(tmpPtr->Value, ONVIF_INFO_LENGTH, "1");
             }
 
             tmpPtr ++;
             if(tmpPtr)
             {
                 tmpPtr->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Name = uStrGetCopy("AlarmOnDelay");
+                uStrSafeCopy(tmpPtr->Name, ONVIF_INFO_LENGTH, "AlarmOnDelay");
                 tmpPtr->Value = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Value = uStrGetCopy("100");
+                uStrSafeCopy(tmpPtr->Value, ONVIF_INFO_LENGTH, "100");
             }
 
             tmpPtr ++;
             if(tmpPtr)
             {
                 tmpPtr->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Name = uStrGetCopy("AlarmOffDelay");
+                uStrSafeCopy(tmpPtr->Name, ONVIF_INFO_LENGTH, "AlarmOffDelay");
                 tmpPtr->Value = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Value = uStrGetCopy("100");
+                uStrSafeCopy(tmpPtr->Value, ONVIF_INFO_LENGTH, "100");
             }
 
             tmpPtr ++;
             if(tmpPtr)
             {
                 tmpPtr->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Name = uStrGetCopy("ActiveCells");
+                uStrSafeCopy(tmpPtr->Name, ONVIF_INFO_LENGTH, "ActiveCells");
                 tmpPtr->Value = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                tmpPtr->Value = uStrGetCopy("0P8A8A==");
+                uStrSafeCopy(tmpPtr->Value, ONVIF_INFO_LENGTH, "0P8A8A==");
             }
         }
     }
@@ -1887,10 +1887,10 @@ STATIC soap_status onvifServerGetAnalyticsModulesProcess(struct soap *soap, stru
     if(response->AnalyticsModule)
     {
         response->AnalyticsModule->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-        response->AnalyticsModule->Name = uStrGetCopy("MyMotionDetectorRule");
+        uStrSafeCopy(response->AnalyticsModule->Name, ONVIF_INFO_LENGTH, "MyMotionDetectorRule");
         
         response->AnalyticsModule->Type = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-        response->AnalyticsModule->Type = uStrGetCopy("tt:CellMotionDetector");
+        uStrSafeCopy(response->AnalyticsModule->Type, ONVIF_INFO_LENGTH, "tt:CellMotionDetector");
         
         response->AnalyticsModule->Parameters = (struct tt__ItemList *)soap_malloc(soap, sizeof(struct tt__ItemList));
         if(response->AnalyticsModule->Parameters)
@@ -1900,9 +1900,9 @@ STATIC soap_status onvifServerGetAnalyticsModulesProcess(struct soap *soap, stru
             if(response->AnalyticsModule->Parameters->SimpleItem)
             {
                 response->AnalyticsModule->Parameters->SimpleItem->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                response->AnalyticsModule->Parameters->SimpleItem->Name = uStrGetCopy("Sensitivity");
+                uStrSafeCopy(response->AnalyticsModule->Parameters->SimpleItem->Name, ONVIF_INFO_LENGTH, "Sensitivity");
                 response->AnalyticsModule->Parameters->SimpleItem->Value = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                response->AnalyticsModule->Parameters->SimpleItem->Value = uStrGetCopy("52");
+                uStrSafeCopy(response->AnalyticsModule->Parameters->SimpleItem->Value, ONVIF_INFO_LENGTH, "52");
             }
 
             response->AnalyticsModule->Parameters->__sizeElementItem = 1;
@@ -1910,7 +1910,7 @@ STATIC soap_status onvifServerGetAnalyticsModulesProcess(struct soap *soap, stru
             if(response->AnalyticsModule->Parameters->ElementItem)
             {
                 response->AnalyticsModule->Parameters->ElementItem->Name = (char *)soap_malloc(soap, sizeof(char) *ONVIF_INFO_LENGTH);
-                response->AnalyticsModule->Parameters->ElementItem->Name = uStrGetCopy("Layout");
+                uStrSafeCopy(response->AnalyticsModule->Parameters->ElementItem->Name, ONVIF_INFO_LENGTH, "Layout");
                 response->AnalyticsModule->Parameters->ElementItem->Value = NULL;
             }
 
@@ -2398,26 +2398,45 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
     
     snprintf(value, sizeof(value), "%d", time(NULL));
     response->CurrentTime =  (time_t *)soap_malloc(soap, sizeof(time_t));
-    response->CurrentTime = uStrGetCopy(value);
+    uStrSafeCopy(response->CurrentTime, sizeof(time_t), value);
     
     response->TerminationTime = (time_t *)soap_malloc(soap, sizeof(time_t));
     memset(value, 0, sizeof(value));
     snprintf(value, sizeof(value), "%d", time(NULL)+115200);
-    response->TerminationTime = uStrGetCopy(value);
+    uStrSafeCopy(response->TerminationTime, sizeof(time_t), value);
     
-    response->SubscriptionReference.Address = (char *)soap_malloc(soap, sizeof(char) * 128);
+    response->SubscriptionReference.Address = (char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
     snprintf(ipStr, sizeof(ipStr), "http://%s:%d/onvif/device_service/Event_12345678", strIp, ONVIF_SERVER_PORT);
-    response->SubscriptionReference.Address = uStrGetCopy(ipStr);
+    uStrSafeCopy(response->SubscriptionReference.Address, 128, ipStr);
 
     if(wsnt__Subscribe->ConsumerReference.Address)
     {
-        gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
         if(soap->header->wsa__To)
         {
-            soap->header->wsa__To = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
+            uStrSafeCopy(soap->header->wsa__To, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
         }
-        
-        uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+
+        if(NULL == gOnvifClientInfo.clientAddr)
+        {
+            if(wsnt__Subscribe->ConsumerReference.Address)
+            {
+                uStrSafeCopy(gOnvifClientInfo.clientAddr, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);               
+                
+                uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+            }
+        }
+        else
+        {
+            if(wsnt__Subscribe->ConsumerReference.Address)
+            {
+                if(0 != strcmp(gOnvifClientInfo.clientAddr, wsnt__Subscribe->ConsumerReference.Address))
+                {
+                    uStrSafeCopy(gOnvifClientInfo.clientAddr, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
+                    
+                    uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+                }
+            }
+        }
     }
     else
     {
