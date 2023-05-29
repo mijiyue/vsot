@@ -283,7 +283,6 @@ typedef struct
     egsXlVector_t faceFeatureResult;
 
     egsMultiInfo_t *multiInfo;
-    egsInputMode_e inputMode;
 }egsContext_t;
 
 
@@ -384,6 +383,9 @@ status_t egsPwdUploadByUrl(char *url, char *user, char *password);
 status_t egsFaceUploadByUrl(char *url, char *user, char *password);
 
 status_t egsProfileUploadByUrl(char *url, char *user, char *password);
+
+status_t egsGetDtmfBuf(char *value);
+
 
 
 #ifdef __cplusplus

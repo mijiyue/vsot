@@ -93,6 +93,18 @@ STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] =
 
 STATIC char *egsMainLogName = "egs.main";
 
+status_t egsGetDtmfBuf(char* value)
+{
+    if (NULL == value || 0 == strlen(gEgsContext.dtmfBuf))
+    {
+        return ERROR;
+    }
+    
+    sprintf(value, "%s", gEgsContext.dtmfBuf);
+
+    return OK;
+}
+
 STATIC status_t egsRemoveIdCardInfoFile()
 {
     if (-1 != access(ID_CARD_INFO_FILE_PATH, F_OK))
@@ -286,11 +298,6 @@ egsStatus_e egsStatusGet()
     return gEgsContext.status;
 }
 
-egsInputMode_e egsInputModeGet()
-{
-    return gEgsContext.inputMode;
-}
-
 bool_t egsStatusIsMultiCheck(egsStatus_e status)
 {
     if (status>=EGS_STATUS_CHECK_START && status<=EGS_STATUS_CHECK_END)
@@ -364,8 +371,13 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
             uTimerDel(gEgsContext.dtmfTimerId);
             gEgsContext.dtmfTimerId = 0;
         }
+
+        if (strlen(gEgsContext.dtmfBuf) == 0 && statusInfo.preStatus == EGS_STATUS_KEYPAD_INPUT)
+        {
+            imRingToneStop(IM_TONE_TONE);
+        }
+        
         egsDtmfInputClear();
-        gEgsContext.inputMode = EGS_INPUT_MODE_NONE;
     }
     else if (statusInfo.preStatus == EGS_STATUS_CARD_ADD || statusInfo.preStatus==EGS_STATUS_CARD_DEL)
     {
@@ -2603,7 +2615,6 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         if (curStatus == EGS_STATUS_NORMAL)
         {
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
-            gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
             imTonePlay(TONE_DIALING);
             gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
         }
@@ -2620,92 +2631,17 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
                 memset(&pwdRecvinfo, 0, sizeof(egspwdRecvInfo_t));
                 uStrSafeCopy(pwdRecvinfo.pwd, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
                 egsPwdReceivedProcess(&pwdRecvinfo);
-                egsStatusUpdate(EGS_STATUS_NORMAL);
             }
             else
-            {
-                if (gEgsContext.inputMode == EGS_INPUT_MODE_DIAL)
-                {
-                    gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
-                    gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-                    logInfo(egsMainLogName, "%s enter pwd input\n", __FUNCTION__);
-                }
-                else
-                {
-                    imRingToneStop(IM_TONE_TONE);
-                    egsStatusUpdate(EGS_STATUS_NORMAL);
-                    logInfo(egsMainLogName, "%s exit pwd input\n", __FUNCTION__);
-                }
-            }
-        }
-        else
-        {
-            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
-        }
-        return OK;
-    }
-    else if (keypadInfo->key==KEY_DIAL || keypadInfo->key==KEY_SEND || keypadInfo->key==KEY_HANDFREE)
-    {
-        if (curStatus == EGS_STATUS_NORMAL)
-        {
-            egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
-            gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
-            imTonePlay(TONE_DIALING);
-            gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-        }
-        else if (curStatus == EGS_STATUS_KEYPAD_INPUT)
-        {
-            if (gEgsContext.dtmfTimerId > 0)
-            {
-                uTimerDel(gEgsContext.dtmfTimerId);
-                gEgsContext.dtmfTimerId = 0;
-            }
-            
-            if (strlen(gEgsContext.dtmfBuf))
-            {
-                memset(&numInfo, 0, sizeof(cfmDialedNumInfo_t));
-                numInfo.cursor = strlen(gEgsContext.dtmfBuf);
-                numInfo.line = -1;
-                uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, gEgsContext.dtmfBuf);
-                logDebug(egsMainLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
-                if (makeCall(&numInfo) < 0)
-                {
-                    logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
-                }
-                egsStatusUpdate(EGS_STATUS_NORMAL);
-            }
-            else
-            {
-                if (gEgsContext.inputMode == EGS_INPUT_MODE_PWD)
-                {
-                    gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
-                    gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-                    logInfo(egsMainLogName, "%s enter dial input\n", __FUNCTION__);
-                }
-                else
-                {
-                    imRingToneStop(IM_TONE_TONE);
-                    egsStatusUpdate(EGS_STATUS_NORMAL);
-                    logInfo(egsMainLogName, "%s exit dial input\n", __FUNCTION__);
-                }
-            }
-        }
-        else
-        {
-            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
-        }
-        return OK;
-    }
-    else if (keypadInfo->key==KEY_RELEASE || keypadInfo->key==KEY_CANCEL || keypadInfo->key==KEY_EXIT)
-    {
-        if (curStatus == EGS_STATUS_KEYPAD_INPUT)
-        {
-            if (strlen(gEgsContext.dtmfBuf) == 0)
             {
                 imRingToneStop(IM_TONE_TONE);
+                logInfo(egsMainLogName, "%s exit pwd input\n", __FUNCTION__);
             }
-            logInfo(egsMainLogName, "%s exit input\n", __FUNCTION__);
             egsStatusUpdate(EGS_STATUS_NORMAL);
+        }
+        else
+        {
+            logDebug(egsMainLogName, "%s %d do nothing\n", __FUNCTION__, __LINE__);
         }
         return OK;
     }
@@ -2719,14 +2655,6 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
         }
         else
         {
-            if (keypadMode==KEYPAD_MODE_DIAL_ONLY || keypadMode==KEYPAD_MODE_DIAL_PWD)
-            {
-                gEgsContext.inputMode = EGS_INPUT_MODE_DIAL;
-            }
-            else
-            {
-                gEgsContext.inputMode = EGS_INPUT_MODE_PWD;
-            }
             egsStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
         }
     }
@@ -2739,7 +2667,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     gEgsContext.callChan = -1;
 
     dtmf = dmKeyToChar(keypadInfo->key);
-    if ('#' == dtmf && gEgsContext.inputMode==EGS_INPUT_MODE_PWD)
+    if ('#' == dtmf)
     {
         if (strlen(gEgsContext.dtmfBuf) == 0)
         {
@@ -2767,63 +2695,7 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
             memcpy(gEgsContext.dtmfBuf, gEgsContext.dtmfBuf+1, EGS_DTMF_MAX_LEN-1-1);
             gEgsContext.dtmfBuf[EGS_DTMF_MAX_LEN-1] = '\0';
         }
-        memset(&numInfo, 0, sizeof(cfmDialedNumInfo_t));
-        numInfo.cursor = strlen(gEgsContext.dtmfBuf);
-        numInfo.line = -1;
-        uStrSafeCopy(numInfo.dialedNumber, E164_LEN_MAX, gEgsContext.dtmfBuf);
-        logDebug(egsMainLogName, "%s: call %s \n", __FUNCTION__, numInfo.dialedNumber);
-        
-        if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && dialPlanCheck(&numInfo, DIAL_PLAN_CHECK_ALL, &customTimeOut))
-        {
-            if ('#' == dtmf)
-            {
-                uStrSafeCopy(numInfo.dialedNumber, inputLen, gEgsContext.dtmfBuf);
-            }
-            
-            if (customTimeOut > 0)
-            {
-                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, customTimeOut);
-            }
-            else if (customTimeOut == 0)
-            {
-                if (makeCall(&numInfo) < 0)
-                {
-                    logInfo(egsMainLogName, "%s: make call error\n", __FUNCTION__);
-                }
-                egsStatusUpdate(EGS_STATUS_NORMAL);
-            }
-            else if (customTimeOut == -2)
-            {
-                imTonePlay(TONE_DIALING);
-                isDefaultTimer = TRUE;
-            }
-            else
-            {
-                isDefaultTimer = TRUE;
-            }
-        }
-        else
-        {
-            memset(&reportInfo, 0, sizeof(egsKeypadReport_t));
-            reportInfo.dtmf = dtmf;
-            uStrSafeCopy(reportInfo.dtmfBuf, EGS_DTMF_MAX_LEN, gEgsContext.dtmfBuf);
-            egsReport(EGS_REPORT_KEYPAD_INPUT, (addr_t)&reportInfo);
-            isDefaultTimer = TRUE;
-        }
-
-        if (isDefaultTimer)
-        {
-            configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALBYTIMEOUT, enableOverTime);
-            if (gEgsContext.inputMode==EGS_INPUT_MODE_DIAL && atoi(enableOverTime))
-            {
-                configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_BASIC, CONFIG_CFM_DIALPLAN_DIALTIMEOUT, overTime);
-                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, atoi(overTime));
-            }
-            else
-            {
-                gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
-            }
-        }
+        gEgsContext.dtmfTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_DTMF_LOCAL, EGS_DTMF_INPUT_TIMEOUT);
     }
     
     return OK;
@@ -4083,15 +3955,8 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             {
                 if (strlen(gEgsContext.dtmfBuf) > 0)
                 {
-                    memset(&keypadInfo, 0, sizeof(egsKeypadInputEvent_t));
-                    if (gEgsContext.inputMode == EGS_INPUT_MODE_DIAL)
-                    {
-                        keypadInfo.key = KEY_DIAL;
-                    }
-                    else
-                    {
-                        keypadInfo.key = KEY_LOCK;
-                    }
+                    memset(&keypadInfo, 0, sizeof(egsKeypadInputEvent_t));                   
+                    keypadInfo.key = KEY_LOCK;
                     egsKeypadInputReceivedProcess(&keypadInfo);
                 }
                 else

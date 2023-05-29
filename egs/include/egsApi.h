@@ -136,13 +136,6 @@ typedef enum
 
 typedef enum
 {
-    EGS_INPUT_MODE_NONE,
-    EGS_INPUT_MODE_PWD,
-    EGS_INPUT_MODE_DIAL,
-}egsInputMode_e;
-
-typedef enum
-{
     EGS_CARD_READER_RFID,
     EGS_CARD_READER_NFC,
     EGS_CARD_READER_WIEGAND,
