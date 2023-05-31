@@ -202,7 +202,7 @@ STATIC status_t imCmdUpdateCurrentIpString()
 
         inet_ntoa_b(addr, gCmdStrIp);
 
-        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
+        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED && nmGetNetworkState(NM_NET_TYPE_WIFI) != NM_STATE_CONNECTED && nmGetNetworkState(NM_NET_TYPE_MOBILE) != NM_STATE_CONNECTED)
         {
             if(!enableDHCP && !enablePPPOE)
             {
