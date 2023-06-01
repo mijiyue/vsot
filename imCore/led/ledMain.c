@@ -447,7 +447,7 @@ status_t imLedStateUpdateByState(imLedType_e index)
     int32_t color = 0;
     int32_t i = 0;
 
-    imLedStateShow();
+    //imLedStateShow();
     if (index>IM_LED_NONE && index<=gImLedNums)
     {
         imLedGetActionByState(index-1, &action, &color);

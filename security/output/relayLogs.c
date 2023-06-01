@@ -63,6 +63,9 @@ STATIC ulist_t *sStrangerRelayLogList = NULL;
 STATIC relayLogsAddInfo_t addInfo;
 STATIC int32_t normalRelayLogsMaxNums = 0;
 STATIC int32_t faceRelayLogsMaxNums = 0;
+STATIC int32_t gNormalRelayLogsCurNums = 0;    /*记录当前正常log总共的数量*/
+STATIC int32_t gPassFaceRelayLogsCurNums = 0;  /*记录当前过人记录总共的数量*/
+STATIC int32_t gStrangerFaceRelayLogsCurNums = 0;  /*记录当前陌生人记录总共的数量*/
 
 STATIC int systemPartitionSizeGet(char *path, uint64_t *totalSize, uint64_t *freeSize, double *inodesUsedRatio)
 {
@@ -293,10 +296,11 @@ int32_t relayLogsListTotalGetForName(const char *name)
 
 int32_t relayLogsListTotalGetByType(relayLogsTable_e type)
 {
+    int32_t num = 0;
+    #if 0
     char cmdStr[RELAY_LOGS_BUFFER_LEN_128_BYTES];
     status_t status = ERROR;
     sDbResult_t *searchResult = NULL;
-    int32_t num = 0;
     
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)
@@ -345,9 +349,27 @@ int32_t relayLogsListTotalGetByType(relayLogsTable_e type)
     }
     
     relayLogsSearchResultFree(searchResult);
-    logDebug(relayLogsLogName, "%s: search result is num=[%d].", __FUNCTION__, num);
-    return num;
+    #else
+    if (RELAY_LOGS_NORMAL_TABLE == type)
+    {
+        num = gNormalRelayLogsCurNums;
+    }
+    else if (RELAY_LOGS_PASS_TABLE == type)
+    {
+        num = gPassFaceRelayLogsCurNums;
+    }
+    else if (RELAY_LOGS_STRANGER_TABLE == type)
+    {
+        num = gStrangerFaceRelayLogsCurNums;
+    }
+    else 
+    {
+        num = gPassFaceRelayLogsCurNums+gStrangerFaceRelayLogsCurNums;
+    }
+    #endif
     
+    logDebug(relayLogsLogName, "%s: type=%d num=[%d].", __FUNCTION__, type, num);
+    return num;
 }
 
 /**
@@ -473,49 +495,6 @@ imTableExecResult_e relayLogsInfoGetByIndex(const char *tableName,int32_t rowInd
     sDbFreeResult(sRelayDbPtr, &searchResult);
     return IM_TABLE_SUCCESS;
     
-}
-/**
- *@brief 获取数据库中非人脸过人记录信息。
- *@param  limitNums：搜索条数  offset：偏移
- *@return 搜索结果 要用 relayLogsSearchResultFree 释放
- */
-sDbResult_t *normalRelayLogsInfoSearch(int32_t limitNums, int32_t offset)
-{
-    searchInfo_t searchInfo;
-    sDbResult_t *searchResult = NULL;
-    status_t status = ERROR;
-    
-    memset(&searchInfo, 0, sizeof(searchInfo_t));
-    searchInfo.type = TYPE_ALL;
-    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-
-    searchInfo.limitNums = limitNums;
-    searchInfo.offset = offset;
-
-    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
-    if (NULL == searchResult)
-    {
-        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
-        return NULL;
-    }
-    
-    status = sDbSearch(sRelayDbPtr, NORMAL_RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
-    if (OK != status)
-    {
-        logInfo(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
-        relayLogsSearchResultFree(searchResult);
-        return NULL;
-    }
-    
-    if (0 == searchResult->row)
-    {
-        logInfo(relayLogsLogName, "%s: get num=0\n", __FUNCTION__);
-        relayLogsSearchResultFree(searchResult);
-        return NULL;
-    }
-
-    return searchResult;
 }
 
 /**
@@ -961,41 +940,6 @@ sDbResult_t *relayLogsInfoSearchSqlStr(const char *cmdStr, char *tableName)
 }
 
 /**
- * @brief 批量删除过人记录
- * @param delNums:需要删除的条数
- * @return 返回执行结果
- */
-imTableExecResult_e relayLogsFaceTypeDel(int32_t delNum)
-{
-    char cmdStr[RELAY_LOGS_BUFFER_LEN_128_BYTES];
-    status_t status = ERROR;
-    sDbResult_t *searchResult = NULL;
-
-    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
-    if (NULL == searchResult)
-    {
-        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-
-    memset(cmdStr, 0, sizeof(cmdStr));
-    snprintf(cmdStr, sizeof(cmdStr), "delete from %s where id in(select id from %s where type = %d limit %d);", 
-                                                        RELAY_LOGS_TABLE_NAME_STR, RELAY_LOGS_TABLE_NAME_STR, RELAY_OPEN_TYPE_FACE, delNum);
-
-    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
-    if (OK != status)
-    {
-        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
-            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
-        relayLogsSearchResultFree(searchResult);
-        return IM_TABLE_ERROR;
-    }
-    
-    relayLogsSearchResultFree(searchResult);
-    return IM_TABLE_ERROR;
-}
-
-/**
  * @brief 批量删除face relay log
  * @param delNums:需要删除的条数
  * @return 返回执行结果
@@ -1027,6 +971,23 @@ imTableExecResult_e faceRelayLogsFaceTypeDel(const char *tableName,int32_t delNu
     }
     
     relayLogsSearchResultFree(searchResult);
+
+    if (strcmp(tableName, PASS_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gPassFaceRelayLogsCurNums -= delNum;
+        if (gPassFaceRelayLogsCurNums < 0)
+        {
+            gPassFaceRelayLogsCurNums = 0;
+        }
+    }
+    else if (strcmp(tableName, STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gStrangerFaceRelayLogsCurNums -= delNum;
+        if (gStrangerFaceRelayLogsCurNums < 0)
+        {
+            gStrangerFaceRelayLogsCurNums = 0;
+        }
+    }
     return IM_TABLE_ERROR;
 }
 
@@ -1062,6 +1023,12 @@ imTableExecResult_e normalRelayLogsInfoBatchDel(int32_t delNum)
     }
     
     relayLogsSearchResultFree(searchResult);
+
+    gNormalRelayLogsCurNums -= delNum;
+    if (gNormalRelayLogsCurNums < 0)
+    {
+        gNormalRelayLogsCurNums = 0;
+    }
     return IM_TABLE_ERROR;
 }
 
@@ -1072,23 +1039,7 @@ imTableExecResult_e normalRelayLogsInfoBatchDel(int32_t delNum)
  */
 imTableExecResult_e normalRelayLogsInfoDelOldestRecord(int32_t delNums)
 {
-    int32_t i = 0;
-    sDbResult_t *searchResult = NULL;
-    imTableExecResult_e result = IM_TABLE_ERROR;
-
-    searchResult = normalRelayLogsInfoSearch(delNums, 0);
-
-    if (NULL == searchResult)
-    {
-        logError(relayLogsLogName, "%s normalRelayLogsInfoSearch error", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-    
-    relayLogsSearchResultFree(searchResult);
-
-    result = normalRelayLogsInfoBatchDel(delNums);
-
-    return result;
+    return normalRelayLogsInfoBatchDel(delNums);
 }
 
 /**
@@ -1144,6 +1095,10 @@ imTableExecResult_e relayLogsInfoDelAll()
         logError(relayLogsLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
+    else
+    {
+        gNormalRelayLogsCurNums = 0;
+    }
 
     status = sDbClearTable(sRelayDbPtr, PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
     if (OK != status)
@@ -1151,12 +1106,20 @@ imTableExecResult_e relayLogsInfoDelAll()
         logError(relayLogsLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
+    else
+    {
+        gPassFaceRelayLogsCurNums = 0;
+    }
     
     status = sDbClearTable(sRelayDbPtr, STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
     if (OK != status)
     {
         logError(relayLogsLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
+    }
+    else
+    {
+        gStrangerFaceRelayLogsCurNums = 0;
     }
 
     logInfo(relayLogsLogName, "%s OK.", __FUNCTION__);
@@ -1188,6 +1151,7 @@ imTableExecResult_e relayLogsInfoDelByType(relayLogsTable_e type)
     status_t res = OK;
     char cmdStr[RELAY_LOGS_BUFFER_LEN_128_BYTES] = {0};
     char tableName[RELAY_LOGS_BUFFER_LEN_32_BYTES] = {0};
+    
     if (RELAY_LOGS_NORMAL_TABLE == type)
     {
         snprintf(tableName,sizeof(tableName),"%s",NORMAL_RELAY_LOGS_TABLE_NAME_STR);
@@ -1211,6 +1175,19 @@ imTableExecResult_e relayLogsInfoDelByType(relayLogsTable_e type)
     {
         logError(relayLogsLogName, "%s error %d.", __FUNCTION__, type);
         return IM_TABLE_ERROR;
+    }
+
+    if (RELAY_LOGS_NORMAL_TABLE == type)
+    {
+        gNormalRelayLogsCurNums = 0;
+    }
+    else if (RELAY_LOGS_PASS_TABLE == type)
+    {
+        gPassFaceRelayLogsCurNums = 0;
+    }
+    else if (RELAY_LOGS_STRANGER_TABLE == type)
+    {
+        gStrangerFaceRelayLogsCurNums = 0;
     }
 
     logError(relayLogsLogName, "%s success %d .", __FUNCTION__, type);
@@ -1350,6 +1327,31 @@ imTableExecResult_e relayLogsInfoDelById(const char *tableName,int32_t id)
     {
         logError(relayLogsLogName, "%s id=[%d]error.", __FUNCTION__, id);
         return IM_TABLE_ERROR;
+    }
+    
+    if (strcmp(tableName, NORMAL_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gNormalRelayLogsCurNums -= 1;
+        if (gNormalRelayLogsCurNums < 0)
+        {
+            gNormalRelayLogsCurNums = 0;
+        }
+    }
+    else if (strcmp(tableName, PASS_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gPassFaceRelayLogsCurNums -= 1;
+        if (gPassFaceRelayLogsCurNums < 0)
+        {
+            gPassFaceRelayLogsCurNums = 0;
+        }
+    }
+    else if (strcmp(tableName, STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gStrangerFaceRelayLogsCurNums -= 1;
+        if (gStrangerFaceRelayLogsCurNums < 0)
+        {
+            gStrangerFaceRelayLogsCurNums = 0;
+        }
     }
     logError(relayLogsLogName, "%s id=[%d]OK.", __FUNCTION__, id);
     return IM_TABLE_SUCCESS; 
@@ -2366,23 +2368,23 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
     double usedRatio = 0.0;
     double inodesUsedRatio = 0.0;
     bool_t refreshSystemPartitionInfo = FALSE;
-
-    ret = systemPartitionSizeGet("/userdata", &totalSize, &freeSize, &inodesUsedRatio);
-    if (ret >= 0 && totalSize > 0)
+    
+    if(RELAY_OPEN_TYPE_FACE == info->openType)
     {
-        usedRatio = 1.0 - ((double)freeSize / (double)totalSize);
-        if (usedRatio > RELAY_LOG_USED_SIZE_RATIO)
+        ret = systemPartitionSizeGet("/userdata", &totalSize, &freeSize, &inodesUsedRatio);
+        if (ret >= 0 && totalSize > 0)
         {
-            /*删除旧的*/
-            normalRelayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
-            faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
-            faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
-            refreshSystemPartitionInfo = TRUE;
+            usedRatio = 1.0 - ((double)freeSize / (double)totalSize);
+            if (usedRatio > RELAY_LOG_USED_SIZE_RATIO)
+            {
+                /*删除旧的*/
+                normalRelayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
+                faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+                faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+                refreshSystemPartitionInfo = TRUE;
+            }
         }
-    }
 
-    if (RELAY_OPEN_TYPE_FACE == info->openType)
-    {
         if (TRUE == refreshSystemPartitionInfo)
         {
             inodesUsedRatio = 0.0;
@@ -2395,10 +2397,8 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
             faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
             faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
         }
-    }
-    
-    if(RELAY_OPEN_TYPE_FACE == info->openType)
-    {
+
+        
         if(RELAY_OPEN_SUCCESS == info->openResult)
         {
             curNums = relayLogsListTotalGetByType(RELAY_LOGS_PASS_TABLE);
@@ -2433,9 +2433,7 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
         curNums = relayLogsListTotalGetByType(RELAY_LOGS_NORMAL_TABLE);
         if(curNums >= normalRelayLogsMaxNums)
         {
-            memset(&delInfo, 0, sizeof(relayLogsInfo_t));
-            relayLogsInfoGetByIndex(NORMAL_RELAY_LOGS_TABLE_NAME_STR,0, &delInfo);
-            relayLogsInfoDelById(NORMAL_RELAY_LOGS_TABLE_NAME_STR,delInfo.id);
+            normalRelayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
         }
         else
         {
@@ -2494,10 +2492,13 @@ STATIC imTableExecResult_e relayLogInfoAddInit(relayLogsAddInfo_t *info)
     }
     return IM_TABLE_SUCCESS;
 }
-STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* stmt)
+
+STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* stmt, relayLogsTable_e type)
 {
     relayLogsInfo_t *info;
     int32_t ret;
+    int32_t addNum = 0;
+    
     if(NULL == list || NULL == stmt)
     {
         return IM_TABLE_ERROR;
@@ -2530,7 +2531,17 @@ STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* st
 
             ret = sqlite3_step(stmt);
             sqlite3_reset(stmt);
-            logDebug(relayLogsLogName, "%s add ret = [%d]", __FUNCTION__, ret);
+            if (SQLITE_DONE == ret)
+            {
+                addNum++;
+            }
+            else
+            {
+                logWarn(relayLogsLogName, "%s add failed ret = [%d]", __FUNCTION__, ret);
+            }
+
+            uFree(info);
+            info = NULL;
         }
         else
         {
@@ -2538,6 +2549,19 @@ STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* st
         }
     }
     sDbEndTransaction(sRelayDbPtr);
+
+    if (RELAY_LOGS_NORMAL_TABLE == type)
+    {
+        gNormalRelayLogsCurNums += addNum;
+    }
+    else if (RELAY_LOGS_NORMAL_TABLE == type)
+    {
+        gPassFaceRelayLogsCurNums += addNum;
+    }
+    else if (RELAY_LOGS_NORMAL_TABLE == type)
+    {
+        gStrangerFaceRelayLogsCurNums += addNum;
+    }
 
     return IM_TABLE_SUCCESS;
 }
@@ -2562,9 +2586,6 @@ STATIC imTableExecResult_e relayLogInfoAddDestroy(relayLogsAddInfo_t info)
 }
 STATIC void relayLogTaskCenter()
 {
-    normalRelayLogsMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS);
-    faceRelayLogsMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS);
-    logDebug(relayLogsLogName, "%s normalRelayLogsMaxNums = %d faceRelayLogsMaxNums = %d",__FUNCTION__,normalRelayLogsMaxNums,faceRelayLogsMaxNums);
     while (1)
     {
         if ((uListSize(sNormalRelayLogList) <= 0) && 
@@ -2576,9 +2597,9 @@ STATIC void relayLogTaskCenter()
         }
         else
         {
-            relayLogInfoAddProcess(sNormalRelayLogList,addInfo.stmtNormal);
-            relayLogInfoAddProcess(sPassRelayLogList,addInfo.stmtPass);
-            relayLogInfoAddProcess(sStrangerRelayLogList,addInfo.stmtStranger);
+            relayLogInfoAddProcess(sNormalRelayLogList, addInfo.stmtNormal, RELAY_LOGS_NORMAL_TABLE);
+            relayLogInfoAddProcess(sPassRelayLogList, addInfo.stmtPass, RELAY_LOGS_PASS_TABLE);
+            relayLogInfoAddProcess(sStrangerRelayLogList, addInfo.stmtStranger, RELAY_LOGS_STRANGER_TABLE);
         }
     }
     relayLogInfoAddDestroy(addInfo);
@@ -2599,7 +2620,8 @@ STATIC status_t normalRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableNam
         goto TRANS_FAIL;
     }
 
-    total = relayLogsListTotalGetByType(RELAY_LOGS_NORMAL_TABLE);
+    //total = relayLogsListTotalGetByType(RELAY_LOGS_NORMAL_TABLE);
+    total = relayLogsListTotalGetForName(oldTableName);
     logDebug(relayLogsLogName, "%s relay logs total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
@@ -2658,6 +2680,8 @@ STATIC status_t normalRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableNam
                     }
                 }
                 i+=searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
             }
             else
             {
@@ -2692,7 +2716,8 @@ STATIC status_t passFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableN
         goto TRANS_FAIL;
     }
 
-    total = relayLogsListTotalGetByType(RELAY_LOGS_PASS_TABLE);
+    //total = relayLogsListTotalGetByType(RELAY_LOGS_PASS_TABLE);
+    total = relayLogsListTotalGetForName(oldTableName);
     logDebug(relayLogsLogName, "%s relay logs total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
@@ -2751,6 +2776,8 @@ STATIC status_t passFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableN
                     }
                 }
                 i+=searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
             }
             else
             {
@@ -2785,7 +2812,8 @@ STATIC status_t strangerFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTa
         goto TRANS_FAIL;
     }
 
-    total = relayLogsListTotalGetByType(RELAY_LOGS_STRANGER_TABLE);
+    //total = relayLogsListTotalGetByType(RELAY_LOGS_STRANGER_TABLE);
+    total = relayLogsListTotalGetForName(oldTableName);
     logDebug(relayLogsLogName, "%s relay logs total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
@@ -2844,6 +2872,8 @@ STATIC status_t strangerFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTa
                     }
                 }
                 i+=searchResult->row;
+                relayLogsSearchResultFree(searchResult);
+                searchResult = NULL;
             }
             else
             {
@@ -2996,17 +3026,13 @@ STATIC void relayLogsDbCompatibleProcess()
                 }
             }
         }
+        relayLogsSearchResultFree(searchResult);
     }
     if (relayLogsDbTransfer((const)relaylogTableName) != OK)
     {
         logError(relayLogsLogName, "%s transfer failed.", __FUNCTION__);
     }
     
-    if (searchResult)
-    {
-        relayLogsSearchResultFree(searchResult);
-    }
-
     return ;
 }
 
@@ -3018,6 +3044,34 @@ STATIC void relayLogsDbCompatibleProcess()
 status_t relayLogsOpenDatabase()
 {
     imTableExecResult_e ret;
+
+    if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_RELAY, STORAGE_IOCTL_FILE_CHECK, NULL))
+    {
+        relayLogsDbTableInit(SDEV_DB_FILE_RELAY);
+        sRelayDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_RELAY);
+    }
+    else
+    {
+        sRelayDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_RELAY);
+        if (sRelayDbPtr)
+        {
+            relayLogsDbCompatibleProcess();
+        }
+    }
+
+    if (!sRelayDbPtr)
+    {
+        logError(relayLogsLogName, "%s: sDbOpen error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    ret = relayLogInfoAddInit(&addInfo);
+    if(IM_TABLE_SUCCESS != ret)
+    {
+        logError(relayLogsLogName, "%s: relayLogInfoAddInit error.", __FUNCTION__);
+        return;
+    }
+    
     sNormalRelayLogList = uListInit(TRUE);
     if (!sNormalRelayLogList)
     {
@@ -3033,39 +3087,21 @@ status_t relayLogsOpenDatabase()
     {
         logError(relayLogsLogName, "%s: sStrangerRelayLogList init error.", __FUNCTION__);
     }
+
+    normalRelayLogsMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS);
+    faceRelayLogsMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS);
+    gNormalRelayLogsCurNums = relayLogsListTotalGetForName(NORMAL_RELAY_LOGS_TABLE_NAME_STR);
+    gPassFaceRelayLogsCurNums = relayLogsListTotalGetForName(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
+    gStrangerFaceRelayLogsCurNums = relayLogsListTotalGetForName(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
+    
     taskSpawn(RELAY_LOG_TASK_NAME, RELAY_LOG_TASK_PRIORITY, 0, RELAY_LOG_TASK_STACK_SIZE, (FUNCPTR)relayLogTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     mtAddHttpGetFunc(NULL, RELAY_LOG_EXPORT, (FUNCPTR)relayDataHttpExport, MT_HTTP_GET_SYNC_SELF_RSP);
     
-    if (ERROR == sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_RELAY, STORAGE_IOCTL_FILE_CHECK, NULL))
-    {
-        relayLogsDbTableInit(SDEV_DB_FILE_RELAY);
-        sRelayDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_RELAY);
-    }
-    else
-    {
-        sRelayDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_RELAY);
-        if (sRelayDbPtr)
-        {
-            relayLogsDbCompatibleProcess();
-        }
-
-    }
     //sRelayDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_RELAY);
 
     uEventCare(STORAGE_RESET_EVENT_NAME, relayLogsDbEventResetPhoneProcess, NULL);
     
-    if (!sRelayDbPtr)
-    {
-        logError(relayLogsLogName, "%s: sDbOpen error.", __FUNCTION__);
-        return ERROR;
-    }
-    ret = relayLogInfoAddInit(&addInfo);
-    if(IM_TABLE_SUCCESS != ret)
-    {
-        logError(relayLogsLogName, "%s: relayLogInfoAddInit error.", __FUNCTION__);
-        return;
-    }
     return OK;
 }
 
@@ -3152,6 +3188,31 @@ imTableExecResult_e relayLogsDel(relayLogsDelInfo_t *delInfo)
         num = atoi(deleteResult->result[1]);
     }
     relayLogsSearchResultFree(deleteResult);
+
+    if (strcmp(delInfo->tableName, NORMAL_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gNormalRelayLogsCurNums -= delInfo->limit;
+        if (gNormalRelayLogsCurNums < 0)
+        {
+            gNormalRelayLogsCurNums = 0;
+        }
+    }
+    else if (strcmp(delInfo->tableName, PASS_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gPassFaceRelayLogsCurNums -= delInfo->limit;
+        if (gPassFaceRelayLogsCurNums < 0)
+        {
+            gPassFaceRelayLogsCurNums = 0;
+        }
+    }
+    else if (strcmp(delInfo->tableName, STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR) == 0)
+    {
+        gStrangerFaceRelayLogsCurNums -= delInfo->limit;
+        if (gStrangerFaceRelayLogsCurNums < 0)
+        {
+            gStrangerFaceRelayLogsCurNums = 0;
+        }
+    }
     return IM_TABLE_SUCCESS;
 }
 sDbResult_t *relayLogsInfoWebDisplay(int32_t type,int32_t limit, int32_t offset,int32_t *totalList)
@@ -3206,3 +3267,69 @@ sDbResult_t *relayLogsInfoWebDisplay(int32_t type,int32_t limit, int32_t offset,
     }
     return searchResult;
 }
+
+#if 0
+static int relayAddTestRunning = 0;
+void relayLogsAddTestTask(int num)
+{
+    relayLogsInfo_t *info;
+    int32_t ret, i;
+    sqlite3_stmt* stmt = addInfo.stmtNormal;
+    time_t start,now;
+
+    printf("->>> %s start\n", __FUNCTION__);
+    relayAddTestRunning = 1;
+    info = uMalloc(sizeof(relayLogsInfo_t));
+    info->relay = RELAY_1;
+    info->openType = RELAY_OPEN_TYPE_CARD;
+    info->openResult = RELAY_OPEN_SUCCESS;
+    uStrSafeCopy(info->userName, sizeof(info->userName), "cardAddTest");
+    uStrSafeCopy(info->extra, sizeof(info->extra), "0123456789");
+
+    start = time(NULL);
+    sDbBeginTransaction(sRelayDbPtr);
+    i = 0;
+    while(i<num && relayAddTestRunning)
+    {
+        info->openTime = time(NULL);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_RELAY_DB_NUM, info->relay);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_TYPE_DB_NUM, info->openType);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_RESULT_DB_NUM, info->openResult);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_TIME_DB_NUM, info->openTime);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_NAME_DB_NUM, info->userName, strlen(info->userName), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_EXTRA_DB_NUM, info->extra, strlen(info->extra), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_RECORD_PIC_DB_NUM, info->recordPic, strlen(info->recordPic), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_CURRENT_PIC_DB_NUM, info->currentPic, strlen(info->currentPic), NULL);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_STATUS_DB_NUM, info->status);
+        sqlite3_bind_int(stmt, RELAY_ITEM_LOGS_REASON_DB_NUM, info->reason);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_REFID_DB_NUM, info->refID, strlen(info->refID), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_FACE_PIC_DB_NUM, info->facePic, strlen(info->facePic), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_FACE_SIMILARITY_DB_NUM, info->faceSimilarity, strlen(info->faceSimilarity), NULL);
+        sqlite3_bind_text(stmt, RELAY_ITEM_LOGS_FACE_RECT_DB_NUM, info->faceRect, strlen(info->faceRect), NULL);
+
+        ret = sqlite3_step(stmt);
+        sqlite3_reset(stmt);
+        now = time(NULL);
+        i++;
+    }
+    sDbEndTransaction(sRelayDbPtr);
+    now = time(NULL);
+
+    uFree(info);
+    relayAddTestRunning = 0;
+    printf("->>> %s exit ! total time=[%d]ms\n", __FUNCTION__, (now-start)*10);
+    return ;
+}
+
+void relayLogsAddTest(int num)
+{
+    if (!relayAddTestRunning)
+    {
+        uAsyncCall(relayLogsAddTestTask, num);
+    }
+    else
+    {
+        relayAddTestRunning = 0;
+    }
+}
+#endif
