@@ -344,6 +344,7 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_Enable3wSpaker_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCallConfigEnable3wSpakerWrite, NULL, 0);
     DB_CreateEntry("CSG_Enable3wSpakerSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCallConfigEnable3wSpakerRead, NULL, NULL, 0);
 
+    DB_CreateEntry("LED_In_Card_Led_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webLedConfigCardLedRead, webLedEnableCardLedWrite, NULL, 0);
     DB_CreateEntry("LED_In_Save_Power_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInSavePowerRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Using_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInUsingRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Ring_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInRingRead, NULL, NULL, 0);

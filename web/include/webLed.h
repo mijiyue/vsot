@@ -15,6 +15,7 @@ extern "C"
 {
 #endif
 
+RLSTATUS webLedEnableCardLedWrite(environment *pEnv,void *pObject,	void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInSavePowerWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInUsingModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInRingModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
@@ -23,6 +24,7 @@ RLSTATUS webLedInSipFailModeWrite(environment *pEnv,void *pObject,  void *pInput
 RLSTATUS webLedInSipSuccessModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedDefaultModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
+void webLedConfigCardLedRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInSavePowerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInUsingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInRingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -57,8 +59,6 @@ void egsLedIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *
 RLSTATUS egsLedIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void egsLedNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-
-
 
 #ifdef __cplusplus
 }

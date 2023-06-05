@@ -34,6 +34,8 @@
 
 #define IM_LED_SYS_STARTUP_TIMEOUT  2000 /*单位毫秒*/
 
+STATIC void imReadCardLedOffProcess(int status);
+
 typedef struct
 {
     bool_t ethernetDown;     /*网线没插入*/
@@ -473,7 +475,10 @@ status_t imFunctionLedCtl(bool_t mode)
     if(mode)
     {
         dmLedCtl(DM_LED_KEYBOARD, DM_LED_CTL_ON, 0, 0, 0);
-        dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_ON, 0, 0, 0);
+        if (imLedConfigGetEnableCardLed())
+        {
+            dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_ON, 0, 0, 0);
+        }
         dmLedCtl(DM_LED_CUSTOM9, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
         dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_ON, DM_LED_COLOR_RED, 0, 0);
     }
@@ -926,23 +931,41 @@ STATIC int32_t imLedEventResetPhoneProcess(char * eventName, void * handle, int3
 }
 
 STATIC void imReadCardLedOnProcess(int status)
-{
+{    
     dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
-    cardTimeId = 0;
+    cardTimeId = 0;    
+    if (0 == imLedConfigGetEnableCardLed())
+    {
+        cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 400);
+    }
 }
 
 STATIC void imReadCardLedOffProcess(int status)
-{
+{    
     dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
-    cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
+    if (imLedConfigGetEnableCardLed())
+    {
+        cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
+    }
+    else
+    {
+        cardTimeId = 0;    
+    }
 }
 
 STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
-{
+{    
     if (cardTimeId == 0)
     {
         imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
-        cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+        if (imLedConfigGetEnableCardLed())
+        {
+            cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+        }
+        else
+        {            
+            cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 200);
+        }
     }
 }
 
@@ -1049,6 +1072,19 @@ status_t imLedSavePowerModePorcess(int mode)
     }
 }
 
+status_t imLedCardLedModePorcess(int mode)
+{
+    if (mode)
+    {
+        imLedCustomerUpadteNotify();
+        imLedSavePowerUpdateNotify(mode);
+    }
+    else 
+    {
+        dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_OFF, 0, 0, 0);
+    }
+}
+
 status_t imLedSavePowerUnRegister()
 {
     backlightPwmSetCbUnRegister(ledSavePower);
@@ -1092,6 +1128,11 @@ status_t imLedModuleInit()
     imLedConfigModuleInit(gImLedNums);
 
     imLedSavePowerRegister();
+
+    if (0 == imLedConfigGetEnableCardLed())
+    {
+        dmLedCtl(DM_LED_CARD_READER1, DM_LED_CTL_OFF, 0, 0, 0);
+    }
 
     gImLedInfo.sipRegFailed = -1;
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
