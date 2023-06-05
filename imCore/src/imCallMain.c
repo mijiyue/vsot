@@ -465,6 +465,31 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         return ERROR;
     }
 
+    pos = imCallCallInfoGetCallPos(chan);
+    if (pos < 0)
+    {
+        call = (imCallAttr_t *)uMalloc(sizeof(imCallAttr_t));
+        if (call)
+        {
+            call->chan = chan;
+            call->state = state;
+
+            uListAppend(gImCallInfo.callList, (addr_t)call);
+        }
+    }
+    else
+    {
+        call = (imCallAttr_t *)uListGet(gImCallInfo.callList, pos);
+        if (call)
+        {
+            if (call->state == state)
+            {                
+                return OK;
+            }
+            call->state = state;
+        }
+    }
+    
     imLineoutControlProcess(chan, state);
     val = imCallConfigGetEnableLinein();
     if (val == IMAPP_LINEIN_TALKING || val == IMAPP_LINEIN_ALL)
@@ -488,27 +513,6 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             && TRUE==imRingNeedStopCheckByImcomingCall(chan))/*来电或者挂断时,stop铃声*/
         {
             cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
-        }
-    }
-
-    pos = imCallCallInfoGetCallPos(chan);
-    if (pos < 0)
-    {
-        call = (imCallAttr_t *)uMalloc(sizeof(imCallAttr_t));
-        if (call)
-        {
-            call->chan = chan;
-            call->state = state;
-
-            uListAppend(gImCallInfo.callList, (addr_t)call);
-        }
-    }
-    else
-    {
-        call = (imCallAttr_t *)uListGet(gImCallInfo.callList, pos);
-        if (call)
-        {
-            call->state = state;
         }
     }
 
