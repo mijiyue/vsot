@@ -33,15 +33,16 @@ typedef struct imRingInfo
 STATIC char *imRingLogName = "vsot.imCore.ringMain";
 STATIC imRingInfo_t gImRingInfo;
 const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     1},
-                                        {CFM_RING_REASON_INCOMING,    10},
-                                        {CFM_RING_REASON_TAMPER,       9},
+                                        {CFM_RING_REASON_INCOMING,    11},
                                         {CFM_RING_REASON_TIMEPLAN,    7},
                                         {CFM_RING_REASON_AUDITION,    4},
                                         {CFM_RING_REASON_ACTIVE_URI,  6},
                                         {CFM_RING_REASON_HTTP_API,    5},
                                         {CFM_RING_REASON_ATE,         2},
                                         {CFM_RING_REASON_DSSKEY,      8},
-                                        {CFM_RING_REASON_IO,          3}};
+                                        {CFM_RING_REASON_IO,          3},
+                                        {CFM_RING_REASON_TAMPER,      10},
+                                        {CFM_RING_REASON_433,         9}};
 
 STATIC int imRingCheckPriority(cfmRingReason_e src, cfmRingReason_e dst)
 {
@@ -265,7 +266,7 @@ bool_t imRingNeedStopCheckByImcomingCall(int32_t chan)
         else
         {
             /* T56745 解决 按键组播播音乐(remote only) 打断 按键 audioPlay 播音乐, 组播播音乐结束, audioPlay 未恢复播放音乐的问题. */
-            if (gImRingInfo.cur_reason == CFM_RING_REASON_DSSKEY)
+            if (gImRingInfo.cur_reason == CFM_RING_REASON_DSSKEY || gImRingInfo.cur_reason == CFM_RING_REASON_433)
             {
                 return FALSE;
             }
