@@ -616,6 +616,7 @@ typedef enum
     CFM_RING_REASON_LOCAL_PLAY,
     CFM_RING_REASON_IO,
     CFM_RING_REASON_TAMPER,
+    CFM_RING_REASON_433,
 }cfmRingReason_e;
 
 

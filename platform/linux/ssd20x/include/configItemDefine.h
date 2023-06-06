@@ -229,6 +229,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_QOS_CDP_ENABLE             "CDP Enable         :"
 #define CONFIG_QOS_CDP_REFRESH_TIME       "CDP Refresh Time   :"
+#define CONFIG_QOS_NET_DELAY_TIME          "Net Delay Time     :"
 
 #define CONFIG_QOS_DHCP_OPTION_VLAN       "DHCP Option Vlan   :"
 #define CONFIG_QOS_DHCP_VLAN_DATA_TYPE    "DHCP Vlan Data Type:"
@@ -1645,6 +1646,7 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_CONF_MULTICAST_TONE   "Multicast Tone     :"
 #define MCAST_CONF_LISTENING_RENEW_TIME   "Mcast Listening Renew Time:"
 #define MCAST_CONF_SEND_DTMF_MODE   "Mcast Send DTMF Mode:"
+#define MCAST_CONF_MCAST_DELAY      "Multicast Delay    :"
 
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
