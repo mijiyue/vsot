@@ -906,7 +906,7 @@ sDbResult_t *relayLogsAllInfoSearchByTime(int startTime, int endTime)
                                                         NORMAL_RELAY_LOGS_TABLE_NAME_STR,startTime,endTime);
     
     status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
-    if (OK != status)
+    if (OK != status || searchResult->row == 0)
     {
         logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
             __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
@@ -1140,6 +1140,10 @@ imTableExecResult_e relayLogsInfoClean()
     {
         logError(relayLogsLogName, "%s error.", __FUNCTION__);
         return IM_TABLE_ERROR;
+    }
+    else 
+    {
+        gNormalRelayLogsCurNums = 0;
     }
     
     logInfo(relayLogsLogName, "%s OK.", __FUNCTION__);
