@@ -65,8 +65,6 @@ RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void
 void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
-
-
 /*input logs*/
 void webInputLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -88,6 +86,7 @@ void webInputIONumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
 void webInputAlarmIndexInit();
 void webInputAlarmNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+void webInputDssKeyNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 #ifdef __cplusplus
 }
