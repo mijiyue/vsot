@@ -35,6 +35,7 @@
 #define IM_TONE_FILE_BOOT         "5.wav"
 #define IM_TONE_FILE_CMD_INPUT    "6.wav"
 #define IM_TONE_FILE_END          "7.wav"
+#define IM_TONE_NET_CONNECTED     "netConnected.wav"
 #define IM_RING_NAME_1KHZ_0DB     "1khz_0db.wav"
 
 STATIC char gRingName[128];
@@ -48,6 +49,7 @@ STATIC uMapString_t toneTypeMap2RingName[] =
     { IM_TONE_TR069_CONN_SUCCESS, IM_TONE_SMS},
     { IM_TONE_CALL_END,           IM_TONE_FILE_END},
     { IM_TONE_RING_1KHZ_0DB,      IM_RING_NAME_1KHZ_0DB},
+    { IM_TONE_NET_CONN,           IM_TONE_NET_CONNECTED},
         
     { ERROR,                      IM_RING_NAME_DEFAULT},
 };
@@ -310,6 +312,7 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
         vSotDebug(imToneLogName, "no ring file found, play error tone\n");
         taskDelay(20);
         cfmStopTone();
+        return ERROR;
     }
     else
     {

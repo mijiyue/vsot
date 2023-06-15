@@ -92,6 +92,8 @@ typedef enum
     IMAPP_EVENT_SYSTEM_STARTED,   /*收到系统启动完成的消息*/
     IMAPP_EVENT_ATE_START,        /*start ATE*/
     IMAPP_EVENT_ATE_EXIT,         /*exit ATE*/
+    IMAPP_EVENT_NET_CONNETED,     /*网络连接*/
+    IMAPP_EVENT_NET_DISCONNETCED, /*网络断开*/
     IMAPP_EVENT_IP_OBTAIN_SUCCESS,/*收到系统上报的获取IP成功事件*/
     IMAPP_EVENT_COMEBACK_IDLE,    /*状态机回到IDLE状态*/
     IMCMD_EVENT_TIMEOUT,          /*所有定时器超时处理*/
