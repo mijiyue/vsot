@@ -419,6 +419,13 @@ status_t nmStopNetworkService(nmNetType_e networkType);
  */
 void nmNicFullNameGet(nmNetType_e netType, char *nameBuf, int32_t nameBufSizes);
 
+
+/**
+ * @brief 获取系统网络是否支持lan口
+ * @return TRUE/FALSE
+ */
+bool_t nmGetLanPortSupported();
+
 #ifdef __cplusplus
 }
 #endif

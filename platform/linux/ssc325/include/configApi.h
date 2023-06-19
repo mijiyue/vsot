@@ -233,6 +233,7 @@ typedef enum
 
 /* 433 */
     CONF_WP_ADDRID_EXIST,
+    CONF_WP_PHONENUM_EMPTY,
 }configErrNo_e;
 
 /* 配置项来源 */
