@@ -229,6 +229,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_QOS_CDP_ENABLE             "CDP Enable         :"
 #define CONFIG_QOS_CDP_REFRESH_TIME       "CDP Refresh Time   :"
+#define CONFIG_QOS_NET_DELAY_TIME          "Net Delay Time     :"
 
 #define CONFIG_QOS_DHCP_OPTION_VLAN       "DHCP Option Vlan   :"
 #define CONFIG_QOS_DHCP_VLAN_DATA_TYPE    "DHCP Vlan Data Type:"
@@ -1645,6 +1646,7 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_CONF_MULTICAST_TONE   "Multicast Tone     :"
 #define MCAST_CONF_LISTENING_RENEW_TIME   "Mcast Listening Renew Time:"
 #define MCAST_CONF_SEND_DTMF_MODE   "Mcast Send DTMF Mode:"
+#define MCAST_CONF_MCAST_DELAY      "Multicast Delay    :"
 
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
@@ -1865,10 +1867,17 @@ typedef enum configModuleSerialNumber_e{
 #define FNRP_TIMEOUT         "FNRP Timeout        :"
 #define FNRP_ATTEMPTS        "FNRP Attempts       :"
 
+//兼容更多平台接入，配置模块更改为platform access
+/*
 #define IP_TECH_VIEW_CONFIG_MODULE "<IP TECH VIEW CONFIG MODULE>"
 #define IP_TECH_VIEW_RMM_ENABLE    "RMM Enable          :" //RMM: Remote Monitoring and Management
 #define IP_TECH_VIEW_RMM_URL       "RMM URL             :"
 #define IP_TECH_VIEW_RMM_PERIOD    "RMM Period          :"
+*/
+#define PLATFORM_ACCESS_CONFIG_MODULE "<PLATFORM ACCESS CONFIG MODULE>"
+#define PLATFORM_ACCESS_SERVER_TYPE   "Platform Access Server Type :"
+#define PLATFORM_ACCESS_URL           "Platform Access URL        :"
+#define PLATFORM_ACCESS_PERIOD        "Platform Access Period     :"
 
 #define DTMF_PLAN_CONFIG_MODULE  "<DTMF PLAN CONFIG MODULE>"
 #define DTMF_PLAN_PREFIX         "DTMF"
@@ -2030,6 +2039,7 @@ typedef enum configModuleSerialNumber_e{
 #define IPCT_CLIENT_MODULE_ALIAS    "ipct"
 #define IPCT_BASE_MODULE_ALIAS      "ipctBase"
 #define INFO_REPORT_MODULE_ALIAS    "infoReport"
+#define PLATFORM_ACCESS_MODULE_ALIAS   "platformAccess"
 
 #define WIRELESS_PAIR_LIST_ALIAS    "key"
 #define WIRELESS_PAIR_MODULE_ALIAS  "wp"

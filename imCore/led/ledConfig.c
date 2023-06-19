@@ -55,6 +55,7 @@ typedef struct
 typedef struct
 {
     int32_t ledSavePower;       /*节能模式*/
+    int32_t enableCardLed;      /*读卡器指示灯*/
 }imLedConf_t;
 
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value);
@@ -103,6 +104,7 @@ STATIC configItem_t imLedConfigGlobalTable[] =
 {
           /*name                                            address                         type                     length                   flag                           errorCb          dscp    groupId*/
     {CONFIG_VSOT_LED_ENABLE_SAVE_POWER,     (addr_t)&imLedConfig.ledSavePower,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        checkBoxErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_ENABLE_CARD_LED,     (addr_t)&imLedConfig.enableCardLed,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        checkBoxErrorCheckCB,    NULL,      0},
 };
 
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
@@ -155,7 +157,9 @@ STATIC status_t imLedConfigGlobalGroupPreModifyCb(int32_t dataTableIndex)
 STATIC status_t imLedConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
 {
     int preSavePower = imLedConfigGetSavePower();
+    int preCardLed = imLedConfigGetEnableCardLed();
 
+    imLedCardLedModePorcess(preCardLed);
     imLedSavePowerModePorcess(preSavePower);
 
     if(gEnableSavePower != preSavePower)
@@ -233,6 +237,7 @@ STATIC void imLedConfigGlobalByDefault()
     memset(&imLedConfig, 0, sizeof(imLedConfig));
 
     imLedConfig.ledSavePower = 0;
+    imLedConfig.enableCardLed = 1;
 }
 
 /**
@@ -290,6 +295,11 @@ STATIC status_t imLedRegisterToConfigModule()
 int32_t imLedConfigGetSavePower()
 {
     return imLedConfig.ledSavePower;
+}
+
+int32_t imLedConfigGetEnableCardLed()
+{
+    return imLedConfig.enableCardLed;
 }
 
 int32_t imLedConfigGetResetAction(int32_t index)

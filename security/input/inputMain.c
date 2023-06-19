@@ -148,11 +148,11 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         programKey = imInputKeyGetProgramKeyValue(keyIndex);
         if(programKey > 0)
         {
-            dmKeyGenerateProcess(programKey, KEY_STATUS_PRESSED);
+            dmKeyGenerateJob(programKey);
         }
         else
         {
-            dmKeyGenerateProcess(key+keyIndex, KEY_STATUS_PRESSED);
+            dmKeyGenerateJob(key+keyIndex);
         }
     }
     keyIndex = inputConfigCheckInputActionWithSwitchkey(index);
@@ -203,30 +203,14 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
 
 STATIC status_t imSecurityInputResetProcess(int32_t index)
 {
-    vCoreKey_e key = KEY_DSSKEY;
     imInputRaiseInfo_t info;
     int32_t keyIndex = 0;
     inputLogInfo_t logsInfo;
-    int32_t programKey = 0;
 
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 0;
     info.index = index+1;
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
-
-    keyIndex = inputConfigCheckInputActionWithDsskey(index);
-    if (keyIndex > 0)
-    {
-        programKey = imInputKeyGetProgramKeyValue(keyIndex);
-        if(programKey > 0)
-        {
-            dmKeyGenerateProcess(programKey, KEY_STATUS_RELEASED);
-        }
-        else
-        {
-            dmKeyGenerateProcess(key+keyIndex, KEY_STATUS_RELEASED);
-        }
-    }
 
     keyIndex = inputConfigCheckInputActionWithDoorSensorkey(index);
     if (keyIndex > 0)

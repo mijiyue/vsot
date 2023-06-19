@@ -60,6 +60,47 @@ RLSTATUS webLedInSavePowerWrite(environment *pEnv,void *pObject,  void *pInputBu
     return OK;
 }
 
+void webLedConfigCardLedRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLedLogName, "param error!");
+        return;
+    }
+  
+    configItemValueGet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_ENABLE_CARD_LED, itemValue);
+    
+    num = atoi(itemValue);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webLedEnableCardLedWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{  
+    configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_ENABLE_CARD_LED, (char *)pInputBuf);
+    return OK;
+}
+
 void webLedConfigInUsingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;

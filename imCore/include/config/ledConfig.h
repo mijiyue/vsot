@@ -36,6 +36,7 @@ dmLedCtl_e imLedConfigGetRegAction(int32_t index);
 dmLedColor_e imLedConfigGetRegColor(int32_t index);
 dmLedCtl_e imLedConfigGetDndAction(int32_t index);
 dmLedColor_e imLedConfigGetDndColor(int32_t index);
+int32_t imLedConfigGetSavePower();
 
 
 /**

@@ -4921,6 +4921,60 @@ STATIC status_t egsAccessLogsHttpExport(int32_t socket, const char *clientIp, ch
     return OK;
 }
 
+STATIC status_t egsInfoRealyNumber(char *dotName, char *buf, int32_t size)
+{
+    if (buf)
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS, buf, size);
+    }
+    return OK;
+}
+
+STATIC status_t egsInfoRelayStatus(char *dotName, char *buf, int32_t size)
+{
+    int32_t i =0;
+    int32_t num = 0;
+    int32_t relayNums = 0;
+    char relayNum[5] = {0};
+    egsLockStatus_e relayStatue = -1;
+
+    if (NULL == buf || NULL == dotName)
+    {
+        return ERROR;
+    }
+
+    relayNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
+    
+    for(i=0; i<=relayNums; i++)
+    {
+        sprintf(relayNum, "%d", i);
+        if (NULL != uStrCaseStr(dotName, relayNum))
+        {
+            num = atoi(relayNum);
+        }
+    }
+
+    relayStatue = egsRelayStatus(num);
+    switch(relayStatue)
+    {
+        case EGS_LOCK_STAUS_OPEN:
+        {
+            uStrSafeCopy(buf, size, "open");
+            break;
+        }
+        case EGS_LOCK_STAUS_CLOSED:
+        {
+            uStrSafeCopy(buf, size, "close");
+            break;
+        }
+        default:
+        {
+            uStrSafeCopy(buf, size, "fail");
+            break;
+        }
+    }
+    return OK;
+}
 
 /**
  * @brief egs模块的初始化
@@ -5019,6 +5073,8 @@ status_t egsMoudleInit()
     gEgsInitialized = TRUE;
     infoNcRegister("info.io.DoorSensorCheck.$N", egsInfoDoorSensorStatusNumber);
     infoNcRegister("info.io.DoorSensorCheck.$N.Status", egsInfoDoorSensorStatus);
+    infoNcRegister("info.io.DoorLook.$N", egsInfoRealyNumber);
+    infoNcRegister("info.io.DoorLook.$N.Status", egsInfoRelayStatus);
 
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum > 0)
