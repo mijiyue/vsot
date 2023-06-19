@@ -20,7 +20,7 @@
 
 #define IM_VIDEO_STREAM_NUMS_MAX  (2)
 #define IM_VIDEO_FRAME_RATE_MIN   (1)
-#define IM_VIDEO_FRAME_RATE_DEFALUT MM_VIDEO_FRAME_RATE_25_FPS 
+#define IM_VIDEO_FRAME_RATE_DEFALUT MM_VIDEO_FRAME_RATE_20_FPS 
 
 STATIC configErrNo_e imVideoStreamCodecErrorCheckCB(const char *value);
 STATIC configErrNo_e imVideoStreamFrameRateErrorCheckCB(const char *value);
@@ -154,7 +154,7 @@ STATIC configItem_t gCameraConfigTable[] =
 };
 
 STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
-STATIC int32_t gImVideoStreamConfigDataTotalNum = 4;
+STATIC int32_t gImVideoStreamConfigDataTotalNum = IM_VIDEO_STREAM_NUMS_MAX;
 
 STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
 
@@ -1594,7 +1594,7 @@ STATIC void imVideoStreamConfigInitByDefault()
     memset(&gImVideoStreamConfig, 0, sizeof(imVideoStreamConfigData_t));
     gImVideoStreamConfig[0].videoCodec = IM_VIDEO_CODEC_H264;
     gImVideoStreamConfig[0].frameRate = IM_VIDEO_FRAME_RATE_DEFALUT;
-    gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_3_MBPS;
+    gImVideoStreamConfig[0].bitRate = MM_VIDEO_BIT_RATE_2_MBPS;
     gImVideoStreamConfig[0].resolution = MM_VIDEO_RESOLUTION_720P;
     gImVideoStreamConfig[0].profile = MM_VIDEO_PROFILE_H264_BASELINE;
     gImVideoStreamConfig[0].IInterval = 50;

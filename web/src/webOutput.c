@@ -1333,3 +1333,13 @@ extern void egsLogReasonRead(environment *pEnv, void *pOutputBuf, void *pObject,
     sprintf(pOutputBuf, "%d", atoi(gWebEgsLogSearchResult->result[i+10]));
 }
 
+extern void egsLogEndRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (gWebEgsLogSearchResult)
+    {
+        relayLogsSearchResultFree(gWebEgsLogSearchResult);
+        gWebEgsLogSearchResult = NULL;
+    }
+}
+
+

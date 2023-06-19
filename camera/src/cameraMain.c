@@ -431,14 +431,14 @@ status_t cameraVideoStreamRelease(int32_t devId, int32_t chan, int32_t index)
     return ERROR;
 }
 
-status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf)
+status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf, imVideoSource_e source)
 {
     cameraCbRegistry_t *moduleParam = NULL;
     
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraVideoStartCb)
     {
-        return moduleParam->onCameraVideoStartCb(chan, conf);
+        return moduleParam->onCameraVideoStartCb(chan, conf, source);
     }
 
     return ERROR;

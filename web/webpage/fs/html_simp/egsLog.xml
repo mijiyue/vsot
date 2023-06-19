@@ -11,4 +11,5 @@ $%REPEAT(BEGIN,1,EGS_LogTabLen_R)#$
 <reason>$%EGS_LogReason_R#$</reason>
 </record>
 $%REPEAT(END)#$
+$%EGS_LogEnd_R#$
 </egsLog>

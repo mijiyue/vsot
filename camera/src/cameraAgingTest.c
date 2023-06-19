@@ -128,7 +128,7 @@ status_t cameraVideoCatchStart()
 {
     int32_t ret = 0;
 
-    gHandle = cameraVideoStart(0, IM_VIDEO_CHAN_0, NULL);
+    gHandle = cameraVideoStart(0, IM_VIDEO_CHAN_0, NULL, IM_VIDEO_SOURCE_CALL);
     if (gHandle <= 0)
     {
         dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_BLINK_SLOW, DM_LED_COLOR_GREEN, 0, 0);

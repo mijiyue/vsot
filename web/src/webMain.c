@@ -402,7 +402,7 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_LogExtra_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogExtraRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogReason_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogReasonRead, NULL, NULL, 0);
-
+    
     /*noise*/
     DB_CreateEntry("VSOT_NoiseAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseEnableRead, webNoiseEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_NoiseDetectionDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseDetectionDurRead, webNoiseDetectionDurWrite, NULL, 0);
@@ -431,6 +431,7 @@ status_t webModuleInit()
     DB_CreateEntry("INPUT_LogPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogPageNumRead, NULL, NULL, 0);
     DB_CreateEntry("INPUT_LogPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webInputLogPageIndexRead, webInputLogPageIndexWrite, NULL, 0);
     DB_CreateEntry("INPUT_LogTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_LogEnd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogEndRead, NULL, NULL, 0);
     
     DB_CreateEntry("INPUT_LogIndex_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogIndexRead, NULL, NULL, 0);
     DB_CreateEntry("INPUT_LogTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webInputLogTimeRead, NULL, NULL, 0);

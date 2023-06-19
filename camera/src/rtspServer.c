@@ -106,11 +106,11 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
         memset(&conf, 0, sizeof(videoConfInfo_t));
         if (ERROR ==cameraDefaultVideoCapabilityGet(0, streamId, &conf))
         {
-            logInfo(rtspServerLogTag, "%s: streamId=[%d] get video capability get error!\n", 
+            logWarn(rtspServerLogTag, "%s: streamId=[%d] get video capability get error!\n", 
                 __FUNCTION__, streamId);
             break;
         }
-
+        
         if (NULL == rtspInfo[chan].buffer)
         {
             rtspInfo[chan].buffer = uMalloc(RTSP_FRAME_MAX);
@@ -122,7 +122,7 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
             rtspInfo[chan].buffTotal = RTSP_FRAME_MAX;
         }
 
-        handle = cameraVideoStart(0, streamId, &conf);
+        handle = cameraVideoStart(0, streamId, &conf, IM_VIDEO_SOURCE_PREVIEW_RTSP);
         if (handle > 0)
         {
             imRtspInfoInit(chan);
@@ -136,6 +136,12 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
             {
                 *fps = conf.fps;
             }
+        }
+        else
+        {
+            uFree(rtspInfo[chan].buffer);
+            rtspInfo[chan].buffer = NULL;
+            rtspInfo[chan].buffTotal = 0;
         }
         
     }while(0);
@@ -166,7 +172,9 @@ STATIC status_t imVideoCaptureStop(int32_t streamId)
     
     res = cameraVideoStop(0, rtspInfo[streamId].chan, rtspInfo[streamId].handle);
     imRtspInfoInit(streamId);
-
+    uFree(rtspInfo[streamId].buffer);
+    rtspInfo[streamId].buffer = NULL;
+    rtspInfo[streamId].buffTotal = 0;
     logInfo(rtspServerLogTag, "%s: streamId=[%d] VideoStop res=[%d]!\n", __FUNCTION__, streamId, res);
 
     return OK;
@@ -427,6 +435,14 @@ STATIC int32_t imVideoGetAccountNum()
     return accountNum;
 }
 
+STATIC int32_t rtspServerWaitStart(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    logInfo(rtspServerLogTag, "%s: rtsp Server Start !\n", __FUNCTION__);
+    return 0;
+}
+
+
 /**
  * @brief rtsp server模块初始化处理
  * @param void
@@ -456,7 +472,7 @@ status_t vRtspServerModuleInit()
 
     liveStreamCallBackRegister(&liveStreamCb);
 
-    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    uEventCare("VCORE_START_EVENT", rtspServerWaitStart, NULL);
     
     logInfo(rtspServerLogTag, "%s: init finished!\n", __FUNCTION__);
     
