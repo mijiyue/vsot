@@ -27,7 +27,7 @@
 #define RELAY_LOG_CONFIG_SERVER_INFO       "<8>door$index:$result,$time,$name,$number,$type,$mac"
 #define RELAY_LOG_CONFIG_SERVER_ADDR       "0.0.0.0"
 
-STATIC int32_t gEnableVdmConfig = 0;
+STATIC int32_t gPreVDMConfig = 0;
 
 typedef struct 
 {
@@ -130,23 +130,23 @@ STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value)
 
 STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
+    gPreVDMConfig = securityConfigGetEnableVdm();
     return OK;
 }
 
 STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
     int status = 0;
-    int preVDM = 0;
+    int enableVdm = 0;
 
-    preVDM = gEnableVdmConfig;
-    gEnableVdmConfig = securityConfigGetEnableVdm();
+    enableVdm = securityConfigGetEnableVdm();
 
-    if(preVDM == gEnableVdmConfig)
+    if(enableVdm == gPreVDMConfig)
     {
         return OK;
     }
 
-    if(!gEnableVdmConfig)
+    if(!enableVdm)
     {
         imSecurityVmdOffCb();
     }
