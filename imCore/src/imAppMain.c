@@ -641,7 +641,6 @@ status_t imAppNetDisconnectedProcess()
 {
     char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
     char configValue[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
-    char language[64] = {0};
     char fullPath[FILE_PATH_LEN_MAX];
 
     if (gAppEventInfo.ateState == TRUE)
@@ -659,17 +658,8 @@ status_t imAppNetDisconnectedProcess()
     if(strcmp("1", configValue) == 0)
     {
        memset(fullPath, 0, FILE_PATH_LEN_MAX);
-	   configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
-	   if (0 == strlen(language) || 0 == strcmp(language, "en"))
-	   {
-	       snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", "networkDisconncted.wav");
-	       imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
-	   }
-	   else
-	   {
-	       snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", "netDisconnect.wav");
-	       imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
-	   }
+	   snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", imToneRingNameGetByType(IM_TONE_NET_DISCONN));
+	   imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
 
 	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_NET_DISCONN, configValue, fullPath, 1))
           {

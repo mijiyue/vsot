@@ -31,7 +31,7 @@
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
 #define IM_CMD_DEFAULT_IP     "192.168.1.128"
 #define IM_CMD_IP_LEN_MAX     64
-#define IM_CMD_VOICE_NETWORK_DISCONNECTED  "networkDisconncted.wav"
+
 /**
  * @brief 命令行模式下可以处理的命令类型
  */
@@ -122,8 +122,8 @@ void imCmdReadIpTimerProcess()
         if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
         {
             memset(fullPath, 0, sizeof(fullPath));
-            imToneGetRingPathByCurrentLang(IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, sizeof(fullPath));
-            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_NETWORK_DISCONNECTED, fullPath, 1))
+            imToneGetRingPathByCurrentLang(imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, sizeof(fullPath));
+            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, 1))
             {
                 vSotInfo(imCmdLogName, "playing network error.\n");
             }
