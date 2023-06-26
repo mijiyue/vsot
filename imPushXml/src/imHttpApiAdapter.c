@@ -2948,6 +2948,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
     cJSON * dataItem = NULL;
     cJSON *logsDataItem = NULL;
     char cmdStr[64] = {0};
+    char relayStr[32];
     char *strInfo = NULL;
     char *condition = NULL;
     char conditionStr[64] = {0};
@@ -2958,7 +2959,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
     char buffer[IM_PIC_BASE64] = {'\0'};
     sDbResult_t *searchResult = NULL;
     int total = 0;
-    int i = 0;
+    int i = 0, j, offset = 0;
     char *extraJsonInfo = NULL;
     if (NULL == root)
     {
@@ -2998,10 +2999,18 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
         {
             indexStr = cJSON_Print(devicelogsObject);         
             memset(indexList, 0, sizeof(indexList));
-            memset(numsList, 0, sizeof(numsList));
             uStrListGet(indexStr, indexList, 2, 8, '-');
-            uStrListGet(indexList[0], numsList, 2, 8, '-');
-            searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+            if (strchr(indexStr, '-') != NULL)
+            {
+                memset(numsList, 0, sizeof(numsList));
+                uStrListGet(indexList[0], numsList, 2, 8, '-');
+                searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+            }
+            else
+            {
+                searchResult = relayLogsAllInfoSearch(SORT_INVALID, 1, atoi(indexList[0])-1);
+            }
+            
             if (NULL==searchResult)
             {
                 uParaAddInt(&responseData, "total", 0);
@@ -3029,7 +3038,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
                  memset(buffer, 0 ,sizeof(buffer));
                  imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
                  cJSON_AddStringToObject(logsDataItem, "faceData", buffer);
-                 cJSON_AddStringToObject(logsDataItem, "relay", searchResult->result[i+1]);
+                 cJSON_AddNumberToObject(logsDataItem, "relay", atoi(searchResult->result[i+1])+1);
                  cJSON_AddStringToObject(logsDataItem, "openType", searchResult->result[i+2]);
                  cJSON_AddStringToObject(logsDataItem, "openResult", searchResult->result[i+3]);
                  cJSON_AddStringToObject(logsDataItem, "openTime", searchResult->result[i+4]);
@@ -3480,6 +3489,7 @@ char *imPostCardInfoByJson(cJSON *root)
     cJSON *cardDataItem = NULL;
     char refId[64] = {0};
     char cmdStr[64] = {0};
+    char relayStr[32];
     char cardNumber[128] = {'\0'};
     egsCardInfo_t info;
     egsCardInfo_t getCardInfo;
@@ -3498,7 +3508,7 @@ char *imPostCardInfoByJson(cJSON *root)
     int32_t res =-1;
     sDbResult_t *searchResult = NULL;
     int total = 0;
-    int i = 0;
+    int i = 0, j, offset = 0;
     if (NULL == root)
     {
         return NULL;
@@ -3719,12 +3729,20 @@ char *imPostCardInfoByJson(cJSON *root)
                  imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
                  if(conditionStr && 0==strcmp(conditionStr, "index"))
                  {
-                     indexStr = cJSON_Print(cardObject);         
+                     indexStr = cJSON_Print(cardObject); 
                      memset(indexList, 0, sizeof(indexList));
-                     memset(numsList, 0, sizeof(numsList));
                      uStrListGet(indexStr, indexList, 2, 8, '-');
-                     uStrListGet(indexList[0], numsList, 2, 8, '-');
-                     searchResult = egsCardInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     if (strchr(indexStr, '-') != NULL)
+                     {
+                         memset(numsList, 0, sizeof(numsList));
+                         uStrListGet(indexList[0], numsList, 2, 8, '-');
+                         searchResult = egsCardInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     }
+                     else
+                     {
+                         searchResult = egsCardInfoSearch(1, atoi(indexList[0])-1);
+                     }
+                     
                      if (NULL==searchResult)
                      {
                          uParaAddInt(&responseData, "total", 0);
@@ -3740,8 +3758,24 @@ char *imPostCardInfoByJson(cJSON *root)
                          cardDataItem = cJSON_CreateObject();
                          cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
                          cJSON_AddStringToObject(cardDataItem, "cardNumber", searchResult->result[i+7]);
-                         cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+2]);
-                         cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+5]);
+                         cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+2]);  
+                         if (atoi(searchResult->result[i+5]) == RELAY_ALL)
+                         {
+                             memset(relayStr, 0, sizeof(relayStr));
+                             for (j = 0; j < RELAY_ALL; j++)
+                             {
+                                 offset += sprintf(offset+relayStr, "%d", j+1);
+                                 if (j+1 < RELAY_ALL)
+                                 {
+                                     offset += sprintf(offset+relayStr, "&");
+                                 }
+                             }
+                             cJSON_AddStringToObject(cardDataItem, "relay", relayStr);
+                         }
+                         else
+                         {
+                             cJSON_AddNumberToObject(cardDataItem, "relay", atoi(searchResult->result[i+5])+1);
+                         }
                          cJSON_AddStringToObject(cardDataItem, "period", searchResult->result[i+6]);
                          cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
                          cJSON_AddItemToArray(dataItem, cardDataItem);
@@ -3768,7 +3802,23 @@ char *imPostCardInfoByJson(cJSON *root)
                          cJSON_AddStringToObject(cardDataItem, "name", info.name);
                          cJSON_AddStringToObject(cardDataItem, "cardNumber", info.cardId);
                          cJSON_AddNumberToObject(cardDataItem, "status", info.status);
-                         cJSON_AddNumberToObject(cardDataItem, "relay", info.relay);
+                         if (info.relay == RELAY_ALL)
+                         {
+                             memset(relayStr, 0, sizeof(relayStr));
+			     for (j = 0; j < RELAY_ALL; j++)
+			     {
+                                 offset += sprintf(offset+relayStr, "%d", j+1);
+                                 if (j+1 < RELAY_ALL)
+                                 {
+                                     offset += sprintf(offset+relayStr, "&");
+                                 }
+                             }
+                             cJSON_AddStringToObject(cardDataItem, "relay", relayStr);
+                         }
+                         else
+                         {
+                             cJSON_AddNumberToObject(cardDataItem, "relay", info.relay);
+                         }
                          cJSON_AddStringToObject(cardDataItem, "period", info.profile);
                          cJSON_AddNumberToObject(cardDataItem, "times", info.times);
                          cJSON_AddItemToArray(dataItem, cardDataItem);
@@ -3957,6 +4007,7 @@ char *imPostPwdInfoByJson(cJSON *root)
     cJSON * pwdDataItem = NULL;
     char refId[64] = {0};
     char cmdStr[64] = {0};
+    char relayStr[32];
     char conditionStr[64] = {0};
     char pwdIdStr[64] = {0};
     char *indexStr= NULL;
@@ -3972,7 +4023,7 @@ char *imPostPwdInfoByJson(cJSON *root)
     char times[16] = {'\0'};
     char reason[16] = {0};
     int total = 0;
-    int i = 0;
+    int i = 0, j, offset = 0;
 
     if (NULL == root)
     {
@@ -4184,10 +4235,18 @@ char *imPostPwdInfoByJson(cJSON *root)
                  {
                      indexStr = cJSON_Print(pwdObject);         
                      memset(indexList, 0, sizeof(indexList));
-                     memset(numsList, 0, sizeof(numsList));
                      uStrListGet(indexStr, indexList, 2, 8, '-');
-                     uStrListGet(indexList[0], numsList, 2, 8, '-');
-                     searchResult = egsPwdInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     if (strchr(indexStr, '-') != NULL)
+                     {
+                         memset(numsList, 0, sizeof(numsList));
+                         uStrListGet(indexList[0], numsList, 2, 8, '-');
+                         searchResult = egsPwdInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                     }
+                     else
+                     {
+                         searchResult = egsPwdInfoSearch(1, atoi(indexList[0])-1);
+                     }
+                     
                      if (NULL==searchResult)
                      {
                          uParaAddInt(&responseData, "total", 0);
@@ -4199,7 +4258,7 @@ char *imPostPwdInfoByJson(cJSON *root)
                      uParaAddInt(&responseData, "total", searchResult->row);
                      uParaAddString(&responseData, "code", "200");
                      for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
-                     {
+                     {                        
                          pwdDataItem = cJSON_CreateObject();
                          cJSON_AddStringToObject(pwdDataItem, "type", searchResult->result[i+1]);
                          cJSON_AddStringToObject(pwdDataItem, "name", searchResult->result[i+7]);
@@ -4207,7 +4266,23 @@ char *imPostPwdInfoByJson(cJSON *root)
                          cJSON_AddStringToObject(pwdDataItem, "password", searchResult->result[i+9]);
                          cJSON_AddStringToObject(pwdDataItem, "refid", searchResult->result[i+11]);
                          cJSON_AddStringToObject(pwdDataItem, "status", searchResult->result[i+2]);
-                         cJSON_AddStringToObject(pwdDataItem, "relay", searchResult->result[i+5]);
+                         if (atoi(searchResult->result[i+5]) == RELAY_ALL)
+                         {
+                             memset(relayStr, 0, sizeof(relayStr));
+                             for (j = 0; j < RELAY_ALL; j++)
+                             {
+                                 offset += sprintf(offset+relayStr, "%d", j+1);
+                                 if (j+1 < RELAY_ALL)
+                                 {
+                                     offset += sprintf(offset+relayStr, "&");
+                                 }
+                             }
+                             cJSON_AddStringToObject(pwdDataItem, "relay", relayStr);
+                         }
+                         else
+                         {
+                             cJSON_AddNumberToObject(pwdDataItem, "relay", atoi(searchResult->result[i+5])+1);
+                         }
                          cJSON_AddStringToObject(pwdDataItem, "period", searchResult->result[i+6]);
                          cJSON_AddStringToObject(pwdDataItem, "times", searchResult->result[i+4]);
                          cJSON_AddItemToArray(dataItem, pwdDataItem);
@@ -4235,6 +4310,23 @@ char *imPostPwdInfoByJson(cJSON *root)
                          cJSON_AddStringToObject(pwdDataItem, "Number", info.number);
                          cJSON_AddStringToObject(pwdDataItem, "password", info.pwd);
                          cJSON_AddStringToObject(pwdDataItem, "refid", info.refId);
+                         if (info.relay == RELAY_ALL)
+                         {
+                             memset(relayStr, 0, sizeof(relayStr));
+                             for (j = 0; j < RELAY_ALL; j++)
+                             {
+                                 offset += sprintf(offset+relayStr, "%d", j+1);
+                                 if (j+1 < RELAY_ALL)
+                                 {
+                                     offset += sprintf(offset+relayStr, "&");
+                                 }
+                             }
+                             cJSON_AddStringToObject(pwdDataItem, "relay", relayStr);
+                         }
+                         else
+                         {
+                             cJSON_AddNumberToObject(pwdDataItem, "relay", info.relay+1);
+                         }
                          cJSON_AddNumberToObject(pwdDataItem, "status", info.status);
                          cJSON_AddNumberToObject(pwdDataItem, "relay", info.relay);
                          cJSON_AddStringToObject(pwdDataItem, "period", info.profile);
