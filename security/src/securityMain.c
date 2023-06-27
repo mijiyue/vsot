@@ -1480,12 +1480,12 @@ STATIC status_t infoInputDeviceState(char *dotName, char *buf, int32_t size)
     {
         case IM_INPUT_STATE_LOW:
         {
-            uStrSafeCopy(buf, size, "low");
+            uStrSafeCopy(buf, size, "open");
             break;
         }
         case IM_INPUT_STATE_HIGH:
         {
-            uStrSafeCopy(buf, size, "high");
+            uStrSafeCopy(buf, size, "close");
             break;
         }
         default:
@@ -1533,12 +1533,12 @@ STATIC status_t infoOutputDeviceState(char *dotName, char *buf, int32_t size)
     {
         case IM_OUTPUT_STATE_LOW:
         {
-            uStrSafeCopy(buf, size, "low");
+            uStrSafeCopy(buf, size, "open");
             break;
         }
         case IM_OUTPUT_STATE_HIGH:
         {
-            uStrSafeCopy(buf, size, "high");
+            uStrSafeCopy(buf, size, "close");
             break;
         }
         default:
@@ -1559,12 +1559,12 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
     {
         case IM_TAMPER_STATE_OFF:
         {
-            uStrSafeCopy(buf, size, "off");
+            uStrSafeCopy(buf, size, "close");
             break;
         }
         case IM_TAMPER_STATE_ON:
         {
-            uStrSafeCopy(buf, size, "on");
+            uStrSafeCopy(buf, size, "open");
             break;
         }
         default:
