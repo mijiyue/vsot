@@ -4954,7 +4954,7 @@ STATIC status_t egsInfoRelayStatus(char *dotName, char *buf, int32_t size)
         }
     }
 
-    relayStatue = egsRelayStatus(num);
+    relayStatue = egsRelayStatus(num-1);
     switch(relayStatue)
     {
         case EGS_LOCK_STAUS_OPEN:

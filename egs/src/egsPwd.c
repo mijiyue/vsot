@@ -219,6 +219,40 @@ int32_t egsPwdGetIDByRefId(char *refId)
     return id;
 }
 
+/**
+ * @brief 根据ID获取信息
+ * @param id
+ * @return OK/ERROR
+ */
+char* egsPwdRefldGetById(int32_t id)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int32_t i = 0;
+        
+    status = sDbGetRow(sDbPtr, EGS_PWD_TABLE_NAME_STR, id, &column, &columnValueList);
+    if (OK != status || NULL == columnValueList)
+    {
+        if (columnValueList)
+        {
+            uFree(columnValueList);
+        }
+        logError(egsPwdLogName, "sDbGetRow error.");
+        return NULL;
+    }
+    
+    for (i = 0; i < column; i++)
+    {
+        if (0 == strcasecmp(EGS_ITEM_PWD_REF_ID, columnValueList[i].columnName))
+        {
+            return columnValueList[i].columnValue;
+        }
+    }
+
+    return NULL;
+}
+
 
 /**
  * @brief 根据ID获取信息
