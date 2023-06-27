@@ -336,6 +336,7 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
 {    
     egsPwdInfo_t info;
     char value[8];
+    char* refld;
     int ck1=0,ck2=0;
     char callNumber[EGS_ALLNUMBER_MAX_LEN];
     imTableExecResult_e result;
@@ -344,6 +345,12 @@ RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
 
     CgiLookup(pEnv, "EgsPwdId", value, 8);
     info.id = atoi(value);
+
+    refld = egsPwdRefldGetById(info.id);
+    if (refld != NULL)
+    {
+        sprintf (info.refId, "%s", refld);
+    }
     
     CgiLookup(pEnv, "EgsPwdType", value, 8);
     info.type = atoi(value);
