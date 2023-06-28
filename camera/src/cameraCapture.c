@@ -293,7 +293,7 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     }
     chan = maxChan - 1;
 
-    if ((handle = cameraVideoStart(0, chan, NULL)) <= 0)
+    if ((handle = cameraVideoStart(0, chan, NULL, IM_VIDEO_SOURCE_CAPTURE)) <= 0)
     {
         vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;
@@ -382,10 +382,18 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
     cameraH264StreamInfo_t stream;
     char *tempPtr = NULL;
     int32_t handle = 0;
+    int32_t maxChan;
+
+    if ((maxChan = cameraMaxChannelGet(0)) == 0)
+    {
+        vSotInfo(cameraCaptureName, "%s: get maxChan error.", __FUNCTION__);
+        return ERROR;
+    }
+    chan = maxChan - 1;
 
     vSotInfo(cameraCaptureName, "%s start chan = %d.\n", __FUNCTION__, chan);
-
-    if ((handle = cameraVideoStart(0, 2, NULL)) <= 0)
+    
+    if ((handle = cameraVideoStart(0, chan, NULL, IM_VIDEO_SOURCE_CAPTURE)) <= 0)
     {
         vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;

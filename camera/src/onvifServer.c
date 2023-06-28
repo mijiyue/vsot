@@ -3710,11 +3710,25 @@ status_t onvifServerStop()
 STATIC int32_t onvifServerGetNetworkSatusEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
 {
     onvifServerRestart();
+    onvifLog("onvif server start !\n");
     uEventClear("NM_EVENT_NET_CONNECTED", onvifServerGetNetworkSatusEventProcess, NULL);
 
     return 0;
 }
 
+STATIC int32_t onvifServerWaitStart(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    if (TRUE != nmIsNetworkAvailable())
+    {
+        uEventCare("NM_EVENT_NET_CONNECTED", (EVENTPROCESS)onvifServerGetNetworkSatusEventProcess, NULL);
+    }
+    else
+    {
+        onvifServerRestart();
+        onvifLog("onvif server start !\n");
+    }
+    return 0;
+}
 
 status_t onvifServerModuleInit()
 {
@@ -3725,14 +3739,7 @@ status_t onvifServerModuleInit()
         return OK;
     }
 
-    if (TRUE != nmIsNetworkAvailable())
-    {
-        uEventCare("NM_EVENT_NET_CONNECTED", (EVENTPROCESS)onvifServerGetNetworkSatusEventProcess, NULL);
-    }
-    else
-    {
-        onvifServerRestart();
-    }
+    uEventCare("VCORE_START_EVENT", onvifServerWaitStart, NULL);
 
     onvifLog("onvifServerModuleInit... OK.\n");
 

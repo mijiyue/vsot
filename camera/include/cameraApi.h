@@ -107,6 +107,14 @@ typedef enum
  */
 #define IM_VIDEO_IRCUT_DAYNIGHT_STATE   "IM_VIDEO_IRCUT_DAYNIGHT_STATE"
 
+typedef enum
+{
+   IM_VIDEO_SOURCE_CALL,        /*通话*/
+   IM_VIDEO_SOURCE_PREVIEW_RTSP,        /*rtsp*/
+   IM_VIDEO_SOURCE_PREVIEW_MJPEG,   /*浏览器 mjpeg*/
+   IM_VIDEO_SOURCE_CAPTURE,     /*抓拍*/
+}imVideoSource_e;
+
 /**
  * @brief enc info
  */
@@ -288,7 +296,7 @@ typedef status_t (*vSotCameraParamUnInitCb)();
 typedef int32_t (*vSotCameraMaxChannelGetCb)();
 typedef int32_t (*vSotCameraAvailableChannelGetCb)();
 typedef status_t (*vSotCameraDefaultVideoCapabilityGetCb)(int32_t chan, videoConfInfo_t *conf);
-typedef status_t (*vSotCameraVideoStartCb)(int32_t chan, videoConfInfo_t *conf);
+typedef status_t (*vSotCameraVideoStartCb)(int32_t chan, videoConfInfo_t *conf, imVideoSource_e source);
 typedef status_t (*vSotCameraVideoStopCb)(int32_t chan, int32_t handle);
 typedef status_t (*vSotCameraVideoH264StreamGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
 typedef status_t (*vSotCameraVideoH264StreamWithBlockGetCb)(int32_t chan, cameraH264StreamInfo_t *stream, int32_t index, int32_t handle);
@@ -489,9 +497,10 @@ status_t cameraVideoStreamRelease(int32_t devId, int32_t chan, int32_t index);
  * @param devId 摄像头的编号，从0开始
  * @param chan 通道编号，从0开始
  * @param conf video分辨率等配置信息，传NULL表示用默认值
+ * @param 来源
  * @return 返回函数调用的唯一标示 handle
  */
-status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf);
+status_t cameraVideoStart(int32_t devId, int32_t chan, videoConfInfo_t *conf, imVideoSource_e source);
 
 /**
  * @brief 停止视频捕获处理

@@ -21,16 +21,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define RTSP_FRAME_MAX 32*1024
 #define RTSP_STREAM_MAX 4
 
 typedef struct 
 {
     int32_t chan;
-    int32_t offset; /*buffer占用的空间大小*/
-    int32_t index; /*buffer指针当前的位置*/
-    int32_t buffTotal; /*buffer总大小*/
-    char *buffer;
     int32_t streamNo;
     int32_t state;
     int32_t handle;
@@ -73,12 +68,6 @@ STATIC status_t imRtspInfoInit(int32_t streamId)
         return ERROR;
     }
 
-    rtspInfo[streamId].offset = 0;
-    if (rtspInfo[streamId].buffer)
-    {
-        rtspInfo[streamId].buffer[0] = '\0';
-    }
-    rtspInfo[streamId].index = 0;
     rtspInfo[streamId].chan = -1;
     rtspInfo[streamId].streamNo = -1;
     rtspInfo[streamId].state = 0;
@@ -87,50 +76,38 @@ STATIC status_t imRtspInfoInit(int32_t streamId)
     return OK;
 }
 
-STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
+STATIC status_t imVideoCaptureStart(int32_t streamChan, int32_t *fps)
 {
     videoConfInfo_t conf;
-    int32_t chan = 0;
+    int32_t streamId = 0;
     status_t res = ERROR;
     int32_t handle = 0;
 
     do
     {
-        chan = imVideoStreamIdleChanGet();
-        if (chan < 0)
+        streamId = imVideoStreamIdleChanGet();
+        if (streamId < 0)
         {
-            logInfo(rtspServerLogTag, "%s: streamId=[%d] chan=[%d] get error.\n", __FUNCTION__, streamId, chan);
+            logWarn(rtspServerLogTag, "%s: streamChan=[%d] streamId=[%d] get error.\n", __FUNCTION__, streamChan, streamId);
             break;
         }
         
         memset(&conf, 0, sizeof(videoConfInfo_t));
-        if (ERROR ==cameraDefaultVideoCapabilityGet(0, streamId, &conf))
+        if (ERROR ==cameraDefaultVideoCapabilityGet(0, streamChan, &conf))
         {
-            logInfo(rtspServerLogTag, "%s: streamId=[%d] get video capability get error!\n", 
-                __FUNCTION__, streamId);
+            logWarn(rtspServerLogTag, "%s: streamChan=[%d] get video capability get error!\n", 
+                __FUNCTION__, streamChan);
             break;
         }
-
-        if (NULL == rtspInfo[chan].buffer)
-        {
-            rtspInfo[chan].buffer = uMalloc(RTSP_FRAME_MAX);
-            if (NULL == rtspInfo[chan].buffer)
-            {
-                logInfo(rtspServerLogTag, "%s: streamId=[%d] chan=[%d] malloc error!\n", __FUNCTION__, streamId, chan);
-                break;
-            }
-            rtspInfo[chan].buffTotal = RTSP_FRAME_MAX;
-        }
-
-        handle = cameraVideoStart(0, streamId, &conf);
+        
+        handle = cameraVideoStart(0, streamChan, &conf, IM_VIDEO_SOURCE_PREVIEW_RTSP);
         if (handle > 0)
         {
-            imRtspInfoInit(chan);
-            rtspInfo[chan].state = 1;
-            rtspInfo[chan].chan = streamId;
-            rtspInfo[chan].streamNo = -1;
-            rtspInfo[chan].handle = handle;
-            res = chan;
+            rtspInfo[streamId].state = 1;
+            rtspInfo[streamId].chan = streamChan;
+            rtspInfo[streamId].streamNo = -1;
+            rtspInfo[streamId].handle = handle;
+            res = streamId;
 
             if (fps)
             {
@@ -140,8 +117,8 @@ STATIC status_t imVideoCaptureStart(int32_t streamId, int32_t *fps)
         
     }while(0);
     
-    logInfo(rtspServerLogTag, "%s: streamId=[%d], chan=[%d] VideoStart res=[%d], handle=[%d]!\n", 
-        __FUNCTION__, streamId, chan, res, handle);
+    logInfo(rtspServerLogTag, "%s: streamChan=[%d], streamId=[%d] VideoStart res=[%d], handle=[%d]!\n", 
+        __FUNCTION__, streamChan, streamId, res, handle);
     
     return res;
     
@@ -166,7 +143,6 @@ STATIC status_t imVideoCaptureStop(int32_t streamId)
     
     res = cameraVideoStop(0, rtspInfo[streamId].chan, rtspInfo[streamId].handle);
     imRtspInfoInit(streamId);
-
     logInfo(rtspServerLogTag, "%s: streamId=[%d] VideoStop res=[%d]!\n", __FUNCTION__, streamId, res);
 
     return OK;
@@ -178,7 +154,6 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
     rtspInfo_t *info = NULL;
     int32_t ret = 0;
     int32_t readLen = 0;
-    int32_t count = 0;
     int32_t offset = 0;
     int32_t i = 0;
     
@@ -197,44 +172,10 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
         { 
             logInfo(rtspServerLogTag, "cameraVideoRequestIFrame failed with %d\n", ret);
         }   
-        else   
-        {
-            info->offset = 0;
-            info->buffer[0] = '\0';
-            info->index = 0;
-            
-            logDebug(rtspServerLogTag, "cameraVideoRequestIFrame ok. \n");
-        }
     }
 
     offset = 0;
     readLen = 0;
-    count = 0;
-    if (info->offset > 0)
-    {
-        logDebug(rtspServerLogTag, "offset > 0 fMaxSize=[%d]\n", fMaxSize);
-        if (fMaxSize >= info->offset)
-        {
-            memcpy(fTo, info->buffer+info->index, info->offset);
-            readLen = info->offset;
-
-            info->offset = 0;
-            info->buffer[0] = '\0';
-            info->index = 0;
-            
-            offset = readLen;
-        }
-        else
-        {
-            memcpy(fTo, info->buffer+info->index, fMaxSize);
-            *len = fMaxSize;
-            info->index += fMaxSize;
-            info->offset -= fMaxSize;
-            
-            return fMaxSize;
-        }
-    }
-    
     do
     {
         ret = cameraH264StreamGetWithBlock(0, info->chan, &h264_stream, info->streamNo, info->handle);
@@ -259,45 +200,10 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
 
                         continue;
                     }
-                    else /*剩下的存到本地buffer里面*/
+                    else 
                     {
-                        int32_t lenth = 0;
-                        
-                        if (offset < fMaxSize)
-                        {
-                            memcpy(fTo+offset, h264_stream.nalu[i].start, fMaxSize-offset);
-                            readLen += fMaxSize-offset;
-                            offset += fMaxSize-offset;
-                            lenth = fMaxSize-offset;
-                        }
-
-                        if (lenth < h264_stream.nalu[i].length)
-                        {
-                            if (info->buffTotal-info->offset >= h264_stream.nalu[i].length-lenth)
-                            {
-                                memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+lenth, h264_stream.nalu[i].length-lenth);
-                                info->offset += h264_stream.nalu[i].length-lenth;
-                                offset += h264_stream.nalu[i].length-lenth;
-                            }
-                            else
-                            {
-                                char *temPtr = NULL;
-                                temPtr = realloc(info->buffer, info->buffTotal+h264_stream.nalu[i].length-lenth);
-                                if (NULL == temPtr)
-                                {
-                                    /*realloc 失败后，原来地址不清，dothing*/
-                                }
-                                else
-                                {
-                                    info->buffer = temPtr;
-                                    info->buffTotal += h264_stream.nalu[i].length-lenth;
-                                    
-                                    memcpy(info->buffer+info->offset, h264_stream.nalu[i].start+lenth, h264_stream.nalu[i].length-lenth);
-                                    info->offset += h264_stream.nalu[i].length-lenth;
-                                    offset += h264_stream.nalu[i].length-lenth;
-                                }
-                            }
-                        }
+                        logWarn(rtspServerLogTag, "%s out of free space \n");
+                        break;
                     }
                 }
             }
@@ -309,72 +215,14 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
                     readLen += h264_stream.length;
                     offset += h264_stream.length;
                 }
-                else /*剩下的存到本地buffer里面*/
+                else 
                 {
-                    int32_t lenth = 0;
-                    
-                    if (offset < fMaxSize)
-                    {
-                        memcpy(fTo+offset, h264_stream.start, fMaxSize-offset);
-                        readLen += fMaxSize-offset;
-                        offset += fMaxSize-offset;
-                        lenth = fMaxSize-offset;
-                    }
-
-                    if (lenth < h264_stream.length)
-                    {
-                        if (info->buffTotal-info->offset >= h264_stream.length-lenth)
-                        {
-                            memcpy(info->buffer+info->offset, h264_stream.start+lenth, h264_stream.length-lenth);
-                            info->offset += h264_stream.length-lenth;
-                            offset += h264_stream.length-lenth;
-                        }
-                        else
-                        {
-                            char *temPtr = NULL;
-                            temPtr = realloc(info->buffer, info->buffTotal+h264_stream.length-lenth);
-                            if (NULL == temPtr)
-                            {
-                                /*realloc 失败后，原来地址不清，dothing*/
-                            }
-                            else
-                            {
-                                info->buffer = temPtr;
-                                info->buffTotal += h264_stream.length-lenth;
-                                
-                                memcpy(info->buffer+info->offset, h264_stream.start+lenth, h264_stream.length-lenth);
-                                info->offset += h264_stream.length-lenth;
-                                offset += h264_stream.length-lenth;
-                            }
-                        }
-                    }
+                    logWarn(rtspServerLogTag, "%s out of free space \n");
                 }
-            }
-            else
-            {
-                /*do nothing*/
-            }
-            
+            }            
             cameraVideoStreamRelease(0, info->chan, info->streamNo++);
-
-            break;
-            
         }
-        else
-        {
-            count++;
-            //logInfo(rtspServerLogTag, "%s: streamId=[%d], stream get error\n", __FUNCTION__, streamId);
-            if (count < 0)
-            {
-                taskDelay(0);
-                continue;
-            }
-            else
-            {
-                break;
-            }
-        }
-    }while(1);
+    }while(0);
     
     *len = readLen;
 
@@ -427,6 +275,14 @@ STATIC int32_t imVideoGetAccountNum()
     return accountNum;
 }
 
+STATIC int32_t rtspServerWaitStart(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    logInfo(rtspServerLogTag, "%s: rtsp Server Start !\n", __FUNCTION__);
+    return 0;
+}
+
+
 /**
  * @brief rtsp server模块初始化处理
  * @param void
@@ -456,7 +312,7 @@ status_t vRtspServerModuleInit()
 
     liveStreamCallBackRegister(&liveStreamCb);
 
-    taskSpawn("vRtspServerTask", 90, 0, 1024*64, (FUNCPTR)rtspServerStart, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    uEventCare("VCORE_START_EVENT", rtspServerWaitStart, NULL);
     
     logInfo(rtspServerLogTag, "%s: init finished!\n", __FUNCTION__);
     

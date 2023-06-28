@@ -54,6 +54,8 @@ typedef enum
     IM_TONE_VERIFICATION_FAIL,
     IM_TONE_INQUIRE_FAIL,
     IM_TONE_NOISE_ALARM,
+    IM_TONE_NET_CONN,
+    IM_TONE_NET_DISCONN,
     IM_TONE_MAX
     
 }imToneType_e;

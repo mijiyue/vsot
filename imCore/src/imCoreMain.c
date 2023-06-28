@@ -687,6 +687,14 @@ STATIC void imCoreTaskCenter()
         {
             imAppIpObtainSuccessProcess();
         }
+        else if (IMAPP_EVENT_NET_CONNETED == msg.event)
+        {
+            imAppNetConnectedProcess();
+        }
+        else if (IMAPP_EVENT_NET_DISCONNETCED == msg.event)
+        {
+            imAppNetDisconnectedProcess();
+        }
         else if (IMAPP_EVENT_COMEBACK_IDLE == msg.event)
         {
 

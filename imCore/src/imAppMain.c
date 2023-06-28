@@ -10,6 +10,7 @@
 #include "imCallApi.h"
 #include "imCallConfig.h"
 
+#include "nmApi.h"
 #include "vSotBaseDefs.h"
 #include "pfmEvent.h"
 #include "uEvent.h"
@@ -19,87 +20,25 @@
 #include "configApi.h"
 #include "pmProtocol.h"
 #include "vSotConfigItem.h"
+#include "osaTask.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define IM_APP_OUTPUT_MAX 10
-#define IM_APP_INPUT_MAX  10
 #define IM_APP_ECHO_START_TIMEOUT 6
 #define IM_APP_ECHO_ONIDLE_TIMEOUT 1
 
-typedef enum
-{
-    IM_APP_CARD_IDLE = 0,
-    IM_APP_CARD_ADD,     /*加卡状态*/
-    IM_APP_CARD_DELETE,  /*删卡状态*/
-    
-}imAppCardState_e;
-
 /**
  * @brief 网络相关的信息
  */
 typedef struct
 {
-    bool_t netConnected;
-    bool_t isIpConflict;
-    
-}imAppNetInfo_t;
-
-/**
- * @brief SIP相关的信息
- */
-typedef struct
-{
-    bool_t sipRegister;
-    
-}imAppSipInfo_t;
-
-/**
- * @brief 输入口相关的信息
- */
-typedef struct
-{
-    bool_t inputTrigger;
-    bool_t input[IM_APP_INPUT_MAX];
-    
-}imAppInputInfo_t;
-
-/**
- * @brief 输出口相关的信息
- */
-typedef struct
-{
-    bool_t outputTrigger;
-    bool_t output[IM_APP_OUTPUT_MAX];
-    
-}imAppOutputInfo_t;
-
-/**
- * @brief 读卡器相关的信息
- */
-typedef struct
-{
-    imAppCardState_e cardState; /*读卡器的状态*/
-    
-}imAppCardInfo_t;
-
-/**
- * @brief 网络相关的信息
- */
-typedef struct
-{
-    imAppNetInfo_t netInfo;
-    imAppSipInfo_t sipInfo;
-    imAppInputInfo_t inputInfo;
-    imAppOutputInfo_t outputInfo;
-    imAppCardInfo_t cardInfo;
-    bool_t tamperTrigger;
     bool_t cmdState;
     bool_t ateState;
     bool_t agingTest; /*老化测试*/
     bool_t echoState; /*local line in echo state*/
+    bool_t netRingState;
     
 }imAppEventInfo_t;
 
@@ -112,6 +51,26 @@ STATIC void imAppCfmPortConfigValueGet(int subIndex, const char *name, int32_t *
 STATIC void imAppSipLineListValueGet(int index, const char *name, int32_t *value);
 STATIC status_t imAppIdleKeyProcess(imCoreKeyEvent_t *keyEvent);
 STATIC void imAppIdle(uStatemachine_t *imAppStateMachine);
+STATIC int32_t imAppNetStateIsExist(nmNetworkState_e state);
+void imAppNetEventUpdate();
+
+
+STATIC status_t imAppNetStateUpdate(imCoreEventType_e netEvent)
+{
+    imCoreMsg_t msg;
+    memset(&msg, 0, sizeof(imCoreMsg_t));
+    msg.event = netEvent;
+    imCoreMsgSend(&msg);
+    
+    return OK;
+}
+
+STATIC status_t imAppNetConnectedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    imAppNetStateUpdate(IMAPP_EVENT_NET_CONNETED); 
+    uEventClear(NM_EVENT_NET_CONNECTED, imAppNetConnectedEventProcess, NULL);
+    return OK;
+}
 
 STATIC status_t imAppCfmPortConfigValueSet(int subIndex, const char *name, int value)
 {
@@ -344,15 +303,64 @@ status_t imAppLineInEchoProcess(imCoreMsg_t msg)
     return OK;
 }
 
+status_t imAppGetSystemRingPath(char* fullPath, int32_t size)
+{    
+    char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
+    char configValue[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
+
+    if (fullPath == NULL || size <= 0)
+    {     
+        vSotDebug(imAppLogName, "Invalid argument !\n");
+        return ERROR;
+    }
+    
+    snprintf(configName, sizeof(configName), "P1 %s", CONFIG_CFM_BOOT_UP_TONE);
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, configValue);  
+
+    if (strcmp(configValue, "0") == 0)
+    {
+        return OK;
+    }
+    else if (strcmp(configValue, "1") == 0)
+    {
+        snprintf(fullPath, size, "%s", imToneRingNameGetByType(IM_TONE_BOOT));
+    }
+    else 
+    {
+        snprintf(fullPath, size, "%s", configValue);
+    }
+    
+    return OK;
+}
+
 /**
  * @brief 系统启动完成需要处理的事情
  */
 status_t imAppSystemStartedProcess()
 {
-    if(configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE)==0)
+    char fullPath[FILE_PATH_LEN_MAX];
+    
+    if (gAppEventInfo.ateState == TRUE)
     {
-        imRingTonePlayWithTimes(IM_TONE_BOOT, imToneRingNameGetByType(IM_TONE_BOOT), NULL, 1);
+        return OK;
     }
+
+    memset(fullPath, 0, sizeof(fullPath));
+    imAppGetSystemRingPath(fullPath, sizeof(fullPath));
+    
+    if(strlen(fullPath) == 0)
+    {
+       imAppNetEventUpdate();
+    }
+    else
+    {       
+       gAppEventInfo.netRingState = TRUE;
+       if (OK != imRingTonePlayWithTimes(IM_TONE_BOOT, fullPath, NULL, 1))
+       {
+          imAppNetEventUpdate();
+       }
+    }
+
     return OK;
 }
 
@@ -389,6 +397,8 @@ STATIC status_t imAppSystemStartedCb()
 STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
 {
     pfmEventChanged_t *pfmEvent = NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char ringName[FILE_PATH_LEN_MAX];
     
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
@@ -483,6 +493,17 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         case PFM_RING_RESULT:
         {
             imRingToneEndNotify(pfmEvent);
+            if (gAppEventInfo.netRingState == TRUE && gAppEventInfo.ateState == FALSE)
+            {
+                memset(ringName, 0, FILE_PATH_LEN_MAX);
+                memset(ringName, 0, FILE_PATH_LEN_MAX);
+                imAppGetSystemRingPath(ringName, sizeof(ringName));                
+                pfmRingNameCheck(ringName, fullPath);
+                if (strcmp(fullPath, pfmEvent->u.ringResult.ringPath) == 0)
+                {
+                    imAppNetEventUpdate();
+                }
+            }
             break;
         }
         default:
@@ -540,6 +561,119 @@ STATIC int32_t imAppTr069EventProcessCb(char *eventName, void *handle,int32_t *e
 
     return 0;
 }
+
+STATIC int32_t imAppNetStateIsExist(nmNetworkState_e state)
+{
+    nmNetType_e i;
+    int32_t num = 0;
+    nmNetworkInfo_t* network;
+    
+    for (i = 0; i < NM_NET_TYPE_MAX; i++)
+    {
+        network = nmGetNetworkInfo(i);
+        if (network == NULL)
+        {
+            continue;
+        }
+
+        if (network->mState == state)
+        {
+            num++;
+        }
+    }
+
+    return num;
+}
+
+void imAppNetEventUpdate()
+{        
+    gAppEventInfo.netRingState = FALSE;
+    
+    if (imAppNetStateIsExist(NM_STATE_CONNECTED) > 0)
+    {
+        imAppNetStateUpdate(IMAPP_EVENT_NET_CONNETED);
+    }
+    else
+    {
+        imAppNetStateUpdate(IMAPP_EVENT_NET_DISCONNETCED);
+        uEventCare(NM_EVENT_NET_CONNECTED, imAppNetConnectedEventProcess, NULL);
+    }
+}
+
+status_t imAppNetConnectedProcess()
+{
+    char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
+    char configValue[CONFIG_ITEM_VALUE_LEN_MAX] = {0};    
+    char fullPath[FILE_PATH_LEN_MAX];
+
+    if (gAppEventInfo.ateState == TRUE)
+    {
+        return OK;
+    }
+
+    snprintf(configName, sizeof(configName), "P1 %s", CONFIG_CFM_NETWORK_CONNECTED_TONE);
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, configValue);  
+    if(strcmp("0", configValue) == 0)
+    {
+       return OK;
+    }
+
+    if(strcmp("1", configValue) == 0)
+    {
+       memset(fullPath, 0, FILE_PATH_LEN_MAX);
+       snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", imToneRingNameGetByType(IM_TONE_NET_CONN));
+	   imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
+
+	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_NET_CONN, configValue, fullPath, 1))
+	   {
+	      vSotDebug(imAppLogName, "play net conneted ring error\n");
+	   }
+    }
+    else
+    {
+	   imRingTonePlayWithTimes(IM_TONE_NET_CONN, configValue, NULL, 1);
+    }
+    
+    return OK;
+}
+
+status_t imAppNetDisconnectedProcess()
+{
+    char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
+    char configValue[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
+    char fullPath[FILE_PATH_LEN_MAX];
+
+    if (gAppEventInfo.ateState == TRUE)
+    {
+        return OK;
+    }
+    
+    snprintf(configName, sizeof(configName), "P1 %s", CONFIG_CFM_NETWORK_DISCONNECT_TONE);
+    configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, configValue);  
+    if(strcmp("0", configValue) == 0)
+    {
+       return OK;
+    }
+
+    if(strcmp("1", configValue) == 0)
+    {
+       memset(fullPath, 0, FILE_PATH_LEN_MAX);
+	   snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", imToneRingNameGetByType(IM_TONE_NET_DISCONN));
+	   imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
+
+	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_NET_DISCONN, configValue, fullPath, 1))
+          {
+	      vSotDebug(imAppLogName, "play net Disconnet ring error\n");
+	   }
+    }
+    else
+    {
+	   imRingTonePlayWithTimes(IM_TONE_NET_DISCONN, configValue, NULL, 1);
+    }
+
+    return OK;
+}
+
 /**
  * @brief ate start process
  */

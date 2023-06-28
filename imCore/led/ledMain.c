@@ -272,7 +272,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         }
     }
 
-    if (gImLedInfo.ethernetDown || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
+    if ((gImLedInfo.ethernetDown && gImLedInfo.netDisconnected) || gImLedInfo.netDisconnected || gImLedInfo.ipConflict)
     {
         value = imLedConfigGetNetAction(index);
         if (value >= DM_LED_CTL_OFF)

@@ -95,7 +95,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LINE_IN,        (addr_t)&gSysInfoConfig.supportLineIn,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE,  (addr_t)&gSysInfoConfig.skipBootTone,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE,  (addr_t)&gSysInfoConfig.skipBootTone,            CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_VLAN_SPEED,     (addr_t)&gSysInfoConfig.vlanSpeed,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT, (addr_t)&gSysInfoConfig.temperature,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_CARD_NUMS,      (addr_t)&gSysInfoConfig.supportCardNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
@@ -131,6 +131,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.wideDynamic = 0;
     gSysInfoConfig.rom = 16;
     gSysInfoConfig.supportLineIn = 1;
+    gSysInfoConfig.skipBootTone = -1;
     gSysInfoConfig.vlanSpeed = 100;
     gSysInfoConfig.supportCardNums = 10000;
     gSysInfoConfig.supportPasswordNums = 10000;
@@ -152,6 +153,7 @@ STATIC status_t sysInfoConfigInit()
 {
 	moduleConfigRegistry_t propRegistry;
     moduleAliasInfo_t moduleAlias;
+    char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
 
     memset(&propRegistry, 0, sizeof(moduleConfigRegistry_t));
     
@@ -181,7 +183,22 @@ STATIC status_t sysInfoConfigInit()
         vSotInfo(sysInfoConfigLogName, "sysInfo config register error!\n");
         return ERROR;
     }
-	
+
+    if (gSysInfoConfig.skipBootTone != -1)
+    {
+        snprintf(configName, sizeof(configName), "P1 %s", CONFIG_CFM_BOOT_UP_TONE);
+        if (gSysInfoConfig.skipBootTone == 0)
+        {
+            configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, "1");  
+        }
+        else if(gSysInfoConfig.skipBootTone == 1)
+        {
+            configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, "0");  
+        }
+        configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE, "-1");
+        configApplySave();
+    }
+    
     return OK;
 }
 
