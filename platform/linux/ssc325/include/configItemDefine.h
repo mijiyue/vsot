@@ -341,6 +341,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
 #define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
 #define CONFIG_CFM_SNAPSHOT_TIMEOUT     "Snapshot Timeout   :"
+#define CONFIG_CFM_BOOT_UP_TONE         "Boot Up Tone       :"
+#define CONFIG_CFM_NETWORK_CONNECTED_TONE "Network Connected Tone:"
+#define CONFIG_CFM_NETWORK_DISCONNECT_TONE "Network Disconnect Tone:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -780,6 +783,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_OUTGOING_SEARCH "Out Call Search    :"
 #define CONFIG_PFM_LDAP_INCOMING_SEARCH "In Call Search     :"
 #define CONFIG_PFM_LDAP_DISPLAY_TYPE    "Display Type       :"
+#define CONFIG_PFM_LDAP_SERVER_TYPE     "Server Type        :"
+#define CONFIG_PFM_LDAP_SEARCH_TYPE     "Search Type        :"
 
 #define CONFIG_PFM_LDAP_MAX_HITS        "Max Hits           :"
 
@@ -940,6 +945,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIDE_TONE_GAIN        "Sidetone GAIN      :"
 #define CONFIG_MM_REMOTR_PLAY_DTMF      "Play Egress DTMF   :"
 #define CONFIG_MM_AUDIO_PROFILE         "Audio Profile      :"
+#define CONFIG_MM_AI_NOISE_REDUCTIO_TECHNOLOGY "AI Noise Reduction Technology :"
+#define CONFIG_MM_ACOUSTIC_ENCLOSURE "Acoustic Enclosure :"
 
 #define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
 #define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
