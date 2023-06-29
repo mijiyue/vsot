@@ -570,6 +570,10 @@ imTableExecResult_e egsPwdInfoGetByRefId(char *refId, egsPwdInfo_t *pwdInfo)
         {
             snprintf(pwdInfo->refId, sizeof(pwdInfo->refId), "%s", searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(EGS_ITEM_PWD_LOCATION, searchResult.result[i]))
+        {        
+            snprintf(pwdInfo->location, sizeof(pwdInfo->location), "%s", searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
