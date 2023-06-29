@@ -30,6 +30,13 @@ extern "C" {
 
 typedef enum
 {
+    DOORACCESS_SORT_BY_NAME = 0,
+    DOORACCESS_SORT_BY_NUMBER = 1,
+    DOORACCESS_SORT_BY_ID = 2,
+}doorAccessSortType_e;
+
+typedef enum
+{
     DOORACCESS_ADD_SUCCESS = 0,
     DOORACCESS_ADD_ERROR = 1,
     DOORACCESS_EXISTING = -2,
@@ -63,6 +70,15 @@ int32_t getDoorAccessNum();
  *@return OK/ERROR
  */
 status_t getDoorAccessInfoByIndex(int32_t rowIndex, doorAccessInfo_t *info); 
+
+/**
+ *@brief 按sortType排序后获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@param sortType 排序类型
+ *@return OK/ERROR
+ */
+status_t getDoorAccessInfoByIndexWithSort(int32_t rowIndex, doorAccessInfo_t *info, doorAccessSortType_e sortType);
 
 /**
  *@brief get the doorAccess info
