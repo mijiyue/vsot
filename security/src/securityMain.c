@@ -1533,12 +1533,12 @@ STATIC status_t infoOutputDeviceState(char *dotName, char *buf, int32_t size)
     {
         case IM_OUTPUT_STATE_LOW:
         {
-            uStrSafeCopy(buf, size, "open");
+            uStrSafeCopy(buf, size, "inactive");
             break;
         }
         case IM_OUTPUT_STATE_HIGH:
         {
-            uStrSafeCopy(buf, size, "close");
+            uStrSafeCopy(buf, size, "active");
             break;
         }
         default:
@@ -1554,7 +1554,8 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
 {
     imTamperStatus_e tamperState = -1;
 
-    tamperState = imDeviceTamperStatusGet();
+    //tamperState = imDeviceTamperStatusGet();
+    tamperState = imSecurityTamperStateGet();
     switch (tamperState)
     {
         case IM_TAMPER_STATE_OFF:

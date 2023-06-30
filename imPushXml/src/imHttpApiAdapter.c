@@ -3006,7 +3006,7 @@ char *imPostDeviceLogsInfoByJson(cJSON *root)
                 uStrListGet(indexList[0], numsList, 2, 8, '-');
                 searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
             }
-            else
+            else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
             {
                 searchResult = relayLogsAllInfoSearch(SORT_INVALID, 1, atoi(indexList[0])-1);
             }
@@ -3738,7 +3738,7 @@ char *imPostCardInfoByJson(cJSON *root)
                          uStrListGet(indexList[0], numsList, 2, 8, '-');                         
                          searchResult = egsCardInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
                      }
-                     else
+                     else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
                      {
                          searchResult = egsCardInfoSearch(1, atoi(indexList[0])-1);
                      }
@@ -4242,7 +4242,7 @@ char *imPostPwdInfoByJson(cJSON *root)
                          uStrListGet(indexList[0], numsList, 2, 8, '-');
                          searchResult = egsPwdInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
                      }
-                     else
+                     else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
                      {
                          searchResult = egsPwdInfoSearch(1, atoi(indexList[0])-1);
                      }
