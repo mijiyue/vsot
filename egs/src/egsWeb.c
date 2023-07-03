@@ -98,7 +98,7 @@ RLSTATUS egsProfileAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte 
 RLSTATUS egsProfileDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     egsProfileInfo_t info;
-    char delArr[128];
+    char delArr[512];
     char arrList[EGS_PROFILE_LIST_NUMS_MAX][8];
     int32_t num;
     
