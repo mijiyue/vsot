@@ -836,7 +836,7 @@ void egsCurProfileInfoPrint()
  */
 STATIC int32_t egsTimeSyncopation(const char* profile)
 {
-    int32_t sNum, eNum, i;
+    int32_t num,i;
     time_t curTime,startTime,endTime;
     struct tm *localTime = NULL;
     char *cronExpression = NULL;
@@ -863,17 +863,12 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
         }
     }
 
-    sscanf(profile, "%d %d %d %d:%d-%d %d %d %d:%d", &sTime[0], &sTime[1], &sTime[2], &sTime[3], &sTime[4],
+    num = sscanf(profile, "%d %d %d %d:%d-%d %d %d %d:%d", &sTime[0], &sTime[1], &sTime[2], &sTime[3], &sTime[4],
             &eTime[0], &eTime[1], &eTime[2], &eTime[3], &eTime[4]);
 
-    i = 0 ;
-    while(i < FORMATNUM_MAX)
+    if (num < 10)
     {
-        if (eTime[i] == 0 || sTime[i] == 0)
-        {
-            return ERROR;
-        }
-        i++;
+        return ERROR;
     }
 
     if (sTime[1] > 12 || sTime[1] < 1 || eTime[1] > 12 || eTime[1] < 1)
