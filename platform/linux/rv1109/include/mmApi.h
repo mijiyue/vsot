@@ -208,7 +208,7 @@ typedef enum
 
     MM_STREAM_EVENT_VIDEO_ERROR,  /*视频编解码错误*/
     MM_STREAM_EVENT_RTP_DETECT_RESULT,  /* 检测stream上rtp是否存在的结果通知 */
-    MM_STREAM_EVENT_RTP_LOST_RESULT,   /**< @brief stream上rtp丢失结果通知,参数为TRUE或FALSE */
+    MM_STREAM_EVENT_RTP_LOST_RESULT,   /**< @brief stream上rtp丢失结果通知 */
     MM_STREAM_EVENT_PLAY_FILE_RESULT,   /* Stream播放媒体文件结果通知事件 */
 }mmStreamEvent_e;
 
@@ -268,6 +268,15 @@ typedef enum
     MM_IP_CAMERA_TYPE_REMOTE = 0,
     MM_IP_CAMERA_TYPE_LOCAL,
 }mmIpCameraType_e;
+
+typedef enum
+{
+    MM_NOISE_REDUCTION_CLOSE = 0,       /* 关闭降噪 */
+    MM_NOISE_REDUCTION_HIGH,            /* 降噪等级高 */
+    MM_NOISE_REDUCTION_MID,             /* 降噪等级中 */
+    MM_NOISE_REDUCTION_LOW,             /* 降噪等级低 */
+}mmNoiseReductionLevel_e;
+
 
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct
@@ -371,6 +380,7 @@ typedef struct
 typedef struct
 {
     bool_t lost;   /**< @brief 是否丢失rtp */
+    bool_t needCloseCall;   /**< @brief 是否需要关闭通话 */
 }mmStreamRtpLostEventParam_t;
 
 /**
@@ -461,7 +471,7 @@ typedef void (*mmStreamRtpDetectNotifyCb)(mmStreamId_t streamId, bool_t exist);
 /**
  * @brief MM模块上报给应用，检测rtp 丢失结果通知回调函数，由应用注册
  */
-typedef void (*mmStreamRtpLostNotifyCb)(mmStreamId_t streamId, bool_t lost);
+typedef void (*mmStreamRtpLostNotifyCb)(mmStreamId_t streamId, mmStreamRtpLostEventParam_t *rtpLost);
 
 /**
  * @brief MM模块stream播放指定媒体文件结束后的通知回调函数，由应用注册

@@ -39,7 +39,7 @@ typedef enum
 }vBusMethodType_e;
 
 typedef int32_t (*vBusSendFuncPtr)(int32_t uniqueId, char *data, int32_t len);
-typedef status_t (*vBusGetLocalIdentityFuncPtr)(char *buf, int32_t size);
+typedef void (*vBusGetLocalIdentityFuncPtr)(char *buf, int32_t size);
 typedef struct
 {
     vBusSendFuncPtr sendCb;

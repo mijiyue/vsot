@@ -333,6 +333,17 @@ void uParaUrlQueryListDestroy(ulist_t *queryList);
 */
 status_t uParaQueryValueGet(ulist_t *queryList, const char *name, char *value, int32_t length);
 
+void uParaUrlUnInit(ulist_t *list);
+
+void uParaUrlDelete(ulist_t *list);
+
+/**
+ * @brief 检查字符串是否为一个合法的域名
+ * 
+ * @param host 匹配内容
+ * @return bool_t 
+ */
+bool_t uParaUrlDomainCheck(const char *host);
 
 #ifdef __cplusplus
 }

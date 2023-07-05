@@ -124,6 +124,9 @@ extern "C" {
 #define CFM_STREAM_RTP_LOST_EVENT "CFM_STREAM_RTP_LOST_EVENT"
 
 
+#define CFM_GROUP_CALL_ID  "cfm-group-call-id"
+
+
 /*自动重拨的枚举值*/
 typedef enum
 {
@@ -613,8 +616,10 @@ typedef enum
     CFM_RING_REASON_HTTP_API,
     CFM_RING_REASON_ATE,
     CFM_RING_REASON_DSSKEY,
+    CFM_RING_REASON_LOCAL_PLAY,
     CFM_RING_REASON_IO,
     CFM_RING_REASON_TAMPER,
+    CFM_RING_REASON_433,
 }cfmRingReason_e;
 
 
@@ -877,6 +882,7 @@ typedef struct
     cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
     bool_t alertMute;       /* alerting时是否mute了mic; 配合block rtp when alerting功能在alerting时不采集设备语音, 发送静音rtp */
+    int32_t groupCallId;       /**< @brief 同组（时）呼叫的id*/
 }cfmCallInfo_t;
 
 /**
@@ -2308,6 +2314,78 @@ void cfmOrderDialListSet(int32_t chan, char *numbersStr, bool_t skipNumConvert);
  * @return OK/ERROR
  */
 status_t cfmPlayToneWithDirection(int32_t chan, cfmToneType_e tone, cfmPlayFileAction_e action, int32_t playTimes, cfmPlayFileType_e direction);
+
+/**
+ * @brief 创建一个groupCallId
+ * @return groupCallId
+ */
+int32_t cfmGroupCallIdCreat();
+
+/**
+ * @brief 释放通话的GroupCallId资源
+ * @param groupCallId  群组呼叫的id
+ * @param chan 通话chan
+ */
+void  cfmGroupCallIdRelease(int32_t groupCallId, int32_t chan);
+
+/**
+ * @brief 设置通话绑定的GroupCallId
+ * @param groupCallId  群组呼叫的id
+ * @param chan 通话chan
+ */
+void cfmGroupCallIdSet(int32_t groupCallId, int32_t chan);
+
+/**
+ * @brief 获取通话绑定的GroupCallId
+ * @param chan 通话chan
+ * @return groupCallId
+ */
+int32_t cfmGroupCallIdGet(int32_t chan);
+
+/**
+ * @brief 判断两通话是否是同一个组
+ * @param chan1 通话1的chan
+ * @param chan2 通话2的chan
+ * @return TRUE/FALSE
+ */
+bool_t cfmCallsAreSameGroup(int32_t chan1, int32_t chan2);
+
+/**
+ * @brief 获取指定群组呼叫中已经建立的通话chan
+ * @param groupCallId  群组呼叫的id
+ * @return 通话的chan
+ */
+int32_t cfmGroupCallGetEstablishedChan(int32_t groupCallId);
+
+/**
+ * @brief 获取群组呼叫中除了指定chan之外已建立的通话chan
+ * @param groupCallId  群组呼叫的id
+ * @param chan  指定chan
+ * @return 通话的chan
+ */
+int32_t cfmGroupCallGetOtherEstablishedChan(int32_t groupCallId, int32_t chan);
+
+
+/**
+ * @brief 结束群组呼叫中除指定chan以外的其他通话
+ * @param groupCallId 群组呼叫的id
+ * @param chan 通话的chan
+ */
+void  cfmGroupCallCloseOtherCall(int32_t groupCallId, int32_t chan);
+
+/**
+ * @brief 关闭群组呼叫中的所有通话
+ * @param groupCallId 群组呼叫的id
+ */
+void cfmGroupCallCloseAllCall(int32_t groupCallId);
+
+/**
+ * @brief 获取指定群组呼叫中除指定chan之外的active（未结束的）的通话chan
+ * @param groupCallId  群组呼叫的id
+ * @param chan  指定chan
+ * @return 通话的chan
+ */
+int32_t cfmGroupCallFindOtherActiveChan(int32_t groupCallId, int32_t chan);
 
 #ifdef __cplusplus
 }

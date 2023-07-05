@@ -30,6 +30,8 @@ typedef struct networkDeviceInfo_t
     bool_t lldpSuppoted;
     bool_t vlanSuppoted;
     bool_t dot1xSuppoted;
+
+    bool_t supportLanPort;  /* 是否支持lan口 */
 }networkDeviceInfo_t;
 
 typedef struct nmQosProfile_t{

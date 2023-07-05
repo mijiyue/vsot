@@ -111,6 +111,22 @@ status_t hsaMusicMcastFileFinishCbUnregister(hsaMusicMcastFileFinishedFuncPtr cb
  */
 void hsaCloseExtCall(int32_t extId, int32_t line, const char *remoteNum);
 
+/**
+ * @brief 设置通话组播音量
+ * @param chan 通话chan
+ * @param volume 音量
+ * @return OK/ERROR
+ */
+status_t hsaCallMcastSetVolume(int32_t chan, int32_t volume);
+
+/**
+ * @brief 设置音乐组播音量
+ * @param chan 通话chan
+ * @param volume 音量
+ * @return OK/ERROR
+ */
+status_t hsaMusicMcastSetVolume(hsaMusicMcastId_t id, int32_t volume);
+
 #ifdef __cplusplus
 }
 #endif

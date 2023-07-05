@@ -68,6 +68,8 @@ typedef enum
 */
 #define CONFIG_EVENT_NAME   "CONFIG_CHANGED_EVENT"
 
+#define CONFIG_CLEAR_EVENT   "CONFIG_CLEAR_EVENT"
+
 /**
  * @brief 配置文件格式 .xml .txt
  */
@@ -135,7 +137,8 @@ typedef enum
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
-    CONF_EVAL_ILLEGAL,
+    CONF_EVAL_ILLEGAL,  /* 值非法; 一般指参数为NULL */
+    CONF_EVAL_INVALID,  /* 值无效; 一般指参数内容不符合配置要求 */
 
     CONF_EHAVE_ACTIVE_CALL,
    
@@ -193,6 +196,8 @@ typedef enum
 /* mmi errNo definition*/
     CONF_MMI_ADMIN_ACCOUNT_MAX,
     CONF_NOT_APPLY_DURING_CALL,
+    CONF_NOT_ALLOWED_BE_ADMIN,
+    CONF_ONLY_ONE_ADMIN_ACCOUNT,
 
 /* volume errNo definition */
     CONF_EVOLUME_SET_CONFLICT,
@@ -227,6 +232,13 @@ typedef enum
 
     CONF_ETIMEPLANPAUSE_UP_TO_MAX,
     CONF_ETIMEPLANPAUSE_ALREADY_EXIST,
+
+/* dm Module VoiceMenu errNo definition */
+    CONF_DM_VOICE_MENU_EXIST,
+
+/* 433 */
+    CONF_WP_ADDRID_EXIST,
+    CONF_WP_PHONENUM_EMPTY,
 }configErrNo_e;
 
 /* 配置项来源 */
@@ -440,6 +452,7 @@ typedef struct
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
     bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
+    void (*defaultCfgProcessCb)(void); /**<默认配置文件初始化完毕后执行应用的回调函数，以便处理默认配置*/
 }moduleConfigRegistry_t;
 
 

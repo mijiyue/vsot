@@ -18,12 +18,13 @@ extern "C" {
 #define MAX_CALLBARRING_ITEM_LEN (E164_LEN_MAX)
 
 #define DB_CALLBARRING_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLBARRING_NAME
-#define CALLBARRING_COLUMN_NUM 4
+#define CALLBARRING_COLUMN_NUM 5
 
 #define CALLBARRING_INT_ID "ID"
 #define CALLBARRING_INT_CONTACTID "contactId"
 #define CALLBARRING_CHAR_NUMBER "number"
 #define CALLBARRING_INT_LINE "line"
+#define CALLBARRING_INT_ISAUTOPRO "isAutoPro"
 
 typedef enum
 {
@@ -39,6 +40,7 @@ typedef struct
     int32_t contactId; /**<the contact_id is ID from contact table if number is in contact table, else contact_id is 0*/
     char number[MAX_CALLBARRING_ITEM_LEN];
     int32_t line;
+    int32_t isAutoPro;
 }callBarringInfo_t;
 
 /*******************CallBarring API********************/

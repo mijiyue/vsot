@@ -38,6 +38,9 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_FACELIST,
     MT_FILE_UPDATE_BOOT_LOGO,
     MT_FILE_UPDATE_PROFILELIST,
+    MT_FILE_UPDATE_BLACKLIST,
+    MT_FILE_UPDATE_WHITELIST,
+    MT_FILE_UPDATE_CALLBARRING,
 }mtUpdateFileType_e;
 
 /**
@@ -283,7 +286,6 @@ status_t mtUpdateFuncRegister(mtUpdateFileType_e fileType, char *fileName, fileU
  * @return 返回ok or error
  */
 status_t mtWebUpdateFuncRegister(webFileUpdateFuncCb FileUpdateFunc);
-
 
 /**
  * @brief 计算内存中信息的Digest

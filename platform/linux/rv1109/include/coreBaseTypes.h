@@ -99,9 +99,10 @@ typedef unsigned char uint8_t;
  * @brief 定义char为int8_t，代码中统一用int8_t，主要针对是数值类型。
  *  如果变量明确为字符串或者字符串指针,还是用char和char*。
  */
-//#if !defined __ANDROID__ && !defined __VXWORKS_OS__
+#if !defined __ANDROID__ && !defined __VXWORKS_OS__
+#include <sys/types.h>
 //typedef char int8_t;
-//#endif
+#endif
 #endif  /*end of __int8_t_defined*/
 
 /**
