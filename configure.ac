@@ -78,6 +78,16 @@ AC_ARG_ENABLE([ssd21x_uclibc],
 esac],[ssd21x_uclibc=false])
 AM_CONDITIONAL([SSD21X_UCLIBC], [test x$ssd21x_uclibc = xtrue])
 
+AC_ARG_ENABLE([rv1109],
+[  --enable-rv1109    Build rv1109],
+[case "${enableval}" in
+  yes) rv1109=true ;;
+  no)  rv1109=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-rv1109]) ;;
+esac],[rv1109=false])
+AM_CONDITIONAL([RV1109], [test x$rv1109 = xtrue])
+
+
 if test "x$fh8632" = "xtrue"; then
     CHIP=fh8632
 elif test "x$fh8852" = "xtrue"; then
@@ -92,6 +102,8 @@ elif test "x$ssd21x_uclibc" = "xtrue"; then
     CHIP=ssd21x_uclibc
 elif test "x$ssd21x_glibc" = "xtrue"; then
     CHIP=ssd21x_glibc
+elif test "x$rv1109" = "xtrue"; then
+    CHIP=rv1109
 else
     CHIP=x86
 fi

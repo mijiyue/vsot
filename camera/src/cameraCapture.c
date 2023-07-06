@@ -22,6 +22,8 @@
 #include <signal.h>
 #include <time.h>
 #include <fcntl.h>
+#include <stdint.h>
+
 
 #define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
 

@@ -968,6 +968,12 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
     egsFaceInfo_t info;
     char *strInfo = NULL;
     cJSON *typeItem = NULL;
+    cJSON *item = NULL;
+
+    if(NULL == array || NULL == condition)
+    {
+        return NULL;
+    }
 
     responseData = cJSON_CreateObject();
 
@@ -981,20 +987,32 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
     cJSON_AddItemToObject(responseData, "data", dataItem);
     typeItem = cJSON_CreateArray();
 
-    cJSON *personObject = NULL;
-    personObject = cJSON_GetArrayItem(array, i);
-    if(NULL == personObject)
-    {
-        cJSON_Delete(responseData);
-        return NULL;
-    }
     if (condition && 0==strcmp(condition, "index"))
     {
-        imGetItemValueFromObject("index", indexStr, sizeof(indexStr), personObject);
-        memset(indexList, 0, sizeof(indexList));
-        uStrListGet(indexStr, indexList, 2, 8, '-');
+        item = imGetItemValueFromObject("index", indexStr, sizeof(indexStr), array);
+        if (NULL == item)
+        {
+            uParaAddInt(&responseData, "total", 0);
+            uParaAddString(&responseData, "code", "200");
+            strInfo = cJSON_Print(responseData);
+            cJSON_Delete(responseData);
+            return strInfo;
+        }
 
-        searchResult = egsFaceInfoSearch(atoi(indexList[1]), atoi(indexList[0]));
+        if (strchr(indexStr, '-') != NULL)
+        {
+            memset(indexList, 0, sizeof(indexList));
+            uStrListGet(indexStr, indexList, 2, 8, '-');
+            searchResult = egsFaceInfoSearch(atoi(indexList[1]), atoi(indexList[0]));
+        }
+        else
+        {
+            if (TRUE == uStrIsDigit(indexStr) && atoi(indexStr) > 0)
+            {
+                searchResult = egsFaceInfoSearch(1, atoi(indexStr)-1);
+            }
+        }
+
         if (NULL==searchResult)
         {
             uParaAddInt(&responseData, "total", 0);
@@ -1026,7 +1044,7 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
     }
     else if (condition && 0==strcmp(condition, "faceID"))
     {
-        imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject);
+        imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), array);
 
         memset(&info, 0, sizeof(egsCardInfo_t));
         egsFaceInfoGetByFaceId(atoi(faceIdStr), &info);
@@ -3805,8 +3823,9 @@ char *imPostCardInfoByJson(cJSON *root)
                          if (info.relay == RELAY_ALL)
                          {
                              memset(relayStr, 0, sizeof(relayStr));
-			     for (offset = 0,j = 0; j < RELAY_ALL; j++)
-			     {
+
+                             for (offset = 0,j = 0; j < RELAY_ALL; j++)
+                             {
                                  offset += sprintf(offset+relayStr, "%d", j+1);
                                  if (j+1 < RELAY_ALL)
                                  {

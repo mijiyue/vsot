@@ -1,0 +1,11 @@
+prefix="/home/fanvil/vcore/build/rv1109/external"
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: libwebsockets
+Description: Websockets server and client library
+Version: 1.4
+
+Libs: -L${libdir} -lwebsockets
+Cflags: -I${includedir}
