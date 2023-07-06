@@ -5112,6 +5112,7 @@ status_t egsMoudleInitKeyProcessAsr()
 {
     int32_t doorNum = 0;
     pfmTimePlanProc_t proc;
+    imCtiGetCbRegister_t infoCb;
     
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum <= 0)
@@ -5173,16 +5174,42 @@ status_t egsMoudleInitKeyProcessAsr()
 
     uEventCare(EGS_HEALTH_CODE_INFO_EVENT, egsHealthCodeEventHandleProcess, NULL);
 
+    uEventCare(IM_PUSHXML_EVENT_RELAY_OPEN, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
+
+    uEventCare(IM_PUSHXML_EVENT_RELAY_CLOSE, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
+
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
     proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
     proc.startCb = egsTimePlanOpenStart;
     proc.endCb = egsTimePlanOpenEnd;
     pfmTimePlanFuncRegister(&proc);
 
+    memset(&infoCb, 0, sizeof(imCtiGetCbRegister_t));
+    infoCb.egsOpenCb = egsActiveUriProcess;
+    infoCb.relayStatusCb = egsRelayStatus;
+    infoCb.doorSensorGetCb = egsConfigEnableDoorSensorGet;
+    infoCb.sensorStatusCb = egsDoorSensorStatus;
+    propImCtiGetRegisterCb(&infoCb);
+
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
     egsEquipmentCapabilityInit();
 
     cfmNumConvertFuncRegister(egsNumConvert);
+    
+    infoNcRegister("info.io.DoorSensorCheck.$N", egsInfoDoorSensorStatusNumber);
+    infoNcRegister("info.io.DoorSensorCheck.$N.Status", egsInfoDoorSensorStatus);
+    infoNcRegister("info.io.DoorLook.$N", egsInfoRealyNumber);
+    infoNcRegister("info.io.DoorLook.$N.Status", egsInfoRelayStatus);
+
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    if (doorNum > 0)
+    {
+        ncRegisterExecElement("rpc.sys.uploadEgsCard", "status_t egsCardUploadByUrl(char *url, char *username, char *password)", egsCardUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsPassword", "status_t egsPwdUploadByUrl(char *url, char *username, char *password)", egsPwdUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsFaceImage", "status_t egsFaceUploadByUrl(char *url, char *username, char *password)", egsFaceUploadByUrl);
+        ncRegisterExecElement("rpc.sys.uploadEgsTimeProfile", "status_t egsProfileUploadByUrl(char *url, char *username, char *password)", egsProfileUploadByUrl);
+    }
+
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
 
