@@ -1108,6 +1108,7 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
     int32_t addResult = 0;
     char tempmessage[8] = {0};
     int32_t id = 0;
+    char* refId;
 
     if (NULL==array)
     {
@@ -1136,10 +1137,16 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
 
     if(modify)
     {
+
         getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
         id = atoi(tempmessage);
         if(id > 0)
         {
+            refId = egsPwdRefldGetById(id);
+            if (refId != NULL)
+            {
+                sprintf (info.refId, "%s", refId);
+            }
             addResult = egsPwdInfoSetById(&info, id);
         }
     }
