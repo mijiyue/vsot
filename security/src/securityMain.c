@@ -34,6 +34,7 @@
 #include "cfmActionUrlVar.h"
 #include "imDeviceApi.h"
 #include "onvifServer.h"
+#include "ctiApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1577,6 +1578,30 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
     return OK;
 }
 
+STATIC bool_t equipmentCapabilityInit(void)
+{
+    ulist_t *capabilityList = NULL;
+    equipmentSkill_t *capabilityDate = NULL;
+    bool_t ret = FALSE;
+
+    capabilityList = uListInit(FALSE);
+    capabilityDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
+    capabilityDate->version = 1;
+    capabilityDate->support = TRUE;
+    capabilityDate->name = uStrGetCopy("diagnosis");
+    uListAppend(capabilityList, (addr_t)capabilityDate);
+
+    ret = equipmentCapabilityRegister(capabilityList);
+
+    uFree(capabilityDate->name);
+    uFree(capabilityDate);
+    capabilityDate = NULL;
+
+    uListUninit(capabilityList);
+
+    return ret;
+}
+
 
 /**
  * @brief security输入输出等口的状态获取
@@ -1617,6 +1642,7 @@ status_t securityModuleInit()
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     securityConfigModuleInit();
+    equipmentCapabilityInit();
     inputModuleInit();
     outputModuleInit();
     tamperModuleInit();
