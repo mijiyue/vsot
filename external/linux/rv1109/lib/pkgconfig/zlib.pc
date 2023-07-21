@@ -1,4 +1,4 @@
-prefix=/home/fanvil/vcore/platform/build/rv1109/external
+prefix=/home/fanvil/workspace/dspg/zlib
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
 sharedlibdir=${libdir}
