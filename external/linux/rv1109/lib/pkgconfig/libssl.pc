@@ -1,12 +1,11 @@
-prefix=/home/fanvil/vcore/platform/build/rv1109/external
+prefix=/home/fanvil/workspace/dspg/openssl
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
 includedir=${prefix}/include
 
 Name: OpenSSL-libssl
 Description: Secure Sockets Layer and cryptography libraries
-Version: 1.0.2h
+Version: 1.1.1t
 Requires.private: libcrypto
 Libs: -L${libdir} -lssl
-Libs.private: -ldl
-Cflags: -I${includedir} 
+Cflags: -I${includedir}

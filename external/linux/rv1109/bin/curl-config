@@ -21,7 +21,7 @@
 #
 ###########################################################################
 
-prefix=/home/fanvil/vcore/platform/build/rv1109/external
+prefix=/home/fanvil/workspace/dspg/curl
 exec_prefix=${prefix}
 includedir=${prefix}/include
 cppflag_curl_staticlib=
@@ -76,7 +76,7 @@ while test $# -gt 0; do
         ;;
 
     --cc)
-        echo "/opt/rv1109/bin/arm-linux-gnueabihf-gcc"
+        echo "arm-linux-gnueabihf-gcc"
         ;;
 
     --prefix)
@@ -172,7 +172,7 @@ while test $# -gt 0; do
 
     --static-libs)
         if test "Xyes" != "Xno" ; then
-          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/vcore/platform/build/rv1109/external/lib -L/home/fanvil/vcore/platform/build/rv1109/external/lib -lssl -lcrypto -lssl -lcrypto -lz
+          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/workspace/dspg/zlib/lib -L/home/fanvil/workspace/dspg/openssl/lib -lssl -lcrypto -lssl -lcrypto -lz
         else
           echo "curl was built with static libraries disabled" >&2
           exit 1
@@ -180,7 +180,7 @@ while test $# -gt 0; do
         ;;
 
     --configure)
-        echo " '--host=arm-linux-gnueabihf' '--prefix=/home/fanvil/vcore/platform/build/rv1109/external' '--enable-static' '--with-ssl=/home/fanvil/vcore/platform/build/rv1109/external' '--with-zlib=/home/fanvil/vcore/platform/build/rv1109/external' '--disable-dict' '--disable-file' '--disable-gopher' '--disable-imap' '--disable-pop3' '--disable-smb' '--disable-smtp' '--disable-telnet' '--disable-ntlm-wb' '--disable-tls-srp' '--disable-manual' '--disable-verbose' 'host_alias=arm-linux-gnueabihf' 'CC=/opt/rv1109/bin/arm-linux-gnueabihf-gcc'"
+        echo " '--host=arm-linux-gnueabihf' '--prefix=/home/fanvil/workspace/dspg/curl' '--enable-static' '--with-ssl=/home/fanvil/workspace/dspg/openssl' '--with-zlib=/home/fanvil/workspace/dspg/zlib' '--disable-dict' '--disable-file' '--disable-gopher' '--disable-imap' '--disable-pop3' '--disable-smb' '--disable-smtp' '--disable-telnet' '--disable-ntlm-wb' '--disable-tls-srp' '--disable-manual' '--disable-verbose' 'host_alias=arm-linux-gnueabihf' 'CC=arm-linux-gnueabihf-gcc'"
         ;;
 
     *)
