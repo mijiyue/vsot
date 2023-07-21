@@ -522,7 +522,7 @@ typedef enum
 {
     CFM_PREVIEW_IDLE = 0,
     CFM_PREVIEW_TRYING,         /* 收到来电回复的响应中包含sdp，要求建立前向媒体流通话 */
-    CFM_PREVIEW_ESTABLISHED,    /* 对于2xx方式，收到invite后回复200以后进入此状态 */
+    CFM_PREVIEW_ESTABLISHED,    /* 对于2xx方式，收到invite后回复200以后进入此状态; 对于18x, 则在回复183后进入此状态 */
     CFM_PREVIEW_FINISHED,       /* 发送18x以后或者2xx方式用户接听以后进入此状态 */
 }cfmPreviewState_e;
 
