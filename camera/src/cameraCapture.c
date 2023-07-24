@@ -431,17 +431,7 @@ status_t cameraCaptureTriggerByRelayProcess(relayIndex_e relayIndex, char* userN
     cameraCaptureInfo_t info;    
     
     memset(&relayStr, 0, sizeof(relayStr));
-    if (relayIndex == RELAY_ALL)
-    {
-        for (;i <= relayIndex; i++)
-        {
-    	     offset += snprintf(offset+relayStr, sizeof(relayStr),"relay%d;", i);
-        }
-    }
-    else
-    {
-    	snprintf(relayStr, sizeof(relayStr), "relay%d", relayIndex+1);
-    }
+    snprintf(relayStr, sizeof(relayStr), "relay%d", relayIndex);
 
     if (TRUE == cameraConfigCheckCaptureByRelay(relayStr))
     {

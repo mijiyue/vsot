@@ -19,6 +19,7 @@
 #include "uEvent.h"
 #include "mtHttp.h"
 #include "egsMain.h"
+#include "outputApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,6 +132,49 @@ STATIC bool_t gCameraMainInitialized = FALSE;
 STATIC ulist_t *gCameraCbRegistryList = NULL;
 STATIC MSG_Q_ID gCameraMsgQ = NULL;
 STATIC int32_t gDetectionLightStatus = -1;
+
+char *cameraOutputModeEventToString(outputTriggerMode_e outputMode)
+{
+    switch(outputMode)
+    {
+        case OUTPUT_TRIGGER_BY_SMS:
+        {
+            return "SMS";
+        }
+        case OUTPUT_TRIGGER_BY_DTMF:
+        {            
+            return "DTMF";
+        }
+        case OUTPUT_TRIGGER_BY_URI:
+        {
+            return "URL";
+        }
+        case OUTPUT_TRIGGER_BY_INPUT:
+        {
+            return "INPUT";
+        }
+        case OUTPUT_TRIGGER_BY_CALL:
+        {
+            return "CALL";
+        }
+        case OUTPUT_TRIGGER_BY_ATE:
+        {
+            return "ATE";
+        }
+        case OUTPUT_TRIGGER_BY_DSSKEY:
+        {
+            return "DSSKEY";
+        }
+        case OUTPUT_TRIGGER_BY_EGS:
+        {
+            return "EGS";
+        }
+
+        default:
+            vSotDebug(cameraMainName, "no such output type = [%d]\n", outputMode);
+            return "";
+    }
+}
 
 bool_t cameraIsLocalIpc()
 {
@@ -579,6 +623,7 @@ STATIC char *cameraEventToString(cameraEventType_e event)
         case CAMERA_CAPTURE_EVENT_CALL:    return "cameracapture by call state";
         case CAMERA_EVENT_DETECTION_LIGHT: return "detection light";
         case CAMERA_CAPTURE_EVENT_VMD:     return "cameracapture by vmd";
+        case CAMERA_CAPTURE_EVENT_RELAY:   return "cameracapture by relay";
         default:  return "invalid event";
     }
 }
@@ -615,18 +660,24 @@ STATIC int32_t cameraCaptureCallStateChangedCb(char * eventName, void * handle, 
 STATIC int32_t cameraCaptureTriggerByRelayProcessCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     cameraMsg_t msg;
-    egsRelayOpenInfo_t *info = NULL;
+    imOutputRaiseInfo_t *info = NULL;
 
-    info = (egsRelayOpenInfo_t *)eventParam;
+    info = (imOutputRaiseInfo_t *)eventParam;
     if (NULL == info)
     {
 	return -1;
     }
 
-    if (info->result != 0)
+    if (info->trigger != 1)
+    {        
+        vSotWarn(cameraMainName, "trigger=[%d] error\n", info->trigger);
+        return -1;
+    }
+
+    if (0>=info->index || info->index>outputConfigGetOutputNums())
     {
-	vSotDebug(cameraMainName, "door is not open", __FUNCTION__);
-	return 0;
+        vSotWarn(cameraMainName, "index=[%d] error\n", info->index);
+        return -1;
     }
 	
     if (TRUE != cameraConfigGetCaptureByRelayEnable())
@@ -637,15 +688,8 @@ STATIC int32_t cameraCaptureTriggerByRelayProcessCb(char * eventName, void * han
 
     memset(&msg, 0, sizeof(cameraMsg_t));
     msg.event = CAMERA_CAPTURE_EVENT_RELAY;
-    msg.u.relayChanged.relayIndex = info->relayIndex;
-    if (info->userName != NULL && strlen(info->userName) != 0)
-    {
-        uStrSafeCopy(msg.u.relayChanged.name, sizeof(msg.u.relayChanged.name), info->userName);
-    }
-    else if (info->extra != NULL && strlen(info->extra) != 0)
-    {
-        uStrSafeCopy(msg.u.relayChanged.name, sizeof(msg.u.relayChanged.name), info->extra);
-    }
+    msg.u.relayChanged.relayIndex = info->index;
+    sprintf (msg.u.relayChanged.name, "relay%d:%s", info->index ,cameraOutputModeEventToString(info->mode));
 
     cameraMsgSend(&msg);
 
@@ -1017,7 +1061,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
-    uEventCare("IM_EVENT_RELAY_OPEN", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
+    uEventCare("IM_SECURITY_OUTPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
 
     mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);
