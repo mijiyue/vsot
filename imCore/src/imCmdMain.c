@@ -31,7 +31,7 @@
 #define IM_CMD_KEY_TIMEOUT    1000  /*单位毫秒，指定时间内没有收到新的按键，按键计数器结束计数*/
 #define IM_CMD_DEFAULT_IP     "192.168.1.128"
 #define IM_CMD_IP_LEN_MAX     64
-
+#define IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED  "mobileNetworkConnected.wav"
 /**
  * @brief 命令行模式下可以处理的命令类型
  */
@@ -108,6 +108,27 @@ STATIC status_t imCmdReadIpTimerOutCb()
     return imCoreMsgSend(&msg);
 }
 
+STATIC int32_t imCmdNetStateNums(nmNetworkState_e state)
+{
+    nmNetType_e i;
+    int32_t num = 0;
+    nmNetworkInfo_t* network;
+
+    for(i = 0; i < NM_NET_TYPE_MAX; i++)
+    {
+        network = nmGetNetworkInfo(i);
+        if(network == NULL)
+        {
+            continue;
+        }
+        if(network->mState == state)
+        {
+            num++;
+        }
+    }
+    return num;
+}
+
 void imCmdReadIpTimerProcess()
 {
     char *tmpIpStr = NULL;
@@ -119,7 +140,16 @@ void imCmdReadIpTimerProcess()
     
     if (0 == strlen(gCmdStrIp))
     {
-        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED)
+        if(imCmdNetStateNums(NM_STATE_CONNECTED) == 1 && nmGetNetworkState(NM_NET_TYPE_MOBILE) == NM_STATE_CONNECTED)
+        {
+            memset(fullPath, 0, sizeof(fullPath));
+            imToneGetRingPathByCurrentLang(IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED, fullPath, sizeof(fullPath));
+            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED, fullPath, 1))
+            {
+                vSotInfo(imCmdLogName, "playing mobile error.\n");
+            }
+        }
+        if (imCmdNetStateNums(NM_STATE_CONNECTED) == 0)
         {
             memset(fullPath, 0, sizeof(fullPath));
             imToneGetRingPathByCurrentLang(imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, sizeof(fullPath));
@@ -192,23 +222,26 @@ STATIC status_t imCmdUpdateCurrentIpString()
         memset(&addr, 0, sizeof(struct in_addr));
         for(;nmType < NM_NET_TYPE_MAX; nmType++)
         {
-            property = nmGetNonVirtualLinkProperties(nmType);
-            if(property && property->mLinkAddress.address.addr.s_addr)
+            if(nmType != NM_NET_TYPE_MOBILE)
             {
-                addr.s_addr = property->mLinkAddress.address.addr.s_addr;
+                property = nmGetNonVirtualLinkProperties(nmType);
+                if(property && property->mLinkAddress.address.addr.s_addr)
+                {
+                    addr.s_addr = property->mLinkAddress.address.addr.s_addr;
+                    inet_ntoa_b(addr, gCmdStrIp);
+                    break;
+                }
+            }
+            else
+            {
                 break;
             }
         }
 
-        inet_ntoa_b(addr, gCmdStrIp);
-
-        if (nmGetNetworkState(NM_NET_TYPE_ETHERNET) != NM_STATE_CONNECTED && nmGetNetworkState(NM_NET_TYPE_WIFI) != NM_STATE_CONNECTED && nmGetNetworkState(NM_NET_TYPE_MOBILE) != NM_STATE_CONNECTED)
+        if (imCmdNetStateNums(NM_STATE_CONNECTED) == 0)
         {
-            if(!enableDHCP && !enablePPPOE)
-            {
-                memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
-                configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
-            }
+            memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+            configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
         }
     }
     else
@@ -248,7 +281,7 @@ STATIC status_t imCmdReadIpStartProcess()
         /*报IP*/
         imCmdUpdateCurrentIpString();
 
-        if (strlen(gCmdStrIp))
+        if (strlen(gCmdStrIp) || (imCmdNetStateNums(NM_STATE_CONNECTED) == 1 && nmGetNetworkState(NM_NET_TYPE_MOBILE) == NM_STATE_CONNECTED))
         {
             imCmdReadIpTimerProcess();
         }
