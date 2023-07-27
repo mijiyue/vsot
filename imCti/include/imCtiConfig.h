@@ -33,6 +33,7 @@ typedef struct
     char *uart;
     char *dsskey;
     char *noise;
+    char *vmd;
     
 }imCtiConfig_t;
 

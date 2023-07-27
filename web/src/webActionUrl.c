@@ -236,3 +236,15 @@ RLSTATUS webActionUrlNoiseWrite(environment *pEnv, void *pDest, void *pInputBuf,
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_NOISE_URL, (const char *)pInputBuf);
     return OK;
 }
+
+void webActionUrlVMDRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_VMD_URL, (char *)pOutputBuf);
+}
+
+RLSTATUS webActionUrlVMDWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_VMD_URL, (const char *)pInputBuf);
+    return OK;
+}
+

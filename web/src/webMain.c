@@ -263,6 +263,7 @@ status_t webModuleInit()
     DB_CreateEntry("AURL_Uart_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlUartRead, webActionUrlUartWrite, NULL, 0);
     DB_CreateEntry("AURL_Dsskey_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlDsskeyRead, webActionUrlDsskeyWrite, NULL, 0);
     DB_CreateEntry("AURL_Noise_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlNoiseRead, webActionUrlNoiseWrite, NULL, 0);
+    DB_CreateEntry("AURL_VMD_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlVMDRead, webActionUrlVMDWrite, NULL, 0);
 
     DB_CreateEntry("FDMS_CommunityName_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webCommunityNameRead, NULL, NULL, 0);
     DB_CreateEntry("FDMS_FloorNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webFloorNumberRead, NULL, NULL, 0);

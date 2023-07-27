@@ -296,6 +296,7 @@ extern "C" {
 #define CONFIG_VSOT_UART_URL              "Uart  Url          :"
 #define CONFIG_VSOT_DSSKEY_URL            "Dsskey  Url        :"
 #define CONFIG_VSOT_NOISE_URL             "Noise Alarm Url    :"
+#define CONFIG_VSOT_VMD_URL               "VMD Url            :"
 
 /*phone globle*/
 #define CONFIG_VSOT_HTTPAPI_LIST          "--HTTP API CONFIG--:"
