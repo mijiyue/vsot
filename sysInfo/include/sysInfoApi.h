@@ -96,6 +96,13 @@ status_t sysInfoGetFloorNumber(char *buf, int32_t size);
 status_t sysInfoGetRoomNumber(char *buf, int32_t size);
 
 /**
+ * @brief 获取距离检测按键
+ * @return  返回1开启，返回0关闭
+ */
+int32_t sysInfoGetDectionDistanceCtiButton();
+
+
+/**
  * @brief 更新设备上次运行时间、重启时间和原因
  * @param void
  * @return OK/ERROR

@@ -61,6 +61,8 @@ typedef struct
     int32_t keyBoardEnable;         /*是否支持键盘 0：不支持 1：支持*/
     int32_t supportFaceRelaylogsNums;
     int32_t mqttLogsNum;            /*mqtt log */
+    int32_t decetionDistanceCtiButton;
+    
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -113,6 +115,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_INPUT_ALARM_NUMS,     (addr_t)&gSysInfoConfig.supportAlarmInputNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportFaceRelaylogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_MQTT_LOGS_NUMS, (addr_t)&gSysInfoConfig.mqttLogsNum,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE,   (addr_t)&gSysInfoConfig.decetionDistanceCtiButton,		CONFIG_ITEM_DATA_INT32, 			  8,			  CONFIG_ITEM_ACCESS_NORMAL,		    NULL,		   NULL,		  0},
+
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -147,6 +151,7 @@ STATIC void sysInfoConfigInitByDefault()
     uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     gSysInfoConfig.supportFaceRelaylogsNums = 200000;
     gSysInfoConfig.mqttLogsNum = 100;
+    gSysInfoConfig.decetionDistanceCtiButton = 0;
 }
 
 STATIC status_t sysInfoConfigInit()
@@ -383,6 +388,16 @@ int32_t sysInfoGetOtherIpScan()
 {
     return gSysInfoConfig.otherIpScan;
 }
+
+/**
+ * @brief 获取距离检测按键
+ * @return  开启/关闭
+ */
+int32_t sysInfoGetDectionDistanceCtiButton()
+{
+    return gSysInfoConfig.decetionDistanceCtiButton;
+}
+
 
 /**
  * @brief sysInfo模块初始化

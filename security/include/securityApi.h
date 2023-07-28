@@ -162,6 +162,13 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName);
 status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char *portStr);
 
 /**
+ * @brief Vdm是否开启
+ * @param int32_t
+ * @param 开启为1.关闭为0
+ */
+int32_t securityConfigGetEnableVdm();
+
+/**
  * @brief security模块的初始化
  * @param void
  * @param OK/ERROR
