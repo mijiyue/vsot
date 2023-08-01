@@ -1468,6 +1468,111 @@ char *imModifyPeopleByJson(cJSON *array, char *condition)
     return strInfo;
 }
 
+STATIC status_t imNcGetLeafNode(ncElement_t *ncElement, cJSON *dataItem)
+{    
+    ncElement_t *childElement = NULL;
+    char *itemValue = NULL;
+    char *prefix = "cfg.";
+    char buf[NC_VALUE_LEN_MAX];
+    int32_t pos = 0;
+
+    if (uListSize(ncElement->childrenList) > 0)
+    {
+        while (!uListEol(ncElement->childrenList, pos))
+        {
+            childElement = (ncElement_t *)uListGet(ncElement->childrenList, pos);
+            if (0 == strcasecmp(childElement->name, NC_INSTANCE_ELEMENT_NAME))
+            {
+                int32_t totalInstanceNum = 0;
+                char numBuf[16];
+
+                memset(numBuf, 0, sizeof(numBuf));
+                if (childElement->getFunc)
+                {
+                    char *path = NULL;
+
+                    path = (char *)uMalloc(NC_DOT_NAME_LEN_MAX);
+                    ncGetElementAncestorPath(childElement, path, NC_DOT_NAME_LEN_MAX);
+                    path[strlen(path)-1] = '\0';    
+                    childElement->getFunc(path, numBuf, sizeof(numBuf));
+                    totalInstanceNum = atoi(numBuf);
+                    uFree(path);
+                }
+
+                if (totalInstanceNum > 0)
+                {
+                    int32_t i = 0;
+
+                    for (i=0; i<totalInstanceNum; i++)
+                    {
+                        memset(numBuf, 0, sizeof(numBuf));
+                        snprintf(numBuf, sizeof(numBuf), "%d", i+1);
+                        ncSetElementValue(childElement, numBuf);
+                        imNcGetLeafNode(childElement, dataItem);
+                    }
+                }
+                else
+                {
+                    return ERROR;
+                }
+            }
+            else
+            {
+                imNcGetLeafNode(childElement, dataItem);
+            }
+        
+            pos++;
+        }
+    }
+    else
+    {
+        char fullPath[NC_DOT_NAME_LEN_MAX];
+    
+        memset(fullPath, 0, sizeof(fullPath));
+    
+        ncGetElementDotDescription(ncElement, fullPath, sizeof(fullPath), NC_OUTPUT_NORMAL|NC_OUTPUT_ATTR);
+        ncGetValue(fullPath, buf, sizeof(buf));
+        itemValue = fullPath;
+        if (0 == strncmp(fullPath, prefix, sizeof(prefix)))
+        {
+            itemValue = strchr(fullPath, '.')+1;
+        }
+        uParaAddString(&dataItem, itemValue, buf);
+    }
+
+    return OK;
+}
+
+STATIC char* imPostNcValueGet(cJSON *dataItem, char *ncItemName)
+{    
+    char itemValue[256] = {0};
+    char *string = NULL;
+    char *prefix = "cfg.";
+    ncHandle_t *ncHandle = NULL;
+    ncElement_t *ncElement = NULL;
+    
+    logInfo(imHttpApiLogName, "[%s] ncItemName: %s",__FUNCTION__,ncItemName);
+
+    memset(itemValue, 0, sizeof(itemValue));
+    if (0 != uStrTailCaseCmp(ncItemName, "."))
+    {
+        string = ncItemName;
+        if (0 == strncmp(ncItemName, prefix, sizeof(prefix)))
+        {
+            string = strchr(ncItemName, '.')+1;
+        }
+        ncGetValue(ncItemName, itemValue, sizeof(itemValue));        
+        uParaAddString(&dataItem, string, itemValue);
+    }
+    else
+    {
+        ncItemName[strlen(ncItemName)-1] = '\0';
+        ncHandle = ncFindHandleByName(ncItemName);
+        ncElement = ncGetElementByName(ncHandle, ncItemName);
+        imNcGetLeafNode(ncElement, dataItem);
+    }
+}
+
 char *imPostConfigByJson(char *cmdStr, cJSON *array)
 {
     int i=0;
@@ -1476,7 +1581,6 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
     cJSON *response = NULL;
     cJSON *dataItem = NULL;
     char *strInfo = NULL;
-    char itemValue[256] = {0};
     cJSON *typeItem = NULL;
 
     if (cJSON_Array == array->type)
@@ -1524,9 +1628,7 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
         }
         else if (0 == strcmp(cmdStr, "get"))
         {
-            memset(itemValue, 0, sizeof(itemValue));
-            ret = ncGetValue(ncItemName, itemValue, sizeof(itemValue));
-            uParaAddString(&dataItem, item->string, itemValue);
+            imPostNcValueGet(dataItem, ncItemName);
             uParaAddString(&response, "code", "200");
         }
         else
@@ -5132,10 +5234,17 @@ char *imPostSystemInfoByJson(cJSON *root)
     {
     	for(i = 0; i < cJSON_GetArraySize(deviceItem); i++)
     	{
-    	    cJSON* sipType = cJSON_GetArrayItem(deviceItem, i);
     	    memset(data, 0, sizeof(data));
-    	    ncGetValue(sipType->string, data, sizeof(data));    	    
-    	    uParaAddString(&returnData, sipType->string,  data);
+    	    cJSON* sipType = cJSON_GetArrayItem(deviceItem, i);
+    	    if (0 == strcmp(sipType->string, "."))
+    	    {
+    	       snprintf (data, sizeof(data), "info.%s", sipType->string);
+    	    }
+    	    else
+    	    {
+    	       snprintf (data, sizeof(data), "%s", sipType->string);
+    	    }
+    	    imPostNcValueGet(returnData, data);
     	}
     	uParaAddString(&responseData, "code", "200");
     }
