@@ -240,8 +240,15 @@ STATIC status_t imCmdUpdateCurrentIpString()
 
         if (imCmdNetStateNums(NM_STATE_CONNECTED) == 0)
         {
-            memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
-            configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
+            if(!enableDHCP && !enablePPPOE)
+            {
+                memset(gCmdStrIp, 0, sizeof(gCmdStrIp));
+                configItemValueGet(NET_MODULE_HEAD, "", NET_WAN_IP, gCmdStrIp);
+            }
+            else
+            {
+                inet_ntoa_b(addr, gCmdStrIp);
+            }
         }
     }
     else
