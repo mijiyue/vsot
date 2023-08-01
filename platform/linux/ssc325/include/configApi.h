@@ -137,7 +137,8 @@ typedef enum
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
-    CONF_EVAL_ILLEGAL,
+    CONF_EVAL_ILLEGAL,  /* 值非法; 一般指参数为NULL */
+    CONF_EVAL_INVALID,  /* 值无效; 一般指参数内容不符合配置要求 */
 
     CONF_EHAVE_ACTIVE_CALL,
    
