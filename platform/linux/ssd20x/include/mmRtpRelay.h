@@ -57,6 +57,7 @@ typedef struct mmRtpRelayParam_t
     mmRtpRelayPacketListen relayPacketListenCb;  /**< @brief 处理relay收到的数据包 */
     void *portGetHandle;
     uint16_t listenPort;
+    mmCodec_e codec;    /**< 转发的rtp编码类型 */
 
     bool_t  isDscpActive; /**< @brief 是否使能DSCP */ 
     int32_t dscpValue; /**< @brief DSCP的value */ 
