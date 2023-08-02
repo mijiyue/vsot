@@ -68,6 +68,8 @@ typedef enum
 */
 #define CONFIG_EVENT_NAME   "CONFIG_CHANGED_EVENT"
 
+#define CONFIG_CLEAR_EVENT   "CONFIG_CLEAR_EVENT"
+
 /**
  * @brief 配置文件格式 .xml .txt
  */
@@ -135,7 +137,8 @@ typedef enum
     CONF_EVAL_OUT_OF_RANGE,
     CONF_EVAL_TOO_LONG,
     CONF_EVAL_FORMAT_ERROR,
-    CONF_EVAL_ILLEGAL,
+    CONF_EVAL_ILLEGAL,  /* 值非法; 一般指参数为NULL */
+    CONF_EVAL_INVALID,  /* 值无效; 一般指参数内容不符合配置要求 */
 
     CONF_EHAVE_ACTIVE_CALL,
    
@@ -193,6 +196,8 @@ typedef enum
 /* mmi errNo definition*/
     CONF_MMI_ADMIN_ACCOUNT_MAX,
     CONF_NOT_APPLY_DURING_CALL,
+    CONF_NOT_ALLOWED_BE_ADMIN,
+    CONF_ONLY_ONE_ADMIN_ACCOUNT,
 
 /* volume errNo definition */
     CONF_EVOLUME_SET_CONFLICT,
@@ -233,6 +238,7 @@ typedef enum
 
 /* 433 */
     CONF_WP_ADDRID_EXIST,
+    CONF_WP_PHONENUM_EMPTY,
 }configErrNo_e;
 
 /* 配置项来源 */
