@@ -1037,7 +1037,7 @@ STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE
             info.status = sqlite3_column_int(stmt, EGS_ITEM_FACE_STATUS_DB_NUM);
             info.issuingTime = sqlite3_column_int(stmt, EGS_ITEM_FACE_ISSUING_DB_NUM);
             info.times = sqlite3_column_int(stmt, EGS_ITEM_FACE_TIMES_DB_NUM);
-            info.relay = sqlite3_column_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM);
+            info.relay = sqlite3_column_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM)+1;
 
             msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_PROFILE_DB_NUM);
             snprintf(info.profile, sizeof(info.profile), "%s", msg);
