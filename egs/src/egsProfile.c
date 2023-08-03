@@ -1398,7 +1398,6 @@ STATIC bool_t egsTimeProfileSection(egsProfileInfo_t *info)
     {
         return FALSE;
     }
-
     curTime = time(NULL);
     if (info->type == EGS_PROFILE_REPAT_NONE)
     {
@@ -1663,7 +1662,7 @@ STATIC bool_t egsTimeProfileSectionTypeSelect(egsProfileInfo_t *info)
 {
     bool_t ret = FALSE;
     char cronStr[EGS_BUFFER_LEN_128_BYTES] = {0};
-    if (NULL == info || 0 == strlen(info->name))
+    if (NULL == info)
     {
         return FALSE;
     }
