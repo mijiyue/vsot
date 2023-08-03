@@ -263,17 +263,6 @@ STATIC status_t relayLogsPicRemove(const char *tableName,int32_t id)
     return OK;
 }
 
-STATIC status_t relayLogsAllPicClean()
-{
-    char cmd[EGS_BUFFER_LEN_128_BYTES];
-
-    memset(cmd, 0, sizeof(cmd));
-    sprintf(cmd ,"rm -rf %s", EGS_PICTURE_LOGS_PATH);
-    vSystem(cmd);
-
-    return OK;
-}
-
 int32_t relayLogsListTotalGetForName(const char *name)
 {
     int32_t ret = -1;
@@ -502,7 +491,7 @@ imTableExecResult_e relayLogsInfoGetByIndex(const char *tableName,int32_t rowInd
  *@param faceType 0:过人记录  1:陌生人记录 
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
-sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset)
+STATIC sDbResult_t *relayLogsFaceInfoSearch(const char *tableName, searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
@@ -549,7 +538,7 @@ sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_
         return NULL;
     }
     
-    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    status = sDbSearch(sRelayDbPtr, tableName, &searchInfo, searchResult);
     if (searchInfo.subSearch)
     {
         relayLogsSubSearchInfoFree(searchInfo.subSearch);
@@ -711,7 +700,7 @@ sDbResult_t *relayLogsFaceInfoSearchByTime(char *result, int startTime, int endT
     return searchResult;
 }
 
-sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset)
+STATIC sDbResult_t *relayLogsNormalInfoSearch(const char *tableName, searchSort_e sort, int32_t limitNums, int32_t offset)
 {
     searchInfo_t searchInfo;
     sDbResult_t *searchResult = NULL;
@@ -739,7 +728,7 @@ sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int
         return NULL;
     }
     
-    status = sDbSearch(sRelayDbPtr, RELAY_LOGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    status = sDbSearch(sRelayDbPtr, tableName, &searchInfo, searchResult);
     if (OK != status)
     {
         logError(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -1697,7 +1686,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
         Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cRelay,Result,Name,Extra,Type,Reason,Time\n",0xEF,0xBB,0xBF);
         mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
 
-        snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", NORMAL_RELAY_LOGS_TABLE_NAME_STR, RELAY_ITEM_LOGS_TIME);
+        snprintf(sql, sizeof(sql), "SELECT * FROM %s;", NORMAL_RELAY_LOGS_TABLE_NAME_STR);
 
         if(OK != normalRelayLogsHttpExportBySqlStr(socket, sql, strlen(sql)))
         {
@@ -2648,7 +2637,7 @@ STATIC status_t normalRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableNam
         i = 0;
         while(i < total)
         {
-            searchResult = relayLogsNormalInfoSearch(SORT_ASC, 100, i);
+            searchResult = relayLogsNormalInfoSearch(oldTableName, SORT_ASC, 100, i);
             if (searchResult)
             {
                 logDebug(relayLogsLogName, "%s relay logs row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
@@ -2744,7 +2733,7 @@ STATIC status_t passFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTableN
         i = 0;
         while(i < total)
         {
-            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 0, 100, i);
+            searchResult = relayLogsFaceInfoSearch(oldTableName, SORT_INVALID, 0, 100, i);
             if (searchResult)
             {
                 logDebug(relayLogsLogName, "%s relay logs row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
@@ -2840,7 +2829,7 @@ STATIC status_t strangerFaceRelayLogsDbTransfer(sDB *backDbPtr,const char *oldTa
         i = 0;
         while(i < total)
         {
-            searchResult = relayLogsFaceInfoSearch(SORT_INVALID, 1, 100, i);
+            searchResult = relayLogsFaceInfoSearch(oldTableName, SORT_INVALID, 1, 100, i);
             if (searchResult)
             {
                 logDebug(relayLogsLogName, "%s relay logs row=%d,column=%d.", __FUNCTION__, searchResult->row, searchResult->column);
@@ -2896,7 +2885,7 @@ TRANS_FAIL:
     relayLogsSearchResultFree(searchResult);
     return result;
 }
-
+#if 0
 STATIC status_t relayLogsDbTransfer(const char *oldTableName)
 {
     int32_t ret,total,i,j,result=OK;
@@ -2967,6 +2956,315 @@ TRANS_FAIL:
     return result;
 
 }
+#else
+
+STATIC void relayLogsDbTableDrop(char *tableName)
+{
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+    char cmdStr[FILE_NAME_LEN_MAX] = {0};
+
+    if (!tableName)
+    {
+        logError(relayLogsLogName, "%s param error.", __FUNCTION__);
+        return ;
+    }
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(relayLogsLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return;
+    }
+
+    sprintf(cmdStr, "DROP TABLE IF EXISTS %s;", tableName);
+    status = sDbExec(sRelayDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(relayLogsLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+    }
+    
+    relayLogsSearchResultFree(searchResult);
+    return ;
+}
+
+
+STATIC status_t relayLogsDbTableNew()
+{
+    int32_t i = 0;
+    int32_t rc = SQLITE_OK;
+    sqlite3 *db = NULL;
+    char* errmsg = NULL;
+
+    rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_NORMAL_RELAY_LOGS_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(relayLogsLogName, "%s: error '%s'.", 
+            __FUNCTION__, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+    
+    rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_PASS_FACE_RELAY_LOGS_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(relayLogsLogName, "%s: error '%s'.", 
+            __FUNCTION__, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+    
+    rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_STRANGER_FACE_RELAY_LOGS_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(relayLogsLogName, "%s: error '%s'.", 
+            __FUNCTION__, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+
+    return OK;
+    
+}
+
+STATIC status_t relayLogsDbTransfer(const char *oldTableName)
+{
+    int32_t ret,total,result=OK;
+    char sql[EGS_BUFFER_LEN_256_BYTES] = {0};
+    sqlite3_stmt* stmtGet=NULL, *stmtNormal=NULL, *stmtPass=NULL, *stmtStranger=NULL, *stmtTemp=NULL;
+    relayOpenType_e openType;
+    relayOpenResult_e openResult;
+    char *msg;
+    time_t start;
+
+    if (!oldTableName)
+    {
+        logError(relayLogsLogName, "%s: oldTableName null .", __FUNCTION__);
+        return ERROR;
+    }
+
+    logInfo(relayLogsLogName, "%s: oldTableName=[%s] .", __FUNCTION__, oldTableName);
+    start = tickGet(NULL);
+    
+    total = relayLogsListTotalGetForName(oldTableName);
+    logDebug(relayLogsLogName, "%s relay logs total=%d.", __FUNCTION__, total);
+    if (total > 0)
+    {
+        memset(sql, 0, EGS_BUFFER_LEN_256_BYTES);
+        snprintf(sql, EGS_BUFFER_LEN_256_BYTES, "SELECT * FROM %s;", oldTableName);
+        result = sqlite3_prepare_v2(sRelayDbPtr->db, sql, strlen(sql), &stmtGet, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(relayLogsLogName, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        memset(sql, 0, EGS_BUFFER_LEN_256_BYTES);
+        snprintf(sql,EGS_BUFFER_LEN_256_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
+                                        NORMAL_RELAY_LOGS_TABLE_NAME_STR,RELAY_ITEM_LOGS_RELAY,RELAY_ITEM_LOGS_TYPE,RELAY_ITEM_LOGS_RESULT,
+                                        RELAY_ITEM_LOGS_TIME,RELAY_ITEM_LOGS_NAME,RELAY_ITEM_LOGS_EXTRA,RELAY_ITEM_LOGS_RECORD_PIC,
+                                        RELAY_ITEM_LOGS_CURRENT_PIC,RELAY_ITEM_LOGS_STATUS,RELAY_ITEM_LOGS_REASON,RELAY_ITEM_LOGS_REFID,
+                                        RELAY_ITEM_LOGS_FACE_PIC,RELAY_ITEM_LOGS_FACE_SIMILARITY,RELAY_ITEM_LOGS_FACE_RECT);
+        result = sqlite3_prepare_v2(sRelayDbPtr->db, sql, strlen(sql), &stmtNormal, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(relayLogsLogName, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        memset(sql, 0, EGS_BUFFER_LEN_256_BYTES);
+        snprintf(sql,EGS_BUFFER_LEN_256_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
+                                        PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_ITEM_LOGS_RELAY,RELAY_ITEM_LOGS_TYPE,RELAY_ITEM_LOGS_RESULT,
+                                        RELAY_ITEM_LOGS_TIME,RELAY_ITEM_LOGS_NAME,RELAY_ITEM_LOGS_EXTRA,RELAY_ITEM_LOGS_RECORD_PIC,
+                                        RELAY_ITEM_LOGS_CURRENT_PIC,RELAY_ITEM_LOGS_STATUS,RELAY_ITEM_LOGS_REASON,RELAY_ITEM_LOGS_REFID,
+                                        RELAY_ITEM_LOGS_FACE_PIC,RELAY_ITEM_LOGS_FACE_SIMILARITY,RELAY_ITEM_LOGS_FACE_RECT);
+        result = sqlite3_prepare_v2(sRelayDbPtr->db, sql, strlen(sql), &stmtPass, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(relayLogsLogName, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        memset(sql, 0, EGS_BUFFER_LEN_256_BYTES);
+        snprintf(sql,EGS_BUFFER_LEN_256_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
+                                        STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_ITEM_LOGS_RELAY,RELAY_ITEM_LOGS_TYPE,RELAY_ITEM_LOGS_RESULT,
+                                        RELAY_ITEM_LOGS_TIME,RELAY_ITEM_LOGS_NAME,RELAY_ITEM_LOGS_EXTRA,RELAY_ITEM_LOGS_RECORD_PIC,
+                                        RELAY_ITEM_LOGS_CURRENT_PIC,RELAY_ITEM_LOGS_STATUS,RELAY_ITEM_LOGS_REASON,RELAY_ITEM_LOGS_REFID,
+                                        RELAY_ITEM_LOGS_FACE_PIC,RELAY_ITEM_LOGS_FACE_SIMILARITY,RELAY_ITEM_LOGS_FACE_RECT);
+        result = sqlite3_prepare_v2(sRelayDbPtr->db, sql, strlen(sql), &stmtStranger, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(relayLogsLogName, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        while (SQLITE_ROW == sqlite3_step(stmtGet))
+        {
+            openType = sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_TYPE_DB_NUM);
+            openResult = sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_RESULT_DB_NUM);
+
+            if (RELAY_OPEN_TYPE_FACE == openType)
+            {
+                if (RELAY_OPEN_SUCCESS == openResult)
+                {
+                    stmtTemp = stmtPass;
+                }
+                else
+                {
+                    stmtTemp = stmtStranger;
+                }
+            }
+            else
+            {
+                stmtTemp = stmtNormal;
+            }
+
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_RELAY_DB_NUM, sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_RELAY_DB_NUM));
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_TYPE_DB_NUM, openType);
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_RESULT_DB_NUM, openResult);
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_TIME_DB_NUM, sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_TIME_DB_NUM));
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_NAME_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_NAME_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_NAME_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_EXTRA_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_EXTRA_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_EXTRA_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_RECORD_PIC_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_RECORD_PIC_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_RECORD_PIC_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_CURRENT_PIC_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_CURRENT_PIC_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_CURRENT_PIC_DB_NUM, "", 0, NULL);
+            }
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_STATUS_DB_NUM, sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_STATUS_DB_NUM));
+            sqlite3_bind_int(stmtTemp, RELAY_ITEM_LOGS_REASON_DB_NUM, sqlite3_column_int(stmtGet, RELAY_ITEM_LOGS_REASON_DB_NUM));
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_REFID_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_REFID_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_REFID_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_FACE_PIC_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_PIC_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_PIC_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_FACE_SIMILARITY_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_SIMILARITY_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_SIMILARITY_DB_NUM, "", 0, NULL);
+            }
+            
+            msg = sqlite3_column_text(stmtGet, RELAY_ITEM_LOGS_FACE_RECT_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_RECT_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtTemp, RELAY_ITEM_LOGS_FACE_RECT_DB_NUM, "", 0, NULL);
+            }
+
+            ret = sqlite3_step(stmtTemp);
+            if (SQLITE_DONE == ret)
+            {
+                if (RELAY_OPEN_TYPE_FACE == openType)
+                {
+                    if (RELAY_OPEN_SUCCESS == openResult)
+                    {
+                        gPassFaceRelayLogsCurNums++;
+                    }
+                    else
+                    {
+                        gStrangerFaceRelayLogsCurNums++;
+                    }
+                }
+                else
+                {
+                    gNormalRelayLogsCurNums++;
+                }
+            }
+            else
+            {
+                logWarn(relayLogsLogName, "%s add failed ret = [%d]", __FUNCTION__, ret);
+            }
+            sqlite3_reset(stmtTemp);
+        }
+    }
+
+TRANS_FAIL:
+    
+
+    if (stmtGet)
+    {
+        sqlite3_finalize(stmtGet);
+    }
+    if (stmtNormal)
+    {
+        sqlite3_finalize(stmtNormal);
+    }
+    if (stmtPass)
+    {
+        sqlite3_finalize(stmtPass);
+    }
+    if (stmtStranger)
+    {
+        sqlite3_finalize(stmtStranger);
+    }
+
+    relayLogsDbTableDrop(oldTableName);
+
+    uFree(oldTableName);
+
+    if (result == OK)
+    {
+        logInfo(relayLogsLogName, "%s: success useTime=[%d]ms", __FUNCTION__, (tickGet(NULL)-start)*10);
+    }
+    else 
+    {
+        logError(relayLogsLogName, "%s: failed useTime=[%d]ms", __FUNCTION__, (tickGet(NULL)-start)*10);
+    }
+    return result;
+
+}
+#endif
 
 STATIC void relayLogsDbCompatibleProcess()
 {
@@ -3032,11 +3330,19 @@ STATIC void relayLogsDbCompatibleProcess()
         }
         relayLogsSearchResultFree(searchResult);
     }
+    relayLogsDbTableNew();
+
+    uAsyncCall(relayLogsDbTransfer, uStrGetCopy(relaylogTableName));
+    #if 0
     if (relayLogsDbTransfer((const)relaylogTableName) != OK)
     {
         logError(relayLogsLogName, "%s transfer failed.", __FUNCTION__);
     }
-    
+    else
+    {
+        logInfo(relayLogsLogName, "%s transfer success.", __FUNCTION__);
+    }
+    #endif
     return ;
 }
 
