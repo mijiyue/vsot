@@ -198,12 +198,6 @@ int32_t relayLogsListTotalGetByType(relayLogsTable_e type);
  *@return OK/ERROR
  */
 imTableExecResult_e relayLogsInfoGetByIndex(const char *tableName,int32_t rowIndex, relayLogsInfo_t *info);
-/**
- *@brief 获取数据库中人脸信息。
- *@param faceType 0:过人记录  1:陌生人记录
- *@return 搜索结果 要用 relayLogsSearchResultFree 释放
- */
-sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset);
 
 /**
  *@brief 获取数据库中人脸信息。
@@ -211,8 +205,6 @@ sDbResult_t *relayLogsFaceInfoSearch(searchSort_e sort, int32_t faceType, int32_
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
 sDbResult_t *relayLogsFaceInfoSearchByTime(char *result, int startTime, int endTime, int32_t limitNums, int32_t offset);
-
-sDbResult_t *relayLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
 
 sDbResult_t *relayLogsAllInfoSearch(searchSort_e sort, int32_t limitNums, int32_t offset);
 
