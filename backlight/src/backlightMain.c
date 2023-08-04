@@ -224,7 +224,7 @@ int32_t screenSaverWakeUp()
 {
     imCoreMsg_t msg;
 
-    vSotInfo(BLLogName, "%s : wake up lcd and refresh timers.\n", __FUNCTION__);
+    //vSotInfo(BLLogName, "%s : wake up lcd and refresh timers.\n", __FUNCTION__);
     memset(&msg, 0, sizeof(imCoreMsg_t));
     msg.event = IMLCD_EVENT_WAKEUP;
 
@@ -267,13 +267,13 @@ void screenSaverCfgUpdateCb()
 void screenSaverTimerRefresh()
 {
     int32_t timerInterval = screenSaverConfigInfoGet();
-    vSotInfo(BLLogName,"current app state id is %d\n", imAppGetCurrentState());
+    //vSotInfo(BLLogName,"current app state id is %d\n", imAppGetCurrentState());
     if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum())
     {      
         if(timerInterval > 0)
         {
-            vSotInfo(BLLogName, "Set screen save timer to %d\n", timerInterval);
-            vSotInfo(BLLogName, "screen saver timer id is %d\n", gSetScreenSaverTimerId);
+            //vSotInfo(BLLogName, "Set screen save timer to %d\n", timerInterval);
+            //vSotInfo(BLLogName, "screen saver timer id is %d\n", gSetScreenSaverTimerId);
             
             if (gSetScreenSaverTimerId > 0)
             {
@@ -304,7 +304,7 @@ void screenSaverTimerRefresh()
         }
     }
 
-    vSotInfo(BLLogName, "current screen saver state is %d.\n", gIsScreenSaverMode);
+    //vSotInfo(BLLogName, "current screen saver state is %d.\n", gIsScreenSaverMode);
 
     if(gIsScreenSaverMode == 1)
     {

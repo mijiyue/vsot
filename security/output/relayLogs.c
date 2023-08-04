@@ -2604,6 +2604,7 @@ STATIC void relayLogTaskCenter()
             relayLogInfoAddProcess(sNormalRelayLogList, addInfo.stmtNormal, RELAY_LOGS_NORMAL_TABLE);
             relayLogInfoAddProcess(sPassRelayLogList, addInfo.stmtPass, RELAY_LOGS_PASS_TABLE);
             relayLogInfoAddProcess(sStrangerRelayLogList, addInfo.stmtStranger, RELAY_LOGS_STRANGER_TABLE);
+            vSystem("sync");
         }
     }
     relayLogInfoAddDestroy(addInfo);

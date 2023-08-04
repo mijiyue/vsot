@@ -60,6 +60,8 @@ status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName
         return ERROR;
     }
 
+    fsync(fileno(file));
+
     fclose(file);
 
     if (fullName)
