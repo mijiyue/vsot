@@ -1238,6 +1238,7 @@ static int webEgsFacePictureSave(cJSON *array, char *picturePath)
             fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
             write(fd, pic, length);
             close(fd);
+            vSystem("sync");
             uFree(pic);
             return 0;
         }
