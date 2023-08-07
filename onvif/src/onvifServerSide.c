@@ -61,9 +61,6 @@ static onvifSvrTrtGetOSDOptionsFuncPtr                       trtGetOSDOptionsCb 
 static onvifSvrTrtSetOSDFuncPtr                              trtSetOSDCb                              = NULL;
 static onvifSvrTrtCreateOSDFuncPtr                           trtCreateOSDCb                           = NULL;
 static onvifSvrTrtDeleteOSDFuncPtr                           trtDeleteOSDCb                           = NULL;
-static onvifGetRelayOutputsFuncPtr                           tdsGetRelayOutputsCb                     = NULL;
-static onvifSetRelayOutputsFuncPtr                           tdsSetRelayOutputsCb                     = NULL;
-static onvifSetRelayOutputsStatusFuncPtr                     tdsSetRelayOutputsStateCb                = NULL;
 
 void onvifSvrSetAuthInfoFuncRegister(onvifSvrSoapAuthInfoFuncPtr func)
 {
@@ -168,21 +165,6 @@ void onvifSvrTdsGetCertificatesFuncRegister(onvifSvrTdsGetCertificatesFuncPtr fu
 void onvifSvrTdsGetCertificatesStatusFuncRegister(onvifSvrTdsGetCertificatesStatusFuncPtr func)
 {
     tdsGetCertificatesStatusCb = func;
-}
-
-void onvifTdsGetRelayOutputsFuncRegister(onvifGetRelayOutputsFuncPtr func)
-{
-    tdsGetRelayOutputsCb = func;
-}
-
-void onvifTdsSetRelayOutputsStatusFuncRegister(onvifSetRelayOutputsStatusFuncPtr func)
-{
-    tdsSetRelayOutputsStateCb = func;
-}
-
-void onvifTdsSetRelayOutputsFuncRegister(onvifSetRelayOutputsFuncPtr func)
-{
-    tdsSetRelayOutputsCb = func;
 }
 
 void onvifSvrTevPullMessagesFuncRegister(onvifSvrTevPullMessagesFuncPtr func)
@@ -858,33 +840,18 @@ SOAP_FMAC5 int SOAP_FMAC6 __tds__SetClientCertificateMode(struct soap *s, struct
     return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __tds__GetRelayOutputs(struct soap *soap, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__GetRelayOutputs(struct soap *s, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
 {
-    if (NULL == tdsGetRelayOutputsCb)
-    {
-        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
-    }
-
-    return tdsGetRelayOutputsCb(soap, tds__GetRelayOutputs, tds__GetRelayOutputsResponse);
+    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputSettings(struct soap *soap, struct _tds__SetRelayOutputSettings *tds__SetRelayOutputSettings, struct _tds__SetRelayOutputSettingsResponse *tds__SetRelayOutputSettingsResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputSettings(struct soap *s, struct _tds__SetRelayOutputSettings *tds__SetRelayOutputSettings, struct _tds__SetRelayOutputSettingsResponse *tds__SetRelayOutputSettingsResponse)
 {
-    if (NULL == tdsSetRelayOutputsCb)
-    {
-        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
-    }
-
-    return tdsSetRelayOutputsCb(soap, tds__SetRelayOutputSettings, tds__SetRelayOutputSettingsResponse);
+    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
-SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputState(struct soap *soap, struct _tds__SetRelayOutputState *tds__SetRelayOutputState, struct _tds__SetRelayOutputStateResponse *tds__SetRelayOutputStateResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputState(struct soap *s, struct _tds__SetRelayOutputState *tds__SetRelayOutputState, struct _tds__SetRelayOutputStateResponse *tds__SetRelayOutputStateResponse)
 {
-    if (NULL == tdsSetRelayOutputsStateCb)
-    {
-        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
-    }
-
-    return tdsSetRelayOutputsStateCb(soap, tds__SetRelayOutputState, tds__SetRelayOutputStateResponse);
+    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__SendAuxiliaryCommand(struct soap *s, struct _tds__SendAuxiliaryCommand *tds__SendAuxiliaryCommand, struct _tds__SendAuxiliaryCommandResponse *tds__SendAuxiliaryCommandResponse)
@@ -1220,12 +1187,6 @@ SOAP_FMAC5 int SOAP_FMAC6 __timg__GetPresets(struct soap *soap, struct _timg__Ge
 
     return timgGetPresetsCb(soap, timg__GetPresets, timg__GetPresetsResponse);
 }
-
-SOAP_FMAC5 int SOAP_FMAC6 __tmd__GetRelayOutputs(struct soap *s, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
-{
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
-}
-
 
 SOAP_FMAC5 int SOAP_FMAC6 __timg__GetCurrentPreset(struct soap *s, struct _timg__GetCurrentPreset *timg__GetCurrentPreset, struct _timg__GetCurrentPresetResponse *timg__GetCurrentPresetResponse)
 {

@@ -41,15 +41,6 @@ extern "C"
 #endif
 
 /**
- * @brief 获取relay相关的信息
- */
-typedef struct
-{
-    int32_t relayIndex;
-    bool_t relayStatus;
-}onvifRelayStatusInfo_t;
-
-/**
  * @brief onvif探测发现设备获取到的相关信息
  */
 typedef struct

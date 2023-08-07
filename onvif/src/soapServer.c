@@ -114,12 +114,6 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___tds__GetCertificates(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetCertificatesStatus"))
 		return soap_serve___tds__GetCertificatesStatus(soap);
-	if (!soap_match_tag(soap, soap->tag, "tds:GetRelayOutputs"))
-		return soap_serve___tds__GetRelayOutputs(soap);
-	if (!soap_match_tag(soap, soap->tag, "tds:SetRelayOutputSettings"))
-		return soap_serve___tds__SetRelayOutputSettings(soap);
-	if (!soap_match_tag(soap, soap->tag, "tds:SetRelayOutputState"))
-		return soap_serve___tds__SetRelayOutputState(soap);
 	if (!soap_match_tag(soap, soap->tag, "tev:PullMessages"))
 		return soap_serve___tev__PullMessages(soap);
 	if (!soap_match_tag(soap, soap->tag, "tev:Seek"))
@@ -168,8 +162,6 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___timg__GetOptions(soap);
 	if (!soap_match_tag(soap, soap->tag, "timg:GetPresets"))
 		return soap_serve___timg__GetPresets(soap);
-	if (!soap_match_tag(soap, soap->tag, "tds:GetRelayOutputs"))
-		return soap_serve___tmd__GetRelayOutputs(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:GetVideoSources"))
 		return soap_serve___trt__GetVideoSources(soap);
 	if (!soap_match_tag(soap, soap->tag, "trt:CreateProfile"))
@@ -1274,149 +1266,6 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetCertificatesStatus(struct soap *s
 	return soap_closesock(soap);
 }
 
-
-SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputState(struct soap *soap)
-{	
-    struct __tds__SetRelayOutputState soap_tmp___tds__SetRelayOutputState;
-	struct _tds__SetRelayOutputStateResponse tds__SetRelayOutputStateResponse;
-	soap_default__tds__SetRelayOutputStateResponse(soap, &tds__SetRelayOutputStateResponse);
-	soap_default___tds__SetRelayOutputState(soap, &soap_tmp___tds__SetRelayOutputState);
-	if (!soap_get___tds__SetRelayOutputState(soap, &soap_tmp___tds__SetRelayOutputState, "-tds:SetRelayOutputState", NULL))
-		return soap->error;
-	if (soap_body_end_in(soap)
-	 || soap_envelope_end_in(soap)
-	 || soap_end_recv(soap))
-		return soap->error;
-	soap->error = __tds__SetRelayOutputState(soap, soap_tmp___tds__SetRelayOutputState.tds__SetRelayOutputState, &tds__SetRelayOutputStateResponse);
-	if (soap->error)
-		return soap->error;
-	soap->encodingStyle = NULL; /* use SOAP literal style */
-	soap_serializeheader(soap);
-	soap_serialize__tds__SetRelayOutputStateResponse(soap, &tds__SetRelayOutputStateResponse);
-	if (soap_begin_count(soap))
-		return soap->error;
-	if ((soap->mode & SOAP_IO_LENGTH))
-	{	if (soap_envelope_begin_out(soap)
-		 || soap_putheader(soap)
-		 || soap_body_begin_out(soap)
-		 || soap_put__tds__SetRelayOutputStateResponse(soap, &tds__SetRelayOutputStateResponse, "tds:SetRelayOutputStateResponse", "")
-		 || soap_body_end_out(soap)
-		 || soap_envelope_end_out(soap))
-			 return soap->error;
-	};
-	if (soap_end_count(soap)
-	 || soap_response(soap, SOAP_OK)
-	 || soap_envelope_begin_out(soap)
-	 || soap_putheader(soap)
-	 || soap_body_begin_out(soap)
-	 || soap_put__tds__SetRelayOutputStateResponse(soap, &tds__SetRelayOutputStateResponse, "tds:SetRelayOutputStateResponse", "")
-	 || soap_body_end_out(soap)
-	 || soap_envelope_end_out(soap)
-	 || soap_end_send(soap))
-		return soap->error;
-	return soap_closesock(soap);
-}
-
-SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputSettings(struct soap *soap)
-{
-	struct __tds__SetRelayOutputSettings soap_tmp___tds__SetRelayOutputSettings;
-	struct _tds__SetRelayOutputSettingsResponse tds__SetRelayOutputSettingsResponse;
-	soap_default__tds__SetRelayOutputSettingsResponse(soap, &tds__SetRelayOutputSettingsResponse);
-	soap_default___tds__SetRelayOutputSettings(soap, &soap_tmp___tds__SetRelayOutputSettings);
-	if (!soap_get___tds__SetRelayOutputSettings(soap, &soap_tmp___tds__SetRelayOutputSettings, "-tds:SetRelayOutputSettings", NULL))
-	{
-		return soap->error;
-	}
-	if (soap_body_end_in(soap) || soap_envelope_end_in(soap) || soap_end_recv(soap))
-	{
-		return soap->error;
-	}
-
-	soap->error = __tds__SetRelayOutputSettings(soap, soap_tmp___tds__SetRelayOutputSettings.tds__SetRelayOutputSettings , &tds__SetRelayOutputSettingsResponse);
-	if (soap->error)
-	{
-		return soap->error;
-	}
-
-	soap->encodingStyle = NULL; /* use SOAP literal style */
-	soap_serializeheader(soap);
-	soap_serialize__tds__SetRelayOutputSettingsResponse(soap, &tds__SetRelayOutputSettingsResponse);
-	if (soap_begin_count(soap))
-		return soap->error;
-	if ((soap->mode & SOAP_IO_LENGTH))
-	{	if (soap_envelope_begin_out(soap)
-		 || soap_putheader(soap)
-		 || soap_body_begin_out(soap)
-		 || soap_put__tds__SetRelayOutputSettingsResponse(soap, &tds__SetRelayOutputSettingsResponse, "tds:SetRelayOutputSettingsResponse", "")
-		 || soap_body_end_out(soap)
-		 || soap_envelope_end_out(soap))
-			 return soap->error;
-	};
-	if (soap_end_count(soap)
-	 || soap_response(soap, SOAP_OK)
-	 || soap_envelope_begin_out(soap)
-	 || soap_putheader(soap)
-	 || soap_body_begin_out(soap)
-	 || soap_put__tds__SetRelayOutputSettingsResponse(soap, &tds__SetRelayOutputSettingsResponse, "tds:SetRelayOutputSettingsResponse", "")
-	 || soap_body_end_out(soap)
-	 || soap_envelope_end_out(soap)
-	 || soap_end_send(soap))
-		return soap->error;
-	return soap_closesock(soap);
-}
-
-SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetRelayOutputs(struct soap *soap)
-{	
-    struct __tds__GetRelayOutputs soap_tmp___tds__GetRelayOutputs;
-	struct _tds__GetRelayOutputsResponse tds__GetRelayOutputsResponse;
-
-	soap_default__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse);
-	soap_default___tds__GetRelayOutputs(soap, &soap_tmp___tds__GetRelayOutputs);
-	if (!soap_get___tds__GetRelayOutputs(soap, &soap_tmp___tds__GetRelayOutputs, "-tds:GetRelayOutputs", NULL))
-	{ 
-		return soap->error;
-	}
-	if (soap_body_end_in(soap)
-	 || soap_envelope_end_in(soap)
-	 || soap_end_recv(soap))
-    {
-        return soap->error;
-    }
-
-	soap->error = __tds__GetRelayOutputs(soap, soap_tmp___tds__GetRelayOutputs.tds__GetRelayOutputs, &tds__GetRelayOutputsResponse);
-	if (soap->error)
-    {
-        return soap->error;
-    } 
-
-	soap->encodingStyle = NULL; /* use SOAP literal style */
-	soap_serializeheader(soap);
-    
-	soap_serialize__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse);
-
-	if (soap_begin_count(soap))
-		return soap->error;
-	if ((soap->mode & SOAP_IO_LENGTH))
-	{	if (soap_envelope_begin_out(soap)
-		 || soap_putheader(soap)
-		 || soap_body_begin_out(soap)
-		 || soap_put__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse, "tds:GetRelayOutputsResponse", "")
-		 || soap_body_end_out(soap)
-		 || soap_envelope_end_out(soap))
-			 return soap->error;
-	};
-	if (soap_end_count(soap)
-	 || soap_response(soap, SOAP_OK)
-	 || soap_envelope_begin_out(soap)
-	 || soap_putheader(soap)
-	 || soap_body_begin_out(soap)
-	 || soap_put__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse, "tds:GetRelayOutputsResponse", "")
-	 || soap_body_end_out(soap)
-	 || soap_envelope_end_out(soap)
-	 || soap_end_send(soap))
-		return soap->error;
-	return soap_closesock(soap);
-}
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__PullMessages(struct soap *soap)
 {	struct __tev__PullMessages soap_tmp___tev__PullMessages;
 	struct _tev__PullMessagesResponse tev__PullMessagesResponse;
@@ -2357,47 +2206,6 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___timg__GetPresets(struct soap *soap)
 	return soap_closesock(soap);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tmd__GetRelayOutputs(struct soap *soap)
-{	
-    struct __tmd__GetRelayOutputs soap_tmp___tmd__GetRelayOutputs;
-	struct _tds__GetRelayOutputsResponse tds__GetRelayOutputsResponse;
-	soap_default__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse);
-	soap_default___tmd__GetRelayOutputs(soap, &soap_tmp___tmd__GetRelayOutputs);
-	if (!soap_get___tmd__GetRelayOutputs(soap, &soap_tmp___tmd__GetRelayOutputs, "-tmd:GetRelayOutputs", NULL))
-		return soap->error;
-	if (soap_body_end_in(soap)
-	 || soap_envelope_end_in(soap)
-	 || soap_end_recv(soap))
-		return soap->error;
-	soap->error = __tmd__GetRelayOutputs(soap, soap_tmp___tmd__GetRelayOutputs.tds__GetRelayOutputs, &tds__GetRelayOutputsResponse);
-	if (soap->error)
-		return soap->error;
-	soap->encodingStyle = NULL; /* use SOAP literal style */
-	soap_serializeheader(soap);
-	soap_serialize__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse);
-	if (soap_begin_count(soap))
-		return soap->error;
-	if ((soap->mode & SOAP_IO_LENGTH))
-	{	if (soap_envelope_begin_out(soap)
-		 || soap_putheader(soap)
-		 || soap_body_begin_out(soap)
-		 || soap_put__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse, "tds:GetRelayOutputsResponse", "")
-		 || soap_body_end_out(soap)
-		 || soap_envelope_end_out(soap))
-			 return soap->error;
-	};
-	if (soap_end_count(soap)
-	 || soap_response(soap, SOAP_OK)
-	 || soap_envelope_begin_out(soap)
-	 || soap_putheader(soap)
-	 || soap_body_begin_out(soap)
-	 || soap_put__tds__GetRelayOutputsResponse(soap, &tds__GetRelayOutputsResponse, "tds:GetRelayOutputsResponse", "")
-	 || soap_body_end_out(soap)
-	 || soap_envelope_end_out(soap)
-	 || soap_end_send(soap))
-		return soap->error;
-	return soap_closesock(soap);
-}
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetVideoSources(struct soap *soap)
 {	struct __trt__GetVideoSources soap_tmp___trt__GetVideoSources;
 	struct _trt__GetVideoSourcesResponse trt__GetVideoSourcesResponse;
