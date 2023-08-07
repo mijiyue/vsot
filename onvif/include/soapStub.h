@@ -6630,7 +6630,6 @@ struct _tt__ItemList_SimpleItem {
 struct _tt__ItemList_ElementItem {
         /** Required attribute 'Name' of XML schema type 'xsd:string' */
         char *Name;
-        char *Value;
 };
 #endif
 
@@ -7328,35 +7327,14 @@ struct wsnt__SubscriptionPolicyType {
 };
 #endif
 
-enum tt__PropertyOperation
-{
-    Initialized = 0,	///< xs:string value="Initialized"
-    Deleted = 1,	///< xs:string value="Deleted"
-    Changed = 2,	///< xs:string value="Changed"
-};
-
-#ifndef SOAP_TYPE__wsnt__NotificationMessage_Message
-#define SOAP_TYPE__wsnt__NotificationMessage_Message (1018)
-/* complex XML schema type 'tt:Message': */
-struct _tt__Message {
-    /** Optional element 'tt:Source' of XML schema type 'tt:ItemList' */
-    struct tt__ItemList *Source;
-    /** Optional element 'tt:Key' of XML schema type 'tt:ItemList' */
-    struct tt__ItemList *Key;
-    /** Optional element 'tt:Data' of XML schema type 'tt:ItemList' */
-    struct tt__ItemList *Data;
-    time_t UtcTime;
-    enum tt__PropertyOperation *PropertyOperation;
-};
-#endif
-
 /* onvif.h:10045 */
 #ifndef SOAP_TYPE__wsnt__NotificationMessageHolderType_Message
 #define SOAP_TYPE__wsnt__NotificationMessageHolderType_Message (1019)
 /* complex XML schema type 'wsnt:NotificationMessageHolderType-Message': */
 struct _wsnt__NotificationMessageHolderType_Message {
-        /** Transient (not serialized) */
-        struct _tt__Message *tt__Message;
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
 };
 #endif
 

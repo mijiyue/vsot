@@ -34194,10 +34194,8 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__tev__PullMessagesResponse(struct soap *soap,
 	if (a->wsnt__NotificationMessage)
 	{	int i;
 		for (i = 0; i < (int)a->__sizeNotificationMessage; i++)
-		{
 			if (soap_out_wsnt__NotificationMessageHolderType(soap, "wsnt:NotificationMessage", -1, a->wsnt__NotificationMessage + i, ""))
 				return soap->error;
-		}
 	}
 	return soap_element_end_out(soap, tag);
 }
@@ -34295,10 +34293,7 @@ SOAP_FMAC3 struct _tev__PullMessagesResponse * SOAP_FMAC4 soap_new__tev__PullMes
 SOAP_FMAC3 int SOAP_FMAC4 soap_put__tev__PullMessagesResponse(struct soap *soap, const struct _tev__PullMessagesResponse *a, const char *tag, const char *type)
 {
 	if (soap_out__tev__PullMessagesResponse(soap, tag ? tag : "tev:PullMessagesResponse", -2, a, type))
-	{
 		return soap->error;
-	}
-    
 	return soap_putindependent(soap);
 }
 
@@ -46100,14 +46095,12 @@ SOAP_FMAC3 struct _wsnt__NotificationProducerRP * SOAP_FMAC4 soap_get__wsnt__Not
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__wsnt__NotificationMessageHolderType_Message(struct soap *soap, struct _wsnt__NotificationMessageHolderType_Message *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
-	a->tt__Message = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__wsnt__NotificationMessageHolderType_Message(struct soap *soap, const struct _wsnt__NotificationMessageHolderType_Message *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
 #ifndef WITH_NOIDREF
-	/* transient tt__Message skipped */
 #endif
 }
 
@@ -46115,9 +46108,6 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__wsnt__NotificationMessageHolderType_Message(
 {
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessageHolderType_Message), type))
-		return soap->error;
-	/* transient tt__Message skipped */
-	if (soap_out_PointerTo_tt__Message(soap, "tt:Message", -2, a->tt__Message, ""))
 		return soap->error;
 	return soap_element_end_out(soap, tag);
 }
@@ -46135,7 +46125,6 @@ SOAP_FMAC3 struct _wsnt__NotificationMessageHolderType_Message * SOAP_FMAC4 soap
 	{
 		for (;;)
 		{	soap->error = SOAP_TAG_MISMATCH;
-			/* transient tt__Message skipped */
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
@@ -46201,28 +46190,16 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_wsnt__NotificationMessageHolderType(st
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_wsnt__NotificationMessageHolderType(struct soap *soap, const char *tag, int id, const struct wsnt__NotificationMessageHolderType *a, const char *type)
 {
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
-    
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_wsnt__NotificationMessageHolderType), type))
-	{
 		return soap->error;
-	}
 	if (soap_out_PointerTowsa5__EndpointReferenceType(soap, "wsnt:SubscriptionReference", -1, &a->SubscriptionReference, ""))
-	{
 		return soap->error;
-	}
 	if (soap_out_PointerTowsnt__TopicExpressionType(soap, "wsnt:Topic", -1, &a->Topic, ""))
-	{
 		return soap->error;
-	}
 	if (soap_out_PointerTowsa5__EndpointReferenceType(soap, "wsnt:ProducerReference", -1, &a->ProducerReference, ""))
-	{
 		return soap->error;
-	}
 	if (soap_out__wsnt__NotificationMessageHolderType_Message(soap, "wsnt:Message", -1, &a->Message, ""))
-	{
 		return soap->error;
-	}
-    
 	return soap_element_end_out(soap, tag);
 }
 
@@ -46404,84 +46381,6 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_wsnt__TopicExpressionType(struct soap 
 	(void)soap; (void)a; /* appease -Wall -Werror */
 #ifndef WITH_NOIDREF
 #endif
-}
-
-SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageItem(struct soap *soap, const char *tag, int id, const struct _tt__ItemList_SimpleItem *a, const char *type)
-{
-    soap_set_attr(soap, "Name", a->Name, 1);
-    soap_set_attr(soap, "Value",  a->Value, 1);
-    (void)soap; (void)tag; (void)id; (void)a; (void)type;
-    
-    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tt__ItemList_SimpleItem), type))
-        return soap->error;
-
-    return soap_element_end_out(soap, tag);
-}
-
-SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageSource(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type)
-{
-    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
-    {
-        return soap->error;
-    }
-
-    soap_out_PointerTo_tt__MessageItem(soap, "tt:SimpleItem", -1, a->SimpleItem , "");
-    
-    return soap_element_end_out(soap, tag);
-}
-
-SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageData(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type)
-{
-    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
-    {
-        return soap->error;
-    }
-
-    soap_out_PointerTo_tt__MessageItem(soap, "tt:SimpleItem", -1, a->SimpleItem , "");
-    
-    return soap_element_end_out(soap, tag);
-}
-
-SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tt__Message(struct soap *soap, const char *tag, int id, const struct _tt__Message *a, const char *type)
-{
-    soap_set_attr(soap, "PropertyOperation",  "Changed", 1);
-    soap_set_attr(soap, "UtcTime", soap_dateTime2s(soap, a->UtcTime), 1);
-    if (a->PropertyOperation)
-    {
-        soap_set_attr(soap, "PropertyOperation",  "Changed", 1);
-    }
-    else
-    {
-        /*
-            enent status Changed 
-            Initialized = 0, 
-            Deleted = 1,  
-            Changed = 2,   
-        */
-        soap_set_attr(soap, "PropertyOperation",  "Changed", 1);
-    }
-
-    (void)soap; (void)tag; (void)id; (void)a; (void)type;
-    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
-    {
-        return soap->error;
-    }
-
-    if(soap_out_PointerTo_tt__MessageSource(soap, "tt:Source", -1, a->Source, ""))
-    {
-        return soap->error;
-    }
-
-    if(soap_out_PointerTo_tt__MessageData(soap, "tt:Data", -1, a->Data, ""))
-    {
-        return soap->error;
-    }
-
-    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Key", -1, a->Key, "");//暂不实现
-    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Message", -1, a->Message, "");//字段暂未添加
-    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Details", -1, a->Details, "");//字段暂未添加
-
-    return soap_element_end_out(soap, tag);
 }
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_wsnt__TopicExpressionType(struct soap *soap, const char *tag, int id, const struct wsnt__TopicExpressionType *a, const char *type)
