@@ -119,6 +119,9 @@ typedef enum
     RELAY_REASON_CHECK_IDCARD_TIMEOUT,    /*人证核验超时*/
     RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
     RELAY_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
+                                            //reason 21 网页显示门锁无效 暂时跳过21
+    RELAY_REASON_CARD_TIMEOUT = 22,                /*刷卡超时*/
+    RELAY_REASON_FACE_TIMEOUT,                /*刷脸超时*/
 }relayReason_e;
 
 /**

@@ -151,6 +151,10 @@ char *imExtraInfoCreatByJson(char *extraInfo)
             {
                 cJSON_AddStringToObject(responseData, "sipNumber", itemArray[i]+strlen(EGS_SIP_NUMBER_HEADER));
             }
+            else if (strcasestr(itemArray[i], EGS_FACE_HEADER))
+            {
+                cJSON_AddStringToObject(responseData, "face", itemArray[i]+strlen(EGS_FACE_HEADER));
+            }
             else
             {
 
