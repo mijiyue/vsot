@@ -1323,7 +1323,7 @@ STATIC soap_status onvifServerGetDNSProcess(struct soap *soap, struct _tds__GetD
         {
             tempPtr->Type = tt__IPType__IPv4;
             tempPtr->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_TOKEN_LEN);
-            nmGetGetPrimerDns(tempPtr->IPv4Address, ONVIF_TOKEN_LEN);
+            nmGetGetPrimerDns(NM_NET_TYPE_NONE, tempPtr->IPv4Address, ONVIF_TOKEN_LEN);
             tempPtr->IPv6Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_TOKEN_LEN);
             memset(tempPtr->IPv6Address, 0, ONVIF_TOKEN_LEN);
         }
@@ -1332,7 +1332,7 @@ STATIC soap_status onvifServerGetDNSProcess(struct soap *soap, struct _tds__GetD
         {
             tempPtr->Type = tt__IPType__IPv4;
             tempPtr->IPv4Address = (char *)soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
-            nmGetSecondaryDns(tempPtr->IPv4Address, ONVIF_TOKEN_LEN);
+            nmGetSecondaryDns(NM_NET_TYPE_NONE, tempPtr->IPv4Address, ONVIF_TOKEN_LEN);
             tempPtr->IPv6Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_TOKEN_LEN);
             memset(tempPtr->IPv6Address, 0, ONVIF_TOKEN_LEN);
         }
