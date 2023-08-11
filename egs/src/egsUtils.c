@@ -340,6 +340,7 @@ const char *egsStatusToString(egsStatus_e status)
         case EGS_STATUS_FACE_ADD:             return "face add";
         case EGS_STATUS_FACE_DEL:             return "face del";
         case EGS_STATUS_CHECK_FACE:           return "check face";
+        case EGS_STATUS_CHECK_CARD:           return "check card";
         case EGS_STATUS_CHECK_IDENTITY:       return "check identity";
         case EGS_STATUS_CHECK_HEALTHCODE:     return "health code";
         default:                              return "invalid status";

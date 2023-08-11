@@ -337,6 +337,7 @@ status_t egsStatusUpdate(egsStatus_e newStatus)
 
     if (egsStatusIsMultiCheck(statusInfo.preStatus) && !egsStatusIsMultiCheck(statusInfo.newStatus))
     {
+        memset(gEgsContext.openExtra,0,IM_EXTRA_DATA_LEN);
         if (gEgsContext.multiInfo)
         {
             if (gEgsContext.multiInfo->multiTimerId)
@@ -813,7 +814,12 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
             usleep(1200000);
         }
     }
-
+    else if (RELAY_REASON_CARD_TIMEOUT == reason || RELAY_REASON_FACE_TIMEOUT == reason)
+    {
+        /*刷脸超时和刷卡超时暂不播放提示音*/
+        return OK;
+    }
+    
     if (RELAY_OPEN_SUCCESS == result)
     {
         ringTone=egsConfigOpenSuccessPromptingGet();
@@ -2221,10 +2227,22 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                 {
                     if (EGS_MULTI_CARD == type)
                     {
-                        /*暂不处理*/
-                        gEgsContext.multiInfo->multiPass[type] = TRUE;
-                        i++;
-                        continue;
+                        if (!egsConfigCardReaderEnableGet())
+                        {
+                            gEgsContext.multiInfo->multiPass[type] = TRUE;
+                            i++;
+                            continue;
+                        }
+                        egsStatusUpdate(EGS_STATUS_CHECK_CARD);
+                        if (gEgsContext.multiInfo->multiTimerId > 0)
+                        {
+                            uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
+                        }
+                        else
+                        {
+                            gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
+                        }
+                        return 1;
                     }
                     else if (EGS_MULTI_PWD == type)
                     {
@@ -2235,10 +2253,22 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                     }
                     else if (EGS_MULTI_FACE == type)
                     {
-                        /*暂不处理*/
-                        gEgsContext.multiInfo->multiPass[type] = TRUE;
-                        i++;
-                        continue;
+                        if (!egsConfigFaceEnableGet())
+                        {
+                            gEgsContext.multiInfo->multiPass[type] = TRUE;
+                            i++;
+                            continue;
+                        }
+                        egsStatusUpdate(EGS_STATUS_CHECK_FACE);
+                        if (gEgsContext.multiInfo->multiTimerId > 0)
+                        {
+                            uTimerRefreshSec(gEgsContext.multiInfo->multiTimerId, EGS_MULTI_CHECK_TIMEOUT);
+                        }
+                        else
+                        {
+                            gEgsContext.multiInfo->multiTimerId = uTimerAddSec(egsTimeOutInform, EGS_TIMER_MULTI_CHECK, EGS_MULTI_CHECK_TIMEOUT);
+                        }
+                        return 1;
                     }
                     else if (EGS_MULTI_QR_CODE == type)
                     {
@@ -2724,6 +2754,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
+    int32_t multiIndex = -1;
 
     if (NULL == recvInfo)
     {
@@ -2755,15 +2786,6 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     {
         logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
         return OK;
-    }
-
-    if (egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        /*
-        待后续扩展
-        */
-        logInfo(egsMainLogName, "%s multiple check do nothing.", __FUNCTION__);
-        return ERROR;
     }
     
     if (gEgsContext.cardTimerId > 0)
@@ -2846,6 +2868,10 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     }
     else
     {
+    if (gEgsContext.status != EGS_STATUS_CHECK_CARD && egsStatusIsMultiCheck(gEgsContext.status))
+        {
+            return OK;
+        }
         if (IM_TABLE_SUCCESS == dbRes)
         {
             if (cardInfo.type == EGS_CARD_ADD)
@@ -2916,10 +2942,80 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
        }
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;
-        egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+        if (openInfo.result == RELAY_OPEN_SUCCESS)
+        {
+            multiIndex = egsConfigRuleIndexGetByItem(EGS_CARD_STR);
+        }
+        else
+        {
+            //do nothing
+        }
+        if (multiIndex != -1)
+        {
+            if (!gEgsContext.multiInfo)
+            {
+                gEgsContext.multiInfo = uMalloc(sizeof(egsMultiInfo_t));
+            }
+            if (gEgsContext.multiInfo)
+            {
+                egsMultiCheckPassItemCopy(EGS_CARD_STR);
+                egsRelayExtraItemCopy(recvInfo->cardId, gEgsContext.openExtra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+                uStrSafeCopy(gEgsContext.multiInfo->cardIdName,NAME_LEN_MAX,openInfo.userName);
+                gEgsContext.multiInfo->multiPass[EGS_MULTI_CARD] = TRUE;
+                gEgsContext.multiInfo->multiRuleIndex = multiIndex;
+                openInfo.reason = RELAY_REASON_NONE;
+
+                if (egsMultiCheckProcess(&openInfo))
+                {
+                    logDebug(egsMainLogName, "%s enter multiple check \n", __FUNCTION__); 
+                    return OK;
+                }
+                else
+                {
+                    if(0 != gEgsContext.multiInfo->faceDBId)
+                    {
+                        openInfo.type = RELAY_OPEN_TYPE_FACE;
+                        uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
+                        uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
+                        uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+                    }
+                    uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
+                    uFree(gEgsContext.multiInfo);
+                    gEgsContext.multiInfo = NULL;
+                }
+                
+            }
+            else
+            {
+                logError(egsMainLogName, "%s multiInfo null \n", __FUNCTION__); 
+            }
+        }
+        if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS == openInfo.result)
+        {
+            //do nothing
+        }
+        else if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS != openInfo.result)
+        {
+            egsRelayExtraItemCopy(recvInfo->cardId, gEgsContext.openExtra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+            if(0 != gEgsContext.multiInfo->faceDBId)
+            {
+                openInfo.type = RELAY_OPEN_TYPE_FACE;
+                uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
+                uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
+                uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+            }
+            uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
+        }
+        else
+        {
+            egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
+        }
         egsRelayOpenProcess(&openInfo);
    }
-    
+   if (egsStatusIsMultiCheck(gEgsContext.status))
+    {
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+    }
    return OK;
 }
 
@@ -2941,10 +3037,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     logDebug(egsMainLogName, "%s faceId=%llu picPath=%s temperature=%d masks=%d", 
         __FUNCTION__, recvInfo->faceId, recvInfo->picPath, recvInfo->temperature, recvInfo->masks);
 
-    if (egsStatusIsMultiCheck(gEgsContext.status))
+    if (gEgsContext.status != EGS_STATUS_CHECK_FACE && egsStatusIsMultiCheck(gEgsContext.status))
     {
-        /*暂不处理   ，后面有需求再添加*/
-        logInfo(egsMainLogName, "%s do nothing.", __FUNCTION__);
         remove(recvInfo->picPath);
         return OK;
     }
@@ -3033,7 +3127,10 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         if (gEgsContext.multiInfo)
         {
             uStrSafeCopy(gEgsContext.multiInfo->facePath, FILE_PATH_LEN_MAX, recvInfo->picPath);
+            uStrSafeCopy(gEgsContext.multiInfo->scenePath, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
+            uStrSafeCopy(gEgsContext.multiInfo->userName, FILE_PATH_LEN_MAX, faceInfo.name);
             egsMultiCheckPassItemCopy(EGS_FACE_STR);
+            egsRelayExtraItemCopy(faceInfo.name, gEgsContext.openExtra, EGS_FACE_HEADER, IM_EXTRA_DATA_LEN);
             gEgsContext.multiInfo->faceDBId = faceInfo.id;
             gEgsContext.multiInfo->temperature = recvInfo->temperature;
             gEgsContext.multiInfo->masks = recvInfo->masks;
@@ -3050,6 +3147,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             }
             else
             {
+                uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
                 uFree(gEgsContext.multiInfo);
                 gEgsContext.multiInfo = NULL;
             }
@@ -3060,7 +3158,15 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             logError(egsMainLogName, "%s multiInfo null \n", __FUNCTION__); 
         }
     }
-    
+    if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS != openInfo.result)
+    {
+        openInfo.reason = RELAY_REASON_FACE_ERROR;
+        uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
+    }
+    else
+    {
+        //do nothing
+    }
     openInfo.faceSimilarity = recvInfo->faceSimilarity;
     openInfo.faceRect = recvInfo->faceRect;
 
@@ -4088,6 +4194,7 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
                 openInfo.type = RELAY_OPEN_TYPE_FACE;
                 openInfo.result = RELAY_OPEN_FAILED;
+                uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
                 if (gEgsContext.status == EGS_STATUS_CHECK_IDENTITY)
                 {
                     openInfo.reason = RELAY_REASON_CHECK_IDCARD_TIMEOUT;
@@ -4095,6 +4202,17 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 else if (gEgsContext.status == EGS_STATUS_CHECK_HEALTHCODE)
                 {
                     openInfo.reason = RELAY_REASON_CHECK_HEALTH_CODE_TIMEOUT;
+                }
+                else if (gEgsContext.status == EGS_STATUS_CHECK_CARD)
+                {
+                    openInfo.type = RELAY_OPEN_TYPE_FACE;
+                    openInfo.reason = RELAY_REASON_CARD_TIMEOUT;
+                }
+                else if (gEgsContext.status == EGS_STATUS_CHECK_FACE)
+                {
+                    openInfo.type = RELAY_OPEN_TYPE_CARD;
+                    openInfo.reason = RELAY_REASON_FACE_TIMEOUT;
+                    uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, gEgsContext.multiInfo->cardIdName);
                 }
                 else 
                 {
@@ -4117,8 +4235,8 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 
                 openInfo.relayIndex = faceInfo.relay;
                 uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
-                uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, faceInfo.name);
                 uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
+                uStrSafeCat(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
                 egsRelayOpenProcess(&openInfo);
             }
             egsStatusUpdate(EGS_STATUS_NORMAL);

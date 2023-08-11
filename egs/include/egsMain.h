@@ -39,7 +39,7 @@ extern "C" {
 
 #define EGS_HEALTH_CODE_PERMISSION_MAX      32
 
-#define EGS_EXTRA_ITEM_NUMBER_MAX   7
+#define EGS_EXTRA_ITEM_NUMBER_MAX   8
 #define EGS_LOCALPWD_HEADER         "P:"
 #define EGS_REMOTEPWD_HEADER        "R:"
 #define EGS_CARD_HEADER             "C:"
@@ -47,7 +47,7 @@ extern "C" {
 #define EGS_IDCARD_HEADER           "I:"
 #define EGS_TEMPERATURE_HEADER      "T:"
 #define EGS_SIP_NUMBER_HEADER       "S:"
-
+#define EGS_FACE_HEADER             "F:"
 /**
  * @brief 多重认证类型
  */
@@ -261,6 +261,8 @@ typedef struct
     char idCardPicPath[EGS_BUFFER_LEN_128_BYTES];
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
+    char cardIdName[NAME_LEN_MAX]; /*持卡人名字*/
+    char scenePath[FILE_PATH_LEN_MAX];
 }egsMultiInfo_t;
 
 typedef struct
@@ -283,6 +285,7 @@ typedef struct
     egsXlVector_t faceFeatureResult;
 
     egsMultiInfo_t *multiInfo;
+    char openExtra[IM_EXTRA_DATA_LEN];
 }egsContext_t;
 
 
