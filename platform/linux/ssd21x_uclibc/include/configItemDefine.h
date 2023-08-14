@@ -229,6 +229,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define CONFIG_QOS_CDP_ENABLE             "CDP Enable         :"
 #define CONFIG_QOS_CDP_REFRESH_TIME       "CDP Refresh Time   :"
+#define CONFIG_QOS_NET_DELAY_TIME          "Net Delay Time     :"
 
 #define CONFIG_QOS_DHCP_OPTION_VLAN       "DHCP Option Vlan   :"
 #define CONFIG_QOS_DHCP_VLAN_DATA_TYPE    "DHCP Vlan Data Type:"
@@ -340,6 +341,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
 #define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
 #define CONFIG_CFM_SNAPSHOT_TIMEOUT     "Snapshot Timeout   :"
+#define CONFIG_CFM_BOOT_UP_TONE         "Boot Up Tone       :"
+#define CONFIG_CFM_NETWORK_CONNECTED_TONE "Network Connected Tone:"
+#define CONFIG_CFM_NETWORK_DISCONNECT_TONE "Network Disconnect Tone:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -779,6 +783,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_OUTGOING_SEARCH "Out Call Search    :"
 #define CONFIG_PFM_LDAP_INCOMING_SEARCH "In Call Search     :"
 #define CONFIG_PFM_LDAP_DISPLAY_TYPE    "Display Type       :"
+#define CONFIG_PFM_LDAP_SERVER_TYPE     "Server Type        :"
+#define CONFIG_PFM_LDAP_SEARCH_TYPE     "Search Type        :"
 
 #define CONFIG_PFM_LDAP_MAX_HITS        "Max Hits           :"
 
@@ -939,12 +945,15 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIDE_TONE_GAIN        "Sidetone GAIN      :"
 #define CONFIG_MM_REMOTR_PLAY_DTMF      "Play Egress DTMF   :"
 #define CONFIG_MM_AUDIO_PROFILE         "Audio Profile      :"
+#define CONFIG_MM_AI_NOISE_REDUCTIO_TECHNOLOGY "AI Noise Reduction Technology :"
+#define CONFIG_MM_ACOUSTIC_ENCLOSURE "Acoustic Enclosure :"
 
 #define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
 #define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
 #define CONFIG_MM_USE_LOCAL_IP_CAMERA_INDEX   "Local IP Cam Index :"
 #define CONFIG_MM_AUDIO_DELAY   "Audio Delay        :"
 #define CONFIG_MM_AUDIO_STOP_HANGUP     "Audio Stop Hangup  :"
+#define CONFIG_MM_NETEQ                 "Neteq              :"
 
 #define CONFIG_MM_SIGNAL_DIAL_TONE      "Dial Tone          :"
 #define CONFIG_MM_SIGNAL_RINGBACK_TONE  "Ringback Tone      :"
@@ -1645,6 +1654,7 @@ typedef enum configModuleSerialNumber_e{
 #define MCAST_CONF_MULTICAST_TONE   "Multicast Tone     :"
 #define MCAST_CONF_LISTENING_RENEW_TIME   "Mcast Listening Renew Time:"
 #define MCAST_CONF_SEND_DTMF_MODE   "Mcast Send DTMF Mode:"
+#define MCAST_CONF_MCAST_DELAY      "Multicast Delay    :"
 
 #define CONFIG_MCAST_ADDR_SERIAL_NUMBER  CONFIG_MCAST_ADDR_MODULE_SN
 #define MCAST_ADDR_TABLE_HEAD   "--Mcast Addr--     :"
@@ -1865,10 +1875,17 @@ typedef enum configModuleSerialNumber_e{
 #define FNRP_TIMEOUT         "FNRP Timeout        :"
 #define FNRP_ATTEMPTS        "FNRP Attempts       :"
 
+//兼容更多平台接入，配置模块更改为platform access
+/*
 #define IP_TECH_VIEW_CONFIG_MODULE "<IP TECH VIEW CONFIG MODULE>"
 #define IP_TECH_VIEW_RMM_ENABLE    "RMM Enable          :" //RMM: Remote Monitoring and Management
 #define IP_TECH_VIEW_RMM_URL       "RMM URL             :"
 #define IP_TECH_VIEW_RMM_PERIOD    "RMM Period          :"
+*/
+#define PLATFORM_ACCESS_CONFIG_MODULE "<PLATFORM ACCESS CONFIG MODULE>"
+#define PLATFORM_ACCESS_SERVER_TYPE   "Platform Access Server Type :"
+#define PLATFORM_ACCESS_URL           "Platform Access URL        :"
+#define PLATFORM_ACCESS_PERIOD        "Platform Access Period     :"
 
 #define DTMF_PLAN_CONFIG_MODULE  "<DTMF PLAN CONFIG MODULE>"
 #define DTMF_PLAN_PREFIX         "DTMF"
@@ -2030,6 +2047,7 @@ typedef enum configModuleSerialNumber_e{
 #define IPCT_CLIENT_MODULE_ALIAS    "ipct"
 #define IPCT_BASE_MODULE_ALIAS      "ipctBase"
 #define INFO_REPORT_MODULE_ALIAS    "infoReport"
+#define PLATFORM_ACCESS_MODULE_ALIAS   "platformAccess"
 
 #define WIRELESS_PAIR_LIST_ALIAS    "key"
 #define WIRELESS_PAIR_MODULE_ALIAS  "wp"
