@@ -25,6 +25,13 @@ typedef enum
     MT_HTTP_GET_ASYNC,
 }mtHttpGetType_e;
 
+typedef enum
+{
+    MT_HTTP_POST_SYNC_AUTO_RSP = 0,   /* 0 同步自动关闭,产品不用发post回复 */
+    MT_HTTP_POST_SYNC_SELF_RSP,       /* 1 同步不关闭,需要产品发post回复 */
+    MT_HTTP_POST_ASYNC,               /* 2 异步通知关闭,产品需要调用平台api mtHttpCloseSocket关闭socket*/
+}mtHttpPostType_e;
+
 /**
  *@brief type0类型的http GET处理函数
  *@param url "http://IP:Port" IP为请求发起者的IP，若获取对方IP失败，IP为本机的IP。Port若为80则url为"http://IP"
@@ -137,15 +144,26 @@ typedef status_t (*HttpPostSockFunc)(mtHttpPostParam_t *postWithSock);
  *@return OK/ERROR
  */
 status_t mtAddHttpPostFunc(char *clientIp, HttpPostFunc func);
+
+ 
+ /**
+  *@brief 带连接控制的添加http协议Post请求的处理函数。注册时使用connectType来说明api的连接类型。
+  *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
+  *@param cgiProcessFunc POST处理函数
+  *@param type 表示该连接的类型，0 同步自动关闭（产品不用发post回复），1 同步不关闭（需要产品发post回复） ，2 异步通知关闭（产品需要调用平台api mtHttpCloseSocket关闭socket）
+  *@return OK/ERROR
+  */
+ status_t mtAddHttpPostFuncWithType(char *clientIp, HttpPostFunc func, mtHttpPostType_e type);
  
  /**
   *@brief 添加http协议Post请求的处理函数
   *@param clientIp 有效IP值只接受某个IP发来的POST请求 IP为null表示全部接受 IP为""表示不接受任何IP的
   *@param cgiProcessFunc 带有socket的POST处理函数
   *@param postUrlPath 处理post请求的特定url path，只有符合url path的post才交给cgiProcessFunc处理
+  *@param type 表示该连接的类型，0 同步自动关闭，1 同步不关闭 ，2 异步通知关闭
   *@return OK/ERROR
   */
-status_t mtAddHttpPostSockFunc(char *clientIp, FUNCPTR cgiProcessFunc, const char *postUrlPrefix);
+status_t mtAddHttpPostSockFunc(char *clientIp, FUNCPTR cgiProcessFunc, const char *postUrlPrefix, mtHttpPostType_e connectType);
 
 /**
  *@brief 添加http协议Post请求的处理函数,并指定认证方式是否需要独立认证
@@ -189,7 +207,7 @@ typedef void (*mtHttpResponeSendMsgBodyFunc_Ptr)(int socket, char *data, int dat
 typedef void (*mtHttpResponeNoResourceMessageFunc_Ptr)(int socket);
 typedef status_t (*mtHttpGetProessHook_Ptr)(sockIpAddr_t *clientIp, int sock, char *cgiName, char *query, int *keepConnection);
 typedef int (*mtHttpPostProcessHook_Ptr)(sockIpAddr_t *clientIp, char *fileName, char *data, int dataLen);
-typedef int (*mtHttpPostProcessSockHook_Ptr)(sockIpAddr_t *clientIp, mtHttpPostParam_t *post);
+typedef int (*mtHttpPostProcessSockHook_Ptr)(sockIpAddr_t *clientIp, mtHttpPostParam_t *post, int32_t *keepConnection);
 typedef void (*mtHttpCloseSocketHook_Ptr)(int sock);
 typedef void (*mtHttpSendMsgBodyRequestCb)(int sock);
 typedef void (*mtSendDataRequestCb)(int32_t sock, char *data);
