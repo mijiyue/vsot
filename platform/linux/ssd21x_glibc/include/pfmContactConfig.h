@@ -90,6 +90,20 @@ typedef enum {
     LDAP_DISPLAY_TYPE_MAX
 }ldapDisplayType_e;
 
+typedef enum {
+    LDAP_SERVER_TYPE_DEFAULT,
+    LDAP_SERVER_TYPE_S9000EMU,
+
+    LDAP_SERVER_TYPE_MAX
+}ldapServerType_e;
+
+typedef enum {
+    LDAP_SEARCH_TYPE_GLOBAL,            //在name和number的域中搜索
+    LDAP_SEARCH_TYPE_INTELLIGENT,       //智能搜索,输入数字时，只在number过滤条件中搜索；输入字母时，只在name过滤条件中搜索
+
+    LDAP_SEARCH_TYPE_MAX
+}ldapSearchType_e;
+
 /* ldap default */
 #ifndef LDAP_DEFAULT_PORT
 #define LDAP_DEFAULT_PORT               (389)
@@ -116,6 +130,8 @@ typedef struct
     char *username;
     char password[PHONEBOOK_ITEM_MIN_LEN];  
     ldapDisplayType_e displayType;           /*0:search,1:list*/
+    ldapServerType_e serverType;           /*0:common,1:S9000EMU*/
+    ldapSearchType_e searchType;           /*0:在name和number的域中搜索        1:智能搜索,输入数字时，只在number过滤条件中搜索；输入字母时，只在name过滤条件中搜索*/
     
     /*configuration of C-serials，not used in D-serials*/
     int32_t version;           /*D-serials: default is version3*/

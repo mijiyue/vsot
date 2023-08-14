@@ -120,6 +120,7 @@ typedef struct
 {
     SEM_ID mutexSem;    /**< @brief rtsp资源的互斥锁，保护rtsp资源处理的原子性 */
     rtspRequest_e request; /**< @brief  正在执行或者最后一次执行的REQUEST*/ 
+    int32_t responseCode;   /**< @brief 本次请求的响应码 */
     rtspState_e state; /**< @brief 状态 */ 
     rtspClientSessionState_e sessionState;
     char *uri; /**< @brief 需要操作的媒体流的URI */ 

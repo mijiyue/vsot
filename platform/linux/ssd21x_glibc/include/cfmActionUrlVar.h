@@ -29,17 +29,17 @@ typedef struct _ctiVar_t
 status_t cfmActionUrlVarParseUrl(char *url, char *newUrl, int32_t maxLen, int32_t chan, int32_t line, char *value, bool_t encode);
 
 /*
-* @brief 从用户配置的url中查找变量，用实际值替换 (可以指定分隔符)
-* @param url  需要替换变量的url
-* @param splitChar 分割符
-* @param newUrl 替换变量后的url
-* @param maxLen newUrl的大小
+* @brief 将传入的src中的参数值，用实际值替换
+* @param src  需要替换变量的源字符串
+* @param splitChar 分割符  (无意义,用作兼容保留)
+* @param dst 替换变量后的目标字符串
+* @param maxLen dst的大小,长度
 * @param chan 通道
 * @param line 线路
 * @param value 默认值
-* @param encode 是否对url参数进行转义处理；如果是http url，则需要转义；
+* @param encode 无意义,用作兼容保留
 */
-status_t cfmActionUrlVarReplace(char *url, char splitChar, char *newUrl, int32_t maxLen, int32_t chan,
+status_t cfmActionUrlVarReplace(char *src, char splitChar, char *dst, int32_t maxLen, int32_t chan,
     int32_t line, char *value, bool_t encode);
 
 void ctiVariableRegister(ctiVar_t *table, size_t size);

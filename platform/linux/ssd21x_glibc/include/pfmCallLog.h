@@ -21,7 +21,7 @@ extern "C" {
 #define MAX_CALLLOGS_NAME_LEN 64
 
 #define DB_CALLLOG_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLLOG_NAME
-#define CALLLOG_COLUMN_NUM  14
+#define CALLLOG_COLUMN_NUM  15
 #define MAX_CALLLOGS_SEARCH_NUM 100     /*每次查询通话记录的最大数量*/
 
 #define CALLLOG_INT_ID "ID"
@@ -38,6 +38,7 @@ extern "C" {
 #define CALLLOG_INT_ENDREASON "endReason"
 #define CALLLOG_INT_NUMBERTYPE "numberType"
 #define CALLLOG_INT_ALIAS "alias"
+#define CALLLOG_CHAR_ENCRYPTEDNUMBER  "encryptedNumber"
 
 typedef enum
 {
@@ -96,6 +97,7 @@ typedef struct{
     char contactName[MAX_CALLLOGS_NAME_LEN]; /**the contact name exist if the callLog number is in contact table, else this val is 0*/
     char number[MAX_CALLLOGS_ITEM_LEN];
     char display[MAX_CALLLOGS_NAME_LEN];
+    char encryptedNumber[MAX_CALLLOGS_ITEM_LEN];
     uint32_t time; /**If you want, time could be use unsigned int to store*/
     uint32_t dur; /**通话时长，dur != 0,表示已接，dur=0，表示未接*/
     pfmCallLogType_e type; /**IN(type = 0) or OUT(type = 1)*/
