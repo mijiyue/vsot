@@ -953,6 +953,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_USE_LOCAL_IP_CAMERA_INDEX   "Local IP Cam Index :"
 #define CONFIG_MM_AUDIO_DELAY   "Audio Delay        :"
 #define CONFIG_MM_AUDIO_STOP_HANGUP     "Audio Stop Hangup  :"
+#define CONFIG_MM_NETEQ                 "Neteq              :"
 
 #define CONFIG_MM_SIGNAL_DIAL_TONE      "Dial Tone          :"
 #define CONFIG_MM_SIGNAL_RINGBACK_TONE  "Ringback Tone      :"
