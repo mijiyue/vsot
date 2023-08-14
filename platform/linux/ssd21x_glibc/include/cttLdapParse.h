@@ -81,6 +81,7 @@ struct ldapFd_t{
     int32_t sizeLimit;
     cttLdapAddMemberInfoPtr addInfo;
     void *addInfoParam;
+    ldapServerType_e serverType;
 };
 
 /*配置搜索所需要的一些属性*/
