@@ -201,7 +201,7 @@ STATIC status_t sysInfoConfigInit()
             configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, configName, "0");  
         }
         configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE, "-1");
-        configApplySave();
+        configApply(); /* 这里不能用 configApplySave 因为可能其他模块配置还没有注册 save 会丢失配置*/
     }
     
     return OK;
