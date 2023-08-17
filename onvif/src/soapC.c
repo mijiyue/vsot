@@ -181,6 +181,7 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 #ifndef WITH_NOIDREF
 	if (!*soap->id || !(*type = soap_lookup_type(soap, soap->id)))
 		*type = soap_lookup_type(soap, soap->href);
+
 	switch (*type)
 	{
 	case SOAP_TYPE_byte:
@@ -889,6 +890,8 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_tt__OnvifVersion(soap, tag, NULL, "tt:OnvifVersion");
 	case SOAP_TYPE_tds__Service:
 		return soap_in_tds__Service(soap, tag, NULL, "tds:Service");
+	//case SOAP_TYPE_tt__RelayOutput:
+	//	return soap_out_tt__RelayOutput(soap, tag, id, (const struct tt__RelayOutput *)ptr, "tt:RelayOutput");
 	case SOAP_TYPE_tt__Dot11PSK:
 		return soap_in_tt__Dot11PSK(soap, tag, NULL, "tt:Dot11PSK");
 	case SOAP_TYPE_tt__Dot11SSIDType:
@@ -1297,6 +1300,10 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_tev__PullMessagesResponse(soap, tag, NULL, "tev:PullMessagesResponse");
 	case SOAP_TYPE_PointerTo_tev__PullMessages:
 		return soap_in_PointerTo_tev__PullMessages(soap, tag, NULL, "tev:PullMessages");
+	case SOAP_TYPE_PointerTo_tds__GetRelayOutputsResponse:
+		return soap_in_PointerTo_tds__GetRelayOutputsResponse(soap, tag, NULL, "tds:GetRelayOutputsResponse");
+	case SOAP_TYPE_PointerTo_tds__GetRelayOutputs:
+		return soap_in_PointerTo_tds__GetRelayOutputs(soap, tag, NULL, "tds:GetRelayOutputs");
 	case SOAP_TYPE_PointerTo_tds__GetCertificatesStatusResponse:
 		return soap_in_PointerTo_tds__GetCertificatesStatusResponse(soap, tag, NULL, "tds:GetCertificatesStatusResponse");
 	case SOAP_TYPE_PointerTo_tds__GetCertificatesStatus:
@@ -5383,6 +5390,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__tt__EventSubscription_SubscriptionPolicy;
 			return soap_in__tt__EventSubscription_SubscriptionPolicy(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "tds:GetRelayOutputsResponse"))
+		{	*type = SOAP_TYPE__tds__GetRelayOutputsResponse;
+			return soap_in__tds__GetRelayOutputsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tds:GetRelayOutputs"))
+		{	*type = SOAP_TYPE__tds__GetRelayOutputs;
+			return soap_in__tds__GetRelayOutputs(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "tds:GetCertificatesStatusResponse"))
 		{	*type = SOAP_TYPE__tds__GetCertificatesStatusResponse;
 			return soap_in__tds__GetCertificatesStatusResponse(soap, NULL, NULL, NULL);
@@ -7088,6 +7103,10 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_tt__IntRectangle(soap, tag, id, (const struct tt__IntRectangle *)ptr, "tt:IntRectangle");
 	case SOAP_TYPE_tt__DeviceEntity:
 		return soap_out_tt__DeviceEntity(soap, tag, id, (const struct tt__DeviceEntity *)ptr, "tt:DeviceEntity");
+	case SOAP_TYPE__tds__GetRelayOutputsResponse:
+		return soap_out__tds__GetRelayOutputsResponse(soap, "tds:GetRelayOutputsResponse", id, (const struct _tds__GetRelayOutputsResponse *)ptr, "");
+	case SOAP_TYPE__tds__GetRelayOutputs:
+		return soap_out__tds__GetRelayOutputs(soap, "tds:GetRelayOutputs", id, (const struct _tds__GetRelayOutputs *)ptr, "");
 	case SOAP_TYPE_tt__CertificateStatus:
 		return soap_out_tt__CertificateStatus(soap, tag, id, (const struct tt__CertificateStatus *)ptr, "tt:CertificateStatus");
 	case SOAP_TYPE__tds__GetCertificatesStatusResponse:
@@ -7782,6 +7801,10 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_tev__PullMessagesResponse(soap, tag, id, (struct _tev__PullMessagesResponse *const*)ptr, "tev:PullMessagesResponse");
 	case SOAP_TYPE_PointerTo_tev__PullMessages:
 		return soap_out_PointerTo_tev__PullMessages(soap, tag, id, (struct _tev__PullMessages *const*)ptr, "tev:PullMessages");
+	case SOAP_TYPE_PointerTo_tds__GetRelayOutputsResponse:
+		return soap_out_PointerTo_tds__GetRelayOutputsResponse(soap, tag, id, (struct _tds__GetRelayOutputsResponse *const*)ptr, "tds:GetRelayOutputsResponse");
+	case SOAP_TYPE_PointerTo_tds__GetRelayOutputs:
+		return soap_out_PointerTo_tds__GetRelayOutputs(soap, tag, id, (struct _tds__GetRelayOutputs *const*)ptr, "tds:GetRelayOutputs");
 	case SOAP_TYPE_PointerTo_tds__GetCertificatesStatusResponse:
 		return soap_out_PointerTo_tds__GetCertificatesStatusResponse(soap, tag, id, (struct _tds__GetCertificatesStatusResponse *const*)ptr, "tds:GetCertificatesStatusResponse");
 	case SOAP_TYPE_PointerTo_tds__GetCertificatesStatus:
@@ -9160,6 +9183,12 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE___tev__PullMessages:
 		soap_serialize___tev__PullMessages(soap, (const struct __tev__PullMessages *)ptr);
+		break;
+	case SOAP_TYPE___tds__GetRelayOutputs:
+		soap_serialize___tds__GetRelayOutputs(soap, (const struct __tds__GetRelayOutputs *)ptr);
+		break;
+	case SOAP_TYPE___tmd__GetRelayOutputs:
+		soap_serialize___tmd__GetRelayOutputs(soap, (const struct __tmd__GetRelayOutputs *)ptr);
 		break;
 	case SOAP_TYPE___tds__GetCertificatesStatus:
 		soap_serialize___tds__GetCertificatesStatus(soap, (const struct __tds__GetCertificatesStatus *)ptr);
@@ -10612,6 +10641,8 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_tt__DeviceEntity:
 		soap_serialize_tt__DeviceEntity(soap, (const struct tt__DeviceEntity *)ptr);
+	case SOAP_TYPE__tds__GetRelayOutputs:
+		soap_serialize__tds__GetRelayOutputs(soap, (const struct _tds__GetRelayOutputs *)ptr);
 		break;
 	case SOAP_TYPE_tt__CertificateStatus:
 		soap_serialize_tt__CertificateStatus(soap, (const struct tt__CertificateStatus *)ptr);
@@ -20991,6 +21022,14 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tev__CreatePullPoint(struct soap *so
 #endif
 }
 
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_get___tmd__GetRelayOutputs(struct soap *soap, struct __tmd__GetRelayOutputs *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tmd__GetRelayOutputs(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 SOAP_FMAC3 int SOAP_FMAC4 soap_out___tev__CreatePullPoint(struct soap *soap, const char *tag, int id, const struct __tev__CreatePullPoint *a, const char *type)
 {
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
@@ -21139,6 +21178,1029 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tev__DestroyPullPoint(struct soap *s
 #ifndef WITH_NOIDREF
 	soap_serialize_PointerTo_wsnt__DestroyPullPoint(soap, &a->wsnt__DestroyPullPoint);
 #endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetRelayOutputs(struct soap *soap, const char *tag, int id, const struct __tmd__GetRelayOutputs *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_tds__GetRelayOutputs(soap, "tds:GetRelayOutputs", -1, &a->tds__GetRelayOutputs, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+static const struct soap_code_map soap_codes_tt__RelayIdleState[] =
+{	{ (LONG64)tt__RelayIdleState__closed, "closed" },
+	{ (LONG64)tt__RelayIdleState__open, "open" },
+	{ 0, NULL }
+};
+    
+static const struct soap_code_map soap_codes_tt__RelayMode[] =
+{	{ (LONG64)tt__RelayMode__Monostable, "Monostable" },
+	{ (LONG64)tt__RelayMode__Bistable, "Bistable" },
+	{ 0, NULL }
+};
+
+static const struct soap_code_map soap_codes_tt__RelayLogicalState[] =
+{	{ (LONG64)tt__RelayLogicalState__active, "active" },
+	{ (LONG64)tt__RelayLogicalState__inactive, "inactive" },
+	{ 0, NULL }
+};
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__SetRelayOutputStateResponse(struct soap *soap, const char *tag, int id, const struct _tds__SetRelayOutputStateResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__SetRelayOutputStateResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tds__SetRelayOutputStateResponse(struct soap *soap, const struct _tds__SetRelayOutputStateResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tds__SetRelayOutputStateResponse(soap, tag ? tag : "tds:SetRelayOutputStateResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tds__GetRelayOutputs(struct soap *soap, struct __tds__GetRelayOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tds__GetRelayOutputs = NULL;
+} 
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__SetRelayOutputStateResponse(struct soap *soap, const struct _tds__SetRelayOutputStateResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__SetRelayOutputState(struct soap *soap, struct _tds__SetRelayOutputState *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->RelayOutputToken);
+	soap_default_tt__RelayLogicalState(soap, &a->LogicalState);
+}
+
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__RelayLogicalState(struct soap *soap, const char *s, enum tt__RelayLogicalState *a)
+{
+	const struct soap_code_map *map;
+	if (!s)
+		return soap->error;
+	map = soap_code(soap_codes_tt__RelayLogicalState, s);
+	if (map)
+		*a = (enum tt__RelayLogicalState)map->code;
+	else if (!*s)
+		return soap->error = SOAP_EMPTY;
+	else
+	{	int n;
+		if (soap_s2int(soap, s, &n) || n < 0 || n > 1)
+			return soap->error = SOAP_TYPE;
+		*a = (enum tt__RelayLogicalState)n;
+	}
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 enum tt__RelayLogicalState * SOAP_FMAC4 soap_in_tt__RelayLogicalState(struct soap *soap, const char *tag, enum tt__RelayLogicalState *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (enum tt__RelayLogicalState*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__RelayLogicalState, sizeof(enum tt__RelayLogicalState), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	if (*soap->href != '#')
+	{	int err = soap_s2tt__RelayLogicalState(soap, soap_value(soap), a);
+		if ((soap->body && soap_element_end_in(soap, tag)) || err)
+			return NULL;
+	}
+	else
+	{	a = (enum tt__RelayLogicalState *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__RelayLogicalState, SOAP_TYPE_tt__RelayLogicalState, sizeof(enum tt__RelayLogicalState), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__SetRelayOutputState * SOAP_FMAC4 soap_in__tds__SetRelayOutputState(struct soap *soap, const char *tag, struct _tds__SetRelayOutputState *a, const char *type)
+{
+	size_t soap_flag_RelayOutputToken = 1;
+	size_t soap_flag_LogicalState = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _tds__SetRelayOutputState*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tds__SetRelayOutputState, sizeof(struct _tds__SetRelayOutputState), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tds__SetRelayOutputState(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_RelayOutputToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tds:RelayOutputToken", (char**)&a->RelayOutputToken, "tt:ReferenceToken"))
+				{	soap_flag_RelayOutputToken--;
+					continue;
+				}
+			}
+			if (soap_flag_LogicalState && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_tt__RelayLogicalState(soap, "tds:LogicalState", &a->LogicalState, "tt:RelayLogicalState"))
+				{	soap_flag_LogicalState--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->RelayOutputToken || soap_flag_LogicalState > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _tds__SetRelayOutputState *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tds__SetRelayOutputState, SOAP_TYPE__tds__SetRelayOutputState, sizeof(struct _tds__SetRelayOutputState), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__SetRelayOutputState ** SOAP_FMAC4 soap_in_PointerTo_tds__SetRelayOutputState(struct soap *soap, const char *tag, struct _tds__SetRelayOutputState **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tds__SetRelayOutputState **)soap_malloc(soap, sizeof(struct _tds__SetRelayOutputState *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tds__SetRelayOutputState(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__SetRelayOutputState **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tds__SetRelayOutputState, sizeof(struct _tds__SetRelayOutputState), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct __tds__SetRelayOutputState * SOAP_FMAC4 soap_in___tds__SetRelayOutputState(struct soap *soap, const char *tag, struct __tds__SetRelayOutputState *a, const char *type)
+{
+	size_t soap_flag_tds__SetRelayOutputState = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tds__SetRelayOutputState*)soap_id_enter(soap, "", a, SOAP_TYPE___tds__SetRelayOutputState, sizeof(struct __tds__SetRelayOutputState), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tds__SetRelayOutputState(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tds__SetRelayOutputState && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tds__SetRelayOutputState(soap, "tds:SetRelayOutputState", &a->tds__SetRelayOutputState, ""))
+				{	soap_flag_tds__SetRelayOutputState--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __tds__SetRelayOutputState * SOAP_FMAC4 soap_get___tds__SetRelayOutputState(struct soap *soap, struct __tds__SetRelayOutputState *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tds__SetRelayOutputState(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tds__SetRelayOutputState(struct soap *soap, struct __tds__SetRelayOutputState *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tds__SetRelayOutputState = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__SetRelayOutputStateResponse(struct soap *soap, struct _tds__SetRelayOutputStateResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__SetRelayOutputSettingsResponse(struct soap *soap, const struct _tds__SetRelayOutputSettingsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__SetRelayOutputSettingsResponse(struct soap *soap, const char *tag, int id, const struct _tds__SetRelayOutputSettingsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__SetRelayOutputSettingsResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tds__SetRelayOutputSettingsResponse(struct soap *soap, const struct _tds__SetRelayOutputSettingsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tds__SetRelayOutputSettingsResponse(soap, tag ? tag : "tds:SetRelayOutputSettingsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__SetRelayOutputSettingsResponse(struct soap *soap, struct _tds__SetRelayOutputSettingsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tds__SetRelayOutputSettings(struct soap *soap, struct __tds__SetRelayOutputSettings *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tds__SetRelayOutputSettings = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__SetRelayOutputSettings(struct soap *soap, struct _tds__SetRelayOutputSettings *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->RelayOutputToken);
+	a->Properties = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__RelayOutputSettings(struct soap *soap, struct tt__RelayOutputSettings *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__RelayMode(soap, &a->Mode);
+	soap_default_xsd__duration(soap, &a->DelayTime);
+	soap_default_tt__RelayIdleState(soap, &a->IdleState);
+}
+
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__RelayIdleState(struct soap *soap, const char *s, enum tt__RelayIdleState *a)
+{
+	const struct soap_code_map *map;
+	if (!s)
+		return soap->error;
+	map = soap_code(soap_codes_tt__RelayIdleState, s);
+	if (map)
+		*a = (enum tt__RelayIdleState)map->code;
+	else if (!*s)
+		return soap->error = SOAP_EMPTY;
+	else
+	{	int n;
+		if (soap_s2int(soap, s, &n) || n < 0 || n > 1)
+			return soap->error = SOAP_TYPE;
+		*a = (enum tt__RelayIdleState)n;
+	}
+	return SOAP_OK;
+}
+
+SOAP_FMAC3S int SOAP_FMAC4S soap_s2tt__RelayMode(struct soap *soap, const char *s, enum tt__RelayMode *a)
+{
+	const struct soap_code_map *map;
+	if (!s)
+		return soap->error;
+	map = soap_code(soap_codes_tt__RelayMode, s);
+	if (map)
+		*a = (enum tt__RelayMode)map->code;
+	else if (!*s)
+		return soap->error = SOAP_EMPTY;
+	else
+	{	int n;
+		if (soap_s2int(soap, s, &n) || n < 0 || n > 1)
+			return soap->error = SOAP_TYPE;
+		*a = (enum tt__RelayMode)n;
+	}
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 enum tt__RelayMode * SOAP_FMAC4 soap_in_tt__RelayMode(struct soap *soap, const char *tag, enum tt__RelayMode *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (enum tt__RelayMode*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__RelayMode, sizeof(enum tt__RelayMode), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	if (*soap->href != '#')
+	{	int err = soap_s2tt__RelayMode(soap, soap_value(soap), a);
+		if ((soap->body && soap_element_end_in(soap, tag)) || err)
+			return NULL;
+	}
+	else
+	{	a = (enum tt__RelayMode *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__RelayMode, SOAP_TYPE_tt__RelayMode, sizeof(enum tt__RelayMode), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 enum tt__RelayIdleState * SOAP_FMAC4 soap_in_tt__RelayIdleState(struct soap *soap, const char *tag, enum tt__RelayIdleState *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (enum tt__RelayIdleState*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__RelayIdleState, sizeof(enum tt__RelayIdleState), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	if (*soap->href != '#')
+	{	int err = soap_s2tt__RelayIdleState(soap, soap_value(soap), a);
+		if ((soap->body && soap_element_end_in(soap, tag)) || err)
+			return NULL;
+	}
+	else
+	{	a = (enum tt__RelayIdleState *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__RelayIdleState, SOAP_TYPE_tt__RelayIdleState, sizeof(enum tt__RelayIdleState), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__RelayOutputSettings * SOAP_FMAC4 soap_in_tt__RelayOutputSettings(struct soap *soap, const char *tag, struct tt__RelayOutputSettings *a, const char *type)
+{
+	size_t soap_flag_Mode = 1;
+	size_t soap_flag_DelayTime = 1;
+	size_t soap_flag_IdleState = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__RelayOutputSettings*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__RelayOutputSettings, sizeof(struct tt__RelayOutputSettings), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__RelayOutputSettings(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Mode && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_tt__RelayMode(soap, "tt:Mode", &a->Mode, "tt:RelayMode"))
+				{	soap_flag_Mode--;
+					continue;
+				}
+			}
+			if (soap_flag_DelayTime && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_xsd__duration(soap, "tt:DelayTime", (char**)&a->DelayTime, "xsd:duration"))
+				{	soap_flag_DelayTime--;
+					continue;
+				}
+			}
+			if (soap_flag_IdleState && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_tt__RelayIdleState(soap, "tt:IdleState", &a->IdleState, "tt:RelayIdleState"))
+				{	soap_flag_IdleState--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (soap_flag_Mode > 0 || !a->DelayTime || soap_flag_IdleState > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__RelayOutputSettings *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__RelayOutputSettings, SOAP_TYPE_tt__RelayOutputSettings, sizeof(struct tt__RelayOutputSettings), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__RelayOutputSettings ** SOAP_FMAC4 soap_in_PointerTott__RelayOutputSettings(struct soap *soap, const char *tag, struct tt__RelayOutputSettings **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__RelayOutputSettings **)soap_malloc(soap, sizeof(struct tt__RelayOutputSettings *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__RelayOutputSettings(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__RelayOutputSettings **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__RelayOutputSettings, sizeof(struct tt__RelayOutputSettings), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__SetRelayOutputSettings * SOAP_FMAC4 soap_in__tds__SetRelayOutputSettings(struct soap *soap, const char *tag, struct _tds__SetRelayOutputSettings *a, const char *type)
+{
+	size_t soap_flag_RelayOutputToken = 1;
+	size_t soap_flag_Properties = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _tds__SetRelayOutputSettings*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tds__SetRelayOutputSettings, sizeof(struct _tds__SetRelayOutputSettings), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tds__SetRelayOutputSettings(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_RelayOutputToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tds:RelayOutputToken", (char**)&a->RelayOutputToken, "tt:ReferenceToken"))
+				{	soap_flag_RelayOutputToken--;
+					continue;
+				}
+			}
+			if (soap_flag_Properties && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__RelayOutputSettings(soap, "tds:Properties", &a->Properties, "tt:RelayOutputSettings"))
+				{	soap_flag_Properties--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->RelayOutputToken || !a->Properties))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _tds__SetRelayOutputSettings *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tds__SetRelayOutputSettings, SOAP_TYPE__tds__SetRelayOutputSettings, sizeof(struct _tds__SetRelayOutputSettings), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__SetRelayOutputSettings ** SOAP_FMAC4 soap_in_PointerTo_tds__SetRelayOutputSettings(struct soap *soap, const char *tag, struct _tds__SetRelayOutputSettings **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tds__SetRelayOutputSettings **)soap_malloc(soap, sizeof(struct _tds__SetRelayOutputSettings *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tds__SetRelayOutputSettings(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__SetRelayOutputSettings **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tds__SetRelayOutputSettings, sizeof(struct _tds__SetRelayOutputSettings), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct __tds__SetRelayOutputSettings * SOAP_FMAC4 soap_in___tds__SetRelayOutputSettings(struct soap *soap, const char *tag, struct __tds__SetRelayOutputSettings *a, const char *type)
+{
+	size_t soap_flag_tds__SetRelayOutputSettings = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tds__SetRelayOutputSettings*)soap_id_enter(soap, "", a, SOAP_TYPE___tds__SetRelayOutputSettings, sizeof(struct __tds__SetRelayOutputSettings), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tds__SetRelayOutputSettings(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tds__SetRelayOutputSettings && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tds__SetRelayOutputSettings(soap, "tds:SetRelayOutputSettings", &a->tds__SetRelayOutputSettings, ""))
+				{	soap_flag_tds__SetRelayOutputSettings--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __tds__SetRelayOutputSettings * SOAP_FMAC4 soap_get___tds__SetRelayOutputSettings(struct soap *soap, struct __tds__SetRelayOutputSettings *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tds__SetRelayOutputSettings(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 struct __tds__GetRelayOutputs * SOAP_FMAC4 soap_in___tds__GetRelayOutputs(struct soap *soap, const char *tag, struct __tds__GetRelayOutputs *a, const char *type)
+{
+	size_t soap_flag_tds__GetRelayOutputs = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tds__GetRelayOutputs*)soap_id_enter(soap, "", a, SOAP_TYPE___tds__GetRelayOutputs, sizeof(struct __tds__GetRelayOutputs), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tds__GetRelayOutputs(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tds__GetRelayOutputs && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tds__GetRelayOutputs(soap, "tds:GetRelayOutputs", &a->tds__GetRelayOutputs, ""))
+				{	soap_flag_tds__GetRelayOutputs--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tds__GetRelayOutputs * SOAP_FMAC4 soap_get___tds__GetRelayOutputs(struct soap *soap, struct __tds__GetRelayOutputs *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tds__GetRelayOutputs(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__RelayOutputSettings(struct soap *soap, const struct tt__RelayOutputSettings *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_embedded(soap, &a->Mode, SOAP_TYPE_tt__RelayMode);
+	soap_serialize_xsd__duration(soap, (char*const*)&a->DelayTime);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__RelayOutputSettings(struct soap *soap, struct tt__RelayOutputSettings *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+    if (!soap_reference(soap, *a, SOAP_TYPE_tt__RelayOutputSettings))
+    {
+        soap_serialize_tt__RelayOutputSettings(soap, *a);
+    }
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__RelayOutput(struct soap *soap, const struct tt__RelayOutput *a)
+{
+    (void)soap; (void)a; /* appease -Wall -Werror */
+    
+    soap_serialize_PointerTott__RelayOutputSettings(soap, &a->Properties);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__GetRelayOutputsResponse(struct soap *soap, const struct _tds__GetRelayOutputsResponse *a)
+{
+    (void)soap; (void)a; /* appease -Wall -Werror */
+    
+#ifndef WITH_NOIDREF
+    int i = 0;
+    if (a->RelayOutputs)
+    {
+        for (i = 0; i < (int)a->__sizeRelayOutputs; i++)
+        {
+            soap_embedded(soap, a->RelayOutputs + i, SOAP_TYPE_tt__RelayOutput);
+            soap_serialize_tt__RelayOutput(soap, a->RelayOutputs + i);
+        }
+    }
+    
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tds__GetRelayOutputsResponse(struct soap *soap, const char *tag, int id, struct _tds__GetRelayOutputsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__tds__GetRelayOutputsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__tds__GetRelayOutputsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_new___tmd__GetRelayOutputs(struct soap *soap, int n)
+{
+	struct __tmd__GetRelayOutputs *p;
+	struct __tmd__GetRelayOutputs *a = (struct __tmd__GetRelayOutputs*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __tmd__GetRelayOutputs));
+	for (p = a; p && n--; p++)
+		soap_default___tmd__GetRelayOutputs(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputs * SOAP_FMAC4 soap_in___tmd__GetRelayOutputs(struct soap *soap, const char *tag, struct __tmd__GetRelayOutputs *a, const char *type)
+{
+	size_t soap_flag_tds__GetRelayOutputs = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tmd__GetRelayOutputs*)soap_id_enter(soap, "", a, SOAP_TYPE___tmd__GetRelayOutputs, sizeof(struct __tmd__GetRelayOutputs), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tmd__GetRelayOutputs(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tds__GetRelayOutputs && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tds__GetRelayOutputs(soap, "tds:GetRelayOutputs", &a->tds__GetRelayOutputs, ""))
+				{	soap_flag_tds__GetRelayOutputs--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__GetRelayOutputs ** SOAP_FMAC4 soap_in_PointerTo_tds__GetRelayOutputs(struct soap *soap, const char *tag, struct _tds__GetRelayOutputs **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tds__GetRelayOutputs **)soap_malloc(soap, sizeof(struct _tds__GetRelayOutputs *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tds__GetRelayOutputs(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__GetRelayOutputs **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tds__GetRelayOutputs, sizeof(struct _tds__GetRelayOutputs), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetRelayOutputs(struct soap *soap, struct __tmd__GetRelayOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tds__GetRelayOutputs = NULL;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tds__GetRelayOutputsResponse(struct soap *soap, const struct _tds__GetRelayOutputsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tds__GetRelayOutputsResponse(soap, tag ? tag : "tds:GetRelayOutputsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tds__GetRelayOutputs(struct soap *soap, const struct __tds__GetRelayOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_tds__GetRelayOutputs(soap, &a->tds__GetRelayOutputs);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetRelayOutputs(struct soap *soap, const struct __tmd__GetRelayOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_tds__GetRelayOutputs(soap, &a->tds__GetRelayOutputs);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_tds__GetRelayOutputs(struct soap *soap, struct _tds__GetRelayOutputs *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__tds__GetRelayOutputs))
+		//soap_serialize__tds__GetRelayOutputs(soap, *a);
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__GetRelayOutputs(struct soap *soap, struct _tds__GetRelayOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__RelayIdleState2s(struct soap *soap, enum tt__RelayIdleState n)
+{
+	const char *s = soap_code_str(soap_codes_tt__RelayIdleState, (long)n);
+	if (s)
+		return s;
+	return soap_long2s(soap, (long)n);
+}
+
+
+SOAP_FMAC3S const char* SOAP_FMAC4S soap_tt__RelayMode2s(struct soap *soap, enum tt__RelayMode n)
+{
+	const char *s = soap_code_str(soap_codes_tt__RelayMode, (long)n);
+	if (s)
+		return s;
+	return soap_long2s(soap, (long)n);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RelayMode(struct soap *soap, const char *tag, int id, const enum tt__RelayMode *a, const char *type)
+{
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__RelayMode), type) || soap_send(soap, soap_tt__RelayMode2s(soap, *a)))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RelayIdleState(struct soap *soap, const char *tag, int id, const enum tt__RelayIdleState *a, const char *type)
+{
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__RelayIdleState), type) || soap_send(soap, soap_tt__RelayIdleState2s(soap, *a)))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RelayOutputSettings(struct soap *soap, const char *tag, int id, const struct tt__RelayOutputSettings *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__RelayOutputSettings), type))
+		return soap->error;
+	if (soap_out_tt__RelayMode(soap, "tt:Mode", -1, &a->Mode, ""))
+		return soap->error;
+	if (!a->DelayTime)
+	{	if (soap_element_empty(soap, "tt:DelayTime"))
+			return soap->error;
+	}
+	else if (soap_out_xsd__duration(soap, "tt:DelayTime", -1, (char*const*)&a->DelayTime, ""))
+		return soap->error;
+	if (soap_out_tt__RelayIdleState(soap, "tt:IdleState", -1, &a->IdleState, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__RelayOutputSettings(struct soap *soap, const char *tag, int id, struct tt__RelayOutputSettings *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__RelayOutputSettings, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__RelayOutputSettings(soap, tag, id, *a, type);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__RelayOutput(struct soap *soap, const char *tag, int id, const struct tt__RelayOutput *a, const char *type)
+{
+	soap_set_attr(soap, "token", a->token ? soap_tt__ReferenceToken2s(soap, a->token) : "", 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__RelayOutput), type))
+		return soap->error;
+	if (!a->Properties)
+	{	if (soap_element_empty(soap, "tt:Properties"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__RelayOutputSettings(soap, "tt:Properties", -1, &a->Properties, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__GetRelayOutputsResponse(struct soap *soap, const char *tag, int id, const struct _tds__GetRelayOutputsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__GetRelayOutputsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeRelayOutputs");
+	if (a->RelayOutputs)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeRelayOutputs; i++)
+			if (soap_out_tt__RelayOutput(soap, "tds:RelayOutputs", -1, a->RelayOutputs + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__GetRelayOutputsResponse(struct soap *soap, struct _tds__GetRelayOutputsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeRelayOutputs = 0;
+	a->RelayOutputs = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__RelayOutput(struct soap *soap, struct tt__RelayOutput *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->token);
+	a->Properties = NULL;
+}
+
+SOAP_FMAC3 struct tt__RelayOutput * SOAP_FMAC4 soap_in_tt__RelayOutput(struct soap *soap, const char *tag, struct tt__RelayOutput *a, const char *type)
+{
+	size_t soap_flag_Properties = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__RelayOutput*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__RelayOutput, sizeof(struct tt__RelayOutput), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__RelayOutput(soap, a);
+	if (soap_s2tt__ReferenceToken(soap, soap_attr_value(soap, "token", 1, 1), &a->token))
+		return NULL;
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Properties && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__RelayOutputSettings(soap, "tt:Properties", &a->Properties, "tt:RelayOutputSettings"))
+				{	soap_flag_Properties--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Properties))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__RelayOutput *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__RelayOutput, SOAP_TYPE_tt__RelayOutput, sizeof(struct tt__RelayOutput), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__GetRelayOutputsResponse * SOAP_FMAC4 soap_in__tds__GetRelayOutputsResponse(struct soap *soap, const char *tag, struct _tds__GetRelayOutputsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_RelayOutputs = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _tds__GetRelayOutputsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tds__GetRelayOutputsResponse, sizeof(struct _tds__GetRelayOutputsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tds__GetRelayOutputsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tds:RelayOutputs", 1, NULL))
+			{	if (a->RelayOutputs == NULL)
+				{	if (soap_blist_RelayOutputs == NULL)
+						soap_blist_RelayOutputs = soap_alloc_block(soap);
+					a->RelayOutputs = (struct tt__RelayOutput *)soap_push_block_max(soap, soap_blist_RelayOutputs, sizeof(struct tt__RelayOutput));
+					if (a->RelayOutputs == NULL)
+						return NULL;
+					soap_default_tt__RelayOutput(soap, a->RelayOutputs);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__RelayOutput(soap, "tds:RelayOutputs", a->RelayOutputs, "tt:RelayOutput"))
+				{	a->__sizeRelayOutputs++;
+					a->RelayOutputs = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeRelayOutputs");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->RelayOutputs)
+			soap_pop_block(soap, soap_blist_RelayOutputs);
+		if (a->__sizeRelayOutputs)
+		{	a->RelayOutputs = (struct tt__RelayOutput *)soap_save_block(soap, soap_blist_RelayOutputs, NULL, 1);
+		}
+		else
+		{	a->RelayOutputs = NULL;
+			if (soap_blist_RelayOutputs)
+				soap_end_block(soap, soap_blist_RelayOutputs);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__GetRelayOutputsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tds__GetRelayOutputsResponse, SOAP_TYPE__tds__GetRelayOutputsResponse, sizeof(struct _tds__GetRelayOutputsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+
+SOAP_FMAC3 struct _tds__GetRelayOutputsResponse ** SOAP_FMAC4 soap_in_PointerTo_tds__GetRelayOutputsResponse(struct soap *soap, const char *tag, struct _tds__GetRelayOutputsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tds__GetRelayOutputsResponse **)soap_malloc(soap, sizeof(struct _tds__GetRelayOutputsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tds__GetRelayOutputsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__GetRelayOutputsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tds__GetRelayOutputsResponse, sizeof(struct _tds__GetRelayOutputsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tds__GetRelayOutputs * SOAP_FMAC4 soap_in__tds__GetRelayOutputs(struct soap *soap, const char *tag, struct _tds__GetRelayOutputs *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _tds__GetRelayOutputs*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tds__GetRelayOutputs, sizeof(struct _tds__GetRelayOutputs), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tds__GetRelayOutputs(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _tds__GetRelayOutputs *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tds__GetRelayOutputs, SOAP_TYPE__tds__GetRelayOutputs, sizeof(struct _tds__GetRelayOutputs), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__GetRelayOutputs(struct soap *soap, const char *tag, int id, const struct _tds__GetRelayOutputs *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__GetRelayOutputs), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tds__GetRelayOutputs(struct soap *soap, const char *tag, int id, struct _tds__GetRelayOutputs *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__tds__GetRelayOutputs, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__tds__GetRelayOutputs(soap, tag, id, *a, type);
 }
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_out___tev__DestroyPullPoint(struct soap *soap, const char *tag, int id, const struct __tev__DestroyPullPoint *a, const char *type)
@@ -34194,8 +35256,10 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__tev__PullMessagesResponse(struct soap *soap,
 	if (a->wsnt__NotificationMessage)
 	{	int i;
 		for (i = 0; i < (int)a->__sizeNotificationMessage; i++)
+		{
 			if (soap_out_wsnt__NotificationMessageHolderType(soap, "wsnt:NotificationMessage", -1, a->wsnt__NotificationMessage + i, ""))
 				return soap->error;
+		}
 	}
 	return soap_element_end_out(soap, tag);
 }
@@ -34293,7 +35357,10 @@ SOAP_FMAC3 struct _tev__PullMessagesResponse * SOAP_FMAC4 soap_new__tev__PullMes
 SOAP_FMAC3 int SOAP_FMAC4 soap_put__tev__PullMessagesResponse(struct soap *soap, const struct _tev__PullMessagesResponse *a, const char *tag, const char *type)
 {
 	if (soap_out__tev__PullMessagesResponse(soap, tag ? tag : "tev:PullMessagesResponse", -2, a, type))
+	{
 		return soap->error;
+	}
+    
 	return soap_putindependent(soap);
 }
 
@@ -35073,6 +36140,914 @@ SOAP_FMAC3 struct tev__Capabilities * SOAP_FMAC4 soap_get_tev__Capabilities(stru
 		if (soap_getindependent(soap))
 			return NULL;
 	return p;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tmd__DelayTimes(struct soap *soap, const char *tag, int id, char *const*a, const char *type)
+{
+	return soap_outstring(soap, tag, id, a, type, SOAP_TYPE_tmd__DelayTimes);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tmd__RelayOutputOptionsExtension(struct soap *soap, const char *tag, int id, const struct tmd__RelayOutputOptionsExtension *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tmd__RelayOutputOptionsExtension), type))
+		return soap->error;
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_out_byte(soap, "-any", -1, a->__any + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotmd__RelayOutputOptionsExtension(struct soap *soap, const char *tag, int id, struct tmd__RelayOutputOptionsExtension *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tmd__RelayOutputOptionsExtension, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tmd__RelayOutputOptionsExtension(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tmd__RelayOutputOptions(struct soap *soap, const char *tag, int id, const struct tmd__RelayOutputOptions *a, const char *type)
+{
+	soap_set_attr(soap, "token", a->token ? soap_tt__ReferenceToken2s(soap, a->token) : "", 1);
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tmd__RelayOutputOptions), type))
+		return soap->error;
+	if (a->Mode)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeMode; i++)
+			if (soap_out_tt__RelayMode(soap, "tmd:Mode", -1, a->Mode + i, ""))
+				return soap->error;
+	}
+	if (soap_out_tmd__DelayTimes(soap, "tmd:DelayTimes", -1, (char*const*)&a->DelayTimes, ""))
+		return soap->error;
+	if (soap_out_PointerToxsd__boolean(soap, "tmd:Discrete", -1, &a->Discrete, ""))
+		return soap->error;
+	if (soap_out_PointerTotmd__RelayOutputOptionsExtension(soap, "tmd:Extension", -1, &a->Extension, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tmd__GetRelayOutputOptionsResponse(struct soap *soap, const char *tag, int id, const struct _tmd__GetRelayOutputOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tmd__GetRelayOutputOptionsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeRelayOutputOptions");
+	if (a->RelayOutputOptions)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeRelayOutputOptions; i++)
+			if (soap_out_tmd__RelayOutputOptions(soap, "tmd:RelayOutputOptions", -1, a->RelayOutputOptions + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tmd__GetRelayOutputOptionsResponse(struct soap *soap, const struct _tmd__GetRelayOutputOptionsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tmd__GetRelayOutputOptionsResponse(soap, tag ? tag : "tmd:GetRelayOutputOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tmd__DelayTimes(struct soap *soap, char *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	(void)soap_reference(soap, *a, SOAP_TYPE_tmd__DelayTimes);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tmd__RelayOutputOptionsExtension(struct soap *soap, const struct tmd__RelayOutputOptionsExtension *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotmd__RelayOutputOptionsExtension(struct soap *soap, struct tmd__RelayOutputOptionsExtension *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tmd__RelayOutputOptionsExtension))
+		soap_serialize_tmd__RelayOutputOptionsExtension(soap, *a);
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tmd__RelayOutputOptions(struct soap *soap, const struct tmd__RelayOutputOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Mode)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeMode; i++)
+		{
+			soap_embedded(soap, a->Mode + i, SOAP_TYPE_tt__RelayMode);
+		}
+	}
+	soap_serialize_tmd__DelayTimes(soap, (char*const*)&a->DelayTimes);
+	soap_serialize_PointerToxsd__boolean(soap, &a->Discrete);
+	soap_serialize_PointerTotmd__RelayOutputOptionsExtension(soap, &a->Extension);
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tmd__GetRelayOutputOptionsResponse(struct soap *soap, const struct _tmd__GetRelayOutputOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->RelayOutputOptions)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeRelayOutputOptions; i++)
+		{
+			soap_embedded(soap, a->RelayOutputOptions + i, SOAP_TYPE_tmd__RelayOutputOptions);
+			soap_serialize_tmd__RelayOutputOptions(soap, a->RelayOutputOptions + i);
+		}
+	}
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tmd__GetRelayOutputOptions(struct soap *soap, struct _tmd__GetRelayOutputOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->RelayOutputToken);
+}
+
+
+SOAP_FMAC3 struct _tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_in__tmd__GetRelayOutputOptions(struct soap *soap, const char *tag, struct _tmd__GetRelayOutputOptions *a, const char *type)
+{
+	size_t soap_flag_RelayOutputToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _tmd__GetRelayOutputOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tmd__GetRelayOutputOptions, sizeof(struct _tmd__GetRelayOutputOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tmd__GetRelayOutputOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_RelayOutputToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tmd:RelayOutputToken", (char**)&a->RelayOutputToken, "tt:ReferenceToken"))
+				{	soap_flag_RelayOutputToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _tmd__GetRelayOutputOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tmd__GetRelayOutputOptions, SOAP_TYPE__tmd__GetRelayOutputOptions, sizeof(struct _tmd__GetRelayOutputOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tmd__GetRelayOutputOptions ** SOAP_FMAC4 soap_in_PointerTo_tmd__GetRelayOutputOptions(struct soap *soap, const char *tag, struct _tmd__GetRelayOutputOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tmd__GetRelayOutputOptions **)soap_malloc(soap, sizeof(struct _tmd__GetRelayOutputOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tmd__GetRelayOutputOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tmd__GetRelayOutputOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tmd__GetRelayOutputOptions, sizeof(struct _tmd__GetRelayOutputOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_in___tmd__GetRelayOutputOptions(struct soap *soap, const char *tag, struct __tmd__GetRelayOutputOptions *a, const char *type)
+{
+	size_t soap_flag_tmd__GetRelayOutputOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tmd__GetRelayOutputOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___tmd__GetRelayOutputOptions, sizeof(struct __tmd__GetRelayOutputOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tmd__GetRelayOutputOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tmd__GetRelayOutputOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tmd__GetRelayOutputOptions(soap, "tmd:GetRelayOutputOptions", &a->tmd__GetRelayOutputOptions, ""))
+				{	soap_flag_tmd__GetRelayOutputOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tmd__GetRelayOutputOptions * SOAP_FMAC4 soap_get___tmd__GetRelayOutputOptions(struct soap *soap, struct __tmd__GetRelayOutputOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tmd__GetRelayOutputOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tmd__GetRelayOutputOptionsResponse(struct soap *soap, struct _tmd__GetRelayOutputOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeRelayOutputOptions = 0;
+	a->RelayOutputOptions = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetRelayOutputOptions(struct soap *soap, struct __tmd__GetRelayOutputOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tmd__GetRelayOutputOptions = NULL;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tan__GetRulesResponse(struct soap *soap, const char *tag, int id, const struct _tan__GetRulesResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tan__GetRulesResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeRule");
+	if (a->Rule)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeRule; i++)
+			if (soap_out_tt__Config(soap, "tan:Rule", -1, a->Rule + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tan__GetRulesResponse(struct soap *soap, const struct _tan__GetRulesResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tan__GetRulesResponse(soap, tag ? tag : "tan:GetRulesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tan__GetRulesResponse(struct soap *soap, const struct _tan__GetRulesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Rule)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeRule; i++)
+		{
+			soap_embedded(soap, a->Rule + i, SOAP_TYPE_tt__Config);
+			soap_serialize_tt__Config(soap, a->Rule + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tan__GetRules(struct soap *soap, struct _tan__GetRules *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 struct _tan__GetRules * SOAP_FMAC4 soap_in__tan__GetRules(struct soap *soap, const char *tag, struct _tan__GetRules *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _tan__GetRules*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tan__GetRules, sizeof(struct _tan__GetRules), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tan__GetRules(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tan:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _tan__GetRules *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tan__GetRules, SOAP_TYPE__tan__GetRules, sizeof(struct _tan__GetRules), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tan__GetRules ** SOAP_FMAC4 soap_in_PointerTo_tan__GetRules(struct soap *soap, const char *tag, struct _tan__GetRules **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tan__GetRules **)soap_malloc(soap, sizeof(struct _tan__GetRules *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tan__GetRules(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tan__GetRules **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tan__GetRules, sizeof(struct _tan__GetRules), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tan__GetRules * SOAP_FMAC4 soap_in___tan__GetRules(struct soap *soap, const char *tag, struct __tan__GetRules *a, const char *type)
+{
+	size_t soap_flag_tan__GetRules = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tan__GetRules*)soap_id_enter(soap, "", a, SOAP_TYPE___tan__GetRules, sizeof(struct __tan__GetRules), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tan__GetRules(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tan__GetRules && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tan__GetRules(soap, "tan:GetRules", &a->tan__GetRules, ""))
+				{	soap_flag_tan__GetRules--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tan__GetRules * SOAP_FMAC4 soap_get___tan__GetRules(struct soap *soap, struct __tan__GetRules *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tan__GetRules(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tan__GetRules(struct soap *soap, struct __tan__GetRules *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tan__GetRules = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tan__GetRulesResponse(struct soap *soap, struct _tan__GetRulesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeRule = 0;
+	a->Rule = NULL;
+}
+
+// Analytics start
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tan__GetAnalyticsModules(struct soap *soap, struct _tan__GetAnalyticsModules *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 struct _tan__GetAnalyticsModules * SOAP_FMAC4 soap_in__tan__GetAnalyticsModules(struct soap *soap, const char *tag, struct _tan__GetAnalyticsModules *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _tan__GetAnalyticsModules*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tan__GetAnalyticsModules, sizeof(struct _tan__GetAnalyticsModules), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tan__GetAnalyticsModules(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tan:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _tan__GetAnalyticsModules *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tan__GetAnalyticsModules, SOAP_TYPE__tan__GetAnalyticsModules, sizeof(struct _tan__GetAnalyticsModules), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tan__GetAnalyticsModules ** SOAP_FMAC4 soap_in_PointerTo_tan__GetAnalyticsModules(struct soap *soap, const char *tag, struct _tan__GetAnalyticsModules **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tan__GetAnalyticsModules **)soap_malloc(soap, sizeof(struct _tan__GetAnalyticsModules *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tan__GetAnalyticsModules(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tan__GetAnalyticsModules **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tan__GetAnalyticsModules, sizeof(struct _tan__GetAnalyticsModules), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tan__GetAnalyticsModules * SOAP_FMAC4 soap_in___tan__GetAnalyticsModules(struct soap *soap, const char *tag, struct __tan__GetAnalyticsModules *a, const char *type)
+{
+	size_t soap_flag_tan__GetAnalyticsModules = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tan__GetAnalyticsModules*)soap_id_enter(soap, "", a, SOAP_TYPE___tan__GetAnalyticsModules, sizeof(struct __tan__GetAnalyticsModules), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tan__GetAnalyticsModules(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tan__GetAnalyticsModules && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tan__GetAnalyticsModules(soap, "tan:GetAnalyticsModules", &a->tan__GetAnalyticsModules, ""))
+				{	soap_flag_tan__GetAnalyticsModules--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __tan__GetAnalyticsModules * SOAP_FMAC4 soap_get___tan__GetAnalyticsModules(struct soap *soap, struct __tan__GetAnalyticsModules *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tan__GetAnalyticsModules(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tan__GetAnalyticsModules(struct soap *soap, struct __tan__GetAnalyticsModules *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tan__GetAnalyticsModules = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tan__GetAnalyticsModulesResponse(struct soap *soap, struct _tan__GetAnalyticsModulesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeAnalyticsModule = 0;
+	a->AnalyticsModule = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tan__GetAnalyticsModulesResponse(struct soap *soap, const struct _tan__GetAnalyticsModulesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->AnalyticsModule)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAnalyticsModule; i++)
+		{
+			soap_embedded(soap, a->AnalyticsModule + i, SOAP_TYPE_tt__Config);
+			soap_serialize_tt__Config(soap, a->AnalyticsModule + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tan__GetAnalyticsModulesResponse(struct soap *soap, const char *tag, int id, const struct _tan__GetAnalyticsModulesResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tan__GetAnalyticsModulesResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeAnalyticsModule");
+	if (a->AnalyticsModule)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAnalyticsModule; i++)
+			if (soap_out_tt__Config(soap, "tan:AnalyticsModule", -1, a->AnalyticsModule + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tan__GetAnalyticsModulesResponse(struct soap *soap, const struct _tan__GetAnalyticsModulesResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tan__GetAnalyticsModulesResponse(soap, tag ? tag : "tan:GetAnalyticsModulesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+//tptz start
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__PTZPreset(struct soap *soap, const char *tag, int id, const struct tt__PTZPreset *a, const char *type)
+{
+	if (a->token)
+		soap_set_attr(soap, "token", soap_tt__ReferenceToken2s(soap, a->token), 1);
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__PTZPreset), type))
+		return soap->error;
+	if (soap_out_tt__Name(soap, "tt:Name", -1, (char*const*)&a->Name, ""))
+		return soap->error;
+	if (soap_out_PointerTott__PTZVector(soap, "tt:PTZPosition", -1, &a->PTZPosition, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tptz__GetPresetsResponse(struct soap *soap, const char *tag, int id, const struct _tptz__GetPresetsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tptz__GetPresetsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizePreset");
+	if (a->Preset)
+	{	int i;
+		for (i = 0; i < (int)a->__sizePreset; i++)
+			if (soap_out_tt__PTZPreset(soap, "tptz:Preset", -1, a->Preset + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tptz__GetPresetsResponse(struct soap *soap, const struct _tptz__GetPresetsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tptz__GetPresetsResponse(soap, tag ? tag : "tptz:GetPresetsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__PTZPreset(struct soap *soap, const struct tt__PTZPreset *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__Name(soap, (char*const*)&a->Name);
+	soap_serialize_PointerTott__PTZVector(soap, &a->PTZPosition);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tptz__GetPresetsResponse(struct soap *soap, const struct _tptz__GetPresetsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Preset)
+	{	int i;
+		for (i = 0; i < (int)a->__sizePreset; i++)
+		{
+			soap_embedded(soap, a->Preset + i, SOAP_TYPE_tt__PTZPreset);
+			soap_serialize_tt__PTZPreset(soap, a->Preset + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tptz__GetPresets(struct soap *soap, struct _tptz__GetPresets *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 struct _tptz__GetPresets * SOAP_FMAC4 soap_in__tptz__GetPresets(struct soap *soap, const char *tag, struct _tptz__GetPresets *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _tptz__GetPresets*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tptz__GetPresets, sizeof(struct _tptz__GetPresets), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tptz__GetPresets(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "tptz:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _tptz__GetPresets *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tptz__GetPresets, SOAP_TYPE__tptz__GetPresets, sizeof(struct _tptz__GetPresets), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tptz__GetPresets ** SOAP_FMAC4 soap_in_PointerTo_tptz__GetPresets(struct soap *soap, const char *tag, struct _tptz__GetPresets **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tptz__GetPresets **)soap_malloc(soap, sizeof(struct _tptz__GetPresets *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tptz__GetPresets(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tptz__GetPresets **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tptz__GetPresets, sizeof(struct _tptz__GetPresets), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tptz__GetPresets(struct soap *soap, struct __tptz__GetPresets *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tptz__GetPresets = NULL;
+}
+
+SOAP_FMAC3 struct __tptz__GetPresets * SOAP_FMAC4 soap_in___tptz__GetPresets(struct soap *soap, const char *tag, struct __tptz__GetPresets *a, const char *type)
+{
+	size_t soap_flag_tptz__GetPresets = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tptz__GetPresets*)soap_id_enter(soap, "", a, SOAP_TYPE___tptz__GetPresets, sizeof(struct __tptz__GetPresets), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tptz__GetPresets(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tptz__GetPresets && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tptz__GetPresets(soap, "tptz:GetPresets", &a->tptz__GetPresets, ""))
+				{	soap_flag_tptz__GetPresets--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __tptz__GetPresets * SOAP_FMAC4 soap_get___tptz__GetPresets(struct soap *soap, struct __tptz__GetPresets *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tptz__GetPresets(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tptz__GetPresetsResponse(struct soap *soap, struct _tptz__GetPresetsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizePreset = 0;
+	a->Preset = NULL;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__tptz__GetConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _tptz__GetConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tptz__GetConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizePTZConfiguration");
+	if (a->PTZConfiguration)
+	{	int i;
+		for (i = 0; i < (int)a->__sizePTZConfiguration; i++)
+			if (soap_out_tt__PTZConfiguration(soap, "tptz:PTZConfiguration", -1, a->PTZConfiguration + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__tptz__GetConfigurationsResponse(struct soap *soap, const struct _tptz__GetConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__tptz__GetConfigurationsResponse(soap, tag ? tag : "tptz:GetConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tptz__GetConfigurationsResponse(struct soap *soap, const struct _tptz__GetConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->PTZConfiguration)
+	{	int i;
+		for (i = 0; i < (int)a->__sizePTZConfiguration; i++)
+		{
+			soap_embedded(soap, a->PTZConfiguration + i, SOAP_TYPE_tt__PTZConfiguration);
+			soap_serialize_tt__PTZConfiguration(soap, a->PTZConfiguration + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tptz__GetConfigurations(struct soap *soap, struct _tptz__GetConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 struct _tptz__GetConfigurations * SOAP_FMAC4 soap_in__tptz__GetConfigurations(struct soap *soap, const char *tag, struct _tptz__GetConfigurations *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _tptz__GetConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__tptz__GetConfigurations, sizeof(struct _tptz__GetConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__tptz__GetConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _tptz__GetConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__tptz__GetConfigurations, SOAP_TYPE__tptz__GetConfigurations, sizeof(struct _tptz__GetConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _tptz__GetConfigurations ** SOAP_FMAC4 soap_in_PointerTo_tptz__GetConfigurations(struct soap *soap, const char *tag, struct _tptz__GetConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _tptz__GetConfigurations **)soap_malloc(soap, sizeof(struct _tptz__GetConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__tptz__GetConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _tptz__GetConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__tptz__GetConfigurations, sizeof(struct _tptz__GetConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct __tptz__GetConfigurations * SOAP_FMAC4 soap_in___tptz__GetConfigurations(struct soap *soap, const char *tag, struct __tptz__GetConfigurations *a, const char *type)
+{
+	size_t soap_flag_tptz__GetConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __tptz__GetConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___tptz__GetConfigurations, sizeof(struct __tptz__GetConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___tptz__GetConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_tptz__GetConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_tptz__GetConfigurations(soap, "tptz:GetConfigurations", &a->tptz__GetConfigurations, ""))
+				{	soap_flag_tptz__GetConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __tptz__GetConfigurations * SOAP_FMAC4 soap_get___tptz__GetConfigurations(struct soap *soap, struct __tptz__GetConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___tptz__GetConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___tptz__GetConfigurations(struct soap *soap, struct __tptz__GetConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tptz__GetConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__tptz__GetConfigurationsResponse(struct soap *soap, struct _tptz__GetConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizePTZConfiguration = 0;
+	a->PTZConfiguration = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__timg__GetPresetsResponse(struct soap *soap, struct _timg__GetPresetsResponse *a)
@@ -37747,6 +39722,155 @@ SOAP_FMAC3 struct _trt__GetVideoSourceModes * SOAP_FMAC4 soap_get__trt__GetVideo
 		if (soap_getindependent(soap))
 			return NULL;
 	return p;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetSynchronizationPointResponse(struct soap *soap, const char *tag, int id, const struct _trt__SetSynchronizationPointResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetSynchronizationPointResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetSynchronizationPointResponse(struct soap *soap, const struct _trt__SetSynchronizationPointResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetSynchronizationPointResponse(soap, tag ? tag : "trt:SetSynchronizationPointResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetSynchronizationPointResponse(struct soap *soap, const struct _trt__SetSynchronizationPointResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetSynchronizationPoint(struct soap *soap, struct _trt__SetSynchronizationPoint *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 struct _trt__SetSynchronizationPoint * SOAP_FMAC4 soap_in__trt__SetSynchronizationPoint(struct soap *soap, const char *tag, struct _trt__SetSynchronizationPoint *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _trt__SetSynchronizationPoint*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetSynchronizationPoint, sizeof(struct _trt__SetSynchronizationPoint), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetSynchronizationPoint(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__SetSynchronizationPoint *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetSynchronizationPoint, SOAP_TYPE__trt__SetSynchronizationPoint, sizeof(struct _trt__SetSynchronizationPoint), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct _trt__SetSynchronizationPoint ** SOAP_FMAC4 soap_in_PointerTo_trt__SetSynchronizationPoint(struct soap *soap, const char *tag, struct _trt__SetSynchronizationPoint **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetSynchronizationPoint **)soap_malloc(soap, sizeof(struct _trt__SetSynchronizationPoint *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetSynchronizationPoint(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetSynchronizationPoint **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetSynchronizationPoint, sizeof(struct _trt__SetSynchronizationPoint), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __trt__SetSynchronizationPoint * SOAP_FMAC4 soap_in___trt__SetSynchronizationPoint(struct soap *soap, const char *tag, struct __trt__SetSynchronizationPoint *a, const char *type)
+{
+	size_t soap_flag_trt__SetSynchronizationPoint = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__SetSynchronizationPoint*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__SetSynchronizationPoint, sizeof(struct __trt__SetSynchronizationPoint), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__SetSynchronizationPoint(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__SetSynchronizationPoint && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__SetSynchronizationPoint(soap, "trt:SetSynchronizationPoint", &a->trt__SetSynchronizationPoint, ""))
+				{	soap_flag_trt__SetSynchronizationPoint--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __trt__SetSynchronizationPoint * SOAP_FMAC4 soap_get___trt__SetSynchronizationPoint(struct soap *soap, struct __trt__SetSynchronizationPoint *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__SetSynchronizationPoint(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetSynchronizationPoint(struct soap *soap, struct __trt__SetSynchronizationPoint *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__SetSynchronizationPoint = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetSynchronizationPointResponse(struct soap *soap, struct _trt__SetSynchronizationPointResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetSnapshotUriResponse(struct soap *soap, struct _trt__GetSnapshotUriResponse *a)
@@ -45595,6 +47719,13 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__wsnt__Notify(struct soap *soap, const char *
 			if (soap_out_wsnt__NotificationMessageHolderType(soap, "wsnt:NotificationMessage", -1, a->NotificationMessage_ + i, ""))
 				return soap->error;
 	}
+    /*
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_out_byte(soap, "-any", -1, a->__any + i, ""))
+				return soap->error;
+	}*/
 	return soap_element_end_out(soap, tag);
 }
 
@@ -45835,8 +47966,21 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_wstop__TopicSetType(struct soap *soap, const 
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_wstop__TopicSetType), type))
 		return soap->error;
-	if (soap_out_PointerTowstop__Documentation(soap, "wstop:documentation", -1, &a->documentation, ""))
-		return soap->error;
+
+	if (a->__anyAttribute)
+	{
+		soap_outliteral(soap, "-anyAttribute", (char*const*)&a->__anyAttribute, NULL);//目前是对anyAttribute整体直接输出(没有结构)
+	}
+	//暂不支持Documentation的写入
+	//if (soap_out_PointerTowstop__Documentation(soap, "wstop:documentation", -1, &a->documentation, ""))
+		//return soap->error;
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_out_byte(soap, "-any", -1, a->__any + i, ""))
+				return soap->error;
+	}
+
 	return soap_element_end_out(soap, tag);
 }
 
@@ -46095,12 +48239,14 @@ SOAP_FMAC3 struct _wsnt__NotificationProducerRP * SOAP_FMAC4 soap_get__wsnt__Not
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__wsnt__NotificationMessageHolderType_Message(struct soap *soap, struct _wsnt__NotificationMessageHolderType_Message *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->tt__Message = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__wsnt__NotificationMessageHolderType_Message(struct soap *soap, const struct _wsnt__NotificationMessageHolderType_Message *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
 #ifndef WITH_NOIDREF
+	/* transient tt__Message skipped */
 #endif
 }
 
@@ -46108,6 +48254,9 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__wsnt__NotificationMessageHolderType_Message(
 {
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessageHolderType_Message), type))
+		return soap->error;
+	/* transient tt__Message skipped */
+	if (soap_out_PointerTo_tt__Message(soap, "tt:Message", -2, a->tt__Message, ""))
 		return soap->error;
 	return soap_element_end_out(soap, tag);
 }
@@ -46125,6 +48274,7 @@ SOAP_FMAC3 struct _wsnt__NotificationMessageHolderType_Message * SOAP_FMAC4 soap
 	{
 		for (;;)
 		{	soap->error = SOAP_TAG_MISMATCH;
+			/* transient tt__Message skipped */
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
@@ -46190,16 +48340,28 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_wsnt__NotificationMessageHolderType(st
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_wsnt__NotificationMessageHolderType(struct soap *soap, const char *tag, int id, const struct wsnt__NotificationMessageHolderType *a, const char *type)
 {
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+    
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_wsnt__NotificationMessageHolderType), type))
+	{
 		return soap->error;
+	}
 	if (soap_out_PointerTowsa5__EndpointReferenceType(soap, "wsnt:SubscriptionReference", -1, &a->SubscriptionReference, ""))
+	{
 		return soap->error;
+	}
 	if (soap_out_PointerTowsnt__TopicExpressionType(soap, "wsnt:Topic", -1, &a->Topic, ""))
+	{
 		return soap->error;
+	}
 	if (soap_out_PointerTowsa5__EndpointReferenceType(soap, "wsnt:ProducerReference", -1, &a->ProducerReference, ""))
+	{
 		return soap->error;
+	}
 	if (soap_out__wsnt__NotificationMessageHolderType_Message(soap, "wsnt:Message", -1, &a->Message, ""))
+	{
 		return soap->error;
+	}
+    
 	return soap_element_end_out(soap, tag);
 }
 
@@ -46381,6 +48543,85 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_wsnt__TopicExpressionType(struct soap 
 	(void)soap; (void)a; /* appease -Wall -Werror */
 #ifndef WITH_NOIDREF
 #endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageItem(struct soap *soap, const char *tag, int id, const struct _tt__ItemList_SimpleItem *a, const char *type)
+{
+    soap_set_attr(soap, "Name", a->Name, 1);
+    soap_set_attr(soap, "Value",  a->Value, 1);
+    (void)soap; (void)tag; (void)id; (void)a; (void)type;
+    
+    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tt__ItemList_SimpleItem), type))
+        return soap->error;
+
+    return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageSource(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type)
+{
+    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
+    {
+        return soap->error;
+    }
+    soap_out_PointerTo_tt__MessageItem(soap, "tt:SimpleItem", -1, a->SimpleItem , "");
+    
+    return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4  soap_out_PointerTo_tt__MessageData(struct soap *soap, const char *tag, int id, const struct tt__ItemList *a, const char *type)
+{
+    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
+    {
+        return soap->error;
+    }
+
+    soap_out_PointerTo_tt__MessageItem(soap, "tt:SimpleItem", -1, a->SimpleItem , "");
+    
+    return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_tt__Message(struct soap *soap, const char *tag, int id, const struct _tt__Message *a, const char *type)
+{
+    
+    soap_set_attr(soap, "UtcTime", soap_dateTime2s(soap, a->UtcTime), 1);
+
+    if(a->PropertyOperation)
+    {
+        if (*(a->PropertyOperation) == 1)
+        {
+            soap_set_attr(soap, "PropertyOperation",  "Changed", 1);
+        }
+        else if (*(a->PropertyOperation) == 2)
+        {
+            soap_set_attr(soap, "PropertyOperation",  "Deleted", 1);
+        }
+        else
+        {
+            soap_set_attr(soap, "PropertyOperation",  "Initialized", 1);
+        }
+    }
+
+    (void)soap; (void)tag; (void)id; (void)a; (void)type;
+    if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__wsnt__NotificationMessage_Message), type))
+    {
+        return soap->error;
+    }
+
+    if(soap_out_PointerTo_tt__MessageSource(soap, "tt:Source", -1, a->Source, ""))
+    {
+        return soap->error;
+    }
+
+    if(soap_out_PointerTo_tt__MessageData(soap, "tt:Data", -1, a->Data, ""))
+    {
+        return soap->error;
+    }
+
+    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Key", -1, a->Key, "");//暂不实现
+    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Message", -1, a->Message, "");//字段暂未添加
+    //soap_out_PointerTo_tt__MessageSource(soap, "tt:Details", -1, a->Details, "");//字段暂未添加
+
+    return soap_element_end_out(soap, tag);
 }
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_wsnt__TopicExpressionType(struct soap *soap, const char *tag, int id, const struct wsnt__TopicExpressionType *a, const char *type)
@@ -124686,6 +126927,263 @@ SOAP_FMAC3 struct tt__AudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTot
 			return NULL;
 	return p;
 }
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioEncoderConfigurationOption(struct soap *soap, const char *tag, int id, const struct tt__AudioEncoderConfigurationOption *a, const char *type)
+{
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioEncoderConfigurationOption), type))
+		return soap->error;
+	if (soap_out_tt__AudioEncoding(soap, "tt:Encoding", -1, &a->Encoding, ""))
+		return soap->error;
+	if (!a->BitrateList)
+	{	if (soap_element_empty(soap, "tt:BitrateList"))
+			return soap->error;
+	}
+	else
+	if (soap_out_PointerTott__IntList(soap, "tt:BitrateList", -1, &a->BitrateList, ""))
+		return soap->error;
+	if (!a->SampleRateList)
+	{	if (soap_element_empty(soap, "tt:SampleRateList"))
+			return soap->error;
+	}
+	else
+	if (soap_out_PointerTott__IntList(soap, "tt:SampleRateList", -1, &a->SampleRateList, ""))
+		return soap->error;
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_out_byte(soap, "-any", -1, a->__any + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioEncoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct tt__AudioEncoderConfigurationOptions *a, const char *type)
+{
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioEncoderConfigurationOptions), type))
+		return soap->error;
+	if (a->Options)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeOptions; i++)
+			if (soap_out_tt__AudioEncoderConfigurationOption(soap, "tt:Options", -1, a->Options + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioEncoderConfigurationOptions(struct soap *soap, const char *tag, int id, struct tt__AudioEncoderConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioEncoderConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioEncoderConfigurationOptions(soap, tag, id, *a, type);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse), type))
+		return soap->error;
+	if (a->Options)
+		soap_element_result(soap, "trt:Options");
+	if (!a->Options)
+	{	if (soap_element_empty(soap, "trt:Options"))
+			return soap->error;
+	}
+	else
+	if (soap_out_PointerTott__AudioEncoderConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioEncoderConfigurationOption(struct soap *soap, const struct tt__AudioEncoderConfigurationOption *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__IntList(soap, &a->BitrateList);
+	soap_serialize_PointerTott__IntList(soap, &a->SampleRateList);
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioEncoderConfigurationOptions(struct soap *soap, const struct tt__AudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Options)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeOptions; i++)
+		{
+			soap_embedded(soap, a->Options + i, SOAP_TYPE_tt__AudioEncoderConfigurationOption);
+			soap_serialize_tt__AudioEncoderConfigurationOption(soap, a->Options + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioEncoderConfigurationOptions(struct soap *soap, struct tt__AudioEncoderConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__AudioEncoderConfigurationOptions))
+		soap_serialize_tt__AudioEncoderConfigurationOptions(soap, *a);
+#endif
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioEncoderConfigurationOptions(soap, &a->Options);
+#endif
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, type))
+		return NULL;
+	a = (struct _trt__GetAudioEncoderConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, sizeof(struct _trt__GetAudioEncoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, sizeof(struct _trt__GetAudioEncoderConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, sizeof(struct _trt__GetAudioEncoderConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioEncoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioEncoderConfigurationOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioEncoderConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions, sizeof(struct __trt__GetAudioEncoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioEncoderConfigurationOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioEncoderConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, "trt:GetAudioEncoderConfigurationOptions", &a->trt__GetAudioEncoderConfigurationOptions, ""))
+				{	soap_flag_trt__GetAudioEncoderConfigurationOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioEncoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioEncoderConfigurationOptions = NULL;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Options = NULL;
+}
+
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__VideoSourceConfiguration(struct soap *soap, struct tt__VideoSourceConfiguration *const*a)
 {

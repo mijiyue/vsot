@@ -124,6 +124,15 @@ typedef enum
     RELAY_REASON_FACE_TIMEOUT,                /*刷脸超时*/
 }relayReason_e;
 
+/**
+ * @brief onvif事件信息
+ */
+typedef struct
+{
+    int32_t relayIndex;
+    bool_t relayStatus;
+}imSecurityOnvifEvent_t;
+
 
 /**
  * @brief 输入口触发/复位事件通知其他模块

@@ -6726,6 +6726,7 @@ soap_bind(struct soap *soap, const char *host, int port, int backlog)
 #elif !defined(WITH_LEAN)
   int set = 1;
 #endif
+  int flag = 1;
   if (soap_valid_socket(soap->master))
   {
     soap->fclosesocket(soap, soap->master);
@@ -6875,6 +6876,13 @@ soap_bind(struct soap *soap, const char *host, int port, int backlog)
     soap->peer.in.sin_addr.s_addr = htonl(INADDR_ANY);
   soap->peer.in.sin_port = htons((short)port);
   soap->errmode = 0;
+
+  if (0 > setsockopt(soap->master, SOL_SOCKET, SO_REUSEADDR, (char*) &flag, sizeof(flag)))
+  {
+    close(soap->master);
+    return SOAP_INVALID_SOCKET;
+  }
+  
   if (bind(soap->master, &soap->peer.addr, (int)soap->peerlen))
   {
     soap->errnum = soap_socket_errno(soap->master);

@@ -446,6 +446,45 @@ enum tt__UserLevel {
 };
 #endif
 
+/* onvif.h:982 */
+#ifndef SOAP_TYPE_tt__RelayLogicalState
+#define SOAP_TYPE_tt__RelayLogicalState (203)
+/* tt:RelayLogicalState */
+enum tt__RelayLogicalState {
+	tt__RelayLogicalState__active = 0,
+	tt__RelayLogicalState__inactive = 1
+};
+#endif
+
+/* onvif.h:991 */
+#ifndef SOAP_TYPE_tt__RelayIdleState
+#define SOAP_TYPE_tt__RelayIdleState (204)
+/* tt:RelayIdleState */
+enum tt__RelayIdleState {
+	tt__RelayIdleState__closed = 0,
+	tt__RelayIdleState__open = 1
+};
+#endif
+
+/* onvif.h:1000 */
+#ifndef SOAP_TYPE_tt__RelayMode
+#define SOAP_TYPE_tt__RelayMode (205)
+/* tt:RelayMode */
+enum tt__RelayMode {
+	tt__RelayMode__Monostable = 0,
+	tt__RelayMode__Bistable = 1
+};
+#endif
+
+/* onvif.h:1009 */
+#ifndef SOAP_TYPE_tt__DigitalIdleState
+#define SOAP_TYPE_tt__DigitalIdleState (206)
+/* tt:DigitalIdleState */
+enum tt__DigitalIdleState {
+	tt__DigitalIdleState__closed = 0,
+	tt__DigitalIdleState__open = 1
+};
+#endif
 /* onvif.h:718 */
 #ifndef SOAP_TYPE_tt__EFlipMode
 #define SOAP_TYPE_tt__EFlipMode (449)
@@ -740,6 +779,9 @@ struct tds__SystemCapabilities;	/* onvif.h:1147 */
 struct tds__MiscCapabilities;	/* onvif.h:1153 */
 struct _tds__GetServices;	/* onvif.h:1497 */
 struct _tds__GetServicesResponse;	/* onvif.h:1517 */
+struct _tds__GetRelayOutputsResponse;	/* onvif.h:4307 */
+struct tt__RelayOutputSettings;	/* onvif.h:4329 */
+struct tt__RelayOutput;
 struct _tds__GetServiceCapabilities;	/* onvif.h:1539 */
 struct _tds__GetServiceCapabilitiesResponse;	/* onvif.h:1553 */
 struct _tds__GetDeviceInformation;	/* onvif.h:1573 */
@@ -1104,6 +1146,7 @@ struct _trt__GetMetadataConfigurationOptions;	/* onvif.h:11761 */
 struct _trt__GetMetadataConfigurationOptionsResponse;	/* onvif.h:11787 */
 struct _trt__GetStreamUri;	/* onvif.h:11807 */
 struct _trt__GetStreamUriResponse;	/* onvif.h:11833 */
+struct _trt__SetSynchronizationPointResponse;
 struct _trt__GetSnapshotUri;	/* onvif.h:11852 */
 struct _trt__GetSnapshotUriResponse;	/* onvif.h:11872 */
 struct _trt__GetVideoSourceModes;	/* onvif.h:11891 */
@@ -1300,6 +1343,7 @@ struct __timg__GetImagingSettings;	/* onvif.h:19374 */
 struct __timg__SetImagingSettings;	/* onvif.h:19430 */
 struct __timg__GetOptions;	/* onvif.h:19496 */
 struct __timg__GetPresets;	/* onvif.h:19552 */
+struct __tmd__GetRelayOutputs;	/* onvif.h:30472 */
 struct __trt__GetVideoSources;	/* onvif.h:19624 */
 struct __trt__CreateProfile;	/* onvif.h:19684 */
 struct __trt__GetProfile;	/* onvif.h:19741 */
@@ -1332,6 +1376,9 @@ struct __trt__GetOSDOptions;	/* onvif.h:21307 */
 struct __trt__SetOSD;	/* onvif.h:21363 */
 struct __trt__CreateOSD;	/* onvif.h:21419 */
 struct __trt__DeleteOSD;	/* onvif.h:21475 */
+struct __tds__SetRelayOutputSettings;
+struct _tds__SetRelayOutputSettings;
+struct  tt__RelayOutputSettings;
 
 /* wsu.h:77 */
 #ifndef SOAP_TYPE__wsu__Timestamp
@@ -3861,7 +3908,88 @@ struct _tds__GetCertificatesStatusResponse {
 };
 #endif
 
-/* onvif.h:2248 */
+/* onvif.h:4293 */
+#ifndef SOAP_TYPE__tds__GetRelayOutputs
+#define SOAP_TYPE__tds__GetRelayOutputs (1430)
+/* complex XML schema type 'tds:GetRelayOutputs': */
+struct _tds__GetRelayOutputs {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+
+/* onvif.h:4329 */
+#ifndef SOAP_TYPE_tt__RelayOutputSettings
+#define SOAP_TYPE_tt__RelayOutputSettings (443)
+/* complex XML schema type 'tt:RelayOutputSettings': */
+struct tt__RelayOutputSettings {
+        /** Required element 'tt:Mode' of XML schema type 'tt:RelayMode' */
+        enum tt__RelayMode Mode;
+        /** Required element 'tt:DelayTime' of XML schema type 'xsd:duration' */
+        char *DelayTime;
+        /** Required element 'tt:IdleState' of XML schema type 'tt:RelayIdleState' */
+        enum tt__RelayIdleState IdleState;
+};
+#endif
+
+/* onvif.h:4307 */
+#ifndef SOAP_TYPE__tds__GetRelayOutputsResponse
+#define SOAP_TYPE__tds__GetRelayOutputsResponse (1438)
+/* complex XML schema type 'tds:GetRelayOutputsResponse': */
+struct _tds__GetRelayOutputsResponse {
+        /** Sequence of elements 'tds:RelayOutputs' of XML schema type 'tt:RelayOutput' stored in dynamic array RelayOutputs of length __sizeRelayOutputs */
+        int __sizeRelayOutputs;
+        struct tt__RelayOutput *RelayOutputs;
+};
+#endif
+
+/* onvif.h:4325 */
+#ifndef SOAP_TYPE__tds__SetRelayOutputSettings
+#define SOAP_TYPE__tds__SetRelayOutputSettings (441)
+/* complex XML schema type 'tds:SetRelayOutputSettings': */
+struct _tds__SetRelayOutputSettings {
+        /** Required element 'tds:RelayOutputToken' of XML schema type 'tt:ReferenceToken' */
+        char *RelayOutputToken;
+        /** Required element 'tds:Properties' of XML schema type 'tt:RelayOutputSettings' */
+        struct tt__RelayOutputSettings *Properties;
+};
+#endif
+
+/* onvif.h:4343 */
+#ifndef SOAP_TYPE__tds__SetRelayOutputSettingsResponse
+#define SOAP_TYPE__tds__SetRelayOutputSettingsResponse (444)
+/* complex XML schema type 'tds:SetRelayOutputSettingsResponse': */
+struct _tds__SetRelayOutputSettingsResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:4357 */
+#ifndef SOAP_TYPE__tds__SetRelayOutputState
+#define SOAP_TYPE__tds__SetRelayOutputState (445)
+/* complex XML schema type 'tds:SetRelayOutputState': */
+struct _tds__SetRelayOutputState {
+        /** Required element 'tds:RelayOutputToken' of XML schema type 'tt:ReferenceToken' */
+        char *RelayOutputToken;
+        /** Required element 'tds:LogicalState' of XML schema type 'tt:RelayLogicalState' */
+        enum tt__RelayLogicalState LogicalState;
+};
+#endif
+
+/* onvif.h:4375 */
+#ifndef SOAP_TYPE__tds__SetRelayOutputStateResponse
+#define SOAP_TYPE__tds__SetRelayOutputStateResponse (446)
+/* complex XML schema type 'tds:SetRelayOutputStateResponse': */
+struct _tds__SetRelayOutputStateResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
 #ifndef SOAP_TYPE_tt__DeviceEntity
 #define SOAP_TYPE_tt__DeviceEntity (554)
 /* complex XML schema type 'tt:DeviceEntity': */
@@ -6630,6 +6758,7 @@ struct _tt__ItemList_SimpleItem {
 struct _tt__ItemList_ElementItem {
         /** Required attribute 'Name' of XML schema type 'xsd:string' */
         char *Name;
+        char *Value;
 };
 #endif
 
@@ -7327,14 +7456,35 @@ struct wsnt__SubscriptionPolicyType {
 };
 #endif
 
+enum tt__PropertyOperation
+{
+    Initialized = 0,	///< xs:string value="Initialized"
+    Changed = 1,	///< xs:string value="Changed"
+    Deleted = 2,	///< xs:string value="Deleted"
+};
+
+#ifndef SOAP_TYPE__wsnt__NotificationMessage_Message
+#define SOAP_TYPE__wsnt__NotificationMessage_Message (1018)
+/* complex XML schema type 'tt:Message': */
+struct _tt__Message {
+    /** Optional element 'tt:Source' of XML schema type 'tt:ItemList' */
+    struct tt__ItemList *Source;
+    /** Optional element 'tt:Key' of XML schema type 'tt:ItemList' */
+    struct tt__ItemList *Key;
+    /** Optional element 'tt:Data' of XML schema type 'tt:ItemList' */
+    struct tt__ItemList *Data;
+    time_t UtcTime;
+    enum tt__PropertyOperation *PropertyOperation;
+};
+#endif
+
 /* onvif.h:10045 */
 #ifndef SOAP_TYPE__wsnt__NotificationMessageHolderType_Message
 #define SOAP_TYPE__wsnt__NotificationMessageHolderType_Message (1019)
 /* complex XML schema type 'wsnt:NotificationMessageHolderType-Message': */
 struct _wsnt__NotificationMessageHolderType_Message {
-#ifdef WITH_NOEMPTYSTRUCT
-	char dummy;	/* empty struct is a GNU extension */
-#endif
+        /** Transient (not serialized) */
+        struct _tt__Message *tt__Message;
 };
 #endif
 
@@ -7396,6 +7546,9 @@ struct _wsnt__Notify {
         /** Sequence of at least 1 elements 'wsnt:NotificationMessage' of XML schema type 'wsnt:NotificationMessageHolderType' stored in dynamic array NotificationMessage_ of length __sizeNotificationMessage */
         int __sizeNotificationMessage;
         struct wsnt__NotificationMessageHolderType *NotificationMessage_;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char *__any;
 };
 #endif
 
@@ -8253,6 +8406,71 @@ struct _trt__GetMetadataConfigurationOptions {
 };
 #endif
 
+/* onvif.h:7314 */
+#ifndef SOAP_TYPE_tt__AudioEncoderConfigurationOptions
+#define SOAP_TYPE_tt__AudioEncoderConfigurationOptions (927)
+/* complex XML schema type 'tt:AudioEncoderConfigurationOptions': */
+
+struct tt__AudioEncoderConfigurationOptions {
+        /** Sequence of elements 'tt:Options' of XML schema type 'tt:AudioEncoderConfigurationOption' stored in dynamic array Options of length __sizeOptions */
+        int __sizeOptions;
+        struct tt__AudioEncoderConfigurationOption *Options;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+};
+#endif
+
+/* onvif.h:7321 */
+#ifndef SOAP_TYPE_tt__AudioEncoderConfigurationOption
+#define SOAP_TYPE_tt__AudioEncoderConfigurationOption (928)
+/* complex XML schema type 'tt:AudioEncoderConfigurationOption': */
+struct tt__AudioEncoderConfigurationOption {
+        /** Required element 'tt:Encoding' of XML schema type 'tt:AudioEncoding' */
+        enum tt__AudioEncoding Encoding;
+        /** Required element 'tt:BitrateList' of XML schema type 'tt:IntList' */
+        struct tt__IntList *BitrateList;
+        /** Required element 'tt:SampleRateList' of XML schema type 'tt:IntList' */
+        struct tt__IntList *SampleRateList;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char *__any;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+};
+#endif
+
+/* onvif.h:23493 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse (1788)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptionsResponse': */
+struct _trt__GetAudioEncoderConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioEncoderConfigurationOptions' */
+        struct tt__AudioEncoderConfigurationOptions *Options;
+};
+#endif
+
+/* onvif.h:23469 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1787)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptions': */
+struct _trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:70964 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions (4316)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:GetAudioEncoderConfigurationOptions' of XML schema type 'trt:GetAudioEncoderConfigurationOptions' */
+        struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions;
+};
+#endif
+
 /* onvif.h:11787 */
 #ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse
 #define SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse (1115)
@@ -8282,6 +8500,37 @@ struct _trt__GetStreamUri {
 struct _trt__GetStreamUriResponse {
         /** Required element 'trt:MediaUri' of XML schema type 'tt:MediaUri' */
         struct tt__MediaUri *MediaUri;
+};
+#endif
+
+/* onvif.h:23802 */
+#ifndef SOAP_TYPE__trt__SetSynchronizationPoint
+#define SOAP_TYPE__trt__SetSynchronizationPoint (1806)
+/* complex XML schema type 'trt:SetSynchronizationPoint': */
+struct _trt__SetSynchronizationPoint {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23821 */
+#ifndef SOAP_TYPE__trt__SetSynchronizationPointResponse
+#define SOAP_TYPE__trt__SetSynchronizationPointResponse (1807)
+/* complex XML schema type 'trt:SetSynchronizationPointResponse': */
+struct _trt__SetSynchronizationPointResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:71466 */
+#ifndef SOAP_TYPE___trt__SetSynchronizationPoint
+#define SOAP_TYPE___trt__SetSynchronizationPoint (4348)
+/* Wrapper: */
+struct __trt__SetSynchronizationPoint {
+        /** Optional element 'trt:SetSynchronizationPoint' of XML schema type 'trt:SetSynchronizationPoint' */
+        struct _trt__SetSynchronizationPoint *trt__SetSynchronizationPoint;
 };
 #endif
 
@@ -8770,6 +9019,9 @@ struct _tev__GetEventPropertiesResponse {
         /** Sequence of at least 1 elements 'tev:MessageContentSchemaLocation' of XML schema type 'xsd:anyURI' stored in dynamic array MessageContentSchemaLocation of length __sizeMessageContentSchemaLocation */
         int __sizeMessageContentSchemaLocation;
         char **MessageContentSchemaLocation;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char *__any;
 };
 #endif
 
@@ -9047,6 +9299,17 @@ struct tt__NetworkInterface {
         struct tt__IPv6NetworkInterface *IPv6;
         /** Optional element 'tt:Extension' of XML schema type 'tt:NetworkInterfaceExtension' */
         struct tt__NetworkInterfaceExtension *Extension;
+};
+#endif
+
+#ifndef SOAP_TYPE_tt__RelayOutput
+#define SOAP_TYPE_tt__RelayOutput (327)
+/* complex XML schema type 'tt:RelayOutput': */
+struct tt__RelayOutput {
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Required element 'tt:Properties' of XML schema type 'tt:RelayOutputSettings' */
+        struct tt__RelayOutputSettings *Properties;
 };
 #endif
 
@@ -10264,6 +10527,11 @@ struct wstop__TopicType {
 struct wstop__TopicSetType {
         /** Optional element 'wstop:documentation' of XML schema type 'wstop:Documentation' */
         struct wstop__Documentation *documentation;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char *__any;
 };
 #endif
 
@@ -10440,6 +10708,210 @@ struct SOAP_ENV__Detail {
         char *__any;
 };
 #endif
+#endif
+
+/* onvif.h:25437 */
+#ifndef SOAP_TYPE_tmd__RelayOutputOptions
+#define SOAP_TYPE_tmd__RelayOutputOptions (1875)
+/* complex XML schema type 'tmd:RelayOutputOptions': */
+struct tmd__RelayOutputOptions {
+        /** Sequence of at least 1 elements 'tmd:Mode' of XML schema type 'tt:RelayMode' stored in dynamic array Mode of length __sizeMode */
+        int __sizeMode;
+        enum tt__RelayMode *Mode;
+        /** Optional element 'tmd:DelayTimes' of XML schema type 'tmd:DelayTimes' */
+        char *DelayTimes;
+        /** Optional element 'tmd:Discrete' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *Discrete;
+        /** Optional element 'tmd:Extension' of XML schema type 'tmd:RelayOutputOptionsExtension' */
+        struct tmd__RelayOutputOptionsExtension *Extension;
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+};
+#endif
+
+/* onvif.h:25456 */
+#ifndef SOAP_TYPE_tmd__RelayOutputOptionsExtension
+#define SOAP_TYPE_tmd__RelayOutputOptionsExtension (1876)
+/* complex XML schema type 'tmd:RelayOutputOptionsExtension': */
+struct tmd__RelayOutputOptionsExtension {
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char *__any;
+};
+#endif
+
+/* onvif.h:25784 */
+#ifndef SOAP_TYPE__tmd__GetRelayOutputOptionsResponse
+#define SOAP_TYPE__tmd__GetRelayOutputOptionsResponse (1895)
+/* complex XML schema type 'tmd:GetRelayOutputOptionsResponse': */
+struct _tmd__GetRelayOutputOptionsResponse {
+        /** Sequence of elements 'tmd:RelayOutputOptions' of XML schema type 'tmd:RelayOutputOptions' stored in dynamic array RelayOutputOptions of length __sizeRelayOutputOptions */
+        int __sizeRelayOutputOptions;
+        struct tmd__RelayOutputOptions *RelayOutputOptions;
+};
+#endif
+
+/* onvif.h:25765 */
+#ifndef SOAP_TYPE__tmd__GetRelayOutputOptions
+#define SOAP_TYPE__tmd__GetRelayOutputOptions (1894)
+/* complex XML schema type 'tmd:GetRelayOutputOptions': */
+struct _tmd__GetRelayOutputOptions {
+        /** Optional element 'tmd:RelayOutputToken' of XML schema type 'tt:ReferenceToken' */
+        char *RelayOutputToken;
+};
+#endif
+
+/* onvif.h:62401 */
+#ifndef SOAP_TYPE___tmd__GetRelayOutputOptions
+#define SOAP_TYPE___tmd__GetRelayOutputOptions (3756)
+/* Wrapper: */
+struct __tmd__GetRelayOutputOptions {
+        /** Optional element 'tmd:GetRelayOutputOptions' of XML schema type 'tmd:GetRelayOutputOptions' */
+        struct _tmd__GetRelayOutputOptions *tmd__GetRelayOutputOptions;
+};
+#endif
+
+/* onvif.h:31090 */
+#ifndef SOAP_TYPE__tan__GetRulesResponse
+#define SOAP_TYPE__tan__GetRulesResponse (2195)
+/* complex XML schema type 'tan:GetRulesResponse': */
+struct _tan__GetRulesResponse {
+        /** Sequence of elements 'tan:Rule' of XML schema type 'tt:Config' stored in dynamic array Rule of length __sizeRule */
+        int __sizeRule;
+        struct tt__Config *Rule;
+};
+#endif
+
+/* onvif.h:31071 */
+#ifndef SOAP_TYPE__tan__GetRules
+#define SOAP_TYPE__tan__GetRules (2194)
+/* complex XML schema type 'tan:GetRules': */
+struct _tan__GetRules {
+        /** Required element 'tan:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:47589 */
+#ifndef SOAP_TYPE___tan__GetRules
+#define SOAP_TYPE___tan__GetRules (3011)
+/* Wrapper: */
+struct __tan__GetRules {
+        /** Optional element 'tan:GetRules' of XML schema type 'tan:GetRules' */
+        struct _tan__GetRules *tan__GetRules;
+};
+#endif
+
+/* onvif.h:27696 */
+#ifndef SOAP_TYPE__tptz__GetPresets
+#define SOAP_TYPE__tptz__GetPresets (2007)
+/* complex XML schema type 'tptz:GetPresets': */
+struct _tptz__GetPresets {
+        /** Required element 'tptz:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:12521 */
+#ifndef SOAP_TYPE_tt__PTZPreset
+#define SOAP_TYPE_tt__PTZPreset (1183)
+/* complex XML schema type 'tt:PTZPreset': */
+struct tt__PTZPreset {
+        /** Optional element 'tt:Name' of XML schema type 'tt:Name' */
+        char *Name;
+        /** Optional element 'tt:PTZPosition' of XML schema type 'tt:PTZVector' */
+        struct tt__PTZVector *PTZPosition;
+        /** Optional attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+};
+#endif
+
+/* onvif.h:27715 */
+#ifndef SOAP_TYPE__tptz__GetPresetsResponse
+#define SOAP_TYPE__tptz__GetPresetsResponse (2008)
+/* complex XML schema type 'tptz:GetPresetsResponse': */
+struct _tptz__GetPresetsResponse {
+        /** Sequence of elements 'tptz:Preset' of XML schema type 'tt:PTZPreset' stored in dynamic array Preset of length __sizePreset */
+        int __sizePreset;
+        struct tt__PTZPreset *Preset;
+};
+#endif
+
+/* onvif.h:64175 */
+#ifndef SOAP_TYPE___tptz__GetPresets
+#define SOAP_TYPE___tptz__GetPresets (3868)
+/* Wrapper: */
+struct __tptz__GetPresets {
+        /** Optional element 'tptz:GetPresets' of XML schema type 'tptz:GetPresets' */
+        struct _tptz__GetPresets *tptz__GetPresets;
+};
+#endif
+
+/* onvif.h:27514 */
+#ifndef SOAP_TYPE__tptz__GetConfigurationsResponse
+#define SOAP_TYPE__tptz__GetConfigurationsResponse (1995)
+/* complex XML schema type 'tptz:GetConfigurationsResponse': */
+struct _tptz__GetConfigurationsResponse {
+        /** Sequence of elements 'tptz:PTZConfiguration' of XML schema type 'tt:PTZConfiguration' stored in dynamic array PTZConfiguration of length __sizePTZConfiguration */
+        int __sizePTZConfiguration;
+        struct tt__PTZConfiguration *PTZConfiguration;
+};
+#endif
+
+/* onvif.h:27500 */
+#ifndef SOAP_TYPE__tptz__GetConfigurations
+#define SOAP_TYPE__tptz__GetConfigurations (1994)
+/* complex XML schema type 'tptz:GetConfigurations': */
+struct _tptz__GetConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:64116 */
+#ifndef SOAP_TYPE___tptz__GetConfigurations
+#define SOAP_TYPE___tptz__GetConfigurations (3864)
+/* Wrapper: */
+struct __tptz__GetConfigurations {
+        /** Optional element 'tptz:GetConfigurations' of XML schema type 'tptz:GetConfigurations' */
+        struct _tptz__GetConfigurations *tptz__GetConfigurations;
+};
+#endif
+
+/* onvif.h:31321 */
+#ifndef SOAP_TYPE__tan__GetAnalyticsModulesResponse
+#define SOAP_TYPE__tan__GetAnalyticsModulesResponse (2209)
+/* complex XML schema type 'tan:GetAnalyticsModulesResponse': */
+struct _tan__GetAnalyticsModulesResponse {
+        /** Sequence of elements 'tan:AnalyticsModule' of XML schema type 'tt:Config' stored in dynamic array AnalyticsModule of length __sizeAnalyticsModule */
+        int __sizeAnalyticsModule;
+        struct tt__Config *AnalyticsModule;
+};
+#endif
+
+/* onvif.h:31302 */
+#ifndef SOAP_TYPE__tan__GetAnalyticsModules
+#define SOAP_TYPE__tan__GetAnalyticsModules (2208)
+/* complex XML schema type 'tan:GetAnalyticsModules': */
+struct _tan__GetAnalyticsModules {
+        /** Required element 'tan:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:48032 */
+#ifndef SOAP_TYPE___tan__GetAnalyticsModules
+#define SOAP_TYPE___tan__GetAnalyticsModules (3039)
+/* Wrapper: */
+struct __tan__GetAnalyticsModules {
+        /** Optional element 'tan:GetAnalyticsModules' of XML schema type 'tan:GetAnalyticsModules' */
+        struct _tan__GetAnalyticsModules *tan__GetAnalyticsModules;
+};
 #endif
 
 /* onvif.h:16694 */
@@ -10659,6 +11131,37 @@ struct __tds__GetCertificates {
 struct __tds__GetCertificatesStatus {
         /** Optional element 'tds:GetCertificatesStatus' of XML schema type 'tds:GetCertificatesStatus' */
         struct _tds__GetCertificatesStatus *tds__GetCertificatesStatus;
+};
+#endif
+
+/* onvif.h:27766 */
+#ifndef SOAP_TYPE___tds__SetRelayOutputState
+#define SOAP_TYPE___tds__SetRelayOutputState (1720)
+/* Wrapper: */
+struct __tds__SetRelayOutputState {
+        /** Optional element 'tds:SetRelayOutputState' of XML schema type 'tds:SetRelayOutputState' */
+        struct _tds__SetRelayOutputState *tds__SetRelayOutputState;
+};
+#endif
+
+
+/* onvif.h:27708 */
+#ifndef SOAP_TYPE___tds__SetRelayOutputSettings
+#define SOAP_TYPE___tds__SetRelayOutputSettings (1716)
+/* Wrapper: */
+struct __tds__SetRelayOutputSettings {
+        /** Optional element 'tds:SetRelayOutputSettings' of XML schema type 'tds:SetRelayOutputSettings' */
+        struct _tds__SetRelayOutputSettings *tds__SetRelayOutputSettings;
+};
+#endif
+
+
+#ifndef SOAP_TYPE___tds__GetRelayOutputs
+#define SOAP_TYPE___tds__GetRelayOutputs (1712)
+/* Wrapper: */
+struct __tds__GetRelayOutputs {
+        /** Optional element 'tds:GetRelayOutputs' of XML schema type 'tds:GetRelayOutputs' */
+        struct _tds__GetRelayOutputs *tds__GetRelayOutputs;
 };
 #endif
 
@@ -10899,6 +11402,16 @@ struct __timg__GetOptions {
 struct __timg__GetPresets {
         /** Optional element 'timg:GetPresets' of XML schema type 'timg:GetPresets' */
         struct _timg__GetPresets *timg__GetPresets;
+};
+#endif
+
+/* onvif.h:30472 */
+#ifndef SOAP_TYPE___tmd__GetRelayOutputs
+#define SOAP_TYPE___tmd__GetRelayOutputs (1877)
+/* Wrapper: */
+struct __tmd__GetRelayOutputs {
+        /** Optional element 'tds:GetRelayOutputs' of XML schema type 'tds:GetRelayOutputs' */
+        struct _tds__GetRelayOutputs *tds__GetRelayOutputs;
 };
 #endif
 
@@ -11960,6 +12473,7 @@ typedef char *tt__ReferenceTokenList;
 #define SOAP_TYPE_wsnt__AbsoluteOrRelativeTimeType (413)
 typedef char *wsnt__AbsoluteOrRelativeTimeType;
 #endif
+
 
 /* onvif.h:337 */
 #ifndef SOAP_TYPE_trt__EncodingTypes
@@ -14996,11 +15510,6 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE_tt__Dot11PSK (444)
 #endif
 
-/* tt__Dot11SSIDType has binding name 'tt__Dot11SSIDType' for type 'tt:Dot11SSIDType' */
-#ifndef SOAP_TYPE_tt__Dot11SSIDType
-#define SOAP_TYPE_tt__Dot11SSIDType (440)
-#endif
-
 /* struct xsd__hexBinary has binding name 'xsd__hexBinary' for type 'xsd:hexBinary' */
 #ifndef SOAP_TYPE_xsd__hexBinary
 #define SOAP_TYPE_xsd__hexBinary (399)
@@ -16290,6 +16799,11 @@ typedef _QName wstop__SimpleTopicExpression;
 #ifndef SOAP_TYPE_PointerTo_timg__GetImagingSettings
 #define SOAP_TYPE_PointerTo_timg__GetImagingSettings (1535)
 #endif
+
+/* struct tt__RelayOutput has binding name 'tt__RelayOutput' for type 'tt:RelayOutput' */
+#ifndef SOAP_TYPE_tt__RelayOutput
+#define SOAP_TYPE_tt__RelayOutput (327)
+#endif	
 
 /* struct _wsnt__ResumeSubscriptionResponse * has binding name 'PointerTo_wsnt__ResumeSubscriptionResponse' for type '' */
 #ifndef SOAP_TYPE_PointerTo_wsnt__ResumeSubscriptionResponse
@@ -17631,6 +18145,11 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE_PointerTott__IrCutFilterAutoAdjustmentOptions (901)
 #endif
 
+/* struct _tds__GetRelayOutputs * has binding name 'PointerTo_tds__GetRelayOutputs' for type '' */
+#ifndef SOAP_TYPE_PointerTo_tds__GetRelayOutputs
+#define SOAP_TYPE_PointerTo_tds__GetRelayOutputs (1709)
+#endif
+
 /* struct tt__ImagingOptions20Extension2 * has binding name 'PointerTott__ImagingOptions20Extension2' for type 'tt:ImagingOptions20Extension2' */
 #ifndef SOAP_TYPE_PointerTott__ImagingOptions20Extension2
 #define SOAP_TYPE_PointerTott__ImagingOptions20Extension2 (899)
@@ -18606,11 +19125,6 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE_tt__Dot11PSKPassphrase (445)
 #endif
 
-/* tt__Domain has binding name 'tt__Domain' for type 'tt:Domain' */
-#ifndef SOAP_TYPE_tt__Domain
-#define SOAP_TYPE_tt__Domain (439)
-#endif
-
 /* tt__DNSName has binding name 'tt__DNSName' for type 'tt:DNSName' */
 #ifndef SOAP_TYPE_tt__DNSName
 #define SOAP_TYPE_tt__DNSName (438)
@@ -18634,6 +19148,12 @@ typedef _QName wstop__SimpleTopicExpression;
 /* tt__NetworkInterfaceConfigPriority has binding name 'tt__NetworkInterfaceConfigPriority' for type 'tt:NetworkInterfaceConfigPriority' */
 #ifndef SOAP_TYPE_tt__NetworkInterfaceConfigPriority
 #define SOAP_TYPE_tt__NetworkInterfaceConfigPriority (428)
+#endif
+
+/* onvif.h:445 */
+#ifndef SOAP_TYPE_tmd__DelayTimes
+#define SOAP_TYPE_tmd__DelayTimes (2156)
+typedef char *tmd__DelayTimes;
 #endif
 
 /* tt__Name has binding name 'tt__Name' for type 'tt:Name' */
@@ -20300,6 +20820,9 @@ typedef _QName wstop__SimpleTopicExpression;
     /** Web service operation '__trt__DeleteOSD' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__DeleteOSD(struct soap*, struct _trt__DeleteOSD *trt__DeleteOSD, struct _trt__DeleteOSDResponse *trt__DeleteOSDResponse);
 
+    /** Web service operation '__tmd__GetRelayOutputs' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __tmd__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse);
+
 /******************************************************************************\
  *                                                                            *
  * Server-Side Skeletons to Invoke Service Operations                         *
@@ -20479,6 +21002,16 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetOSD(struct soap*);
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__CreateOSD(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__DeleteOSD(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputSettings(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetRelayOutputs(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputState(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tmd__GetRelayOutputs(struct soap*);
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__RelayOutputSettings(struct soap*, struct tt__RelayOutputSettings *const*);
 
 #endif
 

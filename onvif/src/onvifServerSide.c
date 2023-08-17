@@ -14,6 +14,7 @@ static onvifSvrTdsGetScopesFuncPtr                           tdsGetScopesCb     
 static onvifSvrTdsGetDiscoveryModeFuncPtr                    tdsGetDiscoveryModeCb                    = NULL;
 static onvifSvrTdsGetUsersFuncPtr                            tdsGetUsersCb                            = NULL;
 static onvifSvrTdsGetCapabilitiesFuncPtr                     tdsGetCapabilitiesCb                     = NULL;
+static onvifSvrTdsGetAnalyticsModulesFuncPtr                 tdsGetAnalyticsModulesCb                 = NULL;
 static onvifSvrTdsGetHostnameFuncPtr                         tdsGetHostnameCb                         = NULL;
 static onvifSvrTdsGetDNSFuncPtr                              tdsGetDNSCb                              = NULL;
 static onvifSvrTdsGetNTPFuncPtr                              tdsGetNTPCb                              = NULL;
@@ -25,6 +26,7 @@ static onvifSvrTdsGetCertificatesFuncPtr                     tdsGetCertificatesC
 static onvifSvrTdsGetCertificatesStatusFuncPtr               tdsGetCertificatesStatusCb               = NULL;
 static onvifSvrTevPullMessagesFuncPtr                        tevPullMessagesCb                        = NULL;
 static onvifSvrTevGetServiceCapabilitiesFuncPtr              tevGetServiceCapabilitiesCb              = NULL;
+static onvifSetTevSynchronizationPointFuncPtr                tevSetSynchronizationPointCb             = NULL;
 static onvifSvrTevCreatePullPointSubscriptionFuncPtr         tevCreatePullPointSubscriptionCb         = NULL;
 static onvifSvrTevGetEventPropertiesFuncPtr                  tevGetEventPropertiesCb                  = NULL;
 static onvifSvrTevRenewFuncPtr                               tevRenewCb                               = NULL;
@@ -55,12 +57,17 @@ static onvifSvrTrtGetVideoEncoderConfigurationFuncPtr        trtGetVideoEncoderC
 static onvifSvrTrtGetVideoSourceConfigurationOptionsFuncPtr  trtGetVideoSourceConfigurationOptionsCb  = NULL;
 static onvifSvrTrtGetVideoEncoderConfigurationOptionsFuncPtr trtGetVideoEncoderConfigurationOptionsCb = NULL;
 static onvifSvrTrtGetStreamUriFuncPtr                        trtGetStreamUriCb                        = NULL;
+static onvifSvrTrtSetSynchronizationPointFuncPtr             trtSetSynchronizationPointCb             = NULL;
 static onvifSvrTrtGetSnapshotUriFuncPtr                      trtGetSnapshotUriCb                      = NULL;
 static onvifSvrTrtGetOSDsFuncPtr                             trtGetOSDsCb                             = NULL;
 static onvifSvrTrtGetOSDOptionsFuncPtr                       trtGetOSDOptionsCb                       = NULL;
 static onvifSvrTrtSetOSDFuncPtr                              trtSetOSDCb                              = NULL;
 static onvifSvrTrtCreateOSDFuncPtr                           trtCreateOSDCb                           = NULL;
 static onvifSvrTrtDeleteOSDFuncPtr                           trtDeleteOSDCb                           = NULL;
+static onvifGetRelayOutputsFuncPtr                           tdsGetRelayOutputsCb                     = NULL;
+static onvifSetRelayOutputsFuncPtr                           tdsSetRelayOutputsCb                     = NULL;
+static onvifSetRelayOutputsStatusFuncPtr                     tdsSetRelayOutputsStateCb                = NULL;
+static onvifSvrTanGetRulesFuncPtr                            tanGetRulesCb                            = NULL;
 
 void onvifSvrSetAuthInfoFuncRegister(onvifSvrSoapAuthInfoFuncPtr func)
 {
@@ -167,9 +174,41 @@ void onvifSvrTdsGetCertificatesStatusFuncRegister(onvifSvrTdsGetCertificatesStat
     tdsGetCertificatesStatusCb = func;
 }
 
+void onvifTdsGetRelayOutputsFuncRegister(onvifGetRelayOutputsFuncPtr func)
+{
+    tdsGetRelayOutputsCb = func;
+}
+
+void onvifTdsSetRelayOutputsStatusFuncRegister(onvifSetRelayOutputsStatusFuncPtr func)
+{
+    tdsSetRelayOutputsStateCb = func;
+}
+
+void onvifTdsSetRelayOutputsFuncRegister(onvifSetRelayOutputsFuncPtr func)
+{
+    tdsSetRelayOutputsCb = func;
+}
+
+
+void onvifSvrTanGetRulesFuncRegister(onvifSvrTanGetRulesFuncPtr func)
+{
+    tanGetRulesCb = func;
+}
+
+
+void onvifSvrTdsGetAnalyticsModulesFuncRegister(onvifSvrTdsGetAnalyticsModulesFuncPtr func)
+{
+    tdsGetAnalyticsModulesCb = func;
+}
+
 void onvifSvrTevPullMessagesFuncRegister(onvifSvrTevPullMessagesFuncPtr func)
 {
     tevPullMessagesCb = func;
+}
+
+void onvifSvrTevSetSynchronizationPointFuncRegister(onvifSetTevSynchronizationPointFuncPtr func)
+{
+    tevSetSynchronizationPointCb = func;
 }
 
 void onvifSvrTevGetServiceCapabilitiesFuncRegister(onvifSvrTevGetServiceCapabilitiesFuncPtr func)
@@ -322,6 +361,11 @@ void onvifSvrTrtGetVideoEncoderConfigurationOptionsFuncRegister(onvifSvrTrtGetVi
     trtGetVideoEncoderConfigurationOptionsCb = func;
 }
 
+void onvifSvrTrtSetSynchronizationPointFuncRegister(onvifSvrTrtGetStreamUriFuncPtr func)
+{
+    trtSetSynchronizationPointCb = func;
+}
+
 void onvifSvrTrtGetStreamUriFuncRegister(onvifSvrTrtGetStreamUriFuncPtr func)
 {
     trtGetStreamUriCb = func;
@@ -439,6 +483,12 @@ SOAP_FMAC5 int SOAP_FMAC6 __tds__GetServices(struct soap *soap, struct _tds__Get
     }
 
     return tdsGetServicesCb(soap, tds__GetServices, tds__GetServicesResponse);
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tmd__GetRelayOutputOptions(struct soap* soap, struct _tmd__GetRelayOutputOptions *tmd__GetRelayOutputOptions, struct _tmd__GetRelayOutputOptionsResponse *tmd__GetRelayOutputOptionsResponse)
+{
+    return SOAP_OK;
+    //return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__GetServiceCapabilities(struct soap *soap, struct _tds__GetServiceCapabilities *tds__GetServiceCapabilities, struct _tds__GetServiceCapabilitiesResponse *tds__GetServiceCapabilitiesResponse)
@@ -619,6 +669,38 @@ SOAP_FMAC5 int SOAP_FMAC6 __tds__SetUser(struct soap *soap, struct _tds__SetUser
 SOAP_FMAC5 int SOAP_FMAC6 __tds__GetWsdlUrl(struct soap *soap, struct _tds__GetWsdlUrl *tds__GetWsdlUrl, struct _tds__GetWsdlUrlResponse *tds__GetWsdlUrlResponse)
 {
     return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tan__GetRules(struct soap *soap, struct _tan__GetRules *tan__GetRules, struct _tan__GetRulesResponse *tan__GetRulesResponse)
+{
+    if (NULL == tanGetRulesCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tanGetRulesCb(soap, tan__GetRules, tan__GetRulesResponse);
+
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tptz__GetPresets(struct soap *soap, struct _tptz__GetPresets *tptz__GetPresets, struct _tptz__GetPresetsResponse *tptz__GetPresetsResponse)
+{
+    return SOAP_OK;
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tptz__GetConfigurations(struct soap *soap, struct _tptz__GetConfigurations *tptz__GetConfigurations, struct _tptz__GetConfigurationsResponse *tptz__GetConfigurationsResponse)
+{
+    return SOAP_OK;
+}
+
+SOAP_FMAC5 int SOAP_FMAC6 __tan__GetAnalyticsModules(struct soap *soap, struct _tan__GetAnalyticsModules *tan__GetAnalyticsModules, struct _tan__GetAnalyticsModulesResponse *tan__GetAnalyticsModulesResponse)
+{
+    
+    if (NULL == tdsGetAnalyticsModulesCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tdsGetAnalyticsModulesCb(soap, tan__GetAnalyticsModules, tan__GetAnalyticsModulesResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__GetCapabilities(struct soap *soap, struct _tds__GetCapabilities *tds__GetCapabilities, struct _tds__GetCapabilitiesResponse *tds__GetCapabilitiesResponse)
@@ -840,18 +922,33 @@ SOAP_FMAC5 int SOAP_FMAC6 __tds__SetClientCertificateMode(struct soap *s, struct
     return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __tds__GetRelayOutputs(struct soap *s, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__GetRelayOutputs(struct soap *soap, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == tdsGetRelayOutputsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tdsGetRelayOutputsCb(soap, tds__GetRelayOutputs, tds__GetRelayOutputsResponse);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputSettings(struct soap *s, struct _tds__SetRelayOutputSettings *tds__SetRelayOutputSettings, struct _tds__SetRelayOutputSettingsResponse *tds__SetRelayOutputSettingsResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputSettings(struct soap *soap, struct _tds__SetRelayOutputSettings *tds__SetRelayOutputSettings, struct _tds__SetRelayOutputSettingsResponse *tds__SetRelayOutputSettingsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == tdsSetRelayOutputsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tdsSetRelayOutputsCb(soap, tds__SetRelayOutputSettings, tds__SetRelayOutputSettingsResponse);
 }
-SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputState(struct soap *s, struct _tds__SetRelayOutputState *tds__SetRelayOutputState, struct _tds__SetRelayOutputStateResponse *tds__SetRelayOutputStateResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tds__SetRelayOutputState(struct soap *soap, struct _tds__SetRelayOutputState *tds__SetRelayOutputState, struct _tds__SetRelayOutputStateResponse *tds__SetRelayOutputStateResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == tdsSetRelayOutputsStateCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tdsSetRelayOutputsStateCb(soap, tds__SetRelayOutputState, tds__SetRelayOutputStateResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__SendAuxiliaryCommand(struct soap *s, struct _tds__SendAuxiliaryCommand *tds__SendAuxiliaryCommand, struct _tds__SendAuxiliaryCommandResponse *tds__SendAuxiliaryCommandResponse)
@@ -988,9 +1085,14 @@ SOAP_FMAC5 int SOAP_FMAC6 __tev__Seek(struct soap *s, struct _tev__Seek *tev__Se
     return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __tev__SetSynchronizationPoint(struct soap *s, struct _tev__SetSynchronizationPoint *tev__SetSynchronizationPoint, struct _tev__SetSynchronizationPointResponse *tev__SetSynchronizationPointResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __tev__SetSynchronizationPoint(struct soap *soap, struct _tev__SetSynchronizationPoint *tev__SetSynchronizationPoint, struct _tev__SetSynchronizationPointResponse *tev__SetSynchronizationPointResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == tevSetSynchronizationPointCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tevSetSynchronizationPointCb(soap, tev__SetSynchronizationPoint, tev__SetSynchronizationPointResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tev__Unsubscribe(struct soap *s, struct _wsnt__Unsubscribe *wsnt__Unsubscribe, struct _wsnt__UnsubscribeResponse *wsnt__UnsubscribeResponse)
@@ -1187,6 +1289,12 @@ SOAP_FMAC5 int SOAP_FMAC6 __timg__GetPresets(struct soap *soap, struct _timg__Ge
 
     return timgGetPresetsCb(soap, timg__GetPresets, timg__GetPresetsResponse);
 }
+
+SOAP_FMAC5 int SOAP_FMAC6 __tmd__GetRelayOutputs(struct soap *s, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse)
+{
+    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+}
+
 
 SOAP_FMAC5 int SOAP_FMAC6 __timg__GetCurrentPreset(struct soap *s, struct _timg__GetCurrentPreset *timg__GetCurrentPreset, struct _timg__GetCurrentPresetResponse *timg__GetCurrentPresetResponse)
 {
@@ -1590,7 +1698,7 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfigurationOptions(struct soap 
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfigurationOptions(struct soap *s, struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions, struct _trt__GetAudioEncoderConfigurationOptionsResponse *trt__GetAudioEncoderConfigurationOptionsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    return SOAP_OK;
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfigurationOptions(struct soap *s, struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions, struct _trt__GetMetadataConfigurationOptionsResponse *trt__GetMetadataConfigurationOptionsResponse)
@@ -1633,9 +1741,14 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__StopMulticastStreaming(struct soap *s, struct _
     return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __trt__SetSynchronizationPoint(struct soap *s, struct _trt__SetSynchronizationPoint *trt__SetSynchronizationPoint, struct _trt__SetSynchronizationPointResponse *trt__SetSynchronizationPointResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __trt__SetSynchronizationPoint(struct soap *soap, struct _trt__SetSynchronizationPoint *trt__SetSynchronizationPoint, struct _trt__SetSynchronizationPointResponse *trt__SetSynchronizationPointResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtSetSynchronizationPointCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return trtSetSynchronizationPointCb(soap, trt__SetSynchronizationPoint, trt__SetSynchronizationPointResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetSnapshotUri(struct soap *soap, struct _trt__GetSnapshotUri *trt__GetSnapshotUri, struct _trt__GetSnapshotUriResponse *trt__GetSnapshotUriResponse)

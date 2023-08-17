@@ -238,6 +238,60 @@ typedef soap_status (*onvifSvrTdsGetCertificatesFuncPtr)(struct soap *soap, stru
 typedef soap_status (*onvifSvrTdsGetCertificatesStatusFuncPtr)(struct soap *soap, struct _tds__GetCertificatesStatus *request, struct _tds__GetCertificatesStatusResponse *response);
 
 /**
+ * @brief 服务端GetRules回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTanGetRulesFuncPtr)(struct soap *soap, struct _tan__GetRules *request, struct _tan__GetRulesResponse *response);
+
+/**
+ * @brief 服务端GetAnalyticsModules回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTdsGetAnalyticsModulesFuncPtr)(struct soap *soap, struct _tan__GetAnalyticsModules *request, struct _tan__GetAnalyticsModulesResponse *response);
+
+/**
+ * @brief 服务端SetSynchronizationPoint回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSetTevSynchronizationPointFuncPtr)(struct soap *soap, struct _tev__SetSynchronizationPoint *request, struct _tev__SetSynchronizationPointResponse *response);
+
+/**
+ * @brief 服务端GetRelayOutputs回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifGetRelayOutputsFuncPtr)(struct soap *soap, struct _tds__GetRelayOutputs *request, struct _tds__GetRelayOutputsResponse *response);
+
+/**
+ * @brief 服务端SetRelayOutputs回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSetRelayOutputsFuncPtr)(struct soap *soap, struct _tds__SetRelayOutputSettings *request, struct _tds__SetRelayOutputSettingsResponse *response);
+
+/**
+ * @brief 服务端SetRelayOutputsStatus回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSetRelayOutputsStatusFuncPtr)(struct soap *soap, struct _tds__SetRelayOutputState *request, struct _tds__SetRelayOutputStateResponse *response);
+
+/**
  * @brief 服务端SvrTevPullMessages回掉函数定义
  * @param soap 环境变量
  * @param request 请求消息
@@ -528,6 +582,15 @@ typedef soap_status (*onvifSvrTrtGetVideoEncoderConfigurationOptionsFuncPtr)(str
 typedef soap_status (*onvifSvrTrtGetStreamUriFuncPtr)(struct soap *soap, struct _trt__GetStreamUri *request, struct _trt__GetStreamUriResponse *response);
 
 /**
+ * @brief 服务端SetSynchronizationPoint回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtSetSynchronizationPointFuncPtr)(struct soap *soap, struct _trt__SetSynchronizationPoint *request, struct _trt__SetSynchronizationPointResponse *response);
+
+/**
  * @brief 服务端GetSnapshotUri回掉函数定义
  * @param soap 环境变量
  * @param request 请求消息
@@ -643,6 +706,12 @@ extern void onvifSvrTdsGetNetworkInterfacesFuncRegister(onvifSvrTdsGetNetworkInt
  * @param func 回掉函数
  */
 extern void onvifSvrTdsSetNetworkInterfacesFuncRegister(onvifSvrTdsSetNetworkInterfacesFuncPtr func);
+
+/**
+ * @brief 服务端ServerGetRelayProcess回掉函数注册
+ * @param func 回掉函数
+ */
+extern void onvifTdsGetRelayOutputsFuncRegister(onvifGetRelayOutputsFuncPtr func);
 
 void onvifSvrTdsGetNetworkProtocolsFuncRegister(onvifSvrTdsGetNetworkProtocolsFuncPtr func);
 void onvifSvrTdsGetNetworkDefaultGatewayFuncRegister(onvifSvrTdsGetNetworkDefaultGatewayFuncPtr func);

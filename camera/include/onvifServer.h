@@ -18,6 +18,7 @@ extern "C"
 
 #define ONVIF_UUID_LEN  (128)
 #define ONVIF_INFO_LENGTH (128)
+#define ONVIF_TOPIC_INFO_LENGTH (1024)
 #define ONVIF_CLIENT_TIMEOUT (5)
 
 #define ONVIF_USERINFO_LEN   40
@@ -39,6 +40,15 @@ extern "C"
 #else
 #define onvifLog(fmt, ...)
 #endif
+
+/**
+ * @brief 获取relay相关的信息
+ */
+typedef struct
+{
+    int32_t relayIndex;
+    bool_t relayStatus;
+}onvifRelayStatusInfo_t;
 
 /**
  * @brief onvif探测发现设备获取到的相关信息
