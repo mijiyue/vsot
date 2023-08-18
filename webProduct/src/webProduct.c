@@ -876,7 +876,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         }
         else
         {
-            errorCode = -1;
+            errorCode = OK;
         }
     }
     else if(0==strcmp(listType,"searchFace"))
