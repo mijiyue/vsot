@@ -19,8 +19,9 @@
 #define WEB_PFM_DESKTOP_CLICK 0
 #define WEB_PFM_DIALER_CLICK  1
 #define WEB_PFM_RINGING_CLICK 2
-#define WEB_PFM_CALL_CLICK    3
-#define WEB_PFM_DESKTOP_LONGPRESS_CLICK 4
+#define WEB_PFM_ALERTING_CLICK 3
+#define WEB_PFM_CALL_CLICK    4
+#define WEB_PFM_DESKTOP_LONGPRESS_CLICK 5
 
 STATIC char *imWebFunckeyLogName = "vsot.web.funckey";
 
@@ -57,6 +58,10 @@ extern void webMultiKeyConfigRead(environment *pEnv, void *pHtmlOutputBuf, void 
     else if (WEB_PFM_CALL_CLICK == value)
     {
         snprintf(itemName, sizeof(itemName), "%s", CONFIG_PFM_CALL_CLICK);
+    }
+    else if (WEB_PFM_ALERTING_CLICK == value)
+    {        
+	    snprintf(itemName, sizeof(itemName), "%s", CONFIG_PFM_ALERTING_CLICK);
     }
     else
     {
@@ -100,6 +105,10 @@ extern RLSTATUS webMultiKeyConfigWrite(environment *pEnv, void *pDest, void *pHt
     else if (WEB_PFM_CALL_CLICK == value)
     {
         snprintf(itemName, sizeof(itemName), "%s", CONFIG_PFM_CALL_CLICK);
+    }
+    else if (WEB_PFM_ALERTING_CLICK == value)
+    {        
+	    snprintf(itemName, sizeof(itemName), "%s", CONFIG_PFM_ALERTING_CLICK);
     }
     else
     {

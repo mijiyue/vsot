@@ -726,6 +726,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_CALL_CLICK           "Call    Click      :"
 #define CONFIG_PFM_DESKTOP_LONGPRESS    "Desktop Long Press :"
 #define CONFIG_PFM_RINGING_CLICK        "Ringing Click      :"
+#define CONFIG_PFM_ALERTING_CLICK       "Alerting Click     :"
 #define CONFIG_PFM_SOFTKEY_MODE         "Softkey Mode       :"
 #define CONFIG_PFM_SOFTKEY_EXIT_STYLE   "SoftKey Exit Style :"
 #define CONFIG_PFM_PROGRAMMABLE_KEY     "Programmable Key   :"
