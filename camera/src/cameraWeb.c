@@ -219,25 +219,26 @@ void webCameraVideoStreamNumRead(environment *pEnv, void *pOutputBuf, void *pObj
 
 void webCameraVideoStreamCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    static int count = 0;
-    
     if (NULL != pOutputBuf)
     {
-        if (count <= 1)
+        switch (gWebCameraVideoStreamNumsIndex)
         {
-            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (4));
-        }
-        else if (count == 2)
-        {
-            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
-        }   
-        else
-        {
-            snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
-            count = -1;
+            case 0:
+            case 1:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (4));
+                break;
+            }
+            case 2:
+            case 3:
+            {
+                snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (5));
+                break;
+            }
+            default:
+                break;
         }
     }
-    count++;
 }
 
 
