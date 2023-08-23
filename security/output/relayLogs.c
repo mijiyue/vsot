@@ -2547,11 +2547,11 @@ STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* st
     {
         gNormalRelayLogsCurNums += addNum;
     }
-    else if (RELAY_LOGS_NORMAL_TABLE == type)
+    else if (RELAY_LOGS_PASS_TABLE == type)
     {
         gPassFaceRelayLogsCurNums += addNum;
     }
-    else if (RELAY_LOGS_NORMAL_TABLE == type)
+    else if (RELAY_LOGS_STRANGER_TABLE == type)
     {
         gStrangerFaceRelayLogsCurNums += addNum;
     }
