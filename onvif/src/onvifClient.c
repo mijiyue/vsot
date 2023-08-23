@@ -33,7 +33,7 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
             if(tempPtr->SubscriptionReference)
             {
                 tempPtr->SubscriptionReference->Address = (char *) soap_malloc(soap, sizeof(char) *128);
-                tempPtr->SubscriptionReference->Address = uStrGetCopy(onvifServerGetClientAddr());
+                uStrSafeCopy(tempPtr->SubscriptionReference->Address, 128, onvifServerGetClientAddr());
                 tempPtr->SubscriptionReference->Metadata = NULL;
                 tempPtr->SubscriptionReference->ReferenceParameters = NULL;
                 tempPtr->SubscriptionReference->__any = NULL;
@@ -44,11 +44,12 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
             if(tempPtr->Topic)
             {
                 tempPtr->Topic->Dialect = (char *)soap_malloc(soap, sizeof(char) *128);
-    
-                tempPtr->Topic->Dialect=uStrGetCopy("http://www.onvif.org/ver10/tet/topicExpression/ConcreteSet");
+
+                uStrSafeCopy(tempPtr->Topic->Dialect, 128, "http://www.onvif.org/ver10/tet/topicExpression/ConcreteSet");
     
                 tempPtr->Topic->__mixed = (char *)soap_malloc(soap, sizeof(char) *128);
-                tempPtr->Topic->__mixed = uStrGetCopy("tns1:RuleEngine/CellMotionDetector/Motion");
+                
+                uStrSafeCopy(tempPtr->Topic->__mixed, 128, "tns1:RuleEngine/CellMotionDetector/Motion");
             }
 
             {
@@ -68,31 +69,31 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
                     if(tempPtr->Message.tt__Message->Source)
                     {    
                         tempPtr->Message.tt__Message->Source->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Name = uStrGetCopy("VideoSourceConfigurationToken");
+                        tempPtr->Message.tt__Message->Source->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);                   
+                        uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Name, 128, "VideoSourceConfigurationToken");
     
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Value = uStrGetCopy("VideoSourceToken");
+                        tempPtr->Message.tt__Message->Source->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);            
+                        uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Value, 128, "VideoSourceToken");
 
                         sourcePtr ++;
                         if(sourcePtr)
                         {
                             sourcePtr->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                            sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                            sourcePtr->SimpleItem->Name = uStrGetCopy("VideoAnalyticsConfigurationToken");
+                            sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);                            
+                            uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "VideoAnalyticsConfigurationToken");
                             
                             sourcePtr->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                            sourcePtr->SimpleItem->Value = uStrGetCopy("VideoAnalyticsToken");
+                            uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "VideoAnalyticsToken");
                         }
                         sourcePtr ++;
                         if(sourcePtr)
                         {
                             sourcePtr->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
                             sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                            sourcePtr->SimpleItem->Name = uStrGetCopy("Rule");
+                            uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "Rule");
                             
                             sourcePtr->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                            sourcePtr->SimpleItem->Value = uStrGetCopy("MyMotionDetectorRule");
+                            uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "MyMotionDetectorRule");
                         }
                 
                     }
@@ -102,16 +103,16 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
                     {    
                         tempPtr->Message.tt__Message->Data->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
                         tempPtr->Message.tt__Message->Data->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                        tempPtr->Message.tt__Message->Data->SimpleItem->Name = uStrGetCopy("IsMotion");
+                        uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Name, 128, "IsMotion");
     
                         tempPtr->Message.tt__Message->Data->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
                         if(on == 1)
                         {
-                            tempPtr->Message.tt__Message->Data->SimpleItem->Value = uStrGetCopy("true");
+                            uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "true");
                         }
                         else
                         {
-                            tempPtr->Message.tt__Message->Data->SimpleItem->Value = uStrGetCopy("false");
+                            uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "false");
                         }
                     }
 

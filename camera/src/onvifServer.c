@@ -1780,6 +1780,7 @@ STATIC soap_status onvifServerGetNetworkDefaultGatewayProcess(struct soap *soap,
             uStrSafeCopy(response->NetworkGateway->IPv4Address[0], ONVIF_INFO_LENGTH, itemValue);
         }
         response->NetworkGateway->__sizeIPv6Address = 0;
+        response->NetworkGateway->IPv6Address = NULL;
     }
     
     return SOAP_OK;
@@ -2368,6 +2369,7 @@ STATIC soap_status onvifServerTevUnsubscribeProcess(struct soap *soap, struct _w
 {
     if(gOnvifClientInfo.clientAddr)
     {
+        uFree(gOnvifClientInfo.clientAddr);
         gOnvifClientInfo.clientAddr = NULL;
     }
 
@@ -2411,6 +2413,8 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
 
     if(wsnt__Subscribe->ConsumerReference.Address)
     {
+        soap->header = (struct SOAP_ENV__Header *)soap_malloc(soap, sizeof(struct SOAP_ENV__Header));
+        soap->header->wsa__To = (char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
         if(soap->header->wsa__To)
         {
             uStrSafeCopy(soap->header->wsa__To, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
@@ -2420,8 +2424,7 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
         {
             if(wsnt__Subscribe->ConsumerReference.Address)
             {
-                uStrSafeCopy(gOnvifClientInfo.clientAddr, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);               
-                
+                gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
                 uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
             }
         }
@@ -2431,7 +2434,8 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
             {
                 if(0 != strcmp(gOnvifClientInfo.clientAddr, wsnt__Subscribe->ConsumerReference.Address))
                 {
-                    uStrSafeCopy(gOnvifClientInfo.clientAddr, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
+                    uFree(gOnvifClientInfo.clientAddr);
+                    gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
                     
                     uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
                 }
@@ -2440,6 +2444,7 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
     }
     else
     {
+        uFree(gOnvifClientInfo.clientAddr);
         gOnvifClientInfo.clientAddr = NULL;
     }
 
