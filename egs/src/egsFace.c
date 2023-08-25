@@ -21,6 +21,7 @@
 
 #define EGS_HTTP_SEND_SIZE  (sizeof(egsFaceInfo_t) * (EGS_HTTP_SEND_NUM + 4))
 #define EGS_HTTP_SEND_NUM   100
+#define EGS_HTTP_EXPORT_FACELIST_NUM_MAX     30
 
 STATIC char *egsFaceLogName = "egs.face";
 
@@ -1175,7 +1176,7 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
     char extraHeaderInfo[1024] = {0};
     char filePath[FILE_PATH_LEN_MAX];
     char cmd[FILE_PATH_LEN_MAX];
-    char selectList[20][3];
+    char selectList[EGS_HTTP_EXPORT_FACELIST_NUM_MAX][8];
     char timeStr[80];
     char picture[FILE_NAME_LEN_MAX];
     char tarPath[FILE_NAME_LEN_MAX];
@@ -1183,7 +1184,7 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
 
     logDebug(egsFaceLogName, "%s selectItem = [%s].", __FUNCTION__,selectItem);
     
-    num = uStrListGet(selectItem, selectList, 20, 3, ';');
+    num = uStrListGet(selectItem, selectList, EGS_HTTP_EXPORT_FACELIST_NUM_MAX, 8, ';');
     if(0 == num)
     {
         return ERROR;
