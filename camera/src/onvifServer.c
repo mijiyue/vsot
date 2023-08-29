@@ -337,6 +337,11 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
     {
         soap->header->wsa__To = "http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous";
         soap->header->wsa__Action = "http://schemas.xmlsoap.org/ws/2005/04/discovery/ProbeMatches";
+
+        if (soap->header->wsa__RelatesTo)
+        {
+            uFree(soap->header->wsa__RelatesTo);
+        }
         soap->header->wsa__RelatesTo = (struct wsa__Relationship*)soap_malloc(soap, sizeof(struct wsa__Relationship));
 
         if (soap->header->wsa__MessageID)
@@ -351,8 +356,16 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
             soap->header->wsa__RelatesTo->__anyAttribute = NULL;
         }
 
+        if (soap->header->wsa__MessageID)
+        {
+            uFree(soap->header->wsa__MessageID);
+        }
+
         soap->header->wsa__MessageID =(char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
-        uStrSafeCopy(soap->header->wsa__MessageID, ONVIF_INFO_LENGTH, magId+4);
+        if (soap->header->wsa__MessageID)
+        {
+            uStrSafeCopy(soap->header->wsa__MessageID, ONVIF_INFO_LENGTH, magId+4);
+        }
     }
     
     return SOAP_OK; 
@@ -2409,43 +2422,59 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
     
     response->SubscriptionReference.Address = (char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
     snprintf(ipStr, sizeof(ipStr), "http://%s:%d/onvif/device_service/Event_12345678", strIp, ONVIF_SERVER_PORT);
-    uStrSafeCopy(response->SubscriptionReference.Address, 128, ipStr);
+    uStrSafeCopy(response->SubscriptionReference.Address, ONVIF_INFO_LENGTH, ipStr);
 
     if(wsnt__Subscribe->ConsumerReference.Address)
     {
-        soap->header = (struct SOAP_ENV__Header *)soap_malloc(soap, sizeof(struct SOAP_ENV__Header));
-        soap->header->wsa__To = (char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
-        if(soap->header->wsa__To)
+        if (soap->header)
         {
-            uStrSafeCopy(soap->header->wsa__To, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
-        }
-
-        if(NULL == gOnvifClientInfo.clientAddr)
-        {
-            if(wsnt__Subscribe->ConsumerReference.Address)
+            if (soap->header->wsa__To)
             {
-                gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
-                uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+                uFree(soap->header->wsa__To);
+                soap->header->wsa__To = NULL;
             }
-        }
-        else
-        {
-            if(wsnt__Subscribe->ConsumerReference.Address)
+
+            soap->header->wsa__To = (char*)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if(soap->header->wsa__To)
+            {                
+                uStrSafeCopy(soap->header->wsa__To, ONVIF_INFO_LENGTH, wsnt__Subscribe->ConsumerReference.Address);
+            }
+
+            if(NULL == gOnvifClientInfo.clientAddr)
             {
-                if(0 != strcmp(gOnvifClientInfo.clientAddr, wsnt__Subscribe->ConsumerReference.Address))
+                if(wsnt__Subscribe->ConsumerReference.Address)
                 {
-                    uFree(gOnvifClientInfo.clientAddr);
-                    gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
+                     gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
+                
+                     uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+                }
+            }
+            else
+            {
+                if(wsnt__Subscribe->ConsumerReference.Address)
+                {
+                    if(0 != strcmp(gOnvifClientInfo.clientAddr, wsnt__Subscribe->ConsumerReference.Address))
+                    {
+                        if(gOnvifClientInfo.clientAddr)
+                        {
+                            uFree(gOnvifClientInfo.clientAddr);
+                            gOnvifClientInfo.clientAddr = NULL;
+                        }
+                        gOnvifClientInfo.clientAddr = uStrGetCopy(wsnt__Subscribe->ConsumerReference.Address);
                     
-                    uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+                        uTimerAddSec((void*)onvifServerBaseEventInitSendPorcess, NULL, 2);
+                    }
                 }
             }
         }
     }
     else
     {
-        uFree(gOnvifClientInfo.clientAddr);
-        gOnvifClientInfo.clientAddr = NULL;
+        if(gOnvifClientInfo.clientAddr)
+        {
+            uFree(gOnvifClientInfo.clientAddr);
+            gOnvifClientInfo.clientAddr = NULL;
+        }
     }
 
     onvifLog("onvifServerTevSubscribeProcess .\n");
