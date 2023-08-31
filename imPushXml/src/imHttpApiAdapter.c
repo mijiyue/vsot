@@ -1051,7 +1051,7 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
         imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), array);
 
         memset(&info, 0, sizeof(egsCardInfo_t));
-        egsFaceInfoGetByFaceId(atoi(faceIdStr), &info);
+        egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &info);
         uParaAddString(&responseData, "code", "200");
 
         cardDataItem = cJSON_CreateObject();
@@ -1291,13 +1291,9 @@ char *imModifyPersonsByJson(cJSON *array)
                 }
             }
 
-            if(strlen(info.profile) > 0 && info.status == EGS_TABLE_PERIOD)
+            if(strlen(info.profile) > 0)
             {
                 uStrSafeCopy(delInfo.profile, sizeof(delInfo.profile), info.profile);
-            }
-            else
-            {
-                memset(delInfo.profile, 0, sizeof(delInfo.profile));
             }
 
             delInfo.status = info.status;
