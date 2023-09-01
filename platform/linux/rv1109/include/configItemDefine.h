@@ -194,6 +194,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define NET_MOBILE_CONFIG_HEAD          "--Mobile Config--  :"
 #define NET_MOBILE_ENABLE               "Mobile Enable      :"
+#define NET_MOBILE_MODE                 "Mobile Mode        :"
 
 #define MDNS_SUBMODULE_HEAD             "--MDNS Config--    :"
 #define CONFIG_AP_MDNS_ENABLE           "MDNS enable        :"

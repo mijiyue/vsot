@@ -126,6 +126,14 @@ int32_t vBusGetRemoteIdByIdentity(char *identity);
 status_t vBusGetLocalIdentity(char *buf, int32_t size);
 
 /**
+ * @brief 用来获取server端的监听IP
+ * @param ip vRpc通信IP
+ * @return OK/ERROR
+ */
+status_t vBusIPCSocketServerGetListenIp(char *ip, int32_t size);
+
+
+/**
  * @brief vbus模块初始化
  * @return 无
  */
