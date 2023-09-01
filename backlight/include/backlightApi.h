@@ -20,6 +20,7 @@ typedef enum
 
 typedef int32_t (*backlightPwmSetCb)(int32_t);
 typedef int32_t (*screenSaverSetCb)(int32_t);
+typedef int32_t (*infraredLightModeSetCb)(int32_t);
 
 
 /**
@@ -28,6 +29,14 @@ typedef int32_t (*screenSaverSetCb)(int32_t);
  * @return 无
  */
 int32_t backlightPwmSetCbRegister(backlightPwmSetCb backlightPwmSetCbFun);
+
+/**
+ * @brief 注册一个处理infraredLightMode的回调函数
+ * @param infraredLightModeSetCbFun 处理infraredLightMode的回调函数
+ * @return 无
+ */
+int32_t infraredLightModeSetCbRegister(infraredLightModeSetCb infraredLightModeSetCbFun);
+
 /**
  * @brief 刷新backlight的timer
  * @return 无

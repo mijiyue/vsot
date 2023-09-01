@@ -12,6 +12,8 @@
 #include "uString.h"
 #include "uMem.h"
 #include "coreBaseDefs.h"
+#include "backlightApi.h"
+
 
 #include <stdlib.h>
 #include <string.h>
@@ -27,6 +29,7 @@ STATIC char *uiConfigLogName = "vsot.backlight.uiConfig";
 STATIC uiConfig_t gUIConfig;
 STATIC int32_t gUIConfDateTotalNum = 1;
 STATIC SEM_ID gUiModuleSem = NULL;
+infraredLightModeSetCb gInfraredLightModeSetCb = NULL;
 
 STATIC configItem_t gUIConfigTable[] = 
 {
@@ -107,8 +110,33 @@ STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value)
     return CONF_OK;
 }
 
+
+int32_t infraredLightModeSetCbRegister(infraredLightModeSetCb          infraredLightModeSetCbFun)
+{
+    int32_t ret = ERROR;
+    if (NULL != infraredLightModeSetCbFun)
+    {
+        gInfraredLightModeSetCb = infraredLightModeSetCbFun;
+        ret = OK;
+    }
+    return ret;
+}
+
 STATIC status_t uiConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    uiConfig_t *group = (uiConfig_t *)groupCacheAddr;
+    if (NULL == group)
+    {
+        vSotInfo(uiConfigLogName, "param error!\n");
+        return ERROR;
+    }
+    if (group->infraredLightMode != gUIConfig.infraredLightMode)
+    {
+        if(NULL != gInfraredLightModeSetCb)
+        {
+            gInfraredLightModeSetCb(group->infraredLightMode);
+        }
+    }
     return OK;
 }
 
@@ -262,7 +290,6 @@ status_t uiConfigModuleInit()
     moduleAliasInfo_t moduleAlias;
 
     uiModuleSemInit();
-    
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_UI_MODULE);
@@ -294,7 +321,10 @@ status_t uiConfigModuleInit()
         vSotInfo(uiConfigLogName, "ui prompt config register error!\n");
         return ERROR;
     }
-    
+    if(NULL != gInfraredLightModeSetCb)
+    {
+        gInfraredLightModeSetCb(gUIConfig.infraredLightMode);
+    }
     return OK;
 }
 
