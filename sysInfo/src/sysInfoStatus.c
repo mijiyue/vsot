@@ -153,6 +153,7 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
         } 
     }
 
+    closedir(pDir);
     return cnt;
 }
 
