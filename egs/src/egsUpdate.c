@@ -1051,6 +1051,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     if(IM_TABLE_SUCCESS != ret)
     {
         logError(egsUpdateLogName, "%s egsFaceUpdateInsertInit fail.", __FUNCTION__);
+        fclose(file);
         return MT_UPDATE_RESULT_ERROR;
     }
     egsFaceMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE_NUMS);
