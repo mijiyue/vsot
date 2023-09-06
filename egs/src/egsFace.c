@@ -1520,6 +1520,8 @@ imTableExecResult_e egsFaceUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArr
     char refId[EGS_COMMENT_MAX_LEN];
     char picturePath[FILE_PATH_LEN_MAX];
     char featurePath[FILE_PATH_LEN_MAX];
+    uint8_t relay = -1;
+    
     if(NULL == stmt || NULL == itemArray || NULL == itemPos)
     {
         return ret;
@@ -1548,10 +1550,21 @@ imTableExecResult_e egsFaceUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArr
         logWarn(egsFaceLogName, "%s: add faile error=%d.", __FUNCTION__, IM_TABLE_INVALID_FACE);
         return ret;
     }
+
+    relay = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]]);
+    if (relay <= 0 || relay > RELAY_ALL)
+    {
+        relay = RELAY_1;
+    }
+    else
+    {
+        relay -= 1;
+    }
+    
     sqlite3_bind_int(stmt, EGS_ITEM_FACE_STATUS_DB_NUM, egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]));/*sql语句的第1个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_FACE_ISSUING_DB_NUM, time(NULL));/*sql语句的第2个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_FACE_TIMES_DB_NUM, atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]));/*sql语句的第3个问号*/
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM, (atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]])-1));
+    sqlite3_bind_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM, relay);
     sqlite3_bind_text(stmt, EGS_ITEM_FACE_PROFILE_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]], strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]), NULL);
     sqlite3_bind_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM, faceId);
     sqlite3_bind_text(stmt, EGS_ITEM_FACE_PICTURE_DB_NUM, picturePath, strlen(picturePath), NULL);
