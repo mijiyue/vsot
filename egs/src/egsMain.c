@@ -663,12 +663,6 @@ STATIC status_t egsRelayOpenTonePlay(relayOpenType_e type, relayOpenResult_e res
     bool_t ringMp3WithNoEntry = FALSE;
     int32_t callState = cfmCallStateGet(currentCallGet());
 
-    if (callState==CALL_STATE_TALKING || callState==CALL_STATE_TRYING || callState==CALL_STATE_ALERTING || callState==CALL_STATE_RING)
-    {
-        logDebug(egsMainLogName, "%s current state %d not play tone", __FUNCTION__, callState);
-        return OK;
-    }
-
     memset(fullPath, 0, sizeof(fullPath));
     memset(fileName, 0, sizeof(fileName));
 
@@ -910,12 +904,6 @@ STATIC void egsRelayCloseTonePlay()
     char fullPath[FILE_PATH_LEN_MAX];
     char fileName[FILE_NAME_LEN_MAX];
     int32_t callState = cfmCallStateGet(currentCallGet());
-
-    if (callState==CALL_STATE_TALKING || callState==CALL_STATE_TRYING || callState==CALL_STATE_ALERTING || callState==CALL_STATE_RING)
-    {
-        logDebug(egsMainLogName, "%s current state %d not play tone", __FUNCTION__, callState);
-        return OK;
-    }
 
     memset(fullPath, 0, sizeof(fullPath));
     memset(fileName, 0, sizeof(fileName));

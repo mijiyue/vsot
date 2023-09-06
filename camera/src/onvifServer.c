@@ -335,20 +335,24 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
     
     if (soap->header)
     {
-        soap->header->wsa__To = "http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous";
-        soap->header->wsa__Action = "http://schemas.xmlsoap.org/ws/2005/04/discovery/ProbeMatches";
-
-        if (soap->header->wsa__RelatesTo)
+        soap->header->wsa__To = (char*)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
+        if (soap->header->wsa__To)
         {
-            uFree(soap->header->wsa__RelatesTo);
+            uStrSafeCopy(soap->header->wsa__To, ONVIF_INFO_LENGTH, "http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous");
         }
-        soap->header->wsa__RelatesTo = (struct wsa__Relationship*)soap_malloc(soap, sizeof(struct wsa__Relationship));
+
+        soap->header->wsa__Action = (char*)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
+        if (soap->header->wsa__Action)
+        {
+            uStrSafeCopy(soap->header->wsa__Action, ONVIF_INFO_LENGTH, "http://schemas.xmlsoap.org/ws/2005/04/discovery/ProbeMatches");
+        }
 
         if (soap->header->wsa__MessageID)
         {
             //onvifLog("onvifSvrWsddProbeFunc [%s].\n", soap->header->wsa__MessageID);
         }
 
+        soap->header->wsa__RelatesTo = (struct wsa__Relationship*)soap_malloc(soap, sizeof(struct wsa__Relationship));
         if (soap->header->wsa__RelatesTo)
         {
             soap->header->wsa__RelatesTo->__item = soap->header->wsa__MessageID;
@@ -356,12 +360,12 @@ STATIC soap_status onvifSvrWsddProbeFunc(struct soap *soap, wsdd__ProbeType *req
             soap->header->wsa__RelatesTo->__anyAttribute = NULL;
         }
 
-        if (soap->header->wsa__MessageID)
+        /*if (soap->header->wsa__MessageID)
         {
-            uFree(soap->header->wsa__MessageID);
-        }
+            SOAP_FREE(soap, soap->header->wsa__MessageID);
+        }*/
 
-        soap->header->wsa__MessageID =(char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
+        soap->header->wsa__MessageID = (char *)soap_malloc(soap, sizeof(char) * ONVIF_INFO_LENGTH);
         if (soap->header->wsa__MessageID)
         {
             uStrSafeCopy(soap->header->wsa__MessageID, ONVIF_INFO_LENGTH, magId+4);
@@ -2428,12 +2432,12 @@ STATIC soap_status onvifServerTevSubscribeProcess(struct soap *soap, struct _wsn
     {
         if (soap->header)
         {
-            if (soap->header->wsa__To)
+            /*if (soap->header->wsa__To)
             {
-                uFree(soap->header->wsa__To);
-                soap->header->wsa__To = NULL;
-            }
-
+                 SOAP_FREE(soap, soap->header->wsa__To);
+                 soap->header->wsa__To = NULL;
+            }*/
+            
             soap->header->wsa__To = (char*)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
             if(soap->header->wsa__To)
             {                
