@@ -973,6 +973,7 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
     char *strInfo = NULL;
     cJSON *typeItem = NULL;
     cJSON *item = NULL;
+    int16_t total = 0;
 
     if(NULL == array || NULL == condition)
     {
@@ -1048,22 +1049,34 @@ char *imGetPersonsByJson(cJSON *array, char *condition)
     }
     else if (condition && 0==strcmp(condition, "faceID"))
     {
-        imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), array);
+        total = cJSON_GetArraySize(array);
+        for(i = 0; i < total; i++)
+        {
+            cJSON *personObject = NULL;
+            personObject = cJSON_GetArrayItem(array, i);
 
-        memset(&info, 0, sizeof(egsCardInfo_t));
-        egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &info);
+            if(NULL == personObject)
+            {
+                cJSON_Delete(responseData);
+                return NULL;
+            }
+            imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject);
+            memset(&info, 0, sizeof(egsCardInfo_t));
+            egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &info);
+            cardDataItem = cJSON_CreateObject();
+            
+            cJSON_AddStringToObject(cardDataItem, "name", info.name);
+            cJSON_AddNumberToObject(cardDataItem, "faceId", info.faceId);
+            //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
+            cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
+            //人像特征值,需要生成
+            cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
+            
+            cJSON_AddItemToArray(dataItem, cardDataItem);
+
+        }
         uParaAddString(&responseData, "code", "200");
 
-        cardDataItem = cJSON_CreateObject();
-
-        cJSON_AddStringToObject(cardDataItem, "name", info.name);
-        cJSON_AddNumberToObject(cardDataItem, "faceId", info.faceId);
-        //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-        cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
-        //人像特征值,需要生成
-        cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
-
-        cJSON_AddItemToArray(dataItem, cardDataItem);
     }
     else
     {
