@@ -3780,17 +3780,18 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
         actualTime = strtoull(validTime, NULL, 0);
         sscanf(strAESDecrypt, "%[^#]",cardNumber);
         currentTime = time(NULL);
-        if (actualTime > currentTime)
+        
+        dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
+        if (IM_TABLE_SUCCESS == dbRes)
         {
-            dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
-            if (IM_TABLE_SUCCESS == dbRes)
+            if (actualTime > currentTime)
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
             }
             else
             {
                 openInfo.result = RELAY_OPEN_FAILED;
-                openInfo.reason = RELAY_REASON_CARD_ERROR;
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
             }
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
             egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
@@ -3799,7 +3800,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
         else
         {
             openInfo.result = RELAY_OPEN_FAILED;
-            openInfo.reason = RELAY_REASON_TIME_FAIL;
+            openInfo.reason = RELAY_REASON_CARD_ERROR;
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
             egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
             egsRelayOpenProcess(&openInfo);
