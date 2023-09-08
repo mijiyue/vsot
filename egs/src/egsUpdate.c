@@ -267,7 +267,6 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
                     logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
                     continue;
                 }
-                
                 id = egsCardGetIDByRefId(cardInfo.refId);
                 if (!id)
                 {
@@ -309,6 +308,12 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             if(1 != tableFull)
             {
+                moveItemArrayToCardInfo(itemArray,&itemPos,&cardInfo);
+                if (egsCardInfoGetByCardId(cardInfo.cardId, NULL, -1) == IM_TABLE_SUCCESS)
+                {
+                    logInfo(egsUpdateLogName, "%s: cardId=[%s] existed.\n", __FUNCTION__, cardInfo.cardId);
+                    continue;
+                }
                 ret = egsCardUpdateInsertProcess(stmt,itemArray,&itemPos);
                 if(IM_TABLE_SUCCESS == ret)
                 {
@@ -370,7 +375,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
     egsPwdInfo_t pwdInfo;
     int32_t itemPos[EGS_ITEM_POS_PWD_MAX];
     int32_t readLen = 0, totalLen=0;
-    int32_t num,i,ret;
+    int32_t num,i,ret,result;
     int32_t offset=0,totalOff=0;
     int id,tableFull=0;
     int32_t egsPwdMaxNums = 0;
@@ -572,6 +577,27 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             if(1 != tableFull)
             {
+                memset(&pwdInfo,0,sizeof(egsPwdInfo_t));
+                moveItemArrayToPwdInfo(itemArray,&itemPos,&pwdInfo);
+                if (pwdInfo.type==EGS_PWD_LOCAL || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
+                {
+                    result = egsLocalPwdInfoGet(pwdInfo.pwd, NULL, -1);
+                    if (result == IM_TABLE_SUCCESS)
+                    {
+                        logInfo(egsUpdateLogName, "%s: local pwd exiting.\n", __FUNCTION__);
+                        continue;
+                    }
+                }
+
+                if (pwdInfo.type==EGS_PWD_REMOTE || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
+                {
+                    result = egsRemotePwdInfoGet(pwdInfo.pwd, pwdInfo.number, NULL, -1);
+                    if (result == IM_TABLE_SUCCESS)
+                    {
+                        logInfo(egsUpdateLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
+                        continue;
+                    }
+                }
                 ret = egsPwdUpdateInsertProcess(stmt,itemArray,&itemPos);
                 if (IM_TABLE_SUCCESS == ret)
                 {
