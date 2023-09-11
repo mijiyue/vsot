@@ -119,7 +119,7 @@ STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
 
 STATIC configErrNo_e imLedConfigColorErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=DM_LED_COLOR_GREEN) && (atoi(value)<=DM_LED_COLOR_WHITE))
+    if ((atoi(value)>=DM_LED_COLOR_GREEN) && (atoi(value)<=DM_LED_COLOR_MAX))
     {
         return CONF_OK;
     }
