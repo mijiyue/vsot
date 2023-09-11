@@ -9,7 +9,7 @@
 #define _NM_CONFIG_PROFILE_H_
 
 #include "coreBaseTypes.h"
-#include "nmApi.h"
+#include "nmConfig.h"
 #include "ulist.h"
 
 #ifdef __cplusplus
@@ -47,6 +47,10 @@ typedef struct nmBasicAccessProfile_t{
 nmBasicAccessProfile_t *nmBasicAccessProfileMalloc();
 void nmBasicAccessProfileFree(nmBasicAccessProfile_t *profile);
 status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile, nmNetType_e netType);
+
+nmBasicAccessMode_e nmConfigEthModeMap(nmConfig_t *netConfig);
+status_t nmConfigCurrentProfile6Get(nmBasicAccessProfile_t *profile, nmNetType_e netType);
+nmBasicAccessMode_e nmConfigEth6ModeMap(nmWanIpv6Config_t *netConfig);
 
 void nmCfgPreModifyProcess();
 void nmCfgPostModifyProcess(nmNetType_e netType);
