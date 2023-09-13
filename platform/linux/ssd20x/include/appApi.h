@@ -82,10 +82,12 @@ typedef struct {
 
 typedef status_t (*screentShotIPv6CompatibleCb)(int32_t sock, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
 typedef status_t (*screentShotCb)(int32_t sock, int32_t peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
+typedef status_t (*screenshotGetNameCb)(appScreenShotType_e type, char *buf, size_t size);
 
 typedef struct {
     screentShotCb cb;
     screentShotIPv6CompatibleCb compatibleCb;
+    screenshotGetNameCb getNameCb;
 }appScreenShotParam_t;
 
 typedef enum {
@@ -165,12 +167,28 @@ typedef struct
 
 }appOnvifCbRegistry_t;
 
+typedef struct
+{
+    char *srcHost; /**<源主机*/
+    char *dstHost; /**<目的主机*/
+    uint16_t srcPort; /**<源端口*/
+    uint16_t dstPort; /**<目的端口*/
+}appPcapFilter_t;
+
+typedef struct
+{
+    char *interface; /**<网络接口*/
+    ulist_t *filterList; /**<appPcapFilter_t链表*/
+}appPcapParam_t;
+
 typedef status_t (*startWebCaptureIPv6CompatibleStartCb)(int32_t sock, const char *peerIp);
 typedef status_t (*startWebCapturePacketCb)(int32_t sock, int32_t peerIp);
 typedef void (*stopWebCapturePacketCb)();
 typedef status_t (*accessListFilterStartCb)(appAccessListDirType_e dir, accessListConfigData_t *data, int32_t listNum);
 typedef status_t (*accessListFilterstopCb)(appAccessListDirType_e dir);
 typedef int32_t (*stateWebCapturePacketCb)();
+typedef status_t (*getCapturePacketNameCb)(char *buf, size_t size);
+typedef status_t (*startPcapCb)(int32_t sock, appPcapParam_t *param);
 
 typedef void (*pingMsgSendFunCb)(int32_t socket, char *buf, int32_t bufLen);
 typedef void (*startNetPingCb)(const char *ipStr, int32_t socket, pingMsgSendFunCb pingMsgSendFun, int32_t count);
@@ -194,6 +212,8 @@ typedef struct {
     stopWebCapturePacketCb stopCb;
     stateWebCapturePacketCb stateCb;
     startWebCaptureIPv6CompatibleStartCb compatibleStartCb;
+    getCapturePacketNameCb getNameCb;
+    startPcapCb start2Cb; /**<开始抓包，包含一些产品需要过滤的参数*/
 }appPacketCaptureParam_t;
 
 typedef struct {
@@ -404,11 +424,16 @@ status_t appModuleInit();
  */
 status_t appModuleUnInit();
 
-status_t appUploadPurePacketCaptureStart(int32_t sockFd, const char *peerIp);
+status_t appUploadPurePacketCaptureStart(int32_t sockFd, appPcapParam_t *pcapParam);
 status_t appUploadPurePacketCaptureStop(void);
 
-int32_t appUploadPureSyslogStart(int32_t sockFd);
-status_t appUploadPureSyslogStop(int32_t sockFd);
+/**
+ * @brief 获取抓包文件名
+ * @param buf 保存文件名缓冲区
+ * @param size 缓冲区大小
+ * @return OK/ERROR
+ */
+status_t appPurePacketCaptureGetName(char *buf, size_t size);
 
 status_t appUploadPureNetPingStart(int32_t sockFd, const char *destHost, int32_t count);
 status_t appUploadPureNetPingStop(void);
@@ -417,6 +442,15 @@ status_t appUploadPureTracerouteStart(int32_t sockFd, const char *destHost, int3
 status_t appUploadPureTracerouteStop(void);
 
 status_t appUploadPureScreenshot(int32_t sockFd, const char *peerIp, appScreenShotType_e type, appScreenShotMode_e mode);
+
+/**
+ * @brief 获取截图文件名
+ * @param type 截屏类型
+ * @param buf 保存文件名缓冲区
+ * @param size 缓冲区大小
+ * @return OK/ERROR
+ */
+status_t appPureScreenshotGetName(appScreenShotType_e type, char *buf, size_t size);
 
 #ifdef __cplusplus
 }
