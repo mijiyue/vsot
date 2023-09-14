@@ -1642,10 +1642,183 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
     return strInfo;
 }
 
+char *imGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
+{
+    status_t status = ERROR;
+    char dateStr[64] = {0};
+    char relayStr[8] = {0};
+    cJSON *dataItem = NULL;
+    cJSON * typeItem = NULL;
+    int32_t i = 0,j = 0;
+    char cmdStr[64] = {0};
+    cJSON *responseData = NULL;
+    sDbResult_t *searchResult = NULL;
+    cJSON * logDataItem = NULL;
+    char *strInfo = NULL;
+    cJSON *returnType  = NULL;
+    cJSON * AccessLogItem = NULL;
+    int total = 0;
+    char conditionStr[64] = {0};
+    char *indexStr= NULL;
+    char indexList[2][8];
+    char numsList[2][8];
+    char buffer[IM_PIC_BASE64] = {'\0'};
+    char *extraJsonInfo = NULL;
+    relayLogsInfo_t delInfo;
+    if(NULL == root || 0 == strlen(subtypeStr))
+    {
+        return NULL;
+    }
+    typeItem = cJSON_GetObjectItem(root, "type");
+    AccessLogItem = cJSON_GetObjectItem(root, "accessLog");
+    if (NULL == typeItem || NULL == AccessLogItem)
+    {
+        return NULL;
+    }
+    imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+    responseData = cJSON_CreateObject();
+    returnType  = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == returnType || NULL == dataItem)
+    {
+        return NULL;
+    }
+    uParaAddObject(&responseData, "type", &returnType );
+    uParaAddString(&returnType, "item", "access_log");
+    uParaAddString(&returnType, "cmd", "get");
+    uParaAddString(&returnType, "condition", "index");
+
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    total = cJSON_GetArraySize(AccessLogItem);
+    for(i=0; i<total; i++)
+    {
+        cJSON *accesslogsObject = NULL;
+        accesslogsObject = cJSON_GetArrayItem(AccessLogItem, i);
+        if(NULL == accesslogsObject)
+        {
+            cJSON_Delete(responseData);
+            return NULL;
+        }
+        imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);      
+        if(conditionStr && 0==strcmp(conditionStr, "index"))
+        {
+            indexStr = cJSON_Print(accesslogsObject);
+            memset(indexList, 0, sizeof(indexList));
+            uStrListGet(indexStr, indexList, 2, 8, '-');
+            if (strchr(indexList[0], '-') != NULL)
+            {
+                memset(numsList, 0, sizeof(numsList));
+                uStrListGet(indexList[0], numsList, 2, 8, '-');
+                
+                if(subtypeStr && 0==strcmp(subtypeStr, "success"))
+                {
+                    searchResult = relayLogsFaceInfoSearch(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,0,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                }
+                else if(subtypeStr && 0==strcmp(subtypeStr, "failed"))
+                {
+                    searchResult = relayLogsFaceInfoSearch(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,1,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                }
+                else
+                {
+                    searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                }
+            }
+            else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
+            {
+                if(subtypeStr && 0==strcmp(subtypeStr, "success"))
+                {
+                    searchResult = relayLogsFaceInfoSearch(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,0,1, atoi(numsList[0])-1);
+                }
+                else if(subtypeStr && 0==strcmp(subtypeStr, "failed"))
+                {
+                    searchResult = relayLogsFaceInfoSearch(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,1,1, atoi(numsList[0])-1);
+                }
+                else
+                {
+                    searchResult = relayLogsAllInfoSearch(SORT_INVALID, 1, atoi(indexList[0])-1);
+                }
+            }
+
+            if (NULL != searchResult)
+            {
+                uParaAddInt(&responseData, "total", searchResult->row);
+                uParaAddString(&responseData, "code", "200");
+
+                for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+                {
+                    logDataItem = cJSON_CreateObject();
+                    cJSON_AddStringToObject(logDataItem, "id", searchResult->result[i]);
+                    cJSON_AddStringToObject(logDataItem, "faceID", searchResult->result[i+11]);
+                    
+                    cJSON_AddStringToObject(logDataItem, "userName", searchResult->result[i+5]);
+                    cJSON_AddStringToObject(logDataItem, "extra", searchResult->result[i+6]);
+                    //pictureData
+                    imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
+                    cJSON_AddStringToObject(logDataItem, "pictureData", buffer);
+                    //snapshotData
+                    memset(buffer, 0 ,sizeof(buffer));
+                    imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
+                    cJSON_AddStringToObject(logDataItem, "snapshotData", buffer);
+                    memset(buffer, 0 ,sizeof(buffer));
+                    imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
+                    cJSON_AddStringToObject(logDataItem, "faceData", buffer);
+                    sprintf(relayStr,"%d",atoi(searchResult->result[i+1])+1);
+                    cJSON_AddStringToObject(logDataItem, "relay", relayStr);
+                    cJSON_AddStringToObject(logDataItem, "openType", searchResult->result[i+2]);
+                    cJSON_AddStringToObject(logDataItem, "openResult", searchResult->result[i+3]);
+                    cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
+                    cJSON_AddStringToObject(logDataItem, "faceSimilarity", searchResult->result[i+13]);
+                    cJSON_AddStringToObject(logDataItem, "facePosition", searchResult->result[i+14]);
+                    if (OK == imRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
+                    {
+                        extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
+                        if (extraJsonInfo)
+                        {
+                            cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                            free(extraJsonInfo);
+                        }
+                    }
+                    else if (strlen(searchResult->result[i+6]) > 0)/*兼容*/
+                    {
+                        extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
+                        if (extraJsonInfo)
+                        {
+                            cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                            free(extraJsonInfo);
+                        }
+                    }
+                    else
+                    {
+                        cJSON_AddStringToObject(logDataItem, "extraJson", "");
+                    }
+
+                    //reason
+                    cJSON_AddItemToArray(dataItem, logDataItem);
+                }
+                egsSearchResultFree(searchResult);
+            }
+            else
+            {
+                uParaAddInt(&responseData, "total", 0);
+                uParaAddString(&responseData, "code", "200");
+            }
+        } 
+        else
+        {
+            uParaAddInt(&responseData, "total", 0);
+            uParaAddString(&responseData, "code", "404");
+        }
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+    }
+}
+
 char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
 {
     status_t status = ERROR;
     char dateStr[64] = {0};
+    char relayStr[8] = {0};
     char dateList[2][32];
     char startList[2][32];
     char endList[2][32];
@@ -1664,7 +1837,6 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
     cJSON *typeItem = NULL;
     char buffer[IM_PIC_BASE64] = {'\0'};
     char *extraJsonInfo = NULL;
-
     if(NULL == logItem || 0 == strlen(subtypeStr))
     {
         return NULL;
@@ -1735,7 +1907,8 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
             memset(buffer, 0 ,sizeof(buffer));
             imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
             cJSON_AddStringToObject(logDataItem, "faceData", buffer);
-            cJSON_AddStringToObject(logDataItem, "relay", searchResult->result[i+1]);
+            sprintf(relayStr,"%d",atoi(searchResult->result[i+1])+1);
+            cJSON_AddStringToObject(logDataItem, "relay", relayStr);
             cJSON_AddStringToObject(logDataItem, "openType", searchResult->result[i+2]);
             cJSON_AddStringToObject(logDataItem, "openResult", searchResult->result[i+3]);
             cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
@@ -2872,6 +3045,10 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
     char subtypeStr[64] = {0};
     char *strData = NULL;
     char msgLenStr[8] = {0};
+    if (NULL == param || NULL == param->data)
+    {
+       return ERROR;
+    }
 
     root = cJSON_Parse(param->data);
     if (root)
@@ -2890,7 +3067,20 @@ STATIC int32_t imApiPostAccessLogProcess(mtHttpPostParam_t *param)
 
     if (0 == strcmp(cmdStr, "get"))
     {
-        strData = imPostAccessLogByJson(logItem, subtypeStr);
+        if(0 == strcmp(conditionStr, "index"))
+        {
+            strData = imGetPostAccessLogByIndex(root, subtypeStr);
+        }
+        else if(0 == strcmp(conditionStr, "datetime"))
+        {
+            strData = imPostAccessLogByJson(logItem, subtypeStr);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+            logError(imHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            return OK;
+        }
     }
     else if (0 == strcmp(cmdStr, "delAll"))
     {
@@ -3341,7 +3531,6 @@ STATIC int32_t imApiPostDeviceLogProcess(mtHttpPostParam_t *param)
     char msgLenStr[8] = {0};
     char cmdStr[64] = {0};
     char conditionStr[64] = {0};
-
     if (NULL == param || NULL == param->data)
     {
         return ERROR;

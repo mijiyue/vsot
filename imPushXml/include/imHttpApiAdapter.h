@@ -55,6 +55,8 @@ char *imModifyPersonsByJson(cJSON *array);
 char *imPostConfigByJson(char *cmdStr, cJSON *array);
 
 char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr);
+char *imGetPostAccessLogByIndex(cJSON *root, char *subtypeStr);
+
 
 char *imPostDeviceByJson(cJSON *dooropenItem);
 
