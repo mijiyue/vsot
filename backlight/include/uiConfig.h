@@ -30,7 +30,7 @@ extern "C" {
 #define UI_FACE_MAX_SIMILARITY_SET_DEFAULT          "85.0"
 #define UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT          ""
 #define UI_BAN_OUTGOING_PROMPT                      ""
-#define UI_BUTTONS_DISPLAY_SET_DEFAULT              "pwd;dial;face;speedDial"
+#define UI_BUTTONS_DISPLAY_SET_DEFAULT              "pwd;dial;contacts"
 
 /*
  * @brief 自定义提示语配置模块数据结构
