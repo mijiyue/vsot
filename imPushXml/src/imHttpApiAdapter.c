@@ -1832,9 +1832,9 @@ char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
     status_t status = ERROR;
     char dateStr[64] = {0};
     char relayStr[8] = {0};
-    char dateList[2][32];
-    char startList[2][32];
-    char endList[2][32];
+    char dateList[3][32];
+    char startList[3][32];
+    char endList[3][32];
     char startDateList[3][16];
     char startTimeList[3][16];
     char endDateList[3][16];
@@ -2103,9 +2103,9 @@ STATIC char * imPostAccessLogByDatetimeDel(cJSON *logItem, char *subtypeStr)
     sDbResult_t *searchResult = NULL;
     char *strInfo = NULL;
     char typeStr[64] = {0};
-    char dateList[2][32];
-    char startList[2][32];
-    char endList[2][32];
+    char dateList[3][32];
+    char startList[3][32];
+    char endList[3][32];
     char startDateList[3][16];
     char startTimeList[3][16];
     char endDateList[3][16];
