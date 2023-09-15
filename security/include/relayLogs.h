@@ -214,6 +214,7 @@ sDbResult_t *relayLogsAllInfoSearch(searchSort_e sort, int32_t limitNums, int32_
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
  */
 sDbResult_t *relayLogsAllInfoSearchByTime(int startTime, int endTime);
+sDbResult_t *relayLogsFaceInfoSearch(const char *tableName, searchSort_e sort, int32_t faceType, int32_t limitNums, int32_t offset);
 
 /**
  * @brief 添加开门记录
