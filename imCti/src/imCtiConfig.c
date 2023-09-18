@@ -40,7 +40,7 @@ STATIC configItem_t gImCtiConfigTable[] =
     {CONFIG_VSOT_OUTPUT2_RST_URL,   (addr_t)&gImCtiConfig.rstOutput[1],    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_TAMPER_URL,        (addr_t)&gImCtiConfig.tamper,          CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_UART_URL,          (addr_t)&gImCtiConfig.uart,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_DSSKEY_URL,        (addr_t)&gImCtiConfig.dsskey,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_DSSKEY_URL,        (addr_t)&gImCtiConfig.dsskey,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_FLASH_LEVEL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_NOISE_URL,        (addr_t)&gImCtiConfig.noise,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_VMD_URL,           (addr_t)&gImCtiConfig.vmd,             CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
 };
@@ -55,6 +55,7 @@ status_t imCtiConfigModuleInit()
 {
     moduleConfigRegistry_t registry;
     moduleAliasInfo_t moduleAlias;
+    char configName[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
 
     memset(&registry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
@@ -83,7 +84,13 @@ status_t imCtiConfigModuleInit()
         vSotInfo(imCtiConfigLogName, "imCti config register error!\n");
         return ERROR;
     }
-    
+
+    if(NULL != gImCtiConfig.dsskey && 0<strlen(gImCtiConfig.dsskey))
+    {
+        configItemValueSet(CONFIG_MODULE_CTI, "", CONFIG_CTI_KEY_TRIGGER_URL, gImCtiConfig.dsskey);
+        configApply();
+    }
+
     return OK;
 }
 
@@ -234,11 +241,6 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
         case VSOT_ACTION_URL_UART:
         {
             uStrSafeCopy(url, maxLen, gImCtiConfig.uart);
-            break;
-        }
-        case VSOT_ACTION_URL_DSSKEY:
-        {
-            uStrSafeCopy(url, maxLen, gImCtiConfig.dsskey);
             break;
         }
         case VSOT_ACTION_URL_NOISE:
