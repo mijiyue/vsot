@@ -261,6 +261,7 @@ typedef enum
     DM_LED_COLOR_CYAN,
     DM_LED_COLOR_PINK,
     DM_LED_COLOR_WHITE,
+    DM_LED_COLOR_RED_GREEN, /* 红绿交替闪烁 */
 
     DM_LED_COLOR_MAX,
 }dmLedColor_e;

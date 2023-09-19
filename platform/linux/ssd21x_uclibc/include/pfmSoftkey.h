@@ -165,7 +165,8 @@ typedef enum
     SOFTKEY_DIALER_CLICK                = 13,
     SOFTKEY_RING_CLICK                  = 14,
     SOFTKEY_CALL_CLICK                  = 15,
-    SOFTKEY_DESKTOP_LONG_PRESS          = 16,
+    SOFTKEY_ALERTING_CLICK              = 16,
+    SOFTKEY_DESKTOP_LONG_PRESS          = 17,
     //SOFTKEY_MODE                        = 17,
     
     /*android系列特有*/

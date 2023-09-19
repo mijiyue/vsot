@@ -673,6 +673,18 @@ status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientI
  */
 int32_t dsskeyInfoKeyIndexGetByChan(dssChanId chan);
 
+/**
+ * @brief 获取触发的dsskey的部分信息
+ * 
+ * @param keyIndex 触发的dsskey的index
+ * @param value     缓存序号字符串
+ * @param valueSize 大小
+ * @param keyName   缓存无线按键name
+ * @param nameSize  大小
+ * @return status_t OK/ERROR
+ */
+status_t dsskeyTriggerInfoGetByIndex(vCoreKey_e keyIndex, char *value, int32_t valueSize, char *keyName, char *nameSize);
+
 #ifdef __cplusplus
 }
 #endif

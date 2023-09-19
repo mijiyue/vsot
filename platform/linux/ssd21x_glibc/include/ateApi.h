@@ -31,7 +31,7 @@ extern "C" {
 #define ATE_CPU_ID_VALUE_MAX_LEN 128
 #define ATE_EMMC_ID_VALUE_MAX_LEN 128
 #define ATE_FREQUENCY_MAX_LEN 64
-#define ATE_433_RSSI_MAX_LEN 32
+#define ATE_RSSI_MAX_LEN 32
 
 
 /*
@@ -301,7 +301,7 @@ typedef struct
     {
         struct
         {
-            char rssi[ATE_433_RSSI_MAX_LEN];   /* 测试结果信号强度值 */
+            char rssi[ATE_RSSI_MAX_LEN];   /* 测试结果信号强度值 */
         }test433;
     }data;
     
@@ -434,7 +434,8 @@ typedef union
 
     struct
     {   
-        char reason[ATE_REASON_LEN_MAX];   
+        char reason[ATE_REASON_LEN_MAX];
+        char rssi[ATE_RSSI_MAX_LEN];   /* 信号强度 */ 
     }test4G;
 
     struct
@@ -511,7 +512,7 @@ typedef union
     struct
     {
         char id[ATE_ID_VALUE_MAX_LEN];   /* 设备的唯一id */
-        char rssi[ATE_433_RSSI_MAX_LEN];   /* 设备信号强度 */
+        char rssi[ATE_RSSI_MAX_LEN];   /* 设备信号强度 */
     }key433;
  }ateTestParam_u;
 
