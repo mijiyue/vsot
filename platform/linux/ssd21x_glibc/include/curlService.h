@@ -29,12 +29,11 @@ typedef struct curlClient curlClient_t;
 typedef void (*CURLFINISHFUNC)(curlClient_t *curlClient, CURLcode curlCode);
 typedef void (*curlClientUserCb)(void *handle, long rspCode, curlClient_t *curlClient);
 
-typedef void (*curlClientUserPrimaryIpGetCb)(const char *ip);
+typedef void (*curlClientGetNetInfoCb)(const char *srcIp, const char *dstIp, uint16_t srcPort, uint16_t dstPort);
 typedef bool_t (*curlClientCheckPauseCb)(bool_t currentstate);
 
 typedef struct
 {
-    curlClientUserPrimaryIpGetCb userPrimaryIpGetCb;
     CURLFINISHFUNC userFinishCb;
     curlClientCheckPauseCb checkPauseCb;
 }curlClientUserParam_t;
@@ -50,9 +49,10 @@ struct curlClient
   void *userHandle;
   struct curl_slist *headerList;
   struct curl_slist *resolveList;
+  curl_mime *mimeForm;
   bool_t connected;
   bool_t pausing;
-  curlClientUserPrimaryIpGetCb userPrimaryIpGetCb;
+  curlClientGetNetInfoCb getNetInfoCb; /**<获取数据传输使用的ip端口*/
   curlClientCheckPauseCb checkPauseCb;
 };
 
