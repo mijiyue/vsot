@@ -1934,6 +1934,8 @@ typedef enum configModuleSerialNumber_e{
 
 #define WIRELESS_PAIR_CONFIG_MODULE     "<WIRELESS PAIR CONFIG MODULE>"
 #define WIRELESS_PAIR_PREFIX            "WP"
+#define WIRELESS_PAIR_RING_PLAY_TIMES   "Ring Play Times     :"
+#define WIRELESS_PAIR_DURING_TIME       "Duration Time       :"
 
 #define WP_CONF_LIST_HEAD               "--Wireless pair List-- :"
 #define WIRELESS_PAIR_CONF_NAME         "Name                   :"
