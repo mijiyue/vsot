@@ -182,36 +182,6 @@ status_t vRpcModuleInit();
 status_t vRpcModuleUnInit(bool_t isServer);
 
 /**
- * @brief 临时接口，用来设置client端的通信IP和端口
- * @param ip vRpc通信IP
- * @param port 端口
- * @return OK/ERROR
- */
-status_t vBusClientSetConnectIp(char *ip, uint32_t port);
-
-/**
- * @brief 用来获取client端的通信IP
- * @param ip vRpc通信IP
- * @return OK/ERROR
- */
-status_t vBusClientGetConnectIp(char *ip);
-
-/**
- * @brief 临时接口，用来设置server端的监听IP和端口
- * @param ip vRpc通信IP
- * @param port 端口
- * @return OK/ERROR
- */
-status_t vBusServerSetListenIp(char *ip, uint32_t port);
-
-/**
- * @brief 用来获取server端的监听IP
- * @param ip vRpc通信IP
- * @return OK/ERROR
- */
-status_t vBusServerGetListenIp(char *ip, int32_t size);
-
-/**
  * @brief 接口API的存根函数调用vRpc的接口
  * @param callName 调用的接口名称，点分法表示
  * @param withBlock TRUE表示阻塞调用，FALSE表示非阻塞调用

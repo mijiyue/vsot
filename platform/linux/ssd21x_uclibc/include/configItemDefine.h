@@ -194,6 +194,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define NET_MOBILE_CONFIG_HEAD          "--Mobile Config--  :"
 #define NET_MOBILE_ENABLE               "Mobile Enable      :"
+#define NET_MOBILE_MODE                 "Mobile Mode        :"
 
 #define MDNS_SUBMODULE_HEAD             "--MDNS Config--    :"
 #define CONFIG_AP_MDNS_ENABLE           "MDNS enable        :"
@@ -726,6 +727,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_CALL_CLICK           "Call    Click      :"
 #define CONFIG_PFM_DESKTOP_LONGPRESS    "Desktop Long Press :"
 #define CONFIG_PFM_RINGING_CLICK        "Ringing Click      :"
+#define CONFIG_PFM_ALERTING_CLICK       "Alerting Click     :"
 #define CONFIG_PFM_SOFTKEY_MODE         "Softkey Mode       :"
 #define CONFIG_PFM_SOFTKEY_EXIT_STYLE   "SoftKey Exit Style :"
 #define CONFIG_PFM_PROGRAMMABLE_KEY     "Programmable Key   :"
@@ -1932,6 +1934,8 @@ typedef enum configModuleSerialNumber_e{
 
 #define WIRELESS_PAIR_CONFIG_MODULE     "<WIRELESS PAIR CONFIG MODULE>"
 #define WIRELESS_PAIR_PREFIX            "WP"
+#define WIRELESS_PAIR_RING_PLAY_TIMES   "Ring Play Times     :"
+#define WIRELESS_PAIR_DURING_TIME       "Duration Time       :"
 
 #define WP_CONF_LIST_HEAD               "--Wireless pair List-- :"
 #define WIRELESS_PAIR_CONF_NAME         "Name                   :"
