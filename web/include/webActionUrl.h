@@ -37,9 +37,6 @@ RLSTATUS webActionUrlTamperWrite(environment *pEnv, void *pDest, void *pInputBuf
 void webActionUrlUartRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webActionUrlUartWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
-void webActionUrlDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-RLSTATUS webActionUrlDsskeyWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
-
 void webActionUrlNoiseRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webActionUrlNoiseWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 

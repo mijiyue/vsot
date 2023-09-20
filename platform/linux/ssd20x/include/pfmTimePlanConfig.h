@@ -78,6 +78,13 @@ typedef struct
 pfmTimePlanConfig_t *pfmTimePlanConfigInfoGetByIndex(int32_t index);
 
 /**
+ * @ brief 根据索引值获取配置信息
+ * @ index 索引(从0开始)
+ * @ return 获取到的配置
+ */
+pfmTimePlanConfig_t *pfmTimePlanPauseConfigInfoGetByIndex(int32_t index);
+
+/**
  * @ brief 设置timeplan的状态
  * @ uniqueId id
  * @ status 状态值

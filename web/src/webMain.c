@@ -261,7 +261,6 @@ status_t webModuleInit()
     DB_CreateEntry("AURL_OutputRst_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlOutputRstRead, webActionUrlOutputRstWrite, NULL, 0);
     DB_CreateEntry("AURL_Tamper_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlTamperRead, webActionUrlTamperWrite, NULL, 0);
     DB_CreateEntry("AURL_Uart_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlUartRead, webActionUrlUartWrite, NULL, 0);
-    DB_CreateEntry("AURL_Dsskey_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlDsskeyRead, webActionUrlDsskeyWrite, NULL, 0);
     DB_CreateEntry("AURL_Noise_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlNoiseRead, webActionUrlNoiseWrite, NULL, 0);
     DB_CreateEntry("AURL_VMD_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webActionUrlVMDRead, webActionUrlVMDWrite, NULL, 0);
 

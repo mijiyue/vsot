@@ -63,8 +63,8 @@ int32_t wpGetDeviceType(const char *addrId);
  * @brief 获取执行对应功能的内容
  * 
  * @param addrId 目标设备addrId
- * @param addrId 用来填充value
- * @param addrId 大小
+ * @param buf 用来填充value
+ * @param size 大小
  * @return const char* 
  */
 status_t wpGetDeviceValue(const char *addrId, char *buf, int32_t size);
@@ -73,8 +73,8 @@ status_t wpGetDeviceValue(const char *addrId, char *buf, int32_t size);
  * @brief 获取设备功能的执行信息
  * 
  * @param addrId 目标设备addrId
- * @param addrId 用来填充Info
- * @param addrId 大小
+ * @param buf 用来填充Info
+ * @param size 大小
  * @return const char* 
  */
 status_t wpGetDeviceFuncInfo(const char *addrId, char *buf, int32_t size);

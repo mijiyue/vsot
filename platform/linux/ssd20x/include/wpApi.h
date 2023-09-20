@@ -107,6 +107,17 @@ void wpRingStartCbRegister(wpRingStartCb cb);
  */
 void wpDevicePairSuccessCbRegister(wpDevicePairSuccessCb cb);
 
+/**
+ * @brief 通过keyIndex获取相应的无线按键的实际案件序号以及name
+ * 
+ * @param keyIndex 触发的无线案件的index
+ * @param value     缓存序号字符串
+ * @param valueSize 大小
+ * @param keyName   缓存无线按键name
+ * @param nameSize  大小
+ * @return status_t OK/ERROR
+ */
+status_t wpTriggerInfoGetByIndex(vCoreKey_e keyIndex, char *value, int32_t valueSize, char *keyName, char *nameSize);
 #ifdef __cplusplus
 }
 #endif
