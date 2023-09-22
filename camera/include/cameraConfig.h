@@ -70,6 +70,7 @@ typedef struct
     char snapUrl[URL_LEN_MAX];               /*服务器的url*/
     char snapUser[USERNAME_LEN_MAX];           /*服务器的用户名*/
     char snapPwd[PASSWORD_LEN_MAX];           /*服务器的密码*/
+    int32_t enableOnvifRotaion;               /*onvif视频分辨率旋转*/
 }vSotCameraGlobal_t;
 
 /*

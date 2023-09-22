@@ -98,6 +98,7 @@ STATIC configItem_t gCameraGlobalTable[] =
 {
     {CONFIG_VSOT_CAMERA_MODE,               (addr_t)&gCameraGlobal.cameraMode,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NOT_EXPORT, NULL,                               NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraGlobal.enableOnvif,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_ONVIF_ROTAION,      (addr_t)&gCameraGlobal.enableOnvifRotaion, CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
@@ -1491,6 +1492,7 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.onvifAuth = 1;
     gCameraGlobal.enableOnvif = 0;
     gCameraGlobal.enableHttpPreview = 1;
+    gCameraGlobal.enableOnvifRotaion = 0;
     uStrSafeCopy(gCameraGlobal.httpName, sizeof(gCameraGlobal.httpName), CAMERA_HTTP_PREVIEW_NAME);
     uStrSafeCopy(gCameraGlobal.httpPwd, sizeof(gCameraGlobal.httpPwd), CAMERA_HTTP_PREVIEW_PASSWORD);
 }

@@ -2643,15 +2643,31 @@ STATIC status_t onvifServerGetVideoEncoderProfile(int32_t index, onvifVideoEncod
 {
     mmVideoResolution_e resolution = MM_VIDEO_RESOLUTION_VGA;
     mmVideoSize_t vSize;
-    
+    int32_t enableOnvifRotaion = 0;
+
+    enableOnvifRotaion = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_ROTAION);
+    if (0 > enableOnvifRotaion)
+    {
+        enableOnvifRotaion = 0;
+        onvifLog("onvif video rotaion config get error!\n");
+    }
     snprintf(videoEncoder->token, sizeof(videoEncoder->token), "VideoEncoderToken_%d", index+1);
     snprintf(videoEncoder->name, sizeof(videoEncoder->name), "VideoEncoder_%d", index+1);
     videoEncoder->encoding = imVideoStreamCodecGet(index);
     resolution = imVideoStreamResolutionGet(index);
     memset(&vSize, 0, sizeof(mmVideoSize_t));
     cameraConvertResolutionToVsize(resolution, &vSize);
-    videoEncoder->resolutionHeight = vSize.height;
-    videoEncoder->resolutionWidth = vSize.width;
+    if (1 == enableOnvifRotaion)
+    {
+        videoEncoder->resolutionHeight = vSize.width;
+        videoEncoder->resolutionWidth = vSize.height;
+    }
+    else
+    {
+        videoEncoder->resolutionHeight = vSize.height;
+        videoEncoder->resolutionWidth = vSize.width;
+    }
+
     videoEncoder->quality = cameraGetH264LevelByVideoResolution(resolution);
     videoEncoder->frameRateLimit = imVideoStreamFrameRateGet(index);
     videoEncoder->bitrateLimit = (imVideoStreamBitrateGet(index))/1024;
