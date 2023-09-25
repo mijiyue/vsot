@@ -488,13 +488,13 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                    tmpSize = (unsigned long)((buf.f_blocks * buf.f_frsize) >> 10);
                     *total = tmpSize;
                 }
 
                 if (memfree)
                 {
-                    tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                    tmpSize = (unsigned long)((buf.f_bavail * buf.f_frsize) >> 10);
                     *memfree = tmpSize;
                 }
             }
@@ -506,13 +506,13 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             {
                 if (total)
                 {
-                    tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                    tmpSize = (unsigned long)((buf.f_blocks * buf.f_frsize) >> 10);
                     *total = tmpSize;
                 }
 
                 if (memfree)
                 {
-                    tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                    tmpSize = (unsigned long)((buf.f_bavail * buf.f_frsize) >> 10) ;
                     *memfree = tmpSize;
                 }
             }
@@ -523,13 +523,13 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
                 {
                     if (total)
                     {
-                        tmpSize = (unsigned long)((buf.f_blocks >> 10) * buf.f_frsize);
+                        tmpSize = (unsigned long)((buf.f_blocks * buf.f_frsize) >> 10);
                         *total = tmpSize;
                     }
 
                     if (memfree)
                     {
-                        tmpSize = (unsigned long)((buf.f_bavail >> 10) * buf.f_frsize);
+                        tmpSize = (unsigned long)((buf.f_bavail * buf.f_frsize) >> 10);
                         *memfree = tmpSize;
                     }
                 }
