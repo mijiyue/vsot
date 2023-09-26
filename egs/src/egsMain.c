@@ -5205,8 +5205,9 @@ status_t egsMoudleInit()
         ncRegisterExecElement("rpc.sys.uploadEgsFaceImage", "status_t egsFaceUploadByUrl(char *url, char *username, char *password)", egsFaceUploadByUrl);
         ncRegisterExecElement("rpc.sys.uploadEgsTimeProfile", "status_t egsProfileUploadByUrl(char *url, char *username, char *password)", egsProfileUploadByUrl);
     }
-    logInfo(egsMainLogName, "egs init finished.");
 
+    egsApiProductHttpInit();
+    logInfo(egsMainLogName, "egs init finished.");
     return OK;
 }
 

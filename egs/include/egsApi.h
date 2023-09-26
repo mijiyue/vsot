@@ -657,6 +657,12 @@ status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl);
 
 status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl);
 
+/**
+ * @brief egs httpApi 模块的初始化
+ * @param void
+ * @param OK/ERROR
+ */
+status_t egsApiProductHttpInit();
 
 /**
  * @brief egs web 模块的初始化
