@@ -211,6 +211,11 @@ static uint32_t ipcLanIPGenerate()
 
 static void ipcNetCtrl(int bridge)
 { 
+    nmLinkProperties_t *link = NULL;
+    char ipAddr[32] = {0};
+    char netmask[32] = {0};
+    char gateway[32] = {0};
+
     if (bridge)
     {
         if (ipcCtrlCbInfo.ipcLanModeCtrl)
@@ -226,6 +231,16 @@ static void ipcNetCtrl(int bridge)
         }
         ipcLanIPGenerate();
         networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", ipcLanGateway);
+
+        link = nmGetLinkProperties(nmGetActiveNetworkType());
+        if (link)
+        {
+            snprintf(ipAddr, sizeof(ipAddr), "%s", inet_ntoa(link->mLinkAddress.address.addr));
+            snprintf(netmask, sizeof(netmask), "%s", inet_ntoa(link->mLinkAddress.mask.addr));
+            snprintf(gateway, sizeof(gateway), "%s", inet_ntoa(link->gateway.addr));
+
+            networkUtilsConfigureInterface(link->mIfaceName, ipAddr,  netmask, gateway);
+        }
     }
 }
 
