@@ -1942,7 +1942,13 @@ static int ipScanUpdateProcess(char *buf)
     char netMask[20];
     char gateway[20];
     char description[40];
+    char webPortValue[48];
+    char curWebPortValue[48];
     int dhcp = -1;
+    int port = -1;
+    int configChanged = 0;
+    int webServerType = -1;
+    int curWebServerType = -1;
     int ret = IPSCAN_OK;
     int32_t enableDhcp = 0, pppoeOn = 0;
 
@@ -1950,7 +1956,7 @@ static int ipScanUpdateProcess(char *buf)
     {
         return IPSCAN_ERROR;
     }
-    
+
     /*id*/
     memset(id, 0, sizeof(id));
     start = strcasestr(buf, "Id:");
@@ -2044,6 +2050,20 @@ static int ipScanUpdateProcess(char *buf)
         dhcp = strtol(start+strlen("DHCP:"),NULL,10);
     }
 
+    /*Web Server Type*/
+    start = strcasestr(buf, "WebServerType:");
+    if (start)
+    {
+        webServerType = strtol(start+strlen("WebServerType:"),NULL,10);
+    }
+
+    /*port*/
+    start = strcasestr(buf, "Port:");
+    if (start)
+    {
+        port = strtol(start+strlen("Port:"),NULL,10);
+    }
+
     /*description*/
     memset(description, 0, sizeof(description));
     start = strcasestr(buf, "description:");
@@ -2054,6 +2074,7 @@ static int ipScanUpdateProcess(char *buf)
         configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, description);
         configApply();
     }
+
     #if 0
     printf("-> %s\n", __FUNCTION__);
     printf("-> ip=%s\n", ip);
@@ -2068,13 +2089,73 @@ static int ipScanUpdateProcess(char *buf)
         ret = IPSCAN_ERROR;
         return ret;
     }
+
+    curWebServerType = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE);
+    if (-1 == webServerType)
+    {
+        webServerType = curWebServerType;
+    }
+
+    if (0 == webServerType)
+    {
+        if (curWebServerType != webServerType)
+        {
+            configItemValueSet(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE, "0");
+            configChanged = 1;
+        }
+        if (-1 != port)
+        {
+            memset(webPortValue, 0, sizeof(webPortValue));
+            snprintf(webPortValue, sizeof(webPortValue), "%d", port);
+            memset(curWebPortValue, 0, sizeof(curWebPortValue));
+            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, curWebPortValue, sizeof(curWebPortValue));
+            if (0 != strcmp(curWebPortValue, webPortValue))
+            {
+                configItemValueSet(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, webPortValue);
+                configChanged = 1;
+            }
+            else
+            {
+                /* do nothing */
+            }
+        }
+    }
+    else if (1 == webServerType)
+    {
+        if (curWebServerType != webServerType)
+        {
+            configItemValueSet(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE, "1");
+            configChanged = 1;
+        }
+        if (-1 != port )
+        {
+            memset(webPortValue, 0, sizeof(webPortValue));
+            snprintf(webPortValue, sizeof(webPortValue), "%d", port);
+            memset(curWebPortValue, 0, sizeof(curWebPortValue));
+            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_HTTPS_WEB_PORT, curWebPortValue, sizeof(curWebPortValue));
+            if (0 != strcmp(curWebPortValue, webPortValue))
+            {
+                configItemValueSet(MMI_CONF_TABLE_HEAD, "", MMI_HTTPS_WEB_PORT, webPortValue);
+                configChanged = 1;
+            }
+            else
+            {
+                /* do nothing */
+            }
+        }
+    }
+    else
+    {
+        /* do nothing */
+    }
+
     enableDhcp = nmConfigGetInteger(nmGetActiveNetworkType(), NET_DHCP_ENABLED);
     if (dhcp != -1)
     {
         if ((dhcp == 1) && (enableDhcp == 0))
         {
             configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "1");
-            configApply();
+            configChanged = 1;
             ret = IPSCAN_IP_CHANGE;
         }
         else if (dhcp == 0)
@@ -2092,11 +2173,15 @@ static int ipScanUpdateProcess(char *buf)
                 configItemValueSet(NET_MODULE_HEAD, "", NET_SUBNET_MASK, netMask);
             }
             configItemValueSet(NET_MODULE_HEAD, "", NET_DHCP_ENABLED, "0");
-            configApply();
+            configChanged = 1;
             ret = IPSCAN_IP_CHANGE;
         }
     }
-    
+
+    if (configChanged)
+    {
+        configApply();
+    }
     return ret;
 }
 
@@ -2107,7 +2192,9 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     int offset = 0;
     ipScanNetCommon_t deviceInfo;
     int32_t enableDhcp;
+    int32_t webServerType = -1;
     int32_t ret = -1;
+    char webPortValue[48];
     char mac[IPSCAN_DEVICE_MAC_LEN_MAX];
     int32_t netmask,gateway,activeIp;
     struct in_addr inetAddr;
@@ -2131,6 +2218,17 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     gateway = nmGetCurrentDefaultGateway();
 
     enableDhcp = nmConfigGetInteger(nmGetActiveNetworkType(), NET_DHCP_ENABLED);
+    webServerType = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE);
+    if (0 == webServerType)
+    {
+        memset(webPortValue, 0, sizeof(webPortValue));
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, webPortValue, sizeof(webPortValue));
+    }
+    else
+    {
+        memset(webPortValue, 0, sizeof(webPortValue));
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_HTTPS_WEB_PORT, webPortValue, sizeof(webPortValue));
+    }
 
     offset = snprintf(resBuf, IPSCAN_MSG_LEN_MAX, "%s", head);
     
@@ -2143,6 +2241,8 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     inetAddr.s_addr = gateway;
     offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Gateway: %s",inet_ntoa(inetAddr));
     offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "DHCP: %d",enableDhcp);
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "WebServerType:%d",webServerType);
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Port:%s",webPortValue);
 
     if (NULL == id)
     {
@@ -2160,6 +2260,7 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     {
         offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Result: %s", result);
     }
+
     return resBuf;
 }
 
