@@ -1,5 +1,6 @@
 lib_LIBRARIES = libvsot_egs.a
 libvsot_egs_a_SOURCES = src/egsMain.c \
+                        src/egsHttpApiAdapter.c \
                         src/egsDb.c \
                         src/egsConfig.c \
                         src/egsUtils.c \
@@ -32,6 +33,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include/curl \
               -I$(top_srcdir)/web/include \
               -I$(top_srcdir)/imCore/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include
+              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/platformAccess/include
 
 SUBDIRS =include

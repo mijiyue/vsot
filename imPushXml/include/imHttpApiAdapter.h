@@ -11,8 +11,26 @@ extern "C"
 {
 #endif
 
+#define IM_HTTP_API_CONFIG_SOURCE_NAME "/api/config"
+#define IM_HTTP_API_DEVICE_SOURCE_NAME "/api/device"
+#define IM_HTTP_API_ACCESSLOG_SOURCE_NAME "/api/access_log"
+#define IM_HTTP_API_CONFIGFILE_SOURCE_NAME "/api/config_file"
+#define IM_HTTP_API_SERVERINFO_SOURCE_NAME "/api/server_sync"
+#define IM_HTTP_API_SYSTEMINFO_SOURCE_NAME "/api/device_info"
+#define IM_HTTP_API_PERSONS_SOURCE_NAME "/api/persons"
+#define IM_HTTP_API_PEOPLE_SOURCE_NAME "/api/people"
+#define IM_HTTP_API_CARDINFO_SOURCE_NAME "/api/card_info"
+#define IM_HTTP_API_RELAYLOGS_SOURCE_NAME "/api/device_log"
+#define IM_HTTP_API_PWDINFO_SOURCE_NAME "/api/password_info"
+
 #define IM_BYTE_256K    (1<<18)
 #define IM_PIC_BASE64 IM_BYTE_256K*3
+
+#define IM_ERRORCODE_301 301
+#define IM_ERRORCODE_404 404
+#define IM_ERRORCODE_406 406
+#define IM_ERRORCODE_500 500
+#define IM_SUCCESSCODE_200 200
 
 typedef enum
 {
@@ -38,45 +56,32 @@ typedef enum
     IM_HTTP_API_ACCESS_LOG_ALL          //上传抓拍图和场景图
 }imHttpApiAccessLogPicType_e;
 
-cJSON *imGetItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array);
-
-char *imGetPersionsInfoByJson();
-
-char *imGetAccessLogInfoByJson();
-
-char *imAddPersonsByJson(cJSON *array);
-
-char *imDelPersonsByJson(cJSON *array);
-
-char *imGetPersonsByJson(cJSON *array, char *condition);
-
-char *imModifyPersonsByJson(cJSON *array);
-
-char *imPostConfigByJson(char *cmdStr, cJSON *array);
-
-char *imPostAccessLogByJson(cJSON *logItem, char *subtypeStr);
-char *imGetPostAccessLogByIndex(cJSON *root, char *subtypeStr);
-
-
-char *imPostDeviceByJson(cJSON *dooropenItem);
-
-char *imPostCardInfoByJson(cJSON *root);
-char *imPostPwdInfoByJson(cJSON *root);
-
-status_t imApiProductHttpInit();
+int imInetNtoa(uint32_t n, char *buf, int len);
 int16_t imPictureToBase64(char *path, char *buffer, uint32_t length);
-
-status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
-
-status_t imHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
-status_t imMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
+cJSON *imGetItemValueFromObject(char *itemName, char *value, int32_t length, cJSON *array);
+char *imPostConfigByJson(char *cmdStr, cJSON *array);
+char *imPostDeviceByJson(cJSON *dooropenItem);
 char *imPostSystemInfoByJson(cJSON *root);
-char *imDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
-char *imPostDeviceLogsInfoByJson(cJSON *root);
 char *imIOLogCreatByJson(imInputRaiseInfo_t *inputInfo, int32_t modeFlag, imOutputRaiseInfo_t *outputInfo);
 char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e protocol);
+status_t imApiProductHttpInit();
+status_t imHttpApiAuthProcess(const char *userName, const char *password);
+status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 
-int imInetNtoa(uint32_t n, char *buf, int len);
+char *egsGetPersionsInfoByJson();
+char *egsGetAccessLogInfoByJson();
+char *egsAddPersonsByJson(cJSON *array);
+char *egsDelPersonsByJson(cJSON *array);
+char *egsGetPersonsByJson(cJSON *array, char *condition);
+char *egsModifyPersonsByJson(cJSON *array);
+char *egsPostAccessLogByJson(cJSON *logItem, char *subtypeStr);
+char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr);
+char *egsPostCardInfoByJson(cJSON *root);
+char *egsPostPwdInfoByJson(cJSON *root);
+char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
+char *egsPostDeviceLogsInfoByJson(cJSON *root);
+status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
+status_t egsMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 
 #ifdef __cplusplus
 }
