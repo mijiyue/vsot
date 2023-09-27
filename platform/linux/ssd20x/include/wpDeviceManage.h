@@ -100,12 +100,6 @@ void wpRefreshMatchMode();
 int32_t wpGetMatchDstIndex();
 
 /**
- * @brief 将dstId设置为初始状态
- * 
- */
-void wpResetDstIndex();
-
-/**
  * @brief 添加配置中的内容到缓存list中
  * 
  * @param wpInfo 添加的内容
@@ -119,6 +113,21 @@ status_t wpDeviceAddProcess(wpInfo_t *wpInfo);
  * @return wpMatchMode_e 
  */
 wpMatchMode_e wpGetMatchMode();
+
+/**
+ * @brief 获取当前响应的433按键的addrid
+ * 
+ * @return const char* 当前响应的按键的addrid
+ */
+const char *wpGetMatchDstAddrId();
+
+/**
+ * @brief 当有按键响应后缓存该按键的addrId
+ * 
+ * @param dstAddrId 响应的按键的addrid
+ */
+void wpSetMatchDstAddId(char *dstAddrId);
+
 #ifdef __cplusplus
 }
 #endif
