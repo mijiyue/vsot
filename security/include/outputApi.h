@@ -30,6 +30,14 @@ typedef enum
     
 }outputDtmfResetBy_e;
 
+typedef enum
+{
+    OUTPUT_DSSKEY_TRIGGER_BY_NONE = 0,  /**< 无触发方式*/
+    OUTPUT_DSSKEY_TRIGGER_BY_REGISTER_FAIL = 1, /**< 注册失败或未注册触发条件*/
+    OUTPUT_DSSKEY_TRIGGER_MAX ,
+
+}outputDsskeyCondition_e;
+
 /**
  * @brief 输出口的状态定义
  */

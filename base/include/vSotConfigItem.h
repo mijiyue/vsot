@@ -258,6 +258,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE  "Trigger By DssKey :"
+#define CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION "Dsskey Trigger Condition :"
 
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"

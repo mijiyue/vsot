@@ -1315,7 +1315,7 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                     cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
                     cJSON_AddStringToObject(logDataItem, "faceSimilarity", searchResult->result[i+13]);
                     cJSON_AddStringToObject(logDataItem, "facePosition", searchResult->result[i+14]);
-                    if (OK == imRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
+                    if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
                     {
                         extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
                         if (extraJsonInfo)

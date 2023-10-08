@@ -18,6 +18,7 @@
 #include "dmApi.h"
 #include "cfmApi.h"
 #include "relayLogs.h"
+#include "pmProtocol.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -770,6 +771,7 @@ status_t imSecurityOutputResetByAte()
 status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
 {
     int32_t index = 0;
+    int32_t sipState = 0, i;
     int32_t outputNums = 0;
     
     if (NULL==dsskeyValue || 0==strlen(dsskeyValue))
@@ -785,12 +787,25 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
         {
             if (TRUE == outputConfigCheckOutputByDsskey(index, dsskeyValue))
             {
+                if (outputConfigGetDsskeyCondition(index) == OUTPUT_DSSKEY_TRIGGER_BY_REGISTER_FAIL)
+                {
+                    for(i = 1; i <= pmGetProtocolTotalInstances(SIP_PROTOCOL); i++)
+                    {
+                        pmGetRegisterStatebyProtocol(SIP_PROTOCOL, i, &sipState, NULL);
+                        if (sipState == REGISTER_SUCESS)
+                        {
+                            vSotDebug(imOutputLogName, "dsskey=[%s] not trigger condition", dsskeyValue);
+                            return OK;
+                        }
+                    }
+                }
+
                 imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY);
 
                 if (securityConfigGetEnableLogs())
                 {
                     relayLogsInfo_t logsInfo;
-                    
+                
                     memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                     logsInfo.relay = index;
                     logsInfo.openResult = RELAY_OPEN_SUCCESS;

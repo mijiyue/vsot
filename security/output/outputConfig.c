@@ -40,6 +40,7 @@ typedef struct
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
     int32_t smsEnable;          /**< 是否启用短消息触发*/
     int32_t callEnable;         /**< 是否启用通话状态触发*/
+    outputDsskeyCondition_e dsskeyCondition;      /**< Dssskey触发条件*/
     char inputNo[OUTPUT_TRIGGER_VALUE_MAX];     /**< 使用哪一个输入口触发，空字符串表示没，如果有多个用,号分割*/
     char callState[OUTPUT_TRIGGER_VALUE_MAX];   /**< 使用哪种通话状态触发, 空字符串表示没有，如果有多个用,号分割*/
     char dsskey[OUTPUT_TRIGGER_VALUE_MAX];      /**< 使用哪个dsskey触发, 空字符串表示没有*/
@@ -60,6 +61,7 @@ STATIC configErrNo_e outputDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e outputTriggerCodeErrorCheckCB(const char *value);
 STATIC configErrNo_e outputTriggerValueErrorCheckCB(const char *value);
 STATIC configErrNo_e outputDtmfResetModeErrorCheckCB(const char *value);
+STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value);
 
 STATIC char *outputConfigLogName = "vsot.output.config";
 STATIC bool_t gOutputEnableChanged[OUTPUT_NUMS_MAX];
@@ -92,6 +94,7 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_CALL_STATE,     (addr_t)gOutputConfig[0].callState,         CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_IN_ENABLE,      (addr_t)gOutputConfig[0].inputNo,           CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE,  (addr_t)gOutputConfig[0].dsskey,            CONFIG_ITEM_DATA_CHAR,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
+{CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION,  (addr_t)&gOutputConfig[0].dsskeyCondition,   CONFIG_ITEM_DATA_INT32,         8,                CONFIG_ITEM_ACCESS_NORMAL,   outputDsskeyConditionErrorCheckCB, NULL,          0},
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,       CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},    
 };
 
@@ -167,9 +170,20 @@ STATIC configErrNo_e outputTriggerValueErrorCheckCB(const char *value)
     return CONF_OK;
 }
 
+STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=OUTPUT_DSSKEY_TRIGGER_BY_NONE) && (atoi(value)<=OUTPUT_DSSKEY_TRIGGER_MAX))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+
 STATIC configErrNo_e outputDtmfResetModeErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=OUTPUT_DTMF_RESET_BY_DURATION) && (atoi(value)<=OUTPUT_DTMF_RESET_BY_CALL))
+    if ((atoi(value)>=OUTPUT_DTMF_RESET_BY_DURATION) && (atoi(value)<OUTPUT_DTMF_RESET_BY_CALL))
     {
         return CONF_OK;
     }
@@ -321,6 +335,7 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].uriEnable = 1;
         gOutputConfig[i].smsEnable = 1;
         gOutputConfig[i].callEnable = 0;
+        gOutputConfig[i].dsskeyCondition = OUTPUT_DSSKEY_TRIGGER_BY_NONE;
         uStrSafeCopy(gOutputConfig[i].dtmfCode, sizeof(gOutputConfig[i].dtmfCode), OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].dtmfReset, sizeof(gOutputConfig[i].dtmfReset), OUTPUT_TRIGGER_DTMF_RESET_DEFAULT);
         uStrSafeCopy(gOutputConfig[i].smsCode, sizeof(gOutputConfig[i].smsCode), sOutputTriggerSMSDefault[i]);
@@ -764,6 +779,17 @@ outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index)
     }
 
     return gOutputConfig[index].dtmfMode;
+}
+
+outputDsskeyCondition_e outputConfigGetDsskeyCondition(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return OUTPUT_DTMF_RESET_BY_DURATION;
+    }
+
+    return gOutputConfig[index].dsskeyCondition;
 }
 
 /**
