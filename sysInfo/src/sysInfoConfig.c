@@ -34,6 +34,7 @@ typedef struct
     int32_t supportcameraNums;      /**< 支持的camera 的个数*/
     int32_t wideDynamic;            /**宽动态的模式**/
     int32_t rom;                    /**ROM大小 单位M**/
+    int32_t powerType;              /** 输入电源类型**/
     int32_t supportCardNums;
     int32_t supportPasswordNums;
     int32_t supportProfileNums;
@@ -87,6 +88,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_CAMERA_NUMS,    (addr_t)&gSysInfoConfig.supportcameraNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC,   (addr_t)&gSysInfoConfig.wideDynamic,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ROM_SIZE,       (addr_t)&gSysInfoConfig.rom,                     CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_POWER_TYPE,     (addr_t)&gSysInfoConfig.powerType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_NORMAL,        sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)gSysInfoConfig.floorNumber,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
@@ -134,6 +136,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportcameraNums = 0;
     gSysInfoConfig.wideDynamic = 0;
     gSysInfoConfig.rom = 16;
+    gSysInfoConfig.powerType = 0;
     gSysInfoConfig.supportLineIn = 1;
     gSysInfoConfig.skipBootTone = -1;
     gSysInfoConfig.vlanSpeed = 100;

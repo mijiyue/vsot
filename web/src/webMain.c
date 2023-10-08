@@ -55,6 +55,11 @@ void webPIDRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs
     configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, pOutputBuf);
 }
 
+void webPowerTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_POWER_TYPE, pOutputBuf);
+}
+
 void webSkipBootToneRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t value = 0;
@@ -151,7 +156,8 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_InputEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputEnableRead, webInputEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_InputDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputDurationRead, webInputDurationWrite, NULL, 0);    
     DB_CreateEntry("Description_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webDescriptionRead, webDescriptionWrite, NULL, 0);
-    
+    DB_CreateEntry("VSOT_PowerType_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webPowerTypeRead, NULL, NULL, 0);
+
     DB_CreateEntry("VSOT_InputModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputModeRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webInputModeWrite, NULL, 0);
     
