@@ -21,6 +21,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_VMD           "Support VMD       :"
 #define CONFIG_VSOT_SYSINFO_BODY          "Support Body      :"
 #define CONFIG_VSOT_SYSINFO_WIEGAND_OUT   "Support WG Out    :"
+
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
 #define CONFIG_VSOT_SYSINFO_LED_NUMS      "Led Nums          :"
@@ -56,6 +57,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_HARD_VERSION   "HardwareVersion   :"
 #define CONFIG_VSOT_SYSINFO_PRODUCT_ID     "ProductId         :"
 #define CONFIG_VSOT_SYSINFO_ROM_SIZE       "RomSize           :"
+#define CONFIG_VSOT_SYSINFO_POWER_TYPE     "Power Type        :"
 
 #define CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC   "Wide Dynamic      :"
 #define CONFIG_VSOT_SYSINFO_VLAN_SPEED     "Vlan Speed        :"
