@@ -48,6 +48,7 @@ bool_t outputConfigCheckOutputDtmfCode(int32_t index, char *code);
 bool_t outputConfigCheckOutputDtmfReset(int32_t index, char *code);
 outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index);
 bool_t outputConfigCheckOutputByDsskey(int32_t index, char *dsskeyStr);
+outputDsskeyCondition_e outputConfigGetDsskeyCondition(int32_t index);
 
 #ifdef __cplusplus
 }

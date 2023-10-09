@@ -73,6 +73,9 @@ RLSTATUS webOutputConfigCallStateWrite(environment *pEnv,void *pObject,  void *p
 void webOutputCallEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
+void webDssKeyConditionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webDssKeyConditionWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+
 void webOutputHangupEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputHangupEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webOutputHangupDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

@@ -616,7 +616,7 @@ RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInput
         snprintf(pValue, sizeof(pValue), "%s", "0");
     }
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);
-      vSotError(imWebOutputLogName, "itemNameisa=[%s] %s \n", itemName, pValue);
+    vSotError(imWebOutputLogName, "itemNameisa=[%s] %s \n", itemName, pValue);
     return OK;
 }
 
@@ -791,6 +791,58 @@ RLSTATUS webOutputHangupDelayWrite(environment *pEnv,void *pObject,  void *pInpu
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_DELAY);
     
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf);
+}
+
+void webDssKeyConditionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, sgWebCurrentOutputIndex+1, CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+   
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webDssKeyConditionWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    int32_t index = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char value[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0, sizeof(itemName));
+    memset(value, 0, sizeof(value));
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, value, sizeof(value)))
+    {
+        index = atoi(value);
+    }
+    else
+    {
+        return ERROR;
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION);
+    memset(value, 0, sizeof(value));
+
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, (char *)pInputBuf);
 }
 
