@@ -339,6 +339,10 @@ void imCallCbRegister(imCallCbRegistry_t *imCallCb)
         {
             imCallCbStruct.onLineInEnable= imCallCb->onLineInEnable;
         }
+        if (imCallCb->onLineInGpioEnable)
+        {
+            imCallCbStruct.onLineInGpioEnable= imCallCb->onLineInGpioEnable;
+        }
     }
 }
 
@@ -376,6 +380,14 @@ STATIC void imLineInEnable(bool_t on)
     if (imCallCbStruct.onLineInEnable)
     {
         imCallCbStruct.onLineInEnable(on);
+    }
+}
+
+void imLineInGpioEnable(bool_t on)
+{
+    if (imCallCbStruct.onLineInGpioEnable)
+    {
+        imCallCbStruct.onLineInGpioEnable(on);
     }
 }
 
@@ -556,10 +568,12 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (imCoreGetEnableLineIn())
         {
             imLineInEnable(TRUE);
+            imLineInGpioEnable(TRUE);
         }
         else
         {
             imLineInEnable(FALSE);
+            imLineInGpioEnable(FALSE);
         }
 
         time = imCallConfigGetTalkDurationValue();
