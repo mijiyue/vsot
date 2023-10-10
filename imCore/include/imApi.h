@@ -102,6 +102,13 @@ typedef void (*imCallInterSpkEnableCb)(imInterSpkOps_e);
  */
 typedef void (*imCallLineInEnableCb)(bool_t);
 
+
+/**
+ * @brief 开关line in gpio
+ */
+typedef void (*imCallLineInGpioEnableCb)(bool_t);
+
+
 /**
 * @brief 注册给imCall的回调接口函数数据结构
 * 
@@ -115,6 +122,7 @@ typedef struct
     imCallLineOutEnableCb onLineOutEnable;
     imCallInterSpkEnableCb onInterSpkEnable;
     imCallLineInEnableCb onLineInEnable;
+    imCallLineInGpioEnableCb onLineInGpioEnable;
 }imCallCbRegistry_t;
 
 /**

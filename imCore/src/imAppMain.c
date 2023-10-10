@@ -745,6 +745,7 @@ STATIC void imAppLineInEchoStartCb(void *arg)
     {
         logInfo(imAppLogName, "%s: line in voice echo start.\n", __FUNCTION__);
         imCoreSetEnableLineIn(LINEIN_ENABLE_AEC_DISABLE);            /*使能line in,关闭AEC*/
+        imLineInGpioEnable(TRUE);               /*共mic设备，使能line in gpio*/
         imAppSetLineInEchoState(TRUE);          /*进入line in echo 状态*/
         imLineInVoiceEcho(TRUE);                /*开启回环*/
         imLineoutControlProcess(curCallChan, curCallState); /*判断是否开始lineout*/
@@ -756,6 +757,7 @@ void imAppLineInEchoStopUnconditional(void *arg)
     logInfo(imAppLogName, "%s: line in voice echo stop.\n", __FUNCTION__);
     imLineInVoiceEcho(FALSE);
     imAppSetLineInEchoState(FALSE);
+    imLineInGpioEnable(FALSE);                    /*共mic设备，关闭line in gpio*/
     imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);   /*关闭line in*/
 }
 
