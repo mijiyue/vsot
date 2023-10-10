@@ -225,12 +225,13 @@ static void ipcNetCtrl(int bridge)
     }
     else
     {
+        ipcLanIPGenerate();
+        networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", ipcLanGateway);
+
         if (ipcCtrlCbInfo.ipcLanModeCtrl)
         {
             ipcCtrlCbInfo.ipcLanModeCtrl(LAN_MODE_ROUTE);
         }
-        ipcLanIPGenerate();
-        networkUtilsConfigureInterface("eth1", ipcLanIp, "255.255.255.0", ipcLanGateway);
 
         link = nmGetLinkProperties(nmGetActiveNetworkType());
         if (link)
