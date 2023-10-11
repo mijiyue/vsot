@@ -772,6 +772,7 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
 {
     int32_t index = 0;
     int32_t sipState = 0, i;
+    bool_t isRegister = FALSE;
     int32_t outputNums = 0;
     
     if (NULL==dsskeyValue || 0==strlen(dsskeyValue))
@@ -794,9 +795,15 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
                         pmGetRegisterStatebyProtocol(SIP_PROTOCOL, i, &sipState, NULL);
                         if (sipState == REGISTER_SUCESS)
                         {
+                            isRegister = TRUE;
                             vSotDebug(imOutputLogName, "dsskey=[%s] not trigger condition", dsskeyValue);
-                            return OK;
+                            break;
                         }
+                    }
+
+                    if (isRegister == TRUE)
+                    {
+                        continue;
                     }
                 }
 
