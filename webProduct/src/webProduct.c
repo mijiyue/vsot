@@ -1751,6 +1751,6 @@ status_t webProductHttpInit()
 {
 	//webModuleInitRegister(webModuleInit);
     mtAddHttpGetFunc(NULL, HTTP_GET_JSON_DATA_NAME, (FUNCPTR)mtHttpProductGetDataProcess, MT_HTTP_GET_SYNC_SELF_RSP);
-    mtAddHttpPostSockFunc(NULL, (FUNCPTR)mtHttpProductPostDataProcess, HTTP_GET_JSON_DATA_NAME, MT_HTTP_POST_ASYNC);
+    mtAddHttpPostSockFunc(NULL, (FUNCPTR)mtHttpProductPostDataProcess, HTTP_GET_JSON_DATA_NAME, MT_HTTP_POST_SYNC_SELF_RSP);
     return OK;
 }
