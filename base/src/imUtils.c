@@ -9,6 +9,7 @@
 #include "uString.h"
 #include "osaSocket.h"
 #include "vSotBaseDefs.h"
+#include "osa.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -303,7 +304,7 @@ time_t imGetTimeFromString(const char *timeStr)
 /*系统启动开始之后的秒数*/
 unsigned long imTickGet()
 {
-    return tickGet()/sysClkRateGet();
+    return (unsigned long)tickGet()/(unsigned long)sysClkRateGet();
 }
 
 void imTimetoStr(char *pOutputBuf, time_t date, int size)

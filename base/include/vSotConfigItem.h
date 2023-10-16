@@ -372,7 +372,6 @@ extern "C" {
 
 #define CONFIG_UI_DEFAULT_STANDBY_MODE              "Default Standby Mode:"   //默认界面选项值      
 #define CONFIG_UI_DEFAULT_THEME                     "Default Theme:"   //默认界面选项值     
-#define CONFIG_UI_ENTER_SPEEDDIAL_LIST              "Enter SpeedDial List:"//进入快速拨号列表
 #define CONFIG_UI_BUTTONS_DISPLAY                   "Buttons Display:"    //设置按键是否可见
 #define CONFIG_UI_FILL_LIGHT_COUNT                  "Fill Light Count:"   //补光灯次数
 #define CONFIG_UI_FILL_LIGHT_MODE                   "Fill Light Mode :"   //白色补光灯策略
