@@ -17,6 +17,7 @@
 #include "securityApi.h"
 #include "vSotBaseDefs.h"
 #include "ulist.h"
+#include "configApi.h"
 
 #define BLLogName                   "vsot.backlight.backlightApi"
 
@@ -113,7 +114,7 @@ void backlightTimerRefresh()
         }
         else
         {
-            gSetBacklightStatusTimerId = uTimerAddSec((void*)backlightTimeoutProcess, backlightConfigInfoGet(BACKLIGHT_ENERGY_SAVING_LUMIN), timeInterval);
+            gSetBacklightStatusTimerId = uTimerAddSec((void*)backlightTimeoutProcess, (void *)backlightConfigInfoGet(BACKLIGHT_ENERGY_SAVING_LUMIN), timeInterval);
         }
     }
     else
