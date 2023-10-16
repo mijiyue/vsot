@@ -17,12 +17,16 @@
 #include "uTimer.h"
 #include "uMap.h"
 #include "mtApi.h"
+#include "sockLib.h"
+
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <arpa/inet.h>
+#include <unistd.h>
+
 #ifdef __LINUX_OS__
 #include <sys/sysinfo.h>
 #endif

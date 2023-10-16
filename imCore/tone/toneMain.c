@@ -19,6 +19,9 @@
 #include "osaTask.h"
 #include "storageApi.h"
 #include "pfmEvent.h"
+#include "pfmRing.h"
+#include "configApi.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

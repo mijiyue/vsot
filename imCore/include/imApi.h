@@ -16,6 +16,8 @@ extern "C"
 {
 #endif
 
+#define isdigit(__c__) ((unsigned char)((signed char)(__c__) - '0') < 10)
+
 typedef enum
 {
     IM_TONE_NONE = 0,

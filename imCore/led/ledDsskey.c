@@ -15,6 +15,7 @@
 #include "uString.h"
 #include "dsskeyApi.h"
 #include "uTimer.h"
+#include "imLedApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,6 +84,9 @@ STATIC uMapValue_t imLedDsskeyActionMap[] =
 STATIC imLedDsskeyCtl_e ledBlinkStatus[IM_LED_DSSKEY_MAX] = {IM_LED_CTL_OFF};
 
 STATIC char *imLedDsskeyLogName = "vsot.imCore.ledDsskey";
+
+extern status_t imLedDsskeyUiCallBackRegister();
+extern status_t imLedDsskeyUiCallBackUnRegister();
 
 STATIC char *imLedDsskeyCallStateToString(dsskeyCallStatus_e status)
 {

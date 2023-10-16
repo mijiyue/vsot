@@ -8,6 +8,7 @@
 
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
+#include "imCoreMain.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -27,6 +28,19 @@ status_t imLedKeyCallChangedProcess(int32_t keyIndex, dsskeyCallStatus_e status)
  * @param type cfm上报的notify类型
  */
 status_t imLedKeyStateChangedProcess(int32_t keyIndex, imLedDsskeyAppChangedEvent_t *appChanged);
+
+status_t imLedDsskeyStateUpdate(imLedType_e type);
+status_t imLedStateUpdateNotify(imLedType_e index, dmLedCtl_e action, dmLedColor_e color);
+status_t imLedDsskeyBlinkCtrlTimeOutProcess();
+status_t imLedStateUpdateProcess(imLedType_e index, dmLedCtl_e action, dmLedColor_e color);
+status_t imLedSavePowerProcess(bool_t mode);
+status_t imLedSavePowerRegister();
+status_t imLedSavePowerUnRegister();
+status_t imLedDsskeyUiCallBackUnRegister();
+void imLedCustomerUpadteNotify();
+status_t imLedCardLedModePorcess(int mode);
+status_t imLedSavePowerModePorcess(int mode);
+
 
 #ifdef __cplusplus
 }

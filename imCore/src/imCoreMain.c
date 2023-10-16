@@ -10,6 +10,7 @@
 #include "imCallConfig.h"
 #include "imCoreMain.h"
 #include "imLedApi.h"
+#include "imCmdApi.h"
 
 #include "cfmApi.h"
 #include "coreKeyDefs.h"
@@ -27,6 +28,9 @@
 #include "storageReset.h"
 #include "imDeviceApi.h"
 #include "pfmCallLog.h"
+#include "nmApi.h"
+#include "osaSystem.h"
+#include "uMem.h"
 
 #include "backlightApi.h"
 #include "uEvent.h"
@@ -50,7 +54,7 @@ STATIC MSG_Q_ID gImCoreMsgQ = NULL;
 STATIC lineInAndAecState_e gImCoreSetLineIn = LINEIN_DISABLE_ONLY;
 STATIC cfmKeyEventNotifyCb gImCoreKeyCb = NULL;
 
-STATIC imCoreDndStartProcess()
+STATIC void imCoreDndStartProcess()
 {
     char itemName[VSOT_ITEM_NAME_MAX_LEN] = {'\0'};
     char itemValue[VSOT_VALUE_MAX_LEN] = {'\0'};
@@ -242,7 +246,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             if (status == KEY_STATUS_RELEASED || status == KEY_STATUS_LONG_CLICKED)
             {
                 snprintf(dsskeyStr, sizeof(dsskeyStr), "%d",  newKey);   
-                uEventRaise(IM_EVENT_DSSKEY_EVENT, dsskeyStr, sizeof(dsskeyStr));
+                uEventRaise(IM_EVENT_DSSKEY_EVENT, (int32_t *)dsskeyStr, sizeof(dsskeyStr));
             }
         	
             if (newKey>=KEY_SOFTDSS_1 && newKey<=KEY_EXTERN_MAX)
@@ -252,7 +256,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
                 keyInfo.key = newKey;
                 keyInfo.keyStatus = status;
-                uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+                uEventRaise(DM_EVENT_NAME_KEY, (int32_t *)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
 
             	return OK;
             }
@@ -281,7 +285,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
             keyInfo.key = KEY_HANDSET;
             keyInfo.keyStatus = status;
-            uEventRaise(DM_EVENT_NAME_KEY, (int32_t)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+            uEventRaise(DM_EVENT_NAME_KEY, (int32_t *)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
             return OK;
         }
 

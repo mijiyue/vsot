@@ -77,6 +77,9 @@ status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type);
  */
 bool_t imCallDsskeyNumberBindCheck(int32_t dsskeyIndex, int32_t chan);
 
+void imLineInGpioEnable(bool_t on);
+void imLineoutControlProcess(int32_t chan, cfmCallState_e state);
+
 #ifdef __cplusplus
 }
 #endif

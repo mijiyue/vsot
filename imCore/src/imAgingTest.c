@@ -15,6 +15,7 @@
 #include "dmApi.h"
 #include "cameraApi.h"
 #include "uMem.h"
+#include "pfmRing.h"
 
 #include <pthread.h>
 #include <stdio.h>

@@ -8,6 +8,7 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "osaSem.h"
+#include "uString.h"
 
 #define IMRING_TASK_NAME            "imRingTask"
 #define IMRING_TASK_PRIORITY        104

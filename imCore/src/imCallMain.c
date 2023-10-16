@@ -8,6 +8,7 @@
 #include "imCallApi.h"
 #include "imApi.h"
 #include "imCallConfig.h"
+#include "imRingApi.h"
 
 #include "cfmApi.h"
 #include "caApi.h"
@@ -22,6 +23,10 @@
 #include "configItemDefine.h"
 #include "dsskeyCommon.h"
 #include "uEvent.h"
+#include "pmProtocol.h"
+#include "cfmApi.h"
+#include "osaTask.h"
+#include "pfmRing.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1209,7 +1214,7 @@ STATIC status_t imCallInfoChangedCb(int32_t chan, cfmCallInfo_t *cfmCallInfo)
  * @param notifyType notify的类型
  * @return OK/ERROR
  */
-STATIC status_t imCallNotifyCb(int32_t chan, cfmNotifyType_e notifyType)
+STATIC status_t imCallNotifyCb(int32_t chan, int32_t notifyType)
 {
     imCoreMsg_t msg;
 
@@ -1272,7 +1277,7 @@ STATIC status_t imCallCurrentCallChangedCb(int32_t chan)
  * @param 收到的DTMF key
  * @return OK/ERROR
  */
-STATIC status_t imCallDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
+STATIC status_t imCallDtmfReceivedCb(int32_t chan, int32_t dtmf)
 {
     imCoreMsg_t msg;
 

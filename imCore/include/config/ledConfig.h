@@ -37,7 +37,11 @@ dmLedColor_e imLedConfigGetRegColor(int32_t index);
 dmLedCtl_e imLedConfigGetDndAction(int32_t index);
 dmLedColor_e imLedConfigGetDndColor(int32_t index);
 int32_t imLedConfigGetSavePower();
-
+int32_t imLedConfigGetResetAction(int32_t index);
+int32_t imLedConfigGetResetColor(int32_t index);
+dmLedCtl_e imLedConfigGetBootAction(int32_t index);
+dmLedColor_e imLedConfigGetBootColor(int32_t index);
+int32_t imLedConfigGetEnableCardLed();
 
 /**
  * @brief imLed配置初始化
