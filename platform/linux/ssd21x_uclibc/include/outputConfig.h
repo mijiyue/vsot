@@ -8,6 +8,7 @@
 
 #include "coreBaseTypes.h"
 #include "IODeviceApi.h"
+#include "outputApi.h"
 
 #ifdef __cplusplus
 extern "C"

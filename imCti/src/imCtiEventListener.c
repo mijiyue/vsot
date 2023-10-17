@@ -9,6 +9,10 @@
 #include "imCtiActionUrl.h"
 #include "securityApi.h"
 #include "vSotBaseDefs.h"
+#include "inputConfig.h"
+#include "outputConfig.h"
+#include "uMem.h"
+#include "uString.h"
 
 #include "ctiApi.h"
 #include "uEvent.h"

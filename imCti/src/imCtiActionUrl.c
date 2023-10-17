@@ -18,7 +18,12 @@
 #include "nmApi.h"
 #include "osaSem.h"
 #include "imCtiApi.h"
-
+#include "uString.h"
+#include "sysInfoApi.h"
+#include "inputConfig.h"
+#include "curl_client.h"
+#include "imUtils.h"
+#include "e_os.h"
 
 #include <stdlib.h>
 #include <string.h>

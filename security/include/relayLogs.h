@@ -269,6 +269,13 @@ imTableExecResult_e relayLogsDel(relayLogsDelInfo_t *delInfo);
 
 sDbResult_t *relayLogsInfoWebDisplay(int32_t type,int32_t limit, int32_t offset,int32_t *totalList);
 
+const char *egsOpenResultStrGet(relayOpenResult_e result);
+
+const char *egsOpenTypeStrGet(relayOpenType_e type);
+
+const char *egsOpenReasonStrGet(relayReason_e type);
+
+
 #ifdef __cplusplus
 }
 #endif

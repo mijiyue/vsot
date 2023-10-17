@@ -142,6 +142,8 @@ status_t imCtiActionUrlInit();
 
 status_t imCtiActionUrlUninit();
 
+void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data);
+
 #ifdef __cplusplus
 }
 #endif
