@@ -19,6 +19,8 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "rc_database.h"
+#include "configApi.h"
+#include "sysInfoStatus.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -116,9 +118,9 @@ RLSTATUS webSkipBootToneWrite(environment *pEnv,void *pObject,  void *pInputBuf,
 
 void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    unsigned long long total = 0;
-    unsigned long long memfree = 0;
-    unsigned long long MB = 1048576.0;
+    uint64_t total = 0;
+    uint64_t memfree = 0;
+    uint64_t MB = 1048576.0;
 
     if (OK == sysGetSDCardInfo(&total, &memfree))
     {

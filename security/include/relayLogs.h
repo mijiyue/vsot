@@ -267,6 +267,8 @@ imTableExecResult_e relayLogsInfoDelByType(relayLogsTable_e type);
  */
 imTableExecResult_e relayLogsDel(relayLogsDelInfo_t *delInfo);
 
+sDbResult_t *relayLogsInfoWebDisplay(int32_t type,int32_t limit, int32_t offset,int32_t *totalList);
+
 #ifdef __cplusplus
 }
 #endif

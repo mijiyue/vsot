@@ -15,6 +15,10 @@
 #include "webUnit.h"
 #include "storageApi.h"
 #include "configItemDefine.h"
+#include "configApi.h"
+#include "sysInfoApi.h"
+#include "inputLogsApi.h"
+#include "imUtils.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -195,7 +199,7 @@ RLSTATUS webInputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, 
 
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -275,7 +279,7 @@ void webInputModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte 
  
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        receivedOption = ATOI( pTempString );
+        receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
 
         if (receivedOption == num)
@@ -414,7 +418,7 @@ RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBu
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         memset(webInputSMS, 0, sizeof(webInputSMS));
         snprintf(webInputSMS, sizeof(webInputSMS), "%s", KVD_InputSendSms);
@@ -723,7 +727,7 @@ RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *p
     char pValue[20];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -835,7 +839,7 @@ void webMotionDetectionSendSmsRead(environment *pEnv, void *pOutputBuf, void *pO
 
 RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         memset(webVmdSMS, 0, sizeof(webVmdSMS));
         snprintf(webVmdSMS, sizeof(webVmdSMS), "%s", KVD_InputSendSms);

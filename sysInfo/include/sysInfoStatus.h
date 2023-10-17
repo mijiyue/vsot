@@ -8,6 +8,7 @@
 #define _SYSINFO_STATUS_H_
 
 #include "coreBaseTypes.h"
+#include "integers.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,6 +27,8 @@ status_t sysInfoStatusInit();
  * @return OK/ERROR
  */
 status_t sysInfoStatusUnInit();
+
+status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree);
 
 #ifdef __cplusplus
 }
