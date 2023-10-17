@@ -16,6 +16,7 @@
 #include "storageApi.h"
 #include "vcoreReboot.h"
 #include "nmApi.h"
+
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,6 +27,8 @@
 #include <sys/statvfs.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #define KB 1024.0
 #define MB 1048576.0
@@ -457,7 +460,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
         return ERROR;
     }
         
-    memset(&buf, 0, sizeof(statfs));
+    memset(&buf, 0, sizeof(statvfs));
     switch(partition)
     {
         case SYS_ROM_DIR_DISK:
@@ -483,7 +486,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
         }
         case SYS_ROM_DIR_SYS:
         {
-            result = statfs(SYSINFO_ROM_DIR_SYS,&buf);
+            result = statvfs(SYSINFO_ROM_DIR_SYS,&buf);
             if(result >= 0)
             {
                 if (total)
@@ -501,7 +504,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             break;
         }
         case SYS_ROM_DIR_USER:
-            result = statfs(SYSINFO_PA3_ROM_DIR_USER,&buf);
+            result = statvfs(SYSINFO_PA3_ROM_DIR_USER,&buf);
             if(result >= 0)
             {
                 if (total)
@@ -518,7 +521,7 @@ STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, 
             }
             else
             {
-                result = statfs(SYSINFO_ROM_DIR_USER,&buf);
+                result = statvfs(SYSINFO_ROM_DIR_USER,&buf);
                 if(result >= 0)
                 {
                     if (total)
