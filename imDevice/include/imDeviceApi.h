@@ -264,6 +264,12 @@ status_t imSecurityNoiseAlarmEnableSet(bool_t enable);
  */
 float imSecurityNoiseAlarmDbGet();
 
+/*
+ *@brief 通知产品的喧哗报警的注册函数 
+ *@func 回调函数
+ *@return 无
+ */
+status_t imDeviceNoiseRegister(imNoiseDeviceInfo_t *param);
 
 #ifdef __cplusplus
 }
