@@ -17,6 +17,14 @@
 #include "imCtiActionUrl.h"
 #include "nmApi.h"
 #include "cJSON.h"
+#include "securityConfig.h"
+#include "uSocket.h"
+#include "curl_client.h"
+#include "ulist.h"
+#include "osa.h"
+#include "sqlite3.h"
+#include "uAsyncCall.h"
+#include "uEvent.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -2503,7 +2511,7 @@ STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* st
     sDbBeginTransaction(sRelayDbPtr);
     while(TRUE)
     {
-        info = uListRemove(list,0);
+        info = (relayLogsInfo_t *)uListRemove(list,0);
         if(info)
         {
             relayLogsInfoRollingDeletionProcess(info);
@@ -2959,7 +2967,7 @@ TRANS_FAIL:
 }
 #else
 
-STATIC void relayLogsDbTableDrop(char *tableName)
+STATIC void relayLogsDbTableDrop(const char *tableName)
 {
     status_t status = ERROR;
     sDbResult_t *searchResult = NULL;
@@ -3033,7 +3041,7 @@ STATIC status_t relayLogsDbTransfer(const char *oldTableName)
     sqlite3_stmt* stmtGet=NULL, *stmtNormal=NULL, *stmtPass=NULL, *stmtStranger=NULL, *stmtTemp=NULL;
     relayOpenType_e openType;
     relayOpenResult_e openResult;
-    char *msg;
+    const char *msg;
     time_t start;
 
     if (!oldTableName)
@@ -3043,7 +3051,7 @@ STATIC status_t relayLogsDbTransfer(const char *oldTableName)
     }
 
     logInfo(relayLogsLogName, "%s: oldTableName=[%s] .", __FUNCTION__, oldTableName);
-    start = tickGet(NULL);
+    start = tickGet();
     
     total = relayLogsListTotalGetForName(oldTableName);
     logDebug(relayLogsLogName, "%s relay logs total=%d.", __FUNCTION__, total);
@@ -3252,15 +3260,15 @@ TRANS_FAIL:
 
     relayLogsDbTableDrop(oldTableName);
 
-    uFree(oldTableName);
+    uFree((void *)oldTableName);
 
     if (result == OK)
     {
-        logInfo(relayLogsLogName, "%s: success useTime=[%d]ms", __FUNCTION__, (tickGet(NULL)-start)*10);
+        logInfo(relayLogsLogName, "%s: success useTime=[%d]ms", __FUNCTION__, (tickGet() - start)*10);
     }
     else 
     {
-        logError(relayLogsLogName, "%s: failed useTime=[%d]ms", __FUNCTION__, (tickGet(NULL)-start)*10);
+        logError(relayLogsLogName, "%s: failed useTime=[%d]ms", __FUNCTION__, (tickGet() - start)*10);
     }
     return result;
 
@@ -3380,7 +3388,7 @@ status_t relayLogsOpenDatabase()
     if(IM_TABLE_SUCCESS != ret)
     {
         logError(relayLogsLogName, "%s: relayLogInfoAddInit error.", __FUNCTION__);
-        return;
+        return ERROR;
     }
     
     sNormalRelayLogList = uListInit(TRUE);
