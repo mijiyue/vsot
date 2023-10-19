@@ -14,6 +14,7 @@
 #include "cfmApi.h"
 #include "imDeviceApi.h"
 #include "imApi.h"
+#include "tamperLogsApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,6 +74,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     char ringName[40];
     char fullPath[40];
     int32_t trigger = 1;
+    tamperLogInfo_t logsInfo;
 
     memset(ringName, 0, sizeof(ringName));
     tamperConfigGetTamperRing(ringName, sizeof(ringName));
@@ -93,6 +95,16 @@ STATIC status_t imSecurityTamperTriggerProcess()
     imSecurityTamperTriggerSendSms();
     
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
+
+    if (securityConfigGetEnableLogs())
+    {
+        memset(&logsInfo, 0, sizeof(tamperLogInfo_t));
+        logsInfo.trigger = 1;
+        logsInfo.type = 0;
+        logsInfo.issuingTime = time(NULL);
+        tamperLogsInfoAdd(&logsInfo);
+        tamperLogsInfoAddToDB(&logsInfo);
+    }
 }
 
 STATIC status_t imSecurityTamperResetProcess()
@@ -269,6 +281,8 @@ status_t tamperModuleInit()
         gTamperInfo.tamperStatus = IM_TAMPER_STATE_OFF;
         
         tamperConfigModuleInit();
+        
+        tamperLogsOpenDatabase();
 
         gTamperInitialized = TRUE;
         vSotDebug(tamperLogName, "tamper init finished.");

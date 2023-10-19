@@ -5,6 +5,7 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              output/relayLogs.c \
                              output/outputConfig.c \
                              output/outputMain.c \
+                             tamper/tamperLogs.c \
                              tamper/tamperMain.c \
                              tamper/tamperConfig.c \
                              noise/noiseConfig.c \
