@@ -132,6 +132,18 @@ STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_pa
     return OK;
 }
 
+status_t imRingRestoreRingDelByReason(cfmRingReason_e reason)
+{
+    if(gImRingInfo.restore_reason == reason)
+    {
+        gImRingInfo.need_restore = FALSE;
+        gImRingInfo.restore_reason = -1;
+        memset(gImRingInfo.restore_name, 0, IMRING_FILE_SIZE);
+    }
+    
+    return OK;
+}
+
 STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
 {
     char *temp = NULL;
@@ -215,6 +227,11 @@ status_t imRingStopWithEvent(char *name)
 {
     imRingStopProcess(&gImRingInfo, name, 0, -1);
     return OK;
+}
+
+status_t imRingCheckPriorityByReason(cfmRingReason_e reason)
+{
+    return imRingCheckPriority(gImRingInfo.cur_reason, reason);
 }
 
 STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes, cfmRingReason_e reason)
