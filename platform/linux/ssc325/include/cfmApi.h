@@ -73,6 +73,8 @@ extern "C" {
 #define CFM_REGISTER_DSS_NAME "dss"
 
 
+#define CFM_REGISTER_WIRELESS_NAME "wp"
+
 /**
 * @brief CFM对外广播CA被paused的事件名称
 */
