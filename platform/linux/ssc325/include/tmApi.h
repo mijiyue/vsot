@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 #define VCORE_TMSET_EVENT      "VCORE_TMSET_EVENT"
+#define VCORE_TIME_ZONE_SET_EVENT "VCORE_TIME_ZONE_SET_EVENT"
 #define IS_LEAP_YEAR(year) ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0)
 
 /**

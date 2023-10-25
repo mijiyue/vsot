@@ -17,7 +17,7 @@ old_library='libplain.a'
 inherited_linker_flags=''
 
 # Libraries that this one depends upon.
-dependency_libs=' -R/home/fanvil/share/dx_lib/external1/lib -L/home/fanvil/share/dx_lib/external1/lib -lresolv'
+dependency_libs=' -R/home/fanvil/syd/lib -L/home/fanvil/syd/lib -lresolv'
 
 # Names of additional weak libraries provided by this library
 weak_library_names=''
@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/usr/lib/sasl2'
+libdir='/home/fanvil/syd/lib/sasl2'
