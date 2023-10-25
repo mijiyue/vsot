@@ -746,6 +746,7 @@ STATIC status_t imCmdTimeOutCb()
 
 status_t imCmdStartProcess()
 {   
+    char fullPath[FILE_PATH_LEN_MAX] = {0};
     vSotInfo(imCmdLogName, "imCmd start!\n");
 
     if (IM_CMD_STATE_NONE != gCmdInfo.state)
@@ -755,7 +756,8 @@ status_t imCmdStartProcess()
     }
 
     /*播Tone*/ 
-    imRingTonePlay(IM_TONE_CMD_INPUT, imToneRingNameGetByType(IM_TONE_CMD_INPUT), NULL);
+    imToneGetRingPathByHide(imToneRingNameGetByType(IM_TONE_CMD_INPUT), fullPath, sizeof(fullPath));
+    imRingTonePlay(IM_TONE_CMD_INPUT, NULL, fullPath);
     gCmdInfo.state = IM_CMD_STATE_INPUT;
     gCmdInfo.counter = 0;
     gCmdInfo.timerId = uTimerAddSec((void *)imCmdTimeOutCb, NULL, IM_CMD_EXIT_TIMEOUT);

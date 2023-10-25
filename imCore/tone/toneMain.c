@@ -26,6 +26,7 @@
 #define IM_CORE_ERROR_TIMEOUT       3   /*单位秒，播放错误提示音的超时时间*/
 #define IM_TONE_LANG_LEN          64
 #define IM_TONE_DEFAULT_LANG_DIR  "en" /* 默认语言目录 */
+#define IM_TONE_DEFAULT_HIDE_DIR  "hide" /*默认隐藏音乐目录*/
 #define IM_TONE_FILE_STAR         "star.wav"
 #define IM_TONE_FILE_POUND        "pound.wav"
 #define IM_TONE_FILE_DOT          "dot.wav"
@@ -172,6 +173,25 @@ status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t s
         }
     }
     
+    return ERROR;
+}
+
+status_t imToneGetRingPathByHide(char *fileName, char *fullPath, int32_t size)
+{
+    char tmpPath[FILE_PATH_LEN_MAX];
+    
+    if (NULL==fileName || 0==strlen(fileName) || NULL==fullPath)
+    {
+        return ERROR;
+    }
+
+    memset(tmpPath, 0, sizeof(tmpPath));
+    snprintf(tmpPath, sizeof(tmpPath), "%s/%s", SDEV_ETC_DEFALUT_RING_NAME, IM_TONE_DEFAULT_HIDE_DIR);
+    if (OK == sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_CHECK, NULL))
+    {
+        return sIoctl(tmpPath, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, fullPath);
+    }
+
     return ERROR;
 }
 
@@ -396,7 +416,10 @@ status_t imRingToneStop(imToneType_e type)
 
 status_t imRingTonePlayWithoutStop(imToneType_e type)
 {
-    imRingTonePlay(type, imToneRingNameGetByType(type), NULL);
+    char fullPath[FILE_PATH_LEN_MAX] = {0};
+    
+    imToneGetRingPathByHide(imToneRingNameGetByType(type), NULL, sizeof(fullPath));
+    imRingTonePlay(type, NULL, fullPath);
     
     uTimerAddSec((void *)imRingToneStop, (void*)type, IM_CORE_ERROR_TIMEOUT);
 
