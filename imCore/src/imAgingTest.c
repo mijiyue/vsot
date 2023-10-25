@@ -46,7 +46,7 @@ status_t imAgingTestStartProcess()
 
     nameStr = imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB);
     memset(fullPath, 0, sizeof(fullPath));
-    ret = pfmRingNameCheck(nameStr, fullPath);
+    ret = imToneGetRingPathByHide(nameStr, fullPath, sizeof(fullPath));
     if (ret == OK && NULL != strstr(fullPath, nameStr))
     {
         imRingTonePlay(IM_TONE_RING_1KHZ_0DB, nameStr, fullPath);
@@ -87,7 +87,7 @@ status_t imAgingTestExitProcess()
     }
 
     memset(fullPath, 0, sizeof(fullPath));
-    ret = pfmRingNameCheck(imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB), fullPath);
+    ret = imToneGetRingPathByHide(imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB), fullPath, sizeof(fullPath));
     if (ret == OK && NULL != strstr(fullPath, imToneRingNameGetByType(IM_TONE_RING_1KHZ_0DB)))
     {
         imRingToneStop(IM_TONE_RING_1KHZ_0DB);

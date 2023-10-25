@@ -174,6 +174,8 @@ status_t imTonePlay(cfmToneType_e toneType);
 status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times);
 status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int32_t times, cfmRingReason_e reason);
 status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size);
+status_t imToneGetRingPathByHide(char *fileName, char *fullPath, int32_t size);
+
 
 status_t imRingToneEndNotify(pfmEventChanged_t *pfmEvent);
 
