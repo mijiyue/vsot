@@ -34,7 +34,6 @@
 #include "uEvent.h"
 #include "relayLogs.h"
 #include "egsUtils.h"
-#include "ctiApi.h"
 #include "curlService.h"
 #include "cJSON.h"
 #include "configItemDefine.h"
@@ -4737,33 +4736,6 @@ STATIC status_t egsTr069SpecificInit(TRxObjNode *node)
     return OK;
 }
 
-bool_t egsEquipmentCapabilityInit(void)
-{
-    ulist_t *capabilityList = NULL;
-    equipmentSkill_t *capabilityDate = NULL;
-    bool_t ret = FALSE;
-
-    capabilityList = uListInit(FALSE);
-
-    capabilityDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
-    capabilityDate->version = 1;
-    capabilityDate->support = TRUE;
-    capabilityDate->name = uStrGetCopy("doorphone");
-
-    uListAppend(capabilityList, (addr_t)capabilityDate);
-
-    ret = equipmentCapabilityRegister(capabilityList);
-
-    uFree(capabilityDate->name);
-    uFree(capabilityDate);
-    capabilityDate = NULL;
-    uListUninit(capabilityList);
-
-    logInfo(egsMainLogName, "ret:[%d]!\n", ret);
-
-    return ret;
-}
-
 STATIC status_t egsNumConvert(const char *number, char *dst, int32_t size, int chan)
 {
     char callForward[EGS_ALLNUMBER_MAX_LEN];
@@ -5188,7 +5160,6 @@ status_t egsMoudleInit()
     propImCtiGetRegisterCb(&infoCb);
 
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
-    egsEquipmentCapabilityInit();
 
     cfmNumConvertFuncRegister(egsNumConvert);
     gEgsInitialized = TRUE;
@@ -5300,7 +5271,6 @@ status_t egsMoudleInitKeyProcessAsr()
     propImCtiGetRegisterCb(&infoCb);
 
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
-    egsEquipmentCapabilityInit();
 
     cfmNumConvertFuncRegister(egsNumConvert);
     
