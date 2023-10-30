@@ -299,11 +299,11 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         index = keyType-KEY_INPUT1+1;
         if ((status==KEY_STATUS_RELEASED) || (status==KEY_STATUS_LONG_RELEASED))
         {
-            imDeviceInputStatusNotify(index, IM_INPUT_STATE_LOW);
+            imDeviceInputStatusNotify(index, IM_INPUT_STATE_HIGH);
         }
         else
         {
-            imDeviceInputStatusNotify(index, IM_INPUT_STATE_HIGH);
+            imDeviceInputStatusNotify(index, IM_INPUT_STATE_LOW);
         }
 
         return OK;
