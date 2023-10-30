@@ -18,7 +18,7 @@
 #include <stdio.h>
 
 STATIC configErrNo_e imCtiConfigUrlErrorCheckCb(const char *url);
-STATIC addr_t imCtiConfigTableCopy(int32_t index);
+STATIC addr_t imCtiConfigTableCopy(int32_t groupId, int32_t index);
 STATIC void imCtiConfigTableDestroy(addr_t dataTable);
 
 STATIC char *imCtiConfigLogName = "vsot.imCti.config";
@@ -99,7 +99,7 @@ status_t imCtiConfigModuleUninit()
     return moduleConfigUnregister(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST);
 }
 
-STATIC addr_t imCtiConfigTableCopy(int32_t index)
+STATIC addr_t imCtiConfigTableCopy(int32_t groupId, int32_t index)
 {
     int32_t inputNums = 0;
     int32_t outputNums = 0;

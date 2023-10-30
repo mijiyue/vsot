@@ -19,6 +19,7 @@
 #include "cfmApi.h"
 #include "relayLogs.h"
 #include "pmProtocol.h"
+#include "securityConfig.h"
 
 #include <stdio.h>
 #include <stdlib.h>

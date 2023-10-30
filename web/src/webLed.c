@@ -10,6 +10,8 @@
 #include "uString.h"
 #include "webUnit.h"
 #include "configItemDefine.h"
+#include "configApi.h"
+#include "sysInfoApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>

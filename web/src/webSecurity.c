@@ -33,7 +33,7 @@ RLSTATUS webEnableLogsWrite(environment *pEnv, void *pObject, void *pInputBuf, s
 
     memset(pValue, 0, sizeof(pValue));
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }

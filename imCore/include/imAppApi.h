@@ -95,6 +95,8 @@ void imAppAgingTestEventCbRegister(uStatemachine_t *imAppStateMachine);
 void imAppAgingTestCameraRegister(FUNCPTR videoStart, FUNCPTR videoStop);
 void imAppLineInEchoStopUnconditional(void *arg);
 vCoreKey_e imAppLineInEchoGetKey(vCoreKey_e key, vCoreKeyStatus_e keyState);
+status_t imAppNetConnectedProcess();
+status_t imAppNetDisconnectedProcess();
 
 #ifdef __cplusplus
 }

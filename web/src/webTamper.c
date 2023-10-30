@@ -4,6 +4,7 @@
 #include "ulist.h"
 #include "webUnit.h"
 #include "tamperApi.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,7 +49,7 @@ RLSTATUS webTamperEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf,
     int8_t pValue[8];
     memset(pValue, 0, sizeof(pValue));
     
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         sprintf(pValue, "%s", "1");
     }
@@ -90,7 +91,7 @@ RLSTATUS webTamperRingSelectWrite(environment *pEnv, void *pDest, void *pInputBu
 
 void webTamperStatusResetRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    return OK;
+    return;
 }
 
 RLSTATUS webTamperStatusResetWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)

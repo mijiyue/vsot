@@ -10,6 +10,7 @@
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "dmApi.h"
+#include "imLedApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -14,6 +14,8 @@
 #include "uString.h"
 #include "imDeviceApi.h"
 #include "coreBaseDefs.h"
+#include "sysInfoApi.h"
+
 
 #include <stdlib.h>
 #include <string.h>

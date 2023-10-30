@@ -27,6 +27,9 @@
 #include "dsskeyApi.h"
 #include "backlightApi.h"
 #include "securityApi.h"
+#include "sysInfoApi.h"
+#include "imLedApi.h"
+#include "ledConfig.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -936,7 +939,7 @@ STATIC void imReadCardLedOnProcess(int status)
     cardTimeId = 0;    
     if (0 == imLedConfigGetEnableCardLed())
     {
-        cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 400);
+        cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, (void *)DM_LED_CTL_OFF, 400);
     }
 }
 
@@ -945,7 +948,7 @@ STATIC void imReadCardLedOffProcess(int status)
     dmLedCtl(DM_LED_CARD_READER1, status, 0, 0, 0);
     if (imLedConfigGetEnableCardLed())
     {
-        cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 400);
+        cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, (void *)DM_LED_CTL_ON, 400);
     }
     else
     {
@@ -960,11 +963,11 @@ STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int
         imLedStateUpdateNotify(0, DM_LED_CTL_INVALID, 0);
         if (imLedConfigGetEnableCardLed())
         {
-            cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, DM_LED_CTL_OFF, 200);
+            cardTimeId = uTimerAdd((void*)imReadCardLedOffProcess, (void*)DM_LED_CTL_OFF, 200);
         }
         else
         {            
-            cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, DM_LED_CTL_ON, 200);
+            cardTimeId = uTimerAdd((void*)imReadCardLedOnProcess, (void*)DM_LED_CTL_ON, 200);
         }
     }
 }
@@ -1091,13 +1094,13 @@ status_t imLedSavePowerUnRegister()
     imLedSavePowerUpdateNotify(TRUE);
 }
 
- status_t imLedSavePowerRegister()
- {
-     if(TRUE == imLedConfigGetSavePower())    
-     {
-         backlightPwmSetCbRegister(ledSavePower);
-     }
- }
+status_t imLedSavePowerRegister()
+{
+    if(TRUE == imLedConfigGetSavePower())    
+    {
+        backlightPwmSetCbRegister(ledSavePower);
+    }
+}
 
 /**
  * @brief imLed模块的初始化，入口

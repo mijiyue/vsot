@@ -10,7 +10,7 @@
 #include "rc_database.h"
 #include "uString.h"
 #include "webUnit.h"
-
+#include "configApi.h"
 #include "configItemDefine.h"
 
 #include <stdio.h>
@@ -80,7 +80,7 @@ RLSTATUS webActionUrlInputWrite(environment *pEnv, void *pDest, void *pInputBuf,
 
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, tmpString, sizeof(tmpString)))
     {
-        index = ATOI(tmpString);
+        index = atoi(tmpString);
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_URL_TEXT);
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (const char *)pInputBuf);
@@ -107,7 +107,7 @@ RLSTATUS webActionUrlInputRstWrite(environment *pEnv, void *pDest, void *pInputB
 
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, tmpString, sizeof(tmpString)))
     {
-        index = ATOI(tmpString);
+        index = atoi(tmpString);
     }
     snprintf(itemName, sizeof(itemName), "%s%d Rst%s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_URL_TEXT);
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (const char *)pInputBuf);
@@ -159,7 +159,7 @@ RLSTATUS webActionUrlOutputWrite(environment *pEnv, void *pDest, void *pInputBuf
 
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, tmpString, sizeof(tmpString)))
     {
-        index = ATOI(tmpString);
+        index = atoi(tmpString);
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_URL_TEXT);
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (const char *)pInputBuf);
@@ -186,7 +186,7 @@ RLSTATUS webActionUrlOutputRstWrite(environment *pEnv, void *pDest, void *pInput
 
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, tmpString, sizeof(tmpString)))
     {
-        index = ATOI(tmpString);
+        index = atoi(tmpString);
     }
     snprintf(itemName, sizeof(itemName), "%s%d Rst%s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_URL_TEXT);
     configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, itemName, (const char *)pInputBuf);

@@ -51,6 +51,9 @@ int32_t screenSaverWakeUp();
 
 void screenSaverCfgUpdateCb(void);
 
+void backlightModuleInit();
+
+int32_t backlightPwmSetCbUnRegister(backlightPwmSetCb backlightPwmSetCbFun);
 
 #ifdef __cplusplus
 }

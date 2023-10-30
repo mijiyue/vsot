@@ -21,6 +21,9 @@
 #include "pmProtocol.h"
 #include "vSotConfigItem.h"
 #include "osaTask.h"
+#include "pfmRing.h"
+#include "imCmdApi.h"
+#include "imLedApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -15,6 +15,13 @@ extern "C" {
 #endif
 
 /**
+ * @brief 获取系统支持的报警输入口的个数
+ * @param void
+ * @return 返回支持的输入口的个数
+ */
+int32_t sysInfoGetAlarmInputNums();
+
+/**
  * @brief 获取系统支持的输入口的个数
  * @param void
  * @return 返回支持的输入口的个数

@@ -11,6 +11,7 @@
 #include "uMem.h"
 #include "uEvent.h"
 #include "uParaUrl.h"
+#include "uString.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -73,13 +74,13 @@ STATIC status_t imCtiActiveUriParse(char *queryString, char *result, int32_t res
         else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))
         {
             ircutValue = IM_CTI_IRCUT_ON;
-            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));
+            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", (int32_t *)&ircutValue, sizeof(int32_t));
             ret = OK;
         }
         else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_OFF))
         {
             ircutValue = IM_CTI_IRCUT_OFF;
-            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", &ircutValue, sizeof(int32_t));
+            uEventRaise("IM_VIDEO_IRCUT_DAYNIGHT_STATE", (int32_t *)&ircutValue, sizeof(int32_t));
             ret = OK;
         }
         goto RET_FREE;
@@ -97,7 +98,7 @@ STATIC status_t imCtiActiveUriParse(char *queryString, char *result, int32_t res
         }
         else
         {
-            uEventRaise(IM_EVENT_ACTIVE_URI_EVENT, string, sizeof(string));
+            uEventRaise(IM_EVENT_ACTIVE_URI_EVENT, (int32_t *)string, sizeof(string));
         }
         ret = OK;
         goto RET_FREE;

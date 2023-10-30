@@ -4,6 +4,14 @@
 #include "logApi.h"
 #include "storageApi.h"
 #include "mtHttp.h"
+#include "uString.h"
+#include "uMem.h"
+#include "e_os.h"
+#include "ulist.h"
+#include "rcw_http11.h"
+#include "imUtils.h"
+#include "uParaUrl.h"
+
 
 #include <stdio.h>
 #include <string.h>
@@ -438,7 +446,7 @@ STATIC void inputLogsTaskCenter()
         sDbBeginTransaction(sInputDbPtr);
         while (1)
         {
-            info = uListRemove(sInputLogList, 0);
+            info = (inputLogInfo_t *)uListRemove(sInputLogList, 0);
             if (info)
             {
                 inputLogsInfoAddToDB(info);

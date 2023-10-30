@@ -8,6 +8,7 @@
 #include "dsskeyCommon.h"
 #include "uString.h"
 #include "webUnit.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +37,7 @@ RLSTATUS webNoiseEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, 
     int8_t pValue[8];
     memset(pValue, 0, sizeof(pValue));
     
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         sprintf(pValue, "%s", "1");
     }
@@ -110,7 +111,7 @@ RLSTATUS webNoiseSendSmsWrite(environment * pEnv, void * pObject, void *pInputBu
     char  pValue[8];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         pValue[0] = '1';
     }

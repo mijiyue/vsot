@@ -11,6 +11,7 @@
 #include "configApi.h"
 #include "rc_database.h"
 #include "rcw_post.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>

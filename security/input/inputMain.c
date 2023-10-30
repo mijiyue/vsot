@@ -20,6 +20,9 @@
 #include "uTimer.h"
 #include "configApi.h"
 #include "inputLogsApi.h"
+#include "securityConfig.h"
+#include "uString.h"
+#include "pfmSoftkey.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -105,7 +108,7 @@ STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
     memset(&keyList, 0, PROGRAMMABLE_KEY_MAX_NUMBER*E164_LEN_MAX);
 
     configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_PROGRAMMABLE_KEY, keyName);
-    num = uStrListGet(keyName, keyList, PROGRAMMABLE_KEY_MAX_NUMBER, E164_LEN_MAX, ';');
+    num = uStrListGet(keyName, keyList[0], PROGRAMMABLE_KEY_MAX_NUMBER, E164_LEN_MAX, ';');
 
     for(i = 0; i < num; i++)
     {

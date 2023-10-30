@@ -12,6 +12,8 @@
 #include "rcw_post.h"
 #include "webUnit.h"
 #include "rc_database.h"
+#include "uString.h"
+#include "pfmRing.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -97,7 +99,7 @@ RLSTATUS webCallConfigLimitTalkWrite(environment *pEnv,void *pObject,  void *pIn
         vSotInfo( imWebCallConfigName, "param error!");
         return ERROR;
     }
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -352,7 +354,7 @@ void ReadAECState(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pAr
 
     memset(pValue, 0, sizeof(pValue));
     configItemValueGet(CONFIG_CFM_MODULE, CONFIG_VSOT_IMCALL_LIST, CONFIG_VSOT_CALL_AEC_DISABLE, pValue);
-    if(ATOI(pValue))
+    if(atoi(pValue))
     {
         uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize,kVD_CheckBoxChecked); 
     }    
@@ -371,7 +373,7 @@ RLSTATUS WriteAECState(environment *pEnv, void *pDest, void *pInputBuf, sbyte *p
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
     
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf , kVD_CheckBoxOn))
     {
         pValue[0] = '1';
     }
@@ -476,15 +478,15 @@ RLSTATUS webOpenDoorSuccessPromptingWrite(environment *pEnv, void *pDest, void *
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Close"))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -603,15 +605,15 @@ RLSTATUS webOpenDoorFailedPromptingWrite(environment *pEnv, void *pDest, void *p
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Close"))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -729,15 +731,15 @@ RLSTATUS webCloseDoorPromptingWrite(environment *pEnv, void *pDest, void *pInput
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    else if((0 == strcmp((sbyte *)pInputBuf , "Close")))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -855,15 +857,15 @@ RLSTATUS webIssuingSuccessPromptingWrite(environment *pEnv, void *pDest, void *p
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    else if((0 == strcmp((sbyte *)pInputBuf , "Close")))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -981,15 +983,15 @@ RLSTATUS webIssuingFailedPromptingWrite(environment *pEnv, void *pDest, void *pI
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    else if((0 == strcmp((sbyte *)pInputBuf , "Close")))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -1107,15 +1109,15 @@ RLSTATUS webRevokeCardPromptingWrite(environment *pEnv, void *pDest, void *pInpu
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    else if((0 == strcmp((sbyte *)pInputBuf , "Close")))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -1233,15 +1235,15 @@ RLSTATUS webRevokeCardFailedPromptingWrite(environment *pEnv, void *pDest, void 
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if((0 == STRCMP((sbyte *)pInputBuf , "Close")))
+    else if((0 == strcmp((sbyte *)pInputBuf , "Close")))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }
@@ -1359,15 +1361,15 @@ RLSTATUS webDoorSensorPromptingWrite(environment *pEnv, void *pDest, void *pInpu
     char pValue[FILE_NAME_LEN_MAX];
 
     memset(pValue, 0, sizeof(pValue));
-    if (0 == STRCMP((sbyte *)pInputBuf , "Default"))
+    if (0 == strcmp((sbyte *)pInputBuf , "Default"))
     {
         pValue[0] = '1';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Close"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Close"))
     {
         pValue[0] = '0';
     }
-    else if(0 == STRCMP((sbyte *)pInputBuf , "Voice"))
+    else if(0 == strcmp((sbyte *)pInputBuf , "Voice"))
     {
         pValue[0] = '2';
     }

@@ -67,6 +67,7 @@ int32_t imCallConfigGetEnableLinein();
 addr_t imCallConfigGetLineoutTriggerStateSet();
 int32_t imCallConfigGetEnableInterSpk();
 addr_t imCallConfigGetInterSpkTriggerStateSet();
+imCallTamperReuse_e imCallConfigGetTamperReuseType();
 
 
 #ifdef __cplusplus

@@ -6,6 +6,7 @@
 #include "uString.h"
 #include "webUnit.h"
 
+#include "configApi.h"
 #include "configItemDefine.h"
 
 #include <stdio.h>

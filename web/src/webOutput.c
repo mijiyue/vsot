@@ -11,6 +11,9 @@
 #include "webUnit.h"
 #include "relayLogs.h"
 #include "storageApi.h"
+#include "configApi.h"
+#include "relayLogs.h"
+#include "imUtils.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -114,7 +117,7 @@ RLSTATUS webOutputEnableWrite(environment *pEnv, void *pObject, void *pInputBuf,
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -142,7 +145,7 @@ void webOutputStateRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
     num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        receivedOption = ATOI( pTempString );
+        receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
 
         if (receivedOption == num)
@@ -284,7 +287,7 @@ RLSTATUS webOutputDtmfEnableWrite(environment *pEnv, void *pObject, void *pInput
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_DTMF_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -373,7 +376,7 @@ void webDtmfResetByRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
    
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        receivedOption = ATOI( pTempString );
+        receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
 
         if (receivedOption == num)
@@ -444,7 +447,7 @@ RLSTATUS webOutputUriEnableWrite(environment *pEnv, void *pObject, void *pInputB
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_URI_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -556,7 +559,7 @@ RLSTATUS webOutputSmsEnableWrite(environment *pEnv, void *pObject, void *pInputB
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_SMS_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -607,7 +610,7 @@ RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInput
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_CALL_ENABLE);
     vSotError(imWebOutputLogName, "itemNameis=[%s]\n", itemName);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -751,7 +754,7 @@ RLSTATUS webOutputHangupEnableWrite(environment *pEnv, void *pObject, void *pInp
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_HANGUP_ENABLE);
 
-    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         snprintf(pValue, sizeof(pValue), "%s", "1");
     }
@@ -808,7 +811,7 @@ void webDssKeyConditionRead(environment *pEnv, void *pOutputBuf, void *pObject, 
    
     if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        receivedOption = ATOI( pTempString );
+        receivedOption = atoi( pTempString );
         *((sbyte *)pOutputBuf) = '\0';
 
         if (receivedOption == num)
