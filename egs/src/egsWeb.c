@@ -1566,6 +1566,26 @@ RLSTATUS egsWiegandParityCheckWrite(environment *pEnv,void *pObject,  void *pInp
     return OK;
 }
 
+void egsWiegandPwdOutputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigWiegandPwdOutputGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsWiegandPwdOutputWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_WIEGAND_PWD_OUTPUT, pInputBuf);
+    return OK;
+}
 
 void egsPhantomPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -2029,6 +2049,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandBits", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandBitsRead, egsWiegandBitsWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandParityCheck", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandParityCheckRead, egsWiegandParityCheckWrite, NULL, 0);
+    DB_CreateEntry("EgsWiegandPwdOutput", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandPwdOutputRead, egsWiegandPwdOutputWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);

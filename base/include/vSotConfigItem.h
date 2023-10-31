@@ -324,6 +324,7 @@ extern "C" {
 #define CONFIG_EGS_WIEGAND_MODE           "Wiegand Mode       :"
 #define CONFIG_EGS_WIEGAND_BITS           "Wiegand Bits       :"
 #define CONFIG_EGS_WIEGAND_PARITY_CHECK   "Wiegand Parity Check:"
+#define CONFIG_EGS_WIEGAND_PWD_OUTPUT     "Wiegand Password Output:"
 #define CONFIG_EGS_PHANTOM_PWD            "Phantom Passowrd   :"
 #define CONFIG_EGS_ENABLE_SENSOR1         "Enable Door Sensor1:"
 #define CONFIG_EGS_ENABLE_SENSOR2         "Enable Door Sensor2:"
