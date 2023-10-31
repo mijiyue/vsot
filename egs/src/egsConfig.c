@@ -37,6 +37,7 @@ typedef struct
     wiegandMode_e wiegandMode;
     int32_t wiegandBits;    /*0  26  34*/
     int32_t wiegandParityCheck;
+    int32_t wiegandPwdOutput; /*0:disable 1:Hikvision */
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
@@ -82,6 +83,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_WIEGAND_MODE,         (addr_t)&gEgsConfig.wiegandMode,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_BITS,         (addr_t)&gEgsConfig.wiegandBits,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_PARITY_CHECK, (addr_t)&gEgsConfig.wiegandParityCheck,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_WIEGAND_PWD_OUTPUT,   (addr_t)&gEgsConfig.wiegandPwdOutput,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -413,6 +415,11 @@ int32_t egsConfigWiegandBitsGet()
 int32_t egsConfigWiegandParityGet()
 {
     return gEgsConfig.wiegandParityCheck;
+}
+
+int32_t egsConfigWiegandPwdOutputGet()
+{
+    return gEgsConfig.wiegandPwdOutput;
 }
 
 

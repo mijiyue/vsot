@@ -482,6 +482,16 @@ status_t egswiegandOutput(char *cardNumber, int32_t bits, int32_t cardFormat)
     return ERROR;
 }
 
+status_t egswiegandPwdOutput(char *password)
+{
+    if (gEgsWiegandCtrlFunc.pwdOutput)
+    {
+        return gEgsWiegandCtrlFunc.pwdOutput(password);
+    }
+    return ERROR;
+}
+
+
 
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
@@ -3348,6 +3358,11 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
 
+    if (WIEGAND_MODE_OUT==egsConfigWiegandModeGet() && WIEGAND_OUTPUT_DISABLE!=egsConfigWiegandPwdOutputGet())
+    {
+        egswiegandPwdOutput(info->pwd);
+    }
+
     if (!egsConfigPwdEnableGet())
     {
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
@@ -3360,7 +3375,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info)
         return ERROR;
     }
 
-    logDebug(egsMainLogName, "%s pwd=[%s]\n", __FUNCTION__, info->pwd);
+    logDebug(egsMainLogName, "%s pwd=[%s]\n", __FUNCTION__, info->pwd);    
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
     {
@@ -4456,6 +4471,7 @@ status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl)
 {
     gEgsWiegandCtrlFunc.modeSet = ctrl->modeSet;
     gEgsWiegandCtrlFunc.output = ctrl->output;
+    gEgsWiegandCtrlFunc.pwdOutput = ctrl->pwdOutput;
 }
 
 status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl)

@@ -194,6 +194,12 @@ typedef enum
     WIEGAND_MODE_OUT,
 }wiegandMode_e;
 
+typedef enum
+{
+    WIEGAND_OUTPUT_DISABLE = 0,
+    WIEGAND_OUTPUT_HIK,          /*Hikvision*/
+}wiegandOutputDevice_e;
+
 
 typedef enum
 {
@@ -595,6 +601,13 @@ typedef status_t (*egsWiegandModeSetCb)(int32_t mode);
 typedef status_t (*egsWiegandOutCb)(char *cardNumber, int32_t bits, int32_t format);
 
 /**
+ * @brief 通过韦根发送接口密码
+ * @param password  要发送的密码
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsWiegandPwdOutCb)(char *password);
+
+/**
  * @brief ui展示身份证信息接口
  * @return OK/ERROR 
  */
@@ -618,6 +631,7 @@ typedef struct
 {
     egsWiegandModeSetCb modeSet;
     egsWiegandOutCb output;
+    egsWiegandPwdOutCb pwdOutput;
 }egsWiegandCtrlFunc_t;
 
 /**

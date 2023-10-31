@@ -106,8 +106,13 @@
                   <option value="1" id="XSTR_LBL_EGS_EBABLE" $%EgsWiegandParityCheck(1)#$>Enable</option>
                 </select>
               </td>
-              <td width="25%"></td>
-              <td width="25%"></td>
+              <td width="25%"><span id="XSTR_LBL_WIEGAND_PIN_OUTPUT">Wiegand Password Output</span></td>
+              <td width="25%">
+              	<select id="EgsWiegandPwdOutput" name="EgsWiegandPwdOutput">
+                  <option value="0" id="XSTR_LBL_EGS_DISABLE" $%EgsWiegandPwdOutput(0)#$>Disable</option>
+                  <option value="1" id="XSTR_LBL_IP_CAMERA_HIKVERDION" $%EgsWiegandPwdOutput(1)#$>Hikvision</option>
+                </select>
+              </td>
 			</tr>
 			<tr>
               <td width="25%"><span id="XSTR_LBL_RELAY_OPEN_MODE">Relay Open Mode</span></td>
