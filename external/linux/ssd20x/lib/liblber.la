@@ -5,16 +5,16 @@
 # It is necessary for linking the library.
 
 # The name that we can dlopen(3).
-dlname=''
+dlname='liblber-2.4.so.2'
 
 # Names of this library.
-library_names=''
+library_names='liblber-2.4.so.2.10.5 liblber-2.4.so.2 liblber.so'
 
 # The name of the static archive.
 old_library='liblber.a'
 
 # Libraries that this one depends upon.
-dependency_libs=' -L/home/fanvil/share/platform/vcore/platform/external/cross/elib/lib/ -lresolv'
+dependency_libs=' -L/home/fanvil/vcore/build/ssd20x/external/lib -lresolv'
 
 # Version information for liblber.
 current=12
@@ -32,4 +32,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/share/platform/vcore/platform/external/cross/lib/lib'
+libdir='/home/fanvil/vcore/build/ssd20x/external/lib'
