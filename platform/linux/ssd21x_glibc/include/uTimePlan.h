@@ -12,6 +12,7 @@ extern "C" {
 typedef void (*timePlanCbPtr) (void *);
 
 #define TIMEPLAN_TIEMSTR_LEN   16
+#define TIMEPLAN_DATESTR_LEN   32
 
 /*
  * @ brief 循环类型
@@ -43,8 +44,10 @@ typedef enum
  */
 typedef struct
 {   
+    char startDate[TIMEPLAN_DATESTR_LEN];/* 开始日期，格式固定为:年-月-日，比如2023-03-31 */
+    char endDate[TIMEPLAN_DATESTR_LEN];  /* 结束日期 */
    char *moduleName;                    /* 所属模块名称 */
-   char startTime[TIMEPLAN_TIEMSTR_LEN];/* 开始时间, 格式固定为: 时:分，比如15:30 */
+   char startTime[TIMEPLAN_TIEMSTR_LEN];/* 开始时间, 格式固定为: 时:分:秒，比如15:30:30 */
    timePlanCbPtr startCb;               /* 开始时执行的函数 */
    void *startParam;                    /* 开始函数的参数 */
    char endTime[TIMEPLAN_TIEMSTR_LEN];  /* 结束时间 */

@@ -277,6 +277,12 @@ typedef enum
     MM_NOISE_REDUCTION_LOW,             /* 降噪等级低 */
 }mmNoiseReductionLevel_e;
 
+typedef enum
+{
+    MM_NOISE_MODE_DEFAULT = 1,        /* 默认降噪模式 */
+    MM_NOISE_MODE_AI,                 /* 智能降噪模式 */
+}mmNoiseReductionMode_e;
+
 
 typedef void (*mmStreamMonitorCb)(mmStreamId_t streamId,  unsigned char *buf, int32_t bufSize, void *handle);
 typedef struct

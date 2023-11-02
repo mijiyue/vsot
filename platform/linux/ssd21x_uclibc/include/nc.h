@@ -95,12 +95,18 @@ typedef struct
     char *value;    /* NC节点attribute值 */
 }ncElementAttr_t;
 
+typedef enum
+{
+    NC_SPECIAL_ATTR_NOMAL = 0,
+    NC_SPECIAL_ATTR_COMMENTED = 1, //注释掉
+}ncElementSpecialAttr_e;
 
 typedef status_t (*ncSetFuncPtr)(char *dotName, char *value);
 typedef status_t (*ncGetFuncPtr)(char *dotName, char *buf, int32_t size);
 typedef status_t (*ncMapFuncPtr)(char *inputDotName, char *mapDotName, char *realDotName, int32_t size);
 typedef status_t (*ncDelFuncPtr)(char *dotName);
 typedef int32_t (*ncAddFuncPtr)(char *dotName);
+typedef ncElementSpecialAttr_e (*ncGetSpecialAttrFuncPtr)(char *dotName);
 
 typedef struct ncElement_t ncElement_t;
 
@@ -118,6 +124,7 @@ struct ncElement_t
     ncGetFuncPtr getFunc;       /*element值读函数*/
     ncDelFuncPtr delFunc;       /*element的删除函数*/
     ncAddFuncPtr addFunc;       /*element的添加函数*/
+    ncGetSpecialAttrFuncPtr getSpecialAttrFunc;       /*element的特殊属性获取函数*/
 };
 
 

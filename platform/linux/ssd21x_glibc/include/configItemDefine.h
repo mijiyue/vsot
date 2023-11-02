@@ -811,6 +811,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_TYPE        "Type                :"
 #define CONFIG_PFM_TIMEPLAN_REPEAT      "Repeat              :"
 #define CONFIG_PFM_TIMEPLAN_REPEATDATE  "Repeat Date         :"
+#define CONFIG_PFM_TIMEPLAN_EFFECTIVE_LIFE "Effective Life      :"
 #define CONFIG_PFM_TIMEPLAN_STARTTIME   "Start Time          :"
 #define CONFIG_PFM_TIMEPLAN_ENDTIME     "End Time            :"
 #define CONFIG_PFM_TIMEPLAN_EXTRA       "Extra               :"
@@ -975,6 +976,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIGNAL_AUTOANSWER_TONE    "Auto Answer Tone   :"
 
 #define CONFIG_MM_H264_PACKET_MODE_CHECK "H264 Packet Mode Check:"
+#define CONFIG_MM_NOISE_REDUCTION_MODE  "Noise Reduction Mode:"
 #define CONFIG_MM_NOISE_REDUCTION_LEVEL "Noise Reduction Level:"
 
 #define CONFIG_VQM_MODULE_SERIAL_NUMBER  CONFIG_VQM_MODULE_SN 
