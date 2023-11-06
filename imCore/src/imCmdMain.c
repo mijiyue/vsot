@@ -350,7 +350,8 @@ void imAppCmd(uStatemachine_t *imAppStateMachine)
 STATIC status_t imCmdVoiceEchoStart()
 {
     mmStreamParam_t param;
-
+    char value[20];
+    int32_t type = -1;
     vSotDebug(imCmdLogName, "echo start");
     
     if (gStreamId >= 0)
@@ -380,6 +381,14 @@ STATIC status_t imCmdVoiceEchoStart()
     param.media.audio.dtmf.ingressPt = 101;
     param.media.audio.dtmf.egressPt = 101;
     
+    if(param.codec = MM_CODEC_OPUS)
+    {
+        memset(value, 0, sizeof(value));
+        configItemValueGet(MM_CONF_TABLE_HEAD, "", CONFIG_MM_OPUS_SAMPLE_RATE, value);
+        type = atoi(value);
+        param.media.audio.codec.opus.sampleRate = type;
+    }
+
     gStreamId = mmStreamCreate(&param);
     if (OK == setPhoneAudioDevMode(AUDIO_DEV_HANDFREE))
     {
