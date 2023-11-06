@@ -8,6 +8,7 @@
 #ifndef _NM_CONFIG_PROFILE_H_
 #define _NM_CONFIG_PROFILE_H_
 
+#include "nmConfig.h"
 #include "coreBaseTypes.h"
 #include "nmApi.h"
 #include "ulist.h"
@@ -55,6 +56,10 @@ void nmIpv6CfgPostModifyProcess();
 void nmCfgIpConflictMonitor();
 void nmEthernetCfgPostModifyProcess();
 void nmEthernetCfgPreModifyProcess();
+nmBasicAccessMode_e nmConfigEthModeMap(nmConfig_t *netConfig);
+status_t nmConfigCurrentProfile6Get(nmBasicAccessProfile_t *profile, nmNetType_e netType);
+nmBasicAccessMode_e nmConfigEth6ModeMap(nmWanIpv6Config_t *netConfig);
+status_t nmWifiBaseCfgPostModifyProcess();
 #ifdef __cplusplus
 }
 #endif

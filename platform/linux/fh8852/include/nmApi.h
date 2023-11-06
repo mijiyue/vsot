@@ -287,8 +287,8 @@ nmLinkProperties_t *nmGetActiveLinkProperties();
 nmLinkProperties_t *nmGetLinkProperties(nmNetType_e type);
 nmLinkProperties6_t *nmGetActiveLinkProperties6();
 nmLinkProperties6_t *nmGetLinkProperties6(nmNetType_e type);
-void nmGetGetPrimerDns(char * dnsStr, int len);
-void nmGetSecondaryDns(char * dnsStr, int len);
+void nmGetGetPrimerDns(nmNetType_e netType, char * dnsStr, int len);
+void nmGetSecondaryDns(nmNetType_e netType, char * dnsStr, int len);
 bool_t nmRequestRouteToHost(nmNetType_e type, int32_t hostAddress);
 bool_t nmIsNetworkAvailable();
 
