@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/workspace/ssd21x-uclibc/vcore/build/fh8852/platform/lib'
+libdir='/home/fanvil/share/ssd20x/vcore/build/fh8852/platform/lib'

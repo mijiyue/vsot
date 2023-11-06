@@ -1,4 +1,4 @@
-prefix=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external/
+prefix=/home/fanvil/share/external-fh8852
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
 sharedlibdir=${libdir}

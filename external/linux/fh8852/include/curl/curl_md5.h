@@ -7,7 +7,7 @@
  *                            | (__| |_| |  _ <| |___
  *                             \___|\___/|_| \_\_____|
  *
- * Copyright (C) 1998 - 2010, Daniel Stenberg, <daniel@haxx.se>, et al.
+ * Copyright (C) 1998 - 2020, Daniel Stenberg, <daniel@haxx.se>, et al.
  *
  * This software is licensed as described in the file COPYING, which
  * you should have received as part of this distribution. The terms
@@ -46,20 +46,20 @@ typedef struct {
   void                  *md5_hashctx;   /* Hash function context */
 } MD5_context;
 
-extern const MD5_params Curl_DIGEST_MD5[1];
-extern const HMAC_params Curl_HMAC_MD5[1];
+__attribute__ ((visibility("default")))  extern const MD5_params Curl_DIGEST_MD5[1];
+__attribute__ ((visibility("default")))  extern const HMAC_params Curl_HMAC_MD5[1];
 
-void Curl_md5it(unsigned char *output,
-                const unsigned char *input);
+__attribute__ ((visibility("default"))) void Curl_md5it(unsigned char *output, const unsigned char *input,
+                const size_t len);
 
-void Curl_md5_get(unsigned char *outbuffer, /* 16 bytes */
+__attribute__ ((visibility("default"))) MD5_context * Curl_MD5_init(const MD5_params *md5params);
+__attribute__ ((visibility("default"))) CURLcode Curl_MD5_update(MD5_context *context,
+                         const unsigned char *data,
+                         unsigned int len);
+__attribute__ ((visibility("default"))) CURLcode Curl_MD5_final(MD5_context *context, unsigned char *result);
+
+__attribute__ ((visibility("default"))) void Curl_md5_get(unsigned char *outbuffer, /* 16 bytes */
                 const unsigned char *input, long int length);
-
-MD5_context * Curl_MD5_init(const MD5_params *md5params);
-int Curl_MD5_update(MD5_context *context,
-                    const unsigned char *data,
-                    unsigned int len);
-int Curl_MD5_final(MD5_context *context, unsigned char *result);
 
 #endif
 

@@ -552,6 +552,13 @@ bool_t pmValidateRtspProtocolByLine(int32_t line);
 
 char *pmGetMcastXmlKeyName(pmMcastXmlKey_e key);
 
+/**
+ * @brief 检查指定协议是否存在注册成功的线路; 注意!!! p2p不认为是注册成功的线路
+ * @param protocol 查询的协议类型
+ * @return TRUE/FALSE
+ */
+bool_t pmProtocolHaveRegisterSuccessLine(pmProtocolType_e protocol);
+
 #ifdef __cplusplus
 }
 #endif

@@ -6,7 +6,7 @@
 #                            | (__| |_| |  _ <| |___
 #                             \___|\___/|_| \_\_____|
 #
-# Copyright (C) 2001 - 2012, Daniel Stenberg, <daniel@haxx.se>, et al.
+# Copyright (C) 2001 - 2018, Daniel Stenberg, <daniel@haxx.se>, et al.
 #
 # This software is licensed as described in the file COPYING, which
 # you should have received as part of this distribution. The terms
@@ -21,7 +21,7 @@
 #
 ###########################################################################
 
-prefix=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external
+prefix=/home/fanvil/share/external
 exec_prefix=${prefix}
 includedir=${prefix}/include
 cppflag_curl_staticlib=
@@ -44,6 +44,7 @@ Available values for OPTION include:
   --libs      library linking information
   --prefix    curl install prefix
   --protocols newline separated list of enabled protocols
+  --ssl-backends output the SSL backends libcurl was built to support
   --static-libs static libcurl library linking information
   --version   output version information
   --vernum    output the version information as a number (hexadecimal)
@@ -75,7 +76,7 @@ while test $# -gt 0; do
         ;;
 
     --cc)
-        echo "arm-fullhan-linux-uclibcgnueabi-gcc"
+        echo "arm-fullhanv2-linux-uclibcgnueabi-gcc"
         ;;
 
     --prefix)
@@ -83,19 +84,19 @@ while test $# -gt 0; do
         ;;
 
     --feature|--features)
-        for feature in IPv6 UnixSockets libz ""; do
+        for feature in SSL IPv6 UnixSockets libz AsynchDNS NTLM HTTPS-proxy ""; do
             test -n "$feature" && echo "$feature"
         done
         ;;
 
     --protocols)
-        for protocol in DICT FILE FTP GOPHER HTTP IMAP POP3 RTSP SMTP TELNET TFTP; do
+        for protocol in FTP FTPS HTTP HTTPS RTSP TFTP; do
             echo "$protocol"
         done
         ;;
 
     --version)
-        echo libcurl 7.48.0
+        echo libcurl 7.70.0
         exit 0
         ;;
 
@@ -106,21 +107,33 @@ while test $# -gt 0; do
         # when extracting the patch part we strip off everything after a
         # dash as that's used for things like version 1.2.3-CVS
         cpatch=`echo $checkfor | cut -d. -f3 | cut -d- -f1`
-        checknum=`echo "$cmajor*256*256 + $cminor*256 + ${cpatch:-0}" | bc`
-        numuppercase=`echo 073000 | tr 'a-f' 'A-F'`
-        nownum=`echo "obase=10; ibase=16; $numuppercase" | bc`
 
-        if test "$nownum" -ge "$checknum"; then
-          # silent success
-          exit 0
-        else
-          echo "requested version $checkfor is newer than existing 7.48.0"
-          exit 1
+        vmajor=`echo 7.70.0 | cut -d. -f1`
+        vminor=`echo 7.70.0 | cut -d. -f2`
+        # when extracting the patch part we strip off everything after a
+        # dash as that's used for things like version 1.2.3-CVS
+        vpatch=`echo 7.70.0 | cut -d. -f3 | cut -d- -f1`
+
+        if test "$vmajor" -gt "$cmajor"; then
+            exit 0;
         fi
+        if test "$vmajor" -eq "$cmajor"; then
+            if test "$vminor" -gt "$cminor"; then
+                exit 0
+            fi
+            if test "$vminor" -eq "$cminor"; then
+                if test "$cpatch" -le "$vpatch"; then
+                    exit 0
+                fi
+            fi
+        fi
+
+        echo "requested version $checkfor is newer than existing 7.70.0"
+        exit 1
         ;;
 
     --vernum)
-        echo 073000
+        echo 074600
         exit 0
         ;;
 
@@ -148,15 +161,18 @@ while test $# -gt 0; do
            CURLLIBDIR=""
         fi
         if test "Xno" = "Xyes"; then
-          echo ${CURLLIBDIR}-lcurl -lz
+          echo ${CURLLIBDIR}-lcurl -lssl -lcrypto -lssl -lcrypto -lz
         else
           echo ${CURLLIBDIR}-lcurl
         fi
         ;;
+    --ssl-backends)
+        echo "OpenSSL"
+        ;;
 
     --static-libs)
         if test "Xyes" != "Xno" ; then
-          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external/lib -lz
+          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/share/external/lib -L/home/fanvil/share/external-fh8852/lib -lssl -lcrypto -lssl -lcrypto -lz
         else
           echo "curl was built with static libraries disabled" >&2
           exit 1
@@ -164,7 +180,7 @@ while test $# -gt 0; do
         ;;
 
     --configure)
-        echo " '--host=arm-fullhan-linux-uclibcgnueabi' '--prefix=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external/' '--with-ssl=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external' '--with-zlib=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external' 'host_alias=arm-fullhan-linux-uclibcgnueabi' 'CC=arm-fullhan-linux-uclibcgnueabi-gcc'"
+        echo " '--host=arm-fullhanv2-linux-uclibcgnueabi' '--prefix=/home/fanvil/share/external' '--enable-static' '--with-ssl=/home/fanvil/share/external' '--with-zlib=/home/fanvil/share/external' '--disable-dict' '--disable-file' '--disable-gopher' '--disable-imap' '--disable-pop3' '--disable-smb' '--disable-smtp' '--disable-telnet' '--disable-ntlm-wb' '--disable-tls-srp' '--disable-manual' '--disable-verbose' 'host_alias=arm-fullhanv2-linux-uclibcgnueabi' 'CC=arm-fullhanv2-linux-uclibcgnueabi-gcc'"
         ;;
 
     *)

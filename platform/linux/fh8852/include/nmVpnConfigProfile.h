@@ -46,6 +46,7 @@ void nmVpnProfileFree(nmVpnProfile_t *profile);*/
 nmVpnProfile_t *nmVpnCurrentProfileGet();
 status_t nmVpnCfgPreModifyProcess();
 status_t nmVpnCfgPostModifyProcess();
+void nmVpnProfileFree(nmVpnProfile_t *profile);
 #ifdef __cplusplus
 }
 #endif
