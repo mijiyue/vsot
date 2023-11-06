@@ -1,12 +1,12 @@
-prefix=/home/fanvil/share/WorkSpace/platform/vcore/platform/build/linux/fh8632/external
+prefix=/home/fanvil/share/external-fh8852
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
 includedir=${prefix}/include
+enginesdir=${libdir}/engines-1.1
 
 Name: OpenSSL-libcrypto
 Description: OpenSSL cryptography library
-Version: 1.0.2h
-Requires: 
+Version: 1.1.1t
 Libs: -L${libdir} -lcrypto
-Libs.private: 
-Cflags: -I${includedir} 
+Libs.private: -ldl -pthread 
+Cflags: -I${includedir}
