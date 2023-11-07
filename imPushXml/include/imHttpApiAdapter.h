@@ -22,6 +22,7 @@ extern "C"
 #define IM_HTTP_API_CARDINFO_SOURCE_NAME "/api/card_info"
 #define IM_HTTP_API_RELAYLOGS_SOURCE_NAME "/api/device_log"
 #define IM_HTTP_API_PWDINFO_SOURCE_NAME "/api/password_info"
+#define IM_HTTP_API_TIME_SOURCE_NAME "/api/time"
 
 #define IM_BYTE_256K    (1<<18)
 #define IM_PIC_BASE64 IM_BYTE_256K*3
