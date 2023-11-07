@@ -499,12 +499,15 @@ char *imPostSetTimeByJson(cJSON *timeItem)
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
     cJSON *typeItem = NULL;
-    char dateList[2][32];
+    char dateList[4][32];
     char setDateList[3][16];
     char setTimeList[3][16];
     time_t timeStamp = 0;
     struct tm* timeInfo;
+    status_t result = OK;
     char buffer[128] = {0};
+    int32_t i = 0, bufferNums, dataNums, timeNums;
+    char key[4] = {'.', '-', '/', ' '};
 
     responseData = cJSON_CreateObject();
     typeItem = cJSON_CreateObject();
@@ -525,29 +528,84 @@ char *imPostSetTimeByJson(cJSON *timeItem)
 
     if (0 < strlen(timeStr))
     {
-        timeStamp = strtol(timeStr, NULL, 0);
+        if (TRUE == uStrIsDigit(timeStr))
+        {
+            timeStamp = strtol(timeStr, NULL, 0);
 
-        timeInfo = localtime(&timeStamp);
-        strftime(buffer,sizeof(buffer),"%Y/%m/%d %H:%M:%S",timeInfo);
+            timeInfo = localtime(&timeStamp);
+            strftime(buffer,sizeof(buffer),"%Y/%m/%d %H:%M:%S",timeInfo);
 
-        memset(dateList, 0, sizeof(dateList));
-        memset(setDateList, 0, sizeof(setDateList));
-        memset(setTimeList, 0, sizeof(setTimeList));
-        uStrListGet(buffer, dateList, 2, 32, ' ');
-        uStrListGet(dateList[0], setDateList, 3, 16, '/');
-        uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+            memset(dateList, 0, sizeof(dateList));
+            memset(setDateList, 0, sizeof(setDateList));
+            memset(setTimeList, 0, sizeof(setTimeList));
+            bufferNums = uStrListGet(buffer, dateList, 2, 32, ' ');
+            dataNums = uStrListGet(dateList[0], setDateList, 3, 16, '/');
+            timeNums = uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+            if (bufferNums < 2 || dataNums < 3 || timeNums < 3)
+            {
+                result = ERROR;
+            }
 
-        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
-        tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+            tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+        }
+        else 
+        {
+            sprintf (buffer, "%s", uStrStripDoubleQoute(timeStr));
+            while(i < sizeof(key))
+            {
+                if (NULL != strchr(buffer, key[i]))
+                {
+                    if (key[i] != ' ')
+                    {
+                        bufferNums = uStrListGet(buffer, dateList, 2, 32, ' ');
+                        dataNums = uStrListGet(dateList[0], setDateList, 3, 16, key[i]);
+                        timeNums = uStrListGet(dateList[1], setTimeList, 3, 16, ':');
+                        if (bufferNums < 2 || dataNums < 3 || timeNums < 3)
+                        {
+                            result = ERROR;
+                            break;
+                        }
+                       
+					    tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+					    break;
+                    }
+                    else 
+                    {
+                        bufferNums = uStrListGet(buffer, dateList, 4, 32, ' ');
+                        timeNums = uStrListGet(dateList[3], setTimeList, 3, 16, ':');
+                        if (bufferNums < 4 || timeNums < 3)
+                        {
+                            result = ERROR;
+                            break;
+                        }
+                        
+					    tmSettingTimeManual(atoi(dateList[0]), atoi(dateList[1])-1, atoi(dateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
+					    break;
+                    }
+                }	
+                i++;
+            }
+        }
     }
 
-    if (OK == configApplySave())
-    {
-        uParaAddString(&responseData, "code", "200");
+    if (OK == result)
+    {        
+		configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
+		
+        if (OK == configApplySave())
+        {
+            uParaAddString(&responseData, "code", "200");
+        }
+        else
+        {
+            uParaAddString(&responseData, "code", "406");
+        }
     }
-    else
+    else 
     {
-        uParaAddString(&responseData, "code", "406");
+        configCancel();
+        uParaAddString(&dataItem, "time", timeStr);
+        uParaAddString(&responseData, "code", "406");     
     }
 
     strInfo = cJSON_Print(responseData);
@@ -847,7 +905,6 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
 {
     cJSON * root = NULL;
     cJSON * typeItem = NULL;
-    cJSON * timeItem = NULL;
     cJSON * dataItem = NULL;
     cJSON * dooropenItem = NULL;
     cJSON * responseData = NULL;
@@ -860,7 +917,6 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
     {
         typeItem = cJSON_GetObjectItem(root, "type");
         dooropenItem = cJSON_GetObjectItem(root, "dooropen");
-        timeItem = cJSON_GetObjectItem(root, "data");
         imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
         if (0 == strcmp(cmdStr, "reboot"))
         {
@@ -893,10 +949,6 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
         else if(0 == strcmp(cmdStr, "relayCtrl"))
         {
             strData = imPostDeviceByJson(dooropenItem);
-        }
-        else if(0 == strcmp(cmdStr, "set"))
-        {
-            strData = imPostSetTimeByJson(timeItem);
         }
         else if(0 == strcmp(cmdStr, "get"))
         {
@@ -1074,6 +1126,53 @@ STATIC int32_t imApiPostServerInfoProcess(mtHttpPostParam_t *param)
     uFree(strInfo);
     strInfo = NULL;
     
+    return OK;
+}
+
+STATIC int32_t imApiPostTimeProcess(mtHttpPostParam_t *param)
+{
+    cJSON * root = NULL;
+    cJSON * typeItem = NULL;
+    cJSON * timeItem = NULL;
+    cJSON * responseData = NULL;
+    char msgLenStr[8] = {0};
+    char cmdStr[64] = {0};
+    char *strData = NULL;
+
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        typeItem = cJSON_GetObjectItem(root, "type");
+        timeItem = cJSON_GetObjectItem(root, "data");
+        imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+        if(0 == strcmp(cmdStr, "set"))
+        {
+            strData = imPostSetTimeByJson(timeItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        }
+
+        if (strData == NULL)
+        {
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            return OK;
+        }
+
+        memset(msgLenStr, 0, sizeof(msgLenStr));
+        snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
+        HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+        HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
+        logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
+        uFree(strData);
+        return OK;
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+    }
     return OK;
 }
 
@@ -1622,6 +1721,7 @@ status_t imApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceProcess, IM_HTTP_API_DEVICE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostServerInfoProcess, IM_HTTP_API_SERVERINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostTimeProcess, IM_HTTP_API_TIME_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
