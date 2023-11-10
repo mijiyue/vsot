@@ -1103,16 +1103,23 @@ imTableExecResult_e egsCardUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArr
 {
     int32_t res;
     imTableExecResult_e ret = IM_TABLE_ERROR;
+    int32_t relay = -1;
     if(NULL == stmt || NULL == itemArray || NULL == itemPos)
     {
         return ret;
     }
-
+    
+    relay = atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1;
+    if (RELAY_INVALID == relay || relay > RELAY_MAX)
+    {
+        logDebug(egsCardLogName, "%s relay is invalid, use default relay1!\n.", __FUNCTION__);
+        relay = RELAY_1;
+    }
     sqlite3_bind_int(stmt, EGS_ITEM_CARD_TYPE_DB_NUM, egsCardTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_TYPE]]));/*sql语句的第1个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_CARD_STATUS_DB_NUM, egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_CARD_STATUS]]));/*sql语句的第2个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_CARD_ISSUING_DB_NUM, time(NULL));/*sql语句的第3个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_CARD_TIMES_DB_NUM, atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_TIMES]]));
-    sqlite3_bind_int(stmt, EGS_ITEM_CARD_RELAY_DB_NUM, (atoi(itemArray[itemPos[EGS_ITEM_POS_CARD_RELAY]])-1));
+    sqlite3_bind_int(stmt, EGS_ITEM_CARD_RELAY_DB_NUM, relay);
     sqlite3_bind_text(stmt, EGS_ITEM_CARD_PROFILE_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_PROFILE]]), NULL);
     sqlite3_bind_text(stmt, EGS_ITEM_CARD_CARDID_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_CARDID]]), NULL);
     sqlite3_bind_text(stmt, EGS_ITEM_CARD_NAME_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_CARD_NAME]], strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_NAME]]), NULL);
