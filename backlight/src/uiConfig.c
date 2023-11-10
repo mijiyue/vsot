@@ -30,7 +30,12 @@ STATIC uiConfig_t gUIConfig;
 STATIC int32_t gUIConfDateTotalNum = 1;
 STATIC SEM_ID gUiModuleSem = NULL;
 infraredLightModeSetCb gInfraredLightModeSetCb = NULL;
+whiteLightModeSetCb gWhiteLightModeSetCb = NULL;
 
+#define PERFORMANCE_MODE_INFRAREDLIGHT 800
+#define PERFORMANCE_MODE_WHITELIGHT 0
+#define STANDARD_MODE_INFRAREDLIGHT 2400
+#define STANDARD_MODE_WHITELIGHT 1600
 STATIC configItem_t gUIConfigTable[] = 
 {
     /*name                                                     address                                      type                 length                         level                 error check      dscp   group id  */
@@ -54,6 +59,8 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiFaceMaxSimilarityValueCheckCb,            NULL,    0},
     {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_WHITE_LIGHT_MODE,           (addr_t)&gUIConfig.whiteLightMode,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_LIGHT_BRIGHTNESS_MODE,      (addr_t)&gUIConfig.LightBrightnessMode,      CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_HEALTHCODE_DISPLAY_RESULT,  (addr_t)&gUIConfig.healthCodeDisplayResult,  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -121,6 +128,17 @@ int32_t infraredLightModeSetCbRegister(infraredLightModeSetCb          infraredL
     return ret;
 }
 
+int32_t whiteLightModeSetCbRegister(whiteLightModeSetCb whiteLightModeSetCbFun)
+{
+    int32_t ret = ERROR;
+    if (NULL != whiteLightModeSetCbFun)
+    {
+        gWhiteLightModeSetCb = whiteLightModeSetCbFun;
+        ret = OK;
+    }
+    return ret;
+}
+
 STATIC status_t uiConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
     uiConfig_t *group = (uiConfig_t *)groupCacheAddr;
@@ -129,11 +147,30 @@ STATIC status_t uiConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheA
         vSotInfo(uiConfigLogName, "param error!\n");
         return ERROR;
     }
+    if(1 == group->LightBrightnessMode)
+    {
+        group->infraredLightMode = PERFORMANCE_MODE_INFRAREDLIGHT;
+        group->whiteLightMode =  PERFORMANCE_MODE_WHITELIGHT;
+    }
+    else
+    {
+        group->infraredLightMode = STANDARD_MODE_INFRAREDLIGHT;
+        group->whiteLightMode = STANDARD_MODE_WHITELIGHT;
+    }
     if (group->infraredLightMode != gUIConfig.infraredLightMode)
     {
+        gUIConfig.infraredLightMode = group->infraredLightMode;
         if(NULL != gInfraredLightModeSetCb)
         {
             gInfraredLightModeSetCb(group->infraredLightMode);
+        }
+    }
+    if (group->whiteLightMode != gUIConfig.whiteLightMode)
+    {
+        gUIConfig.whiteLightMode = group->whiteLightMode;
+        if(NULL != gWhiteLightModeSetCb)
+        {
+            gWhiteLightModeSetCb(group->whiteLightMode);
         }
     }
     return OK;
@@ -188,7 +225,9 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.fillLightTime = 60;
     gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
 
-    gUIConfig.infraredLightMode = 0;
+    gUIConfig.infraredLightMode = 2400;
+    gUIConfig.whiteLightMode = 1600;
+    gUIConfig.LightBrightnessMode = 0;
     gUIConfig.faceToScreenText = uStrGetCopy(UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT);
     gUIConfig.healthCodeDisplayResult = 5;
 
@@ -322,6 +361,10 @@ status_t uiConfigModuleInit()
     if(NULL != gInfraredLightModeSetCb)
     {
         gInfraredLightModeSetCb(gUIConfig.infraredLightMode);
+    }
+    if(NULL != gWhiteLightModeSetCb)
+    {
+        gWhiteLightModeSetCb(gUIConfig.whiteLightMode);
     }
     return OK;
 }

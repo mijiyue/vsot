@@ -58,6 +58,8 @@ typedef struct
     int32_t fillLightTime;                            //补光灯时间
     char *maxSimilarity; //人脸识别最大相似度
     int32_t infraredLightMode;               //红外补光灯模式
+    int32_t whiteLightMode;               //白色补光灯模式
+    int32_t LightBrightnessMode;               //补光灯亮度模式
     char *faceToScreenText;//正对屏幕
     char *banOutgoingPrompt;//禁止呼叫提示语
     int32_t healthCodeDisplayResult; //健康码结果显示时间
