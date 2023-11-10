@@ -393,6 +393,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         {
             vSotInfo(imCoreLogName, " reset now.......\n");
             storageReset(STORAGE_RESET_ALL);
+            imToneAndRingStop();
+            sleep(2);
             vSystem("reboot");
 
             return OK;

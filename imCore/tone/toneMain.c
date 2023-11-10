@@ -257,8 +257,8 @@ char *imToneRingNameGetByType(imToneType_e type)
     return uMapStringById(toneTypeMap2RingName, type);
 }
 
-/*播放tone 音*/
-status_t imTonePlay(cfmToneType_e toneType)
+/*停止tone音和ring*/
+status_t imToneAndRingStop()
 {
     if (IM_TONE_NONE != gRingToneType)
     {
@@ -272,6 +272,14 @@ status_t imTonePlay(cfmToneType_e toneType)
             cfmStopRing();
         }
     }
+
+    return OK;
+}
+
+/*播放tone 音*/
+status_t imTonePlay(cfmToneType_e toneType)
+{
+    imToneAndRingStop();
 
     gRingToneType = IM_TONE_TONE;
     
