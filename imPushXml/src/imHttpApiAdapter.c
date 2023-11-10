@@ -499,7 +499,7 @@ char *imPostSetTimeByJson(cJSON *timeItem)
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
     cJSON *typeItem = NULL;
-    char dateList[4][32];
+    char dateList[4][16];
     char setDateList[3][16];
     char setTimeList[3][16];
     time_t timeStamp = 0;
@@ -538,15 +538,13 @@ char *imPostSetTimeByJson(cJSON *timeItem)
             memset(dateList, 0, sizeof(dateList));
             memset(setDateList, 0, sizeof(setDateList));
             memset(setTimeList, 0, sizeof(setTimeList));
-            bufferNums = uStrListGet(buffer, dateList, 2, 32, ' ');
+            bufferNums = uStrListGet(buffer, dateList, 2, 16, ' ');
             dataNums = uStrListGet(dateList[0], setDateList, 3, 16, '/');
             timeNums = uStrListGet(dateList[1], setTimeList, 3, 16, ':');
             if (bufferNums < 2 || dataNums < 3 || timeNums < 3)
             {
                 result = ERROR;
             }
-
-            tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
         }
         else 
         {
@@ -557,31 +555,28 @@ char *imPostSetTimeByJson(cJSON *timeItem)
                 {
                     if (key[i] != ' ')
                     {
-                        bufferNums = uStrListGet(buffer, dateList, 2, 32, ' ');
+                        bufferNums = uStrListGet(buffer, dateList, 2, 16, ' ');
                         dataNums = uStrListGet(dateList[0], setDateList, 3, 16, key[i]);
                         timeNums = uStrListGet(dateList[1], setTimeList, 3, 16, ':');
                         if (bufferNums < 2 || dataNums < 3 || timeNums < 3)
                         {
                             result = ERROR;
-                            break;
                         }
-                       
-					    tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
-					    break;
                     }
                     else 
                     {
-                        bufferNums = uStrListGet(buffer, dateList, 4, 32, ' ');
+                        bufferNums = uStrListGet(buffer, dateList, 4, 16, ' ');
                         timeNums = uStrListGet(dateList[3], setTimeList, 3, 16, ':');
                         if (bufferNums < 4 || timeNums < 3)
                         {
                             result = ERROR;
-                            break;
                         }
-                        
-					    tmSettingTimeManual(atoi(dateList[0]), atoi(dateList[1])-1, atoi(dateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
-					    break;
+                        else
+                        {
+                            memcpy(setDateList, dateList, sizeof(char)*3*16);
+                        }
                     }
+                    break;
                 }	
                 i++;
             }
@@ -593,7 +588,8 @@ char *imPostSetTimeByJson(cJSON *timeItem)
 		configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_SNTP_ENABLE, "0");
 		
         if (OK == configApplySave())
-        {
+        {            
+            tmSettingTimeManual(atoi(setDateList[0]), atoi(setDateList[1])-1, atoi(setDateList[2]), atoi(setTimeList[0]), atoi(setTimeList[1]), atoi(setTimeList[2]), 0);
             uParaAddString(&responseData, "code", "200");
         }
         else

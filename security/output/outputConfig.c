@@ -172,7 +172,7 @@ STATIC configErrNo_e outputTriggerValueErrorCheckCB(const char *value)
 
 STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=OUTPUT_DSSKEY_TRIGGER_BY_NONE) && (atoi(value)<=OUTPUT_DSSKEY_TRIGGER_MAX))
+    if ((atoi(value)>=OUTPUT_DSSKEY_TRIGGER_BY_NONE) && (atoi(value)<OUTPUT_DSSKEY_TRIGGER_MAX))
     {
         return CONF_OK;
     }
@@ -183,7 +183,7 @@ STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value)
 
 STATIC configErrNo_e outputDtmfResetModeErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=OUTPUT_DTMF_RESET_BY_DURATION) && (atoi(value)<OUTPUT_DTMF_RESET_BY_CALL))
+    if ((atoi(value)>=OUTPUT_DTMF_RESET_BY_DURATION) && (atoi(value)<=OUTPUT_DTMF_RESET_BY_CALL))
     {
         return CONF_OK;
     }

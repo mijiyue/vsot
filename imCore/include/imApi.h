@@ -173,6 +173,7 @@ char *imToneRingNameGetByType(imToneType_e type);
  */
 status_t imRingTonePlay(imToneType_e type, char *ringName, char *path);
 status_t imTonePlay(cfmToneType_e toneType);
+status_t imToneAndRingStop();
 status_t imRingTonePlayWithTimes(imToneType_e type, char *name, char *path, int32_t times);
 status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int32_t times, cfmRingReason_e reason);
 status_t imToneGetRingPathByCurrentLang(char *fileName, char *fullPath, size_t size);
