@@ -462,7 +462,18 @@ status_t egsFaceFeatureDestroy(egsXlVector_t *result)
     }
     return ERROR;
 }
-
+status_t egsFaceFeatureLoad(uint64_t faceId, char *path)
+{
+    if (NULL == path)
+    {
+        return ERROR;
+    }
+    if (gEgsFaceCtrlFunc.faceFeatureLoad)
+    {
+        gEgsFaceCtrlFunc.faceFeatureLoad(faceId, path);
+    }
+    return ERROR;
+}
 
 status_t egswiegandModeSet(int32_t mode)
 {
@@ -4493,6 +4504,7 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
     gEgsFaceCtrlFunc.faceDoubleCheck = ctrl->faceDoubleCheck;
     gEgsFaceCtrlFunc.faceTempGet = ctrl->faceTempGet;
     gEgsFaceCtrlFunc.faceFeatureExtract = ctrl->faceFeatureExtract;
+    gEgsFaceCtrlFunc.faceFeatureLoad = ctrl->faceFeatureLoad;
 }
 
 status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl)
@@ -4534,6 +4546,9 @@ STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, in
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s", EGS_FEATURE_PATH);
+        vSystem(cmd);
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "rm -rf %s", EGS_FEATURE_ORIGN_PATH);
         vSystem(cmd);
 
         memset(cmd, 0, sizeof(cmd));

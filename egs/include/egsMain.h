@@ -318,6 +318,13 @@ status_t egsFaceAdd(uint64_t faceId, char *picPath);
  * @return OK/ERROR
  */
 status_t egsFaceDel(uint64_t faceId);
+/**
+ * @brief 加载人脸特征
+ * @param faceId 唯一表示 path:特征值路径
+ * @return OK/ERROR
+ */
+status_t egsFaceFeatureLoad(uint64_t faceId, char *path);
+
 
 
 /**
