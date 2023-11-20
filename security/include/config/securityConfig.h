@@ -36,6 +36,7 @@ char *securityConfigGetOutputSmsRingName(char *ringName, int32_t maxLen);
 char *securityConfigGetOutputUriRingName(char *ringName, int32_t maxLen);
 char *securityConfigGetOutputDsskeyRingName(char *ringName, int32_t maxLen);
 int32_t securityConfigRelayLogSeverPortGet();
+int32_t securityConfigRelayLogSeverTypeGet();
 int32_t securityConfigGetInputEnableLogs();
 char* securityConfigRelayLogSeverAddrGet();
 char* securityConfigRelayLogSeverInfoGet();

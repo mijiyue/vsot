@@ -80,6 +80,7 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr);
 char *egsPostCardInfoByJson(cJSON *root);
 char *egsPostPwdInfoByJson(cJSON *root);
 char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo);
+char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo);
 char *egsPostDeviceLogsInfoByJson(cJSON *root);
 status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);
 status_t egsMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize);

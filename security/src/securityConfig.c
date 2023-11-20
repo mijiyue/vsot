@@ -49,6 +49,7 @@ typedef struct
     char alarmInfoMsg[SECURITY_MSG_CONFIG_LEN];
     int32_t relayLogExportEnable;
     int32_t relayLogSeverPort;
+    int32_t relayLogSeverType;
     char relayLogSeverAddr[FILE_NAME_LEN_MAX];
     char relayLogSeverInfo[FILE_NAME_LEN_MAX];
 }vSotSecurityConfig_t;
@@ -81,11 +82,12 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_OUTPUT_SMS_RING,           (addr_t)gSecurityConfig.smsRing,         CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_RING,        (addr_t)gSecurityConfig.dsskeyRing,      CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SECURITY_ALARM_MESSAGE,    (addr_t)gSecurityConfig.alarmInfoMsg,    CONFIG_ITEM_DATA_CHAR,    SECURITY_MSG_CONFIG_LEN,        CONFIG_ITEM_ACCESS_NORMAL,   securityAlarmInfoMsgErrorCheckCB,      NULL,          0},
-{CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE,   (addr_t)&gSecurityConfig.relayLogExportEnable,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-{CONFIG_VSOT_RELAY_SERVER_PORT,         (addr_t)&gSecurityConfig.relayLogSeverPort,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-{CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)gSecurityConfig.relayLogSeverAddr,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-{CONFIG_VSOT_RELAY_INFO,                (addr_t)gSecurityConfig.relayLogSeverInfo,      CONFIG_ITEM_DATA_CHAR,       FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-{CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE,   (addr_t)&gSecurityConfig.relayLogExportEnable, CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_RELAY_SERVER_PORT,         (addr_t)&gSecurityConfig.relayLogSeverPort,    CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)gSecurityConfig.relayLogSeverAddr,     CONFIG_ITEM_DATA_CHAR,  FILE_NAME_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
+{CONFIG_VSOT_RELAY_SERVER_TYPE,         (addr_t)&gSecurityConfig.relayLogSeverType,    CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_RELAY_INFO,                (addr_t)gSecurityConfig.relayLogSeverInfo,     CONFIG_ITEM_DATA_CHAR,  FILE_NAME_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
+{CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -181,6 +183,7 @@ STATIC void securityConfigInitByDefault()
     gSecurityConfig.vmdDuration = 3;
     gSecurityConfig.relayLogExportEnable = 0;
     gSecurityConfig.relayLogSeverPort = 514;
+    gSecurityConfig.relayLogSeverType = 0;
     snprintf(gSecurityConfig.vmdRing, sizeof(gSecurityConfig.vmdRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
     gSecurityConfig.ringDuration = OUTPUT_CONFIG_RING_DURATION_DEFAULT;
     snprintf(gSecurityConfig.uriRing, sizeof(gSecurityConfig.uriRing), "%s", OUTPUT_CONFIG_RING_DEFAULT);
@@ -388,6 +391,11 @@ char* securityConfigRelayLogSeverAddrGet()
 int32_t securityConfigRelayLogSeverPortGet()
 {
     return gSecurityConfig.relayLogSeverPort;
+}
+
+int32_t securityConfigRelayLogSeverTypeGet()
+{
+    return gSecurityConfig.relayLogSeverType;
 }
 
 char* securityConfigRelayLogSeverInfoGet()

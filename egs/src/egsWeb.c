@@ -1893,6 +1893,34 @@ extern RLSTATUS WriteListUpdateMode(environment *pEnv, void *pDest, void *pInput
     return configItemValueSet(CONFIG_MODULE_MT, "", CONFIG_MT_CONTACT_UPDATE_MODE, pInputBuf);
 }
 
+void relayLogServerTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t type = 0;
+
+    type = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_TYPE);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == type)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS relayLogServerTypeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_TYPE, pInputBuf);
+    return OK;
+}
 
 void relayLogServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -2069,6 +2097,7 @@ status_t egsWebModuleInit()
 
     DB_CreateEntry("RelayLogServerAddr", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerAddrRead, relayLogServerAddrWrite, NULL, 0);
     DB_CreateEntry("RelayLogServerPort", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerPortRead, relayLogServerPortWrite, NULL, 0);
+    DB_CreateEntry("RelayLogServerType", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerTypeRead, relayLogServerTypeWrite, NULL, 0);
     DB_CreateEntry("RelayLogServerInfo", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerInfoRead, relayLogServerInfoWrite, NULL, 0);
     DB_CreateEntry("RelayLogExportEnable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogExportEnableRead, relayLogExportEnableWrite, NULL, 0);
     return OK;

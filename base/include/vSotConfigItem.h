@@ -217,6 +217,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_DSSKEY_RING     "Dsskey Trigger Ring:"
 #define CONFIG_VSOT_RELAY_SERVER_PORT       "Relay Log Server Port  :"
 #define CONFIG_VSOT_RELAY_SERVER_ADDR       "Relay Log Server Addr  :"
+#define CONFIG_VSOT_RELAY_SERVER_TYPE       "Relay Log Server Type  :"
 #define CONFIG_VSOT_RELAY_INFO              "Relay Log Info         :"
 #define CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE "Relay Log Export Enable:"
 #define CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS "Input Logs Enable :"

@@ -2807,6 +2807,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
         gReportFacePicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_FACE_PICTURE);
         gReportAccessLogPicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_ACCESS_LOG_PICTURE);
     }
+
     logDebug(egsHttpApiLogName, "%s gReportFacePicture = %d\n", __FUNCTION__,gReportFacePicture);
     logDebug(egsHttpApiLogName, "%s gReportAccessLogPicture = %d\n", __FUNCTION__,gReportAccessLogPicture);
     openInfo.result = receiveInfo->u.openInfo.result;
@@ -2815,7 +2816,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
-    if (receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE)
+    if (openInfo.type == RELAY_OPEN_TYPE_FACE)
     {
         if (RELAY_OPEN_FAILED == receiveInfo->u.openInfo.result)
         {
@@ -2861,10 +2862,11 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
                 break;
             default:
                 break;
-            }
+        }
         
         uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
     }
+
     if(receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_QR_CODE || receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_CARD)
     {
         uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
@@ -2889,9 +2891,19 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     cJSON_AddStringToObject(openInfoItem, "mac", macStr);
     cJSON_AddStringToObject(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
     cJSON_AddStringToObject(openInfoItem, "extra", openInfo.extra);
-    cJSON_AddStringToObject(openInfoItem, "pictureData", recordPic);
-    cJSON_AddStringToObject(openInfoItem, "snapshotData", currentPic);
-    cJSON_AddStringToObject(openInfoItem, "faceData", facePic);
+
+    if (0 != strlen(recordPic))
+    {
+        cJSON_AddStringToObject(openInfoItem, "pictureData", recordPic);
+    }
+    if (0 != strlen(currentPic))
+    {
+        cJSON_AddStringToObject(openInfoItem, "snapshotData", currentPic);
+    }
+    if (0 != strlen(facePic))
+    {
+        cJSON_AddStringToObject(openInfoItem, "faceData", facePic);
+    }
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
     cJSON_AddStringToObject(openInfoItem, "relay", temp);
 
@@ -2919,6 +2931,102 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     snprintf(temp, sizeof(temp), "%d,%d,%d,%d", receiveInfo->u.openInfo.faceRect.x,  receiveInfo->u.openInfo.faceRect.y, 
                             receiveInfo->u.openInfo.faceRect.w, receiveInfo->u.openInfo.faceRect.h);
     cJSON_AddStringToObject(openInfoItem, "facePosition", temp);
+
+    if (OK == egsRelayExtraInfoHeaderCheck(openInfo.extra))
+    {
+        extraJsonInfo = imExtraInfoCreatByJson(openInfo.extra);
+        if (extraJsonInfo)
+        {
+            cJSON_AddStringToObject(openInfoItem, "extraJson", extraJsonInfo);
+            free(extraJsonInfo);
+        }
+    }
+    else
+    {
+        cJSON_AddStringToObject(openInfoItem, "extraJson", "");
+    }
+
+    cJSON_AddItemToArray(dataItem, openInfoItem);
+
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+
+    return strInfo;
+}
+
+char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
+{
+    egsRelayOpenInfo_t openInfo = {0};
+    cJSON *openInfoItem = NULL;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    char macStr[40] = {0};
+    int32_t openTime = 0;
+    char *strInfo = NULL;
+    char temp[32] = {'\0'};
+    char *extraJsonInfo = NULL;
+
+    if (NULL == receiveInfo)
+    {
+        logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);   
+        return NULL;
+    }
+
+    if (receiveInfo->type != EGS_REPORT_RELAY_OPEN)
+    {
+        logError(egsHttpApiLogName, "%s receive type is %d!!\n", __FUNCTION__, receiveInfo->type);   
+        return NULL;
+    }
+
+    openInfo.result = receiveInfo->u.openInfo.result;
+    openInfo.type = receiveInfo->u.openInfo.type;
+    openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex;
+    openInfo.reason = receiveInfo->u.openInfo.reason;
+    uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
+
+    if(receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_QR_CODE || receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_CARD)
+    {
+        uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
+    }
+    nmGetMacAddress(macStr,NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    openTime = time(NULL);
+    if (strlen(openInfo.refID) == 0)
+    {
+        snprintf(openInfo.refID, sizeof(openInfo.refID), "%s", "0");
+    }
+
+    responseData = cJSON_CreateObject();
+
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "device_log");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+    openInfoItem = cJSON_CreateObject();
+    cJSON_AddStringToObject(openInfoItem, "mac", macStr);
+    cJSON_AddStringToObject(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
+    cJSON_AddStringToObject(openInfoItem, "extra", openInfo.extra);
+
+    snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
+    cJSON_AddStringToObject(openInfoItem, "relay", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%d", openInfo.type);
+    cJSON_AddStringToObject(openInfoItem, "openType", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%d", openInfo.result);
+    cJSON_AddStringToObject(openInfoItem, "openResult", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%d", openInfo.reason);
+    cJSON_AddStringToObject(openInfoItem, "reason", temp);
+
+    memset(temp, 0, sizeof(temp));
+    snprintf(temp, sizeof(temp), "%d", openTime);
+    cJSON_AddStringToObject(openInfoItem, "openTime", temp);
 
     if (OK == egsRelayExtraInfoHeaderCheck(openInfo.extra))
     {
@@ -4086,11 +4194,16 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     char * strInfo = NULL;
     int platformEnable = platformAccessEnableGet();
     int platformType = platformAccessTypeGet();
+    char *relayLogSeverAddr = securityConfigRelayLogSeverAddrGet();
+    int32_t relayLogSeverType = securityConfigRelayLogSeverTypeGet();
+    int32_t relayLogSeverPort = securityConfigRelayLogSeverPortGet();
+    char deviceLogUrl[128] = {0};
 
     if (NULL == eventParam)
     {
         return ERROR;
     }
+
     logDebug(egsHttpApiLogName, "%s platformEnable = %d platformType = %d\n", __FUNCTION__,platformEnable,platformType);
     if(PLATFORM_ACCESS_CONFIG_ENABLE == platformEnable && PLATFORM_UCLOUD == platformType)
     {
@@ -4112,9 +4225,39 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             strInfo = NULL;
         }
     }
+    else if(1 == relayLogSeverType)
+    {
+        logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s relayLogSeverPort = %d\n", __FUNCTION__,relayLogSeverAddr,relayLogSeverPort);
+        reportInfo = (egsReportInfo_t*) eventParam;
+
+        if (reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE)
+        {
+            strInfo = egsDeviceLogCreatByJson(reportInfo);
+        }
+        else
+        {
+            strInfo = egsDeviceLogNoFaceInfoCreatByJson(reportInfo);
+        }
+
+        if (NULL != strInfo)
+        {
+            snprintf(deviceLogUrl, sizeof(deviceLogUrl), "http://%s:%d/v1/api/device_log", relayLogSeverAddr, relayLogSeverPort);
+            fd = curlClientPostOpen(deviceLogUrl, 10, NULL, NULL, NULL, NULL, NULL, strInfo);
+            if (fd >= 0)
+            {
+                close(fd);
+            }
+        }
+
+        if (strInfo)
+        {
+            uFree(strInfo);
+            strInfo = NULL;
+        }
+    }
     else
     {
-        logDebug(egsHttpApiLogName, "%s xl_mqtt start error!\n", __FUNCTION__);
+        logDebug(egsHttpApiLogName, "%s xl_mqtt start error or relayLogSeverType is not HttpApi!\n", __FUNCTION__);
     }
     return OK;
 }
