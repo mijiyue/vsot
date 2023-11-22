@@ -989,6 +989,46 @@ STATIC int32_t egsFaceInfoToStr(char* data, int32_t index, egsFaceInfo_t* info)
     return len;
 }
 
+status_t egsFaceFeatureLoadBySqlStr()
+{
+    sqlite3_stmt* stmt = NULL;
+    int32_t result = -1;
+    char sql[EGS_BUFFER_LEN_128_BYTES] = {0};
+
+    snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", EGS_FACE_TABLE_NAME_STR, EGS_ITEM_FACE_ISSUING);
+
+    sDbBeginTransaction(sDbPtr);
+
+    result = sqlite3_prepare_v2(sDbPtr->db, sql, strlen(sql), &stmt, NULL);
+
+    if (SQLITE_OK != result)
+    {
+        sqlite3_finalize(stmt);
+        logError(egsFaceLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
+        sDbEndTransaction(sDbPtr);
+        return ERROR;
+    }
+    else
+    {
+        while (SQLITE_ROW == sqlite3_step(stmt))
+        {
+            egsFaceInfo_t info = {0};
+            const char* msg = NULL;
+
+            info.faceId = sqlite3_column_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM);
+            snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
+
+            egsFaceFeatureLoad(info.faceId, info.featurePath);
+        }
+
+    }
+    sqlite3_finalize(stmt);
+    stmt = NULL;
+    sDbEndTransaction(sDbPtr);
+    return OK;
+}
+
 STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE *file)
 {
     sqlite3_stmt* stmt = NULL;

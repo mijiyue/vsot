@@ -18,6 +18,7 @@ extern "C" {
 
 #define EGS_PICTURE_FACE_PATH          "/userdata/etc/user/picture/face"
 #define EGS_FEATURE_PATH               "/userdata/etc/user/feature"
+#define EGS_FEATURE_ORIGN_PATH         "/userdata/etc/user/featureOrign"
 #define EGS_PICTURE_LOGS_PATH          "/userdata/etc/user/picture/logs"
 #define EGS_PICTURE_LOGS_SUCCESS_FACE_PATH          "/userdata/etc/user/picture/logs/success/face"
 #define EGS_PICTURE_LOGS_FAIL_FACE_PATH          "/userdata/etc/user/picture/logs/fail/face"
@@ -571,6 +572,13 @@ typedef status_t (*egsFaceFeatureExtractCb)(char *picPath, egsXlVector_t **resul
  * @return OK/ERROR 
  */
 typedef status_t (*egsFaceFeatureDestroyCb)(egsXlVector_t *result);
+/**
+ * @brief destroy 加载人像特征值
+ * @param result  feature
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsFaceFeatureLoadCb)(uint64_t faceId,char *filePath);
+
 
 
 typedef struct
@@ -582,6 +590,7 @@ typedef struct
     egsFaceTempGetCb faceTempGet;
     egsFaceFeatureExtractCb faceFeatureExtract;
     egsFaceFeatureDestroyCb faceFeatureDestroy;
+    egsFaceFeatureLoadCb faceFeatureLoad;
 }egsFaceCtrlFunc_t;
 
 /**
@@ -760,6 +769,13 @@ status_t egsInformStatusUpdate(egsStatus_e status);
 egsLockStatus_e egsRelayStatus(relayIndex_e index);
 
 egsLockStatus_e egsDoorSensorStatus(relayIndex_e index);
+
+/**
+ * @brief 加载人脸特征值
+ * @param OK/ERROR
+ */
+status_t egsFaceFeatureLoadBySqlStr();
+
 
 #ifdef __cplusplus
 }
