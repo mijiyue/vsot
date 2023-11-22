@@ -11,7 +11,9 @@
 #include "configItemDefine.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
+#include "coreKeyDefs.h"
 #include "uString.h"
+#include "dmApi.h"
 #include "coreBaseDefs.h"
 
 #include <stdlib.h>
@@ -19,6 +21,9 @@
 #include <stdio.h>
 
 #define VMD_TRIGGER_VALUE_MAX     104
+#define VMD_TRIGGER_RANGE_MAX     180 /*单位cm*/
+#define VMD_TRIGGER_RANGE_MIN     5 /*单位cm*/
+#define VMD_TRIGGER_DISABLE       0 /*单位cm*/
 #define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
@@ -37,6 +42,7 @@ typedef struct
     char logsServerAddr[SECURITY_SERVER_ADDR_LEN];
     char logsFormat[IM_EXTRA_DATA_LEN];
     int32_t enableVmdAlarm;
+    int32_t vmdSpaceRange;   /*最短的有效触发间隔距离*/
     int32_t vmdDuration;
     char vmdAction[VMD_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
     char vmdRing[FILE_NAME_LEN_MAX];     /**< 铃声名字*/
@@ -59,6 +65,8 @@ STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
 STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value);
+STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value);
+
 
 STATIC char *securityConfigLogName = "vsot.security.config";
 
@@ -71,7 +79,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_LOGS_SERVER_TYPE,          (addr_t)&gSecurityConfig.logsServerType, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},    
 {CONFIG_VSOT_LOGS_SERVER_ADDR,          (addr_t)gSecurityConfig.logsServerAddr,  CONFIG_ITEM_DATA_CHAR,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_LOGS_SERVER_FORMAT,        (addr_t)gSecurityConfig.logsFormat,      CONFIG_ITEM_DATA_CHAR,    IM_EXTRA_DATA_LEN,              CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
-{CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityVmdMaxErrorCheckCB,            NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_ACTION,       (addr_t)gSecurityConfig.vmdAction,       CONFIG_ITEM_DATA_CHAR,    VMD_TRIGGER_VALUE_MAX,          CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_RING,         (addr_t)gSecurityConfig.vmdRing,         CONFIG_ITEM_DATA_CHAR,    FILE_NAME_LEN_MAX,              CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
@@ -98,6 +106,16 @@ STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
     }
     
     return CONF_OK;
+}
+
+STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value)
+{
+    if (VMD_TRIGGER_DISABLE == atoi(value) ||((atoi(value)>=VMD_TRIGGER_RANGE_MIN) && (atoi(value)<=VMD_TRIGGER_RANGE_MAX)))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
 }
 
 STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
@@ -147,11 +165,11 @@ STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
     {
         return OK;
     }
-
-    if(!enableVdm)
+    else
     {
-        imSecurityVmdOffCb();
+        dmKeyGenerateJob(KEY_REBOOT);
     }
+
     return OK;
 }
 
@@ -180,6 +198,7 @@ STATIC void securityConfigInitByDefault()
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.enableLogs = 0;
     gSecurityConfig.enableInputLogs = 0;
+    gSecurityConfig.enableVmdAlarm = VMD_TRIGGER_RANGE_MAX;
     gSecurityConfig.vmdDuration = 3;
     gSecurityConfig.relayLogExportEnable = 0;
     gSecurityConfig.relayLogSeverPort = 514;
@@ -226,6 +245,11 @@ status_t securityConfigModuleInit()
         return ERROR;
     }
 
+    if (gSecurityConfig.enableVmdAlarm == 1)
+    {
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, "180");
+        configApply();
+    }
     return OK;
 }
 

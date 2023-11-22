@@ -709,37 +709,23 @@ void webMotionDetectionSupportRead(environment *pEnv, void *pOutputBuf, void *pO
 
 void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t num = 0;
-
-    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD);
-    if (1 == num)
-    {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
-    }
-    else
-    {
-        *((char *)pOutputBuf) = '\0';
-    }
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, pOutputBuf);
+    return ;
 }
 
 RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
-    char pValue[20];
-
-    memset(pValue, 0, sizeof(pValue));
-    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, (char*)pInputBuf))
     {
-        snprintf(pValue, sizeof(pValue), "%s", "1");
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60018, NULL);
+        return ERROR;
     }
     else
     {
-        snprintf(pValue, sizeof(pValue), "%s", "0");
-    }
-    
-    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, pValue);
-    return OK;
+        return OK;
+    }   
 }
-
 
 void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
