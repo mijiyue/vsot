@@ -92,6 +92,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 		return soap_serve___tds__SystemReboot(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetScopes"))
 		return soap_serve___tds__GetScopes(soap);
+	if (!soap_match_tag(soap, soap->tag, "tds:SetScopes"))
+		return soap_serve___tds__SetScopes(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetDiscoveryMode"))
 		return soap_serve___tds__GetDiscoveryMode(soap);
 	if (!soap_match_tag(soap, soap->tag, "tds:GetUsers"))
@@ -941,6 +943,48 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SystemReboot(struct soap *soap)
 		return soap->error;
 	return soap_closesock(soap);
 }
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetScopes(struct soap *soap)
+{	struct __tds__SetScopes soap_tmp___tds__SetScopes;
+	struct _tds__SetScopesResponse tds__SetScopesResponse;
+	soap_default__tds__SetScopesResponse(soap, &tds__SetScopesResponse);
+	soap_default___tds__SetScopes(soap, &soap_tmp___tds__SetScopes);
+	if (!soap_get___tds__SetScopes(soap, &soap_tmp___tds__SetScopes, "-tds:SetScopes", NULL))
+		return soap->error;
+	if (soap_body_end_in(soap)
+	 || soap_envelope_end_in(soap)
+	 || soap_end_recv(soap))
+		return soap->error;
+	soap->error = __tds__SetScopes(soap, soap_tmp___tds__SetScopes.tds__SetScopes, &tds__SetScopesResponse);
+	if (soap->error)
+		return soap->error;
+	soap->encodingStyle = NULL; /* use SOAP literal style */
+	soap_serializeheader(soap);
+	soap_serialize__tds__SetScopesResponse(soap, &tds__SetScopesResponse);
+	if (soap_begin_count(soap))
+		return soap->error;
+	if ((soap->mode & SOAP_IO_LENGTH))
+	{	if (soap_envelope_begin_out(soap)
+		 || soap_putheader(soap)
+		 || soap_body_begin_out(soap)
+		 || soap_put__tds__SetScopesResponse(soap, &tds__SetScopesResponse, "tds:SetScopesResponse", "")
+		 || soap_body_end_out(soap)
+		 || soap_envelope_end_out(soap))
+			 return soap->error;
+	};
+	if (soap_end_count(soap)
+	 || soap_response(soap, SOAP_OK)
+	 || soap_envelope_begin_out(soap)
+	 || soap_putheader(soap)
+	 || soap_body_begin_out(soap)
+	 || soap_put__tds__SetScopesResponse(soap, &tds__SetScopesResponse, "tds:SetScopesResponse", "")
+	 || soap_body_end_out(soap)
+	 || soap_envelope_end_out(soap)
+	 || soap_end_send(soap))
+		return soap->error;
+	return soap_closesock(soap);
+}
+
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetScopes(struct soap *soap)
 {	struct __tds__GetScopes soap_tmp___tds__GetScopes;

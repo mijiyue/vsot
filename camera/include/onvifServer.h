@@ -197,6 +197,15 @@ typedef struct
 }onvifStreamUriInfo_t;
 
 /**
+ * @brief 设备Scopes相关的信息
+ */
+typedef struct
+{
+    char name[ONVIF_SCOPES_LEN];
+    char location[ONVIF_SCOPES_LEN];
+}onvifScopesInfo_t;
+
+/**
  * @brief 获取profiles相关信息
  */
 typedef struct
