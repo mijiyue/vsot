@@ -51,6 +51,7 @@
 STATIC char *imCoreLogName = "vsot.imCore.coreMain";
 STATIC bool_t gImCoreInitialized = FALSE;
 STATIC MSG_Q_ID gImCoreMsgQ = NULL;
+STATIC vCoreKey_e gImCoreFristKey = KEY_INVALID;
 STATIC lineInAndAecState_e gImCoreSetLineIn = LINEIN_DISABLE_ONLY;
 STATIC cfmKeyEventNotifyCb gImCoreKeyCb = NULL;
 
@@ -139,11 +140,11 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
     callState = cfmCallStateGet(curChan);
     switch(callState)
     {
+        case CALL_STATE_TRYING:
         case CALL_STATE_ALERTING:
         { 
             return SOFTKEY_ALERTING_CLICK;
         }
-        case CALL_STATE_TRYING:
         case CALL_STATE_PREDIAL:
         case CALL_STATE_DIALING:
         {
@@ -183,9 +184,9 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
 vCoreKey_e imCoreSoftKeyGetProgramKey(vCoreKey_e key, vCoreKeyStatus_e keyState, SOFTKEY_STATE softState)
 {
     vCoreKeyStatus_e status = KEY_STATUS_RELEASED;
-    
+
     //if (KEY_ARROW_UP==key || KEY_ARROW_DOWN==key || KEY_ARROW_LEFT==key || KEY_ARROW_RIGHT==key)
-    if(KEY_RESET != key)
+    if(KEY_RESET != key && KEY_STATUS_LONGLONG_CLICKED != keyState)
     {
         /* 平台不转义press状态的按键，但是vsot需要转义; ptt需要转义LONG_RELEASED状态 */
         if (KEY_STATUS_PRESSED==keyState || KEY_STATUS_LONG_RELEASED==keyState)
@@ -248,15 +249,35 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 snprintf(dsskeyStr, sizeof(dsskeyStr), "%d",  newKey);   
                 uEventRaise(IM_EVENT_DSSKEY_EVENT, (int32_t *)dsskeyStr, sizeof(dsskeyStr));
             }
-        	
+            
+            if (KEY_STATUS_LONG_RELEASED == status && gImCoreFristKey >= KEY_SOFTDSS_1 && gImCoreFristKey <= KEY_EXTERN_MAX)
+            {
+                newKey = gImCoreFristKey;
+            }
+            
             if (newKey>=KEY_SOFTDSS_1 && newKey<=KEY_EXTERN_MAX)
             {
                 vCoreKeyRaiseInfo_t keyInfo;
+
+                if (KEY_STATUS_PRESSED == status && (gImCoreFristKey < KEY_SOFTDSS_1 || KEY_EXTERN_MAX < gImCoreFristKey))
+                {
+                    gImCoreFristKey = newKey;
+                }
+
+                if (CALL_STATE_IDLE == curCallState && KEY_STATUS_LONG_CLICKED == status)
+                {
+                    dmKeyGenerateJob(newKey);
+                }
                 
                 memset(&keyInfo, 0, sizeof(vCoreKeyRaiseInfo_t));
                 keyInfo.key = newKey;
                 keyInfo.keyStatus = status;
                 uEventRaise(DM_EVENT_NAME_KEY, (int32_t *)&keyInfo, sizeof(vCoreKeyRaiseInfo_t));
+
+                if ((KEY_STATUS_RELEASED == status || KEY_STATUS_LONG_RELEASED == status) && (gImCoreFristKey == newKey))
+                {
+                    gImCoreFristKey = KEY_INVALID;
+                }
 
             	return OK;
             }
@@ -415,7 +436,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     vSotDebug(imCoreLogName, "curCallChan=[%d], curCallState=[%d], keyType=[%d], keyStatus=[%d].\n", curCallChan, curCallState, keyType, status);
     
     if (CALL_STATE_IDLE != curCallState)
-    {
+    {        
         /*通话中的键都给CA处理*/
         return imCallKeyPrcocess(keyType, status);
     }
@@ -521,7 +542,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return OK;
                 }
             }
-            else if (KEY_DND==keyType && KEY_STATUS_LONGLONG_CLICKED==status)
+            else if (KEY_DND==keyType && KEY_STATUS_LONG_CLICKED==status)
             {
             	imCoreDndStartProcess();
             }
@@ -859,7 +880,7 @@ status_t imCoreModuleInit()
 
     taskSpawn(IMCORE_TASK_NAME, IMCORE_TASK_PRIORITY, 0, IMCORE_TASK_STACK_SIZE, (FUNCPTR)imCoreTaskCenter, 
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    
+			  
     imAppModuleInit();
     imCmdModuleInit();
     imCallModuleInit();
