@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <unistd.h>
+#include <stdbool.h>
 #include <sys/time.h>
 #include "vSotConfigItem.h"
 #include "configApi.h"
@@ -581,6 +582,7 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
     int32_t maxNums = 0;
     int32_t curNums = 0;
     struct timeval second;
+    int32_t facePictureDisplayMode = 0;
 
     if (NULL == info)
     {
@@ -634,7 +636,13 @@ imTableExecResult_e egsFaceInfoAdd(egsFaceInfo_t *info)
         logError(egsFaceLogName, "%s: columnValueList uMalloc error.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
-
+    facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
+    if (FACE_PICTURE_NOT_DISPLAY == facePictureDisplayMode)//不显示人像图片
+    {
+        remove(info->picturePath);
+        memset(info->picturePath, 0, sizeof(info->picturePath));
+    }
+    
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
     snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%d", info->status);
     uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
@@ -913,6 +921,7 @@ STATIC int32_t egsFaceInfoToStr(char* data, int32_t index, egsFaceInfo_t* info)
     int32_t len = 0;
     char timeStr[64] = {0};
     char picture1[FILE_NAME_LEN_MAX];
+    char featurePath[FILE_NAME_LEN_MAX];
     char *str = NULL;
 
     if (NULL == data || NULL == info || index >= EGS_HTTP_SEND_SIZE)
@@ -923,13 +932,19 @@ STATIC int32_t egsFaceInfoToStr(char* data, int32_t index, egsFaceInfo_t* info)
     imTimetoStr(timeStr, info->issuingTime, sizeof(timeStr));
 
     memset(picture1, 0, sizeof(picture1));
+    memset(featurePath, 0, sizeof(featurePath));
     str = uStrReverseChr(info->picturePath, '/');
     if (str)
     {
         uStrSafeCopy(picture1, FILE_NAME_LEN_MAX, str+1);
     }
-    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
-                                                            info->relay,info->profile,picture1,timeStr);
+    str = uStrReverseChr(info->featurePath, '/');
+    if (str)
+    {
+        uStrSafeCopy(featurePath, FILE_NAME_LEN_MAX, str+1);
+    }
+    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
+                                                            info->relay,info->profile,picture1,featurePath,timeStr);
 
     return len;
 }
@@ -982,12 +997,14 @@ STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE
 {
     sqlite3_stmt* stmt = NULL;
     int32_t result = -1;
+    char cmd[FILE_PATH_LEN_MAX];
+    bool_t featureExportPathExist = false;
 
     if ((NULL == sql || 0 == strlen(sql)) ||(NULL == file || (NULL == sDbPtr->db)))
     {
         return ERROR;
     }
-
+    
     sDbBeginTransaction(sDbPtr);
 
     result = sqlite3_prepare_v2(sDbPtr->db, sql, sqlLen, &stmt, NULL);
@@ -1037,8 +1054,22 @@ STATIC status_t egsFaceHttpExportBySqlStr(const char* sql, uint32_t sqlLen, FILE
             msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_PICTURE_DB_NUM);
             snprintf(info.picturePath, sizeof(info.picturePath), "%s", msg);
 
-            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM);
-            snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
+            if (strlen(info.picturePath) <= 0)
+            {
+                if (false == featureExportPathExist)
+                {
+                    memset(cmd, 0, sizeof(cmd));
+                    sprintf(cmd, "mkdir -p %s", EGS_PICTURE_FEATURE_EXPORT_PATH);
+                    vSystem(cmd);
+                    featureExportPathExist = true;
+                }
+                msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM);
+                snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
+                
+                memset(cmd, 0, sizeof(cmd));
+                sprintf(cmd, "cp %s %s", info.featurePath, EGS_PICTURE_FEATURE_EXPORT_PATH);
+                vSystem(cmd);
+            }
 
             msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_NAME_DB_NUM);
             snprintf(info.name, sizeof(info.name), "%s", msg);
@@ -1087,7 +1118,7 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
     char sql[EGS_BUFFER_LEN_128_BYTES] = {0};
 
     logDebug(egsFaceLogName, "%s.", __FUNCTION__);
-
+    
     memset(filePath, 0, sizeof(filePath));
     sprintf(filePath, "%s/faceList.csv", EGS_PICTURE_FACE_PATH);
 
@@ -1098,7 +1129,7 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
         return 0;
     }
 
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Feature,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, Len, file);
     if (size != Len)
     {
@@ -1151,7 +1182,11 @@ int egsFaceHttpExport(int32_t socket, const char *clientIp, char *query)
 
     fclose(file);
     remove(filePath);
-
+    
+    memset(cmd, 0, sizeof(cmd));
+    sprintf(cmd, "rm -rf %s", EGS_PICTURE_FEATURE_EXPORT_PATH);
+    vSystem(cmd);
+    
     mtHttpSendMsgBody(socket, "0", strlen("0"));
     return 0;
 }
@@ -1168,8 +1203,11 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
     char selectList[EGS_HTTP_EXPORT_FACELIST_NUM_MAX][8];
     char timeStr[80];
     char picture[FILE_NAME_LEN_MAX];
+    char featurePath[FILE_NAME_LEN_MAX];
     char tarPath[FILE_NAME_LEN_MAX];
+    char temp[FILE_NAME_LEN_MAX]={0};
     char *str = NULL;
+    bool_t featureExportPathExist = false;
 
     logDebug(egsFaceLogName, "%s selectItem = [%s].", __FUNCTION__,selectItem);
     
@@ -1214,6 +1252,8 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
         return OK;
     }
 
+    snprintf(temp, FILE_NAME_LEN_MAX, "%s/feature",tarPath);
+    
     while (num > i)
     {
         memset(&info, 0, sizeof(egsFaceInfo_t));
@@ -1222,15 +1262,20 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
         {
             imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
             memset(picture, 0, sizeof(picture));
+            memset(featurePath, 0, sizeof(featurePath));
             str = uStrReverseChr(info.picturePath, '/');
 
             if (str)
             {
-
                 uStrSafeCopy(picture, FILE_NAME_LEN_MAX, str+1);
             }
 
-            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile, picture, timeStr);
+            str = uStrReverseChr(info.featurePath, '/');
+            if (str)
+            {
+                uStrSafeCopy(featurePath, FILE_NAME_LEN_MAX, str+1);
+            }
+            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile, picture, featurePath,timeStr);
             size = fwrite(extraHeaderInfo, 1, Len, file);
             if (size != Len)
             {
@@ -1240,9 +1285,25 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
                 return OK;
             }
 
-            memset(cmd, 0, sizeof(cmd));
-            sprintf(cmd,"cp %s/%s %s",EGS_PICTURE_FACE_PATH,picture,tarPath);
-            vSystem(cmd);
+            if (strlen(info.picturePath) <= 0)
+            {
+                if (false == featureExportPathExist)
+                {
+                    memset(cmd, 0, sizeof(cmd));
+                    sprintf(cmd, "mkdir -p %s", temp);
+                    vSystem(cmd);
+                    featureExportPathExist = true;
+                }
+                memset(cmd, 0, sizeof(cmd));
+                sprintf(cmd, "cp %s %s", info.featurePath, temp);
+                vSystem(cmd);
+            }
+            else
+            {
+                memset(cmd, 0, sizeof(cmd));
+                sprintf(cmd,"cp %s/%s %s",EGS_PICTURE_FACE_PATH,picture,tarPath);
+                vSystem(cmd);
+            }
             i++;
 
         }

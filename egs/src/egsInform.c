@@ -76,7 +76,6 @@ status_t egsInformFace(egsFaceValue_t *faceInfo)
     }
 
     memset(&msg, 0, sizeof(egsMsgInfo_t));
-
     facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
     if (FACE_PICTURE_NOT_DISPLAY != facePictureDisplayMode)
     {

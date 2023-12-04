@@ -21,6 +21,8 @@
 #include <string.h>
 #include <sys/time.h>
 #include <dirent.h>
+#include <unistd.h>
+#include <stdbool.h>
 
 STATIC char *egsUpdateLogName = "egs.update";
 extern const MD5_params Curl_DIGEST_MD5[1];
@@ -1204,6 +1206,10 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_PICTURE] = i;
         }
+        else if (strcasecmp(nameArray[i], "Feature") == 0)
+        {
+            itemPos[EGS_ITEM_POS_FEATURE] = i;
+        }
         else if (strcasecmp(nameArray[i], "ref_id") == 0)
         {
             itemPos[EGS_ITEM_POS_REF_ID] = i;
@@ -1212,6 +1218,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_CMD] = i;
         }
+
         i++;
     }
     
@@ -1239,7 +1246,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
-        if (0==strlen(itemArray[itemPos[EGS_ITEM_POS_PICTURE]]))
+        if (0==strlen(itemArray[itemPos[EGS_ITEM_POS_PICTURE]]) && 0==strlen(itemArray[itemPos[EGS_ITEM_POS_FEATURE]]))
         {
             logError(egsUpdateLogName, "%s: face picture empty !!!.", __FUNCTION__, readBuf);
             continue;

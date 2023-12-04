@@ -250,6 +250,7 @@ typedef enum
     PICTURE_QUALITY_MIN=1,         //最低
     PICTURE_QUALITY_MAX=100,      //最高
 }pictureQualityValue_e;
+
 /*
  * @brief faceSettingConfig配置模块数据结构
  */

@@ -599,7 +599,6 @@ typedef status_t (*egsFaceFeatureLoadCb)(uint64_t faceId,char *filePath);
 typedef int32_t (*egsFaceNumGetCb)();
 
 
-
 typedef struct
 {
     egsFaceAddCb faceAdd;
