@@ -526,7 +526,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
 
     if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)    /*通话时状态是IDLE,其它状态下的call change不处理*/
     {
-         if ((state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING)
+         if ((state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING || state == CALL_STATE_DIALING || state == CALL_STATE_ENDING)
             && TRUE==imRingNeedStopCheckByImcomingCall(chan))/*来电或者挂断时,stop铃声*/
         {
             cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
