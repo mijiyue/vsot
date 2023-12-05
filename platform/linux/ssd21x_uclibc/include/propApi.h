@@ -352,6 +352,12 @@ int32_t propGetHttpUserAgent(char *value, int32_t size);
 int32_t propGetSipUserAgent(char *value, int32_t size);
 
 /**
+ * @brief 获取是否支持联系人头像
+ * @return 0:不支持； 1:支持
+ */
+int32_t propGetSupportContactImage();
+
+/**
 * @brief prop模块初始化，产品相关的参数信息
 *
 */
@@ -509,6 +515,23 @@ status_t propGetSupportedRingFileSuffix(char *dstRingSuffixBuf, int32_t length);
 status_t propGetSupportedRingUpgradeFileSuffix(char *dstUpgradeFileSuffixBuf, int32_t length);
 
 
+
+/**
+ * @brief 获取设备支持最大个呼数量
+ * @return 个呼数量
+ */
+int32_t propIndividualCallContactMaxNumGet();
+
+/**
+ * @brief 获取设备支持最大组呼数量
+ * @return 组呼数量
+ */
+int32_t propGroupCallContactMaxNumGet();
+
+/**
+ * @brief 获取led亮度调节范围的最大值和最小值
+ */
+status_t propLuminanceRangeGet(int32_t *minLuminance, int32_t *maxLuminance);
 
 #ifdef __cplusplus
 }
