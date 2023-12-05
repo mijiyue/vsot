@@ -115,6 +115,7 @@ typedef enum {
 #define LDAP_DEFAULT_OTHER_ATTR         "other"
 #define LDAP_DEFAULT_SORT_ATTR          "cn"
 #define LDAP_DEFAULT_DISPLAY_NAME       "cn"
+#define LDAP_DEFAULT_IMAGE_ATTR         "thumbnailPhoto"
 
 typedef struct
 {
@@ -148,6 +149,8 @@ typedef struct
     char *nameAttr;
     char *displayname;
     char *sortAttr;
+    char *imageAttr;
+    char *displayAttr;
 
     /* search filter */
     char *numberFilter;

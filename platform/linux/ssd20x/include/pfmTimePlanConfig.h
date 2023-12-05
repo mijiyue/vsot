@@ -44,6 +44,7 @@ typedef struct
     pfmTimePlanType_e planType;         /* 操作类型 */       
     timePlanRepeatType_e repeatType;    /* 周期类型 */
     char *repeatDate;                   /* 具体的几号/星期几,支持多选 */
+    char *effectiveLife;                /**< @brief 有效日期 */
     char *startTime;                    /* 开始的时分 */
     char *endTime;                      /* 结束的时分 */
     char *oldExtra;                     /* 其他的配置: 旧格式：采用分隔符的方式 */

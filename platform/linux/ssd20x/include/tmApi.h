@@ -301,6 +301,14 @@ void tmSyncRtcTimeUnregister(void);
  * @return status_t 
  */
 status_t tmTzVariableGet(char *buf, size_t size);
+
+/**
+ * @brief 获取当前的夏令时相对于当前话机系统时间的偏移秒数
+ * @param time 用于计算time时刻的时间的时间偏移值
+ * 
+ * @return int32_t 返回偏移的秒数
+ */
+int32_t tmGetDSTOffsetSec(uint32_t time);
 #ifdef __cplusplus
 }
 #endif

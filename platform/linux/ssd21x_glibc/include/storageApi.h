@@ -62,6 +62,7 @@ extern "C" {
 #define SDEV_ETC_DEFALUT_KEYMAP_NAME "/etc/default/keymap"
 #define SDEV_ETC_DEFALUT_SYMBOL_NAME "/etc/default/symbol"
 #define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
+#define SDEV_ETC_DEFALUT_IMAGE_NAME  "/etc/default/image"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
 #define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
@@ -74,6 +75,11 @@ extern "C" {
 #define SDEV_ETC_USER_LOCALXML_NAME "/etc/user/localXml"
 #define SDEV_ETC_USER_LOCALXML_PHONEBOOK_NAME "/etc/user/localXml/phonebook"
 #define SDEV_ETC_USER_LOCALXML_PICTURE_NAME "/etc/user/localXml/picture"
+
+#define SDEV_ETC_USER_IMAGE_XML_NAME "/etc/user/image/xml"
+#define SDEV_ETC_USER_IMAGE_LDAP_NAME "/etc/user/image/ldap"
+#define SDEV_ETC_USER_IMAGE_CALLLOG_NAME "/etc/user/image/calllog"
+#define SDEV_ETC_USER_IMAGE_LOCAL_NAME "/etc/user/image/local"
 
 #define SDEV_ETC_DEFAULT_CERT_DEFALUT_NAME       "/etc/default/cert/default"
 #define SDEV_ETC_DEFAULT_CERT_PERMISSION_NAME    "/etc/default/cert/permission"
@@ -128,6 +134,8 @@ extern "C" {
 #define SDEV_TAB_LOCAL_DOORACCESS_NAME   "/tab/local/doorAccess"
 #define SDEV_TAB_LOCAL_REMOTEXML_NAME    "/tab/local/remoteXml"
 #define SDEV_TAB_LOCAL_REMOTEXML_CUSTOM_NAME    "/tab/local/remoteXmlCustom"
+#define SDEV_TAB_LOCAL_SPECIAL_CONTACT    "/tab/local/specialContact"
+#define SDEV_TAB_LOCAL_CUSTOM_IMAGE_NAME    "/tab/local/image"
 
 #define SDEV_TAB_HS_NAME                "/tab/hs"
 
@@ -158,7 +166,9 @@ extern "C" {
 #define DB_SMS_TABLE_NAME "smss"
 #define DB_DOORACCESS_TABLE_NAME "doorAccesss"
 #define DB_REMOTE_XML_TABLE_NAME "remoteXml"
+#define DB_CONTACT_IMAGE_TABLE_NAME "customContactImage"
 #define DB_REMOTE_XML_CUSTOM_TABLE_NAME "remoteXmlCustom"
+#define DB_SPECIAL_CONTACT_TABLE_NAME "specialContacts"
 
 typedef struct sDbOpenedFileInfo{
     void *db;
@@ -398,6 +408,7 @@ typedef enum{
     TYPE_ANY_LIKE,   /**< 条件相似，模糊查询, 比如搜索name列中包含ki的名字searchInfo中的column="name"; columnValue="%ki%" */
     TYPE_IN,         /**< 条件是一个子集 */
     TYPE_REGEXP,     /**< 匹配正则表达式 */
+    TYPE_NOT_LIKE,   /**< 条件不相似 */
     TYPE_INVALID     /**< 无效的条件 */
 }searchType_e;
 /**
@@ -428,6 +439,16 @@ typedef enum{
     BRACKET_TYPE_LEFT,
     BRACKET_TYPE_RIGHT
 }bracketsType_e;
+
+/**
+ *@brief 搜索范围 默认0，全局搜索
+ */
+typedef enum
+{
+    SEARCH_SCOPE_SUB = 0,   //递归
+    SEARCH_SCOPE_ONE = 1,   //当前目录
+
+}searchScope_e; 
 
 /**
  *@brief 子条件
@@ -463,6 +484,7 @@ typedef struct searchInfo{
     char groupByColumn[MAX_DB_ITEM_LEN]; /* 根据该列对结果集进行分组，即此列相同的结果只有一个 */
     bracketsType_e brackets; /**< 括号添加的位置(左/右),必须在两个查询条件中分别设置左右括号, 不使用置为0 */
     char bracketValue[MAX_DB_BRACKET_LEN]; /**< 括号值,由使用者传入,可以在查询条件左/右添加多个同方向的括号 */
+    searchScope_e searchScope;  /**< 搜索范围 */
     subSearchInfo_t *subSearch; /**< 指向子条件 */
 }searchInfo_t;
 
@@ -593,6 +615,17 @@ typedef status_t (*sdevDbDeleteWithConditionsFuncPtr)(void *db, const char *tabl
  *@return OK/ERROR
  */
 typedef status_t (*sdevDbGetRowFuncptr)(void *db, const char *tableName, int id, int *column, columnValue_t **columnValueList);
+
+/**
+ *@brief 获取指定id行的数据，结果返回到pResult
+ *@param sdb sDB数据库指针
+ *@param tableName 要查找数据的表名
+ *@param id 指定的id
+ *@param pResult 回填获取结果的结构体地址，需要调用者释放
+ *@return OK/ERROR
+ */
+typedef status_t (*sdevDbGetRowResultFuncptr)(void *db, const char *tableName, int id, sDbResult_t *pResult);
+
 /**
  *@brief 更新指定id的行，columnValList参数必须包含所有列的值
  *@param db 数据库指针
@@ -652,6 +685,18 @@ typedef status_t (*sdevDbLoadDataFuncptr)(void *db, const char *tableName);
 
 typedef int32_t (*sdebDbUpdateFuncptr)(void *db, const char *tableName);
 
+/**
+ *@brief 获取联系人头像数据信息
+ *@param db 数据库指针
+ *@param tableName 表名
+ *@param imageId 头像唯一标识
+ *@param imageData 头像数据指针
+ *@param user 用户名
+ *@param password 密码
+ *@return 长度
+ */
+typedef int32_t (*sdevDbGetImageFuncptr)(void *db, const char *tableName, char *imageId, void **imageData, char *user, char *password);
+
 typedef struct sdevDbFuncptr
 {
     sdevDbOpenFuncptr open;
@@ -664,6 +709,7 @@ typedef struct sdevDbFuncptr
     sdevDbDeleteRowFuncptr deleteRow;
     sdevDbDeleteWithConditionsFuncPtr deleteWithConditions;
     sdevDbGetRowFuncptr getRow;
+    sdevDbGetRowResultFuncptr getRowResult;
     sdevDbSetRowFuncptr setRow;
     sdevDbGetRowsTotalFuncptr getRowsTotal;
     sdevDbClearTableFuncptr clearTable;
@@ -672,6 +718,7 @@ typedef struct sdevDbFuncptr
     sdevDbLoadDataFuncptr load;
     sdevDbTableNameMapFuncptr nameMap;
     sdebDbUpdateFuncptr update;
+    sdevDbGetImageFuncptr getImage;
 }sdevDbFuncptr_t;
 
 struct sDbOpenedFileInfo;
@@ -754,6 +801,17 @@ status_t sDbDeleteWithConditions(sDB *sdb, const char *tableName, deleteConditio
  *@return OK/ERROR
  */
 status_t sDbGetRow(sDB *sdb, const char *tableName, int id, int *column, columnValue_t **columnValueList);
+
+/**
+ *@brief 获取指定id行的数据，结果返回到pResult
+ *@param sdb sDB数据库指针
+ *@param tableName 要查找数据的表名
+ *@param id 指定的id
+ *@param pResult 回填获取结果的结构体地址，需要调用者释放
+ *@return OK/ERROR
+ */
+status_t sDbGetRowResult(sDB *sdb, const char *tableName, int id, sDbResult_t *pResult);
+
 /**
  *@brief 更新指定id的行，columnValList参数必须包含所有列的值
  *@param sdb sDB数据库指针
@@ -816,6 +874,18 @@ status_t sDbLoadData(sDB *sdb, const char *tableName);
 int32_t sDbUpdate(sDB *sdb, const char *tableName);
 
 /**
+ *@brief 获取联系人头像信息
+ *@param sdb sDB数据库指针
+ *@param tableName 表名
+ *@param imageId 头像id
+ *@param imageData 存放头像数据指针
+ *@param user 用户名
+ *@param password 密码
+ *@return 头像数据长度
+ */
+int32_t sDbGetImage(sDB *sdb, const char *tableName, char *imageId, void **imageData, char *user, char *password);
+
+/**
  *@brief 向storage模块注册Db设备
  *@param sDevDbName 设备名
  *@param sFunc 数据库操作函数集
@@ -837,7 +907,6 @@ status_t sdevDbUnRegister(const char *sDevDbName);
  *@return OK/ERROR
  */
 status_t sdevDbSupportMultiInstanceSet(const char *sDevDbName, bool_t support);
-
 
 /**
  * @brief storage模块发生变化事件名
