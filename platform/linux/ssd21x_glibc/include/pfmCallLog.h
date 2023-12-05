@@ -21,7 +21,7 @@ extern "C" {
 #define MAX_CALLLOGS_NAME_LEN 64
 
 #define DB_CALLLOG_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLLOG_NAME
-#define CALLLOG_COLUMN_NUM  15
+#define CALLLOG_COLUMN_NUM  16
 #define MAX_CALLLOGS_SEARCH_NUM 100     /*每次查询通话记录的最大数量*/
 
 #define CALLLOG_INT_ID "ID"
@@ -39,6 +39,7 @@ extern "C" {
 #define CALLLOG_INT_NUMBERTYPE "numberType"
 #define CALLLOG_INT_ALIAS "alias"
 #define CALLLOG_CHAR_ENCRYPTEDNUMBER  "encryptedNumber"
+#define CALLLOG_CHAR_IMAGEID "imageId"
 
 typedef enum
 {
@@ -107,6 +108,7 @@ typedef struct{
     pfmCallEndReason_e reason;  /*通话结束的原因*/
     int32_t numberType;
     char alias[MAX_CALLLOGS_NAME_LEN];
+    char imageId[MAX_CALLLOGS_ITEM_LEN];
     char thirdPartyNumber[E164_LEN_MAX]; /*前转时上报event的消息，产品不需要关心*/
 }pfmCallLogInfo_t;
 
@@ -155,6 +157,7 @@ typedef enum
     CALLLOG_SEARCH_OUT_CALL_CONTACTNAME_OR_NUMBER,       /*40 select * from callLogs where (contactName like '所要查%' or number like '所要查%' )and type = 1*/
     CALLLOG_SEARCH_CONTACT_NUMBER,                       /*41 select * from callLogs where (contactName like '所要查%' or number like '所要查%'*/
     CALLLOG_SEARCH_FORWARD_CALL_CONTACTNAME_OR_NUMBER,   /*42 select * from callLogs where (contactName like '所要查%' or number like '所要查%' )and type = 3*/
+    CALLLOG_SEARCH_IMAGEID_EQUAL,                        /*43 select * from callLogs where imageId = '';*/
 }callLogSearchTypes_e;
 
 typedef enum
@@ -287,9 +290,11 @@ status_t getCallLogIdByTelNumber(const char *tel, int32_t line, tIdList *idList)
  * @param line 要查询的线路
  * @param contactName 保存查到的名字
  * @param nameLen name的长度，防止越界
+ * @param imageId 头像唯一标识
+ * @param imageIdLen imageId的长度，防止越界
  * @return 成功返回OK，否则返回ERROR
  */
-status_t pfmGetCallLogNameByNumber(char *number, int32_t line, char *name, int32_t nameLen);
+status_t pfmGetCallLogNameAndImageByNumber(char *number, int32_t line, char *name, int32_t nameLen, char *imageId, int32_t imageIdLen);
 
 /**
  *@brief 按类型搜索打入,打出,已接,未接...电话的总数目
@@ -400,6 +405,8 @@ ulist_t *pfmGetAllCalllogInfoByContactInfo(contactInfo_t *contactInfo);
  *@callLogIdList id list
  */
 void pfmFreeCallLogIdList(ulist_t *callLogIdList);
+
+status_t delSelectCalllogImage(char *selectItem);
 
 #ifdef __cplusplus
 }
