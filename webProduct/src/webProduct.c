@@ -159,7 +159,7 @@ STATIC void webEgsPswdJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+7]);
         cJSON_AddStringToObject(cardDataItem, "number", searchResult->result[i+8]);
         cJSON_AddStringToObject(cardDataItem, "password", searchResult->result[i+9]);
-		
+        cJSON_AddStringToObject(cardDataItem, "location", searchResult->result[i+12]);
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
 
@@ -1133,6 +1133,7 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
     getItemValueFromObject("number", info.number, sizeof( info.number), array);
     getItemValueFromObject("profile", info.profile, sizeof(info.profile), array);
     getItemValueFromObject("password", info.pwd, sizeof(info.pwd), array);
+    getItemValueFromObject("location", info.location, sizeof(info.location), array);
     info.issuingTime = time(NULL);
 
     if(modify)
