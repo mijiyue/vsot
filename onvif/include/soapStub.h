@@ -11004,6 +11004,45 @@ struct __tds__SystemReboot {
 };
 #endif
 
+
+
+
+/* onvif.h:3310 */
+#ifndef SOAP_TYPE__tds__SetScopesResponse
+#define SOAP_TYPE__tds__SetScopesResponse (606)
+/* complex XML schema type 'tds:SetScopesResponse': */
+struct _tds__SetScopesResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+
+/* onvif.h:3289 */
+#ifndef SOAP_TYPE__tds__SetScopes
+#define SOAP_TYPE__tds__SetScopes (604)
+/* complex XML schema type 'tds:SetScopes': */
+struct _tds__SetScopes {
+        /** Sequence of at least 1 elements 'tds:Scopes' of XML schema type 'xsd:anyURI' stored in dynamic array Scopes of length __sizeScopes */
+        int __sizeScopes;
+        char **Scopes;
+};
+#endif
+
+
+/* onvif.h:49202 */
+#ifndef SOAP_TYPE___tds__SetScopes
+#define SOAP_TYPE___tds__SetScopes (3109)
+/* Wrapper: */
+struct __tds__SetScopes {
+        /** Optional element 'tds:SetScopes' of XML schema type 'tds:SetScopes' */
+        struct _tds__SetScopes *tds__SetScopes;
+};
+#endif
+
+
+
 /* onvif.h:17248 */
 #ifndef SOAP_TYPE___tds__GetScopes
 #define SOAP_TYPE___tds__GetScopes (1415)

@@ -130,6 +130,15 @@ typedef soap_status (*onvifSvrTdsSystemRebootFuncPtr)(struct soap *soap, struct 
 typedef soap_status (*onvifSvrTdsGetScopesFuncPtr)(struct soap *soap, struct _tds__GetScopes *request, struct _tds__GetScopesResponse *response);
 
 /**
+ * @brief 服务端SetScopes回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTdsSetScopesFuncPtr)(struct soap *soap, struct _tds__SetScopes *request, struct _tds__SetScopesResponse *response);
+
+/**
  * @brief 服务端DiscoveryMode回掉函数定义
  * @param soap 环境变量
  * @param request 请求消息

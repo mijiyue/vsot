@@ -11,6 +11,7 @@ static onvifSvrTdsSetSystemDateAndTimeFuncPtr                tdsSetSystemDateAnd
 static onvifSvrTdsGetSystemDateAndTimeFuncPtr                tdsGetSystemDateAndTimeCb                = NULL;
 static onvifSvrTdsSystemRebootFuncPtr                        tdsSystemRebootCb                        = NULL;
 static onvifSvrTdsGetScopesFuncPtr                           tdsGetScopesCb                           = NULL;
+static onvifSvrTdsSetScopesFuncPtr                           tdsSetScopesCb                           = NULL;
 static onvifSvrTdsGetDiscoveryModeFuncPtr                    tdsGetDiscoveryModeCb                    = NULL;
 static onvifSvrTdsGetUsersFuncPtr                            tdsGetUsersCb                            = NULL;
 static onvifSvrTdsGetCapabilitiesFuncPtr                     tdsGetCapabilitiesCb                     = NULL;
@@ -112,6 +113,11 @@ void onvifSvrTdsSystemRebootFuncRegister(onvifSvrTdsSystemRebootFuncPtr func)
 void onvifSvrTdsGetScopesFuncRegister(onvifSvrTdsGetScopesFuncPtr func)
 {
     tdsGetScopesCb = func;
+}
+
+void onvifSvrTdsSetScopesFuncRegister(onvifSvrTdsGetScopesFuncPtr func)
+{
+    tdsSetScopesCb = func;
 }
 
 void onvifSvrTdsGetDiscoveryModeFuncRegister(onvifSvrTdsGetDiscoveryModeFuncPtr func)
@@ -583,7 +589,12 @@ SOAP_FMAC5 int SOAP_FMAC6 __tds__GetScopes(struct soap *soap, struct _tds__GetSc
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__SetScopes(struct soap *soap, struct _tds__SetScopes *tds__SetScopes, struct _tds__SetScopesResponse *tds__SetScopesResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    if (NULL == tdsSetScopesCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return tdsSetScopesCb(soap, tds__SetScopes, tds__SetScopesResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__AddScopes(struct soap *soap, struct _tds__AddScopes *tds__AddScopes, struct _tds__AddScopesResponse *tds__AddScopesResponse)

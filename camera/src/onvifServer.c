@@ -49,6 +49,7 @@ typedef struct
 STATIC onvifClientInfo_t gOnvifClientInfo;
 STATIC int32_t gOnvifServerState = 0;
 STATIC char *onvifServerlogName = "onvif.server";
+STATIC onvifScopesInfo_t gOnvifScopesInfo;
 
 char *onvifServerGetClientAddr()
 {
@@ -1026,6 +1027,48 @@ STATIC soap_status onvifServerSystemRebootProcess(struct soap *soap, struct _tds
     return SOAP_OK;
 }
 
+STATIC soap_status onvifServerSetScopesProcess(struct soap *soap, struct _tds__SetScopes *request, struct _tds__SetScopesResponse *response)
+{
+    int i = 0;
+    char *ptr = NULL;
+
+    if (NULL == request || NULL == soap)
+    {
+        return SOAP_OK;
+    }
+    
+    if(request)
+    {
+        i = request->__sizeScopes - 1;
+        if(request->Scopes)
+        {
+            while(i >= 0)
+            {
+                if(NULL !=  strstr(*(request->Scopes + i), "odm:location:"))
+                {
+                    ptr = strstr(*(request->Scopes + i), "odm:location:") + strlen("odm:location:");
+                    memset(&gOnvifScopesInfo.location, 0, sizeof(gOnvifScopesInfo.location));
+                    uStrSafeCopy(gOnvifScopesInfo.location, sizeof(gOnvifScopesInfo.location), ptr);
+                }
+                else if(NULL != strstr(*(request->Scopes + i), "odm:name:"))
+                {
+                    ptr = strstr(*(request->Scopes + i), "odm:name:") + strlen("odm:name:");
+                    memset(&gOnvifScopesInfo.name, 0, sizeof(gOnvifScopesInfo.name));
+                    uStrSafeCopy(gOnvifScopesInfo.name, sizeof(gOnvifScopesInfo.name), ptr);
+                }
+                else
+                {
+                    /*do nothing*/
+                }
+
+                i --;
+            }
+        }
+    }
+    
+    return SOAP_OK;
+}
+
 STATIC soap_status onvifServerGetScopesProcess(struct soap *soap, struct _tds__GetScopes *request, struct _tds__GetScopesResponse *response)
 {
     struct tt__Scope *tempPtr = NULL;
@@ -1045,14 +1088,14 @@ STATIC soap_status onvifServerGetScopesProcess(struct soap *soap, struct _tds__G
     {
         tempPtr->ScopeDef = tt__ScopeDefinition__Fixed;
         tempPtr->ScopeItem = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
-        snprintf(tempPtr->ScopeItem, ONVIF_INFO_LENGTH, "onvif://www.onvif.org/location/country/china");
+        snprintf(tempPtr->ScopeItem, ONVIF_INFO_LENGTH, "onvif://www.onvif.org/location/%s", gOnvifScopesInfo.location);
     }
     tempPtr++;
     if (tempPtr)
     {
         tempPtr->ScopeDef = tt__ScopeDefinition__Fixed;
         tempPtr->ScopeItem = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
-        snprintf(tempPtr->ScopeItem, ONVIF_INFO_LENGTH, "onvif://www.onvif.org/name/%s", propGetDeviceModel());
+        snprintf(tempPtr->ScopeItem, ONVIF_INFO_LENGTH, "onvif://www.onvif.org/name/%s", gOnvifScopesInfo.name);
     }
     tempPtr++;
     if (tempPtr)
@@ -1213,7 +1256,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
     response->Capabilities->Device->Network->IPFilter = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
     *(response->Capabilities->Device->Network->IPFilter) = xsd__boolean__true_;
     response->Capabilities->Device->Network->ZeroConfiguration = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
-    *(response->Capabilities->Device->Network->ZeroConfiguration) = xsd__boolean__true_;
+    *(response->Capabilities->Device->Network->ZeroConfiguration) = xsd__boolean__false_;
     response->Capabilities->Device->Network->IPVersion6 = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
     *(response->Capabilities->Device->Network->IPVersion6) = xsd__boolean__true_;
     response->Capabilities->Device->Network->DynDNS = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
@@ -3970,6 +4013,7 @@ STATIC status_t onvifServerCbRegister()
     onvifSvrTdsGetSystemDateAndTimeFuncRegister((onvifSvrTdsGetSystemDateAndTimeFuncPtr)onvifServerGetSystemDateAndTimeProcess);
     onvifSvrTdsSystemRebootFuncRegister((onvifSvrTdsSystemRebootFuncPtr)onvifServerSystemRebootProcess);
     onvifSvrTdsGetScopesFuncRegister((onvifSvrTdsGetScopesFuncPtr)onvifServerGetScopesProcess);
+    onvifSvrTdsSetScopesFuncRegister((onvifSvrTdsSetScopesFuncPtr)onvifServerSetScopesProcess);
     onvifSvrTdsGetDiscoveryModeFuncRegister((onvifSvrTdsGetDiscoveryModeFuncPtr)onvifServerGetDiscoveryModeProcess);
     onvifSvrTdsGetUsersFuncRegister((onvifSvrTdsGetUsersFuncPtr)onvifServerGetUsersProcess);
     onvifSvrTdsGetCapabilitiesFuncRegister((onvifSvrTdsGetCapabilitiesFuncPtr)onvifServerGetCapabilitiesProcess);
@@ -4080,12 +4124,24 @@ STATIC int32_t onvifServerWaitStart(char * eventName, void * handle, int32_t * e
     return 0;
 }
 
+STATIC void onvifServerInitByDefault()
+{
+    memset(&gOnvifClientInfo, 0, sizeof(onvifClientInfo_t));
+    memset(&gOnvifScopesInfo, 0, sizeof(onvifScopesInfo_t));
+
+    gOnvifClientInfo.clientAddr = NULL;
+
+    snprintf(gOnvifScopesInfo.name, sizeof(gOnvifScopesInfo.name), "%s", propGetDeviceModel());
+    snprintf(gOnvifScopesInfo.location, sizeof(gOnvifScopesInfo.location), "%s", "country/china");
+
+    return;
+}
+
 status_t onvifServerModuleInit()
 {
     onvifServerCbRegister();
-    
-    memset(&gOnvifClientInfo, 0, sizeof(onvifClientInfo_t));
-    gOnvifClientInfo.clientAddr = NULL;
+
+    onvifServerInitByDefault();
 
     if (0==imCameraEnableOnvif(0))
     {
@@ -4101,7 +4157,6 @@ status_t onvifServerModuleInit()
     {
         onvifServerRestart();
     }
-    
     onvifLog("onvifServerModuleInit... OK.\n");
 
     return OK;
