@@ -11,6 +11,7 @@
 #include "coreBaseDefs.h"
 #include "coreBaseTypes.h"
 #include "pfmContactConfig.h"
+#include "storageApi.h"
 
 typedef enum {
     LDAP_INVALID,
@@ -18,6 +19,7 @@ typedef enum {
     LDAP_MEMBER,
     LDAP_MAX
 }cttLdapMember_e;
+
 /**
  *存储单个联系人信息
  */
@@ -33,6 +35,9 @@ typedef struct
             char other[PHONEBOOK_ITEM_MIN_LEN];      /* 其它 */
             char mail[PHONEBOOK_ITEM_MIN_LEN];
             char url[URL_LEN_MAX];
+            char *imageId;                          /* 头像唯一标识ID */
+            char route[PHONEBOOK_ITEM_MAX_LEN];
+            ulist_t *customAttrList;    /* 成员为cttCustomAttr_t * */
         }member;
     }data;
 } cttLdapMember_t;
@@ -45,7 +50,10 @@ enum {
     ATTRI_MOBI, // 2
     ATTRI_HOME, // 3
     ATTRI_MAIL, // 4
-    MAX_ATTRI   // 5  /*支持5种属性，可以解析为name, telephoneNumber, mobile, other, mail */
+    ATTRI_IMAGE, // 5
+    ATTRI_CUSTOM, // 6
+    
+    MAX_ATTRI   // 7  /*支持7种属性，可以解析为name, telephoneNumber, mobile, other, mail, image, custom*/
 }ldapAttr_e;
 
 
@@ -54,6 +62,7 @@ enum {
 #define LDAP_DEFAULT_MOBILEATTR     "mobile"  /*default: mobile*/
 #define LDAP_DEFAULT_OTHERATTR      "other"   /*defualt: other*/
 #define LDAP_DEFAULT_MAILATTR       "mail"   /*defualt: mail*/
+#define LDAP_DEFAULT_IMAGEATTR      "thumbnailPhoto"   /*defualt: mail*/
 #define LDAP_DEFAULT_SORTATTR       "cn"   /* sort the results by attribute 'attr'*/
 #define LDAP_DEFAULT_DISPLAY_NAME   "cn"
 #define LDAP_DEFAULT_VERSION        3
@@ -82,11 +91,12 @@ struct ldapFd_t{
     cttLdapAddMemberInfoPtr addInfo;
     void *addInfoParam;
     ldapServerType_e serverType;
+    searchScope_e searchScope; /**< 搜索范围 */
 };
 
 /*配置搜索所需要的一些属性*/
-void ldapSearchAttrSet(LDAP_FD *ldapFd, char *tele, char *mobile, char *other, char *name, char *mail, char *sort, int32_t ver);
-void ldapSearchAttrGet(LDAP_FD *ldapFd, char *tele, char *mobile, char *other, char *name, char *mail, char *sort, int32_t *ver);
+void ldapSearchAttrSet(LDAP_FD *ldapFd, char *tele, char *mobile, char *other, char *name, char *mail, char *sort, char *image, int32_t ver, char *displayAttr);
+void ldapSearchAttrGet(LDAP_FD *ldapFd, char *tele, char *mobile, char *other, char *name, char *mail, char *sort, char *image, int32_t *ver, char *displayAttr);
 
 
 

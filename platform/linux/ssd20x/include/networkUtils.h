@@ -160,7 +160,8 @@ status_t networkUtilsGetDhcpRouter(const char *ifaceName, char *buf, int32_t siz
 * @return 无
 */
 void networkUtilsGetUpperMac(const char *ifaceName, char *buf, int32_t size);
-
+void networkUtilsGetDhcpTftpServers(const char *ifaceName, ulist_t *ipList);
+void networkUtilsRunIpv6ConflictCheck(nmIpConflictInformCb informFunc);
 void networkUtilsInit();
 
 #ifdef __cplusplus
