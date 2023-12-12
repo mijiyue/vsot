@@ -128,6 +128,9 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
         case RELAY_OPEN_TYPE_DSS:           return "Dsskey";
         case RELAY_OPEN_TYPE_HTTP_API:      return "Http Api";
         case RELAY_OPEN_TYPE_TIME_PLAN:     return "Time Plan";
+        case RELAY_OPEN_TYPE_CARD_AND_PWD:  return "card And Pwd";
+        case RELAY_OPEN_TYPE_FACE_AND_CARD: return "face And Card";
+        case RELAY_OPEN_TYPE_FACE_AND_PWD:  return "face And Pwd";
         default:                            return "Open Type Unknown";
     }    
 }
@@ -144,6 +147,9 @@ const char *egsOpenReasonStrGet(relayReason_e type)
         case RELAY_REASON_TIME_FAIL:       return "Time Failed";
         case RELAY_REASON_TEMP_FAIL:       return "Temperature Faile";
         case RELAY_REASON_DISABLE:         return "Disable";
+        case RELAY_REASON_CARD_TIMEOUT:    return "card Timeout";
+        case RELAY_REASON_PWD_TIMEOUT:     return "pwd Timeout";
+        case RELAY_REASON_FACE_TIMEOUT:    return "face Timeout";
 
         default:                           return "Unknown";
     }    

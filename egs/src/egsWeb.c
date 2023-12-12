@@ -1232,6 +1232,61 @@ RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     return OK;
 }
 
+void egsAuthMethodEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char pTempString[40];
+    char itemName[40] = {0};
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_EGS_RULE_PREFIX, 1, CONFIG_EGS_RULE_STATUS);
+    configItemValueGet(CONFIG_EGS_MODULE, CONFIG_EGS_RULE_LIST, itemName, pTempString);
+    
+    if (1 == atoi(pTempString))
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+
+RLSTATUS egsAuthMethodEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char itemName[40] = {0};
+    char value[8] = {0};
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_EGS_RULE_PREFIX, 1, CONFIG_EGS_RULE_STATUS);
+    CgiLookup(pEnv, "EgsAuthMethodEnable_RW", value, 8);
+    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, CONFIG_EGS_RULE_LIST, itemName, "1");
+    }
+    else
+    {
+        configItemValueSet(CONFIG_EGS_MODULE, CONFIG_EGS_RULE_LIST, itemName, "0");
+    }
+
+    return OK;
+}
+
+void egsAllAuthMethodRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40] = {0};
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_EGS_RULE_PREFIX, 1, CONFIG_EGS_RULE_VALUE);
+    configItemValueGet(CONFIG_EGS_MODULE, CONFIG_EGS_RULE_LIST, itemName, pOutputBuf);
+    
+}
+
+RLSTATUS egsAllAuthMethodWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    char itemName[40] = {0};
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_EGS_RULE_PREFIX, 1, CONFIG_EGS_RULE_VALUE);
+    configItemValueSet(CONFIG_EGS_MODULE, CONFIG_EGS_RULE_LIST, itemName, (char*)pInputBuf);
+    return OK;
+}
+
 
 void egsEnableDoorSensor1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1643,12 +1698,13 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandBits", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandBitsRead, egsWiegandBitsWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandParityCheck", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandParityCheckRead, egsWiegandParityCheckWrite, NULL, 0);
-    DB_CreateEntry("EgsWiegandPwdOutput", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandPwdOutputRead, egsWiegandPwdOutputWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);
     DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
     DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
+    DB_CreateEntry("EgsAuthMethodEnable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAuthMethodEnableRead, egsAuthMethodEnableWrite, NULL, 0);
+    DB_CreateEntry("EgsAllAuthMethod_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAllAuthMethodRead, egsAllAuthMethodWrite, NULL, 0);
 
     DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);

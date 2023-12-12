@@ -207,6 +207,7 @@ typedef struct
 typedef struct
 {
     char pwd[EGS_DTMF_MAX_LEN];
+    bool_t result;
 }egspwdRecvInfo_t;
 
 /**
@@ -247,6 +248,7 @@ typedef struct
 typedef struct
 {    
     uint32_t multiTimerId;
+    int32_t id;
     bool_t multiPass[EGS_MULTI_MAX];
     char facePath[FILE_PATH_LEN_MAX];
     int32_t faceDBId;
@@ -262,7 +264,11 @@ typedef struct
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
     char cardIdName[NAME_LEN_MAX]; /*持卡人名字*/
+    char card[NAME_LEN_MAX]; /*卡号*/
     char scenePath[FILE_PATH_LEN_MAX];
+    char pwd[NAME_LEN_MAX];/*密码*/
+    char pwdName[NAME_LEN_MAX];
+    relayIndex_e relay;
 }egsMultiInfo_t;
 
 typedef struct

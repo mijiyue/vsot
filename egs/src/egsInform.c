@@ -208,7 +208,19 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
     }
     else if (curAppState==IMCORE_APP_STATE_IDLE && status == KEY_STATUS_RELEASED)
     {
-        if (callState==CALL_STATE_IDLE)
+        if (egsStatusIsMultiCheck(egsStatus))
+        {
+            if (egsIsDtmfCheck(key) || key==KEY_LOCK || key==KEY_DIAL || key==KEY_SEND 
+                || key==KEY_HANDFREE || key==KEY_RELEASE || key==KEY_CANCEL || key==KEY_EXIT)
+            {
+                memset(&msg, 0, sizeof(egsMsgInfo_t));
+                msg.event = EGS_EVENT_KEYPAD_INPUT;
+                msg.u.keypadInfo.key = key;
+                egsMsgSend(&msg);
+                ret = OK;
+            }
+        }
+        else if (callState==CALL_STATE_IDLE)
         {
             if (egsStatus==EGS_STATUS_KEYPAD_INPUT)
             {

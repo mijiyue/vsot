@@ -43,6 +43,8 @@ extern "C" {
 #define EGS_TONE_CARD_ERR                  "12.wav"
 #define EGS_TONE_ENTER_EXIT_CARD           "13.wav"
 
+#define EGS_VOICE_SLOT_CARD                "pleaseSlotCard.wav"
+#define EGS_VOICE_ENTER_PWD                "pleaseEnterPwd.wav"
 #define EGS_VOICE_DOOR_ClOSE               "closeDoor.mp3"
 #define EGS_VOICE_DOOR_OK                  "doorSuccess.mp3"
 #define EGS_VOICE_DOOR_ERR                 "doorFailed.mp3"

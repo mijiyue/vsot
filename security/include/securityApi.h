@@ -47,6 +47,7 @@ typedef enum
     IM_TABLE_INVALID_FACE = -13,
     IM_TABLE_REFID_EXIST = -14,
     IM_TABLE_FACEID_EXIST = -15,
+    IM_TABLE_SAME_PERSON_CHECK = -16,
 }imTableExecResult_e;
 
 
@@ -74,6 +75,11 @@ typedef enum
     
     RELAY_OPEN_TYPE_QR_CODE,      /*二维码*/
     RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
+
+    /*多重认证*/
+    RELAY_OPEN_TYPE_CARD_AND_PWD = 30,  /*卡与本地密码*/
+    RELAY_OPEN_TYPE_FACE_AND_CARD, /*人脸与卡*/
+    RELAY_OPEN_TYPE_FACE_AND_PWD,  /*人脸与本地密码*/
 
     RELAY_OPEN_TYPE_MAX,
     
@@ -124,6 +130,7 @@ typedef enum
                                             //reason 21 网页显示门锁无效 暂时跳过21
     RELAY_REASON_CARD_TIMEOUT = 22,                /*刷卡超时*/
     RELAY_REASON_FACE_TIMEOUT,                /*刷脸超时*/
+    RELAY_REASON_PWD_TIMEOUT,                 /*输入密码超时*/
 }relayReason_e;
 
 /**
