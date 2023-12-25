@@ -1242,7 +1242,7 @@ int32_t egsFaceHttpSelectExport(int32_t socket, const char *clientIp, char *quer
         return OK;
     }
 
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Mode,Times,Relay,Period,Picture,Feature,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, Len, file);
     if (size != Len)
     {
