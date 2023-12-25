@@ -448,6 +448,8 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
     if (ret != OK)
     {
+        cameraVideoStreamRelease(0, chan, stream.chan);
+        cameraVideoStop(0, chan, handle);
         vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
         return ERROR;
     }
@@ -546,9 +548,10 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
     }
 
     ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
-
     if (ret != OK)
     {
+        cameraVideoStreamRelease(0, chan, stream.chan);
+        cameraVideoStop(0, chan, handle);
         vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
         return ERROR;
     }
@@ -560,8 +563,8 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
         *captureData = tempPtr;
     }
 
-    cameraVideoStreamRelease(0, 2, stream.chan);
-    cameraVideoStop(0, 2, handle);
+    cameraVideoStreamRelease(0, chan, stream.chan);
+    cameraVideoStop(0, chan, handle);
 
     return OK;
 
