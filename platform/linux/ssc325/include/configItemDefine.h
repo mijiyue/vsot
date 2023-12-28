@@ -654,6 +654,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_HANDFREE_MIC_VOL     "HandFree Mic Vol   :"
 #define CONFIG_PFM_HANDFREE_RING_VOL    "HandFree Ring Vol  :"
 #define CONFIG_PFM_HANDFREE_TONE_VOL    "HandFree Tone Vol  :"
+#define CONFIG_PFM_MCAST_HANDFREE_VOL   "MCAST Handfree Vol :"
 
 /*phone feature config subModule date time*/
 #define CONFIG_PFM_TIME_SERIAL_NUMBER  CONFIG_PFM_TIME_SN
@@ -779,6 +780,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_OTHER_ATTR      "Other Attr         :"
 #define CONFIG_PFM_LDAP_NAME_ATTR       "Name Attr          :"
 #define CONFIG_PFM_LDAP_SORT_ATTR       "Sort Attr          :"
+#define CONFIG_PFM_LDAP_IMAGE_ATTR      "Image Attr         :"
 #define CONFIG_PFM_LDAP_DISPLAYNAME     "Displayname        :"
 #define CONFIG_PFM_LDAP_NUM_FILTER      "Number Filter      :"
 #define CONFIG_PFM_LDAP_NAME_FILTER     "Name Filter        :"
@@ -787,6 +789,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_DISPLAY_TYPE    "Display Type       :"
 #define CONFIG_PFM_LDAP_SERVER_TYPE     "Server Type        :"
 #define CONFIG_PFM_LDAP_SEARCH_TYPE     "Search Type        :"
+#define CONFIG_PFM_LDAP_DISPLAY_ATTR    "Display Attr       :"
 
 #define CONFIG_PFM_LDAP_MAX_HITS        "Max Hits           :"
 
@@ -1079,6 +1082,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SUPPORT_MDNS         "Support Mdns      :"
 #define CONFIG_PROP_SUPPORT_DB           "Support DB        :"
 #define CONFIG_PROP_SUPPORT_NEDB         "Support NEDB      :"
+#define CONFIG_PROP_SUPPORT_CONTACT_IMAGE "Support Contact Image :"
 #define CONFIG_PROP_VENDOR_INFO          "Vendor Info       :"
 #define CONFIG_PROP_MODEL_INFO           "Model Info        :"
 #define CONFIG_PROP_DISPLAY_MODEL_INFO   "Display Model Info:"
@@ -1157,6 +1161,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_DTMF_PLAN_ZONE_NUM   "Dtmf Plan Zone Num:"
 #define CONFIG_PROP_DEVICE_CERT_KEY_LEN  "Device Crt Key Len:"
 #define CONFIG_PROP_SUPPORTED_RING_FILE_SUFFIX  "Supported Ring File Suffix:"
+#define CONFIG_PROP_INDIVIDUAL_CALL_CONTACT_NUM "Individual Call Contact Num:"
+#define CONFIG_PROP_GROUP_CALL_CONTACT_NUM "Group Call Contact Num:"
+#define CONFIG_PROP_LUMINANCE_RANGE      "Luminance Range   :"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1352,6 +1359,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SMS_RING_ENABLE         "SMS Ring Enabled   :"
 #define SIP_SERVER_DOMAIN_SUFFIX    "Server Suffix      :"
 #define SIP_SMS_DISPLAY_TIME        "SMS Display Time   :"
+#define SIP_STRICT_TAG_MATCH        "Strict Tag Match   :"
 
 #define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
 #define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"

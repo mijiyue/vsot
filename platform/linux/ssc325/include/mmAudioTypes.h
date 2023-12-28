@@ -18,7 +18,10 @@ extern "C" {
 typedef enum
 {
     MM_OPUS_NB = 0,
+    MM_OPUS_MB,
     MM_OPUS_WB,
+    MM_OPUS_SWB,
+    MM_OPUS_FB,
 }mmOpusSampleRate_e;
 
 /**

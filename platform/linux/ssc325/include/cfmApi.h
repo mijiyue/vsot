@@ -555,6 +555,7 @@ typedef enum
     END_REASON_NET_UNAVAILABLE,  /*网线没插入导致通话结束*/
     END_REASON_MAC_INVALID,  /*MAC地址非法*/
     END_REASON_CALL_TIMEOUT,     /* 呼叫number1超时挂断 */
+    END_REASON_LOWER_PRIORITY_MCAST, /**< @brief 低优先级组播*/
 
     REMOTE_END_404 = 404,    /*远端回404*/
     REMOTE_END_480 = 480,    /*远端回480*/
@@ -756,6 +757,9 @@ typedef struct
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/
     char contactNumber[PHONE_NAME_MAX_LENGTH]; /*contactName对应的号码*/
+    int32_t contactIndex; /*xml/ldap电话本索引，local为0 */
+    char *imageData; /*头像数据 */
+    int32_t imageLength; /*头像数据长度 */
     ulist_t *displayAttrList;   /* 用户自定义的显示属性和值; 成员为columnValue_t*; */
 }cfmContactInfo_t;
 
@@ -777,6 +781,12 @@ typedef enum
     CFM_FNRP_STATE_SUCCESS,
     CFM_FNRP_STATE_FAILED,
 }cfmFnrpState_e;
+
+typedef enum
+{
+    CFM_FAR_MUTE_NORMAL = 0,
+    CFM_FAR_MUTE_BY_183,
+}cfmFarMuteReason_e;
 
 /**
 * @brief cfm call数据结构
@@ -883,8 +893,10 @@ typedef struct
     cfmCallPriority_e callPriority;   /* 通话的优先级 */
     cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
+    cfmFarMuteReason_e farMuteReason; /**< @brief farMute的原因*/
     bool_t alertMute;       /* alerting时是否mute了mic; 配合block rtp when alerting功能在alerting时不采集设备语音, 发送静音rtp */
     int32_t groupCallId;       /**< @brief 同组（时）呼叫的id*/
+    int32_t handfreeVolume; /**<通话协议上报的免提音量，大于0使用此音量，等于0使用配置音量*/
 }cfmCallInfo_t;
 
 /**
@@ -2388,6 +2400,22 @@ void cfmGroupCallCloseAllCall(int32_t groupCallId);
  * @return 通话的chan
  */
 int32_t cfmGroupCallFindOtherActiveChan(int32_t groupCallId, int32_t chan);
+
+/**
+ * @brief 组呼存在ivr通话的处理
+ * @param chan 通话的chan
+ */
+void cfmGroupCallIvrChanProcess(int32_t chan);
+
+
+/**
+ * @brief 将组呼除指定通话外的第一路ivr通话取消farMute
+ * @param groupCallId  群组呼叫的id
+ * @param chan  指定通话的chan
+ * @return chan 取消farMute的通话
+ */
+int32_t cfmGroupCallResumeOtherIvrChan(int32_t groupCallId, int32_t chan);
+
 
 #ifdef __cplusplus
 }

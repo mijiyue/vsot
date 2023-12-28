@@ -40,6 +40,7 @@ typedef enum
     RTSP_PROTOCOL = 7,
     BT_PROTOCOL = 8,
     INOVANCE_PRIVATE_PROTOCOL = 9, //汇川路由器私有协议
+    VOLTE_PROTOCOL = 10,    
 }pmProtocolType_e;
 
 /*注册状态宏定义*/
@@ -123,6 +124,7 @@ typedef enum
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */
     int32_t line;   /* 对于vcore是外线值，对于协议是线路索引0~N */
     char *number;
     int32_t expires;
@@ -136,6 +138,7 @@ typedef struct
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */    
     int32_t line;
     char *number;
     char *event;
@@ -144,6 +147,7 @@ typedef struct
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */    
     int32_t line;   /* instance:0~N */
     char *number;
     char *event;
