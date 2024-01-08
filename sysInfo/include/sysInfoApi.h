@@ -14,6 +14,18 @@
 extern "C" {
 #endif
 
+#define SDEV_EXPORT_INFO_NAME             "/userdata"
+#define SDEV_ETC_USR_SYS_LOG_NAME         "/userdata/etc/user/syslog" 
+#define SDEV_VAR_KERNEL_LOG_NAME          "/var/log" 
+#define SDEV_ETC_USR_SYS_REBOOT_LOG_NAME  "/userdata/etc/user" 
+#define SDEV_USR_VDSP_INFO_NAME           "/usr/bin/vdsp" 
+#define WEB_KERNEL_LOG_NAME               "messages"
+#define WEB_SYS_REBOOT_LOG_NAME           "sys_reboot_info.txt"
+#define WEB_DEFAULT_CONFIG_NAME           "default_*_config.txt"
+
+#define EXPORT_FILE_BUF_MAX_SIZE          128
+#define EXPORT_FILE_MAX_FD_READ_SIZE      1024
+
 /**
  * @brief 获取系统支持的报警输入口的个数
  * @param void

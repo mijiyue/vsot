@@ -16,7 +16,7 @@
 #include "storageApi.h"
 #include "vcoreReboot.h"
 #include "nmApi.h"
-
+#include "appApi.h"
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,8 +27,8 @@
 #include <sys/statvfs.h>
 #include <dirent.h>
 #include <sys/stat.h>
-#include <fcntl.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 #define KB 1024.0
 #define MB 1048576.0
@@ -629,6 +629,149 @@ void sysInfoSnGetCbRegister(sysInfoSnGetCb cb)
 	gSnGetCb = cb;
 }
 
+status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
+{
+    char cmd[FILE_PATH_LEN_MAX] = {'\0'};
+    char filePath[FILE_PATH_LEN_MAX]={'\0'};
+    char tmpPath[FILE_PATH_LEN_MAX]={'\0'};
+    char tarPath[FILE_NAME_LEN_MAX]={'\0'};
+    char tarCfgPath[FILE_NAME_LEN_MAX]={'\0'};
+    char extra[EXPORT_FILE_BUF_MAX_SIZE] = {'\0'};
+    int64_t fdLocal = 0;
+    char fileBuffer[EXPORT_FILE_MAX_FD_READ_SIZE] = {'\0'};
+    int64_t readLen = 0;
+    int64_t totalLen = 0;
+    status_t status = OK;
+
+    if (sock <= 0)
+    {
+        printf(" %s socket error",__FUNCTION__);
+        return ERROR;
+    }
+    sIoctl(SDEV_EXPORT_INFO_NAME, "export_info", STORAGE_IOCTL_FILE_FULL_PATH_GET, tarPath);
+    if(0 == access(tarPath,F_OK))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "rm -rf %s",tarPath);
+        vSystem(cmd);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
+        vSystem(cmd);
+    }
+    else
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
+        vSystem(cmd);
+    }
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_ETC_USR_SYS_LOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+    if(0 == access(filePath,F_OK))
+    {
+        memset(tmpPath, 0, sizeof(tmpPath));
+        snprintf(tmpPath,sizeof(tmpPath), "%s/syslog.tar.gz", tarPath);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+        vSystem(cmd);
+    }
+
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+    if(0 == access(filePath,F_OK))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
+        vSystem(cmd);
+    }
+
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_ETC_USR_SYS_REBOOT_LOG_NAME, WEB_SYS_REBOOT_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+    if(0 == access(filePath,F_OK))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd,sizeof(cmd), "cp %s %s",filePath, tarPath);
+        vSystem(cmd);
+    }
+
+    snprintf(tarCfgPath,sizeof(tarCfgPath), "%s/cfg",tarPath);
+    if(0 == access(tarCfgPath,F_OK))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "rm -rf %s",tarCfgPath);
+        vSystem(cmd);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
+        vSystem(cmd);
+    }
+    else
+    {
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
+        vSystem(cmd);
+    }
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_CFG_NAME, WEB_DEFAULT_CONFIG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+    memset(cmd, 0, sizeof(cmd));
+    snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarCfgPath);
+    vSystem(cmd);
+
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_USR_VDSP_INFO_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+    if(0 == access(filePath,F_OK))
+    {
+        memset(tmpPath, 0, sizeof(tmpPath));
+        snprintf(tmpPath, sizeof(tmpPath), "%s/vdsp.tar.gz", tarPath);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+        vSystem(cmd);
+    }
+    
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_EXPORT_INFO_NAME, "", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+
+    memset(tmpPath, 0, sizeof(tmpPath));
+    snprintf(tmpPath, sizeof(tmpPath), "%s/Export_Debug_Info.tar.gz", filePath);
+    memset(cmd, 0, sizeof(cmd));
+    snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, tarPath);
+    vSystem(cmd);
+    
+    memset(extra, 0, sizeof(extra));
+    snprintf(extra, sizeof(extra), "Content-Disposition: attachment; filename=Export_Debug_Info.tar.gz");
+    appSendHttpHeaderData(sock, NULL, "application/octet-stream", NULL, extra);
+    fdLocal = open(tmpPath, O_RDONLY);
+    if (fdLocal < 0)
+    {
+        printf("%s: open localFile '%s' error.", __FUNCTION__, tmpPath);
+        goto finish;
+    }
+    
+    while (1)
+    {
+        memset(fileBuffer, 0, EXPORT_FILE_MAX_FD_READ_SIZE);
+        readLen = read(fdLocal, fileBuffer, EXPORT_FILE_MAX_FD_READ_SIZE);
+        if (readLen == 0)
+        {
+            break;
+        }
+        if (readLen < 0)
+        {
+            goto finish;
+        }
+        totalLen += readLen;
+        appSendHttpBodyData(sock, fileBuffer, readLen);
+    }
+
+finish:
+    close(fdLocal);
+    status = appSendHttpBodyData(sock, "0", 0);
+
+    memset(cmd, 0, sizeof(cmd));
+    snprintf(cmd, sizeof(cmd), "rm -rf %s",tmpPath);
+    vSystem(cmd);
+
+    return status;
+}
+
 /**
  * @brief 设备状态信息初始化
  * @param void
@@ -646,7 +789,7 @@ status_t sysInfoStatusInit()
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
     sysCbRegistry.snInfoCb = sysInfoSnGet;
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
-    
+    appRegisterExportFile(webExportFileProcess);
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");
     
     return ret;
