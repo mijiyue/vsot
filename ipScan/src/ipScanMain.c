@@ -1525,7 +1525,7 @@ char* IpScanDeviceInfoToScanner()
     
     memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
-
+    
     memset(infoBuf, 0, sizeof(infoBuf));
     snprintf(infoBuf, sizeof(infoBuf), "hip/1.0Response: EchoStatus: 200 okmac-address: %ssw-version: %sserial-number: %sdisplay: 1description: %s",
         mac, propGetSoftwareVersion(), propGetDeviceModel(), desBuf);
@@ -1688,8 +1688,10 @@ STATIC int32_t IpScanBuildSearchResponseMsg(char **responseMsg)
     configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, tmpBuf, sizeof(tmpBuf));
     deviceInfo.httpPort = atoi(tmpBuf);
     uParaAddInt(&subRoot, IPSCAN_JSON_KEY_HTTP_PORT, deviceInfo.httpPort);
+
     nmGetMacAddress(deviceInfo.mac, NM_MAC_ADDR_CHAR_WITH_COLON);
     uParaAddString(&subRoot, IPSCAN_JSON_KEY_MAC, deviceInfo.mac);
+
     uParaAddInt(&subRoot, IPSCAN_JSON_KEY_MAX_BPS, 0);
     uParaAddString(&subRoot, IPSCAN_JSON_KEY_MON_MODE, IPSCAN_JSON_VALUE_DEFAULT);
     uParaAddString(&subRoot, IPSCAN_JSON_KEY_SN, IPSCAN_JSON_VALUE_DEFAULT);
@@ -1823,16 +1825,18 @@ STATIC status_t IpScanParseNetSetMsg(ipScanMsg_t *msg)
     char *hostIp = NULL;
     char *gateway = NULL;
     char *subMask = NULL;
-    
+    nmNetType_e netType = NM_NET_TYPE_NONE;   
+
     if (NULL==msg || NULL==msg->data)
     {
         vSotWarn(ipScanLogName, "param error!\n");
         return ERROR;
     }
     
-    nmGetMacAddress(deviceMac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    netType = nmGetActiveNetworkType();
+    nmGetNetMacAddress(netType,deviceMac, NM_MAC_ADDR_CHAR_WITH_COLON);
     mac = uParaGetString(msg->data, deviceMac, 1, IPSCAN_JSON_KEY_MAC);
-    
+
     vSotDebug(ipScanLogName, "receive mac = [%s], device mac = [%s]\n", mac, deviceMac);
 
     if (mac && 0==strcmp(mac, deviceMac))
@@ -1971,6 +1975,7 @@ static int ipScanUpdateProcess(char *buf)
             uStrStripCrlf(id);
         }
     }
+
     if (strcmp(IPSCAN_UID, id))
     {
         vSotDebug(ipScanLogName,"%s id fail\n", __FUNCTION__);
@@ -2198,6 +2203,7 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     char mac[IPSCAN_DEVICE_MAC_LEN_MAX];
     int32_t netmask,gateway,activeIp;
     struct in_addr inetAddr;
+    nmNetType_e netType = NM_NET_TYPE_NONE;
 
     if (head == NULL)
     {
@@ -2212,7 +2218,8 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desBuf, sizeof(desBuf));
 
     memset(mac, 0, sizeof(mac));
-    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    netType = nmGetActiveNetworkType();
+    nmGetNetMacAddress(netType,mac, NM_MAC_ADDR_CHAR_WITH_COLON);
 
     activeIp = nmGetActiveNonVirtualIp(&netmask);
     gateway = nmGetCurrentDefaultGateway();
