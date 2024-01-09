@@ -329,7 +329,7 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
             }
             else
             {
-                gInputTimerId = uTimerAddSec(inputDurationTimeoutCb, (void *)index ,InputDuration);
+                gInputTimerId = uTimerAdd(inputDurationTimeoutCb, (void *)index ,InputDuration);
             }
         }
         else

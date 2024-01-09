@@ -216,14 +216,14 @@ void webInputDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
 {
     char itemName[40];
     int32_t index=0;
-    int32_t num = 0;
+    char num [40] = {0};
     
     memset(itemName, 0 ,sizeof(itemName));
     index = sgWebCurrentInputIndex+1;
     
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DURATION);
-    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
-    sprintf((char *)pOutputBuf, "%d", num);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName,num);
+    memcpy((char *)pOutputBuf,num,strlen(num));
 }
 
 RLSTATUS webInputDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)

@@ -23,17 +23,19 @@
 
 #define INPUT_TRIGGER_VALUE_MAX 100
 #define INPUT_TRIGGER_RING_DEFAULT  "NONE"
+#define INPUT_DUATION_DEFAULT  "0.00"
 #define IM_INPUT_DURATION_MAX 3600
 #define IM_INPUT_DURATION_MIN 0
 #define INPUT_DEVICE_NAME_LEN 128
 #define INPUT_DEVICE_RESETCODE_LEN 40
+#define INPUT_DURATION_LEN_MAX 8
 #define INPUT_TRIGGER_RESET_DEFAULT "1234"
 
 
 typedef struct 
 {
     int32_t inputEnable;         /**< 是否启用输入口触发*/
-    int32_t inputDuration;       /**< 输入信号持续时间*/
+    char inputDuration[INPUT_DURATION_LEN_MAX];       /**< 输入信号持续时间*/
     imInputStatus_e inputMode;   /**< 输入口触发方式*/
     char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
     char inputRing[FILE_NAME_LEN_MAX];     /**< 铃声名字*/
@@ -65,7 +67,7 @@ STATIC configItem_t gInputConfigTable[] =
            /*name                              address                                type                       length                         level                    error check                dscp         group id  */
   {CONFIG_VSOT_INPUT_ENABLE,         (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_MODE,           (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
-  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)&gInputConfig[0].inputDuration,   CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,  inputDurationErrorCheckCB,       NULL,          0},
+  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)gInputConfig[0].inputDuration,    CONFIG_ITEM_DATA_CHAR,     INPUT_DURATION_LEN_MAX,        CONFIG_ITEM_ACCESS_NORMAL,  inputDurationErrorCheckCB,       NULL,          0},
   {CONFIG_VSOT_INPUT_ACTION,         (addr_t)gInputConfig[0].inputAction,      CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
   {CONFIG_VSOT_INPUT_RING,           (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     FILE_NAME_LEN_MAX,             CONFIG_ITEM_ACCESS_NORMAL,  inputRingErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)gInputConfig[0].deviceName,       CONFIG_ITEM_DATA_CHAR,     INPUT_DEVICE_NAME_LEN,         CONFIG_ITEM_ACCESS_NORMAL,  inputNameErrorCheckCB,           NULL,          0},
@@ -106,12 +108,35 @@ STATIC configErrNo_e inputRingErrorCheckCB(const char *value)
 
 STATIC configErrNo_e inputDurationErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=IM_INPUT_DURATION_MIN) && (atoi(value)<=IM_INPUT_DURATION_MAX))
+    double interval = 0;
+    char *ptr = NULL;
+    char tempValue[INPUT_DURATION_LEN_MAX] = {'\0'};
+     
+    if (FALSE == uStrIsDigit(value))
     {
-        return CONF_OK;
+        ptr = strchr(value, '.');
+        if (NULL == ptr)
+        {
+            return CONF_EVAL_FORMAT_ERROR;
+        }
+        uStrnSafeCopy(tempValue, INPUT_DURATION_LEN_MAX, value, ptr-value);
+        if (FALSE==uStrIsDigit(tempValue) || FALSE==uStrIsDigit(ptr+1))
+        {
+            return CONF_EVAL_FORMAT_ERROR;
+        }        
+        //只支持到小数点后2位
+        if (strlen(ptr+1) > 2)
+        {
+            return CONF_EVAL_FORMAT_ERROR;
+        }
+    }        
+    interval = atof(value);
+    if (IM_INPUT_DURATION_MIN > interval || interval > IM_INPUT_DURATION_MAX)
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
     }
-
-    return CONF_EVAL_OUT_OF_RANGE;
+    
+    return CONF_OK;
 }
 
 STATIC configErrNo_e inputNameErrorCheckCB(const char *value)
@@ -260,7 +285,7 @@ STATIC void inputConfigInitByDefault()
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
         gInputConfig[i].inputEnable = 1;
-        gInputConfig[i].inputDuration = 0;
+        snprintf(gInputConfig[i].inputDuration, sizeof(gInputConfig[i].inputDuration), "%s", INPUT_DUATION_DEFAULT);
         snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
         snprintf(gInputConfig[i].resetCode, sizeof(gInputConfig[i].resetCode), "%s", INPUT_TRIGGER_RESET_DEFAULT);
         if (i < sysInfoGetInputNums() - sysInfoGetAlarmInputNums())
@@ -512,8 +537,7 @@ int32_t inputConfigGetInputDuration(int32_t index)
         vSotInfo(inputConfigLogName, "index=[%d] error.", index);
         return 0;
     }
-    
-    return gInputConfig[index].inputDuration;
+    return (atof(gInputConfig[index].inputDuration))*1000;
 }
 
 char *inputConfigGetInputDeviceName(int32_t index, char *name, int32_t maxLen)
