@@ -21,6 +21,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_VMD           "Support VMD       :"
 #define CONFIG_VSOT_SYSINFO_BODY          "Support Body      :"
 #define CONFIG_VSOT_SYSINFO_WIEGAND_OUT   "Support WG Out    :"
+#define CONFIG_VSOT_SYSINFO_FACE          "Support Face      :"
 
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
@@ -39,6 +40,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_PERSON_NUMS       "Person Nums       :"
 #define CONFIG_VSOT_SYSINFO_QRCODE_NUMS       "QrCode Nums       :"
 #define CONFIG_VSOT_SYSINFO_FACE_NUMS         "Face Nums         :"
+#define CONFIG_VSOT_SYSINFO_SUMMARY_NUMS      "Summary Nums      :"
 #define CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS   "Relaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS   "FaceRelaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS   "Inputlogs Nums    :"
@@ -408,6 +410,7 @@ extern "C" {
 #define CONFIG_VSOT_FACE_WITNESS_CHECK         "Witness Check       :"//人证核验
 #define CONFIG_VSOT_FACE_SCENE_PICTURE_QUALITY            "Scene Picture Quality:" //场景图质量
 #define CONFIG_VSOT_FACE_CAPTURE_PICTURE_QUALITY          "Capture Picture Quality:" //抓拍图质量
+#define CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE             "Face Picture Display Mode:" //人脸图片显示模式
 
 /*mqtt globle*/
 #define CONFIG_MQTT_MODULE        "<MQTT CONFIG MODULE>"

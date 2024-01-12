@@ -19,10 +19,6 @@
 #include "configApi.h"
 #include "sqlite3.h"
 
-#define EGS_HTTP_SEND_SIZE  (sizeof(egsFaceInfo_t) * (EGS_HTTP_SEND_NUM + 4))
-#define EGS_HTTP_SEND_NUM   100
-#define EGS_HTTP_EXPORT_FACELIST_NUM_MAX     30
-
 STATIC char *egsFaceLogName = "egs.face";
 
 /**
@@ -30,7 +26,7 @@ STATIC char *egsFaceLogName = "egs.face";
  * @param id 指定数据库id的图片信息 ，如果为-1 表示删除全部
  * @return OK/ERROR
  */
-STATIC status_t egsFacePicRemove(int32_t id)
+status_t egsFacePicRemove(int32_t id)
 {
     status_t status = ERROR;
     int32_t column = 0;
@@ -45,8 +41,8 @@ STATIC status_t egsFacePicRemove(int32_t id)
     logInfo(egsFaceLogName, "%s id=[%d] delete.", __FUNCTION__, id);
     if (id != -1)
     {
-        status = sDbGetRow(sDbPtr, EGS_FACE_TABLE_NAME_STR, id, &column, &columnValueList);
-        if (OK != status || EGS_FACE_COLUMN_NUM != column || NULL == columnValueList)
+        status = sDbGetRow(sDbPtr, EGS_TABLE_NAME_STR, id, &column, &columnValueList);
+        if (OK != status || EGS_COLUMN_BASE_NUM != column || NULL == columnValueList)
         {
             if (columnValueList)
             {
@@ -58,17 +54,17 @@ STATIC status_t egsFacePicRemove(int32_t id)
 
         for (i = 0; i < column; i++)
         {
-            if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, columnValueList[i].columnName))
+            if (0 == strcasecmp(EGS_ITEM_PERSON_FACEID, columnValueList[i].columnName))
             {
                 ret = egsFaceDel(strtoull(columnValueList[i].columnValue, NULL, 0));
                 logInfo(egsFaceLogName, "%s delete face id = %ld.", __FUNCTION__, columnValueList[i].columnValue);
             }
-            else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, columnValueList[i].columnName))
+            else if (0 == strcasecmp(EGS_ITEM_PERSON_PICTURE, columnValueList[i].columnName))
             {
                 remove(columnValueList[i].columnValue);
                 logInfo(egsFaceLogName, "%s delete picture path = %s.", __FUNCTION__, columnValueList[i].columnValue);
             }
-            else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, columnValueList[i].columnName))
+            else if (0 == strcasecmp(EGS_ITEM_PERSON_FEATURE, columnValueList[i].columnName))
             {
                 remove(columnValueList[i].columnValue);
                 logInfo(egsFaceLogName, "%s delete feature path = %s.", __FUNCTION__, columnValueList[i].columnValue);
@@ -79,7 +75,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
     }
     else
     {
-        total = egsFaceListTotalGet();
+        total = egsSummaryListTotalGet();
         if (total == 0)
         {
             return IM_TABLE_NUMBER_EMPTY;
@@ -87,7 +83,7 @@ STATIC status_t egsFacePicRemove(int32_t id)
 
         while (i < total)
         {
-            searchResult = egsFaceInfoSearch(100, i);
+            searchResult = egsSummaryInfoSearch(100, i);
             if (searchResult)
             {
                 if (searchResult->row <= 0)
@@ -100,10 +96,13 @@ STATIC status_t egsFacePicRemove(int32_t id)
                 
                 for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
                 {
-                    faceId = strtoull(searchResult->result[j+6], NULL, 0);
-                    egsFaceDel(faceId);
-                    remove(searchResult->result[j+7]);
-                    remove(searchResult->result[j+8]);
+                    faceId = strtoull(searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0);
+                    if (faceId > 0)
+                    {
+                        egsFaceDel(faceId);
+                        remove(searchResult->result[j+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
+                        remove(searchResult->result[j+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
+                    }
                 }
             }
             
@@ -138,7 +137,7 @@ sDbResult_t *egsFaceInfoSearch(int32_t limitNums, int32_t offset)
     searchInfo_t searchInfo;
     sDbResult_t *searchResult = NULL;
     status_t status = ERROR;
-    
+
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_ALL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -182,8 +181,8 @@ sDbResult_t *egsFaceInfoQuery(char *value,int32_t *total,int32_t limitNums, int3
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
 
-    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
 
     searchInfo.type = TYPE_ANY_LIKE;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
@@ -520,104 +519,50 @@ imTableExecResult_e egsFaceInfoGetByRefId(char *refId, egsFaceInfo_t *info)
  * @param info 保存获取到的信息，可以为NULL
  * @return 错误码
  */
-imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsFaceInfo_t *info)
+imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *info, int32_t exceptId)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
+    subSearchInfo_t *subSearchInfo= NULL;
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-
+    
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FACEID);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%llu", faceId);
-    
+    if (exceptId != -1)
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
+        searchInfo.subSearch = subSearchInfo;
+    }
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, &searchResult);
-    if (OK != status || EGS_FACE_COLUMN_NUM != searchResult.column)
+    status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
     {
         logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_ERROR;
     }
-    
     if (0 == searchResult.row)
     {
         logInfo(egsFaceLogName, "%s: get num=0\n", __FUNCTION__);
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_NO_EXISTING;
     }
-
     if (NULL == info)
     {
         sDbFreeResult(sDbPtr, &searchResult);
         return IM_TABLE_INVALID_INFO;
     }
-    column = searchResult.column;
-    for (i = 0; i < column; i++)
-    {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
-        {
-            continue;
-        }
-        
-        if (0 == strcasecmp(EGS_ITEM_FACE_ID, searchResult.result[i]))
-        {
-            info->id = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_STATUS, searchResult.result[i]))
-        {
-            info->status = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_ISSUING, searchResult.result[i]))
-        {
-            info->issuingTime = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_TIMES, searchResult.result[i]))
-        {
-            info->times= atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_RELAY, searchResult.result[i]))
-        {
-            info->relay = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_PROFILE, searchResult.result[i]))
-        {
-            snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_FACEID, searchResult.result[i]))
-        {
-            info->faceId = strtoull(searchResult.result[column+i], NULL, 0);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_PICTURE, searchResult.result[i]))
-        {
-            snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_FEATURE, searchResult.result[i]))
-        {
-            snprintf(info->featurePath, sizeof(info->featurePath), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_NAME, searchResult.result[i]))
-        {
-            snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_SOURCE, searchResult.result[i]))
-        {
-            info->source = atoi(searchResult.result[column+i]);
-        }
-        else if (0 == strcasecmp(EGS_ITEM_FACE_REF_ID, searchResult.result[i]))
-        {
-            snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+i]);
-        }
-        else
-        {
-            /*do nothing*/
-        }
-    }
-    
+    egsSummaryGetListToInfo(searchResult, info);
     sDbFreeResult(sDbPtr, &searchResult);
 
     return IM_TABLE_SUCCESS;
@@ -995,7 +940,11 @@ status_t egsFaceFeatureLoadBySqlStr()
     int32_t result = -1;
     char sql[EGS_BUFFER_LEN_128_BYTES] = {0};
 
-    snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", EGS_FACE_TABLE_NAME_STR, EGS_ITEM_FACE_ISSUING);
+    if (!sDbPtr)
+    {
+        return ERROR;
+    }
+    snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", EGS_TABLE_NAME_STR, EGS_ITEM_PERSON_ISSUING);
 
     sDbBeginTransaction(sDbPtr);
 
@@ -1012,11 +961,11 @@ status_t egsFaceFeatureLoadBySqlStr()
     {
         while (SQLITE_ROW == sqlite3_step(stmt))
         {
-            egsFaceInfo_t info = {0};
+            egsSummaryInfo_t info = {0};
             const char* msg = NULL;
 
-            info.faceId = sqlite3_column_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM);
-            msg = sqlite3_column_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM);
+            info.faceId = sqlite3_column_int64(stmt, EGS_ITEM_PERSON_FACEID_DB_NUM);
+            msg = sqlite3_column_text(stmt, EGS_ITEM_PERSON_FEATURE_DB_NUM);
             snprintf(info.featurePath, sizeof(info.featurePath), "%s", msg);
 
             egsFaceFeatureLoad(info.faceId, info.featurePath);
@@ -1511,129 +1460,4 @@ void egsFaceInfoShow(egsFaceInfo_t *info)
     printf("-> picturePath=%s\n", info->picturePath);
     printf("-> featurePath=%s\n", info->featurePath);
     printf("-> name=%s\n", info->name);
-}
-
-void egsCurFaceInfoPrint()
-{
-    int total = egsFaceListTotalGet();
-    int i = 0;
-    egsFaceInfo_t info;
-    
-    printf("================FaceInfo==================\n");
-    printf("-> total=%d\n", total);
-    if (total > 0)
-    {
-        while (i < total)
-        {
-            memset(&info, 0, sizeof(egsFaceInfo_t));
-            if (egsFaceInfoGetByIndex(i, &info) == IM_TABLE_SUCCESS)
-            {
-                egsFaceInfoShow(&info);
-            }
-            i++;
-        }
-    }
-}
-imTableExecResult_e egsFaceUpdateInsertInit(sqlite3_stmt **stmt)
-{
-    int32_t result = -1;
-    char sqlStr[EGS_BUFFER_LEN_256_BYTES] = {0};
-    snprintf(sqlStr,EGS_BUFFER_LEN_128_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?);",
-                                    EGS_FACE_TABLE_NAME_STR,EGS_ITEM_FACE_STATUS,EGS_ITEM_FACE_ISSUING,EGS_ITEM_FACE_TIMES,
-                                    EGS_ITEM_FACE_RELAY,EGS_ITEM_FACE_PROFILE,EGS_ITEM_FACE_FACEID,EGS_ITEM_FACE_PICTURE,
-                                    EGS_ITEM_FACE_FEATURE,EGS_ITEM_FACE_NAME,EGS_ITEM_FACE_SOURCE,EGS_ITEM_FACE_REF_ID);
-    result = sqlite3_prepare_v2(sDbPtr->db, sqlStr, strlen(sqlStr), stmt, NULL);
-    if (SQLITE_OK != result)
-    {
-        sqlite3_finalize(*stmt);
-        logError(egsFaceLogName, "%s: sqlite3 prepare error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
-    }
-    return IM_TABLE_SUCCESS;
-}
-imTableExecResult_e egsFaceUpdateInsertProcess(sqlite3_stmt* stmt,char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos)
-{
-    struct timeval second;
-    int32_t res;
-    uint64_t faceId;
-    imTableExecResult_e ret = IM_TABLE_ERROR;
-    char refId[EGS_COMMENT_MAX_LEN];
-    char picturePath[FILE_PATH_LEN_MAX];
-    char featurePath[FILE_PATH_LEN_MAX];
-    uint8_t relay = -1;
-    
-    if(NULL == stmt || NULL == itemArray || NULL == itemPos)
-    {
-        return ret;
-    }
-
-    gettimeofday(&second,NULL);
-    faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
-
-    if(itemPos[EGS_ITEM_POS_CARD_REF_ID])
-    {
-        snprintf(refId, sizeof(refId), "%lld",faceId);
-    }
-    else
-    {
-        snprintf(refId, sizeof(refId), "%s","");
-    }
-    snprintf(picturePath, FILE_PATH_LEN_MAX, "%s/%s",EGS_PICTURE_FACE_PATH, itemArray[itemPos[EGS_ITEM_POS_FACE_PICTURE]]);
-    if (egsFaceAdd(faceId,picturePath) == OK)
-    {
-        sprintf(featurePath,"%s/%llu", EGS_FEATURE_PATH, faceId);
-        logDebug(egsFaceLogName, "%s add to device success. feature=[%s]", __FUNCTION__,featurePath);
-    }
-    else
-    {
-        remove(picturePath);
-        logWarn(egsFaceLogName, "%s: add faile error=%d.", __FUNCTION__, IM_TABLE_INVALID_FACE);
-        return ret;
-    }
-
-    relay = atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_RELAY]]);
-    if (relay <= 0 || relay > RELAY_ALL)
-    {
-        relay = RELAY_1;
-    }
-    else
-    {
-        relay -= 1;
-    }
-    
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_STATUS_DB_NUM, egsTableStatusValueGet(itemArray[itemPos[EGS_ITEM_POS_FACE_STATUS]]));/*sql语句的第1个问号*/
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_ISSUING_DB_NUM, time(NULL));/*sql语句的第2个问号*/
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_TIMES_DB_NUM, atoi(itemArray[itemPos[EGS_ITEM_POS_FACE_TIMES]]));/*sql语句的第3个问号*/
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_RELAY_DB_NUM, relay);
-    sqlite3_bind_text(stmt, EGS_ITEM_FACE_PROFILE_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]], strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_PROFILE]]), NULL);
-    sqlite3_bind_int64(stmt, EGS_ITEM_FACE_FACEID_DB_NUM, faceId);
-    sqlite3_bind_text(stmt, EGS_ITEM_FACE_PICTURE_DB_NUM, picturePath, strlen(picturePath), NULL);
-    sqlite3_bind_text(stmt, EGS_ITEM_FACE_FEATURE_DB_NUM, featurePath, strlen(featurePath), NULL);
-    sqlite3_bind_text(stmt, EGS_ITEM_FACE_NAME_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]], strlen(itemArray[itemPos[EGS_ITEM_POS_FACE_NAME]]), NULL);
-    sqlite3_bind_int(stmt, EGS_ITEM_FACE_SOURCE_DB_NUM, EGS_SOURCE_FILE_WEB);
-    sqlite3_bind_text(stmt, EGS_ITEM_FACE_REF_ID_DB_NUM, refId, strlen(refId), NULL);
-
-    res = sqlite3_step(stmt);
-    if(SQLITE_DONE == res)
-    {
-        ret = IM_TABLE_SUCCESS;
-    }
-    else
-    {
-        ret = IM_TABLE_ERROR;
-    }
-    sqlite3_reset(stmt);
-    logDebug(egsFaceLogName, "%s add res = [%d]", __FUNCTION__, res);
-    return ret;
-}
-imTableExecResult_e egsFaceUpdateInsertDestroy(sqlite3_stmt* stmt)
-{
-    if(stmt != NULL)
-    {
-        sqlite3_finalize(stmt);
-        stmt = NULL;
-        return IM_TABLE_SUCCESS;
-    }
-    logError(egsFaceLogName, "%s: sqlite3 finalize error.", __FUNCTION__);
-    return IM_TABLE_ERROR;
 }

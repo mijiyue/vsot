@@ -64,6 +64,8 @@ typedef struct
     int32_t supportFaceRelaylogsNums;
     int32_t mqttLogsNum;            /*mqtt log */
     int32_t decetionDistanceCtiButton;
+    int32_t supportSummaryNums;
+    int32_t supportFace;
     
 }productConfig_t;
 
@@ -109,6 +111,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_FACE_NUMS,      (addr_t)&gSysInfoConfig.supportFaceNums,         CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PERSON_NUMS,    (addr_t)&gSysInfoConfig.supportPersonNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_QRCODE_NUMS,    (addr_t)&gSysInfoConfig.supportQrCodeNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_SUMMARY_NUMS,    (addr_t)&gSysInfoConfig.supportSummaryNums,       CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_RELAY_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportRelaylogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportInputlogsNums,    CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_TAMPER_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportTamperlogsNums,  CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
@@ -120,6 +123,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportFaceRelaylogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_MQTT_LOGS_NUMS, (addr_t)&gSysInfoConfig.mqttLogsNum,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE,   (addr_t)&gSysInfoConfig.decetionDistanceCtiButton,		CONFIG_ITEM_DATA_INT32, 			  8,			  CONFIG_ITEM_ACCESS_NORMAL,		    NULL,		   NULL,		  0},
+{CONFIG_VSOT_SYSINFO_FACE,           (addr_t)&gSysInfoConfig.supportFace,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		    NULL,		   NULL,		  0},
 
 };
 
@@ -136,6 +140,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportDoorNums = 1;
     gSysInfoConfig.supportLedNums = 1;
     gSysInfoConfig.supportcameraNums = 0;
+    gSysInfoConfig.supportFace = 0;
     gSysInfoConfig.wideDynamic = 0;
     gSysInfoConfig.rom = 16;
     gSysInfoConfig.powerType = 0;
@@ -148,6 +153,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportFaceNums = 10000;
     gSysInfoConfig.supportPersonNums = 10000;
     gSysInfoConfig.supportQrCodeNums = 10000;
+    gSysInfoConfig.supportSummaryNums = 10000;
     gSysInfoConfig.supportRelaylogsNums = 200000;
     gSysInfoConfig.supportInputlogsNums = 10000;
     gSysInfoConfig.supportTamperlogsNums = 100;
@@ -402,6 +408,15 @@ int32_t sysInfoGetOtherIpScan()
 int32_t sysInfoGetDectionDistanceCtiButton()
 {
     return gSysInfoConfig.decetionDistanceCtiButton;
+}
+
+/**
+ * @brief 获取是否支持人脸
+ * @return  支持/不支持
+ */
+int32_t sysInfoGetFaceSupport()
+{
+    return gSysInfoConfig.supportFace;
 }
 
 

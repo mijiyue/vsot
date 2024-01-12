@@ -10,6 +10,7 @@
 #include "logApi.h"
 #include "uString.h"
 #include "uMem.h"
+#include "uMap.h"
 
 #include "storageApi.h"
 #include "storageReset.h"
@@ -21,7 +22,35 @@
 
 STATIC char *egsDbLogName = "egs.db";
 
+#define EGS_ITEM_TYPE        "type"
+
 sDB *sDbPtr = NULL;
+
+static uMapString_t newWatchMap[] =
+{
+    { EGS_ITEM_MAP_NAME,                  EGS_ITEM_PERSON_NAME},
+    { EGS_ITEM_MAP_STATUS,              EGS_ITEM_PERSON_STATUS},
+    { EGS_ITEM_MAP_TIMES,                EGS_ITEM_PERSON_TIMES},
+    { EGS_ITEM_MAP_RELAY,                EGS_ITEM_PERSON_RELAY},
+    { EGS_ITEM_MAP_PROFILE,            EGS_ITEM_PERSON_PROFILE},
+    { EGS_ITEM_MAP_ISSUING,            EGS_ITEM_PERSON_ISSUING},
+    { EGS_ITEM_MAP_SOURCE,              EGS_ITEM_PERSON_SOURCE},
+    { EGS_ITEM_MAP_REF_ID,              EGS_ITEM_PERSON_REF_ID},
+    { EGS_ITEM_MAP_OWNER,                EGS_ITEM_PERSON_OWNER},
+    { EGS_ITEM_MAP_CARDTYPE,         EGS_ITEM_PERSON_CARD_TYPE},
+    { EGS_ITEM_MAP_CARDID,              EGS_ITEM_PERSON_CARDID},
+    { EGS_ITEM_MAP_PWDTYPE,           EGS_ITEM_PERSON_PWD_TYPE},
+    { EGS_ITEM_MAP_NUMBER,              EGS_ITEM_PERSON_NUMBER},
+    { EGS_ITEM_MAP_SEC_NUMBER,      EGS_ITEM_PERSON_SEC_NUMBER},
+    { EGS_ITEM_MAP_PWD,                    EGS_ITEM_PERSON_PWD},
+    { EGS_ITEM_MAP_LOCATION,          EGS_ITEM_PERSON_LOCATION},
+    { EGS_ITEM_MAP_FACE_ID,             EGS_ITEM_PERSON_FACEID},
+    { EGS_ITEM_MAP_PICTURE,            EGS_ITEM_PERSON_PICTURE},
+    { EGS_ITEM_MAP_FREATURE,           EGS_ITEM_PERSON_FEATURE},
+    { EGS_ITEM_MAP_QRNUMBER,         EGS_ITEM_PERSON_QR_NUMBER},
+    { EGS_ITEM_MAP_ADDRESS,            EGS_ITEM_PERSON_ADDRESS},
+    { EGS_ITEM_MAP_QRNUMBER,        EGS_ITEM_QRCODE_CARDNUMBER},
+};
 
 STATIC status_t egsDbTableInit(const char *fileName);
 
@@ -91,15 +120,131 @@ imTableExecResult_e egsDbTableClear(char *tableName)
     return IM_TABLE_SUCCESS;
 }
 
+STATIC sDbResult_t * egsDbGetInfoByType(egsItemType_e type, int32_t offset)
+{
+    switch(type)
+    {
+        case EGS_ITEM_TYPE_CARD:
+            return egsCardInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_PWD:
+            return egsPwdInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_FACE:
+            return egsFaceInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_PERSON:
+            return egsPersonInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_QRCODE:
+            return egsQrCodeInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_PROFILE:
+            return egsProfileInfoSearch(100, offset);
+    }
+    
+
+    return NULL;
+}
+
+STATIC status_t egsDbTransferToWholeTable(egsTransferInfo_t* transfer)
+{
+    int32_t i,j,k,place, ret, num, numberLen, n;
+    char allNumber[EGS_ALLNUMBER_MAX_LEN] = { 0 }; 
+    char *callForWard;
+    sDbResult_t *searchResult = NULL;
+    
+
+    if (NULL == transfer->columnValueList || transfer->total <= 0)
+    {
+        return ERROR;
+    }
+
+    i = 0;
+    while(i < transfer->total)
+    {
+        searchResult = egsDbGetInfoByType(transfer->type, i);
+        if (searchResult)
+        {
+           logDebug(egsDbLogName, "%s card row=%d,column=%d.backUpColumn=%d", __FUNCTION__, searchResult->row, searchResult->column, transfer->backUpColumn);
+           if (searchResult->row <= 0)
+           {
+               logError(egsDbLogName, "%s: [ %d ] search row failed.", __FUNCTION__, transfer->type);
+               egsSearchResultFree(searchResult);
+               return ERROR;
+           }
+
+           for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+           {
+               for (k = 0; k < transfer->backUpColumn; k++)
+               {                    
+                    if (transfer->findMap == FALSE)
+                    {
+                        uStrSafeCopy(transfer->columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
+                        continue;
+                    }
+                    
+                    if (NULL == searchResult->result[j+k+1] || strlen(searchResult->result[j+k+1]) == 0)
+                    {
+                        continue;
+                    }
+
+                    if (0 == strcmp(searchResult->result[k+1], EGS_ITEM_TYPE))
+                    {
+                        if (EGS_ITEM_TYPE_PWD == transfer->type)
+                        {
+                            place = uMapIdByString(newWatchMap, EGS_ITEM_PERSON_PWD_TYPE);
+                        }
+                        else if (EGS_ITEM_TYPE_CARD == transfer->type)
+                        {
+                            place = uMapIdByString(newWatchMap, EGS_ITEM_PERSON_CARD_TYPE);
+                        }
+                    }
+                    else
+                    {
+                        place = uMapIdByString(newWatchMap, searchResult->result[k+1]);
+                    }
+                    
+                    if (EGS_ITEM_TYPE_PWD != transfer->type || 0 != strncmp(transfer->columnValueList[place].columnName, EGS_ITEM_PERSON_NUMBER, sizeof(EGS_ITEM_PERSON_NUMBER)) || NULL == strstr(searchResult->result[j+k+1], ","))
+                    {
+                        uStrSafeCopy(transfer->columnValueList[place].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
+                    }
+                    else
+                    {
+                        uStrSafeCopy(allNumber, URL_LEN_MAX, searchResult->result[j+k+1]);
+                        uStrReplaceKey(allNumber, URL_LEN_MAX, ",", ";");
+                        callForWard = strstr(allNumber, ";") + 1;
+                        numberLen = strlen(allNumber)-strlen(callForWard) - 1;
+                        uStrnSafeCopy(transfer->columnValueList[place].columnValue, URL_LEN_MAX, allNumber, numberLen);
+                        uStrSafeCopy(transfer->columnValueList[14].columnValue, URL_LEN_MAX, callForWard);
+                    }
+               }
+
+               ret = sDbAddRow(transfer->backDbPtr, transfer->tableName, transfer->column, transfer->columnValueList);
+               if (ret < 0)
+               {
+                   logError(egsDbLogName, "%s: [ %d ] sDbAddRow error.", __FUNCTION__, transfer->type);
+                   egsSearchResultFree(searchResult);
+                   
+                   return ERROR;
+               }
+               logInfo(egsDbLogName, "%s: [ %d ] sDbAddRow OK.", __FUNCTION__, transfer->type);
+           }
+           i += searchResult->row;
+           egsSearchResultFree(searchResult);
+        }
+        else
+        {
+           logError(egsDbLogName, "%s: card search error.", __FUNCTION__);
+           return ERROR;
+        }
+    }
+    
+    return OK;
+}
+
 STATIC status_t egsDbTransfer(egsVersion_e srcVer)
 {
-    int32_t ret,total,i,j,k,result=OK;
+    int32_t ret,total, i;
     sDB *backDbPtr = NULL;
-    sDbResult_t *searchResult = NULL;
-    int32_t column = 0;
     columnValue_t *columnValueList = NULL;
-    int32_t backUpColumn = 0;
-
+    egsTransferInfo_t transfer;
+    
     if (srcVer > EGS_DB_LATEST_VERSION)
     {
         logInfo(egsDbLogName, "%s start srcVer=%d, egs.db lastest version=%d.", __FUNCTION__, srcVer, EGS_DB_LATEST_VERSION);
@@ -107,7 +252,6 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     }
     
     logInfo(egsDbLogName, "%s start srcVer=%d.", __FUNCTION__, srcVer);
-
     ret = egsDbTableInit(SDEV_DB_FILE_EGS_BACK);
     if (ret == ERROR)
     {
@@ -116,81 +260,63 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     }
     backDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS_BACK);
 
-    columnValueList = (columnValue_t *)uMalloc(20 * sizeof(columnValue_t));
+    columnValueList = (columnValue_t *)uMalloc(EGS_COLUMN_BASE_NUM * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
         logError(egsDbLogName, "columnValueList uMalloc error.");
         return ERROR;
     }
 
+    memset(&transfer, 0, sizeof(egsTransferInfo_t));
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_STATUS);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_TIMES);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_RELAY);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PROFILE);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ISSUING);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_SOURCE);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_REF_ID);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_OWNER);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_CARD_TYPE);
+    uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_CARDID);
+    uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD_TYPE);
+    uStrSafeCopy(columnValueList[12].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NUMBER);
+    uStrSafeCopy(columnValueList[13].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_SEC_NUMBER);
+    uStrSafeCopy(columnValueList[14].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD);
+    uStrSafeCopy(columnValueList[15].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_LOCATION);
+    uStrSafeCopy(columnValueList[16].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FACEID);
+    uStrSafeCopy(columnValueList[17].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PICTURE);
+    uStrSafeCopy(columnValueList[18].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FEATURE);
+    uStrSafeCopy(columnValueList[19].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_QR_NUMBER);
+    transfer.column = EGS_COLUMN_BASE_NUM-1;
+    transfer.tableName = EGS_TABLE_NAME_STR;
+    transfer.findMap = TRUE;
+    transfer.columnValueList = columnValueList;
+    transfer.backDbPtr = backDbPtr;
+
     /*card*/
     total = egsCardListTotalGet();
     logDebug(egsDbLogName, "%s card total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TYPE);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_STATUS);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ISSUING);
-       uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_TIMES);
-       uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_RELAY);
-       uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_PROFILE);
-       uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_CARDID);
-       uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_NAME);
-       uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_SOURCE);
-       uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_REF_ID);
-       column = EGS_CARD_COLUMN_NUM-1;
+        if(srcVer == EGS_DB_V1)
+        {
+           transfer.backUpColumn = EGS_CARD_COLUMN_BASE_NUM  - 1;
+        }
+        else                 //card  EGS_DB_V2版本起增加refid字段
+        {
+           transfer.backUpColumn = EGS_CARD_COLUMN_NUM  - 1;
+        }
+        
+        transfer.total = total;
+        transfer.type = EGS_ITEM_TYPE_CARD;
 
-       if(srcVer == EGS_DB_V1)
-       {
-           backUpColumn = EGS_CARD_COLUMN_BASE_NUM  - 1;
-       }
-       else                 //card  EGS_DB_V2版本起增加refid字段
-       {
-           backUpColumn = EGS_CARD_COLUMN_NUM  - 1;
-       }
-
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsCardInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s card row=%d,column=%d.backUpColumn=%d", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: card search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-               
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
-
-                   ret = sDbAddRow(backDbPtr, EGS_CARD_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: card sDbAddRow error.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: card sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: card search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
-       }
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+          goto TRANS_FAIL;
+        }
     }
 
     /*pwd*/
@@ -198,76 +324,30 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     logDebug(egsDbLogName, "%s pwd total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TYPE);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_STATUS);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_ISSUING);
-       uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_TIMES);
-       uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_RELAY);
-       uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PROFILE);
-       uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NAME);
-       uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_NUMBER);
-       uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_PWD);
-       uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_SOURCE);
-       uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_REF_ID);
-       uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PWD_LOCATION);
-       column = EGS_PWD_COLUMN_NUM-1;
+        if(srcVer == EGS_DB_V1)
+        {
+           transfer.backUpColumn = EGS_PWD_COLUMN_BASE_NUM  - 1;
+        }
+        else if (srcVer == EGS_DB_V2)  //pwd  EGS_DB_V2版本起增加refid字段
+        {
+           transfer.backUpColumn = EGS_PWD_COLUMN_BASE_NUM;
+        }
+        else                           //pwd  EGS_DB_V3版本起增加location字段
+        {
+           transfer.backUpColumn = EGS_PWD_COLUMN_NUM - 1;
+        }
+        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+       {
+            memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+       }
+        transfer.total = total;
+        transfer.type = EGS_ITEM_TYPE_PWD;
 
-       if(srcVer == EGS_DB_V1)
-       {
-           backUpColumn = EGS_PWD_COLUMN_BASE_NUM  - 1;
-       }
-       else if (srcVer == EGS_DB_V2)  //pwd  EGS_DB_V2版本起增加refid字段
-       {
-           backUpColumn = EGS_PWD_COLUMN_BASE_NUM + 1 - 1;
-       }
-       else                           //pwd  EGS_DB_V3版本起增加location字段
-       {
-           backUpColumn = EGS_PWD_COLUMN_NUM - 1;
-
-       }
-       
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsPwdInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s pwd row=%d,column=%d, backUpColumn=%d.", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: pwd search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-               
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
-
-                   ret = sDbAddRow(backDbPtr, EGS_PWD_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: pwd sDbAddRow failed.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: pwd sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: pwd search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
-       }
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+          goto TRANS_FAIL;
+        }
     }
 
     /*face*/
@@ -275,137 +355,28 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     logDebug(egsDbLogName, "%s face total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_STATUS);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_ISSUING);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_TIMES);
-       uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_RELAY);
-       uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PROFILE);
-       uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FACEID);
-       uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_PICTURE);
-       uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_FEATURE);
-       uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_NAME);
-       uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_SOURCE);
-       uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_FACE_REF_ID);
-       column = EGS_FACE_COLUMN_NUM-1;
-
        if(srcVer == EGS_DB_V1)
        {
-           backUpColumn = EGS_FACE_COLUMN_BASE_NUM  - 1;
+           transfer.backUpColumn = EGS_FACE_COLUMN_BASE_NUM  - 1;
        }
        else             //face  EGS_DB_V2版本起增加refid字段
        {
-           backUpColumn = EGS_FACE_COLUMN_NUM  - 1;
+           transfer.backUpColumn = EGS_FACE_COLUMN_NUM  - 1;
        }
 
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsFaceInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s face row=%d,column=%d,backUpColumn=%d", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: face search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-               
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
+       transfer.total = total;
+       transfer.type = EGS_ITEM_TYPE_FACE;
 
-                   ret = sDbAddRow(backDbPtr, EGS_FACE_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: face sDbAddRow failed.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: face sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: face search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
-       }
-    }
-
-    /*profile*/
-    total = egsProfileListTotalGet();
-    logDebug(egsDbLogName, "%s profile total=%d.", __FUNCTION__, total);
-    if (total > 0)
-    {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_TYPE);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
-       uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
-       uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
-       uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
-       uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_SOURCE);
-       uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
-       column = EGS_PROFILE_COLUMN_NUM-1;
-
-       if(srcVer == EGS_DB_V1)
+        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        {
+            memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+        }
+        
+       
+       ret = egsDbTransferToWholeTable(&transfer);
+       if(ret == ERROR)
        {
-           backUpColumn = EGS_PROFILE_COLUMN_BASE_NUM  - 1;
-       }
-       else                 //profile EGS_DB_V2版本起增加refid字段
-       {
-           backUpColumn = EGS_PROFILE_COLUMN_NUM  - 1;
-       }
-
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsProfileInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s profile row=%d,column=%d, backUpColumn=%d.", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: profile search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-               
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
-                   
-                   ret = sDbAddRow(backDbPtr, EGS_PROFILE_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: profile sDbAddRow failed.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: profile sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: profile search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
+          goto TRANS_FAIL;
        }
     }
 
@@ -414,55 +385,20 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     logDebug(egsDbLogName, "%s person total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_REF_ID);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ISSUING);
-       uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ADDRESS);
-       column = EGS_PERSON_COLUMN_NUM-1;
-       backUpColumn = EGS_PROFILE_COLUMN_NUM  - 1;    //person  数据库未更新字段
-
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsPersonInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s person row=%d,column=%d.backUpColumn=%d.", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: person search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-               
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
-
-                   ret = sDbAddRow(backDbPtr, EGS_PERSON_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: person sDbAddRow failed.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: person sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: person search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
-       }
+        transfer.backUpColumn = EGS_PERSON_COLUMN_NUM - 1;    //person  数据库未更新字段
+        transfer.total = total;
+        transfer.type = EGS_ITEM_TYPE_PERSON;
+        
+        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        {
+            memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+        }
+        
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+          goto TRANS_FAIL;
+        }
     }
 
     /*qrcode*/
@@ -470,56 +406,63 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     logDebug(egsDbLogName, "%s qrcode total=%d.", __FUNCTION__, total);
     if (total > 0)
     {
-       uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_REF_ID);
-       uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_CARDNUMBER);
-       uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_QRCODE_ISSUING);
-       column = EGS_QRCODE_COLUMN_NUM-1;
-       backUpColumn = EGS_PROFILE_COLUMN_NUM  - 1;    //qrcode  数据库未更新字段
-
-       i = 0;
-       while(i < total)
-       {
-           searchResult = egsQrCodeInfoSearch(100, i);
-           if (searchResult)
-           {
-               logDebug(egsDbLogName, "%s qrcode row=%d,column=%d.backUpColumn=%d", __FUNCTION__, searchResult->row, searchResult->column, backUpColumn);
-               if (searchResult->row <= 0)
-               {
-                   logError(egsDbLogName, "%s: qrcode search row failed.", __FUNCTION__);
-                   egsSearchResultFree(searchResult);
-                   result = ERROR;
-                   goto TRANS_FAIL;
-               }
-
-               for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-               {
-                   for (k = 0; k < backUpColumn; k++)
-                   {
-                        uStrSafeCopy(columnValueList[k].columnValue, URL_LEN_MAX, searchResult->result[j+k+1]);
-                   }
-
-                   ret = sDbAddRow(backDbPtr, EGS_QRCODE_TABLE_NAME_STR, column, columnValueList);
-                   if (ret < 0)
-                   {
-                       logError(egsDbLogName, "%s: qrcode sDbAddRow failed.", __FUNCTION__);
-                       egsSearchResultFree(searchResult);
-                       result = ERROR;
-                       goto TRANS_FAIL;
-                   }
-                   logInfo(egsDbLogName, "%s: qrcode sDbAddRow OK.", __FUNCTION__);
-               }
-               i+=searchResult->row;
-               egsSearchResultFree(searchResult);
-           }
-           else
-           {
-               logError(egsDbLogName, "%s: qrcode search error.", __FUNCTION__);
-               result = ERROR;
-               goto TRANS_FAIL;
-           }
-       }
+        transfer.backUpColumn  = EGS_QRCODE_COLUMN_NUM  - 1;    //qrcode  数据库未更新字段
+        transfer.total = total;
+        transfer.type = EGS_ITEM_TYPE_QRCODE;
+        
+        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        {
+            memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+        }
+        
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+          goto TRANS_FAIL;
+        }
     }
 
+    /*profile*/
+    total = egsProfileListTotalGet();
+    logDebug(egsDbLogName, "%s profile total=%d.", __FUNCTION__, total);
+    if (total > 0)
+    {        
+        uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_TYPE);
+        uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ISSUING);
+        uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_NAME);
+        uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_DATE);
+        uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_STIME);
+        uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ETIME);
+        uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_SOURCE);
+        uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_REF_ID);
+        transfer.column = EGS_PROFILE_COLUMN_NUM-1;
+        transfer.tableName = EGS_PROFILE_TABLE_NAME_STR;
+
+        if(srcVer == EGS_DB_V1)
+        {
+           transfer.backUpColumn = EGS_PROFILE_COLUMN_BASE_NUM  - 1;
+        }
+        else                 //profile EGS_DB_V2版本起增加refid字段
+        {
+           transfer.backUpColumn = EGS_PROFILE_COLUMN_NUM  - 1;
+        }
+
+         for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        {
+            memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+        }
+        
+        transfer.total = total;
+        transfer.findMap = FALSE;
+        transfer.type = EGS_ITEM_TYPE_PROFILE;
+        
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+          goto TRANS_FAIL;
+        }
+
+    }
 
 
 TRANS_FAIL:
@@ -529,7 +472,7 @@ TRANS_FAIL:
     }
 
     uFree(columnValueList);
-    if (result == OK)
+    if (ret == OK)
     {
         char filePath[FILE_PATH_LEN_MAX];
         char cmd[FILE_PATH_LEN_MAX*2];
@@ -549,7 +492,7 @@ TRANS_FAIL:
         logError(egsDbLogName, "%s: failed.", __FUNCTION__);
     }
 
-    return result;
+    return ret;
 }
 
 STATIC void egsDbCompatibleProcess()
@@ -569,46 +512,56 @@ STATIC void egsDbCompatibleProcess()
         return ;
     }
 
-    //sprintf(cmdStr, "select name from sqlite_master where type ='table'");
-    sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PWD_LOCATION, EGS_PWD_TABLE_NAME_STR);
+    sprintf(cmdStr, "SELECT * FROM %s where 1=0", EGS_TABLE_NAME_STR);
     status = sDbExec(sDbPtr, cmdStr, searchResult);
     if (OK != status)
     {
-        logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
-            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
-        sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
-
         memset(cmdStr, 0, sizeof(cmdStr));
-        sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PWD_REF_ID, EGS_PWD_TABLE_NAME_STR);
+        //sprintf(cmdStr, "select name from sqlite_master where type ='table'");
+        sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_LOCATION, EGS_PWD_TABLE_NAME_STR);
         status = sDbExec(sDbPtr, cmdStr, searchResult);
         if (OK != status)
         {
-
             logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
                 __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
-            srcVer = EGS_DB_V1;
+            sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
+
+            memset(cmdStr, 0, sizeof(cmdStr));
+            sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_REF_ID, EGS_PWD_TABLE_NAME_STR);
+            status = sDbExec(sDbPtr, cmdStr, searchResult);
+            if (OK != status)
+            {
+
+                logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+                    __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+                srcVer = EGS_DB_V1;
+            }
+            else
+            {
+                srcVer = EGS_DB_V2;
+            }
         }
         else
         {
-            srcVer = EGS_DB_V2;
+            memset(cmdStr, 0, sizeof(cmdStr));
+            sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_QRCODE_CARDNUMBER, EGS_QRCODE_TABLE_NAME_STR);
+            status = sDbExec(sDbPtr, cmdStr, searchResult);
+            if (OK != status)
+            {
+            
+                logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+                    __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+                srcVer = EGS_DB_V3;
+            }
+            else
+            {
+                srcVer = EGS_DB_V4;
+            }
         }
     }
     else
     {
-        memset(cmdStr, 0, sizeof(cmdStr));
-        sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_QRCODE_CARDNUMBER, EGS_QRCODE_TABLE_NAME_STR);
-        status = sDbExec(sDbPtr, cmdStr, searchResult);
-        if (OK != status)
-        {
-        
-            logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
-                __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
-            srcVer = EGS_DB_V3;
-        }
-        else
-        {
-            srcVer = EGS_DB_V4;
-        }
+        srcVer = EGS_DB_V5;
     }
 
     if (EGS_DB_LATEST_VERSION != srcVer)
@@ -656,51 +609,17 @@ STATIC status_t egsDbTableInit(const char *fileName)
         return ERROR;
     }
 
-    /*card*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_CARD_TABLE, NULL, NULL, &errmsg);
+    /**/
+    rc = sqlite3_exec(db, DB_CREATE_ACCESS_TABLE, NULL, NULL, &errmsg);
     if (rc != SQLITE_OK)
     {
         logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
             __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
         sqlite3_free(errmsg);
     }
-    /*pwd*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_PWD_TABLE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
+
     /*time profile*/
     rc = sqlite3_exec(db, DB_CREATE_ACCESS_PROFILES_TABLE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
-
-    /*face*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_FACE_TABLE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
-
-    /*person*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_PERSON_TABLE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, cmdStr, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
-
-    /*qrcode*/
-    rc = sqlite3_exec(db, DB_CREATE_ACCESS_QRCODE_TABLE, NULL, NULL, &errmsg);
     if (rc != SQLITE_OK)
     {
         logInfo(egsDbLogName, "%s: cmdStr[%s] error '%s'.", 
@@ -727,7 +646,7 @@ status_t egsOpenDatabase()
         /*第一次启动，没有db文件*/
         egsDbTableInit(SDEV_DB_FILE_EGS);
         sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
-        egsPwdInfoInit();
+        egsSummaryInfoInit();
     }
     else
     {

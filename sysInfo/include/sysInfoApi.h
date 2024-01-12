@@ -106,6 +106,12 @@ status_t sysInfoGetCommunityName(char *buf, int32_t size);
 status_t sysInfoGetFloorNumber(char *buf, int32_t size);
 
 /**
+ * @brief 获取设备是否支持人脸
+ * @return 返回1支持，返回0不支持
+ */
+int32_t sysInfoGetFaceSupport();
+
+/**
  * @brief 获取设备所在的房间号
  * @param buf 保存获取到的信息的buf
  * @param size buf的大小
@@ -126,7 +132,6 @@ int32_t sysInfoGetDectionDistanceCtiButton();
  * @return OK/ERROR
  */
 status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type);
-
 
 /**
  * @brief sysInfo模块初始化

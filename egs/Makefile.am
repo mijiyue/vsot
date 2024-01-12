@@ -1,18 +1,15 @@
 lib_LIBRARIES = libvsot_egs.a
 libvsot_egs_a_SOURCES = src/egsMain.c \
-                        src/egsHttpApiAdapter.c \
                         src/egsDb.c \
                         src/egsConfig.c \
                         src/egsUtils.c \
                         src/egsInform.c \
                         src/egsUpdate.c \
                         src/egsWeb.c \
-                        src/egsFace.c \
-                        src/egsPwd.c \
+                        src/egsHttpApiAdapter.c \
                         src/egsProfile.c \
-                        src/egsPerson.c \
-                        src/egsQrCode.c \
-                        src/egsCard.c 
+                        src/egsSubmeter.c \
+                        src/egsSummary.c 
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
@@ -29,6 +26,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/imPushXml/include \
+              -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include/curl \
               -I$(top_srcdir)/web/include \

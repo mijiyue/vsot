@@ -226,29 +226,27 @@ extern void egsProfileSourceRead(environment *pEnv, void *pOutputBuf, void *pObj
     sprintf(pOutputBuf, "%d", gWebEgsProfileInfo.source);
 }
 
+#define EGS_PERSON_PER_PAGE_NUM    10
+STATIC int32_t gEgsPersonCurPageIndex = 1;
+STATIC egsSummaryInfo_t gWebEgsPersonInfo;
+STATIC int32_t gWebEgsPersonInfoIndex = -1;
 
-#define EGS_PWD_PER_PAGE_NUM    10
-STATIC int32_t gEgsPwdCurPageIndex = 1;
-STATIC egsPwdInfo_t gWebEgsPwdInfo;
-STATIC int32_t gWebEgsPwdInfoIndex = -1;
-
-RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     imTableExecResult_e result;
-    egsPwdInfo_t info;
+    egsSummaryInfo_t info;
     char callNumber[EGS_ALLNUMBER_MAX_LEN];
     char value[8];
     int ck1=0,ck2=0;
 
-    memset(&info, 0, sizeof(egsPwdInfo_t));
-    CgiLookup(pEnv, "EgsPwdType", value, 8);
-    info.type = atoi(value);
-    CgiLookup(pEnv, "EgsPwdRelay1", value, 8);
+    memset(&info, 0, sizeof(egsSummaryInfo_t));
+
+    CgiLookup(pEnv, "EgsPersonRelay1", value, 8);
     if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
     {
         ck1 = 1;
     }
-    CgiLookup(pEnv, "EgsPwdRelay2", value, 8);
+    CgiLookup(pEnv, "EgsPersonRelay2", value, 8);
     if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
     {
         ck2 = 1;
@@ -269,23 +267,26 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
         return ERROR;
     }
 
-    CgiLookup(pEnv, "EgsPwdMode", value, 8);
+    CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
+
+    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    info.cardType = atoi(value);
+
+    CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
+    info.pwdType = atoi(value);
+
+    CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
+
+    CgiLookup(pEnv, "EgsPersonMode", value, 8);
     info.status = atoi(value);
-    CgiLookup(pEnv, "EgsPwdTimes", value, 8);
+
+    CgiLookup(pEnv, "EgsCardTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
-    CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
-    if (egsPwdCheck(info.pwd) == FALSE)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60011, NULL);
-        return ERROR;
-    }
-    CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
-    info.issuingTime = time(NULL);
+    CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
 
     if (info.status == EGS_TABLE_PERIOD)
     {
@@ -296,521 +297,71 @@ RLSTATUS egsPwdAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pAr
             return ERROR;
         }
     }
+
+    info.issuingTime = time(NULL);
     
-    if (callNumber && strlen(callNumber) != 0)
-    {
-    	if (strlen(info.number)!= 0)
-    	{
-    	    sprintf(info.number,"%s,%s", info.number, callNumber);
-    	}
-    	else
-    	{
-	    sprintf(info.number, "%s", callNumber);
-    	}
-    }
-    result = egsPwdInfoAdd(&info);
+    result = egsSummaryInfoAdd(&info);
 
-    if (result == IM_TABLE_PWD_EMPTY)
+    if (IM_TABLE_CARD_EXIST == result)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60003, NULL);
+        VD_ERROR_RegisterError("IP", -60002, NULL);
         return ERROR;
     }
-    else if (result == IM_TABLE_FULL)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60010, NULL);
-        return ERROR;
-    }
-
-    if (result != IM_TABLE_SUCCESS && result < 0)
+    else if (IM_TABLE_PWD_EXIST == result)
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60004, NULL);
         return ERROR;
     }
+    else if (IM_TABLE_REFID_EXIST == result)
+    {
+        // VD_ERROR_ClearError("IP");
+        //VD_ERROR_RegisterError("IP", -60004, NULL);
+        return ERROR;
+    }
+    else if (result == IM_TABLE_FULL)
+    {
+        // VD_ERROR_ClearError("IP");
+        //VD_ERROR_RegisterError("IP", -60010, NULL);
+        return ERROR;
+    }
+
+    if (result != IM_TABLE_SUCCESS && result < 0)
+    {
+        // VD_ERROR_ClearError("IP");
+        //VD_ERROR_RegisterError("IP", -60004, NULL);
+        return ERROR;
+    }
     return OK;
 }
 
-RLSTATUS egsPwdChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {    
-    egsPwdInfo_t info;
+    egsSummaryInfo_t info;
     char value[8];
     char* refld;
     int ck1=0,ck2=0;
     char callNumber[EGS_ALLNUMBER_MAX_LEN];
     imTableExecResult_e result;
 
-    memset(&info, 0, sizeof(egsPwdInfo_t));
+    memset(&info, 0, sizeof(egsSummaryInfo_t));
 
-    CgiLookup(pEnv, "EgsPwdId", value, 8);
+    CgiLookup(pEnv, "EgsPersonId", value, 8);
     info.id = atoi(value);
 
-    refld = egsPwdRefldGetById(info.id);
+    refld = egsSummaryRefldGetById(info.id);
     if (refld != NULL)
     {
         sprintf (info.refId, "%s", refld);
     }
     
-    CgiLookup(pEnv, "EgsPwdType", value, 8);
-    info.type = atoi(value);
-    CgiLookup(pEnv, "EgsPwdRelay1", value, 8);
+    CgiLookup(pEnv, "EgsPersonRelay1", value, 8);
     if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
     {
         ck1 = 1;
     }
-    CgiLookup(pEnv, "EgsPwdRelay2", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        ck2 = 1;
-    }
-    if (ck1 && ck2)
-    {
-        info.relay = RELAY_ALL;
-    }
-    else if (ck2)
-    {
-        info.relay = RELAY_2;
-    }
-    CgiLookup(pEnv, "EgsPwdMode", value, 8);
-    info.status = atoi(value);
-    CgiLookup(pEnv, "EgsPwdTimes", value, 8);
-    info.times = atoi(value);
-    CgiLookup(pEnv, "EgsPwdName", info.name, NAME_LEN_MAX);
-    CgiLookup(pEnv, "EgsPwdPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
-    CgiLookup(pEnv, "EgsPwdNumber", info.number, EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EgsPwdLocation", info.location, EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EgsPwdCallForward", callNumber, EGS_ALLNUMBER_MAX_LEN-EGS_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EGS_PwdProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
-    info.issuingTime = time(NULL);
-
-    if (info.status == EGS_TABLE_PERIOD)
-    {
-        if (info.profile == NULL || 0 == strlen(info.profile))
-        {
-            VD_ERROR_ClearError("IP");
-            VD_ERROR_RegisterError("IP", -60017, NULL);
-            return ERROR;
-        }
-    }
-    
-    if (callNumber && strlen(callNumber) != 0)
-    {
-    	if (strlen(info.number)!= 0)
-    	{
-    	    sprintf(info.number,"%s,%s", info.number, callNumber);
-    	}
-    	else
-    	{
-	    sprintf(info.number, "%s", callNumber);
-    	}
-    }
-    result = egsPwdInfoSetById(&info, info.id);
-    if (result != IM_TABLE_SUCCESS)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60001, NULL);
-        return ERROR;
-    }
-    return OK;
-}
-
-
-RLSTATUS egsPwdDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    egsProfileInfo_t info;
-    char delArr[128];
-    char arrList[EGS_PWD_PER_PAGE_NUM][8];
-    int32_t num;
-
-    if (CgiLookup(pEnv, "Egs_PwdCheckBox_Sets", delArr, sizeof(delArr)) == OK)
-    {
-        num = uStrListGet(delArr, arrList, EGS_PWD_PER_PAGE_NUM, 8, ';');
-        while (num > 0)
-        {
-            egsPwdInfoDelById(atoi(arrList[num-1]));
-            num--;
-        }
-    }
-    
-    return OK;
-}
-
-
-extern void egsPwdRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    gWebEgsPwdInfoIndex = -1;
-}
-
-void egsPwdTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",egsPwdListTotalGet());
-}
-
-STATIC int32_t egsPwdPageNumGet()
-{
-    int32_t totalNum = egsPwdListTotalGet();
-    int32_t pageNum = 1;
-
-    if (totalNum > 0)
-    {
-        if (totalNum%EGS_PWD_PER_PAGE_NUM == 0)
-        {
-            pageNum = totalNum/EGS_PWD_PER_PAGE_NUM;
-        }
-        else
-        {
-            pageNum = (totalNum/EGS_PWD_PER_PAGE_NUM)+1;
-        }
-    }
-    return pageNum;
-}
-
-
-void egsPwdPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",egsPwdPageNumGet());
-}
-
-void egsPwdPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t totalNum = egsPwdListTotalGet();
-    int32_t pageNum = 1;
-
-    if (gEgsPwdCurPageIndex > egsPwdPageNumGet())
-    {
-        gEgsPwdCurPageIndex = 1;
-    }
-    sprintf(pOutputBuf,"%d",gEgsPwdCurPageIndex);
-}
-
-RLSTATUS egsPwdPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    if (atoi(pInputBuf) > egsPwdPageNumGet())
-    {
-        return ERROR;
-    }
-    gEgsPwdCurPageIndex = atoi(pInputBuf);
-    return OK;
-}
-
-extern void egsPwdTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int logNumber = egsPwdListTotalGet();
-
-    if (logNumber > EGS_PWD_PER_PAGE_NUM)
-    {
-        if ((logNumber-(gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM) < EGS_PWD_PER_PAGE_NUM)
-        {
-            logNumber = (logNumber-(gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM);
-        }
-        else
-        {
-            logNumber = EGS_PWD_PER_PAGE_NUM;
-        }
-
-    }
-    sprintf(pOutputBuf,"%d",logNumber);
-}
-
-extern void egsPwdIdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.id);
-}
-
-extern void egsPwdTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.type);
-}
-
-extern void egsPwdRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.relay+1);
-}
-
-extern void egsPwdModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.status);
-}
-
-extern void egsPwdTimesRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.times);
-}
-
-
-extern void egsPwdNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.name);
-}
-
-extern void egsPwdLocationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.location);
-}
-
-
-extern void egsPwdPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.pwd);
-}
-
-
-extern void egsPwdNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    char allNumber[EGS_ALLNUMBER_MAX_LEN] = { 0 }; 
-    char *number;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-   
-    if (strchr(gWebEgsPwdInfo.number, ',') != NULL)
-    {
-    	strcpy(allNumber, gWebEgsPwdInfo.number); 
-	number = strtok(allNumber, ",");
-	sprintf(pOutputBuf, "%s", number);
-    }
-    else
-    {
-	sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.number);
-    }
-}
-
-extern void egsPwdCallForwardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-    char *number;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-
-   	logDebug(vsotEgsWebName, "%s: %s", __FUNCTION__, gWebEgsPwdInfo.number);
-    if (strchr(gWebEgsPwdInfo.number, ',') != NULL)
-    {
-	number = strchr(gWebEgsPwdInfo.number, ',') + 1;
-	sprintf(pOutputBuf, "%s", number);
-    }
-    else 
-    {
-   	sprintf(pOutputBuf, "");
-    }
-}
-
-
-extern void egsPwdProfileRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%s", gWebEgsPwdInfo.profile);
-}
-
-extern void egsPwdIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    char timeStr[80];
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    imTimetoStr(timeStr, gWebEgsPwdInfo.issuingTime, 80);
-    sprintf(pOutputBuf, "%s", timeStr);
-}
-
-extern void egsPwdSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
-
-    if(gEgsPwdCurPageIndex < 1 || egsPwdListTotalGet() <= 0)
-    {
-        return;
-    }
-
-    index += (gEgsPwdCurPageIndex-1)*EGS_PWD_PER_PAGE_NUM;
-    if (gWebEgsPwdInfoIndex != index)
-    {
-        memset(&gWebEgsPwdInfo, 0, sizeof(egsPwdInfo_t));
-        egsPwdInfoGetByIndex(index, &gWebEgsPwdInfo);
-        gWebEgsPwdInfoIndex = index;
-    }
-    sprintf(pOutputBuf, "%d", gWebEgsPwdInfo.source);
-}
-
-
-#define EGS_CARD_PER_PAGE_NUM    10
-STATIC int32_t gEgsCardCurPageIndex = 1;
-STATIC egsCardInfo_t gWebEgsCardInfo;
-STATIC int32_t gWebEgsCardInfoIndex = -1;
-
-RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    imTableExecResult_e result;
-    egsCardInfo_t info;
-    char value[8];
-    int ck1=0,ck2=0;
-
-    memset(&info, 0, sizeof(egsCardInfo_t));
-    CgiLookup(pEnv, "EgsCardType", value, 8);
-    info.type = atoi(value);
-    CgiLookup(pEnv, "EgsCardRelay1", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        ck1 = 1;
-    }
-    CgiLookup(pEnv, "EgsCardRelay2", value, 8);
+    CgiLookup(pEnv, "EgsPersonRelay2", value, 8);
     if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
     {
         ck2 = 1;
@@ -831,13 +382,21 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
         return ERROR;
     }
 
-    CgiLookup(pEnv, "EgsCardMode", value, 8);
+    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    info.cardType = atoi(value);
+    CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
+    info.pwdType = atoi(value);
+    CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
+    CgiLookup(pEnv, "EgsPersonMode", value, 8);
     info.status = atoi(value);
     CgiLookup(pEnv, "EgsCardTimes", value, 8);
     info.times = atoi(value);
-    CgiLookup(pEnv, "EgsCardName", info.name, NAME_LEN_MAX);
-    CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
+    CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
 
     if (info.status == EGS_TABLE_PERIOD)
@@ -850,105 +409,48 @@ RLSTATUS egsCardAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
         }
     }
     
-    result = egsCardInfoAdd(&info);
-
-    if(result == IM_TABLE_CARD_EMPTY)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60001, NULL);
-        return ERROR;
-    }
-    else if (result == IM_TABLE_FULL)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60009, NULL);
-        return ERROR;
-    }
-
-    if (result != IM_TABLE_SUCCESS && result < 0)
+    result = egsSummaryInfoSetById(&info, info.id);
+    if (IM_TABLE_CARD_EXIST == result)
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60002, NULL);
         return ERROR;
     }
-    return OK;
-}
-
-RLSTATUS egsCardChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{    
-    imTableExecResult_e result;
-    egsCardInfo_t info;
-    char value[8];
-    int ck1=0,ck2=0;
-
-    memset(&info, 0, sizeof(egsCardInfo_t));
-
-    CgiLookup(pEnv, "EgsCardId", value, 8);
-    info.id = atoi(value);
-    
-    CgiLookup(pEnv, "EgsCardType", value, 8);
-    info.type = atoi(value);
-    CgiLookup(pEnv, "EgsCardRelay1", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        ck1 = 1;
-    }
-    CgiLookup(pEnv, "EgsCardRelay2", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        ck2 = 1;
-    }
-    if (ck1 && ck2)
-    {
-        info.relay = RELAY_ALL;
-    }
-    else if (ck2)
-    {
-        info.relay = RELAY_2;
-    }
-    CgiLookup(pEnv, "EgsCardMode", value, 8);
-    info.status = atoi(value);
-    CgiLookup(pEnv, "EgsCardTimes", value, 8);
-    info.times = atoi(value);
-    CgiLookup(pEnv, "EgsCardName", info.name, NAME_LEN_MAX);
-    CgiLookup(pEnv, "EgsCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
-    CgiLookup(pEnv, "EGS_CardProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
-    info.issuingTime = time(NULL);
-    
-    if (info.status == EGS_TABLE_PERIOD)
-    {
-        if (info.profile == NULL || 0 == strlen(info.profile))
-        {
-            VD_ERROR_ClearError("IP");
-            VD_ERROR_RegisterError("IP", -60017, NULL);
-            return ERROR;
-        }
-    }
-    
-    result = egsCardInfoSetById(&info, info.id);
-    if (result != IM_TABLE_SUCCESS)
+    else if (IM_TABLE_PWD_EXIST == result)
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60003, NULL);
+        VD_ERROR_RegisterError("IP", -60004, NULL);
+        return ERROR;
+    }
+    else if (IM_TABLE_REFID_EXIST == result)
+    {
+        // VD_ERROR_ClearError("IP");
+        //VD_ERROR_RegisterError("IP", -60004, NULL);
+        return ERROR;
+    }
+
+    if (result != IM_TABLE_SUCCESS && result < 0)
+    {
+        // VD_ERROR_ClearError("IP");
+        //VD_ERROR_RegisterError("IP", -60004, NULL);
         return ERROR;
     }
     return OK;
 }
 
-
-RLSTATUS egsCardDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS egsPersonDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     egsProfileInfo_t info;
     char delArr[128];
-    char arrList[EGS_CARD_PER_PAGE_NUM][8];
+    char arrList[EGS_PERSON_PER_PAGE_NUM][8];
     int32_t num;
 
-    if (CgiLookup(pEnv, "Egs_CardCheckBox_Sets", delArr, sizeof(delArr)) == OK)
+    if (CgiLookup(pEnv, "EgsPersonCheckBoxSets", delArr, sizeof(delArr)) == OK)
     {
-        num = uStrListGet(delArr, arrList, EGS_CARD_PER_PAGE_NUM, 8, ';');
+        num = uStrListGet(delArr, arrList, EGS_PERSON_PER_PAGE_NUM, 8, ';');
         while (num > 0)
         {
-            egsCardInfoDelById(atoi(arrList[num-1]));
+            egsSummaryInfoDelById(atoi(arrList[num-1]));
             num--;
         }
     }
@@ -956,274 +458,366 @@ RLSTATUS egsCardDel(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pA
     return OK;
 }
 
-STATIC int32_t egsCardPageNumGet()
+extern void egsPersonRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int32_t totalNum = egsCardListTotalGet();
+    gWebEgsPersonInfoIndex = -1;
+}
+
+void egsPersonTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",egsSummaryListTotalGet());
+}
+
+STATIC int32_t egsPersonPageNumGet()
+{
+    int32_t totalNum = egsSummaryListTotalGet();
     int32_t pageNum = 1;
 
     if (totalNum > 0)
     {
-        if (totalNum%EGS_CARD_PER_PAGE_NUM == 0)
+        if (totalNum%EGS_PERSON_PER_PAGE_NUM == 0)
         {
-            pageNum = totalNum/EGS_CARD_PER_PAGE_NUM;
+            pageNum = totalNum/EGS_PERSON_PER_PAGE_NUM;
         }
         else
         {
-            pageNum = (totalNum/EGS_CARD_PER_PAGE_NUM)+1;
+            pageNum = (totalNum/EGS_PERSON_PER_PAGE_NUM)+1;
         }
     }
     return pageNum;
 }
 
-extern void egsCardRefresh(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+
+void egsPersonPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    gWebEgsCardInfoIndex = -1;
+    sprintf(pOutputBuf,"%d",egsPersonPageNumGet());
 }
 
-void egsCardTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void egsPersonPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",egsCardListTotalGet());
-}
-
-void egsCardPageNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",egsCardPageNumGet());
-}
-
-void egsCardPageIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t totalNum = egsCardListTotalGet();
+    int32_t totalNum = egsSummaryListTotalGet();
     int32_t pageNum = 1;
 
-    if (gEgsCardCurPageIndex > egsCardPageNumGet())
+    if (gEgsPersonCurPageIndex > egsPersonPageNumGet())
     {
-        gEgsCardCurPageIndex = 1;
+        gEgsPersonCurPageIndex = 1;
     }
-    sprintf(pOutputBuf,"%d",gEgsCardCurPageIndex);
+    sprintf(pOutputBuf,"%d",gEgsPersonCurPageIndex);
 }
 
-RLSTATUS egsCardPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS egsPersonPageIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    if (atoi(pInputBuf) > egsCardPageNumGet())
+    if (atoi(pInputBuf) > egsPersonPageNumGet())
     {
         return ERROR;
     }
-    gEgsCardCurPageIndex = atoi(pInputBuf);
+    gEgsPersonCurPageIndex = atoi(pInputBuf);
     return OK;
 }
 
-extern void egsCardTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonTabLen(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    int logNumber = egsCardListTotalGet();
+    int logNumber = egsSummaryListTotalGet();
 
-    if (logNumber > EGS_CARD_PER_PAGE_NUM)
+    if (logNumber > EGS_PERSON_PER_PAGE_NUM)
     {
-        if ((logNumber-(gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM) < EGS_CARD_PER_PAGE_NUM)
+        if ((logNumber-(gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM) < EGS_PERSON_PER_PAGE_NUM)
         {
-            logNumber = (logNumber-(gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM);
+            logNumber = (logNumber-(gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM);
         }
         else
         {
-            logNumber = EGS_CARD_PER_PAGE_NUM;
+            logNumber = EGS_PERSON_PER_PAGE_NUM;
         }
 
     }
     sprintf(pOutputBuf,"%d",logNumber);
 }
 
-extern void egsCardIdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonIdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.id);
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.id);
 }
 
-extern void egsCardTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.type);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.name);
 }
 
-extern void egsCardRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonCardTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.relay+1);
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.cardType);
 }
 
-extern void egsCardModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonCardNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.status);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.cardId);
 }
 
-extern void egsCardTimesRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonPwdTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.times);
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.pwdType);
 }
 
-
-extern void egsCardNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%s", gWebEgsCardInfo.name);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.pwd);
 }
 
-extern void egsCardNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%s", gWebEgsCardInfo.cardId);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.number);
 }
 
-extern void egsCardProfileRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonLocationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%s", gWebEgsCardInfo.profile);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.location);
 }
 
-extern void egsCardIssTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonCallForwardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    char timeStr[80];
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    imTimetoStr(timeStr, gWebEgsCardInfo.issuingTime, 80);
-    sprintf(pOutputBuf, "%s", timeStr);
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.secNumber);
 }
 
-extern void egsCardSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+extern void egsPersonRelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
-    if(gEgsCardCurPageIndex < 1 || egsCardListTotalGet() <= 0)
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
     {
         return;
     }
 
-    index += (gEgsCardCurPageIndex-1)*EGS_CARD_PER_PAGE_NUM;
-    if (gWebEgsCardInfoIndex != index)
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
     {
-        memset(&gWebEgsCardInfo, 0, sizeof(egsCardInfo_t));
-        egsCardInfoGetByIndex(index, &gWebEgsCardInfo);
-        gWebEgsCardInfoIndex = index;
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsCardInfo.source);
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.relay+1);
 }
 
+extern void egsPersonModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.status);
+}
+
+extern void egsPersonPeriodRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.profile);
+}
+
+extern void egsPersonTimesRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.times);
+}
+
+extern void egsPersonIssuingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.issuingTime);
+}
+
+extern void egsPersonSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.source);
+}
 
 void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1774,11 +1368,11 @@ RLSTATUS egsRelayCtrlWrite(environment *pEnv,void *pObject,  void *pInputBuf, sb
 /*******************************************  common  *************************************/
 RLSTATUS egsDefaultLoadWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    char returnPage[40];
-    if(OK == CgiLookup(pEnv, "ReturnPage", returnPage, 40))
-    {
-        RESPONSE_SendResource(pEnv->sock, pEnv, returnPage);
-    }
+    // char returnPage[40];
+    // if(OK == CgiLookup(pEnv, "ReturnPage", returnPage, 40))
+    // {
+    //     RESPONSE_SendResource(pEnv->sock, pEnv, returnPage);
+    // }
     return OK;
 }
 
@@ -1790,19 +1384,15 @@ RLSTATUS egsDefaultAddWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     {
         return egsProfileAdd(pEnv, pObject, pInputBuf, pArgs);
     }
-    else if (CgiLookup(pEnv, "EgsPwdType", value, 40) == OK)
+    else if (CgiLookup(pEnv, "EgsPersonMode", value, 40) == OK)
     {
-        return egsPwdAdd(pEnv, pObject, pInputBuf, pArgs);
-    }
-    else if (CgiLookup(pEnv, "EgsCardType", value, 40) == OK)
-    {
-        return egsCardAdd(pEnv, pObject, pInputBuf, pArgs);
+        return egsPersonAdd(pEnv, pObject, pInputBuf, pArgs);
     }
     
     if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
     {
         RESPONSE_SendResource(pEnv->sock, pEnv, value);
-    }
+    } 
     return OK;
 }
 
@@ -1814,13 +1404,9 @@ RLSTATUS egsDefaultDeleteWrite(environment *pEnv,void *pObject,  void *pInputBuf
     {
         egsProfileDel(pEnv, pObject, pInputBuf, pArgs);
     }
-    else if (CgiLookup(pEnv, "Egs_PwdCheckBox_Sets", value, 40) == OK)
+    else if (CgiLookup(pEnv, "EgsPersonCheckBoxSets", value, 40) == OK)
     {
-        egsPwdDel(pEnv, pObject, pInputBuf, pArgs);
-    }
-    else if (CgiLookup(pEnv, "Egs_CardCheckBox_Sets", value, 40) == OK)
-    {
-        egsCardDel(pEnv, pObject, pInputBuf, pArgs);
+        egsPersonDel(pEnv, pObject, pInputBuf, pArgs);
     }
 
     if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
@@ -1834,15 +1420,10 @@ RLSTATUS egsDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInput
 {
     char value[40];
 
-    if (strcmp(pInputBuf, "EgsPwdDelete")==0)
+    if (strcmp(pInputBuf, "EgsPersonDelete")==0)
     {
-        egsPwdInfoDelAll();
-        gWebEgsPwdInfoIndex = -1;
-    }
-    else if (strcmp(pInputBuf, "EgsCardDelete")==0)
-    {
-        egsCardInfoDelAll();
-        gWebEgsCardInfoIndex = -1;
+        egsSummaryInfoDelAll();
+        gWebEgsPersonInfoIndex = -1;
     }
 
     if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
@@ -1856,13 +1437,9 @@ RLSTATUS egsDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInput
 RLSTATUS egsDefaultModifyWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     char value[40];
-    if (OK == CgiLookup(pEnv, "EgsPwdType", value, 40))
+    if (CgiLookup(pEnv, "EgsPersonMode", value, 40) == OK)
     {
-        egsPwdChange(pEnv, pObject, pInputBuf, pArgs);
-    }
-    else if (OK == CgiLookup(pEnv, "EgsCardType", value, 40))
-    {
-        egsCardChange(pEnv, pObject, pInputBuf, pArgs);
+        return egsPersonChange(pEnv, pObject, pInputBuf, pArgs);
     }
 
     if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
@@ -2029,41 +1606,28 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_ProfileIssTime_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileIssTimeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileAllName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileAllNameRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_ProfileSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsProfileSourceRead, NULL, NULL, 0);
-    /*pwd*/
-    DB_CreateEntry("EGS_PwdRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdRefresh, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdTotalNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPwdPageIndexRead, egsPwdPageIndexWrite, NULL, 0);
-    DB_CreateEntry("EGS_PwdTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTabLen, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIdRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTypeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdRelayRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdModeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdTimesRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNameRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdLocationRead, NULL, NULL, 0);  
-    DB_CreateEntry("EGS_PwdCallForward_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdCallForwardRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdPwdRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdNumberRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdProfileRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdIssTimeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PwdSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPwdSourceRead, NULL, NULL, 0);
-    /*Card*/
-    DB_CreateEntry("EGS_CardRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardRefresh, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardTotalNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageNumRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardPageIndexRead, egsCardPageIndexWrite, NULL, 0);
-    DB_CreateEntry("EGS_CardTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTabLen, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardIdRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTypeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardRelayRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardModeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardTimesRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardNameRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardNumberRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardProfileRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardIssTimeRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_CardSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsCardSourceRead, NULL, NULL, 0);
+
+    /*summary list*/
+    DB_CreateEntry("EGS_PersonRefresh_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonRefresh, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonCount_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPersonTotalNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonPageNum_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPersonPageNumRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonPageIndex", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPersonPageIndexRead, egsPersonPageIndexWrite, NULL, 0);
+    DB_CreateEntry("EGS_PersonTabLen_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonTabLen, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonId_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonIdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonName_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonNameRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonCardType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonCardTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonCardNumber_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonCardNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonPwdType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonPwdTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonPwdRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonNum_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonLocationRead, NULL, NULL, 0);  
+    DB_CreateEntry("EGS_PersonCallForward_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonCallForwardRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonRelayRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonModeRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonPeriod_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonPeriodRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonTimesRead, NULL, NULL, 0);  
+    DB_CreateEntry("EGS_PersonIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonIssuingRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonSourceRead, NULL, NULL, 0);  
 
     /*Feature*/
     DB_CreateEntry("EgsRelay1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1ModeRead, egsRelay1ModeWrite, NULL, 0);

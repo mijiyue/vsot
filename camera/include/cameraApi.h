@@ -271,6 +271,7 @@ typedef struct
     int32_t witnessCheck;                 //人证核验
     int32_t scenePictureQuality;          //场景图质量
     int32_t capturePictureQuality;        //抓拍图质量
+    int32_t facePictureDisplayMode;       //人脸图片显示模式
 }faceSettingConfig_t;
 /*人脸设置配置模块 end*/
 

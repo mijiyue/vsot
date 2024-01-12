@@ -45,6 +45,8 @@ typedef enum
     IM_TABLE_NAME_EMPTY = -11,
     IM_TABLE_NAME_EXIST = -12,
     IM_TABLE_INVALID_FACE = -13,
+    IM_TABLE_REFID_EXIST = -14,
+    IM_TABLE_FACEID_EXIST = -15,
 }imTableExecResult_e;
 
 

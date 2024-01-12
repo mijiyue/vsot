@@ -354,6 +354,9 @@ int egsCardHttpExport(int32_t socket, const char *clientIp, char *query);
  */
 int egsPwdHttpExport(int32_t socket, const char *clientIp, char *query);
 
+int egsSummaryHttpExport(int32_t socket, const char *clientIp, char *query);
+
+
 /**
  *@brief web导出时间段信息的http GET处理函数
  *@param socket 

@@ -28,6 +28,8 @@ extern "C" {
 #define EGS_SUCCESS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/success/scene"
 #define EGS_FAIL_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/fail/scene"
 
+#define EGS_PICTURE_FEATURE_EXPORT_PATH          "/userdata/etc/user/picture/face/feature"
+
 #define EGS_DATA_EXPORT_PATH           "/userdata/etc/user/picture/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
@@ -204,6 +206,7 @@ typedef enum
 
 typedef enum
 {
+    EGS_CARD_NONE = -1,
     EGS_CARD_NORMAL,
     EGS_CARD_ADD,
     EGS_CARD_DEL,
@@ -298,6 +301,14 @@ typedef enum
     EGS_LOW_FREQUENCY_CARD_CLOSE = 0,
     EGS_LOW_FREQUENCY_CARD_OPEN,
 }egsLowFrequencyCardMode_e;
+
+/*人脸图片显示模式*/
+typedef enum
+{
+    FACE_PICTURE_NOT_DISPLAY=0,         //不显示
+    FACE_PICTURE_DISPLAY,                //显示
+    FACE_PICTURE_DISPLAY_MODE_INVALID
+}facePictureDisplayValue_e;
 
 /**
  * @brief 上报键盘事件
@@ -578,6 +589,12 @@ typedef status_t (*egsFaceFeatureDestroyCb)(egsXlVector_t *result);
  * @return OK/ERROR 
  */
 typedef status_t (*egsFaceFeatureLoadCb)(uint64_t faceId,char *filePath);
+/**
+ * @brief destroy 加载人像特征值
+ * @param result  feature
+ * @return OK/ERROR 
+ */
+typedef int32_t (*egsFaceNumGetCb)();
 
 
 
@@ -591,6 +608,7 @@ typedef struct
     egsFaceFeatureExtractCb faceFeatureExtract;
     egsFaceFeatureDestroyCb faceFeatureDestroy;
     egsFaceFeatureLoadCb faceFeatureLoad;
+    egsFaceNumGetCb faceNumGet;
 }egsFaceCtrlFunc_t;
 
 /**
