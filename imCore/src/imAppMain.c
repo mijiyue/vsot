@@ -310,7 +310,6 @@ status_t imAppGetSystemRingPath(char* fullPath, int32_t size)
 {    
     char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
     char configValue[CONFIG_ITEM_VALUE_LEN_MAX] = {0};
-    char ringName[FILE_PATH_LEN_MAX] = {0};
 
     if (fullPath == NULL || size <= 0)
     {     
@@ -327,13 +326,11 @@ status_t imAppGetSystemRingPath(char* fullPath, int32_t size)
     }
     else if (strcmp(configValue, "1") == 0)
     {
-        snprintf(ringName, size, "%s", imToneRingNameGetByType(IM_TONE_BOOT));
-        imToneGetRingPathByHide(ringName, fullPath, size);
+        snprintf(fullPath, size, "%s", imToneRingNameGetByType(IM_TONE_BOOT));
     }
     else 
     {
-        snprintf(ringName, size, "%s", configValue);
-        pfmRingNameCheck(ringName, fullPath);
+        snprintf(fullPath, size, "%s", configValue);
     }
     
     return OK;
@@ -361,7 +358,7 @@ status_t imAppSystemStartedProcess()
     else
     {       
        gAppEventInfo.netRingState = TRUE;
-       if (OK != imRingTonePlayWithTimes(IM_TONE_BOOT, NULL, fullPath, 1))
+       if (OK != imRingTonePlayWithTimes(IM_TONE_BOOT, fullPath, NULL, 1))
        {
           imAppNetEventUpdate();
        }
@@ -404,6 +401,7 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
 {
     pfmEventChanged_t *pfmEvent = NULL;
     char fullPath[FILE_PATH_LEN_MAX];
+    char ringName[FILE_PATH_LEN_MAX];
     
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
@@ -501,7 +499,9 @@ STATIC int32_t imAppPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
             if (gAppEventInfo.netRingState == TRUE && gAppEventInfo.ateState == FALSE)
             {
                 memset(fullPath, 0, FILE_PATH_LEN_MAX);
-                imAppGetSystemRingPath(fullPath, sizeof(fullPath));                
+                memset(ringName, 0, FILE_PATH_LEN_MAX);
+                imAppGetSystemRingPath(ringName, sizeof(ringName));                
+                pfmRingNameCheck(ringName, fullPath);            
                 if (strcmp(fullPath, pfmEvent->u.ringResult.ringPath) == 0)
                 {
                     imAppNetEventUpdate();
