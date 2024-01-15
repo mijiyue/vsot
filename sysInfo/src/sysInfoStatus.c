@@ -665,7 +665,7 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
         vSystem(cmd);
     }
     memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_ETC_USR_SYS_LOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+    sIoctl(SDEV_ETC_USER_SYSLOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
     if(0 == access(filePath,F_OK))
     {
         memset(tmpPath, 0, sizeof(tmpPath));

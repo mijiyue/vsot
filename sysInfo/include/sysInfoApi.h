@@ -15,7 +15,6 @@ extern "C" {
 #endif
 
 #define SDEV_EXPORT_INFO_NAME             "/userdata"
-#define SDEV_ETC_USR_SYS_LOG_NAME         "/userdata/etc/user/syslog" 
 #define SDEV_VAR_KERNEL_LOG_NAME          "/var/log" 
 #define SDEV_ETC_USR_SYS_REBOOT_LOG_NAME  "/userdata/etc/user" 
 #define SDEV_USR_VDSP_INFO_NAME           "/usr/bin/vdsp" 
