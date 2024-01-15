@@ -333,7 +333,6 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    return IM_TABLE_INVALID_INFO;
 
     if (NULL == name)
     {
