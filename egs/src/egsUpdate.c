@@ -536,7 +536,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
                     continue;
                 }
                 
-                id = egsCardGetIDByRefId(pwdInfo.refId);
+                id = egsPwdGetIDByRefId(pwdInfo.refId);
                 if (!id)
                 {
                     logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, pwdInfo.refId);
@@ -552,7 +552,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
                     continue;
                 }
                 
-                id = egsCardGetIDByRefId(itemArray[itemPos[EGS_ITEM_POS_PWD_REF_ID]]);
+                id = egsPwdGetIDByRefId(itemArray[itemPos[EGS_ITEM_POS_PWD_REF_ID]]);
                 if (!id)
                 {
                     logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, itemArray[itemPos[EGS_ITEM_POS_PWD_REF_ID]]);
