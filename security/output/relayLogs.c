@@ -2369,6 +2369,8 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
     double usedRatio = 0.0;
     double inodesUsedRatio = 0.0;
     bool_t refreshSystemPartitionInfo = FALSE;
+    int32_t passRelayLogsNum = 0;
+    int32_t strangerRelayLogsNum = 0;
     
     if(RELAY_OPEN_TYPE_FACE == info->openType)
     {
@@ -2379,9 +2381,17 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
             if (usedRatio > RELAY_LOG_USED_SIZE_RATIO)
             {
                 /*删除旧的*/
-                normalRelayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
-                faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
-                faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+                //normalRelayLogsInfoDelOldestRecord(RELAY_LOG_DELETE_NUM_MAX);
+                passRelayLogsNum = relayLogsListTotalGetForName(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
+                strangerRelayLogsNum = relayLogsListTotalGetForName(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
+                if (passRelayLogsNum > strangerRelayLogsNum)
+                {
+                    faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+                }
+                else
+                {
+                    faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+                }
                 refreshSystemPartitionInfo = TRUE;
             }
         }
@@ -2395,8 +2405,16 @@ STATIC imTableExecResult_e relayLogsInfoRollingDeletionProcess(relayLogsInfo_t *
         if (ret >= 0 && inodesUsedRatio > RELAY_LOG_INODES_USED_RATIO)
         {
             /*删除旧的*/
-            faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
-            faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+            passRelayLogsNum = relayLogsListTotalGetForName(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR);
+            strangerRelayLogsNum = relayLogsListTotalGetForName(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR);
+            if (passRelayLogsNum > strangerRelayLogsNum)
+            {
+                faceRelayLogsInfoDelOldestRecord(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+            }
+            else
+            {
+                faceRelayLogsInfoDelOldestRecord(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,RELAY_LOG_DELETE_NUM_MAX);
+            }
         }
 
         
