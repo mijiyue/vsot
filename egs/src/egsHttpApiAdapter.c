@@ -456,7 +456,8 @@ char *egsDelPersonsByJson(cJSON *array)
     cJSON *responseItem = NULL;
     char *strInfo = NULL;
     char faceIdStr[128] = {0};
-    egsSummaryInfo_t faceInfo;
+    char refid[64] = {0};
+    egsSummaryInfo_t faceInfo = {0};
     char reason[16] = {0};
 
     responseData = cJSON_CreateObject();
@@ -478,9 +479,21 @@ char *egsDelPersonsByJson(cJSON *array)
             cJSON_Delete(responseData);
             return NULL;
         }
-        imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject);
-        //需要添加根据faceID删除接口
-        result = egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &faceInfo, -1);
+
+        if (NULL != imGetItemValueFromObject("refid", refid, sizeof(refid), personObject))
+        {
+            result = egsSummaryInfoGetByRefId(refid, &faceInfo, -1);
+            snprintf(faceIdStr, sizeof(faceIdStr), "%llu", faceInfo.faceId);
+        }
+        else if (NULL != imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject))
+        {
+            result = egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &faceInfo, -1);   
+        }
+        else
+        {
+            return NULL;
+        }
+        
         if(result == IM_TABLE_SUCCESS)
         {
            result = egsSummaryInfoDelById(faceInfo.id);
@@ -490,6 +503,7 @@ char *egsDelPersonsByJson(cJSON *array)
 
         responseItem = cJSON_CreateObject();
         cJSON_AddStringToObject(responseItem, "faceID", faceIdStr);
+        cJSON_AddStringToObject(responseItem, "refid", faceInfo.refId);
 
         if (result != 0)
         {
@@ -673,11 +687,13 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
     char indexStr[64] = {0};
     char indexList[2][8];
     char faceIdStr[16] = {0};
+    char refid[16] = {0};
     egsSummaryInfo_t info;
     char *strInfo = NULL;
     cJSON *typeItem = NULL;
     cJSON *item = NULL;
     int16_t total = 0;
+    char type[8] = {0};
 
     if(NULL == array || NULL == condition)
     {
@@ -750,6 +766,7 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, searchResult->result[i+EGS_ITEM_PERSON_PWD_DB_NUM]);
             cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
             cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -775,11 +792,60 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             cardDataItem = cJSON_CreateObject();
 
             cJSON_AddStringToObject(cardDataItem, "name", info.name);
-            cJSON_AddNumberToObject(cardDataItem, "faceId", info.faceId);
+            cJSON_AddStringToObject(cardDataItem, "refid", info.refId);
+            cJSON_AddStringToObject(cardDataItem, "faceId", faceIdStr);
             //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
             cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
             //人像特征值,需要生成
             cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
+            snprintf(type, sizeof(type), "%d", info.cardType);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
+            memset(type, 0, sizeof(type));
+            snprintf(type, sizeof(type), "%d", info.pwdType);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
+            cJSON_AddItemToArray(dataItem, cardDataItem);
+        }
+        uParaAddString(&responseData, "code", "200");
+    }
+    else if (condition && 0==strcmp(condition, "refid"))
+    {
+        total = cJSON_GetArraySize(array);
+        for(i = 0; i < total; i++)
+        {
+            cJSON *personObject = NULL;
+            personObject = cJSON_GetArrayItem(array, i);
+
+            if(NULL == personObject)
+            {
+                cJSON_Delete(responseData);
+                return NULL;
+            }
+            imGetItemValueFromObject("refid", refid, sizeof(refid), personObject);
+            memset(&info, 0, sizeof(egsSummaryInfo_t));
+            egsSummaryInfoGetByRefId(refid, &info, -1);
+            cardDataItem = cJSON_CreateObject();
+
+            cJSON_AddStringToObject(cardDataItem, "name", info.name);
+            cJSON_AddStringToObject(cardDataItem, "refid", info.refId);
+            snprintf(faceIdStr, sizeof(faceIdStr), "%llu", info.faceId);
+            cJSON_AddStringToObject(cardDataItem, "faceId", faceIdStr);
+            //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
+            cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
+            //人像特征值,需要生成
+            cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
+            snprintf(type, sizeof(type), "%d", info.cardType);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
+            memset(type, 0, sizeof(type));
+            snprintf(type, sizeof(type), "%d", info.pwdType);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
+            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -945,6 +1011,7 @@ char *egsModifyPersonsByJson(cJSON *array)
         if (NULL != imGetItemValueFromObject("refid", refid, sizeof(refid), personObject))
         {
             addResult = egsSummaryInfoGetByRefId(refid,  &info, -1);
+            snprintf(face_id, sizeof(face_id), "%llu", info.faceId);
         }
         else if (NULL != imGetItemValueFromObject("faceID", face_id, sizeof(face_id), personObject))
         {
@@ -1048,6 +1115,7 @@ char *egsModifyPersonsByJson(cJSON *array)
         responseItem = cJSON_CreateObject();
         cJSON_AddStringToObject(responseItem, "name", info.name);
         cJSON_AddStringToObject(responseItem, "faceID", face_id);  //faceId
+        cJSON_AddStringToObject(responseItem, "refid", info.refId);  //refid
         sprintf(reason,"%d",addResult);
         cJSON_AddStringToObject(responseItem, "reason", reason);
         uParaAddString(&responseData, "code", "200");

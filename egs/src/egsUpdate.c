@@ -583,7 +583,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
             itemPos[EGS_ITEM_POS_CARDID] = i;
             if (EGS_UPDATE_LIST_NONE == listType)
             {
-                listType = EGS_UPDATE_ONLY_PWD_LIST;
+                listType = EGS_UPDATE_ONLY_CARD_LIST;
             }
             else
             {
