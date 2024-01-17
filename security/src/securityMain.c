@@ -1582,7 +1582,10 @@ STATIC bool_t equipmentCapabilityInit(void)
 {
     ulist_t *capabilityList = NULL;
     equipmentSkill_t *capabilityDate = NULL;
+    equipmentSkill_t *capabilityDoorPhone = NULL;
+    equipmentSkill_t *screenDate = NULL;
     bool_t ret = FALSE;
+    int16_t supportScreen = 0;
 
     capabilityList = uListInit(FALSE);
     capabilityDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
@@ -1591,12 +1594,39 @@ STATIC bool_t equipmentCapabilityInit(void)
     capabilityDate->name = uStrGetCopy("diagnosis");
     uListAppend(capabilityList, (addr_t)capabilityDate);
 
+    capabilityDoorPhone = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
+    capabilityDoorPhone->version = 1;
+    capabilityDoorPhone->support = TRUE;
+    capabilityDoorPhone->name = uStrGetCopy("doorphone");
+    uListAppend(capabilityList, (addr_t)capabilityDoorPhone);
+
+    supportScreen = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SCREEN);
+    if (1 == supportScreen)
+    {
+        screenDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
+        screenDate->version = 1;
+        screenDate->support = TRUE;
+        screenDate->name = uStrGetCopy("screen");
+        uListAppend(capabilityList, (addr_t)screenDate);
+    }
+
     ret = equipmentCapabilityRegister(capabilityList);
 
     uFree(capabilityDate->name);
     uFree(capabilityDate);
     capabilityDate = NULL;
 
+    uFree(capabilityDoorPhone->name);
+    uFree(capabilityDoorPhone);
+    capabilityDoorPhone = NULL;
+
+    if (1 == supportScreen)
+    {
+        uFree(screenDate->name);
+        uFree(screenDate);
+        screenDate = NULL;
+    }
+    
     uListUninit(capabilityList);
 
     return ret;
