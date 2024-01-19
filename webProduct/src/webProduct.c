@@ -1558,6 +1558,36 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 getItemValueFromObject("number", info.number, sizeof(info.number), array);
                 getItemValueFromObject("callForward", info.secNumber, sizeof(info.secNumber), array); 
                 info.times = atoi(timeStr);
+                item = cJSON_GetObjectItem(array, "picture"); 
+                
+                if (item && item->valuestring)
+                {
+                    if (info.faceId)
+                    {
+                        egsFacePicRemove(info.id);
+                    }
+                    gettimeofday(&second,NULL);
+                    snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
+                    if (0 == info.faceId)
+                    {
+                        info.faceId = info.issuingTime;
+                    }
+                    snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+
+                    addResult = webEgsFacePictureSave(item, info.picturePath);
+                    if(addResult < 0)
+                    {
+                        return addResult;
+                    }
+                    if (egsFaceAdd(info.faceId, info.picturePath) == OK)
+                    {
+                        sprintf(info.featurePath ,"%s/%llu", EGS_FEATURE_PATH, info.faceId);
+                    }
+                    else
+                    {
+                        return IM_TABLE_ERROR;
+                    }
+                }
                 addResult = egsSummaryInfoSetById(&info, id);
             }
             else
@@ -1839,7 +1869,6 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         }
         else if (0 == strcmp(item->valuestring, "egsPerson"))
         {
-            printf("------------------webDeleteSelectItem egsPerson\n");
             status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)egsSummaryInfoDelById);
         }
         else
@@ -2014,7 +2043,6 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
                 getItemValueFromObject("action", action, sizeof(action), root);
                 getItemValueFromObject("openMode", openMode, sizeof(openMode), root);
             }
-            printf("--------------------[%s][%s][%s]\n", relay, action, openMode);
             memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
             openInfo.isAlways = atoi(openMode);
             openInfo.result = RELAY_OPEN_SUCCESS;

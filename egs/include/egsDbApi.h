@@ -620,6 +620,7 @@ int32_t egsQrCodeGetIDByCardNumber(char *cardNumberStr);
  * @return OK/ERROR
  */
 status_t egsFacePicRemove(int32_t id);
+status_t egsFaceAdd(uint64_t faceId, char *picPath);
 
 status_t egsFaceFeatureLoadBySqlStr();
 
