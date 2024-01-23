@@ -24,6 +24,25 @@
 STATIC char *egsProfileLogName = "egs.profile";
 
 /**
+ * @brief 初始化egsProfile表单
+ * @param void
+ * @return 
+ */
+int32_t egsProfileListInit()
+{
+    egsProfileInfo_t info = {0};
+
+    info.issuingTime = time(NULL);
+    info.type = EGS_PROFILE_REPAT_DAILY;
+    snprintf(info.name, sizeof(info.name), "%s", "Daily");
+    snprintf(info.sTime, sizeof(info.sTime), "%s", "00:00");
+    snprintf(info.eTime, sizeof(info.eTime), "%s", "23:59");
+
+    egsProfileInfoAdd(&info);
+
+    return OK;
+}
+/**
  * @brief 获取访问权限个数
  * @param void
  * @return 成功返回获取到的数目，失败返回错误码

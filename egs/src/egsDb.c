@@ -647,6 +647,7 @@ status_t egsOpenDatabase()
         egsDbTableInit(SDEV_DB_FILE_EGS);
         sDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS);
         egsSummaryInfoInit();
+        egsProfileListInit();
     }
     else
     {

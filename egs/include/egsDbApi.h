@@ -638,7 +638,12 @@ imTableExecResult_e egsSummaryUpdateInsertDestroy(sqlite3_stmt* stmt);
  */
 int32_t egsSummaryListTypeTotalGet(int32_t *faceNum, int32_t *cardNum, int32_t *pwdNum, int32_t *qrNumber);
 void egsSummaryInfoInit();
-
+/**
+ * @brief 初始化egsProfile表单
+ * @param void
+ * @return 
+ */
+int32_t egsProfileListInit();
 #ifdef __cplusplus
 }
 #endif

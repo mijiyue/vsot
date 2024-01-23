@@ -1560,7 +1560,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 info.times = atoi(timeStr);
                 item = cJSON_GetObjectItem(array, "picture"); 
                 
-                if (item && item->valuestring)
+                if (item && item->valuestring && strlen(item->valuestring) > 0)
                 {
                     if (info.faceId)
                     {
