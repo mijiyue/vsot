@@ -727,7 +727,11 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
         {
             memset(indexList, 0, sizeof(indexList));
             uStrListGet(indexStr, indexList, 2, 8, '-');
-            searchResult = egsSummaryInfoSearch(atoi(indexList[1]), atoi(indexList[0]));
+
+            if (atoi(indexList[1]) >= atoi(indexList[0]) && atoi(indexList[1]) > 0)
+            {
+                searchResult = egsSummaryInfoSearch(atoi(indexList[1])-atoi(indexList[0])+1, atoi(indexList[0])-1);
+            }
         }
         else
         {
@@ -901,10 +905,23 @@ char *egsGetPeopleByJson(cJSON *array, char *condition)
     {
         indexStr = cJSON_Print(peopleObject);
         memset(indexList, 0, sizeof(indexList));
-        memset(numsList, 0, sizeof(numsList));
+
         uStrListGet(indexStr, indexList, 2, 8, '-');
-        uStrListGet(indexList[0], numsList, 2, 8, '-');
-        searchResult = egsSummaryInfoSearch(atoi(numsList[1]), atoi(numsList[0]) - 1);
+        if (strchr(indexList[0], '-') != NULL)
+        {
+            memset(numsList, 0, sizeof(numsList));
+            uStrListGet(indexList[0], numsList, 2, 8, '-');
+
+            if (atoi(numsList[1]) >= atoi(numsList[0]) && atoi(numsList[1]) > 0)
+            {   
+                searchResult = egsSummaryInfoSearch(atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0]) - 1);
+            }
+        }
+        else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
+        {
+             searchResult = egsSummaryInfoSearch(1, atoi(indexList[0]) - 1);
+        }
+
         if (NULL==searchResult)
         {
             uParaAddInt(&responseData, "total", 0);
@@ -1295,17 +1312,20 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                 memset(numsList, 0, sizeof(numsList));
                 uStrListGet(indexList[0], numsList, 2, 8, '-');
                 
-                if(subtypeStr && 0==strcmp(subtypeStr, "success"))
+                if (atoi(numsList[1]) >= atoi(numsList[0]) && atoi(numsList[1]) > 0)
                 {
-                    searchResult = relayLogsFaceInfoSearch(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,0,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
-                }
-                else if(subtypeStr && 0==strcmp(subtypeStr, "failed"))
-                {
-                    searchResult = relayLogsFaceInfoSearch(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,1,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
-                }
-                else
-                {
-                    searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                    if(subtypeStr && 0==strcmp(subtypeStr, "success"))
+                    {
+                        searchResult = relayLogsFaceInfoSearch(PASS_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,0,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                    }
+                    else if(subtypeStr && 0==strcmp(subtypeStr, "failed"))
+                    {
+                        searchResult = relayLogsFaceInfoSearch(STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR,SORT_INVALID,1,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                    }
+                    else
+                    {
+                        searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                    }
                 }
             }
             else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
@@ -2681,7 +2701,11 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
             {
                 memset(numsList, 0, sizeof(numsList));
                 uStrListGet(indexList[0], numsList, 2, 8, '-');
-                searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+
+                if (atoi(numsList[1]) >= atoi(numsList[0]) && atoi(numsList[1]) > 0)
+                {   
+                    searchResult = relayLogsAllInfoSearch(SORT_INVALID,atoi(numsList[1])-atoi(numsList[0])+1, atoi(numsList[0])-1);
+                }
             }
             else if (TRUE == uStrIsDigit(indexList[0]) && atoi(indexList[0]) > 0)
             {
