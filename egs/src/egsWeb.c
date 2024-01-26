@@ -783,6 +783,7 @@ extern void egsPersonTimesRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
 extern void egsPersonIssuingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
+    char timeStr[80];
     int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
 
     if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
@@ -797,7 +798,8 @@ extern void egsPersonIssuingRead(environment *pEnv, void *pOutputBuf, void *pObj
         egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
         gWebEgsPersonInfoIndex = index;
     }
-    sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.issuingTime);
+    imTimetoStr(timeStr, gWebEgsPersonInfo.issuingTime, 80);
+    sprintf(pOutputBuf, "%s", timeStr);
 }
 
 extern void egsPersonSourceRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
