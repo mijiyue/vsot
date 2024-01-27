@@ -449,7 +449,7 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
     return OK;
 }
 
-STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
+STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     sqlite3_stmt* stmt = NULL;
     egsSummaryInfo_t info;
@@ -1773,11 +1773,12 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
 }
 void egsUpdateRegister()
 {
-//    mtUpdateFuncRegister(MT_FILE_UPDATE_CARDLIST, ".csv", cardUpdate);
-    mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".csv", pwdUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_CARDLIST, ".csv", personsCsvDataUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_PSWDLIST, ".csv", personsCsvDataUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".csv", personsCsvDataUpdate);
     mtUpdateFuncRegister(MT_FILE_UPDATE_PROFILELIST, ".csv", profileUpdate);
-    //mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar.gz", faceUpdate);
-    //mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar", faceUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar.gz", personUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar", personUpdate);
     mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".tar", personUpdate);
     mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".tar.gz", personUpdate);
 }
