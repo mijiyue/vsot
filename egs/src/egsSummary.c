@@ -770,7 +770,21 @@ imTableExecResult_e egsSummaryInfoDelAll()
 imTableExecResult_e egsSummaryInfoDelById(int32_t id)
 {
     status_t status = ERROR;
+    egsSummaryInfo_t info = {0};
 
+    egsSummaryInfoGetById(id, &info);
+    if (info.faceId > 0)
+    {
+        egsFaceDel(info.faceId);
+        if (strlen(info.picturePath) > 0)
+        {
+            remove(info.picturePath);
+        }
+        if (strlen(info.featurePath) > 0)
+        {
+            remove(info.featurePath);
+        }
+    }
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_TABLE_NAME_STR, id);
     if (OK != status)
