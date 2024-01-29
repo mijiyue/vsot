@@ -619,7 +619,7 @@ struct servent *PASCAL getservbyname(const char *, const char *);
 #    include <sys/select.h>
 #   endif
 
-#   if defined(__sun) || defined(sun)
+#   if defined(sun)
 #    include <sys/filio.h>
 #   else
 #    ifndef VMS
@@ -661,7 +661,7 @@ struct servent *PASCAL getservbyname(const char *, const char *);
 
 # endif
 
-# if (defined(__sun) || defined(sun)) && !defined(__svr4__) && !defined(__SVR4)
+# if defined(sun) && !defined(__svr4__) && !defined(__SVR4)
   /* include headers first, so our defines don't break it */
 #  include <stdlib.h>
 #  include <string.h>
@@ -678,7 +678,7 @@ extern int sys_nerr;
 # endif
 
 # ifndef OPENSSL_EXIT
-#  if defined(MONOLITH) /*&& !defined(OPENSSL_C) */
+#  if defined(MONOLITH) && !defined(OPENSSL_C)
 #   define OPENSSL_EXIT(n) return(n)
 #  else
 #   define OPENSSL_EXIT(n) do { EXIT(n); return(n); } while(0)
