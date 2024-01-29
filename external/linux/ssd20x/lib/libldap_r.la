@@ -5,16 +5,16 @@
 # It is necessary for linking the library.
 
 # The name that we can dlopen(3).
-dlname='libldap_r-2.4.so.2'
+dlname=''
 
 # Names of this library.
-library_names='libldap_r-2.4.so.2.10.5 libldap_r-2.4.so.2 libldap_r.so'
+library_names=''
 
 # The name of the static archive.
 old_library='libldap_r.a'
 
 # Libraries that this one depends upon.
-dependency_libs=' -L/home/fanvil/vcore/build/ssd20x/external/lib /home/fanvil/vcore/build/ssd20x/external/lib/liblber.la /home/fanvil/share/platform/vcore/platform/external/cross/lib/lib/libsasl2.la -L/home/fanvil/share/platform/vcore/platform/external/cross/elib//lib -L/home/fanvil/share/platform/vcore/platform/external/cross/elib/lib/ -ldl -lresolv -lssl -lcrypto -pthread'
+dependency_libs=' -L/home/fanvil/share/platform/vcore/platform/external/cross/elib/lib/ /home/fanvil/share/platform/vcore/platform/external/cross/lib/lib/liblber.la /home/fanvil/share/platform/vcore/platform/external/cross/lib/lib/libsasl2.la -L/home/fanvil/share/platform/vcore/platform/external/cross/elib//lib -ldl -lresolv -lssl -lcrypto -pthread'
 
 # Version information for libldap_r.
 current=12
@@ -32,4 +32,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/vcore/build/ssd20x/external/lib'
+libdir='/home/fanvil/share/platform/vcore/platform/external/cross/lib/lib'
