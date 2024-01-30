@@ -17,7 +17,7 @@ old_library='libotp.a'
 inherited_linker_flags=''
 
 # Libraries that this one depends upon.
-dependency_libs=' -R/home/fanvil/syd/lib -L/home/fanvil/syd/lib -lcrypto -lresolv'
+dependency_libs=' -R/home/fanvil/share/dx_lib/external1/lib -L/home/fanvil/share/dx_lib/external1/lib -lcrypto -lresolv'
 
 # Names of additional weak libraries provided by this library
 weak_library_names=''
@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/syd/lib/sasl2'
+libdir='/usr/lib/sasl2'

@@ -21,7 +21,7 @@
 #
 ###########################################################################
 
-prefix=/home/fanvil/syd
+prefix=/home/fanvil/share/SYD-external
 exec_prefix=${prefix}
 includedir=${prefix}/include
 cppflag_curl_staticlib=
@@ -172,7 +172,7 @@ while test $# -gt 0; do
 
     --static-libs)
         if test "Xyes" != "Xno" ; then
-          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/share/tools/ssc325/syd/lib -L/home/fanvil/syd/lib -lssl -lcrypto -lssl -lcrypto -lz
+          echo ${exec_prefix}/lib/libcurl.a -L/home/fanvil/share/local_branch/vcore/build/ssc325/external/lib -L/home/fanvil/share/dx_lib/external1/lib -lssl -lcrypto -lssl -lcrypto -lz
         else
           echo "curl was built with static libraries disabled" >&2
           exit 1
@@ -180,7 +180,7 @@ while test $# -gt 0; do
         ;;
 
     --configure)
-        echo " '--host=arm-buildroot-linux-uclibcgnueabihf' '--prefix=/home/fanvil/syd' '--enable-static' '--with-ssl=/home/fanvil/share/tools/ssc325/syd' '--with-zlib=/home/fanvil/share/tools/ssc325/syd' '--disable-dict' '--disable-file' '--disable-gopher' '--disable-imap' '--disable-pop3' '--disable-smb' '--disable-smtp' '--disable-telnet' '--disable-ntlm-wb' '--disable-tls-srp' '--disable-manual' '--disable-verbose' 'host_alias=arm-buildroot-linux-uclibcgnueabihf'"
+        echo " '--host=arm-buildroot-linux-uclibcgnueabihf' '--prefix=/home/fanvil/share/SYD-external' '--enable-static' '--with-ssl=/home/fanvil/share/local_branch/vcore/build/ssc325/external' '--with-zlib=/home/fanvil/share/local_branch/vcore/build/ssc325/external' '--disable-dict' '--disable-file' '--disable-gopher' '--disable-imap' '--disable-pop3' '--disable-smb' '--disable-smtp' '--disable-telnet' '--disable-ntlm-wb' '--disable-tls-srp' '--disable-manual' '--disable-verbose' 'host_alias=arm-buildroot-linux-uclibcgnueabihf'"
         ;;
 
     *)
