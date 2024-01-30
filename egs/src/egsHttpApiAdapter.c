@@ -62,6 +62,24 @@ STATIC int32_t gReportAccessLogPicture  = -1;
 
 // STATIC char *egsPostDeviceLogsInfoByDatetimeGet(cJSON *logItem);
 
+int32_t cJSONAddItemToObjectForHttpApi(cJSON *object,const char *string,cJSON *item)
+{
+    if (!object || !string)
+    {
+        return ERROR;
+    }
+
+    if (item)
+    {
+        cJSON_AddStringToObject(object, string, item);
+    }
+    else
+    {
+        cJSON_AddStringToObject(object, string, "");
+    }
+    return OK;
+}
+
 STATIC time_t egsApiGetSecTime(int tm_year,int tm_mon,int tm_mday,int tm_hour,int tm_min, int tm_sec, int secOffset)
 {
     struct tm tm_now;
@@ -342,11 +360,11 @@ char *egsAddPersonsByJson(cJSON *array)
             addResult = egsSummaryInfoAdd(&info);
         }
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "name", info.name);
-        cJSON_AddStringToObject(responseItem, "faceID", face_id);//faceId
+        cJSONAddItemToObjectForHttpApi(responseItem, "name", info.name);
+        cJSONAddItemToObjectForHttpApi(responseItem, "faceID", face_id);//faceId
         if (NULL != result)
         {
-            cJSON_AddStringToObject(responseItem, "refid", info.refId);//faceId
+            cJSONAddItemToObjectForHttpApi(responseItem, "refid", info.refId);//faceId
         }
 
         if (addResult != 0)
@@ -354,7 +372,7 @@ char *egsAddPersonsByJson(cJSON *array)
             addResult -= 80000;
         }
         sprintf(reason,"%d",addResult);
-        cJSON_AddStringToObject(responseItem, "reason", reason);
+        cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
     }
 
@@ -423,10 +441,10 @@ char *egsAddPeopleByJson(cJSON *array)
         }
 
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "name", info.name);
-        cJSON_AddStringToObject(responseItem, "refid", info.refId);
+        cJSONAddItemToObjectForHttpApi(responseItem, "name", info.name);
+        cJSONAddItemToObjectForHttpApi(responseItem, "refid", info.refId);
         sprintf(reason,"%d",addResult);
-        cJSON_AddStringToObject(responseItem, "reason", reason);
+        cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
     }
 
@@ -502,15 +520,15 @@ char *egsDelPersonsByJson(cJSON *array)
         egsFaceDel(strtoull(faceIdStr, NULL, 0));
 
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "faceID", faceIdStr);
-        cJSON_AddStringToObject(responseItem, "refid", faceInfo.refId);
+        cJSONAddItemToObjectForHttpApi(responseItem, "faceID", faceIdStr);
+        cJSONAddItemToObjectForHttpApi(responseItem, "refid", faceInfo.refId);
 
         if (result != 0)
         {
             result -= 80000;
         }
         sprintf(reason,"%d",result);
-        cJSON_AddStringToObject(responseItem, "reason", reason);
+        cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
     }
 
@@ -579,9 +597,9 @@ char *egsDelAllPersonsByJson(cJSON *array)
                remove(searchResult->result[j+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
                remove(searchResult->result[j+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
                responseItem = cJSON_CreateObject();
-               cJSON_AddStringToObject(responseItem, "faceID", searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM]);
+               cJSONAddItemToObjectForHttpApi(responseItem, "faceID", searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM]);
                sprintf(reason,"%d",result);
-               cJSON_AddStringToObject(responseItem, "reason", reason);
+               cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
                cJSON_AddItemToArray(dataItem, responseItem);
           }
        }
@@ -658,9 +676,9 @@ char *egsDelPeopleByJson(cJSON *array, char *condition)
         }
 
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "refid", personInfo.refId);
+        cJSONAddItemToObjectForHttpApi(responseItem, "refid", personInfo.refId);
         sprintf(reason,"%d",result);
-        cJSON_AddStringToObject(responseItem, "reason", reason);
+        cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
     }
 
@@ -757,20 +775,19 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
         {
             cardDataItem = cJSON_CreateObject();
 
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_REF_ID, searchResult->result[i+EGS_ITEM_PERSON_REF_ID_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, "faceId", searchResult->result[i+EGS_ITEM_PERSON_FACEID_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_REF_ID, searchResult->result[i+EGS_ITEM_PERSON_REF_ID_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", searchResult->result[i+EGS_ITEM_PERSON_FACEID_DB_NUM]);
             //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSON_AddStringToObject(cardDataItem, "pictureData", searchResult->result[i+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", searchResult->result[i+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
             //人像特征值,需要生成
-            cJSON_AddStringToObject(cardDataItem, "faceFeatures", searchResult->result[i+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
-            /*feature*/
-            cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+EGS_ITEM_PERSON_NAME_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARDID, searchResult->result[i+EGS_ITEM_PERSON_CARDID_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_CARD_TYPE_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, searchResult->result[i+EGS_ITEM_PERSON_PWD_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", searchResult->result[i+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", searchResult->result[i+EGS_ITEM_PERSON_NAME_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, searchResult->result[i+EGS_ITEM_PERSON_CARDID_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_CARD_TYPE_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, searchResult->result[i+EGS_ITEM_PERSON_PWD_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -795,22 +812,22 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &info, -1);
             cardDataItem = cJSON_CreateObject();
 
-            cJSON_AddStringToObject(cardDataItem, "name", info.name);
-            cJSON_AddStringToObject(cardDataItem, "refid", info.refId);
-            cJSON_AddStringToObject(cardDataItem, "faceId", faceIdStr);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info.name);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "refid", info.refId);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", faceIdStr);
             //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", info.picturePath);
             //人像特征值,需要生成
-            cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", info.featurePath);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
             snprintf(type, sizeof(type), "%d", info.cardType);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
             memset(type, 0, sizeof(type));
             snprintf(type, sizeof(type), "%d", info.pwdType);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
         uParaAddString(&responseData, "code", "200");
@@ -833,23 +850,23 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             egsSummaryInfoGetByRefId(refid, &info, -1);
             cardDataItem = cJSON_CreateObject();
 
-            cJSON_AddStringToObject(cardDataItem, "name", info.name);
-            cJSON_AddStringToObject(cardDataItem, "refid", info.refId);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info.name);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "refid", info.refId);
             snprintf(faceIdStr, sizeof(faceIdStr), "%llu", info.faceId);
-            cJSON_AddStringToObject(cardDataItem, "faceId", faceIdStr);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", faceIdStr);
             //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSON_AddStringToObject(cardDataItem, "pictureData", info.picturePath);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", info.picturePath);
             //人像特征值,需要生成
-            cJSON_AddStringToObject(cardDataItem, "faceFeatures", info.featurePath);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", info.featurePath);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
             snprintf(type, sizeof(type), "%d", info.cardType);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
             memset(type, 0, sizeof(type));
             snprintf(type, sizeof(type), "%d", info.pwdType);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
-            cJSON_AddStringToObject(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -938,11 +955,11 @@ char *egsGetPeopleByJson(cJSON *array, char *condition)
         {
             peopleDataItem = cJSON_CreateObject();
 
-            cJSON_AddStringToObject(peopleDataItem, "refid", searchResult->result[i+EGS_ITEM_PERSON_REF_ID_DB_NUM]);
-            cJSON_AddStringToObject(peopleDataItem, "name", searchResult->result[i+EGS_ITEM_PERSON_NAME_DB_NUM]);
-            cJSON_AddStringToObject(peopleDataItem, "address", searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
-            cJSON_AddStringToObject(peopleDataItem, "cardNumber", searchResult->result[i+EGS_ITEM_PERSON_CARDID_DB_NUM]);
-            cJSON_AddStringToObject(peopleDataItem, "virtualCardNumber", searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(peopleDataItem, "refid", searchResult->result[i+EGS_ITEM_PERSON_REF_ID_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(peopleDataItem, "name", searchResult->result[i+EGS_ITEM_PERSON_NAME_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(peopleDataItem, "address", searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(peopleDataItem, "cardNumber", searchResult->result[i+EGS_ITEM_PERSON_CARDID_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(peopleDataItem, "virtualCardNumber", searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
 
             cJSON_AddItemToArray(dataItem, peopleDataItem);
         }
@@ -958,14 +975,14 @@ char *egsGetPeopleByJson(cJSON *array, char *condition)
 
         peopleDataItem = cJSON_CreateObject();
 
-        cJSON_AddStringToObject(peopleDataItem, "refid", peopleInfo.refId);
-        cJSON_AddStringToObject(peopleDataItem, "name", peopleInfo.name);
-        cJSON_AddStringToObject(peopleDataItem, "address", peopleInfo.location);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "refid", peopleInfo.refId);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "name", peopleInfo.name);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "address", peopleInfo.location);
 
-        cJSON_AddStringToObject(peopleDataItem, "cardNumber", peopleInfo.cardId);
-        cJSON_AddStringToObject(peopleDataItem, "virtualCardNumber", peopleInfo.qrNumber);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "cardNumber", peopleInfo.cardId);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "virtualCardNumber", peopleInfo.qrNumber);
         imPictureToBase64(peopleInfo.picturePath, facePic, IM_PIC_BASE64);
-        cJSON_AddStringToObject(peopleDataItem, "pictureData", facePic);
+        cJSONAddItemToObjectForHttpApi(peopleDataItem, "pictureData", facePic);
 
         cJSON_AddItemToArray(dataItem, peopleDataItem);
     }
@@ -1121,7 +1138,7 @@ char *egsModifyPersonsByJson(cJSON *array)
                 addResult -= 80000;
             }
             sprintf(reason,"%d",addResult);
-            cJSON_AddStringToObject(responseItem, "reason", reason);
+            cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
             cJSON_AddItemToArray(dataItem, responseItem);
             uParaAddString(&responseData, "code", "406");
             strInfo = cJSON_Print(responseData);
@@ -1130,11 +1147,11 @@ char *egsModifyPersonsByJson(cJSON *array)
         }
 
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "name", info.name);
-        cJSON_AddStringToObject(responseItem, "faceID", face_id);  //faceId
-        cJSON_AddStringToObject(responseItem, "refid", info.refId);  //refid
+        cJSONAddItemToObjectForHttpApi(responseItem, "name", info.name);
+        cJSONAddItemToObjectForHttpApi(responseItem, "faceID", face_id);  //faceId
+        cJSONAddItemToObjectForHttpApi(responseItem, "refid", info.refId);  //refid
         sprintf(reason,"%d",addResult);
-        cJSON_AddStringToObject(responseItem, "reason", reason);
+        cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         uParaAddString(&responseData, "code", "200");
         cJSON_AddItemToArray(dataItem, responseItem);
     }
@@ -1225,8 +1242,8 @@ char *egsModifyPeopleByJson(cJSON *array, char *condition)
         modifyResult = egsSummaryInfoSetById(&personInfoGet, personInfoGet.id);
 
         responseItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(responseItem, "name", personInfoGet.name);
-        cJSON_AddStringToObject(responseItem, "refid", refId);
+        cJSONAddItemToObjectForHttpApi(responseItem, "name", personInfoGet.name);
+        cJSONAddItemToObjectForHttpApi(responseItem, "refid", refId);
         cJSON_AddItemToArray(dataItem, responseItem);
     }
 
@@ -1352,34 +1369,34 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                 for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
                 {
                     logDataItem = cJSON_CreateObject();
-                    cJSON_AddStringToObject(logDataItem, "id", searchResult->result[i]);
-                    cJSON_AddStringToObject(logDataItem, "faceID", searchResult->result[i+11]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "id", searchResult->result[i]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "faceID", searchResult->result[i+11]);
                     
-                    cJSON_AddStringToObject(logDataItem, "userName", searchResult->result[i+5]);
-                    cJSON_AddStringToObject(logDataItem, "extra", searchResult->result[i+6]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "userName", searchResult->result[i+5]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "extra", searchResult->result[i+6]);
                     //pictureData
                     imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
-                    cJSON_AddStringToObject(logDataItem, "pictureData", buffer);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "pictureData", buffer);
                     //snapshotData
                     memset(buffer, 0 ,sizeof(buffer));
                     imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
-                    cJSON_AddStringToObject(logDataItem, "snapshotData", buffer);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "snapshotData", buffer);
                     memset(buffer, 0 ,sizeof(buffer));
                     imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
-                    cJSON_AddStringToObject(logDataItem, "faceData", buffer);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "faceData", buffer);
                     sprintf(relayStr,"%d",atoi(searchResult->result[i+1])+1);
-                    cJSON_AddStringToObject(logDataItem, "relay", relayStr);
-                    cJSON_AddStringToObject(logDataItem, "openType", searchResult->result[i+2]);
-                    cJSON_AddStringToObject(logDataItem, "openResult", searchResult->result[i+3]);
-                    cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
-                    cJSON_AddStringToObject(logDataItem, "faceSimilarity", searchResult->result[i+13]);
-                    cJSON_AddStringToObject(logDataItem, "facePosition", searchResult->result[i+14]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "relay", relayStr);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "openType", searchResult->result[i+2]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "openResult", searchResult->result[i+3]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "openTime", searchResult->result[i+4]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "faceSimilarity", searchResult->result[i+13]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "facePosition", searchResult->result[i+14]);
                     if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
                     {
                         extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
                         if (extraJsonInfo)
                         {
-                            cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                            cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", extraJsonInfo);
                             free(extraJsonInfo);
                         }
                     }
@@ -1388,13 +1405,13 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                         extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
                         if (extraJsonInfo)
                         {
-                            cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                            cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", extraJsonInfo);
                             free(extraJsonInfo);
                         }
                     }
                     else
                     {
-                        cJSON_AddStringToObject(logDataItem, "extraJson", "");
+                        cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", "");
                     }
 
                     //reason
@@ -1498,34 +1515,34 @@ char *egsPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
         for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
         {
             logDataItem = cJSON_CreateObject();
-            cJSON_AddStringToObject(logDataItem, "id", searchResult->result[i]);
-            cJSON_AddStringToObject(logDataItem, "faceID", searchResult->result[i+11]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "id", searchResult->result[i]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "faceID", searchResult->result[i+11]);
             
-            cJSON_AddStringToObject(logDataItem, "userName", searchResult->result[i+5]);
-            cJSON_AddStringToObject(logDataItem, "extra", searchResult->result[i+6]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "userName", searchResult->result[i+5]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "extra", searchResult->result[i+6]);
             //pictureData
             imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
-            cJSON_AddStringToObject(logDataItem, "pictureData", buffer);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "pictureData", buffer);
             //snapshotData
             memset(buffer, 0 ,sizeof(buffer));
             imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
-            cJSON_AddStringToObject(logDataItem, "snapshotData", buffer);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "snapshotData", buffer);
             memset(buffer, 0 ,sizeof(buffer));
             imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
-            cJSON_AddStringToObject(logDataItem, "faceData", buffer);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "faceData", buffer);
             sprintf(relayStr,"%d",atoi(searchResult->result[i+1])+1);
-            cJSON_AddStringToObject(logDataItem, "relay", relayStr);
-            cJSON_AddStringToObject(logDataItem, "openType", searchResult->result[i+2]);
-            cJSON_AddStringToObject(logDataItem, "openResult", searchResult->result[i+3]);
-            cJSON_AddStringToObject(logDataItem, "openTime", searchResult->result[i+4]);
-            cJSON_AddStringToObject(logDataItem, "faceSimilarity", searchResult->result[i+13]);
-            cJSON_AddStringToObject(logDataItem, "facePosition", searchResult->result[i+14]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "relay", relayStr);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "openType", searchResult->result[i+2]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "openResult", searchResult->result[i+3]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "openTime", searchResult->result[i+4]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "faceSimilarity", searchResult->result[i+13]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "facePosition", searchResult->result[i+14]);
             if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
             {
                 extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
                 if (extraJsonInfo)
                 {
-                    cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", extraJsonInfo);
                     free(extraJsonInfo);
                 }
             }
@@ -1534,13 +1551,13 @@ char *egsPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
                 extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
                 if (extraJsonInfo)
                 {
-                    cJSON_AddStringToObject(logDataItem, "extraJson", extraJsonInfo);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", extraJsonInfo);
                     free(extraJsonInfo);
                 }
             }
             else
             {
-                cJSON_AddStringToObject(logDataItem, "extraJson", "");
+                cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", "");
             }
 
             //reason
@@ -2725,33 +2742,33 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
             for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
             {
                  logsDataItem = cJSON_CreateObject();
-                 cJSON_AddStringToObject(logsDataItem, "id", searchResult->result[i]); 
-                 cJSON_AddStringToObject(logsDataItem, "faceID", searchResult->result[i+11]);
-                 cJSON_AddStringToObject(logsDataItem, "userName", searchResult->result[i+5]);
-                 cJSON_AddStringToObject(logsDataItem, "extra", searchResult->result[i+6]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "id", searchResult->result[i]); 
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "faceID", searchResult->result[i+11]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "userName", searchResult->result[i+5]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "extra", searchResult->result[i+6]);
                  //pictureData
                  imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
-                 cJSON_AddStringToObject(logsDataItem, "pictureData", buffer);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "pictureData", buffer);
                  //snapshotData
                  memset(buffer, 0 ,sizeof(buffer));
                  imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
-                 cJSON_AddStringToObject(logsDataItem, "snapshotData", buffer);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "snapshotData", buffer);
                  memset(buffer, 0 ,sizeof(buffer));
                  imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
-                 cJSON_AddStringToObject(logsDataItem, "faceData", buffer);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "faceData", buffer);
                  cJSON_AddNumberToObject(logsDataItem, "relay", atoi(searchResult->result[i+1])+1);
-                 cJSON_AddStringToObject(logsDataItem, "openType", searchResult->result[i+2]);
-                 cJSON_AddStringToObject(logsDataItem, "openResult", searchResult->result[i+3]);
-                 cJSON_AddStringToObject(logsDataItem, "openTime", searchResult->result[i+4]);
-                 cJSON_AddStringToObject(logsDataItem, "reason", searchResult->result[i+10]);
-                 cJSON_AddStringToObject(logsDataItem, "faceSimilarity", searchResult->result[i+13]);
-                 cJSON_AddStringToObject(logsDataItem, "facePosition", searchResult->result[i+14]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "openType", searchResult->result[i+2]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "openResult", searchResult->result[i+3]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "openTime", searchResult->result[i+4]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "reason", searchResult->result[i+10]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "faceSimilarity", searchResult->result[i+13]);
+                 cJSONAddItemToObjectForHttpApi(logsDataItem, "facePosition", searchResult->result[i+14]);
                  if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
                  {
                      extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
                      if (extraJsonInfo)
                      {
-                         cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                         cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", extraJsonInfo);
                          free(extraJsonInfo);
                      }
                  }
@@ -2760,13 +2777,13 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
                      extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
                      if (extraJsonInfo)
                      {
-                         cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                         cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", extraJsonInfo);
                          free(extraJsonInfo);
                      }
                  }
                  else
                  {
-                     cJSON_AddStringToObject(logsDataItem, "extraJson", "");
+                     cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", "");
                  }
                  cJSON_AddItemToArray(dataItem, logsDataItem);
             }
@@ -2861,33 +2878,33 @@ STATIC char *egsPostDeviceLogsInfoByDatetimeGet(cJSON *logItem)
     for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
     {
         logsDataItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(logsDataItem, "id", searchResult->result[i]); 
-        cJSON_AddStringToObject(logsDataItem, "faceID", searchResult->result[i+11]);
-        cJSON_AddStringToObject(logsDataItem, "userName", searchResult->result[i+5]);
-        cJSON_AddStringToObject(logsDataItem, "extra", searchResult->result[i+6]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "id", searchResult->result[i]); 
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "faceID", searchResult->result[i+11]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "userName", searchResult->result[i+5]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "extra", searchResult->result[i+6]);
         //pictureData
         imPictureToBase64(searchResult->result[i+7], buffer, IM_PIC_BASE64);
-        cJSON_AddStringToObject(logsDataItem, "pictureData", buffer);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "pictureData", buffer);
         //snapshotData
         memset(buffer, 0 ,sizeof(buffer));
         imPictureToBase64(searchResult->result[i+8], buffer, IM_PIC_BASE64);
-        cJSON_AddStringToObject(logsDataItem, "snapshotData", buffer);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "snapshotData", buffer);
         memset(buffer, 0 ,sizeof(buffer));
         imPictureToBase64(searchResult->result[i+12], buffer, IM_PIC_BASE64);
-        cJSON_AddStringToObject(logsDataItem, "faceData", buffer);
-        cJSON_AddStringToObject(logsDataItem, "relay", searchResult->result[i+1]);
-        cJSON_AddStringToObject(logsDataItem, "openType", searchResult->result[i+2]);
-        cJSON_AddStringToObject(logsDataItem, "openResult", searchResult->result[i+3]);
-        cJSON_AddStringToObject(logsDataItem, "openTime", searchResult->result[i+4]);
-        cJSON_AddStringToObject(logsDataItem, "reason", searchResult->result[i+10]);
-        cJSON_AddStringToObject(logsDataItem, "faceSimilarity", searchResult->result[i+13]);
-        cJSON_AddStringToObject(logsDataItem, "facePosition", searchResult->result[i+14]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "faceData", buffer);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "relay", searchResult->result[i+1]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "openType", searchResult->result[i+2]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "openResult", searchResult->result[i+3]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "openTime", searchResult->result[i+4]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "reason", searchResult->result[i+10]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "faceSimilarity", searchResult->result[i+13]);
+        cJSONAddItemToObjectForHttpApi(logsDataItem, "facePosition", searchResult->result[i+14]);
         if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
         {
             extraJsonInfo = imExtraInfoCreatByJson(searchResult->result[i+6]);
             if (extraJsonInfo)
             {
-                cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", extraJsonInfo);
                 free(extraJsonInfo);
             }
         }
@@ -2896,13 +2913,13 @@ STATIC char *egsPostDeviceLogsInfoByDatetimeGet(cJSON *logItem)
             extraJsonInfo = imExtraInfoCompatibleCreatByJson(searchResult->result[i+6], atoi(searchResult->result[i+2]));
             if (extraJsonInfo)
             {
-                cJSON_AddStringToObject(logsDataItem, "extraJson", extraJsonInfo);
+                cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", extraJsonInfo);
                 free(extraJsonInfo);
             }
         }
         else
         {
-            cJSON_AddStringToObject(logsDataItem, "extraJson", "");
+            cJSONAddItemToObjectForHttpApi(logsDataItem, "extraJson", "");
         }
         cJSON_AddItemToArray(dataItem, logsDataItem);
     }
@@ -3030,63 +3047,63 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
     openInfoItem = cJSON_CreateObject();
-    cJSON_AddStringToObject(openInfoItem, "faceID", openInfo.refID);
-    cJSON_AddStringToObject(openInfoItem, "mac", macStr);
-    cJSON_AddStringToObject(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
-    cJSON_AddStringToObject(openInfoItem, "extra", openInfo.extra);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "faceID", openInfo.refID);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "mac", macStr);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "extra", openInfo.extra);
 
     if (0 != strlen(recordPic))
     {
-        cJSON_AddStringToObject(openInfoItem, "pictureData", recordPic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "pictureData", recordPic);
     }
     if (0 != strlen(currentPic))
     {
-        cJSON_AddStringToObject(openInfoItem, "snapshotData", currentPic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshotData", currentPic);
     }
     if (0 != strlen(facePic))
     {
-        cJSON_AddStringToObject(openInfoItem, "faceData", facePic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "faceData", facePic);
     }
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
-    cJSON_AddStringToObject(openInfoItem, "relay", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "relay", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.type);
-    cJSON_AddStringToObject(openInfoItem, "openType", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openType", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.result);
-    cJSON_AddStringToObject(openInfoItem, "openResult", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openResult", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.reason);
-    cJSON_AddStringToObject(openInfoItem, "reason", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "reason", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openTime);
-    cJSON_AddStringToObject(openInfoItem, "openTime", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openTime", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%lf", receiveInfo->u.openInfo.faceSimilarity);
-    cJSON_AddStringToObject(openInfoItem, "faceSimilarity", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "faceSimilarity", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d,%d,%d,%d", receiveInfo->u.openInfo.faceRect.x,  receiveInfo->u.openInfo.faceRect.y, 
                             receiveInfo->u.openInfo.faceRect.w, receiveInfo->u.openInfo.faceRect.h);
-    cJSON_AddStringToObject(openInfoItem, "facePosition", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "facePosition", temp);
 
     if (OK == egsRelayExtraInfoHeaderCheck(openInfo.extra))
     {
         extraJsonInfo = imExtraInfoCreatByJson(openInfo.extra);
         if (extraJsonInfo)
         {
-            cJSON_AddStringToObject(openInfoItem, "extraJson", extraJsonInfo);
+            cJSONAddItemToObjectForHttpApi(openInfoItem, "extraJson", extraJsonInfo);
             free(extraJsonInfo);
         }
     }
     else
     {
-        cJSON_AddStringToObject(openInfoItem, "extraJson", "");
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "extraJson", "");
     }
 
     cJSON_AddItemToArray(dataItem, openInfoItem);
@@ -3148,41 +3165,41 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
     openInfoItem = cJSON_CreateObject();
-    cJSON_AddStringToObject(openInfoItem, "mac", macStr);
-    cJSON_AddStringToObject(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
-    cJSON_AddStringToObject(openInfoItem, "extra", openInfo.extra);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "mac", macStr);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "extra", openInfo.extra);
 
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
-    cJSON_AddStringToObject(openInfoItem, "relay", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "relay", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.type);
-    cJSON_AddStringToObject(openInfoItem, "openType", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openType", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.result);
-    cJSON_AddStringToObject(openInfoItem, "openResult", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openResult", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.reason);
-    cJSON_AddStringToObject(openInfoItem, "reason", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "reason", temp);
 
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openTime);
-    cJSON_AddStringToObject(openInfoItem, "openTime", temp);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "openTime", temp);
 
     if (OK == egsRelayExtraInfoHeaderCheck(openInfo.extra))
     {
         extraJsonInfo = imExtraInfoCreatByJson(openInfo.extra);
         if (extraJsonInfo)
         {
-            cJSON_AddStringToObject(openInfoItem, "extraJson", extraJsonInfo);
+            cJSONAddItemToObjectForHttpApi(openInfoItem, "extraJson", extraJsonInfo);
             free(extraJsonInfo);
         }
     }
     else
     {
-        cJSON_AddStringToObject(openInfoItem, "extraJson", "");
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "extraJson", "");
     }
 
     cJSON_AddItemToArray(dataItem, openInfoItem);
@@ -3654,9 +3671,9 @@ char *egsPostCardInfoByJson(cJSON *root)
                 //      for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
                 //      {
                 //          cardDataItem = cJSON_CreateObject();
-                //          cJSON_AddStringToObject(cardDataItem, "name", searchResult->result[i+8]);
-                //          cJSON_AddStringToObject(cardDataItem, "cardNumber", searchResult->result[i+7]);
-                //          cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+2]);  
+                //          cJSONAddItemToObjectForHttpApi(cardDataItem, "name", searchResult->result[i+8]);
+                //          cJSONAddItemToObjectForHttpApi(cardDataItem, "cardNumber", searchResult->result[i+7]);
+                //          cJSONAddItemToObjectForHttpApi(cardDataItem, "status", searchResult->result[i+2]);  
                 //          if (atoi(searchResult->result[i+5]) == RELAY_ALL)
                 //          {
                 //              memset(relayStr, 0, sizeof(relayStr));
@@ -3668,14 +3685,14 @@ char *egsPostCardInfoByJson(cJSON *root)
                 //                      offset += sprintf(offset+relayStr, "&");
                 //                  }
                 //              }
-                //              cJSON_AddStringToObject(cardDataItem, "relay", relayStr);
+                //              cJSONAddItemToObjectForHttpApi(cardDataItem, "relay", relayStr);
                 //          }
                 //          else
                 //          {
                 //              cJSON_AddNumberToObject(cardDataItem, "relay", atoi(searchResult->result[i+5])+1);
                 //          }
-                //          cJSON_AddStringToObject(cardDataItem, "period", searchResult->result[i+6]);
-                //          cJSON_AddStringToObject(cardDataItem, "times", searchResult->result[i+4]);
+                //          cJSONAddItemToObjectForHttpApi(cardDataItem, "period", searchResult->result[i+6]);
+                //          cJSONAddItemToObjectForHttpApi(cardDataItem, "times", searchResult->result[i+4]);
                 //          cJSON_AddItemToArray(dataItem, cardDataItem);
                 //      }
                 //      egsSearchResultFree(searchResult);
@@ -3698,8 +3715,8 @@ char *egsPostCardInfoByJson(cJSON *root)
                       { 
                          uParaAddString(&responseData, "code", "200");
                          cardDataItem = cJSON_CreateObject();
-                         cJSON_AddStringToObject(cardDataItem, "name", info.name);
-                         cJSON_AddStringToObject(cardDataItem, "cardNumber", info.cardId);
+                         cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info.name);
+                         cJSONAddItemToObjectForHttpApi(cardDataItem, "cardNumber", info.cardId);
                          cJSON_AddNumberToObject(cardDataItem, "status", info.status);
                          if (info.relay == RELAY_ALL)
                          {
@@ -3713,13 +3730,13 @@ char *egsPostCardInfoByJson(cJSON *root)
                                      offset += sprintf(offset+relayStr, "&");
                                  }
                              }
-                             cJSON_AddStringToObject(cardDataItem, "relay", relayStr);
+                             cJSONAddItemToObjectForHttpApi(cardDataItem, "relay", relayStr);
                          }
                          else
                          {
                              cJSON_AddNumberToObject(cardDataItem, "relay", info.relay+1);
                          }
-                         cJSON_AddStringToObject(cardDataItem, "period", info.profile);
+                         cJSONAddItemToObjectForHttpApi(cardDataItem, "period", info.profile);
                          cJSON_AddNumberToObject(cardDataItem, "times", info.times);
                          cJSON_AddItemToArray(dataItem, cardDataItem);
                       }
@@ -4170,12 +4187,12 @@ char *egsPostPwdInfoByJson(cJSON *root)
                 //      for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
                 //      {                        
                 //          pwdDataItem = cJSON_CreateObject();
-                //          cJSON_AddStringToObject(pwdDataItem, "type", searchResult->result[i+1]);
-                //          cJSON_AddStringToObject(pwdDataItem, "name", searchResult->result[i+7]);
-                //          cJSON_AddStringToObject(pwdDataItem, "Number", searchResult->result[i+8]);
-                //          cJSON_AddStringToObject(pwdDataItem, "password", searchResult->result[i+9]);
-                //          cJSON_AddStringToObject(pwdDataItem, "refid", searchResult->result[i+11]);
-                //          cJSON_AddStringToObject(pwdDataItem, "status", searchResult->result[i+2]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "type", searchResult->result[i+1]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "name", searchResult->result[i+7]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "Number", searchResult->result[i+8]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "password", searchResult->result[i+9]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "refid", searchResult->result[i+11]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "status", searchResult->result[i+2]);
                 //          if (atoi(searchResult->result[i+5]) == RELAY_ALL)
                 //          {
                 //              memset(relayStr, 0, sizeof(relayStr));
@@ -4187,15 +4204,15 @@ char *egsPostPwdInfoByJson(cJSON *root)
                 //                      offset += sprintf(offset+relayStr, "&");
                 //                  }
                 //              }
-                //              cJSON_AddStringToObject(pwdDataItem, "relay", relayStr);
+                //              cJSONAddItemToObjectForHttpApi(pwdDataItem, "relay", relayStr);
                 //          }
                 //          else
                 //          {
                 //              cJSON_AddNumberToObject(pwdDataItem, "relay", atoi(searchResult->result[i+5])+1);
                 //          }                         
-                //          cJSON_AddStringToObject(pwdDataItem, "location", searchResult->result[i+12]);
-                //          cJSON_AddStringToObject(pwdDataItem, "period", searchResult->result[i+6]);
-                //          cJSON_AddStringToObject(pwdDataItem, "times", searchResult->result[i+4]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "location", searchResult->result[i+12]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "period", searchResult->result[i+6]);
+                //          cJSONAddItemToObjectForHttpApi(pwdDataItem, "times", searchResult->result[i+4]);
                 //          cJSON_AddItemToArray(dataItem, pwdDataItem);
                 //      }
                 //      egsSearchResultFree(searchResult);
@@ -4218,10 +4235,10 @@ char *egsPostPwdInfoByJson(cJSON *root)
                          uParaAddString(&responseData, "code", "200");
                          pwdDataItem = cJSON_CreateObject();
                          cJSON_AddNumberToObject(pwdDataItem, "type", info.pwdType);
-                         cJSON_AddStringToObject(pwdDataItem, "name", info.name);
-                         cJSON_AddStringToObject(pwdDataItem, "Number", info.number);
-                         cJSON_AddStringToObject(pwdDataItem, "password", info.pwd);
-                         cJSON_AddStringToObject(pwdDataItem, "refid", info.refId);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "name", info.name);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "Number", info.number);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "password", info.pwd);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "refid", info.refId);
                          if (info.relay == RELAY_ALL)
                          {
                              memset(relayStr, 0, sizeof(relayStr));
@@ -4233,15 +4250,15 @@ char *egsPostPwdInfoByJson(cJSON *root)
                                      offset += sprintf(offset+relayStr, "&");
                                  }
                              }
-                             cJSON_AddStringToObject(pwdDataItem, "relay", relayStr);
+                             cJSONAddItemToObjectForHttpApi(pwdDataItem, "relay", relayStr);
                          }
                          else
                          {
                              cJSON_AddNumberToObject(pwdDataItem, "relay", info.relay+1);
                          }
                          cJSON_AddNumberToObject(pwdDataItem, "status", info.status);
-                         cJSON_AddStringToObject(pwdDataItem, "location", info.location);
-                         cJSON_AddStringToObject(pwdDataItem, "period", info.profile);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "location", info.location);
+                         cJSONAddItemToObjectForHttpApi(pwdDataItem, "period", info.profile);
                          cJSON_AddNumberToObject(pwdDataItem, "times", info.times);
                          cJSON_AddItemToArray(dataItem, pwdDataItem);
                       }
@@ -4334,8 +4351,8 @@ status_t egsConfigChangeProcess(char* eventName, void* handle, int32_t* eventPar
     }
     responseData = cJSON_CreateObject();
 
-    cJSON_AddStringToObject(responseData, "moduleName", newEventParam->moduleName);
-    cJSON_AddStringToObject(responseData, "subModuleName", newEventParam->subModuleName);
+    cJSONAddItemToObjectForHttpApi(responseData, "moduleName", newEventParam->moduleName);
+    cJSONAddItemToObjectForHttpApi(responseData, "subModuleName", newEventParam->subModuleName);
 
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
