@@ -222,7 +222,7 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
     sDbResult_t searchResult;
     status_t status = ERROR;
     int32_t column = 0;
-    int32_t i = 0;
+    int32_t offset = 0;
 
     if (NULL==location || strlen(location)==0)
     {
@@ -271,23 +271,10 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
         return IM_TABLE_SUCCESS;
     }
     column = searchResult.column;
-    for (i = 0; i < column; i++)
-    {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
-        {
-            continue;
-        }
-        
-        if (0 == strcasecmp(EGS_ITEM_PERSON_NUMBER, searchResult.result[i]))
-        {	
-            snprintf(number, size, "%s", searchResult.result[column+i]);
-        }
-        else
-        {
-            /*do nothing*/
-        }
-    }
-    
+
+    offset += snprintf(number, size, "%s", searchResult.result[column+13]);
+    snprintf(number+offset, size, "|%s", searchResult.result[column+14]);
+
     sDbFreeResult(sDbPtr, &searchResult);
 
     return IM_TABLE_SUCCESS;
@@ -304,7 +291,6 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
 {
     searchInfo_t searchInfo;
     subSearchInfo_t *subSearchInfo= NULL;
-    char allNumber[EGS_ALLNUMBER_MAX_LEN];
     char* num;
     bool_t ret = FALSE;
     sDbResult_t searchResult;

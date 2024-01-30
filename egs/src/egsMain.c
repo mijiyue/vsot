@@ -5163,27 +5163,27 @@ STATIC status_t egsNumConvert(const char *number, char *dst, int32_t size, int c
         return ERROR;
     }
 
-    num = uStrListGet(allNumber, numList, EGS_NUMBER_MAX_NUM, EGS_NUMBER_MAX_LEN, ',');
+    num = uStrListGet(allNumber, numList, EGS_NUMBER_MAX_NUM, EGS_NUMBER_MAX_LEN, '|');
     for(i = 0; i < num; i++)
     {
-	if (0 != strlen(numList[i]))
-	{
-	    if (0 != strlen(dst))
-	    {
-	    	if (offset == 0)
-	    	{
-		    offset += sprintf(offset+callForward, "%s", numList[i]);
-		}
-		else
-		{
-		    offset += sprintf(offset+callForward, ",%s", numList[i]);
-		}
-	    }
-	    else 
-	    {
-		snprintf(dst, size, "%s", numList[i]);
-	    }
-	}
+        if (0 != strlen(numList[i]))
+        {
+            if (0 != strlen(dst))
+            {
+                if (offset == 0)
+                {
+                    offset += snprintf(offset+callForward, sizeof(callForward) ,"%s", numList[i]);
+                }
+                else
+                {
+                    offset += snprintf(offset+callForward, sizeof(callForward)-offset ,",%s", numList[i]);
+                }
+            }
+            else 
+            {
+                snprintf(dst, size, "%s", numList[i]);
+            }
+        }
     } 
 
     if (0 != strlen(callForward))
