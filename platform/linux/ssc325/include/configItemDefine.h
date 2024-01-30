@@ -1103,6 +1103,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_HARD_LINE_NUMS       "Hard Line Nums    :"
 #define CONFIG_PROP_DSS_INPUT_MAX_NUMS   "DSS Max value Nums:"
 #define CONFIG_PROP_SUPPORT_SIP_PRIORITY "Support Sip Priority:"
+#define CONFIG_PROP_WIRELESS_KEY_NUMS    "Wireless Key Nums :"
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
@@ -1129,6 +1130,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SYSTEM_NAME          "System Name       :"
 #define CONFIG_PROP_VERSION_TITLE        "Version Title     :"
 #define CONFIG_PROP_SYSTEM_DESCRIPTION   "System Description:"
+#define CONFIG_PROP_IPCAMERA_LIST_NUMS   "IP Camera List Nums:"
+#define CONFIG_PROP_IPCAMERA_LIST_URL_NUMS    "IP Camera List Url Nums:"
 
 #define CONFIG_PROP_COMMON_CONFIG_NAME   "Common Config Name:"
 #define CONFIG_PROP_SERIAL_NUMBER        "Serial Number     :"
@@ -1215,7 +1218,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_AP_RESTRICT_IN_LIST_DIGEST  "Auto RestrictInList Digest  :"
 #define CONFIG_AP_ALLOW_IN_LIST_DIGEST     "Auto AllowInList Digest     :"
 #define CONFIG_AP_RESTRICT_OUT_LIST_DIGEST "Auto RestrictOutList Digest :"
-
+#define CONFIG_AP_DHCP_PROTOCOL_TYPE       "DHCP Protocol Type       :"
+#define CONFIG_AP_USERLIST_URL              "Auto UserList Url      :"
+#define CONFIG_AP_USERLIST_DIGEST           "Auto UserList Digest   :"
 #define CONFIG_AP_FLASH_COMMON_CFG_DIGEST       "Flash Common Digest:"
 #define CONFIG_AP_FLASH_DEVICE_CFG_DIGEST       "Flash Device Digest:"
 #define CONFIG_AP_PNP_COMMON_CFG_DIGEST         "PNP Common Digest  :"
@@ -1753,6 +1758,8 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_URL4          "URL4               :"
 #define IPCAMERA_CONF_URL           "URL"
 
+#define IPCAMERA_LIST_CONF_TABLE_HEAD    "<IPCAMERA LIST CONFIG MODULE>"
+
 #define PLATFORM_ACCESS_CONF_TABLE_HEAD                     "<PLATFORM ACCESS CONFIG MODULE>"
 #define PLATFORM_ACCESS_CONF_ENABLE_WEBSOCKET               "Enable Websocket"
 #define PLATFORM_ACCESS_CONF_WEBSOCKET_ADDRESS              "Websocket Address"
@@ -1984,6 +1991,7 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_LOCAL_MODULE_ALIAS "locaIpCamera"
 #define IPCAMERA_LIST_ALIAS         "camera"
 #define IPCAMERA_MODULE_ALIAS       "ipCamera"
+#define IPCAMERA_LIST_MODULE_ALIAS  "ipCameraList"
 #define LOG_MODULE_ALIAS            "log"
 #define MCAST_MODULE_ALIAS          "mcast"
 #define MCAST_ADDR_ALIAS            "addr"

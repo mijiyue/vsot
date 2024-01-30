@@ -561,6 +561,7 @@ typedef enum
     REMOTE_END_480 = 480,    /*远端回480*/
     REMOTE_END_486 = 486,    /*远端回486*/
     REMOTE_END_488 = 488,    /*远端回488*/
+    REMOTE_END_5XX = 500,    /**< @brief 远端回5xx*/
     REMOTE_END_603 = 603,    /*远端回603*/
     REMOTE_END_481 = 481,    /* 远端回复481, Dialog/Transaction Does Not Exist */
 }cfmCallEndReason_e;

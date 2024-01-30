@@ -52,6 +52,12 @@ typedef struct
     char *fragment;
 }uStrUrlPara_t;
 
+typedef struct
+{
+    char *key;
+    char *value;
+}uStrKeyValue_t;
+
 /**
  * @brief 获取一个字符串的拷贝
  *
@@ -452,6 +458,20 @@ void uStrUrlParaFree(uStrUrlPara_t *urlParse);
  * @return status_t OK/ERROR
  */
 status_t uStrUrlParaToStr(uStrUrlPara_t *urlParseRes, char *url, int32_t size);
+
+/**
+ * @brief 释放uStrKeyValue_t指针
+ */
+void uStrKeyValueFree(uStrKeyValue_t *para);
+
+/**
+ * @brief 根据分隔符分隔字符串，将分隔符左右两边的字符串返回，返回的字符串会将首尾的空格、换行、指标符去除
+ * 
+ * @param src 源字符串
+ * @param Separator 分隔符
+ * @return uStrKeyValue_t 结构体指针，动态内存自行释放
+ */
+uStrKeyValue_t *uStrKeyValueParse(const char *src, const char *separator);
 
 #ifdef __cplusplus
 }
