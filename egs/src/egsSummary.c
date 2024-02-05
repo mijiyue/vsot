@@ -820,7 +820,6 @@ imTableExecResult_e egsSummaryUpdateInsertInit(sqlite3_stmt **stmt)
     return IM_TABLE_SUCCESS;
 }
 
-
 imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummaryInfo_t *info)
 {
     int32_t res;
@@ -871,24 +870,19 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     }
     else if (strlen(info->featurePath) > 0)
     {
-        if(sIoctl(EGS_FEATURE_PATH, NULL, STORAGE_IOCTL_FILE_CHECK, NULL) != OK)
+        if (-1 == access(EGS_FEATURE_PATH, F_OK))
         {
-            ret = sIoctl(EGS_FEATURE_PATH, ".tmp", STORAGE_IOCTL_FILE_PATH_CREAT, NULL);
-            if(ret != OK)
-            {
-                logError(egsSummaryLogName, "error when create %s\n", EGS_FEATURE_PATH);
-                return ret;
-            }
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_FEATURE_PATH);
+            vSystem(cmd);
         }
-        if(sIoctl(EGS_FEATURE_ORIGN_PATH, NULL, STORAGE_IOCTL_FILE_CHECK, NULL) != OK)
+        if (-1 == access(EGS_FEATURE_ORIGN_PATH, F_OK))
         {
-            ret = sIoctl(EGS_FEATURE_ORIGN_PATH, ".tmp", STORAGE_IOCTL_FILE_PATH_CREAT, NULL);
-            if(ret != OK)
-            {
-                logError(egsSummaryLogName, "error when create %s\n", EGS_FEATURE_ORIGN_PATH);
-                return ret;
-            }
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "mkdir -p %s", EGS_FEATURE_ORIGN_PATH);
+            vSystem(cmd);
         }
+
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mv %s/%s %s", EGS_PICTURE_FEATURE_EXPORT_PATH, info->featurePath, EGS_FEATURE_PATH);
         vSystem(cmd);
