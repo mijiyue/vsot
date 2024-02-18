@@ -34,8 +34,8 @@ whiteLightModeSetCb gWhiteLightModeSetCb = NULL;
 
 #define PERFORMANCE_MODE_INFRAREDLIGHT 800
 #define PERFORMANCE_MODE_WHITELIGHT 0
-#define STANDARD_MODE_INFRAREDLIGHT 2400
-#define STANDARD_MODE_WHITELIGHT 1600
+#define STANDARD_MODE_INFRAREDLIGHT 4800
+#define STANDARD_MODE_WHITELIGHT 2400
 STATIC configItem_t gUIConfigTable[] = 
 {
     /*name                                                     address                                      type                 length                         level                 error check      dscp   group id  */
@@ -225,8 +225,8 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.fillLightTime = 60;
     gUIConfig.maxSimilarity = uStrGetCopy(UI_FACE_MAX_SIMILARITY_SET_DEFAULT);
 
-    gUIConfig.infraredLightMode = 2400;
-    gUIConfig.whiteLightMode = 1600;
+    gUIConfig.infraredLightMode = 4800;
+    gUIConfig.whiteLightMode = 2400;
     gUIConfig.LightBrightnessMode = 0;
     gUIConfig.faceToScreenText = uStrGetCopy(UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT);
     gUIConfig.healthCodeDisplayResult = 5;
