@@ -31,9 +31,9 @@ STATIC configItem_t imCallConfigTable[] =
     {CONFIG_VSOT_CALL_ENABLE_TAMPER_ALARM,       (addr_t)&imCallConfig.enableTamperAlarm,        CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEIN,             (addr_t)&imCallConfig.enableLinein,             CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_LINEOUT,            (addr_t)&imCallConfig.enableLineout,            CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
-    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)imCallConfig.lineoutTriggerStateSet,    CONFIG_ITEM_DATA_CHAR,     IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,      CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_LINEOUT_TRIGGER_STATE_SET, (addr_t)&imCallConfig.lineoutTriggerStateSet,   CONFIG_ITEM_DATA_STRING,     IM_LINEOUT_TRIGGER_SATE_VALUE_MAX,    CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_ENABLE_INTERSPK,           (addr_t)&imCallConfig.enableInterSpk,           CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
-    {CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET,(addr_t)imCallConfig.interSpkTriggerStateSet,   CONFIG_ITEM_DATA_CHAR,     IM_INTERSPK_TRIGGER_SATE_VALUE_MAX,     CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
+    {CONFIG_VSOT_CALL_INTERSPK_TRIGGER_STATE_SET,(addr_t)&imCallConfig.interSpkTriggerStateSet,  CONFIG_ITEM_DATA_STRING,     IM_INTERSPK_TRIGGER_SATE_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,               NULL,                          NULL,          0},
     {CONFIG_VSOT_CALL_AEC_DISABLE,               (addr_t)&imCallConfig.disableAEC,               CONFIG_ITEM_DATA_INT32,               8,                           CONFIG_ITEM_ACCESS_NORMAL,    checkBoxErrorCheckCB,                     NULL,          0},
 
 };
@@ -99,8 +99,7 @@ STATIC configGroup_t imCallConfigGroupTable[] =
     },
 };
 
-
-STATIC void callConfigInitByDefault()
+STATIC void callConfigInitByDefault(int32_t groupId)
 {
     memset(&imCallConfig, 0, sizeof(imCallConfig_t));
     imCallConfig.limitTalkDuration = 0;
@@ -108,10 +107,38 @@ STATIC void callConfigInitByDefault()
     imCallConfig.enableTamperAlarm = 1;
     imCallConfig.enableLinein = 0;
     imCallConfig.enableLineout = 0;
-    uStrSafeCopy(imCallConfig.lineoutTriggerStateSet, sizeof(imCallConfig.lineoutTriggerStateSet), IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT);
     imCallConfig.enableInterSpk = 0;
-    uStrSafeCopy(imCallConfig.interSpkTriggerStateSet, sizeof(imCallConfig.interSpkTriggerStateSet), IM_INTERSPK_TRIGGER_STATE_SET_DEFAULT);
 
+    imCallConfig.lineoutTriggerStateSet = uStrGetCopy(IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT);
+    imCallConfig.interSpkTriggerStateSet = uStrGetCopy(IM_INTERSPK_TRIGGER_STATE_SET_DEFAULT);
+}
+
+STATIC addr_t callConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    imCallConfig_t *dataTable;
+
+    dataTable = (imCallConfig_t *)uMalloc(sizeof(imCallConfig_t));
+    if (dataTable)
+    {
+        *dataTable = imCallConfig;
+        dataTable->lineoutTriggerStateSet = uStrGetCopy(imCallConfig.lineoutTriggerStateSet);
+        dataTable->interSpkTriggerStateSet = uStrGetCopy(imCallConfig.interSpkTriggerStateSet);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void callConfigTableDestroyCb(addr_t dataTable)
+{
+    imCallConfig_t *tmp;
+
+    tmp = (imCallConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->lineoutTriggerStateSet);
+        uFree(tmp->interSpkTriggerStateSet);
+        uFree(tmp);
+    }
 }
 
 status_t imCallConfigModuleInit()
@@ -139,7 +166,10 @@ status_t imCallConfigModuleInit()
 
     registry.initState = MODULE_CONFIG_INIT_NONE;
     registry.initByDefault = callConfigInitByDefault;
-    
+    registry.dataTableCopyCb = callConfigTableCopyCb;
+    registry.dataTableDestoryCb = callConfigTableDestroyCb;
+
+
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(imCallConfigLogName, "imCall config register error!\n");
@@ -176,7 +206,7 @@ int32_t imCallConfigGetEnableLinein()
 
 addr_t imCallConfigGetLineoutTriggerStateSet()
 {
-    return imCallConfig.lineoutTriggerStateSet;
+    return (NULL!=imCallConfig.lineoutTriggerStateSet) ? imCallConfig.lineoutTriggerStateSet : "";
 }
 
 int32_t imCallConfigGetEnableInterSpk()
@@ -185,7 +215,7 @@ int32_t imCallConfigGetEnableInterSpk()
 }
 addr_t imCallConfigGetInterSpkTriggerStateSet()
 {
-    return imCallConfig.interSpkTriggerStateSet;
+    return (NULL!=imCallConfig.interSpkTriggerStateSet) ? imCallConfig.interSpkTriggerStateSet : "";
 }
 
 status_t imCallConfigModuleUninit()

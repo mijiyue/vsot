@@ -41,8 +41,8 @@ typedef struct
     int32_t enableLineout;        /*内置和外接喇叭放音的使能开关*/
     int32_t enableInterSpk;        /*3W/5W喇叭放音的使能开关*/
     int32_t disableAEC;          /*AEC回声消除*/
-    char lineoutTriggerStateSet[IM_LINEOUT_TRIGGER_SATE_VALUE_MAX]; /*lineout触发状态设置*/
-    char interSpkTriggerStateSet[IM_INTERSPK_TRIGGER_SATE_VALUE_MAX]; /*3W喇叭触发状态设置*/
+    char *lineoutTriggerStateSet; /*lineout触发状态设置*/
+    char *interSpkTriggerStateSet; /*3W喇叭触发状态设置*/
 
 }imCallConfig_t;
 
