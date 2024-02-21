@@ -44,12 +44,12 @@ typedef struct
     int32_t supportRelaylogsNums;
     int32_t supportInputlogsNums;
     int32_t supportTamperlogsNums;
-    char description[SYSINFO_DESCRIPTION_LEN];
-    char communityName[SYSINFO_FDMS_INFO_LEN_MAX];/**< 设备所在的社区名称*/
-    char floorNumber[SYSINFO_FDMS_INFO_LEN_MAX];  /**< 设备所在的楼栋号*/
-    char roomNumber[SYSINFO_FDMS_INFO_LEN_MAX];   /**< 设备所在的房间号*/
-    char hardVersion[SYSINFO_FDMS_INFO_LEN_MAX]; /*硬件版本号*/
-    char productId[SYSINFO_FDMS_INFO_LEN_MAX];   /*PID*/
+    char *description;
+    char *communityName;/**< 设备所在的社区名称*/
+    char *floorNumber;  /**< 设备所在的楼栋号*/
+    char *roomNumber;   /**< 设备所在的房间号*/
+    char *hardVersion; /*硬件版本号*/
+    char *productId;   /*PID*/
     int32_t spkType;
     int32_t audioType;
     int32_t supportLineIn;
@@ -59,7 +59,7 @@ typedef struct
     int32_t idCardModule;           /*支持的身份证模组类型*/
     int32_t supportLowFrequencyCard;
     int32_t otherIpScan;    /*其他Ip扫描 0:关闭，1:华夏智信ice*/
-    char address[SYSINFO_FDMS_INFO_LEN_MAX];      /**< 设备所在的位置*/
+    char *address;      /**< 设备所在的位置*/
     int32_t keyBoardEnable;         /*是否支持键盘 0：不支持 1：支持*/
     int32_t supportFaceRelaylogsNums;
     int32_t mqttLogsNum;            /*mqtt log */
@@ -93,13 +93,13 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_WIDE_DYNAMIC,   (addr_t)&gSysInfoConfig.wideDynamic,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ROM_SIZE,       (addr_t)&gSysInfoConfig.rom,                     CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_POWER_TYPE,     (addr_t)&gSysInfoConfig.powerType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)gSysInfoConfig.description,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)gSysInfoConfig.communityName,            CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_NORMAL,        sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)gSysInfoConfig.floorNumber,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)gSysInfoConfig.roomNumber,               CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)gSysInfoConfig.hardVersion,              CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)gSysInfoConfig.productId,                CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-{CONFIG_VSOT_SYSINFO_ADDRESS,        (addr_t)&gSysInfoConfig.address,                 CONFIG_ITEM_DATA_CHAR,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DESCRIPTION,    (addr_t)&gSysInfoConfig.description,             CONFIG_ITEM_DATA_STRING,    SYSINFO_DESCRIPTION_LEN,    CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_COMMUNITY_NAME, (addr_t)&gSysInfoConfig.communityName,           CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_NORMAL,        sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)&gSysInfoConfig.floorNumber,             CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)&gSysInfoConfig.roomNumber,              CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)&gSysInfoConfig.hardVersion,             CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)&gSysInfoConfig.productId,               CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_ADDRESS,        (addr_t)&gSysInfoConfig.address,                 CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_LINE_IN,        (addr_t)&gSysInfoConfig.supportLineIn,           CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
@@ -131,7 +131,7 @@ STATIC configItem_t gPropConfigTable[] =
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
 
-STATIC void sysInfoConfigInitByDefault()
+STATIC void sysInfoConfigInitByDefault(int32_t groupId)
 {
     memset(&gSysInfoConfig, 0, sizeof(productConfig_t));
 	
@@ -164,10 +164,49 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.idCardModule = 0;
     gSysInfoConfig.supportLowFrequencyCard = 0;
     gSysInfoConfig.keyBoardEnable = 0;
-    uStrSafeCopy(gSysInfoConfig.hardVersion, sizeof(gSysInfoConfig.hardVersion), "V1.0");
     gSysInfoConfig.supportFaceRelaylogsNums = 200000;
     gSysInfoConfig.mqttLogsNum = 100;
     gSysInfoConfig.decetionDistanceCtiButton = 0;
+
+    gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
+}
+
+STATIC addr_t sysInfoConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    productConfig_t *dataTable;
+
+    dataTable = (productConfig_t *)uMalloc(sizeof(productConfig_t));
+    if (dataTable)
+    {
+        *dataTable = gSysInfoConfig;
+        dataTable->description = uStrGetCopy(gSysInfoConfig.description);
+        dataTable->communityName = uStrGetCopy(gSysInfoConfig.communityName);
+        dataTable->floorNumber = uStrGetCopy(gSysInfoConfig.floorNumber);
+        dataTable->roomNumber = uStrGetCopy(gSysInfoConfig.roomNumber);
+        dataTable->hardVersion = uStrGetCopy(gSysInfoConfig.hardVersion);
+        dataTable->productId = uStrGetCopy(gSysInfoConfig.productId);
+        dataTable->address = uStrGetCopy(gSysInfoConfig.address);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
+{
+    productConfig_t *tmp;
+
+    tmp = (productConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->description);
+        uFree(tmp->communityName);
+        uFree(tmp->floorNumber);
+        uFree(tmp->roomNumber);
+        uFree(tmp->hardVersion);
+        uFree(tmp->productId);
+        uFree(tmp->address);
+        uFree(tmp);
+    }
 }
 
 STATIC status_t sysInfoConfigInit()
@@ -196,9 +235,11 @@ STATIC status_t sysInfoConfigInit()
     propRegistry.groupTable = NULL;
     propRegistry.groupTotal = 0;
     
-    propRegistry.initByDefault = sysInfoConfigInitByDefault;
     propRegistry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    propRegistry.initByDefault = sysInfoConfigInitByDefault;
+    propRegistry.dataTableCopyCb = sysInfoConfigTableCopyCb;
+    propRegistry.dataTableDestoryCb = sysInfoConfigTableDestroyCb;
+
     if (moduleConfigRegister(&propRegistry) != OK)
     {
         vSotInfo(sysInfoConfigLogName, "sysInfo config register error!\n");
@@ -329,8 +370,9 @@ status_t sysInfoGetAddress(char *buf, int32_t size)
     {
         return ERROR;
     }
-    
-    snprintf(buf, size, "%s", gSysInfoConfig.address);
+
+    uStrSafeCopy(buf, size, (NULL!=gSysInfoConfig.address) ? gSysInfoConfig.address : "");
+
     return OK;
 }
 
@@ -346,8 +388,9 @@ status_t sysInfoGetCommunityName(char *buf, int32_t size)
     {
         return ERROR;
     }
-    
-    snprintf(buf, size, "%s", gSysInfoConfig.communityName);
+
+    uStrSafeCopy(buf, size, (NULL!=gSysInfoConfig.communityName) ? gSysInfoConfig.communityName : "");
+
     return OK;
 }
 
@@ -363,8 +406,9 @@ status_t sysInfoGetFloorNumber(char *buf, int32_t size)
     {
         return ERROR;
     }
-    
-    snprintf(buf, size, "%s", gSysInfoConfig.floorNumber);
+
+    uStrSafeCopy(buf, size, (NULL!=gSysInfoConfig.floorNumber) ? gSysInfoConfig.floorNumber : "");
+
     return OK;
 }
 
@@ -380,8 +424,9 @@ status_t sysInfoGetRoomNumber(char *buf, int32_t size)
     {
         return ERROR;
     }
-    
-    snprintf(buf, size, "%s", gSysInfoConfig.roomNumber);
+
+    uStrSafeCopy(buf, size, (NULL!=gSysInfoConfig.roomNumber) ? gSysInfoConfig.roomNumber : "");
+
     return OK;
 }
 
