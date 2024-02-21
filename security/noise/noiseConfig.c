@@ -21,8 +21,8 @@ typedef struct
     int32_t duration;        //检测持续时间：指噪音触发的持续时长，范围1-60s,默认5s   
     int32_t interval;  //距离上次报警，再次报警的间隔时间，范围0-86400秒，默认值600秒
     int32_t sms;       //报警信息会以短信息的方式发送到指定的服务器
-    char ringName[NAME_LEN_MAX];        //触发之后的报警声音
-    char dsskeyName[NAME_LEN_MAX];        //触发dsskey
+    char *ringName;        //触发之后的报警声音
+    char *dsskeyName;        //触发dsskey
 }noiseConfig_t;
 
 STATIC int32_t gNoiseAlarmEnable = 0;
@@ -44,8 +44,8 @@ STATIC configItem_t noiseConfigTable[] =
 {CONFIG_VSOT_NOISE_DETECTION_DUR,    (addr_t)&noiseConfig.duration,           CONFIG_ITEM_DATA_INT32,           8,            CONFIG_ITEM_ACCESS_NORMAL,   noiseDetectionDurErrorCheckCB,   NULL,          0},
 {CONFIG_VSOT_NOISE_ALARM_INTERVAL,   (addr_t)&noiseConfig.interval,           CONFIG_ITEM_DATA_INT32,           8,            CONFIG_ITEM_ACCESS_NORMAL,   noiseAlarmIntervalErrorCheckCB,  NULL,          0},
 {CONFIG_VSOT_NOISE_ALARM_MESSAGE,    (addr_t)&noiseConfig.sms,                CONFIG_ITEM_DATA_INT32,           8,            CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,            NULL,          0},
-{CONFIG_VSOT_NOISE_ALARM_RING,       (addr_t)noiseConfig.ringName,            CONFIG_ITEM_DATA_CHAR,     FILE_NAME_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   noiseAlarmRingErrorCheckCB,      NULL,          0},
-{CONFIG_VSOT_NOISE_ALARM_DSSKEY,     (addr_t)noiseConfig.dsskeyName,          CONFIG_ITEM_DATA_CHAR,     FILE_NAME_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   noiseAlarmRingErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_NOISE_ALARM_RING,       (addr_t)&noiseConfig.ringName,           CONFIG_ITEM_DATA_STRING,   FILE_NAME_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   noiseAlarmRingErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_NOISE_ALARM_DSSKEY,     (addr_t)&noiseConfig.dsskeyName,         CONFIG_ITEM_DATA_STRING,   FILE_NAME_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   noiseAlarmRingErrorCheckCB,      NULL,          0},
 }; 
 
 STATIC configErrNo_e noiseAlarmDecibelErrorCheckCB(const char *value)
@@ -128,7 +128,7 @@ STATIC configGroup_t noiseConfigGroupTable[] =
     },
 };
 
-STATIC void noiseConfigInitByDefault()
+STATIC void noiseConfigInitByDefault(int32_t groupId)
 {
     memset(&noiseConfig, 0, sizeof(noiseConfig_t));
 
@@ -136,13 +136,19 @@ STATIC void noiseConfigInitByDefault()
     noiseConfig.duration = 5;
     noiseConfig.decibel = 70;
     noiseConfig.interval = 600;
-    uStrSafeCopy(noiseConfig.ringName, sizeof(noiseConfig.ringName), "default");
-    uStrSafeCopy(noiseConfig.ringName, sizeof(noiseConfig.dsskeyName), "none");
+
+    noiseConfig.ringName = uStrGetCopy("default");
+    noiseConfig.dsskeyName = uStrGetCopy("none");
 }
 
 int32_t noiseConfigAlarmDsskeyIndexGet()
 {
     char *ptr = NULL;
+
+    if(NULL == noiseConfig.dsskeyName)
+    {
+        return -1;
+    }
 
     ptr = strstr(noiseConfig.dsskeyName, "dsskey");
     if (ptr)
@@ -192,9 +198,37 @@ char *noiseConfigAlarmRingGet(char *ringName, int32_t len)
 {
     if(ringName)
     {
-        uStrSafeCopy(ringName, len, noiseConfig.ringName);
+        uStrSafeCopy(ringName, len, (NULL!=noiseConfig.ringName) ? noiseConfig.ringName : "");
     }
     return noiseConfig.ringName;
+}
+
+STATIC addr_t noiseConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    noiseConfig_t *dataTable;
+
+    dataTable = (noiseConfig_t *)uMalloc(sizeof(noiseConfig_t));
+    if (dataTable)
+    {
+        *dataTable = noiseConfig;
+        dataTable->ringName = uStrGetCopy(noiseConfig.ringName);
+        dataTable->dsskeyName = uStrGetCopy(noiseConfig.dsskeyName);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void noiseConfigTableDestroyCb(addr_t dataTable)
+{
+    noiseConfig_t *tmp;
+
+    tmp = (noiseConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->ringName);
+        uFree(tmp->dsskeyName);
+        uFree(tmp);
+    }
 }
 
 status_t noiseConfigModuleInit()
@@ -220,7 +254,9 @@ status_t noiseConfigModuleInit()
     registry.groupTotal = sizeof(noiseConfigGroupTable)/sizeof(configGroup_t); ;
     registry.initByDefault = noiseConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    registry.dataTableCopyCb = noiseConfigTableCopyCb;
+    registry.dataTableDestoryCb = noiseConfigTableDestroyCb;
+
     if (OK != moduleConfigRegister(&registry))
     {
         return ERROR;
