@@ -20,10 +20,10 @@
 typedef struct 
 {
     int32_t tamperEnable;  /**< 是否启用防拆*/
-    char tamperCode[TAMPER_CODE_MAX];   /**< 防拆报警指令*/
-    char tamperReset[TAMPER_CODE_MAX];  /**< 防拆复位指令*/
-    char tamperRing[TAMPER_CODE_MAX];   /**< 防拆报警铃声*/
-    char tamperValue[TAMPER_CODE_MAX];  /**< 三维检测标准值*/
+    char *tamperCode;   /**< 防拆报警指令*/
+    char *tamperReset;  /**< 防拆复位指令*/
+    char *tamperRing;   /**< 防拆报警铃声*/
+    char *tamperValue;  /**< 三维检测标准值*/
     
 }vSotTamperConfig_t;
 
@@ -38,11 +38,11 @@ STATIC int32_t gTamperConfDateTotalNum = 1;
 STATIC configItem_t gtamperConfigTable[] = 
 {
            /*name                        address                           type                    length                 level                   error check                dscp         group id  */
-{CONFIG_VSOT_TAMPER_ENABLE,    (addr_t)&gTamperConfig.tamperEnable,   CONFIG_ITEM_DATA_INT32,         8,           CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,        NULL,          0},
-{CONFIG_VSOT_TAMPER_ALARM,     (addr_t)gTamperConfig.tamperCode,      CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
-{CONFIG_VSOT_TAMPER_RING,      (addr_t)gTamperConfig.tamperRing,      CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
-{CONFIG_VSOT_TAMPER_RESET,     (addr_t)gTamperConfig.tamperReset,     CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
-{CONFIG_VSOT_TAMPER_VALUE,     (addr_t)gTamperConfig.tamperValue,     CONFIG_ITEM_DATA_CHAR,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NOT_EXPORT,   tamperCodeErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_TAMPER_ENABLE,    (addr_t)&gTamperConfig.tamperEnable,    CONFIG_ITEM_DATA_INT32,         8,           CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_TAMPER_ALARM,     (addr_t)&gTamperConfig.tamperCode,      CONFIG_ITEM_DATA_STRING,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_TAMPER_RING,      (addr_t)&gTamperConfig.tamperRing,      CONFIG_ITEM_DATA_STRING,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_TAMPER_RESET,     (addr_t)&gTamperConfig.tamperReset,     CONFIG_ITEM_DATA_STRING,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   tamperCodeErrorCheckCB,      NULL,          0},
+{CONFIG_VSOT_TAMPER_VALUE,     (addr_t)&gTamperConfig.tamperValue,     CONFIG_ITEM_DATA_STRING,    TAMPER_CODE_MAX,   CONFIG_ITEM_ACCESS_NOT_EXPORT,   tamperCodeErrorCheckCB,      NULL,          0},
 };
 
 STATIC configErrNo_e tamperCodeErrorCheckCB(const char *value)
@@ -117,14 +117,47 @@ STATIC configGroup_t tamperConfigGroupTable[] =
 };
 
 
-STATIC void tamperConfigInitByDefault()
+STATIC void tamperConfigInitByDefault(int32_t groupId)
 {
     memset(&gTamperConfig, 0, sizeof(vSotTamperConfig_t));
     gTamperConfig.tamperEnable = 0;
-    snprintf(gTamperConfig.tamperCode, sizeof(gTamperConfig.tamperCode), "Tamper_Alarm");
-    snprintf(gTamperConfig.tamperReset, sizeof(gTamperConfig.tamperReset), "Tamper_Reset");
-    snprintf(gTamperConfig.tamperRing, sizeof(gTamperConfig.tamperRing), "default");
-    snprintf(gTamperConfig.tamperValue, sizeof(gTamperConfig.tamperValue), "x:0;y:0;z:0");
+
+    gTamperConfig.tamperCode = uStrGetCopy("Tamper_Alarm");
+    gTamperConfig.tamperReset = uStrGetCopy("Tamper_Reset");
+    gTamperConfig.tamperRing = uStrGetCopy("default");
+    gTamperConfig.tamperValue = uStrGetCopy("x:0;y:0;z:0");
+}
+
+STATIC addr_t tamperConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    vSotTamperConfig_t *dataTable;
+
+    dataTable = (vSotTamperConfig_t *)uMalloc(sizeof(vSotTamperConfig_t));
+    if (dataTable)
+    {
+        *dataTable = gTamperConfig;
+        dataTable->tamperCode = uStrGetCopy(gTamperConfig.tamperCode);
+        dataTable->tamperReset = uStrGetCopy(gTamperConfig.tamperReset);
+        dataTable->tamperRing = uStrGetCopy(gTamperConfig.tamperRing);
+        dataTable->tamperValue = uStrGetCopy(gTamperConfig.tamperValue);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void tamperConfigTableDestroyCb(addr_t dataTable)
+{
+    vSotTamperConfig_t *tmp;
+
+    tmp = (vSotTamperConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->tamperCode);
+        uFree(tmp->tamperReset);
+        uFree(tmp->tamperRing);
+        uFree(tmp->tamperValue);
+        uFree(tmp);
+    }
 }
 
 status_t tamperConfigModuleInit()
@@ -151,6 +184,8 @@ status_t tamperConfigModuleInit()
     registry.groupTotal = sizeof(tamperConfigGroupTable)/sizeof(configGroup_t); ;
     registry.initByDefault = tamperConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
+    registry.dataTableCopyCb = tamperConfigTableCopyCb;
+    registry.dataTableDestoryCb = tamperConfigTableDestroyCb;
     
     if (OK != moduleConfigRegister(&registry))
     {
@@ -176,8 +211,13 @@ int32_t tamperConfigGetTamperEnable()
 
 status_t tamperConfigGetTamperCode(char *code, int32_t codeLen)
 {
-    uStrSafeCopy(code, codeLen, gTamperConfig.tamperCode);
-    
+    if (NULL==code || codeLen<=0)
+    {
+        return FALSE;
+    }
+
+    uStrSafeCopy(code, codeLen, (NULL!=gTamperConfig.tamperCode) ? gTamperConfig.tamperCode : "");
+
     return OK;
 }
 
@@ -188,7 +228,7 @@ bool_t tamperConfigCheckTamperReset(char *code)
         return FALSE;
     }
 
-    if (0 == strcasecmp(gTamperConfig.tamperReset, code))
+    if (NULL != gTamperConfig.tamperReset || 0 == strcasecmp(gTamperConfig.tamperReset, code))
     {
         return TRUE;
     }
@@ -203,7 +243,7 @@ char *tamperConfigGetTamperRing(char *ring, int32_t maxLen)
 {
     if (ring)
     {
-        uStrSafeCopy(ring, maxLen, gTamperConfig.tamperRing);
+        uStrSafeCopy(ring, maxLen, (NULL!=gTamperConfig.tamperRing) ? gTamperConfig.tamperRing : "");
     }
     
     return gTamperConfig.tamperRing;
