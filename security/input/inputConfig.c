@@ -37,10 +37,10 @@ typedef struct
     int32_t inputEnable;         /**< 是否启用输入口触发*/
     char inputDuration[INPUT_DURATION_LEN_MAX];       /**< 输入信号持续时间*/
     imInputStatus_e inputMode;   /**< 输入口触发方式*/
-    char inputAction[INPUT_TRIGGER_VALUE_MAX];   /*触发的动作，可以是NONE, sms, dsskeyN*/
-    char inputRing[FILE_NAME_LEN_MAX];     /**< 铃声名字*/
-    char deviceName[INPUT_DEVICE_NAME_LEN];     /**< 设备名字*/
-    char resetCode[INPUT_DEVICE_RESETCODE_LEN];   /**< 复位码 */
+    char *inputAction;   /*触发的动作，可以是NONE, sms, dsskeyN*/
+    char *inputRing;     /**< 铃声名字*/
+    char *deviceName;     /**< 设备名字*/
+    char *resetCode;   /**< 复位码 */
     
 }vSotInputConfig_t;
 
@@ -61,17 +61,17 @@ STATIC bool_t gInputModeChanged[INPUT_NUMS_MAX];
 STATIC bool_t gInputActionChanged[INPUT_NUMS_MAX];
 
 STATIC vSotInputConfig_t gInputConfig[INPUT_NUMS_MAX];
-STATIC int32_t gInputConfDateTotalNum = 1;
+STATIC int32_t gInputConfDateTotalNum = INPUT_NUMS_MAX;
 STATIC configItem_t gInputConfigTable[] = 
 {
            /*name                              address                                type                       length                         level                    error check                dscp         group id  */
   {CONFIG_VSOT_INPUT_ENABLE,         (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_MODE,           (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
-  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)gInputConfig[0].inputDuration,    CONFIG_ITEM_DATA_CHAR,     INPUT_DURATION_LEN_MAX,        CONFIG_ITEM_ACCESS_NORMAL,  inputDurationErrorCheckCB,       NULL,          0},
-  {CONFIG_VSOT_INPUT_ACTION,         (addr_t)gInputConfig[0].inputAction,      CONFIG_ITEM_DATA_CHAR,     INPUT_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,  inputActionErrorCheckCB,         NULL,          0},
-  {CONFIG_VSOT_INPUT_RING,           (addr_t)gInputConfig[0].inputRing,        CONFIG_ITEM_DATA_CHAR,     FILE_NAME_LEN_MAX,             CONFIG_ITEM_ACCESS_NORMAL,  inputRingErrorCheckCB,           NULL,          0},
-  {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)gInputConfig[0].deviceName,       CONFIG_ITEM_DATA_CHAR,     INPUT_DEVICE_NAME_LEN,         CONFIG_ITEM_ACCESS_NORMAL,  inputNameErrorCheckCB,           NULL,          0},
-  {CONFIG_VSOT_INPUT_DEVICE_RES_CODE,(addr_t)gInputConfig[0].resetCode,        CONFIG_ITEM_DATA_CHAR,     INPUT_DEVICE_RESETCODE_LEN,    CONFIG_ITEM_ACCESS_NORMAL,  inputResetCodeErrorCheckCB,      NULL,          0},
+  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)&gInputConfig[0].inputDuration,   CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputDurationErrorCheckCB,      NULL,          0},
+  {CONFIG_VSOT_INPUT_ACTION,         (addr_t)&gInputConfig[0].inputAction,     CONFIG_ITEM_DATA_STRING,     INPUT_TRIGGER_VALUE_MAX,     CONFIG_ITEM_ACCESS_NORMAL,   inputActionErrorCheckCB,        NULL,          0},
+  {CONFIG_VSOT_INPUT_RING,           (addr_t)&gInputConfig[0].inputRing,       CONFIG_ITEM_DATA_STRING,     FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,   inputRingErrorCheckCB,          NULL,          0},
+  {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)&gInputConfig[0].deviceName,      CONFIG_ITEM_DATA_STRING,     INPUT_DEVICE_NAME_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   inputNameErrorCheckCB,          NULL,          0},
+  {CONFIG_VSOT_INPUT_DEVICE_RES_CODE,(addr_t)&gInputConfig[0].resetCode,       CONFIG_ITEM_DATA_STRING,     INPUT_DEVICE_RESETCODE_LEN,  CONFIG_ITEM_ACCESS_NORMAL,   inputResetCodeErrorCheckCB,     NULL,          0},
 
 };
 
@@ -250,7 +250,7 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     {
         gInputModeChanged[dataTableIndex] = TRUE;
     }
-    else if (0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
+    else if (NULL!=gInputConfig[dataTableIndex].inputAction && 0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
     {
         gInputActionChanged[dataTableIndex] = TRUE;
     }
@@ -277,30 +277,69 @@ STATIC configGroup_t inputConfigGroupTable[] =
 };
 
 
-STATIC void inputConfigInitByDefault()
+STATIC void inputConfigInitByDefault(int32_t groupId)
 {
     int32_t i = 0;
-    
+    char inputName[E164_LEN_MAX];
+
     memset(&gInputConfig, 0, (INPUT_NUMS_MAX*sizeof(vSotInputConfig_t)));
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
         gInputConfig[i].inputEnable = 1;
-        snprintf(gInputConfig[i].inputDuration, sizeof(gInputConfig[i].inputDuration), "%s", INPUT_DUATION_DEFAULT);
-        snprintf(gInputConfig[i].inputRing, sizeof(gInputConfig[i].inputRing), "%s", INPUT_TRIGGER_RING_DEFAULT);
-        snprintf(gInputConfig[i].resetCode, sizeof(gInputConfig[i].resetCode), "%s", INPUT_TRIGGER_RESET_DEFAULT);
+        gInputConfig[i].inputDuration = 0;
+
+        gInputConfig[i].inputRing = uStrGetCopy(INPUT_TRIGGER_RING_DEFAULT);
+        gInputConfig[i].resetCode = uStrGetCopy(INPUT_TRIGGER_RESET_DEFAULT);
+
+        memset(inputName, 0, sizeof(inputName));
         if (i < sysInfoGetInputNums() - sysInfoGetAlarmInputNums())
         {
-            snprintf(gInputConfig[i].deviceName, sizeof(gInputConfig[i].deviceName), "Input%d", i + 1);
+            snprintf(inputName, sizeof(inputName), "Input%d", i + 1);
         }
         else
         {
-            snprintf(gInputConfig[i].deviceName, sizeof(gInputConfig[i].deviceName), "Alarm Input%d", i + 1 - (sysInfoGetInputNums() - sysInfoGetAlarmInputNums()));
+            snprintf(inputName, sizeof(inputName), "Alarm Input%d", i + 1 - (sysInfoGetInputNums() - sysInfoGetAlarmInputNums()));
         }
+        gInputConfig[i].deviceName = uStrGetCopy(inputName);
     }
 
     memset(gInputEnableChanged, 0, sizeof(gInputEnableChanged));
     memset(gInputModeChanged, 0, sizeof(gInputModeChanged));
     memset(gInputActionChanged, 0, sizeof(gInputActionChanged));
+}
+
+STATIC addr_t inputConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    vSotInputConfig_t *dataTable = NULL;
+
+    if (index>=0 && index<INPUT_NUMS_MAX)
+    {
+        dataTable = (vSotInputConfig_t *)uMalloc(sizeof(vSotInputConfig_t));
+        if (NULL != dataTable)
+        {
+            dataTable->inputAction = uStrGetCopy(gInputConfig[index].inputAction);
+            dataTable->inputRing = uStrGetCopy(gInputConfig[index].inputRing);
+            dataTable->deviceName = uStrGetCopy(gInputConfig[index].deviceName);
+            dataTable->resetCode = uStrGetCopy(gInputConfig[index].resetCode); 
+        }
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void inputConfigTableDestroyCb(addr_t dataTable)
+{
+    vSotInputConfig_t *tmp;
+
+    tmp = (vSotInputConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->inputAction);
+        uFree(tmp->inputRing);
+        uFree(tmp->deviceName);
+        uFree(tmp->resetCode);
+        uFree(tmp);
+    }
 }
 
 status_t inputConfigModuleInit(int32_t nums)
@@ -319,17 +358,18 @@ status_t inputConfigModuleInit(int32_t nums)
     uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_SECURITY_MODULE);
     uStrSafeCopy(registry.subModuleName, sizeof(registry.subModuleName), CONFIG_VSOT_INPUT_LIST);
     uStrSafeCopy(registry.prefix, sizeof(registry.prefix), CONFIG_VSOT_INPUT_PREFIX);
-    
+
     registry.dataTable = (addr_t)&gInputConfig[0];
     registry.dataTableSize = sizeof(vSotInputConfig_t);
     registry.dataTableTotal = &gInputConfDateTotalNum;
     registry.itemTable = gInputConfigTable;
     registry.itemTotal = sizeof(gInputConfigTable)/sizeof(configItem_t);
-    registry.groupTable = inputConfigGroupTable;
-    registry.groupTotal = sizeof(inputConfigGroupTable)/sizeof(configGroup_t); ;
+    registry.groupTable = &inputConfigGroupTable[0];
+    registry.groupTotal = sizeof(inputConfigGroupTable)/sizeof(configGroup_t);
     registry.initByDefault = inputConfigInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    registry.dataTableCopyCb = inputConfigTableCopyCb;
+    registry.dataTableDestoryCb = inputConfigTableDestroyCb;
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(inputConfigLogName, "input config register error!\n");
@@ -385,7 +425,7 @@ int32_t inputConfigCheckInputActionWithDsskey(int32_t index)
         return -1;
     }
     
-    if (0 == strlen(gInputConfig[index].inputAction))
+    if (NULL == gInputConfig[index].inputAction || 0 == strlen(gInputConfig[index].inputAction))
     {
         vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
         return -1;
@@ -420,7 +460,7 @@ bool_t inputConfigCheckInputActionWithSms(int32_t index)
         return FALSE;
     }
     
-    if (0 == strlen(gInputConfig[index].inputAction))
+    if (NULL == gInputConfig[index].inputAction || 0 == strlen(gInputConfig[index].inputAction))
     {
         vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
         return FALSE;
@@ -448,7 +488,7 @@ int32_t inputConfigCheckInputActionWithSwitchkey(int32_t index)
         return -1;
     }
     
-    if (0 == strlen(gInputConfig[index].inputAction))
+    if (NULL == gInputConfig[index].inputAction || 0 == strlen(gInputConfig[index].inputAction))
     {
         vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
         return -1;
@@ -485,7 +525,7 @@ int32_t inputConfigCheckInputActionWithDoorSensorkey(int32_t index)
         return -1;
     }
     
-    if (0 == strlen(gInputConfig[index].inputAction))
+    if (NULL == gInputConfig[index].inputAction || 0 == strlen(gInputConfig[index].inputAction))
     {
         vSotDebug(inputConfigLogName, "index=[%d] not enable.", index);
         return -1;
@@ -512,8 +552,6 @@ int32_t inputConfigCheckInputActionWithDoorSensorkey(int32_t index)
     
 }
 
-
-
 char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen)
 {
     if (index<0 || index>=gInputConfDateTotalNum)
@@ -524,7 +562,7 @@ char *inputConfigGetInputRingName(int32_t index, char *name, int32_t maxLen)
 
     if (name)
     {
-        uStrSafeCopy(name, maxLen, gInputConfig[index].inputRing);
+        uStrSafeCopy(name, maxLen, (NULL!=gInputConfig[index].inputRing) ? gInputConfig[index].inputRing : "");
     }
     
     return gInputConfig[index].inputRing;
@@ -550,7 +588,7 @@ char *inputConfigGetInputDeviceName(int32_t index, char *name, int32_t maxLen)
 
     if (name)
     {
-        uStrSafeCopy(name, maxLen, gInputConfig[index].deviceName);
+        uStrSafeCopy(name, maxLen, (NULL!=gInputConfig[index].deviceName) ? gInputConfig[index].deviceName : "");
     }
     
     return gInputConfig[index].deviceName;
@@ -566,7 +604,7 @@ char *inputConfigGetInputResetCode(int32_t index, char *resetCode, int32_t maxLe
 
     if (resetCode)
     {
-        uStrSafeCopy(resetCode, maxLen, gInputConfig[index].resetCode);
+        uStrSafeCopy(resetCode, maxLen, (NULL!=gInputConfig[index].resetCode) ? gInputConfig[index].resetCode : "");
     }
     
     return gInputConfig[index].resetCode;
