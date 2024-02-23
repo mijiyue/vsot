@@ -114,6 +114,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
     egsCardInfo_t cardInfo;
     int32_t itemPos[EGS_ITEM_POS_CARD_MAX];
     int32_t readLen = 0,totalLen=0;
+    egsUpdateMode_e egsCardMode = EGS_UPDATE_MODE_ADD;
     int32_t num,i;
     int32_t offset=0,totalOff=0;
     imTableExecResult_e ret;
@@ -215,7 +216,8 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         i++;
     }
 
-    if (configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE) == EGS_UPDATE_MODE_CLEAR)
+    egsCardMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (egsCardMode == EGS_UPDATE_MODE_CLEAR)
     {
         egsCardInfoDelAll();
         logInfo(egsUpdateLogName, "%s: del all !.", __FUNCTION__);
@@ -258,7 +260,7 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         }
         if (itemPos[EGS_ITEM_POS_CARD_CMD])
         {
-            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CARD_CMD]], "u") == 0)
+            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CARD_CMD]], "u") == 0 && egsCardMode != EGS_UPDATE_MODE_CLEAR)
             {
                 memset(&cardInfo,0,sizeof(egsCardInfo_t));
                 moveItemArrayToCardInfo(itemArray,&itemPos,&cardInfo);
@@ -277,6 +279,11 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
             }
             else if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CARD_CMD]], "d") == 0)
             {
+                if (egsCardMode == EGS_UPDATE_MODE_CLEAR)
+                {
+                    continue;
+                }
+                
                 if (strlen(itemArray[itemPos[EGS_ITEM_POS_CARD_REF_ID]]) == 0)
                 {
                     logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
@@ -295,6 +302,22 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
             {
                 if(1 != tableFull)
                 {
+                    if(egsCardMode == EGS_UPDATE_MODE_ADD)
+                    {
+                        memset(&cardInfo,0,sizeof(egsCardInfo_t));
+                        moveItemArrayToCardInfo(itemArray,&itemPos,&cardInfo);
+                        if (strlen(cardInfo.refId) == 0)
+                        {
+                            logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                            continue;
+                        }
+                        id = egsCardGetIDByRefId(cardInfo.refId);
+                        if (id)
+                        {
+                            logError(egsUpdateLogName, "%s: refId=[%s] exist !!!.", __FUNCTION__, cardInfo.refId);
+                            continue;
+                        }
+                    }
                     ret = egsCardUpdateInsertProcess(stmt,itemArray,&itemPos);
                     if(IM_TABLE_SUCCESS == ret)
                     {
@@ -308,12 +331,16 @@ STATIC mtUpdateResult_e cardUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             if(1 != tableFull)
             {
-                moveItemArrayToCardInfo(itemArray,&itemPos,&cardInfo);
-                if (egsCardInfoGetByCardId(cardInfo.cardId, NULL, -1) == IM_TABLE_SUCCESS)
-                {
-                    logInfo(egsUpdateLogName, "%s: cardId=[%s] existed.\n", __FUNCTION__, cardInfo.cardId);
-                    continue;
+                if(egsCardMode == EGS_UPDATE_MODE_ADD)
+                {                
+                    moveItemArrayToCardInfo(itemArray,&itemPos,&cardInfo);
+                    if (egsCardInfoGetByCardId(cardInfo.cardId, NULL, -1) == IM_TABLE_SUCCESS)
+                    {
+                        logInfo(egsUpdateLogName, "%s: cardId=[%s] existed.\n", __FUNCTION__, cardInfo.cardId);
+                        continue;
+                    }
                 }
+                
                 ret = egsCardUpdateInsertProcess(stmt,itemArray,&itemPos);
                 if(IM_TABLE_SUCCESS == ret)
                 {
@@ -377,6 +404,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t readLen = 0, totalLen=0;
     int32_t num,i,ret,result;
     int32_t offset=0,totalOff=0;
+    egsUpdateMode_e egsPwdMode = EGS_UPDATE_MODE_ADD;
     int id,tableFull=0;
     int32_t egsPwdMaxNums = 0;
     int32_t egsPwdCurrentNums = 0;
@@ -484,7 +512,8 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         i++;
     }
 
-    if (configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE) == EGS_UPDATE_MODE_CLEAR)
+    egsPwdMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (egsPwdMode == EGS_UPDATE_MODE_CLEAR)
     {
         egsPwdInfoDelAll();
     }
@@ -526,7 +555,7 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         }
         if (itemPos[EGS_ITEM_POS_PWD_CMD])
         {
-            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PWD_CMD]], "u") == 0)
+            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PWD_CMD]], "u") == 0 && egsPwdMode != EGS_UPDATE_MODE_CLEAR)
             {
                 memset(&pwdInfo,0,sizeof(egsPwdInfo_t));
                 moveItemArrayToPwdInfo(itemArray,&itemPos,&pwdInfo);
@@ -546,6 +575,11 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
             }
             else if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PWD_CMD]], "d") == 0)
             {
+                if (egsPwdMode == EGS_UPDATE_MODE_CLEAR)
+                {
+                    continue;
+                }
+                
                 if (strlen(itemArray[itemPos[EGS_ITEM_POS_PWD_REF_ID]]) == 0)
                 {
                     logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
@@ -563,6 +597,31 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
             }
             else
             {
+                if (egsPwdMode == EGS_UPDATE_MODE_ADD)
+                {
+                    memset(&pwdInfo,0,sizeof(egsPwdInfo_t));
+                    moveItemArrayToPwdInfo(itemArray,&itemPos,&pwdInfo);
+                    if (pwdInfo.type==EGS_PWD_LOCAL || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
+                    {
+                        result = egsLocalPwdInfoGet(pwdInfo.pwd, NULL, -1);
+                        if (result == IM_TABLE_SUCCESS)
+                        {
+                            logInfo(egsUpdateLogName, "%s: local pwd exiting.\n", __FUNCTION__);
+                            continue;
+                        }
+                    }
+
+                    if (pwdInfo.type==EGS_PWD_REMOTE || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
+                    {
+                        result = egsRemotePwdInfoGet(pwdInfo.pwd, pwdInfo.number, NULL, -1);
+                        if (result == IM_TABLE_SUCCESS)
+                        {
+                            logInfo(egsUpdateLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
+                            continue;
+                        }
+                    }
+                }
+                
                 if(1 != tableFull)
                 {
                     ret = egsPwdUpdateInsertProcess(stmt,itemArray,&itemPos);
@@ -577,27 +636,31 @@ STATIC mtUpdateResult_e pwdUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             if(1 != tableFull)
             {
-                memset(&pwdInfo,0,sizeof(egsPwdInfo_t));
-                moveItemArrayToPwdInfo(itemArray,&itemPos,&pwdInfo);
-                if (pwdInfo.type==EGS_PWD_LOCAL || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
+                if (egsPwdMode == EGS_UPDATE_MODE_ADD)
                 {
-                    result = egsLocalPwdInfoGet(pwdInfo.pwd, NULL, -1);
-                    if (result == IM_TABLE_SUCCESS)
+                    memset(&pwdInfo,0,sizeof(egsPwdInfo_t));
+                    moveItemArrayToPwdInfo(itemArray,&itemPos,&pwdInfo);
+                    if (pwdInfo.type==EGS_PWD_LOCAL || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
                     {
-                        logInfo(egsUpdateLogName, "%s: local pwd exiting.\n", __FUNCTION__);
-                        continue;
+                        result = egsLocalPwdInfoGet(pwdInfo.pwd, NULL, -1);
+                        if (result == IM_TABLE_SUCCESS)
+                        {
+                            logInfo(egsUpdateLogName, "%s: local pwd exiting.\n", __FUNCTION__);
+                            continue;
+                        }
                     }
-                }
 
-                if (pwdInfo.type==EGS_PWD_REMOTE || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
-                {
-                    result = egsRemotePwdInfoGet(pwdInfo.pwd, pwdInfo.number, NULL, -1);
-                    if (result == IM_TABLE_SUCCESS)
+                    if (pwdInfo.type==EGS_PWD_REMOTE || pwdInfo.type==EGS_PWD_LOCAL_AND_REMOTE)
                     {
-                        logInfo(egsUpdateLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
-                        continue;
+                        result = egsRemotePwdInfoGet(pwdInfo.pwd, pwdInfo.number, NULL, -1);
+                        if (result == IM_TABLE_SUCCESS)
+                        {
+                            logInfo(egsUpdateLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
+                            continue;
+                        }
                     }
                 }
+                
                 ret = egsPwdUpdateInsertProcess(stmt,itemArray,&itemPos);
                 if (IM_TABLE_SUCCESS == ret)
                 {
