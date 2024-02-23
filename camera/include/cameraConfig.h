@@ -59,17 +59,17 @@ typedef struct
     int32_t onvifAuth;
     int32_t rtspAuth;
     int32_t enableHttpPreview;
-    char httpName[USERNAME_LEN_MAX];          /*http预览的用户名*/
-    char httpPwd[PASSWORD_LEN_MAX];           /*http预览的密码*/
+    char *httpName;          /*http预览的用户名*/
+    char *httpPwd;           /*http预览的密码*/
     int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/
-    char snapRelayNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个门锁触发，空字符串表示没有启用*/
-    char snapInputNo[CAMERA_TRIGGER_VALUE_MAX];    /*使用哪一个输入口触发，空字符串表示没有启用*/
-    char snapState[CAMERA_TRIGGER_VALUE_MAX];  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/
+    char *snapRelayNo;    /*使用哪一个门锁触发，空字符串表示没有启用*/
+    char *snapInputNo;    /*使用哪一个输入口触发，空字符串表示没有启用*/
+    char *snapState;  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/
     int32_t snapVMD;                          /*视频移动侦测触发 Video Motion Detection*/
     int32_t snapSaveMode;                     /*抓拍存储 0:server 1:SD 2:both*/
-    char snapUrl[URL_LEN_MAX];               /*服务器的url*/
-    char snapUser[USERNAME_LEN_MAX];           /*服务器的用户名*/
-    char snapPwd[PASSWORD_LEN_MAX];           /*服务器的密码*/
+    char *snapUrl;               /*服务器的url*/
+    char *snapUser;           /*服务器的用户名*/
+    char *snapPwd;           /*服务器的密码*/
     int32_t enableOnvifRotaion;               /*onvif视频分辨率旋转*/
 }vSotCameraGlobal_t;
 

@@ -103,17 +103,17 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)gCameraGlobal.snapRelayNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)gCameraGlobal.snapInputNo,         CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
-    {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)gCameraGlobal.snapState,           CONFIG_ITEM_DATA_CHAR,   CAMERA_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)&gCameraGlobal.snapRelayNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)&gCameraGlobal.snapInputNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)&gCameraGlobal.snapState,          CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_SNAP_VMD,           (addr_t)&gCameraGlobal.snapVMD,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_SNAP_SAVE,          (addr_t)&gCameraGlobal.snapSaveMode,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)gCameraGlobal.snapUrl,             CONFIG_ITEM_DATA_CHAR,                URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
-    {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)gCameraGlobal.snapUser,            CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)gCameraGlobal.snapPwd,             CONFIG_ITEM_DATA_CHAR,   CAMERA_SNAP_USER_PWD_MAX,   CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_SERVER_URL,         (addr_t)&gCameraGlobal.snapUrl,            CONFIG_ITEM_DATA_STRING,        URL_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureServerUrlErrorCheckCb,  NULL,          0},
+    {CONFIG_VSOT_CAMERA_USER_NAME,          (addr_t)&gCameraGlobal.snapUser,           CONFIG_ITEM_DATA_STRING,   CAMERA_SNAP_USER_PWD_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_CAMERA_PASSWORD,           (addr_t)&gCameraGlobal.snapPwd,            CONFIG_ITEM_DATA_STRING,   CAMERA_SNAP_USER_PWD_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,          8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)gCameraGlobal.httpName,            CONFIG_ITEM_DATA_CHAR,                8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},        
-    {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)gCameraGlobal.httpPwd,             CONFIG_ITEM_DATA_CHAR,                8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)&gCameraGlobal.httpName,           CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
+    {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -922,12 +922,12 @@ STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t g
         gCallStreamChanged = TRUE;
     }
     
-    if (0 != strcasecmp(group->snapInputNo, gCameraGlobal.snapInputNo))
+    if (NULL != gCameraGlobal.snapInputNo && 0 != strcasecmp(group->snapInputNo, gCameraGlobal.snapInputNo))
     {
         gCaptureByInputChanged = TRUE;
     }
 
-    if (0 != strcasecmp(group->snapState, gCameraGlobal.snapState))
+    if (NULL != gCameraGlobal.snapState &&  0 != strcasecmp(group->snapState, gCameraGlobal.snapState))
     {
         gCaptureByCallChanged = TRUE;
     }
@@ -1507,8 +1507,10 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.enableOnvif = 0;
     gCameraGlobal.enableHttpPreview = 1;
     gCameraGlobal.enableOnvifRotaion = 0;
-    uStrSafeCopy(gCameraGlobal.httpName, sizeof(gCameraGlobal.httpName), CAMERA_HTTP_PREVIEW_NAME);
-    uStrSafeCopy(gCameraGlobal.httpPwd, sizeof(gCameraGlobal.httpPwd), CAMERA_HTTP_PREVIEW_PASSWORD);
+
+    gCameraGlobal.httpName = uStrGetCopy(CAMERA_HTTP_PREVIEW_NAME);
+    gCameraGlobal.httpPwd = uStrGetCopy(CAMERA_HTTP_PREVIEW_PASSWORD);
+
 }
 
 STATIC void cameraConfigInitByDefault()
@@ -1649,6 +1651,45 @@ STATIC void faceSettingConfigInitByDefault()
     
 }
 
+STATIC addr_t cameraConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    vSotCameraGlobal_t *dataTable;
+
+    dataTable = (vSotCameraGlobal_t *)uMalloc(sizeof(vSotCameraGlobal_t));
+    if (dataTable)
+    {
+        *dataTable = gCameraGlobal;
+        dataTable->snapRelayNo = uStrGetCopy(gCameraGlobal.snapRelayNo);
+        dataTable->snapInputNo = uStrGetCopy(gCameraGlobal.snapInputNo);
+        dataTable->snapState = uStrGetCopy(gCameraGlobal.snapState);
+        dataTable->snapUrl = uStrGetCopy(gCameraGlobal.snapUrl);
+        dataTable->snapUser = uStrGetCopy(gCameraGlobal.snapUser);
+        dataTable->snapPwd = uStrGetCopy(gCameraGlobal.snapPwd);
+        dataTable->httpName = uStrGetCopy(gCameraGlobal.httpName);
+        dataTable->httpPwd = uStrGetCopy(gCameraGlobal.httpPwd);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void cameraConfigTableDestroyCb(addr_t dataTable)
+{
+    vSotCameraGlobal_t *tmp;
+
+    tmp = (vSotCameraGlobal_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->snapRelayNo);
+        uFree(tmp->snapInputNo);
+        uFree(tmp->snapState);
+        uFree(tmp->snapUrl);
+        uFree(tmp->snapUser);
+        uFree(tmp->snapPwd);
+        uFree(tmp->httpName);
+        uFree(tmp->httpPwd);
+        uFree(tmp);
+    }
+}
 
 status_t cameraConfigModuleInit(int32_t nums)
 {
@@ -1675,7 +1716,9 @@ status_t cameraConfigModuleInit(int32_t nums)
     registry.groupTotal = sizeof(cameraConfigGlobalGroupTable)/sizeof(configGroup_t);
     registry.initByDefault = cameraConfigGlobalInitByDefault;
     registry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    registry.dataTableCopyCb = cameraConfigTableCopyCb;
+    registry.dataTableDestoryCb = cameraConfigTableDestroyCb;
+
     if (OK != moduleConfigRegister(&registry))
     {
         vSotInfo(cameraConfigLogName, "camera global config register error!\n");
@@ -1908,7 +1951,7 @@ char *cameraConfigGetSnapshotUrl(char *url, int32_t len)
 {
     if (url)
     {
-        snprintf(url, len, gCameraGlobal.snapUrl);
+        uStrSafeCopy(url, len, (NULL!=gCameraGlobal.snapUrl) ? gCameraGlobal.snapUrl : "");
     }
 
     return gCameraGlobal.snapUrl;
@@ -1918,7 +1961,7 @@ char *cameraConfigGetHttpPreviewPassword(char *pwd, int32_t len)
 {
     if (pwd)
     {
-        snprintf(pwd, len, gCameraGlobal.httpPwd);
+        uStrSafeCopy(pwd, len, (NULL!=gCameraGlobal.httpPwd) ? gCameraGlobal.httpPwd : "");
     }
 
     return gCameraGlobal.httpPwd;
@@ -1928,7 +1971,7 @@ char *cameraConfigGetHttpPreviewUsername(char *usr, int32_t len)
 {
     if (usr)
     {
-        snprintf(usr, len, gCameraGlobal.httpName);
+        uStrSafeCopy(usr, len, (NULL!=gCameraGlobal.httpName) ? gCameraGlobal.httpName : "");
     }
 
     return gCameraGlobal.httpName;
@@ -1938,7 +1981,7 @@ char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len)
 {
     if (pwd)
     {
-        snprintf(pwd, len, gCameraGlobal.snapPwd);
+        uStrSafeCopy(pwd, len, (NULL!=gCameraGlobal.snapPwd) ? gCameraGlobal.snapPwd : "");
     }
 
     return gCameraGlobal.snapPwd;
@@ -1948,7 +1991,7 @@ char *cameraConfigGetSnapshotUsername(char *usr, int32_t len)
 {
     if (usr)
     {
-        snprintf(usr, len, gCameraGlobal.snapUser);
+        uStrSafeCopy(usr, len, (NULL!=gCameraGlobal.snapUser) ? gCameraGlobal.snapUser : "");
     }
 
     return gCameraGlobal.snapUser;
@@ -1959,7 +2002,7 @@ char *cameraConfigGetSnapshotUsername(char *usr, int32_t len)
  */
 bool_t cameraConfigGetCaptureByRelayEnable()
 {
-    if (0==strlen(gCameraGlobal.snapRelayNo))
+    if (NULL==gCameraGlobal.snapRelayNo || 0==strlen(gCameraGlobal.snapRelayNo))
     {
         return FALSE;
     }
@@ -1972,7 +2015,7 @@ bool_t cameraConfigGetCaptureByRelayEnable()
  */
 bool_t cameraConfigGetCaptureByInputEnable()
 {
-    if (0==strlen(gCameraGlobal.snapInputNo))
+    if (NULL==gCameraGlobal.snapInputNo || 0==strlen(gCameraGlobal.snapInputNo))
     {
         return FALSE;
     }
@@ -2011,7 +2054,7 @@ bool_t cameraConfigCheckCaptureByRelay(char* relay)
         return FALSE;
     }
 	
-    if (0==strlen(gCameraGlobal.snapRelayNo))
+    if (NULL==gCameraGlobal.snapRelayNo || 0==strlen(gCameraGlobal.snapRelayNo))
     {
         return FALSE;
     }
@@ -2037,7 +2080,7 @@ bool_t cameraConfigCheckCaptureByInput(char *input)
         return FALSE;
     }
 
-    if (0==strlen(gCameraGlobal.snapInputNo))
+    if (NULL==gCameraGlobal.snapInputNo || 0==strlen(gCameraGlobal.snapInputNo))
     {
         return FALSE;
     }
@@ -2058,7 +2101,7 @@ bool_t cameraConfigCheckCaptureByInput(char *input)
  */
 bool_t cameraConfigGetCaptureCallEnable()
 {
-    if (0==strlen(gCameraGlobal.snapState))
+    if (NULL==gCameraGlobal.snapState || 0==strlen(gCameraGlobal.snapState))
     {
         return FALSE;
     }
@@ -2076,7 +2119,7 @@ bool_t cameraConfigCheckCaptureCallState(char *state)
         return FALSE;
     }
 
-    if (0==strlen(gCameraGlobal.snapState))
+    if (NULL==gCameraGlobal.snapState || 0==strlen(gCameraGlobal.snapState))
     {
         return FALSE;
     }
