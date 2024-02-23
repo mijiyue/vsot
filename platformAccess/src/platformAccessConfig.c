@@ -29,17 +29,17 @@ STATIC configItem_t gPlatformAccessConfigTable[] =
 {
     /*name                                       address                                                 type                   length                         level              error check      dscp      group id  */
     {CONFIG_WEBSOCKET_ENABLE,               (addr_t)&gPlatformConfig.platformEnable,           CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
-    {CONFIG_WEBSOCKET_ADDRESS,              (addr_t)gPlatformConfig.platformAddress,           CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
+    {CONFIG_WEBSOCKET_ADDRESS,              (addr_t)&gPlatformConfig.platformAddress,          CONFIG_ITEM_DATA_STRING,    SERVER_ADDR_MAX_LEN,    CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
     {CONFIG_WEBSOCKET_HEARTBEAT_INTERVAL,   (addr_t)&gPlatformConfig.heartbeatInterval,        CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
     {CONFIG_MQTT_ENABLE,                    (addr_t)&gPlatformConfig.platformEnable,           CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
-    {CONFIG_MQTT_SERVER_ADDRESS,            (addr_t)gPlatformConfig.platformAddress,           CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
+    {CONFIG_MQTT_SERVER_ADDRESS,            (addr_t)&gPlatformConfig.platformAddress,          CONFIG_ITEM_DATA_STRING,    SERVER_ADDR_MAX_LEN,    CONFIG_ITEM_ACCESS_ONLY_IMPORT,      NULL,          NULL,          0},
 
     {CONFIG_ENABLE_PLATFORM,                (addr_t)&gPlatformConfig.platformEnable,           CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_WEBSOCKET_TYPE,                 (addr_t)&gPlatformConfig.websocketType,            CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_PLATFORM_TYPE,                  (addr_t)&gPlatformConfig.platformType,             CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
-    {CONFIG_PLATFORM_ADDRESS,               (addr_t)gPlatformConfig.platformAddress,           CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
+    {CONFIG_PLATFORM_ADDRESS,               (addr_t)&gPlatformConfig.platformAddress,          CONFIG_ITEM_DATA_STRING,    SERVER_ADDR_MAX_LEN,    CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_HEARTBEAT_INTERVAL,             (addr_t)&gPlatformConfig.heartbeatInterval,        CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
-    {CONFIG_PLATFORM_REGISTER_ADDRESS,      (addr_t)gPlatformConfig.platformRegisterAddress,   CONFIG_ITEM_DATA_CHAR,    SERVER_ADDR_MAX_LEN,      CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
+    {CONFIG_PLATFORM_REGISTER_ADDRESS,      (addr_t)&gPlatformConfig.platformRegisterAddress,  CONFIG_ITEM_DATA_STRING,    SERVER_ADDR_MAX_LEN,    CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_REPORT_FACE_PICTURE,            (addr_t)&gPlatformConfig.reportFacePicture,        CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
     {CONFIG_REPORT_ACCESS_LOG_PICTURE,      (addr_t)&gPlatformConfig.reportAccessLogPicture,   CONFIG_ITEM_DATA_INT32,          8,                 CONFIG_ITEM_ACCESS_NORMAL,      NULL,          NULL,          0},
 
@@ -117,7 +117,7 @@ STATIC configGroup_t platformAccessConfigGroupTable[] =
     },
 };
 
-STATIC void platformAccessConfigGlobalInitByDefault()
+STATIC void platformAccessConfigGlobalInitByDefault(int32_t groupId)
 {
     memset(&gPlatformConfig, 0, sizeof(platformAccessConfig_t));
     gPlatformConfig.platformEnable = 0;
@@ -126,9 +126,37 @@ STATIC void platformAccessConfigGlobalInitByDefault()
     gPlatformConfig.platformType = 1;
     gPlatformConfig.reportFacePicture = 1;
     gPlatformConfig.reportAccessLogPicture = 3;
-    uStrSafeCopy(gPlatformConfig.platformAddress, sizeof(gPlatformConfig.platformAddress), "");
+
+    gPlatformConfig.platformAddress = uStrGetCopy("");
 }
 
+STATIC addr_t platformAccessConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    platformAccessConfig_t *dataTable;
+
+    dataTable = (platformAccessConfig_t *)uMalloc(sizeof(platformAccessConfig_t));
+    if (dataTable)
+    {
+        *dataTable = gPlatformConfig;
+        dataTable->platformAddress = uStrGetCopy(gPlatformConfig.platformAddress);
+        dataTable->platformRegisterAddress = uStrGetCopy(gPlatformConfig.platformRegisterAddress);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void platformAccessConfigTableDestroyCb(addr_t dataTable)
+{
+    platformAccessConfig_t *tmp;
+
+    tmp = (platformAccessConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->platformAddress);
+        uFree(tmp->platformRegisterAddress);
+        uFree(tmp);
+    }
+}
 
 status_t platformAccessConfigModuleInit()
 {
@@ -154,6 +182,8 @@ status_t platformAccessConfigModuleInit()
     registry.groupTotal = sizeof(platformAccessConfigGroupTable)/sizeof(configGroup_t);
     registry.initState = MODULE_CONFIG_INIT_NONE;
     registry.initByDefault = platformAccessConfigGlobalInitByDefault;
+    registry.dataTableCopyCb = platformAccessConfigTableCopyCb;
+    registry.dataTableDestoryCb = platformAccessConfigTableDestroyCb;
     
     if (OK != moduleConfigRegister(&registry))
     {

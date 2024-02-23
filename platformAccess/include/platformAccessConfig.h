@@ -39,8 +39,8 @@ typedef struct
     int32_t websocketType;
     int32_t platformEnable;
     int32_t platformType;
-    char platformAddress[SERVER_ADDR_MAX_LEN];
-    char platformRegisterAddress[SERVER_ADDR_MAX_LEN];
+    char *platformAddress;
+    char *platformRegisterAddress;
     int32_t heartbeatInterval;
     int32_t reportFacePicture;
     int32_t reportAccessLogPicture;
