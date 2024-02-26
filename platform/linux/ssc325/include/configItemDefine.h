@@ -345,6 +345,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_BOOT_UP_TONE         "Boot Up Tone       :"
 #define CONFIG_CFM_NETWORK_CONNECTED_TONE "Network Connected Tone:"
 #define CONFIG_CFM_NETWORK_DISCONNECT_TONE "Network Disconnect Tone:"
+#define CONFIG_CFM_ENABLE_CUSTOM_KEY_NAME_DISPLAY_TO_PEER "Enable Custom Key Name Display To Peer:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
