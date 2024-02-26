@@ -21,14 +21,14 @@
 
 typedef struct
 {
-    char name[USERNAME_LEN_MAX];
+    char *name;
     int32_t status;              /*0:disable  1:enable*/
-    char value[DOMAIN_LEN_MAX];
+    char *value;
 }egsRuleConfig_t;
 
 typedef struct
 {
-    char relayOpenMode[FILE_NAME_LEN_MAX];
+    char *relayOpenMode;
     relaySwitchMode_e relaySwitchMode[RELAY_MAX];  /*单稳态或者双稳态*/
     relayFollowMode_e relay2FollowMode;
     int32_t relay2DelayTime;
@@ -41,24 +41,24 @@ typedef struct
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
-    char openSuccessPrompting[FILE_NAME_LEN_MAX];
-    char openFailedPrompting[FILE_NAME_LEN_MAX];
-    char closeDoorPrompting[FILE_NAME_LEN_MAX];
-    char issuingSuccessPrompting[FILE_NAME_LEN_MAX];
-    char issuingFailedPrompting[FILE_NAME_LEN_MAX];
-    char revokeCardPrompting[FILE_NAME_LEN_MAX];
-    char revokeCardFailedPrompting[FILE_NAME_LEN_MAX];
-    char doorSensorPrompting[FILE_NAME_LEN_MAX];
-    char tempAnomalyPrompting[FILE_NAME_LEN_MAX];
-    char healthAnomalyPrompting[FILE_NAME_LEN_MAX];
-    char maskAnomalyPrompting[FILE_NAME_LEN_MAX];
-    char nucleicAcidAnomalyPrompting[FILE_NAME_LEN_MAX];
-    char verificationAnomalyPrompting[FILE_NAME_LEN_MAX];
+    char *openSuccessPrompting;
+    char *openFailedPrompting;
+    char *closeDoorPrompting;
+    char *issuingSuccessPrompting;
+    char *issuingFailedPrompting;
+    char *revokeCardPrompting;
+    char *revokeCardFailedPrompting;
+    char *doorSensorPrompting;
+    char *tempAnomalyPrompting;
+    char *healthAnomalyPrompting;
+    char *maskAnomalyPrompting;
+    char *nucleicAcidAnomalyPrompting;
+    char *verificationAnomalyPrompting;
 
     keypadDialMode_e keypadMode;
     int32_t fixedCodeLen;
 
-    char faceTempRange[IM_TEMP_VALUE_LEN];
+    char *faceTempRange;
     int32_t nucleicAcidTimeout;
 
 }egsConfig_t;
@@ -73,7 +73,7 @@ STATIC egsConfig_t gEgsConfig;
 STATIC configItem_t gEgsConfigTable[] =
 {
                 /*name                             address                                type                   length                             flag*/
-    {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)gEgsConfig.relayOpenMode,                CONFIG_ITEM_DATA_CHAR,           FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)&gEgsConfig.relayOpenMode,                CONFIG_ITEM_DATA_STRING,        FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_FOLLOW,        (addr_t)&gEgsConfig.relay2FollowMode,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -89,22 +89,22 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING,         (addr_t)gEgsConfig.revokeCardFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_ISSUING_SUCCESS_PROMPTING,    (addr_t)gEgsConfig.issuingSuccessPrompting,        CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_ISSUING_FAILED_PROMPTING,     (addr_t)gEgsConfig.issuingFailedPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,        (addr_t)gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_TEMP_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.tempAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_HEALTH_ANOMALY_PROMPTING,     (addr_t)gEgsConfig.healthAnomalyPrompting,         CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_NUCLEIC_ACID_PROMPTING,       (addr_t)gEgsConfig.nucleicAcidAnomalyPrompting,    CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_CHAR,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)&gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING, (addr_t)&gEgsConfig.revokeCardFailedPrompting,   CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)&gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_OPEN_FAILED_PROMPTING,        (addr_t)&gEgsConfig.openFailedPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_CLOSE_DOOR_PROMPTING,         (addr_t)&gEgsConfig.closeDoorPrompting,          CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_ISSUING_SUCCESS_PROMPTING,    (addr_t)&gEgsConfig.issuingSuccessPrompting,        CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_ISSUING_FAILED_PROMPTING,     (addr_t)&gEgsConfig.issuingFailedPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_DOOR_SENSOR_PROMPTING,        (addr_t)&gEgsConfig.doorSensorPrompting,            CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_TEMP_ANOMALY_PROMPTING,       (addr_t)&gEgsConfig.tempAnomalyPrompting,           CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_HEALTH_ANOMALY_PROMPTING,     (addr_t)&gEgsConfig.healthAnomalyPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)&gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_NUCLEIC_ACID_PROMPTING,       (addr_t)&gEgsConfig.nucleicAcidAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)&gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
 
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_CHAR,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)&gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_STRING,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 
 }; 
@@ -114,9 +114,9 @@ STATIC egsRuleConfig_t gEgsRuleConfig[EGS_RULE_NUMS_MAX];
 STATIC configItem_t gEgsRuleConfigTable[] =
 {
     /*name                                               address                 type                                  length         level                         error check                         dscp         group id  */
-    {CONFIG_EGS_RULE_NAME,      (addr_t)gEgsRuleConfig[0].name,        CONFIG_ITEM_DATA_CHAR,               USERNAME_LEN_MAX,        CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
-    {CONFIG_EGS_RULE_STATUS,    (addr_t)&gEgsRuleConfig[0].status,     CONFIG_ITEM_DATA_INT32,               8,                      CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
-    {CONFIG_EGS_RULE_VALUE,     (addr_t)gEgsRuleConfig[0].value,       CONFIG_ITEM_DATA_CHAR,               DOMAIN_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+    {CONFIG_EGS_RULE_NAME,      (addr_t)&gEgsRuleConfig[0].name,        CONFIG_ITEM_DATA_STRING,             USERNAME_LEN_MAX,        CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+    {CONFIG_EGS_RULE_STATUS,    (addr_t)&gEgsRuleConfig[0].status,      CONFIG_ITEM_DATA_INT32,               8,                      CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
+    {CONFIG_EGS_RULE_VALUE,     (addr_t)&gEgsRuleConfig[0].value,       CONFIG_ITEM_DATA_STRING,             DOMAIN_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
 };
 
 
@@ -195,7 +195,6 @@ STATIC configGroup_t egsConfigGroupTable[] =
 STATIC void egsConfigInitByDefault()
 {
     memset(&gEgsConfig, 0, sizeof(egsConfig_t));
-    uStrSafeCopy(gEgsConfig.relayOpenMode, sizeof(gEgsConfig.relayOpenMode), "face;card;pwd;");
     gEgsConfig.keypadMode = KEYPAD_MODE_PWD_DIAL;
     gEgsConfig.relaySwitchMode[RELAY_1] = RELAY_SWITCH_MODE_MONOSTABLE;
     gEgsConfig.relaySwitchMode[RELAY_2] = RELAY_SWITCH_MODE_MONOSTABLE;
@@ -210,21 +209,78 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.doorSensorDelay[RELAY_1] = 5;
     gEgsConfig.doorSensorDelay[RELAY_2] = 5;
     gEgsConfig.fixedCodeLen = 4;
-    strcpy(gEgsConfig.openSuccessPrompting,"1");
-    strcpy(gEgsConfig.openFailedPrompting,"1");
-    strcpy(gEgsConfig.closeDoorPrompting,"1");
-    strcpy(gEgsConfig.issuingSuccessPrompting,"1");
-    strcpy(gEgsConfig.issuingFailedPrompting,"1");
-    strcpy(gEgsConfig.revokeCardPrompting,"1");
-    strcpy(gEgsConfig.doorSensorPrompting,"1");
-    strcpy(gEgsConfig.revokeCardFailedPrompting,"1");
-    strcpy(gEgsConfig.tempAnomalyPrompting,"2");
-    strcpy(gEgsConfig.healthAnomalyPrompting,"2");
-    strcpy(gEgsConfig.maskAnomalyPrompting,"2");
-    strcpy(gEgsConfig.nucleicAcidAnomalyPrompting,"2");
-    strcpy(gEgsConfig.verificationAnomalyPrompting,"2");
-    uStrSafeCopy(gEgsConfig.faceTempRange, IM_TEMP_VALUE_LEN, "3630-3720");
     gEgsConfig.nucleicAcidTimeout = 72;
+
+    gEgsConfig.relayOpenMode = uStrGetCopy("face;card;pwd;");
+    gEgsConfig.openSuccessPrompting = uStrGetCopy("1");
+    gEgsConfig.openFailedPrompting = uStrGetCopy("1");
+    gEgsConfig.closeDoorPrompting = uStrGetCopy("1");
+    gEgsConfig.issuingSuccessPrompting = uStrGetCopy("1");
+    gEgsConfig.issuingFailedPrompting = uStrGetCopy("1");
+    gEgsConfig.revokeCardPrompting = uStrGetCopy("1");
+    gEgsConfig.doorSensorPrompting = uStrGetCopy("1");
+    gEgsConfig.revokeCardFailedPrompting = uStrGetCopy("1");
+    gEgsConfig.tempAnomalyPrompting = uStrGetCopy("2");
+    gEgsConfig.healthAnomalyPrompting = uStrGetCopy("2");
+    gEgsConfig.maskAnomalyPrompting = uStrGetCopy("2");
+    gEgsConfig.nucleicAcidAnomalyPrompting = uStrGetCopy("2");
+    gEgsConfig.verificationAnomalyPrompting = uStrGetCopy("2");
+    gEgsConfig.faceTempRange = uStrGetCopy("3630-3720");
+}
+
+
+STATIC addr_t egsConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    egsConfig_t *dataTable;
+
+    dataTable = (egsConfig_t *)uMalloc(sizeof(egsConfig_t));
+    if (dataTable)
+    {
+        *dataTable = gEgsConfig;
+        dataTable->relayOpenMode = uStrGetCopy(gEgsConfig.relayOpenMode);
+        dataTable->openSuccessPrompting = uStrGetCopy(gEgsConfig.openSuccessPrompting);
+        dataTable->openFailedPrompting = uStrGetCopy(gEgsConfig.openFailedPrompting);
+        dataTable->closeDoorPrompting = uStrGetCopy(gEgsConfig.closeDoorPrompting);
+        dataTable->issuingSuccessPrompting = uStrGetCopy(gEgsConfig.issuingSuccessPrompting);
+        dataTable->issuingFailedPrompting = uStrGetCopy(gEgsConfig.issuingFailedPrompting);
+        dataTable->revokeCardPrompting = uStrGetCopy(gEgsConfig.revokeCardPrompting);
+        dataTable->doorSensorPrompting = uStrGetCopy(gEgsConfig.doorSensorPrompting);
+        dataTable->revokeCardFailedPrompting = uStrGetCopy(gEgsConfig.revokeCardFailedPrompting);
+        dataTable->tempAnomalyPrompting = uStrGetCopy(gEgsConfig.tempAnomalyPrompting);
+        dataTable->healthAnomalyPrompting = uStrGetCopy(gEgsConfig.healthAnomalyPrompting);
+        dataTable->maskAnomalyPrompting = uStrGetCopy(gEgsConfig.maskAnomalyPrompting);
+        dataTable->nucleicAcidAnomalyPrompting = uStrGetCopy(gEgsConfig.nucleicAcidAnomalyPrompting);
+        dataTable->verificationAnomalyPrompting = uStrGetCopy(gEgsConfig.verificationAnomalyPrompting);
+        dataTable->faceTempRange = uStrGetCopy(gEgsConfig.faceTempRange);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void egsConfigTableDestroyCb(addr_t dataTable)
+{
+    egsConfig_t *tmp;
+
+    tmp = (egsConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->relayOpenMode);
+        uFree(tmp->openSuccessPrompting);
+        uFree(tmp->openFailedPrompting);
+        uFree(tmp->closeDoorPrompting);
+        uFree(tmp->issuingSuccessPrompting);
+        uFree(tmp->issuingFailedPrompting);
+        uFree(tmp->revokeCardPrompting);
+        uFree(tmp->doorSensorPrompting);
+        uFree(tmp->revokeCardFailedPrompting);
+        uFree(tmp->tempAnomalyPrompting);
+        uFree(tmp->healthAnomalyPrompting);
+        uFree(tmp->maskAnomalyPrompting);
+        uFree(tmp->nucleicAcidAnomalyPrompting);
+        uFree(tmp->verificationAnomalyPrompting);
+        uFree(tmp->faceTempRange);
+        uFree(tmp);
+    }
 }
 
 STATIC status_t egsRuleConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -255,11 +311,40 @@ STATIC configGroup_t egsRuleConfigGroupTable[] =
     },
 };
 
-STATIC void egsRuleConfigInitByDefault()
+STATIC void egsRuleConfigInitByDefault(int32_t groupId)
 {
     memset(&gEgsRuleConfig, 0, (EGS_RULE_NUMS_MAX*sizeof(egsRuleConfig_t)));
 }
 
+STATIC addr_t egsRuleConfigTableCopyCb(int32_t groupId, int32_t index)
+{
+    egsRuleConfig_t *dataTable;
+
+    dataTable = (egsRuleConfig_t *)uMalloc(sizeof(egsRuleConfig_t));
+    if (index>=0 && index<gEgsRuleConfigTableTotal)
+    {
+        if (dataTable)
+        {
+            dataTable->name = uStrGetCopy(gEgsRuleConfig[index].name);
+            dataTable->value = uStrGetCopy(gEgsRuleConfig[index].value);
+        }
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC void egsRuleConfigTableDestroyCb(addr_t dataTable)
+{
+    egsRuleConfig_t *tmp;
+
+    tmp = (egsRuleConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->name);
+        uFree(tmp->value);
+        uFree(tmp);
+    }
+}
 
 status_t egsConfigInit()
 {
@@ -284,9 +369,11 @@ status_t egsConfigInit()
     egsRegistry.groupTable = egsConfigGroupTable;
     egsRegistry.groupTotal = sizeof(egsConfigGroupTable)/sizeof(configGroup_t);
     
-    egsRegistry.initByDefault = egsConfigInitByDefault;
     egsRegistry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    egsRegistry.initByDefault = egsConfigInitByDefault;
+    egsRegistry.dataTableCopyCb = egsConfigTableCopyCb;
+    egsRegistry.dataTableDestoryCb = egsConfigTableDestroyCb;
+
     if (moduleConfigRegister(&egsRegistry) != OK)
     {
         logWarn(egsConfigLogName, "%s: egs config register to config module error!\n", __FUNCTION__);
@@ -312,7 +399,9 @@ status_t egsConfigInit()
     egsRegistry.groupTotal = sizeof(egsRuleConfigGroupTable)/sizeof(configGroup_t);
     egsRegistry.initByDefault = egsRuleConfigInitByDefault;
     egsRegistry.initState = MODULE_CONFIG_INIT_NONE;
-    
+    egsRegistry.dataTableCopyCb =  egsRuleConfigTableCopyCb;
+    egsRegistry.dataTableDestoryCb =  egsRuleConfigTableDestroyCb;
+
     if (OK != moduleConfigRegister(&egsRegistry))
     {
         logWarn(egsConfigLogName, "egs rule config register error!\n");
@@ -342,8 +431,9 @@ char *egsConfigFaceTempRangeGet(char *value, int32_t size)
 {
     if (value)
     {
-        uStrSafeCopy(value, size, gEgsConfig.faceTempRange);
+        uStrSafeCopy(value, size, (NULL!=gEgsConfig.faceTempRange) ? gEgsConfig.faceTempRange : "");
     }
+
     return gEgsConfig.faceTempRange;
 }
 
@@ -458,24 +548,24 @@ char *egsConfigRelayOpenModeGet(char *mode, int size)
 {
     if (mode)
     {
-        uStrSafeCopy(mode, size, gEgsConfig.relayOpenMode);
+        uStrSafeCopy(mode, size, (NULL!=gEgsConfig.relayOpenMode) ? gEgsConfig.relayOpenMode : "");
     }
     return  gEgsConfig.relayOpenMode;
 }
 
 void egsConfigRelayOpenModeSet(char *mode)
 {
-    memset(gEgsConfig.relayOpenMode, 0, sizeof(gEgsConfig.relayOpenMode));
-    if (mode)
+    if (mode && NULL != gEgsConfig.relayOpenMode)
     {
-        uStrSafeCopy(gEgsConfig.relayOpenMode, FILE_NAME_LEN_MAX, mode);
+        memset(gEgsConfig.relayOpenMode, 0, sizeof(gEgsConfig.relayOpenMode));
+        uStrSafeCopy(gEgsConfig.relayOpenMode, sizeof(mode), mode);
     }
     return ;
 }
 
 int32_t egsConfigCardReaderEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_CARD_STR)?1:0;
     }
@@ -485,7 +575,7 @@ int32_t egsConfigCardReaderEnableGet()
 
 int32_t egsConfigPwdEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_PWD_STR)?1:0;
     }
@@ -495,7 +585,7 @@ int32_t egsConfigPwdEnableGet()
 
 int32_t egsConfigFaceEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_FACE_STR)?1:0;
     }
@@ -505,7 +595,7 @@ int32_t egsConfigFaceEnableGet()
 
 int32_t egsConfigQRCodeEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_QR_CODE_STR)?1:0;
     }
@@ -515,7 +605,7 @@ int32_t egsConfigQRCodeEnableGet()
 
 int32_t egsConfigIDCardEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_ID_CARD_STR)?1:0;
     }
@@ -525,7 +615,7 @@ int32_t egsConfigIDCardEnableGet()
 
 int32_t egsConfigTempEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_TEMP_STR)?1:0;
     }
@@ -535,7 +625,7 @@ int32_t egsConfigTempEnableGet()
 
 int32_t egsConfigHealthCodeEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_STR)?1:0;
     }
@@ -545,7 +635,7 @@ int32_t egsConfigHealthCodeEnableGet()
 
 int32_t egsConfigMaskEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_MASK_STR)?1:0;
     }
@@ -555,67 +645,67 @@ int32_t egsConfigMaskEnableGet()
 
 char* egsConfigOpenSuccessPromptingGet()
 {
-    return gEgsConfig.openSuccessPrompting;
+    return (NULL!=gEgsConfig.openSuccessPrompting) ? gEgsConfig.openSuccessPrompting : "";
 }
 
 char* egsConfigOpenFailedPromptingGet()
 {
-    return gEgsConfig.openFailedPrompting;
+    return (NULL!=gEgsConfig.openFailedPrompting) ? gEgsConfig.openFailedPrompting : "";
 }
 
 char* egsConfigCloseDoorPromptingGet()
 {
-    return gEgsConfig.closeDoorPrompting;
+    return (NULL!=gEgsConfig.closeDoorPrompting) ? gEgsConfig.closeDoorPrompting : "";
 }
 
 char* egsConfigIssuingSuccessPromptingGet()
 {
-    return gEgsConfig.issuingSuccessPrompting;
+    return (NULL!=gEgsConfig.issuingSuccessPrompting) ? gEgsConfig.issuingSuccessPrompting : "";
 }
 
 char* egsConfigIssuingFailedPromptingGet()
 {
-    return gEgsConfig.issuingFailedPrompting;
+    return (NULL!=gEgsConfig.issuingFailedPrompting) ? gEgsConfig.issuingFailedPrompting : "";
 }
 
 char* egsConfigRevokeCardPromptingGet()
 {
-    return gEgsConfig.revokeCardPrompting;
+    return (NULL!=gEgsConfig.revokeCardPrompting) ? gEgsConfig.revokeCardPrompting : "";
 }
 
 char* egsConfigRevokeCardFailedPromptingGet()
 {
-    return gEgsConfig.revokeCardFailedPrompting;
+    return (NULL!=gEgsConfig.revokeCardFailedPrompting) ? gEgsConfig.revokeCardFailedPrompting : "";
 }
 
 char* egsConfigDoorSensorPromptingGet()
 {
-    return gEgsConfig.doorSensorPrompting;
+    return (NULL!=gEgsConfig.doorSensorPrompting) ? gEgsConfig.doorSensorPrompting : "";
 }
 
 char* egsConfigTempAnomalyPromptingGet()
 {
-    return gEgsConfig.tempAnomalyPrompting;
+    return (NULL!=gEgsConfig.tempAnomalyPrompting) ? gEgsConfig.tempAnomalyPrompting : "";
 }
 
 char* egsConfigHealthAnomalyPromptingGet()
 {
-    return gEgsConfig.healthAnomalyPrompting;
+    return (NULL!=gEgsConfig.healthAnomalyPrompting) ? gEgsConfig.healthAnomalyPrompting : "";
 }
 
 char* egsConfigMaskAnomalyPromptingGet()
 {
-    return gEgsConfig.maskAnomalyPrompting;
+    return (NULL!=gEgsConfig.maskAnomalyPrompting) ? gEgsConfig.maskAnomalyPrompting : "";
 }
 
 char* egsConfigNucleicAcidAnomalyPromptingGet()
 {
-    return gEgsConfig.nucleicAcidAnomalyPrompting;
+    return (NULL!=gEgsConfig.nucleicAcidAnomalyPrompting) ? gEgsConfig.nucleicAcidAnomalyPrompting : "";
 }
 
 char* egsConfigVerificationAnomalyPromptingGet()
 {
-    return gEgsConfig.verificationAnomalyPrompting;
+    return (NULL!=gEgsConfig.verificationAnomalyPrompting) ? gEgsConfig.verificationAnomalyPrompting : "";
 }
 
 int32_t egsNucleicAcidValidTimeGet()
@@ -631,7 +721,7 @@ char *egsConfigRuleValueGet(int32_t index, char *dst, int32_t size)
     }
     if (dst)
     {
-        uStrSafeCopy(dst, size, gEgsRuleConfig[index].value);
+        uStrSafeCopy(dst, size, (NULL!=gEgsRuleConfig[index].value) ? gEgsRuleConfig[index].value : "");
     }
     return gEgsRuleConfig[index].value;
 }
@@ -641,7 +731,7 @@ bool_t egsConfigRuleItemExist(int32_t index, char *item)
     int32_t i=0,num=0;
     char itemArray[EGS_MULTI_MAX][NAME_LEN_MAX];
 
-    if (index<0 || index>EGS_RULE_NUMS_MAX || item == NULL)
+    if (index<0 || index>EGS_RULE_NUMS_MAX || item == NULL || NULL == gEgsRuleConfig[index].value)
     {
         return FALSE;
     }
@@ -675,7 +765,7 @@ int32_t egsConfigRuleIndexGetByItem(char *item)
 
     while (i < EGS_RULE_NUMS_MAX)
     {
-        if (gEgsRuleConfig[i].status)
+        if (gEgsRuleConfig[i].status && NULL!=gEgsRuleConfig[i].value)
         {
             num = uStrListGet(gEgsRuleConfig[i].value, itemArray, EGS_MULTI_MAX, NAME_LEN_MAX, ';');
             if (num > 0)
