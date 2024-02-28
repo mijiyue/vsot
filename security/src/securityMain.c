@@ -35,6 +35,7 @@
 #include "imDeviceApi.h"
 #include "onvifServer.h"
 #include "ctiApi.h"
+#include "tamperApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1702,7 +1703,7 @@ status_t securityModuleInit()
     uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)imSecurityVmdCb, NULL);
     gsecurityInitialized = TRUE;
     vSotInfo(imsecurityLogName, "security init finished.");
-
+    ctiRegisterPreventTamperStateGetCb(imSecurityTamperStateGet);
     return OK;
     
     

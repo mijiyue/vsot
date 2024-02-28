@@ -93,7 +93,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     }
     
     imSecurityTamperTriggerSendSms();
-    
+    ctiAlarmSendPreventTamperAlarmEvent(TRUE);
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
 
     if (securityConfigGetEnableLogs())
@@ -130,6 +130,7 @@ STATIC status_t imSecurityTamperResetProcess()
         gTamperInfo.isRing = FALSE;
     }
 
+    ctiAlarmSendPreventTamperAlarmEvent(FALSE);
     /*action url 通知*/
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
 

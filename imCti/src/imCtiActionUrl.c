@@ -735,10 +735,12 @@ void imCtiActionUrlAlarmMsgReport(void)
 
     if(IM_TAMPER_STATE_ON == imSecurityTamperStateGet())
     {
+        ctiAlarmSendPreventTamperAlarmEvent(TRUE);
         imCtiActionUrlAlarmReport(VSOT_ACTION_URL_TAMPER, CTI_EGS_RUNNING_STATE, NULL);
     }
     else if(IM_TAMPER_STATE_OFF == imSecurityTamperStateGet())
     {
+        ctiAlarmSendPreventTamperAlarmEvent(FALSE);
         imCtiActionUrlAlarmReport(VSOT_ACTION_URL_RST_TAMPER, CTI_EGS_RUNNING_STATE, NULL);
     }
     else
