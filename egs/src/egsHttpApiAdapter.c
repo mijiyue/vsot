@@ -319,7 +319,7 @@ char *egsAddPersonsByJson(cJSON *array)
         }
 
         info.source = EGS_SOURCE_MANUAL_HTTPAPI;
-        if(info.faceId != 0)
+        if (IM_TABLE_SUCCESS == egsFaceInfoGetByFaceId(info.faceId, &info, -1))
         {
             addResult = IM_TABLE_FACEID_EXIST;
         }
