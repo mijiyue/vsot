@@ -153,7 +153,7 @@ imTableExecResult_e egsPersonInfoGetByIndex(int32_t rowIndex, egsPersonInfo_t *i
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsPersonLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -313,7 +313,7 @@ imTableExecResult_e egsPersonInfoAdd(egsPersonInfo_t *info)
     if (NULL == info)
     {
         logError(egsPersonLogName, "%s: param error.",__FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (strlen(info->name) == 0)
@@ -392,7 +392,7 @@ imTableExecResult_e egsPersonInfoSetById(egsPersonInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsPersonLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     column = EGS_PERSON_COLUMN_NUM-1;

@@ -319,16 +319,13 @@ char *egsAddPersonsByJson(cJSON *array)
         }
 
         info.source = EGS_SOURCE_MANUAL_HTTPAPI;
-        if(info.faceId != 0)
+        if (IM_TABLE_SUCCESS == egsFaceInfoGetByFaceId(info.faceId, &info, -1))
         {
-            if (IM_TABLE_SUCCESS == egsFaceInfoGetByFaceId(info.faceId, &info, -1))
-            {
-                addResult = IM_TABLE_EXISTING;
-            }
+            addResult = IM_TABLE_FACEID_EXIST;
         }
         else if (IM_TABLE_SUCCESS == egsSummaryInfoGetByRefId(info.refId, &info, -1))
         {
-            addResult = IM_TABLE_EXISTING;
+            addResult = IM_TABLE_REFID_EXIST;
         }
         else
         {
@@ -433,7 +430,7 @@ char *egsAddPeopleByJson(cJSON *array)
 
         if (IM_TABLE_SUCCESS == egsSummaryInfoGetByRefId(info.refId, &info, -1))
         {
-            addResult = IM_TABLE_EXISTING;
+            addResult = IM_TABLE_REFID_EXIST;
         }
         else
         {
@@ -578,7 +575,7 @@ char *egsDelAllPersonsByJson(cJSON *array)
     total = egsSummaryListTotalGet();
     if (total == 0)
     {
-        result = IM_TABLE_NO_EXISTING;
+        result = IM_TABLE_NUMBER_EMPTY;
     }
     while (i < total)
     {

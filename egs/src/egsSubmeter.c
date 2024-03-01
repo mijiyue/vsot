@@ -890,7 +890,11 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     status_t status = ERROR;
     int32_t column = 0;
     int32_t i = 0;
-    
+
+    if(faceId == 0)
+    {
+        return IM_TABLE_ERROR;
+    }
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");

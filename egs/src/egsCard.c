@@ -319,7 +319,7 @@ imTableExecResult_e egsCardInfoGetByIndex(int32_t rowIndex, egsCardInfo_t *info)
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsCardLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));

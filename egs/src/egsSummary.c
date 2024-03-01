@@ -510,7 +510,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsSummaryLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     ret = egsSummaryInfoIsNotExist(info, id);
@@ -578,7 +578,7 @@ imTableExecResult_e egsSummaryInfoGetByIndex(int32_t rowIndex, egsSummaryInfo_t 
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsSummaryLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -633,7 +633,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
     if (NULL == info)
     {
         logError(egsSummaryLogName, "egsSummaryInfoAdd: param error.");
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (info->issuingTime == 0)

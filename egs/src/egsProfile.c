@@ -472,7 +472,7 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsProfileLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (strlen(info->name) == 0)
@@ -540,7 +540,7 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     if (NULL == info)
     {
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (strlen(info->name) == 0)

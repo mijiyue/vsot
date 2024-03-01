@@ -247,7 +247,7 @@ imTableExecResult_e egsFaceInfoGetByIndex(int32_t rowIndex, egsFaceInfo_t *info)
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsFaceLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -700,7 +700,7 @@ imTableExecResult_e egsFaceInfoSetById(egsFaceInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsFaceLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     column = EGS_FACE_COLUMN_NUM-1;

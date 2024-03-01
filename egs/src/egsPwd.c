@@ -1177,7 +1177,7 @@ imTableExecResult_e egsPwdInfoAdd(egsPwdInfo_t *info)
     if (NULL == info)
     {
         logError(egsPwdLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     maxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PASSWORD_NUMS);
@@ -1298,7 +1298,7 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsPwdLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (info->type==EGS_PWD_LOCAL || info->type==EGS_PWD_LOCAL_AND_REMOTE)
@@ -1317,7 +1317,7 @@ imTableExecResult_e egsPwdInfoSetById(egsPwdInfo_t *info, int32_t id)
         if (ret == IM_TABLE_SUCCESS)
         {
             logInfo(egsPwdLogName, "%s: remote pwd exiting.\n", __FUNCTION__);
-            return IM_TABLE_EXISTING;
+            return IM_TABLE_PWD_EXIST;
         }
     }
     

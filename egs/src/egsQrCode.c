@@ -272,7 +272,7 @@ imTableExecResult_e egsQrCodeInfoGetByIndex(int32_t rowIndex, egsQrCodeInfo_t *i
     if (NULL == info || rowIndex < 0)
     {
         logWarn(egsQrCodeLogName, "%s: param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     memset(&searchInfo, 0, sizeof(searchInfo_t));
@@ -501,7 +501,7 @@ imTableExecResult_e egsQrCodeInfoAdd(egsQrCodeInfo_t *info)
     if (NULL == info)
     {
         logError(egsQrCodeLogName, "%s: param error.",__FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
 
     if (strlen(info->cardNumber) == 0)
@@ -576,7 +576,7 @@ imTableExecResult_e egsQrCodeInfoSetById(egsQrCodeInfo_t *info, int32_t id)
     if (NULL == info)
     {
         logError(egsQrCodeLogName, "%s param error.", __FUNCTION__);
-        return IM_TABLE_ERROR;
+        return IM_TABLE_INVALID_INFO;
     }
     
     column = EGS_QRCODE_COLUMN_NUM-1;
