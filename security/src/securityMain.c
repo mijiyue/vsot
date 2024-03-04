@@ -536,7 +536,8 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
         gSecutityContext.dtmfClearTimerId = 0;
     }
 
-    if (0)
+    inputLen = strlen(gSecutityContext.dtmfBuf);
+    if ('#' == dtmf && inputLen > 0)
     {
         /*收到#立即匹配，并清空dtmfBuf*/
         imSecurityOutputTriggerByDtmfProcess(gSecutityContext.dtmfBuf);
@@ -544,7 +545,6 @@ STATIC status_t imSecurityDtmfUpdateProcess(char dtmf)
     }
     else
     {
-        inputLen = strlen(gSecutityContext.dtmfBuf);
         if (inputLen >= (sizeof(gSecutityContext.dtmfBuf)-1))
         {
             memset(gSecutityContext.dtmfBuf, 0, sizeof(gSecutityContext.dtmfBuf));
