@@ -174,6 +174,11 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName);
 status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char *portStr);
 
 /**
+ * @brief 停止播放输入口触发铃声的接口
+ */
+status_t imSecurityInputRingToneTimeOutProcess(int32_t index);
+
+/**
  * @brief Vdm是否开启
  * @param int32_t
  * @param 开启为1.关闭为0

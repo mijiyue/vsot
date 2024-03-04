@@ -89,7 +89,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
     
 }
 
-STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
+status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
     imRingToneStop(IM_TONE_INPUT_TRIGGER);
     gInputInfo.ringTimerId = 0;
@@ -99,7 +99,7 @@ STATIC status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 
 STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
 {
-    int ret = 0;
+    int ret = 0;
     int32_t num = 0;
     char keyName[128];
     char keyList[10][E164_LEN_MAX];
