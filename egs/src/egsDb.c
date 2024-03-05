@@ -21,6 +21,7 @@
 #include <string.h>
 
 STATIC char *egsDbLogName = "egs.db";
+STATIC pthread_t gEgsDbTranferThread = 0;
 
 #define EGS_ITEM_TYPE        "type"
 
@@ -495,6 +496,24 @@ TRANS_FAIL:
     return ret;
 }
 
+STATIC void *egsDbTransferProcess(void* args)
+{
+    int32_t srcVer = 0;
+
+    if (!args)
+    {
+        return ;
+    }
+    srcVer =  *(int32_t *)args;
+    logDebug(egsDbLogName, "%s transfer start srcVer:%d", __FUNCTION__, srcVer);
+    if (egsDbTransfer(srcVer) != OK)
+    {
+        logError(egsDbLogName, "%s transfer failed.", __FUNCTION__);
+    }
+    pthread_exit(NULL);
+    return ;
+}
+
 STATIC void egsDbCompatibleProcess()
 {
     char cmdStr[FILE_NAME_LEN_MAX] = {0};
@@ -566,12 +585,9 @@ STATIC void egsDbCompatibleProcess()
 
     if (EGS_DB_LATEST_VERSION != srcVer)
     {
-        if (egsDbTransfer(srcVer) != OK)
-        {
-            logError(egsDbLogName, "%s transfer failed.", __FUNCTION__);
-        }
+        pthread_create(&gEgsDbTranferThread, NULL, egsDbTransferProcess, (void *)&srcVer);
+        pthread_detach(gEgsDbTranferThread); 
     }
-
 
     egsSearchResultFree(searchResult);
 
