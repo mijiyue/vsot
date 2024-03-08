@@ -4769,6 +4769,7 @@ STATIC status_t egsIdentityReceivedCb(char * eventName, void * handle, int32_t *
 STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 {
     egsMsgInfo_t msg;
+    char* p;
     cfmCallInfo_t *callInfo = NULL;
         
     logDebug(egsMainLogName, "%s chan=%d,dtmf=[%d]", __FUNCTION__, chan, dtmf);
@@ -4778,15 +4779,46 @@ STATIC status_t egsRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
     msg.u.dtmfInfo.chan = chan;
     msg.u.dtmfInfo.dtmf = dmKeyToChar(dtmf);
     getCallInfo(chan, &callInfo);
+    
     if (callInfo)
     {
         if (callInfo->callDirection == CALL_DIR_INCOMING)
         {
-            uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->remoteNumber);
+            if (0 > imNumberIsIp(callInfo->remoteNumber))
+            { 
+                uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->remoteNumber);
+            }
+            else 
+            { 
+                p = strchr(callInfo->remoteNumber, ':');
+                if (p) 
+                {
+                    uStrnSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->remoteNumber, p-callInfo->remoteNumber); 
+                } 
+                else 
+                { 
+                    uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->remoteNumber); 
+                }
+            }
         }
         else
         {
-            uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->dialedNumInfo.dialedNumber);
+            if (0 > imNumberIsIp(callInfo->dialedNumInfo.dialedNumber))
+            { 
+                uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->dialedNumInfo.dialedNumber);
+            }
+            else 
+            { 
+                p = strchr(callInfo->dialedNumInfo.dialedNumber, ':');
+                if (p) 
+                {
+                    uStrnSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->dialedNumInfo.dialedNumber, p-callInfo->dialedNumInfo.dialedNumber); 
+                } 
+                else 
+                { 
+                    uStrSafeCopy(msg.u.dtmfInfo.number, E164_LEN_MAX, callInfo->dialedNumInfo.dialedNumber); 
+                }
+            }
         }
     }
     egsMsgSend(&msg);
