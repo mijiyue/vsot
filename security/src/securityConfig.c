@@ -31,6 +31,7 @@
 #define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger,Name=$triggerName"
 #define RELAY_LOG_CONFIG_SERVER_INFO       "<8>door$index:$result,$time,$name,$number,$type,$mac"
 #define RELAY_LOG_CONFIG_SERVER_ADDR       "0.0.0.0"
+#define SECURITY_CONFIG_PASSWD_DEFAULT     "1234"
 
 STATIC int32_t gPreVDMConfig = 0;
 
@@ -58,6 +59,7 @@ typedef struct
     int32_t relayLogSeverType;
     char relayLogSeverAddr[FILE_NAME_LEN_MAX];
     char relayLogSeverInfo[FILE_NAME_LEN_MAX];
+    char securityPasswd[PASSWORD_LEN_MAX];
 }vSotSecurityConfig_t;
 
 
@@ -95,7 +97,8 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)gSecurityConfig.relayLogSeverAddr,     CONFIG_ITEM_DATA_CHAR,  FILE_NAME_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_RELAY_SERVER_TYPE,         (addr_t)&gSecurityConfig.relayLogSeverType,    CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_RELAY_INFO,                (addr_t)gSecurityConfig.relayLogSeverInfo,     CONFIG_ITEM_DATA_CHAR,  FILE_NAME_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
-{CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,      CONFIG_ITEM_DATA_INT32,        8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 };
 
 STATIC configErrNo_e securityServerAddrErrorCheckCB(const char *value)
@@ -212,6 +215,7 @@ STATIC void securityConfigInitByDefault()
     snprintf(gSecurityConfig.alarmInfoMsg, sizeof(gSecurityConfig.alarmInfoMsg), "%s", SECURITY_CONFIG_ALARM_MSG_DEFAULT);
     snprintf(gSecurityConfig.relayLogSeverAddr, sizeof(gSecurityConfig.relayLogSeverAddr), "%s", RELAY_LOG_CONFIG_SERVER_ADDR);
     snprintf(gSecurityConfig.relayLogSeverInfo, sizeof(gSecurityConfig.relayLogSeverInfo), "%s", RELAY_LOG_CONFIG_SERVER_INFO);
+    snprintf(gSecurityConfig.securityPasswd, sizeof(gSecurityConfig.securityPasswd), "%s", SECURITY_CONFIG_PASSWD_DEFAULT);
 }
 
 status_t securityConfigModuleInit()

@@ -224,6 +224,7 @@ extern "C" {
 #define CONFIG_VSOT_RELAY_INFO              "Relay Log Info         :"
 #define CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE "Relay Log Export Enable:"
 #define CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS "Input Logs Enable :"
+#define CONFIG_VSOT_SECURITY_PASSWD         "Security Password :"
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
