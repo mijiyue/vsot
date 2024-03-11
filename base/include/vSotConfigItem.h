@@ -23,6 +23,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_WIEGAND_OUT   "Support WG Out    :"
 #define CONFIG_VSOT_SYSINFO_FACE          "Support Face      :"
 #define CONFIG_VSOT_SYSINFO_SCREEN        "Support Screen    :"
+#define CONFIG_VSOT_SYSINFO_LCD           "Support LCD       :"
 
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"

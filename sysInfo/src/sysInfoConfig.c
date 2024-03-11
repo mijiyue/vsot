@@ -67,7 +67,7 @@ typedef struct
     int32_t supportSummaryNums;
     int32_t supportFace;
     int32_t supportScreen;
-    
+    int32_t supportLcd;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -126,6 +126,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE,   (addr_t)&gSysInfoConfig.decetionDistanceCtiButton,		CONFIG_ITEM_DATA_INT32, 			  8,			  CONFIG_ITEM_ACCESS_NORMAL,		    NULL,		   NULL,		  0},
 {CONFIG_VSOT_SYSINFO_FACE,           (addr_t)&gSysInfoConfig.supportFace,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		    NULL,		   NULL,		  0},
 {CONFIG_VSOT_SYSINFO_SCREEN,           (addr_t)&gSysInfoConfig.supportScreen,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		    NULL,		   NULL,		  0},
+{CONFIG_VSOT_SYSINFO_LCD,            (addr_t)&gSysInfoConfig.supportLcd,              CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -143,6 +144,7 @@ STATIC void sysInfoConfigInitByDefault()
     gSysInfoConfig.supportcameraNums = 0;
     gSysInfoConfig.supportFace = 0;
     gSysInfoConfig.supportScreen = 0;
+    gSysInfoConfig.supportLcd = 0;
     gSysInfoConfig.wideDynamic = 0;
     gSysInfoConfig.rom = 16;
     gSysInfoConfig.powerType = 0;

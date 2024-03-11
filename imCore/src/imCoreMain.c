@@ -653,6 +653,7 @@ STATIC status_t configInfoChangeToRefresh(char *eventName, void *handle, int32_t
 STATIC void imCoreTaskCenter()
 {
     cfmCallState_e state = CALL_STATE_IDLE;
+    int16_t supportLcd = 0;
     int32_t curChan = 0;
     imCoreMsg_t msg;
     
@@ -687,7 +688,15 @@ STATIC void imCoreTaskCenter()
         }
         else if (IMCALL_EVENT_CALL_NOTIFY == msg.event)
         {
-            imCallNotifyReceivedProcess(msg.u.callNotifyInfo.chan, msg.u.callNotifyInfo.type);
+            supportLcd = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_LCD);
+            if (0 == supportLcd)
+            {
+                imCallNotifyReceivedProcess(msg.u.callNotifyInfo.chan, msg.u.callNotifyInfo.type);
+            }
+            else
+            {
+                /* 室内机产品此处有提示框提示，不需要播放铃声 */
+            }
         }
         else if (IMCALL_NUMBER_UPDATE == msg.event)
         {
