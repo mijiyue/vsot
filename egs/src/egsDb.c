@@ -246,7 +246,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     columnValue_t *columnValueList = NULL;
     egsTransferInfo_t transfer;
     
-    if (srcVer > EGS_DB_LATEST_VERSION)
+    if (srcVer > EGS_DB_LATEST_VERSION || srcVer < EGS_DB_V1)
     {
         logInfo(egsDbLogName, "%s start srcVer=%d, egs.db lastest version=%d.", __FUNCTION__, srcVer, EGS_DB_LATEST_VERSION);
         return ERROR;
@@ -520,7 +520,7 @@ STATIC void egsDbCompatibleProcess()
     status_t status = ERROR;
     sDbResult_t *searchResult = NULL;
     int32_t i = 0;
-    int32_t srcVer = EGS_DB_LATEST_VERSION;
+    static int32_t srcVer = EGS_DB_LATEST_VERSION;
 
     logInfo(egsDbLogName, "%s start.", __FUNCTION__);
 
@@ -585,6 +585,7 @@ STATIC void egsDbCompatibleProcess()
 
     if (EGS_DB_LATEST_VERSION != srcVer)
     {
+        logDebug(egsDbLogName, "%s: egs.db need transfer, srcVer:%d, latest version:%d\n", __FUNCTION__, srcVer, EGS_DB_LATEST_VERSION);
         pthread_create(&gEgsDbTranferThread, NULL, egsDbTransferProcess, (void *)&srcVer);
         pthread_detach(gEgsDbTranferThread); 
     }
