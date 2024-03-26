@@ -283,7 +283,7 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPersonMode", value, 8);
     info.status = atoi(value);
 
-    CgiLookup(pEnv, "EgsCardTimes", value, 8);
+    CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
