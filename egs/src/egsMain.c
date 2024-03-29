@@ -3712,6 +3712,9 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     {
         //do nothing
     }
+
+    openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;
+
     if (multiIndex != -1)
     {
         if (!gEgsContext.multiInfo)
@@ -3784,7 +3787,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
                 uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
                 uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
             }
-            else if (0 != strlen(gEgsContext.multiInfo->cardIdName))
+            else if (0 != strlen(gEgsContext.multiInfo->card))
             {
                 openInfo.type = RELAY_OPEN_TYPE_CARD_AND_PWD;
             }
@@ -3799,7 +3802,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     
 
     logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
-    openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;     
+
     egsRelayOpenProcess(&openInfo);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
