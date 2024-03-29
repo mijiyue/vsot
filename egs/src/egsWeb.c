@@ -1466,10 +1466,10 @@ RLSTATUS egsDefaultDeleteWrite(environment *pEnv,void *pObject,  void *pInputBuf
         egsPersonDel(pEnv, pObject, pInputBuf, pArgs);
     }
 
-    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
-    {
-        RESPONSE_SendResource(pEnv->sock, pEnv, value);
-    }
+    // if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    // {
+    //     RESPONSE_SendResource(pEnv->sock, pEnv, value);
+    // }
     return OK;
 }
 
@@ -1483,10 +1483,10 @@ RLSTATUS egsDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInput
         gWebEgsPersonInfoIndex = -1;
     }
 
-    if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
-    {
-        RESPONSE_SendResource(pEnv->sock, pEnv, value);
-    }
+    // if(OK == CgiLookup(pEnv, "ReturnPage", value, 40))
+    // {
+    //     RESPONSE_SendResource(pEnv->sock, pEnv, value);
+    // }
     return OK;
 }
 
