@@ -3,6 +3,7 @@
 #include "sqlite3.h"
 #include "logApi.h"
 #include "storageApi.h"
+#include "storageReset.h"
 #include "mtHttp.h"
 #include "uString.h"
 #include "uMem.h"
@@ -591,6 +592,21 @@ int inputDataHttpExport(int32_t socket, const char *clientIp, char *query)
     
 }
 
+STATIC int32_t inputLogsDbEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    storageResetType_e resetType;
+
+    resetType = (storageResetType_e)eventParam;
+
+    logInfo(inputLogsName, "%s: resetType=%d.", __FUNCTION__, resetType);
+
+    if (resetType == STORAGE_RESET_ALL)
+    {
+        sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_INPUT_LOGS, STORAGE_IOCTL_DELETE, NULL);
+    }
+    return 0;
+}
+
 STATIC status_t inputLogsDbTableInit(const char *fileName)
 {
     int32_t i = 0;
@@ -668,6 +684,8 @@ status_t inputLogsOpenDatabase()
         logError(inputLogsName, "%s: sInputDbPtr error.", __FUNCTION__);
         return ERROR;
     }
+
+    uEventCare(STORAGE_RESET_EVENT_NAME,inputLogsDbEventResetPhoneProcess, NULL);
 
     return OK;
 }
