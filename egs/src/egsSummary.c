@@ -364,7 +364,7 @@ int32_t egsSummaryGetIDByRefId(char *refId)
             continue;
         }
         
-        if (0 == strcasecmp(EGS_ITEM_PERSON_REF_ID, searchResult.result[i]))
+        if (0 == strcasecmp(EGS_ITEM_PERSON_ID, searchResult.result[i]))
         {
             id = atoi(searchResult.result[column+i]);   
             break;
