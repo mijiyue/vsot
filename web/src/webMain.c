@@ -124,7 +124,7 @@ void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
 
     if (OK == sysGetSDCardInfo(&total, &memfree))
     {
-        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d/%d(M)", (int)(total/MB - memfree/MB) , (int)(total/MB));
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%llu/%llu(M)", (total/MB - memfree/MB) , (total/MB));
     }
     else
     {
