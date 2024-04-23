@@ -455,7 +455,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
         configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DESCRIPTION, desStr, sizeof(desStr));
 
         memset(userStr, 0, sizeof(userStr));
-        cfmLineConfigGetRegisterNumber(line, userStr, sizeof(userStr));
+        cfmLineConfigGetRegisterNumber(cfmFirstVaildLineGet(), userStr, sizeof(userStr));
 
         memset(triggerName, 0, sizeof(triggerName));
         inputConfigGetInputDeviceName(index, triggerName, sizeof(triggerName));
