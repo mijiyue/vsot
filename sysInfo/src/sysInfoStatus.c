@@ -33,6 +33,10 @@
 #define KB 1024.0
 #define MB 1048576.0
 #define GB 1073741824.0
+#define SYSINFO_AVAILABLE   "MemAvailable:"
+#define SYSINFO_FREE        "MemFree:"
+#define SYSINFO_BUFFER      "Buffers:"
+#define SYSINFO_CACHED      "Cached:"
 #define SYSINFO_SD_PATH     "/mnt/sd"   /*SD卡的挂载路径*/
 #define SYSINFO_MTD_PATH     "/proc/mounts"   /*文件系统描述文件*/
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
@@ -215,14 +219,45 @@ STATIC unsigned long sysMemorySizeInfo()
 STATIC unsigned long sysMemLeft()
 {
     unsigned long leftMem = 0;
-    struct sysinfo info;
-    vSystem("echo 1 > /proc/sys/vm/drop_caches");
-    memset(&info, 0, sizeof(sysinfo));
-    if (0 == sysinfo(&info))
-    {
-        leftMem = info.freeram;
+    char line[256];
+    char buf[32];
+
+    FILE *fp = fopen("/proc/meminfo", "r");
+    if (fp == NULL) {
+        perror("fopen");
+        return 1;
     }
 
+    while (fgets(line, sizeof(line), fp)) 
+    {
+        memset(buf, 0, sizeof(buf));
+        if(!strncmp(line, SYSINFO_AVAILABLE, strlen(SYSINFO_AVAILABLE)))
+        {
+            sprintf(buf, "%s", line+sizeof(SYSINFO_AVAILABLE));
+            leftMem = atoi(buf);
+            break;
+        }
+        else if (!strncmp(line, SYSINFO_FREE, strlen(SYSINFO_FREE)))
+        {
+            sprintf(buf, "%s", line+sizeof(SYSINFO_FREE));
+            leftMem += atoi(buf);
+            continue;
+        }
+        else if (!strncmp(line, SYSINFO_BUFFER, strlen(SYSINFO_BUFFER)))
+        {
+            sprintf(buf, "%s", line+sizeof(SYSINFO_BUFFER));
+            leftMem += atoi(buf);
+            continue;
+        }
+        else if (!strncmp(line, SYSINFO_CACHED, strlen(SYSINFO_CACHED)))
+        {
+            sprintf(buf, "%s", line+sizeof(SYSINFO_CACHED));
+            leftMem += atoi(buf);
+            continue;
+        }
+    }
+
+    fclose(fp);
     return leftMem;
 }
 
@@ -241,7 +276,7 @@ STATIC status_t sysInfoRamInfoGet(unsigned long *total, unsigned long *memfree)
 
     if (memfree)
     {
-        *memfree = (sysMemLeft() >> 10);
+        *memfree = sysMemLeft();
     }
 
     return OK;
