@@ -2975,7 +2975,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     logDebug(egsHttpApiLogName, "%s gReportAccessLogPicture = %d\n", __FUNCTION__,gReportAccessLogPicture);
     openInfo.result = receiveInfo->u.openInfo.result;
     openInfo.type = receiveInfo->u.openInfo.type;
-    openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex;
+    openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
@@ -3144,7 +3144,7 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
 
     openInfo.result = receiveInfo->u.openInfo.result;
     openInfo.type = receiveInfo->u.openInfo.type;
-    openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex;
+    openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
