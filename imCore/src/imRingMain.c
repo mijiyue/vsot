@@ -97,7 +97,13 @@ STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
             }
             else
             {
-                imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+                if(CFM_RING_REASON_IO == imRingInfo->restore_reason)    /*T76212 输入口触发拨号，警报声被打断后恢复铃声不能停止*/
+                {
+                    imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+                }else
+                {
+                    imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+                }
             }
         }
         else

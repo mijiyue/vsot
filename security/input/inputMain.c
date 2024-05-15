@@ -91,7 +91,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 
 status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
-    imRingToneStop(IM_TONE_INPUT_TRIGGER);
+    imRingToneStopWithReason(IM_TONE_INPUT_TRIGGER, CFM_RING_REASON_IO);
     gInputInfo.ringTimerId = 0;
 
     return OK;
@@ -188,7 +188,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         if (gInputInfo.ringTimerId <= 0)
         {
             gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
-            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
+            imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
         }
         else
         {
