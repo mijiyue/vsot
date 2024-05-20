@@ -82,6 +82,7 @@ STATIC uMapValue_t imLedMapHardLed[] =
     {IM_LED_INDEX2,  DM_LED_CUSTOM2},
     {IM_LED_INDEX3,  DM_LED_CUSTOM3},
     {IM_LED_INDEX4,  DM_LED_CUSTOM4},
+    {IM_LED_INDEX5,  DM_LED_CUSTOM5},
     {ERROR,          DM_LED_NONE},
 };
 

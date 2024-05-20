@@ -40,6 +40,7 @@ typedef enum
     IM_LED_INDEX2,
     IM_LED_INDEX3,
     IM_LED_INDEX4,
+    IM_LED_INDEX5,
     IM_LED_DSSKEY1,
     IM_LED_DSSKEY2,
     IM_LED_DSSKEY3,
