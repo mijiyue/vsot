@@ -231,7 +231,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         {
             /*已经在播了，先停掉，播自己的*/
             imRingToneStop(IM_TONE_INPUT_TRIGGER);
-            imRingTonePlay(IM_TONE_INPUT_TRIGGER, ringName, NULL);
+            imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
             uTimerRefreshSec(gInputInfo.ringTimerId, timeOut);
         }
     }
