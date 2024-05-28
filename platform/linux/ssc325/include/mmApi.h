@@ -22,6 +22,7 @@ extern "C" {
 #endif
 
 #define MM_SIGNAL_STANDARD_DESC_LEN_MAX 256
+#define MM_EVENT_DEVICE_CONFIG      "MM_EVENT_DEVICE_CONFIG"
 
 typedef int32_t mmDspId_t;
 
@@ -67,7 +68,8 @@ typedef enum {
     MM_PARAM_GET_STREAM_TYPE,
     MM_PARAM_GET_AUDIO_INFO,    /*mmAudioStreamInfo_t*/
     MM_PARAM_GET_VIDEO_INFO,    /*mmVideoStreamInfo_t*/
-    MM_PARAM_GENERIC_STREAM_END
+    MM_PARAM_GENERIC_STREAM_END,
+    MM_PARAM_DEVICE_CONFIG_CHANGED
 }mmParamId_e;
 
 
@@ -218,6 +220,16 @@ typedef enum
     MM_SIG_DIR_INGRESS, 
     MM_SIG_DIR_BOTH,
 } mmSignalDir_e;
+
+
+typedef struct
+{
+    bool_t AINoiseReductionTechnology;/* 智能降噪 */
+    bool_t acousticEnclosure;     /* 隔音罩 */
+    int32_t aecLevel;           /* 回声等级 0~2档*/
+    double aecSpkGain;         /* 回声抑制值 范围 -20db - 20db */
+    double aecMicGain;         /* 回声抑制麦克风增益 范围 -30db - 30db */
+}mmDeviceConfig_t;
 
 typedef enum
 {
@@ -1501,6 +1513,16 @@ status_t mmDspUnRegister(mmDspId_t dspId);
  * @playFileInfo mmStreamPlayFileInfo_t 指针
  */
 void mmStreamPlayFileInfoFree(mmStreamPlayFileInfo_t *playFileInfo);
+
+/**
+ * @brief 配置改变传参给vdsp做出对应参数改变
+ * @return 无
+ */
+void mmDeviceConfigChanged(mmDeviceConfig_t *deviceConfig);
+
+void mmConfigAINoiseReductionTechnologySwitch();
+
+void mmConfigAcousShieldSwitch();
 
 
 /******************************** Module **************************************/

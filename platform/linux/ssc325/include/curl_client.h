@@ -174,7 +174,7 @@ status_t curlActionPost(const char *url, int32_t connectTimeout, const char *use
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
+status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, int32_t lifeTime, const char *user, const char *password, 
     const char *userAgent, curlClientUserCb resultNotify, void *handle);
 
 

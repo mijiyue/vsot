@@ -24,6 +24,8 @@ typedef ulist_t *(*saGb28181GetConfigurableDevInfoFuncPtr)();
 
 typedef int32_t (*saGb28181GetMediaDevFuncPtr)(const char *gbID);
 
+typedef void (*saGb28181GetDeviceNameFuncPtr)(int32_t devType, int32_t devIndex, char *buff, int32_t size);
+
 /**
  * @brief 释放saGb28181Device_t指针所指向的内存空间
  * @param devInfo 要释放的空间地址
@@ -72,6 +74,21 @@ ulist_t *saGb28181GetConfigurableDevInfo();
  */
 status_t saGb28181GetConfigurableDevInfoCbRegsiter(saGb28181GetConfigurableDevInfoFuncPtr cb);
 
+/**
+ * @brief 获取gb28181设备名称
+ * @param devType 设备类型
+ * @param devIndex 索引
+ * @param buff 存放name的空间
+ * @param size buff大小
+ */
+void saGb28181GetDeviceName(int32_t devType, int32_t devIndex, char *buff, int32_t size);
+
+/**
+ * @brief 注册获取gb28181设备名称回调函数接口
+ * @param cb gb28181模块注册的用于获取当前gb28181设备名称的回调函数
+ * @return OK/ERROR;
+ */
+status_t saGb28181GetDeviceNameCbRegsiter(saGb28181GetDeviceNameFuncPtr cb);
 
 #ifdef __cplusplus
 }

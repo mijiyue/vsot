@@ -63,6 +63,12 @@ typedef enum
      CONFIG_ITEM_DATA_INVALID = -1
 }configItemDataType_e;
 
+typedef enum
+{
+    CONFIG_CLEAR_ERROR_NONE = 0,
+    CONFIG_CLEAR_ERROR_SPECIAL_SUPPLY,
+}configClearErrorType_e;
+
 /**
 * @brief CONFIG对外广播的事件
 */
@@ -690,9 +696,9 @@ status_t configReservePreClearByItem(const char *module, const char *subModule, 
 
 /**
  * @brief 清除当前系统的配置，恢复到默认配置
- * @return 成功清除，返回OK，失败返回ERROR
+ * @return 成功清除，返回CONFIG_CLEAR_ERROR_NONE，失败返回对应错误信息
  */
-status_t configClear();
+configClearErrorType_e configClear();
 
 
 

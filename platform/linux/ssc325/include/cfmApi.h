@@ -134,7 +134,8 @@ typedef enum
 {
     AUTOREDIAL_NONE,    /* 没有重播 */
     AUTOREDIAL_PERMIT,  /* 允许重播 */
-    AUTOREDIAL_ONGOING, /* 处于重播状态 */
+    AUTOREDIAL_ONGOING, 
+/* 处于重播状态 */
     AUTOREDIAL_ENDING,   /* 重播结束 */
 }cfmAutoRedial_e;
 
@@ -288,6 +289,7 @@ typedef enum
     CALL_FEATURE_TYPE_PARK,
     CALL_FEATURE_TYPE_RETRIEVE,
     CALL_FEATURE_TYPE_HIDDEN,   /* 用户不可见的通话；例如:监听、视频查看等; 此类通话不需要用户操作，也不受用户操作影响 */
+    CALL_FEATURE_TYPE_SOS, /**<报警，用户不可见*/
 }cfmCallFeatureType_e;
 
 /*
@@ -742,6 +744,7 @@ typedef struct
     cfmLineSeizeState_e appearanceIndexState; /*临时保存appearanceIndexState，便于makeCall时传参*/
     bool_t noDialplanCheck; /*是否不需要规则替换，默认false规则检查，true不需要规则检查*/
     bool_t skipNumConvert; /**<@brief 是否略过号码转换*/
+    int32_t groupCallId;       /**<@brief 组呼的id；<0时，创建callInfo时自动创建一个groupCallId；=0时，不创建groupCallId；>0时，设置callInfo中groupCallId为对应的值*/
 }cfmDialedNumInfo_t;
 
 /**
@@ -2334,7 +2337,7 @@ status_t cfmPlayToneWithDirection(int32_t chan, cfmToneType_e tone, cfmPlayFileA
  * @brief 创建一个groupCallId
  * @return groupCallId
  */
-int32_t cfmGroupCallIdCreat();
+int32_t cfmGroupCallIdCreate();
 
 /**
  * @brief 释放通话的GroupCallId资源

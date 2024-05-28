@@ -115,6 +115,15 @@ int32_t uStrTailCaseCmp(const char *str1, const char *str2);
 int32_t uStrTailCmp(const char *str1, const char *str2);
 
 /**
+ * @brief 比较两个字符串是否相等
+ * @param str1 指向要比较的字符串的指针 1
+ * @param str2 指向要比较的字符串的指针 2
+ * @return TRUE 相等
+ * @return FALSE 不相等
+ */
+bool_t uStrEqual(const char *str1, const char *str2);
+
+/**
  * @brief 将元字符串收尾的空格和制表符去掉，即设置为0
  *
  * @param  s 需要进行处理的字符串
@@ -472,6 +481,15 @@ void uStrKeyValueFree(uStrKeyValue_t *para);
  * @return uStrKeyValue_t 结构体指针，动态内存自行释放
  */
 uStrKeyValue_t *uStrKeyValueParse(const char *src, const char *separator);
+
+/**
+ * @brief 字符串转换浮点数
+ *
+ * @param src 源字符串
+ * @param result 转换后浮点数结果
+ * @return OK/ERROR
+ */
+status_t uStrToDouble(char *str, double *result);
 
 #ifdef __cplusplus
 }

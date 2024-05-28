@@ -63,6 +63,7 @@ typedef enum
     DSS_KEY_PTT             = 24,
     DSS_KEY_HS_CLIENT       = 25,
     DSS_KEY_MEDIA_PLAY      = 26,
+    DSS_KEY_NCS_EVENT       = 28,
     DSS_KEY_TYPE_MAX,
     
 }dssKeyType_e;
@@ -82,9 +83,10 @@ typedef enum
     MEMORY_FUNC_CALLFORWARD  = 7, /*"a"*/
     MEMORY_FUNC_TRANSFER     = 8, /*"t"*/  /*废弃*/
     MEMORY_FUNC_SPEEDDIAL    = 9, /*"f"*/
-
+    MEMORY_FUNC_SOS          = 10, /*"s"*/
 }dsskeyMemoryType_e;
-
+
+
 /**
  * @brief PTT的子类型
  */
@@ -211,6 +213,22 @@ typedef enum
     
 }dsskeyVisualCallParkStatus_e;
 
+typedef enum
+{
+    DSSKEY_NCS_TYPE_INVAILD = -1,
+    DSSKEY_NCS_TYPE_NURSE_CALL_NORMAL,
+    DSSKEY_NCS_TYPE_NURSE_CALL_PRIORITY,
+    DSSKEY_NCS_TYPE_NURSE_CALL_EMERGENCY,
+    // DSSKEY_NCS_TYPE_TOILET_CALL,
+    DSSKEY_NCS_TYPE_TOILET_CALL_EMERGENY,
+    DSSKEY_NCS_TYPE_STAFF_ASSIST_CALL,
+    DSSKEY_NCS_TYPE_STAFF_EMERGENCY_CALL,
+    // DSSKEY_NCS_TYPE_DOCTOR_CALL,
+    DSSKEY_NCS_TYPE_CODE_BLUE_CALL,
+    DSSKEY_NCS_TYPE_PRESENCE,
+    DSSKEY_NCS_TYPE_CANCEL,
+    DSSKEY_NCS_TYPE_MAX,
+}dsskeyNcsSubType_e;
 /**
  * @brief 存储MemoryKey的信息
  */
@@ -458,6 +476,15 @@ typedef struct
     int32_t playerId;              /* 设置的播放模块触发的播放器ID */
 }dsskeyMediaPlay_t;
 
+/* 护理服务的相关信息 */
+typedef struct
+{
+    int32_t line;                       /* 线路 */
+    dsskeyCallMediaType_e media;        /* 媒体类型 */
+    dsskeyNcsSubType_e subType;         /* ncs子类型 */
+    char callNumber[DSS_NUMBER_LEN_MAX];
+}dsskeyNcs_t;
+
 typedef union
 {
     dsskeyLine_t       line;
@@ -478,6 +505,7 @@ typedef union
     dsskeyPtt_t        ptt;
     dsskeyHsClient_t   hsClient;
     dsskeyMediaPlay_t  mediaPlay;
+    dsskeyNcs_t        ncs;
 }dsskeyInfo_u;
 
 /**
