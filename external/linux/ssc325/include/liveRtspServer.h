@@ -7,7 +7,7 @@ extern "C"
 #endif
 
 
-int rtspServerStart(int highUsrAddr, int lowUsrAddr, int highPwdAddr, int lowPwdAddr);
+int rtspServerStart();
 
 
 #ifdef __cplusplus
