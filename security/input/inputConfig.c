@@ -35,7 +35,7 @@
 typedef struct 
 {
     int32_t inputEnable;         /**< 是否启用输入口触发*/
-    char inputDuration[INPUT_DURATION_LEN_MAX];       /**< 输入信号持续时间*/
+    char *inputDuration;       /**< 输入信号持续时间*/
     imInputStatus_e inputMode;   /**< 输入口触发方式*/
     char *inputAction;   /*触发的动作，可以是NONE, sms, dsskeyN*/
     char *inputRing;     /**< 铃声名字*/
@@ -67,7 +67,7 @@ STATIC configItem_t gInputConfigTable[] =
            /*name                              address                                type                       length                         level                    error check                dscp         group id  */
   {CONFIG_VSOT_INPUT_ENABLE,         (addr_t)&gInputConfig[0].inputEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
   {CONFIG_VSOT_INPUT_MODE,           (addr_t)&gInputConfig[0].inputMode,       CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModeErrorCheckCB,          NULL,          0},
-  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)&gInputConfig[0].inputDuration,   CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputDurationErrorCheckCB,      NULL,          0},
+  {CONFIG_VSOT_INPUT_DURATION,       (addr_t)&gInputConfig[0].inputDuration,   CONFIG_ITEM_DATA_STRING,     INPUT_DURATION_LEN_MAX,      CONFIG_ITEM_ACCESS_NORMAL,   inputDurationErrorCheckCB,      NULL,          0},
   {CONFIG_VSOT_INPUT_ACTION,         (addr_t)&gInputConfig[0].inputAction,     CONFIG_ITEM_DATA_STRING,     INPUT_TRIGGER_VALUE_MAX,     CONFIG_ITEM_ACCESS_NORMAL,   inputActionErrorCheckCB,        NULL,          0},
   {CONFIG_VSOT_INPUT_RING,           (addr_t)&gInputConfig[0].inputRing,       CONFIG_ITEM_DATA_STRING,     FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,   inputRingErrorCheckCB,          NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)&gInputConfig[0].deviceName,      CONFIG_ITEM_DATA_STRING,     INPUT_DEVICE_NAME_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   inputNameErrorCheckCB,          NULL,          0},
@@ -286,8 +286,8 @@ STATIC void inputConfigInitByDefault(int32_t groupId)
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
         gInputConfig[i].inputEnable = 1;
-        gInputConfig[i].inputDuration = 0;
 
+        gInputConfig[i].inputDuration = uStrGetCopy(INPUT_DUATION_DEFAULT);
         gInputConfig[i].inputRing = uStrGetCopy(INPUT_TRIGGER_RING_DEFAULT);
         gInputConfig[i].resetCode = uStrGetCopy(INPUT_TRIGGER_RESET_DEFAULT);
 
@@ -321,6 +321,7 @@ STATIC addr_t inputConfigTableCopyCb(int32_t groupId, int32_t index)
             dataTable->inputRing = uStrGetCopy(gInputConfig[index].inputRing);
             dataTable->deviceName = uStrGetCopy(gInputConfig[index].deviceName);
             dataTable->resetCode = uStrGetCopy(gInputConfig[index].resetCode); 
+            dataTable->inputDuration = uStrGetCopy(gInputConfig[index].inputDuration); 
         }
     }
 
@@ -338,6 +339,7 @@ STATIC void inputConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->inputRing);
         uFree(tmp->deviceName);
         uFree(tmp->resetCode);
+        uFree(tmp->inputDuration);
         uFree(tmp);
     }
 }
