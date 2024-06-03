@@ -19,7 +19,8 @@ extern "C"
 typedef enum {
     /*factory reset*/
     STORAGE_RESET_ALL,       /**< 恢复出厂*/
-    
+    STORAGE_RESET_ALL_BUT_SAVE_CONF_RESERVE,    /**< @brief 恢复出厂但保存需要备份的配置*/
+
     /*config*/    
     STORAGE_RESET_CONFIG,    /**< 清配置文件*/  
 

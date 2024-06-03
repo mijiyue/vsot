@@ -54,6 +54,9 @@ struct curlClient
   bool_t pausing;
   curlClientGetNetInfoCb getNetInfoCb; /**<获取数据传输使用的ip端口*/
   curlClientCheckPauseCb checkPauseCb;
+  char *data;     /**< 缓存的数据 */
+  int32_t dataLen;    /**< 缓存数据的实际字节数 */
+  int32_t dataSize;   /**< 缓存数据的最大字节数 */
 };
 
 void curlSerivceInit();

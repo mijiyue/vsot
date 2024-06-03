@@ -289,6 +289,7 @@ typedef enum
     ATE_RF_POWER_TEST_MODULE,   /**< @brief 射频(radio-frequency)功率测试*/
     ATE_433_TEST_MODULE,     /* 433功能测试 */
     ATE_MOTOR_TEST_MODULE,   /**< @brief 马达振动测试*/
+    ATE_CMD_DOWNLOAD_FACE_LICENSE_MODULE,   /**< 人脸授权通行证下载 */
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -514,6 +515,11 @@ typedef union
         char id[ATE_ID_VALUE_MAX_LEN];   /* 设备的唯一id */
         char rssi[ATE_RSSI_MAX_LEN];   /* 设备信号强度 */
     }key433;
+
+    struct
+    {
+        char id[ORDER_ID_LEN_MAX];         /* 订单号 */
+    }faceLicenseInfo;
  }ateTestParam_u;
 
 /*
@@ -830,6 +836,16 @@ const char* ateCmdNameGetFromTestType(ateTestType_e testType);
  * @return OK/ERROR
  */
 status_t ateTestResultSend(char *ateTestResult);
+
+
+/** 
+ * @brief 提供人脸授权测试结果上报   
+ * @param success 成功:TRUE 失败:FALSE 
+ * @param reason 失败原因,成功则传NULL
+ * @return status_t OK/ERROR 
+ */
+status_t ateCmdDownFaceLicenseResultSend(bool_t success, char *reason);
+
 
 #ifdef __cplusplus
 }

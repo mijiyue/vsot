@@ -56,8 +56,10 @@ typedef enum apProtocol
     AP_PROTOCOL_NONE = 0,
     AP_PROTOCOL_FTP = 1,
     AP_PROTOCOL_TFTP = 2,
+    AP_PROTOCOL_INVAILD = 3,
     AP_PROTOCOL_HTTP = 4,
     AP_PROTOCOL_HTTPS = 5,
+    AP_RPOTOCOL_MAX,
 }apProtocol_e;
 
 /**
