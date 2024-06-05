@@ -66,6 +66,8 @@ STATIC configErrNo_e cameraCaptureServerUrlErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCaptureUserNameErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCapturePasswordErrorCheckCb(const char *value);
 
+STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value);
+
 STATIC configErrNo_e faceSettingDetectionAndCompareValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingAngleValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingRecognitionWidthValueErrorCheckCb(const char *value);
@@ -114,8 +116,8 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,          8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)&gCameraGlobal.httpName,           CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
-};
-
+    {CONFIG_VSOT_ENABLE_ONVIF_SET_TIME,     (addr_t)&gCameraGlobal.enableOnvifSetTime, CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    onvifSetTimeErrorCheckCb,            NULL,          0},
+}
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
 STATIC int32_t gCameraConfDateTotalNum = 1;
 STATIC configItem_t gCameraConfigTable[] =
@@ -268,6 +270,20 @@ STATIC configErrNo_e imVideoStreamBitrateControlErrorCheckCB(const char *value)
     }
 
     return CONF_OK;
+}
+
+STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
 }
 
 STATIC configErrNo_e cameraWhiteBalanceErrorCheckCb(const char *value)
@@ -1507,6 +1523,7 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.enableOnvif = 0;
     gCameraGlobal.enableHttpPreview = 1;
     gCameraGlobal.enableOnvifRotaion = 0;
+    gCameraGlobal.enableOnvifSetTime = 0;
 
     gCameraGlobal.httpName = uStrGetCopy(CAMERA_HTTP_PREVIEW_NAME);
     gCameraGlobal.httpPwd = uStrGetCopy(CAMERA_HTTP_PREVIEW_PASSWORD);

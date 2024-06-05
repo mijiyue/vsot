@@ -781,11 +781,17 @@ STATIC status_t onvifServerTimeZoneSet(char *timeServer)
 
 STATIC soap_status onvifServerSetSystemDateAndTimeProcess(struct soap *soap, struct _tds__SetSystemDateAndTime *request, struct _tds__SetSystemDateAndTimeResponse *response)
 {
+    int32_t enableSetTime = -1;
     if (NULL == request || NULL == soap)
     {
         return SOAP_OK;
     }
     
+    enableSetTime = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, NULL, CONFIG_VSOT_ENABLE_ONVIF_SET_TIME);
+    if (enableSetTime != 1)
+    {
+        return SOAP_OK;
+    }
     //onvifLog("onvifSetSystemDateAndTime.\n");
     
     if (tt__SetDateTimeType__NTP == request->DateTimeType)
