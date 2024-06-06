@@ -603,6 +603,16 @@ int32_t egsConfigQRCodeEnableGet()
     return 0;
 }
 
+int32_t egsConfigBluetoothEnableGet()
+{
+    if (strlen(gEgsConfig.relayOpenMode))
+    {
+        return strcasestr(gEgsConfig.relayOpenMode, EGS_BLUETOOTH_STR)?1:0;
+    }
+    
+    return 0;
+}
+
 int32_t egsConfigIDCardEnableGet()
 {
     if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))

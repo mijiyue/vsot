@@ -131,6 +131,7 @@ const char *egsOpenTypeStrGet(relayOpenType_e type)
         case RELAY_OPEN_TYPE_CARD_AND_PWD:  return "card And Pwd";
         case RELAY_OPEN_TYPE_FACE_AND_CARD: return "face And Card";
         case RELAY_OPEN_TYPE_FACE_AND_PWD:  return "face And Pwd";
+        case RELAY_OPEN_TYPE_BLUETOOTH:     return "bluetooth";   
         default:                            return "Open Type Unknown";
     }    
 }

@@ -51,6 +51,7 @@ static uMapString_t newWatchMap[] =
     { EGS_ITEM_MAP_QRNUMBER,         EGS_ITEM_PERSON_QR_NUMBER},
     { EGS_ITEM_MAP_ADDRESS,            EGS_ITEM_PERSON_ADDRESS},
     { EGS_ITEM_MAP_QRNUMBER,        EGS_ITEM_QRCODE_CARDNUMBER},
+    { EGS_ITEM_MAP_BLUETOOTH_USR_ID,  EGS_ITEM_PERSON_BLUETOOTH_USR_ID},
 };
 
 STATIC status_t egsDbTableInit(const char *fileName);
@@ -137,6 +138,8 @@ STATIC sDbResult_t * egsDbGetInfoByType(egsItemType_e type, int32_t offset)
             return egsQrCodeInfoSearch(100, offset);
         case EGS_ITEM_TYPE_PROFILE:
             return egsProfileInfoSearch(100, offset);
+        case EGS_ITEM_TYPE_SUMMARY:
+            return egsSummaryInfoSearch(100, offset);
     }
     
 
@@ -261,7 +264,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     }
     backDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_EGS_BACK);
 
-    columnValueList = (columnValue_t *)uMalloc(EGS_COLUMN_BASE_NUM * sizeof(columnValue_t));
+    columnValueList = (columnValue_t *)uMalloc(EGS_SUMMARY_COLUMN_NUM * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
         logError(egsDbLogName, "columnValueList uMalloc error.");
@@ -290,7 +293,8 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     uStrSafeCopy(columnValueList[17].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PICTURE);
     uStrSafeCopy(columnValueList[18].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FEATURE);
     uStrSafeCopy(columnValueList[19].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_QR_NUMBER);
-    transfer.column = EGS_COLUMN_BASE_NUM-1;
+    uStrSafeCopy(columnValueList[20].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
+    transfer.column = EGS_SUMMARY_COLUMN_NUM-1;
     transfer.tableName = EGS_TABLE_NAME_STR;
     transfer.findMap = TRUE;
     transfer.columnValueList = columnValueList;
@@ -337,7 +341,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         {
            transfer.backUpColumn = EGS_PWD_COLUMN_NUM - 1;
         }
-        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
        {
             memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
        }
@@ -368,7 +372,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
        transfer.total = total;
        transfer.type = EGS_ITEM_TYPE_FACE;
 
-        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
         {
             memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
         }
@@ -390,7 +394,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         transfer.total = total;
         transfer.type = EGS_ITEM_TYPE_PERSON;
         
-        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
         {
             memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
         }
@@ -411,7 +415,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         transfer.total = total;
         transfer.type = EGS_ITEM_TYPE_QRCODE;
         
-        for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
         {
             memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
         }
@@ -420,6 +424,37 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         if(ret == ERROR)
         {
           goto TRANS_FAIL;
+        }
+    }
+
+    /*egsSummary*/
+
+    total = egsSummaryListTotalGet(); 
+    logDebug(egsDbLogName, "%s summary total=%d.", __FUNCTION__, total);
+    if (total > 0)
+    {
+
+        if(srcVer == EGS_DB_V5)
+        {
+            transfer.backUpColumn = EGS_COLUMN_BASE_NUM - 1; 
+        }
+        else
+        {
+            transfer.backUpColumn = EGS_SUMMARY_COLUMN_NUM - 1; 
+        }
+
+        transfer.total = total;
+        transfer.type = EGS_ITEM_TYPE_SUMMARY; 
+
+        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
+        {
+            memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
+        }
+
+        ret = egsDbTransferToWholeTable(&transfer);
+        if(ret == ERROR)
+        {
+            goto TRANS_FAIL;
         }
     }
 
@@ -448,7 +483,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
            transfer.backUpColumn = EGS_PROFILE_COLUMN_NUM  - 1;
         }
 
-         for (i = 0; i < EGS_COLUMN_BASE_NUM; i++)
+         for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
         {
             memset(transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
         }
@@ -464,6 +499,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         }
 
     }
+
 
 
 TRANS_FAIL:
@@ -580,7 +616,20 @@ STATIC void egsDbCompatibleProcess()
     }
     else
     {
-        srcVer = EGS_DB_V5;
+        memset(cmdStr, 0, sizeof(cmdStr));
+        sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_BLUETOOTH_USR_ID, EGS_TABLE_NAME_STR);
+        status = sDbExec(sDbPtr, cmdStr, searchResult);
+        if (OK != status)
+        {
+        
+            logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+                __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+            srcVer = EGS_DB_V5;
+        }
+        else
+        {
+            srcVer = EGS_DB_V6;
+        }
     }
 
     if (EGS_DB_LATEST_VERSION != srcVer)

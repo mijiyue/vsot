@@ -77,6 +77,7 @@ STATIC egsContext_t gEgsContext;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
 STATIC egsWiegandCtrlFunc_t gEgsWiegandCtrlFunc;
 STATIC egsHealthCodeInfoFunc_t gEgsHealthCodeInfoFunc;
+STATIC egsBluetoothOpenDoorCb  gEgsBluetoothOpenDoorFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] = 
 {
@@ -3179,6 +3180,133 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
    return OK;
 }
 
+STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
+{
+    imTableExecResult_e dbRes = 0;
+    egsSummaryInfo_t info;
+    int32_t doorIndex = 0;
+    egsRelayOpenInfo_t openInfo;
+    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsStatus_e egsStatus = egsStatusGet();
+    int32_t multiIndex = -1;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    if (NULL == recvInfo)
+    {
+        logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return ERROR;
+    }
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+    logDebug(egsMainLogName, "%s type=%d,bluetoothUsrId=%s,egsStatus=%s.", __FUNCTION__, recvInfo->type, recvInfo->bluetoothUsrId, egsStatusToString(egsStatus));
+    
+    if (!egsConfigBluetoothEnableGet())
+    {
+        logInfo(egsMainLogName, "%s bluetooth disable.", __FUNCTION__);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return OK;
+    }
+    if (egsStatusIsMultiCheck(gEgsContext.status))
+    {
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return OK;
+    }
+    // if (gEgsContext.bluetoothTimerId > 0) /*后面可能会用到，用作异常连接的处理*/
+    // {
+    //     uTimerDel(gEgsContext.bluetoothTimerId);
+    //     gEgsContext.bluetoothTimerId = 0;
+    // }
+
+    memset(&info, 0, sizeof(egsSummaryInfo_t));
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+
+    dbRes = egsBluetoothInfoGetById(recvInfo->bluetoothUsrId, &info, -1);
+    if (IM_TABLE_SUCCESS == dbRes)
+    {     
+        if (info.status == EGS_TABLE_PERIOD)
+        {           
+            if (TRUE == egsTimeProfileCheck(info.profile))
+            {
+                openResult = RELAY_OPEN_SUCCESS;
+                if (info.times > 0)
+                {
+                    info.times--;
+                    if (info.times == 0)
+                    {
+                    info.status = EGS_TABLE_DISABLE;
+                    }
+                }
+                egsSummaryInfoSetById(&info, info.id);
+            }
+            else
+            {
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }  
+        }
+        else if (info.status == EGS_TABLE_ENABLE)
+        {
+            openResult = RELAY_OPEN_SUCCESS;
+            if (info.times > 0)
+            {
+                info.times--;
+                if (info.times == 0)
+                {
+                    info.status = EGS_TABLE_DISABLE;
+                }
+                egsSummaryInfoSetById(&info, info.id);
+            }
+        }
+        else
+        {
+            openInfo.reason = RELAY_REASON_DISABLE;
+        }
+
+        openInfo.relayIndex = info.relay;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        
+    }
+    else
+    {
+        openInfo.reason = RELAY_REASON_BLUETOOTH_ID_ERROR;
+    }
+    openInfo.result = openResult;
+    openInfo.type = RELAY_OPEN_TYPE_BLUETOOTH;
+    if (openInfo.result == RELAY_OPEN_SUCCESS)
+    {
+        multiIndex = egsConfigRuleIndexGetByItem(EGS_BLUETOOTH_STR);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(TRUE);
+        }
+    }
+    else
+    {
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+    }
+    egsRelayOpenProcess(&openInfo);
+   
+    if (egsStatusIsMultiCheck(gEgsContext.status))
+    {
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+    }
+    
+    return OK;
+}
 STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
 {
     imTableExecResult_e dbRes = 0;
@@ -4730,6 +4858,10 @@ STATIC void egsTaskCenter()
         {
             egsQrcodeReceivedProcess(&msg.u.qrCodeInfo);
         }
+        else if (EGS_EVENT_BLUETOOTH_RECV == msg.event)
+        {
+            egsBluetoothInfoReceivedProcess(&msg.u.cardInfo);
+        }
         else
         {
             logInfo(egsMainLogName, "event error");
@@ -4903,7 +5035,17 @@ status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl)
     return OK;
 }
 
-
+status_t egsBluetoothOpenDoorRegister(egsBluetoothOpenDoorCb ctrl)
+{
+    int8_t ret = ERROR;
+    if (NULL != ctrl)
+    {
+        gEgsBluetoothOpenDoorFunc = ctrl;
+        ret = OK;
+    }
+    
+    return ret;
+}
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     storageResetType_e resetType;
