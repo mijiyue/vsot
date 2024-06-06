@@ -30,6 +30,15 @@ typedef enum{
     WP_MATCHMODE_CLOSE,     /* 配对模式关闭状态 */
 }wpMatchMode_e;
 
+typedef struct
+{
+    /* data */
+    int32_t type;   /* 目前0~8 */
+    char *value;
+}wpKeyInfo_t;
+
+typedef void (*pWpKeyProcess_f)(wpKeyInfo_t *param);
+
 //按键铃声触发回调
 typedef void (*wpRingStartCb)(int32_t index);
 
@@ -108,16 +117,13 @@ void wpRingStartCbRegister(wpRingStartCb cb);
 void wpDevicePairSuccessCbRegister(wpDevicePairSuccessCb cb);
 
 /**
- * @brief 通过keyIndex获取相应的无线按键的实际案件序号以及name
+ * @brief 注册ncs类型按键触发回调
  * 
- * @param keyIndex 触发的无线案件的index
- * @param value     缓存序号字符串
- * @param valueSize 大小
- * @param keyName   缓存无线按键name
- * @param nameSize  大小
- * @return status_t OK/ERROR
+ * @param func 
+ * @return status_t 
  */
-status_t wpTriggerInfoGetByIndex(vCoreKey_e keyIndex, char *value, int32_t valueSize, char *keyName, char *nameSize);
+status_t wpRegisterKeyProcessCb(pWpKeyProcess_f *func);
+
 #ifdef __cplusplus
 }
 #endif

@@ -143,6 +143,8 @@ typedef enum
 #define SOFTKEY_TAG_CONF_HOLD     "farHold"
 #define SOFTKEY_TAG_CONF_FAR_MUTE "farMute"
 #define SOFTKEY_TAG_CONF_FAR_MUTE_ALL   "farMuteAll"
+#define SOFTKEY_TAG_ACOUS_SHIELD  "acousShield"
+#define SOFTKEY_TAG_NOISE_CANCELLATION  "noiseCancellation"
 
 
 typedef enum
@@ -205,7 +207,8 @@ typedef struct
 /**
  * @brief 根据状态获取softkey的集合
  * @param state 通话状态
- * @param softkey 获取到的softkey的集合
+ * @param softkey 获取到的softkey的集合
+
  * @return OK/ERROR
  */
 status_t getSoftkeyValueByState(SOFTKEY_STATE state, softkey_set *softkey);
@@ -230,7 +233,8 @@ vCoreKey_e pfmGetSoftkeyValueBySoftkeyName(const char *name);
 /**
  * @brief 根据状态设置softkey的集合
  * @param state 通话状态
- * @param softkey 要设置的softkey的集合
+ * @param softkey 要设置的softkey的集合
+
  * @return OK/ERROR
  */
 status_t setSoftkeyValueByState(SOFTKEY_STATE state, softkey_set *softkey);

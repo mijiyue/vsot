@@ -157,6 +157,24 @@ addr_t uListFirst(ulist_t *list);
 
 int32_t uListSearch(ulist_t *list, addr_t element, uListElementCompareFuncPtr compareFunc);
 
+
+/**
+ * @brief 比较两个ulist_t链表是否相等
+ *        链表相等的定义是它们包含相同数量的元素，并且对应位置上的元素通过compareFunc比较结果为TRUE
+ *        如果两个链表都是NULL，也认为他们是相等的
+ * @param list1 第一个要比较的ulist_t对象指针
+ * @param list2 第二个要比较的ulist_t对象指针
+ * @param compareFunc 比较两个元素是否相等的回调函数，如果传NULL，则使用默认比较函数strcmp
+ * @return bool_t 如果两个链表相等返回TRUE，否则返回FALSE
+ */
+bool_t uListEqual(ulist_t *list1, ulist_t *list2, uListElementCompareFuncPtr compareFunc);
+/**
+ * @brief 清空节点不需要释放(free)的链表.
+ * @param list 需要清空的链表.
+ * @return 无.
+ */
+void uListClearWithNodeNoNeedFree(ulist_t *list);
+
 #ifdef __cplusplus
 }
 #endif

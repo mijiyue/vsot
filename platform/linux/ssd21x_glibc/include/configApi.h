@@ -63,6 +63,12 @@ typedef enum
      CONFIG_ITEM_DATA_INVALID = -1
 }configItemDataType_e;
 
+typedef enum
+{
+    CONFIG_CLEAR_ERROR_NONE = 0,
+    CONFIG_CLEAR_ERROR_SPECIAL_SUPPLY,
+}configClearErrorType_e;
+
 /**
 * @brief CONFIG对外广播的事件
 */
@@ -665,7 +671,14 @@ void configErrNoSet(configErrNo_e errNo);
 configErrNo_e  configErrNoGet();
 
 /**
- * @brief 在清除配置前，标记某个模块的配置在清除配置时予以保留，不清除。
+ * @brief 在清除配置前，标记某个模块的所有配置在清除配置时予以保留，不清除。
+ * @param moduleName 要保留的模块的模块名.
+ * @return 成功标记需要保留的模块，返回OK，否则返回ERROR
+ */
+status_t configReserveEntireModulePreClear(const char *module);
+
+/**
+ * @brief 在清除配置前，标记某个模块指定的子模块配置在清除配置时予以保留，不清除。
  * @param moduleName 要保留的模块的模块名.
  * @param subModuleName 要保留的模块的子模块名. 
  * @return 成功标记需要保留的模块，返回OK，否则返回ERROR
@@ -683,9 +696,9 @@ status_t configReservePreClearByItem(const char *module, const char *subModule, 
 
 /**
  * @brief 清除当前系统的配置，恢复到默认配置
- * @return 成功清除，返回OK，失败返回ERROR
+ * @return 成功清除，返回CONFIG_CLEAR_ERROR_NONE，失败返回对应错误信息
  */
-status_t configClear();
+configClearErrorType_e configClear();
 
 
 

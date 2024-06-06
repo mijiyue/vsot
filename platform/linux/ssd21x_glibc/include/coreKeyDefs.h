@@ -278,10 +278,12 @@ typedef enum
     KEY_CONF_HOLD = 938, /* 会议成员hold按键 */
     KEY_CONF_FAR_MUTE = 939, /* 会议成员静音 */
     KEY_CONF_FAR_MUTE_ALL = 940,	/* 所有会议成员静音 */
-
+    KEY_ACOUS_SHIELD = 942,        /* 隔音罩 */
+    KEY_NOISE_CANCELLATION = 943,     /* 智能降噪 */
     KEY_WIRELESS = 1000,   /* 无线按键，当前最多支持10个 */
     KEY_WIRELESS1 = 1001,
     KEY_WIRELESS_MAX = 1010,
+
     MAX_KEY_NUM,
 }vCoreKey_e;
 

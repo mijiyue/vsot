@@ -151,7 +151,9 @@ extern "C" {
 #define IP_LIST_BREAK       ','     /**< @brief ip list的分割字符 */
 
 #define SQL_CMD_LEN_MAX     1024    /**< @brief sql语句的最大长度 */
+#define LINE_URI_LEN    (E164_LEN_MAX+LINE_NAME_LEN_MAX)    /* 线路uri的最大长度; 格式: number@SIPN */
 
+#define ORDER_ID_LEN_MAX 64	/* 订单号的最大长度 */ 
 /**
  * @brief 定义设备支持的http api名称 例如: http://ip:port/api path/xxx[?parameters]中的xxx
  */
@@ -412,3 +414,4 @@ typedef  void  (*CONF_FUNC_PTR_VAR)(char  *read,char *addr,int len,int id);
 #endif /* __cplusplus */
 
 #endif /* _CORE_BASE_DEFS_H_ */
+
