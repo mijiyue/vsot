@@ -52,6 +52,12 @@ typedef struct
     char *fragment;
 }uStrUrlPara_t;
 
+typedef struct
+{
+    char *key;
+    char *value;
+}uStrKeyValue_t;
+
 /**
  * @brief 获取一个字符串的拷贝
  *
@@ -107,6 +113,15 @@ int32_t uStrTailCaseCmp(const char *str1, const char *str2);
  * @return 小于0的值 当str1的尾部小于于str2时
 */
 int32_t uStrTailCmp(const char *str1, const char *str2);
+
+/**
+ * @brief 比较两个字符串是否相等
+ * @param str1 指向要比较的字符串的指针 1
+ * @param str2 指向要比较的字符串的指针 2
+ * @return TRUE 相等
+ * @return FALSE 不相等
+ */
+bool_t uStrEqual(const char *str1, const char *str2);
 
 /**
  * @brief 将元字符串收尾的空格和制表符去掉，即设置为0
@@ -452,6 +467,29 @@ void uStrUrlParaFree(uStrUrlPara_t *urlParse);
  * @return status_t OK/ERROR
  */
 status_t uStrUrlParaToStr(uStrUrlPara_t *urlParseRes, char *url, int32_t size);
+
+/**
+ * @brief 释放uStrKeyValue_t指针
+ */
+void uStrKeyValueFree(uStrKeyValue_t *para);
+
+/**
+ * @brief 根据分隔符分隔字符串，将分隔符左右两边的字符串返回，返回的字符串会将首尾的空格、换行、指标符去除
+ * 
+ * @param src 源字符串
+ * @param Separator 分隔符
+ * @return uStrKeyValue_t 结构体指针，动态内存自行释放
+ */
+uStrKeyValue_t *uStrKeyValueParse(const char *src, const char *separator);
+
+/**
+ * @brief 字符串转换浮点数
+ *
+ * @param src 源字符串
+ * @param result 转换后浮点数结果
+ * @return OK/ERROR
+ */
+status_t uStrToDouble(char *str, double *result);
 
 #ifdef __cplusplus
 }
