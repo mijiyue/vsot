@@ -765,40 +765,18 @@ STATIC soap_status onvifServerGetDeviceInformationProcess(struct soap *soap, str
 STATIC status_t onvifServerTimeZoneSet(char *timeServer)
 {
     char indexBuf[64];
-    int32_t locationNum = 0;
     int32_t tzTotal = 0;
-    int8_t tzValue = 0;
-    char country[64];
-    char city[64];
-    int32_t i = 0;
-    int32_t j = 0;
+    status_t ret = ERROR;
 
-    tzTotal = tmTzTotalNumGet();
-    for (j=0; j<tzTotal; j++)
+    ret = tmDhcpTimeOptionRultGet(timeServer, &tzTotal, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    if (ret == OK)
     {
-        tzValue = tmTzValueGetTzIndex(j);
-        locationNum = tmTzLocTotalNumGet(tzValue);
-        for(i=1; i<(locationNum+1); i++)
-        {
-            memset(country, 0, sizeof(country)); 
-            memset(city, 0, sizeof(city)); 
-            tmTzLocDescGet(tzValue, i, city, sizeof(city), country, sizeof(country));
-            if (0 == strncasecmp(country, timeServer, strlen(country)))
-            {
-                //onvifLog("country=[%s], timeServer=[%s], index=[%d], j=[%d].\n", country, timeServer, i, tzValue);
-                //memset(indexBuf, 0, sizeof(indexBuf));
-                //snprintf(indexBuf, sizeof(indexBuf), "%d", i);
-                //configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_DST_LOCATION_2, indexBuf);
-                memset(indexBuf, 0, sizeof(indexBuf));
-                snprintf(indexBuf, sizeof(indexBuf), "%d", tzValue);
-                configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_TIME_ZONE, indexBuf);
-                return OK;
-            }
-        }
+        memset(indexBuf, 0, sizeof(indexBuf));
+        snprintf(indexBuf, sizeof(indexBuf), "%d", tzTotal);
+        configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_DATE_TIME, CONFIG_PFM_TIME_ZONE, indexBuf);
     }
 
     return OK;
-    
 }
 
 STATIC soap_status onvifServerSetSystemDateAndTimeProcess(struct soap *soap, struct _tds__SetSystemDateAndTime *request, struct _tds__SetSystemDateAndTimeResponse *response)
