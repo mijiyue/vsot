@@ -630,6 +630,20 @@ imTableExecResult_e egsSummaryInfoGetByIndex(int32_t rowIndex, egsSummaryInfo_t 
 }
 
 /**
+ * @brief 删除egsSummer表中的特定信息
+ * @param info 删除的条件
+ * @return  处理结果
+ */
+imTableExecResult_e egsSummaryInfoDelWithConditions(deleteCondition_t info)
+{
+    int ret = 0;
+
+    ret = sDbDeleteWithConditions(sDbPtr, EGS_TABLE_NAME_STR ,&info);
+
+    return ret;
+}
+
+/**
  * @brief 添加整表信息
  * @param info 要添加的整表信息
  * @return 添加成功返回卡的数据库索引，添加失败返回错误原因

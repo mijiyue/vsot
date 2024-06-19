@@ -53,7 +53,9 @@
 #define FV_JSON_KEY_REASON        "reason"
 #define FV_JSON_KEY_URL           "url"
 #define FV_JSON_KEY_USER_ID       "userId"
+#define FV_JSON_KEY_USER_IDS      "userIds"
 #define FV_JSON_KEY_TYPE          "type"
+#define FV_JSON_KEY_DATA_TYPE     "dataType" //1.增量 2.全量
 #define FV_JSON_KEY_NAME          "name"
 #define FV_JSON_KEY_INFO          "info"
 #define FV_JSON_KEY_NUMBER        "number"
@@ -180,6 +182,9 @@
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACT "device_manage_modify_act"
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACK "device_manage_modify_ack"
 
+#define FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACT "bluetooth_set_act"
+#define FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACK "bluetooth_set_ack"
+
 #define FV_JSON_MSG_TYPE_CFG_ACT     "cfg_act"
 #define FV_JSON_MSG_TYPE_CFG_ACK     "cfg_ack"
 
@@ -281,6 +286,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_EGS_SET:           return FV_JSON_MSG_TYPE_EGS_ACT;
         case MQTT_FV_MSG_TYPE_EGS_CSV_SET:       return FV_JSON_MSG_TYPE_EGS_CSV_ACT;
         case MQTT_FV_MSG_TYPE_CFG:               return FV_JSON_MSG_TYPE_CFG_ACT;
+        case MQTT_FV_MSG_TYPE_BLUETOOTH_SET:     return FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACT;
 
         case MQTT_FV_MSG_TYPE_SCREENSHOT:        return FV_JSON_MSG_TYPE_SCREENSHOT_ACT;
         case MQTT_FV_MSG_TYPE_UPLOAD_CFG:        return FV_JSON_MSG_TYPE_UPLOAD_CFG_ACT;
@@ -317,6 +323,7 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_EGS_SET:           return FV_JSON_MSG_TYPE_EGS_ACK;
         case MQTT_FV_MSG_TYPE_EGS_CSV_SET:       return FV_JSON_MSG_TYPE_EGS_CSV_ACK;
         case MQTT_FV_MSG_TYPE_CFG:               return FV_JSON_MSG_TYPE_CFG_ACK;
+        case MQTT_FV_MSG_TYPE_BLUETOOTH_SET:     return FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACK;
 
         case MQTT_FV_MSG_TYPE_SCREENSHOT:        return FV_JSON_MSG_TYPE_SCREENSHOT_ACK;
         case MQTT_FV_MSG_TYPE_UPLOAD_CFG:        return FV_JSON_MSG_TYPE_UPLOAD_CFG_ACK;
@@ -1597,6 +1604,123 @@ STATIC status_t mqttEgsRelayInfoParse(char *relayInfo,relayIndex_e *relay)
     return OK;
 }
 
+STATIC status_t mqttBlueToothInfoParse(cJSON *data)
+{
+    egsSummaryInfo_t info;
+    cJSON *item, *array, *arrayItem;
+    int32_t action = 0, dataType = 0, total = 0, i = 0, ret = 0;
+    egsSummaryInfo_t blueToothResult;
+
+    memset(&info, 0, sizeof(egsSummaryInfo_t));
+    memset(&blueToothResult, 0, sizeof(egsSummaryInfo_t));
+
+    // if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE)) 
+    // {
+    //     dataType = item->valueint;
+    // }
+
+    if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_ACTION)) 
+    {
+        action = item->valueint;
+    }
+
+    if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DATA_TYPE))
+    {
+        dataType = item->valueint;
+        if(MQTT_DATA_TYPE_ALL == dataType)
+        {
+            // 先清除蓝牙存在的数据
+            deleteCondition_t deleteCondition;
+            memset(&deleteCondition, 0, sizeof(deleteCondition_t));
+            deleteCondition.type = TYPE_NOT_EQUAL;
+            uStrSafeCopy(deleteCondition.column, MAX_DB_ITEM_LEN, "bluetoothUsrId");
+            snprintf(deleteCondition.columnValue, URL_LEN_MAX, "%s", "\0");
+
+            egsSummaryInfoDelWithConditions(deleteCondition);
+        }
+    }
+
+    if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DOORS)) 
+    {
+        total = cJSON_GetArraySize(item);                
+        for(i = 0; i < total; i++)
+        {
+            if (arrayItem = cJSON_GetArrayItem(item, i))      
+            {
+                info.status = RELAY_1;
+            }
+        }
+    }
+
+    if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_USER_IDS)) 
+    {
+        total = cJSON_GetArraySize(item);
+
+        for(i = 0; i < total; i++)
+        {
+            if (arrayItem = cJSON_GetArrayItem(item, i))      
+            {
+                logInfo(mqttFvJsonLogName, "mqtt bluetooth action[%d] dataType[%d] userId[%s] ",action, dataType, arrayItem->valuestring);
+                if(MQTT_DATA_TYPE_ALL == dataType)
+                {
+                    if(action == MQTT_LIST_SET)
+                    {
+                        uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
+                        uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
+                        info.status = EGS_TABLE_ENABLE;
+                        egsSummaryInfoAdd(&info);
+                    }
+                    else if(action == MQTT_LIST_DEL)
+                    {
+                    }
+                    else
+                    {
+                    }
+                }
+                else if(MQTT_DATA_TYPE_PART == dataType)
+                {
+                    if (IM_TABLE_SUCCESS == egsBluetoothInfoGetById(arrayItem->valuestring, &blueToothResult, -1))
+                    {
+                        if(action == MQTT_LIST_SET)
+                        {
+                            logWarn(mqttFvJsonLogName, "mqtt bluetooth userId already exist", __FUNCTION__);
+                        }
+                        else if(action == MQTT_LIST_DEL)
+                        {
+                            egsSummaryInfoDelById(blueToothResult.id);
+                        }
+                        else
+                        {
+                        }
+                    }
+                    else
+                    {
+                        if(action == MQTT_LIST_SET)
+                        {
+                            uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
+                            uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
+                            info.status = EGS_TABLE_ENABLE;
+                            egsSummaryInfoAdd(&info);
+                        }
+                        else if(MQTT_LIST_DEL == action)
+                        {
+                        }
+                        else
+                        {
+                        }
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        ret = ERROR;
+    }
+
+    return ret;
+}
+
 STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo)
 {
     cJSON *item = NULL;
@@ -1878,6 +2002,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_EGS_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_EGS_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_BLUETOOTH_SET;
         }
         else
         {
@@ -2261,6 +2389,23 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     memset(&egsInfo, 0, sizeof(egsSummaryInfo_t));
                     mqttEgsHandlerProcess(arrayItem,&egsInfo);
                 }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_BLUETOOTH_SET == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            ret = mqttBlueToothInfoParse(data);
+            if(ERROR == ret)
+            {
+                goto funcExit;
             }
         }
         else

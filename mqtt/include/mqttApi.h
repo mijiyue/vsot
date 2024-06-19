@@ -94,11 +94,19 @@ typedef enum
 
 typedef enum
 {
+    MQTT_DATA_TYPE = 0,
+    MQTT_DATA_TYPE_PART = 1, /*增量*/
+    MQTT_DATA_TYPE_ALL = 2,  /*全量*/
+}mqttListDataType_e;
+
+typedef enum
+{
     MQTT_LIST_INFO_INVALID = 0,
     MQTT_LIST_INFO_CARD,
     MQTT_LIST_INFO_PWD,
     MQTT_LIST_INFO_FACE,
     MQTT_LIST_INFO_QR_CODE,
+    MQTT_LIST_INFO_BLUETOOTH,
 }mqttListInfoType_e;
 
 typedef struct
@@ -134,6 +142,7 @@ typedef enum
     MQTT_OPEN_TYPE_QR_CODE,      /*二维码*/
     MQTT_OPEN_TYPE_ONVIF,        /*onvif*/
     MQTT_OPEN_TYPE_MQTT,         /*mqtt*/
+    MQTT_OPEN_TYPE_BLUETOOTH,         /*蓝牙*/
 }mqttOpenType_e;
 
 typedef enum
