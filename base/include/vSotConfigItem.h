@@ -428,6 +428,7 @@ extern "C" {
 #define CONFIG_MQTT_INTERVAL      "MQTT Interval       :"
 #define CONFIG_MQTT_ALARM_RING    "MQTT Alarm Ring    :"
 #define CONFIG_MQTT_LOGS_ENABLE   "MQTT Logs Enable   :"
+#define CONFIG_MQTT_BOOTSTRAP     "MQTT Boot Strap    :"
 
 #define CONFIG_MQTT_TOPIC_LIST              "--MQTT TOPIC LIST--:"
 #define CONFIG_MQTT_TOPIC_ALIAS             "topic"
