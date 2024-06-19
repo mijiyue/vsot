@@ -15,6 +15,7 @@
 #include "imDeviceApi.h"
 #include "imApi.h"
 #include "tamperLogsApi.h"
+#include "mqttApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,6 +70,28 @@ STATIC status_t imSecurityTamperTriggerSendSms()
     
 }
 
+STATIC status_t imSecurityTamperTriggerSendMqtt()
+{
+    mqttAlarmReportInfo_t alarmReportInfo = {0};
+
+    alarmReportInfo.type = MQTT_AlARM_REPORT_TYPE_TAMPER;
+    alarmReportInfo.index = 0;
+    uStrSafeCopy(alarmReportInfo.desc,sizeof(alarmReportInfo.desc),"TAMPER_STATE_ON");
+    alarmReportInfo.alarmTime = time(NULL);
+    return mqttClientAlarmReportSend(&alarmReportInfo);
+}
+
+STATIC status_t imSecurityTamperResetSendMqtt()
+{
+    mqttAlarmReportInfo_t alarmReportInfo = {0};
+
+    alarmReportInfo.type = MQTT_AlARM_REPORT_TYPE_TAMPER;
+    alarmReportInfo.index = 0;
+    uStrSafeCopy(alarmReportInfo.desc,sizeof(alarmReportInfo.desc),"TAMPER_STATE_OFF");
+    alarmReportInfo.alarmTime = time(NULL);
+    return mqttClientAlarmResetSend(&alarmReportInfo);
+}
+
 STATIC status_t imSecurityTamperTriggerProcess()
 {
     char ringName[40];
@@ -91,7 +114,7 @@ STATIC status_t imSecurityTamperTriggerProcess()
     {
         vSotDebug(tamperLogName, "ringName=[%s] not play\n", ringName);
     }
-    
+    imSecurityTamperTriggerSendMqtt();
     imSecurityTamperTriggerSendSms();
     ctiAlarmSendPreventTamperAlarmEvent(TRUE);
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
@@ -129,6 +152,7 @@ STATIC status_t imSecurityTamperResetProcess()
         cfmStopRingWithReason(CFM_RING_REASON_TAMPER);
         gTamperInfo.isRing = FALSE;
     }
+    imSecurityTamperResetSendMqtt();
 
     ctiAlarmSendPreventTamperAlarmEvent(FALSE);
     /*action url 通知*/
@@ -286,6 +310,7 @@ status_t tamperModuleInit()
         tamperLogsOpenDatabase();
 
         gTamperInitialized = TRUE;
+        tamperHandleResetCbRegister(imSecurityTamperResetRequest);
         vSotDebug(tamperLogName, "tamper init finished.");
 
         return OK;
@@ -307,7 +332,7 @@ status_t tamperModuleUnInit()
     }
     
     tamperConfigModuleUnInit();
-
+    tamperHandleResetCbRegister(NULL);
     gTamperInitialized = FALSE;
     vSotDebug(tamperLogName, "tamper uninit finished!\n");
     

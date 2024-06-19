@@ -76,6 +76,7 @@ typedef enum
     
     RELAY_OPEN_TYPE_QR_CODE,      /*二维码*/
     RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
+    RELAY_OPEN_TYPE_MQTT,         /*mqtt*/
     RELAY_OPEN_TYPE_BLUETOOTH,    /*蓝牙*/
 
     /*多重认证*/
@@ -175,6 +176,11 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName);
  * @brief 发送短消息的接口
  */
 status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char *portStr);
+
+/**
+ * @brief 发送短消息的接口
+ */
+status_t imSecurityInputResetSendMqtt(imInputRaiseInfo_t *info);
 
 /**
  * @brief 停止播放输入口触发铃声的接口
