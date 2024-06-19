@@ -1,0 +1,2809 @@
+#include "mqttConfig.h"
+#include "mqttApi.h"
+#include "mqttMain.h"
+#include "mqttclient.h"
+#include "mqttApi.h"
+#include "mqttFanvil.h"
+#include "cJSON.h"
+#include "logApi.h"
+#include "nmApi.h"
+#include "nc.h"
+#include "configItemDefine.h"
+#include "mqttMsgIdList.h"
+#include "pmProtocol.h"
+#include "pfmLine.h"
+#include "uString.h"
+#include "uMem.h"
+#include "vSotConfigItem.h"
+#include "propApi.h"
+#include "egsDbApi.h"
+#include "mtApi.h"
+#include "fvRinoLinkMain.h"
+#include "lb.h"
+
+#include <unistd.h>
+#include <openssl/aes.h>
+#include <openssl/evp.h>
+#include <openssl/bio.h>
+
+#define FV_SERVER_VERSION         "1.0.0"
+#define FV_MANUFACTURER           "fanvil"
+
+#define FV_JSON_KEY_VERSION       "Version"
+#define FV_JSON_KEY_MSG_TYPE      "msgType"
+#define FV_JSON_KEY_MSG_ID        "msgId"
+#define FV_JSON_KEY_CURRENT_TIME  "currentTime"
+#define FV_JSON_KEY_DATA          "data"
+#define FV_JSON_KEY_MAC           "mac"
+#define FV_JSON_KEY_MANUFACTURER  "manufacturer"
+#define FV_JSON_KEY_SERIAL_NUM    "serialNumber"
+#define FV_JSON_KEY_MODEL         "model"
+#define FV_JSON_KEY_HW_VERSION    "hardwareVersion"
+#define FV_JSON_KEY_SOFT_VERSION  "softVersion"
+#define FV_JSON_KEY_PRIVATE_IP    "privateIp"
+#define FV_JSON_KEY_PROTOCOL_TYPE "protocolType"
+#define FV_JSON_KEY_NETMASK       "subnetMask"
+#define FV_JSON_KEY_GATEWAY       "gateway"
+#define FV_JSON_KEY_DNS           "dns"
+#define FV_JSON_KEY_USER          "user"
+#define FV_JSON_KEY_DOORS         "doors"
+#define FV_JSON_KEY_INDEX         "index"
+#define FV_JSON_KEY_ACTION        "action"
+#define FV_JSON_KEY_RESULT        "result"
+#define FV_JSON_KEY_REASON        "reason"
+#define FV_JSON_KEY_URL           "url"
+#define FV_JSON_KEY_USER_ID       "userId"
+#define FV_JSON_KEY_TYPE          "type"
+#define FV_JSON_KEY_NAME          "name"
+#define FV_JSON_KEY_INFO          "info"
+#define FV_JSON_KEY_NUMBER        "number"
+#define FV_JSON_KEY_PWD           "password"
+#define FV_JSON_KEY_PWD_TYPE      "pwdType"
+#define FV_JSON_KEY_REFID         "refid"
+#define FV_JSON_KEY_STATUS        "status"
+#define FV_JSON_KEY_RELAY         "relay"
+#define FV_JSON_KEY_TIME          "time"
+#define FV_JSON_KEY_TIMES         "times"
+#define FV_JSON_KEY_LOCATION      "location"
+#define FV_JSON_KEY_PERIOD        "period"
+#define FV_JSON_KEY_CODE          "code"
+#define FV_JSON_KEY_FORMAT_TYPE   "formatType"
+#define FV_JSON_KEY_START_TIME    "startTime"
+#define FV_JSON_KEY_END_TIME      "endTime"
+#define FV_JSON_KEY_KEY           "key"
+#define FV_JSON_KEY_VALUE         "value"
+#define FV_JSON_KEY_EXTRA         "extra"
+#define FV_JSON_KEY_EVENT_CODE    "eventCode"
+#define FV_JSON_KEY_USERNAME      "username"
+#define FV_JSON_KEY_DESC          "desc"
+#define FV_JSON_KEY_ALARM_TIME    "alarmTime"
+#define FV_JSON_KEY_DEVICE_ID     "deviceId"
+#define FV_JSON_KEY_DEVICE_NAME   "deviceName"
+#define FV_JSON_KEY_DEVICE_STATUS "deviceStatus"
+#define FV_JSON_KEY_DEVICE_LAST_TIME    "deviceLastTime"
+#define FV_JSON_KEY_SIP_NUMBER    "sipNumber"
+#define FV_JSON_KEY_DEVICE_TYPE   "deviceType"
+#define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
+#define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
+#define FV_JSON_KEY_DEVICE_NAME_OLD   "deviceNameOld"
+
+#define FV_JSON_KEY_UPLOAD_URL     "uploadUrl"
+#define FV_JSON_KEY_LOG_LEVEL      "level"
+#define FV_JSON_KEY_FILE_TYPE      "fileType"
+#define FV_JSON_KEY_DST_HOST       "dstHost"
+#define FV_JSON_KEY_DURATION       "duration"
+
+#define FV_JSON_KEY_SYS_INFO           "sysInfo"
+#define FV_JSON_KEY_ACCOUNT_INFO       "accountInfo"
+#define FV_JSON_KEY_NETWORK_MODE       "networkMode"
+#define FV_JSON_KEY_SIP_LINE           "sipLine"
+#define FV_JSON_KEY_SIP_STATUS         "status"
+#define FV_JSON_KEY_SIP_USER           "sipUser"
+#define FV_JSON_KEY_SIP_USERNAME       "userName"
+#define FV_JSON_KEY_SIP_DISPLAY_NAME   "displayName"
+#define FV_JSON_KEY_SIP_SERVER_ADDR    "serverAddr"
+
+#define FV_JSON_KEY_ID             "id"
+#define FV_JSON_KEY_CONTENT        "content"
+#define FV_JSON_KEY_CREATE_TIME    "createTime"
+#define FV_JSON_KEY_TITLE          "title"
+
+#define FV_JSON_KEY_SKILLS          "skills"
+#define FV_JSON_KEY_SKILLS_FACE          "face"
+
+#define FV_JSON_KEY_UID                         "uid"
+#define FV_JSON_KEY_CHANNEL_NAME                "channelName"
+#define FV_JSON_KEY_LOCAL_CHANNEL_NAME          "localChannelName"
+#define FV_JSON_KEY_REMOTE_CHANNEL_NAME         "remoteChannelName"
+#define FV_JSON_KEY_REJOIN                      "rejoin"
+#define FV_JSON_KEY_CONNECT_ID                  "connectId"
+#define FV_JSON_KEY_SIP_BODY                    "sipBody"
+#define FV_JSON_KEY_SIP_FROM                    "from"
+#define FV_JSON_KEY_SIP_TO                      "to"
+
+#define FV_JSON_KEY_PID                         "pid"
+#define FV_JSON_KEY_UUID                        "uuid"
+#define FV_JSON_KEY_SECRET                      "secret"
+#define FV_JSON_KEY_RINO_MAC                    "rinoMac"
+#define FV_JSON_KEY_AID                         "aid"
+#define FV_JSON_KEY_RAW_DATA                    "rawData"
+#define FV_JSON_KEY_RTC_TOKEN                   "rtcToken"
+#define FV_JSON_KEY_EXPIRE_SECOND               "expireSecond"
+#define FV_JSON_KEY_GROUP_MEMBERS               "groupMembers"
+
+#define FV_JSON_KEY_CALL_NUMBER             "callerNumber"          //通话主叫号码
+#define FV_JSON_KEY_ANSWER_NUMBER           "answerNumber"          //通话被叫号码
+#define FV_JSON_KEY_START_STAMP             "startStamp"            //通话开始时间
+#define FV_JSON_KEY_DURATION                "duration"              //通话时长
+#define FV_JSON_KEY_HANGUP_CAUSE            "hangupCause"           //挂断原因
+#define FV_JSON_KEY_CALL_TYPE               "callType"              //通话类型
+
+#define FV_JSON_MSG_TYPE_REGISTER      "register"
+
+#define FV_JSON_MSG_TYPE_INFORM        "inform"
+#define FV_JSON_MSG_TYPE_INFORM_ACK    "inform_ack"
+#define FV_JSON_MSG_TYPE_OPEN_LOGS     "openlogs"
+#define FV_JSON_MSG_TYPE_ALARM_REPORT  "alarmReport"
+#define FV_JSON_MSG_TYPE_ALARM_RESET   "alarm_device_reset"
+#define FV_JSON_MSG_TYPE_CALL_LOGS_UP  "call_logs_up"
+
+#define FV_JSON_MSG_TYPE_DOOR_ACT      "door_act"
+#define FV_JSON_MSG_TYPE_DOOR_ACK      "door_ack"
+
+#define FV_JSON_MSG_TYPE_ALARM_HANDLE_ACT     "alarm_handle_act"
+#define FV_JSON_MSG_TYPE_ALARM_HANDLE_ACK     "alarm_handle_ack"
+
+#define FV_JSON_MSG_TYPE_REBOOT_ACT    "reboot_act"
+#define FV_JSON_MSG_TYPE_REBOOT_ACK    "reboot_ack"
+
+#define FV_JSON_MSG_TYPE_RESET_ACT     "reset_act"
+#define FV_JSON_MSG_TYPE_RESET_ACK     "reset_ack"
+
+#define FV_JSON_MSG_TYPE_OTA_ACT       "ota_act"
+#define FV_JSON_MSG_TYPE_OTA_ACK       "ota_ack"
+
+#define FV_JSON_MSG_TYPE_TIMES_ACT     "times_set_act"
+#define FV_JSON_MSG_TYPE_TIMES_ACK     "times_set_ack"
+
+#define FV_JSON_MSG_TYPE_EGS_ACT       "egs_set_act"
+#define FV_JSON_MSG_TYPE_EGS_ACK       "egs_set_ack"
+
+#define FV_JSON_MSG_TYPE_EGS_CSV_ACT       "egs_set_csv_act"
+#define FV_JSON_MSG_TYPE_EGS_CSV_ACK       "egs_set_csv_ack"
+
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACT "device_manage_add_act"
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACK "device_manage_add_ack"
+
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACT "device_manage_delete_act"
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACK "device_manage_delete_ack"
+
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACT "device_manage_modify_act"
+#define FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACK "device_manage_modify_ack"
+
+#define FV_JSON_MSG_TYPE_CFG_ACT     "cfg_act"
+#define FV_JSON_MSG_TYPE_CFG_ACK     "cfg_ack"
+
+#define FV_JSON_MSG_TYPE_SCREENSHOT_ACT "screenshot_act"
+#define FV_JSON_MSG_TYPE_SCREENSHOT_ACK "screenshot_ack"
+
+#define FV_JSON_MSG_TYPE_UPLOAD_CFG_ACT "upload_cfg_act"
+#define FV_JSON_MSG_TYPE_UPLOAD_CFG_ACK "upload_cfg_ack"
+
+#define FV_JSON_MSG_TYPE_GET_INFO_ACT   "get_info_act"
+#define FV_JSON_MSG_TYPE_GET_INFO_ACK   "get_info_ack"
+
+#define FV_JSON_MSG_TYPE_PING_START_ACT "ping_start_act"
+#define FV_JSON_MSG_TYPE_PING_START_ACK "ping_start_ack"
+#define FV_JSON_MSG_TYPE_PING_STOP_ACT  "ping_stop_act"
+#define FV_JSON_MSG_TYPE_PING_STOP_ACK  "ping_stop_ack"
+
+#define FV_JSON_MSG_TYPE_TRACEROUTE_START_ACT "traceroute_start_act"
+#define FV_JSON_MSG_TYPE_TRACEROUTE_START_ACK "traceroute_start_ack"
+#define FV_JSON_MSG_TYPE_TRACEROUTE_STOP_ACT  "traceroute_stop_act"
+#define FV_JSON_MSG_TYPE_TRACEROUTE_STOP_ACK  "traceroute_stop_ack"
+
+#define FV_JSON_MSG_TYPE_PCAP_START_ACT "pcap_start_act"
+#define FV_JSON_MSG_TYPE_PCAP_START_ACK "pcap_start_ack"
+#define FV_JSON_MSG_TYPE_PCAP_STOP_ACT  "pcap_stop_act"
+#define FV_JSON_MSG_TYPE_PCAP_STOP_ACK  "pcap_stop_ack"
+
+#define FV_JSON_MSG_TYPE_LOG_START_ACT "log_start_act"
+#define FV_JSON_MSG_TYPE_LOG_START_ACK "log_start_ack"
+#define FV_JSON_MSG_TYPE_LOG_STOP_ACT  "log_stop_act"
+#define FV_JSON_MSG_TYPE_LOG_STOP_ACK  "log_stop_ack"
+
+#define FV_JSON_MSG_TYPE_MSG_PUSH "msg_push"
+
+#define FV_JSON_MSG_TYPE_TOKEN_ACT          "token_act"
+#define FV_JSON_MSG_TYPE_TOKEN_ACK          "token_ack"
+
+#define MQTT_EGS_RELAY_MAX  4
+#define MQTT_EGS_RELAY_LEN  4
+
+/**
+ * @brief 获取时间戳转为字符串
+ * 
+ */
+#define GET_TIME_TO_STR(time, bufTime) do {\
+        memset(bufTime,0,sizeof(bufTime));\
+		gettimeofday(&time,NULL);\
+        snprintf(bufTime,sizeof(bufTime),"device_%ld%ld",time.tv_sec,time.tv_usec);\
+	} while (0)
+
+
+/**
+ * @brief egs profile 时间类型
+*/
+typedef enum
+{
+    MQTT_EGS_PROFILE_FORMAT_TYPE_UNKNOW = 0,
+    MQTT_EGS_PROFILE_FORMAT_TYPE_V1,
+    MQTT_EGS_PROFILE_FORMAT_TYPE_V2,
+}mqttEgsProfileFormatType_e;
+
+STATIC char *mqttFvJsonLogName = "mqtt.json";
+STATIC mqttFlsDeviceNameSetCb gMqttFlsDeviceNameSetCb = NULL;
+
+status_t mqttFlsDeviceNameSetCbRegister(mqttFlsDeviceNameSetCb cb)
+{
+    gMqttFlsDeviceNameSetCb = cb;
+    return OK;
+}
+
+STATIC void fvCurTimeGet(char *buf, int32_t size)
+{
+    time_t now;
+    struct tm *tm;
+
+    now = time(NULL);
+    tm = localtime(&now);
+    strftime(buf, size, "%Y-%m-%d %H:%M:%S", tm);
+}
+
+STATIC void fvTransformTimeGet(char *buf, int32_t size, time_t now)
+{
+    struct tm *tm;
+
+    tm = localtime(&now);
+    strftime(buf, size, "%Y-%m-%d %H:%M:%S", tm);
+}
+
+
+const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
+{
+    switch(type)
+    {
+        case MQTT_FV_MSG_TYPE_DOOR_ACTION:       return FV_JSON_MSG_TYPE_DOOR_ACT;
+        case MQTT_FV_MSG_TYPE_REBOOT:            return FV_JSON_MSG_TYPE_REBOOT_ACT;
+        case MQTT_FV_MSG_TYPE_RESET:             return FV_JSON_MSG_TYPE_RESET_ACT;
+        case MQTT_FV_MSG_TYPE_OTA:               return FV_JSON_MSG_TYPE_OTA_ACT;
+        case MQTT_FV_MSG_TYPE_TIMES_SET:         return FV_JSON_MSG_TYPE_TIMES_ACT;
+        case MQTT_FV_MSG_TYPE_EGS_SET:           return FV_JSON_MSG_TYPE_EGS_ACT;
+        case MQTT_FV_MSG_TYPE_EGS_CSV_SET:       return FV_JSON_MSG_TYPE_EGS_CSV_ACT;
+        case MQTT_FV_MSG_TYPE_CFG:               return FV_JSON_MSG_TYPE_CFG_ACT;
+
+        case MQTT_FV_MSG_TYPE_SCREENSHOT:        return FV_JSON_MSG_TYPE_SCREENSHOT_ACT;
+        case MQTT_FV_MSG_TYPE_UPLOAD_CFG:        return FV_JSON_MSG_TYPE_UPLOAD_CFG_ACT;
+        case MQTT_FV_MSG_TYPE_GET_INFO:          return FV_JSON_MSG_TYPE_GET_INFO_ACT;
+        case MQTT_FV_MSG_TYPE_PING_START:        return FV_JSON_MSG_TYPE_PING_START_ACT;
+        case MQTT_FV_MSG_TYPE_PING_STOP:         return FV_JSON_MSG_TYPE_PING_STOP_ACT;
+        case MQTT_FV_MSG_TYPE_TRACEROUTE_START:  return FV_JSON_MSG_TYPE_TRACEROUTE_START_ACT;
+        case MQTT_FV_MSG_TYPE_TRACEROUTE_STOP:   return FV_JSON_MSG_TYPE_TRACEROUTE_STOP_ACT;
+        case MQTT_FV_MSG_TYPE_PCAP_START:        return FV_JSON_MSG_TYPE_PCAP_START_ACT;
+        case MQTT_FV_MSG_TYPE_PCAP_STOP:         return FV_JSON_MSG_TYPE_PCAP_STOP_ACT;
+        case MQTT_FV_MSG_TYPE_LOG_START:         return FV_JSON_MSG_TYPE_LOG_START_ACT;
+        case MQTT_FV_MSG_TYPE_LOG_STOP:          return FV_JSON_MSG_TYPE_LOG_STOP_ACT;
+
+        case MQTT_FV_MSG_TYPE_MSG_PUSH:          return FV_JSON_MSG_TYPE_MSG_PUSH;
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACT;
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACT;
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACT;
+        case MQTT_FV_MSG_TYPE_ALARM_HANDLE:      return FV_JSON_MSG_TYPE_ALARM_HANDLE_ACT;
+        case MQTT_FV_MSG_TYPE_INFORM_ACK:        return FV_JSON_MSG_TYPE_INFORM_ACK;
+
+        default:                                 return "";
+    }    
+}
+
+const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
+{
+    switch(type)
+    {
+        case MQTT_FV_MSG_TYPE_DOOR_ACTION:       return FV_JSON_MSG_TYPE_DOOR_ACK;
+        case MQTT_FV_MSG_TYPE_REBOOT:            return FV_JSON_MSG_TYPE_REBOOT_ACK;
+        case MQTT_FV_MSG_TYPE_RESET:             return FV_JSON_MSG_TYPE_RESET_ACK;
+        case MQTT_FV_MSG_TYPE_OTA:               return FV_JSON_MSG_TYPE_OTA_ACK;
+        case MQTT_FV_MSG_TYPE_TIMES_SET:         return FV_JSON_MSG_TYPE_TIMES_ACK;
+        case MQTT_FV_MSG_TYPE_EGS_SET:           return FV_JSON_MSG_TYPE_EGS_ACK;
+        case MQTT_FV_MSG_TYPE_EGS_CSV_SET:       return FV_JSON_MSG_TYPE_EGS_CSV_ACK;
+        case MQTT_FV_MSG_TYPE_CFG:               return FV_JSON_MSG_TYPE_CFG_ACK;
+
+        case MQTT_FV_MSG_TYPE_SCREENSHOT:        return FV_JSON_MSG_TYPE_SCREENSHOT_ACK;
+        case MQTT_FV_MSG_TYPE_UPLOAD_CFG:        return FV_JSON_MSG_TYPE_UPLOAD_CFG_ACK;
+        case MQTT_FV_MSG_TYPE_GET_INFO:          return FV_JSON_MSG_TYPE_GET_INFO_ACK;
+        case MQTT_FV_MSG_TYPE_PING_START:        return FV_JSON_MSG_TYPE_PING_START_ACK;
+        case MQTT_FV_MSG_TYPE_PING_STOP:         return FV_JSON_MSG_TYPE_PING_STOP_ACK;
+        case MQTT_FV_MSG_TYPE_TRACEROUTE_START:  return FV_JSON_MSG_TYPE_TRACEROUTE_START_ACK;
+        case MQTT_FV_MSG_TYPE_TRACEROUTE_STOP:   return FV_JSON_MSG_TYPE_TRACEROUTE_STOP_ACK;
+        case MQTT_FV_MSG_TYPE_PCAP_START:        return FV_JSON_MSG_TYPE_PCAP_START_ACK;
+        case MQTT_FV_MSG_TYPE_PCAP_STOP:         return FV_JSON_MSG_TYPE_PCAP_STOP_ACK;
+        case MQTT_FV_MSG_TYPE_LOG_START:         return FV_JSON_MSG_TYPE_LOG_START_ACK;
+        case MQTT_FV_MSG_TYPE_LOG_STOP:          return FV_JSON_MSG_TYPE_LOG_STOP_ACK;
+
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACK;
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACK;
+        case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACK;
+        case MQTT_FV_MSG_TYPE_ALARM_HANDLE:      return FV_JSON_MSG_TYPE_ALARM_HANDLE_ACK;
+
+        default:                                 return "";
+    }    
+}
+
+STATIC const char *fvCallReasonStrGet(pfmCallEndReason_e type)
+{
+    switch(type)
+    {
+        case CALL_END_NORMAL:               return "NORMAL_CLEARING";
+        case CALL_END_USER_REJECT:          return "CALL_REJECTED";
+
+        default:                                 return "";
+    }    
+}
+
+char *fvRegisterMsgCreate()
+{
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char mac[16];
+    char baseMac[64];
+    char *msg = NULL;
+    
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    memset(baseMac, 0, sizeof(baseMac));
+    uB64_ntop(mac, 12, baseMac, 64);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_REGISTER);
+    data = cJSON_CreateObject();
+    cJSON_AddStringToObject(data, FV_JSON_KEY_CODE, baseMac);
+
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvInformMsgCreate(int32_t eventCode)
+{
+    char *deviceName = NULL;
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    cJSON *skills = NULL;
+    char mac[16];
+    char *msg = NULL;
+    char timeStr[64];
+    char dnsStr[32];
+    char mdoe[MODEL_LEN_MAX] = {0};
+    int32_t netmask=0,gateway=0,activeIp=0;
+    struct in_addr inetAddr;
+    char itemName[64], itemValue[64];
+    int32_t devType;
+    int32_t doorNum = 0;
+    char url[URL_LEN_MAX];
+    char username[USERNAME_LEN_MAX], password[PASSWORD_LEN_MAX];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_INFORM);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+    data = cJSON_CreateObject();
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MANUFACTURER, FV_MANUFACTURER);    
+
+#ifdef HAVE_VDROID_MQTT
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mdoe);
+#else
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_DISPLAY_MODEL_INFO, mdoe);
+    if (0 >= strlen(mdoe))
+    {
+        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mdoe);
+    }
+#endif
+
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MODEL, mdoe);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_SERIAL_NUM, propGetSerialNumber());
+    cJSON_AddStringToObject(data, FV_JSON_KEY_HW_VERSION, propGetHardwareVersion());
+    cJSON_AddStringToObject(data, FV_JSON_KEY_SOFT_VERSION, propGetSoftwareVersion());
+    activeIp = nmGetActiveNonVirtualIp(&netmask);
+    gateway = nmGetCurrentDefaultGateway();
+    inetAddr.s_addr = activeIp;
+    cJSON_AddStringToObject(data, FV_JSON_KEY_PRIVATE_IP, inet_ntoa(inetAddr));
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_PROTOCOL_TYPE, 1);
+    inetAddr.s_addr = netmask;
+    cJSON_AddStringToObject(data, FV_JSON_KEY_NETMASK, inet_ntoa(inetAddr));
+    inetAddr.s_addr = gateway;
+    cJSON_AddStringToObject(data, FV_JSON_KEY_GATEWAY, inet_ntoa(inetAddr));
+    nmGetGetPrimerDns(NM_NET_TYPE_ETHERNET,dnsStr, sizeof(dnsStr));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_DNS, dnsStr);
+
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_EVENT_CODE, eventCode);
+
+    //新增上报:设备位置信息、热点sip号码、设备类型、rtsp、门锁数量
+
+    //从配置项获取设备位置信息，此处先为固定的
+    memset(itemValue, 0, sizeof(itemValue));
+    configItemValueGetWithLen(FDDP_CONFIG_MODULE,NULL,FDDP_DEVICE_LOCATION, itemValue, sizeof(itemValue));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_ID, itemValue);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_STATUS, MQTT_CLIENT_CONNECT);
+    memset(timeStr,0,sizeof(timeStr));
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_LAST_TIME, timeStr);
+
+    //从配置项获取当前的设备类型，此处先固定写为室内机
+    doorNum = sysInfoGetDoorNums();
+    if(0 == doorNum)
+    {
+        devType = DEVICE_CLIENT_INDOORS;
+    }
+    else
+    {
+        devType = DEVICE_CLIENT_DOOR_PHONE;
+    }
+
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_TYPE, devType);
+
+    if(DEVICE_CLIENT_DOOR_PHONE == devType)
+    {
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,doorNum);
+
+        inetAddr.s_addr = activeIp;
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(username, 0, sizeof(username));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(password, 0, sizeof(password));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+        memset(url, 0, sizeof(url));
+        snprintf(url, sizeof(url),"rtsp://%s:%s@%s/h264/stream.live0", username, password, inet_ntoa(inetAddr));
+        cJSON_AddStringToObject(data, FV_JSON_KEY_RTSP_STREAM, url);
+        memset(url, 0, sizeof(url));
+    }
+    if(skills = cJSON_CreateArray())
+    {
+        if(sysInfoGetFaceSupport())
+        {
+            cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_FACE);
+        }
+        else
+        {
+            cJSON_AddStringToObject(skills,"","");
+        }
+        cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
+    }
+
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvOpenlogMsgCreate(mqttOpenlogInfo_t *openInfo)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char mac[16];
+    char *msg = NULL;
+    char timeStr[64];
+    
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_OPEN_LOGS);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+    data = cJSON_CreateObject();
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY, openInfo->relay);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_RESULT, openInfo->result);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_NAME, openInfo->name);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_TYPE, openInfo->type);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_EXTRA, openInfo->extra);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_REASON, openInfo->reason);
+    memset(timeStr, 0, sizeof(timeStr));
+    fvTransformTimeGet(timeStr, 64, openInfo->time);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_TIME, timeStr);
+    
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvAlarmReportMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char mac[16];
+    char *msg = NULL;
+    char timeStr[64];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_ALARM_REPORT);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+    data = cJSON_CreateObject();
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_TYPE, alarmReportInfo->type);
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_INDEX, alarmReportInfo->index);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_DESC, alarmReportInfo->desc);
+    memset(timeStr, 0, sizeof(timeStr));
+    fvTransformTimeGet(timeStr, 64, alarmReportInfo->alarmTime);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_ALARM_TIME, timeStr);
+
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+
+    return msg;
+}
+
+char *fvAlarmResetMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char mac[16];
+    char *msg = NULL;
+    char timeStr[64];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_ALARM_RESET);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+    data = cJSON_CreateObject();
+    if(data)
+    {
+        cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_TYPE, alarmReportInfo->type);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_INDEX, alarmReportInfo->index);
+
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+
+    return msg;
+}
+
+char *fvCommonAckCreate(mqttFvMsgInfo_t *reqMsg)
+{
+    cJSON *root = NULL;
+    char *msg = NULL;
+    char timeStr[64];
+
+    if(!reqMsg) 
+    {
+        logWarn(mqttFvJsonLogName, "%s reqMsg error",__FUNCTION__);
+        return NULL;
+    }
+    
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, fvMsgTypeAckGet(reqMsg->type));
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, reqMsg->msgId);
+    if(ERROR == reqMsg->ret)
+    {
+        cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "405");
+    }
+    else
+    {
+        cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "200");
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvDoorActionAckMsgCreate(mqttFvMsgInfo_t *cmdMsg, mqttDoorCtrlResultInfo_t *resultInfo)
+{
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    cJSON *doorArray=NULL, *doorItem=NULL;
+    char *msg = NULL;
+    char timeStr[64];
+    int32_t i = 0;
+    
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_DOOR_ACK);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, cmdMsg->msgId);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "200");
+    data = cJSON_CreateObject();
+
+    doorArray = cJSON_CreateArray();
+    while (i < MQTT_FV_DOOR_MAX)
+    {
+        if (cmdMsg->u.doorCtrlInfo.index[i] > 0)
+        {
+            doorItem = cJSON_CreateObject();
+            cJSON_AddNumberToObject(doorItem, FV_JSON_KEY_INDEX, cmdMsg->u.doorCtrlInfo.index[i]);
+            cJSON_AddNumberToObject(doorItem, FV_JSON_KEY_RESULT, resultInfo->result[i]);
+            cJSON_AddNumberToObject(doorItem, FV_JSON_KEY_REASON, resultInfo->reason[i]);
+            cJSON_AddItemToArray(doorArray, doorItem);
+        }
+        i++;
+    }
+    cJSON_AddItemToObject(data, FV_JSON_KEY_DOORS, doorArray);
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvDevBasicInfoCreate(mqttFvMsgInfo_t *cmdMsg)
+{
+    cJSON *root = NULL, *data = NULL, *sysInfo = NULL;
+    cJSON *lineInfoArray = NULL, *lineInfoItem = NULL;
+    char timeStr[64];
+    struct in_addr inetAddr;
+    int32_t netmask = 0, gateway = 0, activeIp = 0;
+    char dnsStr[32];
+    int32_t lineNum, line = 0, state;
+    char itemName[64], itemValue[64];
+    char *msg = NULL;
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_GET_INFO_ACK);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, cmdMsg->msgId);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "200");
+
+    data = cJSON_CreateObject();
+    sysInfo = cJSON_CreateObject();
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_HW_VERSION, propGetHardwareVersion());
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_SOFT_VERSION, propGetSoftwareVersion());
+    if(TRUE == configItemValueGetInteger(NET_MODULE_HEAD, NULL, NET_DHCP_ENABLED))
+    {
+        cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_NETWORK_MODE, "DHCP");
+    }
+    else
+    {
+        cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_NETWORK_MODE, "Static");
+    }
+    activeIp = nmGetActiveNonVirtualIp(&netmask);
+    gateway = nmGetCurrentDefaultGateway();
+    inetAddr.s_addr = activeIp;
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_PRIVATE_IP, inet_ntoa(inetAddr));
+    inetAddr.s_addr = netmask;
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_NETMASK, inet_ntoa(inetAddr));
+    inetAddr.s_addr = gateway;
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_GATEWAY, inet_ntoa(inetAddr));
+    nmGetGetPrimerDns(NM_NET_TYPE_ETHERNET,dnsStr, sizeof(dnsStr));
+    cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_DNS, dnsStr);
+    cJSON_AddItemToObject(data, FV_JSON_KEY_SYS_INFO, sysInfo);
+
+    lineInfoArray = cJSON_CreateArray();
+    lineNum = pfmGetProtocolInstanceNum(pfmGetSipProtocolVal(), PFM_PROTO_LINE);
+    for(line = 1; line <= lineNum; line++)
+    {
+        lineInfoItem = cJSON_CreateObject();
+        cJSON_AddNumberToObject(lineInfoItem, FV_JSON_KEY_SIP_LINE, line);
+        pmGetRegisterStatebyProtocol(SIP_PROTOCOL, line, &state, NULL);
+        cJSON_AddNumberToObject(lineInfoItem, FV_JSON_KEY_SIP_STATUS, state);
+        // sip user : "SIPx Phone Number       :"
+        memset(itemName, 0, sizeof(itemName));
+        memset(itemValue, 0, sizeof(itemValue));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, line, SIP_PHONE_NUMBER);
+        configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue, sizeof(itemValue));
+        cJSON_AddStringToObject(lineInfoItem, FV_JSON_KEY_SIP_USER, itemValue);
+
+        // user name : "SIPx Register User      :"
+        memset(itemName, 0, sizeof(itemName));
+        memset(itemValue, 0, sizeof(itemValue));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, line, SIP_REGISTER_USER);
+        configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue, sizeof(itemValue));
+        cJSON_AddStringToObject(lineInfoItem, FV_JSON_KEY_SIP_USERNAME, itemValue);
+
+        // display name : "SIPx Display Name       :"
+        memset(itemName, 0, sizeof(itemName));
+        memset(itemValue, 0, sizeof(itemValue));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, line, SIP_DISPLAY_NAME);
+        configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue, sizeof(itemValue));
+        cJSON_AddStringToObject(lineInfoItem, FV_JSON_KEY_SIP_DISPLAY_NAME, itemValue);
+
+        /* server Addr:"SIPx Register Addr      :"*/
+        memset(itemName, 0, sizeof(itemName));
+        memset(itemValue, 0, sizeof(itemValue));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, line, SIP_REGISTER_ADDR);
+        configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue, sizeof(itemValue));
+        cJSON_AddStringToObject(lineInfoItem, FV_JSON_KEY_SIP_SERVER_ADDR, itemValue);
+
+        cJSON_AddItemToArray(lineInfoArray, lineInfoItem);
+    }
+
+    cJSON_AddItemToObject(data, FV_JSON_KEY_ACCOUNT_INFO, lineInfoArray);
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    msg = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+
+    return msg;
+}
+
+char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *rawData = NULL;
+    char *msg = NULL;
+    char timeStr[64];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CHANNEL_NAME, tokenGetInfo->channelName);
+    cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, tokenGetInfo->aid);
+    rawData = cJSON_CreateObject();
+    if(rawData)
+    {
+        cJSON_AddNumberToObject(rawData, FV_JSON_KEY_REJOIN, tokenGetInfo->rejoin);
+        cJSON_AddNumberToObject(rawData, FV_JSON_KEY_CONNECT_ID, tokenGetInfo->connectId);
+        cJSON_AddNumberToObject(rawData, FV_JSON_KEY_TYPE, tokenGetInfo->type);
+        cJSON_AddItemToObject(root, FV_JSON_KEY_RAW_DATA, rawData);
+    }
+
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvRinoInfoGetMsgCreate()
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    char *msg = NULL;
+    char timeStr[64];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    
+    return msg;
+}
+
+char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char *msg = NULL;
+    char timeStr[64] = {0};
+    char mac[16] = {0};
+    char startStamp[32] = {0};
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_CALL_LOGS_UP);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    if(data = cJSON_CreateObject())
+    {
+        memset(mac, 0, sizeof(mac));
+        nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+        if(CALLLOG_IN == callLogInfo->type)
+        {
+            cJSON_AddStringToObject(data, FV_JSON_KEY_CALL_NUMBER, callLogInfo->number);
+            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, mac);
+        }
+        else if(CALLLOG_OUT == callLogInfo->type)
+        {
+            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
+            cJSON_AddStringToObject(data, FV_JSON_KEY_CALL_NUMBER, mac);
+        }
+        memset(startStamp,0,sizeof(startStamp));
+        fvTransformTimeGet(startStamp,sizeof(startStamp),callLogInfo->time);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_START_STAMP, startStamp);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_DURATION, callLogInfo->dur);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_HANGUP_CAUSE,callLogInfo->reason);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_CALL_TYPE,callLogInfo->mediaType);
+
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    return msg;
+}
+
+char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo)
+{
+    cJSON *root = NULL;
+    char *msg = NULL;
+    int32_t count = 0;
+
+    do
+    {
+        if(0 != strlen(fvRinoLinkLocalChannelNameGet()))
+        {
+            break;
+        }
+        else
+        {
+            count++;
+        }
+        usleep(50*1000);
+    }while(5 < count);
+
+    if(0 != strlen(fvRinoLinkLocalChannelNameGet()))
+    {
+        root = cJSON_CreateObject();
+        if (NULL == root)
+        {
+            return NULL;
+        }
+        cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
+        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipFrom);
+        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipTo);
+        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_BODY, sipData);
+        cJSON_AddStringToObject(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME, fvRinoLinkLocalChannelNameGet());
+        cJSON_AddStringToObject(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME, fvRinoLinkRomoteChannelNameGet());
+        msg = cJSON_PrintUnformatted(root);
+        
+        cJSON_Delete(root);
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "%s channel name get error !\n", __FUNCTION__);
+        msg = NULL;
+    }
+
+    return msg;
+}
+
+STATIC status_t profileDataStrToArray(char *profileDataStr,cJSON *effectTimeArray)
+{
+    ulist_t *dataList = NULL;
+    char *dataNodeItem = NULL;
+
+    dataList = uStrSep(profileDataStr, ";");
+    if(dataList)
+    {
+        while(FALSE == uListEol(dataList, 0))
+        {
+            dataNodeItem = (char *)uListRemove(dataList, 0);
+            if(dataNodeItem)
+            {
+                cJSON_AddNumberToObject(effectTimeArray,"",atoi(dataNodeItem));
+                uFree(dataNodeItem);
+                dataNodeItem = NULL;
+            }
+        }
+        uListUninit(dataList);
+        dataList = NULL;
+    }
+    return OK;
+}
+
+STATIC status_t profilePeriodTimeMake(char *startTimeStr,char *endTimeStr,char *periodTimeStr,int32_t bufLen)
+{
+    int startTimeList[5] = {0};
+    int endTimeList[5] = {0};
+    sscanf(startTimeStr,"%d %d %d %d:%d",&startTimeList[0],&startTimeList[1],&startTimeList[2],&startTimeList[3],&startTimeList[4]);
+    sscanf(endTimeStr,"%d %d %d %d:%d",&endTimeList[0],&endTimeList[1],&endTimeList[2],&endTimeList[3],&endTimeList[4]);
+    snprintf(periodTimeStr,bufLen,"%d-%02d-%02d %02d:%02d:00 - %d-%02d-%02d %02d:%02d:00",
+            startTimeList[0],startTimeList[1],startTimeList[2],startTimeList[3],startTimeList[4],
+            endTimeList[0],endTimeList[1],endTimeList[2],endTimeList[3],endTimeList[4]);
+    return OK;
+}
+
+status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data, *doorArray, *doorItem;
+    int32_t ret = OK;
+    int32_t total,i;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE)) 
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DOOR_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_DOOR_ACTION;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_REBOOT_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_REBOOT;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_RESET_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_RESET;
+        }
+        else if (0==strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_OTA_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_OTA;
+        }
+        else if (0==strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_ALARM_HANDLE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_ALARM_HANDLE;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID)) 
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if (MQTT_FV_MSG_TYPE_DOOR_ACTION == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_USER)) 
+            {
+                uStrSafeCopy(dst->u.doorCtrlInfo.user, sizeof(dst->u.doorCtrlInfo.user), item->valuestring);
+            }
+            
+            if(doorArray = cJSON_GetObjectItem(data, FV_JSON_KEY_DOORS)) 
+            {
+                total = cJSON_GetArraySize(doorArray);                
+                if (total > MQTT_FV_DOOR_MAX)
+                {
+                    total = MQTT_FV_DOOR_MAX;
+                }
+                dst->u.doorCtrlInfo.num = total;
+                for(i = 0; i < total; i++)
+                {
+                    if (doorItem = cJSON_GetArrayItem(doorArray, i))
+                    {
+                        if(item = cJSON_GetObjectItem(doorItem, FV_JSON_KEY_INDEX)) 
+                        {
+                            dst->u.doorCtrlInfo.index[i] = item->valueint;
+                        }
+                        else
+                        {
+                            logWarn(mqttFvJsonLogName, "%s get door index fail ",__FUNCTION__);
+                            ret = ERROR;
+                            goto funcExit;
+                        }
+                        
+                        if(item = cJSON_GetObjectItem(doorItem, FV_JSON_KEY_ACTION)) 
+                        {
+                            dst->u.doorCtrlInfo.action[i] = item->valueint;
+                        }
+                        else
+                        {
+                            logWarn(mqttFvJsonLogName, "%s get door action fail ",__FUNCTION__);
+                            ret = ERROR;
+                            goto funcExit;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get doorArray fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if (MQTT_FV_MSG_TYPE_OTA == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_URL)) 
+            {
+                uStrSafeCopy(dst->u.otaInfo.url, sizeof(dst->u.otaInfo.url), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get url fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_ALARM_HANDLE == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE)) 
+            {
+                dst->u.alarmInfo.type = item->valueint;
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_INDEX)) 
+            {
+                dst->u.alarmInfo.index = item->valueint;
+            }
+        }
+    }
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvInformAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE)) 
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_INFORM_ACK))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_INFORM_ACK;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID)) 
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    else
+    {
+        //do nothing
+    }
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvRinoInfoAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    Rinolink_SnParam_t pstSNParam = {0};
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID)) 
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+    {
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_AID)) 
+        {
+            fvRinoLinkUidSet(item->valueint);
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_PID)) 
+        {
+            uStrSafeCopy(pstSNParam.pid, sizeof(pstSNParam.pid), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get pid fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_UUID)) 
+        {
+            uStrSafeCopy(pstSNParam.uuid, sizeof(pstSNParam.uuid), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get uuid fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_KEY)) 
+        {
+            uStrSafeCopy(pstSNParam.secret, sizeof(pstSNParam.secret), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get key fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        fvRinoLinkStart(&pstSNParam);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+funcExit:
+    if(root)
+    {
+        cJSON_Delete(root);
+    }
+    return ret;
+}
+
+int mqttHexStringToByteArray(const char* in, unsigned int inLen, unsigned char* out)
+{
+    unsigned char nibble[2] = {0};
+    unsigned int destlen = inLen / 2;
+    unsigned int i, j;
+
+    if (!in || !in[0] || inLen % 2 || !out)
+    {
+        return 0;
+    }
+
+    for (i = 0; i < destlen; i++)
+    {
+        nibble[0] = *in++;
+        nibble[1] = *in++;
+        for (j = 0; j < 2; j++)
+        {
+            if (nibble[j] >= 'A' && nibble[j] <= 'F')
+            {
+                nibble[j] = nibble[j] - 'A' + 10;
+            }
+            else if (nibble[j] >= 'a' && nibble[j] <= 'f')
+            {
+                nibble[j] = nibble[j] - 'a' + 10;
+            }
+            else if (nibble[j] >= '0' && nibble[j] <= '9')
+            {
+                nibble[j] = nibble[j] - '0';
+            }
+            else
+            {
+                return -1;
+            }
+        }
+        out[i] = nibble[0] << 4;     // Set the high nibble
+        out[i] |= nibble[1];         // Set the low nibble
+    }
+    return destlen;
+}
+
+char *mqttBase64Decode(char *input, int length)
+{
+    BIO *b64 = NULL;
+    BIO *bmem = NULL;
+    char *buffer = NULL;
+    buffer = (char *)malloc(length);
+    memset(buffer, 0, length);
+    b64 = BIO_new(BIO_f_base64());
+    BIO_set_flags(b64, BIO_FLAGS_BASE64_NO_NL);
+    bmem = BIO_new_mem_buf(input, length);
+    bmem = BIO_push(b64, bmem);
+    BIO_read(bmem, buffer, length);
+    BIO_free_all(bmem);
+
+    return buffer;
+}
+
+int mqttUnpadPkcs5(unsigned char *pData, int *puiLen) 
+{
+    unsigned long Left = pData[*puiLen - 1];
+    long ultLen = 0;//计算补位后的最终长度
+    ultLen = *puiLen - Left;
+    if(ultLen <= 0 || Left <= 0 || *puiLen<= 0)
+    {
+        logError(mqttFvJsonLogName, "%s ultLen (%ld) Left (%ld) puiLen(%d)!", __FUNCTION__,ultLen,Left,*puiLen);
+        return ERROR;
+    }
+    if (pData) {
+        memset(pData + ultLen, 0, Left);
+    }
+    *puiLen = ultLen;
+    logDebug(mqttFvJsonLogName, "%s puiLen = %d\n", __FUNCTION__,*puiLen);
+    return OK;
+}
+
+int mqttAES128Decrypt(char *in, char *key, char *out)
+{
+    AES_KEY aes;
+    int32_t len= strlen(in), en_len=0;
+
+    if(!in || !key || !out)
+    {
+        return -1;
+    }
+
+    if(AES_set_decrypt_key((unsigned char*)key, 128, &aes) < 0)
+    {
+        return -1;
+    }
+
+    while(en_len<len)
+    {
+        AES_decrypt((unsigned char*)in, (unsigned char*)out, &aes);
+        in+=AES_BLOCK_SIZE;
+        out+=AES_BLOCK_SIZE;
+        en_len+=AES_BLOCK_SIZE;
+    }
+    return 1;
+}
+char *mqttQrcodeDecrypt(char *qrString)
+{
+    int len = -1;
+    int ret = -1;
+    char *strBase64Decrypt = NULL;
+    char *unCompressed = NULL;
+    char *strKey = "4CADB82095639211A1403639D91E9150";
+    char *strAESDecrypt  = NULL;
+    char hexKey[64] = {0};
+
+    mqttHexStringToByteArray(strKey, strlen(strKey), hexKey);
+
+    unCompressed = mqttBase64Decode(qrString, strlen(qrString));
+
+    strAESDecrypt = (char *)uMalloc(strlen(qrString) * sizeof(char *));
+
+    memset(strAESDecrypt,0,strlen(qrString) * sizeof(char *));
+    if (mqttAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
+    {
+        len = strlen(strAESDecrypt);
+        ret = mqttUnpadPkcs5(strAESDecrypt,&len);
+        if(ret == OK)
+        {
+            uFree(unCompressed);
+            unCompressed = NULL;
+            return strAESDecrypt;
+        }
+    }
+    uFree(strAESDecrypt);
+    strAESDecrypt = NULL;
+    uFree(unCompressed);
+    unCompressed = NULL;
+    return NULL;
+}
+
+STATIC status_t mqttEgsProfileGetByFormatType(mqttEgsProfileFormatType_e formatType,cJSON *arrayItem,
+                                                char *startTime,char *endTime)
+{
+    char *temp = NULL;
+    cJSON *item;
+    if(MQTT_EGS_PROFILE_FORMAT_TYPE_V1 == formatType)
+    {
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_START_TIME)) 
+        {
+            uStrSafeCopy(startTime, MQTT_TIME_LEN, item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get startTime error!",__FUNCTION__);
+            //do nothing 
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_END_TIME)) 
+        {
+            uStrSafeCopy(endTime, MQTT_TIME_LEN, item->valuestring);
+        }
+        {
+            logWarn(mqttFvJsonLogName, "%s get endTime error!",__FUNCTION__);
+            //do nothing 
+        }
+    }
+    else if(MQTT_EGS_PROFILE_FORMAT_TYPE_V2 == formatType)
+    {
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_START_TIME)) 
+        {
+            temp = strrchr(item->valuestring,':');
+            if(temp)
+            {
+                memcpy(startTime,item->valuestring,strlen(item->valuestring)-strlen(temp));
+                uStrCaseReplaceKey(startTime,MQTT_TIME_LEN,"-"," ");
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get str[:] error!",__FUNCTION__);
+                //do nothing
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get startTime error!",__FUNCTION__);
+            //do nothing 
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_END_TIME)) 
+        {
+            temp = strrchr(item->valuestring,':');
+            if(temp)
+            {
+                memcpy(endTime,item->valuestring,strlen(item->valuestring)-strlen(temp));
+                uStrCaseReplaceKey(endTime,MQTT_TIME_LEN,"-"," ");
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get str[:] error!",__FUNCTION__);
+                //do nothing
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get endTime error!",__FUNCTION__);
+            //do nothing 
+        }
+        
+    }
+    else
+    {
+        //do nothing
+    }
+    return OK;
+}
+
+STATIC status_t mqttEgsRelayInfoParse(char *relayInfo,relayIndex_e *relay)
+{
+    int32_t num,i;
+    char itemArray[MQTT_EGS_RELAY_MAX][MQTT_EGS_RELAY_LEN];
+
+    num = uStrListGet(relayInfo, itemArray, MQTT_EGS_RELAY_MAX, MQTT_EGS_RELAY_LEN, ',');
+    if (num <= 0)
+    {
+        *relay = RELAY_1;
+    }
+    else
+    {
+        for (i=0; i<num; i++)
+        {
+            if (atoi(itemArray[i]) == 1)
+            {
+                if (*relay == RELAY_2)
+                {
+                    *relay = RELAY_ALL;
+                }
+                else if (*relay == RELAY_INVALID)
+                {
+                    *relay = RELAY_1;
+                }
+            }
+            else if (atoi(itemArray[i]) == 2)
+            {
+                if (*relay == RELAY_1)
+                {
+                    *relay = RELAY_ALL;
+                }
+                else if (*relay == RELAY_INVALID)
+                {
+                    *relay = RELAY_2;
+                }
+            }
+        }
+    }
+    return OK;
+}
+
+STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo)
+{
+    cJSON *item = NULL;
+    mqttListAction_e action = MQTT_LIST_INVALID;
+    char *qrCodeNum = NULL;
+
+    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_REFID)) 
+    {
+        uStrSafeCopy(egsInfo->refId, sizeof(egsInfo->refId), item->valuestring);
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "%s get refid fail ",__FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(mqttFvJsonLogName, "%s egsInfo->refId = %s",__FUNCTION__,egsInfo->refId);
+
+    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ACTION)) 
+    {
+        action = item->valueint;
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "%s get action fail ",__FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(mqttFvJsonLogName, "%s action = %d",__FUNCTION__,action);
+
+    if(MQTT_LIST_SET == action)
+    {
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_USER_ID))
+        {
+            uStrSafeCopy(egsInfo->ownerId, sizeof(egsInfo->ownerId), item->valuestring);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_NAME))
+        {
+            uStrSafeCopy(egsInfo->name, sizeof(egsInfo->name), item->valuestring);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_STATUS))
+        {
+            egsInfo->status = item->valueint;
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_RELAY))
+        {
+            egsInfo->relay = RELAY_INVALID;
+            mqttEgsRelayInfoParse(item->valuestring,&egsInfo->relay);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_TIMES))
+        {
+            egsInfo->times = item->valueint;
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_PERIOD))
+        {
+            uStrSafeCopy(egsInfo->profile, sizeof(egsInfo->profile), item->valuestring);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_NUMBER))
+        {
+            uStrSafeCopy(egsInfo->number, sizeof(egsInfo->number), item->valuestring);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_LOCATION))
+        {
+            uStrSafeCopy(egsInfo->location, sizeof(egsInfo->location), item->valuestring);
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_PWD_TYPE))
+        {
+            egsInfo->pwdType = item->valueint;
+        }
+
+        if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_TYPE))
+        {
+            if(MQTT_LIST_INFO_CARD == item->valueint)
+            {
+                if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_INFO))
+                {
+                    uStrSafeCopy(egsInfo->cardId, sizeof(egsInfo->cardId), item->valuestring);
+                }
+            }
+            else if(MQTT_LIST_INFO_PWD == item->valueint)
+            {
+                if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_INFO))
+                {
+                    uStrSafeCopy(egsInfo->pwd, sizeof(egsInfo->pwd), item->valuestring);
+                }
+            }
+            else if(MQTT_LIST_INFO_FACE == item->valueint)
+            {
+                if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_INFO))
+                {
+                    struct timeval second;
+                    char fileName[FILE_PATH_LEN_MAX];
+                    gettimeofday(&second,NULL);
+                    snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
+                    sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, egsInfo->picturePath);
+                    snprintf(egsInfo->picturePath, sizeof(egsInfo->picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+                    egsFacePictureSave(item->valuestring, egsInfo->picturePath);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "%s info type unknow[%d] ",__FUNCTION__,item->valueint);
+                    return ERROR;
+                }
+            }
+            else if(MQTT_LIST_INFO_QR_CODE == item->valueint)
+            {
+                if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_INFO))
+                {
+                    qrCodeNum = mqttQrcodeDecrypt(item->valuestring);
+                    if(qrCodeNum)
+                    {
+                        uStrSafeCopy(egsInfo->pwd, sizeof(egsInfo->pwd), qrCodeNum);
+                        uStrSafeCopy(egsInfo->qrNumber, sizeof(egsInfo->qrNumber), qrCodeNum);
+                        uFree(qrCodeNum);
+                        qrCodeNum = NULL;
+                    }
+
+                }
+            }
+            else
+            {
+                logError(mqttFvJsonLogName, "%s info type unknow[%d] ",__FUNCTION__,item->valueint);
+                return ERROR;
+            }
+            egsInfo->source = EGS_SOURCE_MANUAL_HTTPAPI;
+            egsInfo->id = egsSummaryGetIDByRefId(egsInfo->refId);
+            if(egsInfo->id)
+            {
+                egsFacePicRemove(egsInfo->id);
+                if(IM_TABLE_SUCCESS != egsSummaryInfoSetById(egsInfo,egsInfo->id))
+                {
+                    logError(mqttFvJsonLogName, "%s refid:[%s] id:[%d] set error!",__FUNCTION__,egsInfo->refId,egsInfo->id);
+                }
+            }
+            else
+            {
+                if(IM_TABLE_SUCCESS != egsSummaryInfoAdd(egsInfo))
+                {
+                    logError(mqttFvJsonLogName, "%s refid:[%s] add error!",__FUNCTION__,egsInfo->refId);
+                }
+            }
+        }
+        else
+        {
+            logError(mqttFvJsonLogName, "%s get info type fail",__FUNCTION__);
+            return ERROR;
+        }
+
+    }
+    else if(MQTT_LIST_DEL == action)
+    {
+        egsInfo->id = egsSummaryGetIDByRefId(egsInfo->refId);
+        if(egsInfo->id)
+        {
+            egsSummaryInfoDelById(egsInfo->id);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s refid:[%s] info is not exist",__FUNCTION__,egsInfo->refId);
+            return OK;
+        }
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "%s action unknow[%d] ",__FUNCTION__,action);
+        return ERROR;
+    }
+    return OK;
+}
+
+STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
+{
+    egsProfileInfo_t info;
+    int32_t id;
+
+    if (!timesInfo)
+    {
+        logWarn(mqttFvJsonLogName, "%s param error !", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(mqttFvJsonLogName, "%s action=%d !", __FUNCTION__, timesInfo->action);
+
+    if (strlen(timesInfo->refid) == 0)
+    {
+        logWarn(mqttFvJsonLogName, "%s refid empty !", __FUNCTION__);
+        return ERROR;
+    }
+
+    id = egsProfileGetIDByRefId(timesInfo->refid);
+    if (timesInfo->action == MQTT_LIST_DEL)
+    {
+        if (!id)
+        {
+            logInfo(mqttFvJsonLogName, "%s not exit !", __FUNCTION__);
+            return OK;
+        }
+        egsProfileInfoDelById(id);
+        return OK;
+    }
+
+    memset(&info, 0, sizeof(egsProfileInfo_t));
+    info.source = EGS_SOURCE_MANUAL_HTTPAPI;
+    info.type = timesInfo->type-1;
+    uStrSafeCopy(info.name, sizeof(info.name), timesInfo->name); 
+    uStrSafeCopy(info.date, sizeof(info.date), timesInfo->data);
+    uStrSafeCopy(info.sTime, sizeof(info.sTime), timesInfo->sTime);
+    uStrSafeCopy(info.eTime, sizeof(info.eTime), timesInfo->eTime);
+    uStrSafeCopy(info.refId, sizeof(info.refId), timesInfo->refid);
+
+    if (id)
+    {
+        egsProfileInfoSetById(&info, id);
+    }
+    else
+    {
+        egsProfileInfoAdd(&info);
+    }
+    
+    return OK;
+}
+
+status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *array, *arrayItem, *data;
+    cJSON *membersArray, *membersArrayItem;
+    int32_t ret = OK;
+    int32_t total,i;
+    int32_t membersTotal,membersCount;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE)) 
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_CFG_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_CFG;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_TIMES_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_TIMES_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_EGS_CSV_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_EGS_CSV_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_EGS_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_EGS_SET;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID)) 
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    else
+    {
+        //do nothing
+    }
+    // if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD == dst->type)
+    // {
+    //     mqttDeviceManagerInfo_t deviceManagerInfo = {0};
+    //     if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+    //     {            
+    //         total = cJSON_GetArraySize(array); 
+    //         for(i = 0; i < total; i++)
+    //         {
+    //             if (arrayItem = cJSON_GetArrayItem(array, i))
+    //             {
+    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
+    //                 {
+    //                     uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+    //                 }
+                    
+    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+    //                 {
+    //                     deviceManagerInfo.type = item->valueint;
+    //                 }
+
+    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+    //                 {
+    //                     uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+    //                 }
+
+    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_PRIVATE_IP))
+    //                 {
+    //                     uStrSafeCopy(deviceManagerInfo.deviceIp,sizeof(deviceManagerInfo.deviceIp),item->valuestring);
+    //                 }
+
+    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+    //                 {
+    //                     uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+    //                 }
+    //                 mqttFanvilManagerHandler(&deviceManagerInfo);
+    //                 memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+    //             }
+    //         }
+    //     }
+    // }
+    if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD == dst->type)
+    {
+        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {            
+            total = cJSON_GetArraySize(array); 
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+                    {
+                        deviceManagerInfo.type = item->valueint;
+                    }
+                    else
+                    {
+                        logWarn(mqttFvJsonLogName, "%s get deviceType fail ",__FUNCTION__);
+                        continue;
+                    }
+
+                    if(DEVICE_CLIENT_DOOR_PHONE == deviceManagerInfo.type || DEVICE_CLIENT_APP == deviceManagerInfo.type)
+                    {
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                        }
+
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+                        }
+
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+                        }
+                        mqttFanvilManagerHandler(&deviceManagerInfo);
+                    }
+                    else
+                    {
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                        }
+
+                        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
+                        {
+                            membersTotal = cJSON_GetArraySize(membersArray);
+                            for(membersCount = 0; membersCount < membersTotal; membersCount++)
+                            {
+                                if (membersArrayItem = cJSON_GetArrayItem(membersArray, membersCount))
+                                {
+                                    memset(deviceManagerInfo.sipNumber,0,sizeof(deviceManagerInfo.sipNumber));
+                                    uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),membersArrayItem->valuestring);
+                                    mqttFanvilManagerHandler(&deviceManagerInfo);
+                                }
+                            }
+                        }
+                    }
+                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                }
+            }
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY == dst->type)
+    {
+        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {            
+            total = cJSON_GetArraySize(array); 
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME_OLD))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.nameOld,sizeof(deviceManagerInfo.nameOld),item->valuestring);
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+                    {
+                        deviceManagerInfo.type = item->valueint;
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+                    }
+                    mqttFanvilManagerHandlerModify(&deviceManagerInfo);
+                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                }
+            }
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE == dst->type)
+    {
+        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {            
+            total = cJSON_GetArraySize(array); 
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+                    {
+                        deviceManagerInfo.type = item->valueint;
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+                    {
+                        uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+                    }
+                    mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
+                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                }
+            }
+        }
+    }
+    else if (MQTT_FV_MSG_TYPE_CFG == dst->type)
+    {
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {            
+            total = cJSON_GetArraySize(array); 
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    char dotName[NC_DOT_NAME_LEN_MAX], value[NC_VALUE_LEN_MAX];
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_KEY)) 
+                    {
+                        if (item->valuestring)
+                        {
+                            if (strncmp(item->valuestring, "cfg.", 4) == 0)
+                            {
+                                uStrSafeCopy(dotName, NC_DOT_NAME_LEN_MAX, item->valuestring);
+                            }
+                            else
+                            {
+                                memset(dotName, 0, NC_DOT_NAME_LEN_MAX);
+                                sprintf(dotName, "cfg.%s", item->valuestring);
+                            }
+                        }
+                    }
+                    else 
+                    {
+                        logWarn(mqttFvJsonLogName, "%s get key fail ",__FUNCTION__);
+                        ret = ERROR;
+                        goto funcExit;
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_VALUE)) 
+                    {
+                        uStrSafeCopy(value, NC_VALUE_LEN_MAX, item->valuestring);
+                    }
+                    else 
+                    {
+                        logWarn(mqttFvJsonLogName, "%s get value fail ",__FUNCTION__);
+                        ret = ERROR;
+                        goto funcExit;
+                    }
+                    logDebug(mqttFvJsonLogName, "%s dotName=[%s],value=[%s] ",__FUNCTION__,dotName,value);
+                    ncSetValue(dotName, value);
+                }
+            }
+            ncExecute("rpc.config.save()");
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if (MQTT_FV_MSG_TYPE_TIMES_SET == dst->type)
+    {
+        mqttTimesInfo_t timesInfo;
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            total = cJSON_GetArraySize(array); 
+            
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    memset(&timesInfo, 0, sizeof(mqttTimesInfo_t));
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_REFID)) 
+                    {
+                        uStrSafeCopy(timesInfo.refid, sizeof(timesInfo.refid), item->valuestring);
+                    }
+                    else
+                    {
+                        logWarn(mqttFvJsonLogName, "%s get refid fail ",__FUNCTION__);
+                        ret = ERROR;
+                        goto funcExit;
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ACTION)) 
+                    {
+                        timesInfo.action = item->valueint;
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_TYPE)) 
+                    {
+                        timesInfo.type = item->valueint;
+                    }
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_NAME)) 
+                    {
+                        uStrSafeCopy(timesInfo.name, sizeof(timesInfo.name), item->valuestring);
+                    }                 
+                    
+                    
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_DATA)) 
+                    {
+                        uStrSafeCopy(timesInfo.data, sizeof(timesInfo.data), item->valuestring);
+                    }
+
+                    if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_FORMAT_TYPE)) 
+                    {
+                        mqttEgsProfileGetByFormatType(item->valueint, arrayItem, timesInfo.sTime,timesInfo.eTime);
+                    }
+
+                    egsMqttEventProfileAdd(&timesInfo);
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_EGS_CSV_SET == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            if(item = cJSON_GetObjectItem(data,FV_JSON_KEY_URL))
+            {
+                mtRequestInfo_t requestInfo = {0};
+
+                memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
+                requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
+                requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
+                requestInfo.from = MT_UPDATE_FROM_URL;
+                requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
+                requestInfo.fileName = NULL;
+                requestInfo.digest = NULL;
+                requestInfo.key = NULL;
+                requestInfo.requestParam.fromUrl.url = item->valuestring;
+                requestInfo.requestParam.fromUrl.user = NULL;
+                requestInfo.requestParam.fromUrl.password = NULL;
+                egsSummaryInfoDelAll();
+                egsSummaryInfoInit();
+                mtUpdateRequest(&requestInfo);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get csv url fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_EGS_SET == dst->type)
+    {
+        egsSummaryInfo_t egsInfo = {0};
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            total = cJSON_GetArraySize(array);
+            
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    memset(&egsInfo, 0, sizeof(egsSummaryInfo_t));
+                    mqttEgsHandlerProcess(arrayItem,&egsInfo);
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvDiagMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID))
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE))
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_SCREENSHOT_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_SCREENSHOT;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_UPLOAD_CFG_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_UPLOAD_CFG;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_GET_INFO_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_GET_INFO;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PING_START_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PING_START;
+        }
+        else if(0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PING_STOP_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PING_STOP;
+            goto funcExit;
+        }
+        else if(0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_TRACEROUTE_START_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_TRACEROUTE_START;
+        }
+        else if(0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_TRACEROUTE_STOP_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_TRACEROUTE_STOP;
+            goto funcExit;
+        }
+        else if(0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PCAP_START_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PCAP_START;
+        }
+        else if(0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PCAP_STOP_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PCAP_STOP;
+            goto funcExit;
+        }
+        else if(0 ==strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_LOG_START_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_LOG_START;
+        }
+        else if(0 ==strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_LOG_STOP_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_LOG_STOP;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+    {
+        if(MQTT_FV_MSG_TYPE_SCREENSHOT == dst->type || MQTT_FV_MSG_TYPE_UPLOAD_CFG  == dst->type ||
+           MQTT_FV_MSG_TYPE_PING_START == dst->type || MQTT_FV_MSG_TYPE_TRACEROUTE_START == dst->type ||
+           MQTT_FV_MSG_TYPE_PCAP_START == dst->type || MQTT_FV_MSG_TYPE_LOG_STOP == dst->type)
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_UPLOAD_URL))
+            {
+                uStrSafeCopy(dst->u.diagInfo.url, sizeof(dst->u.diagInfo.url), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get upload url fail ", __FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_USERNAME))
+            {
+                uStrSafeCopy(dst->u.diagInfo.username, sizeof(dst->u.diagInfo.username), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get username fail ", __FUNCTION__);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_PWD))
+            {
+                uStrSafeCopy(dst->u.diagInfo.password, sizeof(dst->u.diagInfo.password), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get password fail ", __FUNCTION__);
+            }
+
+            if(MQTT_FV_MSG_TYPE_UPLOAD_CFG  == dst->type)
+            {
+                if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_FILE_TYPE))
+                {
+                    uStrSafeCopy(dst->u.diagInfo.dataStr, sizeof(dst->u.diagInfo.dataStr), item->valuestring);
+                }
+                else
+                {
+                    logWarn(mqttFvJsonLogName, "%s get file type fail ", __FUNCTION__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+            else if(MQTT_FV_MSG_TYPE_PING_START == dst->type || MQTT_FV_MSG_TYPE_TRACEROUTE_START == dst->type)
+            {
+                if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DST_HOST))
+                {
+                    uStrSafeCopy(dst->u.diagInfo.dataStr, sizeof(dst->u.diagInfo.dataStr), item->valuestring);
+                }
+                else
+                {
+                    logWarn(mqttFvJsonLogName, "%s get dst host fail ", __FUNCTION__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+
+                if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TIMES))
+                {
+                    if(item->valueint <= 0)
+                    {
+                        dst->u.diagInfo.times = 8;   //默认为8次
+                    }
+                    else
+                    {
+                        dst->u.diagInfo.times = item->valueint;
+                    }
+                }
+                else
+                {
+                    logWarn(mqttFvJsonLogName, "%s get times fail ", __FUNCTION__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+            else if(MQTT_FV_MSG_TYPE_PCAP_START == dst->type)
+            {
+                if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DURATION))
+                {
+                    dst->u.diagInfo.times = item->valueint;
+                }
+                else
+                {
+                    logWarn(mqttFvJsonLogName, "%s get duration fail ", __FUNCTION__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+        }
+
+        if(MQTT_FV_MSG_TYPE_LOG_START == dst->type || MQTT_FV_MSG_TYPE_LOG_STOP == dst->type)
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_LOG_LEVEL))
+            {
+                uStrSafeCopy(dst->u.diagInfo.dataStr, sizeof(dst->u.diagInfo.dataStr), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get log level fail ", __FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root)
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error", __FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID))
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE))
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_MSG_PUSH))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_MSG_PUSH;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+    {
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_ID))
+        {
+            dst->u.notifyInfo.id = item->valueint;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get id fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONTENT))
+        {
+            uStrSafeCopy(dst->u.notifyInfo.content, sizeof(dst->u.notifyInfo.content), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get content fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CREATE_TIME))
+        {
+            uStrSafeCopy(dst->u.notifyInfo.createTime, sizeof(dst->u.notifyInfo.createTime), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get createTime fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TITLE))
+        {
+            uStrSafeCopy(dst->u.notifyInfo.title, sizeof(dst->u.notifyInfo.title), item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get title fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data, *rtcToekn;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root)
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error", __FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID))
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_RAW_DATA))
+    {
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_REJOIN))
+        {
+            dst->u.tokenInfo.rejoin = item->valueint;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get rejoin fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONNECT_ID))
+        {
+            dst->u.tokenInfo.connectId = item->valueint;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get connectId fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE))
+        {
+            dst->u.tokenInfo.type = item->valueint;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get connectId fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get rawData fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+    {
+        if(rtcToekn = cJSON_GetObjectItem(data, FV_JSON_KEY_RTC_TOKEN))
+        {
+            if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_UID))
+            {
+                dst->u.tokenInfo.uid = item->valueint;
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get uid fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_CHANNEL_NAME))
+            {
+                uStrSafeCopy(dst->u.tokenInfo.channelName, sizeof(dst->u.tokenInfo.channelName), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get channelName fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_RTC_TOKEN))
+            {
+                uStrSafeCopy(dst->u.tokenInfo.tokenStr, sizeof(dst->u.tokenInfo.tokenStr), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get tokenInfo fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_EXPIRE_SECOND))
+            {
+                dst->u.tokenInfo.timeout = item->valueint;
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get uid fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get rtcToken fail ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item;
+    int32_t ret = OK;
+    bool_t checkRes;
+    char localStr[MAX_CHANNEL_NAME_LENGTH] = {0};
+    char remoteStr[MAX_CHANNEL_NAME_LENGTH] = {0};
+
+    root = cJSON_Parse(src);
+    if(!root)
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error", __FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME))
+    {
+        uStrSafeCopy(localStr,sizeof(localStr),item->valuestring);
+    }
+    else
+    {
+        logDebug(mqttFvJsonLogName, "%s get localChannelName fail ",__FUNCTION__);
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME))
+    {
+        uStrSafeCopy(remoteStr,sizeof(remoteStr),item->valuestring);
+    }
+    else
+    {
+        logDebug(mqttFvJsonLogName, "%s get remoteChannelName fail ",__FUNCTION__);
+    }
+    fvRinoLinkChannelNameNegotiationProcess(localStr,remoteStr);
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_SIP_BODY))
+    {
+        lbMqttMsgIncoming(item->valuestring,strlen(item->valuestring));
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get sipBody fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}

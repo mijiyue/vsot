@@ -20,10 +20,13 @@ extern "C" {
 
 typedef enum
 {
-    MQTT_SERVER_NORMAL,
-    MQTT_SERVER_FANVIL,
-    MQTT_SERVER_DJX, 
-    MQTT_SERVER_NCS,
+    MQTT_SERVER_INVALID = 0,
+    MQTT_SERVER_FSDS,           //方位云服务的服务器为门禁子系统
+    MQTT_SERVER_DEV,            //方位云服务的服务器为设备
+    MQTT_SERVER_SELF,           //
+    MQTT_SERVER_DJX,            //
+    MQTT_SERVER_NCS,            //
+    MQTT_SERVER_MAX,
 }mqttServerType_e;
 
 typedef struct
@@ -37,6 +40,7 @@ typedef struct
     int32_t interval;
     char alarmRing[FILE_NAME_LEN_MAX];
     int32_t logsEnable;
+    bool_t isBootStrap;
 }mqttConfig_t;
 
 
@@ -49,9 +53,17 @@ typedef struct
     char resetMsg[VALUE_LEN_MAX];
 }mqttTopicConfig_t;
 
+void mqttConfigInitByDefault();
 status_t mqttConfigInit();
 status_t mqttConfigUnInit();
-
+int32_t mqttConfigEnableGet();
+int32_t mqttConfigServerTypeGet();
+int32_t mqttConfigServerPortGet();
+char *mqttConfigServerAddrGet(char *value, int32_t len);
+char *mqttConfigServerUserGet(char *value, int32_t len);
+char *mqttConfigServerPwdGet(char *value, int32_t len);
+int32_t mqttConfigIntervalGet();
+void mqttConfigEnableSet(int32_t value);
 
 #ifdef __cplusplus
 }

@@ -1,0 +1,324 @@
+/**
+ * @file mqttFanvil.h
+ *
+ * @brief mqtt fanvil 模块内部接口数据定义
+ *
+ * @author ying.chen 2023-3-13
+ */
+
+#ifndef _MQTT_FANVIL_H
+#define _MQTT_FANVIL_H
+
+#include "coreBaseTypes.h"
+#include "mqttclient.h"
+#include "mqttApi.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define MQTT_FANVIL_TITLE_LEN_MAX   64
+#define MQTT_FANVIL_CONTENT_LEN_MAX   512
+
+typedef enum
+{
+    MQTT_FV_MSG_TYPE_NONE = 0,         
+    MQTT_FV_MSG_TYPE_DOOR_ACTION,
+    MQTT_FV_MSG_TYPE_REBOOT,
+    MQTT_FV_MSG_TYPE_RESET,
+    MQTT_FV_MSG_TYPE_OTA,
+
+    MQTT_FV_MSG_TYPE_TIMES_SET,
+    MQTT_FV_MSG_TYPE_EGS_SET,
+    MQTT_FV_MSG_TYPE_EGS_CSV_SET,
+
+    MQTT_FV_MSG_TYPE_CFG,
+
+    MQTT_FV_MSG_TYPE_SCREENSHOT,
+    MQTT_FV_MSG_TYPE_UPLOAD_CFG,
+    MQTT_FV_MSG_TYPE_GET_INFO,
+    MQTT_FV_MSG_TYPE_PING_START,
+    MQTT_FV_MSG_TYPE_PING_STOP,
+    MQTT_FV_MSG_TYPE_TRACEROUTE_START,
+    MQTT_FV_MSG_TYPE_TRACEROUTE_STOP,
+    MQTT_FV_MSG_TYPE_PCAP_START,
+    MQTT_FV_MSG_TYPE_PCAP_STOP,
+    MQTT_FV_MSG_TYPE_LOG_START,
+    MQTT_FV_MSG_TYPE_LOG_STOP,
+    MQTT_FV_MSG_TYPE_MSG_PUSH,
+
+    MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD,
+    MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE,
+    MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY,
+    MQTT_FV_MSG_TYPE_ALARM_HANDLE,
+    MQTT_FV_MSG_TYPE_INFORM_ACK,
+    MQTT_FV_MSG_TYPE_TOKEN_ACK,
+    MQTT_FV_MSG_TYPE_MAX,
+}mqttFvMsgType_e;
+
+typedef enum 
+{
+    MQTT_CLIENT_NOT_CONFIG = 0,
+    MQTT_CLIENT_DISCONNECT,
+    MQTT_CLIENT_CONNECT,
+}mqttClientStatus_e;
+
+/**
+ * @brief 设备类型
+*/
+typedef enum
+{
+    DEVICE_CLIENT_INDOORS = 1,
+    DEVICE_CLIENT_DOOR_PHONE,
+    //暂定话机 = 3
+    DEVICE_CLIENT_APP = 4,
+}mqttClientDeviceType_e;
+
+typedef struct
+{
+    char url[URL_LEN_MAX];
+}mqttOtaInfo_t;
+
+typedef struct
+{
+    char url[URL_LEN_MAX];
+    char username[USERNAME_LEN_MAX];
+    char password[PASSWORD_LEN_MAX];
+    char dataStr[URL_LEN_MAX];      //目的主机、log level、文件类型
+    int times;                      //次数、持续时间
+}mqttDiagInfo_t;
+
+typedef struct
+{
+    mqttAlarmReportType_e type;
+    int32_t index;
+}mqttAlarmHandleInfo_t;
+
+typedef struct
+{
+    int id;
+    char content[MQTT_FANVIL_CONTENT_LEN_MAX];
+    char createTime[64];
+    char title[MQTT_FANVIL_TITLE_LEN_MAX];
+}mqttNotifyInfo_t;
+
+typedef struct
+{
+    char channelName[64];
+    char tokenStr[MQTT_FANVIL_CONTENT_LEN_MAX];
+    int32_t uid;
+    bool_t rejoin;
+    int32_t connectId;
+    int32_t timeout;
+    mqttChannelNameType_e type;
+}mqttTokenInfo_t;
+
+typedef struct
+{
+    char nameOld[NAME_LEN_MAX];
+    char name[NAME_LEN_MAX];
+    mqttClientDeviceType_e type;
+    char sipNumber[MQTT_NUMBER_LEN];
+    char rtspStreamUrl[URL_LEN_MAX];
+}mqttDeviceManagerInfo_t;
+
+typedef struct
+{
+    mqttFvMsgType_e type;
+    char msgId[MQTT_MSG_ID_LEN];
+    union
+    {
+        /*cmd*/
+        mqttDoorCtrlInfo_t doorCtrlInfo;
+        mqttOtaInfo_t otaInfo;
+        mqttAlarmHandleInfo_t alarmInfo;
+        /*cfg*/
+
+        /*diag*/
+        mqttDiagInfo_t diagInfo;
+
+        /*notify*/
+        mqttNotifyInfo_t notifyInfo;
+        /*token ack*/
+        mqttTokenInfo_t tokenInfo;
+    }u;
+
+    status_t ret;
+}mqttFvMsgInfo_t;
+
+typedef char *(*mqttFlsDeviceNameGetCb)();
+typedef status_t (*mqttFlsDeviceNameSetCb)(char *newDeviceName);
+
+/**
+ * @brief cmd topic消息解析
+ */
+status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief notify topic消息解析
+ */
+status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief Cfg topic消息解析
+ */
+status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief informAck topic消息解析
+ */
+status_t fvInformAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+status_t fvRinoInfoAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief tokenAck topic消息解析
+ */
+status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief sipDown topic消息解析
+ */
+status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief mqtt注册消息创建
+ */
+char *fvRegisterMsgCreate();
+
+/**
+ * @brief 安防报警消息创建
+ */
+char *fvAlarmReportMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+ * @brief 安防复位消息创建
+ */
+char *fvAlarmResetMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+ * @brief 开门日志消息创建
+ */
+char *fvOpenlogMsgCreate(mqttOpenlogInfo_t *openInfo);
+
+/**
+ * @brief 设备连接mqtt服务器消息创建
+ */
+char *fvInformMsgCreate(int32_t eventCode);
+
+/**
+ * @brief 通用设备回复ACK消息创建
+ */
+char *fvCommonAckCreate(mqttFvMsgInfo_t *reqMsg);
+
+/**
+ * @brief 开门指令复ACK消息创建
+ */
+char *fvDoorActionAckMsgCreate(mqttFvMsgInfo_t *cmdMsg, mqttDoorCtrlResultInfo_t *resultInfo);
+
+/**
+ * @brief 设备基本信息消息创建
+ */
+char *fvDevBasicInfoCreate(mqttFvMsgInfo_t *cmdMsg);
+
+/**
+ * @brief 声网token获取消息创建
+ */
+char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo);
+
+/**
+ * @brief 三元组获取消息创建
+ */
+char *fvRinoInfoGetMsgCreate();
+
+/**
+ * @brief 通话日志消息创建
+ */
+char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo);
+
+/**
+ * @brief sip消息创建
+ */
+char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo);
+
+/**
+ * @brief 设备开门日志上报
+ */
+status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo);
+
+/**
+ * @brief 设备安防日志上报
+ */
+status_t mqttFanvilAlarmReportSend(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+ * @brief 设备安防复位上报
+ */
+status_t mqttFanvilAlarmResetSend(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+ * @brief 声网token获取处理函数
+ */
+status_t mqttFanvilTokenGetSend(mqtt_client_t *client, mqttTokenGetInfo_t *tokenGetInfo);
+
+/**
+ * @brief 三元组信息获取处理函数
+ */
+status_t mqttFanvilRinoInfoGetSend(mqtt_client_t *client);
+
+/**
+ * @brief 通话记录上传处理函数
+ */
+status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogInfo);
+
+/**
+ * @brief sip消息发送处理函数
+ */
+status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to);
+
+/**
+ * @brief mqtt客户端发布订阅
+ */
+void mqttClientFanvilSubcribe(mqtt_client_t *client);
+
+/**
+ * @brief mqtt客户端取消订阅
+ */
+void mqttClientFanvilUnsubcribe(mqtt_client_t *client);
+
+/**
+ * @brief mqtt客户端topic初始化
+ */
+void mqttFanvilTopicInit();
+
+/**
+ * @brief mqtt客户端topic释放
+ */
+void mqttFanvilTopicFree();
+
+/**
+ * @brief mqtt客户端发布基本信息
+ */
+void mqttClientFanvilInform(mqtt_client_t *client, int32_t eventCode);
+
+/**
+ * @brief mqtt客户端处理设备管理消息(添加)
+ */
+status_t mqttFanvilManagerHandler(mqttDeviceManagerInfo_t *info);
+
+/**
+ * @brief mqtt客户端处理设备管理消息(修改)
+ */
+status_t mqttFanvilManagerHandlerModify(mqttDeviceManagerInfo_t *info);
+
+/**
+ * @brief mqtt客户端处理设备管理消息(删除)
+ */
+status_t mqttFanvilManagerHandlerDelete(mqttDeviceManagerInfo_t *info);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* _MQTT_FANVIL_H */
+

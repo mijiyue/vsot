@@ -10,6 +10,9 @@
 #define _MQTT_API_H
 
 #include "coreBaseTypes.h"
+#include "coreBaseDefs.h"
+#include "pfmCallLog.h"
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,6 +25,217 @@ extern "C" {
 #define MQTT_EVENT_ALARM_MESSAGE     "MQTT_EVENT_ALARM_MESSAGE"
 #define MQTT_EVENT_RESET_MESSAGE     "MQTT_EVENT_RESET_MESSAGE"
 
+#define MQTT_RESET_INPUT    "MQTT_RESET_INPUT"
+
+#define MQTT_FV_DOOR_MAX    2
+
+#define MQTT_NUMBER_LEN     32
+#define MQTT_PWD_LEN        32
+#define MQTT_REFID_LEN      64
+#define MQTT_TIME_LEN       128
+#define MQTT_CARD_LEN       64
+#define MQTT_EXTRA_LEN      128
+#define MQTT_QR_CODE_LEN    32
+
+#define MQTT_OWNER_LEN      32
+
+#define MQTT_MSG_ID_LEN      64
+
+typedef enum
+{
+    MQTT_RESULT_FAIL = 0, 
+    MQTT_RESULT_SUCCESS,
+}mqttResult_e;
+
+typedef enum
+{
+    MQTT_REASON_NONE = 0, 
+}mqttReason_e;
+
+typedef struct
+{
+    mqttResult_e result[MQTT_FV_DOOR_MAX];
+    mqttReason_e reason[MQTT_FV_DOOR_MAX];
+}mqttDoorCtrlResultInfo_t;
+
+typedef enum
+{
+    MQTT_DOOR_CLOSE = 0, 
+    MQTT_DOOR_OPEN,
+}mqttDoorAction_e;
+
+typedef enum
+{
+    MQTT_PWD_LOCAL = 0, 
+    MQTT_PWD_REMOTE,
+    MQTT_PWD_BOTH,
+}mqttPwdType_e;
+
+typedef enum
+{
+    MQTT_CARD_NORMAL = 0, 
+    MQTT_CARD_ADD,
+    MQTT_CARD_DEL,
+}mqttCardType_e;
+
+typedef enum
+{
+    MQTT_LIST_DISABLE = 0,  /*add or modify*/
+    MQTT_LIST_ENABLE,
+    MQTT_LIST_PERIOD,
+}mqttListStatus_e;
+
+typedef enum
+{
+    MQTT_LIST_INVALID = -1,
+    MQTT_LIST_SET = 0,  /*add or modify*/
+    MQTT_LIST_DEL,
+}mqttListAction_e;
+
+typedef enum
+{
+    MQTT_LIST_INFO_INVALID = 0,
+    MQTT_LIST_INFO_CARD,
+    MQTT_LIST_INFO_PWD,
+    MQTT_LIST_INFO_FACE,
+    MQTT_LIST_INFO_QR_CODE,
+}mqttListInfoType_e;
+
+typedef struct
+{
+    char user[USERNAME_LEN_MAX];
+    int32_t num;
+    int32_t index[MQTT_FV_DOOR_MAX];
+    mqttDoorAction_e action[MQTT_FV_DOOR_MAX];
+}mqttDoorCtrlInfo_t;
+
+typedef enum
+{
+    MQTT_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
+    MQTT_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
+    MQTT_OPEN_TYPE_CARD,         /*读卡器*/
+    MQTT_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
+    MQTT_OPEN_TYPE_TR069,        /*tr069*/
+    MQTT_OPEN_TYPE_WEB,          /*web*/
+    
+    MQTT_OPEN_TYPE_INDOOR,       /*室内开门*/
+    MQTT_OPEN_TYPE_TIMEOUT,      /*超时*/
+    MQTT_OPEN_TYPE_FACE,         /*人脸*/
+
+    /*output*/
+    MQTT_OPEN_TYPE_INPUT,        /*输入口*/
+    MQTT_OPEN_TYPE_SMS,          /*短消息*/
+    
+    MQTT_OPEN_TYPE_CALL_STATE,   /*通话状态*/
+    MQTT_OPEN_TYPE_DSS,          /*dss key*/
+    MQTT_OPEN_TYPE_HTTP_API,     /*push xml*/
+    MQTT_OPEN_TYPE_TIME_PLAN,    /*定时*/
+    
+    MQTT_OPEN_TYPE_QR_CODE,      /*二维码*/
+    MQTT_OPEN_TYPE_ONVIF,        /*onvif*/
+    MQTT_OPEN_TYPE_MQTT,         /*mqtt*/
+}mqttOpenType_e;
+
+typedef enum
+{
+    MQTT_OPEN_REASON_NONE = 0,
+        
+    MQTT_OPEN_REASON_PWD_ERROR,      /*密码错误*/
+    MQTT_OPEN_REASON_CARD_ERROR,     /*卡号错误*/
+    MQTT_OPEN_REASON_FACE_ERROR,     /*人脸错误*/
+    MQTT_OPEN_REASON_IDENTIFY_ERROR, /*身份证错误*/
+    MQTT_OPEN_REASON_TIME_FAIL,      /*时间段错误*/
+    
+    MQTT_OPEN_REASON_TEMP_FAIL,      /*温度错误*/
+    MQTT_OPEN_REASON_DISABLE,        /*条目被关闭*/
+    MQTT_OPEN_REASON_QR_CODE_FAIL,   /*二维码错误*/
+    MQTT_OPEN_REASON_HEALTH_CODE_YELLOW, /*健康码异常(黄码)*/
+    MQTT_OPEN_REASON_HEALTH_CODE_RED,    /*健康码异常(红码)*/
+    
+    MQTT_OPEN_REASON_HEALTH_CODE_GRAY,   /*健康码异常(灰码)*/
+    MQTT_OPEN_REASON_MASK_FAIL,          /*未带口罩*/
+    MQTT_OPEN_REASON_NUCLEIC_ACID_POSITIVE,   /*核酸异常(阳性)*/
+    MQTT_OPEN_REASON_NUCLEIC_ACID_INVALID,    /*核酸无效*/
+    MQTT_OPEN_REASON_ANTIGEN_POSITIVE,        /*抗原异常(阳性)*/
+    MQTT_OPEN_REASON_ANTIGEN_INVALID,         /*抗原结果未知*/
+    MQTT_OPEN_REASON_VERIFICATION_FAIL,       /*核验异常*/
+    MQTT_OPEN_REASON_CHECK_IDCARD_TIMEOUT,    /*人证核验超时*/
+    MQTT_OPEN_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
+    MQTT_OPEN_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
+}mqttOpenReason_e;
+
+
+typedef struct
+{
+    int32_t relay;
+    mqttResult_e result;
+    char name[NAME_LEN_MAX];
+    char deviceName[NAME_LEN_MAX];
+    mqttOpenType_e type;
+    char extra[MQTT_EXTRA_LEN];
+    mqttOpenReason_e reason;
+    time_t time;
+}mqttOpenlogInfo_t;
+
+typedef struct
+{
+    mqttDoorCtrlInfo_t ctrlInfo;
+    mqttDoorCtrlResultInfo_t resultInfo;
+}mqttEventDoorCtrlInfo_t;
+
+typedef enum
+{
+    MQTT_TIMES_NONE = 0, 
+    MQTT_TIMES_NO_REPET, 
+    MQTT_TIMES_DAILY,
+    MQTT_TIMES_WEEKLY,
+    MQTT_TIMES_MONTHLY,
+}mqttTimesType_e;
+
+typedef struct
+{
+    mqttListAction_e action;
+    mqttTimesType_e type;
+    char name[NAME_LEN_MAX];
+    char data[MQTT_TIME_LEN];
+    char sTime[MQTT_TIME_LEN];
+    char eTime[MQTT_TIME_LEN];
+    char refid[MQTT_REFID_LEN];
+}mqttTimesInfo_t;
+
+typedef enum
+{
+    MQTT_AlARM_REPORT_TYPE_CUSTOM = 0,
+    MQTT_AlARM_REPORT_TYPE_TAMPER,
+    MQTT_AlARM_REPORT_TYPE_MOTION_DETECTION,
+    MQTT_AlARM_REPORT_TYPE_MAX,
+}mqttAlarmReportType_e;
+
+typedef struct
+{
+    mqttAlarmReportType_e type;
+    int32_t index;
+    char desc[64];
+    time_t alarmTime;
+}mqttAlarmReportInfo_t;
+
+typedef enum 
+{
+	MQTT_CHANNEL_NAME_LOCAL = 0,
+	MQTT_CHANNEL_NAME_REMOTE,
+}mqttChannelNameType_e;
+
+typedef struct
+{
+    bool_t rejoin;
+    int32_t connectId;
+    int32_t aid;
+    char channelName[DISPLAY_NAME_LEN_MAX];
+    mqttChannelNameType_e type;
+}mqttTokenGetInfo_t;
+
+typedef status_t (*alarmHandleResetCb)(int32_t index);
+typedef status_t (*tamperHandleResetCb)();
 
 /**
 * @brief 获取当前mqtt 是否启用报警铃声
@@ -38,6 +252,31 @@ bool_t mqttAlarmRingStateGet();
 status_t mqttAlarmRingStop();
 
 /**
+* @brief 输入口报警复位回调函数注册接口
+*/
+status_t alarmHandleResetCbRegister(alarmHandleResetCb cb);
+
+/**
+* @brief 防拆复位回调函数注册接口
+*/
+status_t tamperHandleResetCbRegister(tamperHandleResetCb cb);
+
+/**
+* @brief 向云端申请加入声网通道的token
+*/
+status_t mqttClientTokenGetSend(mqttTokenGetInfo_t *tokenGetInfo);
+
+/**
+* @brief 向服务器申请rino三元组信息
+*/
+status_t mqttClientRinoInfoGetSend();
+
+/**
+* @brief 向服务器发送通话记录
+*/
+status_t mqttCalllogSend(pfmCallLogInfo_t *callLog);
+
+/**
 * @brief 发送 public 到服务器
 * @param 
 * @return OK or ERROR
@@ -45,13 +284,39 @@ status_t mqttAlarmRingStop();
 status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload);
 
 /**
+* @brief 发送 开门日志 到服务器
+* @param 开门日志信息
+* @return OK or ERROR
+*/
+status_t mqttOpenlogSend(mqttOpenlogInfo_t *openInfo);
+
+/**
+* @brief 发送 安防报警信息 到服务器
+* @param 安防报警信息
+* @return OK or ERROR
+*/
+status_t mqttClientAlarmReportSend(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+* @brief 发送 安防报警复位信息 到服务器
+* @param 安防报警信息
+* @return OK or ERROR
+*/
+status_t mqttClientAlarmResetSend(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
 * @brief 模块初始化
 * @param 
 * @return OK or ERROR
 */
-status_t mqttMoudleInit();
+status_t mqttClientMoudleInit(int32_t listenPort);
 
-status_t mqttMoudleUninit();
+/**
+* @brief 模块反初始化
+* @param 
+* @return OK or ERROR
+*/
+status_t mqttClientMoudleUninit();
 
 #ifdef __cplusplus
 }

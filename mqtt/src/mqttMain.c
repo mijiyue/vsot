@@ -10,36 +10,182 @@
 #include "mqttApi.h"
 #include "mqttMain.h"
 #include "mqttclient.h"
+#include "mqttFanvil.h"
 #include "mqttLogs.h"
-#include "mqttApi.h"
 #include "uEvent.h"
 #include "nmApi.h"
 #include "logApi.h"
+#include "uMem.h"
+#include "vSotConfigItem.h"
+#include "uString.h"
+#include "lb.h"
+#include "fvRinoLinkMain.h"
+
+#ifdef HAVE_VDROID_MQTT
+#else
 #include "imApi.h"
+#endif
+
+#define MQTT_CLIENT_CONNECT_RETYR_TIME         5000 /*ms*/
+
+#define MQTT_INFORM_RETYR_TIME              5000 /*ms*/
+
+#define MQTT_FV_FLS_RETYP_TIMES   3
+#define MQTT_FV_DEV_RECONNECT_DURATION	 (rand() % 5400 + 5400)   /*1.5~3h中的随机数，单位:秒(s)*/
+
+typedef enum
+{
+    MQTT_INFORM_RESET = 0,
+    MQTT_INFORM_REBOOT,
+    MQTT_INFORM_RECONNECT,
+}mqttInformType_e;
+
+typedef enum
+{
+    MQTT_SIP_REGISTER = 0,
+    MQTT_SIP_NO_REGISTER,
+}mqttSipRegisterType_e;
 
 STATIC char *mqttMainLogName = "mqtt.main";
-
+STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
 STATIC mqttContext_t gMqttContext;
+STATIC fcmsReconnectCb gFcmsReconnectCb = NULL;
 
+STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);
 STATIC status_t mqttConnectRetry();
+STATIC void mqttClientDestroy(mqtt_client_t *client);
+STATIC status_t mqttStop();
 
 const char *mqttEventToString(mqttEventType_e event)
 {    
     switch(event)
     {
         case MQTT_EVENT_CONNECT:        return "Connect";
+        case MQTT_EVENT_RECONNECTED:    return "Reconnected";
         case MQTT_EVENT_TOPIC_SEND:     return "TopicSend";
         case MQTT_EVENT_TOPIC_ADD:      return "TopicAdd";
         case MQTT_EVENT_TOPIC_DEL:      return "TopicDel";
         case MQTT_EVENT_ALARM_STOP:     return "AlarmStop";
+        case MQTT_EVENT_OPEN_LOG:       return "Openlog";
+        case MQTT_EVENT_ALARM_REPORT:   return "AlarmReport";
+        case MQTT_EVENT_ALARM_RESET:    return "AlarmReset";
+        case MQTT_EVENT_RECONNECT_FAIL: return "reconnectFailed";
+        case MQTT_EVENT_TOKEN_GET:      return "tokenGet";
+        case MQTT_EVENT_RINO_INFO_GET:  return "rinoInfoGet";
+        case MQTT_EVENT_CALL_LOG:       return "callLog";
         case MQTT_EVENT_EXIT:           return "Exit";
-        default:  return "invalid event";
+        default:                        return "invalid event";
     }
 }
 
-STATIC status_t mqttTopicCallbackFunc(void* client, message_data_t* msg)
+status_t fcmsMqttReconnectCbRegister(fcmsReconnectCb cb)
 {
+    gFcmsReconnectCb = cb;
     return OK;
+}
+
+void mqttMsgSizeSet(uint32_t size)
+{
+    gMqttMsgBufLen = size;
+}
+
+STATIC void mqttReconnectedCb(void* client, void* reconnected_date, int reconnectRes)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    logInfo(mqttMainLogName, "%s reconnectRes = %d!\n", __FUNCTION__,reconnectRes);
+    if (!gMqttContext.isRunning)
+    {
+        return ;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    if(MQTT_BAD_USERNAME_OR_PASSWORD == reconnectRes || MQTT_NOT_AUTHORIZED == reconnectRes)
+    {
+        msg.u.reconnectFailInfo = reconnectRes;
+        msg.event = MQTT_EVENT_RECONNECT_FAIL;
+    }
+    else if(MQTT_CONNECTION_ACCEPTED == reconnectRes)
+    {
+        msg.event = MQTT_EVENT_RECONNECTED;
+    }
+    else
+    {
+        return ;
+        //别的状态暂时不处理
+    }
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+    }
+    return ;
+}
+
+STATIC void mqttConnectInfoParse(mqttConnectInfo_t *connectInfo)
+{
+    int32_t offset;
+    char url[URL_LEN_MAX];
+    char *start=NULL,*temp=NULL,*end=NULL;
+    
+    uStrSafeCopy(url, URL_LEN_MAX, connectInfo->server);
+    uStrStripSpace(url);
+    offset = 0;
+    
+    if (strlen(url))
+    {
+        start = url;
+        if (strncasecmp(url, "tcp://", 6) == 0)
+        {
+            start += 6;
+        }
+        else if (strncasecmp(url, "tls://", 6) == 0)
+        {
+            start += 6;
+            connectInfo->isTls = 1;
+        }
+
+        end = strchr(start, '@');
+        if (end)
+        {
+            temp = strchr(start, ':');
+            if (temp && temp<end)
+            {
+                uStrnSafeCopy(connectInfo->user, sizeof(connectInfo->user), start, temp-start);
+                uStrnSafeCopy(connectInfo->pwd, sizeof(connectInfo->pwd), temp+1, end-temp-1);
+
+                start = end+1;
+            }
+        }
+
+        temp = strchr(start, ':');
+        if (temp)
+        {
+            end = strchr(start, '/');
+            if (end)
+            {
+                if (temp < end)
+                {
+                    uStrnSafeCopy(connectInfo->portStr, sizeof(connectInfo->portStr), temp+1, end-temp-1);
+                    offset = temp-start;
+                    uStrnSafeCopy(connectInfo->server, sizeof(connectInfo->server), start, offset);
+                    uStrSafeCat(connectInfo->server+offset, sizeof(connectInfo->server)-offset, end);
+                    return ;
+                }
+            }
+            else
+            {
+                uStrSafeCopy(connectInfo->portStr, sizeof(connectInfo->portStr), temp+1);
+                *temp = '\0';
+            }
+        }
+
+        uStrSafeCopy(connectInfo->server, sizeof(connectInfo->server), start);
+    }
+
+    return ;
 }
 
 STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
@@ -114,7 +260,7 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
     return OK;
 }
 
-STATIC mqtt_client_t *mqttClientCreat()
+STATIC mqtt_client_t *mqttClientCreate()
 {
     mqtt_client_t *client = NULL;   
     uint16_t interval;
@@ -131,6 +277,11 @@ STATIC mqtt_client_t *mqttClientCreat()
     mqttConfigServerPwdGet(gMqttContext.connectInfo->pwd, PASSWORD_LEN_MAX);
     interval = mqttConfigIntervalGet();
 
+    if(MQTT_SERVER_FSDS == mqttConfigServerTypeGet())
+    {
+        mqttConnectInfoParse(gMqttContext.connectInfo);  //主机是fsds，需要对mqtt client连接信息进行解析
+    }
+
     client = mqtt_lease();
     if (!client)
     {
@@ -143,33 +294,49 @@ STATIC mqtt_client_t *mqttClientCreat()
     mqtt_set_client_id(client, gMqttContext.connectInfo->clientId);
     mqtt_set_user_name(client,gMqttContext.connectInfo->user);
     mqtt_set_password(client,gMqttContext.connectInfo->pwd);
-    mqtt_set_read_buf_size(client,MQTT_BUFFER_SIZE);
-    mqtt_set_write_buf_size(client,MQTT_BUFFER_SIZE);
-    mqtt_set_clean_session(client, 1);
+    mqtt_set_read_buf_size(client,gMqttMsgBufLen);
+    mqtt_set_write_buf_size(client,gMqttMsgBufLen);
+    mqtt_set_clean_session(client, 0);
     if (interval <= 0)
     {
         interval = 60;
     }
+    mqtt_set_reconnect_try_duration(client,MQTT_CLIENT_CONNECT_RETYR_TIME);
     mqtt_set_keep_alive_interval(client, interval);
+    mqtt_set_reconnected_handler(client, mqttReconnectedCb);
 
     return client;
 }
 
 STATIC void mqttClientDestroy(mqtt_client_t *client)
 {
-    mqtt_disconnect(client);
-    mqtt_release(client);
+    int32_t ret;
+    
+    ret = mqtt_disconnect(client);
+    if (MQTT_SUCCESS_ERROR != ret)
+    {
+        logWarn(mqttMainLogName, "%s ret=%d disconnect fail !\n", __FUNCTION__, ret);
+    }
+    ret = mqtt_release(client);
+    if (MQTT_SUCCESS_ERROR != ret)
+    {
+        logWarn(mqttMainLogName, "%s ret=%d release fail !\n", __FUNCTION__, ret);
+    }
 }
 
-STATIC mqtt_client_t *mqttConnect()
+STATIC mqtt_client_t *mqttConnect(int32_t *returnCode)
 {
     mqtt_client_t *client = NULL;
-    mqtt_error_t ret;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
-    client = mqttClientCreat();
+    client = mqttClientCreate();
     if (client)
     {
         ret = mqtt_connect(client);
+        if (returnCode)
+        {
+            *returnCode = ret;
+        }
         if (MQTT_SUCCESS_ERROR != ret)
         {
             mqttClientDestroy(client);
@@ -195,6 +362,7 @@ STATIC status_t mqttSubscribeListFree()
     {
         info = uListRemove(gMqttContext.subscribeList, pos);
         uFree(info);
+        info = NULL;
     }
     return OK;
 }
@@ -264,6 +432,7 @@ STATIC status_t mqttSubscribeListDel(char *filter, int32_t qos)
         {
             uListRemove(gMqttContext.subscribeList, pos);
             uFree(info);
+            info = NULL;
             return OK;
         }
         pos++;
@@ -295,6 +464,54 @@ STATIC void mqttClientSubcribe(mqtt_client_t *client)
             mqtt_subscribe(client, newInfo->filter, newInfo->qos, mqttDeviceTopicCallbackFunc); 
         }
     }
+}
+
+STATIC void mqttClientInfoClean()
+{
+    if(gMqttContext.client)
+    {
+        mqttClientFanvilUnsubcribe(gMqttContext.client);
+    }
+
+    if (gMqttContext.connectRetryTimerId)
+    {
+        uTimerDel(gMqttContext.connectRetryTimerId);
+        gMqttContext.connectRetryTimerId = 0;
+    }
+
+    if (gMqttContext.informRetryTimerId)
+    {
+        uTimerDel(gMqttContext.informRetryTimerId);
+        gMqttContext.informRetryTimerId = 0;
+    }
+
+    if (gMqttContext.client)
+    {
+        mqttClientDestroy(gMqttContext.client);
+        gMqttContext.client = NULL;
+    }
+
+    if (gMqttContext.connectInfo)
+    {
+        uFree(gMqttContext.connectInfo);
+        gMqttContext.connectInfo = NULL;
+    }
+
+    if (gMqttContext.msgQ)
+    {
+        msgQDelete(gMqttContext.msgQ);
+        gMqttContext.msgQ = NULL;
+    }
+
+    gMqttContext.connectHostRetryTerm = 0;
+    gMqttContext.ReconnectTimes = 0;
+
+    mqttFanvilTopicFree();
+
+    mqttMsgIdListUninit();
+
+    gMqttContext.isRunning = 0;
+
 }
 
 STATIC status_t mqttTopicSendProcess(mqtt_client_t *client, mqttTopicInfo_t *info)
@@ -343,140 +560,223 @@ STATIC status_t mqttTopicDelProcess(mqtt_client_t *client, mqttTopicInfo_t *info
     return OK;
 }
 
+STATIC status_t mqttOpenlogProcess(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo)
+{
+    return mqttFanvilOpenlogSend(client, openInfo);
+}
+
+STATIC status_t mqttClientAlarmReportProcess(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    return mqttFanvilAlarmReportSend(client, alarmReportInfo);
+}
+
+STATIC status_t mqttClientAlarmResetProcess(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    return mqttFanvilAlarmResetSend(client, alarmReportInfo);
+}
+
+STATIC status_t mqttClientTokenGetProcess(mqtt_client_t *client, mqttTokenGetInfo_t *tokenGetInfo)
+{
+    return mqttFanvilTokenGetSend(client, tokenGetInfo);
+}
+
+STATIC status_t mqttClientRinoInfoGetProcess(mqtt_client_t *client)
+{
+    return mqttFanvilRinoInfoGetSend(client);
+}
+
+STATIC status_t mqttClientCallLogProcess(mqtt_client_t *client, pfmCallLogInfo_t *callLogInfo)
+{
+    return mqttFanvilCallLogSend(client,callLogInfo);
+}
 
 STATIC void mqttTaskCenter()
 {
-    mqttServerType_e serverType;
+    mqttServerType_e serverType = mqttConfigServerTypeGet();
     mqttMsgInfo_t msg;
     mqtt_client_t *client = NULL;
+    int32_t returnCode;
 
     logInfo(mqttMainLogName, "%s !\n", __FUNCTION__);
     
-    serverType = mqttConfigServerTypeGet();
-
     if (!gMqttContext.msgQ)
     {
         gMqttContext.msgQ = msgQCreate(MQTT_MSG_NUM_MAX, sizeof(mqttMsgInfo_t), MSG_Q_FIFO);
     }
-
-    gMqttContext.client = mqttConnect();
-    if (gMqttContext.client)
-    {
-        logInfo(mqttMainLogName, "%s %d connected !\n", __FUNCTION__, __LINE__);
-        mqttClientSubcribe(gMqttContext.client);
-    }
-    else
-    {
-        logInfo(mqttMainLogName, "%s %d connect fail !\n", __FUNCTION__, __LINE__);
-        gMqttContext.connectRetryTimerId = uTimerAdd(mqttConnectRetry, NULL, MQTT_CONNECT_RETYR_TIME);
-    }
-
+    mqttFanvilTopicInit();
     gMqttContext.isRunning = 1;
-    
+
+    mqttConnectRetry();
+
     while (TRUE)
     {
         memset(&msg, 0, sizeof(mqttMsgInfo_t));
         msgQReceive(gMqttContext.msgQ, (char *)&msg, sizeof(mqttMsgInfo_t), WAIT_FOREVER);
         logDebug(mqttMainLogName, "mqtt receive msg event=[%s]\n", mqttEventToString(msg.event));
 
-        if (msg.event == MQTT_EVENT_CONNECT)
+        switch(msg.event)
         {
-            gMqttContext.client = mqttConnect();
-            if (gMqttContext.client)
-            {
-                logInfo(mqttMainLogName, "%s %d connected !\n", __FUNCTION__, __LINE__);
-                mqttClientSubcribe(gMqttContext.client);
-            }
-            else
-            {
-                logInfo(mqttMainLogName, "%s %d connect fail !\n", __FUNCTION__, __LINE__);
-                gMqttContext.connectRetryTimerId = uTimerAdd(mqttConnectRetry, NULL, MQTT_CONNECT_RETYR_TIME);
-            }
-        }
-        else if (msg.event == MQTT_EVENT_TOPIC_SEND)
-        {
-            if (msg.u.topicInfo)
-            {
+            case MQTT_EVENT_CONNECT:
+                returnCode = -1;
+                gMqttContext.client = mqttConnect(&returnCode);
                 if (gMqttContext.client)
                 {
-                    mqttTopicSendProcess(gMqttContext.client, msg.u.topicInfo);
+                    logInfo(mqttMainLogName, "%s %d connected !\n", __FUNCTION__, __LINE__);
+                    mqttFanvilConnect(FALSE);
                 }
+                else
+                {
+                    logInfo(mqttMainLogName, "%s %d connect fail returnCode=%d !\n", __FUNCTION__, __LINE__, returnCode);
+                    if (MQTT_SERVER_FSDS == serverType  && (MQTT_BAD_USERNAME_OR_PASSWORD==returnCode
+                            || MQTT_NOT_AUTHORIZED==returnCode))
+                    {
+                        if(gFcmsReconnectCb)
+                        {
+                            gFcmsReconnectCb();
+                        }
+                        continue;
+                    }
+                    gMqttContext.ReconnectTimes++;
+                    if(MQTT_FV_FLS_RETYP_TIMES <= gMqttContext.ReconnectTimes)
+                    {
+                        gMqttContext.ReconnectTimes = 0;
+                        gMqttContext.connectHostRetryTerm++;
+                        gMqttContext.connectRetryTimerId = uTimerAddSec(mqttConnectRetry, NULL, MQTT_FV_DEV_RECONNECT_DURATION);
+                    }
+                    else
+                    {
+                        gMqttContext.connectRetryTimerId = uTimerAdd(mqttConnectRetry, NULL, MQTT_CONNECT_RETYR_TIME);
+                    }
+                }
+                continue;
+            case MQTT_EVENT_RECONNECTED:
+                mqttFanvilConnect(TRUE);
+                continue;
+            case MQTT_EVENT_TOPIC_SEND:
                 if (msg.u.topicInfo)
                 {
-                    uFree(msg.u.topicInfo->payload);
+                    if (gMqttContext.client)
+                    {
+                        mqttTopicSendProcess(gMqttContext.client, msg.u.topicInfo);
+                    }
+                    if (msg.u.topicInfo)
+                    {
+                        uFree(msg.u.topicInfo->payload);
+                        msg.u.topicInfo->payload = NULL;
+                    }
                     uFree(msg.u.topicInfo);
+                    msg.u.topicInfo = NULL;
                 }
-            }
-        }
-        else if (msg.event == MQTT_EVENT_TOPIC_ADD)
-        {
-            if (msg.u.topicInfo)
-            {
+                continue;
+            case MQTT_EVENT_TOPIC_ADD:
+                if (msg.u.topicInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttTopicAddProcess(gMqttContext.client, msg.u.topicInfo);
+                    }
+                    uFree(msg.u.topicInfo);
+                    msg.u.topicInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_TOPIC_DEL:
+                if (msg.u.topicInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttTopicDelProcess(gMqttContext.client, msg.u.topicInfo);
+                    }
+                    uFree(msg.u.topicInfo);
+                    msg.u.topicInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_ALARM_STOP:
+                imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
+                gMqttContext.alarmRingStart = FALSE;
+                continue;
+            case MQTT_EVENT_OPEN_LOG:
+                if (msg.u.openInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttOpenlogProcess(gMqttContext.client, msg.u.openInfo);
+                    }
+                    uFree(msg.u.openInfo);
+                    msg.u.openInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_ALARM_REPORT:
+                if (msg.u.alarmReportInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientAlarmReportProcess(gMqttContext.client, msg.u.alarmReportInfo);
+                    }
+                    uFree(msg.u.alarmReportInfo);
+                    msg.u.alarmReportInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_ALARM_RESET:
+                if (msg.u.alarmReportInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientAlarmResetProcess(gMqttContext.client, msg.u.alarmReportInfo);
+                    }
+                    uFree(msg.u.alarmReportInfo);
+                    msg.u.alarmReportInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_EXIT:
+                mqttClientInfoClean();
+                logInfo(mqttMainLogName, "mqtt will exit\n");
+                return;
+            case MQTT_EVENT_RECONNECT_FAIL:
+                if(MQTT_BAD_USERNAME_OR_PASSWORD == msg.u.reconnectFailInfo
+                    || MQTT_NOT_AUTHORIZED == msg.u.reconnectFailInfo)
+                {
+                    if(gFcmsReconnectCb)
+                    {
+                        gFcmsReconnectCb();
+                    }
+                    logInfo(mqttMainLogName, "mqtt reconnet fail\n");
+                }
+                continue;
+            case MQTT_EVENT_TOKEN_GET:
+                if (msg.u.tokenGetInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientTokenGetProcess(gMqttContext.client, msg.u.tokenGetInfo);
+                    }
+                    uFree(msg.u.tokenGetInfo);
+                    msg.u.tokenGetInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_RINO_INFO_GET:
                 if (gMqttContext.client)
                 {
-                    mqttTopicAddProcess(gMqttContext.client, msg.u.topicInfo);
+                    mqttClientRinoInfoGetProcess(gMqttContext.client);
                 }
-                uFree(msg.u.topicInfo);
-            }
-        }
-        else if (msg.event == MQTT_EVENT_TOPIC_DEL)
-        {
-            if (msg.u.topicInfo)
-            {
-                if (gMqttContext.client)
+                continue;
+            case MQTT_EVENT_CALL_LOG:
+                if (msg.u.callLogInfo)
                 {
-                    mqttTopicDelProcess(gMqttContext.client, msg.u.topicInfo);
+                    if (gMqttContext.client)
+                    {
+                        mqttClientCallLogProcess(gMqttContext.client,msg.u.callLogInfo);
+                    }
+                    uFree(msg.u.callLogInfo);
+                    msg.u.callLogInfo = NULL;
                 }
-                uFree(msg.u.topicInfo);
-            }
-        }
-        else if (msg.event == MQTT_EVENT_ALARM_STOP)
-        {
-            imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
-            gMqttContext.alarmRingStart = FALSE;
-        }
-        else if (msg.event == MQTT_EVENT_EXIT)
-        {
-            logInfo(mqttMainLogName, "mqtt will exit\n");
-            break;
+                continue;
+            default:
+                logError(mqttMainLogName, "event error \n");
+                continue;
         }
     }
-
-    if (gMqttContext.connectRetryTimerId)
-    {
-        uTimerDel(gMqttContext.connectRetryTimerId);
-        gMqttContext.connectRetryTimerId = 0;
-    }
-
-    if (gMqttContext.client)
-    {
-        mqttClientDestroy(gMqttContext.client);
-        gMqttContext.client = NULL;
-    }
-
-    if (gMqttContext.connectInfo)
-    {
-        uFree(gMqttContext.connectInfo);
-        gMqttContext.connectInfo = NULL;
-    }
-
-    if (gMqttContext.msgQ)
-    {
-        msgQDelete(gMqttContext.msgQ);
-        gMqttContext.msgQ = NULL;
-    }
-
-    if (gMqttContext.subscribeList)
-    {
-        mqttSubscribeListFree();
-        uListUninit(gMqttContext.subscribeList);
-        gMqttContext.subscribeList = NULL;
-    }
-
-    gMqttContext.isRunning = 0;
-
-    logInfo(mqttMainLogName, "%s exit !\n", __FUNCTION__);
 }
+
 
 STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg)
 {
@@ -503,6 +803,16 @@ STATIC status_t mqttConnectRetry()
     mqttMsgInfo_t msg;
 
     gMqttContext.connectRetryTimerId = 0;
+
+    if(MQTT_FV_FLS_RETYP_TIMES <= gMqttContext.connectHostRetryTerm)
+    {
+        if(gFcmsReconnectCb)
+        {
+            gFcmsReconnectCb();
+        }
+        return OK;
+    }
+
     if (!gMqttContext.isRunning)
     {
         return OK;
@@ -510,12 +820,10 @@ STATIC status_t mqttConnectRetry()
 
     memset(&msg, 0, sizeof(mqttMsgInfo_t));
     msg.event = MQTT_EVENT_CONNECT;   
-    
+
     return mqttMsgSend(&msg);
-    
-    
-    return OK;
 }
+
 
 status_t mqttTopicDel(char *topicFilter, int32_t qos)
 {
@@ -617,20 +925,198 @@ status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload)
         logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
         return ERROR;
     }
-    
+
+    msg.u.topicInfo->qos = qos;
     uStrSafeCopy(msg.u.topicInfo->filter, sizeof(msg.u.topicInfo->filter), topicFilter);
     msg.u.topicInfo->payload = uStrGetCopy(payload);
     ret = mqttMsgSend(&msg);
     if (ret != OK)
     {
-        uMalloc(msg.u.topicInfo->payload);
-        uMalloc(msg.u.topicInfo);
+        uFree(msg.u.topicInfo->payload);
+        msg.u.topicInfo->payload = NULL;
+        uFree(msg.u.topicInfo);
+        msg.u.topicInfo = NULL;
         logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }
     return OK;
 }
 
+status_t mqttOpenlogSend(mqttOpenlogInfo_t *openInfo)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }    
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_OPEN_LOG;  
+    msg.u.openInfo = (mqttOpenlogInfo_t *)uMalloc(sizeof(mqttOpenlogInfo_t));
+    if (!msg.u.openInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.openInfo, openInfo, sizeof(mqttOpenlogInfo_t));
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.openInfo);
+        msg.u.openInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t mqttClientAlarmReportSend(mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_ALARM_REPORT;
+    msg.u.alarmReportInfo = (mqttAlarmReportInfo_t *)uMalloc(sizeof(mqttAlarmReportInfo_t));
+    if (!msg.u.alarmReportInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.alarmReportInfo, alarmReportInfo, sizeof(mqttAlarmReportInfo_t));
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.alarmReportInfo);
+        msg.u.alarmReportInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t mqttClientAlarmResetSend(mqttAlarmReportInfo_t *alarmReportInfo)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_ALARM_RESET;
+    msg.u.alarmReportInfo = (mqttAlarmReportInfo_t *)uMalloc(sizeof(mqttAlarmReportInfo_t));
+    if (!msg.u.alarmReportInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.alarmReportInfo, alarmReportInfo, sizeof(mqttAlarmReportInfo_t));
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.alarmReportInfo);
+        msg.u.alarmReportInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t mqttClientTokenGetSend(mqttTokenGetInfo_t *tokenGetInfo)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_TOKEN_GET;
+    msg.u.tokenGetInfo = (mqttTokenGetInfo_t *)uMalloc(sizeof(mqttTokenGetInfo_t));
+    if (!msg.u.tokenGetInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.tokenGetInfo, tokenGetInfo, sizeof(mqttTokenGetInfo_t));
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.tokenGetInfo);
+        msg.u.tokenGetInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t mqttClientRinoInfoGetSend()
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_RINO_INFO_GET;
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t mqttCalllogSend(pfmCallLogInfo_t *callLog)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_CALL_LOG;
+    msg.u.callLogInfo = (pfmCallLogInfo_t *)uMalloc(sizeof(pfmCallLogInfo_t));
+    if (!msg.u.callLogInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.callLogInfo, callLog, sizeof(pfmCallLogInfo_t));
+
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.callLogInfo);
+        msg.u.callLogInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
 
 STATIC status_t mqttStart()
 {
@@ -640,13 +1126,18 @@ STATIC status_t mqttStart()
     }
 
     logInfo(mqttMainLogName, "%s !\n", __FUNCTION__);
-    
+
     if (gMqttContext.isRunning)
     {
         logInfo(mqttMainLogName, "already start!\n");
         return OK;
     }
 
+    mqttMsgIdListInit();
+    if(sysInfoGetFaceSupport())
+    {
+        mqttMsgSizeSet(MQTT_SUPPORT_FACE_BUFFER_SIZE);
+    }
     taskSpawn(MQTT_TASK_NAME, MQTT_TASK_PRIORITY, 0, MQTT_TASK_STACK_SIZE, (FUNCPTR)mqttTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
@@ -668,9 +1159,9 @@ STATIC status_t mqttStop()
     while (gMqttContext.isRunning)
     {
         count++;
-        if (count >= 300)
+        if (count >= 1000)
         {
-            logWarn(mqttMainLogName, "exit Abnormal !\n");
+            logWarn(mqttMainLogName, "mqtt exit Abnormal !\n");
             break;
         }
         usleep(10*1000);
@@ -679,21 +1170,77 @@ STATIC status_t mqttStop()
     return OK;
 }
 
-void mqttReset()
+void mqttClientReset()
 {
-    logWarn(mqttMainLogName, "%s !\n", __FUNCTION__);
-    
+    logInfo(mqttMainLogName, "%s !\n", __FUNCTION__);
+
     if (gMqttContext.isRunning)
     {
         mqttStop();
     }
-    
+
     if (mqttConfigEnableGet())
     {
         mqttStart();
     }
-    
+
     return ;
+}
+
+void mqttInformStart(int32_t eventCode)
+{
+    if(!gMqttContext.client)
+    {
+        logWarn(mqttMainLogName, "%s mqttClient error! inform type [%d]\n", __FUNCTION__, eventCode);
+        mqttInformStop();
+        return;
+    }
+    mqttClientFanvilInform(gMqttContext.client, eventCode);
+    mqttInformStop();
+    gMqttContext.informRetryTimerId = uTimerAdd(mqttInformStart,eventCode,MQTT_INFORM_RETYR_TIME);
+    return;
+}
+
+void mqttInformStop()
+{
+    if (gMqttContext.informRetryTimerId)
+    {
+        uTimerDel(gMqttContext.informRetryTimerId);
+        gMqttContext.informRetryTimerId = 0;
+    }
+    return;
+}
+
+status_t mqttFanvilConnect(bool_t isReconnect)
+{
+    bool_t isBootStrap = TRUE;
+
+    logInfo(mqttMainLogName, "%s reconnect %d !\n", __FUNCTION__, isReconnect);
+
+    mqttInformStop();
+
+    if (isReconnect)
+    {
+        gMqttContext.informRetryTimerId = uTimerAdd(mqttInformStart,MQTT_INFORM_RECONNECT,MQTT_INFORM_RETYR_TIME);
+        mqttClientFanvilInform(gMqttContext.client, MQTT_INFORM_RECONNECT);
+    }
+    else
+    {
+        mqttClientFanvilSubcribe(gMqttContext.client);
+        isBootStrap = mqttConfigIsBootStrapGet();
+        if (isBootStrap)
+        {
+            gMqttContext.informRetryTimerId = uTimerAdd(mqttInformStart,MQTT_INFORM_RESET,MQTT_INFORM_RETYR_TIME);
+            mqttClientFanvilInform(gMqttContext.client, MQTT_INFORM_RESET);
+            mqttConfigIsBootStrapSet(0);
+            ncExecute("rpc.config.save()");
+        }
+        else
+        {
+            gMqttContext.informRetryTimerId = uTimerAdd(mqttInformStart,MQTT_INFORM_REBOOT,MQTT_INFORM_RETYR_TIME);
+            mqttClientFanvilInform(gMqttContext.client, MQTT_INFORM_REBOOT);
+        }
+    }
 }
 
 client_state_t mqttClientStateGet()
@@ -705,24 +1252,74 @@ client_state_t mqttClientStateGet()
     return CLIENT_STATE_INVALID;
 }
 
-status_t mqttMoudleInit()
+mqttSipRegisterType_e mqttSipLinkCheck()
 {
-    mqttConfigInit();
-    
-    webModuleInitRegister(mqttWebModuleInit);
-    
-    mqttLogsOpenDatabase();
-    
-    mqttStart();
+    mqttSipRegisterType_e ret = MQTT_SIP_NO_REGISTER;
+    if(CLIENT_STATE_CONNECTED == mqttClientStateGet())
+    {
+        ret = MQTT_SIP_REGISTER;
+    }
+    else
+    {
+        ret = MQTT_SIP_NO_REGISTER;
+    }
+    return ret;
+}
 
+status_t mqttSipMessageSend(char *data, char *from, char *to)
+{
+    if(NULL == data || NULL == from || NULL == to)
+    {
+        logError(mqttMainLogName, "[%s]params error.",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(0 == strlen(data))
+    {
+        return OK;
+    }
+
+    if (gMqttContext.client)
+    {
+        mqttFanvilSipUpSend(gMqttContext.client, data,from,to);
+    }
+    return OK;
+}
+
+STATIC int32_t mqttClientCallLogAddCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    pfmCallLogInfo_t *callLogInfo = (pfmCallLogInfo_t *)eventParam;
+    if(0 >= callLogInfo->id)
+    {
+        logError(mqttMainLogName, "[%s] id error = [%d]!\n",__FUNCTION__,callLogInfo->id);
+        return ERROR;
+    }
+	logDebug(mqttMainLogName, "[%s] id = [%d]!\n",__FUNCTION__,callLogInfo->id);
+    mqttCalllogSend(callLogInfo);
+    return OK;
+}
+
+status_t mqttClientMoudleInit(int32_t listenPort)
+{
+    lbMqttCB_t cbs = {0};
+
+    mqttConfigInit();
+    lbInit(listenPort);
+    cbs.mqttLinkCheck = mqttSipLinkCheck;
+    cbs.mqttSend = mqttSipMessageSend;
+    lbMqttCallBackRegister(&cbs);
+    uEventCare(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt init finished.");
 
     return OK;
 }
 
-status_t mqttMoudleUninit()
-{    
+status_t mqttClientMoudleUninit()
+{
     mqttStop();
+    lbUnInit();
+    mqttConfigUnInit();
+    uEventClear(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt uninit finished.");
     return OK;
 }
