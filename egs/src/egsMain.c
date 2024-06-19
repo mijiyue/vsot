@@ -17,6 +17,7 @@
 #include "pfmTimePlan.h"
 #include "tr069Api.h"
 #include "vSotBaseDefs.h"
+#include "mqttApi.h"
 
 #include "storageReset.h"
 #include "logApi.h"
@@ -44,6 +45,7 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <arpa/inet.h>
 #include <zlib.h>
 #include <openssl/aes.h>
@@ -285,7 +287,23 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    if (EGS_REPORT_RELAY_OPEN == type)
+    {
+        mqttOpenlogInfo_t mqttOpenInfo;
 
+        memset(&mqttOpenInfo, 0, sizeof(mqttOpenlogInfo_t));
+        mqttOpenInfo.relay = reportInfo.u.openInfo.relayIndex+1;
+        if (reportInfo.u.openInfo.result == RELAY_OPEN_SUCCESS)
+        {
+            mqttOpenInfo.result = MQTT_RESULT_SUCCESS;
+        }
+        uStrSafeCopy(mqttOpenInfo.name, sizeof(mqttOpenInfo.name), reportInfo.u.openInfo.userName);
+        mqttOpenInfo.type = reportInfo.u.openInfo.type;
+        uStrSafeCopy(mqttOpenInfo.extra, sizeof(mqttOpenInfo.extra), reportInfo.u.openInfo.extra);
+        mqttOpenInfo.reason = reportInfo.u.openInfo.reason;
+        mqttOpenInfo.time = time(NULL);
+        mqttOpenlogSend(&mqttOpenInfo);
+    }
 }
 
 uint32_t egsMultiCheckQrStringRecv()
@@ -4111,13 +4129,17 @@ char *egsQrcodeDecrypt(char *qrString)
 
     sscanf(qrString,"%*[^/]//%[^ ]",compressed);
 
-    unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
-    memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
-
     if (strstr(qrString, "CIFI-Z://"))
     {
+        unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
+        memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
         strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
         egsGzipDecompress(strBase64Decrypt, egsStrlen(strBase64Decrypt), unCompressed, strlen(qrString) * sizeof(char *));
+        if(strBase64Decrypt)
+        {
+            uFree(strBase64Decrypt);
+            strBase64Decrypt = NULL;
+        }
     }
     else if (strstr(qrString, "CIFI-A://"))
     {
@@ -4125,14 +4147,12 @@ char *egsQrcodeDecrypt(char *qrString)
     }
     else
     {
-        uFree(unCompressed);
-        unCompressed = NULL;
         return NULL;
     }
 
-    strAESDecrypt = (char *)uMalloc(strlen(unCompressed) * sizeof(char *));
+    strAESDecrypt = (char *)uMalloc(strlen(compressed) * sizeof(char *));
 
-    memset(strAESDecrypt,0,strlen(unCompressed) * sizeof(char *));
+    memset(strAESDecrypt,0,strlen(compressed) * sizeof(char *));
     if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
     {
         len = strlen(strAESDecrypt);
@@ -4268,37 +4288,100 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
             egsRelayOpenProcess(&openInfo);
 
-            uFree(strAESDecrypt);
-            strAESDecrypt = NULL;
             return ERROR;
         }
-        sscanf(strAESDecrypt, "%*[^#]#%[^#]",validTime);
-        actualTime = strtoull(validTime, NULL, 0);
-        sscanf(strAESDecrypt, "%[^#]",cardNumber);
-        currentTime = time(NULL);
-        
-        dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
-        if (IM_TABLE_SUCCESS == dbRes)
+        if(strstr(strAESDecrypt,"#"))
         {
-            if (actualTime > currentTime)
+            sscanf(strAESDecrypt, "%*[^#]#%[^#]",validTime);
+            actualTime = strtoull(validTime, NULL, 0);
+            sscanf(strAESDecrypt, "%[^#]",cardNumber);
+            currentTime = time(NULL);
+            
+            dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
+            if (IM_TABLE_SUCCESS == dbRes)
             {
-                openInfo.result = RELAY_OPEN_SUCCESS;
+                if (actualTime > currentTime)
+                {
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_TIME_FAIL;
+                }
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                egsRelayOpenProcess(&openInfo);
             }
             else
             {
                 openInfo.result = RELAY_OPEN_FAILED;
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
+                openInfo.reason = RELAY_REASON_CARD_ERROR;
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                egsRelayOpenProcess(&openInfo);
             }
-            openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
-            egsRelayOpenProcess(&openInfo);
         }
         else
         {
-            openInfo.result = RELAY_OPEN_FAILED;
-            openInfo.reason = RELAY_REASON_CARD_ERROR;
+            dbRes = egsQrCodeInfoGetByCardNumber(strAESDecrypt, &qrCodeInfo);
+            logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+
+            if (dbRes == IM_TABLE_SUCCESS)
+            {
+                if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                {
+                    if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                    {
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (qrCodeInfo.times > 0)
+                        {
+                            qrCodeInfo.times--;
+                            if (qrCodeInfo.times == 0)
+                            {
+                                qrCodeInfo.status = EGS_TABLE_DISABLE;
+                            }
+                        }
+                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                    }
+                    else
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }  
+                }
+                else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
+                {
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                    if (qrCodeInfo.times > 0)
+                    {
+                        qrCodeInfo.times--;
+                        if (qrCodeInfo.times == 0)
+                        {
+                            qrCodeInfo.status = EGS_TABLE_DISABLE;
+                        }
+                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                    }
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_DISABLE;
+                }
+
+                openInfo.relayIndex = qrCodeInfo.relay;
+                uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
+                egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+            }
+            else
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_QR_CODE_FAIL;
+                openInfo.relayIndex = RELAY_1;
+            }
+
+            logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openInfo.result); 
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
             egsRelayOpenProcess(&openInfo);
         }
 
@@ -4437,6 +4520,57 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     egsRelayOpenProcess(&openInfo);
     egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
+}
+
+status_t egsFacePictureSave(char *faceData, char *picturePath)
+{
+    void *pic = NULL;
+    int32_t length = 0;
+    int32_t b64Len = 0;
+    int fd = 0;
+
+    if (NULL==picturePath || 0 == strlen(picturePath) || NULL==faceData || 0 == strlen(faceData))
+    {
+        return -1;
+    }
+
+    if (0 == strncasecmp(faceData, "data:image/", strlen("data:image/")))
+    {
+        b64Len = strlen(faceData);
+        pic = uMalloc(b64Len);
+        if(pic)
+        {
+            length = uB64_pton(faceData+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
+
+            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            write(fd, pic, length);
+            close(fd);
+            vSystem("sync");
+            uFree(pic);
+            pic = NULL;
+            return 0;
+        }
+        
+    }
+    else
+    {
+        b64Len = strlen(faceData);
+        pic = uMalloc(b64Len);
+        if(pic)
+        {
+            length = uB64_pton(faceData, (unsigned char *)pic, b64Len);
+            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            write(fd, pic, length);
+            close(fd);
+            vSystem("sync");
+            uFree(pic);
+            pic = NULL;
+            return 0;
+        }
+        
+    }
+
+    return -1;
 }
 
 STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)

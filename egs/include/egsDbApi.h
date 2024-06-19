@@ -658,6 +658,21 @@ void egsSummaryInfoInit();
  * @return 
  */
 int32_t egsProfileListInit();
+
+/**
+ * @brief 人像存储接口
+ * @param faceData 人像数据
+ * @param picturePath 图片路径
+ * @return OK/ERROR
+ */
+status_t egsFacePictureSave(char *faceData, char *picturePath);
+
+/**
+ * @brief 通过refid获取profile id
+ * @param refId
+ * @return OK/ERROR
+ */
+int32_t egsProfileGetIDByRefId(char *refId);
 #ifdef __cplusplus
 }
 #endif
