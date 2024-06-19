@@ -149,7 +149,8 @@ AC_CONFIG_FILES([Makefile
                  egs/Makefile
                  egs/include/Makefile
                  mqtt/Makefile
-                 mqtt/include/Makefile
+                 fvFcms/Makefile
+                 fvFcms/include/Makefile
                  onvif/Makefile
                  camera/Makefile
                  camera/include/Makefile
@@ -157,6 +158,7 @@ AC_CONFIG_FILES([Makefile
                  webProduct/include/Makefile
                  platformAccess/Makefile
                  platformAccess/include/Makefile
+                 fvRinoLink/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
