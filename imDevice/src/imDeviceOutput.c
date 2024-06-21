@@ -18,6 +18,7 @@ STATIC char *imDevOutputLogName = "vsot.imDevice.output";
 
 STATIC imDeviceOutputStatusGetCb gOutputStateGetCb = NULL;
 STATIC imDeviceOutputStatusSetCb gOutputStateSetCb = NULL;
+STATIC imDeviceOutputPowerModeSetCb gOutputPowerModeSetCb = NULL;
 
 /**
  * @brief 输出口状态获取和设置的回调函数注册接口
@@ -42,8 +43,29 @@ status_t imDeviceOutputRegister(imOutputDeviceInfo_t *param)
         gOutputStateSetCb = param->stateSetCb;
     }
 
+    if (param->powerModeSetCb)
+    {
+        gOutputPowerModeSetCb = param->powerModeSetCb;
+    }
+
     return OK;
     
+}
+
+/**
+ * @brief 设置输出口供电的模式
+ * @param index 输出口的编号，从1开始
+ * @param mode 要设置的输出口的供电模式
+ * @return OK/ERROR
+ */
+status_t imDeviceOutputPowerModeSet(int32_t index, imOutputPowerMode_e mode)
+{
+    if (gOutputPowerModeSetCb)
+    {
+        return gOutputPowerModeSetCb(index, mode);
+    }
+
+    return ERROR;
 }
 
 /**

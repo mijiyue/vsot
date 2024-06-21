@@ -33,6 +33,7 @@ status_t outputConfigModuleUnInit();
 int32_t outputConfigGetOutputNums();
 int32_t outputConfigGetOutputEnable(int32_t index);
 imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index);
+imOutputPowerMode_e outputConfigGetOutputDefaultPowerMode(int32_t index);
 int32_t outputConfigGetOutputDuration(int32_t index);
 int32_t outputConfigGetOutputHangupEnable(int32_t index);
 int32_t outputConfigGetOutputHangupDelay(int32_t index);

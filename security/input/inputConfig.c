@@ -192,7 +192,7 @@ STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
             /*do nothing 或者 stop ring*/
         }
     }
-    else if (TRUE == gInputModeChanged[dataTableIndex])
+    if (TRUE == gInputModeChanged[dataTableIndex])
     {
         if (0/*gInputConfig[dataTableIndex].inputMode == dmInputStatusGet(dataTableIndex+1)*/)
         {
@@ -204,7 +204,7 @@ STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
             /*do nothing 或者 stop ring*/
         }
     }
-    else if (TRUE == gInputActionChanged[dataTableIndex])
+    if (TRUE == gInputActionChanged[dataTableIndex])
     {
         if (0/*gInputConfig[dataTableIndex].inputMode == dmInputStatusGet(dataTableIndex+1)*/)
         {
@@ -214,10 +214,6 @@ STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
         {
             /*do nothing*/
         }
-    }
-    else
-    {
-        /*do nothing*/
     }
     
     return OK;
@@ -246,19 +242,15 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     {
         gInputEnableChanged[dataTableIndex] = TRUE;
     }
-    else if (group->inputMode != gInputConfig[dataTableIndex].inputMode)
+    if (group->inputMode != gInputConfig[dataTableIndex].inputMode)
     {
         gInputModeChanged[dataTableIndex] = TRUE;
     }
-    else if (NULL!=gInputConfig[dataTableIndex].inputAction && 0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
+    if (0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
     {
         gInputActionChanged[dataTableIndex] = TRUE;
     }
-    else
-    {
-        /*do nothing*/
-    }
-    
+
     return OK;
 }
 

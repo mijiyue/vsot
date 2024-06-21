@@ -246,6 +246,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_ENABLE         "Enabled           :"
 #define CONFIG_VSOT_OUTPUT_STATE          "Normal Status     :"
 #define CONFIG_VSOT_OUTPUT_DURATION       "Trigger Duration  :"
+#define CONFIG_VSOT_OUTPUT_POWER_MODE     "Power Mode        :"
 
 #define CONFIG_VSOT_OUTPUT_HANGUP_ENABLE  "Trigger Hangup    :"
 #define CONFIG_VSOT_OUTPUT_HANGUP_DELAY   "Hangup Delay      :"

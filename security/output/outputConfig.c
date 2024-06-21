@@ -40,6 +40,7 @@ typedef struct
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
     int32_t smsEnable;          /**< 是否启用短消息触发*/
     int32_t callEnable;         /**< 是否启用通话状态触发*/
+    imOutputPowerMode_e outputPowerMode;        /**< 输出口供电模式*/
     outputDsskeyCondition_e dsskeyCondition;      /**< Dssskey触发条件*/
     char *inputNo;      /**< 使用哪一个输入口触发，空字符串表示没，如果有多个用,号分割*/
     char *callState;    /**< 使用哪种通话状态触发, 空字符串表示没有，如果有多个用,号分割*/
@@ -67,6 +68,7 @@ STATIC bool_t gOutputDurationChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByCallChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByInputChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByDsskeyChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputPowerModeChanged[OUTPUT_NUMS_MAX];
 
 STATIC vSotOutputConfig_t gOutputConfig[OUTPUT_NUMS_MAX];
 STATIC int32_t gOutputConfDateTotalNum = OUTPUT_NUMS_MAX;
@@ -93,6 +95,7 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE,  (addr_t)&gOutputConfig[0].dsskey,             CONFIG_ITEM_DATA_STRING,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION,  (addr_t)&gOutputConfig[0].dsskeyCondition, CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputDsskeyConditionErrorCheckCB, NULL,          0},
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,         CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,  CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
 };
 
 //URI、SMS Trigger默认配置
@@ -196,6 +199,7 @@ STATIC status_t outputConfigGroupPreModifyCb(int32_t dataTableIndex)
 STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
     imOutputStatus_e outputState = IM_OUTPUT_STATE_UNAVAILABLE;
+    imOutputPowerMode_e outputPowerMode = IM_OUTPUT_EXTERNAL_MODE;
 
     if (dataTableIndex<0 || dataTableIndex>=gOutputConfDateTotalNum)
     {
@@ -215,7 +219,8 @@ STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
         {
         }
     }
-    else if (TRUE==gOutputStateChanged[dataTableIndex])
+
+    if (TRUE==gOutputStateChanged[dataTableIndex])
     {
         imDeviceOutputStatusSet(dataTableIndex+1, outputState);
         
@@ -227,21 +232,27 @@ STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
         {
         }
     }
-    else if (TRUE==gOutputByCallChanged[dataTableIndex])
+
+    if (TRUE==gOutputPowerModeChanged[dataTableIndex])
+    {
+        outputPowerMode = outputConfigGetOutputDefaultPowerMode(dataTableIndex);
+        imDeviceOutputPowerModeSet(dataTableIndex+1, outputPowerMode);
+    }
+
+    if (TRUE==gOutputByCallChanged[dataTableIndex])
     {
     }
-    else if (TRUE==gOutputByInputChanged[dataTableIndex])
+    if (TRUE==gOutputByInputChanged[dataTableIndex])
     {
     }
-    else if (TRUE==gOutputDurationChanged[dataTableIndex])
+    if (TRUE==gOutputDurationChanged[dataTableIndex])
     {
     }
-    else if (TRUE==gOutputByDsskeyChanged[dataTableIndex])
+    if (TRUE==gOutputByDsskeyChanged[dataTableIndex])
     {
     }
-    else
-    {
-    }
+
+
     
     return OK;
 }
@@ -268,34 +279,35 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gOutputByCallChanged[dataTableIndex] = FALSE;
     gOutputByInputChanged[dataTableIndex] = FALSE;
     gOutputByDsskeyChanged[dataTableIndex] = FALSE;
+    gOutputPowerModeChanged[dataTableIndex] = FALSE;
 
     if (group->outputEnable != gOutputConfig[dataTableIndex].outputEnable)
     {
         gOutputEnableChanged[dataTableIndex] = TRUE;
     }
-    else if (group->outputState != gOutputConfig[dataTableIndex].outputState)
+    if (group->outputState != gOutputConfig[dataTableIndex].outputState)
     {
         gOutputStateChanged[dataTableIndex] = TRUE;
     }
-    else if (group->outputDuration != gOutputConfig[dataTableIndex].outputDuration)
+    if (group->outputDuration != gOutputConfig[dataTableIndex].outputDuration)
     {
         gOutputDurationChanged[dataTableIndex] = TRUE;
     }
-    else if (NULL!=gOutputConfig[dataTableIndex].callState && 0!=strcasecmp(group->callState, gOutputConfig[dataTableIndex].callState))
+    if (0!=strcasecmp(group->callState, gOutputConfig[dataTableIndex].callState))
     {
         gOutputByCallChanged[dataTableIndex] = TRUE;
     }
-    else if (NULL!=gOutputConfig[dataTableIndex].inputNo && 0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
+    if (0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
     {
         gOutputByInputChanged[dataTableIndex] = TRUE;
     }
-    else if (NULL!=gOutputConfig[dataTableIndex].dsskey && 0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
+    if (0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
     {
         gOutputByDsskeyChanged[dataTableIndex] = TRUE;
     }
-    else
+    if (group->outputPowerMode != gOutputConfig[dataTableIndex].outputPowerMode)
     {
-        /*do nothing*/
+        gOutputPowerModeChanged[dataTableIndex] = TRUE;
     }
     
     return OK;
@@ -351,6 +363,7 @@ STATIC void outputConfigInitByDefault()
     memset(gOutputByCallChanged, 0, sizeof(gOutputByCallChanged));
     memset(gOutputByInputChanged, 0, sizeof(gOutputByInputChanged));
     memset(gOutputByDsskeyChanged, 0, sizeof(gOutputByDsskeyChanged));
+    memset(gOutputPowerModeChanged, 0, sizeof(gOutputPowerModeChanged));
 }
 
 STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -471,6 +484,17 @@ imOutputStatus_e outputConfigGetOutputDefaultState(int32_t index)
     }
 
     return gOutputConfig[index].outputState;
+}
+
+imOutputPowerMode_e outputConfigGetOutputDefaultPowerMode(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].outputPowerMode;
 }
 
 int32_t outputConfigGetOutputDuration(int32_t index)
