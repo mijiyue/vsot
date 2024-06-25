@@ -42,6 +42,7 @@ typedef enum mtUpdateFileType
     MT_FILE_UPDATE_BLACKLIST,
     MT_FILE_UPDATE_WHITELIST,
     MT_FILE_UPDATE_CALLBARRING,
+    MT_FILE_UPDATA_SCREENSAVER_XML,
 }mtUpdateFileType_e;
 
 /**
