@@ -924,6 +924,8 @@ void mqttClientFanvilUnsubcribe(mqtt_client_t *client)
     mqtt_unsubscribe(client, gFvTopicInfo->notify);
     mqtt_unsubscribe(client, gFvTopicInfo->informAck);
     mqtt_unsubscribe(client, gFvTopicInfo->tokenAck);
+    mqtt_unsubscribe(client, gFvTopicInfo->rinoAck);
+    mqtt_unsubscribe(client, gFvTopicInfo->sipDown);
 
     gMqttFanvilHaveSub = 0;
 }

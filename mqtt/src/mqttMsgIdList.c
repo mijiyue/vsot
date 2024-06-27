@@ -186,6 +186,7 @@ status_t mqttMsgIdListUninit()
             }
         }
         uListUninit(gMqttMsgIdList);
+        gMqttMsgIdList = NULL;
     }
     logDebug(mqttMsgIdLogName, "%s uninit OK!",__FUNCTION__);
     return OK;
