@@ -20,6 +20,7 @@
 #include "mtApi.h"
 #include "fvRinoLinkMain.h"
 #include "lb.h"
+#include "sysInfoApi.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -1261,7 +1262,7 @@ funcExit:
     return ret;
 }
 
-status_t fvRinoInfoAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
     Rinolink_SnParam_t pstSNParam = {0};
     cJSON *root, *item, *data;
@@ -1302,7 +1303,12 @@ status_t fvRinoInfoAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     {
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_AID)) 
         {
+            mqttClientFanvilSipTopicSubcribe(client,item->valueint);
             fvRinoLinkUidSet(item->valueint);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get aid fail ",__FUNCTION__);
         }
 
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_PID)) 
@@ -2043,46 +2049,6 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     {
         //do nothing
     }
-    // if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD == dst->type)
-    // {
-    //     mqttDeviceManagerInfo_t deviceManagerInfo = {0};
-    //     if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
-    //     {            
-    //         total = cJSON_GetArraySize(array); 
-    //         for(i = 0; i < total; i++)
-    //         {
-    //             if (arrayItem = cJSON_GetArrayItem(array, i))
-    //             {
-    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
-    //                 {
-    //                     uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-    //                 }
-                    
-    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
-    //                 {
-    //                     deviceManagerInfo.type = item->valueint;
-    //                 }
-
-    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
-    //                 {
-    //                     uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
-    //                 }
-
-    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_PRIVATE_IP))
-    //                 {
-    //                     uStrSafeCopy(deviceManagerInfo.deviceIp,sizeof(deviceManagerInfo.deviceIp),item->valuestring);
-    //                 }
-
-    //                 if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
-    //                 {
-    //                     uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
-    //                 }
-    //                 mqttFanvilManagerHandler(&deviceManagerInfo);
-    //                 memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
-    //             }
-    //         }
-    //     }
-    // }
     if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD == dst->type)
     {
         mqttDeviceManagerInfo_t deviceManagerInfo = {0};
@@ -2105,7 +2071,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
                     if(DEVICE_CLIENT_DOOR_PHONE == deviceManagerInfo.type || DEVICE_CLIENT_APP == deviceManagerInfo.type)
                     {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
                         {
                             uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
                         }
@@ -2123,7 +2089,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     }
                     else
                     {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
                         {
                             uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
                         }
@@ -2197,26 +2163,55 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             {
                 if (arrayItem = cJSON_GetArrayItem(array, i))
                 {
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
-                    {
-                        uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                    }
-                    
                     if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
                     {
                         deviceManagerInfo.type = item->valueint;
                     }
-
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                    else
                     {
-                        uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+                        logWarn(mqttFvJsonLogName, "%s get deviceType fail ",__FUNCTION__);
+                        continue;
                     }
 
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+                    if(DEVICE_CLIENT_DOOR_PHONE == deviceManagerInfo.type || DEVICE_CLIENT_APP == deviceManagerInfo.type)
                     {
-                        uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                        }
+
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
+                        }
+
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
+                        }
+                        mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
                     }
-                    mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
+                    else
+                    {
+                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
+                        {
+                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
+                        }
+
+                        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
+                        {
+                            membersTotal = cJSON_GetArraySize(membersArray);
+                            for(membersCount = 0; membersCount < membersTotal; membersCount++)
+                            {
+                                if (membersArrayItem = cJSON_GetArrayItem(membersArray, membersCount))
+                                {
+                                    memset(deviceManagerInfo.sipNumber,0,sizeof(deviceManagerInfo.sipNumber));
+                                    uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),membersArrayItem->valuestring);
+                                    mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
+                                }
+                            }
+                        }
+                    }
                     memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
                 }
             }

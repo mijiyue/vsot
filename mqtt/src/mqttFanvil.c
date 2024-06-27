@@ -353,7 +353,7 @@ STATIC status_t mqttFanvilRinoInfoAckProcess(void* client, message_data_t* msg)
 
     memset(&msgInfo, 0, sizeof(mqttFvMsgInfo_t));
     msgInfo.ret = OK;
-    ret = fvRinoInfoAckMsgParse(msg->message->payload, msg->message->payloadlen, &msgInfo);
+    ret = fvRinoInfoAckMsgParse((mqtt_client_t *)client, msg->message->payload, msg->message->payloadlen, &msgInfo);
     if (ret == ERROR)
     {
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
@@ -905,7 +905,6 @@ void mqttClientFanvilSubcribe(mqtt_client_t *client)
     mqtt_subscribe(client, gFvTopicInfo->informAck, QOS1, mqttFanvilInformAckProcess);
     mqtt_subscribe(client, gFvTopicInfo->tokenAck, QOS1, mqttFanvilTokenAckProcess);
     mqtt_subscribe(client, gFvTopicInfo->rinoAck, QOS1, mqttFanvilRinoInfoAckProcess);
-    mqtt_subscribe(client, gFvTopicInfo->sipDown, QOS0, mqttFanvilSipDownProcess);
 
     gMqttFanvilHaveSub = 1;
 }
@@ -925,7 +924,6 @@ void mqttClientFanvilUnsubcribe(mqtt_client_t *client)
     mqtt_unsubscribe(client, gFvTopicInfo->informAck);
     mqtt_unsubscribe(client, gFvTopicInfo->tokenAck);
     mqtt_unsubscribe(client, gFvTopicInfo->rinoAck);
-    mqtt_unsubscribe(client, gFvTopicInfo->sipDown);
 
     gMqttFanvilHaveSub = 0;
 }
@@ -1023,14 +1021,6 @@ void mqttFanvilTopicInit()
     sprintf(temp, "vendor/fvIot/%s/rinoIot/ack", mac);
     gFvTopicInfo->rinoAck = uStrGetCopy(temp);
 
-    memset(temp, 0, sizeof(temp));
-    sprintf(temp, "vendor/call/proxy/sip/up/%s", mac);
-    gFvTopicInfo->sipUp = uStrGetCopy(temp);
-
-    memset(temp, 0, sizeof(temp));
-    sprintf(temp, "vendor/call/proxy/sip/down/%s", mac);
-    gFvTopicInfo->sipDown = uStrGetCopy(temp);
-
     return ;
 }
 
@@ -1069,13 +1059,72 @@ void mqttFanvilTopicFree()
     gFvTopicInfo->rino = NULL;
     uFree(gFvTopicInfo->rinoAck);
     gFvTopicInfo->rinoAck = NULL;
-    uFree(gFvTopicInfo->sipUp);
-    gFvTopicInfo->sipUp = NULL;
-    uFree(gFvTopicInfo->sipDown);
-    gFvTopicInfo->sipDown = NULL;
 
     uFree(gFvTopicInfo);
     gFvTopicInfo = NULL;
+}
+
+status_t mqttClientFanvilSipTopicSubcribe(mqtt_client_t *client,int32_t uid)
+{
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
+    char temp[MQTT_TOPIC_SIZE];
+
+    if (NULL == gFvTopicInfo)
+    {
+        logError(mqttFanvilLogName, "%s topicInfo Null!\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL != gFvTopicInfo->sipDown || NULL != gFvTopicInfo->sipUp)
+    {
+        logWarn(mqttFanvilLogName, "%s sipDown or sipUp have value!\n", __FUNCTION__);
+        return OK;
+    }
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/call/proxy/sip/up/%d", uid);
+    gFvTopicInfo->sipUp = uStrGetCopy(temp);
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/call/proxy/sip/down/%d", uid);
+    gFvTopicInfo->sipDown = uStrGetCopy(temp);
+
+    ret = mqtt_subscribe(client, gFvTopicInfo->sipDown, QOS0, mqttFanvilSipDownProcess);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s mqtt_subscribe error ret = [%d]!\n", __FUNCTION__,ret);
+    }
+    logDebug(mqttFanvilLogName, "%s sipUp = [%s] sipDown = [%s]\n", __FUNCTION__,gFvTopicInfo->sipUp,gFvTopicInfo->sipDown);
+    return OK;
+}
+
+status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client)
+{
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
+    if (NULL == gFvTopicInfo)
+    {
+        logError(mqttFanvilLogName, "%s gFvTopicInfo Null!\n", __FUNCTION__);
+        return ;
+    }
+
+    if(gFvTopicInfo->sipUp)
+    {
+        uFree(gFvTopicInfo->sipUp);
+        gFvTopicInfo->sipUp = NULL;
+    }
+
+    if(gFvTopicInfo->sipDown)
+    {
+        ret = mqtt_unsubscribe(client, gFvTopicInfo->sipDown);
+        if(MQTT_SUCCESS_ERROR != ret)
+        {
+            logError(mqttFanvilLogName, "%s mqtt_unsubscribe error ret = [%d]!\n", __FUNCTION__,ret);
+        }
+        uFree(gFvTopicInfo->sipDown);
+        gFvTopicInfo->sipDown = NULL;
+    }
+    logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
+    return OK;
 }
 
 status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo)
@@ -1227,6 +1276,11 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *sipFrom, c
     char *msg = NULL;
     mqtt_message_t mqttMsg;
 
+    if(NULL == gFvTopicInfo->sipUp)
+    {
+        logError(mqttFanvilLogName, "%s sipUp topic is NULL!\n", __FUNCTION__);
+        return ERROR;
+    }
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
     msg = fvSipUpMsgCreate(data,sipFrom,sipTo);

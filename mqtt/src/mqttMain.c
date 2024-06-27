@@ -470,6 +470,7 @@ STATIC void mqttClientInfoClean()
 {
     if(gMqttContext.client)
     {
+        mqttClientFanvilSipTopicUnsubcribe(gMqttContext.client);
         mqttClientFanvilUnsubcribe(gMqttContext.client);
     }
 

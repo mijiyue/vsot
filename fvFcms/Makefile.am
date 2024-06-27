@@ -11,6 +11,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/fvFcms/include \
               -I$(top_srcdir)/mqtt/include/mqtt \
               -I$(top_srcdir)/mqtt/include/network \
               -I$(top_srcdir)/mqtt/include/platform/linux \
+              -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/platform/linux/$(CHIP)/include

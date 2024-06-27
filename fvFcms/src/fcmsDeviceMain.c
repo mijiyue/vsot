@@ -17,9 +17,10 @@
 #include "uString.h"
 #include "cJSON.h"
 #include "mqttFanvil.h"
-#include <curl/curl_md5.h>
 #include "fvRinoLinkMain.h"
+#include "sysInfoApi.h"
 
+#include <curl/curl_md5.h>
 #define FLS_JSON_KEY_DATA          "data"
 #define FLS_JSON_KEY_USERNAME      "username"
 #define FLS_JSON_KEY_MQTT_URL      "url"
@@ -29,6 +30,7 @@
 
 #define SIP_SERVER_REGISTER_PORT        9999
 #define FLS_BUFFER_SIZE          10*1024
+#define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
 
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
 #define MQTT_FANVIL_SERVER_WAIT    10  /*s*/
@@ -106,27 +108,21 @@ STATIC status_t sipAdapterConfigSet()
     char port[PORT_LEN] = {0};
     char itemName[NAME_LEN_MAX] = {0};
 
-    memset(mac, 0, sizeof(mac));
-    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PHONE_NUMBER);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, mac);
-
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_REGISTER_ADDR);
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "127.0.0.1");
 
     snprintf(port,sizeof(port),"%d",SIP_SERVER_REGISTER_PORT);
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_REGISTER_PORT);
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, port);
-
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENABLE_REG);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DTMF_MODE);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_VOICE_CODEC_MAP);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_LINE_AUDIO_CODE_MAP);
 
     configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "0");
 

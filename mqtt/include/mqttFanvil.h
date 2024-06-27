@@ -170,7 +170,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
  */
 status_t fvInformAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
 
-status_t fvRinoInfoAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, mqttFvMsgInfo_t *dst);
 
 /**
  * @brief tokenAck topic消息解析
@@ -316,6 +316,16 @@ status_t mqttFanvilManagerHandlerModify(mqttDeviceManagerInfo_t *info);
  * @brief mqtt客户端处理设备管理消息(删除)
  */
 status_t mqttFanvilManagerHandlerDelete(mqttDeviceManagerInfo_t *info);
+
+/**
+ * @brief mqtt客户端sip topic初始化
+ */
+status_t mqttClientFanvilSipTopicSubcribe(mqtt_client_t *client,int32_t uid);
+
+/**
+ * @brief mqtt客户端sip topic释放
+ */
+status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client);
 
 #ifdef __cplusplus
 }
