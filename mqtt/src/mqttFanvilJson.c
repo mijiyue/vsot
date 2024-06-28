@@ -133,8 +133,9 @@
 #define FV_JSON_KEY_RTC_TOKEN                   "rtcToken"
 #define FV_JSON_KEY_EXPIRE_SECOND               "expireSecond"
 #define FV_JSON_KEY_GROUP_MEMBERS               "groupMembers"
+#define FV_JSON_KEY_CALL_NUMBER                 "callNumber"              
 
-#define FV_JSON_KEY_CALL_NUMBER             "callerNumber"          //通话主叫号码
+#define FV_JSON_KEY_CALLER_NUMBER             "callerNumber"          //通话主叫号码
 #define FV_JSON_KEY_ANSWER_NUMBER           "answerNumber"          //通话被叫号码
 #define FV_JSON_KEY_START_STAMP             "startStamp"            //通话开始时间
 #define FV_JSON_KEY_DURATION                "duration"              //通话时长
@@ -185,6 +186,9 @@
 
 #define FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACT "bluetooth_set_act"
 #define FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACK "bluetooth_set_ack"
+
+#define FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT        "group_call_rule_act"
+#define FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK        "group_call_rule_ack"
 
 #define FV_JSON_MSG_TYPE_CFG_ACT     "cfg_act"
 #define FV_JSON_MSG_TYPE_CFG_ACK     "cfg_ack"
@@ -915,13 +919,13 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
         nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
         if(CALLLOG_IN == callLogInfo->type)
         {
-            cJSON_AddStringToObject(data, FV_JSON_KEY_CALL_NUMBER, callLogInfo->number);
+            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, callLogInfo->number);
             cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, mac);
         }
         else if(CALLLOG_OUT == callLogInfo->type)
         {
             cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
-            cJSON_AddStringToObject(data, FV_JSON_KEY_CALL_NUMBER, mac);
+            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, mac);
         }
         memset(startStamp,0,sizeof(startStamp));
         fvTransformTimeGet(startStamp,sizeof(startStamp),callLogInfo->time);
@@ -1957,6 +1961,138 @@ STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
     return OK;
 }
 
+STATIC status_t mqttGroupCallRuleSet(cJSON *arrayItem)
+{
+    cJSON *item = NULL, *membersArray = NULL;
+    int32_t i = 0;
+    int32_t ret = -1;
+    int32_t index = 0;
+    int32_t arraySize = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char number[URL_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    char groupNumber[NAME_LEN_MAX] = {0};
+
+    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_CALL_NUMBER))
+    {
+        uStrSafeCopy(groupNumber,sizeof(groupNumber),item->valuestring);
+        arraySize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
+        for(i = 1; i <= arraySize;i++)
+        {
+            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
+            configItemValueGetWithLen(NET_MODULE_HEAD, NET_WIFI_LIST_SUBMODULE_HEAD, itemName, value, sizeof(value));
+            if(0 == strncmp(groupNumber,value,strlen(value)))
+            {
+                index = i;
+                break;
+            }
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get callNumber fail ",__FUNCTION__);
+    }
+
+    if(0 == index)
+    {
+        index = configGroupAdd(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
+        if(1 > index)
+        {
+            logWarn(mqttFvJsonLogName, "%s index error [%d] !", __FUNCTION__,index);
+            return ERROR;
+        }
+
+        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NAME);
+        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, groupNumber);
+        if(ret)
+        {
+            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+        }
+
+        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
+        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, groupNumber);
+        if(ret)
+        {
+            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+        }
+
+        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_LINE);
+        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, "1");
+        if(ret)
+        {
+            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+        }
+    }
+    else
+    {
+        logDebug(mqttFvJsonLogName, "%s itemName[%d] value update!", __FUNCTION__,index);
+    }
+
+    if(membersArray = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_GROUP_MEMBERS))
+    {
+        arraySize = cJSON_GetArraySize(membersArray);
+        for(i = 0; i < arraySize; i++)
+        {
+            if(item = cJSON_GetArrayItem(membersArray,i))
+            {
+                if(0 == i)
+                {
+                    uStrSafeCat(number,sizeof(number),"=");
+                }
+                else
+                {
+                    uStrSafeCat(number,sizeof(number),"|");
+                }
+                uStrSafeCat(number,sizeof(number),item->valuestring);
+            }
+        }
+        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_ALIAS);
+        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, number);
+        if(ret)
+        {
+            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get groupMembers fail ",__FUNCTION__);
+    }
+    return OK;
+}
+
+STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
+{
+    cJSON *item = NULL;
+    int32_t i = 0;
+    int32_t index = 0;
+    int32_t arraySize = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    char groupNumber[NAME_LEN_MAX] = {0};
+
+    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_CALL_NUMBER))
+    {
+        uStrSafeCopy(groupNumber,sizeof(groupNumber),item->valuestring);
+        arraySize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
+        for(i = 1; i <= arraySize;i++)
+        {
+            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
+            configItemValueGetWithLen(NET_MODULE_HEAD, NET_WIFI_LIST_SUBMODULE_HEAD, itemName, value, sizeof(value));
+            if(0 == strncmp(groupNumber,value,strlen(value)))
+            {
+                configGroupDelete(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST,i);
+                break;
+            }
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get callNumber fail ",__FUNCTION__);
+    }
+
+    return OK;
+}
+
 status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
     cJSON *root, *item, *array, *arrayItem, *data;
@@ -2012,6 +2148,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_BLUETOOTH_SET_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_BLUETOOTH_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_GROUP_CALL_RULE;
         }
         else
         {
@@ -2400,6 +2540,42 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             ret = mqttBlueToothInfoParse(data);
             if(ERROR == ret)
             {
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_GROUP_CALL_RULE == dst->type)
+    {
+        int32_t retCode = -1;
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            total = cJSON_GetArraySize(array);
+            
+            for(i = 0; i < total; i++)
+            {
+                if (arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    if(MQTT_LIST_SET == cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_ACTION)->valueint)
+                    {
+                        mqttGroupCallRuleSet(arrayItem);
+                    }
+                    else
+                    {
+                        mqttGroupCallRuleDelete(arrayItem);
+                    }
+                }
+            }
+            retCode = configApplySave();
+            if(retCode)
+            {
+                logWarn(mqttFvJsonLogName, "%s configApplySave error!", __FUNCTION__);
+                ret = ERROR;
                 goto funcExit;
             }
         }
