@@ -35,6 +35,10 @@ typedef int32_t (*liveStreamGetUsrAndPwdCb)(int index, char *usr, int usrLen, ch
  */
 typedef int32_t (*liveStreamGetAccountNumCb)();
 
+/**
+ * @brief 获取 Rtsp Client Work Mode
+ */
+typedef int32_t (*liveStreamGetRtspClientWorkModeCb)();
 
 typedef struct
 {
@@ -46,7 +50,13 @@ typedef struct
     liveStreamGetAccountNumCb getAccountNum;
 }liveStreamParam_t;
 
+typedef struct
+{
+    liveStreamGetRtspClientWorkModeCb getRtspClientWorkMode;
+}liveStreamClientParam_t;
+
 void liveStreamCallBackRegister(liveStreamParam_t *param);
+void liveStreamClientCallBackRegister(liveStreamClientParam_t *param);
 
 #ifdef __cplusplus
 }
