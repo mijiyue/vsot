@@ -718,7 +718,7 @@ RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *p
     if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, (char*)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60018, NULL);
+        VD_ERROR_RegisterError("IP", -60013, NULL);
         return ERROR;
     }
     else
