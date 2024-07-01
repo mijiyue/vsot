@@ -269,7 +269,7 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
 
     CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
 
-    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    CgiLookup(pEnv, "EgsCardType", value, 8);
     info.cardType = atoi(value);
 
     CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
@@ -382,7 +382,7 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
         return ERROR;
     }
 
-    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    CgiLookup(pEnv, "EgsCardType", value, 8);
     info.cardType = atoi(value);
     CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
