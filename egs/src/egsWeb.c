@@ -276,6 +276,12 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     info.pwdType = atoi(value);
 
     CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    if (egsPwdCheck(info.pwd) == FALSE)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60011, NULL);
+        return ERROR;
+    }
     CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
@@ -388,6 +394,12 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
     CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
     info.pwdType = atoi(value);
     CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    if (egsPwdCheck(info.pwd) == FALSE)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60011, NULL);
+        return ERROR;
+    }
     CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
