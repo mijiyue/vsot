@@ -281,6 +281,7 @@ STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *dat
 //定义控制信令接受回调
 STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *responselen)
 {
+	int32_t connectId = 0;
 	printf("sdk_CmdDataCallback:%s\n",cmdjData);
 	if (strcmp(cmdjData,CMD_TYPE_REG_IFRAME) == 0)
 	{
@@ -300,7 +301,8 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_RTC_TOKEN_EXPIRE) == 0)
 	{
-		fvRinoLinkTokenGetProcess(NULL,TRUE,0,MQTT_CHANNEL_NAME_REMOTE);
+		connectId = atoi(response);
+		fvRinoLinkTokenGetProcess(NULL,TRUE,connectId,MQTT_CHANNEL_NAME_REMOTE);
 		printf("==================token失效, conn_id=%s\n", response);
 	}
 	else
