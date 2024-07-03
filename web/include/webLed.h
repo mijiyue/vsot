@@ -23,6 +23,7 @@ RLSTATUS webLedInNetErrorModeWrite(environment *pEnv,void *pObject,  void *pInpu
 RLSTATUS webLedInSipFailModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedInSipSuccessModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 RLSTATUS webLedDefaultModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+RLSTATUS webLedOutputWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void webLedConfigCardLedRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigInSavePowerRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -32,6 +33,7 @@ void webLedConfigInNetErrorRead(environment *pEnv, void *pOutputBuf, void *pObje
 void webLedConfigSipFailRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedConfigSipSuccessRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webLedDefaultRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webLedOutputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 RLSTATUS webLedInRingColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webLedInRingColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
@@ -59,6 +61,9 @@ void egsLedIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *
 RLSTATUS egsLedIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void egsLedNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+RLSTATUS webLedConfigOutputColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webLedConfigOutputColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

@@ -247,6 +247,54 @@ RLSTATUS webLedInNetErrorModeWrite(environment *pEnv,void *pObject,  void *pInpu
     return OK;
 }
 
+void webLedOutputRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    int32_t index = gEgsLedCurIndex;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLedLogName, "param error!");
+        return;
+    }
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_OUTPUT_CTL);
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webLedOutputWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int index = gEgsLedCurIndex;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_OUTPUT_CTL);
+    configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, (char *)pInputBuf);
+    return OK;
+}
+
 void webLedConfigSipFailRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
@@ -487,6 +535,56 @@ RLSTATUS webLedConfigInNetworkColorWrite(environment *pEnv,void *pObject,  void 
 
     memset(itemName, 0, sizeof(itemName));
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_NET_COLOR);
+    configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, (char *)pInputBuf);
+    return OK;
+
+}
+
+void webLedConfigOutputColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    int32_t index = gEgsLedCurIndex;
+    sbyte4 receivedOption = 0;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLedLogName, "param error!");
+        return;
+    }
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_OUTPUT_COLOR);
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webLedConfigOutputColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int index = gEgsLedCurIndex;
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_LED_PREFIX, index, CONFIG_VSOT_LED_OUTPUT_COLOR);
     configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, CONFIG_VSOT_LED_MODULE, itemName, (char *)pInputBuf);
     return OK;
 
