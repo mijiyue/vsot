@@ -59,72 +59,6 @@ status_t tamperHandleResetCbRegister(tamperHandleResetCb cb)
     return OK;
 }
 
-STATIC void fvMsgShow(mqttFvMsgInfo_t *msgInfo)
-{
-    int i = 0;
-    
-    logInfo(mqttFanvilLogName, "------ %s start ------\n", __FUNCTION__);
-    logInfo(mqttFanvilLogName, "cmdType=%s \n", fvMsgTypeStrGet(msgInfo->type));
-    logInfo(mqttFanvilLogName, "msgId=%s \n", msgInfo->msgId);
-    if (MQTT_FV_MSG_TYPE_DOOR_ACTION == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "user=%s \n", msgInfo->u.doorCtrlInfo.user);
-        while (i < MQTT_FV_DOOR_MAX)
-        {
-            logInfo(mqttFanvilLogName, "index[%d]=%d \n", i, msgInfo->u.doorCtrlInfo.index[i]);
-            logInfo(mqttFanvilLogName, "action[%d]=%d \n", i, msgInfo->u.doorCtrlInfo.action[i]);
-            i++;
-        }
-    }
-    else if (MQTT_FV_MSG_TYPE_OTA == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "user=%s \n", msgInfo->u.otaInfo.url);
-    }
-    else if(MQTT_FV_MSG_TYPE_SCREENSHOT == msgInfo->type || MQTT_FV_MSG_TYPE_UPLOAD_CFG  == msgInfo->type ||
-            MQTT_FV_MSG_TYPE_PING_START == msgInfo->type ||  MQTT_FV_MSG_TYPE_TRACEROUTE_START == msgInfo->type ||
-            MQTT_FV_MSG_TYPE_PCAP_START == msgInfo->type || MQTT_FV_MSG_TYPE_LOG_STOP == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "uplaodUrl=%s \n", msgInfo->u.diagInfo.url);
-        logInfo(mqttFanvilLogName, "username=%s \n", msgInfo->u.diagInfo.username);
-        logInfo(mqttFanvilLogName, "password=%s \n", msgInfo->u.diagInfo.password);
-        if(MQTT_FV_MSG_TYPE_UPLOAD_CFG  == msgInfo->type)
-        {
-            logInfo(mqttFanvilLogName, "fileType=%s \n", msgInfo->u.diagInfo.dataStr);
-
-        }
-        else if(MQTT_FV_MSG_TYPE_PING_START == msgInfo->type || MQTT_FV_MSG_TYPE_TRACEROUTE_START == msgInfo->type)
-        {
-            logInfo(mqttFanvilLogName, "dstHost=%s \n", msgInfo->u.diagInfo.dataStr);
-            logInfo(mqttFanvilLogName, "times=%d \n", msgInfo->u.diagInfo.times);
-        }
-        else if(MQTT_FV_MSG_TYPE_PCAP_START == msgInfo->type)
-        {
-            logInfo(mqttFanvilLogName, "duration=%d \n", msgInfo->u.diagInfo.times);
-        }
-    }
-    else if(MQTT_FV_MSG_TYPE_MSG_PUSH == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "id=%d \n", msgInfo->u.notifyInfo.id);
-        logInfo(mqttFanvilLogName, "content=%s \n", msgInfo->u.notifyInfo.content);
-        logInfo(mqttFanvilLogName, "createTime=%s \n", msgInfo->u.notifyInfo.createTime);
-        logInfo(mqttFanvilLogName, "title=%s \n", msgInfo->u.notifyInfo.title);
-    }
-    else if(MQTT_FV_MSG_TYPE_TOKEN_ACK == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "uid=%s \n", msgInfo->u.tokenInfo.uid);
-        logInfo(mqttFanvilLogName, "channelName=%s \n", msgInfo->u.tokenInfo.channelName);
-        logInfo(mqttFanvilLogName, "tokenStr=%s \n", msgInfo->u.tokenInfo.tokenStr);
-        logInfo(mqttFanvilLogName, "rejoin=%d \n", msgInfo->u.tokenInfo.rejoin);
-    }
-
-    if(MQTT_FV_MSG_TYPE_LOG_START == msgInfo->type || MQTT_FV_MSG_TYPE_LOG_STOP == msgInfo->type)
-    {
-        logInfo(mqttFanvilLogName, "logLevel=%s \n", msgInfo->u.diagInfo.dataStr);
-    }
-
-    logInfo(mqttFanvilLogName, "------ %s end ------\n", __FUNCTION__);
-}
-
 STATIC status_t mqttFanvilSetLogLevel(char *logLevel)
 {
     if(0 == strcasecmp(logLevel, "Debug"))
@@ -229,7 +163,9 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     if (MQTT_FV_MSG_TYPE_DOOR_ACTION == msgInfo.type)
     {
         mqttEventDoorCtrlInfo_t eventInfo;
@@ -267,7 +203,12 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
         }
 
         storageReset(STORAGE_RESET_ALL);
-        vSystem("reboot");
+        ret = vcoreReboot(VCORE_REBOOT_SYS);
+        if (VCORE_REBOOT_ERR_NONE != ret)
+        {
+            logError(mqttFanvilLogName, "%s reset reboot faile ! ret=%d\n", __FUNCTION__, ret);
+            return ERROR;
+        }
     }
     else if (MQTT_FV_MSG_TYPE_OTA == msgInfo.type)
     {
@@ -326,7 +267,9 @@ STATIC status_t mqttFanvilInformAckProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     if (MQTT_FV_MSG_TYPE_INFORM_ACK == msgInfo.type)
     {
         mqttInformStop();
@@ -359,7 +302,9 @@ STATIC status_t mqttFanvilRinoInfoAckProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     return OK;
 }
 
@@ -392,7 +337,9 @@ STATIC status_t mqttFanvilTokenAckProcess(void* client, message_data_t* msg)
     {
         fvRinoLinkTokenRefresh(msgInfo.u.tokenInfo.connectId,msgInfo.u.tokenInfo.tokenStr);
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     return OK;
 }
 
@@ -416,7 +363,6 @@ STATIC status_t mqttFanvilSipDownProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
     return OK;
 }
 
@@ -519,6 +465,7 @@ STATIC int32_t mqttFanvilRtspStreamHandler(mqttDeviceManagerInfo_t *info,mqttDev
             }
             uListAppend(dsskeyIpCameraInfoList,itemInfo);
             dsskeyUpdateUrlIpCamera(dsskeyIpCameraInfoList);
+            itemInfo = uListRemove(dsskeyIpCameraInfoList,0);
             if(itemInfo->originalName)
             {
                 uFree(itemInfo->originalName);
@@ -582,6 +529,7 @@ STATIC int32_t mqttFanvilDssKeyHandler(mqttDeviceManagerInfo_t *info,mqttDeviceM
             }
             uListAppend(dsskeySpeedDialInfoList,itemInfo);
             dsskeyUpdateMemorySpeedDial(dsskeySpeedDialInfoList);
+            itemInfo = uListRemove(dsskeySpeedDialInfoList,0);
             if(itemInfo->name)
             {   
                 uFree(itemInfo->name);
@@ -732,7 +680,9 @@ STATIC status_t mqttFanvilCfgReqProcess(void* client, message_data_t* msg)
     memset(&msgInfo, 0, sizeof(mqttFvMsgInfo_t));
     msgInfo.ret = OK;
     ret = fvCfgMsgParse(msg->message->payload, msg->message->payloadlen, &msgInfo);
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     if (ERROR == ret)
     {
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
@@ -769,7 +719,9 @@ STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     switch(msgInfo.type)
     {
         case MQTT_FV_MSG_TYPE_SCREENSHOT:
@@ -867,7 +819,9 @@ STATIC status_t mqttFanvilNotifyReqProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    fvMsgShow(&msgInfo);
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+
     if(msgInfo.type == MQTT_FV_MSG_TYPE_MSG_PUSH)
     {
         smsInfo_t sms;
