@@ -170,6 +170,13 @@ char *uStrStripDoubleBrackets(char *str);
 status_t uStrStripHeadAndTailSign(char *src, char headSign, char tailSign);
 
 /**
+ * @brief  去掉 UTF-8 格式字符串末尾第一个被截断的字符，此函数直接修改 str 内容，确保 str 是可以写的
+ * @param  str 需要进行处理的字符串
+ * @return 字符串是否被处理
+ */
+bool_t uStrRemoveTruncatedUTF8Char(unsigned char* str);
+
+/**
  * @brief 将源字符串拷贝到指定长度的目的buffer中，当源字符串的长度大于等于目的
           buffer的长度时，拷贝源字符串的前destLen-1个字符，否则全部拷贝
  *

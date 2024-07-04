@@ -147,7 +147,74 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsSummaryInfo_t *cardI
     return IM_TABLE_SUCCESS;
 }
 
+/**
+ * @brief 根据用户ID获取信息
+ * @param bluetoothUsrId 卡号
+ * @param cardInfo 保存获取到的卡信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
+ * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
+ */
+imTableExecResult_e egsBluetoothInfoGetById(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    subSearchInfo_t *subSearchInfo= NULL;
+    status_t status = ERROR;
 
+    if (NULL == bluetoothUsrId)
+    {
+        logError(egsSubmeterLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_INVALID_INFO;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", bluetoothUsrId);
+
+    if (exceptId != -1)
+    {
+        subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        subSearchInfo->subType = SUB_TYPE_AND;
+        subSearchInfo->type = TYPE_NOT_EQUAL;
+        uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
+        snprintf(subSearchInfo->columnValue, MAX_DB_ITEM_LEN, "%d", exceptId);
+        searchInfo.subSearch = subSearchInfo;
+    }
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
+    if (OK != status)
+    {
+        logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+
+    if (0 == searchResult.row)
+    {
+        logInfo(egsSubmeterLogName, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_NO_EXISTING;
+    }
+
+    if (NULL == cardInfo)
+    {
+        sDbFreeResult(sDbPtr, &searchResult);
+        return IM_TABLE_SUCCESS;
+    }
+    egsSummaryGetListToInfo(searchResult, cardInfo);
+    
+    sDbFreeResult(sDbPtr, &searchResult);
+
+    return IM_TABLE_SUCCESS;
+}
 
 /*密码相关接口*/
 
@@ -250,7 +317,7 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
     {
         egsSubSearchInfoFree(searchInfo.subSearch);
     }
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -364,7 +431,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     {
         egsSubSearchInfoFree(searchInfo.subSearch);
     }
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -455,7 +522,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     {
         egsSubSearchInfoFree(searchInfo.subSearch);
     }
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s' '%d'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid", searchResult.column);
@@ -686,7 +753,7 @@ imTableExecResult_e egsQrCodeInfoGetByCardNumber(char *cardNumber, egsSummaryInf
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -911,7 +978,7 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     }
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -956,7 +1023,7 @@ status_t egsFacePicRemove(int32_t id)
     if (id != -1)
     {
         status = sDbGetRow(sDbPtr, EGS_TABLE_NAME_STR, id, &column, &columnValueList);
-        if (OK != status || EGS_COLUMN_BASE_NUM != column || NULL == columnValueList)
+        if (OK != status || EGS_SUMMARY_COLUMN_NUM != column || NULL == columnValueList)
         {
             if (columnValueList)
             {

@@ -1,0 +1,318 @@
+#include "fcmsDeviceMain.h"
+#include "mqttMain.h"
+#include "mtApi.h"
+#include "configApi.h"
+#include "logApi.h"
+#include "uSocket.h"
+#include "curl_client.h"
+#include "uDigest.h"
+#include "nmApi.h"
+#include "mqttApi.h"
+#include "uTimer.h"
+#include "mqttConfig.h"
+#include "uMem.h"
+#include "configItemDefine.h"
+#include "vSotConfigItem.h"
+#include "uEvent.h"
+#include "uString.h"
+#include "cJSON.h"
+#include "mqttFanvil.h"
+#include "fvRinoLinkMain.h"
+#include "sysInfoApi.h"
+
+#include <curl/curl_md5.h>
+#define FLS_JSON_KEY_DATA          "data"
+#define FLS_JSON_KEY_USERNAME      "username"
+#define FLS_JSON_KEY_MQTT_URL      "url"
+#define FLS_JSON_KEY_PASSWORD      "password"
+
+#define PLATFORM_ACCESS_SERVER_TYPE_FLS 2
+
+#define SIP_SERVER_REGISTER_PORT        9999
+#define FLS_BUFFER_SIZE          10*1024
+#define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
+
+#define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
+#define MQTT_FANVIL_SERVER_WAIT    10  /*s*/
+
+STATIC char *connectFlsLogName = "fv.connect.fls";
+
+STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    int32_t total,i;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(connectFlsLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FLS_JSON_KEY_MQTT_URL)) 
+    {
+        uStrSafeCopy(dst->mqttUrl, sizeof(dst->mqttUrl), item->valuestring);
+    }
+    else
+    {
+        logWarn(connectFlsLogName, "%s get url fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FLS_JSON_KEY_USERNAME)) 
+    {
+        uStrSafeCopy(dst->username, sizeof(dst->username), item->valuestring);
+    }
+
+    if(item = cJSON_GetObjectItem(root, FLS_JSON_KEY_PASSWORD)) 
+    {
+        uStrSafeCopy(dst->password, sizeof(dst->password), item->valuestring);
+    }
+    else
+    {
+        logWarn(connectFlsLogName, "%s get key fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+funcExit:
+    if(root)
+        cJSON_Delete(root);
+    return ret;
+}
+
+void mtGetHEXDigestByMemory(char *address,long int length, char *digest)
+{
+    unsigned char md[DIGEST_LENGTH];
+    int32_t i = 0;
+    int32_t j = 0;
+        
+    memset(md, 0, sizeof(md));
+    Curl_md5_get(md, (unsigned char *)address, length); /* md 16 bytes */
+    i = 0;
+    j = 0;
+    while(i < DIGEST_LENGTH)
+    {
+        sprintf(digest+j, "%02x", md[i]);
+        i += 1;
+        j += 2;
+    }
+    *(digest+32) = '\0';
+}
+
+STATIC status_t sipAdapterConfigSet()
+{
+    int32_t doorNum = 0;
+    char mac[NAME_LEN_MAX] = {0};
+    char port[PORT_LEN] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "127.0.0.1");
+
+    snprintf(port,sizeof(port),"%d",SIP_SERVER_REGISTER_PORT);
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, port);
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DTMF_MODE);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_VOICE_CODEC_MAP);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_LINE_AUDIO_CODE_MAP);
+
+    configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "0");
+
+    doorNum = sysInfoGetDoorNums();
+    if(0 == doorNum)
+    {
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENBALE_PREVIEW);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+    }
+    else
+    {
+        configItemValueSet(CONFIG_DSSKEY_MODULE, NULL, CONFIG_DSS_DIAL_SWITCH_MODE, "2");
+    }
+
+    return OK;
+}
+
+STATIC status_t devGetMqttClientInfo(char *mqttUrl)
+{
+    fvlReqMqttClientInfo_t info;
+    int32_t fd, ret;
+    char *buf = NULL;
+    char digestStr[DIGEST_HEX_STR];
+    char cmd[URL_LEN_MAX];
+    char mac[16];
+    char *postData = NULL;
+
+    logInfo(connectFlsLogName, "%s mqttUrl = %s", __FUNCTION__, mqttUrl);
+
+    postData = fvRegisterMsgCreate();
+    if(!postData)
+    {
+        logWarn(connectFlsLogName, "%s postData error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    fd = curlClientPostOpen(mqttUrl, 20, NULL, NULL, NULL, NULL, NULL, postData);
+    if (fd < 0)
+    {
+        logWarn(connectFlsLogName, "%s fd open fail !\n", __FUNCTION__);
+    }
+    else
+    {
+        buf = uMalloc(FLS_BUFFER_SIZE);
+        if (buf)
+        {
+            ret = uSocketReadNormalData(fd, buf, FLS_BUFFER_SIZE);
+            if (ret > 0)
+            {
+                memset(&info, 0, sizeof(info));
+                ret = fvRegisterMsgParse(buf, ret, &info);
+                if (OK == ret)
+                {
+                    configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
+                    configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
+                    configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_SERVER, info.mqttUrl);
+                    if (strlen(info.username))
+                    {
+                        configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_USER, info.username);
+                    }
+                    else
+                    {
+                        configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_USER, "admin");
+                    }
+                    
+                    memset(digestStr, 0, DIGEST_HEX_STR);
+                    memset(cmd, 0, sizeof(cmd));
+                    memset(mac, 0, sizeof(mac));
+                    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+                    ret = sprintf(cmd, "%s%s%s", info.password, mac, MQTT_FANVIL_MAGIC);
+                    mtGetHEXDigestByMemory(cmd, ret, digestStr);
+                    configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PWD, digestStr);
+                    sipAdapterConfigSet();
+                    configApply();
+
+                    uFree(postData);
+                    postData = NULL;
+                    uFree(buf);
+                    buf = NULL;
+                    close(fd);
+
+                    logInfo(connectFlsLogName, "%s register success !\n", __FUNCTION__);
+                    return OK;
+                }
+                else
+                {
+                    logWarn(connectFlsLogName, "%s msg parse fail !\n", __FUNCTION__);
+                }
+            }
+            else
+            {
+                logWarn(connectFlsLogName, "%s socket read fail !\n", __FUNCTION__);
+            }
+            uFree(buf);
+            buf = NULL;
+        }
+        else
+        {
+            logWarn(connectFlsLogName, "%s buf malloc fail !\n", __FUNCTION__);
+        }
+        close(fd);
+    }
+
+    if(postData)
+    {
+        uFree(postData);
+        postData = NULL;
+    }
+    
+    return ERROR;
+}
+
+STATIC void devConnectFlsAccTaskCenter()
+{
+    char serverUrl[DISPLAY_INFO_LEN_MAX] = {0};
+    char mqttHostUrl[DISPLAY_INFO_LEN_MAX] = {0};
+    int32_t times = 0;
+    int32_t serverType = 0;
+    int32_t ret = ERROR;
+
+    logInfo(connectFlsLogName, "%s start !\n", __FUNCTION__);
+
+    memset(serverUrl, 0, DISPLAY_INFO_LEN_MAX);
+    configItemValueGet(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL, serverUrl);
+    while(FV_FLS_RETYP_TIMES > times)
+    {
+        snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s/api/cfg/dev", serverUrl);
+        ret = devGetMqttClientInfo(mqttHostUrl);   //配置改变时，会调用mqttClientReset
+        if(OK == ret)
+        {
+            break;
+        }
+        sleep(MQTT_FANVIL_SERVER_WAIT);
+        times++;
+    }
+
+    return;
+}
+
+STATIC void devConnectFlsAccServerStart()
+{
+    taskSpawn("connectFlsAccTask", MQTT_TASK_PRIORITY, 0, MQTT_TASK_STACK_SIZE, (FUNCPTR)devConnectFlsAccTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+STATIC status_t devConnectFlsConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    int32_t platformType = -1;
+    char platformUrl[URL_LEN_MAX] = {0};
+    configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
+
+    if(newEventParam && strcmp(newEventParam->moduleName, PLATFORM_ACCESS_CONFIG_MODULE) == 0)
+    {
+        platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
+        configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
+        if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
+        {
+            devConnectFlsAccServerStart();
+        }
+    }
+    
+    return OK;
+}
+
+status_t fcmsDeviceMoudleInit()
+{
+    int32_t platformType = -1;
+    char platformUrl[URL_LEN_MAX] = {0};
+
+    logInfo(connectFlsLogName, "%s", __FUNCTION__);
+    fvRinoLinkMoudleInit();
+    fcmsMqttReconnectCbRegister(devConnectFlsAccServerStart);
+    mqttClientMoudleInit(SIP_SERVER_REGISTER_PORT);
+    platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
+    configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
+    if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
+    {
+        devConnectFlsAccServerStart();
+    }
+    else
+    {
+        uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
+    }
+
+    return OK;
+}
+
+status_t fcmsDeviceMoudleUninit()
+{
+    logInfo(connectFlsLogName, "%s", __FUNCTION__);
+    fvRinoLinkMoudleUninit();
+    mqttClientMoudleUninit();
+    return OK;
+}

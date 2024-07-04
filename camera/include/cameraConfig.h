@@ -71,6 +71,7 @@ typedef struct
     char *snapUser;           /*服务器的用户名*/
     char *snapPwd;           /*服务器的密码*/
     int32_t enableOnvifRotaion;               /*onvif视频分辨率旋转*/
+    int32_t enableOnvifSetTime;               /*onvif时区设置*/
 }vSotCameraGlobal_t;
 
 /*

@@ -269,13 +269,19 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
 
     CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
 
-    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    CgiLookup(pEnv, "EgsCardType", value, 8);
     info.cardType = atoi(value);
 
     CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
     info.pwdType = atoi(value);
 
     CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    if (egsPwdCheck(info.pwd) == FALSE)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60011, NULL);
+        return ERROR;
+    }
     CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
@@ -382,12 +388,18 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
         return ERROR;
     }
 
-    CgiLookup(pEnv, "EgsPersonCardType", value, 8);
+    CgiLookup(pEnv, "EgsCardType", value, 8);
     info.cardType = atoi(value);
     CgiLookup(pEnv, "EgsPersonCardNumber", info.cardId, EGS_CARD_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonPwdType", value, 8);
     info.pwdType = atoi(value);
     CgiLookup(pEnv, "EgsPersonPwd", info.pwd, EGS_LOCAL_PWD_MAX_LEN);
+    if (egsPwdCheck(info.pwd) == FALSE)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60011, NULL);
+        return ERROR;
+    }
     CgiLookup(pEnv, "EgsPersonNumber", info.number, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonLocation", info.location, EGS_NUMBER_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonCallForWard", info.secNumber, EGS_ALLNUMBER_MAX_LEN);
@@ -984,7 +996,6 @@ RLSTATUS egsWiegandFormatWrite(environment *pEnv,void *pObject,  void *pInputBuf
     configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_WIEGAND_FORMAT, pInputBuf);
     return OK;
 }
-
 void egsRelayOpenCardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (1 == egsConfigCardReaderEnableGet())
@@ -1000,6 +1011,17 @@ void egsRelayOpenCardRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
 void egsRelayOpenPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (1 == egsConfigPwdEnableGet())
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+}
+void egsRelayOpenBluetoothRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (1 == egsConfigBluetoothEnableGet())
     {
         sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
     }
@@ -1029,6 +1051,12 @@ RLSTATUS egsRelayOpenModeWrite(environment *pEnv,void *pObject,  void *pInputBuf
         uStrSafeCat(mode, FILE_NAME_LEN_MAX, "pwd;");
     }
     
+    CgiLookup(pEnv, "EgsRelayOpenBluetooth", value, 8);
+    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+    {
+        uStrSafeCat(mode, FILE_NAME_LEN_MAX, "bluetooth;");
+    }
+
     //egsConfigRelayOpenModeSet(mode);
     configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY_OPEN_MODE, mode);
 
@@ -1701,6 +1729,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);
+    DB_CreateEntry("EgsRelayOpenBluetooth", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenBluetoothRead, NULL, NULL, 0);
     DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
     DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
     DB_CreateEntry("EgsAuthMethodEnable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAuthMethodEnableRead, egsAuthMethodEnableWrite, NULL, 0);

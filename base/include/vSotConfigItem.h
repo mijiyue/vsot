@@ -116,6 +116,7 @@ extern "C" {
 #define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
 #define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
 #define CONFIG_VSOT_ENABLE_ONVIF_ROTAION        "Enable Onvif Rotaion:"
+#define CONFIG_VSOT_ENABLE_ONVIF_SET_TIME       "Enable Onvif SetTime:"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
 #define CONFIG_VSOT_CAMERA_MODE                 "Camera Mode        :"
@@ -245,6 +246,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_ENABLE         "Enabled           :"
 #define CONFIG_VSOT_OUTPUT_STATE          "Normal Status     :"
 #define CONFIG_VSOT_OUTPUT_DURATION       "Trigger Duration  :"
+#define CONFIG_VSOT_OUTPUT_POWER_MODE     "Power Mode        :"
 
 #define CONFIG_VSOT_OUTPUT_HANGUP_ENABLE  "Trigger Hangup    :"
 #define CONFIG_VSOT_OUTPUT_HANGUP_DELAY   "Hangup Delay      :"
@@ -428,6 +430,7 @@ extern "C" {
 #define CONFIG_MQTT_INTERVAL      "MQTT Interval       :"
 #define CONFIG_MQTT_ALARM_RING    "MQTT Alarm Ring    :"
 #define CONFIG_MQTT_LOGS_ENABLE   "MQTT Logs Enable   :"
+#define CONFIG_MQTT_BOOTSTRAP     "MQTT Boot Strap    :"
 
 #define CONFIG_MQTT_TOPIC_LIST              "--MQTT TOPIC LIST--:"
 #define CONFIG_MQTT_TOPIC_ALIAS             "topic"

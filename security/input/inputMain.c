@@ -23,6 +23,7 @@
 #include "securityConfig.h"
 #include "uString.h"
 #include "pfmSoftkey.h"
+#include "mqttApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,6 +88,26 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
     
     return imSecuritySmsSendRequest(NULL, line, number, indexStr);
     
+}
+
+STATIC status_t imSecurityInputTriggerSendMqtt(imInputRaiseInfo_t *info)
+{
+    mqttAlarmReportInfo_t alarmReportInfo = {0};
+
+    alarmReportInfo.type = MQTT_AlARM_REPORT_TYPE_CUSTOM;
+    alarmReportInfo.index = info->index;
+    uStrSafeCopy(alarmReportInfo.desc,sizeof(alarmReportInfo.desc),info->deviceName);
+    alarmReportInfo.alarmTime = time(NULL);
+    return mqttClientAlarmReportSend(&alarmReportInfo);
+}
+
+status_t imSecurityInputResetSendMqtt(imInputRaiseInfo_t *info)
+{
+    mqttAlarmReportInfo_t alarmReportInfo = {0};
+
+    alarmReportInfo.type = MQTT_AlARM_REPORT_TYPE_CUSTOM;
+    alarmReportInfo.index = info->index;
+    return mqttClientAlarmResetSend(&alarmReportInfo);
 }
 
 status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
@@ -169,6 +190,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     info.index = index+1;
     inputConfigGetInputDeviceName(index, info.deviceName, sizeof(info.deviceName));
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
+    imSecurityInputTriggerSendMqtt(&info);
 
     if (securityConfigGetInputEnableLogs())
     {
@@ -390,7 +412,7 @@ status_t inputModuleInit()
     {
         /*do nothing*/
     }
-
+    alarmHandleResetCbRegister(imSecurityInputResetProcess);
     inputConfigModuleInit(inputNums);
 
     memset(&gInputInfo, 0, sizeof(imInputContext_t));

@@ -42,6 +42,7 @@ typedef enum
 {
     CURL_DATA_OPERATION_BY_FD = 0,
     CURL_DATA_OPERATION_BY_CALLBACK,
+    CURL_DATA_OPERATION_BY_BUFFER,
     CURL_DATA_OPERATION_NOTHING,
 }curlDataOperation_e;
 
@@ -88,6 +89,7 @@ typedef struct
     {
         int32_t socketFd;
         curlCallBackInfo_t callBackInfo;
+        int32_t bufferSize;     /* 缓存数据的最大字节数 */
     }u;
 
     ulist_t *mimeList; /**<curlClientMime_t列表*/

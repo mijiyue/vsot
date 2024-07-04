@@ -306,6 +306,7 @@ char *egsAddPersonsByJson(cJSON *array)
         info.pwdType = atoi(pwdType);
         imGetItemValueFromObject(EGS_ITEM_PERSON_LOCATION, info.location, sizeof(info.location), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber, sizeof(info.qrNumber), personObject);
+        imGetItemValueFromObject(EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId, sizeof(info.bluetoothUsrId), personObject);
 
         result = imGetItemValueFromObject("refid", info.refId, sizeof(info.refId), personObject);
         if (NULL == result)
@@ -791,6 +792,7 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, searchResult->result[i+EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM]);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -831,6 +833,7 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId);
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
         uParaAddString(&responseData, "code", "200");
@@ -870,6 +873,7 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
             cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
+            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
@@ -1092,6 +1096,7 @@ char *egsModifyPersonsByJson(cJSON *array)
         info.pwdType = atoi(pwdType);
         imGetItemValueFromObject(EGS_ITEM_PERSON_LOCATION, info.location, sizeof(info.location), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber, sizeof(info.qrNumber), personObject);
+        imGetItemValueFromObject(EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId, sizeof(info.bluetoothUsrId), personObject);
 
         if (IM_TABLE_SUCCESS == addResult)
         {

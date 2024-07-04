@@ -36,6 +36,15 @@ typedef enum
 }imOutputStatus_e;
 
 /**
+ * @brief 输出口的供电模式定义
+ */
+typedef enum
+{
+    IM_OUTPUT_EXTERNAL_MODE  = 0,    /**< 外部供电*/
+    IM_OUTPUT_INTERNAL_MODE  = 1,   /**< 内部供电*/
+}imOutputPowerMode_e;
+
+/**
  * @brief 防拆的状态定义
  */
 typedef enum
@@ -70,6 +79,11 @@ typedef imOutputStatus_e (*imDeviceOutputStatusGetCb)(int32_t index);
  * @brief 设置输出口状态的回调函数定义
  */
 typedef status_t (*imDeviceOutputStatusSetCb)(int32_t index, imOutputStatus_e state);
+
+/**
+ * @brief 设置输出口供电模式的回调函数定义
+ */
+typedef status_t (*imDeviceOutputPowerModeSetCb)(int32_t index, imOutputPowerMode_e state);
 
 /**
  * @brief 获取防拆状态的回调函数定义
@@ -119,7 +133,7 @@ typedef struct
 {
     imDeviceOutputStatusGetCb stateGetCb;
     imDeviceOutputStatusSetCb stateSetCb;
-    
+    imDeviceOutputPowerModeSetCb powerModeSetCb;
 }imOutputDeviceInfo_t;
 
 /**
@@ -242,6 +256,14 @@ imOutputStatus_e imDeviceOutputStatusGet(int32_t index);
  * @return OK/ERROR
  */
 status_t imDeviceOutputStatusSet(int32_t index, imOutputStatus_e status);
+
+/**
+ * @brief 设置输出口供电的模式
+ * @param index 输出口的编号，从1开始
+ * @param mode 要设置的输出口的模式
+ * @return OK/ERROR
+ */
+status_t imDeviceOutputPowerModeSet(int32_t index, imOutputPowerMode_e mode);
 
 /**
  * @brief 获取防拆口的状态

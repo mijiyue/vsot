@@ -217,6 +217,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     SOFTKEY_STATE softKeyState = SOFTKEY_STATE_INVALID;
     int32_t curCallChan = 0;
     vCoreKey_e newKey = 0;
+    vCoreKey_e sosKey = 0;
+    int32_t isSosKey = 0;
     char keyString[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
@@ -236,12 +238,34 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
 
     curAppState = imAppGetCurrentState();
     if (IMCORE_APP_STATE_IDLE == curAppState)
-    {        
+    {
+        /*SOS键 处理*/
+        sosKey = imCoreSoftKeyGetProgramKey(keyType, status, SOFTKEY_DESKTOP_CLICK);
+        if(KEY_SOFTDSS_1 <= sosKey && sosKey <= KEY_SOFTDSS_MAX)
+        {
+            dsskeyInfoMemoryKeyGetType(sosKey - KEY_SOFTDSS_1);
+            if(MEMORY_FUNC_SOS == dsskeyInfoMemoryKeyGetType(sosKey - KEY_SOFTDSS_1))
+            {
+                isSosKey = TRUE;
+            }
+            else
+            {
+                isSosKey = FALSE;
+            }
+        }
+        else
+        {
+            isSosKey = FALSE;
+        }
+
         softKeyState = imCallStateToProgramKeyState();
         newKey = imCoreSoftKeyGetProgramKey(keyType, status, softKeyState);
 
         vSotInfo(imCoreLogName, "softKeyState=[%d], newKey=[%d].\n", softKeyState, newKey);
-        
+        if(isSosKey == TRUE)
+        {
+            newKey = sosKey;
+        }
         if (newKey != keyType)
         {
             if (status == KEY_STATUS_RELEASED || status == KEY_STATUS_LONG_CLICKED)

@@ -1372,6 +1372,10 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SERVER_DOMAIN_SUFFIX    "Server Suffix      :"
 #define SIP_SMS_DISPLAY_TIME        "SMS Display Time   :"
 #define SIP_STRICT_TAG_MATCH        "Strict Tag Match   :"
+#define SIP_TURN_ADDRESS            "TURN Server        :"
+#define SIP_TURN_PORT               "TURN Port          :"
+#define SIP_TURN_USERNAME           "TURN Username      :"
+#define SIP_TURN_PASSWORD           "TURN Password      :"
 
 #define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
 #define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"
@@ -1625,6 +1629,10 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_GB28181_MODE            "GB28181 Mode       :"
 #define SIP_PROXY_REQUIRE           "Proxy Require      :"
 #define SIP_BLOCK_RTP_WHEN_ALERTING "Block RTP When Alerting:"
+#define SIP_USE_ICE                 "Use Ice            :"
+#define SIP_USE_TURN                "Use Turn           :"
+
+#define SIP_CFG_CUSTOM_MEDIA_PROC_TYPE  "Custom Media Process Type:"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1708,6 +1716,7 @@ typedef enum configModuleSerialNumber_e{
 #define HS_CONF_HOTSPOT_MAX_EXT     "Max Ext Num        :"
 #define HS_CONF_HOTSPOT_MANAGE_MODE "Enable Manage Mode :"
 #define HS_CONF_HOTSPOT_CONFIG_MODE "Enable Config Mode :"
+#define HS_CONF_HOTSPOT_REGISTER_EXPIRES "Register Expires   :"
 
 #define CONFIG_HS_LINE_SERIAL_NUMBER  CONFIG_HS_LINE_MODULE_SN
 #define HS_LINE_TABLE_HEAD      "--Line Conf List-- :"
@@ -1852,6 +1861,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSSKEY_FONT_SIZE        "Dsskey Font Size:"
 #define CONFIG_TIMEOUT_TO_SLEEP        "Timeout To Sleep       :"
 #define CONFIG_DND_LARGE_ICON          "Enable DND Large Icon:"
+#define CONFIG_SCREENSAVER_TYPE        "Screensaver Type       :"
+#define CONFIG_DISPLAY_ICON_ON_SCREENSAVER       "Display Icon On Screensaver:"
+#define CONFIG_SCREENSAVER_XML_URL     "Screensaver Xmlbrowser Url:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"
@@ -1988,6 +2000,12 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_NCS_PRESENCE           "Presence              :"
 #define CONFIG_NCS_CANCEL             "Cancel                :"
 
+#define FDDP_CONFIG_MODULE   "<FDDP CONFIG MODULE>"
+#define FDDP_AUTO_DISCOVER   "Auto Discover      :"
+#define FDDP_DEVICE_NAME     "Device Name        :"
+#define FDDP_DEVICE_LOCATION "Device Location    :"
+#define FDDP_DEVICE_TYPE     "Device Type        :"
+
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
 #define SIP_P2P_ALIAS               "p2p"
@@ -2099,5 +2117,6 @@ typedef enum configModuleSerialNumber_e{
 #define WIRELESS_PAIR_LIST_ALIAS    "key"
 #define WIRELESS_PAIR_MODULE_ALIAS  "wp"
 #define CONFIG_NCS_ALIAS              "ncs"
+#define FDDP_MODULE_ALIAS "fddp"
 
 #endif

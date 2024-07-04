@@ -22,7 +22,7 @@
 
 #define VMD_TRIGGER_VALUE_MAX     104
 #define VMD_TRIGGER_RANGE_MAX     180 /*单位cm*/
-#define VMD_TRIGGER_RANGE_MIN     5 /*单位cm*/
+#define VMD_TRIGGER_RANGE_MIN     10 /*单位cm*/
 #define VMD_TRIGGER_DISABLE       0 /*单位cm*/
 #define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/

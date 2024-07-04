@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <semaphore.h>
 
 #include "MQTTPacket.h"
 #include "mqtt_list.h"
@@ -65,6 +66,7 @@ typedef struct message_data {
 typedef void (*interceptor_handler_t)(void* client, message_data_t* msg);
 typedef void (*message_handler_t)(void* client, message_data_t* msg);
 typedef void (*reconnect_handler_t)(void* client, void* reconnect_date);
+typedef void (*reconnected_handler_t)(void* client, void* reconnected_date, int reconnectRes);
 
 typedef struct message_handlers {
     mqtt_list_t         list;
@@ -98,6 +100,7 @@ typedef struct mqtt_client {
     char                        *mqtt_port;
     char                        *mqtt_ca;
     void                        *mqtt_reconnect_data;
+    void                        *mqtt_reconnected_data;
     uint8_t                     *mqtt_read_buf;
     uint8_t                     *mqtt_write_buf;
     uint16_t                    mqtt_keep_alive_interval;
@@ -108,8 +111,8 @@ typedef struct mqtt_client {
     uint32_t                    mqtt_version            : 4;
     uint32_t                    mqtt_ack_handler_number : 24;
     uint32_t                    mqtt_cmd_timeout;
-    size_t                    mqtt_read_buf_size;
-    size_t                    mqtt_write_buf_size;
+    uint32_t                    mqtt_read_buf_size;
+    uint32_t                    mqtt_write_buf_size;
     uint32_t                    mqtt_reconnect_try_duration;
     size_t                      mqtt_client_id_len;
     size_t                      mqtt_user_name_len;
@@ -125,7 +128,9 @@ typedef struct mqtt_client {
     platform_timer_t            mqtt_last_sent;
     platform_timer_t            mqtt_last_received;
     reconnect_handler_t         mqtt_reconnect_handler;
+    reconnected_handler_t       mqtt_reconnected_handler;
     interceptor_handler_t       mqtt_interceptor_handler;
+    sem_t                       mqtt_sem;
 } mqtt_client_t;
 
 
@@ -155,8 +160,8 @@ MQTT_CLIENT_SET_STATEMENT(will_flag, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(clean_session, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(version, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(cmd_timeout, uint32_t)
-MQTT_CLIENT_SET_STATEMENT(read_buf_size, size_t)
-MQTT_CLIENT_SET_STATEMENT(write_buf_size, size_t)
+MQTT_CLIENT_SET_STATEMENT(read_buf_size, uint32_t)
+MQTT_CLIENT_SET_STATEMENT(write_buf_size, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(reconnect_try_duration, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(reconnect_handler, reconnect_handler_t)
 MQTT_CLIENT_SET_STATEMENT(interceptor_handler, interceptor_handler_t)

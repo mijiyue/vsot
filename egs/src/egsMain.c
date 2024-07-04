@@ -17,6 +17,7 @@
 #include "pfmTimePlan.h"
 #include "tr069Api.h"
 #include "vSotBaseDefs.h"
+#include "mqttApi.h"
 
 #include "storageReset.h"
 #include "logApi.h"
@@ -44,6 +45,7 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <arpa/inet.h>
 #include <zlib.h>
 #include <openssl/aes.h>
@@ -77,6 +79,7 @@ STATIC egsContext_t gEgsContext;
 STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
 STATIC egsWiegandCtrlFunc_t gEgsWiegandCtrlFunc;
 STATIC egsHealthCodeInfoFunc_t gEgsHealthCodeInfoFunc;
+STATIC egsBluetoothOpenDoorCb  gEgsBluetoothOpenDoorFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] = 
 {
@@ -284,7 +287,23 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     //egsReportInfoShow(&reportInfo);
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    if (EGS_REPORT_RELAY_OPEN == type)
+    {
+        mqttOpenlogInfo_t mqttOpenInfo;
 
+        memset(&mqttOpenInfo, 0, sizeof(mqttOpenlogInfo_t));
+        mqttOpenInfo.relay = reportInfo.u.openInfo.relayIndex+1;
+        if (reportInfo.u.openInfo.result == RELAY_OPEN_SUCCESS)
+        {
+            mqttOpenInfo.result = MQTT_RESULT_SUCCESS;
+        }
+        uStrSafeCopy(mqttOpenInfo.name, sizeof(mqttOpenInfo.name), reportInfo.u.openInfo.userName);
+        mqttOpenInfo.type = reportInfo.u.openInfo.type;
+        uStrSafeCopy(mqttOpenInfo.extra, sizeof(mqttOpenInfo.extra), reportInfo.u.openInfo.extra);
+        mqttOpenInfo.reason = reportInfo.u.openInfo.reason;
+        mqttOpenInfo.time = time(NULL);
+        mqttOpenlogSend(&mqttOpenInfo);
+    }
 }
 
 uint32_t egsMultiCheckQrStringRecv()
@@ -3179,6 +3198,133 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
    return OK;
 }
 
+STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
+{
+    imTableExecResult_e dbRes = 0;
+    egsSummaryInfo_t info;
+    int32_t doorIndex = 0;
+    egsRelayOpenInfo_t openInfo;
+    relayOpenResult_e openResult = RELAY_OPEN_FAILED;
+    egsStatus_e egsStatus = egsStatusGet();
+    int32_t multiIndex = -1;
+    char fullPath[FILE_PATH_LEN_MAX];
+    char fileName[FILE_NAME_LEN_MAX];
+
+    if (NULL == recvInfo)
+    {
+        logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return ERROR;
+    }
+
+    memset(fullPath, 0, sizeof(fullPath));
+    memset(fileName, 0, sizeof(fileName));
+    logDebug(egsMainLogName, "%s type=%d,bluetoothUsrId=%s,egsStatus=%s.", __FUNCTION__, recvInfo->type, recvInfo->bluetoothUsrId, egsStatusToString(egsStatus));
+    
+    if (!egsConfigBluetoothEnableGet())
+    {
+        logInfo(egsMainLogName, "%s bluetooth disable.", __FUNCTION__);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return OK;
+    }
+    if (egsStatusIsMultiCheck(gEgsContext.status))
+    {
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+        return OK;
+    }
+    // if (gEgsContext.bluetoothTimerId > 0) /*后面可能会用到，用作异常连接的处理*/
+    // {
+    //     uTimerDel(gEgsContext.bluetoothTimerId);
+    //     gEgsContext.bluetoothTimerId = 0;
+    // }
+
+    memset(&info, 0, sizeof(egsSummaryInfo_t));
+    memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
+
+    dbRes = egsBluetoothInfoGetById(recvInfo->bluetoothUsrId, &info, -1);
+    if (IM_TABLE_SUCCESS == dbRes)
+    {     
+        if (info.status == EGS_TABLE_PERIOD)
+        {           
+            if (TRUE == egsTimeProfileCheck(info.profile))
+            {
+                openResult = RELAY_OPEN_SUCCESS;
+                if (info.times > 0)
+                {
+                    info.times--;
+                    if (info.times == 0)
+                    {
+                    info.status = EGS_TABLE_DISABLE;
+                    }
+                }
+                egsSummaryInfoSetById(&info, info.id);
+            }
+            else
+            {
+                openInfo.reason = RELAY_REASON_TIME_FAIL;
+            }  
+        }
+        else if (info.status == EGS_TABLE_ENABLE)
+        {
+            openResult = RELAY_OPEN_SUCCESS;
+            if (info.times > 0)
+            {
+                info.times--;
+                if (info.times == 0)
+                {
+                    info.status = EGS_TABLE_DISABLE;
+                }
+                egsSummaryInfoSetById(&info, info.id);
+            }
+        }
+        else
+        {
+            openInfo.reason = RELAY_REASON_DISABLE;
+        }
+
+        openInfo.relayIndex = info.relay;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        
+    }
+    else
+    {
+        openInfo.reason = RELAY_REASON_BLUETOOTH_ID_ERROR;
+    }
+    openInfo.result = openResult;
+    openInfo.type = RELAY_OPEN_TYPE_BLUETOOTH;
+    if (openInfo.result == RELAY_OPEN_SUCCESS)
+    {
+        multiIndex = egsConfigRuleIndexGetByItem(EGS_BLUETOOTH_STR);
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(TRUE);
+        }
+    }
+    else
+    {
+        if (gEgsBluetoothOpenDoorFunc)
+        {
+            gEgsBluetoothOpenDoorFunc(FALSE);
+        }
+    }
+    egsRelayOpenProcess(&openInfo);
+   
+    if (egsStatusIsMultiCheck(gEgsContext.status))
+    {
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+    }
+    
+    return OK;
+}
 STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
 {
     imTableExecResult_e dbRes = 0;
@@ -3983,13 +4129,17 @@ char *egsQrcodeDecrypt(char *qrString)
 
     sscanf(qrString,"%*[^/]//%[^ ]",compressed);
 
-    unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
-    memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
-
     if (strstr(qrString, "CIFI-Z://"))
     {
+        unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
+        memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
         strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
         egsGzipDecompress(strBase64Decrypt, egsStrlen(strBase64Decrypt), unCompressed, strlen(qrString) * sizeof(char *));
+        if(strBase64Decrypt)
+        {
+            uFree(strBase64Decrypt);
+            strBase64Decrypt = NULL;
+        }
     }
     else if (strstr(qrString, "CIFI-A://"))
     {
@@ -3997,14 +4147,12 @@ char *egsQrcodeDecrypt(char *qrString)
     }
     else
     {
-        uFree(unCompressed);
-        unCompressed = NULL;
         return NULL;
     }
 
-    strAESDecrypt = (char *)uMalloc(strlen(unCompressed) * sizeof(char *));
+    strAESDecrypt = (char *)uMalloc(strlen(compressed) * sizeof(char *));
 
-    memset(strAESDecrypt,0,strlen(unCompressed) * sizeof(char *));
+    memset(strAESDecrypt,0,strlen(compressed) * sizeof(char *));
     if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
     {
         len = strlen(strAESDecrypt);
@@ -4140,37 +4288,100 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
             egsRelayOpenProcess(&openInfo);
 
-            uFree(strAESDecrypt);
-            strAESDecrypt = NULL;
             return ERROR;
         }
-        sscanf(strAESDecrypt, "%*[^#]#%[^#]",validTime);
-        actualTime = strtoull(validTime, NULL, 0);
-        sscanf(strAESDecrypt, "%[^#]",cardNumber);
-        currentTime = time(NULL);
-        
-        dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
-        if (IM_TABLE_SUCCESS == dbRes)
+        if(strstr(strAESDecrypt,"#"))
         {
-            if (actualTime > currentTime)
+            sscanf(strAESDecrypt, "%*[^#]#%[^#]",validTime);
+            actualTime = strtoull(validTime, NULL, 0);
+            sscanf(strAESDecrypt, "%[^#]",cardNumber);
+            currentTime = time(NULL);
+            
+            dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
+            if (IM_TABLE_SUCCESS == dbRes)
             {
-                openInfo.result = RELAY_OPEN_SUCCESS;
+                if (actualTime > currentTime)
+                {
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_TIME_FAIL;
+                }
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                egsRelayOpenProcess(&openInfo);
             }
             else
             {
                 openInfo.result = RELAY_OPEN_FAILED;
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
+                openInfo.reason = RELAY_REASON_CARD_ERROR;
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                egsRelayOpenProcess(&openInfo);
             }
-            openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
-            egsRelayOpenProcess(&openInfo);
         }
         else
         {
-            openInfo.result = RELAY_OPEN_FAILED;
-            openInfo.reason = RELAY_REASON_CARD_ERROR;
+            dbRes = egsQrCodeInfoGetByCardNumber(strAESDecrypt, &qrCodeInfo);
+            logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+
+            if (dbRes == IM_TABLE_SUCCESS)
+            {
+                if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                {
+                    if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                    {
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (qrCodeInfo.times > 0)
+                        {
+                            qrCodeInfo.times--;
+                            if (qrCodeInfo.times == 0)
+                            {
+                                qrCodeInfo.status = EGS_TABLE_DISABLE;
+                            }
+                        }
+                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                    }
+                    else
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }  
+                }
+                else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
+                {
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                    if (qrCodeInfo.times > 0)
+                    {
+                        qrCodeInfo.times--;
+                        if (qrCodeInfo.times == 0)
+                        {
+                            qrCodeInfo.status = EGS_TABLE_DISABLE;
+                        }
+                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                    }
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_DISABLE;
+                }
+
+                openInfo.relayIndex = qrCodeInfo.relay;
+                uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
+                egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+            }
+            else
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_QR_CODE_FAIL;
+                openInfo.relayIndex = RELAY_1;
+            }
+
+            logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openInfo.result); 
             openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-            egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
             egsRelayOpenProcess(&openInfo);
         }
 
@@ -4309,6 +4520,57 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     egsRelayOpenProcess(&openInfo);
     egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
+}
+
+status_t egsFacePictureSave(char *faceData, char *picturePath)
+{
+    void *pic = NULL;
+    int32_t length = 0;
+    int32_t b64Len = 0;
+    int fd = 0;
+
+    if (NULL==picturePath || 0 == strlen(picturePath) || NULL==faceData || 0 == strlen(faceData))
+    {
+        return -1;
+    }
+
+    if (0 == strncasecmp(faceData, "data:image/", strlen("data:image/")))
+    {
+        b64Len = strlen(faceData);
+        pic = uMalloc(b64Len);
+        if(pic)
+        {
+            length = uB64_pton(faceData+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
+
+            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            write(fd, pic, length);
+            close(fd);
+            vSystem("sync");
+            uFree(pic);
+            pic = NULL;
+            return 0;
+        }
+        
+    }
+    else
+    {
+        b64Len = strlen(faceData);
+        pic = uMalloc(b64Len);
+        if(pic)
+        {
+            length = uB64_pton(faceData, (unsigned char *)pic, b64Len);
+            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            write(fd, pic, length);
+            close(fd);
+            vSystem("sync");
+            uFree(pic);
+            pic = NULL;
+            return 0;
+        }
+        
+    }
+
+    return -1;
 }
 
 STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
@@ -4730,6 +4992,10 @@ STATIC void egsTaskCenter()
         {
             egsQrcodeReceivedProcess(&msg.u.qrCodeInfo);
         }
+        else if (EGS_EVENT_BLUETOOTH_RECV == msg.event)
+        {
+            egsBluetoothInfoReceivedProcess(&msg.u.cardInfo);
+        }
         else
         {
             logInfo(egsMainLogName, "event error");
@@ -4903,7 +5169,17 @@ status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl)
     return OK;
 }
 
-
+status_t egsBluetoothOpenDoorRegister(egsBluetoothOpenDoorCb ctrl)
+{
+    int8_t ret = ERROR;
+    if (NULL != ctrl)
+    {
+        gEgsBluetoothOpenDoorFunc = ctrl;
+        ret = OK;
+    }
+    
+    return ret;
+}
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     storageResetType_e resetType;

@@ -7,6 +7,7 @@
  */
 #include "mqttConfig.h"
 #include "mqttApi.h"
+#include "mqttMain.h"
 #include "logApi.h"
 #include "configApi.h"
 #include "configItemDefine.h"
@@ -17,6 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "configItemDefine.h"
+#include "vSotConfigItem.h"
 
 STATIC char *mqttConfigLogName = "mqtt.config";
 
@@ -34,6 +37,7 @@ STATIC configItem_t gMqttConfigTable[] =
     {CONFIG_MQTT_INTERVAL,            (addr_t)&gMqttConfig.interval,              CONFIG_ITEM_DATA_INT32,           8,                          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_MQTT_ALARM_RING,          (addr_t)gMqttConfig.alarmRing,              CONFIG_ITEM_DATA_CHAR,            FILE_NAME_LEN_MAX,          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          1},
     {CONFIG_MQTT_LOGS_ENABLE,         (addr_t)&gMqttConfig.logsEnable,            CONFIG_ITEM_DATA_INT32,           8,                          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          1},
+    {CONFIG_MQTT_BOOTSTRAP,           (addr_t)&gMqttConfig.isBootStrap,           CONFIG_ITEM_DATA_INT32,           8,                          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          2},
 };
 
 STATIC int32_t gMqttTopicConfigTableTotal = MQTT_TOPIC_NUMS_MAX;
@@ -56,7 +60,7 @@ STATIC configItem_t gMqttTopicConfigTable[] =
 
 STATIC status_t mqttConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
-    mqttReset();
+    uAsyncCall(mqttClientReset, NULL);
     return OK;
 }
 
@@ -78,11 +82,12 @@ STATIC configGroup_t mqttConfigGroupTable[] =
     },
 };
 
-STATIC void mqttConfigInitByDefault()
+void mqttConfigInitByDefault()
 {
     memset(&gMqttConfig, 0, sizeof(mqttConfig_t));
     gMqttConfig.port = 1883;
     gMqttConfig.interval = 50;
+    gMqttConfig.isBootStrap = 1;
 }
 
 STATIC status_t mqttTopicConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -354,3 +359,17 @@ int32_t mqttTopicIndexGetByFilter(char *filter)
     return -1;
 }
 
+int32_t mqttConfigIsBootStrapGet()
+{
+    return gMqttConfig.isBootStrap;
+}
+
+void mqttConfigIsBootStrapSet(int32_t value)
+{
+    gMqttConfig.isBootStrap = value;
+}
+
+void mqttConfigEnableSet(int32_t value)
+{
+    gMqttConfig.enable = value;
+}

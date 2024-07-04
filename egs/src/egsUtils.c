@@ -308,6 +308,7 @@ const char *egsEventToString(egsEventType_e event)
         case EGS_EVENT_IDENTITY_RECV: return "Identity";
         case EGS_EVENT_PWD_RECV:      return "Pwd";
         case EGS_EVENT_QRCODE_RECV:   return "qrCode string";
+        case EGS_EVENT_BLUETOOTH_RECV: return "Bluetooth";
         default:  return "invalid event";
     }
 }

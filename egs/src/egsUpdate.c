@@ -764,6 +764,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
 STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     egsProfileInfo_t info;
+    egsUpdateMode_e profileMode = EGS_UPDATE_MODE_ADD;
     char readBuf[1024];
     char itemArray[EGS_ITEM_POS_PROFILE_MAX][EGS_PROFILE_ARRAY_LEN];
     int32_t itemPos[EGS_ITEM_POS_PROFILE_MAX];
@@ -856,10 +857,12 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         }
         i++;
     }
-    
-    if (configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE) == EGS_UPDATE_MODE_CLEAR)
+
+    profileMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (profileMode == EGS_UPDATE_MODE_CLEAR)
     {
         egsProfileInfoDelAll();
+        logInfo(egsUpdateLogName, "%s: del all !.", __FUNCTION__);
     }
 
     while (totalOff <= totalLen)
@@ -880,66 +883,95 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
-        updateCmd = 0;
-        if (itemPos[EGS_ITEM_POS_PROFILE_CMD])
-        {
-            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PROFILE_CMD]], "u") == 0)
-            {
-                updateCmd = 1;
-            }
-            else if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PROFILE_CMD]], "d") == 0)
-            {
-                updateCmd = 2;
-            }
-        }
-
-        if (tableFull && updateCmd==0)
-        {
-            logError(egsUpdateLogName, "%s: table full continue !!!.", __FUNCTION__);
-            continue;
-        }
-
         memset(&info, 0, sizeof(egsProfileInfo_t));
         if (itemPos[EGS_ITEM_POS_PROFILE_REF_ID])
         {
             uStrSafeCopy(info.refId, EGS_COMMENT_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_REF_ID]]);
         }
 
-        if (updateCmd != 0)
+        if (itemPos[EGS_ITEM_POS_PROFILE_CMD])
         {
-            if (strlen(info.refId) == 0)
+            if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PROFILE_CMD]], "u") == 0 && EGS_UPDATE_MODE_CLEAR != profileMode)
             {
-                logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                if (strlen(info.refId) == 0)
+                {
+                    logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                    continue;
+                }
+
+                id = egsProfileGetIDByRefId(info.refId);
+                if (!id)
+                {
+                    logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, info.refId);
+                    continue;
+                }
+
+                egsProfileInfoSetById(&info, id);
                 continue;
             }
-            
-            id = egsProfileGetIDByRefId(info.refId);
-            if (!id)
+            else if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_PROFILE_CMD]], "d") == 0)
             {
-                logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, info.refId);
+                if (EGS_UPDATE_MODE_CLEAR == profileMode)
+                {
+                    logError(egsUpdateLogName, "%s: profile not exist !!!.", __FUNCTION__);
+                    continue;
+                }
+
+                if (strlen(info.refId) == 0)
+                {
+                    logError(egsUpdateLogName, "%s: refId empty !!!.", __FUNCTION__);
+                    continue;
+                }
+
+                id = egsProfileGetIDByRefId(info.refId);
+                if (!id)
+                {
+                    logError(egsUpdateLogName, "%s: refId=[%s] not exist !!!.", __FUNCTION__, info.refId);
+                    continue;
+                }
+
+                egsProfileInfoDelById(id);
                 continue;
+                
+            }
+            else
+            {
+                if (tableFull)
+                {
+                    logError(egsUpdateLogName, "%s: table full continue !!!.", __FUNCTION__);
+                    continue;
+                }
+
+                if (egsProfileInfoGetByName(itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]], NULL, -1) == IM_TABLE_SUCCESS)
+                {
+                    logError(egsUpdateLogName, "%s: name=[%s] is exist !!!.", __FUNCTION__, itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]]);
+                    continue;
+                }
+            }
+        }
+        else
+        {
+            if (tableFull)
+            {
+                logError(egsUpdateLogName, "%s: table full continue !!!.", __FUNCTION__);
+                break;
             }
 
-            if (updateCmd == 2)/*delete*/
+            if (egsProfileInfoGetByName(itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]], NULL, -1) == IM_TABLE_SUCCESS)
             {
-                egsProfileInfoDelById(id);
+                logError(egsUpdateLogName, "%s: name=[%s] is exist !!!.", __FUNCTION__, itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]]);
                 continue;
             }
         }
+
         uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]]);
         info.type = egsProfileTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PROFILE_TYPE]]);
         uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
         uStrSafeCopy(info.sTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_STIME]]);
         uStrSafeCopy(info.eTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_ETIME]]);
         info.source = EGS_SOURCE_FILE_WEB;
-        if (updateCmd == 1)
-        {
-            ret = egsProfileInfoSetById(&info, id);
-        }
-        else
-        {
-            ret = egsProfileInfoAdd(&info);
-        }
+        ret = egsProfileInfoAdd(&info);
+
         if (ret == IM_TABLE_FULL)
         {
             tableFull = 1;
@@ -962,7 +994,6 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
     return MT_UPDATE_RESULT_OK;
 }
-
 STATIC status_t moveItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos,egsSummaryInfo_t *info, egsUpdateListType_e listType)
 {
     if(NULL == itemArray || NULL == itemPos || NULL == info)

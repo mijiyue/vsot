@@ -115,6 +115,7 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
     snprintf(info->picturePath , sizeof(info->picturePath), "%s", searchResult.result[column+18]);
     snprintf(info->featurePath , sizeof(info->featurePath), "%s", searchResult.result[column+19]);
     snprintf(info->qrNumber , sizeof(info->qrNumber), "%s", searchResult.result[column+20]);
+    snprintf(info->bluetoothUsrId , sizeof(info->bluetoothUsrId), "%s", searchResult.result[column+21]);
 
     return OK;
 }
@@ -167,6 +168,8 @@ status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_
     snprintf(columnValueList[18].columnValue, URL_LEN_MAX, "%s", info->featurePath);
     uStrSafeCopy(columnValueList[19].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_QR_NUMBER);
     snprintf(columnValueList[19].columnValue, URL_LEN_MAX, "%s", info->qrNumber);
+    uStrSafeCopy(columnValueList[20].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
+    snprintf(columnValueList[20].columnValue, URL_LEN_MAX, "%s", info->bluetoothUsrId);
 
     return OK;
 }
@@ -233,6 +236,17 @@ imTableExecResult_e egsSummaryInfoIsNotExist(egsSummaryInfo_t *info, int32_t id)
         }
     
     }
+
+    if (NULL != info->bluetoothUsrId && 0 != strlen(info->bluetoothUsrId))
+    {
+        ret = egsBluetoothInfoGetById(info->bluetoothUsrId, NULL, id);
+        if (ret == IM_TABLE_SUCCESS)
+        {
+            logInfo(egsSummaryLogName, "%s: bluetoothUsrId exiting.\n", __FUNCTION__);
+            return IM_TABLE_BLUETOOTHUSRID_EXIST;
+        }
+    }
+
     return IM_TABLE_SUCCESS;
 }
 
@@ -404,7 +418,7 @@ imTableExecResult_e egsSummaryInfoGetById(int32_t id, egsSummaryInfo_t *info)
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSummaryLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -466,7 +480,7 @@ imTableExecResult_e egsSummaryInfoGetByRefId(char *refId, egsSummaryInfo_t *info
     {
         egsSubSearchInfoFree(searchInfo.subSearch);
     }
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSummaryLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");
@@ -519,7 +533,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
         return ret;
     }
     
-    column = EGS_COLUMN_BASE_NUM-1;
+    column = EGS_SUMMARY_COLUMN_NUM-1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
@@ -548,7 +562,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
                                 "cardType = [ %d ] cardId = [ %s ] pwdType = [ %d ]"
                                 "number = [ %s ] secNumber = [ %s ] pwd = [ %s ]"
                                 "location = [ %s ] faceId = [ %llu ] picturePath = [ %s ]"
-                                "featurePath = [ %s ], qrNumber = [ %s ]",
+                                "featurePath = [ %s ], qrNumber = [ %s ], bluetoothUsrID = [ %s ]",
                             __FUNCTION__,id,
                                 info->name,info->status,info->times,
                                 info->relay,info->profile,info->issuingTime,
@@ -556,7 +570,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
                                 info->cardType, info->cardId, info->pwdType,
                                 info->number, info->secNumber, info->pwd,
                                 info->location, info->faceId, info->picturePath,
-                                info->featurePath, info->qrNumber);
+                                info->featurePath, info->qrNumber, info->bluetoothUsrId);
 
     return IM_TABLE_SUCCESS;    
 }
@@ -599,7 +613,7 @@ imTableExecResult_e egsSummaryInfoGetByIndex(int32_t rowIndex, egsSummaryInfo_t 
         return IM_TABLE_ERROR;
     }
 
-    if (EGS_COLUMN_BASE_NUM != searchResult.column || 1 != searchResult.row)
+    if (EGS_SUMMARY_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
     {
         logInfo(egsSummaryLogName, "%s: result error column %d row %d.", 
             __FUNCTION__, searchResult.column, searchResult.row);
@@ -613,6 +627,20 @@ imTableExecResult_e egsSummaryInfoGetByIndex(int32_t rowIndex, egsSummaryInfo_t 
     
     return IM_TABLE_SUCCESS;
     
+}
+
+/**
+ * @brief 删除egsSummer表中的特定信息
+ * @param info 删除的条件
+ * @return  处理结果
+ */
+imTableExecResult_e egsSummaryInfoDelWithConditions(deleteCondition_t info)
+{
+    int ret = 0;
+
+    ret = sDbDeleteWithConditions(sDbPtr, EGS_TABLE_NAME_STR ,&info);
+
+    return ret;
 }
 
 /**
@@ -655,7 +683,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
         return ret;
     }
 
-    column = EGS_COLUMN_BASE_NUM - 1;
+    column = EGS_SUMMARY_COLUMN_NUM - 1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
@@ -720,7 +748,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
                                 "cardType = [ %d ] cardId = [ %s ] pwdType = [ %d ]"
                                 "number = [ %s ] secNumber = [ %s ] pwd = [ %s ]"
                                 "location = [ %s ] faceId = [ %llu ] picturePath = [ %s ]"
-                                "featurePath = [ %s ], qrNumber = [ %s ]",
+                                "featurePath = [ %s ], qrNumber = [ %s ] bluetoothUsrId = [ %s ]",
                             __FUNCTION__,ret,
                                 info->name,info->status,info->times,
                                 info->relay,info->profile,info->issuingTime,
@@ -728,7 +756,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
                                 info->cardType, info->cardId, info->pwdType,
                                 info->number, info->secNumber, info->pwd,
                                 info->location, info->faceId, info->picturePath,
-                                info->featurePath, info->qrNumber);
+                                info->featurePath, info->qrNumber, info->bluetoothUsrId);
     
     return IM_TABLE_SUCCESS;
     
@@ -803,13 +831,13 @@ imTableExecResult_e egsSummaryUpdateInsertInit(sqlite3_stmt **stmt)
 {
     int32_t result = -1;
     char sqlStr[EGS_BUFFER_LEN_512_BYTES] = {0};
-    snprintf(sqlStr,EGS_BUFFER_LEN_512_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
+    snprintf(sqlStr,EGS_BUFFER_LEN_512_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
                                     EGS_TABLE_NAME_STR,EGS_ITEM_PERSON_NAME,EGS_ITEM_PERSON_STATUS,EGS_ITEM_PERSON_TIMES,
                                     EGS_ITEM_PERSON_RELAY,EGS_ITEM_PERSON_PROFILE,EGS_ITEM_PERSON_ISSUING,EGS_ITEM_PERSON_SOURCE,
                                     EGS_ITEM_PERSON_REF_ID,EGS_ITEM_PERSON_OWNER,EGS_ITEM_PERSON_CARD_TYPE,EGS_ITEM_PERSON_CARDID,
                                     EGS_ITEM_PERSON_PWD_TYPE,EGS_ITEM_PERSON_NUMBER,EGS_ITEM_PERSON_SEC_NUMBER,EGS_ITEM_PERSON_PWD,
                                     EGS_ITEM_PERSON_LOCATION,EGS_ITEM_PERSON_FACEID,EGS_ITEM_PERSON_PICTURE,EGS_ITEM_PERSON_FEATURE,
-                                    EGS_ITEM_PERSON_QR_NUMBER);
+                                    EGS_ITEM_PERSON_QR_NUMBER,EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
     result = sqlite3_prepare_v2(sDbPtr->db, sqlStr, strlen(sqlStr), stmt, NULL);
     if (SQLITE_OK != result)
     {
@@ -929,7 +957,8 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_FEATURE_DB_NUM, featurePath, strlen(featurePath), NULL);
     
     //sqlite3_bind_text(stmt, EGS_ITEM_PERSON_QR_NUMBER_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]], strlen(itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]]), NULL);
-    
+    sqlite3_bind_text(stmt, EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM, info->bluetoothUsrId, strlen(info->bluetoothUsrId), NULL);
+
     res = sqlite3_step(stmt);
     if(SQLITE_DONE == res)
     {
@@ -1774,5 +1803,6 @@ void egsSummaryInfoInit()
     personInfo.relay = RELAY_1;
     uStrSafeCopy(personInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "*");
     egsSummaryInfoAdd(&personInfo);
+
 }
 

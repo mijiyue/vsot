@@ -83,6 +83,7 @@ typedef enum
     EGS_EVENT_IDENTITY_RECV,  /*收到刷身份证事件*/
     EGS_EVENT_PWD_RECV,       /*收到密码*/
     EGS_EVENT_QRCODE_RECV,    /*收到二维码*/
+    EGS_EVENT_BLUETOOTH_RECV, /*收到蓝牙开门*/
 }egsEventType_e;
 
 /**
@@ -161,6 +162,7 @@ typedef struct
     egsCardReaderType_e type;  /*读卡器编号*/
     char cardId[EGS_CARD_NUMBER_MAX_LEN]; /*卡号*/
     char qrCode[EGS_BUFFER_LEN_128_BYTES]; /*卡号*/
+    char bluetoothUsrId[EGS_BUFFER_LEN_128_BYTES]; /*卡号*/
 }egsCardRecvInfo_t;
 
 /**

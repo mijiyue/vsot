@@ -145,6 +145,7 @@ typedef enum
     EGS_CARD_READER_NFC,
     EGS_CARD_READER_WIEGAND,
     EGS_CARD_READER_QRCODE,
+    EGS_CARD_READER_BLUETOOTH,
 }egsCardReaderType_e;
 
 typedef enum
@@ -653,7 +654,11 @@ typedef status_t (*egsHealthCodeInfoDisplayCb)(egsHealthStateInfoTemp_t *healthC
  */
 typedef status_t (*egsIdCradInfoNoticeCb)(char *value);
 
-
+/**
+ * @brief 通知蓝牙主机开门结果接口
+ * @return OK/ERROR 
+ */
+typedef status_t (*egsBluetoothOpenDoorCb)(bool_t result);
 
 typedef struct
 {
@@ -699,6 +704,7 @@ status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl);
 
 status_t egsHealthCodeDeviceRegister(egsHealthCodeInfoFunc_t *ctrl);
 
+status_t egsBluetoothOpenDoorRegister(egsBluetoothOpenDoorCb ctrl);
 /**
  * @brief egs httpApi 模块的初始化
  * @param void
@@ -776,7 +782,13 @@ status_t egsInformPwd(char *pwd);
  * @param OK/ERROR
  */
 status_t egsInformQrCode(char *qrCodeString, egsQrCodeDetectMode_e mode);
-
+/**
+ * @brief 蓝牙开门请求
+ * @param type 读卡器类型
+ * @param cardNumber 用户ID
+ * @param OK/ERROR
+ */
+status_t egsInformbluetoothUsrId(egsCardReaderType_e type, char *cardNumber);
 /**
  * @brief 状态变更请求，一版是变更当前读卡器与刷脸状态
  * @param status 要变更的状态

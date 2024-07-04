@@ -43,7 +43,7 @@ status_t egsFacePicRemove(int32_t id)
     if (id != -1)
     {
         status = sDbGetRow(sDbPtr, EGS_TABLE_NAME_STR, id, &column, &columnValueList);
-        if (OK != status || EGS_COLUMN_BASE_NUM != column || NULL == columnValueList)
+        if (OK != status || EGS_SUMMARY_COLUMN_NUM != column || NULL == columnValueList)
         {
             if (columnValueList)
             {
@@ -545,7 +545,7 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     }
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
-    if (OK != status || EGS_COLUMN_BASE_NUM != searchResult.column)
+    if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
             searchResult.erroMsg?searchResult.erroMsg:"param invalid");

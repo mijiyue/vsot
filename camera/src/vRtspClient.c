@@ -2,8 +2,10 @@
 #include <stdio.h>
 
 #include "logApi.h"
+#include "configItemDefine.h"
 #include "vRtspClient.h"
 #include "liveRtspClient.h"
+#include "LiveStreamApi.h"
 
 STATIC const char *rtspClientLogTag = "rtsp.client";
 STATIC RtpH264DataStreamReceiveCb gReceiveCb = NULL;
@@ -53,15 +55,28 @@ status_t vRtspClientDataStreamCbRegister(RtpH264DataStreamReceiveCb receiveCb, R
     return OK;
 }
 
+STATIC int32_t vRtspClientGetRtspClientWorkMode()
+{
+    int32_t rtspClientWorkMode = 0;
+    rtspClientWorkMode = configItemValueGetInteger(RTSP_CONFIG_MODULE, "", RTSP_CLIENT_WORK_MODE);
+
+    return rtspClientWorkMode;
+}
+
 uint32_t vRtspClientCreate(const char* url)
 {
     uint32_t ret = 0;
     liveRtspDataStreamCb_t dataStreamCb = {0};
+    liveStreamClientParam_t liveStreamClientCb;
     if (NULL == url || 0 == strlen(url))
     {
         logError(rtspClientLogTag, "%s: param error!\n",  __FUNCTION__);
         return ret;
     }
+
+    memset(&liveStreamClientCb, 0, sizeof(liveStreamClientParam_t));
+    liveStreamClientCb.getRtspClientWorkMode = vRtspClientGetRtspClientWorkMode;
+    liveStreamClientCallBackRegister(&liveStreamClientCb);
 
     dataStreamCb.receiveCb = vRtspClientDataStreamReceiveCb;
     dataStreamCb.closeCb = vRtspClientDataStreamCloseCb;

@@ -30,15 +30,15 @@ typedef struct network {
 #endif
 } network_t;
 
-int network_init(network_t *n, const char *host, const char *port, const char *ca);
-int network_set_ca(network_t *n, const char *ca);
-void network_set_channel(network_t *n, int channel);
-int network_set_host_port(network_t* n, char *host, char *port);
-int network_read(network_t* n, unsigned char* buf, int len, int timeout);
-int network_write(network_t* n, unsigned char* buf, int len, int timeout);
-int network_connect(network_t* n);
-void network_disconnect(network_t *n);
-void network_release(network_t* n);
+int fvNetwork_init(network_t *n, const char *host, const char *port, const char *ca);
+int fvNetwork_set_ca(network_t *n, const char *ca);
+void fvNetwork_set_channel(network_t *n, int channel);
+int fvNetwork_set_host_port(network_t* n, char *host, char *port);
+int fvNetwork_read(network_t* n, unsigned char* buf, int len, int timeout);
+int fvNetwork_write(network_t* n, unsigned char* buf, int len, int timeout);
+int fvNetwork_connect(network_t* n);
+void fvNetwork_disconnect(network_t *n);
+void fvNetwork_release(network_t* n);
 
 #ifdef __cplusplus
 }

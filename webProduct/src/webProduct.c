@@ -90,7 +90,7 @@ STATIC void webEgsCardJsonDataCreat(cJSON *responseData, int32_t page, int32_t p
         return;
     }
 
-    if (EGS_COLUMN_BASE_NUM != searchResult->column)
+    if (EGS_SUMMARY_COLUMN_NUM != searchResult->column)
     {
         egsSearchResultFree(searchResult);
         return;
@@ -426,7 +426,7 @@ STATIC void webEgsPersonJsonDataCreat(cJSON *responseData, int32_t page, int32_t
         return;
     }
 
-    if (EGS_COLUMN_BASE_NUM != searchResult->column)
+    if (EGS_SUMMARY_COLUMN_NUM != searchResult->column)
     {
         egsSearchResultFree(searchResult);
         return;
@@ -742,7 +742,7 @@ STATIC void webSearchCardInfoJsonDataCreat(cJSON *responseData,char * searchType
         return;
     }
 
-    if (EGS_COLUMN_BASE_NUM != searchResult->column)
+    if (EGS_SUMMARY_COLUMN_NUM != searchResult->column)
     {
         egsSearchResultFree(searchResult);
         return;
@@ -841,7 +841,7 @@ STATIC void webSearchPersonInfoJsonDataCreat(cJSON *responseData,char * searchTy
         return;
     }
 
-    if (EGS_COLUMN_BASE_NUM != searchResult->column)
+    if (EGS_SUMMARY_COLUMN_NUM != searchResult->column)
     {
         egsSearchResultFree(searchResult);
         return;

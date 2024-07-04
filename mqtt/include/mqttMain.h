@@ -6,13 +6,15 @@
  * @author ying.chen 2023-3-13
  */
 
-#ifndef _EGS_MAIN_API_H
-#define _EGS_MAIN_API_H
+#ifndef _MQTT_MAIN_H
+#define _MQTT_MAIN_H
 
 #include "coreBaseTypes.h"
 #include "mqttclient.h"
 #include "ulist.h"
 #include "osaMsg.h"
+#include "mqttApi.h"
+#include "pfmCallLog.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,12 +22,39 @@ extern "C" {
 
 #define MQTT_TASK_NAME            "mqttTask"
 #define MQTT_TASK_PRIORITY        100
-#define MQTT_TASK_STACK_SIZE      64*1024
+#define MQTT_TASK_STACK_SIZE      4*1024
 #define MQTT_MSG_NUM_MAX          32
 
 #define MQTT_CONNECT_RETYR_TIME   3000 /*ms*/
 
-#define MQTT_BUFFER_SIZE          1024
+#define MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE          20*1024
+#define MQTT_SUPPORT_FACE_BUFFER_SIZE          150*1024
+
+#define MQTT_TOPIC_SIZE           64
+
+#define TOPIC_FANVIL_CMD_DOWN    "vendor/device/$mac/cmd/down"
+#define TOPIC_FANVIL_CMD_ACK     "vendor/device/$mac/cmd/down"
+
+typedef struct
+{
+    char *cmdReq;
+    char *cfgReq;
+    char *diagReq;
+    char *notify;
+    char *inform;
+    char *msgUp;
+    char *cmdAck;
+    char *cfgAck;
+    char *diagAck;
+    char *informAck;
+    char *token;
+    char *tokenAck;
+    char *rino;
+    char *rinoAck;
+    char *sipUp;
+    char *sipDown;
+}mqttFanvilTopicInfo_t;
+
 
 /**
  * @brief mqtt收到的事件类型
@@ -33,11 +62,19 @@ extern "C" {
 typedef enum
 {
     MQTT_EVENT_CONNECT,
+    MQTT_EVENT_RECONNECTED,
     MQTT_EVENT_TOPIC_SEND,
     MQTT_EVENT_TOPIC_ADD,
     MQTT_EVENT_TOPIC_DEL,
     MQTT_EVENT_ALARM_STOP,
     MQTT_EVENT_EXIT,
+    MQTT_EVENT_OPEN_LOG,
+    MQTT_EVENT_ALARM_REPORT,
+    MQTT_EVENT_ALARM_RESET,
+    MQTT_EVENT_RECONNECT_FAIL,
+    MQTT_EVENT_TOKEN_GET,
+    MQTT_EVENT_RINO_INFO_GET,
+    MQTT_EVENT_CALL_LOG,
 }mqttEventType_e;
 
 typedef struct
@@ -47,16 +84,21 @@ typedef struct
     char user[USERNAME_LEN_MAX];
     char pwd[PASSWORD_LEN_MAX];
     char clientId[MAC_LEN_MAX];
+    bool_t isTls;
 }mqttConnectInfo_t;
 
 
 typedef struct
 {
     int32_t qos;
-    char filter[VALUE_LEN_MAX];
+    char filter[MQTT_TOPIC_SIZE];
     void* payload;
 }mqttTopicInfo_t;
 
+typedef struct
+{
+    int32_t failReason;
+}mqttReconnectFailInfo_t;
 
 /**
  * @brief mqtt接收事件的参数定义 
@@ -68,8 +110,12 @@ typedef struct
     union
     {
         mqttTopicInfo_t *topicInfo;
+        mqttOpenlogInfo_t *openInfo;
+        mqttReconnectFailInfo_t *reconnectFailInfo;
+        mqttAlarmReportInfo_t *alarmReportInfo;
+        mqttTokenGetInfo_t *tokenGetInfo;
+        pfmCallLogInfo_t *callLogInfo;
     }u;
-    
 }mqttMsgInfo_t;
 
 typedef struct
@@ -81,9 +127,37 @@ typedef struct
     int32_t connectRetryTimerId;
     bool_t alarmRingStart;
     mqttConnectInfo_t *connectInfo;
+    int32_t ReconnectTimes;
+    int32_t connectHostRetryTerm;
+    int32_t informRetryTimerId;
 }mqttContext_t;
 
-status_t mqttWebModuleInit();
+typedef void (*fcmsReconnectCb)();
+
+/**
+* @brief 重新连接fcms回调函数注册接口
+*/
+status_t fcmsMqttReconnectCbRegister(fcmsReconnectCb cb);
+
+/**
+ * @brief mqtt客户端重置连接
+ */
+void mqttClientReset();
+
+/**
+ * @brief mqtt客户端连接成功以后处理函数
+ */
+status_t mqttFanvilConnect(int32_t isReconnect);
+
+/**
+ * @brief mqtt客户端inform上报处理开始
+ */
+void mqttInformStart(int32_t eventCode);
+
+/**
+ * @brief mqtt客户端inform上报处理停止
+ */
+void mqttInformStop();
 
 #ifdef __cplusplus
 }

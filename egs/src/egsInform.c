@@ -165,6 +165,23 @@ status_t egsInformQrCodeCard(egsCardReaderType_e type, char *cardNumber,char *qr
     return OK;
 }
 
+status_t egsInformBluetoothUsrId(egsCardReaderType_e type, char *cardNumber)
+{
+    egsMsgInfo_t msg;
+    if (NULL == cardNumber)
+    {
+        return ERROR;
+    }
+    logDebug(egsInforLogName, "%s type=%d,number=%s", __FUNCTION__, type, cardNumber);
+    memset(&msg, 0, sizeof(egsMsgInfo_t));
+    msg.event = EGS_EVENT_BLUETOOTH_RECV;
+    msg.u.cardInfo.type = type;
+    uStrSafeCopy(msg.u.cardInfo.bluetoothUsrId, EGS_CARD_NUMBER_MAX_LEN, cardNumber);
+
+    egsMsgSend(&msg);
+
+    return OK;
+}
 status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
 {
     egsMsgInfo_t msg;
