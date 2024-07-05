@@ -48,7 +48,7 @@ typedef enum
 
 STATIC char *mqttMainLogName = "mqtt.main";
 STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
-STATIC mqttContext_t gMqttContext;
+STATIC mqttContext_t gMqttContext = {0};
 STATIC fcmsReconnectCb gFcmsReconnectCb = NULL;
 
 STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);

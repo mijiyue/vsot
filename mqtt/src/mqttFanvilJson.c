@@ -227,6 +227,9 @@
 #define FV_JSON_MSG_TYPE_TOKEN_ACT          "token_act"
 #define FV_JSON_MSG_TYPE_TOKEN_ACK          "token_ack"
 
+#define FV_JSON_MSG_TYPE_RINO_INFO_ACT          "rinoInfoAct"
+#define FV_JSON_MSG_TYPE_RINO_INFO_ACK          "rinoInfoAcK"
+
 #define MQTT_EGS_RELAY_MAX  4
 #define MQTT_EGS_RELAY_LEN  4
 
@@ -311,6 +314,9 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY:     return FV_JSON_MSG_TYPE_DEVICE_MANAGE_MODIFY_ACT;
         case MQTT_FV_MSG_TYPE_ALARM_HANDLE:      return FV_JSON_MSG_TYPE_ALARM_HANDLE_ACT;
         case MQTT_FV_MSG_TYPE_INFORM_ACK:        return FV_JSON_MSG_TYPE_INFORM_ACK;
+        case MQTT_FV_MSG_TYPE_TOKEN_ACK:         return FV_JSON_MSG_TYPE_TOKEN_ACK;
+        case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
+        case MQTT_FV_MSG_TYPE_RINO_INFO_ACK:         return FV_JSON_MSG_TYPE_RINO_INFO_ACK;
 
         default:                                 return "";
     }    
@@ -1302,7 +1308,7 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
     {
         //do nothing
     }
-
+    dst->type = MQTT_FV_MSG_TYPE_RINO_INFO_ACK;
     if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
     {
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_AID)) 
@@ -2093,6 +2099,39 @@ STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
     return OK;
 }
 
+STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
+{
+    mtRequestInfo_t requestInfo = {0};
+
+    if(NULL == updateUrl)
+    {
+        logWarn(mqttFvJsonLogName, "%s updateUrl is NULL",__FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(mqttFvJsonLogName, "[%s]updateUrl = [%s]",__FUNCTION__,updateUrl);
+
+    memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
+    requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
+    requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
+    requestInfo.from = MT_UPDATE_FROM_URL;
+    requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
+    requestInfo.fileName = NULL;
+    requestInfo.digest = NULL;
+    requestInfo.key = NULL;
+    requestInfo.requestParam.fromUrl.url = updateUrl;
+    requestInfo.requestParam.fromUrl.user = NULL;
+    requestInfo.requestParam.fromUrl.password = NULL;
+    egsSummaryInfoDelAll();
+    egsSummaryInfoInit();
+    mtUpdateRequest(&requestInfo);
+
+    uFree(updateUrl);
+    updateUrl = NULL;
+
+    return OK;
+}
+
 status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
     cJSON *root, *item, *array, *arrayItem, *data;
@@ -2479,22 +2518,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             if(item = cJSON_GetObjectItem(data,FV_JSON_KEY_URL))
             {
-                mtRequestInfo_t requestInfo = {0};
-
-                memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
-                requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
-                requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
-                requestInfo.from = MT_UPDATE_FROM_URL;
-                requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
-                requestInfo.fileName = NULL;
-                requestInfo.digest = NULL;
-                requestInfo.key = NULL;
-                requestInfo.requestParam.fromUrl.url = item->valuestring;
-                requestInfo.requestParam.fromUrl.user = NULL;
-                requestInfo.requestParam.fromUrl.password = NULL;
-                egsSummaryInfoDelAll();
-                egsSummaryInfoInit();
-                mtUpdateRequest(&requestInfo);
+                uAsyncCall(mqttEgsUpdateProcess, uStrGetCopy(item->valuestring));
             }
             else
             {
@@ -2962,7 +2986,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         ret = ERROR;
         goto funcExit;
     }
-
+    dst->type = MQTT_FV_MSG_TYPE_TOKEN_ACK;
     if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_RAW_DATA))
     {
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_REJOIN))
