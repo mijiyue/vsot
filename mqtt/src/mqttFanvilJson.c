@@ -897,8 +897,9 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     cJSON *data = NULL;
     char *msg = NULL;
     char timeStr[64] = {0};
-    char mac[16] = {0};
+    char mac[MAC_LEN_MAX] = {0};
     char startStamp[32] = {0};
+    uint32_t aid = 0;
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -916,7 +917,8 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     if(data = cJSON_CreateObject())
     {
         memset(mac, 0, sizeof(mac));
-        nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+        aid = fvRinoLinkAidGet();
+        snprintf(mac,sizeof(mac),"%d",aid);
         if(CALLLOG_IN == callLogInfo->type)
         {
             cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, callLogInfo->number);
@@ -927,6 +929,7 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
             cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
             cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, mac);
         }
+        
         memset(startStamp,0,sizeof(startStamp));
         fvTransformTimeGet(startStamp,sizeof(startStamp),callLogInfo->time);
         cJSON_AddStringToObject(data, FV_JSON_KEY_START_STAMP, startStamp);
