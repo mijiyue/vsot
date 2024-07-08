@@ -238,6 +238,7 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     gInputEnableChanged[dataTableIndex] = FALSE;
     gInputModeChanged[dataTableIndex] = FALSE;
     gInputActionChanged[dataTableIndex] = FALSE;
+    
     if (group->inputEnable != gInputConfig[dataTableIndex].inputEnable)
     {
         gInputEnableChanged[dataTableIndex] = TRUE;
@@ -246,7 +247,7 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     {
         gInputModeChanged[dataTableIndex] = TRUE;
     }
-    if (0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
+    if (NULL!=gInputConfig[dataTableIndex].inputAction && 0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
     {
         gInputActionChanged[dataTableIndex] = TRUE;
     }
