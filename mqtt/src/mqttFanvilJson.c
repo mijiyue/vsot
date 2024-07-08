@@ -1985,9 +1985,9 @@ STATIC status_t mqttGroupCallRuleSet(cJSON *arrayItem)
         arraySize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
         for(i = 1; i <= arraySize;i++)
         {
-            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
-            configItemValueGetWithLen(NET_MODULE_HEAD, NET_WIFI_LIST_SUBMODULE_HEAD, itemName, value, sizeof(value));
-            if(0 == strncmp(groupNumber,value,strlen(value)))
+            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,i,CONFIG_CFM_DIALPLAN_NUMBER);
+            configItemValueGetWithLen(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
+            if(0 == strcmp(groupNumber,value))
             {
                 index = i;
                 break;
