@@ -1521,6 +1521,40 @@ STATIC bool_t egsTimeProfileNone(char* profile)
             &eTime[0], &eTime[1], &eTime[2], &eTime[3], &eTime[4]);
 
     localTime = localtime(&curTime);
+    // localTime->tm_year = sTime[0] - 1900;
+    // localTime->tm_mon = sTime[1] - 1;
+    // localTime->tm_mday = sTime[2];
+    // localTime->tm_hour = sTime[3];
+    // localTime->tm_min = sTime[4];
+    // localTime->tm_sec = 0;
+    // startTime = mktime(localTime);
+
+    // localTime->tm_hour = eTime[3];
+    // localTime->tm_min = eTime[4];
+    // localTime->tm_sec = 59;
+    // endTime = mktime(localTime);
+    // if(startTime <= curTime && curTime <= endTime)
+    // {
+    //     return TRUE;
+    // }
+
+    // localTime->tm_year = eTime[0] - 1900;
+    // localTime->tm_mon = eTime[1] - 1;
+    // localTime->tm_mday = eTime[2];
+    // localTime->tm_hour = sTime[3];
+    // localTime->tm_min = sTime[4];
+    // localTime->tm_sec = 0;
+    // startTime = mktime(localTime);
+
+    // localTime->tm_hour = eTime[3];
+    // localTime->tm_min = eTime[4];
+    // localTime->tm_sec = 59;
+    // endTime = mktime(localTime);
+    // if(startTime <= curTime && curTime <= endTime)
+    // {
+    //     return TRUE;
+    // }
+
     localTime->tm_year = sTime[0] - 1900;
     localTime->tm_mon = sTime[1] - 1;
     localTime->tm_mday = sTime[2];
@@ -1529,23 +1563,9 @@ STATIC bool_t egsTimeProfileNone(char* profile)
     localTime->tm_sec = 0;
     startTime = mktime(localTime);
 
-    localTime->tm_hour = eTime[3];
-    localTime->tm_min = eTime[4];
-    localTime->tm_sec = 59;
-    endTime = mktime(localTime);
-    if(startTime <= curTime && curTime <= endTime)
-    {
-        return TRUE;
-    }
-
     localTime->tm_year = eTime[0] - 1900;
     localTime->tm_mon = eTime[1] - 1;
     localTime->tm_mday = eTime[2];
-    localTime->tm_hour = sTime[3];
-    localTime->tm_min = sTime[4];
-    localTime->tm_sec = 0;
-    startTime = mktime(localTime);
-
     localTime->tm_hour = eTime[3];
     localTime->tm_min = eTime[4];
     localTime->tm_sec = 59;
@@ -1741,7 +1761,6 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
 	        logDebug(egsProfileLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
 	    }
 	}
-
         i++;
     }
     return FALSE;
