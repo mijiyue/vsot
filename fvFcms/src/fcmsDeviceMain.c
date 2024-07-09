@@ -34,6 +34,7 @@
 
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
 #define MQTT_FANVIL_SERVER_WAIT    10  /*s*/
+#define MQTT_FANVIL_SIP_SESSION_TIMEOUT "90"
 
 STATIC char *connectFlsLogName = "fv.connect.fls";
 
@@ -134,6 +135,12 @@ STATIC status_t sipAdapterConfigSet()
     }
     else
     {
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SESSION_TIMER);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+
+        snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_S_TIMER_EXPRIRES);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, MQTT_FANVIL_SIP_SESSION_TIMEOUT);
+
         configItemValueSet(CONFIG_DSSKEY_MODULE, NULL, CONFIG_DSS_DIAL_SWITCH_MODE, "2");
     }
 
