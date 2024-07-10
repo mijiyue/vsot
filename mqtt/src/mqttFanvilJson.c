@@ -111,9 +111,9 @@
 #define FV_JSON_KEY_CREATE_TIME    "createTime"
 #define FV_JSON_KEY_TITLE          "title"
 
-#define FV_JSON_KEY_SKILLS          "skills"
-#define FV_JSON_KEY_SKILLS_FACE          "face"
-
+#define FV_JSON_KEY_SKILLS                      "skills"
+#define FV_JSON_KEY_SKILLS_FACE                 "face"
+#define FV_JSON_KEY_SKILLS_BLUETOOTH            "bluetooth"
 #define FV_JSON_KEY_UID                         "uid"
 #define FV_JSON_KEY_CHANNEL_NAME                "channelName"
 #define FV_JSON_KEY_LOCAL_CHANNEL_NAME          "localChannelName"
@@ -517,10 +517,12 @@ char *fvInformMsgCreate(int32_t eventCode)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_FACE);
         }
-        else
+
+        if(sysInfoGetBlueToothSupport())
         {
-            cJSON_AddStringToObject(skills,"","");
+            cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
         }
+
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
     }
 

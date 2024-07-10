@@ -68,6 +68,7 @@ typedef struct
     int32_t supportFace;
     int32_t supportScreen;
     int32_t supportLcd;
+    int32_t supportBlueTooth;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -124,9 +125,11 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportFaceRelaylogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_MQTT_LOGS_NUMS, (addr_t)&gSysInfoConfig.mqttLogsNum,             CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE,   (addr_t)&gSysInfoConfig.decetionDistanceCtiButton,		CONFIG_ITEM_DATA_INT32, 			  8,			  CONFIG_ITEM_ACCESS_NORMAL,		    NULL,		   NULL,		  0},
-{CONFIG_VSOT_SYSINFO_FACE,           (addr_t)&gSysInfoConfig.supportFace,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		    NULL,		   NULL,		  0},
-{CONFIG_VSOT_SYSINFO_SCREEN,           (addr_t)&gSysInfoConfig.supportScreen,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		    NULL,		   NULL,		  0},
-{CONFIG_VSOT_SYSINFO_LCD,            (addr_t)&gSysInfoConfig.supportLcd,              CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_FACE,             (addr_t)&gSysInfoConfig.supportFace,		       CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		   NULL,		  NULL,		    0},
+{CONFIG_VSOT_SYSINFO_SCREEN,           (addr_t)&gSysInfoConfig.supportScreen,		   CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		   NULL,		  NULL,		    0},
+{CONFIG_VSOT_SYSINFO_LCD,              (addr_t)&gSysInfoConfig.supportLcd,             CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_BLUETOOTH,        (addr_t)&gSysInfoConfig.supportBlueTooth,       CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -167,6 +170,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportFaceRelaylogsNums = 200000;
     gSysInfoConfig.mqttLogsNum = 100;
     gSysInfoConfig.decetionDistanceCtiButton = 0;
+    gSysInfoConfig.supportBlueTooth = 0;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
 }
@@ -320,7 +324,8 @@ int32_t sysInfoGetOutputNums()
 }
 
 /**
- * @brief 判断是否支持放错
+ * @brief 判断是否支持防拆
+ * 拆
  * @param void
  * @return 返回0不支持防拆，1支持防拆
  */
@@ -338,6 +343,17 @@ int32_t sysInfoGetCardReaderNums()
 {
     return gSysInfoConfig.supportCardReaderNums;
 }
+
+/**
+ * @brief 判断是否支持蓝牙
+ * @param void
+ * @return 返回0不支持蓝牙，1支持蓝牙
+ */
+bool_t sysInfoGetBlueToothSupport()
+{
+    return gSysInfoConfig.supportBlueTooth;
+}
+
 /**
  * @brief 获取支持的LED的个数
  * @param void
