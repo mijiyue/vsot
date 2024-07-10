@@ -40,6 +40,7 @@ typedef enum
     RTSP_PROTOCOL = 7,
     BT_PROTOCOL = 8,
     INOVANCE_PRIVATE_PROTOCOL = 9, //汇川路由器私有协议
+    VOLTE_PROTOCOL = 10,    
 }pmProtocolType_e;
 
 /*注册状态宏定义*/
@@ -77,6 +78,7 @@ typedef enum
 
 
 #define PM_REGISTER_STATE_EVENT_NAME  "PM_REGISTER_STATE_EVENT_NAME"
+#define PM_SIP_HS_CALL_NUM_CHANGED_EVENT    "PM_SIP_HS_CALL_NUM_CHANGED_EVENT"
 
 typedef enum
 {
@@ -110,6 +112,22 @@ typedef enum
     PM_INFO_CALL_INFO,
 }pmInfoType_e;
 
+/* 媒体数据传输处理方式 */
+typedef enum
+{
+    PM_MEDIA_PROC_RTP = 0,      /* 媒体传输采用rtp协议, 由dsp接收和发送RTP, 协议不需要特殊处理 */
+    PM_MEDIA_PROC_DSP_FILTER,   /* 协议自己处理媒体数据, 并通过自定义dsp filter方式和dsp配合完成媒体处理 */
+    PM_MEDIA_PROC_DSP_FILTER_SHARED,    /* 采用dsp filter方式, 但是所有stream共享一个服务器stream; 只需要且只能有一个mm stream和服务器stream进行收发媒体数据 */
+}pmMediaProcType_e;
+
+/* 协议支持的媒体传输处理方式 */
+typedef enum
+{
+    PM_PROTO_CUSTOM_MEDIA_PROC_NONE = 0,     /* 协议无特殊的媒体处理机制, 采用标准的rtp方式传输媒体数据 */
+    PM_PROTO_CUSTOM_MEDIA_PROC_ALL,      /* 协议采用特殊的媒体处理机制, 且整个协议采用一种处理机制 */
+    PM_PROTO_CUSTOM_MEDIA_PROC_BY_LINE,  /* 协议采用特殊的媒体处理机制, 每条线路可以使用不同的处理机制 */
+}pmProtoCustomMediaProcMode_e;
+
 typedef struct
 {
     bool_t enable;      /* true/false */
@@ -123,6 +141,7 @@ typedef enum
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */
     int32_t line;   /* 对于vcore是外线值，对于协议是线路索引0~N */
     char *number;
     int32_t expires;
@@ -136,6 +155,7 @@ typedef struct
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */    
     int32_t line;
     char *number;
     char *event;
@@ -144,6 +164,7 @@ typedef struct
 
 typedef struct
 {
+    pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */    
     int32_t line;   /* instance:0~N */
     char *number;
     char *event;
@@ -244,7 +265,7 @@ typedef struct
     pmCallRequestFunc holdOff;
     pmCallRequestFunc sendDtmf;
     pmCallRequestFunc sendIntraFrame;
-    pmCallRequestFunc serviceControl;
+    pmCallRequestFunc serviceControl;   /* 通话上的特殊服务; 例如: escalate、trace、dispostion */
     
 }pmProtocolFuncSet_t;
 
@@ -265,6 +286,8 @@ typedef struct
     pmProtocolType_e protocol;      /* 协议类型(SIP/IAX2...) */
     int32_t numbers;                /* 线路数目 */
     int32_t supportP2p;             /* 是否支持点到点 */
+    pmProtoCustomMediaProcMode_e mediaProcessMode;  /* 协议采用的媒体处理模式 */
+    pmMediaProcType_e mediaProcessType;     /* 协议采用的媒体处理机制 */
     pmProtocolFuncSet_t funcs;      /* 协议的回调函数 */
 }pmProtocolInfo_t;
 
@@ -551,6 +574,34 @@ bool_t pmGetLineEditable(int32_t line);
 bool_t pmValidateRtspProtocolByLine(int32_t line);
 
 char *pmGetMcastXmlKeyName(pmMcastXmlKey_e key);
+
+/**
+ * @brief sip热点存在的通话数量改变的处理, 上报事件给vcore其他模块进行处理
+ * @param activeCallNum 存在的通话数量
+ * @return 无
+ */
+void pmSipHsCallNumChanged(int32_t activeCallNum);
+
+/**
+ * @brief 检查指定协议是否存在注册成功的线路; 注意!!! p2p不认为是注册成功的线路
+ * @param protocol 查询的协议类型
+ * @return TRUE/FALSE
+ */
+bool_t pmProtocolHaveRegisterSuccessLine(pmProtocolType_e protocol);
+
+/**
+ * @brief pmInfo_t释放接口
+ * @return 无
+ */
+void pmInfoFree(pmInfo_t *pmInfo);
+
+
+/**
+ * @brief 获取指定线路上采用的媒体处理机制
+ * @param line 查询的外线线路值
+ * @return pmMediaProcType_e
+ */
+pmMediaProcType_e pmLineGetMediaProcessType(int32_t line);
 
 #ifdef __cplusplus
 }

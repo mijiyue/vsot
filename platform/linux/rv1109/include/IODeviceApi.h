@@ -37,6 +37,30 @@ typedef enum
 }levelStatus_e;
 
 /**
+ * @brief 报警设置的定义
+ */
+typedef enum
+{
+    ALARM_UNAVAILABLE = -1,
+    ALARM_DISABLE = 0,    /**< 关闭，关闭后不报警*/
+    ALARM_ENABLE,         /**< 启用，24小时都生效，触发后报警*/
+    ALARM_BY_MODE,        /**< 根据模式设置生效*/
+    ALARM_MAX_SET,
+}alarmStatus_e;
+
+/**
+ * @brief 报警模式选择
+ */
+typedef enum
+{
+    ALARM_MODE_DISARMED = 0,  /**< 撤防*/
+    ALARM_MODE_HOME = 1,      /**< 在家*/
+    ALARM_MODE_AWAY = 2,      /**< 离家*/
+    ALARM_MODE_NIGHT = 3,     /**< 夜间*/
+    ALARM_MODE_MAX,
+}alarmMode_e;
+
+/**
  * @brief 设备类型的定义
  */
 typedef enum
@@ -165,6 +189,12 @@ status_t IODeviceModuleUnInit();
  * @brief 网页解析部分
  */
 void IODeviceWebInit();
+
+/**
+ * @brief 防拆状态获取
+ */
+bool_t IODeviceTamperDeviceStateGet();
+
 
 
 #ifdef __cplusplus

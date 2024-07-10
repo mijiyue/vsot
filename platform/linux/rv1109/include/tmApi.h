@@ -301,6 +301,24 @@ void tmSyncRtcTimeUnregister(void);
  * @return status_t 
  */
 status_t tmTzVariableGet(char *buf, size_t size);
+
+/**
+ * @brief 获取当前的夏令时相对于当前话机系统时间的偏移秒数
+ * @param time 用于计算time时刻的时间的时间偏移值
+ * 
+ * @return int32_t 返回偏移的秒数
+ */
+int32_t tmGetDSTOffsetSec(uint32_t time);
+
+/**
+ * @brief 解析获取时区、夏令时起始结束事件
+ * @param src 待解析TZ字符串
+ * @param tzId 转换后的tzId
+ * @return OK/ERROR
+ */
+status_t tmDhcpTimeOptionRultGet(char *src, int32_t *tzId, int32_t *sMonth, int32_t *sWeek, int32_t *sWeekDay, 
+    int32_t *sHour, int32_t *eMonth, int32_t *eWeek, int32_t *eWeekDay, int32_t *eHour);
+
 #ifdef __cplusplus
 }
 #endif

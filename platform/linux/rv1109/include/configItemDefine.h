@@ -268,6 +268,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_DND_WLIST_EMABLE     "Enable DND WList   :" /*废弃，与Enable White List重复*/
 #define CONFIG_CFM_WHITELIST_ENABLE     "Enable White List  :"
 #define CONFIG_CFM_BLACKLIST_ENABLE     "Enable Black List  :"
+#define CONFIG_CFM_ALLOWEDLIST_ENABLE "Enable Allowed list :" /*兼容Enable White List*/
+#define CONFIG_CFM_BLOCKEDLIST_ENABLE "Enable Blocked list :" /*兼容Enable Black List*/
 #define CONFIG_CFM_CALL_BAR_ENABLE      "Enable CallBar     :"
 #define CONFIG_CFM_MUTE_RINGING         "Mute Ringing       :"
 #define CONFIG_CFM_BAN_DIAL_OUT         "Ban Dial Out       :"
@@ -345,6 +347,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_BOOT_UP_TONE         "Boot Up Tone       :"
 #define CONFIG_CFM_NETWORK_CONNECTED_TONE "Network Connected Tone:"
 #define CONFIG_CFM_NETWORK_DISCONNECT_TONE "Network Disconnect Tone:"
+#define CONFIG_CFM_ENABLE_CUSTOM_KEY_NAME_DISPLAY_TO_PEER "Enable Custom Key Name Display To Peer:"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
@@ -371,6 +374,7 @@ typedef enum configModuleSerialNumber_e{
 /*call feature config subModule advance dialplan*/
 #define CONFIG_CFM_DIALPLAN_LIST_SERIAL_NUMBER  CONFIG_CFM_DIALPLAN_LIST_SN
 #define CONFIG_CFM_DIALPLAN_LIST        "--Dial Plan List-- :"
+#define CONFIG_CFM_DIALPLAN_NAME        "Name               :"
 #define CONFIG_CFM_DIALPLAN_NUMBER      "Number             :"
 #define CONFIG_CFM_DIALPLAN_APPLYTOCALL "ApplyToCall        :"
 #define CONFIG_CFM_DIALPLAN_MATCHTOSEND "MatchToSend        :"
@@ -654,6 +658,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_HANDFREE_MIC_VOL     "HandFree Mic Vol   :"
 #define CONFIG_PFM_HANDFREE_RING_VOL    "HandFree Ring Vol  :"
 #define CONFIG_PFM_HANDFREE_TONE_VOL    "HandFree Tone Vol  :"
+#define CONFIG_PFM_MCAST_HANDFREE_VOL   "MCAST Handfree Vol :"
 
 /*phone feature config subModule date time*/
 #define CONFIG_PFM_TIME_SERIAL_NUMBER  CONFIG_PFM_TIME_SN
@@ -779,6 +784,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_OTHER_ATTR      "Other Attr         :"
 #define CONFIG_PFM_LDAP_NAME_ATTR       "Name Attr          :"
 #define CONFIG_PFM_LDAP_SORT_ATTR       "Sort Attr          :"
+#define CONFIG_PFM_LDAP_IMAGE_ATTR      "Image Attr         :"
 #define CONFIG_PFM_LDAP_DISPLAYNAME     "Displayname        :"
 #define CONFIG_PFM_LDAP_NUM_FILTER      "Number Filter      :"
 #define CONFIG_PFM_LDAP_NAME_FILTER     "Name Filter        :"
@@ -787,6 +793,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_LDAP_DISPLAY_TYPE    "Display Type       :"
 #define CONFIG_PFM_LDAP_SERVER_TYPE     "Server Type        :"
 #define CONFIG_PFM_LDAP_SEARCH_TYPE     "Search Type        :"
+#define CONFIG_PFM_LDAP_DISPLAY_ATTR    "Display Attr       :"
 
 #define CONFIG_PFM_LDAP_MAX_HITS        "Max Hits           :"
 
@@ -811,6 +818,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PFM_TIMEPLAN_TYPE        "Type                :"
 #define CONFIG_PFM_TIMEPLAN_REPEAT      "Repeat              :"
 #define CONFIG_PFM_TIMEPLAN_REPEATDATE  "Repeat Date         :"
+#define CONFIG_PFM_TIMEPLAN_EFFECTIVE_LIFE "Effective Life      :"
 #define CONFIG_PFM_TIMEPLAN_STARTTIME   "Start Time          :"
 #define CONFIG_PFM_TIMEPLAN_ENDTIME     "End Time            :"
 #define CONFIG_PFM_TIMEPLAN_EXTRA       "Extra               :"
@@ -949,7 +957,11 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_AUDIO_PROFILE         "Audio Profile      :"
 #define CONFIG_MM_AI_NOISE_REDUCTIO_TECHNOLOGY "AI Noise Reduction Technology :"
 #define CONFIG_MM_ACOUSTIC_ENCLOSURE "Acoustic Enclosure :"
-
+#define CONFIG_MM_NOISE_CANCELLATION "Noise Cancellation :"  /* 兼容AI Noise Reduction Technology */
+#define CONFIG_MM_ACOUS_SHIELD    "Acous Shield       :"     /* 兼容Acoustic Enclosure */
+#define CONFIG_MM_AEC_LEVEL            "Aec Level          :"
+#define CONFIG_MM_AEC_SPK_GAIN         "Aec Spk Gain       :"
+#define CONFIG_MM_AEC_MIC_GAIN         "Aec Mic Gain       :"
 #define CONFIG_MM_NATIVE_CAMERA_TYPE    "Native Camera Type :"
 #define CONFIG_MM_USE_USB_CAMERA_INDEX  "USB Camera Index   :"  
 #define CONFIG_MM_USE_LOCAL_IP_CAMERA_INDEX   "Local IP Cam Index :"
@@ -975,6 +987,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_MM_SIGNAL_AUTOANSWER_TONE    "Auto Answer Tone   :"
 
 #define CONFIG_MM_H264_PACKET_MODE_CHECK "H264 Packet Mode Check:"
+#define CONFIG_MM_NOISE_REDUCTION_MODE  "Noise Reduction Mode:"
 #define CONFIG_MM_NOISE_REDUCTION_LEVEL "Noise Reduction Level:"
 
 #define CONFIG_VQM_MODULE_SERIAL_NUMBER  CONFIG_VQM_MODULE_SN 
@@ -1077,6 +1090,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SUPPORT_MDNS         "Support Mdns      :"
 #define CONFIG_PROP_SUPPORT_DB           "Support DB        :"
 #define CONFIG_PROP_SUPPORT_NEDB         "Support NEDB      :"
+#define CONFIG_PROP_SUPPORT_CONTACT_IMAGE "Support Contact Image :"
 #define CONFIG_PROP_VENDOR_INFO          "Vendor Info       :"
 #define CONFIG_PROP_MODEL_INFO           "Model Info        :"
 #define CONFIG_PROP_DISPLAY_MODEL_INFO   "Display Model Info:"
@@ -1097,6 +1111,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_HARD_LINE_NUMS       "Hard Line Nums    :"
 #define CONFIG_PROP_DSS_INPUT_MAX_NUMS   "DSS Max value Nums:"
 #define CONFIG_PROP_SUPPORT_SIP_PRIORITY "Support Sip Priority:"
+#define CONFIG_PROP_WIRELESS_KEY_NUMS    "Wireless Key Nums :"
 
 #define CONFIG_PROP_ROMFS_PATH           "ROM FS Path       :"
 #define CONFIG_PROP_ROMFS_NAME           "ROM Name          :"
@@ -1123,6 +1138,8 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_SYSTEM_NAME          "System Name       :"
 #define CONFIG_PROP_VERSION_TITLE        "Version Title     :"
 #define CONFIG_PROP_SYSTEM_DESCRIPTION   "System Description:"
+#define CONFIG_PROP_IPCAMERA_LIST_NUMS   "IP Camera List Nums:"
+#define CONFIG_PROP_IPCAMERA_LIST_URL_NUMS    "IP Camera List Url Nums:"
 
 #define CONFIG_PROP_COMMON_CONFIG_NAME   "Common Config Name:"
 #define CONFIG_PROP_SERIAL_NUMBER        "Serial Number     :"
@@ -1155,6 +1172,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_PROP_DTMF_PLAN_ZONE_NUM   "Dtmf Plan Zone Num:"
 #define CONFIG_PROP_DEVICE_CERT_KEY_LEN  "Device Crt Key Len:"
 #define CONFIG_PROP_SUPPORTED_RING_FILE_SUFFIX  "Supported Ring File Suffix:"
+#define CONFIG_PROP_INDIVIDUAL_CALL_CONTACT_NUM "Individual Call Contact Num:"
+#define CONFIG_PROP_GROUP_CALL_CONTACT_NUM "Group Call Contact Num:"
+#define CONFIG_PROP_LUMINANCE_RANGE      "Luminance Range   :"
 
 #define CONFIG_MT_MODULE_SERIAL_NUMBER  CONFIG_MT_MODULE_SN
 #define CONFIG_MODULE_MT   "<MAINTENANCE CONFIG MODULE>"
@@ -1206,7 +1226,9 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_AP_RESTRICT_IN_LIST_DIGEST  "Auto RestrictInList Digest  :"
 #define CONFIG_AP_ALLOW_IN_LIST_DIGEST     "Auto AllowInList Digest     :"
 #define CONFIG_AP_RESTRICT_OUT_LIST_DIGEST "Auto RestrictOutList Digest :"
-
+#define CONFIG_AP_DHCP_PROTOCOL_TYPE       "DHCP Protocol Type       :"
+#define CONFIG_AP_USERLIST_URL              "Auto UserList Url      :"
+#define CONFIG_AP_USERLIST_DIGEST           "Auto UserList Digest   :"
 #define CONFIG_AP_FLASH_COMMON_CFG_DIGEST       "Flash Common Digest:"
 #define CONFIG_AP_FLASH_DEVICE_CFG_DIGEST       "Flash Device Digest:"
 #define CONFIG_AP_PNP_COMMON_CFG_DIGEST         "PNP Common Digest  :"
@@ -1350,6 +1372,11 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_SMS_RING_ENABLE         "SMS Ring Enabled   :"
 #define SIP_SERVER_DOMAIN_SUFFIX    "Server Suffix      :"
 #define SIP_SMS_DISPLAY_TIME        "SMS Display Time   :"
+#define SIP_STRICT_TAG_MATCH        "Strict Tag Match   :"
+#define SIP_TURN_ADDRESS            "TURN Server        :"
+#define SIP_TURN_PORT               "TURN Port          :"
+#define SIP_TURN_USERNAME           "TURN Username      :"
+#define SIP_TURN_PASSWORD           "TURN Password      :"
 
 #define SIP_P2P_TABLE_HEAD          "--SIP P2P Config-- :"
 #define SIP_P2P_ENABLE_AUTO_ANSWER  "SIP P2P Enable Auto Answer:"
@@ -1372,6 +1399,7 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_P2P_USER_NAME           "SIP P2P Username          :"
 #define SIP_P2P_BLOCK_RTP_WHEN_ALERTING "SIP P2P Block RTP When Alerting:"
 #define SIP_P2P_DEAL_WITH_180       "SIP P2P Enable Deal 180   :"
+#define SIP_P2P_REQUEST_LINE_FORMAT "SIP P2P Request-Line Format:"
 
 #define SIP_PNP_TABLE_HEAD          "--Sip Pnp List--   :"
 #define SIP_PNP_ENABLE              "PNP Enable         :"
@@ -1602,6 +1630,10 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_GB28181_MODE            "GB28181 Mode       :"
 #define SIP_PROXY_REQUIRE           "Proxy Require      :"
 #define SIP_BLOCK_RTP_WHEN_ALERTING "Block RTP When Alerting:"
+#define SIP_USE_ICE                 "Use Ice            :"
+#define SIP_USE_TURN                "Use Turn           :"
+
+#define SIP_CFG_CUSTOM_MEDIA_PROC_TYPE  "Custom Media Process Type:"
 
 #define CONFIG_MMI_MODULE_SERIAL_NUMBER  CONFIG_MMI_MODULE_SN
 #define MMI_CONF_TABLE_HEAD   "<MMI CONFIG MODULE>"
@@ -1685,6 +1717,7 @@ typedef enum configModuleSerialNumber_e{
 #define HS_CONF_HOTSPOT_MAX_EXT     "Max Ext Num        :"
 #define HS_CONF_HOTSPOT_MANAGE_MODE "Enable Manage Mode :"
 #define HS_CONF_HOTSPOT_CONFIG_MODE "Enable Config Mode :"
+#define HS_CONF_HOTSPOT_REGISTER_EXPIRES "Register Expires   :"
 
 #define CONFIG_HS_LINE_SERIAL_NUMBER  CONFIG_HS_LINE_MODULE_SN
 #define HS_LINE_TABLE_HEAD      "--Line Conf List-- :"
@@ -1742,6 +1775,8 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_CONF_URL3          "URL3               :"
 #define IPCAMERA_CONF_URL4          "URL4               :"
 #define IPCAMERA_CONF_URL           "URL"
+
+#define IPCAMERA_LIST_CONF_TABLE_HEAD    "<IPCAMERA LIST CONFIG MODULE>"
 
 #define PLATFORM_ACCESS_CONF_TABLE_HEAD                     "<PLATFORM ACCESS CONFIG MODULE>"
 #define PLATFORM_ACCESS_CONF_ENABLE_WEBSOCKET               "Enable Websocket"
@@ -1827,6 +1862,10 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_DSSKEY_FONT_SIZE        "Dsskey Font Size:"
 #define CONFIG_TIMEOUT_TO_SLEEP        "Timeout To Sleep       :"
 #define CONFIG_DND_LARGE_ICON          "Enable DND Large Icon:"
+#define CONFIG_SCREENSAVER_TYPE        "Screensaver Type       :"
+#define CONFIG_DISPLAY_ICON_ON_SCREENSAVER       "Display Icon On Screensaver:"
+#define CONFIG_SCREENSAVER_XML_URL     "Screensaver Xmlbrowser Url:"
+#define CONFIG_IMAGE_SCROLL_INTERVAL    "Screensaver Scroll Interval:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"
@@ -1934,6 +1973,8 @@ typedef enum configModuleSerialNumber_e{
 
 #define WIRELESS_PAIR_CONFIG_MODULE     "<WIRELESS PAIR CONFIG MODULE>"
 #define WIRELESS_PAIR_PREFIX            "WP"
+#define WIRELESS_PAIR_RING_PLAY_TIMES   "Ring Play Times     :"
+#define WIRELESS_PAIR_DURING_TIME       "Duration Time       :"
 
 #define WP_CONF_LIST_HEAD               "--Wireless pair List-- :"
 #define WIRELESS_PAIR_CONF_NAME         "Name                   :"
@@ -1943,6 +1984,33 @@ typedef enum configModuleSerialNumber_e{
 #define WIRELESS_PAIR_CONF_FUNCTYPE     "Type                   :"
 #define WIRELESS_PAIR_CONF_PRORITY      "Priority               :"
 #define WIRELESS_PAIR_CONF_STATUS       "Status                 :"  
+
+#define CONFIG_NCS_MODULE             "<NCS CONFIG MODULE>"
+
+#define CONFIG_NCS_TYPE               "Corridor Light        :"
+#define CONFIG_NCS_AREA               "Area NO               :"
+#define CONFIG_NCS_ROOM               "Room NO               :"
+#define CONFIG_NCS_BED                "Bed NO                :"
+#define CONFIG_NCS_CLEAN_DURATION     "Cleaning Duration     :"
+#define CONFIG_NCS_STANDBY            "Standby               :"
+#define CONFIG_NURSE_CALL_NORMAL      "Nurse Call Normal     :"
+#define CONFIG_NURSE_EMERGENCY_CALL   "Nurse Emergency Call  :"
+#define CONFIG_TOILET_EMERGENCY_CALL  "Toilet Emergency Call :"
+#define CONFIG_STAFF_ASSIST_CALL      "Staff Assist Call     :"
+#define CONFIG_STAFF_EMERGENCY_CALL   "Staff Emergency Call  :"
+#define CONFIG_CODE_BLUE_CALL         "Code Blue Call        :"
+#define CONFIG_NCS_PRESENCE           "Presence              :"
+#define CONFIG_NCS_CANCEL             "Cancel                :"
+#define CONFIG_DSS_NCS_CALL_MODE      "NCS Call Mode         :"
+#define CONFIG_NCS_SERVICE_CALL       "Service Call          :"
+#define CONFIG_NCS_LIGHT_OFF_CONTROL  "Light Off After call Answered:"
+#define CONFIG_TURN_OFF_PRESENCE      "Turn Off Presence by other call type:"
+
+#define FDDP_CONFIG_MODULE   "<FDDP CONFIG MODULE>"
+#define FDDP_AUTO_DISCOVER   "Auto Discover      :"
+#define FDDP_DEVICE_NAME     "Device Name        :"
+#define FDDP_DEVICE_LOCATION "Device Location    :"
+#define FDDP_DEVICE_TYPE     "Device Type        :"
 
 #define SIP_MODULE_ALIAS            "sip"
 #define SIP_LINE__ALIAS             "line"
@@ -1972,6 +2040,7 @@ typedef enum configModuleSerialNumber_e{
 #define IPCAMERA_LOCAL_MODULE_ALIAS "locaIpCamera"
 #define IPCAMERA_LIST_ALIAS         "camera"
 #define IPCAMERA_MODULE_ALIAS       "ipCamera"
+#define IPCAMERA_LIST_MODULE_ALIAS  "ipCameraList"
 #define LOG_MODULE_ALIAS            "log"
 #define MCAST_MODULE_ALIAS          "mcast"
 #define MCAST_ADDR_ALIAS            "addr"
@@ -2053,4 +2122,7 @@ typedef enum configModuleSerialNumber_e{
 
 #define WIRELESS_PAIR_LIST_ALIAS    "key"
 #define WIRELESS_PAIR_MODULE_ALIAS  "wp"
+#define CONFIG_NCS_ALIAS              "ncs"
+#define FDDP_MODULE_ALIAS "fddp"
+
 #endif

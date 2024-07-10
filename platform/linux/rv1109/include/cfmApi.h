@@ -43,7 +43,7 @@ extern "C" {
 #define CALL_GENERIC_PARAM_LEN  CALL_GENERIC_PARAM_LEN_MAX
 
 #define CFM_MEDIA_CODEC_SETS_LEN    128
-
+ 
 
 #define CFM_NONE_STRING_LABEL "none"
 #define CFM_AUTO_LINE_INDEX  -1
@@ -72,6 +72,8 @@ extern "C" {
 */
 #define CFM_REGISTER_DSS_NAME "dss"
 
+
+#define CFM_REGISTER_WIRELESS_NAME "wp"
 
 /**
 * @brief CFM对外广播CA被paused的事件名称
@@ -127,13 +129,18 @@ extern "C" {
 #define CFM_GROUP_CALL_ID  "cfm-group-call-id"
 
 
+/**
+* @brief 话机从无通话->有通话, 以及从有通话->无通话状态切换事件通知; 事件的参数为int(0:话机进入无通话状态; 1:话机进入有通话状态)
+*/
+#define CFM_EVENT_PHONE_CALL_EXIST_CHANGED    "CFM_EVENT_PHONE_CALL_EXIST_CHANGED"
+
 /*自动重拨的枚举值*/
 typedef enum
 {
     AUTOREDIAL_NONE,    /* 没有重播 */
     AUTOREDIAL_PERMIT,  /* 允许重播 */
-    AUTOREDIAL_ONGOING, /* 处于重播状态 */
-    AUTOREDIAL_ENDING,   /* 重播结束 */
+    AUTOREDIAL_ONGOING, /* 处于重播状态 */
+    AUTOREDIAL_ENDING,  /* 重播结束 */
 }cfmAutoRedial_e;
 
 
@@ -286,6 +293,8 @@ typedef enum
     CALL_FEATURE_TYPE_PARK,
     CALL_FEATURE_TYPE_RETRIEVE,
     CALL_FEATURE_TYPE_HIDDEN,   /* 用户不可见的通话；例如:监听、视频查看等; 此类通话不需要用户操作，也不受用户操作影响 */
+    CALL_FEATURE_TYPE_SOS, /**<报警，用户不可见*/
+    CALL_FEATURE_TYPE_MONITOR, /**<监控，用户不可见*/
 }cfmCallFeatureType_e;
 
 /*
@@ -553,11 +562,13 @@ typedef enum
     END_REASON_NET_UNAVAILABLE,  /*网线没插入导致通话结束*/
     END_REASON_MAC_INVALID,  /*MAC地址非法*/
     END_REASON_CALL_TIMEOUT,     /* 呼叫number1超时挂断 */
+    END_REASON_LOWER_PRIORITY_MCAST, /**< @brief 低优先级组播*/
 
     REMOTE_END_404 = 404,    /*远端回404*/
     REMOTE_END_480 = 480,    /*远端回480*/
     REMOTE_END_486 = 486,    /*远端回486*/
     REMOTE_END_488 = 488,    /*远端回488*/
+    REMOTE_END_5XX = 500,    /**< @brief 远端回5xx*/
     REMOTE_END_603 = 603,    /*远端回603*/
     REMOTE_END_481 = 481,    /* 远端回复481, Dialog/Transaction Does Not Exist */
 }cfmCallEndReason_e;
@@ -719,7 +730,8 @@ typedef struct
 *    strcpy(numInfo->dialedNumber, CFM_NONE_STRING_LABEL);  
 */
 typedef struct
-{   
+{
+    char dialedName[DIALPLAN_NAME_LEN];      /* 规则名字 */
     char dialedNumber[E164_LEN_MAX];    /*用户输入的号码,呼出时会根据规则发生变化*/
     char secondNumber[E164_LEN_MAX];    /*二次拨号的号码*/
     int32_t cursor;                                /*光标位置，ui同步用*/
@@ -738,7 +750,9 @@ typedef struct
     cfmLineSeizeState_e appearanceIndexState; /*临时保存appearanceIndexState，便于makeCall时传参*/
     bool_t noDialplanCheck; /*是否不需要规则替换，默认false规则检查，true不需要规则检查*/
     bool_t skipNumConvert; /**<@brief 是否略过号码转换*/
+    int32_t groupCallId;       /**<@brief 组呼的id；<0时，创建callInfo时自动创建一个groupCallId；=0时，不创建groupCallId；>0时，设置callInfo中groupCallId为对应的值*/
 }cfmDialedNumInfo_t;
+
 
 /**
 * @brief cfm中使用的联系人信息数据结构
@@ -754,6 +768,9 @@ typedef struct
     char contactName[PHONE_NAME_MAX_LENGTH]; /*保存查到的联系人的名字*/
     cfmContactSource_e contactSource; /*联系人名字的来源，0:number 1:callLog, 2:sip, 3:ldap, 4:local*/
     char contactNumber[PHONE_NAME_MAX_LENGTH]; /*contactName对应的号码*/
+    int32_t contactIndex; /*xml/ldap电话本索引，local为0 */
+    char *imageData; /*头像数据 */
+    int32_t imageLength; /*头像数据长度 */
     ulist_t *displayAttrList;   /* 用户自定义的显示属性和值; 成员为columnValue_t*; */
 }cfmContactInfo_t;
 
@@ -775,6 +792,12 @@ typedef enum
     CFM_FNRP_STATE_SUCCESS,
     CFM_FNRP_STATE_FAILED,
 }cfmFnrpState_e;
+
+typedef enum
+{
+    CFM_FAR_MUTE_NORMAL = 0,
+    CFM_FAR_MUTE_BY_183,
+}cfmFarMuteReason_e;
 
 /**
 * @brief cfm call数据结构
@@ -881,8 +904,12 @@ typedef struct
     cfmCallPriority_e callPriority;   /* 通话的优先级 */
     cfmFnrpState_e fnrpState;
     bool_t farMute;         /* 远端静音，不播放远端语音 */
+    cfmFarMuteReason_e farMuteReason; /**< @brief farMute的原因*/
     bool_t alertMute;       /* alerting时是否mute了mic; 配合block rtp when alerting功能在alerting时不采集设备语音, 发送静音rtp */
     int32_t groupCallId;       /**< @brief 同组（时）呼叫的id*/
+    int32_t handfreeVolume; /**<通话协议上报的免提音量，大于0使用此音量，等于0使用配置音量*/
+
+    char *captureFilePath;     /* 保存抓拍数据的地址 */ 
 }cfmCallInfo_t;
 
 /**
@@ -931,6 +958,15 @@ typedef enum
     CFM_PLAY_REMOTE,             /**< @brief 远端播放*/
     CFm_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
 }cfmPlayFileType_e;
+
+/**
+ * @brief 呼出方式
+ */
+typedef enum
+{
+    CFM_CALL_NORMAL,        /**< @brief 正常呼出*/
+    CFM_CALL_GROUP,         /**< @brief 组呼出*/
+}cfmCallMode_e;
 
 
 /*******************回调接口，函数指针声明**********************************/
@@ -1319,6 +1355,15 @@ status_t cfmGroupListeningSet(cfmGroupListeningState_e state);
  * @return 返回获取到的组听状态
  */
 cfmGroupListeningState_e cfmGroupListeningGet();
+
+/**
+ * @brief 更新抓拍地址
+ * @param chan 
+ * @param filePath 新的抓拍地址，当filePath为NULL或其指向的内容为空时\
+                   清空指定的chan的抓拍地址,最大长度为FILE_PATH_LEN_MAX
+ * @return OK/ERROR 
+ */
+status_t updateCallCaptureFilePath(int32_t chan, const char *filePath);
 
 /**
  * @brief 开启通话录音功能
@@ -2319,7 +2364,7 @@ status_t cfmPlayToneWithDirection(int32_t chan, cfmToneType_e tone, cfmPlayFileA
  * @brief 创建一个groupCallId
  * @return groupCallId
  */
-int32_t cfmGroupCallIdCreat();
+int32_t cfmGroupCallIdCreate();
 
 /**
  * @brief 释放通话的GroupCallId资源
@@ -2386,6 +2431,22 @@ void cfmGroupCallCloseAllCall(int32_t groupCallId);
  * @return 通话的chan
  */
 int32_t cfmGroupCallFindOtherActiveChan(int32_t groupCallId, int32_t chan);
+
+/**
+ * @brief 组呼存在ivr通话的处理
+ * @param chan 通话的chan
+ */
+void cfmGroupCallIvrChanProcess(int32_t chan);
+
+
+/**
+ * @brief 将组呼除指定通话外的第一路ivr通话取消farMute
+ * @param groupCallId  群组呼叫的id
+ * @param chan  指定通话的chan
+ * @return chan 取消farMute的通话
+ */
+int32_t cfmGroupCallResumeOtherIvrChan(int32_t groupCallId, int32_t chan);
+
 
 #ifdef __cplusplus
 }

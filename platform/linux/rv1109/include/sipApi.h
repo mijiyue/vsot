@@ -80,6 +80,9 @@ char *sipGenerateDynamicMcastXml(sipDynamicMcast_t *dynamicMcast);
 
 void sipDynamicMcastFree(sipDynamicMcast_t *dMcast);
 
+
+void sipSetConfigurableLineNum(int32_t num);
+
 #ifdef __cplusplus
 }
 #endif

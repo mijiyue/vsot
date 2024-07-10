@@ -52,6 +52,12 @@ typedef struct
     char *fragment;
 }uStrUrlPara_t;
 
+typedef struct
+{
+    char *key;
+    char *value;
+}uStrKeyValue_t;
+
 /**
  * @brief 获取一个字符串的拷贝
  *
@@ -109,6 +115,15 @@ int32_t uStrTailCaseCmp(const char *str1, const char *str2);
 int32_t uStrTailCmp(const char *str1, const char *str2);
 
 /**
+ * @brief 比较两个字符串是否相等
+ * @param str1 指向要比较的字符串的指针 1
+ * @param str2 指向要比较的字符串的指针 2
+ * @return TRUE 相等
+ * @return FALSE 不相等
+ */
+bool_t uStrEqual(const char *str1, const char *str2);
+
+/**
  * @brief 将元字符串收尾的空格和制表符去掉，即设置为0
  *
  * @param  s 需要进行处理的字符串
@@ -153,6 +168,13 @@ char *uStrStripDoubleBrackets(char *str);
  * @return 去掉首尾标志位后返回OK;不是以传入的标志位为起始和结束返回ERROR;
  */
 status_t uStrStripHeadAndTailSign(char *src, char headSign, char tailSign);
+
+/**
+ * @brief  去掉 UTF-8 格式字符串末尾第一个被截断的字符，此函数直接修改 str 内容，确保 str 是可以写的
+ * @param  str 需要进行处理的字符串
+ * @return 字符串是否被处理
+ */
+bool_t uStrRemoveTruncatedUTF8Char(unsigned char* str);
 
 /**
  * @brief 将源字符串拷贝到指定长度的目的buffer中，当源字符串的长度大于等于目的
@@ -378,6 +400,15 @@ void uStrUrlDecode(char *str);
 ulist_t *uStrSep(const char *string, const char *delim);
 
 /**
+ * @brief 分解字符串
+ * @param string 待分解字符串
+ * @param delim 分隔符字符串
+ * @param ignoreEmpt 是否忽略NULL添加到list
+ * @return 分解后的字符串list
+ */
+ulist_t *uStrSepIgnoreEmpty(const char *string, const char *delim, bool_t ignoreEmpt);
+
+/**
  * @brief 检查字符串是否是合法的ip地址或者域名形式;
  * @param str 域名字符串
  * @return TRUE/FALSE
@@ -452,6 +483,29 @@ void uStrUrlParaFree(uStrUrlPara_t *urlParse);
  * @return status_t OK/ERROR
  */
 status_t uStrUrlParaToStr(uStrUrlPara_t *urlParseRes, char *url, int32_t size);
+
+/**
+ * @brief 释放uStrKeyValue_t指针
+ */
+void uStrKeyValueFree(uStrKeyValue_t *para);
+
+/**
+ * @brief 根据分隔符分隔字符串，将分隔符左右两边的字符串返回，返回的字符串会将首尾的空格、换行、指标符去除
+ * 
+ * @param src 源字符串
+ * @param Separator 分隔符
+ * @return uStrKeyValue_t 结构体指针，动态内存自行释放
+ */
+uStrKeyValue_t *uStrKeyValueParse(const char *src, const char *separator);
+
+/**
+ * @brief 字符串转换浮点数
+ *
+ * @param src 源字符串
+ * @param result 转换后浮点数结果
+ * @return OK/ERROR
+ */
+status_t uStrToDouble(char *str, double *result);
 
 #ifdef __cplusplus
 }

@@ -8,8 +8,9 @@
 #ifndef _NM_CONFIG_PROFILE_H_
 #define _NM_CONFIG_PROFILE_H_
 
-#include "coreBaseTypes.h"
 #include "nmConfig.h"
+#include "coreBaseTypes.h"
+#include "nmApi.h"
 #include "ulist.h"
 
 #ifdef __cplusplus
@@ -48,10 +49,6 @@ nmBasicAccessProfile_t *nmBasicAccessProfileMalloc();
 void nmBasicAccessProfileFree(nmBasicAccessProfile_t *profile);
 status_t nmConfigCurrentProfileGet(nmBasicAccessProfile_t *profile, nmNetType_e netType);
 
-nmBasicAccessMode_e nmConfigEthModeMap(nmConfig_t *netConfig);
-status_t nmConfigCurrentProfile6Get(nmBasicAccessProfile_t *profile, nmNetType_e netType);
-nmBasicAccessMode_e nmConfigEth6ModeMap(nmWanIpv6Config_t *netConfig);
-
 void nmCfgPreModifyProcess();
 void nmCfgPostModifyProcess(nmNetType_e netType);
 void nmIpv6CfgPreModifyProcess(nmNetType_e netType);
@@ -59,6 +56,10 @@ void nmIpv6CfgPostModifyProcess();
 void nmCfgIpConflictMonitor();
 void nmEthernetCfgPostModifyProcess();
 void nmEthernetCfgPreModifyProcess();
+nmBasicAccessMode_e nmConfigEthModeMap(nmConfig_t *netConfig);
+status_t nmConfigCurrentProfile6Get(nmBasicAccessProfile_t *profile, nmNetType_e netType);
+nmBasicAccessMode_e nmConfigEth6ModeMap(nmWanIpv6Config_t *netConfig);
+status_t nmWifiBaseCfgPostModifyProcess();
 #ifdef __cplusplus
 }
 #endif

@@ -261,6 +261,16 @@ status_t pfmSubSearchInfoAdd(searchInfo_t *searchInfo, subSearchType_e subType, 
 status_t pfmDbDeleteWithConditions(sDB *pb, const char *tableName, deleteCondition_t *deleteCondition);
 
 /**
+ *@brief 获取联系人头像数据
+ *@param pb 网络描述符，本地电话本/calllog传NULL
+ *@param param 网络phoneBook传url，本地电话本/calllog传表名
+ *@param imageId 头像唯一标识
+ *@param imageData 存放人像数据指针，需调用者释放
+ *@return 返回头像数据长度, -1表示获取出错，-2表示需要认证
+ */
+int32_t pfmGetImageByImageId(sDB *pb, const char *param, const char *imageId, void **imageData, char *user, char *password);
+
+/**
  * @brief pfm 模块初始化函数
  * @param 无
  * @return OK/ERROR

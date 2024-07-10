@@ -40,6 +40,13 @@ extern "C" {
 /*根据规范最大可为64位，电信用了32位，我们也沿用32位*/
 #define SERIAL_NUMBER_LEN_MAX   32 + 8 /*多定义8位，防止strcpy时出错*/
 
+//dialplan
+#define DIALPLAN_NAME_LEN              64
+#define DIALPLAN_NUMBER_LEN            512
+#define DIALPLAN_ADDRESS_LEN           512
+#define DIALPLAN_ALIAS_LEN             512
+#define DIALPLAN_PORT_LEN               256
+
 #define MODEL_LEN_MAX            32
 #define SERIES_LEN_MAX           32
 #define VENDOR_LEN_MAX           64
@@ -88,6 +95,8 @@ extern "C" {
 #define PHONEBOOK_ITEM_MAX_LEN 256
 
 #define PHONEBOOK_GROUP_NUM_MAX 20
+
+#define PHONEBOOK_IMAGE_DATA_MAX_LEN (2*1024*1024)
 
 #define CODEC_SETS_LEN_MAX 128
 #define CODEC_NAME_LEN_MAX 20
@@ -149,7 +158,9 @@ extern "C" {
 #define IP_LIST_BREAK       ','     /**< @brief ip list的分割字符 */
 
 #define SQL_CMD_LEN_MAX     1024    /**< @brief sql语句的最大长度 */
+#define LINE_URI_LEN    (E164_LEN_MAX+LINE_NAME_LEN_MAX)    /* 线路uri的最大长度; 格式: number@SIPN */
 
+#define ORDER_ID_LEN_MAX 64	/* 订单号的最大长度 */ 
 /**
  * @brief 定义设备支持的http api名称 例如: http://ip:port/api path/xxx[?parameters]中的xxx
  */
@@ -410,3 +421,4 @@ typedef  void  (*CONF_FUNC_PTR_VAR)(char  *read,char *addr,int len,int id);
 #endif /* __cplusplus */
 
 #endif /* _CORE_BASE_DEFS_H_ */
+

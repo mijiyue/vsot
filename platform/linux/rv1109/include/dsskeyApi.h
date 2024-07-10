@@ -12,6 +12,8 @@
 #include "dsskeyCommon.h"
 #include "dmApi.h"
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -26,6 +28,106 @@ extern "C"
 #define DSSKEY_FUNCPAGE_CHANGED_REPORT_NAME   "DSSKEY_FUNCPAGE_CHANGED_REPORT_NAME"
 #define DSSKEY_SIDEPAGE_CHANGED_REPORT_NAME   "DSSKEY_SIDEPAGE_CHANGED_REPORT_NAME"
 #define  DSSKEY_URL_RESULT_EVEVT "DSSKEY_URL_RESULT_EVEVT"
+
+/**
+ * @brief 定义 dsskeyConf_t 成员发生改变的位掩码
+ */
+#define DSSKEY_CONF_TYPE_CHANGED_BIT                    ((uint32_t)1 << 0)
+#define DSSKEY_CONF_TITLE_CHANGED_BIT                   ((uint32_t)1 << 1)
+#define DSSKEY_CONF_DSSICON_CHANGED_BIT                 ((uint32_t)1 << 2)
+
+/**
+ * @brief 公共的 LINE_CHANGED 位掩码，表示以下结构体中的的相关成员发生变化时使用：
+ * - dsskeyMemory_t (line)
+ * - dsskeyLine_t (line)
+ * - dsskeyBlfList_t (line)
+ * - dsskeyMulticast_t (line)
+ * - dsskeyPtt_t (param memory line)
+ * - dsskeyHsClient_t (line)
+ * - dsskeySendSms_t (line)
+ * - dsskeyNcs_t (line)
+ */
+#define DSSKEY_CONF_LINE_CHANGED_BIT                    ((uint32_t)1 << 3)
+/**
+ * @brief 公共的 SUBTYPE_CHANGED 位掩码，表示以下结构体中的相关成员发生变化时使用：
+ * - dsskeyMemory_t (subType)
+ * - dsskeyHard_t (key)
+ * - dsskeyUrl_t (type)
+ * - dsskeyBlfList_t (autoType)
+ * - dsskeyMulticast_t (codec)
+ * - dsskeyActionUrl_t (subType)
+ * - dsskeyPtt_t (subType)
+ * - dsskeyMediaPlay_t (subtype)
+ * - dsskeyNcs_t (subType)
+ */
+#define DSSKEY_CONF_SUBTYPE_CHANGED_BIT                 ((uint32_t)1 << 4)
+
+/**
+ * @brief dsskeyConf_t 中 value 的起始位偏移，如果上面的宏增加，该值也需要增加
+ */
+#define DSSKEY_CONF_VALUE_BIT_OFFSET 5
+
+/**
+ * @brief 定义 dsskeyInfo_u 其他成员的偏移量
+ * 注意：如果 DSSKEY_CONF_TYPE_CHANGED_BIT 发生变化，那么下面宏表示的位将不会被设置
+ */
+#define DSSKEY_CONF_VALUE_CHANGED_OFFSET(bitOffset)     ((uint32_t)1 << (DSSKEY_CONF_VALUE_BIT_OFFSET + (bitOffset)))
+
+/* dsskeyMemory_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_MEMORY_NUMBERLIST_CHANGED_BIT       DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_MEMORY_PICKUP_CHANGED_BIT           DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
+#define DSSKEY_CONF_MEMORY_MEDIA_CHANGED_BIT            DSSKEY_CONF_VALUE_CHANGED_OFFSET(2)
+#define DSSKEY_CONF_MEMORY_PLAYTONE_CHANGED_BIT         DSSKEY_CONF_VALUE_CHANGED_OFFSET(3)
+#define DSSKEY_CONF_MEMORY_DISPLAY_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(4)
+
+/* dsskeyHard_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_HARD_NUMBER_CHANGED_BIT             DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyDtmf_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_DTMF_VALUE_CHANGED_BIT              DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyUrl_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_URL_VALUE_CHANGED_BIT               DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyBlfList_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_BLFLIST_NUMBER_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_BLFLIST_EXT_CHANGED_BIT             DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
+
+/* dsskeyMulticast_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_MULTICAST_ADDR_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_MULTICAST_FILENAME_CHANGED_BIT      DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
+#define DSSKEY_CONF_MULTICAST_LOCALPLAY_CHANGED_BIT     DSSKEY_CONF_VALUE_CHANGED_OFFSET(2)
+
+/* dsskeyUrl_t 结构体 app 改变的宏 */
+#define DSSKEY_CONF_APP_VALUE_CHANGED_BIT               DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyActionUrl_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_ACTIONURL_VALUE_CHANGED_BIT         DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyUrl_t 结构体 xml browser 改变的宏 */
+#define DSSKEY_CONF_XMLBROWSER_VALUE_CHANGED_BIT        DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyMcastListenInfo_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_MCASTLISTEN_ADDR_CHANGED_BIT        DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyPtt_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_PTT_MEMORY_NUMBERLIST_CHANGED_BIT   DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_PTT_MEMORY_MEDIA_CHANGED_BIT        DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
+#define DSSKEY_CONF_PTT_MCAST_CODEC_CHANGED_BIT         DSSKEY_CONF_VALUE_CHANGED_OFFSET(2)
+
+/* dsskeyHsClient_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_HSCLIENT_NUMBER_CHANGED_BIT         DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_HSCLIENT_EXTID_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
+
+/* dsskeyMediaPlay_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_MEDIAPLAY_NAME_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeySendSms_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_SENDSMS_NUMBER_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+
+/* dsskeyNcs_t 结构体成员改变的宏 */
+#define DSSKEY_CONF_NCS_MEDIA_CHANGED_BIT               DSSKEY_CONF_VALUE_CHANGED_OFFSET(0)
+#define DSSKEY_CONF_NCS_CALLNUMBER_CHANGED_BIT          DSSKEY_CONF_VALUE_CHANGED_OFFSET(1)
 
 /******************************** UI 回调注册接口 **********************/
 
@@ -544,7 +646,10 @@ typedef status_t (*dsskeyBwPbProcessCb)(int32_t keyIndex, int32_t bwIndex);
 typedef status_t (*dsskeyXmlBrowserProcessCb)(int32_t keyIndex, char *url);
 typedef status_t (*dsskeyLineRegStateChangedCb)(int32_t keyIndex, dsskeyLineStatus_e status);
 typedef status_t (*dsskeyDisplayCb)(int32_t keyIndex, dsskeyDisplayType_e type, void *param);
+typedef status_t (*dsskeyNcsHandlleProcessCb)(int32_t keyIndex, dsskeyNcsSubType_e type, char *value);
+typedef status_t (*dsskeyNcsLongPressHandleProcessCb)(int32_t keyIndex, dsskeyNcsSubType_e type, char *value);
 
+typedef void (*dsskeyConfigChangePtr)(int32_t keyIndex, uint32_t dsskeyConfigChange);
 
 typedef struct 
 {
@@ -563,6 +668,9 @@ typedef struct
     dsskeyXmlBrowserProcessCb onXmlBrowserProcess; /**<上报UI处理XML Browser按键, 解析失败需处理返回值，弹框提示*/
     dsskeyLineRegStateChangedCb onLineRegChanged;/* 上报line注册状态改变 */
     dsskeyDisplayCb onDisplay;                    /* 上报UI需显示的信息 */
+    dsskeyNcsHandlleProcessCb onNcsProcessCb;     /* 上报产品需要处理Ncs类型的按键 */
+
+    dsskeyNcsLongPressHandleProcessCb onLongPressNcsProcessCb; /* 上报产品处理ncs类型按键的长按事件 */
 }dsskeyUiCbRegistry_t;
 
 
@@ -672,6 +780,50 @@ status_t dsskeyHsClientInfoGet(int32_t keyIndex, dsskeyHsClientInfo_t *hsClientI
  * @return 按键索引
  */
 int32_t dsskeyInfoKeyIndexGetByChan(dssChanId chan);
+
+
+/**
+ * @brief 产品注册回调函数，sidekey softkey dsskey hardline exkey 配置修改成功后需要处理的操作
+ * @param 需要注册的回调函数
+ */
+void dsskeyConfigChangeCbReg(dsskeyConfigChangePtr func);
+
+/**
+ * @brief 检查 dsskey 成员是否发生了改变
+ * @param 需要检查的标志位
+ * @param 位掩码
+ * @return TRUE/FALSE
+ */
+bool_t dsskeyConfChanged(uint32_t changedBits, uint32_t memberMask);
+
+typedef struct
+{
+    char *name;
+    char *originalNum; /**<原号码*/
+    char *number; /**<新号码*/
+}dsskeySpeedDialInfo_t;
+
+typedef struct
+{
+    char *originalName; /**<原名字*/
+    char *originalStreamUrl; /**<原rtsp地址*/
+    char *name; /**<新名字*/
+    char *streamUrl; /**<新rtsp地址*/
+}dsskeyIpCameraInfo_t;
+
+/**
+ * @brief 升级memory类型速拨键
+ * @param speedDialInfoList dsskeySpeedDialInfo_t列表
+ * @return OK/ERROR
+ */
+status_t dsskeyUpdateMemorySpeedDial(ulist_t *speedDialInfoList);
+
+/**
+ * @brief 升级url类型ip camera键
+ * @param ipCameraInfoList dsskeyIpCameraInfo_t列表
+ * @return OK/ERROR
+ */
+status_t dsskeyUpdateUrlIpCamera(ulist_t *ipCameraInfoList);
 
 #ifdef __cplusplus
 }

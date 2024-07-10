@@ -172,7 +172,7 @@ void nmDevMobileDisconnect();
  * @return TRUE/FALSE
  */
 bool_t nmDevHasWifiCapability();
-
+status_t nmDevVlanStop();
 #if 0
 void  pppoeConnect();
 bool_t  pppoeSessionStatus();
@@ -186,7 +186,9 @@ uint32_t gwGetActiveIp(uint32_t *netmask);
 * @return OK/ERROR
 */
 status_t nmDevVpnGetL2tpIfaceName(char **buf);
-
+void nmDevSetFdmpSlaveNet(unsigned long slaveIp, unsigned long mask, unsigned long gateWay, unsigned long dns);
+void nmDevSetFdmpMasterIp(char *masterIp);
+void nmDevClearFdmpMasterIp();
 #ifdef __cplusplus
 }
 #endif

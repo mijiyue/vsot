@@ -79,6 +79,7 @@ typedef struct
         struct menuItem_t {
             char *name;
             char *url;
+            char *imageId;                /* 头像唯一标识ID */
             ulist_t *customAttrList;    /* 成员为cttCustomAttr_t * */
         }menuItem;
         
@@ -93,6 +94,7 @@ typedef struct
             char *otherLine;
             char *groups;     /* 属于某个组,用; 来隔离 最多属于10  个组; 80  不够用，改成200 。2011-12-10 */
             char *ring;
+            char *imageId;                /* 头像唯一标识ID */
             ulist_t *customAttrList;    /* 成员为cttCustomAttr_t * */
         }directoryEntry;
 
@@ -142,6 +144,8 @@ typedef struct
 {
     char *appid;   /* 服务id(鉴权时返回) */
     char *tag;     /* 第三方服务鉴权密码(鉴权时返回) */
+    char *user;     /* 有效(户名) */
+    char *passwd;     /* 有效密码 */
 }cttHwUserAuthInfo_t;
 
 typedef struct
@@ -402,7 +406,6 @@ void cttHwXmlSetContactNumMax(int32_t max);
 status_t cttHwXmlRawDataRelay(const char *url, const char *user, const char *passwd, 
     cttHwXmlSearchInfo_t *searchInfo, cttHwUserAuthInfo_t *authInfo, int32_t relaySocket, cttHwXmlDataRelayFuncPtr relayCb);
 
-
 /**
  *@brief 使用此函数从fd解析xml格式通话名单内容
  *@param fd 文件描述符，此参数只由readData函数指针指向的函数调用
@@ -444,6 +447,11 @@ status_t cttCsvCallListParseFromFdWithDigest(int32_t *fd, int32_t fileSize, int3
  *@return OK/ERROR
  */
 status_t cttCallListFreeNode(cttCallListInfo_t *callListInfo);
+
+/**
+ *解析空格分隔的属性集合，保存成list形式;   例如: mobile telephone line > [0]mobile [1]telephone [2]line
+ */
+ulist_t *sdevNetPhoneBookAttrSetToAttrList(char *attrSet);
 
 #ifdef __cplusplus
 }

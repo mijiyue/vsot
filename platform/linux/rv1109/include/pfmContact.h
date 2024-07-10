@@ -46,6 +46,8 @@ extern "C" {
 #define MAX_SEARCH_RES_NUM 512
 #define MAX_CONTACT_SEARCH_NUM 100
 
+#define PFM_SPECIAL_CONTACT_CHANGED_EVENT "PFM_SPECIAL_CONTACT_CHANGED_EVENT" 
+
 typedef enum
 {
     CONTACT_SEARCH_INVALID,
@@ -67,6 +69,11 @@ typedef enum
     CONTACT_SEARCH_CONTACT_GROUP_ALLINFO, /* "select * from contact_group" */
     CONTACT_SEARCH_REMOTEXML_INFO,        /* "select * from remoteXml where route='str';" */
     CONTACT_SEARCH_AVATAR,
+    CONTACT_SEARCH_GROUP_ONLY,             /* 暂用于ldap电话本根据属性过滤联系人,只查询分组信息 */
+    CONTACT_SEARCH_WITHOUT_GROUP,          /* 暂用于ldap电话本根据属性过滤联系人,只查询联系人信息(非分组) */
+    CONTACT_SEARCH_BY_CONTACT_TYPE,         /**< @brief 所有个呼/组呼联系人*/
+    CONTACT_SEARCH_BY_INDIVIDUAL_CALL_CONTACT_NUM,  /**< @brief 查询指定号码的个呼联系人*/
+    CONTACT_SEARCH_BY_GROUP_CALL_CONTACT_NUM,       /**< @brief 查询指定号码的组呼联系人*/
 }contactSearchType_e;
 
 typedef enum
@@ -93,23 +100,24 @@ typedef enum
     CONTACT_ADDGROUP_ERROR = -4,        /**< 添加联系人错误信息          添加组失败 */
 }addContactResult_e;
 
-
 typedef struct{
     contactSearchType_e curType; /**< 当前搜索联系人的类型，全局/号码/名称/别名 等 */
     contactSearchSort_e curSort; /**< 当前搜索联系人的排序类型, 按何类型升序降序？ */
     char filterStr[MAX_CONTACTS_ITEM_LEN]; /**< 当前搜索联系人的 */
+    searchScope_e searchScope; /**< 搜索范围 */
 }contactSearchInfo_t;
 
 #define MAX_CONTACT_GROUP_NUM 10
 
 //#define CONTACT_COLUMN_NUM 8
-#define LOCAL_CONTACT_COLUMN_NUM 10
+#define LOCAL_CONTACT_COLUMN_NUM 11
 //#define XML_NET_CONTACT_COLUMN_NUM 7
 //#define LDAP_CONTACT_COLUMN_NUM 8
-#define REMOTE_XML_COLUMN_NUM 20    /* 远程电话本数据存储在本地数据库所用表格列数 */
+#define REMOTE_XML_COLUMN_NUM 21    /* 远程电话本数据存储在本地数据库所用表格列数 */
 #define REMOTE_XML_CUSTOM_COLUMN_NUM 6  /* 自定义属性表格数据列数 ID + xmlIndex + displayAttrs + CONTACT_CUSTOM_COLUMN_NUM */
 
 #define CONTACT_CUSTOM_COLUMN_NUM 4     /* 受限于创建的表格列数，目前不能超过6 */
+#define CONTACT_CUSTOM_IMAGE_COLUMN_NUM 5
 
 #define CONTACT_INT_ID "ID"
 #define CONTACT_CHAR_NAME "name"
@@ -128,6 +136,9 @@ typedef struct{
 #define CONTACT_INT_TEL2_LINE   "tel2Line"
 #define CONTACT_INT_TEL3_LINE   "tel3Line"
 #define CONTACT_CHAR_XML_INDEX  "xmlIndex"
+#define CONTACT_CHAR_LDAP_INDEX  "ldapIndex"
+#define CONTACT_CHAR_IMAGEID  "imageId"
+#define CONTACT_CHAR_ROUTE    "route"
 
 #define CONTACT_CHAR_CUSTOM_NAME    "customXXX"
 #define CONTACT_CHAR_DISPLAY_ATTRS  "displayAttrs"
@@ -162,6 +173,8 @@ typedef struct
     int32_t line;
     tIdList groupIdList;
     int32_t isAutoPro;
+    char imageId[URL_LEN_MAX];  /* 头像唯一标识 */
+    char route[PHONEBOOK_ITEM_MAX_LEN];  /* 联系人层级信息，路径 */
     columnValue_t customColumn[CONTACT_CUSTOM_COLUMN_NUM];
     int32_t customColumnNums;
 }contactInfo_t;
@@ -221,6 +234,59 @@ typedef enum
     GROUP_COLUMN_NAME,
     GROUP_COLUMN_RINGTYPE
 }groupColumn_e;
+
+
+#define SPECIAL_CONTACT_COLUMN_NUM 4
+
+#define SPECIAL_CONTACT_INT_ID  "ID"
+#define SPECIAL_CONTACT_CHAR_NAME "name"
+#define SPECIAL_CONTACT_CHAR_NUMBER "number"
+#define SPECIAL_CONTACT_INT_TYPE  "type"
+
+
+#define PFM_SPECIAL_CONTACT_NUM_MAX 16776415 /**< @brief 特殊联系人号码的最大值*/
+/**
+* @brief 特殊联系人的类型
+*/
+typedef enum
+{
+    INDIVIDUAL_CALL = 0,    /**< @brief 个呼*/
+    GROUP_CALL,             /**< @brief 组呼*/
+}specialContactType_e;
+
+/**
+* @brief 特殊联系人数据库列的枚举
+*/
+typedef enum
+{
+    SPECIAL_CONTACT_COLUMN_ID = 0,
+    SPECIAL_CONTACT_COLUMN_NAME,
+    SPECIAL_CONTACT_COLUMN_NUMBER,
+    SPECIAL_CONTACT_COLUMN_TYPE,
+}specialContactColumn_e;
+
+/**
+* @brief 特殊联系人的信息
+*/
+typedef struct
+{
+    int32_t id;     /**< @brief 数据库id*/
+    char name[MAX_CONTACTS_ITEM_LEN];   /**< @brief 联系人名字*/
+    char number[MAX_CONTACTS_ITEM_LEN]; /**< @brief 联系人号码*/
+    specialContactType_e type;          /**< @brief 联系人类型*/
+}specialContactInfo_t;
+
+/**
+* @brief 特殊联系人的信息
+*/
+typedef struct
+{
+    int32_t id;
+    int32_t contactId;                      /**< @brief 联系人Id*/
+    char imageId1[PHONEBOOK_ITEM_MID_LEN];   /**< @brief 自定义头像1*/
+    char imageId2[PHONEBOOK_ITEM_MID_LEN];   /**< @brief 自定义头像2*/
+    char imageId3[PHONEBOOK_ITEM_MID_LEN];   /**< @brief 自定义头像3*/
+}contactCustomImageInfo_t;
 
 /*Contact API*/
 
@@ -485,7 +551,7 @@ status_t getContactInfoByTelNumber(const char *tel, contactInfo_t *info, sDB *pb
  *@param ringLen 铃声长度
  *@return OK/ERROR
  */
-status_t getLocalContactInfoByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen, int32_t *contactId, char *ringType, int32_t ringLen);
+status_t getLocalContactInfoByTelNumber(char *telNumber, int32_t line, char *name, int32_t nameLen, int32_t *contactId, char *ringType, int32_t ringLen, char *imageId, int32_t imageIdLen);
 
 /**
  *@brief 查询联系人的回调函数类型
@@ -561,6 +627,14 @@ status_t getBluetoothContactInfoByTelNumber(char *telNumber, int32_t line, FUNCP
  *@return 成功返回描述符，失败返回NULL
  */
 sDB *netPhoneBookOpen(const char *name);
+
+/**
+ *@brief 打开网络电话本,不加载数据
+ *@param name 网络电话本名，只能是已定义好的XML_NET_PHONEBOOK_NAMEn, LDAP_NET_PHONEBOOK_NAMEn
+ *@return 成功返回描述符，失败返回NULL
+ */
+sDB *netPhoneBookOpenWithoutLoad(const char *name);
+
 /**
  *@brief 关闭网络电话本
  *@param pb 网络phoneBook描述符
@@ -654,6 +728,98 @@ void pfmFreeContactIdList(ulist_t *contactIdList);
  *@return 成功返回结果，需要用pfmFreeSearchResult函数释放内存。失败返回NULL
  */
 pfmSearchResult_t *getContactAvatarByTelNumber(const char *tel, sDB *pb, const char *param);
+
+/**
+ *@brief 添加特殊联系人
+ *@param info 待添加的特殊联系人信息
+ *@return 添加的结果
+ */
+addContactResult_e pfmSpecialContactAdd(specialContactInfo_t *info);
+
+/**
+ *@brief 获取指定类型的特殊联系人的总数
+ *@param type 特殊联系人的类型
+ *@return 特殊联系人的总数
+ */
+int32_t pfmSpecialContactCountGet(specialContactType_e type);
+
+/**
+ *@brief 获取指定类型的所有特殊联系人信息
+ *@param type 特殊联系人的类型
+ *@return 查询结果
+ */
+pfmSearchResult_t *pfmSpecialContactInfoGet(specialContactType_e type);
+
+/**
+ *@brief 删除指定类型的所有特殊联系人信息
+ *@param type 特殊联系人的类型
+ *@return 删除结果
+ */
+status_t pfmClearSpecialContact(specialContactType_e type);
+
+/**
+ *@brief 修改组呼/个呼联系人信息
+ *@param info 要修改的联系人信息
+ *@return 修改结果
+ */
+addContactResult_e  pfmSpecialContactSet(specialContactInfo_t *info);
+
+/**
+ *@brief 将数据库查询结果的指定行解析存放到结构体指针中
+ *@param rowIndex 指定行，从1开始（第0行是数据库成员字段）
+ *@param info 存放解析结果的结构体指针
+ *@param searchResult 数据库查询结果
+ *@return OK/ERROR
+ */
+status_t getSpecialContactInfoFromSearchResult(int32_t rowIndex, specialContactInfo_t *info, pfmSearchResult_t *searchResult);
+
+/**
+ *@brief 添加联系人自定义头像
+ *@param imageInfo 头像id信息 
+ *@return OK/ERROR
+ */
+status_t pfmAddContactCustomImage(contactCustomImageInfo_t *imageInfo);
+
+/**
+ *@brief 删除联系人自定义头像
+ *@param contactId 联系人ID 
+ *@return OK/ERROR
+ */
+status_t pfmDeleteContactCustomImageByContactId(int32_t contactId);
+
+/**
+ *@brief 删除全部联系人自定义头像
+ *@return OK/ERROR
+ */
+status_t pfmDeleteAllContactCustomImage();
+
+/**
+ *@brief 修改联系人自定义头像ID
+ *@param imageInfo 头像id信息 
+ *@return OK/ERROR
+ */
+status_t pfmSetContactCustomImage(contactCustomImageInfo_t *imageInfo);
+
+/**
+ *@brief 获取联系人自定义头像信息
+ *@param contactId 联系人ID 
+ *@return OK/ERROR
+ */
+contactCustomImageInfo_t *pfmGetContactCustomImageByContactId(int32_t contactId);
+
+/**
+ *@brief contactCustomImageInfo_t释放接口
+ *@param contactCustomImageInfo 数据结构指针 
+ */
+void pfmContactCustomImageInfoFree(contactCustomImageInfo_t *contactCustomImageInfo);
+
+/**
+ *@brief 判断image头像是否被使用
+ *@param imageId 头像id
+ *@return TRUE/FALSE
+ */
+bool_t pfmIsContactImageInUse(char *imageId);
+
 
 status_t pfmContactModuleInit();
 

@@ -10,6 +10,7 @@
 #include "curl/curl.h"
 #include "coreBaseTypes.h"
 #include "curlService.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,6 +22,19 @@ void setCurlUsed(int32_t value);
 int32_t waitCurlReady();
 #endif
 
+/**
+ * @brief curl请求方法类型
+ */
+typedef enum
+{
+    CURL_METHOD_READ = 0,
+    CURL_METHOD_WIRTE,
+    CURL_METHOD_DELETE,
+    CURL_METHOD_POST,
+    CURL_METHOD_PUT,
+}curlMethod_e;
+
+
 typedef size_t (*userReadFromCurlCb)(void *buf, size_t size, size_t itemLen, void* userp);
 typedef size_t (*userWriteToCurlCb)(void *buf, size_t size, size_t itemLen, void* userp);
 
@@ -28,6 +42,7 @@ typedef enum
 {
     CURL_DATA_OPERATION_BY_FD = 0,
     CURL_DATA_OPERATION_BY_CALLBACK,
+    CURL_DATA_OPERATION_BY_BUFFER,
     CURL_DATA_OPERATION_NOTHING,
 }curlDataOperation_e;
 
@@ -42,6 +57,12 @@ typedef struct
 
 typedef struct
 {
+    char *name; /**<mime名字*/
+    char *data; /**<mime数据*/
+}curlClientMime_t;
+
+typedef struct
+{
     char *url;
     long respondCode;
     int32_t connectTimeout;
@@ -50,8 +71,14 @@ typedef struct
     char *password;
     char *userAgent;
     int32_t method;
-    char *postData;
-    int32_t postDataSize;
+    char *contentType;
+
+    bool_t mutipartPost;    /**< Content-Type采用multipart/form-data类型上传数据 */
+    char *postName;         /**< multipartPost下Content-Disposition字段中name属性的值 */
+    char *postFileName;     /**< multipartPost下Content-Disposition字段中filename属性的值 */
+    char *postData;         /**< 上传的数据 */
+    int32_t postDataLen;    /**< 上传的数据长度 */
+    
     bool_t waitRes;
     int32_t *progress;
     void *handle;
@@ -62,8 +89,11 @@ typedef struct
     {
         int32_t socketFd;
         curlCallBackInfo_t callBackInfo;
+        int32_t bufferSize;     /* 缓存数据的最大字节数 */
     }u;
-    
+
+    ulist_t *mimeList; /**<curlClientMime_t列表*/
+    curlClientGetNetInfoCb getNetInfoCb; /**<获取数据传输使用的ip端口*/
 }curlClientParam_t;
 
 CURLcode curlClientErrorCode();
@@ -146,7 +176,7 @@ status_t curlActionPost(const char *url, int32_t connectTimeout, const char *use
  * @param handle resultNotify回调的传参
  * @return OK/ERROR
  */
-status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, const char *user, const char *password, 
+status_t curlActionInformWithCb(const char *url, int32_t connectTimeout, int32_t lifeTime, const char *user, const char *password, 
     const char *userAgent, curlClientUserCb resultNotify, void *handle);
 
 

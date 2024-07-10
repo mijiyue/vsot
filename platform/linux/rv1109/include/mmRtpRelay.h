@@ -128,6 +128,7 @@ typedef struct mmRtpRelay_t
 
     mmRtpRelayState_e state;    /* rtp转发的状态 */
     SEM_ID mutexSem;    /* rtp relay的互斥锁 */
+    uint32_t ssrc;      /* 视频rtp中的ssrc值 */
 }mmRtpRelay_t;
 
 /**

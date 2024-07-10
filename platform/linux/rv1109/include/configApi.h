@@ -33,7 +33,7 @@ extern "C" {
 /**
  * @brief 定义配置项名称的最大长度
  */
-#define CONFIG_ITEM_NAME_LEN_MAX      32
+#define CONFIG_ITEM_NAME_LEN_MAX      64
 /**
  * @brief 定义配置项值的最大长度
  */
@@ -62,6 +62,12 @@ typedef enum
      CONFIG_ITEM_DATA_STRING,
      CONFIG_ITEM_DATA_INVALID = -1
 }configItemDataType_e;
+
+typedef enum
+{
+    CONFIG_CLEAR_ERROR_NONE = 0,
+    CONFIG_CLEAR_ERROR_SPECIAL_SUPPLY,
+}configClearErrorType_e;
 
 /**
 * @brief CONFIG对外广播的事件
@@ -210,6 +216,7 @@ typedef enum
     CONF_ETIMEPLAN_ALREADY_EXIST,
     CONF_ETIMEPLAN_DATE_DEFECT,
     CONF_ETIMEPLAN_MCAST_ADDR_INVALID,
+    CONF_ETIMEPLAN_DATE_MISMATCH,
 
 /* Wifi Module errNo definition */
     CONF_EWIFI_UP_TO_MAX_CALL,
@@ -448,11 +455,12 @@ typedef struct
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
-    addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
+    addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);  /* index:0~N; Malloc一个实例的存储空间, 如果存在指定实例配置数据, 则用相应数据设置新malloc的存储空间 */
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
     bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
     void (*defaultCfgProcessCb)(void); /**<默认配置文件初始化完毕后执行应用的回调函数，以便处理默认配置*/
+    bool_t (*dataTableSaveCheckCb)(int32_t index);  /* index:0~N; 检查多实例配置中特定实例是否保存; 不保存的实例也不支持从文件初始化 */
 }moduleConfigRegistry_t;
 
 
@@ -664,7 +672,14 @@ void configErrNoSet(configErrNo_e errNo);
 configErrNo_e  configErrNoGet();
 
 /**
- * @brief 在清除配置前，标记某个模块的配置在清除配置时予以保留，不清除。
+ * @brief 在清除配置前，标记某个模块的所有配置在清除配置时予以保留，不清除。
+ * @param moduleName 要保留的模块的模块名.
+ * @return 成功标记需要保留的模块，返回OK，否则返回ERROR
+ */
+status_t configReserveEntireModulePreClear(const char *module);
+
+/**
+ * @brief 在清除配置前，标记某个模块指定的子模块配置在清除配置时予以保留，不清除。
  * @param moduleName 要保留的模块的模块名.
  * @param subModuleName 要保留的模块的子模块名. 
  * @return 成功标记需要保留的模块，返回OK，否则返回ERROR
@@ -682,9 +697,9 @@ status_t configReservePreClearByItem(const char *module, const char *subModule, 
 
 /**
  * @brief 清除当前系统的配置，恢复到默认配置
- * @return 成功清除，返回OK，失败返回ERROR
+ * @return 成功清除，返回CONFIG_CLEAR_ERROR_NONE，失败返回对应错误信息
  */
-status_t configClear();
+configClearErrorType_e configClear();
 
 
 
