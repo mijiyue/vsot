@@ -1506,6 +1506,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
     char fileName[FILE_PATH_LEN_MAX];
     char *strInfo = NULL;
     cJSON *item = NULL;
+    int32_t facePictureDisplayMode = 0;
 
     if (NULL==array)
     {
@@ -1560,7 +1561,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 info.times = atoi(timeStr);
                 item = cJSON_GetObjectItem(array, "picture"); 
                 
-                if (item && item->valuestring && strlen(item->valuestring) > 0)
+                if (item && item->valuestring && strlen(item->valuestring) > 0 && (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/"))))
                 {
                     if (info.faceId)
                     {
@@ -1586,6 +1587,12 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                     else
                     {
                         return IM_TABLE_ERROR;
+                    }
+                    facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
+                    if (FACE_PICTURE_NOT_DISPLAY == facePictureDisplayMode)//不显示人像图片
+                    {
+                        remove(info.picturePath);
+                        memset(info.picturePath, 0, sizeof(info.picturePath));
                     }
                 }
                 addResult = egsSummaryInfoSetById(&info, id);
