@@ -42,8 +42,8 @@ typedef enum
 
 typedef enum
 {
+    MQTT_SIP_NO_REGISTER = -1,
     MQTT_SIP_REGISTER = 0,
-    MQTT_SIP_NO_REGISTER,
 }mqttSipRegisterType_e;
 
 STATIC char *mqttMainLogName = "mqtt.main";

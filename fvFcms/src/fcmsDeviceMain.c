@@ -125,6 +125,7 @@ STATIC status_t sipAdapterConfigSet()
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_LINE_AUDIO_CODE_MAP);
 
     configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "0");
+    configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
 
     doorNum = sysInfoGetDoorNums();
     if(0 == doorNum)
