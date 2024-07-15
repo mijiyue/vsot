@@ -734,7 +734,16 @@ void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *p
 
 RLSTATUS webMotionDetectionDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_DURATION, (char *)pInputBuf);
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_DURATION, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60013, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
 }
 
 
