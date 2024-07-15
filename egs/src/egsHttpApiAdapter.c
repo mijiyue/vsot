@@ -4384,6 +4384,7 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     char *relayLogSeverAddr = securityConfigRelayLogSeverAddrGet();
     int32_t relayLogSeverType = securityConfigRelayLogSeverTypeGet();
     int32_t relayLogSeverPort = securityConfigRelayLogSeverPortGet();
+    int32_t relayLogExportEnable = securityConfigRelayLogExportEnableGet();
     char deviceLogUrl[128] = {0};
 
     if (NULL == eventParam)
@@ -4412,7 +4413,7 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             strInfo = NULL;
         }
     }
-    else if(1 == relayLogSeverType)
+    else if(1 == relayLogSeverType && relayLogExportEnable)
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s relayLogSeverPort = %d\n", __FUNCTION__,relayLogSeverAddr,relayLogSeverPort);
         reportInfo = (egsReportInfo_t*) eventParam;
@@ -4509,4 +4510,3 @@ status_t egsApiProductHttpInit()
 
     return OK;
 }
-  
