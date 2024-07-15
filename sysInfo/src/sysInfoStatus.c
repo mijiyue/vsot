@@ -760,6 +760,17 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
         snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
         vSystem(cmd);
     }
+
+    memset(filePath, 0, sizeof(filePath));
+    sIoctl(SDEV_BREAKPAD_FILE_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+    if(0 == access(filePath,F_OK))
+    {
+        memset(tmpPath, 0, sizeof(tmpPath));
+        snprintf(tmpPath, sizeof(tmpPath), "%s/breakpad.tar.gz", tarPath);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+        vSystem(cmd);
+    }
     
     memset(filePath, 0, sizeof(filePath));
     sIoctl(SDEV_EXPORT_INFO_NAME, "", STORAGE_IOCTL_FILE_PATH_GET, filePath);

@@ -21,6 +21,8 @@ extern "C" {
 #define WEB_KERNEL_LOG_NAME               "messages"
 #define WEB_SYS_REBOOT_LOG_NAME           "sys_reboot_info.txt"
 #define WEB_DEFAULT_CONFIG_NAME           "default_*_config.txt"
+#define SDEV_BREAKPAD_FILE_NAME           "breakpad"
+
 
 #define EXPORT_FILE_BUF_MAX_SIZE          128
 #define EXPORT_FILE_MAX_FD_READ_SIZE      1024
