@@ -23,6 +23,7 @@ typedef enum
     VCORE_REBOOT_PHONE_BUSY,
     VCORE_REBOOT_ERR_ACTIVE_CALL,
     VCORE_REBOOT_ERR_UPDATING,
+    VCORE_REBOOT_ERR_SPECIAL_SUPPLY,
 }vcoreRebootErr_e;
 
 /* 重启类型，在调用vcore的重启接口时传递的参数 */

@@ -301,6 +301,15 @@ typedef struct
     bool_t supportedCtl[DM_LED_CTL_MAX];
 }dmLedCapability_t;
 
+/* @brief 当前设备使用的供电类型,设备默认使用直流电源供电 */
+typedef enum
+{
+    DM_POWER_SUPPLY_DC = 0,      /* 直流电源供电,部分操作如恢复出厂、重启、清除配置是需要直流电源供电的时候才允许操作的 */
+    DM_POWER_SUPPLY_CELL = 1,    /* 电池供电 */
+}dmPowerSupplyType_e;
+
+typedef dmPowerSupplyType_e (*dmPowerSupplyTypeGetPtr)();
+
 #if 0
 typedef struct _dmETHInfo_t
 {
@@ -719,5 +728,12 @@ status_t dmModuleInit();
  */
 status_t dmModuleUnInit();
 
+status_t dmPowerSupplyRegister(dmPowerSupplyTypeGetPtr func);
+
+/**
+ * @brief 获取当前设备的供电类型,默认使用直流电源供电
+ * @return 返回设备的供电类型
+ */
+dmPowerSupplyType_e dmPowerSupplyTypeGet();
 #endif
 

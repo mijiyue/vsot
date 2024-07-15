@@ -56,6 +56,7 @@ typedef struct
     bool_t agingtestMark; /*老化测试标志   */
     bool_t resetPhone; /*恢复出厂提示   */
     bool_t dndStatus;  /*DND状态*/
+    bool_t outputStatus;  /*output状态*/
 
 }imLedEventInfo_t;
 
@@ -74,6 +75,7 @@ STATIC ulist_t *gLedCallList = NULL;  /*通话列表 */
 STATIC uint32_t cardTimeId = 0;
 STATIC uint32_t backTimeId = 0;
 STATIC char *imLedLogName = "vsot.imCore.ledMain";
+STATIC int32_t gImLedOutputStatus[10] = {0};
 
 STATIC uMapValue_t imLedMapHardLed[] =
 {
@@ -182,6 +184,7 @@ STATIC void imLedStateShow()
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.agingtestMark?"agingtestMark":"not agingtestMark");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.dndStatus?"dndStatus":"not dndStatus");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.outputStatus?"outputStatus":"not outputStatus");
 }
 
 char *imLedActionToString(dmLedCtl_e action)
@@ -268,6 +271,20 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetBootColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
+
+    if(gImLedInfo.outputStatus)
+    {
+        value = imLedConfigGetOutputAction(index);
+        if (value >= DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetOutputColor(index);
 
             *action = value;
             *color = val;
@@ -620,11 +637,11 @@ STATIC status_t imLedStateInit()
 
     if (TRUE == imLedDndState())
     {
-	gImLedInfo.dndStatus = TRUE;
+        gImLedInfo.dndStatus = TRUE;
     }
     else
     {
-	gImLedInfo.dndStatus = FALSE;
+        gImLedInfo.dndStatus = FALSE;
     }
 
     #if 0
@@ -776,11 +793,11 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         {
             if (TRUE == imLedDndState())
             {
-        	gImLedInfo.dndStatus = TRUE;
+                gImLedInfo.dndStatus = TRUE;
             }
             else 
             {
-        	gImLedInfo.dndStatus = FALSE;
+                gImLedInfo.dndStatus = FALSE;
             }
             vSotDebug(imLedLogName, "type=[%d] DND process\n", pfmEvent->type);
             break;
@@ -973,6 +990,41 @@ STATIC int32_t imLedEventReceiveCardProcess(char * eventName, void * handle, int
     }
 }
 
+STATIC int32_t imLedEventReceiveOutputProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{    
+    imOutputRaiseInfo_t *info = NULL;
+    int value=0, i=0;
+
+    info = (imOutputRaiseInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        return -1;
+    }
+
+    if (0>=info->index || info->index>outputConfigGetOutputNums())
+    {
+        return -1;
+    }
+
+    gImLedOutputStatus[info->index-1] = info->trigger;
+    
+    for(i = 0; i < outputConfigGetOutputNums(); i++)
+    {
+        value += gImLedOutputStatus[i];
+    }
+
+    if(value > 0)
+    {
+        gImLedInfo.outputStatus = TRUE;
+    }
+    else
+    {
+        gImLedInfo.outputStatus = FALSE;
+    }
+
+    imLedCustomerUpadteNotify();
+}
+
 STATIC void imBackLedOnProcess()
 {
     dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
@@ -1143,6 +1195,7 @@ status_t imLedModuleInit()
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)imLedEventResetPhoneProcess, NULL);
     uEventCare(IM_SECURITY_RECEIVE_CARD_TRIGGER, (EVENTPROCESS)imLedEventReceiveCardProcess, NULL);
+    uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imLedEventReceiveOutputProcess, NULL);
 
     //imLedDsskeyInit();    /*目前没有产品在用 先不处理*/
 

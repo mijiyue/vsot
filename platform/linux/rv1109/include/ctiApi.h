@@ -12,6 +12,7 @@
 
 #include "coreBaseTypes.h"
 #include "ulist.h"
+#include "coreKeyDefs.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -49,6 +50,12 @@ bool_t equipmentCapabilityRegister(ulist_t *inputList);
 
 
 typedef status_t (*ctiActiveUriProcessCb)(char *queryString, char *result, int32_t len);
+
+/**
+ * @brief 当需要上报的按键按下，提供相应模块按键的信息用来合成最终url
+ */
+typedef status_t (*ctiGetActiveKeyInfoCb)(vCoreKey_e keyIndex, char *value, int32_t valueSize, char *keyName, char *nameSize);
+
 /*
 * @brief cti模块初始化
 * @return OK
@@ -73,6 +80,8 @@ void ctiActionUrlWithoutParseMsgSend(char *url);
 status_t ctiActiveUriProcessFuncRegister(ctiActiveUriProcessCb func);
 void ctiActiveUriProcessFuncUnregister(ctiActiveUriProcessCb func);
 
+void ctiGetActiveKeyInfoCbRegister(ctiGetActiveKeyInfoCb func);
+
 typedef enum
 {
     CTI_LINE_STATE = 1,
@@ -84,9 +93,19 @@ typedef enum
     CTI_EGS_LOCK_STATE,    //门锁状态
     CTI_EGS_RUNNING_STATE, //门禁运行状态
     CTI_EGS_OPENING_LOG,   //开门日志
+    CTI_TAMPER_DEVICE = 9,/**<防拆告警*/
 }ctiActionUrlCommonEvent_e;
 
 bool_t  ctiActionUrlCommonEventConcerned(ctiActionUrlCommonEvent_e commonEventType);
+
+/**
+ * @brief 获取防拆状态注册回调
+ * @param 无
+ * @return TRUE/FALSE
+ */
+typedef bool_t (*pCtiGetPreventTamperState_f)();
+void ctiRegisterPreventTamperStateGetCb(pCtiGetPreventTamperState_f funcPtr);
+
 
 #ifdef __cplusplus
 }

@@ -30,6 +30,15 @@ typedef enum{
     WP_MATCHMODE_CLOSE,     /* 配对模式关闭状态 */
 }wpMatchMode_e;
 
+typedef struct
+{
+    /* data */
+    int32_t type;   /* 目前0~8 */
+    char *value;
+}wpKeyInfo_t;
+
+typedef void (*pWpKeyProcess_f)(wpKeyInfo_t *param);
+
 //按键铃声触发回调
 typedef void (*wpRingStartCb)(int32_t index);
 
@@ -106,6 +115,14 @@ void wpRingStartCbRegister(wpRingStartCb cb);
  * @param cb 
  */
 void wpDevicePairSuccessCbRegister(wpDevicePairSuccessCb cb);
+
+/**
+ * @brief 注册ncs类型按键触发回调
+ * 
+ * @param func 
+ * @return status_t 
+ */
+status_t wpRegisterKeyProcessCb(pWpKeyProcess_f *func);
 
 #ifdef __cplusplus
 }
