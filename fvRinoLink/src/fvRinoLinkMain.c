@@ -6,6 +6,7 @@
 #include "nmApi.h"
 #include "cfmApi.h"
 #include "uEvent.h"
+#include "osaSystem.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -28,6 +29,7 @@
 #include <stdbool.h>
 
 #define FV_RINO_LINK_TOKEN_GET_TIMEOUT 3
+#define FV_RINO_INFO_PATH          "/userdata/etc/rino_dir"
 
 STATIC char *fvRinoLinkMainLogName = "fvRinoLink.main";
 
@@ -335,7 +337,7 @@ STATIC int32_t fvRinoLinkCallChangedProcess(char * eventName, void * handle, int
     return OK;
 }
 
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo)
+status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 {
 	Rinolink_SnParam_t pstSNParam = {0};
 	Rinolink_SdkEnvVar_t pstSdkEnvVar = {0};
@@ -347,11 +349,24 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo)
 		return OK;
 	}
 
-	if(!pstSNParamInfo)
+	if(!pstSNParamInfo || 0 == strlen(rinoMqrrUrl))
 	{
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
 		return ERROR;
 	}
+
+	if (0 != access(FV_RINO_INFO_PATH, F_OK))
+    {
+        char cmdStr[SN_SECRET_LEN];
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", FV_RINO_INFO_PATH);
+        vSystem(cmdStr);
+    }
+	else
+	{
+		//do nothing
+	}
+	logDebug(fvRinoLinkMainLogName, "[%s] rinoMqrrUrl = [%s]!\n",__FUNCTION__,rinoMqrrUrl);
 
 	memcpy(&pstSNParam,pstSNParamInfo,sizeof(Rinolink_SnParam_t));
     pstSdkEnvVar.devType = 1; /**< 设备类型0表示ipc， 1表示bpi, 2表示nvr, 3表示基站 参考 IvyDevType_e 类型定义 */
@@ -361,8 +376,8 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo)
 	pstSdkEnvVar.maxframesize = 256*1024;/*最大单帧大小*/   
 	pstSdkEnvVar.deviceparamterbuff="{\"properties\":{\"basic_device_volume\":44},\"sw_version\":\"1.0.1\"}"; 
 	uStrSafeCopy(pstSdkEnvVar.country,sizeof(pstSdkEnvVar.country), "86");
-	uStrSafeCopy(pstSdkEnvVar.mqttserverurl,sizeof(pstSdkEnvVar.mqttserverurl), "devmqtt.rinoiot.com"); 
-    uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), "/userdata/lyxTest");/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
+	uStrSafeCopy(pstSdkEnvVar.mqttserverurl,sizeof(pstSdkEnvVar.mqttserverurl), rinoMqrrUrl); 
+    uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), FV_RINO_INFO_PATH);/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
 
 	memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);

@@ -20,7 +20,7 @@ status_t fvRinoLinkTokenSet(char *channelName, char *token,mqttChannelNameType_e
 status_t fvRinoLinkTokenRefresh(int conn_id, char* token);
 status_t fvRinoLinkChannelNameNegotiationProcess(char *local, char *remote);
 status_t fvRinoLinkTokenGetProcess(char *channelName, bool_t rejoin,int32_t connectId, mqttChannelNameType_e type);
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParam);
+status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl);
 status_t fvRinoLinkMoudleInit();
 status_t fvRinoLinkMoudleUninit();
 
