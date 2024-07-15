@@ -325,7 +325,6 @@ int32_t sysInfoGetOutputNums()
 
 /**
  * @brief 判断是否支持防拆
- * 拆
  * @param void
  * @return 返回0不支持防拆，1支持防拆
  */

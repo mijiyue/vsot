@@ -26,6 +26,8 @@
 #define VMD_TRIGGER_DISABLE       0 /*单位cm*/
 #define OUTPUT_CONFIG_RING_DURATION_MIN  1   /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_MAX  600 /*单位秒*/
+#define OUTPUT_CONFIG_VMD_DURATION_MIN  0    /*单位秒*/
+#define OUTPUT_CONFIG_VMD_DURATION_MAX  3600 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_RING_DEFAULT  "NONE"
 #define SECURITY_CONFIG_ALARM_MSG_DEFAULT  "Alarm_Info:Description=$model;SIP User=$active_user;Mac=$mac;IP=$ip;port=$trigger,Name=$triggerName"
@@ -68,6 +70,7 @@ STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
 STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value);
 STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value);
+STATIC configErrNo_e securityVmdDurationMaxErrorCheckCB(const char *value);
 
 
 STATIC char *securityConfigLogName = "vsot.security.config";
@@ -79,10 +82,10 @@ STATIC configItem_t gsecurityConfigTable[] =
            /*name                              address                                   type                      length                           level                      error check                    dscp         group id  */
 {CONFIG_VSOT_SECURITY_ENABLE_LOGS,      (addr_t)&gSecurityConfig.enableLogs,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_LOGS_SERVER_TYPE,          (addr_t)&gSecurityConfig.logsServerType, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},    
-{CONFIG_VSOT_LOGS_SERVER_ADDR,          (addr_t)&gSecurityConfig.logsServerAddr,  CONFIG_ITEM_DATA_STRING,    SECURITY_SERVER_ADDR_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
-{CONFIG_VSOT_LOGS_SERVER_FORMAT,        (addr_t)&gSecurityConfig.logsFormat,      CONFIG_ITEM_DATA_STRING,    IM_EXTRA_DATA_LEN,              CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_LOGS_SERVER_ADDR,          (addr_t)&gSecurityConfig.logsServerAddr,  CONFIG_ITEM_DATA_STRING,    SECURITY_SERVER_ADDR_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_LOGS_SERVER_FORMAT,        (addr_t)&gSecurityConfig.logsFormat,      CONFIG_ITEM_DATA_STRING,    IM_EXTRA_DATA_LEN,           CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityVmdMaxErrorCheckCB,            NULL,          0},
-{CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL, securityVmdDurationMaxErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_ACTION,       (addr_t)&gSecurityConfig.vmdAction,       CONFIG_ITEM_DATA_STRING,    VMD_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_RING,         (addr_t)&gSecurityConfig.vmdRing,         CONFIG_ITEM_DATA_STRING,    FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SECURITY_RING_DURATION,    (addr_t)&gSecurityConfig.ringDuration,   CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityRingDurationErrorCheckCB,      NULL,          0},
@@ -122,13 +125,23 @@ STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value)
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
+STATIC configErrNo_e securityVmdDurationMaxErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=OUTPUT_CONFIG_VMD_DURATION_MIN) && (atoi(value)<=OUTPUT_CONFIG_VMD_DURATION_MAX))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
 STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
 {
     if ((atoi(value)>=OUTPUT_CONFIG_RING_DURATION_MIN) && (atoi(value)<=OUTPUT_CONFIG_RING_DURATION_MAX))
     {
         return CONF_OK;
     }
-    
+
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
