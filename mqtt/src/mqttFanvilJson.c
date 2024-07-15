@@ -1356,7 +1356,19 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
             ret = ERROR;
             goto funcExit;
         }
-        fvRinoLinkStart(&pstSNParam);
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_URL)) 
+        {
+            //do nothing
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get rino url fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        fvRinoLinkStart(&pstSNParam,item->valuestring);
     }
     else
     {
