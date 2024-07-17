@@ -943,6 +943,11 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
         sqlite3_bind_text(stmt, EGS_ITEM_PERSON_REF_ID_DB_NUM, info->refId, strlen(info->refId), NULL);
     }
 
+    if(strlen(info->ownerId))
+    {
+        sqlite3_bind_text(stmt, EGS_ITEM_PERSON_OWNER_DB_NUM, info->ownerId, strlen(info->ownerId), NULL);
+    }
+
     //sqlite3_bind_text(stmt, EGS_ITEM_PERSON_OWNER_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_OWNER]], strlen(itemArray[itemPos[EGS_ITEM_POS_OWNER]]), NULL);
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_CARD_TYPE_DB_NUM, info->cardType);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_CARDID_DB_NUM,info->cardId, strlen(info->cardId), NULL);
@@ -955,7 +960,8 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     sqlite3_bind_int64(stmt, EGS_ITEM_PERSON_FACEID_DB_NUM, faceId);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_PICTURE_DB_NUM, picturePath, strlen(picturePath), NULL);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_FEATURE_DB_NUM, featurePath, strlen(featurePath), NULL);
-    
+    sqlite3_bind_text(stmt, EGS_ITEM_PERSON_QR_NUMBER_DB_NUM, info->qrNumber, strlen(info->qrNumber), NULL);
+
     //sqlite3_bind_text(stmt, EGS_ITEM_PERSON_QR_NUMBER_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]], strlen(itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]]), NULL);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM, info->bluetoothUsrId, strlen(info->bluetoothUsrId), NULL);
 
