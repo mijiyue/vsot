@@ -342,6 +342,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_RING_PRIORITY        "Ring Priority      :"
 #define CONFIG_CFM_AUTO_ANSWER_TONE     "Auto Answer Tone   :"
 #define CONFIG_CFM_ALERTING_TONE        "Alerting Tone      :"
+#define CONFIG_CFM_CUSTOM_ALERTING_FILE "Custom Alerting File:"
 #define CONFIG_CFM_BUSY_TONE            "Busy Tone          :"
 #define CONFIG_CFM_SNAPSHOT_TIMEOUT     "Snapshot Timeout   :"
 #define CONFIG_CFM_BOOT_UP_TONE         "Boot Up Tone       :"
@@ -374,6 +375,7 @@ typedef enum configModuleSerialNumber_e{
 /*call feature config subModule advance dialplan*/
 #define CONFIG_CFM_DIALPLAN_LIST_SERIAL_NUMBER  CONFIG_CFM_DIALPLAN_LIST_SN
 #define CONFIG_CFM_DIALPLAN_LIST        "--Dial Plan List-- :"
+#define CONFIG_CFM_DIALPLAN_NAME        "Name               :"
 #define CONFIG_CFM_DIALPLAN_NUMBER      "Number             :"
 #define CONFIG_CFM_DIALPLAN_APPLYTOCALL "ApplyToCall        :"
 #define CONFIG_CFM_DIALPLAN_MATCHTOSEND "MatchToSend        :"
@@ -1082,6 +1084,7 @@ typedef enum configModuleSerialNumber_e{
 //#define CONFIG_PROP_SUPPORT_MAX_PORT     "Max Ports         :"
 #define CONFIG_PROP_SUPPORT_MAX_CALLS    "Max Calls         :"
 #define CONFIG_PROP_SUPPORT_MAX_SIP_LINE "Max sip Lines     :"
+#define CONFIG_PROP_SUPPORT_SIP_SERVER_NUM  "Support SIP Server Num:"
 #define CONFIG_PROP_SUPPORT_VIDEO        "Support Video     :"
 #define CONFIG_PROP_SUPPORT_ROUTE_MODE   "Support Route Mode:"
 #define CONFIG_PROP_SUPPORT_WIFI         "Support Wifi      :"
@@ -1433,6 +1436,19 @@ typedef enum configModuleSerialNumber_e{
 #define SIP_BACKUP_TTL              "Backup TTL         :"
 #define SIP_BACKUP_MODE             "Backup Mode        :"
 #define SIP_BACKUP_NEED_REGISTER_ON "Backup Need Reg On :"
+
+#define SIP_THIRD_SERVER_ADDR           "Server3 Addr       :"
+#define SIP_THIRD_SERVER_PORT           "Server3 Port       :"
+#define SIP_THIRD_SERVER_TRANSPORT      "Server3 Transport  :"
+#define SIP_THIRD_SERVER_TTL            "Server3 TTL        :"
+#define SIP_THIRD_SERVER_NEED_REG_ON    "Server3 Need Reg On:"
+
+#define SIP_FOURTH_SERVER_ADDR          "Server4 Addr       :"
+#define SIP_FOURTH_SERVER_PORT          "Server4 Port       :"
+#define SIP_FOURTH_SERVER_TRANSPORT     "Server4 Transport  :"
+#define SIP_FOURTH_SERVER_TTL           "Server4 TTL        :"
+#define SIP_FOURTH_SERVER_NEED_REG_ON   "Server4 Need Reg On:"
+
 #define SIP_PROXY_ADDR              "Proxy Addr         :"
 #define SIP_PROXY_PORT              "Proxy Port         :"
 #define SIP_PROXY_USER              "Proxy User         :"
@@ -1864,6 +1880,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_SCREENSAVER_TYPE        "Screensaver Type       :"
 #define CONFIG_DISPLAY_ICON_ON_SCREENSAVER       "Display Icon On Screensaver:"
 #define CONFIG_SCREENSAVER_XML_URL     "Screensaver Xmlbrowser Url:"
+#define CONFIG_IMAGE_SCROLL_INTERVAL    "Screensaver Scroll Interval:"
 
 #define CONFIG_UI_DEFINED_MAIN_MODULE    "<UI DEFINED CONFIG MODULE>"
 #define CONFIG_BT_ENABLED                "Bluetooth Enabled:"
@@ -1999,6 +2016,10 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CODE_BLUE_CALL         "Code Blue Call        :"
 #define CONFIG_NCS_PRESENCE           "Presence              :"
 #define CONFIG_NCS_CANCEL             "Cancel                :"
+#define CONFIG_DSS_NCS_CALL_MODE      "NCS Call Mode         :"
+#define CONFIG_NCS_SERVICE_CALL       "Service Call          :"
+#define CONFIG_NCS_LIGHT_OFF_CONTROL  "Light Off After call Answered:"
+#define CONFIG_TURN_OFF_PRESENCE      "Turn Off Presence by other call type:"
 
 #define FDDP_CONFIG_MODULE   "<FDDP CONFIG MODULE>"
 #define FDDP_AUTO_DISCOVER   "Auto Discover      :"

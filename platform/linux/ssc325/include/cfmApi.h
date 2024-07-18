@@ -730,7 +730,8 @@ typedef struct
 *    strcpy(numInfo->dialedNumber, CFM_NONE_STRING_LABEL);  
 */
 typedef struct
-{   
+{
+    char dialedName[DIALPLAN_NAME_LEN];      /* 规则名字 */
     char dialedNumber[E164_LEN_MAX];    /*用户输入的号码,呼出时会根据规则发生变化*/
     char secondNumber[E164_LEN_MAX];    /*二次拨号的号码*/
     int32_t cursor;                                /*光标位置，ui同步用*/
@@ -751,6 +752,7 @@ typedef struct
     bool_t skipNumConvert; /**<@brief 是否略过号码转换*/
     int32_t groupCallId;       /**<@brief 组呼的id；<0时，创建callInfo时自动创建一个groupCallId；=0时，不创建groupCallId；>0时，设置callInfo中groupCallId为对应的值*/
 }cfmDialedNumInfo_t;
+
 
 /**
 * @brief cfm中使用的联系人信息数据结构
@@ -956,6 +958,15 @@ typedef enum
     CFM_PLAY_REMOTE,             /**< @brief 远端播放*/
     CFm_PLAY_LOCAL_AND_REMOTE,   /**< @brief 本地和远端同时播放*/
 }cfmPlayFileType_e;
+
+/**
+ * @brief 呼出方式
+ */
+typedef enum
+{
+    CFM_CALL_NORMAL,        /**< @brief 正常呼出*/
+    CFM_CALL_GROUP,         /**< @brief 组呼出*/
+}cfmCallMode_e;
 
 
 /*******************回调接口，函数指针声明**********************************/
