@@ -758,7 +758,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
     if (tableFull)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
-        return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
+        return MT_UPDATE_RESULT_USER_LIST_FULL;
     }
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
     return MT_UPDATE_RESULT_OK;
@@ -997,7 +997,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
     if (tableFull)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
-        return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
+        return MT_UPDATE_RESULT_PERIOD_LIST_FULL;
     }
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
     return MT_UPDATE_RESULT_OK;
@@ -1400,7 +1400,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     if (tableFull)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
-        return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
+        return MT_UPDATE_RESULT_USER_LIST_FULL;
     }
 
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
@@ -1814,7 +1814,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     if (tableFull)
     {
         logInfo(egsUpdateLogName, "%s table full !\n.", __FUNCTION__);
-        return MT_UPDATE_RESULT_ERROR_CONTACT_FULL;
+        return MT_UPDATE_RESULT_USER_LIST_FULL;
     }
 
     logInfo(egsUpdateLogName, "%s finish !\n.", __FUNCTION__);
