@@ -2709,6 +2709,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         {
             egsRelayExtraItemCopy(info.number, openInfo.extra, EGS_REMOTEPWD_HEADER, IM_EXTRA_DATA_LEN);
         }
+        uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
     }
     else
     {
@@ -3111,6 +3112,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 
                 openInfo.relayIndex = info.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
             }
        }
        else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
@@ -3329,6 +3331,7 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
 
         openInfo.relayIndex = info.relay;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
         
     }
     else
@@ -3721,6 +3724,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
                 logInfo(egsMainLogName, "%s card disable.", __FUNCTION__); 
             }
             openInfo.relayIndex = cardInfo.relay;
+            uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, cardInfo.refId);
         }
     }
     
@@ -3855,6 +3859,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
             openInfo.result = openResult;
             openInfo.relayIndex = info.relay;
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+            uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
         }
         else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
         {
@@ -4347,6 +4352,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                 }
                 openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
                 egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
                 egsRelayOpenProcess(&openInfo);
             }
             else
@@ -4408,6 +4414,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                 openInfo.relayIndex = qrCodeInfo.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
                 egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
             }
             else
             {

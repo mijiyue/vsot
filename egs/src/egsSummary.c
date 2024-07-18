@@ -1791,6 +1791,7 @@ void egsSummaryInfoInit()
         personInfo.issuingTime = time(NULL);
         personInfo.times = 0;
         personInfo.relay = RELAY_1;
+        uStrSafeCopy(personInfo.refId, EGS_COMMENT_MAX_LEN, EGS_SUMMARY_REFID_DEFALUT_LOCAL);
         uStrSafeCopy(personInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "6789");
         egsSummaryInfoAdd(&personInfo);
     }
@@ -1801,6 +1802,7 @@ void egsSummaryInfoInit()
     personInfo.issuingTime = time(NULL);
     personInfo.times = 0;
     personInfo.relay = RELAY_1;
+    uStrSafeCopy(personInfo.refId, EGS_COMMENT_MAX_LEN, EGS_SUMMARY_REFID_DEFALUT_REMOTE);
     uStrSafeCopy(personInfo.pwd, EGS_LOCAL_PWD_MAX_LEN, "*");
     egsSummaryInfoAdd(&personInfo);
 
