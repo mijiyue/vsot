@@ -283,8 +283,9 @@ typedef enum
     EGS_SOURCE_MANUAL_HTTPAPI = 100,/*>=100  服务器添加*/
     EGS_SOURCE_FILE_HTTPAPI,
     EGS_SOURCE_MANUAL_WEB_SOCKET,
-    EGS_SOURCE_FILE_WEB_SOCKET
-}egsSource_e;
+    EGS_SOURCE_FILE_WEB_SOCKET,
+    EGS_SOURCE_MANUAL_FDMS     /* FDMS添加 */
+ }egsSource_e;
 
 typedef enum
 {
