@@ -936,7 +936,7 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_RELAY_DB_NUM, relay);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_PROFILE_DB_NUM,info->profile, strlen(info->profile), NULL);
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_ISSUING_DB_NUM, time(NULL));/*sql语句的第3个问号*/
-    sqlite3_bind_int(stmt, EGS_ITEM_PERSON_SOURCE_DB_NUM, EGS_SOURCE_FILE_WEB);
+    sqlite3_bind_int(stmt, EGS_ITEM_PERSON_SOURCE_DB_NUM, info->source);
     
     if(strlen(info->refId))
     {
@@ -1073,7 +1073,7 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
         return OK;
     }
 
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, Len, file);
     if (size != Len)
     {
@@ -1117,8 +1117,8 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
                 uStrSafeCopy(pwdType, sizeof(pwdType), egsPwdTypeStrGet(info.pwdType));
             }
             
-            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile, 
-                        info.ownerId, cardType, info.cardId, pwdType, info.number, info.secNumber, info.pwd, info.location,picture, feature, timeStr);
+            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile,
+                        info.ownerId, cardType, info.cardId, pwdType, info.number, info.secNumber, info.pwd, info.location,picture, feature, info.source, timeStr);
             size = fwrite(extraHeaderInfo, 1, Len, file);
             if (size != Len)
             {
@@ -1245,9 +1245,9 @@ STATIC int32_t egsSummaryInfoToStr(char* data, int32_t index, egsSummaryInfo_t* 
     {
         uStrSafeCopy(cardType, sizeof(cardType), egsCardTypeStrGet(info->cardType));
     }
-
-    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
-                    info->relay,info->profile,info->ownerId,cardType,info->cardId,pwdType,info->number,info->secNumber,info->pwd,info->location,picture1,featurePath,timeStr);
+    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
+                    info->relay,info->profile,info->ownerId,cardType,info->cardId,pwdType,info->number,info->secNumber,info->pwd,
+                    info->location,picture1,featurePath,info->source,timeStr);
 
     return len;
 }
@@ -1421,7 +1421,7 @@ int egsSummaryHttpExportByTar(int32_t socket, const char *clientIp, char *query)
         return 0;
     }
 
-    len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Issuing Time\n",0xEF,0xBB,0xBF);
+    len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, len, file);
     if (size != len)
     {
@@ -1520,7 +1520,7 @@ int egsSummaryHttpExportByCsv(int32_t socket, const char *clientIp, char *query)
     sprintf(data, "Content-Disposition: attachment; filename=personList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, data);
 
-    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Issuing Time\n",0xEF,0xBB,0xBF);
+    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, data, offset);
     total = egsSummaryListTotalGet();
     while(i < total)
@@ -1569,9 +1569,9 @@ int egsSummaryHttpExportByCsv(int32_t socket, const char *clientIp, char *query)
                 }
                 uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+2])));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+6]), sizeof(timeStr));
-                offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
+                offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
                     searchResult->result[j+5], searchResult->result[j+9],cardType ,searchResult->result[j+11], pwdType,searchResult->result[j+13], searchResult->result[j+14],searchResult->result[j+15],
-                    searchResult->result[j+16], picture,feature, timeStr);
+                    searchResult->result[j+16], picture,feature, searchResult->result[j+7], timeStr);
             }
             i+=searchResult->row;
             egsSearchResultFree(searchResult);
@@ -1622,7 +1622,7 @@ status_t egsSummaryUploadByUrl(char *url, char *user, char *password)
         return ERROR;
     }
     signal(SIGPIPE, SIG_IGN);
-    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Issuing Time\n",0xEF,0xBB,0xBF);
+    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     writeLen = uSocketSafeWriteData(fd, data, offset);
     if (writeLen != offset)
     {
@@ -1665,9 +1665,9 @@ status_t egsSummaryUploadByUrl(char *url, char *user, char *password)
                 }
                 uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+2])));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+6]), sizeof(timeStr));
-                offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
+                offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
                     searchResult->result[j+5], searchResult->result[j+9],cardType ,searchResult->result[j+11], pwdType,searchResult->result[j+13], searchResult->result[j+14],searchResult->result[j+15],
-                    searchResult->result[j+16],searchResult->result[j+18],timeStr);
+                    searchResult->result[j+16],searchResult->result[j+18],searchResult->result[i+7],timeStr);
             }
             i+=searchResult->row;
             egsSearchResultFree(searchResult);

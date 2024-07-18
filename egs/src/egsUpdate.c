@@ -434,7 +434,7 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
         uStrSafeCopy(info->pwd, EGS_LOCAL_PWD_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PWD]]);
         uStrSafeCopy(info->location, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_LOCATION]]);
     }
-    info->source = EGS_SOURCE_FILE_WEB;
+    info->source = (itemPos[EGS_ITEM_POS_SOURCE] > 0) ? atoi(itemArray[itemPos[EGS_ITEM_POS_SOURCE]]) : EGS_SOURCE_FILE_WEB;
     logDebug(egsUpdateLogName, "[%s] name = [%s] status = [%d] times = [%d] "
                                 "relay = [%d] profile = [%s] issuingTime = [%d] "
                                 "source = [%d] refId = [ %s ] ownerId = [ %s ] "
@@ -595,6 +595,10 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
         else if (strcasecmp(itemArray[i], "cmd") == 0)
         {
             itemPos[EGS_ITEM_POS_CMD] = i;
+        }
+        else if (strcasecmp(itemArray[i], "Source") == 0)
+        {
+            itemPos[EGS_ITEM_POS_SOURCE] = i;
         }
 
         i++;
@@ -855,6 +859,10 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_PROFILE_CMD] = i;
         }
+        else if (strcasecmp(itemArray[i], "Source") == 0)
+        {
+            itemPos[EGS_ITEM_POS_PROFILE_SOURCE] = i;
+        }
         i++;
     }
 
@@ -969,7 +977,7 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
         uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
         uStrSafeCopy(info.sTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_STIME]]);
         uStrSafeCopy(info.eTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_ETIME]]);
-        info.source = EGS_SOURCE_FILE_WEB;
+        info.source = (itemPos[EGS_ITEM_POS_PROFILE_SOURCE] > 0) ? atoi(itemArray[itemPos[EGS_ITEM_POS_PROFILE_SOURCE]]) : EGS_SOURCE_FILE_WEB;
         ret = egsProfileInfoAdd(&info);
 
         if (ret == IM_TABLE_FULL)
@@ -1018,7 +1026,7 @@ STATIC status_t moveItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFILE_ARRAY_L
             info->relay = RELAY_1;
         }
         uStrSafeCopy(info->profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE]]);
-        info->source = EGS_SOURCE_FILE_WEB;
+        info->source = (itemPos[EGS_ITEM_POS_PROFILE_SOURCE] > 0) ? atoi(itemArray[itemPos[EGS_ITEM_POS_PROFILE_SOURCE]]) : EGS_SOURCE_FILE_WEB;
     }
     else 
     {
@@ -1664,6 +1672,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         else if (strcasecmp(nameArray[i], "cmd") == 0)
         {
             itemPos[EGS_ITEM_POS_CMD] = i;
+        }
+        else if (strcasecmp(nameArray[i], "Source") == 0)
+        {
+            itemPos[EGS_ITEM_POS_SOURCE] = i;
         }
         i++;
     }
