@@ -400,6 +400,15 @@ void uStrUrlDecode(char *str);
 ulist_t *uStrSep(const char *string, const char *delim);
 
 /**
+ * @brief 分解字符串
+ * @param string 待分解字符串
+ * @param delim 分隔符字符串
+ * @param ignoreEmpt 是否忽略NULL添加到list
+ * @return 分解后的字符串list
+ */
+ulist_t *uStrSepIgnoreEmpty(const char *string, const char *delim, bool_t ignoreEmpt);
+
+/**
  * @brief 检查字符串是否是合法的ip地址或者域名形式;
  * @param str 域名字符串
  * @return TRUE/FALSE
