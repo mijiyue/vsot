@@ -1664,6 +1664,39 @@ RLSTATUS relayLogExportEnableWrite(environment *pEnv,void *pObject,  void *pInpu
     return OK;
 }
 
+void relayLogIncludeSnapshotEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t enable = 0;
+
+    enable = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE);
+    if (TRUE == enable)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%s", "\0");
+    }
+
+}
+
+RLSTATUS relayLogIncludeSnapshotEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    int8_t pValue[8];
+    memset(pValue, 0, sizeof(pValue));
+    
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        sprintf(pValue, "%s", "1");
+    }
+    else
+    {
+        sprintf(pValue, "%s", "0");
+    }
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE, pValue);
+    return OK;
+}
 /**
  * @brief egs web 模块的初始化
  * @param void
@@ -1751,5 +1784,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("RelayLogServerType", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerTypeRead, relayLogServerTypeWrite, NULL, 0);
     DB_CreateEntry("RelayLogServerInfo", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerInfoRead, relayLogServerInfoWrite, NULL, 0);
     DB_CreateEntry("RelayLogExportEnable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogExportEnableRead, relayLogExportEnableWrite, NULL, 0);
+    DB_CreateEntry("RelayLogIncludeSnapshotEnable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogIncludeSnapshotEnableRead, relayLogIncludeSnapshotEnableWrite, NULL, 0);
+
     return OK;
 }

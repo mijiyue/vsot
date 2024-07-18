@@ -101,6 +101,7 @@ extern "C" {
 #define EGS_HEALTH_CODE_GET_BY_QRCODE_URL       "http://127.0.0.1:8888/v1/api/health-code/qr"
 
 
+
 typedef struct
 {
     char IDCardNumber[SERIAL_NUMBER_LEN_MAX];   /*身份证号*/
@@ -807,6 +808,9 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index);
  */
 status_t egsFaceFeatureLoadBySqlStr();
 
+typedef status_t (*egsSnapshotCallback)(char *imgPath, char *fileName);
+
+status_t egsSnapshotCallbackRegister(egsSnapshotCallback callback);
 
 #ifdef __cplusplus
 }

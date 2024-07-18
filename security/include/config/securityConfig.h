@@ -42,6 +42,7 @@ char* securityConfigRelayLogSeverAddrGet();
 char* securityConfigRelayLogSeverInfoGet();
 int32_t securityConfigRelayLogExportEnableGet();
 int32_t securityConfigGetEnableLogs();
+int32_t securityConfigIncludeSnapshotEnableGet();
 
 #ifdef __cplusplus
 }

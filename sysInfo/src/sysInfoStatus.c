@@ -115,7 +115,6 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
         memset(filePath,0,sizeof(filePath));
         
         sprintf(filePath, "%s/%s", dirPath, pEnt->d_name);
-
         if (stat(filePath, &ob) == -1) 
         {
             continue;
@@ -147,7 +146,7 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
             {
                 memset((fileName + maxTimeIndex),0,sizeof(capturePhotoInfo_t));
                 (fileName + i)->creatTime = ob.st_mtime;
-                uStrSafeCopy((fileName + maxTimeIndex)->name, strlen(filePath), filePath);
+                uStrSafeCopy((fileName + maxTimeIndex)->name, sizeof(filePath), filePath);
             }
         }
 
@@ -156,7 +155,7 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
             memset((fileName + 10),0,sizeof(capturePhotoInfo_t));
 
             oldestTime = ob.st_mtime;
-            uStrSafeCopy((fileName + 10)->name, strlen(filePath), filePath);
+            uStrSafeCopy((fileName + 10)->name, sizeof(filePath), filePath);
         } 
     }
 

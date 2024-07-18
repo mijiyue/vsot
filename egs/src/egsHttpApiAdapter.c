@@ -3134,7 +3134,7 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     char *strInfo = NULL;
     char temp[32] = {'\0'};
     char *extraJsonInfo = NULL;
-
+    char snapShotPic[IM_PIC_BASE64] = {0};
     if (NULL == receiveInfo)
     {
         logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);   
@@ -3151,12 +3151,12 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.type = receiveInfo->u.openInfo.type;
     openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
     openInfo.reason = receiveInfo->u.openInfo.reason;
+    uStrSafeCopy(openInfo.currentPic, sizeof(openInfo.currentPic), receiveInfo->u.openInfo.currentPic);
+
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
-    if(receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_QR_CODE || receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_CARD)
-    {
-        uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
-    }
+    uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
+
     nmGetMacAddress(macStr,NM_MAC_ADDR_CHAR_WITHOUT_COLON);
     openTime = time(NULL);
     if (strlen(openInfo.refID) == 0)
@@ -3180,6 +3180,8 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "relay", temp);
 
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "refID", openInfo.refID);
+
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openInfo.type);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "openType", temp);
@@ -3195,6 +3197,20 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     memset(temp, 0, sizeof(temp));
     snprintf(temp, sizeof(temp), "%d", openTime);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "openTime", temp);
+
+    if(securityConfigIncludeSnapshotEnableGet() == 1)
+    {
+        if (strlen(openInfo.currentPic) > 0 && access(openInfo.currentPic, F_OK) == 0)
+        {
+            imPictureToBase64(openInfo.currentPic, snapShotPic, IM_PIC_BASE64); // 转换图片为Base64编码
+            cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshot", snapShotPic);
+            if(remove(openInfo.currentPic) != 0)
+            {
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.currentPic);
+            }
+        }
+
+    }
 
     if (OK == egsRelayExtraInfoHeaderCheck(openInfo.extra))
     {

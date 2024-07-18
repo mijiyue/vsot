@@ -32,6 +32,7 @@
 #define CAMERA_MSG_NUM_MAX          32
 #define CAMERA_EXTRA_DATA_LEN       128
 
+
 /**
  * @brief 通话的相关信息
  */
@@ -812,6 +813,8 @@ STATIC int32_t cameraDetectionLightChangedCb(char * eventName, void * handle, in
 
 }
 
+
+
 STATIC status_t cameraDetectionLightChangedProcess(int32_t state)
 {
     int32_t devId = 0;
@@ -964,6 +967,8 @@ status_t cameraFillLightConfigChangedProcess(int32_t devId, int32_t mode)
     return OK;
 }
 
+
+
 STATIC void cameraTaskCenter()
 {
     cameraMsg_t msg;
@@ -1066,6 +1071,7 @@ STATIC void cameraTaskCenter()
     mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);
     imAppAgingTestCameraRegister(cameraVideoCatchStart, cameraVideoCatchStop);
+    egsSnapshotCallbackRegister(cameraCaptureSnapshotProcess);
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

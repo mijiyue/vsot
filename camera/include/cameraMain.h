@@ -9,6 +9,7 @@
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
 #include "securityApi.h"
+#include "egsApi.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -21,6 +22,8 @@ status_t cameraCaptureTriggerByInputProcess(int32_t inputIndex);
 status_t cameraVideoCatchStart();
 status_t cameraVideoCatchStop();
 status_t cameraCaptureTriggerByRelayProcess(relayIndex_e relayIndex, char* userName);
+
+status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName);
 
 #ifdef __cplusplus
 }

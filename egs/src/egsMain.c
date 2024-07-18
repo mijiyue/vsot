@@ -53,6 +53,7 @@
 #include <openssl/bio.h>
 #include <openssl/buffer.h>
 #include <dirent.h>
+
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -69,6 +70,7 @@
 #define EGS_HEALTH_CODE_STATUS_GREY         "01"
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
+#define EGS_HTTP_SNAPSHOT_PATH              "/tmp"
 
 STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info);
 
@@ -80,7 +82,9 @@ STATIC egsFaceCtrlFunc_t gEgsFaceCtrlFunc;
 STATIC egsWiegandCtrlFunc_t gEgsWiegandCtrlFunc;
 STATIC egsHealthCodeInfoFunc_t gEgsHealthCodeInfoFunc;
 STATIC egsBluetoothOpenDoorCb  gEgsBluetoothOpenDoorFunc;
+STATIC egsSnapshotCallback  gEgsSnapshotFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
+
 STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] = 
 {
     EGS_CARD_STR,
@@ -242,9 +246,25 @@ STATIC void egsReportInfoShow(egsReportInfo_t *reportInfo)
     }
 }
 
+status_t egsGeneratePicName(char *fileName)
+{
+    char timeStr[64] = {0};
+    time_t now;
+    struct tm tmNow;
+
+    time(&now);
+    localtime_r(&now, &tmNow);
+    strftime(timeStr, sizeof(timeStr), "%Y-%m-%d-%H-%M-%S", &tmNow);
+    snprintf(fileName, FILE_NAME_LEN_MAX, "%s_Snapshot.jpeg", timeStr);
+}
+
 STATIC status_t egsReport(egsReportType_e type, addr_t param)
 {
     egsReportInfo_t reportInfo;
+    int32_t snapshotEnable = securityConfigIncludeSnapshotEnableGet();
+    int32_t relayLogSeverType = securityConfigRelayLogSeverTypeGet();
+    int32_t snapshotResult = ERROR;
+    char fileName[FILE_NAME_LEN_MAX] = {0};
 
     if (NULL == param)
     {
@@ -285,6 +305,23 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     }
 
     //egsReportInfoShow(&reportInfo);
+    if(snapshotEnable == 1 && relayLogSeverType == 1 && type == EGS_REPORT_RELAY_OPEN)
+    {
+        if (gEgsSnapshotFunc != NULL)
+        {
+            egsGeneratePicName(fileName);
+            snapshotResult = gEgsSnapshotFunc(EGS_HTTP_SNAPSHOT_PATH, fileName);
+            if(snapshotResult == OK)
+            {
+                snprintf(reportInfo.u.openInfo.currentPic,sizeof(reportInfo.u.openInfo.currentPic), "%s/%s",EGS_HTTP_SNAPSHOT_PATH,fileName);
+            }
+            else
+            {
+                logError(egsMainLogName, "%s: snapshot failed ! \n", __FUNCTION__);
+            }
+        }
+    }
+
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     if (EGS_REPORT_RELAY_OPEN == type)
@@ -1480,7 +1517,6 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                             uTimerDel(gEgsContext.doorSensorTimerId[RELAY_1]);
                             gEgsContext.doorSensorTimerId[RELAY_1] = 0;
                         }
-
                         if (egsConfigRelaySwitchModeGet(RELAY_1)==RELAY_SWITCH_MODE_MONOSTABLE)
                         {
                             if (gEgsContext.relayTimerId[RELAY_1] > 0)
@@ -1678,7 +1714,7 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 	    {	
 	        openInfo->relayIndex = RELAY_2;
 	    }
-	    
+
 	    uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
 	    openInfo->relayIndex = relayIndex;
         }
@@ -5180,6 +5216,18 @@ status_t egsBluetoothOpenDoorRegister(egsBluetoothOpenDoorCb ctrl)
     
     return ret;
 }
+
+status_t egsSnapshotCallbackRegister(egsSnapshotCallback callback)
+{
+    if(NULL != callback)
+    {
+        gEgsSnapshotFunc = callback;
+        return OK;
+    }
+    return ERROR;
+
+}
+
 STATIC int32_t egsEventResetPhoneProcess(const char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     storageResetType_e resetType;
@@ -5910,6 +5958,8 @@ status_t egsMoudleInit()
     }
 
     egsApiProductHttpInit();
+
+
     logInfo(egsMainLogName, "egs init finished.");
     return OK;
 }

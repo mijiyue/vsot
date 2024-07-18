@@ -60,6 +60,7 @@ typedef struct
     char *relayLogSeverAddr;
     char *relayLogSeverInfo;
     char *securityPasswd;
+    int32_t relayLogSnapshotEnable;
 }vSotSecurityConfig_t;
 
 
@@ -97,6 +98,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)&gSecurityConfig.relayLogSeverAddr,     CONFIG_ITEM_DATA_STRING,  FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_RELAY_SERVER_TYPE,         (addr_t)&gSecurityConfig.relayLogSeverType,    CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_RELAY_INFO,                (addr_t)&gSecurityConfig.relayLogSeverInfo,     CONFIG_ITEM_DATA_STRING,  FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
+{CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE,(addr_t)&gSecurityConfig.relayLogSnapshotEnable, CONFIG_ITEM_DATA_INT32,      8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)&gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 
@@ -217,6 +219,7 @@ STATIC void securityConfigInitByDefault(int32_t groupId)
     gSecurityConfig.alarmInfoMsg = uStrGetCopy(SECURITY_CONFIG_ALARM_MSG_DEFAULT);
     gSecurityConfig.relayLogSeverAddr = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_ADDR);
     gSecurityConfig.relayLogSeverInfo = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_INFO);
+    gSecurityConfig.relayLogSnapshotEnable = 0;
     gSecurityConfig.securityPasswd = uStrGetCopy(SECURITY_CONFIG_PASSWD_DEFAULT);
 }
 
@@ -485,3 +488,7 @@ char* securityConfigRelayLogSeverInfoGet()
     return (NULL!=gSecurityConfig.relayLogSeverInfo) ? gSecurityConfig.relayLogSeverInfo : "";
 }
 
+int32_t securityConfigIncludeSnapshotEnableGet()
+{
+    return gSecurityConfig.relayLogSnapshotEnable;
+}
