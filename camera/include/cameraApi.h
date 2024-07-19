@@ -261,6 +261,7 @@ typedef struct
     int32_t maxRecognitionAngle;              //最大人脸识别角度
     int32_t minIdentifiedWidth;           //最小识别宽度
     int32_t maxIdentifiedWidth;           //最大识别宽度
+    int32_t wakeUpWidth;                  //唤醒宽度
     char captureArea[FACE_STRING_MAX_LEN];//捕获区域设置
     int32_t faceTracking;                //人脸跟踪
     int32_t displayResults;              //结果显示
