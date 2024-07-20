@@ -214,6 +214,11 @@ extern "C" {
 #define JSON_ITEM_VALUE     "value"
 #define JSON_ITEM_ITEMS     "items"
 
+#define LINE_REGISTER_SUCCESS   "success"
+#define LINE_REGISTER_FAILED    "failed"
+#define LINE_REGISTER_NONE      "unregister"
+
+
 #if 0
 
 /*应该放在DSSKEY模块*/
