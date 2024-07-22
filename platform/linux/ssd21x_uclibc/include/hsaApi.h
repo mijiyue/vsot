@@ -127,6 +127,14 @@ status_t hsaCallMcastSetVolume(int32_t chan, int32_t volume);
  */
 status_t hsaMusicMcastSetVolume(hsaMusicMcastId_t id, int32_t volume);
 
+
+/**
+ * @brief 设置是否启用热点的分机通话记录保存功能
+ * @param enable TRUE（开启）/FALSE（关闭）
+ * @return OK/ERROR
+ */
+status_t hsaSetEnableCallLogRecord(bool_t enable);
+
 #ifdef __cplusplus
 }
 #endif

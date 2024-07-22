@@ -20,7 +20,7 @@ extern "C"
 #define PFM_EVENT_MODULE_LOGNAME   "pfmEvent"
 
 #ifndef PFM_LINE_MAX
-#define PFM_LINE_MAX  30
+#define PFM_LINE_MAX  201   /* 内部实现线路值从1开始计算而非0, 所以数组定义要多一个, 以避免访问最后一个时越界 */
 #endif
 
 /**
@@ -121,6 +121,7 @@ typedef enum
     PFM_REMOTE_CONTROL,     /* 远程联动功能状态通知 */
     PFM_DISPLAY_CALL_DURATION_CHANGED,
     PFM_SCREENSAVER_CHANGED,      /*屏保目录发生变化*/
+    PFM_SIP_HS_CALL_NUM_CHANGED,    /**< @brief sip热点通话数量改变 */
 }pfmEventType_e;
 
 
@@ -381,6 +382,7 @@ typedef struct
         storageResetType_e resetType;
         pfmRemoteControl_t remoteControl;
         pfmDisplayCallDuration_t displayCallDuration;
+        uint16_t sipHsActiveCallNum;    /* sip热点当前存在的通话数量 */
     }u;
     
 }pfmEventChanged_t;

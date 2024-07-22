@@ -9,16 +9,25 @@ extern "C"
 #endif
 
 /**
- * @brief fddp服务初始化
+ * @brief fddp初始化
  * @param ifName 网络接口名称
  * @return OK/ERROR
  */
-extern status_t fddpServerInit(const char *ifName);
+extern status_t fddpInit(const char *ifName);
 
 /**
- * @brief fddp服务去初始化
+ * @brief fddp去初始化
  */
-extern void fddpServerUninit(void);
+extern void fddpUninit(void);
+
+typedef status_t (*pFddpGetIpCameraStreamUrl_f)(char *buf, size_t size);
+
+/**
+ * @brief 获取门禁视频URL函数注册
+ * @param func 注册函数
+ * @return OK/ERROR
+ */
+extern status_t fddpGetIpCameraStreamUrlFuncRegister(pFddpGetIpCameraStreamUrl_f func);
 
 #ifdef __cplusplus
 }
