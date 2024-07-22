@@ -421,10 +421,18 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
     {
         uStrSafeCopy(info->picturePath, EGS_COMMENT_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PICTURE]]);
     }
+    if (itemPos[EGS_ITEM_POS_QRNUMBER] >= 0)
+    {
+        uStrSafeCopy(info->qrNumber, EGS_CARD_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]]);
+    }
     if (EGS_UPDATE_CARD_AND_PWD_LIST == listType || EGS_UPDATE_NEW_SUMMARY_LIST == listType || EGS_UPDATE_ONLY_CARD_LIST == listType || EGS_UPDATE_CARD_AND_FACE_LIST == listType)
     {
         info->cardType = egsCardTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_CARDTYPE]]);
         uStrSafeCopy(info->cardId, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_CARDID]]);
+    }
+    if (itemPos[EGS_ITEM_POS_OWNER] >= 0)
+    {
+        uStrSafeCopy(info->ownerId, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_OWNER]]);
     }
     if (EGS_UPDATE_CARD_AND_PWD_LIST == listType || EGS_UPDATE_NEW_SUMMARY_LIST == listType || EGS_UPDATE_ONLY_PWD_LIST == listType || EGS_UPDATE_FACE_AND_PWD_LIST == listType)
     { 
@@ -1637,6 +1645,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_REF_ID] = i;
         }
+        else if (strcasecmp(nameArray[i], "Owner") == 0)
+        {
+            itemPos[EGS_ITEM_POS_OWNER] = i;
+        }
         else if (strcmp(nameArray[i], "Password Type") == 0)
         {
             itemPos[EGS_ITEM_POS_PWDTYPE] = i;
@@ -1668,6 +1680,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         else if (strcmp(nameArray[i], "Feature") == 0)
         {
             itemPos[EGS_ITEM_POS_FEATURE] = i;
+        }
+        else if (strcmp(nameArray[i], "Qr Number") == 0)
+        {
+            itemPos[EGS_ITEM_POS_QRNUMBER] = i;
         }
         else if (strcasecmp(nameArray[i], "cmd") == 0)
         {
