@@ -937,7 +937,12 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
             cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
             cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, mac);
         }
-        
+        else if(CALLLOG_MISSED == callLogInfo->type)
+        {
+            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, callLogInfo->number);
+            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, mac);
+        }
+
         memset(startStamp,0,sizeof(startStamp));
         fvTransformTimeGet(startStamp,sizeof(startStamp),callLogInfo->time);
         cJSON_AddStringToObject(data, FV_JSON_KEY_START_STAMP, startStamp);
