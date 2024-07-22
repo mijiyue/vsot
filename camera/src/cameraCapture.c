@@ -15,6 +15,7 @@
 #include "cameraConfig.h"
 #include "cameraApi.h"
 #include "securityApi.h"
+#include "egsApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -23,9 +24,10 @@
 #include <time.h>
 #include <fcntl.h>
 #include <stdint.h>
-
+#include <sys/statvfs.h>
 
 #define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
+#define RELAY_PICTURE_USED_SIZE_RATIO       0.8
 
 typedef struct
 {
@@ -93,6 +95,40 @@ STATIC uMapString_t cameraCaptureModeMap2String[] =
     {CAPTURE_TRIGGER_BY_RELAY,    "relay"},
     {-1, ""}, 
 };
+
+STATIC int cameraCaptureSystemPartitionSizeGet(char *path, uint64_t *totalSize, uint64_t *freeSize)
+{
+    struct statvfs diskInfo;
+    uint64_t blocksize = 0;
+    int ret = ERROR;
+    
+    if (NULL == totalSize || NULL == freeSize || NULL == path)
+    {
+        return ERROR;
+    }
+
+    if (0 == access(path, F_OK))
+    {
+        ret = statvfs(path, &diskInfo);
+        if (ret < 0)
+        {
+            logDebug(cameraCaptureName, "%s  statvfs ret error.", __FUNCTION__);
+            return ret;
+        }
+        
+        blocksize = diskInfo.f_bsize;                  //每个block里面包含的字节数
+        
+        *totalSize = blocksize * diskInfo.f_blocks;    //总的字节数
+        *freeSize = blocksize * diskInfo.f_bfree;      //剩余的空间大小
+    }
+    else
+    {
+        logDebug(cameraCaptureName, "%s error, %s not exit.", __FUNCTION__, path);
+
+    }
+
+    return ret;
+}
 
 status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query)
 {
@@ -211,6 +247,8 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     }
 
     fclose(file);
+
+
     
     return OK;
 }
@@ -272,6 +310,112 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
 
     return OK;
     
+}
+
+STATIC status_t cameraCaptureDataSaveToLocalProcess(char *buffer, int32_t totalLen, char* fileName, char* picPath)
+{
+    char localPath[FILE_PATH_LEN_MAX] = {0};
+    char cmd[128] = {0};
+    FILE *file = NULL;
+    uint64_t totalSize = 0, freeSize = 0;
+
+    if (0 != access(picPath, 0))
+    {
+        memset(cmd, 0, sizeof(cmd));
+        sprintf(cmd, "mkdir -p %s", picPath);
+        vSystem(cmd);
+        logError(cameraCaptureName, "%s:create dir %s ", __FUNCTION__, picPath);
+    }
+
+    if (cameraCaptureSystemPartitionSizeGet("/tmp", &totalSize, &freeSize) < 0)
+    {
+        logError(cameraCaptureName, "%s: Failed to get local partition size.", __FUNCTION__);
+        return ERROR;
+    }
+    if(freeSize < totalSize * (1.0 - RELAY_PICTURE_USED_SIZE_RATIO))
+    {
+        logError(cameraCaptureName, "%s: No  enough free space.", __FUNCTION__);
+        return ERROR;
+    }
+
+    snprintf(localPath, sizeof(localPath), "%s/%s", picPath, fileName);
+    file = fopen(localPath, "wb");
+    if (!file)
+    {
+        logError(cameraCaptureName, "%s: failed to open file %s for writing", __FUNCTION__, localPath);
+        return ERROR;
+    }
+    
+    if (fwrite(buffer, 1, totalLen, file) != totalLen)
+    {
+        logError(cameraCaptureName, "%s: failed to write data to file", __FUNCTION__);
+        fclose(file);
+        remove(localPath);
+        return ERROR;
+    }
+
+    fsync(fileno(file));
+
+    fclose(file);
+
+
+    
+    return OK;
+}
+
+
+
+status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
+{
+
+    int32_t ret = 0;
+    cameraH264StreamInfo_t stream;
+    int32_t maxChan = 0, chan = 0;
+    int32_t handle = 0;
+
+    if(imgPath == NULL || fileName == NULL)
+    {
+        return ERROR;
+    }
+
+    logError(cameraCaptureName, "%s start.\n", __FUNCTION__);
+
+    if ((maxChan = cameraMaxChannelGet(0)) == 0)
+    {
+        logError(cameraCaptureName, "%s: get maxChan error.", __FUNCTION__);
+        return ERROR;
+    }
+    chan = maxChan - 1;
+
+    if ((handle = cameraVideoStart(0, chan, NULL, IM_VIDEO_SOURCE_CAPTURE)) <= 0)
+    {
+        logError(cameraCaptureName, "%s: video start error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
+    if (ret != OK)
+    {
+        cameraVideoStop(0, chan, handle);
+        logError(cameraCaptureName, "%s: video get error.", __FUNCTION__);
+        return ERROR;
+    }
+
+
+    if(cameraCaptureDataSaveToLocalProcess(stream.start, stream.length, fileName, imgPath) == OK)
+    {
+        cameraVideoStreamRelease(0, chan, stream.chan);
+        cameraVideoStop(0, chan, handle);
+        return OK;
+    }
+    else
+    {
+        cameraVideoStreamRelease(0, chan, stream.chan);
+        cameraVideoStop(0, chan, handle);
+        return ERROR;
+    }
+
+
 }
 
 STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCaptureInfo_t *info)
@@ -491,5 +635,4 @@ status_t cameraCaptureTriggerByVmdProcess()
     info.mode = CAPTURE_TRIGGER_BY_VMD;
     return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_VMD, &info);
 }
-
 

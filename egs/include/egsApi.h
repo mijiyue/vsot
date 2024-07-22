@@ -100,6 +100,8 @@ extern "C" {
 #define EGS_HEALTH_CODE_GET_URL                 "http://127.0.0.1:8888/v1/api/health-code/id"
 #define EGS_HEALTH_CODE_GET_BY_QRCODE_URL       "http://127.0.0.1:8888/v1/api/health-code/qr"
 
+#define EGS_SUMMARY_REFID_DEFALUT_LOCAL       "defRef_local"
+#define EGS_SUMMARY_REFID_DEFALUT_REMOTE      "defRef_remote"
 
 typedef struct
 {
@@ -808,6 +810,9 @@ egsLockStatus_e egsDoorSensorStatus(relayIndex_e index);
  */
 status_t egsFaceFeatureLoadBySqlStr();
 
+typedef status_t (*egsSnapshotCallback)(char *imgPath, char *fileName);
+
+status_t egsSnapshotCallbackRegister(egsSnapshotCallback callback);
 
 #ifdef __cplusplus
 }
