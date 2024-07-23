@@ -59,6 +59,7 @@ typedef struct
     int32_t onvifAuth;
     int32_t rtspAuth;
     int32_t enableHttpPreview;
+    mmVideoResolution_e  httpPreviewResolution;
     char *httpName;          /*http预览的用户名*/
     char *httpPwd;           /*http预览的密码*/
     int32_t callStream;       /*视频通话使用的码流 0为主码流 1为子码流*/

@@ -65,6 +65,7 @@ STATIC configErrNo_e cameraCaptureTriggerErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCaptureServerUrlErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCaptureUserNameErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCapturePasswordErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraCaptureResolutionErrorCheckCb(const char *value);
 
 STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value);
 
@@ -117,6 +118,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)&gCameraGlobal.httpName,           CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_ENABLE_ONVIF_SET_TIME,     (addr_t)&gCameraGlobal.enableOnvifSetTime, CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    onvifSetTimeErrorCheckCb,            NULL,          0},
+    {CONFIG_VSOT_HTTP_PREVIEW_RESOLUTION,   (addr_t)&gCameraGlobal.httpPreviewResolution,CONFIG_ITEM_DATA_INT32,             8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureResolutionErrorCheckCb, NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -162,6 +164,15 @@ STATIC imVideoStreamConfigData_t gImVideoStreamConfig[IM_VIDEO_STREAM_NUMS_MAX];
 STATIC int32_t gImVideoStreamConfigDataTotalNum = IM_VIDEO_STREAM_NUMS_MAX;
 
 STATIC bool_t gVideoCodecChanged[CAMERA_NUMS_MAX];
+
+STATIC configErrNo_e cameraCaptureResolutionErrorCheckCb(const char *value)
+{
+    if ((atoi(value)<=MM_VIDEO_RESOLUTION_INVALID) || (atoi(value)>=MM_VIDEO_RESOLUTION_MAX))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    return CONF_OK;
+}
 
 /*保存码流信息*/
 STATIC configItem_t gImVideoStreamConfigTable[] =
