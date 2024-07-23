@@ -33,7 +33,7 @@ extern "C" {
 /**
  * @brief 定义配置项名称的最大长度
  */
-#define CONFIG_ITEM_NAME_LEN_MAX      32
+#define CONFIG_ITEM_NAME_LEN_MAX      64
 /**
  * @brief 定义配置项值的最大长度
  */
@@ -455,11 +455,12 @@ typedef struct
     void (*dyncListNodeDefaultDeleteCb)(void);
     void (*configModuleLockCb)(void);
     void (*configModuleUnlockCb)(void);
-    addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);
+    addr_t (*dataTableCopyCb)(int32_t groupId, int32_t index);  /* index:0~N; Malloc一个实例的存储空间, 如果存在指定实例配置数据, 则用相应数据设置新malloc的存储空间 */
     void (*dataTableDestoryCb)(addr_t dataTable);
     status_t (*moduleCheckCb)(ulist_t *dataTableList);   /*用于模块内不同分组之间的合法性检查*/
     bool_t notClearGroup; /**< @brief 通过导入配置文件修改配置时，不清除group中其他配置项数据*/
     void (*defaultCfgProcessCb)(void); /**<默认配置文件初始化完毕后执行应用的回调函数，以便处理默认配置*/
+    bool_t (*dataTableSaveCheckCb)(int32_t index);  /* index:0~N; 检查多实例配置中特定实例是否保存; 不保存的实例也不支持从文件初始化 */
 }moduleConfigRegistry_t;
 
 

@@ -796,6 +796,35 @@ void dsskeyConfigChangeCbReg(dsskeyConfigChangePtr func);
  */
 bool_t dsskeyConfChanged(uint32_t changedBits, uint32_t memberMask);
 
+typedef struct
+{
+    char *name;
+    char *originalNum; /**<原号码*/
+    char *number; /**<新号码*/
+}dsskeySpeedDialInfo_t;
+
+typedef struct
+{
+    char *originalName; /**<原名字*/
+    char *originalStreamUrl; /**<原rtsp地址*/
+    char *name; /**<新名字*/
+    char *streamUrl; /**<新rtsp地址*/
+}dsskeyIpCameraInfo_t;
+
+/**
+ * @brief 升级memory类型速拨键
+ * @param speedDialInfoList dsskeySpeedDialInfo_t列表
+ * @return OK/ERROR
+ */
+status_t dsskeyUpdateMemorySpeedDial(ulist_t *speedDialInfoList);
+
+/**
+ * @brief 升级url类型ip camera键
+ * @param ipCameraInfoList dsskeyIpCameraInfo_t列表
+ * @return OK/ERROR
+ */
+status_t dsskeyUpdateUrlIpCamera(ulist_t *ipCameraInfoList);
+
 #ifdef __cplusplus
 }
 #endif

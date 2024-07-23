@@ -292,6 +292,16 @@ typedef enum
     MM_MEDIA_SRC_FILE,          /* 媒体源为特定文件 */
 }mmMediaSource_e;
 
+
+/* 媒体流数据收发模式; dsp在接收和发送媒体数据时可以采用不同的机制, 默认通过rtp收发方式 */
+typedef enum
+{
+    MM_STREAM_TXRX_RTP = 0,         /* dsp通过rtp收发媒体数据 */
+    MM_STREAM_TXRX_CUSTOM_FILTER,   /* dsp通话外挂filter方式收发媒体数据 */
+
+    MM_STREAM_TXRX_MODE_MAX,    /* 总是保持最后一个, 用于表示枚举的上边界 */
+}mmStreamTxRxMode_e;
+
 typedef struct
 {
     char *packetSrc;    /**< @brief 数据包起始地址*/
@@ -594,7 +604,10 @@ typedef struct
     mmZrtpParam_t zrtp; /**< @brief ZRTP相关参数 */ 
     mmDscpParam_t dscp; /**< @brief DSCP相关参数 */ 
 
-    bool_t rtpDetect;   /* 此次请求是否需要启动rtp检测; 一次性参数, dsp不需要保存; TRUE:则启动检测, FALSE:不处理即可 */
+
+    bool_t rtpDetect;   /**< @brief 此次请求是否需要启动rtp检测; 一次性参数, dsp不需要保存; TRUE:则启动检测, FALSE:不处理即可 */
+    mmStreamTxRxMode_e txrxMode;    /** @brief 媒体流数据接收和发送的模式; dsp需要根据此参数正确设置stream的属性并实现对应模式的媒体数据接收和发送处理 */
+
 }mmStreamParam_t;
 
 

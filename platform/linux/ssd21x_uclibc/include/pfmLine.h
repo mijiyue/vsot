@@ -215,6 +215,15 @@ void pfmLineModuleUninit();
  */
 int32_t pfmGetProtocolP2PLine(int32_t protocol);
 
+/**
+ * @brief 获取线路所支持的默认端口号
+ * @param line 要检查的线路
+ * @param portStr 保存查到的端口号
+ * @param len portStr大小
+ * @retrun 返回线路
+ */
+void pfmGetLineDefaultPort(int32_t line, char *portStr, int32_t len);
+
 #ifdef __cplusplus
 }
 #endif
