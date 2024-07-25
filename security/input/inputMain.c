@@ -93,7 +93,17 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 STATIC status_t imSecurityInputTriggerSendMqtt(imInputRaiseInfo_t *info)
 {
     mqttAlarmReportInfo_t alarmReportInfo = {0};
+    int32_t inputNums = sysInfoGetInputNums();
+    int32_t alarmInputNums = sysInfoGetAlarmInputNums();
 
+    if(info->index <= (inputNums-alarmInputNums))
+    {
+        return OK;
+    }
+    else
+    {
+        //报警   
+    }
     alarmReportInfo.type = MQTT_AlARM_REPORT_TYPE_CUSTOM;
     alarmReportInfo.index = info->index;
     uStrSafeCopy(alarmReportInfo.desc,sizeof(alarmReportInfo.desc),info->deviceName);
