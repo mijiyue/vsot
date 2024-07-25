@@ -858,6 +858,14 @@ status_t mmStreamSetDirection(mmStreamId_t streamId, mmDirType_e dir);
  */
 status_t mmStreamDisableRtpKeepAlive(mmStreamId_t streamId);
 
+/**
+ * @brief 设置指定stream的媒体数据接收和发送模式；注意：这里并不会立刻更新dsp，需要后续使用相关接口来实现更新dsp的作用
+ * @param streamId 需要设置的stream的ID
+ * @param mode 媒体接收和发送的模式
+ * @return OK/ERROR
+ */
+status_t mmStreamSetTxRxMode(mmStreamId_t streamId, mmStreamTxRxMode_e mode);
+
 /***************************** Media Config ***********************************/
 
 /**

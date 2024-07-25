@@ -40,6 +40,13 @@ extern "C" {
 /*根据规范最大可为64位，电信用了32位，我们也沿用32位*/
 #define SERIAL_NUMBER_LEN_MAX   32 + 8 /*多定义8位，防止strcpy时出错*/
 
+//dialplan
+#define DIALPLAN_NAME_LEN              64
+#define DIALPLAN_NUMBER_LEN            512
+#define DIALPLAN_ADDRESS_LEN           512
+#define DIALPLAN_ALIAS_LEN             512
+#define DIALPLAN_PORT_LEN               256
+
 #define MODEL_LEN_MAX            32
 #define SERIES_LEN_MAX           32
 #define VENDOR_LEN_MAX           64
@@ -206,6 +213,11 @@ extern "C" {
 #define JSON_ITEM_NAME      "name"
 #define JSON_ITEM_VALUE     "value"
 #define JSON_ITEM_ITEMS     "items"
+
+#define LINE_REGISTER_SUCCESS   "success"
+#define LINE_REGISTER_FAILED    "failed"
+#define LINE_REGISTER_NONE      "unregister"
+
 
 #if 0
 
