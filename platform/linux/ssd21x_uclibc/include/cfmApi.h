@@ -2448,6 +2448,13 @@ void cfmGroupCallIvrChanProcess(int32_t chan);
 int32_t cfmGroupCallResumeOtherIvrChan(int32_t groupCallId, int32_t chan);
 
 
+/**
+ * @brief 获取Reboot in Talking配置的值
+ * 
+ * @return TRUE通话过程中允许重启, FALSE通话过程中不允许重启
+ */
+bool_t cfmConfigRebootInTalkingGet();
+
 #ifdef __cplusplus
 }
 #endif
