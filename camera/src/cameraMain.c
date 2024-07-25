@@ -1047,7 +1047,9 @@ STATIC void cameraTaskCenter()
 
     if (imCameraMode())/*接的ipcamera外设*/
     {
+        #ifdef __IPC_SUPPORT__
         ipcLocalInit();
+        #endif
     }
     else
     {
@@ -1071,7 +1073,9 @@ STATIC void cameraTaskCenter()
     mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
     imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);
     imAppAgingTestCameraRegister(cameraVideoCatchStart, cameraVideoCatchStop);
+#ifdef __EGS_SUPPORT__
     egsSnapshotCallbackRegister(cameraCaptureSnapshotProcess);
+#endif
     gCameraMainInitialized = TRUE;
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 
