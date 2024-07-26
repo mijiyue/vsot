@@ -8,3 +8,4 @@ AM_CPPFLAGS = -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include/srtp2/
 
 SUBDIRS=include
+include $(top_srcdir)/common.mk

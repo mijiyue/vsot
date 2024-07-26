@@ -3,6 +3,7 @@ libvsot_fvFcms_a_SOURCES =  src/fcmsDeviceMain.c
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
+include $(top_srcdir)/common.mk
 
 AM_CPPFLAGS = -I$(top_srcdir)/fvFcms/include \
               -I$(top_srcdir)/fvRinoLink/include \

@@ -14,6 +14,7 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              src/securityMain.c 
 
 DEFS+=-DMMI_CONFIG
+include $(top_srcdir)/common.mk
 
 
 AM_CPPFLAGS = -I$(top_srcdir)/security/include \

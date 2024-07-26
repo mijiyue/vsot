@@ -5,6 +5,8 @@ libvsot_imcti_a_SOURCES = src/imCtiMain.c \
                           src/imCtiActiveUri.c \
                           src/imCtiEventListener.c
 
+include $(top_srcdir)/common.mk
+
 AM_CPPFLAGS = -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/security/include \

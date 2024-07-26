@@ -11,6 +11,8 @@ libvsot_imcore_a_SOURCES = src/imAppMain.c \
                            led/ledConfig.c \
                            tone/toneMain.c
 
+include $(top_srcdir)/common.mk
+
 AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include/config \
               -I$(top_srcdir)/imCore/include \

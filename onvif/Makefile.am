@@ -21,6 +21,7 @@ libvsot_onvif_la_SOURCES= $(libvsot_onvif_a_SOURCES)
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-UHAVE_CONFIG_H
+include $(top_srcdir)/common.mk
 DEFS+=-DWITH_DOM
 DEFS+=-DWITH_OPENSSL
 DEFS+=-DWITH_NOIDREF
