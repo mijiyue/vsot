@@ -12,6 +12,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmCallLog.h"
+#include "egsDbApi.h"
 #include <time.h>
 
 #ifdef __cplusplus
@@ -243,8 +244,65 @@ typedef struct
     mqttChannelNameType_e type;
 }mqttTokenGetInfo_t;
 
+
+
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
+
+/*******************回调接口，函数指针声明**********************************/
+typedef status_t (*mqttEgsProfileGetIdCb)(char* refId);
+typedef status_t (*mqttEgsProfileDelByIdCb)(int32_t id);
+typedef status_t (*mqttEgsProfileSetByIdCb)(egsProfileInfo_t *info, int32_t id);
+typedef status_t (*mqttEgsProfileaAddCb)(egsProfileInfo_t *info);
+
+typedef status_t (*mqttEgsSummaryGetIdCb)(char* refId);
+typedef status_t (*mqttEgsSummarySetByIdCb)(egsSummaryInfo_t *info, int32_t id);
+typedef status_t (*mqttEgsSummaryDelByIdCb)(int32_t id);
+typedef status_t (*mqttEgsSummaryAddCb)(egsSummaryInfo_t *info);
+typedef status_t (*mqttEgsSummaryDelWithConditionsCb)(deleteCondition_t info);
+
+typedef status_t (*mqttEgsBluetoothGetByIdCb)(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
+typedef status_t (*mqttEgsFacePicRemoveCb)(int32_t id);
+typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData, char *picturePath);
+
+typedef struct
+{
+    mqttEgsProfileGetIdCb onEgsProfileGetIDByRefId;
+    mqttEgsProfileDelByIdCb onEgsProfileInfoDelById;
+    mqttEgsProfileSetByIdCb onEgsProfileInfoSetById;
+    mqttEgsProfileaAddCb onEgsProfileInfoAdd;
+    
+    mqttEgsSummaryGetIdCb onEgsSummaryGetIDByRefId;
+    mqttEgsSummarySetByIdCb onEgsSummaryInfoSetById;
+    mqttEgsSummaryDelByIdCb onEgsSummaryInfoDelById;
+    mqttEgsSummaryAddCb onEgsSummaryInfoAdd;
+    mqttEgsSummaryDelWithConditionsCb onEgsSummaryInfoDelWithConditions;
+
+    mqttEgsBluetoothGetByIdCb onEgsBluetoothInfoGetById;
+    mqttEgsFacePicRemoveCb onEgsFacePicRemove;
+    mqttEgsFacePicSaveCb onEgsFacePictureSave;
+        
+}mqttCbRegistry_t;
+
+status_t mqttSaveEgsFacePic(char *faceData, char *picturePath);
+status_t mqttRemoveEgsFacePic(int32_t id) ;
+status_t mqttGetEgsBluetoothById(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
+status_t mqttDelEgsSummaryWithConditions(deleteCondition_t info);
+status_t mqttAddEgsSummary(egsSummaryInfo_t *info);
+status_t mqttDelEgsSummaryById(int32_t id);
+status_t mqttSetEgsSummaryById(egsSummaryInfo_t *info, int32_t id);
+status_t mqttGetEgsSummaryIdByRefId(char* refId);
+status_t mqttAddEgsProfile(egsProfileInfo_t *info);
+status_t mqttSetEgsProfileById(egsProfileInfo_t *info, int32_t id);
+status_t mqttDelEgsProfileById(int32_t id);
+status_t mqttGetEgsProfileIdByRefId(char* refId);
+
+/**
+ * @brief egs注册回调给mqtt，mqtt后续的请求通过此回调通知产品执行特定指令
+ * @param cb egs处理mqtt指令的回调函数
+ * @return OK/ERROR 成功/失败
+ */
+int32_t mqttSetEgsCbRegister(mqttCbRegistry_t *mqttCbRegistry);
 
 /**
 * @brief 获取当前mqtt 是否启用报警铃声

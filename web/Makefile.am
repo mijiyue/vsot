@@ -16,6 +16,7 @@ libvsot_web_a_SOURCES = src/webMain.c \
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
+include $(top_srcdir)/common.mk
 DEFS+=-DMMI_CONFIG
 DEFS+=-D__RLI_SSL_ENABLED__
 DEFS+=-DIPTABLES_ACCESS

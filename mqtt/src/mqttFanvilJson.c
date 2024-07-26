@@ -16,7 +16,6 @@
 #include "uMem.h"
 #include "vSotConfigItem.h"
 #include "propApi.h"
-#include "egsDbApi.h"
 #include "mtApi.h"
 #include "fvRinoLinkMain.h"
 #include "lb.h"
@@ -1674,7 +1673,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
             uStrSafeCopy(deleteCondition.column, MAX_DB_ITEM_LEN, "bluetoothUsrId");
             snprintf(deleteCondition.columnValue, URL_LEN_MAX, "%s", "\0");
 
-            egsSummaryInfoDelWithConditions(deleteCondition);
+            mqttDelEgsSummaryWithConditions(deleteCondition);
         }
     }
 
@@ -1706,7 +1705,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                         uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                         uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
                         info.status = EGS_TABLE_ENABLE;
-                        egsSummaryInfoAdd(&info);
+                        mqttAddEgsSummary(&info);
                     }
                     else if(action == MQTT_LIST_DEL)
                     {
@@ -1717,7 +1716,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                 }
                 else if(MQTT_DATA_TYPE_PART == dataType)
                 {
-                    if (IM_TABLE_SUCCESS == egsBluetoothInfoGetById(arrayItem->valuestring, &blueToothResult, -1))
+                    if (IM_TABLE_SUCCESS == mqttGetEgsBluetoothById(arrayItem->valuestring, &blueToothResult, -1))
                     {
                         if(action == MQTT_LIST_SET)
                         {
@@ -1725,7 +1724,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                         }
                         else if(action == MQTT_LIST_DEL)
                         {
-                            egsSummaryInfoDelById(blueToothResult.id);
+                            mqttDelEgsSummaryById(blueToothResult.id);
                         }
                         else
                         {
@@ -1738,7 +1737,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                             uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                             uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
                             info.status = EGS_TABLE_ENABLE;
-                            egsSummaryInfoAdd(&info);
+                            mqttAddEgsSummary(&info);
                         }
                         else if(MQTT_LIST_DEL == action)
                         {
@@ -1863,7 +1862,7 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
                     snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
                     sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, egsInfo->picturePath);
                     snprintf(egsInfo->picturePath, sizeof(egsInfo->picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
-                    egsFacePictureSave(item->valuestring, egsInfo->picturePath);
+                    mqttSaveEgsFacePic(item->valuestring, egsInfo->picturePath);
                 }
                 else
                 {
@@ -1892,18 +1891,18 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
                 return ERROR;
             }
             egsInfo->source = EGS_SOURCE_MANUAL_HTTPAPI;
-            egsInfo->id = egsSummaryGetIDByRefId(egsInfo->refId);
+            egsInfo->id = mqttGetEgsSummaryIdByRefId(egsInfo->refId);
             if(egsInfo->id)
             {
-                egsFacePicRemove(egsInfo->id);
-                if(IM_TABLE_SUCCESS != egsSummaryInfoSetById(egsInfo,egsInfo->id))
+                mqttRemoveEgsFacePic(egsInfo->id);
+                if(IM_TABLE_SUCCESS != mqttSetEgsSummaryById(egsInfo,egsInfo->id))
                 {
                     logError(mqttFvJsonLogName, "%s refid:[%s] id:[%d] set error!",__FUNCTION__,egsInfo->refId,egsInfo->id);
                 }
             }
             else
             {
-                if(IM_TABLE_SUCCESS != egsSummaryInfoAdd(egsInfo))
+                if(IM_TABLE_SUCCESS != mqttAddEgsSummary(egsInfo))
                 {
                     logError(mqttFvJsonLogName, "%s refid:[%s] add error!",__FUNCTION__,egsInfo->refId);
                 }
@@ -1918,10 +1917,10 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
     }
     else if(MQTT_LIST_DEL == action)
     {
-        egsInfo->id = egsSummaryGetIDByRefId(egsInfo->refId);
+        egsInfo->id = mqttGetEgsSummaryIdByRefId(egsInfo->refId);
         if(egsInfo->id)
         {
-            egsSummaryInfoDelById(egsInfo->id);
+            mqttDelEgsSummaryById(egsInfo->id);
         }
         else
         {
@@ -1956,7 +1955,7 @@ STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
         return ERROR;
     }
 
-    id = egsProfileGetIDByRefId(timesInfo->refid);
+    id = mqttGetEgsProfileIdByRefId(timesInfo->refid);
     if (timesInfo->action == MQTT_LIST_DEL)
     {
         if (!id)
@@ -1964,7 +1963,7 @@ STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
             logInfo(mqttFvJsonLogName, "%s not exit !", __FUNCTION__);
             return OK;
         }
-        egsProfileInfoDelById(id);
+        mqttDelEgsProfileById(id);
         return OK;
     }
 
@@ -1979,11 +1978,11 @@ STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
 
     if (id)
     {
-        egsProfileInfoSetById(&info, id);
+        mqttSetEgsProfileById(&info, id);
     }
     else
     {
-        egsProfileInfoAdd(&info);
+        mqttAddEgsProfile(&info);
     }
     
     return OK;
@@ -2144,8 +2143,8 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
     requestInfo.requestParam.fromUrl.url = updateUrl;
     requestInfo.requestParam.fromUrl.user = NULL;
     requestInfo.requestParam.fromUrl.password = NULL;
-    egsSummaryInfoDelAll();
-    egsSummaryInfoInit();
+    uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
+    uEventRaise("EGS_SUMMARY_INFO_INIT_DB", NULL, 0);
     mtUpdateRequest(&requestInfo);
 
     uFree(updateUrl);

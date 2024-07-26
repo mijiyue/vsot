@@ -27,7 +27,6 @@
 #include "pfmContact.h"
 #include "dsskeyApi.h"
 #include "uMem.h"
-#include "egsDbApi.h"
 #include  "fvRinoLinkMain.h"
 
 typedef enum 
@@ -130,11 +129,11 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
             openInfo.relayIndex = doorCtrlInfo->ctrlInfo.index[i]-1;
             if (MQTT_DOOR_OPEN == doorCtrlInfo->ctrlInfo.action[i])
             {
-                egsInformRelayOpen(&openInfo);
+                uEventRaise("EGS_EVENT_RELAY_OPEN_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
             }
             else
             {
-                egsInformRelayClose(&openInfo);
+                uEventRaise("EGS_EVENT_RELAY_CLOSE_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
             }
             doorCtrlInfo->resultInfo.result[i] = MQTT_RESULT_SUCCESS;
         }

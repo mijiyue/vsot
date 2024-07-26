@@ -2,6 +2,7 @@ lib_LIBRARIES = libweb.a
 libweb_a_SOURCES = src/webProduct.c
 
 DEFS += -D__LINUX_OS__ 
+include $(top_srcdir)/common.mk
 DEFS += -DLIB_V2LIN
 
 AM_CPPFLAGS = -I$(top_srcdir)/external/linux/$(CHIP)/include \

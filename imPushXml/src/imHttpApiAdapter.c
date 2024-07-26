@@ -884,11 +884,11 @@ char *imPostDeviceByJson(cJSON *dooropenItem)
         {
             /*do nothing*/
         }
-        uEventRaise(IM_PUSHXML_EVENT_RELAY_OPEN, &openInfo, sizeof(egsRelayOpenInfo_t));
+        uEventRaise(EGS_EVENT_RELAY_OPEN_REPORT, &openInfo, sizeof(egsRelayOpenInfo_t));
     }
     else
     {
-        uEventRaise(IM_PUSHXML_EVENT_RELAY_CLOSE, &openInfo, sizeof(egsRelayOpenInfo_t));
+        uEventRaise(EGS_EVENT_RELAY_CLOSE_REPORT, &openInfo, sizeof(egsRelayOpenInfo_t));
     }
     //opendoor
     uParaAddString(&responseData, "code", "200");

@@ -10,6 +10,7 @@ libvsot_mqtt_a_SOURCES = src/mqttMain.c \
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
 DEFS+=-DMMI_CONFIG
+include $(top_srcdir)/common.mk
 DEFS+=-D__RLI_SSL_ENABLED__
 DEFS+=-DIPTABLES_ACCESS
 DEFS+=-D__POSIX_OS__

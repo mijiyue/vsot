@@ -70,6 +70,7 @@ STATIC status_t imSecurityTamperTriggerSendSms()
     
 }
 
+#ifdef __MQTT_SUPPORT__
 STATIC status_t imSecurityTamperTriggerSendMqtt()
 {
     mqttAlarmReportInfo_t alarmReportInfo = {0};
@@ -91,6 +92,7 @@ STATIC status_t imSecurityTamperResetSendMqtt()
     alarmReportInfo.alarmTime = time(NULL);
     return mqttClientAlarmResetSend(&alarmReportInfo);
 }
+#endif
 
 STATIC status_t imSecurityTamperTriggerProcess()
 {
@@ -114,7 +116,9 @@ STATIC status_t imSecurityTamperTriggerProcess()
     {
         vSotDebug(tamperLogName, "ringName=[%s] not play\n", ringName);
     }
+    #ifdef __MQTT_SUPPORT__
     imSecurityTamperTriggerSendMqtt();
+    #endif
     imSecurityTamperTriggerSendSms();
     ctiAlarmSendPreventTamperAlarmEvent(TRUE);
     uEventRaise(IM_SECURITY_TAMPER_TRIGGER, (int32_t *)&trigger, sizeof(int32_t));
@@ -152,7 +156,10 @@ STATIC status_t imSecurityTamperResetProcess()
         cfmStopRingWithReason(CFM_RING_REASON_TAMPER);
         gTamperInfo.isRing = FALSE;
     }
+
+    #ifdef __MQTT_SUPPORT__
     imSecurityTamperResetSendMqtt();
+    #endif
 
     ctiAlarmSendPreventTamperAlarmEvent(FALSE);
     /*action url 通知*/
@@ -310,7 +317,11 @@ status_t tamperModuleInit()
         tamperLogsOpenDatabase();
 
         gTamperInitialized = TRUE;
+
+        #ifdef __MQTT_SUPPORT__
         tamperHandleResetCbRegister(imSecurityTamperResetRequest);
+        #endif
+
         vSotDebug(tamperLogName, "tamper init finished.");
 
         return OK;
@@ -332,7 +343,11 @@ status_t tamperModuleUnInit()
     }
     
     tamperConfigModuleUnInit();
+
+    #ifdef __MQTT_SUPPORT__
     tamperHandleResetCbRegister(NULL);
+    #endif
+    
     gTamperInitialized = FALSE;
     vSotDebug(tamperLogName, "tamper uninit finished!\n");
     

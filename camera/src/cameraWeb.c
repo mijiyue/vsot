@@ -2794,7 +2794,9 @@ void webCameraStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 	
     memset(itemName, 0 ,sizeof(itemName));  
 
+    #ifdef __IPC_SUPPORT__
     status = ipcStatusGet();
+    #endif
 
 	memcpy((char *)pOutputBuf, uMapStringById(gCameraStatusMap, status), WEB_VSOT_CAMERA_LEN);
 }

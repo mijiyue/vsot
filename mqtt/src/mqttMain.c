@@ -50,6 +50,7 @@ STATIC char *mqttMainLogName = "mqtt.main";
 STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
 STATIC mqttContext_t gMqttContext = {0};
 STATIC fcmsReconnectCb gFcmsReconnectCb = NULL;
+STATIC mqttCbRegistry_t gMqttSetEgsCb;
 
 STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);
 STATIC status_t mqttConnectRetry();
@@ -1298,6 +1299,150 @@ STATIC int32_t mqttClientCallLogAddCb(char * eventName, void * handle, int32_t *
 	logDebug(mqttMainLogName, "[%s] id = [%d]!\n",__FUNCTION__,callLogInfo->id);
     mqttCalllogSend(callLogInfo);
     return OK;
+}
+
+int32_t mqttSetEgsCbRegister(mqttCbRegistry_t *mqttCbRegistry)
+{
+    if (NULL == mqttCbRegistry)
+    {
+        logWarn(mqttMainLogName, "%s: param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memcpy(&gMqttSetEgsCb, mqttCbRegistry, sizeof(mqttCbRegistry_t));
+    return OK;
+}
+
+status_t mqttGetEgsProfileIdByRefId(char* refId)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsProfileGetIDByRefId)
+    {
+        ret = gMqttSetEgsCb.onEgsProfileGetIDByRefId(refId);
+    }
+    return ret;
+}
+
+status_t mqttDelEgsProfileById(int32_t id)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsProfileInfoDelById)
+    {
+        ret = gMqttSetEgsCb.onEgsProfileInfoDelById(id);
+    }
+    return ret;
+}
+
+status_t mqttSetEgsProfileById(egsProfileInfo_t *info, int32_t id)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsProfileInfoSetById)
+    {
+        ret = gMqttSetEgsCb.onEgsProfileInfoSetById(info, id);
+    }
+    return ret;
+}
+
+status_t mqttAddEgsProfile(egsProfileInfo_t *info)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsProfileInfoAdd)
+    {
+        ret = gMqttSetEgsCb.onEgsProfileInfoAdd(info);
+    }
+    return ret;
+}
+
+status_t mqttGetEgsSummaryIdByRefId(char* refId)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsSummaryGetIDByRefId)
+    {
+        ret = gMqttSetEgsCb.onEgsSummaryGetIDByRefId(refId);
+    }
+    return ret;
+}
+
+status_t mqttSetEgsSummaryById(egsSummaryInfo_t *info, int32_t id)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsSummaryInfoSetById)
+    {
+        ret = gMqttSetEgsCb.onEgsSummaryInfoSetById(info, id);
+    }
+    return ret;
+}
+
+status_t mqttDelEgsSummaryById(int32_t id)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsSummaryInfoDelById)
+    {
+        ret = gMqttSetEgsCb.onEgsSummaryInfoDelById(id);
+    }
+    return ret;
+}
+
+status_t mqttAddEgsSummary(egsSummaryInfo_t *info)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsSummaryInfoAdd)
+    {
+        ret = gMqttSetEgsCb.onEgsSummaryInfoAdd(info);
+    }
+    return ret;
+}
+
+status_t mqttDelEgsSummaryWithConditions(deleteCondition_t info)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsSummaryInfoDelWithConditions)
+    {
+        ret = gMqttSetEgsCb.onEgsSummaryInfoDelWithConditions(info);
+    }
+    return ret;
+}
+
+status_t mqttGetEgsBluetoothById(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsBluetoothInfoGetById)
+    {
+        ret = gMqttSetEgsCb.onEgsBluetoothInfoGetById(bluetoothUsrId, cardInfo, exceptId);
+    }
+    return ret;
+}
+
+status_t mqttRemoveEgsFacePic(int32_t id)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsFacePicRemove)
+    {
+        ret = gMqttSetEgsCb.onEgsFacePicRemove(id);
+    }
+    return ret;
+}
+
+status_t mqttSaveEgsFacePic(char *faceData, char *picturePath)
+{
+    status_t ret = ERROR;
+
+    if (gMqttSetEgsCb.onEgsFacePictureSave)
+    {
+        ret = gMqttSetEgsCb.onEgsFacePictureSave(faceData, picturePath);
+    }
+    return ret;
 }
 
 status_t mqttClientMoudleInit(int32_t listenPort)

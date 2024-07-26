@@ -32,13 +32,13 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/vRtspClient.c \
                            src/cameraCapture.c \
                            src/cameraWeb.c \
-                           src/cameraAgingTest.c \
-                           src/ipc.c
+                           src/cameraAgingTest.c
 endif
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
 DEFS+=-DMMI_CONFIG
+include $(top_srcdir)/common.mk
 DEFS+=-D__RLI_SSL_ENABLED__
 DEFS+=-DIPTABLES_ACCESS
 DEFS+=-DWEBSOCKET_SUPPORT

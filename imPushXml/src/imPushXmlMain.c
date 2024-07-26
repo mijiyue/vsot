@@ -233,11 +233,11 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf, pushXmlCbIn
     
     if (1 == on)
     {
-        uEventRaise(IM_PUSHXML_EVENT_RELAY_OPEN, &info, sizeof(egsRelayOpenInfo_t));
+        uEventRaise(EGS_EVENT_RELAY_OPEN_REPORT, &info, sizeof(egsRelayOpenInfo_t));
     }
     else if (2 == on)
     {
-        uEventRaise(IM_PUSHXML_EVENT_RELAY_CLOSE, &info, sizeof(egsRelayOpenInfo_t));
+        uEventRaise(EGS_EVENT_RELAY_CLOSE_REPORT, &info, sizeof(egsRelayOpenInfo_t));
     }
     else
     {

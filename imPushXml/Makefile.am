@@ -3,6 +3,8 @@ libvsot_impushxml_a_SOURCES = src/imPushXmlMain.c \
                               src/imHttpApiAdapter.c \
                               src/imHttpApiConfig.c  
 
+include $(top_srcdir)/common.mk
+
 AM_CPPFLAGS = -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imCore/include \

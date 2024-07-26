@@ -13,13 +13,8 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              src/securityConfig.c \
                              src/securityMain.c 
 
-if SSD21X_GLIBC
-libvsot_security_a_SOURCES+= src/mqtt.c \
-elif SSD21X_UCLIBC
-libvsot_security_a_SOURCES+= src/mqtt.c
-endif
-
 DEFS+=-DMMI_CONFIG
+include $(top_srcdir)/common.mk
 
 
 AM_CPPFLAGS = -I$(top_srcdir)/security/include \

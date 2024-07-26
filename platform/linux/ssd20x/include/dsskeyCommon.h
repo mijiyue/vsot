@@ -227,6 +227,7 @@ typedef enum
     DSSKEY_NCS_TYPE_CODE_BLUE_CALL,
     DSSKEY_NCS_TYPE_PRESENCE,
     DSSKEY_NCS_TYPE_CANCEL,
+    DSSKEY_NCS_TYPE_SERVICE_CALL,
     DSSKEY_NCS_TYPE_MAX,
 }dsskeyNcsSubType_e;
 /**
@@ -235,6 +236,7 @@ typedef enum
 typedef struct
 {
     ulist_t *numberList;
+    char *number;
     char pickup[DSS_NUMBER_LEN_MAX];
     dsskeyMemoryType_e subType;
     dssLineId line;
@@ -262,6 +264,7 @@ typedef struct
         {
             dssLineId line;  
             ulist_t *numberList;
+            char *number;
             dsskeyCallMediaType_e media;
         }memory;
 
@@ -607,6 +610,13 @@ int32_t dsskeyGetExternBlockNums();
  * @return 返回dsskey页显示的个数
  */
 int32_t dsskeyConfigGetPageNums();
+
+/**
+ * @brief 获取当前显示几个sidekey页
+ * @param 无
+ * @return 返回sidekey页显示的个数
+ */
+int32_t dsskeyConfigGetSidekeyPageNums();
 
 /**
  * @brief 获取softDsskey的数目

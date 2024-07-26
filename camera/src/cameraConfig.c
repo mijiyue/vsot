@@ -886,7 +886,9 @@ STATIC status_t cameraConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
 {
     if (TRUE == gCallStreamChanged)
     {
+        #ifdef __IPC_SUPPORT__
         ipcConnectProcess();
+        #endif
 
         if (OK != imVideoCallStreamConfigSet(gCameraGlobal.callStream))
         {

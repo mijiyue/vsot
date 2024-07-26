@@ -90,6 +90,7 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
     
 }
 
+#ifdef __MQTT_SUPPORT__
 STATIC status_t imSecurityInputTriggerSendMqtt(imInputRaiseInfo_t *info)
 {
     mqttAlarmReportInfo_t alarmReportInfo = {0};
@@ -119,6 +120,7 @@ status_t imSecurityInputResetSendMqtt(imInputRaiseInfo_t *info)
     alarmReportInfo.index = info->index;
     return mqttClientAlarmResetSend(&alarmReportInfo);
 }
+#endif
 
 status_t imSecurityInputRingToneTimeOutProcess(int32_t index)
 {
@@ -200,7 +202,10 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     info.index = index+1;
     inputConfigGetInputDeviceName(index, info.deviceName, sizeof(info.deviceName));
     uEventRaise(IM_SECURITY_INPUT_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
+    
+    #ifdef __MQTT_SUPPORT__
     imSecurityInputTriggerSendMqtt(&info);
+    #endif
 
     if (securityConfigGetInputEnableLogs())
     {
@@ -422,7 +427,11 @@ status_t inputModuleInit()
     {
         /*do nothing*/
     }
+
+    #ifdef __MQTT_SUPPORT__
     alarmHandleResetCbRegister(imSecurityInputResetProcess);
+    #endif
+
     inputConfigModuleInit(inputNums);
 
     memset(&gInputInfo, 0, sizeof(imInputContext_t));

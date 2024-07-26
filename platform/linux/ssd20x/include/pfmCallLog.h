@@ -11,17 +11,18 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
-#include "pfmContact.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+#define PFM_EVENT_NEW_CALL_LOG  "PFM_EVENT_NEW_CALL_LOG"
+
 
 #define MAX_CALLLOGS_ITEM_LEN (E164_LEN_MAX)
 #define MAX_CALLLOGS_NAME_LEN 64
-
 #define DB_CALLLOG_TABLE_NAME_STR SDEV_TAB_LOCAL_CALLLOG_NAME
-#define CALLLOG_COLUMN_NUM  16
+#define CALLLOG_COLUMN_NUM  18
 #define MAX_CALLLOGS_SEARCH_NUM 100     /*每次查询通话记录的最大数量*/
 
 #define CALLLOG_INT_ID "ID"
@@ -38,8 +39,10 @@ extern "C" {
 #define CALLLOG_INT_ENDREASON "endReason"
 #define CALLLOG_INT_NUMBERTYPE "numberType"
 #define CALLLOG_INT_ALIAS "alias"
+#define CALLLOG_CHAR_LINE_URI   "lineUri"   /* 线路的uri; 例如: 123@SIP3 */
 #define CALLLOG_CHAR_ENCRYPTEDNUMBER  "encryptedNumber"
 #define CALLLOG_CHAR_IMAGEID "imageId"
+#define CALLLOG_CHAR_CAPTUREFILEPATH "captureFilePath"
 
 typedef enum
 {
@@ -108,8 +111,10 @@ typedef struct{
     pfmCallEndReason_e reason;  /*通话结束的原因*/
     int32_t numberType;
     char alias[MAX_CALLLOGS_NAME_LEN];
-    char imageId[MAX_CALLLOGS_ITEM_LEN];
+    char imageId[MAX_CALLLOGS_NAME_LEN];
     char thirdPartyNumber[E164_LEN_MAX]; /*前转时上报event的消息，产品不需要关心*/
+    char lineUri[LINE_URI_LEN];     /* 通话所用线路的uri; 格式: lineNumber@SIPN */
+    char captureFilePath[FILE_PATH_LEN_MAX];   /* 保存抓拍数据的地址 */    
 }pfmCallLogInfo_t;
 
 typedef enum
@@ -398,7 +403,7 @@ pfmCallLogInfo_t *pfmCallBackInfoGet();
  *@param contactInfo 联系人信息结构体指针
  *return 查询结果的id list,用后需要使用pfmFreeCallLogIdList释放
  */
-ulist_t *pfmGetAllCalllogInfoByContactInfo(contactInfo_t *contactInfo);
+//ulist_t *pfmGetAllCalllogInfoByContactInfo(contactInfo_t *contactInfo);
 
 /**
  *@brief 释放pfmGetAllCalllogInfoByContactInfo获取的list
