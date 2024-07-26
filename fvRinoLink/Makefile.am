@@ -9,6 +9,8 @@ AM_CPPFLAGS = -I$(top_srcdir)/fvRinoLink/include \
               -I$(top_srcdir)/mqtt/include/mqtt \
               -I$(top_srcdir)/mqtt/include/network \
               -I$(top_srcdir)/mqtt/include/platform/linux \
+              -I$(top_srcdir)/security/include \
+              -I$(top_srcdir)/egs/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/camera/local/include \
               -I$(top_srcdir)/base/include \

@@ -33,6 +33,8 @@ extern "C" {
 #define EGS_DATA_EXPORT_PATH           "/userdata/etc/user/picture/egsLogs"
 
 #define EGS_EVENT_REPORT           "EGS_EVENT_REPORT"
+#define EGS_EVENT_RELAY_OPEN_REPORT   "EGS_EVENT_RELAY_OPEN_REPORT"
+#define EGS_EVENT_RELAY_CLOSE_REPORT   "EGS_EVENT_RELAY_CLOSE_REPORT"
 #define EGS_MQTT_AGENT_EVENT_REPORT           "EGS_MQTT_AGENT_EVENT_REPORT"
 
 #define EGS_TONE_DOOR_SENSOR               "6.wav"
@@ -102,6 +104,8 @@ extern "C" {
 
 #define EGS_SUMMARY_REFID_DEFALUT_LOCAL       "defRef_local"
 #define EGS_SUMMARY_REFID_DEFALUT_REMOTE      "defRef_remote"
+#define EGS_SUMMARY_INFO_DELALL_DB            "EGS_SUMMARY_INFO_DELALL_DB"
+#define EGS_SUMMARY_INFO_INIT_DB              "EGS_SUMMARY_INFO_INIT_DB"
 
 typedef struct
 {

@@ -402,6 +402,15 @@ sDbResult_t *egsSummaryInfoSearch(int32_t limitNums, int32_t offset);
 sDbResult_t *egsCardInfoQuery(char *type,char *value,int32_t *total,int32_t limitNums, int32_t offset);
 
 /**
+ * @brief 根据用户ID获取信息
+ * @param bluetoothUsrId 卡号
+ * @param cardInfo 保存获取到的卡信息，可以为NULL
+ * @param exceptId 此id不匹配，-1 无效
+ * @return 如果获取成功，返回卡的数据库索引，否则返回错误原因
+ */
+imTableExecResult_e egsBluetoothInfoGetById(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
+
+/**
  *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
  *@param rowIndex 指定第几行
  *@param info 存储获取的信息
@@ -436,6 +445,8 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id);
 status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_t *info);
 
 imTableExecResult_e egsSummaryInfoIsNotExist(egsSummaryInfo_t *info, int32_t id);
+
+imTableExecResult_e egsSummaryInfoDelWithConditions(deleteCondition_t info);
 
 char* egsSummaryRefldGetById(int32_t id);
 
