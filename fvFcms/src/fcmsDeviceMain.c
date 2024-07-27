@@ -148,6 +148,31 @@ STATIC status_t sipAdapterConfigSet()
     return OK;
 }
 
+STATIC status_t sipAdapterConfigReset()
+{
+    int32_t doorNum = 0;
+    char value[MAC_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+    
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PHONE_NUMBER);
+    configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
+
+    if(0 == strlen(value))
+    {
+        configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "1");
+    }
+    else
+    {
+        configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
+    }
+
+    configApply();
+    return OK;
+}
+
 STATIC status_t devGetMqttClientInfo(char *mqttUrl)
 {
     fvlReqMqttClientInfo_t info;
@@ -311,6 +336,7 @@ status_t fcmsDeviceMoudleInit()
     }
     else
     {
+        sipAdapterConfigReset();
         uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
     }
 
