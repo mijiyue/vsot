@@ -6014,7 +6014,8 @@ status_t egsMoudleInitKeyProcessAsr()
     int32_t doorNum = 0;
     pfmTimePlanProc_t proc;
     imCtiGetCbRegister_t infoCb;
-    
+    mqttCbRegistry_t mqttInfo;
+
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum <= 0)
     {
@@ -6079,6 +6080,23 @@ status_t egsMoudleInitKeyProcessAsr()
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
+
+    memset(&mqttInfo, 0, sizeof(mqttCbRegistry_t));
+    mqttInfo.onEgsProfileGetIDByRefId = egsProfileGetIDByRefId;
+    mqttInfo.onEgsProfileInfoDelById = egsProfileInfoDelById;
+    mqttInfo.onEgsProfileInfoSetById = egsProfileInfoSetById;
+    mqttInfo.onEgsProfileInfoAdd = egsProfileInfoAdd;
+
+    mqttInfo.onEgsSummaryGetIDByRefId = egsSummaryGetIDByRefId;
+    mqttInfo.onEgsSummaryInfoSetById = egsSummaryInfoSetById;
+    mqttInfo.onEgsSummaryInfoDelById = egsSummaryInfoDelById;
+    mqttInfo.onEgsSummaryInfoAdd = egsSummaryInfoAdd;
+    mqttInfo.onEgsSummaryInfoDelWithConditions = egsSummaryInfoDelWithConditions;
+
+    mqttInfo.onEgsBluetoothInfoGetById = egsBluetoothInfoGetById;
+    mqttInfo.onEgsFacePicRemove = egsFacePicRemove;
+    mqttInfo.onEgsFacePictureSave = egsFacePictureSave;
+    mqttSetEgsCbRegister(&mqttInfo);
 
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
     proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
