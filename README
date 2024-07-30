@@ -1,6 +1,28 @@
 This is vSot, providing all industry features for all series of Fanvil Industry products.
+*****************************2.0**************************************
+./build.sh [-p product] [-t type] [-v vcore] [ -l path ]
+-p 型号  -t 编译方式 -v 更新平台库 -l 更新vsot和vcore库到此路径
+<product> option:
+1) ssc325
+2) ssd20x 
+3) ssd21x_uclibc 
+4) ssd20x_glibc 
+5) rv1109 
+<type> option:
+1) all (从auto到make install 都执行一遍)
+2) make (只执行make和make install)
+
+<vcore>     :copy vcore lib 
+只需带上-v 无需其他参数,在vsot下创建vcore目录,将打包库文件或文件夹放入目录。
+注释:文件夹必须是include lib 这种,打包文件需要是tar.gz包,解压直接是include,lib等文件夹
+
+<path>      :Address for file generation, Default ./out 例：/home/fanvil/ssc325
+默认在vsot下创建一个out文件夹,将vsot库放入此文件夹下。
+带上此参数,需要绝对路径,只需指到项目路径,如 
+/home/fanvil/ssc325  /home/fanvil/ssd20x  /home/fanvil/rv1109
 
 
+1.0
 ******************Building VSOT ***********************************
 编译SSD20X的方法：
  $ autoreconf --install
