@@ -261,7 +261,7 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
                         if (makeCall(&numInfo) < 0)
                         {
                             logInfo(egsInforLogName, "%s: make call error\n", __FUNCTION__);
-                        }                        
+                        }
                         egsInformStatusUpdate(EGS_STATUS_NORMAL);
                         ret = OK;
                     }
@@ -285,16 +285,32 @@ status_t egsInformKey(vCoreKey_e key, vCoreKeyStatus_e status)
                 if ((egsIsDtmfCheck(key) && (keypadMode==KEYPAD_MODE_PWD_ONLY 
                 || keypadMode==KEYPAD_MODE_PWD_DIAL)) || key==KEY_LOCK)
                 {
-                    memset(&msg, 0, sizeof(egsMsgInfo_t));
-                    msg.event = EGS_EVENT_KEYPAD_INPUT;
-                    msg.u.keypadInfo.key = key;
-                    egsMsgSend(&msg);
+                    if(TRUE == egsConfigAsteriskKeypadModeGet() && key == KEY_STAR && keypadMode == KEYPAD_MODE_PWD_DIAL)
+                    {
+                        dmKeyGenerateJob(KEY_HANDFREE);
+                    }
+                    else
+                    {
+                        memset(&msg, 0, sizeof(egsMsgInfo_t));
+                        msg.event = EGS_EVENT_KEYPAD_INPUT;
+                        msg.u.keypadInfo.key = key;
+                        egsMsgSend(&msg);
+                    }
+
                     ret = OK;
+                }
+                else if (TRUE == egsConfigAsteriskKeypadModeGet() && egsIsDtmfCheck(key) && keypadMode == KEYPAD_MODE_DIAL_PWD && key == KEY_STAR)
+                {
+                    egsInformStatusUpdate(EGS_STATUS_KEYPAD_INPUT);
+                    ret = OK;
+                }
+                else
+                {
                 }
             }
         }
         else if (callState==CALL_STATE_DIALING)
-        {                        
+        {  
             if (key==KEY_LOCK)
             {
                 getCallInfo(callChan, &callInfo);
