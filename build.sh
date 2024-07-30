@@ -124,7 +124,7 @@ function set_product_info()
     ;;
     "rv1109")
     COMPILE_PREFIX=arm-linux-gnueabihf
-    ENGIN_BASH=I10V/platform/$1
+    ENGIN_BASH=device/I10V/platform/$1
     ;;
     esac
 } 
