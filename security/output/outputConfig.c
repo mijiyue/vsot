@@ -301,7 +301,7 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     {
         gOutputByInputChanged[dataTableIndex] = TRUE;
     }
-    if ((NULL!=gOutputConfig[dataTableIndex].dsskey && 0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
+    if (NULL!=gOutputConfig[dataTableIndex].dsskey && 0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
     {
         gOutputByDsskeyChanged[dataTableIndex] = TRUE;
     }
