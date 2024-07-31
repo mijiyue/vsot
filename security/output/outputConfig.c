@@ -293,15 +293,15 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     {
         gOutputDurationChanged[dataTableIndex] = TRUE;
     }
-    if (0!=strcasecmp(group->callState, gOutputConfig[dataTableIndex].callState))
+    if (NULL!=gOutputConfig[dataTableIndex].callState && 0!=strcasecmp(group->callState, gOutputConfig[dataTableIndex].callState))
     {
         gOutputByCallChanged[dataTableIndex] = TRUE;
     }
-    if (0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
+    if (NULL!=gOutputConfig[dataTableIndex].inputNo && 0!=strcasecmp(group->inputNo, gOutputConfig[dataTableIndex].inputNo))
     {
         gOutputByInputChanged[dataTableIndex] = TRUE;
     }
-    if (0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
+    if ((NULL!=gOutputConfig[dataTableIndex].dsskey && 0!=strcasecmp(group->dsskey, gOutputConfig[dataTableIndex].dsskey))
     {
         gOutputByDsskeyChanged[dataTableIndex] = TRUE;
     }
