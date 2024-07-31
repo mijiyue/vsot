@@ -20,6 +20,7 @@
 #include "uString.h"
 #include "lb.h"
 #include "fvRinoLinkMain.h"
+#include "pmProtocol.h"
 
 #ifdef HAVE_VDROID_MQTT
 #else
@@ -39,12 +40,6 @@ typedef enum
     MQTT_INFORM_REBOOT,
     MQTT_INFORM_RECONNECT,
 }mqttInformType_e;
-
-typedef enum
-{
-    MQTT_SIP_NO_REGISTER = -1,
-    MQTT_SIP_REGISTER = 0,
-}mqttSipRegisterType_e;
 
 STATIC char *mqttMainLogName = "mqtt.main";
 STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
@@ -90,6 +85,90 @@ void mqttMsgSizeSet(uint32_t size)
     gMqttMsgBufLen = size;
 }
 
+mqttSipRegisterType_e mqttSipRegGet()
+{
+    client_state_t mqttState = mqttClientStateGet();
+    mqttSipRegisterType_e mqttSipStatus = MQTT_SIP_NO_REGISTER;
+    if(CLIENT_STATE_CONNECTED == mqttState)
+    {
+        mqttSipStatus = MQTT_SIP_REGISTER;
+    }
+    else
+    {
+        mqttSipStatus = MQTT_SIP_NO_REGISTER;
+    }
+	return mqttSipStatus;
+}
+
+/**
+ * @brief 设置媒体流模式配置
+ * @param 
+ * @return ERROR or OK
+**/
+STATIC status_t mqttSipAdapterConfigSet(int32_t state)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+
+    if(REGISTER_SUCESS == state)
+    {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+    }
+    else
+    {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+    }
+    configApply();
+    return OK;
+}
+
+STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
+{
+    mqttSipRegisterType_e fvRinoStatus = fvRinoLinkSipRegGet();
+	int32_t getState = REGISTER_FAILED;
+	int32_t getReason = REGISTER_403;
+	int32_t setState = REGISTER_FAILED;
+	int32_t setReason = REGISTER_403;
+
+	if(MQTT_SIP_REGISTER == type)
+	{
+		if(MQTT_SIP_REGISTER == fvRinoStatus)
+		{
+			setState = REGISTER_SUCESS;
+			setReason = REGISTER_SUCESS;
+		}
+		else
+		{
+			setState = REGISTER_FAILED;
+			setReason = REGISTER_403;
+		}
+	}
+	else
+	{
+		setState = REGISTER_FAILED;
+		setReason = REGISTER_403;
+	}
+	pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
+	if(getState != setState)
+	{
+		pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
+        if(REGISTER_SUCESS == setState)
+		{
+			mqttSipAdapterConfigSet(setState);
+		}
+		else
+		{
+			mqttSipAdapterConfigSet(setState);
+		}
+	}
+    return OK;
+}
+
 STATIC void mqttReconnectedCb(void* client, void* reconnected_date, int reconnectRes)
 {
     mqttMsgInfo_t msg;
@@ -106,13 +185,16 @@ STATIC void mqttReconnectedCb(void* client, void* reconnected_date, int reconnec
     {
         msg.u.reconnectFailInfo = reconnectRes;
         msg.event = MQTT_EVENT_RECONNECT_FAIL;
+        mqttSipRegChangeProcess(MQTT_SIP_NO_REGISTER);
     }
     else if(MQTT_CONNECTION_ACCEPTED == reconnectRes)
     {
         msg.event = MQTT_EVENT_RECONNECTED;
+        mqttSipRegChangeProcess(MQTT_SIP_REGISTER);
     }
     else
     {
+        mqttSipRegChangeProcess(MQTT_SIP_NO_REGISTER);
         return ;
         //别的状态暂时不处理
     }
@@ -624,6 +706,7 @@ STATIC void mqttTaskCenter()
                 if (gMqttContext.client)
                 {
                     logInfo(mqttMainLogName, "%s %d connected !\n", __FUNCTION__, __LINE__);
+                    mqttSipRegChangeProcess(MQTT_SIP_REGISTER);
                     mqttFanvilConnect(FALSE);
                 }
                 else
@@ -1257,7 +1340,7 @@ client_state_t mqttClientStateGet()
 mqttSipRegisterType_e mqttSipLinkCheck()
 {
     mqttSipRegisterType_e ret = MQTT_SIP_NO_REGISTER;
-    if(CLIENT_STATE_CONNECTED == mqttClientStateGet())
+    if(MQTT_SIP_REGISTER == mqttSipRegGet() && MQTT_SIP_REGISTER == fvRinoLinkSipRegGet())
     {
         ret = MQTT_SIP_REGISTER;
     }
