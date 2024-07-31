@@ -56,6 +56,7 @@ typedef struct
     char *verificationAnomalyPrompting;
 
     keypadDialMode_e keypadMode;
+    int32_t asteriskTogglesKeypadMode;
     int32_t fixedCodeLen;
 
     char *faceTempRange;
@@ -102,11 +103,10 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)&gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_PROMPTING,       (addr_t)&gEgsConfig.nucleicAcidAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)&gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-
     {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)&gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_STRING,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-
+    {CONFIG_EGS_ASTERISK_TOGGLES_KEYPAD_MODE,     (addr_t)&gEgsConfig.asteriskTogglesKeypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -210,6 +210,7 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.doorSensorDelay[RELAY_2] = 5;
     gEgsConfig.fixedCodeLen = 4;
     gEgsConfig.nucleicAcidTimeout = 72;
+    gEgsConfig.asteriskTogglesKeypadMode = 0;
 
     gEgsConfig.relayOpenMode = uStrGetCopy("face;card;pwd;");
     gEgsConfig.openSuccessPrompting = uStrGetCopy("1");
@@ -425,6 +426,11 @@ keypadDialMode_e egsConfigKeypadModeGet()
 void egsConfigKeypadModeSet(int mode)
 {
     gEgsConfig.keypadMode = mode;
+}
+
+int egsConfigAsteriskKeypadModeGet()
+{
+    return gEgsConfig.asteriskTogglesKeypadMode;
 }
 
 char *egsConfigFaceTempRangeGet(char *value, int32_t size)

@@ -1260,6 +1260,27 @@ RLSTATUS egsKeypadModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
     return OK;
 }
 
+void egsAsteriskKeypadModeChangeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigAsteriskKeypadModeGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsAsteriskKeypadModeChangeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_ASTERISK_TOGGLES_KEYPAD_MODE, pInputBuf);
+    return OK;
+}
+
 void egsAuthMethodEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char pTempString[40];
@@ -1765,6 +1786,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsRelayOpenBluetooth", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenBluetoothRead, NULL, NULL, 0);
     DB_CreateEntry("EgsCardReaderMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReaderModeRead, egsCardReaderModeWrite, NULL, 0);
     DB_CreateEntry("EgsKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsKeypadModeRead, egsKeypadModeWrite, NULL, 0);
+    DB_CreateEntry("EgsAsteriskKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAsteriskKeypadModeChangeRead, egsAsteriskKeypadModeChangeWrite, NULL, 0);
     DB_CreateEntry("EgsAuthMethodEnable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAuthMethodEnableRead, egsAuthMethodEnableWrite, NULL, 0);
     DB_CreateEntry("EgsAllAuthMethod_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAllAuthMethodRead, egsAllAuthMethodWrite, NULL, 0);
 
