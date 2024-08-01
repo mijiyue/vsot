@@ -145,6 +145,11 @@ status_t fcmsMqttReconnectCbRegister(fcmsReconnectCb cb);
 void mqttClientReset();
 
 /**
+ * @brief mqtt客户端设置密码
+ */
+status_t mqttClientPwdSet(char *password);
+
+/**
  * @brief mqtt客户端连接成功以后处理函数
  */
 status_t mqttFanvilConnect(int32_t isReconnect);

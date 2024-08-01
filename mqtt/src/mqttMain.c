@@ -379,7 +379,7 @@ STATIC mqtt_client_t *mqttClientCreate()
     mqtt_set_password(client,gMqttContext.connectInfo->pwd);
     mqtt_set_read_buf_size(client,gMqttMsgBufLen);
     mqtt_set_write_buf_size(client,gMqttMsgBufLen);
-    mqtt_set_clean_session(client, 0);
+    mqtt_set_clean_session(client, 1);
     if (interval <= 0)
     {
         interval = 60;
@@ -563,16 +563,16 @@ STATIC void mqttClientInfoClean()
         gMqttContext.connectRetryTimerId = 0;
     }
 
-    if (gMqttContext.informRetryTimerId)
-    {
-        uTimerDel(gMqttContext.informRetryTimerId);
-        gMqttContext.informRetryTimerId = 0;
-    }
-
     if (gMqttContext.client)
     {
         mqttClientDestroy(gMqttContext.client);
         gMqttContext.client = NULL;
+    }
+
+    if (gMqttContext.informRetryTimerId)
+    {
+        uTimerDel(gMqttContext.informRetryTimerId);
+        gMqttContext.informRetryTimerId = 0;
     }
 
     if (gMqttContext.connectInfo)
@@ -1259,17 +1259,35 @@ void mqttClientReset()
 {
     logInfo(mqttMainLogName, "%s !\n", __FUNCTION__);
 
-    if (gMqttContext.isRunning)
-    {
-        mqttStop();
-    }
+    // if (gMqttContext.isRunning)
+    // {
+    //     mqttStop();
+    // }
 
-    if (mqttConfigEnableGet())
-    {
+    // if (mqttConfigEnableGet())
+    // {
         mqttStart();
-    }
+    // }
 
     return ;
+}
+
+status_t mqttClientPwdSet(char *password)
+{
+    if (!gMqttContext.isRunning)
+    {
+        logInfo(mqttMainLogName, "%s mqtt not run\n", __FUNCTION__);
+        return OK;
+    }
+
+    if(NULL == gMqttContext.connectInfo || NULL == gMqttContext.client || NULL == password)
+    {
+        logWarn(mqttMainLogName, "%s params error\n", __FUNCTION__);
+        return ERROR;
+    }
+    uStrSafeCopy(gMqttContext.connectInfo->pwd,sizeof(gMqttContext.connectInfo->pwd),password);
+    mqtt_set_password(gMqttContext.client,gMqttContext.connectInfo->pwd);
+    return OK;
 }
 
 void mqttInformStart(int32_t eventCode)
