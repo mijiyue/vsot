@@ -23,6 +23,8 @@
 
 STATIC char *mqttConfigLogName = "mqtt.config";
 
+STATIC bool_t gMqttEnableConfigChange = FALSE;
+STATIC bool_t gMqttPwdConfigChange = FALSE;
 STATIC int32_t gMqttConfigTableTotal = 1;
 STATIC mqttConfig_t gMqttConfig;
 STATIC configItem_t gMqttConfigTable[] =
@@ -60,12 +62,29 @@ STATIC configItem_t gMqttTopicConfigTable[] =
 
 STATIC status_t mqttConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if(TRUE == gMqttPwdConfigChange)
+    {
+        mqttClientPwdSet(gMqttConfig.password);
+    }
     uAsyncCall(mqttClientReset, NULL);
     return OK;
 }
 
 STATIC status_t mqttConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    mqttConfig_t *group = (mqttConfig_t *)groupCacheAddr;
+    if(NULL == group)
+    {
+        logError(mqttConfigLogName, "%s: group is NULL!\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    gMqttPwdConfigChange = FALSE;
+    if(0 != strcmp(group->password,gMqttConfig.password))
+    {
+        gMqttPwdConfigChange = TRUE;
+    }
+
     return OK;
 }
 

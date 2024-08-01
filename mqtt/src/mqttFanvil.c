@@ -884,7 +884,12 @@ void mqttClientFanvilUnsubcribe(mqtt_client_t *client)
 void mqttClientFanvilInform(mqtt_client_t *client, int32_t eventCode)
 {
     char *msg = NULL;
-    
+
+    if(NULL == client)
+    {
+        logError(mqttFanvilLogName, "%s client is NULL!\n", __FUNCTION__);
+    }
+
     msg = fvInformMsgCreate(eventCode);
     if(msg)
     {
