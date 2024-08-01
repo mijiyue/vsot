@@ -171,6 +171,7 @@ static int egsWebEgsFacePictureSave(cJSON *array, char *picturePath)
             return 0;
         }
     }
+
     return -1;
 }
 
@@ -241,6 +242,7 @@ char *egsAddPersonsByJson(cJSON *array)
     char cardType[16] = {'\0'};
     char pwdType[16] = {'\0'};
     struct timeval second;
+    int32_t ret = 0;
 
     if (0 != access(EGS_PICTURE_FACE_PATH, 0))
     {
@@ -348,15 +350,16 @@ char *egsAddPersonsByJson(cJSON *array)
             }
 
             info.issuingTime = time(NULL);
-            if (strlen(info.picturePath) > 0)
-            {
-                gettimeofday(&second,NULL);
-                snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
+            gettimeofday(&second,NULL);
+            snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
 
-                //添加人像图片路径改为 绝对路径，需要产品根据需求修改下
-                sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
-                snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
-                egsWebEgsFacePictureSave(personObject, info.picturePath);
+            //添加人像图片路径改为 绝对路径，需要产品根据需求修改下
+            sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, info.picturePath);
+            snprintf(info.picturePath, sizeof(info.picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+            ret = egsWebEgsFacePictureSave(personObject, info.picturePath);
+            if (ret == -1)
+            {
+                memset(info.picturePath, 0, sizeof(info.picturePath));
             }
             //需要返回faceID,传入下面得response中
             response = info.faceId;
