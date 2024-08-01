@@ -244,7 +244,11 @@ typedef struct
     mqttChannelNameType_e type;
 }mqttTokenGetInfo_t;
 
-
+typedef enum
+{
+    MQTT_SIP_NO_REGISTER = -1,
+    MQTT_SIP_REGISTER = 0,
+}mqttSipRegisterType_e;
 
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
@@ -370,6 +374,13 @@ status_t mqttClientAlarmReportSend(mqttAlarmReportInfo_t *alarmReportInfo);
 * @return OK or ERROR
 */
 status_t mqttClientAlarmResetSend(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+* @brief 获取mqtt状态来通知sip是否注册成功
+* @param 
+* @return 注册状态
+*/
+mqttSipRegisterType_e mqttSipRegGet();
 
 /**
 * @brief 模块初始化

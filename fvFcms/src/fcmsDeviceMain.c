@@ -162,10 +162,14 @@ STATIC status_t sipAdapterConfigReset()
 
     if(0 == strlen(value))
     {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
         configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "1");
     }
     else
     {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
         configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
     }
 

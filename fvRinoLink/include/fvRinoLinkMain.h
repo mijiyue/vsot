@@ -12,6 +12,12 @@ extern "C" {
 #endif
 #endif
 
+/**
+* @brief 获取rino状态来通知sip是否注册成功
+* @param 
+* @return 注册状态
+*/
+mqttSipRegisterType_e fvRinoLinkSipRegGet();
 int32_t fvRinoLinkAidGet();
 char *fvRinoLinkLocalChannelNameGet();
 char *fvRinoLinkRomoteChannelNameGet();

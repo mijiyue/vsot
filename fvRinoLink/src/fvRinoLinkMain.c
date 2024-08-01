@@ -7,6 +7,7 @@
 #include "cfmApi.h"
 #include "uEvent.h"
 #include "osaSystem.h"
+#include "pmProtocol.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -36,12 +37,88 @@ STATIC char *fvRinoLinkMainLogName = "fvRinoLink.main";
 STATIC bool_t gRinoRunFlag = FALSE;
 STATIC Agora_RTCToken gLocalAgoraTokenData = {0};
 STATIC Agora_RTCToken gRomoteAgoraTokenData = {0};
+STATIC mqttSipRegisterType_e gRegisterStatus = MQTT_SIP_NO_REGISTER;
 
 typedef enum 
 {
 	FV_RINO_LINK_TOKEN_RESET = 0,
 	FV_RINO_LINK_TOKEN_GET = 1,
 }fvRinoLinkTokenStatus_e;
+
+mqttSipRegisterType_e fvRinoLinkSipRegGet()
+{
+	return gRegisterStatus;
+}
+
+/**
+ * @brief 设置媒体流模式配置
+ * @param 
+ * @return ERROR or OK
+**/
+STATIC status_t fvRinoLinkSipAdapterConfigSet(int32_t state)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+
+    if(REGISTER_SUCESS == state)
+    {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+    }
+    else
+    {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+    }
+    configApply();
+    return OK;
+}
+
+STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
+{
+	mqttSipRegisterType_e fvMqttStatus = mqttSipRegGet();
+	int32_t getState = REGISTER_FAILED;
+	int32_t getReason = REGISTER_403;
+	int32_t setState = REGISTER_FAILED;
+	int32_t setReason = REGISTER_403;
+
+	gRegisterStatus = type;
+	if(MQTT_SIP_REGISTER == type)
+	{
+		if(MQTT_SIP_REGISTER == fvMqttStatus)
+		{
+			setState = REGISTER_SUCESS;
+			setReason = REGISTER_SUCESS;
+		}
+		else
+		{
+			setState = REGISTER_FAILED;
+			setReason = REGISTER_403;
+		}
+	}
+	else
+	{
+		setState = REGISTER_FAILED;
+		setReason = REGISTER_403;
+	}
+	pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
+	if(getState != setState)
+	{
+		pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
+		if(REGISTER_SUCESS == setState)
+		{
+			fvRinoLinkSipAdapterConfigSet(setState);
+		}
+		else
+		{
+			fvRinoLinkSipAdapterConfigSet(setState);
+		}
+	}
+    return OK;
+}
 
 char *fvRinoLinkLocalChannelNameGet()
 {
@@ -258,25 +335,35 @@ status_t fvRinoLinkLeaveChannel()
 STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *data,int datalen)
 {
 	printf("===========sdk_StatusCallback:%d===========\n",Rinolink_status);
-	if (Rinolink_status == RINOLINK_UNBIND)
+	if (RINOLINK_UNBIND == Rinolink_status)
 	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		printf("===========Device RINOLINK_UNBIND===========\n");
 	}
-	else if (Rinolink_status == RINOLINK_BINDED)
+	else if (RINOLINK_BINDED == Rinolink_status)
 	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		printf("===========Device RINOLINK_BINDED OK===========\n");
 	}
-	else if (Rinolink_status == RINOLINK_DEVICEONLINE)
+	else if (RINOLINK_DEVICEONLINE == Rinolink_status)
 	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		printf("===========Device Online===========\n");
 	}
-	else if (Rinolink_status == RINOLINK_RESET)
+	else if (RINOLINK_RESET == Rinolink_status)
 	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		printf("===========Device Reset ===========\n");
 	}
-	else if (Rinolink_status == RINOLINK_OTA)
+	else if (RINOLINK_OTA == Rinolink_status)
 	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		printf("===========ota upgrade===========\n");
+	}
+	else if(RINOLINK_CLOUD_DISCONNECT == Rinolink_status)
+	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_NO_REGISTER);
+		printf("===========rino disconnect===========\n");
 	}
 }
 
@@ -391,6 +478,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 
 status_t fvRinoLinkMoudleInit()
 {
+	gRegisterStatus = MQTT_SIP_NO_REGISTER;
     Rinolink_RegisterStatusCallback(sdk_StatusCallback);
 	Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
 	uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
