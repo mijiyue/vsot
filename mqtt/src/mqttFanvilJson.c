@@ -1002,7 +1002,30 @@ char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo)
 
     return msg;
 }
+char *fvSipUpMsgCreateDirect(char *sipData, char *sipFrom, char *sipTo)
+{
+    cJSON *root = NULL;
+    char *msg = NULL;
 
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+    cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
+    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipFrom);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipTo);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_BODY, sipData);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME, fvRinoLinkLocalChannelNameGet());
+    cJSON_AddStringToObject(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME, fvRinoLinkRomoteChannelNameGet());
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+
+
+    return msg;
+}
 STATIC status_t profileDataStrToArray(char *profileDataStr,cJSON *effectTimeArray)
 {
     ulist_t *dataList = NULL;
