@@ -1236,12 +1236,22 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *sipFrom, c
     }
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
-    msg = fvSipUpMsgCreate(data,sipFrom,sipTo);
+
+    if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1")) || 0 == strncmp(data,"INVITE",strlen("INVITE")))
+    {
+        msg = fvSipUpMsgCreate(data,sipFrom,sipTo);
+    }
+    else
+    {
+        msg = fvSipUpMsgCreateDirect(data,sipFrom,sipTo);
+    }
+    
     if (!msg)
     {
         logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
         return ERROR;
     }
+
 
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS0;
