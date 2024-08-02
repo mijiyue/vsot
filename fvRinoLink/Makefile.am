@@ -1,7 +1,6 @@
 lib_LIBRARIES = libvsot_fvRinoLink.a
-libvsot_fvRinoLink_a_SOURCES =  src/fvRinoLinkMain.c
-
-include $(top_srcdir)/common.mk
+libvsot_fvRinoLink_a_SOURCES =  src/fvRinoLinkMain.c \
+                                src/fvRinoLinkList.c
 
 AM_CPPFLAGS = -I$(top_srcdir)/fvRinoLink/include \
               -I$(top_srcdir)/mqtt/include \

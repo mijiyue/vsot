@@ -69,6 +69,7 @@ const char *mqttEventToString(mqttEventType_e event)
         case MQTT_EVENT_TOKEN_GET:      return "tokenGet";
         case MQTT_EVENT_RINO_INFO_GET:  return "rinoInfoGet";
         case MQTT_EVENT_CALL_LOG:       return "callLog";
+        case MQTT_EVENT_CHANNEL_CHANGR: return "channelChange";
         case MQTT_EVENT_EXIT:           return "Exit";
         default:                        return "invalid event";
     }
@@ -674,6 +675,11 @@ STATIC status_t mqttClientCallLogProcess(mqtt_client_t *client, pfmCallLogInfo_t
     return mqttFanvilCallLogSend(client,callLogInfo);
 }
 
+STATIC status_t mqttClientChannelChangeProcess(mqtt_client_t *client, mqttChannelChangeInfo_t *info)
+{
+    return mqttFanvilChannelChangeSend(client,info);
+}
+
 STATIC void mqttTaskCenter()
 {
     mqttServerType_e serverType = mqttConfigServerTypeGet();
@@ -853,6 +859,17 @@ STATIC void mqttTaskCenter()
                     }
                     uFree(msg.u.callLogInfo);
                     msg.u.callLogInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_CHANNEL_CHANGR:
+                if (msg.u.changeInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientChannelChangeProcess(gMqttContext.client,msg.u.changeInfo);
+                    }
+                    uFree(msg.u.changeInfo);
+                    msg.u.changeInfo = NULL;
                 }
                 continue;
             default:
@@ -1203,6 +1220,37 @@ status_t mqttCalllogSend(pfmCallLogInfo_t *callLog)
     return OK;
 }
 
+status_t mqttClientChannelChangeSend(char *app, char *channelName)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+    printf("[%s][%d]\n",__FUNCTION__,__LINE__);
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_CHANNEL_CHANGR;
+    msg.u.changeInfo = (mqttChannelChangeInfo_t *)uMalloc(sizeof(mqttChannelChangeInfo_t));
+    if (!msg.u.changeInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    uStrSafeCopy(msg.u.changeInfo->appId,sizeof(msg.u.changeInfo->appId),app);
+    uStrSafeCopy(msg.u.changeInfo->channelName,sizeof(msg.u.changeInfo->channelName),channelName);
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.changeInfo);
+        msg.u.changeInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
 STATIC status_t mqttStart()
 {
     if (!mqttConfigEnableGet())
@@ -1384,7 +1432,15 @@ status_t mqttSipMessageSend(char *data, char *from, char *to)
 
     if (gMqttContext.client)
     {
-        mqttFanvilSipUpSend(gMqttContext.client, data,from,to);
+        if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1"))
+            || 0 == strncmp(data,"INVITE",strlen("INVITE")))
+        {
+            if(FALSE == fvRinoLinkChannelHaveCheck(to))
+            {
+                fvRinoLinkChannelUseUnbound(to);
+            }
+        }
+        mqttFanvilSipUpSend(gMqttContext.client, data,from,to,fvRinoLinkChannelNameGet(to));
     }
     return OK;
 }

@@ -27,7 +27,6 @@
 #include "pfmContact.h"
 #include "dsskeyApi.h"
 #include "uMem.h"
-#include  "fvRinoLinkMain.h"
 
 typedef enum 
 {
@@ -326,15 +325,6 @@ STATIC status_t mqttFanvilTokenAckProcess(void* client, message_data_t* msg)
     {
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
-    }
-    if(FALSE == msgInfo.u.tokenInfo.rejoin)
-    {
-        fvRinoLinkTokenSet(msgInfo.u.tokenInfo.channelName,msgInfo.u.tokenInfo.tokenStr,
-                            msgInfo.u.tokenInfo.type, msgInfo.u.tokenInfo.timeout);
-    }
-    else
-    {
-        fvRinoLinkTokenRefresh(msgInfo.u.tokenInfo.connectId,msgInfo.u.tokenInfo.tokenStr);
     }
 
     logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
@@ -979,6 +969,10 @@ void mqttFanvilTopicInit()
     sprintf(temp, "vendor/fvIot/%s/rinoIot/ack", mac);
     gFvTopicInfo->rinoAck = uStrGetCopy(temp);
 
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/call/proxy/msg/up/", mac);
+    gFvTopicInfo->channelUp = uStrGetCopy(temp);
+
     return ;
 }
 
@@ -1017,6 +1011,8 @@ void mqttFanvilTopicFree()
     gFvTopicInfo->rino = NULL;
     uFree(gFvTopicInfo->rinoAck);
     gFvTopicInfo->rinoAck = NULL;
+    uFree(gFvTopicInfo->channelUp);
+    gFvTopicInfo->channelUp = NULL;
 
     uFree(gFvTopicInfo);
     gFvTopicInfo = NULL;
@@ -1229,7 +1225,32 @@ status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogI
     return OK;
 }
 
-status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *sipFrom, char *sipTo)
+status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInfo_t *info)
+{
+    char *msg = NULL;
+    mqtt_message_t mqttMsg;
+    char topic[MQTT_TOPIC_LEN_MAX] = {0};
+
+    logDebug(mqttFanvilLogName, "%s appId = [%s] channel = [%s]!\n", __FUNCTION__,info->appId,info->channelName);
+
+    msg = fvChannelChangeMsgCreate(info);
+    if (!msg)
+    {
+        logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    snprintf(topic,sizeof(topic),"%s%s",gFvTopicInfo->channelUp,info->appId);
+    memset(&mqttMsg, 0, sizeof(mqtt_message_t));
+    mqttMsg.qos = QOS1;
+    mqttMsg.payload = msg;
+    mqtt_publish(client, topic, &mqttMsg);
+    uFree(msg);
+    msg = NULL;
+
+    return OK;
+}
+
+status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to, char *channel)
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
@@ -1242,14 +1263,7 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *sipFrom, c
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
 
-    if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1")) || 0 == strncmp(data,"INVITE",strlen("INVITE")))
-    {
-        msg = fvSipUpMsgCreate(data,sipFrom,sipTo);
-    }
-    else
-    {
-        msg = fvSipUpMsgCreateDirect(data,sipFrom,sipTo);
-    }
+    msg = fvSipUpMsgCreate(data,from,to,channel);
     
     if (!msg)
     {
