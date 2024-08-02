@@ -221,6 +221,7 @@ STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
 
 STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
+    char *inputAction = NULL;
     vSotInputConfig_t *group = (vSotInputConfig_t *)groupCacheAddr;
 
     if (dataTableIndex<0 || dataTableIndex>=gInputConfDateTotalNum)
@@ -238,7 +239,9 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     gInputEnableChanged[dataTableIndex] = FALSE;
     gInputModeChanged[dataTableIndex] = FALSE;
     gInputActionChanged[dataTableIndex] = FALSE;
-    
+
+    inputAction = (group->inputAction != NULL) ? group->inputAction : "";
+
     if (group->inputEnable != gInputConfig[dataTableIndex].inputEnable)
     {
         gInputEnableChanged[dataTableIndex] = TRUE;
@@ -247,7 +250,7 @@ STATIC status_t inputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCac
     {
         gInputModeChanged[dataTableIndex] = TRUE;
     }
-    if (NULL!=gInputConfig[dataTableIndex].inputAction && 0!=strcasecmp(group->inputAction, gInputConfig[dataTableIndex].inputAction))
+    if (NULL!=gInputConfig[dataTableIndex].inputAction && 0!=strcasecmp(inputAction, gInputConfig[dataTableIndex].inputAction))
     {
         gInputActionChanged[dataTableIndex] = TRUE;
     }
