@@ -50,6 +50,7 @@ typedef struct
     char *roomNumber;   /**< 设备所在的房间号*/
     char *hardVersion; /*硬件版本号*/
     char *productId;   /*PID*/
+    char *groupId;   /*GID*/
     int32_t spkType;
     int32_t audioType;
     int32_t supportLineIn;
@@ -100,6 +101,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)&gSysInfoConfig.roomNumber,              CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)&gSysInfoConfig.hardVersion,             CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)&gSysInfoConfig.productId,               CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_GROUP_ID,       (addr_t)&gSysInfoConfig.groupId,                 CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ADDRESS,        (addr_t)&gSysInfoConfig.address,                 CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_SPK_TYPE,       (addr_t)&gSysInfoConfig.spkType,                 CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_AUDIO_TYPE,     (addr_t)&gSysInfoConfig.audioType,               CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
@@ -190,6 +192,7 @@ STATIC addr_t sysInfoConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->hardVersion = uStrGetCopy(gSysInfoConfig.hardVersion);
         dataTable->productId = uStrGetCopy(gSysInfoConfig.productId);
         dataTable->address = uStrGetCopy(gSysInfoConfig.address);
+        dataTable->groupId = uStrGetCopy(gSysInfoConfig.groupId);
     }
 
     return (addr_t)dataTable;
@@ -209,13 +212,14 @@ STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->hardVersion);
         uFree(tmp->productId);
         uFree(tmp->address);
+        uFree(tmp->groupId);
         uFree(tmp);
     }
 }
 
 STATIC status_t sysInfoConfigInit()
 {
-	moduleConfigRegistry_t propRegistry;
+    moduleConfigRegistry_t propRegistry;
     moduleAliasInfo_t moduleAlias;
     char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
 
