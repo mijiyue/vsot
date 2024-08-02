@@ -53,6 +53,7 @@ typedef struct
     char *rinoAck;
     char *sipUp;
     char *sipDown;
+    char *channelUp;
 }mqttFanvilTopicInfo_t;
 
 
@@ -75,6 +76,7 @@ typedef enum
     MQTT_EVENT_TOKEN_GET,
     MQTT_EVENT_RINO_INFO_GET,
     MQTT_EVENT_CALL_LOG,
+    MQTT_EVENT_CHANNEL_CHANGR,
 }mqttEventType_e;
 
 typedef struct
@@ -100,6 +102,12 @@ typedef struct
     int32_t failReason;
 }mqttReconnectFailInfo_t;
 
+typedef struct
+{
+    char appId[16];
+    char channelName[64];
+}mqttChannelChangeInfo_t;
+
 /**
  * @brief mqtt接收事件的参数定义 
  */
@@ -115,6 +123,7 @@ typedef struct
         mqttAlarmReportInfo_t *alarmReportInfo;
         mqttTokenGetInfo_t *tokenGetInfo;
         pfmCallLogInfo_t *callLogInfo;
+        mqttChannelChangeInfo_t *changeInfo;
     }u;
 }mqttMsgInfo_t;
 

@@ -119,6 +119,7 @@
 #define FV_JSON_KEY_REMOTE_CHANNEL_NAME         "remoteChannelName"
 #define FV_JSON_KEY_REJOIN                      "rejoin"
 #define FV_JSON_KEY_CONNECT_ID                  "connectId"
+#define FV_JSON_KEY_REMOTE_NUMBER               "remoteNumber"
 #define FV_JSON_KEY_SIP_BODY                    "sipBody"
 #define FV_JSON_KEY_SIP_FROM                    "from"
 #define FV_JSON_KEY_SIP_TO                      "to"
@@ -128,6 +129,7 @@
 #define FV_JSON_KEY_SECRET                      "secret"
 #define FV_JSON_KEY_RINO_MAC                    "rinoMac"
 #define FV_JSON_KEY_AID                         "aid"
+#define FV_JSON_KEY_MONITOR                     "monitor"
 #define FV_JSON_KEY_RAW_DATA                    "rawData"
 #define FV_JSON_KEY_RTC_TOKEN                   "rtcToken"
 #define FV_JSON_KEY_EXPIRE_SECOND               "expireSecond"
@@ -228,6 +230,8 @@
 
 #define FV_JSON_MSG_TYPE_RINO_INFO_ACT          "rinoInfoAct"
 #define FV_JSON_MSG_TYPE_RINO_INFO_ACK          "rinoInfoAcK"
+
+#define FV_JSON_MSG_TYPE_CHANNEL_CHANGE          "channelChange"
 
 #define MQTT_EGS_RELAY_MAX  4
 #define MQTT_EGS_RELAY_LEN  4
@@ -860,6 +864,7 @@ char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo)
     rawData = cJSON_CreateObject();
     if(rawData)
     {
+        cJSON_AddStringToObject(rawData, FV_JSON_KEY_REMOTE_NUMBER,tokenGetInfo->remoteNumber);
         cJSON_AddNumberToObject(rawData, FV_JSON_KEY_REJOIN, tokenGetInfo->rejoin);
         cJSON_AddNumberToObject(rawData, FV_JSON_KEY_CONNECT_ID, tokenGetInfo->connectId);
         cJSON_AddNumberToObject(rawData, FV_JSON_KEY_TYPE, tokenGetInfo->type);
@@ -958,55 +963,49 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     return msg;
 }
 
-char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo)
+char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char *msg = NULL;
+    char timeStr[64] = {0};
+    char from[MAC_LEN_MAX] = {0};
+    uint32_t aid = 0;
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_CHANNEL_CHANGE);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    if(data = cJSON_CreateObject())
+    {
+        snprintf(from,sizeof(from),"%d",fvRinoLinkAidGet());
+        cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_FROM, from);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_TO, info->appId);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_CHANNEL_NAME, info->channelName);
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    return msg;
+}
+
+char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo, char *channel)
 {
     cJSON *root = NULL;
     char *msg = NULL;
     int32_t count = 0;
-
-    do
-    {
-        if(0 != strlen(fvRinoLinkLocalChannelNameGet()))
-        {
-            break;
-        }
-        else
-        {
-            count++;
-        }
-        usleep(50*1000);
-    }while(5 < count);
-
-    if(0 != strlen(fvRinoLinkLocalChannelNameGet()))
-    {
-        root = cJSON_CreateObject();
-        if (NULL == root)
-        {
-            return NULL;
-        }
-        cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
-        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipFrom);
-        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipTo);
-        cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_BODY, sipData);
-        cJSON_AddStringToObject(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME, fvRinoLinkLocalChannelNameGet());
-        cJSON_AddStringToObject(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME, fvRinoLinkRomoteChannelNameGet());
-        msg = cJSON_PrintUnformatted(root);
-        
-        cJSON_Delete(root);
-    }
-    else
-    {
-        logError(mqttFvJsonLogName, "%s channel name get error !\n", __FUNCTION__);
-        msg = NULL;
-    }
-
-    return msg;
-}
-char *fvSipUpMsgCreateDirect(char *sipData, char *sipFrom, char *sipTo)
-{
-    cJSON *root = NULL;
-    char *msg = NULL;
-
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -1017,15 +1016,21 @@ char *fvSipUpMsgCreateDirect(char *sipData, char *sipFrom, char *sipTo)
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipFrom);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipTo);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_BODY, sipData);
-    cJSON_AddStringToObject(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME, fvRinoLinkLocalChannelNameGet());
-    cJSON_AddStringToObject(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME, fvRinoLinkRomoteChannelNameGet());
+    if(NULL == channel)
+    {
+        cJSON_AddStringToObject(root, FV_JSON_KEY_CHANNEL_NAME, "");
+    }
+    else
+    {
+        cJSON_AddStringToObject(root, FV_JSON_KEY_CHANNEL_NAME, channel);
+    }
+
     msg = cJSON_PrintUnformatted(root);
     
     cJSON_Delete(root);
-
-
     return msg;
 }
+
 STATIC status_t profileDataStrToArray(char *profileDataStr,cJSON *effectTimeArray)
 {
     ulist_t *dataList = NULL;
@@ -3001,6 +3006,7 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
 status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
+    fvRinoLinkTokenAckInfo_t tokenInfo = {0};
     cJSON *root, *item, *data, *rtcToekn;
     int32_t ret = OK;
     bool_t checkRes;
@@ -3035,7 +3041,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     {
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_REJOIN))
         {
-            dst->u.tokenInfo.rejoin = item->valueint;
+            tokenInfo.tokenGetInfo.rejoin = item->valueint;
         }
         else
         {
@@ -3046,7 +3052,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONNECT_ID))
         {
-            dst->u.tokenInfo.connectId = item->valueint;
+            tokenInfo.tokenGetInfo.connectId = item->valueint;
         }
         else
         {
@@ -3057,7 +3063,18 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE))
         {
-            dst->u.tokenInfo.type = item->valueint;
+            tokenInfo.tokenGetInfo.type = item->valueint;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get connectId fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_REMOTE_NUMBER))
+        {
+            uStrSafeCopy(tokenInfo.tokenGetInfo.remoteNumber, sizeof(tokenInfo.tokenGetInfo.remoteNumber), item->valuestring);
         }
         else
         {
@@ -3080,7 +3097,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_UID))
             {
-                dst->u.tokenInfo.uid = item->valueint;
+                tokenInfo.tokenGetInfo.uid = item->valueint;
             }
             else
             {
@@ -3091,7 +3108,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
             if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_CHANNEL_NAME))
             {
-                uStrSafeCopy(dst->u.tokenInfo.channelName, sizeof(dst->u.tokenInfo.channelName), item->valuestring);
+                uStrSafeCopy(tokenInfo.tokenGetInfo.channelName, sizeof(tokenInfo.tokenGetInfo.channelName), item->valuestring);
             }
             else
             {
@@ -3102,7 +3119,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
             if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_RTC_TOKEN))
             {
-                uStrSafeCopy(dst->u.tokenInfo.tokenStr, sizeof(dst->u.tokenInfo.tokenStr), item->valuestring);
+                uStrSafeCopy(tokenInfo.tokenStr, sizeof(tokenInfo.tokenStr), item->valuestring);
             }
             else
             {
@@ -3113,7 +3130,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
             if(item = cJSON_GetObjectItem(rtcToekn, FV_JSON_KEY_EXPIRE_SECOND))
             {
-                dst->u.tokenInfo.timeout = item->valueint;
+                tokenInfo.timeout = item->valueint;
             }
             else
             {
@@ -3135,7 +3152,7 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         ret = ERROR;
         goto funcExit;
     }
-
+    fvRinoLinkTokenSet(&tokenInfo);
 funcExit:
     if(root)
         cJSON_Delete(root);
@@ -3147,8 +3164,9 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     cJSON *root, *item;
     int32_t ret = OK;
     bool_t checkRes;
-    char localStr[MAX_CHANNEL_NAME_LENGTH] = {0};
-    char remoteStr[MAX_CHANNEL_NAME_LENGTH] = {0};
+    bool_t monitor = FALSE;
+    char remoteNumber[16] = {0};
+    char channelStr[MAX_CHANNEL_NAME_LENGTH] = {0};
 
     root = cJSON_Parse(src);
     if(!root)
@@ -3157,26 +3175,42 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         return ERROR;
     }
 
-    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_LOCAL_CHANNEL_NAME))
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_CHANNEL_NAME))
     {
-        uStrSafeCopy(localStr,sizeof(localStr),item->valuestring);
+        uStrSafeCopy(channelStr,sizeof(channelStr),item->valuestring);
     }
     else
     {
-        logDebug(mqttFvJsonLogName, "%s get localChannelName fail ",__FUNCTION__);
+        logWarn(mqttFvJsonLogName, "%s get channelName fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
     }
 
-    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_REMOTE_CHANNEL_NAME))
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_AID))
     {
-        uStrSafeCopy(remoteStr,sizeof(remoteStr),item->valuestring);
+        snprintf(remoteNumber,sizeof(remoteNumber),"%d",item->valueint);
     }
     else
     {
-        logDebug(mqttFvJsonLogName, "%s get remoteChannelName fail ",__FUNCTION__);
+        logWarn(mqttFvJsonLogName, "%s get aid fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
     }
-    fvRinoLinkChannelNameNegotiationProcess(localStr,remoteStr);
+
     if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_SIP_BODY))
     {
+        if(0 == strncmp(item->valuestring,"SIP/2.0 1",strlen("SIP/2.0 1"))
+            || 0 == strncmp(item->valuestring,"INVITE",strlen("INVITE")))
+        {
+            if(FALSE == fvRinoLinkChannelHaveCheck(remoteNumber))
+            {
+                if(NULL != strstr(item->valuestring,"X-Monitor"))
+                {
+                    monitor = TRUE;
+                }
+                fvRinoLinkChannelBound(remoteNumber,channelStr,monitor);
+            }
+        }
         lbMqttMsgIncoming(item->valuestring,strlen(item->valuestring));
     }
     else

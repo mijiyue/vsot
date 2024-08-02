@@ -8,6 +8,8 @@
 #include "uEvent.h"
 #include "osaSystem.h"
 #include "pmProtocol.h"
+#include "fvRinoLinkList.h"
+#include "uMem.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -31,13 +33,25 @@
 
 #define FV_RINO_LINK_TOKEN_GET_TIMEOUT 3
 #define FV_RINO_INFO_PATH          "/userdata/etc/rino_dir"
+/**
+ * @brief 注册到CFM模块的名字
+ */
+#define FV_RINO_LINK_REGISTER_CFM_NAME    "fvRinoLink"
 
+#define FV_RINO_LINK_TASK_NAME            "fvRinoLinkTask"
+#define FV_RINO_LINK_TASK_PRIORITY        104
+#define FV_RINO_LINK_TASK_STACK_SIZE      64*1024
+#define FV_RINO_LINK_MSG_NUM_MAX          32
+ 
 STATIC char *fvRinoLinkMainLogName = "fvRinoLink.main";
 
+STATIC MSG_Q_ID gEgsMsgQ = NULL;
 STATIC bool_t gRinoRunFlag = FALSE;
-STATIC Agora_RTCToken gLocalAgoraTokenData = {0};
-STATIC Agora_RTCToken gRomoteAgoraTokenData = {0};
+STATIC int32_t gUid = 0;
+STATIC Agora_RTCToken gUnboundTokenInfo = {0};
 STATIC mqttSipRegisterType_e gRegisterStatus = MQTT_SIP_NO_REGISTER;
+
+STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg);
 
 typedef enum 
 {
@@ -119,20 +133,135 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
 	}
     return OK;
 }
-
-char *fvRinoLinkLocalChannelNameGet()
+STATIC const char *fvRinoLinkEventToString(fvRinoLinkEventType_e event)
 {
-	return gLocalAgoraTokenData.channelName;
+    switch(event)
+    {
+        case FV_RINO_LINK_EVENT_JOIN_CHANNEL:     	return "join channel";
+		case FV_RINO_LINK_EVENT_LEAVE_CHANNEL:  	return "leave channel";
+        default:									return "invalid event";
+    }
 }
 
-char *fvRinoLinkRomoteChannelNameGet()
+STATIC status_t fvRinoLinkJoinChannelProcess(fvRinoLinkJoinInfo_t *joinInfo)
 {
-	return gRomoteAgoraTokenData.channelName;
+	int32_t ret = OPRT_FAIL;
+	Agora_TokenData tokenData = {0};
+
+	logDebug(fvRinoLinkMainLogName, "[%s]num = [%s] channel name = [%s]!\n",__FUNCTION__,joinInfo->remoteNum,joinInfo->tokenInfo.channelName);
+	fvRinoLinkListActiviteCallSet(joinInfo->remoteNum);
+	tokenData.rtcTokenCount = 1;
+	memcpy(&tokenData.rtcTokens[0],&joinInfo->tokenInfo,sizeof(Agora_RTCToken));
+	ret = Rinolink_Join_Agora_Channel(&tokenData);
+	if(OPRT_FAIL == ret)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+	}
+	return ret;
+}
+
+STATIC status_t fvRinoLinkTokenRefreshProcess(int conn_id, char *tokenStr)
+{
+	int32_t ret = OPRT_FAIL;
+
+	logDebug(fvRinoLinkMainLogName, "[%s]!\n",__FUNCTION__);
+	ret = Rinolink_Refresh_Agora_Token(conn_id,tokenStr);
+	if(OPRT_FAIL == ret)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+	}
+	return ret;
+}
+
+STATIC status_t fvRinoLinkLeaveChannelProcess(fvRinoLinkLeaveInfo_t *info)
+{
+	int32_t ret = OPRT_FAIL;
+
+	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s]!\n",__FUNCTION__,info->channelName);
+	fvRinoLinkListActiviteCallReset();
+	ret = Rinolink_Leave_Agora_Channel(info->channelName);
+	if(OPRT_FAIL == ret)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+	}
+	return OK;
+}
+
+STATIC status_t fvRinoLinkTokenUpdateProcess(Agora_RTCToken *tokenInfo)
+{
+	status_t ret = ERROR;
+
+	logDebug(fvRinoLinkMainLogName, "[%s] channel = [%s]!\n",__FUNCTION__,tokenInfo->channelName);
+	ret = fvRinoLinkListCallTokenInfoUpdate(tokenInfo);
+	if(ERROR == ret)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] fvRinoLinkListInfoUpdate error!\n",__FUNCTION__);
+	}
+
+	if(0 == strcmp(tokenInfo->channelName,fvRinoLinkListMonitorChannelGet()))
+	{
+		ret = fvRinoLinkListMonitorTokenInfoUpdate(tokenInfo);
+		if(ERROR == ret)
+		{
+			logError(fvRinoLinkMainLogName, "[%s] fvRinoLinkListInfoUpdate error!\n",__FUNCTION__);
+		}
+	}
+
+	return OK;
+}
+
+STATIC status_t fvRinoLinkChannelCreate(char *channelBuf,int32_t len)
+{
+	struct timeval time;
+	char mac[MAC_LEN_MAX];
+
+	memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+	gettimeofday(&time,NULL);
+	snprintf(channelBuf,len,"%s_%ld%ld",mac,time.tv_sec,time.tv_usec/1000);
+	return OK;
+}
+
+STATIC status_t fvRinoLinkChannelChangeSendToApp(Agora_RTCToken *tokenInfo)
+{
+	ulist_t *appList = NULL;
+	char *appItem = NULL;
+	int32_t pos = 0;
+
+	logDebug(fvRinoLinkMainLogName, "[%s] channel = [%s]!\n",__FUNCTION__,tokenInfo->channelName);
+	fvRinoLinkListMonitorGetProcess(&appList, tokenInfo);
+	if(appList)
+	{
+		while(!uListEol(appList, pos))
+		{
+			appItem = (char *)uListGet(appList, pos);
+			if(appItem)
+			{
+				mqttClientChannelChangeSend(appItem,tokenInfo->channelName);
+			}
+			pos++;
+		}
+	}
+	return OK;
+}
+
+char * fvRinoLinkChannelNameGet(char *remoteNum)
+{
+	if(NULL != fvRinoLinkListCallChannelGet(remoteNum))
+	{
+		return fvRinoLinkListCallChannelGet(remoteNum);
+	}
+	else if(NULL != fvRinoLinkListMonitorChannelGet())
+	{
+		return fvRinoLinkListMonitorChannelGet();
+	}
+	return NULL;
 }
 
 int32_t fvRinoLinkAidGet()
 {
-	return gRomoteAgoraTokenData.uid;
+	return gUid;
 }
 
 status_t fvRinoLinkUidSet(int32_t uid)
@@ -141,194 +270,295 @@ status_t fvRinoLinkUidSet(int32_t uid)
 	{
 		logWarn(fvRinoLinkMainLogName, "[%s] uid = 0!\n",__FUNCTION__);
 	}
-	gLocalAgoraTokenData.uid = uid;
-	gRomoteAgoraTokenData.uid = uid;
+	gUid = uid;
 	return OK;
 }
 
-status_t fvRinoLinkTokenSet(char *channelName, char *token,mqttChannelNameType_e type, int timeout)
+status_t fvRinoLinkTokenGetProcess(fvRinoLinkTokenGetInfo_t *info)
 {
-	Agora_TokenData agora_token = {0};
-	int32_t ret = OPRT_FAIL;
+	mqttTokenGetInfo_t tokenGetInfo = {0};
 
-	if(NULL == channelName || NULL == token)
+	if(NULL == info)
 	{
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
 		return ERROR;
 	}
 
-	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s] type = [%d]!\n",__FUNCTION__,channelName,type);
-
-	if(MQTT_CHANNEL_NAME_REMOTE == type)
-	{
-		agora_token.rtcTokenCount = 1;
-		uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),channelName);
-		uStrSafeCopy(gRomoteAgoraTokenData.rtcToken,sizeof(gRomoteAgoraTokenData.rtcToken),token);
-		gRomoteAgoraTokenData.expireSecond = timeout;
-		memcpy(&agora_token.rtcTokens[0],&gRomoteAgoraTokenData,sizeof(Agora_RTCToken));
-		ret = Rinolink_Join_Agora_Channel(&agora_token);
-		if(OPRT_FAIL == ret)
-		{
-			logError(fvRinoLinkMainLogName, "[%s] Rinolink_Join_Agora_Channel error !\n",__FUNCTION__);
-		}
-	}
-	else
-	{
-		//do nothing
-	}
-	uStrSafeCopy(gLocalAgoraTokenData.channelName,sizeof(gLocalAgoraTokenData.channelName),channelName);
-	uStrSafeCopy(gLocalAgoraTokenData.rtcToken,sizeof(gLocalAgoraTokenData.rtcToken),token);
-	gLocalAgoraTokenData.expireSecond = timeout;
-	return OK;
-}
-
-status_t fvRinoLinkTokenGetProcess(char *channelName, bool_t rejoin,int32_t connectId, mqttChannelNameType_e type)
-{
-	mqttTokenGetInfo_t tokenGetInfo = {0};
-
-	if(NULL == channelName)
-	{
-		if(MQTT_CHANNEL_NAME_LOCAL == type)
-		{
-			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gLocalAgoraTokenData.channelName);
-		}
-		else if(MQTT_CHANNEL_NAME_REMOTE == type)
-		{
-			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gRomoteAgoraTokenData.channelName);
-		}
-		else
-		{
-			//do nothing
-		}
-	}
-	else
-	{
-		uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),channelName);
-	}
-	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s]!\n",__FUNCTION__,tokenGetInfo.channelName);
-	tokenGetInfo.rejoin = rejoin;
-	tokenGetInfo.connectId = connectId;
-	tokenGetInfo.aid = gRomoteAgoraTokenData.uid;
-	tokenGetInfo.type = type;
+	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s] type = [%d]!\n",__FUNCTION__,info->channelName,info->type);
+	uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),info->channelName);
+	uStrSafeCopy(tokenGetInfo.remoteNumber,sizeof(tokenGetInfo.remoteNumber),info->remoteNumber);
+	tokenGetInfo.rejoin = info->rejoin;
+	tokenGetInfo.connectId = info->connectId;
+	tokenGetInfo.aid = gUid;
+	tokenGetInfo.type = info->type;
 	mqttClientTokenGetSend(&tokenGetInfo);
 	return OK;
 }
 
-status_t fvRinoLinkChannelNameNegotiationProcess(char *local, char *remote)
+status_t fvRinoLinkJoinChannelMsgSend(char *remoteNumber, Agora_RTCToken *recvTokenInfo)
 {
-	Agora_TokenData agora_token = {0};
-	int32_t ret = OPRT_FAIL;
+    fvRinoLinkMsgInfo_t msg;
+    int32_t ret;
 
-	if(NULL == local || NULL == remote)
+	if(NULL == remoteNumber || NULL == recvTokenInfo)
+	{
+		logError(fvRinoLinkMainLogName, "%s params is NULL !\n", __FUNCTION__);
+		return ERROR;
+	}
+
+    memset(&msg, 0, sizeof(fvRinoLinkMsgInfo_t));
+    msg.event = FV_RINO_LINK_EVENT_JOIN_CHANNEL;  
+    msg.u.joinInfo = (fvRinoLinkJoinInfo_t *)uMalloc(sizeof(fvRinoLinkJoinInfo_t));
+    if (!msg.u.joinInfo)
+    {
+        logError(fvRinoLinkMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+	memcpy(&msg.u.joinInfo->tokenInfo,recvTokenInfo,sizeof(Agora_RTCToken));
+	uStrSafeCopy(msg.u.joinInfo->remoteNum,sizeof(msg.u.joinInfo->remoteNum),remoteNumber);
+    ret = fvRinoLinkMsgSend(&msg);
+    if (ret != OK)
+    {
+		uFree(msg.u.joinInfo);
+		msg.u.joinInfo = NULL;
+        logError(fvRinoLinkMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t fvRinoLinkLeaveChannelMsgSend(char *channel)
+{
+    fvRinoLinkMsgInfo_t msg;
+    int32_t ret;
+
+	if(NULL == channel)
+	{
+		logError(fvRinoLinkMainLogName, "%s channel is NULL !\n", __FUNCTION__);
+		return ERROR;
+	}
+
+    memset(&msg, 0, sizeof(fvRinoLinkMsgInfo_t));
+    msg.event = FV_RINO_LINK_EVENT_LEAVE_CHANNEL;
+
+	msg.u.leaveInfo = (fvRinoLinkLeaveInfo_t *)uMalloc(sizeof(fvRinoLinkLeaveInfo_t));
+    if (!msg.u.leaveInfo)
+    {
+        logError(fvRinoLinkMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+	uStrSafeCopy(msg.u.leaveInfo->channelName,sizeof(msg.u.leaveInfo->channelName),channel);
+    ret = fvRinoLinkMsgSend(&msg);
+    if (ret != OK)
+    {
+		uFree(msg.u.leaveInfo);
+		msg.u.leaveInfo = NULL;
+        logError(fvRinoLinkMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t fvRinoLinkTokenSet(fvRinoLinkTokenAckInfo_t *recvTokenInfo)
+{
+	Agora_RTCToken tokenInfo = {0};
+	if(NULL == recvTokenInfo)
 	{
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
-		return OK;
+		return ERROR;
 	}
-	logDebug(fvRinoLinkMainLogName, "[%s]recv local = [%s] remote = [%s] now local = [%s] remote = [%s]!\n",
-									__FUNCTION__,local,remote,gLocalAgoraTokenData.channelName,gRomoteAgoraTokenData.channelName);
-	if(0 != strlen(local) && 0 == strlen(remote))
+
+	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s] type = [%d]!\n",
+								__FUNCTION__,recvTokenInfo->tokenGetInfo.channelName,recvTokenInfo->tokenGetInfo.type);
+	
+	uStrSafeCopy(tokenInfo.channelName,sizeof(tokenInfo.channelName),recvTokenInfo->tokenGetInfo.channelName);
+	uStrSafeCopy(tokenInfo.rtcToken,sizeof(tokenInfo.rtcToken),recvTokenInfo->tokenStr);
+	tokenInfo.expireSecond = recvTokenInfo->timeout;
+	tokenInfo.uid = gUid;
+
+	if(MQTT_RINO_CHANNEL_REFRESH == recvTokenInfo->tokenGetInfo.type)
 	{
-		if(0 == strlen(gLocalAgoraTokenData.channelName) && 0 == strlen(gRomoteAgoraTokenData.channelName))
+		if(TRUE == fvRinoLinkListActiviteCallCheck())
 		{
-			fvRinoLinkTokenGetProcess(local,FALSE,0,MQTT_CHANNEL_NAME_REMOTE);
-			uStrSafeCopy(gLocalAgoraTokenData.channelName,sizeof(gLocalAgoraTokenData.channelName),local);
-			uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),local);
-		}
-		else if(0 != strlen(gLocalAgoraTokenData.channelName) && 0 == strlen(gRomoteAgoraTokenData.channelName))
-		{
-			agora_token.rtcTokenCount = 1;
-			memcpy(&agora_token.rtcTokens[0],&gLocalAgoraTokenData,sizeof(Agora_RTCToken));
-			ret = Rinolink_Join_Agora_Channel(&agora_token);
-			if(OPRT_FAIL == ret)
+			if(0 == strcmp(recvTokenInfo->tokenGetInfo.channelName,fvRinoLinkListActiviteCallChannelGet()))
 			{
-				logError(fvRinoLinkMainLogName, "[%s] Rinolink_Join_Agora_Channel error !\n",__FUNCTION__);
+				fvRinoLinkTokenRefreshProcess(recvTokenInfo->tokenGetInfo.connectId,recvTokenInfo->tokenStr);
 			}
-			uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),gLocalAgoraTokenData.channelName);
-			uStrSafeCopy(gRomoteAgoraTokenData.rtcToken,sizeof(gRomoteAgoraTokenData.rtcToken),gLocalAgoraTokenData.rtcToken);
-			gRomoteAgoraTokenData.expireSecond = gLocalAgoraTokenData.expireSecond;
 		}
 		else
 		{
-			//do nothing
-		}
-	}
-	else if(0 != strlen(local) && 0 != strlen(remote) && 0 == strcmp(local,remote))
-	{
-		if(0 != strlen(gLocalAgoraTokenData.channelName) && 0 == strlen(gRomoteAgoraTokenData.channelName))
-		{
-			if(0 == strcmp(remote,gLocalAgoraTokenData.channelName))
+			if(0 == strcmp(recvTokenInfo->tokenGetInfo.channelName,fvRinoLinkListMonitorChannelGet()))
 			{
-				agora_token.rtcTokenCount = 1;
-				memcpy(&agora_token.rtcTokens[0],&gLocalAgoraTokenData,sizeof(Agora_RTCToken));
-				ret = Rinolink_Join_Agora_Channel(&agora_token);
-				if(OPRT_FAIL == ret)
-				{
-					logError(fvRinoLinkMainLogName, "[%s] Rinolink_Join_Agora_Channel error !\n",__FUNCTION__);
-				}
-				uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),remote);
+				fvRinoLinkTokenRefreshProcess(recvTokenInfo->tokenGetInfo.connectId,recvTokenInfo->tokenStr);
 			}
-			else
-			{
-				fvRinoLinkTokenGetProcess(remote,FALSE,0,MQTT_CHANNEL_NAME_REMOTE);
-				uStrSafeCopy(gLocalAgoraTokenData.channelName,sizeof(gLocalAgoraTokenData.channelName),remote);
-				uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),remote);
-			}
-			
 		}
-		else
-		{
-			//do nothing
-		}
+		fvRinoLinkTokenUpdateProcess(&tokenInfo);
 	}
-	else if(0 == strlen(local) && 0 == strlen(remote))
+	else if(MQTT_RINO_CALL_CHANNEL_CREATE == recvTokenInfo->tokenGetInfo.type)
 	{
-		if(0 == strlen(gRomoteAgoraTokenData.channelName))
-		{
-			fvRinoLinkTokenGetProcess(NULL,FALSE,0,MQTT_CHANNEL_NAME_REMOTE);
-			uStrSafeCopy(gRomoteAgoraTokenData.channelName,sizeof(gRomoteAgoraTokenData.channelName),"remoteChannelName");
-		}
-		else
-		{
-			//do nothing
-		}
+		fvRinoLinkListCallTokenInfoAdd(recvTokenInfo->tokenGetInfo.remoteNumber,&tokenInfo);
+	}
+	else if(MQTT_RINO_MONITOR_CHANNEL_CREATE == recvTokenInfo->tokenGetInfo.type)
+	{
+		fvRinoLinkListMonitorTokenInfoUpdate(&tokenInfo);
+	}
+	else if(MQTT_RINO_CHANNEL_UNBOUND == recvTokenInfo->tokenGetInfo.type)
+	{
+		memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+		memcpy(&gUnboundTokenInfo,&tokenInfo,sizeof(Agora_RTCToken));
 	}
 	else
 	{
-
+		logError(fvRinoLinkMainLogName, "[%s] unknow type[%d]!\n",__FUNCTION__,recvTokenInfo->tokenGetInfo.type);
 	}
-	logDebug(fvRinoLinkMainLogName, "[%s]result local = [%s] remote = [%s]!\n",
-									__FUNCTION__,gLocalAgoraTokenData.channelName,gRomoteAgoraTokenData.channelName);
 	return OK;
 }
 
-status_t fvRinoLinkTokenRefresh(int conn_id, char* token)
+status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 {
-	int32_t ret = OPRT_FAIL;
-
-	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s]!\n",__FUNCTION__,gRomoteAgoraTokenData.channelName);
-	ret = Rinolink_Refresh_Agora_Token(conn_id,token);
-	if(OPRT_FAIL == ret)
+	if(NULL == remoteNum)
 	{
-		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
 	}
-	return ret;
+	if(0 != strlen(gUnboundTokenInfo.channelName))
+	{
+		fvRinoLinkListCallAdd(remoteNum,gUnboundTokenInfo.channelName);
+	}
+	else
+	{
+		if(0 < fvRinoLinkMonitorListSizeGet())
+		{
+			fvRinoLinkListCallAdd(remoteNum,fvRinoLinkListMonitorChannelGet());
+		}
+		else
+		{
+			logError(fvRinoLinkMainLogName, "[%s] fail to handle !\n",__FUNCTION__);
+		}
+	}
+	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
+	return OK;
 }
 
-status_t fvRinoLinkLeaveChannel()
+status_t fvRinoLinkChannelBound(char *remoteNum,char *channelName,bool_t monitor)
 {
-	int32_t ret = OPRT_FAIL;
-
-	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s]!\n",__FUNCTION__,gRomoteAgoraTokenData.channelName);
-	ret = Rinolink_Leave_Agora_Channel(gRomoteAgoraTokenData.channelName);
-	if(OPRT_FAIL == ret)
+	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
+	if(NULL == remoteNum || NULL == channelName)
 	{
-		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
 	}
-	memset(gRomoteAgoraTokenData.channelName, 0, sizeof(gRomoteAgoraTokenData.channelName));
-	memset(gRomoteAgoraTokenData.rtcToken, 0, sizeof(gRomoteAgoraTokenData.rtcToken));
+	if(TRUE == monitor)
+	{
+		if(0 != strlen(gUnboundTokenInfo.channelName))
+		{
+			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gUnboundTokenInfo.channelName);
+		}
+		else
+		{
+			if(0 < fvRinoLinkMonitorListSizeGet())
+			{
+				fvRinoLinkListMonitorAdd(remoteNum,fvRinoLinkListMonitorChannelGet());
+				logDebug(fvRinoLinkMainLogName, "[%s] have monitor !\n",__FUNCTION__);
+				return OK;
+			}
+			else
+			{
+				if(TRUE == fvRinoLinkListActiviteCallCheck())
+				{
+					uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),fvRinoLinkListActiviteCallChannelGet());
+				}
+				else
+				{
+					fvRinoLinkChannelCreate(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName));
+				}
+			}
+		}
+		fvRinoLinkListMonitorAdd(remoteNum,tokenGetInfo.channelName);
+		tokenGetInfo.type = MQTT_RINO_MONITOR_CHANNEL_CREATE;
+	}
+	else
+	{
+		if(0 == strlen(channelName))
+		{
+			if(0 != strlen(gUnboundTokenInfo.channelName))
+			{
+				uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gUnboundTokenInfo.channelName);
+			}
+			else
+			{
+				if(TRUE == fvRinoLinkListActiviteCallCheck())
+				{
+					fvRinoLinkChannelCreate(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName));
+				}
+				else
+				{
+					if(0 < fvRinoLinkMonitorListSizeGet())
+					{
+						uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),fvRinoLinkListMonitorChannelGet());
+					}
+					else
+					{
+						fvRinoLinkChannelCreate(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName));
+					}
+				}
+			}
+		}
+		else
+		{
+			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),channelName);
+		}
+		fvRinoLinkListCallAdd(remoteNum,tokenGetInfo.channelName);
+		tokenGetInfo.type = MQTT_RINO_CALL_CHANNEL_CREATE;
+	}
+	uStrSafeCopy(tokenGetInfo.remoteNumber,sizeof(tokenGetInfo.remoteNumber),remoteNum);
+	tokenGetInfo.rejoin = FALSE;
+	tokenGetInfo.connectId = 0;
+	fvRinoLinkTokenGetProcess(&tokenGetInfo);
+	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]  channel = [%s] type = [%d]!\n",
+									__FUNCTION__,remoteNum,tokenGetInfo.channelName,tokenGetInfo.type);
+	return OK;
+}
 
-	memset(gLocalAgoraTokenData.channelName, 0, sizeof(gLocalAgoraTokenData.channelName));
-	memset(gLocalAgoraTokenData.rtcToken, 0, sizeof(gLocalAgoraTokenData.rtcToken));
+status_t fvRinoLinkCallChannelUnbound(char *remoteNum)
+{
+	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
+	if(NULL == remoteNum)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
+	}
+	fvRinoLinkListTokenInfoDelete(remoteNum);
+
+	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
+	return OK;
+}
+
+status_t fvRinoLinkMonitorChannelUnbound(char *remoteNum)
+{
+	if(NULL == remoteNum)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
+	}
+	fvRinoLinkListMonitorInfoDelete(remoteNum);
+
+	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
+	return OK;
+}
+
+bool_t fvRinoLinkChannelHaveCheck(char *remoteNum)
+{
+	bool_t ret = FALSE;
+	if(NULL == remoteNum)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ret;
+	}
+	if(TRUE == fvRinoLinkListCallInfoHaveCheck(remoteNum) || TRUE == fvRinoLinkListMonitorInfoHaveCheck(remoteNum))
+	{
+		ret = TRUE;
+	}
 	return ret;
 }
 
@@ -370,29 +600,42 @@ STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *dat
 //定义控制信令接受回调
 STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *responselen)
 {
+	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
 	int32_t connectId = 0;
 	printf("sdk_CmdDataCallback:%s\n",cmdjData);
 	if (strcmp(cmdjData,CMD_TYPE_REG_IFRAME) == 0)
 	{
-		printf("==================req_key_frame=====================\n");
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_BITRATE) == 0)
 	{
-		printf("=================bitrate_changed======================\n");
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
 	{
 		printf("==================用户加入通道=====================%s\n", response);
+		logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_USER_LEAVE_CHANNEL) == 0)
 	{
 		printf("==================用户离开通道=====================%s\n", response);
+		logDebug(fvRinoLinkMainLogName, "[%s] remote leave channel = [%s]!\n",__FUNCTION__,response);
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_RTC_TOKEN_EXPIRE) == 0)
 	{
 		connectId = atoi(response);
-		fvRinoLinkTokenGetProcess(NULL,TRUE,connectId,MQTT_CHANNEL_NAME_REMOTE);
+		if(TRUE == fvRinoLinkListActiviteCallCheck())
+		{
+			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),fvRinoLinkListActiviteCallChannelGet());
+		}
+		else
+		{
+			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),fvRinoLinkListMonitorChannelGet());
+		}
+		tokenGetInfo.rejoin = TRUE;
+		tokenGetInfo.connectId = connectId;
+		tokenGetInfo.type = MQTT_RINO_CHANNEL_REFRESH;
+		fvRinoLinkTokenGetProcess(&tokenGetInfo);
 		printf("==================token失效, conn_id=%s\n", response);
+		logDebug(fvRinoLinkMainLogName, "[%s] token lose effectiveness = [%s]!\n",__FUNCTION__,response);
 	}
 	else
 	{
@@ -400,21 +643,64 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	}
 }
 
+STATIC status_t fvRinoLinkLeaveAllChannelProcess()
+{
+	int32_t listSize = fvRinoLinkCallListSizeGet();
+	int32_t pos = 0;
+	char *channelName = NULL;
+
+	logDebug(fvRinoLinkMainLogName, "[%s] leave all channel !\n",__FUNCTION__);
+
+	for(pos = 0; pos < listSize; pos++)
+	{
+		channelName = fvRinoLinkListCallChannelGetByIndex(pos);
+		if(channelName)
+		{
+			fvRinoLinkLeaveChannelMsgSend(channelName);
+		}
+	}
+	channelName = fvRinoLinkListMonitorChannelGet();
+	if(channelName)
+	{
+		fvRinoLinkLeaveChannelMsgSend(channelName);
+	}
+	return OK;
+}
+
 STATIC int32_t fvRinoLinkCallChangedProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
+	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
     fvRinoLinkTokenStatus_e tokenStatus = *(int32_t *)eventParam;
+	int32_t callListSize = 0;
+	int32_t monitorListSize = 0;
+	if(TRUE != gRinoRunFlag)
+	{
+		logInfo(fvRinoLinkMainLogName, "[%s] rino sdk not run !\n",__FUNCTION__);
+		return OK;
+	}
 
 	logDebug(fvRinoLinkMainLogName, "[%s] tokenStatus = [%d]!\n",__FUNCTION__,tokenStatus);
     if(FV_RINO_LINK_TOKEN_GET == tokenStatus)
 	{
-		if(0 == strlen(gLocalAgoraTokenData.channelName) && 0 == strlen(gRomoteAgoraTokenData.channelName))
+		monitorListSize = fvRinoLinkMonitorListSizeGet();
+		callListSize = fvRinoLinkCallListSizeGet();
+		if(0 >= monitorListSize && 0 >= callListSize)
 		{
-			fvRinoLinkTokenGetProcess(NULL,FALSE,0,MQTT_CHANNEL_NAME_LOCAL);
+			fvRinoLinkChannelCreate(gUnboundTokenInfo.channelName,sizeof(gUnboundTokenInfo.channelName));
+			uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gUnboundTokenInfo.channelName);
+			tokenGetInfo.rejoin = FALSE;
+			tokenGetInfo.connectId = 0;
+			tokenGetInfo.type = MQTT_RINO_CHANNEL_UNBOUND;
+			fvRinoLinkTokenGetProcess(&tokenGetInfo);
 		}
+		logDebug(fvRinoLinkMainLogName, "[%s] monitorListSize = [%d] callListSize = [%d]!\n",__FUNCTION__,monitorListSize,callListSize);
 	}
 	else if(FV_RINO_LINK_TOKEN_RESET == tokenStatus)
 	{
-		fvRinoLinkLeaveChannel();
+		fvRinoLinkLeaveAllChannelProcess();
+		fvRinoLinkListCallClean();
+		fvRinoLinkListMonitorChannelReset();
+		memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
 	}
 	else
 	{
@@ -424,10 +710,259 @@ STATIC int32_t fvRinoLinkCallChangedProcess(char * eventName, void * handle, int
     return OK;
 }
 
+STATIC int32_t fvRinoLinkMonitorChangedProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+	Agora_RTCToken * tokenInfo = NULL;
+	cfmCallInfo_t *callInfo = NULL;
+	int32_t count = 0;
+    int32_t callChan = *(int32_t *)eventParam;
+	getCallInfo(callChan, &callInfo);
+
+	if(NULL == callInfo)
+	{
+		return ERROR;
+	}
+	
+	if(CALL_FEATURE_TYPE_MONITOR != callInfo->dialedNumInfo.featureType)
+	{
+		return OK;
+	}
+
+	if(CALL_STATE_TALKING == callInfo->callState)
+	{
+		if(FALSE == fvRinoLinkListActiviteCallCheck())
+		{
+			for(count = 0;count <= 20; count++)
+			{
+				tokenInfo = fvRinoLinkListMonitorTokenInfoGet();
+				if(tokenInfo)
+				{
+					if(0 != strlen(tokenInfo->rtcToken))
+					{
+						fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+						return OK;
+					}
+				}
+				usleep(50*1000);
+			}
+			closeCall(callChan);
+			logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,callChan);
+		}
+		else
+		{
+			//do nothing
+		}
+	}
+	else if(CALL_STATE_IDLE == callInfo->callState || CALL_STATE_ENDING == callInfo->callState)
+	{
+		if(FALSE == fvRinoLinkListActiviteCallCheck() && TRUE == fvRinoLinkListLastMonitorCheck(callInfo->remoteNumber))
+		{
+			fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+			fvRinoLinkListMonitorChannelReset();
+		}
+		fvRinoLinkMonitorChannelUnbound(callInfo->remoteNumber);
+	}
+	else
+	{
+		//do nothing
+	}
+    return OK;
+}
+
+STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg)
+{
+    int32_t ret = ERROR;
+    
+    if (gEgsMsgQ)
+    {
+        ret = msgQSend(gEgsMsgQ, (char *)msg, sizeof(fvRinoLinkMsgInfo_t), NO_WAIT, MSG_PRI_NORMAL);
+        if (ret != OK)
+        {
+            logError(fvRinoLinkMainLogName, "[%s]fvRinoLink msg send error \n",__FUNCTION__);
+        }
+    }
+    return ret;
+}
+
+STATIC void fvRinoLinkTaskCenter()
+{
+    fvRinoLinkMsgInfo_t msg;
+
+    while (TRUE)
+    {
+        memset(&msg, 0, sizeof(fvRinoLinkMsgInfo_t));
+        msgQReceive(gEgsMsgQ, (char *)&msg, sizeof(fvRinoLinkMsgInfo_t), WAIT_FOREVER);
+        logDebug(fvRinoLinkMainLogName, "receive msg type=[%s]\n", fvRinoLinkEventToString(msg.event));
+
+        if(FV_RINO_LINK_EVENT_JOIN_CHANNEL == msg.event)
+        {
+			if(msg.u.joinInfo)
+			{
+				fvRinoLinkJoinChannelProcess(msg.u.joinInfo);
+				uFree(msg.u.joinInfo);
+				msg.u.joinInfo = NULL;
+			}
+        }
+		else if(FV_RINO_LINK_EVENT_LEAVE_CHANNEL == msg.event)
+		{
+			if(msg.u.leaveInfo)
+			{
+				fvRinoLinkLeaveChannelProcess(msg.u.leaveInfo);
+				uFree(msg.u.leaveInfo);
+				msg.u.leaveInfo = NULL;
+			}
+		}
+        else
+        {
+            logWarn(fvRinoLinkMainLogName, "[%s] event error",__FUNCTION__);
+        }
+    }
+	return;
+}
+
+STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
+{
+	Agora_RTCToken * tokenInfo = NULL;
+	int32_t count = 0;
+	if (NULL == callInfo)
+	{
+		return ERROR;
+	}
+	if(CALL_STATE_IDLE == callInfo->callState)
+	{
+		releaseCall(chan, FV_RINO_LINK_REGISTER_CFM_NAME);
+	}
+
+	logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
+	if(CALL_STATE_TALKING == callInfo->callState)
+	{
+		if(CALL_STATE_RING == callInfo->preCallState || CALL_STATE_ALERTING == callInfo->preCallState 
+			|| CALL_STATE_INCOMING == callInfo->preCallState || CALL_STATE_TRYING == callInfo->preCallState)
+		{
+			if(0 != strlen(gUnboundTokenInfo.channelName))
+			{
+				if(0 < fvRinoLinkMonitorListSizeGet())
+				{
+					logInfo(fvRinoLinkMainLogName, "[%s][%d] have monitor do nothing!\n",__FUNCTION__,__LINE__);
+					fvRinoLinkListActiviteCallSet(callInfo->remoteNumber);
+				}
+				else
+				{
+					fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,&gUnboundTokenInfo);
+					fvRinoLinkListCallTokenInfoAdd(callInfo->remoteNumber,&gUnboundTokenInfo);
+				}
+				memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+			}
+			else
+			{
+				for(count = 0; count <= 10;count++)
+				{
+					tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+					if(tokenInfo)
+					{
+						if(TRUE == fvRinoLinkListActiviteCallCheck())
+						{
+							if(0 != strcmp(tokenInfo->channelName,fvRinoLinkListActiviteCallChannelGet()))
+							{
+								fvRinoLinkChannelChangeSendToApp(tokenInfo);
+								fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+								fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+							}
+							else
+							{
+								logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
+							}
+						}
+						else
+						{
+							if(0 < fvRinoLinkMonitorListSizeGet())
+							{
+								logInfo(fvRinoLinkMainLogName, "[%s][%d] need leave monitor channel!\n",__FUNCTION__,__LINE__);
+								fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+							}
+							fvRinoLinkChannelChangeSendToApp(tokenInfo);
+							fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+						}
+						return OK;
+					}
+					usleep(30*1000);
+				}
+				closeCall(chan);
+				logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,chan);
+			}
+		}
+		else if(CALL_STATE_HOLDING == callInfo->preCallState)
+		{
+			if(FALSE == fvRinoLinkListActiviteCallCheck())
+			{
+				fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+			}
+
+			if(TRUE == fvRinoLinkListActiviteCallCheck() 
+			&& 0 == strcmp(fvRinoLinkListCallChannelGet(callInfo->remoteNumber),fvRinoLinkListActiviteCallChannelGet()))
+			{
+				logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
+			}
+			else
+			{
+				tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+				if(tokenInfo)
+				{
+					fvRinoLinkChannelChangeSendToApp(tokenInfo);
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+					fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+				}
+				else
+				{
+					closeCall(chan);
+					logError(fvRinoLinkMainLogName, "[%s][%d] tokenInfo is NULL!\n",__FUNCTION__,__LINE__);
+				}
+			}
+		}
+		else
+		{
+			//do nothing
+		}
+	}
+	else if(CALL_STATE_IDLE == callInfo->callState || CALL_STATE_ENDING == callInfo->callState)
+	{
+		if(CALL_STATE_TALKING == callInfo->preCallState)
+		{
+			if(0 >= fvRinoLinkMonitorListSizeGet())
+			{
+				fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+			}
+		}
+		fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
+	}
+	else
+	{
+		//do nothing
+	}
+
+    return OK;
+}
+
+/**
+ * @brief fvRinoLink向cfm注册回调接口
+ * @param 无
+ * @return OK/ERROR
+ */
+STATIC status_t fvRInoLinkCallRegisterToCfm()
+{
+    cfmUiCbRegistry_t imRegistry;
+
+    memset(&imRegistry, 0, sizeof(imRegistry));
+    strcpy(imRegistry.moduleName, FV_RINO_LINK_REGISTER_CFM_NAME);
+    imRegistry.onCallInfoChanged = fvRinoLinkCallInfoChangedCb;
+    return cfmUiCbRegister(&imRegistry);
+}
+
 status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 {
 	Rinolink_SnParam_t pstSNParam = {0};
 	Rinolink_SdkEnvVar_t pstSdkEnvVar = {0};
+	int32_t ret = OPRT_FAIL;
 	char mac[MAC_LEN_MAX];
 
 	if(TRUE == gRinoRunFlag)
@@ -470,7 +1005,18 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
 	uStrSafeCopy(pstSNParam.mac,sizeof(pstSNParam.mac),mac);
 
-    Rinolink_Initialize(&pstSNParam,&pstSdkEnvVar);
+    ret = Rinolink_Initialize(&pstSNParam,&pstSdkEnvVar);
+	if(OPRT_FAIL == ret)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] rino sdk init error!\n",__FUNCTION__);
+		return ERROR;
+	}
+	fvRinoLinkCallListInit();
+	fvRInoLinkCallRegisterToCfm();
+	uEventCare(CFM_EVENT_SPECIAL_FEATURE_CALL_CHANGED, (EVENTPROCESS)fvRinoLinkMonitorChangedProcess, NULL);
+	gEgsMsgQ = msgQCreate(FV_RINO_LINK_MSG_NUM_MAX, sizeof(fvRinoLinkMsgInfo_t), MSG_Q_FIFO);
+    taskSpawn(FV_RINO_LINK_TASK_NAME, FV_RINO_LINK_TASK_PRIORITY, 0, FV_RINO_LINK_TASK_STACK_SIZE, (FUNCPTR)fvRinoLinkTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
 	gRinoRunFlag = TRUE;
 	logDebug(fvRinoLinkMainLogName, "[%s] start ok!\n",__FUNCTION__);
 	return OK;
@@ -492,6 +1038,7 @@ status_t fvRinoLinkMoudleUninit()
 		Rinolink_DeInitialize();
 		gRinoRunFlag = FALSE;
 	}
+	fvRinoLinkCallListUninit();
 	uEventClear(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
 	return OK;
 }

@@ -107,17 +107,6 @@ typedef struct
 
 typedef struct
 {
-    char channelName[64];
-    char tokenStr[MQTT_FANVIL_CONTENT_LEN_MAX];
-    int32_t uid;
-    bool_t rejoin;
-    int32_t connectId;
-    int32_t timeout;
-    mqttChannelNameType_e type;
-}mqttTokenInfo_t;
-
-typedef struct
-{
     char nameOld[NAME_LEN_MAX];
     char name[NAME_LEN_MAX];
     mqttClientDeviceType_e type;
@@ -142,8 +131,6 @@ typedef struct
 
         /*notify*/
         mqttNotifyInfo_t notifyInfo;
-        /*token ack*/
-        mqttTokenInfo_t tokenInfo;
     }u;
 
     status_t ret;
@@ -240,9 +227,14 @@ char *fvRinoInfoGetMsgCreate();
 char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo);
 
 /**
+ * @brief 声网通道改变消息创建
+ */
+char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info);
+
+/**
  * @brief sip消息创建
  */
-char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo);
+char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo, char *channel);
 
 /**
  * @brief 设备开门日志上报
@@ -275,9 +267,14 @@ status_t mqttFanvilRinoInfoGetSend(mqtt_client_t *client);
 status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogInfo);
 
 /**
+ * @brief 声网通道改变处理函数
+ */
+status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInfo_t *info);
+
+/**
  * @brief sip消息发送处理函数
  */
-status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to);
+status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to, char *channel);
 
 /**
  * @brief mqtt客户端发布订阅

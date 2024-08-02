@@ -231,8 +231,11 @@ typedef struct
 
 typedef enum 
 {
-	MQTT_CHANNEL_NAME_LOCAL = 0,
-	MQTT_CHANNEL_NAME_REMOTE,
+	MQTT_RINO_CHANNEL_JOIN_ERROR = 0,//hold一小时以后在加入需要重新获取token，待后续扩展
+    MQTT_RINO_CHANNEL_REFRESH,
+    MQTT_RINO_CALL_CHANNEL_CREATE,
+    MQTT_RINO_MONITOR_CHANNEL_CREATE,
+    MQTT_RINO_CHANNEL_UNBOUND,
 }mqttChannelNameType_e;
 
 typedef struct
@@ -241,6 +244,7 @@ typedef struct
     int32_t connectId;
     int32_t aid;
     char channelName[DISPLAY_NAME_LEN_MAX];
+    char remoteNumber[16];
     mqttChannelNameType_e type;
 }mqttTokenGetInfo_t;
 
@@ -374,6 +378,13 @@ status_t mqttClientAlarmReportSend(mqttAlarmReportInfo_t *alarmReportInfo);
 * @return OK or ERROR
 */
 status_t mqttClientAlarmResetSend(mqttAlarmReportInfo_t *alarmReportInfo);
+
+/**
+* @brief 发送 通道改变信息 到APP(服务器帮忙转发)
+* @param 安防报警信息
+* @return OK or ERROR
+*/
+status_t mqttClientChannelChangeSend(char *app, char *channelName);
 
 /**
 * @brief 获取mqtt状态来通知sip是否注册成功
