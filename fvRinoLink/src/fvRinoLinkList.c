@@ -162,6 +162,7 @@ status_t fvRinoLinkListTokenInfoDelete(char *remoteNum)
         {
             if(0 == strcmp(channelItem->remoteNumber,remoteNum))
             {
+                channelItem->status = FV_RINO_LINK_TYPE_READY;
                 memset(channelItem->remoteNumber,0,sizeof(channelItem->remoteNumber));
                 if(channelItem->tokenInfo)
                 {
@@ -195,6 +196,7 @@ status_t fvRinoLinkListMonitorInfoDelete(char *remoteNum)
                 monitorItem = (char *)uListRemove(gMonitorInfo->monitorList, pos);
                 uFree(monitorItem);
                 monitorItem = NULL;
+                return OK;
             }
         }
         pos ++;
@@ -620,7 +622,6 @@ status_t fvRinoLinkListCallClean()
                 uFree(channelItem);
                 channelItem = NULL;
             }
-            pos++;
         }
     }
     return OK;
@@ -668,7 +669,6 @@ status_t fvRinoLinkCallListUninit()
                 uFree(channelItem);
                 channelItem = NULL;
             }
-            pos++;
         }
         uListUninit(gCallChannelList);
         gCallChannelList = NULL;
@@ -681,13 +681,12 @@ status_t fvRinoLinkCallListUninit()
             pos = 0;
             while(!uListEol(gMonitorInfo->monitorList, pos))
             {
-                monitorItem = (char *)uListGet(gMonitorInfo->monitorList, pos);
+                monitorItem = (char *)uListRemove(gMonitorInfo->monitorList, pos);
                 if(monitorItem)
                 {
                     uFree(monitorItem);
                     monitorItem = NULL;
                 }
-                pos ++;
             }
         }
         uFree(gMonitorInfo);
