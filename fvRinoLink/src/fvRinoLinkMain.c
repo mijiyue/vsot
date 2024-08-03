@@ -416,6 +416,7 @@ status_t fvRinoLinkTokenSet(fvRinoLinkTokenAckInfo_t *recvTokenInfo)
 
 status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 {
+	Agora_RTCToken *tokenInfo = NULL;
 	if(NULL == remoteNum)
 	{
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
@@ -430,6 +431,11 @@ status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 		if(0 < fvRinoLinkMonitorListSizeGet())
 		{
 			fvRinoLinkListCallAdd(remoteNum,fvRinoLinkListMonitorChannelGet());
+			tokenInfo = fvRinoLinkListMonitorTokenInfoGet();
+			if(tokenInfo && 0 != strlen(tokenInfo->channelName))
+			{
+				fvRinoLinkListCallTokenInfoAdd(remoteNum,tokenInfo);
+			}
 		}
 		else
 		{
@@ -556,6 +562,21 @@ bool_t fvRinoLinkChannelHaveCheck(char *remoteNum)
 		return ret;
 	}
 	if(TRUE == fvRinoLinkListCallInfoHaveCheck(remoteNum) || TRUE == fvRinoLinkListMonitorInfoHaveCheck(remoteNum))
+	{
+		ret = TRUE;
+	}
+	return ret;
+}
+
+bool_t fvRinoLinkCallChannelHaveCheck(char *remoteNum)
+{
+	bool_t ret = FALSE;
+	if(NULL == remoteNum)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ret;
+	}
+	if(TRUE == fvRinoLinkListCallInfoHaveCheck(remoteNum))
 	{
 		ret = TRUE;
 	}
