@@ -31,6 +31,17 @@
 #include <errno.h>
 #include <stdbool.h>
 
+
+/**
+ * @brief 设备类型
+*/
+typedef enum
+{
+	FV_RINO_LINK_UNKNOWN = 0,
+    FV_RINO_LINK_INDOORS,
+    FV_RINO_LINK_DOOR_PHONE,
+}fvRinoLinkDeviceType_e;
+
 #define FV_RINO_LINK_TOKEN_GET_TIMEOUT 3
 #define FV_RINO_INFO_PATH          "/userdata/etc/rino_dir"
 /**
@@ -50,7 +61,7 @@ STATIC bool_t gRinoRunFlag = FALSE;
 STATIC int32_t gUid = 0;
 STATIC Agora_RTCToken gUnboundTokenInfo = {0};
 STATIC mqttSipRegisterType_e gRegisterStatus = MQTT_SIP_NO_REGISTER;
-
+STATIC fvRinoLinkDeviceType_e gDeviceType = FV_RINO_LINK_UNKNOWN;
 STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg);
 
 typedef enum 
@@ -583,6 +594,40 @@ bool_t fvRinoLinkCallChannelHaveCheck(char *remoteNum)
 	return ret;
 }
 
+status_t fvRinoLinkRecvSipPreview(char *remoteNum)
+{
+	Agora_RTCToken * tokenInfo = NULL;
+	if(NULL == remoteNum)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
+	}
+	if(FV_RINO_LINK_DOOR_PHONE != gDeviceType)
+	{
+		logInfo(fvRinoLinkMainLogName, "[%s] not neel hanle!\n",__FUNCTION__);
+		return OK;
+	}
+	if(0 != strlen(gUnboundTokenInfo.channelName))
+	{
+		if(FALSE == fvRinoLinkListActiviteCallCheck())
+		{
+			fvRinoLinkJoinChannelMsgSend(remoteNum,&gUnboundTokenInfo);
+		}
+		fvRinoLinkListCallTokenInfoAdd(remoteNum,&gUnboundTokenInfo);
+		fvRinoLinkListActiviteCallSet(remoteNum);
+	}
+	else
+	{
+		tokenInfo = fvRinoLinkListCallTokenInfoGet(remoteNum);
+		if(tokenInfo)
+		{
+			fvRinoLinkJoinChannelMsgSend(remoteNum,tokenInfo);
+		}
+	}
+	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
+	return OK;
+}
+
 STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *data,int datalen)
 {
 	logDebug(fvRinoLinkMainLogName, "[%s]sdk_StatusCallback = [%d]!\n",__FUNCTION__,Rinolink_status);
@@ -842,12 +887,54 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 {
 	Agora_RTCToken * tokenInfo = NULL;
 	int32_t count = 0;
+	int32_t enbalePreview = -1;
+	int32_t previewMode = -1;
+	char itemName[NAME_LEN_MAX] = {0};
+	char value[8] = {0};
 	if (NULL == callInfo)
 	{
 		return ERROR;
 	}
 
 	logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
+	if(FV_RINO_LINK_INDOORS == gDeviceType)
+	{
+		if(CALL_STATE_INCOMING == callInfo->callState)
+		{
+			memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+			snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENBALE_PREVIEW);
+        	configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
+			enbalePreview = atoi(value);
+			snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PREVIEW_MODE);
+        	configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
+			previewMode = atoi(value);
+			if(1 != enbalePreview || 0 != previewMode)
+			{
+				logInfo(fvRinoLinkMainLogName, "[%s] params error enbalePreview = [%d] previewMode = [%d] !\n",__FUNCTION__,enbalePreview,previewMode);
+				return OK;
+			}
+			if(TRUE == fvRinoLinkListActiviteCallCheck())
+			{
+				logInfo(fvRinoLinkMainLogName, "[%s] have activite call!!!!!\n",__FUNCTION__);
+				return OK;
+			}
+			for(count = 0; count <= 10;count++)
+			{
+				tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+				if(tokenInfo)
+				{
+					fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+				}
+				usleep(50*1000);
+			}
+			logError(fvRinoLinkMainLogName, "[%s]tokenInfo get error!!!!!\n",__FUNCTION__);
+			return OK;
+		}
+	}
+	else
+	{
+		//do nothing
+	}
 	if(CALL_STATE_TALKING == callInfo->callState)
 	{
 		if(CALL_STATE_RING == callInfo->preCallState || CALL_STATE_ALERTING == callInfo->preCallState 
@@ -855,6 +942,11 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		{
 			if(0 != strlen(gUnboundTokenInfo.channelName))
 			{
+				if(TRUE == fvRinoLinkListActiviteCallCheck())
+				{
+					memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+					return OK;
+				}
 				if(0 < fvRinoLinkMonitorListSizeGet())
 				{
 					logInfo(fvRinoLinkMainLogName, "[%s][%d] have monitor do nothing!\n",__FUNCTION__,__LINE__);
@@ -982,6 +1074,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 	Rinolink_SdkEnvVar_t pstSdkEnvVar = {0};
 	int32_t ret = OPRT_FAIL;
 	char mac[MAC_LEN_MAX];
+	char deviceTypeStr[8] = {0};
 
 	if(TRUE == gRinoRunFlag)
 	{
@@ -1029,6 +1122,8 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 		logError(fvRinoLinkMainLogName, "[%s] rino sdk init error!\n",__FUNCTION__);
 		return ERROR;
 	}
+	configItemValueGetWithLen(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_TYPE,deviceTypeStr,sizeof(deviceTypeStr));
+	gDeviceType = atoi(deviceTypeStr);
 	fvRinoLinkCallListInit();
 	fvRInoLinkCallRegisterToCfm();
 	uEventCare(CFM_EVENT_SPECIAL_FEATURE_CALL_CHANGED, (EVENTPROCESS)fvRinoLinkMonitorChangedProcess, NULL);
@@ -1036,7 +1131,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     taskSpawn(FV_RINO_LINK_TASK_NAME, FV_RINO_LINK_TASK_PRIORITY, 0, FV_RINO_LINK_TASK_STACK_SIZE, (FUNCPTR)fvRinoLinkTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	gRinoRunFlag = TRUE;
-	logDebug(fvRinoLinkMainLogName, "[%s] start ok!\n",__FUNCTION__);
+	logDebug(fvRinoLinkMainLogName, "[%s] start ok! device type = [%d]\n",__FUNCTION__,gDeviceType);
 	return OK;
 }
 

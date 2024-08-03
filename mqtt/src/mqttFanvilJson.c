@@ -3202,6 +3202,10 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         if(0 == strncmp(item->valuestring,"SIP/2.0 1",strlen("SIP/2.0 1"))
             || 0 == strncmp(item->valuestring,"INVITE",strlen("INVITE")))
         {
+            if(0 == strncmp(item->valuestring,"SIP/2.0 183",strlen("SIP/2.0 183")))
+            {
+                fvRinoLinkRecvSipPreview(remoteNumber);
+            }
             if(FALSE == fvRinoLinkChannelHaveCheck(remoteNumber))
             {
                 if(NULL != strstr(item->valuestring,"X-Monitor"))

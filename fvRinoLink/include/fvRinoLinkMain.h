@@ -128,6 +128,13 @@ bool_t fvRinoLinkChannelHaveCheck(char *remoteNum);
 bool_t fvRinoLinkCallChannelHaveCheck(char *remoteNum);
 
 /**
+* @brief 收到183
+* @param 远端号码
+* @return OK or ERROR
+*/
+status_t fvRinoLinkRecvSipPreview(char *remoteNum);
+
+/**
 * @brief 犀云SDK启动
 * @param 1.三元组信息 2.犀云服务器地址 
 * @return OK or ERROR
