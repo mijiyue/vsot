@@ -433,7 +433,7 @@ status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 		}
 		else
 		{
-			logError(fvRinoLinkMainLogName, "[%s] fail to handle !\n",__FUNCTION__);
+			logError(fvRinoLinkMainLogName, "[%s]remoteNum = [%s] fail to handle !\n",__FUNCTION__,remoteNum);
 		}
 	}
 	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
@@ -564,36 +564,36 @@ bool_t fvRinoLinkChannelHaveCheck(char *remoteNum)
 
 STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *data,int datalen)
 {
-	printf("===========sdk_StatusCallback:%d===========\n",Rinolink_status);
+	logDebug(fvRinoLinkMainLogName, "[%s]sdk_StatusCallback = [%d]!\n",__FUNCTION__,Rinolink_status);
 	if (RINOLINK_UNBIND == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		printf("===========Device RINOLINK_UNBIND===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s] Device RINOLINK_UNBIND!\n",__FUNCTION__);
 	}
 	else if (RINOLINK_BINDED == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		printf("===========Device RINOLINK_BINDED OK===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s] Device RINOLINK_BINDED OK!\n",__FUNCTION__);
 	}
 	else if (RINOLINK_DEVICEONLINE == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		printf("===========Device Online===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s] Device Online!\n",__FUNCTION__);
 	}
 	else if (RINOLINK_RESET == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		printf("===========Device Reset ===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s]Device Reset!\n",__FUNCTION__);
 	}
 	else if (RINOLINK_OTA == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		printf("===========ota upgrade===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s] ota upgrade!\n",__FUNCTION__);
 	}
 	else if(RINOLINK_CLOUD_DISCONNECT == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_NO_REGISTER);
-		printf("===========rino disconnect===========\n");
+		logDebug(fvRinoLinkMainLogName, "[%s] rino disconnect!\n",__FUNCTION__);
 	}
 }
 
@@ -602,7 +602,7 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 {
 	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
 	int32_t connectId = 0;
-	printf("sdk_CmdDataCallback:%s\n",cmdjData);
+
 	if (strcmp(cmdjData,CMD_TYPE_REG_IFRAME) == 0)
 	{
 	}
@@ -611,12 +611,10 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
 	{
-		printf("==================用户加入通道=====================%s\n", response);
 		logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_USER_LEAVE_CHANNEL) == 0)
 	{
-		printf("==================用户离开通道=====================%s\n", response);
 		logDebug(fvRinoLinkMainLogName, "[%s] remote leave channel = [%s]!\n",__FUNCTION__,response);
 	}
 	else if (strcmp(cmdjData,CMD_TYPE_RTC_TOKEN_EXPIRE) == 0)
@@ -634,7 +632,6 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 		tokenGetInfo.connectId = connectId;
 		tokenGetInfo.type = MQTT_RINO_CHANNEL_REFRESH;
 		fvRinoLinkTokenGetProcess(&tokenGetInfo);
-		printf("==================token失效, conn_id=%s\n", response);
 		logDebug(fvRinoLinkMainLogName, "[%s] token lose effectiveness = [%s]!\n",__FUNCTION__,response);
 	}
 	else
@@ -828,10 +825,6 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 	{
 		return ERROR;
 	}
-	if(CALL_STATE_IDLE == callInfo->callState)
-	{
-		releaseCall(chan, FV_RINO_LINK_REGISTER_CFM_NAME);
-	}
 
 	logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
 	if(CALL_STATE_TALKING == callInfo->callState)
@@ -940,6 +933,10 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		//do nothing
 	}
 
+	if(CALL_STATE_IDLE == callInfo->callState)
+	{
+		releaseCall(chan, FV_RINO_LINK_REGISTER_CFM_NAME);
+	}
     return OK;
 }
 
