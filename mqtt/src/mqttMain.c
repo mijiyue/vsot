@@ -1432,8 +1432,14 @@ status_t mqttSipMessageSend(char *data, char *from, char *to)
 
     if (gMqttContext.client)
     {
-        if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1"))
-            || 0 == strncmp(data,"INVITE",strlen("INVITE")))
+        if(0 == strncmp(data,"INVITE",strlen("INVITE")))
+        {
+            if(FALSE == fvRinoLinkCallChannelHaveCheck(to))
+            {
+                fvRinoLinkChannelUseUnbound(to);
+            }
+        }
+        else if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1")))
         {
             if(FALSE == fvRinoLinkChannelHaveCheck(to))
             {

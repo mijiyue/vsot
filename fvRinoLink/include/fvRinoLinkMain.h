@@ -121,6 +121,13 @@ status_t fvRinoLinkChannelBound(char *remoteNum,char *channelName,bool_t monitor
 bool_t fvRinoLinkChannelHaveCheck(char *remoteNum);
 
 /**
+* @brief 当前号码是否已经绑定通道名称(在通话链表)
+* @param 远端号码
+* @return TRUE or FALSE
+*/
+bool_t fvRinoLinkCallChannelHaveCheck(char *remoteNum);
+
+/**
 * @brief 犀云SDK启动
 * @param 1.三元组信息 2.犀云服务器地址 
 * @return OK or ERROR
