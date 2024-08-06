@@ -88,6 +88,8 @@ STATIC status_t fvRinoLinkSipAdapterConfigSet(int32_t state)
     {
         snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
         snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
     }
@@ -95,6 +97,8 @@ STATIC status_t fvRinoLinkSipAdapterConfigSet(int32_t state)
     {
         snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
         snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
     }
@@ -836,6 +840,7 @@ STATIC int32_t fvRinoLinkMonitorChangedProcess(char * eventName, void * handle, 
 				}
 				usleep(50*1000);
 			}
+			cfmCallInfoSetEndReason(callChan,REMOTE_END_488);
 			closeCall(callChan);
 			logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,callChan);
 		}
@@ -925,172 +930,178 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		return ERROR;
 	}
 
-	logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
-	if(FV_RINO_LINK_INDOORS == gDeviceType)
+	if(MQTT_SIP_REGISTER == gRegisterStatus)
 	{
-		if(CALL_STATE_INCOMING == callInfo->callState)
+		logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
+		if(FV_RINO_LINK_INDOORS == gDeviceType)
 		{
-			memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
-			snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENBALE_PREVIEW);
-        	configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
-			enbalePreview = atoi(value);
-			snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PREVIEW_MODE);
-        	configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
-			previewMode = atoi(value);
-			if(1 != enbalePreview || 0 != previewMode)
+			if(CALL_STATE_INCOMING == callInfo->callState)
 			{
-				logInfo(fvRinoLinkMainLogName, "[%s] params error enbalePreview = [%d] previewMode = [%d] !\n",__FUNCTION__,enbalePreview,previewMode);
-				return OK;
-			}
-			if(TRUE == fvRinoLinkListActiviteCallCheck())
-			{
-				logInfo(fvRinoLinkMainLogName, "[%s] have activite call!!!!!\n",__FUNCTION__);
-				return OK;
-			}
-			for(count = 0; count <= 10;count++)
-			{
-				tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
-				if(tokenInfo)
+				memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+				snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENBALE_PREVIEW);
+				configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
+				enbalePreview = atoi(value);
+				snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PREVIEW_MODE);
+				configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName,value,sizeof(value));
+				previewMode = atoi(value);
+				if(1 != enbalePreview || 0 != previewMode)
 				{
-					fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+					logInfo(fvRinoLinkMainLogName, "[%s] params error enbalePreview = [%d] previewMode = [%d] !\n",__FUNCTION__,enbalePreview,previewMode);
 					return OK;
 				}
-				usleep(50*1000);
-			}
-			logError(fvRinoLinkMainLogName, "[%s]tokenInfo get error!!!!!\n",__FUNCTION__);
-			return OK;
-		}
-	}
-	else
-	{
-		//do nothing
-	}
-	if(CALL_STATE_TALKING == callInfo->callState)
-	{
-		if(CALL_STATE_RING == callInfo->preCallState || CALL_STATE_ALERTING == callInfo->preCallState 
-			|| CALL_STATE_INCOMING == callInfo->preCallState || CALL_STATE_TRYING == callInfo->preCallState)
-		{
-			if(0 != strlen(gUnboundTokenInfo.channelName))
-			{
 				if(TRUE == fvRinoLinkListActiviteCallCheck())
 				{
-					memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+					logInfo(fvRinoLinkMainLogName, "[%s] have activite call!!!!!\n",__FUNCTION__);
 					return OK;
 				}
-				if(0 < fvRinoLinkMonitorListSizeGet())
-				{
-					logInfo(fvRinoLinkMainLogName, "[%s][%d] have monitor do nothing!\n",__FUNCTION__,__LINE__);
-					fvRinoLinkListActiviteCallSet(callInfo->remoteNumber);
-				}
-				else
-				{
-					fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,&gUnboundTokenInfo);
-					fvRinoLinkListCallTokenInfoAdd(callInfo->remoteNumber,&gUnboundTokenInfo);
-				}
-				memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
-			}
-			else
-			{
 				for(count = 0; count <= 10;count++)
 				{
 					tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
 					if(tokenInfo)
 					{
-						if(TRUE == fvRinoLinkListActiviteCallCheck())
-						{
-							channelName = fvRinoLinkListActiviteCallChannelGet();
-							if(channelName)
-							{
-								if(0 != strcmp(tokenInfo->channelName,channelName))
-								{
-									fvRinoLinkChannelChangeSendToApp(tokenInfo);
-									fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
-									fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
-								}
-								else
-								{
-									logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
-								}
-							}
-							else
-							{
-								logError(fvRinoLinkMainLogName, "[%s] activite call channel get error!!!\n",__FUNCTION__);
-							}
-						}
-						else
-						{
-							if(0 < fvRinoLinkMonitorListSizeGet())
-							{
-								logInfo(fvRinoLinkMainLogName, "[%s][%d] need leave monitor channel!\n",__FUNCTION__,__LINE__);
-								fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
-							}
-							fvRinoLinkChannelChangeSendToApp(tokenInfo);
-							fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
-						}
+						fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
 						return OK;
 					}
-					usleep(30*1000);
+					usleep(50*1000);
 				}
-				closeCall(chan);
-				logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,chan);
-			}
-		}
-		else if(CALL_STATE_HOLDING == callInfo->preCallState)
-		{
-			if(FALSE == fvRinoLinkListActiviteCallCheck())
-			{
-				fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
-			}
-
-			channelName = fvRinoLinkListActiviteCallChannelGet();
-			if(channelName)
-			{
-				if(TRUE == fvRinoLinkListActiviteCallCheck() 
-				&& 0 == strcmp(fvRinoLinkListCallChannelGet(callInfo->remoteNumber),channelName))
-				{
-					logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
-				}
-				else
-				{
-					tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
-					if(tokenInfo)
-					{
-						fvRinoLinkChannelChangeSendToApp(tokenInfo);
-						fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
-						fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
-					}
-					else
-					{
-						closeCall(chan);
-						logError(fvRinoLinkMainLogName, "[%s][%d] tokenInfo is NULL!\n",__FUNCTION__,__LINE__);
-					}
-				}
-			}
-			else
-			{
-				logError(fvRinoLinkMainLogName, "[%s] activite call channel get error!!!\n",__FUNCTION__);
+				logError(fvRinoLinkMainLogName, "[%s]tokenInfo get error!!!!!\n",__FUNCTION__);
+				return OK;
 			}
 		}
 		else
 		{
 			//do nothing
 		}
-	}
-	else if(CALL_STATE_IDLE == callInfo->callState || CALL_STATE_ENDING == callInfo->callState)
-	{
-		if(CALL_STATE_TALKING == callInfo->preCallState)
+		if(CALL_STATE_TALKING == callInfo->callState)
 		{
-			if(0 >= fvRinoLinkMonitorListSizeGet())
+			if(CALL_STATE_RING == callInfo->preCallState || CALL_STATE_ALERTING == callInfo->preCallState 
+				|| CALL_STATE_INCOMING == callInfo->preCallState || CALL_STATE_TRYING == callInfo->preCallState)
 			{
-				fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+				if(0 != strlen(gUnboundTokenInfo.channelName))
+				{
+					if(TRUE == fvRinoLinkListActiviteCallCheck())
+					{
+						memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+						return OK;
+					}
+					if(0 < fvRinoLinkMonitorListSizeGet())
+					{
+						logInfo(fvRinoLinkMainLogName, "[%s][%d] have monitor do nothing!\n",__FUNCTION__,__LINE__);
+						fvRinoLinkListActiviteCallSet(callInfo->remoteNumber);
+					}
+					else
+					{
+						fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,&gUnboundTokenInfo);
+						fvRinoLinkListCallTokenInfoAdd(callInfo->remoteNumber,&gUnboundTokenInfo);
+					}
+					memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+				}
+				else
+				{
+					for(count = 0; count <= 10;count++)
+					{
+						tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+						if(tokenInfo)
+						{
+							if(TRUE == fvRinoLinkListActiviteCallCheck())
+							{
+								channelName = fvRinoLinkListActiviteCallChannelGet();
+								if(channelName)
+								{
+									if(0 != strcmp(tokenInfo->channelName,channelName))
+									{
+										fvRinoLinkChannelChangeSendToApp(tokenInfo);
+										fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+										fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+									}
+									else
+									{
+										logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
+									}
+								}
+								else
+								{
+									logError(fvRinoLinkMainLogName, "[%s] activite call channel get error!!!\n",__FUNCTION__);
+								}
+							}
+							else
+							{
+								if(0 < fvRinoLinkMonitorListSizeGet())
+								{
+									logInfo(fvRinoLinkMainLogName, "[%s][%d] need leave monitor channel!\n",__FUNCTION__,__LINE__);
+									fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+								}
+								fvRinoLinkChannelChangeSendToApp(tokenInfo);
+								fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+							}
+							return OK;
+						}
+						usleep(30*1000);
+					}
+					cfmCallInfoSetEndReason(chan,REMOTE_END_488);
+					closeCall(chan);
+					logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,chan);
+				}
+			}
+			else if(CALL_STATE_HOLDING == callInfo->preCallState)
+			{
+				if(FALSE == fvRinoLinkListActiviteCallCheck())
+				{
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+				}
+
+				channelName = fvRinoLinkListActiviteCallChannelGet();
+				if(channelName)
+				{
+					if(TRUE == fvRinoLinkListActiviteCallCheck() 
+					&& 0 == strcmp(fvRinoLinkListCallChannelGet(callInfo->remoteNumber),channelName))
+					{
+						logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
+					}
+					else
+					{
+						tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+						if(tokenInfo)
+						{
+							fvRinoLinkChannelChangeSendToApp(tokenInfo);
+							fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+							fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+						}
+						else
+						{
+							cfmCallInfoSetEndReason(chan,REMOTE_END_488);
+							closeCall(chan);
+							logError(fvRinoLinkMainLogName, "[%s][%d] tokenInfo is NULL!\n",__FUNCTION__,__LINE__);
+						}
+					}
+				}
+				else
+				{
+					logError(fvRinoLinkMainLogName, "[%s] activite call channel get error!!!\n",__FUNCTION__);
+				}
+			}
+			else
+			{
+				//do nothing
 			}
 		}
-		fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
+		else if(CALL_STATE_IDLE == callInfo->callState || CALL_STATE_ENDING == callInfo->callState)
+		{
+			if(CALL_STATE_TALKING == callInfo->preCallState)
+			{
+				if(0 >= fvRinoLinkMonitorListSizeGet())
+				{
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+				}
+			}
+			fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
+		}
+		else
+		{
+			//do nothing
+		}
 	}
-	else
-	{
-		//do nothing
-	}
+	
 
 	if(CALL_STATE_IDLE == callInfo->callState)
 	{
