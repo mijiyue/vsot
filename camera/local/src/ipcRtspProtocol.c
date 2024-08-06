@@ -76,7 +76,10 @@ int32_t tcpAccept(int32_t socket, char **remoteAddr)
         if (remoteAddr)
         {
             (*remoteAddr) = uMalloc(20);
-            sprintf((*remoteAddr), "%s", inet_ntoa(remote.sin_addr));
+            if (*remoteAddr)
+            {
+                sprintf((*remoteAddr), "%s", inet_ntoa(remote.sin_addr));
+            }
         }
     }
     

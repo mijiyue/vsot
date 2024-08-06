@@ -218,6 +218,12 @@ int send_msg(int fd, tMsg *reqMsg,int msTimeout)
     
     dataLen = msg.msgHead.dataLen;
 	tmpBuff = (char*)malloc(sizeof(tMsgHead) + dataLen);
+    if (NULL == tmpBuff)
+    {
+        vSotDebug(ipcReqLogTag, "malloc error.");
+        return 0;
+    }
+    
     memcpy(tmpBuff, (char*)(&(msg.msgHead)), sizeof(tMsgHead));
     memcpy(tmpBuff + sizeof(tMsgHead), msg.data, dataLen);
 	
@@ -255,6 +261,12 @@ int recv_msg(int fd, tMsg **resMsg,int msTimeout)
     tMsg *msg;
     
     *resMsg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == *resMsg)
+    {
+        vSotDebug(ipcReqLogTag, "malloc error.");
+        return 0;
+    }
+    
 	memset(*resMsg, 0, sizeof(tMsg));
     msg = *resMsg;
     
@@ -326,10 +338,18 @@ int ipcIPSSendMsg(int fd, struct sockaddr *addr, tMsg *reqMsg)
     
     dataLen = msg.msgHead.dataLen;
     tmpBuff = (char*)malloc(sizeof(tMsgHead) + dataLen);
-    memcpy(tmpBuff, (char*)(&(msg.msgHead)), sizeof(tMsgHead));
-    memcpy(tmpBuff + sizeof(tMsgHead), msg.data, dataLen);
-    ret = udpEntireBroadcastSend(fd, addr, tmpBuff, sizeof(tMsgHead) + dataLen);
-    free(tmpBuff);
+    if (tmpBuff)
+    {
+        memcpy(tmpBuff, (char*)(&(msg.msgHead)), sizeof(tMsgHead));
+        memcpy(tmpBuff + sizeof(tMsgHead), msg.data, dataLen);
+        ret = udpEntireBroadcastSend(fd, addr, tmpBuff, sizeof(tMsgHead) + dataLen);
+        free(tmpBuff);
+        tmpBuff = NULL;
+    }
+    else
+    {
+        vSotDebug(ipcReqLogTag, "malloc error.");
+    }
     
     return ret;
 }
@@ -346,6 +366,12 @@ int ipcIPSReceiveMsg(int fd, tMsg **resMsg)
     char buffer[MAX_IPS_RES_LEN] = {0};
     
     *resMsg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == *resMsg)
+    {
+        vSotDebug(ipcReqLogTag, "malloc error.");
+        return 0;
+    }
+     
 	memset(*resMsg, 0, sizeof(tMsg));
     msg = *resMsg;
 
@@ -463,6 +489,11 @@ int recv_msg_fanvil(int fd, char **resMsg,int msTimeout)
     int offset=0;
     
     *resMsg = uMalloc(MSG_MAX_LENGTH);
+    if (NULL == *resMsg)
+    {
+        vSotDebug(ipcReqLogTag, "*resMsg uMalloc error \n");
+        return offset;
+    }
 
     while(offset < MSG_MAX_LENGTH)
     {

@@ -150,25 +150,48 @@ static int egsWebEgsFacePictureSave(cJSON *array, char *picturePath)
         {
             b64Len = strlen(item->valuestring);
             pic = uMalloc(b64Len);
-            length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
+            if (pic)
+            {
+                length = uB64_pton(item->valuestring+strlen("data:image/jpeg;base64,"), (unsigned char *)pic, b64Len);
 
-            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-            write(fd, pic, length);
-            close(fd);
-            uFree(pic);
-            return 0;
+                fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+                if (fd < 0)
+                {
+                    uFree(pic);
+                    pic = NULL;
+                    logDebug(egsHttpApiLogName, "%s: open error", __FUNCTION__);
+                    return -1;
+                }
+                write(fd, pic, length);
+                close(fd);
+                uFree(pic);
+                pic = NULL;
+                return 0;
+            }
         }
         else
         {
             b64Len = strlen(item->valuestring);
             pic = uMalloc(b64Len);
-            length = uB64_pton(item->valuestring, (unsigned char *)pic, b64Len);
+            if (pic)
+            {
+                length = uB64_pton(item->valuestring, (unsigned char *)pic, b64Len);
 
-            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-            write(fd, pic, length);
-            close(fd);
-            uFree(pic);
-            return 0;
+                fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+                if (fd > 0)
+                {
+                    uFree(pic);
+                    pic = NULL;
+                    logDebug(egsHttpApiLogName, "%s: open error.", __FUNCTION__);
+                    return -1;
+                }
+                write(fd, pic, length);
+                close(fd);
+                uFree(pic);
+                pic = NULL;
+
+                return 0;
+            }
         }
     }
 

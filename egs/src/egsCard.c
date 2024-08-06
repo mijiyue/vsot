@@ -558,6 +558,11 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsCardInfo_t *cardInfo
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_CARD_ID);

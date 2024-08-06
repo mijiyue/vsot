@@ -341,11 +341,15 @@ STATIC status_t imNcGetLeafNode(ncElement_t *ncElement, cJSON *dataItem)
                     char *path = NULL;
 
                     path = (char *)uMalloc(NC_DOT_NAME_LEN_MAX);
-                    ncGetElementAncestorPath(childElement, path, NC_DOT_NAME_LEN_MAX);
-                    path[strlen(path)-1] = '\0';    
-                    childElement->getFunc(path, numBuf, sizeof(numBuf));
-                    totalInstanceNum = atoi(numBuf);
-                    uFree(path);
+                    if (path)
+                    {
+                        ncGetElementAncestorPath(childElement, path, NC_DOT_NAME_LEN_MAX);
+                        path[strlen(path)-1] = '\0';    
+                        childElement->getFunc(path, numBuf, sizeof(numBuf));
+                        totalInstanceNum = atoi(numBuf);
+                        uFree(path);
+                        path = NULL;
+                    }
                 }
 
                 if (totalInstanceNum > 0)

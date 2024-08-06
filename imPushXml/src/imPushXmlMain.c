@@ -83,6 +83,12 @@ STATIC status_t imPushXmlExecuteAudioPlay(char *value, char **retBuf, pushXmlCbI
     resPtr = uMalloc(IM_AUDIO_PLAY_CMD_LEN);
     *retBuf = resPtr;
 
+    if (NULL == resPtr)
+    {
+        vSotDebug(imPushXmlLogName, "resPtr uMalloc error.");
+        return ERROR;
+    }
+
     if (NULL==value || 0==strlen(value))
     {
         uStrSafeCopy(resPtr, IM_AUDIO_PLAY_CMD_LEN, "ERROR");
@@ -167,6 +173,12 @@ STATIC status_t imPushXmlExecuteDooropen(char *value, char **retBuf, pushXmlCbIn
 
     resPtr = uMalloc(IM_DOOR_OPEN_CMD_LEN);
     *retBuf = resPtr;
+
+    if (NULL == resPtr)
+    {
+        vSotDebug(imPushXmlLogName, "resPtr uMalloc error.");
+        return ERROR;
+    }
     
     if (NULL==value || 0==strlen(value))
     {

@@ -15,6 +15,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "vSotConfigItem.h"
+#include "vSotBaseDefs.h"
 #include "configApi.h"
 #include "curl_client.h"
 #include "sqlite3.h"
@@ -468,6 +469,11 @@ imTableExecResult_e egsSummaryInfoGetByRefId(char *refId, egsSummaryInfo_t *info
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSummaryLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);

@@ -1590,40 +1590,71 @@ STATIC bool_t equipmentCapabilityInit(void)
 
     capabilityList = uListInit(FALSE);
     capabilityDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
-    capabilityDate->version = 1;
-    capabilityDate->support = TRUE;
-    capabilityDate->name = uStrGetCopy("diagnosis");
-    uListAppend(capabilityList, (addr_t)capabilityDate);
+    if (capabilityDate)
+    {
+        capabilityDate->version = 1;
+        capabilityDate->support = TRUE;
+        capabilityDate->name = uStrGetCopy("diagnosis");
+        uListAppend(capabilityList, (addr_t)capabilityDate);
+    }
+    else
+    {
+        vSotDebug(imsecurityLogName, "diagnosis uMalloc error\n");
+    }
 
     capabilityDoorPhone = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
-    capabilityDoorPhone->version = 1;
-    capabilityDoorPhone->support = TRUE;
-    capabilityDoorPhone->name = uStrGetCopy("doorphone");
-    uListAppend(capabilityList, (addr_t)capabilityDoorPhone);
-
+    if (capabilityDoorPhone)
+    {
+        capabilityDoorPhone->version = 1;
+        capabilityDoorPhone->support = TRUE;
+        capabilityDoorPhone->name = uStrGetCopy("doorphone");
+        uListAppend(capabilityList, (addr_t)capabilityDoorPhone);
+    }
+    else
+    {
+        vSotDebug(imsecurityLogName, "doorphone uMalloc error\n");
+    }
+    
     supportScreen = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SCREEN);
     if (1 == supportScreen)
     {
         screenDate = (equipmentSkill_t *)uMalloc(sizeof(equipmentSkill_t));
-        screenDate->version = 1;
-        screenDate->support = TRUE;
-        screenDate->name = uStrGetCopy("screen");
-        uListAppend(capabilityList, (addr_t)screenDate);
+        if (screenDate)
+        {
+            screenDate->version = 1;
+            screenDate->support = TRUE;
+            screenDate->name = uStrGetCopy("screen");
+            uListAppend(capabilityList, (addr_t)screenDate);
+        }
+        else
+        {
+            vSotDebug(imsecurityLogName, "screen uMalloc error\n");
+        }
+
     }
 
     ret = equipmentCapabilityRegister(capabilityList);
 
-    uFree(capabilityDate->name);
-    uFree(capabilityDate);
-    capabilityDate = NULL;
+    if (capabilityDate)
+    {
+        uFree(capabilityDate->name);
+        capabilityDate->name = NULL;
+        uFree(capabilityDate);
+        capabilityDate = NULL;
+    }
 
-    uFree(capabilityDoorPhone->name);
-    uFree(capabilityDoorPhone);
-    capabilityDoorPhone = NULL;
+    if (capabilityDoorPhone)
+    {
+        uFree(capabilityDoorPhone->name);
+        capabilityDoorPhone->name=  NULL;
+        uFree(capabilityDoorPhone);
+        capabilityDoorPhone = NULL;
+    }
 
-    if (1 == supportScreen)
+    if (screenDate && 1 == supportScreen)
     {
         uFree(screenDate->name);
+        screenDate->name = NULL;
         uFree(screenDate);
         screenDate = NULL;
     }

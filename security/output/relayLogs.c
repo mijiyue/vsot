@@ -11,6 +11,7 @@
 #include "uString.h"
 #include "uMem.h"
 #include "vSotConfigItem.h"
+#include "vSotBaseDefs.h"
 #include "configApi.h"
 #include "osaSystem.h"
 #include "uParaUrl.h"
@@ -234,6 +235,12 @@ STATIC status_t relayLogsPicRemove(const char *tableName,int32_t id)
                 uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
 
                 subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+                if (subSearchInfo)
+                {
+                    vSotDebug(relayLogsLogName, "subSearchInfo uMalloc error \n");
+                    return ERROR;
+                }
+                
                 subSearchInfo->subType = SUB_TYPE_AND;
                 subSearchInfo->type = TYPE_EQUAL;
                 uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_EXTRA);
@@ -528,6 +535,12 @@ sDbResult_t *relayLogsFaceInfoSearch(const char *tableName, searchSort_e sort, i
     searchInfo.offset = offset;
     searchInfo.limitNums = limitNums;
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(relayLogsLogName, "subSearchInfo uMalloc error.");
+        return NULL;
+    }
+    
     subSearchInfo->subType = SUB_TYPE_AND;
     if (faceType)
     {

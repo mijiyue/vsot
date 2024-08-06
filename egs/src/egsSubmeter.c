@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include "vSotConfigItem.h"
+#include "vSotBaseDefs.h"
 #include "configApi.h"
 #include "curl_client.h"
 #include "sqlite3.h"
@@ -107,6 +108,11 @@ imTableExecResult_e egsCardInfoGetByCardId(char *cardId, egsSummaryInfo_t *cardI
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
@@ -176,6 +182,11 @@ imTableExecResult_e egsBluetoothInfoGetById(char *bluetoothUsrId, egsSummaryInfo
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
@@ -305,6 +316,11 @@ imTableExecResult_e egsPwdNumberGet(char *location, char *number, int32_t size)
     searchInfo.limitNums = 1;
 
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_AND;
     subSearchInfo->type = TYPE_NOT_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NUMBER);
@@ -379,6 +395,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
 
     /*pwd type*/
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_AND;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD_TYPE);
@@ -388,6 +409,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     searchInfo.subSearch = subSearchInfo;
 
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_OR;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD_TYPE);
@@ -398,6 +424,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
 
     /*number*/
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_AND;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NUMBER);
@@ -407,6 +438,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     searchInfo.subSearch->next->next = subSearchInfo;
 
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_OR;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NUMBER);
@@ -418,6 +454,11 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
@@ -488,7 +529,12 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", pwd);
     searchInfo.limitNums = 1;
 
-    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_AND;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD_TYPE);
@@ -498,6 +544,11 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     searchInfo.subSearch = subSearchInfo;
 
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    if (NULL == subSearchInfo)
+    {
+        vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        return IM_TABLE_ERROR;
+    }
     subSearchInfo->subType = SUB_TYPE_OR;
     subSearchInfo->type = TYPE_EQUAL;
     uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_PWD_TYPE);
@@ -509,6 +560,11 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
@@ -970,6 +1026,12 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
+        
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
