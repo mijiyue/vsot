@@ -314,7 +314,7 @@ STATIC struct soap* onvifClientSoapInit(struct SOAP_ENV__Header *header, const c
     unsigned int flagRand = 0;
 
     soap = soap_new();
-    if(soap == NULL)
+    if(soap == NULL || NULL == header)
     {
         return NULL;  
     }
@@ -343,22 +343,32 @@ STATIC struct soap* onvifClientSoapInit(struct SOAP_ENV__Header *header, const c
     memset(msgId,0,sizeof(msgId));
     sprintf(msgId,"urn:uuid:%ud68a-1dd2-11b2-a105-%02X%02X%02X%02X%02X%02X",  
             flagRand, macaddr[0], macaddr[1], macaddr[2], macaddr[3], macaddr[4], macaddr[5]);
+    
     header->wsa__MessageID =(char *)malloc(ONVIF_ClIENT_MSG_ID_LEN);
-    memset(header->wsa__MessageID, 0, ONVIF_ClIENT_MSG_ID_LEN);
-    strncpy(header->wsa__MessageID, msgId, strlen(msgId));
+    if (header->wsa__MessageID)
+    {
+        memset(header->wsa__MessageID, 0, ONVIF_ClIENT_MSG_ID_LEN);
+        strncpy(header->wsa__MessageID, msgId, strlen(msgId));
+    }
 
     if (was_Action != NULL)
     {
         header->wsa__Action =(char *)malloc(ONVIF_ClIENT_UUID_LEN);
-        memset(header->wsa__Action, 0, ONVIF_ClIENT_UUID_LEN);
-        strncpy(header->wsa__Action, was_Action, ONVIF_ClIENT_UUID_LEN);
+        if (header->wsa__Action) 
+        {
+            memset(header->wsa__Action, 0, ONVIF_ClIENT_UUID_LEN);
+            strncpy(header->wsa__Action, was_Action, ONVIF_ClIENT_UUID_LEN);
+        }
     }
 
     if (was_To != NULL)
     {
         header->wsa__To =(char *)malloc(ONVIF_ClIENT_UUID_LEN);
-        memset(header->wsa__To, 0, ONVIF_ClIENT_UUID_LEN);
-        strncpy(header->wsa__To,  was_To, ONVIF_ClIENT_UUID_LEN);
+        if (header->wsa__To)
+        {
+            memset(header->wsa__To, 0, ONVIF_ClIENT_UUID_LEN);
+            strncpy(header->wsa__To,  was_To, ONVIF_ClIENT_UUID_LEN);
+        }
     }
 
     soap->header = header;

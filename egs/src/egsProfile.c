@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include "vSotConfigItem.h"
+#include "vSotBaseDefs.h"
 #include "configApi.h"
 
 STATIC char *egsProfileLogName = "egs.profile";
@@ -368,6 +369,11 @@ imTableExecResult_e egsProfileInfoGetByName(char *name, egsProfileInfo_t *info, 
     if (exceptId != -1)
     {
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+        if (NULL == subSearchInfo)
+        {
+            vSotDebug(egsProfileLogName, "subSearchInfo uMalloc error.");
+            return IM_TABLE_ERROR;
+        }
         subSearchInfo->subType = SUB_TYPE_AND;
         subSearchInfo->type = TYPE_NOT_EQUAL;
         uStrSafeCopy(subSearchInfo->column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ID);
@@ -866,6 +872,11 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
     memset(sTime, 0, sizeof(sTime));
     memset(eTime, 0, sizeof(eTime));
     cronExpression = (char *) uMalloc(TIMELENGTH_MAX);
+    if (NULL == cronExpression)
+    {
+        vSotDebug(egsProfileLogName, "cronExpression uMalloc error \n");
+        return ERROR;
+    }
     
     uStrListGet(profile, cronExpression, 1, TIMELENGTH_MAX, ' ');
     if (strlen(cronExpression) == 0)
@@ -1233,6 +1244,12 @@ STATIC int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
 
     memset(conList, 0, CATEGORYNUM_MAX * TIMELENGTH_MAX);
     cronExpression = (char *) uMalloc(TIMELENGTH_MAX);
+    if (NULL == cronExpression)
+    {
+        vSotDebug(egsProfileLogName, "cronExpression uMalloc error \n");
+        return ERROR;
+    }
+    
     uStrListGet(conversion, cronExpression, 1, TIMELENGTH_MAX, ' ');
     if (strlen(cronExpression) == 0)
     {

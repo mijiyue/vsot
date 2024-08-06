@@ -4102,13 +4102,20 @@ char *egsBase64Decode(char *input, int length)
     BIO *bmem = NULL;
     char *buffer = NULL;
     buffer = (char *)malloc(length);
-    memset(buffer, 0, length);
-    b64 = BIO_new(BIO_f_base64());
-    BIO_set_flags(b64, BIO_FLAGS_BASE64_NO_NL);
-    bmem = BIO_new_mem_buf(input, length);
-    bmem = BIO_push(b64, bmem);
-    BIO_read(bmem, buffer, length);
-    BIO_free_all(bmem);
+    if (buffer)
+    {
+        memset(buffer, 0, length);
+        b64 = BIO_new(BIO_f_base64());
+        BIO_set_flags(b64, BIO_FLAGS_BASE64_NO_NL);
+        bmem = BIO_new_mem_buf(input, length);
+        bmem = BIO_push(b64, bmem);
+        BIO_read(bmem, buffer, length);
+        BIO_free_all(bmem);
+    }
+    else
+    {
+        vSotDebug(egsMainLogName, "malloc error.");
+    }
 
     return buffer;
 }
@@ -4174,13 +4181,20 @@ char *egsQrcodeDecrypt(char *qrString)
     if (strstr(qrString, "CIFI-Z://"))
     {
         unCompressed = (char *)uMalloc(strlen(qrString) * sizeof(char *) * 2);
-        memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
-        strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
-        egsGzipDecompress(strBase64Decrypt, egsStrlen(strBase64Decrypt), unCompressed, strlen(qrString) * sizeof(char *));
-        if(strBase64Decrypt)
+        if (unCompressed)
         {
-            uFree(strBase64Decrypt);
-            strBase64Decrypt = NULL;
+            memset(unCompressed, 0, strlen(qrString) * sizeof(char *) * 2);
+            strBase64Decrypt = egsBase64Decode(compressed, strlen(compressed));
+            if (strBase64Decrypt)
+            {
+                egsGzipDecompress(strBase64Decrypt, egsStrlen(strBase64Decrypt), unCompressed, strlen(qrString) * sizeof(char *));
+                uFree(strBase64Decrypt);
+                strBase64Decrypt = NULL;
+            }
+        }
+        else
+        {
+            vSotDebug(egsMainLogName, "malloc error.");
         }
     }
     else if (strstr(qrString, "CIFI-A://"))
@@ -4194,22 +4208,30 @@ char *egsQrcodeDecrypt(char *qrString)
 
     strAESDecrypt = (char *)uMalloc(strlen(compressed) * sizeof(char *));
 
-    memset(strAESDecrypt,0,strlen(compressed) * sizeof(char *));
-    if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
+    if (unCompressed && strAESDecrypt)
     {
-        len = strlen(strAESDecrypt);
-        ret = unpadPkcs5(strAESDecrypt,&len);
-        if(ret == OK)
+        memset(strAESDecrypt,0,strlen(compressed) * sizeof(char *));
+        if (egsAES128Decrypt(unCompressed, hexKey, strAESDecrypt) == 1)
         {
-            uFree(unCompressed);
-            unCompressed = NULL;
-            return strAESDecrypt;
+            len = strlen(strAESDecrypt);
+            ret = unpadPkcs5(strAESDecrypt,&len);
+            if(ret == OK)
+            {
+                uFree(unCompressed);
+                unCompressed = NULL;
+                return strAESDecrypt;
+            }
         }
+        uFree(strAESDecrypt);
+        strAESDecrypt = NULL;
+        uFree(unCompressed);
+        unCompressed = NULL;
     }
-    uFree(strAESDecrypt);
-    strAESDecrypt = NULL;
-    uFree(unCompressed);
-    unCompressed = NULL;
+    else
+    {
+        vSotDebug(egsMainLogName, "malloc error.");
+    }
+    
     return NULL;
 }
 
@@ -4309,7 +4331,11 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             healthCodeInfo.type = EGS_HEALTH_CODE_FORMAT_JSON_OCR;
             healthCodeInfo.state = EGS_GET_HEALTH_CODE_SUCCESS;
             healthCodeInfo.buffer = uMalloc(EGS_QR_STRING_BUFFER_LEN_BYTES+1);
-            uStrSafeCopy(healthCodeInfo.buffer, (EGS_QR_STRING_BUFFER_LEN_BYTES+1), info->qrString);
+            if (healthCodeInfo.buffer)
+            {
+                uStrSafeCopy(healthCodeInfo.buffer, (EGS_QR_STRING_BUFFER_LEN_BYTES+1), info->qrString);
+            }
+            
             uEventRaise(EGS_HEALTH_CODE_INFO_EVENT, &healthCodeInfo, sizeof(egsHealthCodeInfo_t));
         }
         else

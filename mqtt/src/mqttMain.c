@@ -314,7 +314,7 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
                 gMqttContext.alarmRingStart = TRUE;           
             }
             logInfo(mqttMainLogName, "%s MQTT_EVENT_ALARM_MESSAGE !\n", __FUNCTION__);
-            uEventRaise(MQTT_EVENT_ALARM_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
+            uEventRaise(MQTT_EVENT_ALARM_MESSAGE, (int32_t *)&info, sizeof(mqttLogsInfo_t));
         }
         else
         {
@@ -327,12 +327,12 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
                     gMqttContext.alarmRingStart = FALSE;
                 }
                 logInfo(mqttMainLogName, "%s MQTT_EVENT_RESET_MESSAGE !\n", __FUNCTION__);
-                uEventRaise(MQTT_EVENT_RESET_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
+                uEventRaise(MQTT_EVENT_RESET_MESSAGE, (int32_t *)&info, sizeof(mqttLogsInfo_t));
             }
             else
             {
                 logInfo(mqttMainLogName, "%s MQTT_EVENT_NORMAL_MESSAGE !\n", __FUNCTION__);
-                uEventRaise(MQTT_EVENT_NORMAL_MESSAGE, (int32_t *)&info, sizeof(message_data_t));
+                uEventRaise(MQTT_EVENT_NORMAL_MESSAGE, (int32_t *)&info, sizeof(mqttLogsInfo_t));
             }
         }
     }
@@ -352,6 +352,12 @@ STATIC mqtt_client_t *mqttClientCreate()
     if (!gMqttContext.connectInfo)
     {
         gMqttContext.connectInfo = uMalloc(sizeof(mqttConnectInfo_t));
+    }
+
+    if (NULL == gMqttContext.connectInfo)
+    {
+        logDebug(mqttMainLogName, "gMqttContext.connectInfo uMalloc error.");
+        return NULL;
     }
 
     nmGetMacAddress(gMqttContext.connectInfo->clientId, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
@@ -951,7 +957,8 @@ status_t mqttTopicDel(char *topicFilter, int32_t qos)
     ret = mqttMsgSend(&msg);
     if (ret != OK)
     {
-        uMalloc(msg.u.topicInfo);
+        uFree(msg.u.topicInfo);
+        msg.u.topicInfo = NULL;
         logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }
@@ -982,7 +989,8 @@ status_t mqttTopicAdd(char *topicFilter, int32_t qos)
     ret = mqttMsgSend(&msg);
     if (ret != OK)
     {
-        uMalloc(msg.u.topicInfo);
+        uFree(msg.u.topicInfo);
+        msg.u.topicInfo = NULL;
         logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }

@@ -178,21 +178,31 @@ int jsonGetMsgRet(tMsg *msg,int *msgRet)
 int jsonBuildSearchMsg(tMsg **reqMsg)
 {
     tMsg *msg;
+    int ret = 0;
     
     msg = (tMsg*)malloc(sizeof(tMsg));
-    memset(msg, 0, sizeof(tMsg));
-    *reqMsg = msg;
-    
-    msg->msgHead.flg = 0xff;
-    msg->msgHead.version = 0;
-    msg->msgHead.reserved = 0;
-    msg->msgHead.sessionID = 0;
-    msg->msgHead.totalPacket = 0;
-    msg->msgHead.curPacket = 0;
-    msg->msgHead.msgId = MSG_SEARCH_REQ;
-    msg->msgHead.dataLen = 0;
-    
-    return sizeof(tMsgHead);
+    if (msg)
+    {
+        memset(msg, 0, sizeof(tMsg));
+        *reqMsg = msg;
+        
+        msg->msgHead.flg = 0xff;
+        msg->msgHead.version = 0;
+        msg->msgHead.reserved = 0;
+        msg->msgHead.sessionID = 0;
+        msg->msgHead.totalPacket = 0;
+        msg->msgHead.curPacket = 0;
+        msg->msgHead.msgId = MSG_SEARCH_REQ;
+        msg->msgHead.dataLen = 0;
+        
+        ret = sizeof(tMsgHead);
+    }
+    else
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+    }
+
+    return ret;
 }
 
 int jsonParseSearchMsg(tMsg *msg,tUsrNetComm_XM *paramOut)
@@ -355,6 +365,12 @@ int jsonBuildSearchSetIpMsg(tUsrNetComm_XM *paramIn, tMsg **reqMsg)
     char gateWayStr[IPC_USR_COMM_LEN],hostIPStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -407,6 +423,12 @@ int jsonBuildLoginMsg(tUsrAuthIn *paramIn, tMsg **reqMsg)
     int dataLen;
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     root = cJSON_CreateObject();
@@ -462,6 +484,12 @@ int jsonBuildLogoutMsg(tMsg **reqMsg)
     char sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -503,6 +531,12 @@ int jsonBuildGetParamMsg(char *msgType, tMsg **reqMsg)
     }
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -663,6 +697,12 @@ int jsonBuildSetEncodeMsg(tUsrVideoEnc *paramIn, tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN],compression[IPC_USR_COMM_LEN],compression1[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -749,6 +789,12 @@ int jsonBuildSetCameraParamMsg(tUsrVideoCap *paramIn, tMsg **reqMsg)
     char strBuff[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -819,6 +865,12 @@ int jsonBuildSetCameraParamExMsg(tUsrVideoCap *paramIn, tMsg **reqMsg)
     char strBuff[IPC_USR_COMM_LEN];
 
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
 
@@ -871,6 +923,12 @@ int jsonBuildGetVideoWidgetMsg(tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1060,6 +1118,12 @@ int jsonBuildSetVideoWidgetMsg(tUsrVideoWidget *paramIn, tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1135,6 +1199,12 @@ int jsonBuildSetTimeMsg(tUsrTime *paramIn, tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],timeStr[IPC_USR_COMM_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1196,6 +1266,12 @@ int jsonBuildSetEncStaticMsg(eUsrProfileType *paramIn, tMsg **reqMsg)
     }
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+    
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1240,6 +1316,12 @@ int jsonBuildRebootMsg(tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN], sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1281,6 +1363,12 @@ int jsonBuildGetRecordMsg(tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1414,6 +1502,12 @@ int jsonBuildSetRecordMsg(tUsrRecord *paramIn, tMsg **reqMsg)
     int i;
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1478,6 +1572,12 @@ int jsonBuildGetAutoMaintainMsg(tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1566,6 +1666,12 @@ int jsonBuildSetAutoMaintainMsg(tUsrAutoMaintain *paramIn, tMsg **reqMsg)
     int i;
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1611,6 +1717,12 @@ int jsonBuildGetOnlineUpgradeMsg(tMsg **reqMsg)
     char msgName[IPC_USR_NAME_LEN],sessionIDStr[IPC_USR_COMM_LEN];
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcJsonLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
@@ -1717,6 +1829,12 @@ int jsonBuildSetOnlineUpgradeMsg(tUsrOnlineUpgrade *paramIn, tMsg **reqMsg)
     int i;
     
     msg = (tMsg*)malloc(sizeof(tMsg));
+    if (NULL == msg)
+    {
+        vSotDebug(ipcReqLogTag, "malloc error.");
+        return 0;
+    }
+        
     memset(msg, 0, sizeof(tMsg));
     *reqMsg = msg;
     
