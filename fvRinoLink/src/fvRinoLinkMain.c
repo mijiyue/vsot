@@ -1085,7 +1085,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 				//do nothing
 			}
 		}
-		else if(CALL_STATE_IDLE == callInfo->callState || CALL_STATE_ENDING == callInfo->callState)
+		else if(CALL_STATE_ENDING == callInfo->callState)
 		{
 			if(CALL_STATE_TALKING == callInfo->preCallState)
 			{
@@ -1093,8 +1093,19 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 				{
 					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
 				}
+				fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
 			}
-			fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
+		}
+		else if(CALL_STATE_IDLE == callInfo->callState)
+		{
+			if(CALL_STATE_TALKING == callInfo->preCallState)
+			{
+				if(0 >= fvRinoLinkMonitorListSizeGet())
+				{
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+				}
+				fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
+			}
 		}
 		else
 		{
