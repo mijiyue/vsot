@@ -111,6 +111,12 @@ int32_t egsProfileGetIDByRefId(char *refId)
     int32_t i = 0;
     int32_t id = 0;
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsProfileLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return id;
+    }
+
     if (NULL == refId || strlen(refId) == 0)
     {
         logWarn(egsProfileLogName, "%s: param error.", __FUNCTION__);
@@ -475,6 +481,12 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     int32_t column = 0;
     columnValue_t *columnValueList = NULL;
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsProfileLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     if (NULL == info)
     {
         logError(egsProfileLogName, "%s param error.", __FUNCTION__);
@@ -542,6 +554,12 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     columnValue_t *columnValueList = NULL;
     int32_t maxNums = 0;
     int32_t curNums = 0;
+
+    if(NULL == sDbPtr)
+    {
+        logError(egsProfileLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
 
     if (NULL == info)
     {
@@ -654,6 +672,12 @@ imTableExecResult_e egsProfileInfoDelAll()
 imTableExecResult_e egsProfileInfoDelById(int32_t id)
 {
     status_t status = ERROR;
+
+    if(NULL == sDbPtr)
+    {
+        logError(egsProfileLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
 
     sDbBeginTransaction(sDbPtr);
     status = sDbDeleteRow(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, id);
