@@ -167,6 +167,12 @@ imTableExecResult_e egsBluetoothInfoGetById(char *bluetoothUsrId, egsSummaryInfo
     subSearchInfo_t *subSearchInfo= NULL;
     status_t status = ERROR;
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsSubmeterLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     if (NULL == bluetoothUsrId)
     {
         logError(egsSubmeterLogName, "%s: param error.", __FUNCTION__);
@@ -529,7 +535,8 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", pwd);
     searchInfo.limitNums = 1;
 
-    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+    subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
+
     if (NULL == subSearchInfo)
     {
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");

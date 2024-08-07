@@ -340,6 +340,12 @@ int32_t egsSummaryGetIDByRefId(char *refId)
     int32_t i = 0;
     int32_t id = 0;
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsSummaryLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     if (NULL==refId || strlen(refId)==0)
     {
         logWarn(egsSummaryLogName, "%s: param error.", __FUNCTION__);
@@ -644,6 +650,12 @@ imTableExecResult_e egsSummaryInfoDelWithConditions(deleteCondition_t info)
 {
     int ret = 0;
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsSummaryLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     ret = sDbDeleteWithConditions(sDbPtr, EGS_TABLE_NAME_STR ,&info);
 
     return ret;
@@ -663,6 +675,12 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
     int32_t curNums = 0;
     struct timeval second;
     int32_t facePictureDisplayMode = 0;
+
+    if(NULL == sDbPtr)
+    {
+        logError(egsSummaryLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
 
     if (NULL == info)
     {
@@ -806,6 +824,12 @@ imTableExecResult_e egsSummaryInfoDelById(int32_t id)
     status_t status = ERROR;
     egsSummaryInfo_t info = {0};
 
+    if(NULL == sDbPtr)
+    {
+        logError(egsSummaryLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     egsSummaryInfoGetById(id, &info);
     if (info.faceId > 0)
     {
@@ -837,6 +861,13 @@ imTableExecResult_e egsSummaryUpdateInsertInit(sqlite3_stmt **stmt)
 {
     int32_t result = -1;
     char sqlStr[EGS_BUFFER_LEN_512_BYTES] = {0};
+
+    if(NULL == sDbPtr)
+    {
+        logError(egsSummaryLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     snprintf(sqlStr,EGS_BUFFER_LEN_512_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
                                     EGS_TABLE_NAME_STR,EGS_ITEM_PERSON_NAME,EGS_ITEM_PERSON_STATUS,EGS_ITEM_PERSON_TIMES,
                                     EGS_ITEM_PERSON_RELAY,EGS_ITEM_PERSON_PROFILE,EGS_ITEM_PERSON_ISSUING,EGS_ITEM_PERSON_SOURCE,

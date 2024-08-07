@@ -1445,6 +1445,13 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     mtEventRaise(MT_STATE_DOWNLOADING);
 
     logInfo(egsUpdateLogName, "%s start !\n.", __FUNCTION__);
+
+    if(NULL == sDbPtr)
+    {
+        logError(egsUpdateLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
     if (NULL == updateInfo)
     {
         logError(egsUpdateLogName, "%s param error ! \n.", __FUNCTION__);
