@@ -7,7 +7,7 @@
 
 #ifndef NC_ELEMENT_H
 #define NC_ELEMENT_H
-
+#include "ulist.h"
 #include "nc.h"
 
 #ifdef __cplusplus
