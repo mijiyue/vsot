@@ -73,15 +73,6 @@ void wpAudioMsgSend(int32_t playerId);
  */
 void wpMatchClosedMsgSend();
 
-/**
- * @brief 发送Msg到wp
- * 
- * @param addrId   对应无线按键的addrId
- * @param event    推送的事件 
- * @return status_t OK/ERROR
- */
-status_t wpMsgSend(char *addrId, vCoreKeyStatus_e event);
-
 #ifdef __cplusplus
 }
 #endif

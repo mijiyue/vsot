@@ -3,7 +3,7 @@
 
 #include "nmApi.h"
 #include "coreBaseTypes.h"
-
+#include "ulist.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
