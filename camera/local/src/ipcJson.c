@@ -1831,7 +1831,7 @@ int jsonBuildSetOnlineUpgradeMsg(tUsrOnlineUpgrade *paramIn, tMsg **reqMsg)
     msg = (tMsg*)malloc(sizeof(tMsg));
     if (NULL == msg)
     {
-        vSotDebug(ipcReqLogTag, "malloc error.");
+        vSotDebug(ipcJsonLogTag, "malloc error.");
         return 0;
     }
         

@@ -3,7 +3,7 @@
 
 #include "coreBaseTypes.h"
 #include "osaResolv.h"
-
+#include "ulist.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
