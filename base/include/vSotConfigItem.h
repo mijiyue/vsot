@@ -62,6 +62,8 @@ extern "C" {
 
 #define CONFIG_VSOT_SYSINFO_HARD_VERSION   "HardwareVersion   :"
 #define CONFIG_VSOT_SYSINFO_PRODUCT_ID     "ProductId         :"
+#define CONFIG_VSOT_SYSINFO_GROUP_ID       "GroupId           :"
+
 #define CONFIG_VSOT_SYSINFO_ROM_SIZE       "RomSize           :"
 #define CONFIG_VSOT_SYSINFO_POWER_TYPE     "Power Type        :"
 
