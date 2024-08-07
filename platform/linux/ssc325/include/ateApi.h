@@ -189,6 +189,10 @@ typedef enum
     AUI_433_TEST_FINISHED,               /* 433测试结束 */
     AUI_MOTOR_TEST_START,                /**< @brief 马达测试开始*/
     AUI_MOTOR_TEST_FINISHED,             /**< @brief 马达测试结束*/
+    AUI_TEST_GST_START,     /**< 三轴传感器防拆测试开始 */
+    AUI_TEST_GST_FINISHED,  /**< 三轴传感器防拆测试完成 */
+    AUI_TEST_BLE_START,     /**< 蓝牙ble测试开始*/
+    AUI_TEST_BLE_FINISHED,  /**< 蓝牙ble测试开始*/
 
     AUI_TEST_ITEM_MAX,
 }ateUiInfo_e;
@@ -290,6 +294,8 @@ typedef enum
     ATE_433_TEST_MODULE,     /* 433功能测试 */
     ATE_MOTOR_TEST_MODULE,   /**< @brief 马达振动测试*/
     ATE_CMD_DOWNLOAD_FACE_LICENSE_MODULE,   /**< 人脸授权通行证下载 */
+    ATE_TEST_GST_MODULE,            /**< 三轴传感器测试 */
+    ATE_TEST_BLE_MODULE,            /**< 蓝牙ble测试 */
 }ateTestType_e;
 
 /* @brief 产品上报ate特定类型测试结果 */
@@ -520,6 +526,19 @@ typedef union
     {
         char id[ORDER_ID_LEN_MAX];         /* 订单号 */
     }faceLicenseInfo;
+
+    struct
+    {
+        int32_t x;  /* x轴坐标 */
+        int32_t y;  /* y轴坐标 */
+        int32_t z;  /* ｚ轴坐标 */
+    }gSensorTamper;
+
+    struct
+    {
+        char mac[MAC_LEN_MAX];
+        char name[NAME_LEN_MAX];
+    }testBle; 
  }ateTestParam_u;
 
 /*

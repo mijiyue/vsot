@@ -11,7 +11,7 @@
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
 #include "pfmApi.h"
-
+#include "ulist.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -80,7 +80,7 @@ ipCameraStreamStop
 #include "rtspClient.h"
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
-
+#include "ulist.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
