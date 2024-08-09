@@ -511,6 +511,12 @@ void pfmEventRemoteControlInform(bool_t on, bool_t changed);
  * @return TRUE/FALSE
  */
 bool_t pfmEventRemoteControlStateGet();
+    
+/**
+ * @brief 获取系统存在的通话数量
+ * @return 存在的通话数量
+ */
+int32_t pfmSysCallNumGet();
 
 #ifdef  __cplusplus
 }
