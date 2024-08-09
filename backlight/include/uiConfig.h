@@ -53,6 +53,7 @@ typedef struct
     int32_t defaultStandbyMode;                       //默认显示界面选项
     int32_t theme;                           //默认主题
     int32_t displayIp;                       //可见IP
+    int32_t wakemode;                       //解锁模式
     char *buttonsDisplay;                    //可见按键
     int32_t fillLightCount;                           //补光灯次数
     int32_t fillLightTime;                            //补光灯时间
