@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 #include <fcntl.h>
 #include "logApi.h"
+#include "vSotBaseDefs.h"
 
 static char *ipcReqLogTag = "ipc.req";
 
