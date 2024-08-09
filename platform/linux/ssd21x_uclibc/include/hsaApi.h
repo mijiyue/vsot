@@ -3,7 +3,7 @@
 
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
-
+#include "ulist.h"
 #ifdef __cplusplus
 extern "C"
 {

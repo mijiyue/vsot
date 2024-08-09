@@ -134,6 +134,11 @@ extern "C" {
 */
 #define CFM_EVENT_PHONE_CALL_EXIST_CHANGED    "CFM_EVENT_PHONE_CALL_EXIST_CHANGED"
 
+/**
+* @brief 特殊类型(sos、监控等)通话状态改变事件
+*/
+#define CFM_EVENT_SPECIAL_FEATURE_CALL_CHANGED    "CFM_EVENT_SPECIAL_FEATURE_CALL_CHANGED"
+
 /*自动重拨的枚举值*/
 typedef enum
 {
@@ -2180,6 +2185,13 @@ status_t setPlayMusicToStreamPlayToLocal(mmStreamId_t streamId, bool_t playToLoc
 * @return 返回video stream id的数量
 */
 int32_t cfmGetCallVideoStreamId(int32_t chan, ulist_t *idList);
+
+/*
+* @brief 获取指定通话视频方向
+* @param chan 通话chan
+* @return 视频方向
+*/
+mmDirType_e cfmGetCallVideoDirection(int32_t chan);
 
 void cfmStreamIdListFree(ulist_t *streamIdList);
 
