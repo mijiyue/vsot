@@ -2,6 +2,7 @@
 #include "ipcConfig.h"
 #include "cJSON.h"
 #include "nmApi.h"
+#include "vSotBaseDefs.h"
 #include "logApi.h"
 
 static char *ipcJsonLogTag = "ipc.json";

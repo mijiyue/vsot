@@ -12,7 +12,7 @@
 #include "coreBaseTypes.h"
 #include "pfmContactConfig.h"
 #include "storageApi.h"
-
+#include "ulist.h"
 typedef enum {
     LDAP_INVALID,
     LDAP_TITLE,

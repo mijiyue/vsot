@@ -11,7 +11,7 @@
 #include "coreBaseDefs.h"
 #include "dsskeyCommon.h"
 #include "dmApi.h"
-
+#include "ulist.h"
 #include <stdint.h>
 
 #ifdef __cplusplus

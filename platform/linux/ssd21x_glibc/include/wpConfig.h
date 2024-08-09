@@ -47,8 +47,11 @@ typedef enum
 {
     WIRELESS_PAIR_FUNC_NONE = 0,	/* 初始无选择 */
     WIRELESS_PAIR_FUNC_TONE,        /* 选择按下播放音频 */
-    WIRELESS_PAIR_FUNC_CALL,            /* 选择拨号 */
-}wpFuncType_e;                /* 所选择的对于的功能类型 */
+    WIRELESS_PAIR_FUNC_CALL,        /* 选择拨号 */
+    WIRELESS_PAIR_FUNC_NCS,         /* ncs医护 */
+    
+    WIRELESS_PAIR_FUNC_MAX,
+}wpFuncType_e;                      /* 所选择的对于的功能类型 */
 
 /**
  * @brief 保存到配置的属性内容
@@ -65,13 +68,6 @@ typedef struct
     wpStatus_e status;			/* 配对状态 */
     int32_t index;				/* 页面提交的表单项的index */
 }wpInfo_t;
-
-typedef struct 
-{
-    int32_t ringPlayTimes;           /* 播放模式,0表示循环播放,1代表一次 */
-    int32_t durationTime;      /* 播放时长限制,不论多少次,最长播放durationTimes这么长的时长结束播放任务(单位:s) */
-}wpConfigData_t;
-
 
 /**
  * @brief wp 配置初始化
@@ -93,35 +89,12 @@ status_t wpConfigModuleUninit();
  * 
  * @return int32_t 
  */
-int32_t wpInfoTotalNumberGetCb();
+int32_t wpConfigTotalNumberGetCb();
 
-/**
- * @brief 重设index对应的模块配置项的配置
- * 
- * @param index 需要重设的模块配置项的index
- * @return status_t OK/ERROR
- */
 status_t wpConfigReset(int32_t index);
 
 void wpConfigModuleLockCb();
 void wpConfigModuleUnlockCb();
-
-/**
- * @brief 反馈当前ring的播放模式,0代表循环播放,非0代表次数
- * 
- * @return int32_t 
- */
-int32_t wpGetRingPlayMode();
-
-/**
- * @brief 通过index获取设备addrId
- * 
- * @param index    对应的配置index 
- * @param addr     缓存目标addrid 
- * @param size     缓存大小 
- * @return int32_t 
- */
-status_t wpGetDeviceAddrId(int32_t index, char *addrId, int32_t size);
 
 
 #ifdef __cplusplus
