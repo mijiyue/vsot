@@ -117,7 +117,7 @@ function set_product_info()
     INDEX=9.1.0
     ENGIN_BASH=fv_app/x_app/platform/embed
     ;;
-	"ssd21x_ulibc")
+	"ssd21x_uclibc")
     COMPILE_PREFIX=arm-sigmastar-linux-uclibcgnueabihf
     INDEX=uclibc_9.1.0
     ENGIN_BASH=fv_app/x_app/platform/embed
