@@ -595,8 +595,11 @@ status_t fvRinoLinkListMonitorGetProcess(ulist_t **appList,Agora_RTCToken *token
     if(0 != strcmp(gMonitorInfo->tokenInfo.channelName,tokenInfo->channelName))
     {
         *appList = gMonitorInfo->monitorList;
-        memset(&gMonitorInfo->tokenInfo,0,sizeof(Agora_RTCToken));
-        memcpy(&gMonitorInfo->tokenInfo,tokenInfo,sizeof(Agora_RTCToken));
+        if (0 < fvRinoLinkMonitorListSizeGet())
+        {
+            memset(&gMonitorInfo->tokenInfo,0,sizeof(Agora_RTCToken));
+            memcpy(&gMonitorInfo->tokenInfo,tokenInfo,sizeof(Agora_RTCToken));
+        }
     }
 
     return OK;
