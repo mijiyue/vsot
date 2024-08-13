@@ -930,7 +930,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		return ERROR;
 	}
 
-	if(MQTT_SIP_REGISTER == gRegisterStatus)
+	if(MQTT_SIP_REGISTER == gRegisterStatus && 1 == callInfo->dialedNumInfo.line)
 	{
 		logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
 		if(FV_RINO_LINK_INDOORS == gDeviceType)
@@ -1114,6 +1114,10 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		{
 			//do nothing
 		}
+	}
+	else
+	{
+		logInfo(fvRinoLinkMainLogName, "[%s]sip register status = [%d] line = [%d]\n",__FUNCTION__,gRegisterStatus,callInfo->dialedNumInfo.line);
 	}
 	
 
