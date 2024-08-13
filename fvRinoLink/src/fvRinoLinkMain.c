@@ -1083,7 +1083,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 			{
 				if(0 >= fvRinoLinkMonitorListSizeGet())
 				{
-					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListCallChannelGet(callInfo->remoteNumber));
 				}
 				fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
 			}
@@ -1100,7 +1100,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 			{
 				if(0 >= fvRinoLinkMonitorListSizeGet())
 				{
-					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListActiviteCallChannelGet());
+					fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListCallChannelGet(callInfo->remoteNumber));
 				}
 				fvRinoLinkCallChannelUnbound(callInfo->remoteNumber);
 			}
