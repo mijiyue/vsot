@@ -398,7 +398,7 @@ int jsonBuildSearchSetIpMsg(tUsrNetComm_XM *paramIn, tMsg **reqMsg)
     cJSON_AddBoolToObject(root,   JSON_KEY_USE_HS_DOWNLOAD, paramIn->useHSDownload);
     cJSON_AddStringToObject(root, JSON_KEY_USERNAME,        paramIn->userName);
     
-    // msg->data = cJSON_Print_Oneline(root);
+    msg->data = cJSON_Print_Oneline(root);
     
     cJSON_Delete(root);
     if(msg->data == NULL)
