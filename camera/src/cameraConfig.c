@@ -936,6 +936,8 @@ STATIC status_t cameraConfigGlobalGroupPreModifyCb(int32_t dataTableIndex)
 STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
     vSotCameraGlobal_t *group = (vSotCameraGlobal_t *)groupCacheAddr;
+    char *snapState = NULL;
+    char *snapInputNo = NULL;
 
     if (NULL == group)
     {
@@ -947,17 +949,20 @@ STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t g
     gCaptureByInputChanged = FALSE;
     gCaptureByCallChanged = FALSE;
 
+    snapState = (group->snapState != NULL) ? group->snapState : "";
+    snapInputNo = (group->snapInputNo != NULL) ? group->snapInputNo : "";
+
     if (group->callStream != gCameraGlobal.callStream)
     {
         gCallStreamChanged = TRUE;
     }
     
-    if (NULL != gCameraGlobal.snapInputNo && 0 != strcasecmp(group->snapInputNo, gCameraGlobal.snapInputNo))
+    if (NULL != gCameraGlobal.snapInputNo && 0 != strcasecmp(snapInputNo, gCameraGlobal.snapInputNo))
     {
         gCaptureByInputChanged = TRUE;
     }
 
-    if (NULL != gCameraGlobal.snapState &&  0 != strcasecmp(group->snapState, gCameraGlobal.snapState))
+    if (NULL != gCameraGlobal.snapState &&  0 != strcasecmp(snapState, gCameraGlobal.snapState))
     {
         gCaptureByCallChanged = TRUE;
     }
