@@ -611,7 +611,7 @@ int32_t egsConfigQRCodeEnableGet()
 
 int32_t egsConfigBluetoothEnableGet()
 {
-    if (strlen(gEgsConfig.relayOpenMode))
+    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
     {
         return strcasestr(gEgsConfig.relayOpenMode, EGS_BLUETOOTH_STR)?1:0;
     }
