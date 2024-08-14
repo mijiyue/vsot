@@ -460,6 +460,7 @@ status_t fvRinoLinkTokenSet(fvRinoLinkTokenAckInfo_t *recvTokenInfo)
 status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 {
 	Agora_RTCToken *tokenInfo = NULL;
+	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
 	if(NULL == remoteNum)
 	{
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
@@ -482,7 +483,20 @@ status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
 		}
 		else
 		{
-			logError(fvRinoLinkMainLogName, "[%s]remoteNum = [%s] fail to handle !\n",__FUNCTION__,remoteNum);
+			if(FV_RINO_LINK_INDOORS == gDeviceType)
+			{
+				fvRinoLinkChannelCreate(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName));
+				tokenGetInfo.type = MQTT_RINO_CALL_CHANNEL_CREATE;
+				uStrSafeCopy(tokenGetInfo.remoteNumber,sizeof(tokenGetInfo.remoteNumber),remoteNum);
+				tokenGetInfo.rejoin = FALSE;
+				tokenGetInfo.connectId = 0;
+				fvRinoLinkTokenGetProcess(&tokenGetInfo);
+				fvRinoLinkListCallAdd(remoteNum,tokenGetInfo.channelName);
+			}
+			else
+			{
+				logError(fvRinoLinkMainLogName, "[%s]remoteNum = [%s] fail to handle !\n",__FUNCTION__,remoteNum);
+			}
 		}
 	}
 	logDebug(fvRinoLinkMainLogName, "[%s] number = [%s]!\n",__FUNCTION__,remoteNum);
