@@ -105,7 +105,7 @@ void mqttConfigInitByDefault()
 {
     memset(&gMqttConfig, 0, sizeof(mqttConfig_t));
     gMqttConfig.port = 1883;
-    gMqttConfig.interval = 50;
+    gMqttConfig.interval = 60;
     gMqttConfig.isBootStrap = 1;
 }
 
