@@ -29,7 +29,7 @@
 #define FV_SERVER_VERSION         "1.0.0"
 #define FV_MANUFACTURER           "fanvil"
 
-#define FV_JSON_KEY_VERSION       "Version"
+#define FV_JSON_KEY_VERSION       "version"
 #define FV_JSON_KEY_MSG_TYPE      "msgType"
 #define FV_JSON_KEY_MSG_ID        "msgId"
 #define FV_JSON_KEY_CURRENT_TIME  "currentTime"
