@@ -142,6 +142,7 @@
 #define FV_JSON_KEY_DURATION                "duration"              //通话时长
 #define FV_JSON_KEY_HANGUP_CAUSE            "hangupCause"           //挂断原因
 #define FV_JSON_KEY_CALL_TYPE               "callType"              //通话类型
+#define FV_JSON_KEY_PRODUCT_ID               "productId"              //设备pid
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -528,6 +529,9 @@ char *fvInformMsgCreate(int32_t eventCode)
 
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
     }
+    memset(itemValue, 0, sizeof(itemValue));
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, itemValue, sizeof(itemValue));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_PRODUCT_ID, itemValue);
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
