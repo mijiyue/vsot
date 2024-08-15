@@ -1471,6 +1471,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         sprintf(filePath, "%s/personList.tar.gz", EGS_PICTURE_FACE_PATH);
     }
+    else if(strstr(updateInfo->fileName,".zip"))
+    {
+        sprintf(filePath, "%s/personList.zip", EGS_PICTURE_FACE_PATH);
+    }
     else
     {
         sprintf(filePath, "%s/personList.tar", EGS_PICTURE_FACE_PATH);
@@ -1567,6 +1571,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     if(strstr(updateInfo->fileName,".gz"))
     {
         sprintf(cmd, "tar -xzf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
+    }
+    else if(strstr(updateInfo->fileName,".zip"))
+    {
+        sprintf(cmd, "unzip -o %s -d %s", filePath, EGS_PICTURE_FACE_PATH);
     }
     else
     {
@@ -1854,5 +1862,6 @@ void egsUpdateRegister()
     mtUpdateFuncRegister(MT_FILE_UPDATE_FACELIST, ".tar", personUpdate);
     mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".tar", personUpdate);
     mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".tar.gz", personUpdate);
+    mtUpdateFuncRegister(MT_FILE_UPDATE_USERLIST, ".zip", personUpdate);
 }
 
