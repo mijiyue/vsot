@@ -201,7 +201,9 @@ typedef enum
     RINOLINK_DEVICEONLINE,//当初始化或者网络重连时,云端和本地都在绑定状态，回调此消息,如果云端已经把设备删除,初始化时会回调RINOLINK_UNBIND
 	RINOLINK_RESET,//当云端已经删除并重置设备,回调此消息,事件消息
 	RINOLINK_OTA,//告诉设备需要升级,事件消息
-    RINOLINK_FACTORY//设备进入产测模式,事件消息
+    RINOLINK_FACTORY,//设备进入产测模式,事件消息
+    RINOLINK_CLOUD_CONNECT, //连接上云端服务，设备完全就绪请订阅 RINOLINK_DEVICEONLINE
+    RINOLINK_CLOUD_DISCONNECT //与云端断开连接
 }Rinolink_Status_e;
 
 #define MAX_TOKEN_LENGTH 512
@@ -220,6 +222,14 @@ typedef struct {
     Agora_RTCToken rtcTokens[MAX_RTC_TOKENS];
     int rtcTokenCount;
 } Agora_TokenData;
+
+typedef enum RINO_LOG_LEVEL
+{
+    RINOLINK_LOG_DEBUG = 1,
+    RINOLINK_LOG_INFO,    
+    RINOLINK_LOG_WARN, 
+    RINOLINK_LOG_ERROR, 
+}RINO_LOG_LEVEL;
 
 
 #define    OPRT_FAIL        -1   //非0代表失败
@@ -313,7 +323,7 @@ typedef struct {
     输出参数  : 无
     返 回 值: 成功返回OPRT_OK
     *****************************************************************************/
-    void *(*Rinolink_PlayBacSeek)(int channel,void *playhandle,int playtime);
+    void (*Rinolink_PlayBacSeek)(int channel,void *playhandle,int playtime);
 
     /*****************************************************************************
     函 数 名  : Rinolink_PlayBacGetNextOneFrame
@@ -622,6 +632,16 @@ int Rinolink_Leave_Agora_Channel(char* channel_name);
  返 回 值: 成功返回OPRT_OK
 *****************************************************************************/
 int Rinolink_Refresh_Agora_Token(int conn_id, char* token);
+
+
+/*****************************************************************************
+ 函 数 名  : Rinolink_SetLogLevel
+ 功能描述  :  设置日志级别
+           
+ 输出参数  : 无
+ 返 回 值: 无
+*****************************************************************************/
+void Rinolink_SetLogLevel(RINO_LOG_LEVEL level);
 #ifdef __cplusplus
 #if __cplusplus
 }

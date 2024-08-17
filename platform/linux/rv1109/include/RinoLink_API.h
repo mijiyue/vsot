@@ -202,6 +202,7 @@ typedef enum
 	RINOLINK_RESET,//当云端已经删除并重置设备,回调此消息,事件消息
 	RINOLINK_OTA,//告诉设备需要升级,事件消息
     RINOLINK_FACTORY,//设备进入产测模式,事件消息
+    RINOLINK_CLOUD_CONNECT, //连接上云端服务，设备完全就绪请订阅 RINOLINK_DEVICEONLINE
     RINOLINK_CLOUD_DISCONNECT //与云端断开连接
 }Rinolink_Status_e;
 

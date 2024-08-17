@@ -702,6 +702,11 @@ STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *dat
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		logDebug(fvRinoLinkMainLogName, "[%s] ota upgrade!\n",__FUNCTION__);
 	}
+	else if (RINOLINK_CLOUD_CONNECT == Rinolink_status)
+	{
+		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
+		logDebug(fvRinoLinkMainLogName, "[%s] rino connect!\n",__FUNCTION__);
+	}
 	else if(RINOLINK_CLOUD_DISCONNECT == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_NO_REGISTER);
