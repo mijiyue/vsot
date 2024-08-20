@@ -2182,7 +2182,7 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
     requestInfo.requestParam.fromUrl.user = NULL;
     requestInfo.requestParam.fromUrl.password = NULL;
     uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
-    uEventRaise("EGS_SUMMARY_INFO_INIT_DB", NULL, 0);
+    //uEventRaise("EGS_SUMMARY_INFO_INIT_DB", NULL, 0);
     mtUpdateRequest(&requestInfo);
 
     uFree(updateUrl);
