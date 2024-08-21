@@ -53,6 +53,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_DEFAULT_STANDBY_MODE,       (addr_t)&gUIConfig.defaultStandbyMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_DEFAULT_THEME,              (addr_t)&gUIConfig.theme,                    CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_DISPLAY_IP,                 (addr_t)&gUIConfig.displayIp,                CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_Wake_Mode,                  (addr_t)&gUIConfig.wakemode,                 CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BUTTONS_DISPLAY,            (addr_t)&gUIConfig.buttonsDisplay,           CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_MODE,            (addr_t)&gUIConfig.whiteFillLightMode,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -218,7 +219,8 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.timeoutToScreensaver = 30;
     gUIConfig.defaultStandbyMode = 2;
     gUIConfig.theme = 2;
-    gUIConfig.displayIp = 1;
+    gUIConfig.displayIp = 0;
+    gUIConfig.wakemode = 1;
     gUIConfig.buttonsDisplay = uStrGetCopy(UI_BUTTONS_DISPLAY_SET_DEFAULT);
     gUIConfig.fillLightCount = 16;
     gUIConfig.whiteFillLightMode = 0;
