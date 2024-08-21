@@ -297,6 +297,7 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
         }
         case EGS_REPORT_CARD_ADD:
         case EGS_REPORT_CARD_DEL:
+        case EGS_REPORT_CARD_NUMBER_INPUT:
         {
             memcpy(&reportInfo.u.cardInfo, param, sizeof(egsCardReport_t));
             break;
@@ -3043,6 +3044,14 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
         egsReport(EGS_REPORT_CARD_ADD, (addr_t)&reportInfo);
         gEgsContext.cardTimerId = uTimerAddSec((void*)egsTimeOutInform, EGS_TIMER_CRAD, EGS_CARD_TIMEOUT);
+    }
+    else if (egsStatus == EGS_STATUS_CARD_INPUT)
+    {
+        logInfo(egsMainLogName, "%s card number input success.", __FUNCTION__);
+        
+        reportInfo.type = recvInfo->type;
+        uStrSafeCopy(reportInfo.cardNumber, EGS_CARD_NUMBER_MAX_LEN, recvInfo->cardId);
+        egsReport(EGS_REPORT_CARD_NUMBER_INPUT, (addr_t)&reportInfo);
     }
     else
     {

@@ -133,6 +133,7 @@ typedef enum
     EGS_STATUS_CARD_DEL,        /*减卡状态*/
     EGS_STATUS_FACE_ADD,        /*加脸状态*/
     EGS_STATUS_FACE_DEL,        /*减脸状态*/
+    EGS_STATUS_CARD_INPUT,      /*录入状态*/
     
     EGS_STATUS_CHECK_START,
     EGS_STATUS_CHECK_FACE = EGS_STATUS_CHECK_START,      /*多重认证，进入检查人脸状态*/
@@ -278,6 +279,7 @@ typedef enum
     EGS_REPORT_CARD_DEL,               /*减卡成功或失败*/
     EGS_REPORT_FACE_ADD,               /*加脸成功或失败*/
     EGS_REPORT_FACE_DEL,               /*减脸成功或失败*/
+    EGS_REPORT_CARD_NUMBER_INPUT,      /*录入成功或失败*/
 
     EGS_REPORT_MAX,
 }egsReportType_e;
@@ -387,7 +389,7 @@ typedef struct
 
 
 /**
- * @brief 上报加减事件
+ * @brief 上报加减，录入事件
  */
 typedef struct
 {
@@ -409,7 +411,7 @@ typedef struct
         egsStatusReport_t statusInfo;        /*状态信息*/
         egsKeypadReport_t keypadInfo;        /*键盘信息*/
         egsRelayOpenInfo_t openInfo;         /*开、关门信息*/
-        egsCardReport_t cardInfo;            /*加减卡信息*/
+        egsCardReport_t cardInfo;            /*加减卡信息, 录入卡号信息*/
     }u;
     
 }egsReportInfo_t;
