@@ -1000,6 +1000,8 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 				{
 					if(TRUE == fvRinoLinkListActiviteCallCheck())
 					{
+						fvRinoLinkListCallTokenInfoAdd(callInfo->remoteNumber,&gUnboundTokenInfo);
+						fvRinoLinkListActiviteCallSet(callInfo->remoteNumber);
 						memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
 						return OK;
 					}
