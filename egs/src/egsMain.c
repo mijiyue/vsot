@@ -5768,11 +5768,11 @@ STATIC status_t egsSummaryInfoDelAllProcessCb(char* eventName, void* handle, int
     return OK;
 }
 
-STATIC status_t egsSummaryInfoInitProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
-{
-    egsSummaryInfoInit();
-    return OK;
-}
+// STATIC status_t egsSummaryInfoInitProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+// {
+//     egsSummaryInfoInit();
+//     return OK;
+// }
 
 
 STATIC status_t egsAccessLogsHttpExport(int32_t socket, const char *clientIp, char *query)
@@ -5981,7 +5981,7 @@ status_t egsMoudleInit()
     uEventCare(EGS_EVENT_RELAY_OPEN_REPORT, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
-    uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
+    //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
 
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
     proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
@@ -6114,7 +6114,7 @@ status_t egsMoudleInitKeyProcessAsr()
     uEventCare(EGS_EVENT_RELAY_OPEN_REPORT, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
-    uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
+    //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
 
     memset(&mqttInfo, 0, sizeof(mqttCbRegistry_t));
     mqttInfo.onEgsProfileGetIDByRefId = egsProfileGetIDByRefId;
