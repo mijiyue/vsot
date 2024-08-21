@@ -63,6 +63,7 @@ STATIC Agora_RTCToken gUnboundTokenInfo = {0};
 STATIC mqttSipRegisterType_e gRegisterStatus = MQTT_SIP_NO_REGISTER;
 STATIC fvRinoLinkDeviceType_e gDeviceType = FV_RINO_LINK_UNKNOWN;
 STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg);
+STATIC char gActiviteChannelName[MAX_CHANNEL_NAME_LENGTH] = {0};
 
 typedef enum 
 {
@@ -165,6 +166,16 @@ STATIC status_t fvRinoLinkJoinChannelProcess(fvRinoLinkJoinInfo_t *joinInfo)
 
 	logDebug(fvRinoLinkMainLogName, "[%s]num = [%s] channel name = [%s]!\n",__FUNCTION__,joinInfo->remoteNum,joinInfo->tokenInfo.channelName);
 	fvRinoLinkListActiviteCallSet(joinInfo->remoteNum);
+	if(0 != strlen(gActiviteChannelName))
+	{
+		logWarn(fvRinoLinkMainLogName, "[%s]need to leave first [%s]!\n",__FUNCTION__,gActiviteChannelName);
+		ret = Rinolink_Leave_Agora_Channel(gActiviteChannelName);
+		if(OPRT_FAIL == ret)
+		{
+			logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+		}
+		memset(gActiviteChannelName,0,sizeof(gActiviteChannelName));
+	}
 	tokenData.rtcTokenCount = 1;
 	memcpy(&tokenData.rtcTokens[0],&joinInfo->tokenInfo,sizeof(Agora_RTCToken));
 	ret = Rinolink_Join_Agora_Channel(&tokenData);
@@ -172,6 +183,7 @@ STATIC status_t fvRinoLinkJoinChannelProcess(fvRinoLinkJoinInfo_t *joinInfo)
 	{
 		logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
 	}
+	uStrSafeCopy(gActiviteChannelName,sizeof(gActiviteChannelName),joinInfo->tokenInfo.channelName);
 	return ret;
 }
 
@@ -194,6 +206,10 @@ STATIC status_t fvRinoLinkLeaveChannelProcess(fvRinoLinkLeaveInfo_t *info)
 
 	logDebug(fvRinoLinkMainLogName, "[%s] channel name = [%s]!\n",__FUNCTION__,info->channelName);
 	fvRinoLinkListActiviteCallReset();
+	if(0 == strncmp(gActiviteChannelName,info->channelName,strlen(info->channelName)))
+	{
+		memset(gActiviteChannelName,0,sizeof(gActiviteChannelName));
+	}
 	ret = Rinolink_Leave_Agora_Channel(info->channelName);
 	if(OPRT_FAIL == ret)
 	{
