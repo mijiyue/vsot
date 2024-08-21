@@ -325,6 +325,7 @@ const char *egsReportToString(egsReportType_e type)
         case EGS_REPORT_CARD_DEL:             return "card del";
         case EGS_REPORT_FACE_ADD:             return "face add";
         case EGS_REPORT_FACE_DEL:             return "face del";
+        case EGS_REPORT_CARD_NUMBER_INPUT:    return "cardnumber input";
         default:                              return "invalid report";
     }
 }
@@ -345,6 +346,7 @@ const char *egsStatusToString(egsStatus_e status)
         case EGS_STATUS_CHECK_PWD:            return "check pwd";
         case EGS_STATUS_CHECK_IDENTITY:       return "check identity";
         case EGS_STATUS_CHECK_HEALTHCODE:     return "health code";
+        case EGS_STATUS_CARD_INPUT:           return "card number input";
         default:                              return "invalid status";
     }
 }
