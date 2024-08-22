@@ -994,6 +994,8 @@ soap_push_prefix(struct soap *soap, const char *id, size_t n, const char *ns, in
   }
   else
   {
+    if (!ns)
+      return "";
     for (np = soap->nlist; np; np = np->next)
     {
       if (!strncmp(np->id, id, n) && !np->id[n])
@@ -1512,12 +1514,15 @@ soap_nth(struct soap_dom_element *elt, size_t n)
   while (--n >= 1)
   {
     node = new_element(elt->soap);
-    node->next = prev->next;
-    node->prnt = elt->prnt;
-    node->nstr = elt->nstr;
-    node->name = elt->name;
-    prev->next = node;
-    prev = node;
+    if (node)
+    {
+      node->next = prev->next;
+      node->prnt = elt->prnt;
+      node->nstr = elt->nstr;
+      node->name = elt->name;
+      prev->next = node;
+      prev = node;
+    }
   }
   return prev;
 }

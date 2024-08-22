@@ -105,10 +105,15 @@ status_t egsFacePicRemove(int32_t id)
                         remove(searchResult->result[j+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
                     }
                 }
+                i += searchResult->row;
+                egsSearchResultFree(searchResult);
             }
-            
-            i += searchResult->row;
-            egsSearchResultFree(searchResult);
+            else
+            {
+                logError(egsFaceLogName, "%s: searchResult Search error.", __FUNCTION__);
+                ret = IM_TABLE_ERROR;
+                break;
+            }
         }
     }
     return ret;

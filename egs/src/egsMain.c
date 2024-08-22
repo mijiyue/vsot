@@ -1557,7 +1557,6 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
                 {
                     uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
                     egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
-                    openInfo->relayIndex = relayIndex;
 
                     egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_SUCCESS, openInfo->reason);
                 }
@@ -1996,8 +1995,11 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
     
     if (NULL == strInfo || NULL == content || NULL == idCardInfo || NULL == healthCodeInfo)
     {
-        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
-        healthCodeInfo->passResult = EGS_PASS_FAILED;
+        if (NULL != healthCodeInfo)
+        {
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+            healthCodeInfo->passResult = EGS_PASS_FAILED;
+        }
         return RELAY_REASON_VERIFICATION_FAIL;
     }
 
@@ -2197,7 +2199,10 @@ STATIC relayReason_e parseHealthCodeStringForOCR(char *strInfo, egsIdCardInfoTem
 
     if (NULL == strInfo || NULL == idCardInfo || NULL == healthCodeInfo)
     {
-        healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        if (NULL != healthCodeInfo)
+        {
+            healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
+        }
         return RELAY_REASON_VERIFICATION_FAIL;
     }
     
@@ -2962,7 +2967,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     memset(&info, 0, sizeof(egsSummaryInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&reportInfo, 0, sizeof(egsCardReport_t));
-    if (egsStatus == EGS_STATUS_CHECK_CARD)
+    if (egsStatus == EGS_STATUS_CHECK_CARD && NULL != gEgsContext.multiInfo)
     {
         dbRes = egsSummaryInfoGetById(gEgsContext.multiInfo->id, &info);
         if (info.cardId != NULL && strlen(info.cardId) != 0)
@@ -3407,7 +3412,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
     if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
     {
-        if (gEgsContext.status == EGS_STATUS_CHECK_PWD)
+        if (gEgsContext.status == EGS_STATUS_CHECK_PWD && NULL != gEgsContext.multiInfo)
         {
             dbRes = egsSummaryInfoGetById(gEgsContext.multiInfo->id, &info);
             if (info.faceId != EGS_INVALID_FACE_ID)
@@ -3777,6 +3782,12 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     egsRelayOpenInfo_t openInfo;
     int32_t multiIndex = -1;
 
+    if (NULL == pwdInfo)
+    {
+        logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
+        return ERROR;
+    }
+
     if (WIEGAND_MODE_OUT==egsConfigWiegandModeGet() && WIEGAND_OUTPUT_DISABLE!=egsConfigWiegandPwdOutputGet())
     {
         egswiegandPwdOutput(pwdInfo->pwd);
@@ -3786,12 +3797,6 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     {
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
         return OK;
-    }
-
-    if (NULL == pwdInfo)
-    {
-        logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
-        return ERROR;
     }
 
     logDebug(egsMainLogName, "%s pwd=[%s] result is [ %d ]\n", __FUNCTION__, pwdInfo->pwd, pwdInfo->result);    
@@ -3806,7 +3811,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
 
     if (!pwdInfo->result)
     {
-        if (gEgsContext.status == EGS_STATUS_CHECK_PWD)
+        if (gEgsContext.status == EGS_STATUS_CHECK_PWD && NULL != gEgsContext.multiInfo)
         {
             dbRes = egsSummaryInfoGetById(gEgsContext.multiInfo->id, &info);
             if (info.pwd != NULL && strlen(info.pwd) != 0 && (info.pwdType == EGS_PWD_LOCAL 
@@ -4131,17 +4136,22 @@ char *egsBase64Decode(char *input, int length)
 
 int unpadPkcs5(unsigned char *pData, int *puiLen) 
 {
-    unsigned long Left = pData[*puiLen - 1];
+    unsigned long Left;
     long ultLen = 0;//计算补位后的最终长度
+    if(!pData || !puiLen)
+    {
+        return ERROR;
+    }
+
+    Left = pData[*puiLen - 1];
     ultLen = *puiLen - Left;
     if(ultLen <= 0 || Left <= 0 || *puiLen<= 0)
     {
         logError(egsMainLogName, "%s ultLen (%ld) Left (%ld) puiLen(%d)!", __FUNCTION__,ultLen,Left,*puiLen);
         return ERROR;
     }
-    if (pData) {
-        memset(pData + ultLen, 0, Left);
-    }
+
+    memset(pData + ultLen, 0, Left);
     *puiLen = ultLen;
     logDebug(egsMainLogName, "%s puiLen = %d\n", __FUNCTION__,*puiLen);
     return OK;
@@ -4150,12 +4160,14 @@ int unpadPkcs5(unsigned char *pData, int *puiLen)
 int egsAES128Decrypt(char *in, char *key, char *out)
 {
     AES_KEY aes;
-    int32_t len= strlen(in), en_len=0;
+    int32_t len, en_len=0;
 
     if(!in || !key || !out)
     {
         return -1;
     }
+
+    len = strlen(in);
 
     if(AES_set_decrypt_key((unsigned char*)key, 128, &aes) < 0)
     {
@@ -4478,13 +4490,12 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
         return ERROR;
     }
 
-    if (gEgsContext.multiInfo->multiPassItem)
-    {
-        uStrSafeCopy(openInfo.multiCheckItem, sizeof(openInfo.multiCheckItem), gEgsContext.multiInfo->multiPassItem);
-    }
-
     if (gEgsContext.multiInfo)
     {
+        if (gEgsContext.multiInfo->multiPassItem)
+        {
+            uStrSafeCopy(openInfo.multiCheckItem, sizeof(openInfo.multiCheckItem), gEgsContext.multiInfo->multiPassItem);
+        }
         openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
         openInfo.faceRect = gEgsContext.multiInfo->faceRect;
     }

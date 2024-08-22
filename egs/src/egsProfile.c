@@ -985,7 +985,7 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
  */
 int32_t egsTimeJudgment(const char *timeDomain)
 {
-    int len = strlen(timeDomain);
+    int len;
     int hour, minute;
     int i;
     char* eTime;
@@ -997,6 +997,8 @@ int32_t egsTimeJudgment(const char *timeDomain)
     {
         return ERROR;
     }
+
+    len = strlen(timeDomain);
 
     if (NULL != strstr(timeDomain, ",") || NULL != strstr(timeDomain, "*"))
     {
@@ -1076,8 +1078,7 @@ int32_t egsTimeJudgment(const char *timeDomain)
  */
 int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
 {
-    int len = strlen(date_WeekDomain);
-    int i;
+    int len, i;
     char timeSubstrings[len];
     char postDomainValue[len];
     char *timeSubstrings1;
@@ -1088,6 +1089,8 @@ int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
     {
         return ERROR;
     }
+
+    len = strlen(date_WeekDomain);
 
     memset(timeSubstrings, 0, len);
     memset(postDomainValue, 0, len);
@@ -1167,7 +1170,7 @@ int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
  */
 int32_t egsMonthJudgment(const char* monthDomain)
 {
-    int len = strlen(monthDomain);
+    int len;
     int month;
     int i;
 
@@ -1175,6 +1178,8 @@ int32_t egsMonthJudgment(const char* monthDomain)
     {
         return ERROR;
     }
+
+    len = strlen(monthDomain);
 
     if ((NULL != strchr(monthDomain, '*') && len != 1) || NULL != strchr(monthDomain, '?'))
     {

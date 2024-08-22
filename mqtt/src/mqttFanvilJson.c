@@ -1483,17 +1483,24 @@ char *mqttBase64Decode(char *input, int length)
 
 int mqttUnpadPkcs5(unsigned char *pData, int *puiLen) 
 {
-    unsigned long Left = pData[*puiLen - 1];
+    unsigned long Left;
     long ultLen = 0;//计算补位后的最终长度
+
+    if (!pData || !puiLen)
+    {
+        return ERROR;
+    }
+
+    Left= pData[*puiLen - 1];
     ultLen = *puiLen - Left;
+
     if(ultLen <= 0 || Left <= 0 || *puiLen<= 0)
     {
         logError(mqttFvJsonLogName, "%s ultLen (%ld) Left (%ld) puiLen(%d)!", __FUNCTION__,ultLen,Left,*puiLen);
         return ERROR;
     }
-    if (pData) {
-        memset(pData + ultLen, 0, Left);
-    }
+    
+    memset(pData + ultLen, 0, Left);
     *puiLen = ultLen;
     logDebug(mqttFvJsonLogName, "%s puiLen = %d\n", __FUNCTION__,*puiLen);
     return OK;
@@ -1502,12 +1509,14 @@ int mqttUnpadPkcs5(unsigned char *pData, int *puiLen)
 int mqttAES128Decrypt(char *in, char *key, char *out)
 {
     AES_KEY aes;
-    int32_t len= strlen(in), en_len=0;
+    int32_t len, en_len=0;
 
     if(!in || !key || !out)
     {
         return -1;
     }
+
+    len = strlen(in);
 
     if(AES_set_decrypt_key((unsigned char*)key, 128, &aes) < 0)
     {
@@ -1904,7 +1913,7 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
                 }
                 else
                 {
-                    logError(mqttFvJsonLogName, "%s info type unknow[%d] ",__FUNCTION__,item->valueint);
+                    logError(mqttFvJsonLogName, "%s info get error ",__FUNCTION__);
                     return ERROR;
                 }
             }

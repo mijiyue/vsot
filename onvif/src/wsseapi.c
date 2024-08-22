@@ -7109,10 +7109,13 @@ soap_wsse_decrypt_begin(struct soap *soap)
   const unsigned char *keyid = NULL;
   int keyidlen = 0;
   unsigned char *key = NULL;
-  int keylen = data->deco_keylen;
+  int keylen;
   DBGFUN("soap_wsse_decrypt_begin");
   if (!data)
+  {
     return soap_set_receiver_error(soap, "soap_wsse_decrypt_begin", "Plugin not registered", SOAP_PLUGIN_ERROR);
+  }
+  keylen = data->deco_keylen;
   if (soap_element_begin_in(soap, "xenc:EncryptedData", 0, NULL))
     return soap->error;
   /* TODO: use Type attribute? */
@@ -7636,11 +7639,13 @@ soap_wsse_preparefinalrecv(struct soap *soap)
 {
   struct soap_wsse_data *data = (struct soap_wsse_data*)soap_lookup_plugin(soap, soap_wsse_id);
   soap->omode &= ~SOAP_SEC_WSUID;
-  data->sigid = NULL; /* so we must set again before next send */
-  data->encid = NULL; /* so we must set again before next send */
   DBGFUN("soap_wsse_preparefinalrecv");
   if (!data)
+  {
     return SOAP_PLUGIN_ERROR;
+  }
+  data->sigid = NULL; /* so we must set again before next send */
+  data->encid = NULL; /* so we must set again before next send */
   if (data->deco_alg != SOAP_MEC_NONE && data->mec)
     if (soap_mec_end(soap, data->mec))
       return soap_wsse_fault(soap, wsse__FailedCheck, NULL);

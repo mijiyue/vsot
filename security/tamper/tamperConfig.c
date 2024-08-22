@@ -228,7 +228,7 @@ bool_t tamperConfigCheckTamperReset(char *code)
         return FALSE;
     }
 
-    if (NULL != gTamperConfig.tamperReset || 0 == strcasecmp(gTamperConfig.tamperReset, code))
+    if (NULL != gTamperConfig.tamperReset && 0 == strcasecmp(gTamperConfig.tamperReset, code))
     {
         return TRUE;
     }

@@ -1736,7 +1736,6 @@ RET_FREE:
     {
         uFree(msg.data);
         msg.data = NULL;
-        
     }
     else
     {
