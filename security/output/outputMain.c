@@ -839,8 +839,8 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
 status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *openInfo)
 {
     int32_t index = 0;
-    relayIndex_e relayStart = openInfo->relayIndex;
-    relayIndex_e relayEnd  = openInfo->relayIndex;
+    relayIndex_e relayStart;
+    relayIndex_e relayEnd;
     int32_t outputNums = 0;
     char tempPath[64];
     char cmd[64];
@@ -854,6 +854,8 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
         return ERROR;
     }
 
+    relayStart = openInfo->relayIndex;
+    relayEnd  = openInfo->relayIndex;
     if (openInfo->relayIndex == RELAY_ALL)
     {
     	relayStart = RELAY_1;

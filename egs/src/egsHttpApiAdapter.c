@@ -606,35 +606,41 @@ char *egsDelAllPersonsByJson(cJSON *array)
     }
     while (i < total)
     {
-       searchResult = egsSummaryInfoSearch(100, i);
-       if (searchResult)
-       {
-          if (searchResult->row <= 0)
-          {
-              logError(egsHttpApiLogName, "%s: search row failed.", __FUNCTION__);
-              egsSearchResultFree(searchResult);
-              result = IM_TABLE_ERROR;
-              break; 
-          }
-          for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
-          {    
-               faceId = strtoull(searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0);
-               if (faceId <= 0)
-               {
+        searchResult = egsSummaryInfoSearch(100, i);
+        if (searchResult)
+        {
+            if (searchResult->row <= 0)
+            {
+                logError(egsHttpApiLogName, "%s: search row failed.", __FUNCTION__);
+                egsSearchResultFree(searchResult);
+                result = IM_TABLE_ERROR;
+                break; 
+            }
+            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
+            {    
+                faceId = strtoull(searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0);
+                if (faceId <= 0)
+                {
                     continue;
-               }
-               result = egsFaceDel(faceId);
-               remove(searchResult->result[j+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
-               remove(searchResult->result[j+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
-               responseItem = cJSON_CreateObject();
-               cJSONAddItemToObjectForHttpApi(responseItem, "faceID", searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM]);
-               sprintf(reason,"%d",result);
-               cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
-               cJSON_AddItemToArray(dataItem, responseItem);
-          }
-       }
-          i += searchResult->row;
-          egsSearchResultFree(searchResult);
+                }
+                result = egsFaceDel(faceId);
+                remove(searchResult->result[j+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
+                remove(searchResult->result[j+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
+                responseItem = cJSON_CreateObject();
+                cJSONAddItemToObjectForHttpApi(responseItem, "faceID", searchResult->result[j+EGS_ITEM_PERSON_FACEID_DB_NUM]);
+                sprintf(reason,"%d",result);
+                cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
+                cJSON_AddItemToArray(dataItem, responseItem);
+            }
+            i += searchResult->row;
+            egsSearchResultFree(searchResult);
+        }
+        else
+        {
+            logError(egsHttpApiLogName, "%s: searchResult Search error.", __FUNCTION__);
+            result = IM_TABLE_ERROR;
+            break; 
+        }
     }	   
     ret = egsDbTableClear(EGS_TABLE_NAME_STR);
     if (result != IM_TABLE_SUCCESS||ret != IM_TABLE_SUCCESS)
@@ -1318,7 +1324,7 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
     char buffer[IM_PIC_BASE64] = {'\0'};
     char *extraJsonInfo = NULL;
     relayLogsInfo_t delInfo;
-    if(NULL == root || 0 == strlen(subtypeStr))
+    if(NULL == root || NULL == subtypeStr || 0 == strlen(subtypeStr))
     {
         return NULL;
     }

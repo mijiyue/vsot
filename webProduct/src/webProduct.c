@@ -507,7 +507,10 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
         snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", EGS_PICTURE_PHOTO_PATH);
         vSystem(cmdStr);
     }
-    closedir(dp);
+    else
+    {
+        closedir(dp);
+    }
 
     //清空文件
     memset(cmdStr, 0, sizeof(cmdStr));

@@ -33,7 +33,10 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
             if(tempPtr->SubscriptionReference)
             {
                 tempPtr->SubscriptionReference->Address = (char *) soap_malloc(soap, sizeof(char) *128);
-                uStrSafeCopy(tempPtr->SubscriptionReference->Address, 128, onvifServerGetClientAddr());
+                if (tempPtr->SubscriptionReference->Address)
+                {
+                    uStrSafeCopy(tempPtr->SubscriptionReference->Address, 128, onvifServerGetClientAddr());
+                }
                 tempPtr->SubscriptionReference->Metadata = NULL;
                 tempPtr->SubscriptionReference->ReferenceParameters = NULL;
                 tempPtr->SubscriptionReference->__any = NULL;
@@ -44,12 +47,16 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
             if(tempPtr->Topic)
             {
                 tempPtr->Topic->Dialect = (char *)soap_malloc(soap, sizeof(char) *128);
-
-                uStrSafeCopy(tempPtr->Topic->Dialect, 128, "http://www.onvif.org/ver10/tet/topicExpression/ConcreteSet");
+                if (tempPtr->Topic->Dialect)
+                {
+                    uStrSafeCopy(tempPtr->Topic->Dialect, 128, "http://www.onvif.org/ver10/tet/topicExpression/ConcreteSet");
+                }
     
                 tempPtr->Topic->__mixed = (char *)soap_malloc(soap, sizeof(char) *128);
-                
-                uStrSafeCopy(tempPtr->Topic->__mixed, 128, "tns1:RuleEngine/CellMotionDetector/Motion");
+                if (tempPtr->Topic->__mixed)
+                {
+                    uStrSafeCopy(tempPtr->Topic->__mixed, 128, "tns1:RuleEngine/CellMotionDetector/Motion");
+                }
             }
 
             {
@@ -69,31 +76,55 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
                     if(tempPtr->Message.tt__Message->Source)
                     {    
                         tempPtr->Message.tt__Message->Source->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);                   
-                        uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Name, 128, "VideoSourceConfigurationToken");
-    
-                        tempPtr->Message.tt__Message->Source->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);            
-                        uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Value, 128, "VideoSourceToken");
+                        if (tempPtr->Message.tt__Message->Source->SimpleItem)
+                        {
+                            tempPtr->Message.tt__Message->Source->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);  
+                            if (tempPtr->Message.tt__Message->Source->SimpleItem->Name)
+                            {            
+                                uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Name, 128, "VideoSourceConfigurationToken");
+                            }
+
+                            tempPtr->Message.tt__Message->Source->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);  
+                            if (tempPtr->Message.tt__Message->Source->SimpleItem->Value)   
+                            {       
+                                uStrSafeCopy(tempPtr->Message.tt__Message->Source->SimpleItem->Value, 128, "VideoSourceToken");
+                            }
+                        }
 
                         sourcePtr ++;
                         if(sourcePtr)
                         {
                             sourcePtr->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                            sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);                            
-                            uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "VideoAnalyticsConfigurationToken");
+                            sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128); 
+                            if (sourcePtr->SimpleItem->Name)
+                            {                           
+                                uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "VideoAnalyticsConfigurationToken");
+                            }
                             
                             sourcePtr->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                            uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "VideoAnalyticsToken");
+                            if (sourcePtr->SimpleItem->Value)
+                            {
+                                uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "VideoAnalyticsToken");
+                            }
                         }
                         sourcePtr ++;
                         if(sourcePtr)
                         {
                             sourcePtr->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                            sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                            uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "Rule");
-                            
-                            sourcePtr->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                            uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "MyMotionDetectorRule");
+                            if (sourcePtr->SimpleItem)
+                            {
+                                sourcePtr->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
+                                if (sourcePtr->SimpleItem->Name)
+                                {
+                                    uStrSafeCopy(sourcePtr->SimpleItem->Name, 128, "Rule");
+                                }
+                                
+                                sourcePtr->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
+                                if (sourcePtr->SimpleItem->Value)
+                                {
+                                    uStrSafeCopy(sourcePtr->SimpleItem->Value, 128, "MyMotionDetectorRule");
+                                }
+                            }
                         }
                 
                     }
@@ -102,17 +133,23 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
                     if(tempPtr->Message.tt__Message->Data)
                     {    
                         tempPtr->Message.tt__Message->Data->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem));
-                        tempPtr->Message.tt__Message->Data->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
-                        uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Name, 128, "IsMotion");
-    
-                        tempPtr->Message.tt__Message->Data->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
-                        if(on == 1)
+                        if (tempPtr->Message.tt__Message->Data->SimpleItem)
                         {
-                            uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "true");
-                        }
-                        else
-                        {
-                            uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "false");
+                            tempPtr->Message.tt__Message->Data->SimpleItem->Name = (char *) soap_malloc(soap, sizeof(char) *128);
+                            if (tempPtr->Message.tt__Message->Data->SimpleItem->Name)
+                            {
+                                uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Name, 128, "IsMotion");
+                            }
+                            
+                            tempPtr->Message.tt__Message->Data->SimpleItem->Value = (char *) soap_malloc(soap, sizeof(char) *128);
+                            if(on == 1)
+                            {
+                                uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "true");
+                            }
+                            else
+                            {
+                                uStrSafeCopy(tempPtr->Message.tt__Message->Data->SimpleItem->Value, 128, "false");
+                            }
                         }
                     }
 
@@ -345,16 +382,16 @@ STATIC struct soap* onvifClientSoapInit(struct SOAP_ENV__Header *header, const c
             flagRand, macaddr[0], macaddr[1], macaddr[2], macaddr[3], macaddr[4], macaddr[5]);
     
     header->wsa__MessageID =(char *)malloc(ONVIF_ClIENT_MSG_ID_LEN);
-    if (header->wsa__MessageID)
+    if (header->wsa__MessageID)
     {
         memset(header->wsa__MessageID, 0, ONVIF_ClIENT_MSG_ID_LEN);
         strncpy(header->wsa__MessageID, msgId, strlen(msgId));
     }
-
+    
     if (was_Action != NULL)
     {
         header->wsa__Action =(char *)malloc(ONVIF_ClIENT_UUID_LEN);
-        if (header->wsa__Action) 
+        if (header->wsa__Action)
         {
             memset(header->wsa__Action, 0, ONVIF_ClIENT_UUID_LEN);
             strncpy(header->wsa__Action, was_Action, ONVIF_ClIENT_UUID_LEN);

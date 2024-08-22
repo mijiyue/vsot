@@ -10482,18 +10482,23 @@ soap_track_malloc(struct soap *soap, const char *file, int line, size_t size)
   {
     size_t h = soap_hash_ptr(p);
     struct soap_mlist *mp = (struct soap_mlist*)malloc(sizeof(struct soap_mlist));
+
     if (mp)
     {
-        if (soap->fdebug[SOAP_INDEX_TEST])
-        {
-          DBGLOG(TEST, SOAP_MESSAGE(fdebug, "%s(%d): malloc(%lu) = %p\n", file, line, (unsigned long)size, p));
-        }
-        mp->next = soap->mht[h];
-        mp->ptr = p;
-        mp->file = file;
-        mp->line = line;
-        mp->live = 1;
-        soap->mht[h] = mp;
+      if (soap->fdebug[SOAP_INDEX_TEST])
+      {
+        DBGLOG(TEST, SOAP_MESSAGE(fdebug, "%s(%d): malloc(%lu) = %p\n", file, line, (unsigned long)size, p));
+      }
+      mp->next = soap->mht[h];
+      mp->ptr = p;
+      mp->file = file;
+      mp->line = line;
+      mp->live = 1;
+      soap->mht[h] = mp;
+    }
+    else
+    {
+      DBGLOG(TEST, SOAP_MESSAGE(fdebug, "%s(%d): malloc is error\n", file, line));
     }
   }
   return p;
@@ -10515,7 +10520,7 @@ soap_track_free(struct soap *soap, const char *file, int line, void *p)
   else
   {
     size_t h = soap_hash_ptr(p);
-    struct soap_mlist *mp;
+    struct soap_mlist *mp;  
     for (mp = soap->mht[h]; mp; mp = mp->next)
       if (mp->ptr == p)
         break;

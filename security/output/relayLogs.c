@@ -235,7 +235,7 @@ STATIC status_t relayLogsPicRemove(const char *tableName,int32_t id)
                 uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
 
                 subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
-                if (subSearchInfo)
+                if (!subSearchInfo)
                 {
                     vSotDebug(relayLogsLogName, "subSearchInfo uMalloc error \n");
                     return ERROR;

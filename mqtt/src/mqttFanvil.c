@@ -970,7 +970,7 @@ void mqttFanvilTopicInit()
     gFvTopicInfo->rinoAck = uStrGetCopy(temp);
 
     memset(temp, 0, sizeof(temp));
-    sprintf(temp, "vendor/call/proxy/msg/up/", mac);
+    sprintf(temp, "vendor/call/proxy/msg/up/");
     gFvTopicInfo->channelUp = uStrGetCopy(temp);
 
     return ;

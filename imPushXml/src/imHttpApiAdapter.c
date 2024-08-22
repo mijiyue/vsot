@@ -1531,14 +1531,29 @@ char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e p
 
     uint16_t dataSource = 0, i;
 
+    if (NULL == info)
+    {
+        return NULL;
+    }
+
     getHealthCodeData = cJSON_CreateObject();
+    if (NULL == getHealthCodeData)
+    {
+        return NULL;
+    }
+
     deviceInfo = cJSON_CreateObject();
+    if (NULL == deviceInfo)
+    {
+        cJSON_Delete(getHealthCodeData);
+        return NULL;
+    }
 
     deviceType = cJSON_CreateArray();
-
-    if (NULL == getHealthCodeData || NULL == deviceInfo || NULL == deviceType)
-
+    if (NULL == deviceType)
     {
+        cJSON_Delete(getHealthCodeData);
+        cJSON_Delete(deviceInfo);
         return NULL;
     }
 
@@ -1570,10 +1585,10 @@ char *imGetHealthCodeDataByJson(egsHealthCodeInfoGet_t *info, imProtocolType_e p
         cJSON_AddItemToArray(deviceType, cJSON_CreateNumber(i));
 
     }
-    if (EGS_GET_HEALTH_CODE_BY_IDCARD == info->type)
 
+    if (EGS_GET_HEALTH_CODE_BY_IDCARD == info->type)
     {
-        if (NULL == info || NULL == info->IDCardNumber || NULL == info->name)
+        if (NULL == info->IDCardNumber || NULL == info->name)
         {
             cJSON_Delete(getHealthCodeData);
             return NULL;
