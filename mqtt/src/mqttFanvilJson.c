@@ -3178,6 +3178,12 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     char remoteNumber[16] = {0};
     char channelStr[MAX_CHANNEL_NAME_LENGTH] = {0};
 
+    if(MQTT_SIP_REGISTER != fvRinoLinkSipRegGet())
+    {
+        logError(mqttFvJsonLogName, "%s rino not connect", __FUNCTION__);
+        return ERROR;
+    }
+
     root = cJSON_Parse(src);
     if(!root)
     {
