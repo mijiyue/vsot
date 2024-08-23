@@ -241,10 +241,10 @@
  * @brief 获取时间戳转为字符串
  * 
  */
-#define GET_TIME_TO_STR(time, bufTime) do {\
+#define GET_TIME_TO_STR(time, mac, bufTime) do {\
         memset(bufTime,0,sizeof(bufTime));\
 		gettimeofday(&time,NULL);\
-        snprintf(bufTime,sizeof(bufTime),"device_%ld%ld",time.tv_sec,time.tv_usec);\
+        snprintf(bufTime,sizeof(bufTime),"dev_%s_%ld%ld",mac,time.tv_sec,time.tv_usec);\
 	} while (0)
 
 
@@ -436,7 +436,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_INFORM);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     data = cJSON_CreateObject();
     cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
@@ -563,7 +563,7 @@ char *fvOpenlogMsgCreate(mqttOpenlogInfo_t *openInfo)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_OPEN_LOGS);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     data = cJSON_CreateObject();
     cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
@@ -607,7 +607,7 @@ char *fvAlarmReportMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_ALARM_REPORT);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     data = cJSON_CreateObject();
     cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
@@ -648,7 +648,7 @@ char *fvAlarmResetMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_ALARM_RESET);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     data = cJSON_CreateObject();
     if(data)
@@ -854,6 +854,7 @@ char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo)
     cJSON *rawData = NULL;
     char *msg = NULL;
     char timeStr[64];
+    char mac[16];
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -861,7 +862,9 @@ char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo)
         return NULL;
     }
 
-    GET_TIME_TO_STR(time,timeStr);
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CHANNEL_NAME, tokenGetInfo->channelName);
     cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, tokenGetInfo->aid);
@@ -888,6 +891,7 @@ char *fvRinoInfoGetMsgCreate()
     cJSON *root = NULL;
     char *msg = NULL;
     char timeStr[64];
+    char mac[16];
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -895,8 +899,10 @@ char *fvRinoInfoGetMsgCreate()
         return NULL;
     }
 
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
     cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
-    GET_TIME_TO_STR(time,timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
 
     msg = cJSON_PrintUnformatted(root);
@@ -927,7 +933,9 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_CALL_LOGS_UP);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
 
     if(data = cJSON_CreateObject())
@@ -976,6 +984,7 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
     char timeStr[64] = {0};
     char from[MAC_LEN_MAX] = {0};
     uint32_t aid = 0;
+    char mac[16];
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -987,7 +996,9 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_CHANNEL_CHANGE);
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,timeStr);
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    GET_TIME_TO_STR(time,mac,timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
 
     if(data = cJSON_CreateObject())
