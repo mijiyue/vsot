@@ -33,6 +33,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_SPK_TYPE      "SPK Type          :"
 #define CONFIG_VSOT_SYSINFO_AUDIO_TYPE    "Audio Type        :"
 #define CONFIG_VSOT_SYSINFO_LINE_IN       "Line In           :"
+#define CONFIG_VSOT_SYSINFO_LINE_OUT      "Support Line Out  :"
 #define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 #define CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT "Support Temper    :"
 #define CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE     "Detection Distance Ctl Button :"
