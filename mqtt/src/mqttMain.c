@@ -1471,6 +1471,10 @@ STATIC int32_t mqttClientCallLogAddCb(char * eventName, void * handle, int32_t *
         logError(mqttMainLogName, "[%s] id error = [%d]!\n",__FUNCTION__,callLogInfo->id);
         return ERROR;
     }
+    if(CALLLOG_OUT != callLogInfo->type)
+    {
+        return OK;
+    }
 	logDebug(mqttMainLogName, "[%s] id = [%d]!\n",__FUNCTION__,callLogInfo->id);
     mqttCalllogSend(callLogInfo);
     return OK;
