@@ -943,21 +943,9 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
         memset(mac, 0, sizeof(mac));
         aid = fvRinoLinkAidGet();
         snprintf(mac,sizeof(mac),"%d",aid);
-        if(CALLLOG_IN == callLogInfo->type)
-        {
-            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, callLogInfo->number);
-            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, mac);
-        }
-        else if(CALLLOG_OUT == callLogInfo->type)
-        {
-            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
-            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, mac);
-        }
-        else if(CALLLOG_MISSED == callLogInfo->type)
-        {
-            cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, callLogInfo->number);
-            cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, mac);
-        }
+
+        cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_CALLER_NUMBER, mac);
 
         memset(startStamp,0,sizeof(startStamp));
         fvTransformTimeGet(startStamp,sizeof(startStamp),callLogInfo->time);
