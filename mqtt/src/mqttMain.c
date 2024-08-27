@@ -612,12 +612,17 @@ STATIC void mqttClientInfoClean()
 STATIC status_t mqttTopicSendProcess(mqtt_client_t *client, mqttTopicInfo_t *info)
 {
     mqtt_message_t msg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
     
     logDebug(mqttMainLogName, "%s filter=[%s]!\n", __FUNCTION__, info->filter);
     memset(&msg, 0, sizeof(mqtt_message_t));
     msg.qos = info->qos;
     msg.payload = info->payload;
-    mqtt_publish(client, info->filter, &msg);    
+    ret = mqtt_publish(client, info->filter, &msg);    
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttMainLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     return OK;
 }
 
