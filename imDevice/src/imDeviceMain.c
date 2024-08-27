@@ -43,6 +43,10 @@ status_t imDeviceParamRegister(imDeviceParam_t *param)
         {
             return imDeviceNoiseRegister(&(param->u.noiseDevice));
         }
+        case IM_DEVICE_KEYWORD:
+        {
+            return imDeviceKeywordRegister(&(param->u.keywordDevice));
+        }
         default:
         {
             vSotInfo(imDeviceLogName, "type=[%d] not process\n", param->type);

@@ -35,7 +35,7 @@ typedef struct
     char *noise;
     char *vmd;
     char *personDetect;
-    
+    char *keyword;
 }imCtiConfig_t;
 
 /*

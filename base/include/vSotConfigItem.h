@@ -36,6 +36,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_LINE_OUT      "Support Line Out  :"
 #define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 #define CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT "Support Temper    :"
+#define CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT "Support Keyword   :"
 #define CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE     "Detection Distance Ctl Button :"
 #define CONFIG_VSOT_SYSINFO_ADDRESS           "Address           :" //楼栋;单元;楼层;房间
 #define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"
@@ -133,6 +134,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_RELAY_ENABLE         "Snapshot By relay  :"
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
+#define CONFIG_VSOT_CAMERA_KEYWORD_ENABLE       "Snapshot By Keyword:"
 #define CONFIG_VSOT_CAMERA_SERVER_URL           "Snapshot Server Url:"
 #define CONFIG_VSOT_CAMERA_USER_NAME            "Snapshot Username  :"
 #define CONFIG_VSOT_CAMERA_PASSWORD             "Snapshot Password  :"
@@ -275,12 +277,13 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_SMS_RESET      "SMS Reset Code    :"
 #define CONFIG_VSOT_OUTPUT_CALL_ENABLE    "Call Trigger Enable:"
 
-
 #define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE  "Trigger By DssKey :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION "Dsskey Trigger term:"
 #define CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE  "Trigger By Humanoid:"
+#define CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE "Trigger By Keyword:"
+
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"
 #define CONFIG_VSOT_TAMPER_LIST           "--Tamper Config-- :"
@@ -314,8 +317,19 @@ extern "C" {
 #define CONFIG_VSOT_DETECT_TRIGGER_BY_SMS                       "Trigger By SMS            :"
 #define CONFIG_VSOT_DETECT_TRIGGER_BY_DSSKEY                    "Trigger By Dsskey         :"
 
-
-
+/*security keyword*/
+#define CONFIG_VSOT_KEYWORD_ALIAS           "vkeyword"
+#define CONFIG_VSOT_KEYWORD_LIST            "--Keyword Config-- :"
+#define CONFIG_VSOT_KEYWORD_PREFIX          "Keyword"
+#define CONFIG_VSOT_KEYWORD_ENABLE          "Keyword Enable     :"
+#define CONFIG_VSOT_KEYWORD_DURATION        "Keyword Duration   :"
+#define CONFIG_VSOT_KEYWORD_INTERVAL        "Keyword Interval   :"
+#define CONFIG_VSOT_KEYWORD_RING            "Keyword Ring       :"
+#define CONFIG_VSOT_KEYWORD_MESSAGE         "Keyword Message    :"
+#define CONFIG_VSOT_KEYWORD_DSSKEY          "Keyword Dsskey     :"
+#define CONFIG_VSOT_KWS_TIMES_THRESHOLD     "Keyword Times Threshold:"
+#define CONFIG_VSOT_KWS_COUNTS_THRESHOLD    "Keyword Counts Threshold:"
+#define CONFIG_VSOT_KWS_SCORES_THRESHOLD    "Keyword Scores Threshold:"
 
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
@@ -337,7 +351,7 @@ extern "C" {
 #define CONFIG_VSOT_NOISE_URL             "Noise Alarm Url    :"
 #define CONFIG_VSOT_VMD_URL               "VMD Url            :"
 #define CONFIG_VSOT_PERSON_DETECT_URL     "PersonDetect Url   :"
-
+#define CONFIG_VSOT_KEYWORD_URL           "Keyword Url        :"
 
 /*phone globle*/
 #define CONFIG_VSOT_HTTPAPI_LIST          "--HTTP API CONFIG--:"

@@ -29,6 +29,10 @@ status_t imDeviceOutputRegister(imOutputDeviceInfo_t *param);
  */
 status_t imDeviceTamperRegister(imTamperDeviceInfo_t *param);
 
+/*
+ * @brief 关键字识别设置的回调函数注册接口
+ */
+status_t imDeviceKeywordRegister(imKeywordDeviceInfo_t *param);
 
 #ifdef __cplusplus
 }

@@ -66,6 +66,28 @@ typedef enum
 }noiseStatusType_e;
 
 /**
+ * @brief 关键字识别的状态定义
+ */
+typedef enum
+{
+    IM_KEYWORD_STATE_START = 0,  //关键字识别开始状态
+    IM_KEYWORD_STATE_STOP,       //关键字识别停止状态
+    IM_KEYWORD_STATE_MAX
+}imKeywordStatus_e;
+
+typedef enum
+{
+    IM_KEYWORD_ALERT_NONE = 0,
+    IM_KEYWORD_ALERT_REPORT,       // 报警
+    IM_KEYWORD_ALERT_HELP,         // 救命
+    IM_KEYWORD_ALERT_FIRE,         // 着火
+    IM_KEYWORD_ALERT_DONT_HIT_ME,  // 别打我
+    IM_KEYWORD_ALERT_FIGHT,        // 打架
+    IM_KEYWORD_ALERT_ATTACK,       // 打人
+    IM_KEYWORD_ALERT_ROBBERY       // 抢劫
+}imKeywordAlertType_e;
+
+/**
  * @brief 获取输入口状态的回调函数定义
  */
 typedef imInputStatus_e (*imDeviceInputStatusGetCb)(int32_t index);
@@ -100,6 +122,16 @@ typedef status_t (*imDeviceNoiseDecibelEnable)(int32_t enable);
  */
 typedef float (*imDeviceNoiseDecibelGet)();
 
+/*
+ * @brief 关键字识别开关回调函数
+ */
+typedef status_t (*imDeviceKeywordEnable)(int32_t enable);
+
+/*
+ * @brief 关键字识别参数设置回调函数
+ */
+typedef status_t (*imDeviceKeywordParamSet)(int32_t timesThreshold, int32_t countsThreshold, float scoresThreshold);
+
 /**
  * @brief vSot设备管理模块支持的device类型
  */
@@ -112,9 +144,8 @@ typedef enum
     IM_DEVICE_DOORLOCK,
     IM_DEVICE_CARDREADER,
     IM_DEVICE_NOISE_ALARM,
-
+    IM_DEVICE_KEYWORD,
     IM_DEVICE_MAX
-    
 }imDeviceType_e;
 
 /**
@@ -154,6 +185,11 @@ typedef struct
     imDeviceNoiseDecibelGet    decibelGetCb;
 }imNoiseDeviceInfo_t;
 
+typedef struct
+{
+    imDeviceKeywordEnable enableCb;
+    imDeviceKeywordParamSet paramSetCb;
+}imKeywordDeviceInfo_t;
 
 /**
  * @brief 行业设备注册到vSot设备管理模块的参数定义
@@ -167,6 +203,7 @@ typedef struct
         imOutputDeviceInfo_t outputDevice;
         imTamperDeviceInfo_t tamperDevice;
         imNoiseDeviceInfo_t noiseDevice;
+        imKeywordDeviceInfo_t keywordDevice;
     }u;
     
 }imDeviceParam_t;
@@ -208,6 +245,7 @@ status_t imDeviceTamperStatusNotify(imTamperStatus_e state);
 #define IM_DEVICE_INPUT_STATE   "IM_DEVICE_INPUT_STATE"
 #define IM_DEVICE_OUTPUT_STATE  "IM_DEVICE_OUTPUT_STATE"
 #define IM_DEVICE_TAMPER_STATE  "IM_DEVICE_TAMPER_STATE"
+#define IM_DEVICE_KEYWORD_STATE "IM_DEVICE_KEYWORD_STATE"
 
 /**
  * @brief 输入口状态变化上报给应用层的数据定义
@@ -234,6 +272,14 @@ typedef struct
 {
     imTamperStatus_e tamperStatus;    /**< 防拆的状态*/
 }dmTamperRaiseInfo_t;
+
+/**
+ * @brief 关键字识别上报给应用层的数据定义
+ */
+typedef struct
+{
+    imKeywordAlertType_e keywordAlertType;
+}dmKeywordRaiseInfo_t;
 
 /**
  * @brief 获取输入口的状态
@@ -293,6 +339,28 @@ float imSecurityNoiseAlarmDbGet();
  */
 status_t imDeviceNoiseRegister(imNoiseDeviceInfo_t *param);
 
+/**
+ * @brief 通知产品开始或者关闭关键字识别
+ * @param enable 要设置的开启关闭的状态
+ * @return OK/ERROR
+ */
+status_t imSecurityKeywordEnableSet(bool_t enable);
+
+/**
+ * @brief 通知产品设置关键字识别参数
+ * @param timesThreshold   要设置的时间阈值
+ * @param countsThreshold  要设置的次数阈值
+ * @param scoresThreshold  要设置的评分阈值
+ * @return OK/ERROR
+ */
+status_t imSecurityKeywordParamSet(int timesThreshold, int countsThreshold, float scoresThreshold);
+
+/**
+ * @brief 产品对关键字识别成功的通知接口
+ * @param keyword 识别到的关键字
+ * @return OK/ERROR
+ */
+status_t imDeviceKeywordStatusNotify(imKeywordAlertType_e KeywordAlertType);
 #ifdef __cplusplus
 }
 #endif

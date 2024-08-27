@@ -7,6 +7,7 @@
 #include "outputApi.h"
 #include "inputApi.h"
 #include "noiseApi.h"
+#include "keywordApi.h"
 #include "securityApi.h"
 #include "egsApi.h"
 #include "securityConfig.h"
@@ -71,6 +72,7 @@ typedef enum
     IM_SECURITY_EVENT_OUTPUT,       /*输出口相关*/
     IM_SECURITY_EVENT_TAMPER,       /*防拆相关*/
     IM_SECURITY_EVENT_NOISE,        /*喧哗报警相关*/
+    IM_SECURITY_EVENT_KEYWORD,      /*关键字识别相关*/
     IM_SECURITY_EVENT_RING,         /*收到Ring状态变化的事件*/
     IM_SECURITY_EVENT_SMS,          /*收到短消息*/
     IM_SECURITY_EVENT_DTMF,         /*收到DTMF*/
@@ -96,6 +98,8 @@ typedef enum
     IM_SECURITY_TIMER_HANGUP, /*挂机*/
     IM_SECURITY_TIMER_NOISE_AlARM, /*喧哗报警时长*/
     IM_SECURITY_TIMER_NOISE_DECTION, /*喧哗报警间隔*/
+    IM_SECURITY_TIMER_KEYWORD_ALARM, /*关键字识别报警时长*/
+    IM_SECURITY_TIMER_KEYWORD_DECTION, /*关键字识别间隔*/
 }imSecurityTimerType_e;
 
 
@@ -136,6 +140,14 @@ typedef struct
 {
     noiseStatusType_e status;      //喧哗报警状态
 }imNoiseReceivedEvent_t;
+
+/**
+ * @brief 关键字识别的相关信息
+ */
+typedef struct
+{
+    imKeywordAlertType_e keywordAlertType;
+}imKeywordReceivedEvent_t;
 
 /**
  * @brief Ring状态变化的相关信息
@@ -242,6 +254,7 @@ typedef struct
         imOutputChangedEvent_t outputChanged;  /*输出口状态变化*/
         imTamperChangedEvent_t tamperChanged;  /*防拆状态变化*/
         imNoiseReceivedEvent_t noiseReceived;  /*收到喧哗事件*/
+        imKeywordReceivedEvent_t keywordReceived;  /*收到关键字事件*/
         imRingReceivedEvent_t ringChanged;     /*RING状态发生变化*/
         imSecurityTimerEvent_t timerExpire;    /*定时器超时*/
         imSecuritySmsEvent_t smsReceived;      /*收到短消息事件*/
@@ -329,6 +342,31 @@ status_t imSecurityNoiseAlarmRingToneTimeOutInform(int32_t status)
 
     imSecurityMsgSend(&msg);
 
+    return OK;
+}
+
+status_t imSecurityKeywordRingToneTimeOutInform(int32_t status)
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_KEYWORD_ALARM;
+    msg.u.timerExpire.u.noiseRingStatus = status;
+
+    imSecurityMsgSend(&msg);
+    return OK;
+}
+
+status_t imSecurityKeywordAlarmIntervalTimeOutInform()
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_TIMER;
+    msg.u.timerExpire.type = IM_SECURITY_TIMER_KEYWORD_DECTION;
+
+    imSecurityMsgSend(&msg);
     return OK;
 }
 
@@ -652,6 +690,14 @@ STATIC status_t imSecurityTimerExpireProcess(imSecurityTimerEvent_t *expire)
     {
         imSecurityNoiseAlarmIntervalTimeOutProcess();
     }
+    else if(IM_SECURITY_TIMER_KEYWORD_ALARM == type)
+    {
+        imSecurityKeywordAlarmTimeOutProcess();
+    }
+    else if(IM_SECURITY_TIMER_KEYWORD_DECTION == type)
+    {
+        imSecurityKeywordAlarmIntervalTimeOutProcess();
+    }
 
     return OK;
 }
@@ -856,6 +902,10 @@ STATIC void imSecurityTaskCenter()
         {
             imSecurityNoiseAlarmStateChangedProcess(msg.u.noiseReceived.status);
         }
+        else if (IM_SECURITY_EVENT_KEYWORD == msg.event)
+        {
+            imSecurityKeywordStateChangedProcess(msg.u.keywordReceived.keywordAlertType);
+        }
         else if (IM_SECURITY_EVENT_RING == msg.event)
         {
             int32_t status = 0;
@@ -912,10 +962,12 @@ STATIC void imSecurityTaskCenter()
             {
                 imSecurityNoiseAlarmStartWork();
                 imSecurityContentClearProcess();
+                imSecurityKeywordStartWork();
             }
             else
             {
                 imSecurityNoiseAlarmStopWork();
+                imSecurityKeywordStopWork();
             }
             
         }
@@ -1102,6 +1154,27 @@ STATIC int32_t imSecurityNoiseAlarmStateChangedCb(char * eventName, void * handl
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_NOISE;
     msg.u.noiseReceived.status = state;
+
+    imSecurityMsgSend(&msg);
+
+    return 0;
+}
+
+STATIC int32_t imSecurityKeywordStateChangedCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    dmKeywordRaiseInfo_t *KeywordInfo = NULL;
+
+    if (NULL == eventParam)
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return -1;
+    }
+    KeywordInfo = (dmKeywordRaiseInfo_t *)eventParam;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_KEYWORD;
+    msg.u.keywordReceived.keywordAlertType = KeywordInfo->keywordAlertType;
 
     imSecurityMsgSend(&msg);
 
@@ -1721,6 +1794,7 @@ status_t securityStateInit()
 status_t securityModuleInit()
 {
     int32_t securityNums = 0;
+    int32_t isSupportKeyword = 0;
     
     if (TRUE == gsecurityInitialized)
     {
@@ -1742,12 +1816,19 @@ status_t securityModuleInit()
     noiseMoudleInit();
     aiDetectModuleInit();
 
+    isSupportKeyword = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT);
+    if (1 == isSupportKeyword)
+    {
+        keywordModuleInit();
+    }
+
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSecuritySysStartProcess, NULL);
     uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_OUTPUT_STATE, (EVENTPROCESS)imSecurityOutputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_TAMPER_STATE, (EVENTPROCESS)imSecurityTamperStateChangedCb, NULL);
 
     uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imSecurityNoiseAlarmStateChangedCb, NULL);
+    uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)imSecurityKeywordStateChangedCb, NULL);
     uEventCare("IM_EVENT_RING_CHANGED", (EVENTPROCESS)imSecurityRingStateChangedCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imSecurityCallStateChangedCb, NULL);
     uEventCare(IM_EVENT_DTMF_RECEIVED, (EVENTPROCESS)imSecurityDtmfReceivedCb, NULL);
@@ -1780,6 +1861,8 @@ status_t securityModuleInit()
  */
 status_t securityModuleUnInit()
 {
+    int32_t isSupportKeyword = 0;
+
     if (FALSE == gsecurityInitialized)
     {
         vSotDebug(imsecurityLogName, "security already uninit!\n");
@@ -1791,6 +1874,12 @@ status_t securityModuleUnInit()
     outputModuleUnInit();
     inputModuleUnInit();
     securityConfigModuleUnInit();
+
+    isSupportKeyword = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT);
+    if (1 == isSupportKeyword)
+    {
+        keywordModuleUninit();
+    }
 
     gsecurityInitialized = FALSE;
     vSotDebug(imsecurityLogName, "security uninit finished!\n");

@@ -44,6 +44,7 @@ STATIC configItem_t gImCtiConfigTable[] =
     {CONFIG_VSOT_NOISE_URL,        (addr_t)&gImCtiConfig.noise,            CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_VMD_URL,           (addr_t)&gImCtiConfig.vmd,             CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_PERSON_DETECT_URL, (addr_t)&gImCtiConfig.personDetect,    CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
+    {CONFIG_VSOT_KEYWORD_URL,       (addr_t)&gImCtiConfig.keyword,         CONFIG_ITEM_DATA_STRING,   MAX_IMCTI_URL_LEN,      CONFIG_ITEM_ACCESS_NORMAL,   imCtiConfigUrlErrorCheckCb,    NULL,          0},
 };
 #define IM_CTI_CONFIG_ITEM_NUM (sizeof(gImCtiConfigTable)/sizeof(configItem_t))
 
@@ -143,6 +144,7 @@ STATIC addr_t imCtiConfigTableCopy(int32_t groupId, int32_t index)
     dataTable->noise   = uStrGetCopy(gImCtiConfig.noise);
     dataTable->vmd   = uStrGetCopy(gImCtiConfig.vmd);
     dataTable->personDetect   = uStrGetCopy(gImCtiConfig.personDetect);
+    dataTable->keyword = uStrGetCopy(gImCtiConfig.keyword);
     return (addr_t)dataTable;    
 }
 
@@ -173,6 +175,7 @@ STATIC void imCtiConfigTableDestroy(addr_t dataTable)
         uFree(tmp->noise);
         uFree(tmp->vmd);
         uFree(tmp->personDetect);
+        uFree(tmp->keyword);
         uFree(tmp);
     }
 }
@@ -259,6 +262,11 @@ status_t imCtiConfigActionUrlGet(imCtiActionUrlType_e type, char *url, int32_t m
         case VSOT_ACTION_URL_PERSON_DETECT:
         {
             uStrSafeCopy(url, maxLen, gImCtiConfig.personDetect);
+            break;
+        }
+        case VSOT_ACTION_URL_KEYWORD:
+        {
+            uStrSafeCopy(url, maxLen, gImCtiConfig.keyword);
             break;
         }
         default:

@@ -115,6 +115,7 @@ STATIC char* imCoreRingType2String(imToneType_e type)
         case IM_TONE_DOOR_CLOSE:            return "door close";
         case IM_TONE_DOOR_SENSON:           return "door sensor";
         case IM_TONE_NO_ENTRY:              return "door no entry";
+        case IM_TONE_KEYWORD_ALARM:         return "keyword alarm";
         default: return "unknown";
     }
 

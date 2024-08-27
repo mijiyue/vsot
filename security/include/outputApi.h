@@ -55,6 +55,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_EGS,
     OUTPUT_TRIGGER_BY_ONVIF,
     OUTPUT_TRIGGER_BY_AI_DETECT,
+    OUTPUT_TRIGGER_BY_KEYWORD,
 }outputTriggerMode_e;
 
 /**

@@ -12,6 +12,8 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              noise/noiseMain.c \
                              aiDetect/aiDetectConfig.c \
                              aiDetect/aiDetectMain.c \
+                             keyword/keywordConfig.c \
+                             keyword/keywordMain.c \
                              src/securityConfig.c \
                              src/securityMain.c 
 

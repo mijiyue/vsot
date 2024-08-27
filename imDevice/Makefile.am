@@ -3,6 +3,7 @@ libvsot_device_a_SOURCES = src/imDeviceInput.c \
                            src/imDeviceOutput.c \
                            src/imDeviceTamper.c \
                            src/imDeviceNoiseAlarm.c \
+                           src/imDeviceKeyword.c \
                            src/imDeviceMain.c 
 
 include $(top_srcdir)/common.mk

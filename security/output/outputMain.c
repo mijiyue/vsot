@@ -672,6 +672,36 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
             relayLogsInfoAdd(&logsInfo);
         }
     }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerByKeywordProcess(bool_t keywordTrigger)
+{
+    int32_t outputNums = 0;
+    int32_t i = 0;
+    
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i < outputNums; i++)
+    {
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByKeywordEnable(i))
+        {
+            if (TRUE == keywordTrigger)
+            {
+                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
+            }
+            else
+            {
+                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
+            }
+        }
+        else
+        {
+            vSotDebug(imOutputLogName, "output[%d] not enable keyword", i);
+        }
+    }
+
+    return OK;
 }
 
 status_t imCallStateTriggerCmp(int16_t number, char (*triggerState)[MAX_TRIGGER_STATE_LEN], char *callState)

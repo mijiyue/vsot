@@ -62,6 +62,7 @@ typedef enum
     CAMERA_EVENT_DETECTION_LIGHT,      /*感光检测*/
     CAMERA_CAPTURE_EVENT_VMD,          /*移动侦测*/    
     CAMERA_CAPTURE_EVENT_RELAY,        /*开门触发抓拍*/
+    CAMERA_CAPTURE_EVENT_KEYWORD,      /*关键字触发抓拍*/
 }cameraEventType_e;
 
 
@@ -625,6 +626,7 @@ STATIC char *cameraEventToString(cameraEventType_e event)
         case CAMERA_EVENT_DETECTION_LIGHT: return "detection light";
         case CAMERA_CAPTURE_EVENT_VMD:     return "cameracapture by vmd";
         case CAMERA_CAPTURE_EVENT_RELAY:   return "cameracapture by relay";
+        case CAMERA_CAPTURE_EVENT_KEYWORD: return "cameracapture by keyword";
         default:  return "invalid event";
     }
 }
@@ -762,6 +764,34 @@ STATIC int32_t cameraCaptureTriggerByVmdProcessCb(char * eventName, void * handl
 
 }
 
+STATIC int32_t cameraCaptureTriggerByKeywordProcessCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+    int32_t on;
+
+    if(NULL == eventParam)
+    {
+        vSotDebug(cameraMainName, "%s eventParam is NULL\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (TRUE != cameraConfigGetCaptureByKeywordEnable())
+    {
+        vSotDebug(cameraMainName, "%s keyword trigger not enable", __FUNCTION__);
+        return 0;
+    }
+
+    on = *eventParam;
+    if (on)
+    {
+        memset(&msg, 0, sizeof(cameraMsg_t));
+        msg.event = CAMERA_CAPTURE_EVENT_KEYWORD;
+
+        cameraMsgSend(&msg);
+    }
+
+    return 0;
+}
 
 STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
@@ -1001,6 +1031,10 @@ STATIC void cameraTaskCenter()
         {
             cameraCaptureTriggerByVmdProcess();
         }
+        else if (CAMERA_CAPTURE_EVENT_KEYWORD == msg.event)
+        {
+            cameraCaptureTriggerByKeywordProcess();
+        }
         else if (CAMERA_EVENT_DETECTION_LIGHT == msg.event)
         {
             cameraDetectionLightChangedProcess(msg.u.detectionChanged.state);
@@ -1067,6 +1101,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_EVENT_CALL_CHANGED", (EVENTPROCESS)cameraCaptureCallStateChangedCb, NULL);
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
+    uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)cameraCaptureTriggerByKeywordProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
     uEventCare("IM_SECURITY_OUTPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
 

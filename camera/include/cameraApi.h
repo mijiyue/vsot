@@ -78,7 +78,7 @@ typedef enum
     CAPTURE_TRIGGER_BY_HTTPAPI,
     CAPTURE_TRIGGER_BY_VMD,    
     CAPTURE_TRIGGER_BY_RELAY,
-   
+    CAPTURE_TRIGGER_BY_KEYWORD,
 }captureTriggerMode_e;
 
 /*视频编码格式*/

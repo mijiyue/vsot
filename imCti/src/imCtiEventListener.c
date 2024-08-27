@@ -30,6 +30,7 @@ STATIC int32_t imCtiUartEventProcess(char *eventName, void *handle,int32_t *even
 STATIC int32_t imCtiNoiseEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiVMDEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiPersonDetectEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiKeywordEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 
 STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
 
@@ -43,7 +44,7 @@ status_t imCtiEventListenerInit()
     uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imCtiNoiseEventProcess, NULL);
     uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)imCtiVMDEventProcess, NULL);
     uEventCare(IM_SECURITY_PERSON_DETECT_TRIGGER, (EVENTPROCESS)imCtiPersonDetectEventProcess, NULL);
-    
+    uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)imCtiKeywordEventProcess, NULL);
     return OK;
 }
 
@@ -256,6 +257,7 @@ STATIC int32_t imCtiVMDEventProcess(char *eventName, void *handle,int32_t *event
     return 0;
 }
 
+
 STATIC int32_t imCtiPersonDetectEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
 {
     if (NULL == eventParam)
@@ -268,3 +270,14 @@ STATIC int32_t imCtiPersonDetectEventProcess(char *eventName, void *handle,int32
     return 0;
 }
 
+STATIC int32_t imCtiKeywordEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    if (NULL == eventParam)
+    {
+        vSotError(imCtiEvtListenerLogName, "param invalid.\n");
+        return -1;
+    }
+
+    imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_KEYWORD, -1);
+    return 0;
+}

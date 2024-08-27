@@ -639,3 +639,11 @@ status_t cameraCaptureTriggerByVmdProcess()
     return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_VMD, &info);
 }
 
+status_t cameraCaptureTriggerByKeywordProcess()
+{
+    cameraCaptureInfo_t info;
+
+    memset(&info, 0, sizeof(cameraCaptureInfo_t));
+    info.mode = CAPTURE_TRIGGER_BY_KEYWORD;
+    return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_KEYWORD, &info);
+}

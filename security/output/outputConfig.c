@@ -40,6 +40,7 @@ typedef struct
     int32_t uriEnable;          /**< 是否启用Active URI触发*/
     int32_t smsEnable;          /**< 是否启用短消息触发*/
     int32_t callEnable;         /**< 是否启用通话状态触发*/
+    int32_t keywordEnable;      /**< 是否启用关键字触发*/
     imOutputPowerMode_e outputPowerMode;        /**< 输出口供电模式*/
     outputDsskeyCondition_e dsskeyCondition;      /**< Dssskey触发条件*/
     char *inputNo;      /**< 使用哪一个输入口触发，空字符串表示没，如果有多个用,号分割*/
@@ -98,7 +99,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,         CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,  CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE, (addr_t)&gOutputConfig[0].humanoidEnable,       CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
-
+{CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,    CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE, (addr_t)&gOutputConfig[0].keywordEnable,      CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 };
 
 //URI、SMS Trigger默认配置
@@ -353,6 +355,7 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].smsEnable = 1;
         gOutputConfig[i].callEnable = 0;
         gOutputConfig[i].humanoidEnable = 0;
+        gOutputConfig[i].keywordEnable = 0;
         gOutputConfig[i].dsskeyCondition = OUTPUT_DSSKEY_TRIGGER_BY_NONE;
 
         gOutputConfig[i].dtmfCode = uStrGetCopy(OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
@@ -915,3 +918,16 @@ bool_t outputConfigCheckOutputByDsskey(int32_t index, char *dsskeyStr)
     
 }
 
+/**
+ * @brief 获取指定的输出口是否启用了关键字触发
+ */
+int32_t outputConfigGetOutputByKeywordEnable(int32_t index)
+{
+    if (0 > index || index >= gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].keywordEnable;
+}

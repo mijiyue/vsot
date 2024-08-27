@@ -26,6 +26,7 @@ typedef struct
     int32_t supportOutputNums;  /**< 支持输出口的个数*/
     int32_t supportTamper;      /**< 是否支持防拆*/
     int32_t supportVmd;         /**< 是否支持移动侦测*/
+    int32_t supportKeyword;    /**< 是否支持关键字检测*/
     int32_t supportBodyInduction;   /**< 是否支人体感应*/
     int32_t supportWiegandOut;      /**< 是否支持韦根输出 1支持独立输出  ；2复用in口做输出*/
     int32_t supportCardReaderNums;  /**< 支持的读卡器的个数*/
@@ -135,8 +136,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_LCD,              (addr_t)&gSysInfoConfig.supportLcd,             CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_BLUETOOTH,        (addr_t)&gSysInfoConfig.supportBlueTooth,       CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportAiDetectlogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
-
-
+{CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT,  (addr_t)&gSysInfoConfig.supportKeyword,         CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -180,6 +180,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.decetionDistanceCtiButton = 0;
     gSysInfoConfig.supportBlueTooth = 0;
     gSysInfoConfig.supportAiDetectlogsNums = 10000;
+    gSysInfoConfig.supportKeyword = 0;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
 }
