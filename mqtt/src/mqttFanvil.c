@@ -1085,6 +1085,7 @@ status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInf
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
     
@@ -1098,7 +1099,11 @@ status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInf
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg); 
+    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
         
@@ -1109,6 +1114,7 @@ status_t mqttFanvilAlarmReportSend(mqtt_client_t *client, mqttAlarmReportInfo_t 
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
@@ -1122,7 +1128,11 @@ status_t mqttFanvilAlarmReportSend(mqtt_client_t *client, mqttAlarmReportInfo_t 
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1133,6 +1143,7 @@ status_t mqttFanvilAlarmResetSend(mqtt_client_t *client, mqttAlarmReportInfo_t *
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
@@ -1146,7 +1157,11 @@ status_t mqttFanvilAlarmResetSend(mqtt_client_t *client, mqttAlarmReportInfo_t *
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1157,6 +1172,7 @@ status_t mqttFanvilTokenGetSend(mqtt_client_t *client, mqttTokenGetInfo_t *token
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
@@ -1170,7 +1186,11 @@ status_t mqttFanvilTokenGetSend(mqtt_client_t *client, mqttTokenGetInfo_t *token
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->token, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->token, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1181,6 +1201,7 @@ status_t mqttFanvilRinoInfoGetSend(mqtt_client_t *client)
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
@@ -1194,7 +1215,11 @@ status_t mqttFanvilRinoInfoGetSend(mqtt_client_t *client)
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->rino, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->rino, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1205,6 +1230,7 @@ status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogI
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
@@ -1218,7 +1244,11 @@ status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogI
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1229,6 +1259,7 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
     char topic[MQTT_TOPIC_LEN_MAX] = {0};
 
     logDebug(mqttFanvilLogName, "%s appId = [%s] channel = [%s]!\n", __FUNCTION__,info->appId,info->channelName);
@@ -1243,7 +1274,11 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    mqtt_publish(client, topic, &mqttMsg);
+    ret = mqtt_publish(client, topic, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
@@ -1254,6 +1289,7 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
 
     if(NULL == gFvTopicInfo->sipUp)
     {
@@ -1275,7 +1311,11 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS0;
     mqttMsg.payload = msg;
-    mqtt_publish(client, gFvTopicInfo->sipUp, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->sipUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
     uFree(msg);
     msg = NULL;
 
