@@ -274,7 +274,7 @@ STATIC status_t cameraCaptureDataUploadProcess(char *buffer, int32_t totalLen, c
     password = cameraConfigGetSnapshotPassword(NULL, 0);
     username = cameraConfigGetSnapshotUsername(NULL, 0);
 
-    if (strlen(serverUrl) == 0)
+    if (NULL == serverUrl || strlen(serverUrl) == 0)
     {
         vSotWarn(cameraCaptureName, "serverUrl error.");
         return OK;
