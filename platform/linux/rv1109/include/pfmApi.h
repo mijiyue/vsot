@@ -284,6 +284,12 @@ status_t pfmModuleInit();
  */
 status_t pfmModuleUnInit();
 
+/**
+ * @brief 获取pfm模块使用的数据库
+ * @return 返回当前使用的数据库
+ */
+sDB *pfmGetCurrentDb();
+
 #ifdef __cplusplus
 }
 #endif

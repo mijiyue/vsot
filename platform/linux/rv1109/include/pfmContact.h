@@ -290,9 +290,26 @@ typedef struct
 
 /*Contact API*/
 
-/*input utf-8, return the PY string*/ 
-int32_t findPY(const unsigned char *input, char *py);
+/**
+ * @brief 将输入字符串转换为小写，如果包含中文字符，则转换为对应的中文拼音首字母
+ *
+ * @param inputStr 指向输入字符串的指针，此字符串应为UTF-8编码
+ * @param outputStr 指向输出字符串的缓冲区的指针，用于存储转换后的字符串
+ * @param outputStrLen 输出字符串缓冲区的长度，以确保不会超出缓冲区限制
+ */
+void convertContactAlias(const unsigned char *inputStr, char *outputStr, size_t outputStrLen);
 
+/**
+ * @brief 把输入字符串中的汉字转换成拼音首字母存储到输出字符串中
+ *
+ * 如果是中文字符，查询数据库获取对应的拼音首字母，添加到输出字符串
+ * 如果是其他字符，直接添加到输出字符串 outputStr
+ *
+ * @param inputStr 指向输入字符串的指针，此字符串应为UTF-8编码
+ * @param outputStr 指向输出字符串的缓冲区的指针，用于存储提取的拼音或直接复制的字符
+ * @param outputStrLen 输出字符串缓冲区的长度，以确保不会超出缓冲区限制
+ */
+void findPY(const unsigned char *inputStr, char *outputStr, size_t outputStrLen);
 /**
  *@brief get the num of the contacts
  *@param pb 网络phoneBook描述符，本地电话本传NULL
