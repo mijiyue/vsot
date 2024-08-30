@@ -507,6 +507,60 @@ uStrKeyValue_t *uStrKeyValueParse(const char *src, const char *separator);
  */
 status_t uStrToDouble(char *str, double *result);
 
+/**
+ * @brief 将 UTF-8 字符转换为Unicode编码表示
+ *
+ * 该函数接受一个 UTF-8 编码的字符，并将其转换为 Unicode 编码表示
+ * 转换后的 Unicode 编码以字符串形式存储在输出参数 unicode 中
+ *
+ * @param utf8 输入的 UTF-8 编码字符
+ * @param unicode 输出的 Unicode 编码字符串，格式为 "XXXX"，不包含前缀 "\u"
+ * @param uniBufSize unicode 的大小，不能少于 6 个字节
+ * @return bool_t 返回是否转换成功
+ */
+bool_t uStrUtf8ToUnicode(const unsigned char *utf8, char *unicode, size_t uniBufSize);
+
+/**
+ * @brief 计算 UTF-8 字符的字节长度
+ *
+ * 该函数接受一个 UTF-8 编码的字符，并返回该字符在 UTF-8 编码中的字节长度
+ *
+ * @param utf8 输入的 UTF-8 编码字符
+ * @return int32_t 返回 UTF-8 字符的字节长度，如果出错返回 -1
+ */
+int32_t uStrUtf8CharLength(const unsigned char *utf8);
+
+/**
+ * @brief 将哈希值转换为十六进制字符串表示。hexStrSize 至少为 hashSize*2 + 1
+ *
+ * @param hash 指向包含哈希值的无符号字符数组的指针
+ * @param hashSize 哈希值数组的大小
+ * @param hexStr 指向用于存储十六进制字符串的字符数组的指针
+ * @param hexStrSize 十六进制字符串数组的大小
+ * @return OK / ERROR
+ */
+status_t uStrHashToHex(const unsigned char *hash, size_t hashSize, char *hexStr, size_t hexStrSize);
+
+/**
+ * @brief 将 UTF-8 编码的字符串转换为大写形式
+ *
+ * @param input 输入字符串，UTF-8 编码。
+ * @param output 输出字符串缓冲区，用于存储转换后的字符串，UTF-8 编码
+ * @param outputSize 输出字符串缓冲区的大小
+ * @return OK / ERROR
+ */
+status_t uStrToUppercase(const char *input, char *output, size_t outputSize);
+
+/**
+ * @brief 将 UTF-8 编码的字符串转换为小写形式
+ *
+ * @param input 输入字符串，UTF-8 编码
+ * @param output 输出字符串缓冲区，用于存储转换后的字符串，UTF-8 编码
+ * @param outputSize 输出字符串缓冲区的大小
+ * @return OK / ERROR
+ */
+status_t uStrToLowercase(const char *input, char *output, size_t outputSize);
+
 #ifdef __cplusplus
 }
 #endif

@@ -63,8 +63,8 @@ int32_t wpGetDeviceType(const char *addrId);
  * @brief 获取执行对应功能的内容
  * 
  * @param addrId 目标设备addrId
- * @param buf 用来填充value
- * @param size 大小
+ * @param addrId 用来填充value
+ * @param addrId 大小
  * @return const char* 
  */
 status_t wpGetDeviceValue(const char *addrId, char *buf, int32_t size);
@@ -73,8 +73,8 @@ status_t wpGetDeviceValue(const char *addrId, char *buf, int32_t size);
  * @brief 获取设备功能的执行信息
  * 
  * @param addrId 目标设备addrId
- * @param buf 用来填充Info
- * @param size 大小
+ * @param addrId 用来填充Info
+ * @param addrId 大小
  * @return const char* 
  */
 status_t wpGetDeviceFuncInfo(const char *addrId, char *buf, int32_t size);
@@ -100,6 +100,12 @@ void wpRefreshMatchMode();
 int32_t wpGetMatchDstIndex();
 
 /**
+ * @brief 将dstId设置为初始状态
+ * 
+ */
+void wpResetDstIndex();
+
+/**
  * @brief 添加配置中的内容到缓存list中
  * 
  * @param wpInfo 添加的内容
@@ -115,18 +121,12 @@ status_t wpDeviceAddProcess(wpInfo_t *wpInfo);
 wpMatchMode_e wpGetMatchMode();
 
 /**
- * @brief 获取当前响应的433按键的addrid
+ * @brief 获取addrId对应按键配置的自定义name
  * 
- * @return const char* 当前响应的按键的addrid
+ * @param addrId 
+ * @return char* 返回name
  */
-const char *wpGetMatchDstAddrId();
-
-/**
- * @brief 当有按键响应后缓存该按键的addrId
- * 
- * @param dstAddrId 响应的按键的addrid
- */
-void wpSetMatchDstAddId(char *dstAddrId);
+char *wpGetDeviceName(char *addrId);
 
 #ifdef __cplusplus
 }

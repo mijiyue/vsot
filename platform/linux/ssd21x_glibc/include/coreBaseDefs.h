@@ -161,6 +161,11 @@ extern "C" {
 #define LINE_URI_LEN    (E164_LEN_MAX+LINE_NAME_LEN_MAX)    /* 线路uri的最大长度; 格式: number@SIPN */
 
 #define ORDER_ID_LEN_MAX 64	/* 订单号的最大长度 */ 
+
+/* 编码相关 */
+#define UNICODE_LEN_MAX         8 /* Unicode 字符最长为 4 个字节，前缀 '\u' 长度为 2 */
+#define PINYIN_LEN_MAX          8 /* 最长的拼音是 zhuang，长度为 6 */
+#define MAPPING_LINE_LEN_MAX    (UNICODE_LEN_MAX + PINYIN_LEN_MAX) /* 映射文件每行的格式为 'unicode,拼音首字母'，但以后可能拓展 */
 /**
  * @brief 定义设备支持的http api名称 例如: http://ip:port/api path/xxx[?parameters]中的xxx
  */

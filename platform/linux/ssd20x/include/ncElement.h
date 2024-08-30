@@ -39,6 +39,9 @@ ncElement_t *ncElementAddByName(ncElement_t *parent, const char *dotName);
 status_t ncElementAddChild(ncElement_t *parent, ncElement_t *child);
 
 ncElement_t *ncSearchElement(ncElement_t *ncElement, char *dotName);
+ncElement_t *ncSearchElementCaseSensitive(ncElement_t *ncElement, char *dotName, bool_t caseFlag);
+typedef int (*pStrCompare_f)(const char *, const char *);
+
 void ncComposeElementPath(ncElement_t *ncElement, ulist_t *elementList);
 void ncElementShow(ncElement_t *ncElement, char *dotName, ncOutputLevel_e level);
 int32_t ncGetElementAncestorPath(ncElement_t *ncElement, char *path, int32_t size);

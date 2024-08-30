@@ -23,6 +23,7 @@ typedef enum
     QOS_POOR,
     QOS_NORMAL,
     QOS_GOOD,
+    QOS_BEST,
     QOS_MAX_NUM,
 }QOS_SCORE_e;
 
