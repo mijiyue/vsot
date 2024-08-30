@@ -10,6 +10,7 @@
 #include "pmProtocol.h"
 #include "fvRinoLinkList.h"
 #include "uMem.h"
+#include "cameraApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -739,9 +740,6 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	if (strcmp(cmdjData,CMD_TYPE_REG_IFRAME) == 0)
 	{
 	}
-	else if (strcmp(cmdjData,CMD_TYPE_BITRATE) == 0)
-	{
-	}
 	else if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
 	{
 		logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
@@ -857,7 +855,7 @@ STATIC int32_t fvRinoLinkMonitorChangedProcess(char * eventName, void * handle, 
 	{
 		return OK;
 	}
-
+	logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState);
 	if(CALL_STATE_TALKING == callInfo->callState)
 	{
 		if(FALSE == fvRinoLinkListActiviteCallCheck())
@@ -869,7 +867,14 @@ STATIC int32_t fvRinoLinkMonitorChangedProcess(char * eventName, void * handle, 
 				{
 					if(0 != strlen(tokenInfo->rtcToken))
 					{
-						fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+						if(0 == strncmp(gActiviteChannelName,tokenInfo->channelName,strlen(tokenInfo->channelName)))
+						{
+							logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
+						}
+						else
+						{
+							fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+						}
 						return OK;
 					}
 				}
