@@ -53,6 +53,8 @@ typedef enum
 #define FV_RINO_LINK_TASK_PRIORITY        104
 #define FV_RINO_LINK_TASK_STACK_SIZE      64*1024
 #define FV_RINO_LINK_MSG_NUM_MAX          32
+#define FV_RINO_LINK_SIP_DEFAULT_LINE		1
+#define FV_RINO_LINK_SIP_SERVER_TYPE		43
  
 STATIC char *fvRinoLinkMainLogName = "fvRinoLink.main";
 
@@ -62,8 +64,9 @@ STATIC int32_t gUid = 0;
 STATIC Agora_RTCToken gUnboundTokenInfo = {0};
 STATIC mqttSipRegisterType_e gRegisterStatus = MQTT_SIP_NO_REGISTER;
 STATIC fvRinoLinkDeviceType_e gDeviceType = FV_RINO_LINK_UNKNOWN;
-STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg);
 STATIC char gActiviteChannelName[MAX_CHANNEL_NAME_LENGTH] = {0};
+STATIC int32_t gSipServerType = -1;
+STATIC status_t fvRinoLinkMsgSend(fvRinoLinkMsgInfo_t *msg);
 
 typedef enum 
 {
@@ -91,8 +94,8 @@ STATIC status_t fvRinoLinkSipAdapterConfigSet(int32_t state)
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
 		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
-        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "43");
     }
     else
     {
@@ -100,7 +103,7 @@ STATIC status_t fvRinoLinkSipAdapterConfigSet(int32_t state)
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
 		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_CFG_CUSTOM_MEDIA_PROC_TYPE);//0正常rtp传输 1外挂filter 2共享一路外挂filter
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
     }
     configApply();
@@ -965,7 +968,8 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 		return ERROR;
 	}
 
-	if(MQTT_SIP_REGISTER == gRegisterStatus && 1 == callInfo->dialedNumInfo.line)
+	if(MQTT_SIP_REGISTER == gRegisterStatus && FV_RINO_LINK_SIP_SERVER_TYPE == gSipServerType && 
+		FV_RINO_LINK_SIP_DEFAULT_LINE == callInfo->dialedNumInfo.line)
 	{
 		logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d] preStatus = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState,callInfo->preCallState);
 		if(FV_RINO_LINK_INDOORS == gDeviceType)
@@ -1154,7 +1158,8 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 	}
 	else
 	{
-		logInfo(fvRinoLinkMainLogName, "[%s]sip register status = [%d] line = [%d]\n",__FUNCTION__,gRegisterStatus,callInfo->dialedNumInfo.line);
+		logInfo(fvRinoLinkMainLogName, "[%s]sip register status = [%d] line = [%d] sip server type = [%d]\n",
+								__FUNCTION__,gRegisterStatus,callInfo->dialedNumInfo.line,gSipServerType);
 	}
 	
 
@@ -1243,15 +1248,40 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     taskSpawn(FV_RINO_LINK_TASK_NAME, FV_RINO_LINK_TASK_PRIORITY, 0, FV_RINO_LINK_TASK_STACK_SIZE, (FUNCPTR)fvRinoLinkTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	gRinoRunFlag = TRUE;
-	logDebug(fvRinoLinkMainLogName, "[%s] start ok! device type = [%d]\n",__FUNCTION__,gDeviceType);
+	logDebug(fvRinoLinkMainLogName, "[%s] start ok! device type = [%d] sip server type = [%d]\n",__FUNCTION__,gDeviceType,gSipServerType);
 	return OK;
+}
+
+
+STATIC status_t fvRinoLinkSipServerTypeChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
+
+	if(NULL == newEventParam)
+	{
+		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
+		return ERROR;
+	}
+
+    if((0 == strcmp(newEventParam->moduleName, SIP_CONF_TABLE_HEAD)) && (0 == strcmp(newEventParam->subModuleName,SIP_LINE_TABLE_HEAD)))
+	{
+		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+		gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
+    }
+	logDebug(fvRinoLinkMainLogName, "[%s]sip server type = [%d]\n",__FUNCTION__,gSipServerType);
+    return OK;
 }
 
 status_t fvRinoLinkMoudleInit()
 {
+	char itemName[NAME_LEN_MAX] = {0};
 	gRegisterStatus = MQTT_SIP_NO_REGISTER;
+	snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+	gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
     Rinolink_RegisterStatusCallback(sdk_StatusCallback);
 	Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
+	uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
 	uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
 	return OK;
 }
@@ -1264,6 +1294,7 @@ status_t fvRinoLinkMoudleUninit()
 		gRinoRunFlag = FALSE;
 	}
 	fvRinoLinkCallListUninit();
+	uEventClear(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
 	uEventClear(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
 	return OK;
 }
