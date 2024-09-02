@@ -712,16 +712,6 @@ STATIC void sdk_StatusCallback(const Rinolink_Status_e Rinolink_status,char *dat
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
 		logDebug(fvRinoLinkMainLogName, "[%s] Device Online!\n",__FUNCTION__);
 	}
-	else if (RINOLINK_RESET == Rinolink_status)
-	{
-		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		logDebug(fvRinoLinkMainLogName, "[%s]Device Reset!\n",__FUNCTION__);
-	}
-	else if (RINOLINK_OTA == Rinolink_status)
-	{
-		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
-		logDebug(fvRinoLinkMainLogName, "[%s] ota upgrade!\n",__FUNCTION__);
-	}
 	else if (RINOLINK_CLOUD_CONNECT == Rinolink_status)
 	{
 		fvRinoLinkSipRegChangeProcess(MQTT_SIP_REGISTER);
@@ -740,10 +730,7 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
 	int32_t connectId = 0;
 
-	if (strcmp(cmdjData,CMD_TYPE_REG_IFRAME) == 0)
-	{
-	}
-	else if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
+	if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
 	{
 		logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
 	}
