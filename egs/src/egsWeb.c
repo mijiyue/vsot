@@ -20,15 +20,17 @@ STATIC bool_t egsPwdCheck(char *string)
 {
     if (NULL==string || 0==strlen(string))
     {
-        return FALSE;
+        return TRUE;
     }
-    
-    while ('\0'!=*string && ((*string>='0' && *string<='9') || *string=='*'))
+    else
     {
-        string++;
-    }
+        while ('\0'!=*string && ((*string>='0' && *string<='9') || *string=='*'))
+        {
+            string++;
+        }
 
-    return ('\0'==*string) ? TRUE : FALSE;
+        return ('\0'==*string) ? TRUE : FALSE;
+    }
 }
 
 
@@ -292,6 +294,13 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    if(NULL==info.name || 0==strlen(info.name))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9225, NULL);
+        return ERROR;
+    }
+
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
 
     if (info.status == EGS_TABLE_PERIOD)
