@@ -20,15 +20,17 @@ STATIC bool_t egsPwdCheck(char *string)
 {
     if (NULL==string || 0==strlen(string))
     {
-        return FALSE;
+        return TRUE;
     }
-    
-    while ('\0'!=*string && ((*string>='0' && *string<='9') || *string=='*'))
+    else
     {
-        string++;
-    }
+        while ('\0'!=*string && ((*string>='0' && *string<='9') || *string=='*'))
+        {
+            string++;
+        }
 
-    return ('\0'==*string) ? TRUE : FALSE;
+        return ('\0'==*string) ? TRUE : FALSE;
+    }
 }
 
 
@@ -292,6 +294,13 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    if(NULL==info.name || 0==strlen(info.name))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9225, NULL);
+        return ERROR;
+    }
+
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
 
     if (info.status == EGS_TABLE_PERIOD)
@@ -1780,6 +1789,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandBits", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandBitsRead, egsWiegandBitsWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandParityCheck", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandParityCheckRead, egsWiegandParityCheckWrite, NULL, 0);
+    DB_CreateEntry("EgsWiegandPwdOutput", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandPwdOutputRead, egsWiegandPwdOutputWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);
