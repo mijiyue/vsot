@@ -218,12 +218,22 @@ ncElement_t *ncGetRootElement(ncHandle_t *ncHandle);
 char *ncShellCallApi(ncElement_t *curElement, ulist_t *strArgList);
 
 /**
- * @brief 由名称获取节点指针
+ * @brief 由名称获取节点指针(不区分大小写)
  * @param ncHandle 传入的NC指针
  * @param dotName 点分法表示的名称
  * @return 节点指针
  */
 ncElement_t *ncGetElementByName(ncHandle_t *ncHandle, char *dotName);
+
+/**
+ * @brief 由名称获取节点指针
+ * @param ncHandle 传入的NC指针
+ * @param dotName 点分法表示的名称
+ * @param caseFlag 是否区分大小写, Ture区分，False不区分大小写
+ * @return 节点指针
+ */
+ncElement_t *ncGetElementByNameCaseSensitive(ncHandle_t *ncHandle, char *dotName, bool_t caseFlag);
+
 
 /**
  * @brief 根据点分路径增加节点
