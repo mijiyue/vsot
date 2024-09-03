@@ -38,4 +38,4 @@ dlopen=''
 dlpreopen=''
 
 # Directory that this library needs to be installed in:
-libdir='/home/fanvil/share/x5u/vcore/build/rv1109/platform/lib'
+libdir='/home/fanvil/share/ssd20x/vcore/build/rv1109/platform/lib'
