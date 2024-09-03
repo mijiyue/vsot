@@ -47,6 +47,11 @@ extern "C" {
  */
 #define DEFAULT_UNCLEARED_CONFIG_FILE_NAME "default_uncleared_config.txt"
 
+/**
+ *@brief 存储 unicode 和拼音的映射表
+ */
+#define UNI_PIN_MAPPING_FILE_NAME "uniPinMapping.csv"
+
 #define SDEV_CFG_NAME            "/cfg"
 //#define SDEV_CFG_DEFAULT_NAME    "/cfg/default"
 //#define SDEV_CFG_USER_NAME       "/cfg/user"
@@ -63,6 +68,7 @@ extern "C" {
 #define SDEV_ETC_DEFALUT_SYMBOL_NAME "/etc/default/symbol"
 #define SDEV_ETC_DEFAULT_AUDIO_PROFILE "/etc/default/audioProfile"
 #define SDEV_ETC_DEFALUT_IMAGE_NAME  "/etc/default/image"
+#define SDEV_ETC_DEFAULT_UNIPINMAPPING_NAME "/etc/default/uniPinMapping"
 
 #define SDEV_ETC_USER_NAME        "/etc/user"
 #define SDEV_ETC_USER_RING_NAME   "/etc/user/ring"      /**<@brief 用户自定义铃声存放路径*/
@@ -169,6 +175,7 @@ extern "C" {
 #define DB_CONTACT_IMAGE_TABLE_NAME "customContactImage"
 #define DB_REMOTE_XML_CUSTOM_TABLE_NAME "remoteXmlCustom"
 #define DB_SPECIAL_CONTACT_TABLE_NAME "specialContacts"
+#define DB_UNI_PIN_MAPPING_TABLE_NAME "uniPinMapping"
 
 typedef struct sDbOpenedFileInfo{
     void *db;
