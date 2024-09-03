@@ -1789,6 +1789,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsWiegandMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandModeRead, egsWiegandModeWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandBits", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandBitsRead, egsWiegandBitsWrite, NULL, 0);
     DB_CreateEntry("EgsWiegandParityCheck", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandParityCheckRead, egsWiegandParityCheckWrite, NULL, 0);
+    DB_CreateEntry("EgsWiegandPwdOutput", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandPwdOutputRead, egsWiegandPwdOutputWrite, NULL, 0);
     DB_CreateEntry("EgsPhantomPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsPhantomPwdRead, egsPhantomPwdWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenCard", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenCardRead, egsRelayOpenModeWrite, NULL, 0);
     DB_CreateEntry("EgsRelayOpenPwd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelayOpenPwdRead, NULL, NULL, 0);
