@@ -29,6 +29,7 @@
 #define OUTPUT_CALL_STATE_VALUES_MAX  12
 #define OUTPUT_CALL_STATE_NUMS_MAX  8
 #define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
+#define IM_SECURITY_OUTPUT_URI_TIME_PREFIX    "time"
 #define MAX_TRIGGER_STATE_NUM       16
 #define MAX_TRIGGER_STATE_LEN       32
 
@@ -46,6 +47,11 @@ typedef struct
 STATIC char *imOutputLogName = "vsot.output.main";
 STATIC bool_t gOutputInitialized = FALSE;
 STATIC imOutputContext_t gOutputInfo;
+STATIC int32_t gOutputResetTimeValue = 0;  //毫秒级
+typedef struct {
+    char key[32];
+    char value[32];
+}imOutputKeyValue_t;
 
 int32_t imSecurityOutputStateGet(int32_t index)
 {
@@ -92,7 +98,6 @@ STATIC status_t imSecurityOutputResetTimeOutProcess(int32_t index)
     }
 
     gOutputInfo.outputTimerId[index] = 0;
-    
     imSecurityOutputResetTimeOutInform(index, gOutputInfo.triggerBy[index]);
 
     return OK;
@@ -113,6 +118,47 @@ status_t imSecurityOutputHangupProcess()
     return OK;
 }
 
+status_t imSecurityOutputParseKeyValue(char *token, imOutputKeyValue_t *kv)
+{
+    if(token == NULL || kv == NULL)
+    {
+        return ERROR;
+    }
+    char *equalSign = strchr(token, '=');
+    if (equalSign == NULL) {
+        return ERROR;
+    }
+
+    size_t keyLen = equalSign - token + 1;
+    uStrSafeCopy(kv->key, keyLen, token); 
+    uStrSafeCopy(kv->value, sizeof(kv->value), equalSign + 1);
+    
+    return OK;
+}
+
+
+status_t imSecurityOutputParseActionUriMessage(char *message, imOutputKeyValue_t *kvArray, size_t arraySize)
+{
+    if(message == NULL || kvArray == NULL || arraySize <= 0)
+    {
+        return ERROR;
+    } 
+    char *token = NULL;
+    char *savePtr = NULL;
+    int32_t index = 0;
+
+    token = strtok_r(message, "&", &savePtr);
+    while (token != NULL && index < arraySize)
+    {
+        if (imSecurityOutputParseKeyValue(token, &kvArray[index]) == OK)
+        {
+            index++;
+        }
+        token = strtok_r(NULL, "&", &savePtr);
+    }
+
+    return OK;
+}
 status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputRaiseInfo_t info;
@@ -137,7 +183,8 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
         uTimerDel(gOutputInfo.outputTimerId[index]);
     }
     gOutputInfo.outputTimerId[index] = 0;
-    
+    gOutputResetTimeValue = 0;
+
     triggerState = outputConfigGetOutputDefaultState(index);
     if (triggerState == gOutputInfo.outputStatus[index])
     {
@@ -164,7 +211,6 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     
 }
 
-
 STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputStatus_e triggerState = 0;
@@ -172,7 +218,6 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     char ringName[40];
     int32_t ringDuration;
     int32_t outputDuration;
-    
     if (0>index || index>=outputConfigGetOutputNums())
     {
         vSotDebug(imOutputLogName, "index=[%d] error\n", index);
@@ -270,16 +315,23 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
             || (OUTPUT_TRIGGER_BY_ONVIF==mode))
     {
         /*起定时器复位*/
-        outputDuration = outputConfigGetOutputDuration(index);
+        if (gOutputResetTimeValue > 0)
+        {
+            outputDuration = gOutputResetTimeValue; //毫秒级
+        }
+        else
+        {
+            outputDuration = outputConfigGetOutputDuration(index) * 1000;  //秒级转毫秒
+        }
         if(outputDuration >0)
         {
-             if (gOutputInfo.outputTimerId[index] <= 0)
+            if (gOutputInfo.outputTimerId[index] <= 0)
             {
-                gOutputInfo.outputTimerId[index] = uTimerAddSec((void*)imSecurityOutputResetTimeOutProcess, (void*)index, outputDuration);
+                gOutputInfo.outputTimerId[index] = uTimerAdd((void*)imSecurityOutputResetTimeOutProcess, (void*)index, outputDuration);
             }
             else
             {
-                uTimerRefreshSec(gOutputInfo.outputTimerId[index], outputDuration);
+                uTimerRefresh(gOutputInfo.outputTimerId[index], outputDuration);
             }
 
             if (OUTPUT_TRIGGER_BY_DSSKEY == mode)
@@ -431,25 +483,44 @@ status_t imSecurityOutputTriggerBySmsProcess(char *message)
 
 status_t imSecurityOutputTriggerByUriProcess(char *message)
 {
-    char *pMsg = NULL;
     char *ptr = NULL;
     int32_t index = 0;
-    
+    char *outputValue = NULL;
+    int32_t i = 0;
+    imOutputKeyValue_t kvArray[3] = {0}; // 目前最多支持三个参数
+    gOutputResetTimeValue = 0;
+
     if (NULL==message || 0==strlen(message))
     {
         vSotDebug(imOutputLogName, "param error");
         return ERROR;
     }
 
-    ptr = strstr(message, IM_SECURITY_OUTPUT_URI_PREFIX);
-    if (NULL == ptr)
+    if (imSecurityOutputParseActionUriMessage(message, kvArray, sizeof(kvArray)/sizeof(imOutputKeyValue_t)) != OK)
     {
-        vSotInfo(imOutputLogName, "message parse error");
         return ERROR;
     }
-    
-    ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
-    index = atoi(ptr)-1;
+
+
+    for (i = 0; i < sizeof(kvArray)/sizeof(imOutputKeyValue_t); i++) 
+    {
+        if (strcasecmp(kvArray[i].key, IM_SECURITY_OUTPUT_URI_TIME_PREFIX) == 0)
+        {
+            gOutputResetTimeValue = atoi(kvArray[i].value);
+        }
+        else if (strncasecmp(kvArray[i].key, IM_SECURITY_OUTPUT_URI_PREFIX, strlen(IM_SECURITY_OUTPUT_URI_PREFIX)) == 0)
+        {
+            ptr = kvArray[i].key;
+            ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
+            index = atoi(ptr)-1;
+            outputValue = kvArray[i].value;
+        }
+        else  //解析更多参数...
+        {
+            
+        }
+    }
+
     if (index <0 || index>=outputConfigGetOutputNums())
     {
         vSotInfo(imOutputLogName, "index=[%d] error", index);
@@ -461,17 +532,10 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
         vSotInfo(imOutputLogName, "index=[%d] not enable uri", index);
         return OK;
     }
-    
-    pMsg = strchr(ptr, '=');
-    if (NULL==pMsg || NULL==pMsg++)
+
+    if (TRUE==outputConfigCheckOutputUriCode(index, outputValue))
     {
-        vSotInfo(imOutputLogName, "message value parse error");
-        return ERROR;
-    }
-    
-    uStrStripCrlf(pMsg);
-    if (TRUE==outputConfigCheckOutputUriCode(index, pMsg))
-    {
+
         imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_URI);
 
         if (securityConfigGetEnableLogs())
@@ -486,14 +550,14 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
             relayLogsInfoAdd(&logsInfo);
         }
     }
-    else if (TRUE==outputConfigCheckOutputUriReset(index, pMsg))
+    else if (TRUE==outputConfigCheckOutputUriReset(index, outputValue))
     {
         imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_URI);
     }
     else
     {
         /*do nothing*/
-        vSotDebug(imOutputLogName, "message=[%s] not process", pMsg);
+        vSotDebug(imOutputLogName, "message=[%s] not process", message);
     }
     
     return OK;
