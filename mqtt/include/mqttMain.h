@@ -32,8 +32,7 @@ extern "C" {
 
 #define MQTT_TOPIC_SIZE           64
 
-#define TOPIC_FANVIL_CMD_DOWN    "vendor/device/$mac/cmd/down"
-#define TOPIC_FANVIL_CMD_ACK     "vendor/device/$mac/cmd/down"
+#define MQTT_TOPIC_SIZE           64
 
 typedef struct
 {
@@ -81,10 +80,10 @@ typedef enum
 
 typedef struct
 {
-    char server[URL_LEN_MAX];
+    char server[MQTT_BUFFER_SIZE_128];
     char portStr[8];
-    char user[USERNAME_LEN_MAX];
-    char pwd[PASSWORD_LEN_MAX];
+    char user[MQTT_BUFFER_SIZE_32];
+    char pwd[MQTT_BUFFER_SIZE_64];
     char clientId[MAC_LEN_MAX];
     bool_t isTls;
 }mqttConnectInfo_t;

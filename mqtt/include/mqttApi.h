@@ -28,19 +28,23 @@ extern "C" {
 
 #define MQTT_RESET_INPUT    "MQTT_RESET_INPUT"
 
+// #define MQTT_WEB_TOPIC_ENABLE
+
 #define MQTT_FV_DOOR_MAX    2
 
 #define MQTT_NUMBER_LEN     32
-#define MQTT_PWD_LEN        32
 #define MQTT_REFID_LEN      64
 #define MQTT_TIME_LEN       128
-#define MQTT_CARD_LEN       64
 #define MQTT_EXTRA_LEN      128
-#define MQTT_QR_CODE_LEN    32
 
 #define MQTT_OWNER_LEN      32
 
 #define MQTT_MSG_ID_LEN      64
+
+#define MQTT_BUFFER_SIZE_16      32
+#define MQTT_BUFFER_SIZE_32      32
+#define MQTT_BUFFER_SIZE_64      64
+#define MQTT_BUFFER_SIZE_128     128
 
 typedef enum
 {
@@ -112,7 +116,7 @@ typedef enum
 
 typedef struct
 {
-    char user[USERNAME_LEN_MAX];
+    char user[MQTT_BUFFER_SIZE_64];
     int32_t num;
     int32_t index[MQTT_FV_DOOR_MAX];
     mqttDoorAction_e action[MQTT_FV_DOOR_MAX];
