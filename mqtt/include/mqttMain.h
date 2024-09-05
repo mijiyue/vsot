@@ -27,7 +27,7 @@ extern "C" {
 
 #define MQTT_CONNECT_RETYR_TIME   3000 /*ms*/
 
-#define MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE          20*1024
+#define MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE          10*1024
 #define MQTT_SUPPORT_FACE_BUFFER_SIZE          150*1024
 
 #define MQTT_TOPIC_SIZE           64
