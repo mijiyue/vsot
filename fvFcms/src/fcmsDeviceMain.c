@@ -151,33 +151,47 @@ STATIC status_t sipAdapterConfigSet()
     return OK;
 }
 
-STATIC status_t sipAdapterConfigReset()
+STATIC status_t sipAdapterConfigReset(bool_t enablePlatform)
 {
-    int32_t doorNum = 0;
     char value[MAC_LEN_MAX] = {0};
     char itemName[NAME_LEN_MAX] = {0};
 
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
-    
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PHONE_NUMBER);
     configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
-
-    if(0 == strlen(value))
+    if(TRUE == enablePlatform)
     {
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
-        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
-        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
-        configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "1");
+        if(0 != strlen(value))
+        {
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+            configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
+        }
     }
     else
     {
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
-        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
-        configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
-        configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
+
+        if(0 == strlen(value))
+        {
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+            configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "1");
+        }
+        else
+        {
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_STRICT_PROXY);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DIRECT_CONTACT);
+            configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "1");
+            configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
+        }
     }
 
     configApply();
@@ -343,11 +357,12 @@ status_t fcmsDeviceMoudleInit()
     configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
     if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
     {
+        sipAdapterConfigReset(TRUE);
         devConnectFlsAccServerStart();
     }
     else
     {
-        sipAdapterConfigReset();
+        sipAdapterConfigReset(FALSE);
         uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
     }
 
