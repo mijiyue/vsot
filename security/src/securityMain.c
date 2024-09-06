@@ -1740,6 +1740,7 @@ status_t securityModuleInit()
     outputModuleInit();
     tamperModuleInit();
     noiseMoudleInit();
+    aiDetectModuleInit();
 
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSecuritySysStartProcess, NULL);
     uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);

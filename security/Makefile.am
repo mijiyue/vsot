@@ -10,6 +10,8 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              tamper/tamperConfig.c \
                              noise/noiseConfig.c \
                              noise/noiseMain.c \
+                             aiDetect/aiDetectConfig.c \
+                             aiDetect/aiDetectMain.c \
                              src/securityConfig.c \
                              src/securityMain.c 
 

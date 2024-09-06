@@ -51,6 +51,7 @@ typedef struct
     char *uriReset;     /**< Active URI复位码*/
     char *smsCode;      /**< 短消息触发码*/
     char *smsReset;     /**< 短消息复位码*/
+    int32_t humanoidEnable;          /**< 是否启用人形触发*/
 }vSotOutputConfig_t;
 
 
@@ -96,6 +97,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION,  (addr_t)&gOutputConfig[0].dsskeyCondition, CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputDsskeyConditionErrorCheckCB, NULL,          0},
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,         CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,  CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE, (addr_t)&gOutputConfig[0].humanoidEnable,       CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
+
 };
 
 //URI、SMS Trigger默认配置
@@ -349,6 +352,7 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].uriEnable = 1;
         gOutputConfig[i].smsEnable = 1;
         gOutputConfig[i].callEnable = 0;
+        gOutputConfig[i].humanoidEnable = 0;
         gOutputConfig[i].dsskeyCondition = OUTPUT_DSSKEY_TRIGGER_BY_NONE;
 
         gOutputConfig[i].dtmfCode = uStrGetCopy(OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
@@ -621,6 +625,21 @@ int32_t outputConfigGetOutputByInputEnable(int32_t index)
     }
 
     return 1;
+}
+
+/**
+ * @brief 没有配置表示不启用
+ */
+int32_t outputConfigGetOutputByHumanoidEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].humanoidEnable;
+
 }
 
 /**

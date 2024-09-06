@@ -34,6 +34,7 @@ typedef struct
     char *dsskey;
     char *noise;
     char *vmd;
+    char *personDetect;
     
 }imCtiConfig_t;
 

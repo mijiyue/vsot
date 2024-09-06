@@ -5476,6 +5476,10 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     {
         return relayLogsHttpExport(socket, clientIp, listMode, RELAY_LOGS_STRANGER_TABLE);
     }
+    else if (0==strcasecmp("aiDetectLogs", listType))
+    {
+        return relayLogsHttpExport(socket, clientIp, listMode, RELAY_AI_DETECT_TABLE);
+    }
     else
     {
         logError(egsMainLogName, "%s: listType=[%s] not support.", __FUNCTION__, listType);

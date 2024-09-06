@@ -311,7 +311,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
 
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
             || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
-            || (OUTPUT_TRIGGER_BY_ONVIF==mode))
+            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode))
     {
         /*起定时器复位*/
         if (gOutputResetTimeValue > 0)
@@ -423,6 +423,22 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
         else
         {
             vSotDebug(imOutputLogName, "output[%d] not enable [%s]", i, inputStr);
+        }
+    }
+
+    return OK;
+}
+status_t imSecurityOutputTriggerByHumanoidProcess()
+{
+    int32_t outputNums = 0;
+    int32_t i = 0;
+    
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i<outputNums; i++)
+    {
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByHumanoidEnable(i))
+        {
+            imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_AI_DETECT);
         }
     }
 

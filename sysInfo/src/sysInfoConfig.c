@@ -71,6 +71,7 @@ typedef struct
     int32_t supportScreen;
     int32_t supportLcd;
     int32_t supportBlueTooth;
+    int32_t supportAiDetectlogsNums;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -133,6 +134,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_SCREEN,           (addr_t)&gSysInfoConfig.supportScreen,		   CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_ONLY_IMPORT,		   NULL,		  NULL,		    0},
 {CONFIG_VSOT_SYSINFO_LCD,              (addr_t)&gSysInfoConfig.supportLcd,             CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_BLUETOOTH,        (addr_t)&gSysInfoConfig.supportBlueTooth,       CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportAiDetectlogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+
 
 };
 
@@ -176,6 +179,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.mqttLogsNum = 100;
     gSysInfoConfig.decetionDistanceCtiButton = 0;
     gSysInfoConfig.supportBlueTooth = 0;
+    gSysInfoConfig.supportAiDetectlogsNums = 10000;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
 }

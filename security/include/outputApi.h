@@ -54,6 +54,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_DSSKEY,
     OUTPUT_TRIGGER_BY_EGS,
     OUTPUT_TRIGGER_BY_ONVIF,
+    OUTPUT_TRIGGER_BY_AI_DETECT,
 }outputTriggerMode_e;
 
 /**
@@ -116,6 +117,11 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
  * @brief dsskey触发输出口
  */
 status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue);
+/**
+ * @brief ai detect 触发输出口
+ */
+status_t imSecurityOutputTriggerByHumanoidProcess();
+
 
 /**
  * @brief 初始化输出口的电平状态

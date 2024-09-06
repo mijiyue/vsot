@@ -235,55 +235,73 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
 
-    if (0==type)
-    {
-        searchResult = relayLogsInfoWebDisplay(0,pagecount,(page-1)*pagecount,&total);
-    }
-    else if (1==type)
-    {
-        searchResult = relayLogsInfoWebDisplay(1,pagecount,(page-1)*pagecount,&total);
-    }
-    else
-    {
-        searchResult = relayLogsInfoWebDisplay(2,pagecount,(page-1)*pagecount,&total);
-    }
+    searchResult = relayLogsInfoWebDisplay(type,pagecount,(page-1)*pagecount,&total);
     
     if (NULL==searchResult)
     {
         return;
     }
 
-    if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
+    if (type != RELAY_AI_DETECT_TABLE)
     {
-        relayLogsSearchResultFree(searchResult);
-        return;
-    }
-    
-    uParaAddInt(&responseData, "total", total);
-    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
-    {
-        cardDataItem = cJSON_CreateObject();
-        cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
-        cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+1]);
-        cJSON_AddStringToObject(cardDataItem, "openType", searchResult->result[i+2]);
-        cJSON_AddStringToObject(cardDataItem, "openResult", searchResult->result[i+3]);
-        cJSON_AddStringToObject(cardDataItem, "openTime", searchResult->result[i+4]);
-        cJSON_AddStringToObject(cardDataItem, "userName", searchResult->result[i+5]);
-        cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+6]);
-        //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
-        //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
-        cJSON_AddStringToObject(cardDataItem, "picture1", searchResult->result[i+7]);	
-        cJSON_AddStringToObject(cardDataItem, "picture2", searchResult->result[i+8]);
-        cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+9]);
-		cJSON_AddStringToObject(cardDataItem, "reason", searchResult->result[i+10]);
-        cJSON_AddItemToArray(dataItem, cardDataItem);
+        if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
+        {
+            relayLogsSearchResultFree(searchResult);
+            return;
+        }
+        uParaAddInt(&responseData, "total", total);
+        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+        {
+            cardDataItem = cJSON_CreateObject();
+            cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+            cJSON_AddStringToObject(cardDataItem, "relay", searchResult->result[i+1]);
+            cJSON_AddStringToObject(cardDataItem, "openType", searchResult->result[i+2]);
+            cJSON_AddStringToObject(cardDataItem, "openResult", searchResult->result[i+3]);
+            cJSON_AddStringToObject(cardDataItem, "openTime", searchResult->result[i+4]);
+            cJSON_AddStringToObject(cardDataItem, "userName", searchResult->result[i+5]);
+            cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+6]);
+            //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+7], "picture1");
+            //webEgsFacePictureDataAddToJson(cardDataItem, searchResult->result[i+8], "picture2");
+            cJSON_AddStringToObject(cardDataItem, "picture1", searchResult->result[i+7]);	
+            cJSON_AddStringToObject(cardDataItem, "picture2", searchResult->result[i+8]);
+            cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+9]);
+            cJSON_AddStringToObject(cardDataItem, "reason", searchResult->result[i+10]);
+            cJSON_AddItemToArray(dataItem, cardDataItem);
+            
+        }
         
+        relayLogsSearchResultFree(searchResult);
+    }
+    else
+    {
+        char path[128] = {0};
+        if (AI_DETECT_LOGS_COLUMN_NUM != searchResult->column)
+        {
+            relayLogsSearchResultFree(searchResult);
+            return;
+        }
+        uParaAddInt(&responseData, "total", total);
+        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+        {
+            cardDataItem = cJSON_CreateObject();
+            cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+            cJSON_AddStringToObject(cardDataItem, "type", searchResult->result[i+AI_DETECT_LOGS_TYPE_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "result", searchResult->result[i+AI_DETECT_LOGS_RESULT_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+AI_DETECT_LOGS_TIME_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "source", searchResult->result[i+AI_DETECT_LOGS_SOURCE_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "picturePath", searchResult->result[i+AI_DETECT_LOGS_CURRENT_PIC_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+AI_DETECT_LOGS_EXTRA_DB_NUM]);
+
+            cJSON_AddItemToArray(dataItem, cardDataItem);
+            
+        }
+        
+        relayLogsSearchResultFree(searchResult);
     }
     
-    relayLogsSearchResultFree(searchResult);
+  
     
 }
-
 
 static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture)
 {
@@ -948,15 +966,15 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     }
     else if(0==strcmp(listType,"doorLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 0, pageInt, countInt);
+        webEgsDoorLogsJsonDataCreat(responseData, RELAY_LOGS_NORMAL_TABLE, pageInt, countInt);
     }
     else if(0==strcmp(listType,"passLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 1, pageInt, countInt);
+        webEgsDoorLogsJsonDataCreat(responseData, RELAY_LOGS_PASS_TABLE, pageInt, countInt);
     }
     else if(0==strcmp(listType,"strangerLogs"))
     {
-        webEgsDoorLogsJsonDataCreat(responseData, 2, pageInt, countInt);
+        webEgsDoorLogsJsonDataCreat(responseData, RELAY_LOGS_STRANGER_TABLE, pageInt, countInt);
     }
     else if(0==strcmp(listType,"egsFace"))
     {
@@ -1032,6 +1050,10 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
         uParaQueryValueGet(queryList, "searchType", searchType, sizeof(searchType));
         uParaQueryValueGet(queryList, "searchVal", searchVal, sizeof(searchVal));
         webSearchPersonInfoJsonDataCreat(responseData,searchType,searchVal,pageInt, countInt);
+    }
+    else if(0==strcmp(listType,"aiDetectLogs"))
+    {
+        webEgsDoorLogsJsonDataCreat(responseData, RELAY_AI_DETECT_TABLE, pageInt, countInt);
     }
     else
     {
@@ -1831,7 +1853,7 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
     if (root)
     {
         item = cJSON_GetArrayItem(root, 0);
-        if (NULL == item)
+        if (NULL == item || NULL == item->string || NULL == item->valuestring)
         {
             mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
             return;
@@ -1880,6 +1902,10 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "egsPerson"))
         {
             status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)egsSummaryInfoDelById);
+        }
+        else if (0 == strcmp(item->valuestring, "aiDetectLogs"))
+        {
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)aiDetetcLogsInfoDelById);
         }
         else
         {
@@ -1957,6 +1983,10 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "egsPerson"))
         {
             egsSummaryInfoDelAll();
+        }
+        else if (0 == strcmp(item->valuestring, "aiDetectLogs"))
+        {
+            relayLogsInfoDelByType(RELAY_AI_DETECT_TABLE);
         }
         else
         {

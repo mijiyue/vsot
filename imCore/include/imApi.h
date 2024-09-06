@@ -58,6 +58,7 @@ typedef enum
     IM_TONE_NOISE_ALARM,
     IM_TONE_NET_CONN,
     IM_TONE_NET_DISCONN,
+    IM_TONE_AI_DETECT_TRIGGER,
     IM_TONE_MAX
     
 }imToneType_e;

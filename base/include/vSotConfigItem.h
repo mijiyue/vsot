@@ -49,6 +49,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_FACE_RELAY_LOGS_NUMS   "FaceRelaylogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS   "Inputlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_TAMPER_LOGS_NUMS   "Tamperlogs Nums    :"
+#define CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS   "aiDetectlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
 #define CONFIG_VSOT_SYSINFO_KEYBOARD_ENABLE   "KeyBoard Enable   :"
@@ -279,7 +280,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE  "Trigger By DssKey :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION "Dsskey Trigger term:"
-
+#define CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE  "Trigger By Humanoid:"
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"
 #define CONFIG_VSOT_TAMPER_LIST           "--Tamper Config-- :"
@@ -301,6 +302,21 @@ extern "C" {
 #define CONFIG_VSOT_NOISE_ALARM_MESSAGE     "Noise Alarm Message:"
 #define CONFIG_VSOT_NOISE_ALARM_DSSKEY      "Noise Alarm Dsskey :"
 
+/*security person detect*/
+#define CONFIG_VSOT_PERSON_DETECT_ALIAS                         "vpersonDetect"
+#define CONFIG_VSOT_PERSON_DETECT_LIST                          "--PersonDetect Config--   :"
+#define CONFIG_VSOT_PERSON_DETECT_ENABLE                        "Person Detetct Enable     :"
+#define CONFIG_VSOT_PERSON_DETECT_DURATION                      "Person Detetct Duration   :"
+#define CONFIG_VSOT_PERSON_DETECT_RING                          "Person Detetct Ring       :"
+#define CONFIG_VSOT_PERSON_DETECT_RING_DURATION                 "Person Detetct Ring Duration:"
+#define CONFIG_VSOT_DETECT_TRIGGER_INTERVAL                     "Trigger Interval          :"
+#define CONFIG_VSOT_DETECT_TRIGGER_DURATION                     "Trigger Duration          :"
+#define CONFIG_VSOT_DETECT_TRIGGER_BY_SMS                       "Trigger By SMS            :"
+#define CONFIG_VSOT_DETECT_TRIGGER_BY_DSSKEY                    "Trigger By Dsskey         :"
+
+
+
+
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
 #define CONFIG_VSOT_IMCTI_ALIAS           "vimCti"
@@ -320,6 +336,8 @@ extern "C" {
 #define CONFIG_VSOT_DSSKEY_URL            "Dsskey  Url        :"
 #define CONFIG_VSOT_NOISE_URL             "Noise Alarm Url    :"
 #define CONFIG_VSOT_VMD_URL               "VMD Url            :"
+#define CONFIG_VSOT_PERSON_DETECT_URL     "PersonDetect Url   :"
+
 
 /*phone globle*/
 #define CONFIG_VSOT_HTTPAPI_LIST          "--HTTP API CONFIG--:"

@@ -27,6 +27,7 @@ extern "C" {
 // #define EGS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/scene"
 #define EGS_SUCCESS_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/success/scene"
 #define EGS_FAIL_SCENE_LOGS_PATH            "/userdata/etc/user/picture/logs/fail/scene"
+#define EGS_PICTURE_DETECT_PATH          "/userdata/etc/user/picture/detect"
 
 #define EGS_PICTURE_FEATURE_EXPORT_PATH          "/userdata/etc/user/picture/face/feature"
 

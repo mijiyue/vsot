@@ -45,6 +45,7 @@ typedef enum
     VSOT_ACTION_URL_UART,
     VSOT_ACTION_URL_NOISE,
     VSOT_ACTION_URL_VMD,
+    VSOT_ACTION_URL_PERSON_DETECT,
     VSOT_ACTION_URL_MAX,
     
 }imCtiActionUrlType_e;
