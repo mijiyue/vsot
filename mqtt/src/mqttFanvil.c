@@ -84,12 +84,12 @@ STATIC status_t mqttFanvilSetLogLevel(char *logLevel)
     return OK;
 }
 
-STATIC status_t mqttFanvilClientMsgSend(char *topic, char *msgInfo, mqttFvMsgType_e msgType)
+STATIC status_t mqttFanvilClientMsgSend(char *topic, char *msgInfo,mqtt_qos_t qos,mqttFvMsgType_e msgType)
 {
     int32_t res = 0;
     if (msgInfo)
     {
-        res = mqttTopicSend(1, topic, msgInfo);
+        res = mqttTopicSend(qos, topic, msgInfo);
         uFree(msgInfo);
         msgInfo = NULL;
         return OK;
@@ -173,13 +173,13 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
         egsMqttEventDoorCtrlProcess(&eventInfo);
         ackMsg = fvDoorActionAckMsgCreate(&msgInfo, &eventInfo.resultInfo);
 
-        return mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg, msgInfo.type);
+        return mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg,QOS1,msgInfo.type);
     }
     else if (MQTT_FV_MSG_TYPE_REBOOT == msgInfo.type)
     {
         logInfo(mqttFanvilLogName, "%s reboot !\n", __FUNCTION__);
         ackMsg = fvCommonAckCreate(&msgInfo);
-        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg, msgInfo.type))
+        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg,QOS1,msgInfo.type))
         {
             return ERROR;
         }
@@ -195,7 +195,7 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
     {
         logInfo(mqttFanvilLogName, "%s reset !\n", __FUNCTION__);
         ackMsg = fvCommonAckCreate(&msgInfo);
-        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg, msgInfo.type))
+        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg,QOS1,msgInfo.type))
         {
             return ERROR;
         }
@@ -212,7 +212,7 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
     {
         logInfo(mqttFanvilLogName, "%s ota !\n", __FUNCTION__);
         ackMsg = fvCommonAckCreate(&msgInfo);
-        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg, msgInfo.type))
+        if(ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, ackMsg,QOS1,msgInfo.type))
         {
             return ERROR;
         }
@@ -686,7 +686,7 @@ STATIC status_t mqttFanvilCfgReqProcess(void* client, message_data_t* msg)
         ackMsg = fvCommonAckCreate(&msgInfo);
     }
 
-    return mqttFanvilClientMsgSend(gFvTopicInfo->cfgAck, ackMsg, msgInfo.type);
+    return mqttFanvilClientMsgSend(gFvTopicInfo->cfgAck, ackMsg,QOS1,msgInfo.type);
 }
 
 STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
@@ -717,7 +717,7 @@ STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
             logInfo(mqttFanvilLogName, "%s screenshot !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadScreenshot(msgInfo.u.diagInfo.url, msgInfo.u.diagInfo.username, msgInfo.u.diagInfo.password);
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_UPLOAD_CFG:
             logInfo(mqttFanvilLogName, "%s upload cfg !\n", __FUNCTION__);
@@ -726,48 +726,48 @@ STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
                ncExecute("rpc.sys.uploadNcConfig(%s, %s, %s)", msgInfo.u.diagInfo.url, msgInfo.u.diagInfo.password, msgInfo.u.diagInfo.username);
             }
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_GET_INFO:
             logInfo(mqttFanvilLogName, "%s get basic info !\n", __FUNCTION__);
             ackMsg = fvDevBasicInfoCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_PING_START:
             logInfo(mqttFanvilLogName, "%s ping start !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadPingStart(msgInfo.u.diagInfo.url, msgInfo.u.diagInfo.username, msgInfo.u.diagInfo.password, msgInfo.u.diagInfo.dataStr, msgInfo.u.diagInfo.times);
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_PING_STOP:
             logInfo(mqttFanvilLogName, "%s ping stop cfg !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadPingStop();
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_TRACEROUTE_START:
             logInfo(mqttFanvilLogName, "%s traceroute start !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadTracerouteStart(msgInfo.u.diagInfo.url, msgInfo.u.diagInfo.username, msgInfo.u.diagInfo.password, msgInfo.u.diagInfo.dataStr, msgInfo.u.diagInfo.times);
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_TRACEROUTE_STOP:
             logInfo(mqttFanvilLogName, "%s traceroute stop cfg !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadTracerouteStop();
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_PCAP_START:
             logInfo(mqttFanvilLogName, "%s pcap start !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadPcapStart(msgInfo.u.diagInfo.url, msgInfo.u.diagInfo.username, msgInfo.u.diagInfo.password, msgInfo.u.diagInfo.times);
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_PCAP_STOP:
             logInfo(mqttFanvilLogName, "%s pcap stop !\n", __FUNCTION__);
             msgInfo.ret = diagnosticsUploadPcapStop();
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_LOG_START:
             logInfo(mqttFanvilLogName, "%s log start !\n", __FUNCTION__);
@@ -777,7 +777,7 @@ STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
             ncSetValue("cfg.devlog.OutputDevice", "stdout,file");
             ncExecute("rpc.config.save()");
             ackMsg = fvCommonAckCreate(&msgInfo);
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
 
         case MQTT_FV_MSG_TYPE_LOG_STOP:
             logInfo(mqttFanvilLogName, "%s log stop !\n", __FUNCTION__);
@@ -785,7 +785,7 @@ STATIC status_t mqttFanvilDiagReqProcess(void* client, message_data_t* msg)
             msgInfo.ret = mqttFanvilSetLogLevel(msgInfo.u.diagInfo.dataStr);       //修改log等级
             ncSetValue("cfg.devlog.OutputDevice", mqttOutputDeviceValue);
             ncExecute("rpc.config.save()");
-            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg, msgInfo.type);
+            return mqttFanvilClientMsgSend(gFvTopicInfo->diagAck, ackMsg,QOS1,msgInfo.type);
     }
     return OK;
 }
@@ -883,7 +883,7 @@ void mqttClientFanvilInform(mqtt_client_t *client, int32_t eventCode)
     msg = fvInformMsgCreate(eventCode);
     if(msg)
     {
-        mqttFanvilClientMsgSend(gFvTopicInfo->inform, msg, 0);
+        mqttFanvilClientMsgSend(gFvTopicInfo->inform, msg,QOS0,0);
     }
     else
     {
