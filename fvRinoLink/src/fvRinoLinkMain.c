@@ -135,8 +135,17 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
 	}
 	else
 	{
-		setState = REGISTER_FAILED;
-		setReason = REGISTER_403;
+		if(MQTT_SIP_REGISTER == fvMqttStatus)
+		{
+			setState = REGISTER_FAILED;
+			setReason = REGISTER_TIMEOUT;
+		}
+		else
+		{
+			setState = REGISTER_FAILED;
+			setReason = REGISTER_SYSTEM_ERROR;
+		}
+		
 	}
 	pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
 	if(getState != setState)

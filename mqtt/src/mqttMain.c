@@ -149,14 +149,23 @@ STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
 		}
 		else
 		{
-			setState = REGISTER_FAILED;
-			setReason = REGISTER_403;
+            setState = REGISTER_FAILED;
+			setReason = REGISTER_TIMEOUT;
 		}
 	}
 	else
 	{
-		setState = REGISTER_FAILED;
-		setReason = REGISTER_403;
+        if(MQTT_SIP_REGISTER == fvRinoStatus)
+        {
+            setState = REGISTER_FAILED;
+            setReason = REGISTER_403;
+        }
+        else
+        {
+            setState = REGISTER_FAILED;
+			setReason = REGISTER_SYSTEM_ERROR;
+        }
+		
 	}
 	pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
 	if(getState != setState)
@@ -1425,11 +1434,22 @@ mqttSipRegisterType_e mqttSipLinkCheck()
     mqttSipRegisterType_e ret = MQTT_SIP_NO_REGISTER;
     if(MQTT_SIP_REGISTER == mqttSipRegGet() && MQTT_SIP_REGISTER == fvRinoLinkSipRegGet())
     {
-        ret = MQTT_SIP_REGISTER;
+        ret = SIP_REGISTER_SUCCESS;
+    }
+    else if(MQTT_SIP_NO_REGISTER == mqttSipRegGet() && MQTT_SIP_NO_REGISTER == fvRinoLinkSipRegGet())
+    {
+        ret = SIP_REGISTER_ERROR_404;
     }
     else
     {
-        ret = MQTT_SIP_NO_REGISTER;
+        if(MQTT_SIP_NO_REGISTER == mqttSipRegGet())
+        {
+            ret = SIP_REGISTER_ERROR_403;
+        }
+        else if(MQTT_SIP_NO_REGISTER == fvRinoLinkSipRegGet())
+        {
+            ret = SIP_REGISTER_ERROR_408;
+        }
     }
     return ret;
 }
