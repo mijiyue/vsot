@@ -23,6 +23,30 @@ extern "C"
 {
 #endif
 
+typedef enum
+{
+    SIP_REGISTER_SUCCESS = 200,
+    SIP_REGISTER_ERROR_403 = 403,
+    SIP_REGISTER_ERROR_404 = 404,
+    SIP_REGISTER_ERROR_408 = 408,
+}sipRegisterType_e;
+
+typedef enum {
+    SIP_METHOD_REGISTER = 0,
+    SIP_METHOD_INVITE,
+    SIP_METHOD_BYE,
+    SIP_METHOD_OTHRE,
+} lbSipMethod_e;
+
+typedef struct lbSipHeader_t
+{
+    lbSipMethod_e method;
+    char from[128];
+    char to[128];
+    char callID[128];
+    int code;
+    int isRequest;
+} lbSipHeader_t;
 
 typedef struct lbMqttCB_t
 {
@@ -36,7 +60,7 @@ typedef struct lbMqttCB_t
     * @brief 通过mqtt协议发送sip消息
     * @return 发送成功返回0，发送失败返回-1
     */
-    int (*mqttSend)(char *data, char *from, char *to);
+    int (*mqttSend)(char *data, lbSipHeader_t *sipHeader);
 } lbMqttCB_t;
 
 /**

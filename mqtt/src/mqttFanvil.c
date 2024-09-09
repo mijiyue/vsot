@@ -27,6 +27,7 @@
 #include "pfmContact.h"
 #include "dsskeyApi.h"
 #include "uMem.h"
+#include "lb.h"
 
 typedef enum 
 {
@@ -1285,7 +1286,7 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
     return OK;
 }
 
-status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to, char *channel)
+status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, lbSipHeader_t *sipHeader, char *channel)
 {
     char *msg = NULL;
     mqtt_message_t mqttMsg;
@@ -1299,7 +1300,7 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
 
 
-    msg = fvSipUpMsgCreate(data,from,to,channel);
+    msg = fvSipUpMsgCreate(data,sipHeader,channel);
     
     if (!msg)
     {

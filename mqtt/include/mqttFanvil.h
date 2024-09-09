@@ -12,6 +12,7 @@
 #include "coreBaseTypes.h"
 #include "mqttclient.h"
 #include "mqttApi.h"
+#include "lb.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -234,7 +235,7 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info);
 /**
  * @brief sip消息创建
  */
-char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo, char *channel);
+char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel);
 
 /**
  * @brief 设备开门日志上报
@@ -274,7 +275,7 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
 /**
  * @brief sip消息发送处理函数
  */
-status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, char *from, char *to, char *channel);
+status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, lbSipHeader_t *sipHeader, char *channel);
 
 /**
  * @brief mqtt客户端发布订阅
