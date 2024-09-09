@@ -403,6 +403,7 @@ status_t webModuleInit()
 	DB_CreateEntry("CSE_HttpApiUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiUserNameRead, webHttpApiUserNameWrite, NULL, 0);
 	DB_CreateEntry("CSE_HttpApiPassWord_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiPassWordRead, webHttpApiPassWordWrite, NULL, 0);
 	
+	DB_CreateEntry("VSOT_SecurityPassWord_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webSecurityPassWordRead, webSecurityPassWordWrite, NULL, 0);
 
     /*log*/
     DB_CreateEntry("EGS_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogInit, NULL, NULL, 0);

@@ -105,3 +105,14 @@ RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputB
     }
 }
 
+void webSecurityPassWordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_PASSWD, (char *)pOutputBuf);
+}
+
+RLSTATUS webSecurityPassWordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_PASSWD, (char *)pInputBuf);
+    return OK;
+}
+
