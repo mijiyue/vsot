@@ -33,10 +33,11 @@
 #define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
 
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
-#define MQTT_FANVIL_SERVER_WAIT    10  /*s*/
+#define MQTT_FANVIL_SERVER_WAIT    2  /*s*/
 #define MQTT_FANVIL_SIP_SESSION_TIMEOUT "90"
 
 STATIC char *connectFlsLogName = "fv.connect.fls";
+STATIC bool_t gRequestRunning = FALSE;
 
 STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo_t *dst)
 {
@@ -300,29 +301,45 @@ STATIC void devConnectFlsAccTaskCenter()
     int32_t times = 0;
     int32_t serverType = 0;
     int32_t ret = ERROR;
+    int32_t platformType = -1;
 
     logInfo(connectFlsLogName, "%s start !\n", __FUNCTION__);
 
-    memset(serverUrl, 0, DISPLAY_INFO_LEN_MAX);
-    configItemValueGet(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL, serverUrl);
-    while(FV_FLS_RETYP_TIMES > times)
+    while(TRUE)
     {
+        platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
+        memset(serverUrl, 0, DISPLAY_INFO_LEN_MAX);
+        configItemValueGet(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL, serverUrl);
+        if(PLATFORM_ACCESS_SERVER_TYPE_FLS != platformType || 0 == strlen(serverUrl))/*FLS*/
+        {
+            break;
+        }
         snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s/api/cfg/dev", serverUrl);
         ret = devGetMqttClientInfo(mqttHostUrl);   //配置改变时，会调用mqttClientReset
         if(OK == ret)
         {
             break;
         }
-        sleep(MQTT_FANVIL_SERVER_WAIT);
-        times++;
+        if(times <= 9)
+        {
+            times++;
+        }
+        sleep(MQTT_FANVIL_SERVER_WAIT * times);
     }
-
+    gRequestRunning = FALSE;
     return;
 }
 
 STATIC void devConnectFlsAccServerStart()
 {
+    if(TRUE == gRequestRunning)
+    {
+        logWarn(connectFlsLogName, "%s devConnectFlsAccTaskCenter running !\n", __FUNCTION__);
+        return;
+    }
+    gRequestRunning = TRUE;
     taskSpawn("connectFlsAccTask", MQTT_TASK_PRIORITY, 0, MQTT_TASK_STACK_SIZE, (FUNCPTR)devConnectFlsAccTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    return;
 }
 
 STATIC status_t devConnectFlsConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
