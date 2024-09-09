@@ -123,6 +123,8 @@
 #define FV_JSON_KEY_SIP_BODY                    "sipBody"
 #define FV_JSON_KEY_SIP_FROM                    "from"
 #define FV_JSON_KEY_SIP_TO                      "to"
+#define FV_JSON_KEY_CALL_ID                     "callId"              //call id
+#define FV_JSON_KEY_SIP_TYPE                    "sipType"              //sip 消息类型
 
 #define FV_JSON_KEY_PID                         "pid"
 #define FV_JSON_KEY_UUID                        "uuid"
@@ -1004,7 +1006,7 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
     return msg;
 }
 
-char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo, char *channel)
+char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel)
 {
     cJSON *root = NULL;
     char *msg = NULL;
@@ -1016,8 +1018,10 @@ char *fvSipUpMsgCreate(char *sipData, char *sipFrom, char *sipTo, char *channel)
         return NULL;
     }
     cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
-    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipFrom);
-    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipTo);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipHeader->from);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipHeader->to);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CALL_ID, sipHeader->callID);
+    cJSON_AddNumberToObject(root, FV_JSON_KEY_SIP_TYPE, sipHeader->method);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_BODY, sipData);
     if(NULL == channel)
     {

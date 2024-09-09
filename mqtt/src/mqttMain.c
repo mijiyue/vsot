@@ -1456,9 +1456,9 @@ mqttSipRegisterType_e mqttSipLinkCheck()
     return ret;
 }
 
-status_t mqttSipMessageSend(char *data, char *from, char *to)
+status_t mqttSipMessageSend(char *data, lbSipHeader_t *sipHeader)
 {
-    if(NULL == data || NULL == from || NULL == to)
+    if(NULL == data || NULL == sipHeader)
     {
         logError(mqttMainLogName, "[%s]params error.",__FUNCTION__);
         return ERROR;
@@ -1473,19 +1473,19 @@ status_t mqttSipMessageSend(char *data, char *from, char *to)
     {
         if(0 == strncmp(data,"INVITE",strlen("INVITE")))
         {
-            if(FALSE == fvRinoLinkCallChannelHaveCheck(to))
+            if(FALSE == fvRinoLinkCallChannelHaveCheck(sipHeader->to))
             {
-                fvRinoLinkChannelUseUnbound(to);
+                fvRinoLinkChannelUseUnbound(sipHeader->to);
             }
         }
         else if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1")))
         {
-            if(FALSE == fvRinoLinkChannelHaveCheck(to))
+            if(FALSE == fvRinoLinkChannelHaveCheck(sipHeader->to))
             {
-                fvRinoLinkChannelUseUnbound(to);
+                fvRinoLinkChannelUseUnbound(sipHeader->to);
             }
         }
-        mqttFanvilSipUpSend(gMqttContext.client, data,from,to,fvRinoLinkChannelNameGet(to));
+        mqttFanvilSipUpSend(gMqttContext.client, data,sipHeader,fvRinoLinkChannelNameGet(sipHeader->to));
     }
     return OK;
 }
