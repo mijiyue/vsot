@@ -224,10 +224,10 @@ STATIC void mqttReconnectedCb(void* client, void* reconnected_date, int reconnec
 STATIC void mqttConnectInfoParse(mqttConnectInfo_t *connectInfo)
 {
     int32_t offset;
-    char url[URL_LEN_MAX];
+    char url[MQTT_BUFFER_SIZE_128];
     char *start=NULL,*temp=NULL,*end=NULL;
     
-    uStrSafeCopy(url, URL_LEN_MAX, connectInfo->server);
+    uStrSafeCopy(url, sizeof(url), connectInfo->server);
     uStrStripSpace(url);
     offset = 0;
     
@@ -284,7 +284,7 @@ STATIC void mqttConnectInfoParse(mqttConnectInfo_t *connectInfo)
 
     return ;
 }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
 {
     char ringName[FILE_NAME_LEN_MAX];
@@ -356,7 +356,7 @@ STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
     
     return OK;
 }
-
+#endif
 STATIC mqtt_client_t *mqttClientCreate()
 {
     mqtt_client_t *client = NULL;   
@@ -374,10 +374,10 @@ STATIC mqtt_client_t *mqttClientCreate()
     }
 
     nmGetMacAddress(gMqttContext.connectInfo->clientId, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-    mqttConfigServerAddrGet(gMqttContext.connectInfo->server, URL_LEN_MAX);
+    mqttConfigServerAddrGet(gMqttContext.connectInfo->server, sizeof(gMqttContext.connectInfo->server));
     sprintf(gMqttContext.connectInfo->portStr, "%d", mqttConfigServerPortGet());
-    mqttConfigServerUserGet(gMqttContext.connectInfo->user, USERNAME_LEN_MAX);
-    mqttConfigServerPwdGet(gMqttContext.connectInfo->pwd, PASSWORD_LEN_MAX);
+    mqttConfigServerUserGet(gMqttContext.connectInfo->user, sizeof(gMqttContext.connectInfo->user));
+    mqttConfigServerPwdGet(gMqttContext.connectInfo->pwd, sizeof(gMqttContext.connectInfo->pwd));
     interval = mqttConfigIntervalGet();
 
     if(MQTT_SERVER_FSDS == mqttConfigServerTypeGet())
@@ -545,7 +545,7 @@ STATIC status_t mqttSubscribeListDel(char *filter, int32_t qos)
     return OK;
 }
 
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC void mqttClientSubcribe(mqtt_client_t *client)
 {
     mqttTopicInfo_t *newInfo = NULL;
@@ -568,7 +568,7 @@ STATIC void mqttClientSubcribe(mqtt_client_t *client)
         }
     }
 }
-
+#endif
 STATIC void mqttClientInfoClean()
 {
     if(gMqttContext.client)
@@ -634,7 +634,7 @@ STATIC status_t mqttTopicSendProcess(mqtt_client_t *client, mqttTopicInfo_t *inf
     }
     return OK;
 }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC status_t mqttTopicAddProcess(mqtt_client_t *client, mqttTopicInfo_t *info)
 {
     mqttTopicInfo_t *newInfo = NULL;
@@ -668,7 +668,7 @@ STATIC status_t mqttTopicDelProcess(mqtt_client_t *client, mqttTopicInfo_t *info
     mqtt_unsubscribe(client, info->filter);
     return OK;
 }
-
+#endif
 STATIC status_t mqttOpenlogProcess(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo)
 {
     return mqttFanvilOpenlogSend(client, openInfo);
@@ -783,6 +783,7 @@ STATIC void mqttTaskCenter()
                     msg.u.topicInfo = NULL;
                 }
                 continue;
+#ifdef MQTT_WEB_TOPIC_ENABLE
             case MQTT_EVENT_TOPIC_ADD:
                 if (msg.u.topicInfo)
                 {
@@ -805,6 +806,7 @@ STATIC void mqttTaskCenter()
                     msg.u.topicInfo = NULL;
                 }
                 continue;
+#endif
             case MQTT_EVENT_ALARM_STOP:
                 imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
                 gMqttContext.alarmRingStart = FALSE;

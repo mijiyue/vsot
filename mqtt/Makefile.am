@@ -3,9 +3,7 @@ libvsot_mqtt_a_SOURCES = src/mqttMain.c \
                         src/mqttConfig.c \
                         src/mqttFanvil.c \
                         src/mqttFanvilJson.c \
-                        src/mqttMsgIdList.c \
-                        src/mqttLogs.c \
-                        src/mqttWeb.c 
+                        src/mqttMsgIdList.c
 
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN

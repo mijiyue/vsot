@@ -41,7 +41,7 @@ STATIC configItem_t gMqttConfigTable[] =
     {CONFIG_MQTT_LOGS_ENABLE,         (addr_t)&gMqttConfig.logsEnable,            CONFIG_ITEM_DATA_INT32,           8,                          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          1},
     {CONFIG_MQTT_BOOTSTRAP,           (addr_t)&gMqttConfig.isBootStrap,           CONFIG_ITEM_DATA_INT32,           8,                          CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          2},
 };
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC int32_t gMqttTopicConfigTableTotal = MQTT_TOPIC_NUMS_MAX;
 STATIC mqttTopicConfig_t gMqttTopicConfig[MQTT_TOPIC_NUMS_MAX];
 STATIC configItem_t gMqttTopicConfigTable[] =
@@ -54,9 +54,9 @@ STATIC configItem_t gMqttTopicConfigTable[] =
     {CONFIG_MQTT_TOPIC_RESET_MSG, (addr_t)gMqttTopicConfig[0].resetMsg,    CONFIG_ITEM_DATA_CHAR,               VALUE_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,    NULL,      NULL,          0},
  };
  
- 
- STATIC status_t mqttConfigGroupPreModifyCb(int32_t dataTableIndex)
- {
+#endif
+STATIC status_t mqttConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
     return OK;
 }
 
@@ -108,7 +108,7 @@ void mqttConfigInitByDefault()
     gMqttConfig.interval = 60;
     gMqttConfig.isBootStrap = 1;
 }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC status_t mqttTopicConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
     if (dataTableIndex<0 || dataTableIndex>=MQTT_TOPIC_NUMS_MAX)
@@ -136,12 +136,12 @@ STATIC status_t mqttTopicConfigGroupPostModifyCb(int32_t dataTableIndex)
     }
     return OK;
 }
-
+#endif
 STATIC status_t mqttTopicConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
 {
     return OK;
 }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC configGroup_t mqttTopicConfigGroupTable[] = 
 {
     {0, FALSE, 
@@ -159,7 +159,7 @@ STATIC void mqttTopicConfigInitByDefault()
 {
     memset(&gMqttTopicConfig, 0, (MQTT_TOPIC_NUMS_MAX*sizeof(mqttTopicConfig_t)));
 }
-
+#endif
 
 status_t mqttConfigInit()
 {
@@ -192,7 +192,7 @@ status_t mqttConfigInit()
         logWarn(mqttConfigLogName, "%s: egs config register to config module error!\n", __FUNCTION__);
         return ERROR;
     }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
     memset(&mqttRegistry, 0, sizeof(moduleConfigRegistry_t));
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_MQTT_TOPIC_LIST);
@@ -218,7 +218,7 @@ status_t mqttConfigInit()
         logWarn(mqttConfigLogName, "mqtt topic config register error!\n");
         return ERROR;
     }
-
+#endif
     return OK;
     
 }
@@ -289,7 +289,7 @@ int32_t mqttConfigLogsEnableGet()
 {
     return gMqttConfig.logsEnable;
 }
-
+#ifdef MQTT_WEB_TOPIC_ENABLE
 char *mqttTopicConfigNameGet(int32_t index, char *dst, int32_t dstSize)
 {
     if (index<0 || index>=MQTT_TOPIC_NUMS_MAX)
@@ -377,7 +377,7 @@ int32_t mqttTopicIndexGetByFilter(char *filter)
 
     return -1;
 }
-
+#endif
 int32_t mqttConfigIsBootStrapGet()
 {
     return gMqttConfig.isBootStrap;
