@@ -221,7 +221,15 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     inputConfigGetInputRingName(index, ringName, sizeof(ringName));
     if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
-        timeOut = securityConfigGetRingToneDuration();
+        if(index + 1 <= sysInfoGetInputNums() - sysInfoGetAlarmInputNums())//针对504 506 输入口会区分标准和报警
+        {
+            timeOut = securityConfigGetInputRingToneDuration(); 
+        }
+        else
+        {
+            timeOut = securityConfigGetRingToneDuration();
+        }
+
         if (gInputInfo.ringTimerId <= 0)
         {
             gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);

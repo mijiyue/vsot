@@ -201,6 +201,7 @@ status_t webModuleInit()
 
     DB_CreateEntry("VSOT_EnableLogs_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableLogsRead, webEnableLogsWrite, NULL, 0);
     DB_CreateEntry("VSOT_RingDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRingDurationRead, webRingDurationWrite, NULL, 0);
+    DB_CreateEntry("VSOT_InputRingtoneDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputRingDurationRead, webInputRingDurationWrite, NULL, 0);
     DB_CreateEntry("VSOT_ServerAddr_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webServerAddrRead, webServerAddrWrite, NULL, 0);
     DB_CreateEntry("VSOT_Messaage_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webSecurityMassageRead, webSecurityMassageWrite, NULL, 0);
 
