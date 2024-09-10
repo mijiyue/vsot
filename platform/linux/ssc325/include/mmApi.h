@@ -212,6 +212,7 @@ typedef enum
     MM_STREAM_EVENT_RTP_DETECT_RESULT,  /* 检测stream上rtp是否存在的结果通知 */
     MM_STREAM_EVENT_RTP_LOST_RESULT,   /**< @brief stream上rtp丢失结果通知 */
     MM_STREAM_EVENT_PLAY_FILE_RESULT,   /* Stream播放媒体文件结果通知事件 */
+    MM_STREAM_EVENT_KEYWORD_RESULT,    /**< @brief 关键字识别结果事件上报 */
 }mmStreamEvent_e;
 
 typedef enum
