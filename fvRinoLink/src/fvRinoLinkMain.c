@@ -181,13 +181,21 @@ STATIC status_t fvRinoLinkJoinChannelProcess(fvRinoLinkJoinInfo_t *joinInfo)
 	fvRinoLinkListActiviteCallSet(joinInfo->remoteNum);
 	if(0 != strlen(gActiviteChannelName))
 	{
-		logWarn(fvRinoLinkMainLogName, "[%s]need to leave first [%s]!\n",__FUNCTION__,gActiviteChannelName);
-		ret = Rinolink_Leave_Agora_Channel(gActiviteChannelName);
-		if(OPRT_FAIL == ret)
+		if(0 == strncmp(joinInfo->tokenInfo.channelName,gActiviteChannelName,strlen(gActiviteChannelName)))
 		{
-			logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+			logInfo(fvRinoLinkMainLogName, "[%s]channel name same,not need to leave!\n",__FUNCTION__);
+			return (ret = OPRT_OK);
 		}
-		memset(gActiviteChannelName,0,sizeof(gActiviteChannelName));
+		else
+		{
+			logWarn(fvRinoLinkMainLogName, "[%s]need to leave first [%s]!\n",__FUNCTION__,gActiviteChannelName);
+			ret = Rinolink_Leave_Agora_Channel(gActiviteChannelName);
+			if(OPRT_FAIL == ret)
+			{
+				logError(fvRinoLinkMainLogName, "[%s] error!\n",__FUNCTION__);
+			}
+			memset(gActiviteChannelName,0,sizeof(gActiviteChannelName));
+		}
 	}
 	tokenData.rtcTokenCount = 1;
 	memcpy(&tokenData.rtcTokens[0],&joinInfo->tokenInfo,sizeof(Agora_RTCToken));
@@ -1070,8 +1078,16 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 							{
 								if(0 < fvRinoLinkMonitorListSizeGet())
 								{
-									logInfo(fvRinoLinkMainLogName, "[%s][%d] need leave monitor channel!\n",__FUNCTION__,__LINE__);
-									fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+									if(0 == strcmp(tokenInfo->channelName,fvRinoLinkListMonitorChannelGet()))
+									{
+										logInfo(fvRinoLinkMainLogName, "[%s][%d]channel name same!\n",__FUNCTION__,__LINE__);
+									}
+									else
+									{
+										logInfo(fvRinoLinkMainLogName, "[%s][%d] need leave monitor channel!\n",__FUNCTION__,__LINE__);
+										fvRinoLinkLeaveChannelMsgSend(fvRinoLinkListMonitorChannelGet());
+									}
+									
 								}
 								fvRinoLinkChannelChangeSendToApp(tokenInfo);
 								fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
