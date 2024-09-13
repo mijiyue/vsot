@@ -166,8 +166,8 @@ STATIC void keywordConfigInitByDefault(int32_t groupId)
     gKeywordConfig.kwsCountsThreshold = 10;
     gKeywordConfig.kwsScoresThreshold = 100;
 
-    gKeywordConfig.ringName = uStrGetCopy("default");
-    gKeywordConfig.dsskeyName = uStrGetCopy("none");
+    gKeywordConfig.ringName = uStrGetCopy("None");
+    gKeywordConfig.dsskeyName = uStrGetCopy("None");
 }
 
 int32_t keywordConfigDsskeyIndexGet()

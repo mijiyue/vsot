@@ -151,8 +151,8 @@ STATIC void aiDetectConfigInitByDefault(int32_t groupId)
     gPersonDetectConfig.triggerInterval =3600;
     gPersonDetectConfig.triggerDuration = 5;
     gPersonDetectConfig.triggerBySMS = 0;
-    gPersonDetectConfig.ringName = uStrGetCopy("NONE");
-    gPersonDetectConfig.triggerByDsskey = uStrGetCopy("NONE");
+    gPersonDetectConfig.ringName = uStrGetCopy("None");
+    gPersonDetectConfig.triggerByDsskey = uStrGetCopy("None");
 }
 
 

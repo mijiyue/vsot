@@ -29,6 +29,7 @@ typedef struct
 
 STATIC keywordInfo_t gKeywordInfo;
 STATIC char *gKeywordLogName = "vsot.keyword.main";
+#define KEYWORD_KEY_MAX_NUMBER 10
 
 STATIC status_t imSecurityKeywordTriggerSendSms()
 {
@@ -58,13 +59,43 @@ STATIC status_t imSecurityKeywordTriggerSendSms()
 
 STATIC status_t imSecurityKeywordDsskeyTriggerProcess()
 {
-    int dsskey = 0;
+    int keyIndex = 0;
+    int32_t programKey = 0;
     vCoreKey_e key = KEY_DSSKEY;
+    int32_t num = 0;
+    char keyName[128];
+    char keyList[10][E164_LEN_MAX];
+    int i=0;
 
-    dsskey = noiseConfigAlarmDsskeyIndexGet();
-    if(dsskey > 0)
+    memset(keyName, 0, sizeof(keyName));
+    memset(&keyList, 0, KEYWORD_KEY_MAX_NUMBER*E164_LEN_MAX);
+
+    keyIndex = keywordConfigDsskeyIndexGet();
+    if (keyIndex > 0)
     {
-        dmKeyGenerateJob(key + dsskey);
+        memset(keyName, 0, sizeof(keyName));
+        memset(&keyList, 0, KEYWORD_KEY_MAX_NUMBER*E164_LEN_MAX);
+
+        configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_SOFTKEY, CONFIG_PFM_PROGRAMMABLE_KEY, keyName);
+        num = uStrListGet(keyName, keyList[0], KEYWORD_KEY_MAX_NUMBER, E164_LEN_MAX, ';');
+
+        for(i = 0; i < num; i++)
+        {
+            if(0 == pfmGetSoftkeyValueBySoftkeyName(keyList[i]))
+            {
+                keyIndex++;
+            }
+        }
+
+        if(num > 0)
+        {
+            programKey = pfmGetSoftkeyValueBySoftkeyName(keyList[keyIndex-1]);
+            dmKeyGenerateJob(programKey);
+        }
+        else
+        {
+            dmKeyGenerateJob(key+keyIndex);
+        }
     }
 
     return OK;
