@@ -44,7 +44,7 @@ typedef enum
 }fvRinoLinkDeviceType_e;
 
 #define FV_RINO_LINK_TOKEN_GET_TIMEOUT 3
-#define FV_RINO_INFO_PATH          "/userdata/etc/rino_dir"
+#define FV_RINO_INFO_PATH_USER          "/userdata/etc/user/rino_dir"
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -1222,11 +1222,11 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 		return ERROR;
 	}
 
-	if (0 != access(FV_RINO_INFO_PATH, F_OK))
+	if (0 != access(FV_RINO_INFO_PATH_USER, F_OK))
     {
         char cmdStr[SN_SECRET_LEN];
         memset(cmdStr, 0, sizeof(cmdStr));
-        snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", FV_RINO_INFO_PATH);
+        snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", FV_RINO_INFO_PATH_USER);
         vSystem(cmdStr);
     }
 	else
@@ -1244,7 +1244,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 	pstSdkEnvVar.deviceparamterbuff="{\"properties\":{\"basic_device_volume\":44},\"sw_version\":\"1.0.1\"}"; 
 	uStrSafeCopy(pstSdkEnvVar.country,sizeof(pstSdkEnvVar.country), "86");
 	uStrSafeCopy(pstSdkEnvVar.mqttserverurl,sizeof(pstSdkEnvVar.mqttserverurl), rinoMqrrUrl); 
-    uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), FV_RINO_INFO_PATH);/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
+    uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), FV_RINO_INFO_PATH_USER);/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
 
 	memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
