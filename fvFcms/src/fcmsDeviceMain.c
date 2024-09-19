@@ -29,6 +29,8 @@
 #define PLATFORM_ACCESS_SERVER_TYPE_FLS 2
 
 #define SIP_SERVER_REGISTER_PORT        9999
+#define SIP_SERVER_REGISTER_ADDR        "127.0.0.1"
+#define SIP_SERVER_SERVER_TYPE          "43" //外挂filter(rino)
 #define FLS_BUFFER_SIZE          10*1024
 #define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
 
@@ -111,14 +113,14 @@ STATIC status_t sipAdapterConfigSet()
     char itemName[NAME_LEN_MAX] = {0};
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "127.0.0.1");
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_SERVER_REGISTER_ADDR);
 
     snprintf(port,sizeof(port),"%d",SIP_SERVER_REGISTER_PORT);
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, port);
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "43");
+    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_SERVER_SERVER_TYPE);
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_DTMF_MODE);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "2");
@@ -342,6 +344,34 @@ STATIC void devConnectFlsAccServerStart()
     return;
 }
 
+STATIC status_t fcmsSipServerConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    char value[MAC_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
+
+    if(newEventParam && 0 == strcmp(newEventParam->moduleName, SIP_CONF_TABLE_HEAD) 
+                    && 0 == strcmp(newEventParam->subModuleName, SIP_LINE_TABLE_HEAD))
+    {
+        snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
+        configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
+        if(0 == strlen(value) || 0 != strncmp(value,SIP_SERVER_REGISTER_ADDR,strlen(SIP_SERVER_REGISTER_ADDR)))
+        {
+            memset(value,0,sizeof(value));
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
+            configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
+            if(0 == strncmp(value,SIP_SERVER_SERVER_TYPE,strlen(SIP_SERVER_SERVER_TYPE)))
+            {
+                snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
+                configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "0");
+                configApply();
+                logInfo(connectFlsLogName, "%s sip server type set default", __FUNCTION__);
+            }
+        }
+    }
+    return OK;
+}
+
 STATIC status_t devConnectFlsConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     int32_t platformType = -1;
@@ -382,7 +412,7 @@ status_t fcmsDeviceMoudleInit()
         sipAdapterConfigReset(FALSE);
         uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
     }
-
+    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
     return OK;
 }
 
