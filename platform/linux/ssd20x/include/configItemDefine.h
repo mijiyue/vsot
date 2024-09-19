@@ -350,6 +350,7 @@ typedef enum configModuleSerialNumber_e{
 #define CONFIG_CFM_NETWORK_DISCONNECT_TONE "Network Disconnect Tone:"
 #define CONFIG_CFM_ENABLE_CUSTOM_KEY_NAME_DISPLAY_TO_PEER "Enable Custom Key Name Display To Peer:"
 #define CONFIG_CFM_REBOOT_IN_TALKING    "Reboot in Talking  :"
+#define CONFIG_CFM_SEND_IVR             "Send Ivr           :"
 
 /*call feature config subModule dialplan basic*/
 #define CONFIG_CFM_BASIC_DIALPLAN_SERIAL_NUMBER  CONFIG_CFM_BASIC_DIALPLAN_SN
