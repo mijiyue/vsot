@@ -131,6 +131,9 @@ STATIC status_t sipAdapterConfigSet()
     configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "0");
     configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
 
+    snprintf(itemName,sizeof(itemName), "%s%d %s", PORT_PREFIX, 1, CONFIG_CFM_SEND_IVR);
+    configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, "0");
+
     doorNum = sysInfoGetDoorNums();
     if(0 == doorNum)
     {
