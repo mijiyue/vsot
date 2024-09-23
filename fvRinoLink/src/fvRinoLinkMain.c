@@ -747,15 +747,21 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 	fvRinoLinkTokenGetInfo_t tokenGetInfo = {0};
 	int32_t connectId = 0;
 
-	if (strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL) == 0)
+	if(0 == strcmp(cmdjData,CMD_TYPE_REG_IFRAME))
 	{
+		cameraVideoRequestIFrame(0,0);
+		logInfo(fvRinoLinkMainLogName, "[%s] need I frame!\n",__FUNCTION__);
+	}
+	else if (0 == strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL))
+	{
+		cameraVideoRequestIFrame(0,0);
 		logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
 	}
-	else if (strcmp(cmdjData,CMD_TYPE_USER_LEAVE_CHANNEL) == 0)
+	else if (0 == strcmp(cmdjData,CMD_TYPE_USER_LEAVE_CHANNEL))
 	{
 		logDebug(fvRinoLinkMainLogName, "[%s] remote leave channel = [%s]!\n",__FUNCTION__,response);
 	}
-	else if (strcmp(cmdjData,CMD_TYPE_RTC_TOKEN_EXPIRE) == 0)
+	else if (0 == strcmp(cmdjData,CMD_TYPE_RTC_TOKEN_EXPIRE))
 	{
 		connectId = atoi(response);
 		if(TRUE == fvRinoLinkListActiviteCallCheck())
