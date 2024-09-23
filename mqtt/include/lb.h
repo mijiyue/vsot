@@ -35,6 +35,7 @@ typedef enum {
     SIP_METHOD_REGISTER = 0,
     SIP_METHOD_INVITE,
     SIP_METHOD_BYE,
+    SIP_METHOD_CANCEL,
     SIP_METHOD_OTHRE,
 } lbSipMethod_e;
 
