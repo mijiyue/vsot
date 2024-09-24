@@ -109,6 +109,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)&gCameraGlobal.snapRelayNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)&gCameraGlobal.snapInputNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_KEYWORD_ENABLE,     (addr_t)&gCameraGlobal.snapKeyword,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_HUMANOID_ENABLE,    (addr_t)&gCameraGlobal.snapHumanoid,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STATE,         (addr_t)&gCameraGlobal.snapState,          CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_SNAP_VMD,           (addr_t)&gCameraGlobal.snapVMD,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_SNAP_SAVE,          (addr_t)&gCameraGlobal.snapSaveMode,       CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
@@ -1545,6 +1546,7 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.enableOnvifRotaion = 0;
     gCameraGlobal.enableOnvifSetTime = 0;
     gCameraGlobal.snapKeyword = 0;
+    gCameraGlobal.snapHumanoid = 0;
 
     gCameraGlobal.httpName = uStrGetCopy(CAMERA_HTTP_PREVIEW_NAME);
     gCameraGlobal.httpPwd = uStrGetCopy(CAMERA_HTTP_PREVIEW_PASSWORD);
@@ -2088,6 +2090,16 @@ int32_t cameraConfigGetCaptureSaveMode()
 bool_t cameraConfigGetCaptureByKeywordEnable()
 {
     if (gCameraGlobal.snapKeyword)
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+bool_t cameraConfigGetCaptureByHumanoidEnable()
+{
+    if (gCameraGlobal.snapHumanoid)
     {
         return TRUE;
     }

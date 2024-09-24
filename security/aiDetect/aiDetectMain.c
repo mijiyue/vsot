@@ -157,9 +157,13 @@ STATIC status_t imSecurityAiDetectTriggerProcess(char * eventName, void * handle
             uTimerRefreshSec(gAiDetectRingTimerId, timeOut);
         }
     }
-    saveInfo.issuingTime = info->timestamp;
-    uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, info->picturePath);
-    aiDetectLogsInfoAdd(&saveInfo);
+
+    if (TRUE == cameraConfigGetCaptureByHumanoidEnable())
+    {
+        saveInfo.issuingTime = info->timestamp;
+        uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, info->picturePath);
+        aiDetectLogsInfoAdd(&saveInfo);
+    }
     return OK;
 }
 

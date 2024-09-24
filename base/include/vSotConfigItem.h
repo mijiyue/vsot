@@ -135,6 +135,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_INPUT_ENABLE         "Snapshot By Input  :"
 #define CONFIG_VSOT_CAMERA_CALL_STATE           "Snapshot By State  :"
 #define CONFIG_VSOT_CAMERA_KEYWORD_ENABLE       "Snapshot By Keyword:"
+#define CONFIG_VSOT_CAMERA_HUMANOID_ENABLE      "Snapshot By Humanoid:"
 #define CONFIG_VSOT_CAMERA_SERVER_URL           "Snapshot Server Url:"
 #define CONFIG_VSOT_CAMERA_USER_NAME            "Snapshot Username  :"
 #define CONFIG_VSOT_CAMERA_PASSWORD             "Snapshot Password  :"

@@ -67,6 +67,7 @@ typedef struct
     char *snapInputNo;    /*使用哪一个输入口触发，空字符串表示没有启用*/
     char *snapState;  /*使用哪种通话状态触发, 空字符串表示没有，如果有多个用;号分割*/
     int32_t snapKeyword;  /*使用关键字触发*/
+    int32_t snapHumanoid; /*使用人形识别触发*/
     int32_t snapVMD;                          /*视频移动侦测触发 Video Motion Detection*/
     int32_t snapSaveMode;                     /*抓拍存储 0:server 1:SD 2:both*/
     char *snapUrl;               /*服务器的url*/
@@ -182,6 +183,7 @@ bool_t cameraConfigGetCaptureCallEnable();
 bool_t cameraConfigCheckCaptureCallState(char *state);
 
 bool_t cameraConfigGetCaptureByKeywordEnable();
+bool_t cameraConfigGetCaptureByHumanoidEnable();
 
 char *cameraConfigGetSnapshotUrl(char *url, int32_t len);
 char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len);
