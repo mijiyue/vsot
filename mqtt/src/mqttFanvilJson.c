@@ -20,6 +20,7 @@
 #include "fvRinoLinkMain.h"
 #include "lb.h"
 #include "sysInfoApi.h"
+#include "sipApi.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -235,6 +236,7 @@
 #define FV_JSON_MSG_TYPE_RINO_INFO_ACK          "rinoInfoAcK"
 
 #define FV_JSON_MSG_TYPE_CHANNEL_CHANGE          "channelChange"
+#define FV_JSON_MSG_TYPE_APP_ONLINE              "appOnline"
 
 #define MQTT_EGS_RELAY_MAX  4
 #define MQTT_EGS_RELAY_LEN  4
@@ -323,6 +325,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_TOKEN_ACK:         return FV_JSON_MSG_TYPE_TOKEN_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
         case MQTT_FV_MSG_TYPE_RINO_INFO_ACK:         return FV_JSON_MSG_TYPE_RINO_INFO_ACK;
+        case MQTT_FV_MSG_TYPE_APP_ONLINE:         return FV_JSON_MSG_TYPE_APP_ONLINE;
 
         default:                                 return "";
     }    
@@ -3255,5 +3258,68 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 funcExit:
     if(root)
         cJSON_Delete(root);
+    return ret;
+}
+
+status_t fvChannelDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root) 
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID)) 
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    else
+    {
+        //do nothing
+    }
+    dst->type = MQTT_FV_MSG_TYPE_APP_ONLINE;
+    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+    {
+        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_SIP_NUMBER))
+        {
+            sipRefreshInvite(1,item->valuestring);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get sipNumber fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+funcExit:
+    if(root)
+    {
+        cJSON_Delete(root);
+    }
     return ret;
 }

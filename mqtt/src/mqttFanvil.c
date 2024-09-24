@@ -356,6 +356,31 @@ STATIC status_t mqttFanvilSipDownProcess(void* client, message_data_t* msg)
     return OK;
 }
 
+STATIC status_t mqttFanvilChannelDownProcess(void* client, message_data_t* msg)
+{
+    mqttFvMsgInfo_t msgInfo;
+    char *ackMsg = NULL;
+    int32_t ret;
+
+    if (!msg || !msg->message || !msg->message->payload)
+    {
+        logError(mqttFanvilLogName, "%s msg error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msgInfo, 0, sizeof(mqttFvMsgInfo_t));
+    msgInfo.ret = OK;
+    ret = fvChannelDownMsgParse(msg->message->payload, msg->message->payloadlen, &msgInfo);
+    if (ret == ERROR)
+    {
+        logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(mqttFanvilLogName, "[%s] cmdType=[%s] msgId=[%s] \n",__FUNCTION__,fvMsgTypeStrGet(msgInfo.type),msgInfo.msgId);
+    return OK;
+}
+
 STATIC int32_t mqttFanvilAddContact(mqttDeviceManagerInfo_t *info)
 {
     contactInfo_t contactInfo;
@@ -1047,9 +1072,19 @@ status_t mqttClientFanvilSipTopicSubcribe(mqtt_client_t *client,int32_t uid)
     ret = mqtt_subscribe(client, gFvTopicInfo->sipDown, QOS0, mqttFanvilSipDownProcess);
     if(MQTT_SUCCESS_ERROR != ret)
     {
-        logError(mqttFanvilLogName, "%s mqtt_subscribe error ret = [%d]!\n", __FUNCTION__,ret);
+        logError(mqttFanvilLogName, "%s mqtt subscribe sipDown error ret = [%d]!\n", __FUNCTION__,ret);
     }
-    logDebug(mqttFanvilLogName, "%s sipUp = [%s] sipDown = [%s]\n", __FUNCTION__,gFvTopicInfo->sipUp,gFvTopicInfo->sipDown);
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/call/proxy/msg/down/%d", uid);
+    gFvTopicInfo->channelDown = uStrGetCopy(temp);
+
+    ret = mqtt_subscribe(client, gFvTopicInfo->channelDown, QOS1, mqttFanvilChannelDownProcess);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s mqtt subscribe channelDown error ret = [%d]!\n", __FUNCTION__,ret);
+    }
+    logDebug(mqttFanvilLogName, "%s uid = [%d]\n", __FUNCTION__,uid);
     return OK;
 }
 
@@ -1073,10 +1108,21 @@ status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client)
         ret = mqtt_unsubscribe(client, gFvTopicInfo->sipDown);
         if(MQTT_SUCCESS_ERROR != ret)
         {
-            logError(mqttFanvilLogName, "%s mqtt_unsubscribe error ret = [%d]!\n", __FUNCTION__,ret);
+            logError(mqttFanvilLogName, "%s mqtt unsubscribe sipDown error ret = [%d]!\n", __FUNCTION__,ret);
         }
         uFree(gFvTopicInfo->sipDown);
         gFvTopicInfo->sipDown = NULL;
+    }
+
+    if(gFvTopicInfo->channelDown)
+    {
+        ret = mqtt_unsubscribe(client, gFvTopicInfo->channelDown);
+        if(MQTT_SUCCESS_ERROR != ret)
+        {
+            logError(mqttFanvilLogName, "%s mqtt unsubscribe channelDown error ret = [%d]!\n", __FUNCTION__,ret);
+        }
+        uFree(gFvTopicInfo->channelDown);
+        gFvTopicInfo->channelDown = NULL;
     }
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
     return OK;

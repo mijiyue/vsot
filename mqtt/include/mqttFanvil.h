@@ -57,6 +57,7 @@ typedef enum
     MQTT_FV_MSG_TYPE_TOKEN_ACK,
     MQTT_FV_MSG_TYPE_GROUP_CALL_RULE,
     MQTT_FV_MSG_TYPE_RINO_INFO_ACK,
+    MQTT_FV_MSG_TYPE_APP_ONLINE,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -141,6 +142,11 @@ typedef char *(*mqttFlsDeviceNameGetCb)();
 typedef status_t (*mqttFlsDeviceNameSetCb)(char *newDeviceName);
 
 /**
+ * @brief mqtt消息类型转换成字符串
+ */
+const char *fvMsgTypeStrGet(mqttFvMsgType_e type);
+
+/**
  * @brief cmd topic消息解析
  */
 status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
@@ -171,6 +177,11 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
  * @brief sipDown topic消息解析
  */
 status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+/**
+ * @brief channelDown topic消息解析
+ */
+status_t fvChannelDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
 
 /**
  * @brief mqtt注册消息创建

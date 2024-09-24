@@ -53,6 +53,7 @@ typedef struct
     char *sipUp;
     char *sipDown;
     char *channelUp;
+    char *channelDown;
 }mqttFanvilTopicInfo_t;
 
 
