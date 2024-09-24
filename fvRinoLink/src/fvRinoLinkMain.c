@@ -1187,6 +1187,55 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
     return OK;
 }
 
+STATIC status_t fvRinoLinkCurrentCallChangedCb(int32_t chan)
+{
+	cfmCallInfo_t *curCallInfo = NULL;
+	Agora_RTCToken * tokenInfo = NULL;
+
+	if(FV_RINO_LINK_INDOORS != gDeviceType)
+	{
+		logInfo(fvRinoLinkMainLogName, "[%s][%d]gDeviceType = [%d]\n",__FUNCTION__,__LINE__,chan);
+		return OK;
+	}
+
+	if(0 > chan)
+	{
+		logError(fvRinoLinkMainLogName, "[%s][%d]chan = [%d]\n",__FUNCTION__,__LINE__,chan);
+		return ERROR;
+	}
+
+	if(TRUE == fvRinoLinkListActiviteCallCheck())
+	{
+		logInfo(fvRinoLinkMainLogName, "[%s][%d] have activite call!!!!!\n",__FUNCTION__,__LINE__);
+		return OK;
+	}
+
+	getCallInfo(chan, &curCallInfo);
+	if(NULL == curCallInfo)
+	{
+		logError(fvRinoLinkMainLogName, "[%s][%d]curCallInfo is NULL!\n",__FUNCTION__,__LINE__);
+		return ERROR;
+	}
+
+	if(NULL != curCallInfo && CALL_STATE_RING == curCallInfo->callState)
+	{
+		tokenInfo = fvRinoLinkListCallTokenInfoGet(curCallInfo->remoteNumber);
+		if(tokenInfo)
+		{
+			logInfo(fvRinoLinkMainLogName, "[%s][%d] preview set num = [%s]!\n",__FUNCTION__,__LINE__,curCallInfo->remoteNumber);
+			fvRinoLinkJoinChannelMsgSend(curCallInfo->remoteNumber,tokenInfo);
+		}
+		else
+		{
+			cfmCallInfoSetEndReason(chan,REMOTE_END_488);
+			closeCall(chan);
+			logError(fvRinoLinkMainLogName, "[%s][%d] tokenInfo is NULL!\n",__FUNCTION__,__LINE__);
+		}
+	}
+	logDebug(fvRinoLinkMainLogName, "[%s]chan = [%d] status = [%d] number = [%s]\n",__FUNCTION__,chan,curCallInfo->callState,curCallInfo->remoteNumber);
+	return OK;
+}
+
 /**
  * @brief fvRinoLink向cfm注册回调接口
  * @param 无
@@ -1199,6 +1248,7 @@ STATIC status_t fvRInoLinkCallRegisterToCfm()
     memset(&imRegistry, 0, sizeof(imRegistry));
     strcpy(imRegistry.moduleName, FV_RINO_LINK_REGISTER_CFM_NAME);
     imRegistry.onCallInfoChanged = fvRinoLinkCallInfoChangedCb;
+	imRegistry.onCurrentCallChanged = fvRinoLinkCurrentCallChangedCb;
     return cfmUiCbRegister(&imRegistry);
 }
 
