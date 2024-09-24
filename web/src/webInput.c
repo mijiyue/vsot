@@ -404,20 +404,6 @@ void webInputDssKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyt
 
 RLSTATUS webInputSendSmsWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
 {
-    sbyte pTempString[20];
-    int32_t index = 1;
-    char itemName[40];
-    char pDss[20];
-    
-    memset(pTempString, 0, sizeof(pTempString));
-    memset(itemName, 0, sizeof(itemName));
-    
-    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, sizeof(pTempString)))
-    {
-        index = atoi( pTempString );
-    }
-    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
-
     if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
     {
         memset(webInputSMS, 0, sizeof(webInputSMS));
@@ -796,12 +782,12 @@ RLSTATUS webMotionDetectionDssKeyWrite(environment * pEnv, void * pObject, void 
         if (NULL != uStrCaseStr(webVmdDssKey, KVD_InputDsskey))
         {
             sprintf(pValue, "%s;%s", webVmdSMS, webVmdDssKey);
-            memset(webVmdSMS, 0, sizeof(webVmdSMS));
         }
         else
         {
             sprintf(pValue, "%s", webVmdSMS);
         }
+        memset(webVmdSMS, 0, sizeof(webVmdSMS));
     }
     else if (NULL != uStrCaseStr(webVmdDssKey, KVD_InputDsskey))
     {
