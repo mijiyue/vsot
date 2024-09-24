@@ -83,6 +83,14 @@ void sipDynamicMcastFree(sipDynamicMcast_t *dMcast);
 
 void sipSetConfigurableLineNum(int32_t num);
 
+/**
+ * @brief 立即刷新正在重试的invite请求;
+ * @param line invite所用线路值 1~N:线路值; -1:ip直拨
+ * @param remoteNumber invite呼叫的远端号码
+ * @return 无;
+ */
+void sipRefreshInvite(int32_t line, char *remoteNumber);
+
 #ifdef __cplusplus
 }
 #endif
