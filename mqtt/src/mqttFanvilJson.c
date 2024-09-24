@@ -251,6 +251,7 @@
         snprintf(bufTime,sizeof(bufTime),"dev_%s_%ld%ld",mac,time.tv_sec,time.tv_usec);\
 	} while (0)
 
+#define VSOT_MQTT_PID_LENGTH                  4
 
 /**
  * @brief egs profile 时间类型
@@ -264,6 +265,29 @@ typedef enum
 
 STATIC char *mqttFvJsonLogName = "mqtt.json";
 STATIC mqttFlsDeviceNameSetCb gMqttFlsDeviceNameSetCb = NULL;
+
+STATIC status_t fvProductIdGet(char *productId,int32_t len)
+{
+    FILE *tmp_file = NULL;
+    char tmp_pid[VSOT_MQTT_PID_LENGTH + 1] = {0};
+    status_t res = OK;
+    
+    memset(tmp_pid, 0, sizeof(tmp_pid));
+    res = configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, tmp_pid, sizeof(tmp_pid));
+    if (ERROR==res || 0==strlen(tmp_pid))
+    {
+        if ((tmp_file = fopen ("/etc/product", "r")) == NULL)
+        {
+            return ERROR;
+        }
+
+        fread(&tmp_pid,VSOT_MQTT_PID_LENGTH + 1,1,tmp_file);
+        fclose(tmp_file);
+    }
+    logInfo(mqttFvJsonLogName, "get file update pid is %s\n", __FUNCTION__, tmp_pid);
+    uStrSafeCopy(productId,len,tmp_pid);
+    return OK;
+}
 
 status_t mqttFlsDeviceNameSetCbRegister(mqttFlsDeviceNameSetCb cb)
 {
@@ -383,6 +407,8 @@ char *fvRegisterMsgCreate()
     cJSON *data = NULL;
     char mac[16];
     char baseMac[64];
+    char mode[MODEL_LEN_MAX] = {0};
+    char pid[VSOT_MQTT_PID_LENGTH+1] = {0};
     char *msg = NULL;
     
     root = cJSON_CreateObject();
@@ -399,6 +425,19 @@ char *fvRegisterMsgCreate()
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_REGISTER);
     data = cJSON_CreateObject();
     cJSON_AddStringToObject(data, FV_JSON_KEY_CODE, baseMac);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_VERSION, propGetSoftwareVersion());
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_DISPLAY_MODEL_INFO, mode);
+    if (0 >= strlen(mode))
+    {
+        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mode);
+    }
+    else
+    {
+        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, "unknown");
+    }
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MODEL, mode);
+    fvProductIdGet(pid,sizeof(pid));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_PRODUCT_ID, pid);
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
@@ -419,7 +458,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     char *msg = NULL;
     char timeStr[64];
     char dnsStr[32];
-    char mdoe[MODEL_LEN_MAX] = {0};
+    char mode[MODEL_LEN_MAX] = {0};
     int32_t netmask=0,gateway=0,activeIp=0;
     struct in_addr inetAddr;
     char itemName[64], itemValue[64];
@@ -448,16 +487,16 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON_AddStringToObject(data, FV_JSON_KEY_MANUFACTURER, FV_MANUFACTURER);    
 
 #ifdef HAVE_VDROID_MQTT
-    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mdoe);
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mode);
 #else
-    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_DISPLAY_MODEL_INFO, mdoe);
-    if (0 >= strlen(mdoe))
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_DISPLAY_MODEL_INFO, mode);
+    if (0 >= strlen(mode))
     {
-        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mdoe);
+        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mode);
     }
 #endif
 
-    cJSON_AddStringToObject(data, FV_JSON_KEY_MODEL, mdoe);
+    cJSON_AddStringToObject(data, FV_JSON_KEY_MODEL, mode);
     cJSON_AddStringToObject(data, FV_JSON_KEY_SERIAL_NUM, propGetSerialNumber());
     cJSON_AddStringToObject(data, FV_JSON_KEY_HW_VERSION, propGetHardwareVersion());
     cJSON_AddStringToObject(data, FV_JSON_KEY_SOFT_VERSION, propGetSoftwareVersion());
@@ -534,8 +573,7 @@ char *fvInformMsgCreate(int32_t eventCode)
 
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
     }
-    memset(itemValue, 0, sizeof(itemValue));
-    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, itemValue, sizeof(itemValue));
+    fvProductIdGet(itemValue,sizeof(itemValue));
     cJSON_AddStringToObject(data, FV_JSON_KEY_PRODUCT_ID, itemValue);
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
