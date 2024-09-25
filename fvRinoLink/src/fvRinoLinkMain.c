@@ -1027,6 +1027,26 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 			{
 				if(0 != strlen(gUnboundTokenInfo.channelName))
 				{
+					if(CALL_STATE_INCOMING == callInfo->preCallState)
+					{
+						logInfo(fvRinoLinkMainLogName, "[%s][%d]incoming call high priority!\n",__FUNCTION__,__LINE__);
+						memset(&gUnboundTokenInfo,0,sizeof(Agora_RTCToken));
+						for(count = 0; count <= 10;count++)
+						{
+							tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
+							if(tokenInfo)
+							{
+								fvRinoLinkChannelChangeSendToApp(tokenInfo);
+								fvRinoLinkJoinChannelMsgSend(callInfo->remoteNumber,tokenInfo);
+								return OK;
+							}
+							usleep(30*1000);
+						}
+						cfmCallInfoSetEndReason(chan,REMOTE_END_488);
+						closeCall(chan);
+						logError(fvRinoLinkMainLogName, "[%s][%d] token get error, close call [chan]=[%d] !\n",__FUNCTION__,__LINE__,chan);
+						return ERROR;
+					}
 					if(TRUE == fvRinoLinkListActiviteCallCheck())
 					{
 						fvRinoLinkListCallTokenInfoAdd(callInfo->remoteNumber,&gUnboundTokenInfo);
