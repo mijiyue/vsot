@@ -58,11 +58,7 @@ STATIC status_t egsDbTableInit(const char *fileName);
 
 int32_t egsDeleteDatabase()
 {
-    if (sDbPtr)
-    {
-        sDbClose(sDbPtr);
-        sDbPtr = NULL;
-    }
+
     sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_EGS, STORAGE_IOCTL_DELETE, NULL);
 
     return 0;
