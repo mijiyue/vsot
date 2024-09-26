@@ -45,6 +45,7 @@ typedef enum
 
 #define FV_RINO_LINK_TOKEN_GET_TIMEOUT 3
 #define FV_RINO_INFO_PATH_USER          "/userdata/etc/user/rino_dir"
+#define FV_RINO_P2P_INFO_PATH_USER      "/userdata/etc/user/rino_dir/Rino/p2pinfo"
 /**
  * @brief 注册到CFM模块的名字
  */
@@ -1266,6 +1267,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 	int32_t ret = OPRT_FAIL;
 	char mac[MAC_LEN_MAX];
 	char deviceTypeStr[8] = {0};
+	char cmdStr[SN_SECRET_LEN] = {0};
 
 	if(TRUE == gRinoRunFlag)
 	{
@@ -1274,21 +1276,22 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 	}
 
 	if(!pstSNParamInfo || 0 == strlen(rinoMqrrUrl))
-	{
+    {
 		logError(fvRinoLinkMainLogName, "[%s] params error!\n",__FUNCTION__);
 		return ERROR;
-	}
+    }
 
 	if (0 != access(FV_RINO_INFO_PATH_USER, F_OK))
     {
-        char cmdStr[SN_SECRET_LEN];
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", FV_RINO_INFO_PATH_USER);
         vSystem(cmdStr);
     }
 	else
 	{
-		//do nothing
+        memset(cmdStr, 0, sizeof(cmdStr));
+        snprintf(cmdStr, sizeof(cmdStr), "rm -rf %s", FV_RINO_P2P_INFO_PATH_USER);
+        vSystem(cmdStr);
 	}
 	logDebug(fvRinoLinkMainLogName, "[%s] rinoMqrrUrl = [%s]!\n",__FUNCTION__,rinoMqrrUrl);
 
