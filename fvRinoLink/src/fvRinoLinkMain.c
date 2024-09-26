@@ -1109,7 +1109,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
 				}
 
 				channelName = fvRinoLinkListActiviteCallChannelGet();
-				if(channelName && 0 == strcmp(fvRinoLinkListCallChannelGet(callInfo->remoteNumber),channelName))
+				if(channelName && fvRinoLinkListCallChannelGet(callInfo->remoteNumber) && 0 == strcmp(fvRinoLinkListCallChannelGet(callInfo->remoteNumber),channelName))
 				{
 					logInfo(fvRinoLinkMainLogName, "[%s][%d] channel same,not need update!\n",__FUNCTION__,__LINE__);
 				}
