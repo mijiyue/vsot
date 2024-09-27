@@ -825,6 +825,17 @@ status_t dsskeyUpdateMemorySpeedDial(ulist_t *speedDialInfoList);
  */
 status_t dsskeyUpdateUrlIpCamera(ulist_t *ipCameraInfoList);
 
+typedef struct
+{
+    dsskeyUrlType_e urlType;
+    char *oldName;
+    char *oldValue;
+    char *newName;
+    char *newValue;
+}dsskeyUrlKeyParam_t;
+
+status_t dsskeyUpdateUrlKey(ulist_t *dsskeyUrlKeyParamList);
+
 #ifdef __cplusplus
 }
 #endif
