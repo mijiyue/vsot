@@ -1213,7 +1213,7 @@ STATIC status_t fvRinoLinkCurrentCallChangedCb(int32_t chan)
 	cfmCallInfo_t *curCallInfo = NULL;
 	Agora_RTCToken * tokenInfo = NULL;
 
-	if(MQTT_SIP_REGISTER == gRegisterStatus || FV_RINO_LINK_SIP_SERVER_TYPE == gSipServerType || FV_RINO_LINK_INDOORS != gDeviceType)
+	if(MQTT_SIP_REGISTER != gRegisterStatus || FV_RINO_LINK_SIP_SERVER_TYPE != gSipServerType || FV_RINO_LINK_INDOORS != gDeviceType)
 	{
 		logInfo(fvRinoLinkMainLogName, "[%s]sip register status = [%d] sip server type = [%d] gDeviceType = [%d]\n",
 								__FUNCTION__,gRegisterStatus,gSipServerType,gDeviceType);
