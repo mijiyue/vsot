@@ -41,6 +41,12 @@
 STATIC char *connectFlsLogName = "fv.connect.fls";
 STATIC bool_t gRequestRunning = FALSE;
 
+status_t fcmsIpcameraListEnableSet(bool_t flag)
+{
+    mqttFanvilIpcameraListEnableSet(flag);
+    return OK;
+}
+
 STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo_t *dst)
 {
     cJSON *root, *item, *data;

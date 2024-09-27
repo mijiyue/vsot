@@ -23,6 +23,11 @@ typedef struct
 }fvlReqMqttClientInfo_t;
 
 /**
+ * @brief 是否使能ipcamera list
+ */
+status_t fcmsIpcameraListEnableSet(bool_t flag);
+
+/**
  * @brief fcms云服务模块初始化
  */
 status_t fcmsDeviceMoudleInit();

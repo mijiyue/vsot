@@ -310,6 +310,13 @@ status_t mqttDelEgsProfileById(int32_t id);
 status_t mqttGetEgsProfileIdByRefId(char* refId);
 
 /**
+ * @brief 是否设置ipcamera list
+ * @param flag 是否使能
+ * @return OK/ERROR 成功/失败
+ */
+status_t mqttFanvilIpcameraListEnableSet(bool_t flag);
+
+/**
  * @brief egs注册回调给mqtt，mqtt后续的请求通过此回调通知产品执行特定指令
  * @param cb egs处理mqtt指令的回调函数
  * @return OK/ERROR 成功/失败

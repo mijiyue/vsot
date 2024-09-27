@@ -29,6 +29,8 @@
 #include "uMem.h"
 #include "lb.h"
 
+#define MQTT_IPCAMERA_LIST_NAME     "Monitor"
+
 typedef enum 
 {
     MQTT_DEVICE_MANAGE_TYPE_ADD = 0,
@@ -43,8 +45,16 @@ STATIC char *mqttFanvilLogName = "mqtt.fv";
 STATIC mqttFanvilTopicInfo_t *gFvTopicInfo = NULL;
 STATIC char mqttOutputDeviceValue[64] = {0};
 
+STATIC bool_t gIpcamreaListEnable = FALSE;
+
 STATIC alarmHandleResetCb gAlarmHandleResetCb = NULL;
 STATIC tamperHandleResetCb gTamperHandleResetCb = NULL;
+
+status_t mqttFanvilIpcameraListEnableSet(bool_t flag)
+{
+    gIpcamreaListEnable = flag;
+    return OK;
+}
 
 status_t alarmHandleResetCbRegister(alarmHandleResetCb cb)
 {
@@ -442,6 +452,181 @@ STATIC int32_t mqttFanvilDeleteContact(mqttDeviceManagerInfo_t *info)
     delContact(contactInfo.id, NULL, NULL);
     return OK;
 }
+STATIC int32_t mqttFanvilIpcameraListAdd(mqttDeviceManagerInfo_t *info)
+{
+    ulist_t *ipCameraListInfo = NULL;
+    dsskeyUrlKeyParam_t *itemInfo = NULL;
+    int32_t i = 0;
+    int32_t ret = -1;
+    int32_t index = 0;
+    int32_t arraySize = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+
+    arraySize = configGroupTotalNumberGet(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD);
+    logDebug(mqttFanvilLogName, "[%s] rtsp = [%s] arraySize = [%d].\n", __FUNCTION__,info->rtspStreamUrl,arraySize);
+
+    if(0 == arraySize)
+    {
+        index = configGroupAdd(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD);
+        if(1 != index)
+        {
+            logWarn(mqttFanvilLogName, "%s index error [%d] !", __FUNCTION__,index);
+            return ERROR;
+        }
+
+        snprintf(itemName,sizeof(itemName),"%s%d %s",IPCAMERA_CONF_PREFIX,index,IPCAMERA_CONF_NAME);
+        ret = configItemValueSet(IPCAMERA_LIST_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, MQTT_IPCAMERA_LIST_NAME);
+        if(ret)
+        {
+            logWarn(mqttFanvilLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+            return ERROR;
+        }
+
+        snprintf(itemName,sizeof(itemName),"%s%d %s",IPCAMERA_CONF_PREFIX,index,IPCAMERA_CONF_URL1);
+        ret = configItemValueSet(IPCAMERA_LIST_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, info->rtspStreamUrl);
+        if(ret)
+        {
+            logWarn(mqttFanvilLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+            return ERROR;
+        }
+        ret = configApplySave();
+        if(ret)
+        {
+            logWarn(mqttFanvilLogName, "%s configApplySave error!", __FUNCTION__);
+            return ERROR;
+        }
+
+        ipCameraListInfo = uListInit(FALSE);
+        if(NULL != ipCameraListInfo)
+        {
+            itemInfo = (dsskeyUrlKeyParam_t *)uMalloc(sizeof(dsskeyUrlKeyParam_t));
+            if(itemInfo)
+            {
+                itemInfo->urlType = DSSKEY_URL_TYPE_IP_CAMERA_LIST;
+                itemInfo->newName = uStrGetCopy(MQTT_IPCAMERA_LIST_NAME);
+                itemInfo->newValue = uStrGetCopy(MQTT_IPCAMERA_LIST_NAME);
+                itemInfo->oldName = uStrGetCopy(NULL);
+                itemInfo->oldValue = uStrGetCopy(NULL);
+
+                uListAppend(ipCameraListInfo,itemInfo);
+                dsskeyUpdateUrlKey(ipCameraListInfo);
+                itemInfo = uListRemove(ipCameraListInfo,0);
+                if(itemInfo->newName)
+                {
+                    uFree(itemInfo->newName);
+                    itemInfo->newName = NULL;
+                }
+                if(itemInfo->newValue)
+                {
+                    uFree(itemInfo->newValue);
+                    itemInfo->newValue = NULL;
+                }
+                if(itemInfo->oldName)
+                {
+                    uFree(itemInfo->oldName);
+                    itemInfo->oldName = NULL;
+                }
+                if(itemInfo->oldValue)
+                {
+                    uFree(itemInfo->oldValue);
+                    itemInfo->oldValue = NULL;
+                }
+                uFree(itemInfo);
+                itemInfo = NULL;
+            }
+            uListUninit(ipCameraListInfo);
+            ipCameraListInfo = NULL;
+        }
+    }
+    else
+    {
+        for(i = 1; i <= arraySize;i++)
+        {
+            memset(value,0,sizeof(value));
+            snprintf(itemName,sizeof(itemName),"%s%d %s",IPCAMERA_CONF_PREFIX,i,IPCAMERA_CONF_NAME);
+            configItemValueGetWithLen(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD, itemName, value, sizeof(value));
+            if(0 == strncmp(value,MQTT_IPCAMERA_LIST_NAME,strlen(MQTT_IPCAMERA_LIST_NAME)))
+            {
+                for(index = 4; index >= 1; index--)
+                {
+                    memset(value,0,sizeof(value));
+                    snprintf(itemName,sizeof(itemName),"%s%d %s%d:",IPCAMERA_CONF_PREFIX,i,IPCAMERA_CONF_URL,index);
+                    configItemValueGetWithLen(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD, itemName, value, sizeof(value));
+                    if(0 == strlen(value))
+                    {
+                        ret = configItemValueSet(IPCAMERA_LIST_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, info->rtspStreamUrl);
+                        if(ret)
+                        {
+                            logWarn(mqttFanvilLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+                        }
+                        ret = configApplySave();
+                        if(ret)
+                        {
+                            logWarn(mqttFanvilLogName, "%s configApplySave error!", __FUNCTION__);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return OK;
+}
+
+STATIC int32_t mqttFanvilIpcameraListDelete(mqttDeviceManagerInfo_t *info)
+{
+    int32_t i = 0;
+    int32_t ret = -1;
+    int32_t index = 0;
+    int32_t arraySize = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+
+    arraySize = configGroupTotalNumberGet(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD);
+    logDebug(mqttFanvilLogName, "[%s] rtsp = [%s] arraySize = [%d].\n", __FUNCTION__,info->rtspStreamUrl,arraySize);
+
+    if(0 == arraySize)
+    {
+        logError(mqttFanvilLogName, "%s arraySize = 0!", __FUNCTION__);
+        return ERROR;
+    }
+    else
+    {
+        for(i = 1; i <= arraySize;i++)
+        {
+            memset(value,0,sizeof(value));
+            snprintf(itemName,sizeof(itemName),"%s%d %s",IPCAMERA_CONF_PREFIX,i,IPCAMERA_CONF_NAME);
+            configItemValueGetWithLen(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD, itemName, value, sizeof(value));
+            if(0 == strncmp(value,MQTT_IPCAMERA_LIST_NAME,strlen(MQTT_IPCAMERA_LIST_NAME)))
+            {
+                for(index = 1; index <= 4; index++)
+                {
+                    memset(value,0,sizeof(value));
+                    snprintf(itemName,sizeof(itemName),"%s%d %s%d:",IPCAMERA_CONF_PREFIX,i,IPCAMERA_CONF_URL,index);
+                    configItemValueGetWithLen(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD, itemName, value, sizeof(value));
+                    if(0 == strncmp(value,info->rtspStreamUrl,strlen(info->rtspStreamUrl)))
+                    {
+                        ret = configItemValueSet(IPCAMERA_LIST_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD, itemName, "");
+                        if(ret)
+                        {
+                            logWarn(mqttFanvilLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+                        }
+                        ret = configApplySave();
+                        if(ret)
+                        {
+                            logWarn(mqttFanvilLogName, "%s configApplySave error!", __FUNCTION__);
+                        }
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return OK;
+}
 
 STATIC int32_t mqttFanvilRtspStreamHandler(mqttDeviceManagerInfo_t *info,mqttDeviceMangeType_e type)
 {
@@ -580,7 +765,14 @@ status_t mqttFanvilManagerHandler(mqttDeviceManagerInfo_t *info)
         if(DEVICE_CLIENT_DOOR_PHONE == info->type)
         {
             mqttFanvilAddContact(info);
-            mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_ADD);
+            if(TRUE == gIpcamreaListEnable)
+            {
+                mqttFanvilIpcameraListAdd(info);
+            }
+            else
+            {
+                mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_ADD);
+            }
         }
         else if(DEVICE_CLIENT_APP == info->type)
         {
@@ -617,7 +809,14 @@ status_t mqttFanvilManagerHandlerModify(mqttDeviceManagerInfo_t *info)
         if(DEVICE_CLIENT_DOOR_PHONE == info->type)
         {
             mqttFanvilModifyContact(info);
-            mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_MODIFY);
+            if(TRUE == gIpcamreaListEnable)
+            {
+                logWarn(mqttFanvilLogName, "[%s]ipcamera list modify not handle.\n", __FUNCTION__);
+            }
+            else
+            {
+                mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_MODIFY);
+            }
         }
         else if(DEVICE_CLIENT_APP == info->type)
         {
@@ -646,6 +845,13 @@ status_t mqttFanvilManagerHandlerDelete(mqttDeviceManagerInfo_t *info)
 {
     int32_t doorNum = 0;
     doorNum = sysInfoGetDoorNums();
+
+    if(NULL == info)
+    {
+        logError(mqttFanvilLogName, "%s info is NULL!", __FUNCTION__);
+        return ERROR;
+    }
+
     logDebug(mqttFanvilLogName, "[%s] doorNum = [%d] info->type = [%d] info->sipNumber = [%s] info->name = [%s] info->nameOld = [%s]\n", 
                         __FUNCTION__,doorNum,info->type,info->sipNumber,info->name,info->nameOld);
     if(0 == doorNum)
@@ -653,7 +859,15 @@ status_t mqttFanvilManagerHandlerDelete(mqttDeviceManagerInfo_t *info)
         if(DEVICE_CLIENT_DOOR_PHONE == info->type)
         {
             mqttFanvilDeleteContact(info);
-            mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_DELETE);
+            if(TRUE == gIpcamreaListEnable)
+            {
+                mqttFanvilIpcameraListDelete(info);
+            }
+            else
+            {
+                mqttFanvilRtspStreamHandler(info,MQTT_DEVICE_MANAGE_TYPE_DELETE);
+            }
+            
         }
         else if(DEVICE_CLIENT_APP == info->type)
         {
