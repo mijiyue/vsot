@@ -218,6 +218,7 @@ STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->groupId);
         uFree(tmp);
     }
+    
 }
 
 STATIC status_t sysInfoConfigInit()

@@ -201,6 +201,7 @@ status_t webModuleInit()
 
     DB_CreateEntry("VSOT_EnableLogs_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableLogsRead, webEnableLogsWrite, NULL, 0);
     DB_CreateEntry("VSOT_RingDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webRingDurationRead, webRingDurationWrite, NULL, 0);
+    DB_CreateEntry("VSOT_InputRingtoneDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputRingDurationRead, webInputRingDurationWrite, NULL, 0);
     DB_CreateEntry("VSOT_ServerAddr_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webServerAddrRead, webServerAddrWrite, NULL, 0);
     DB_CreateEntry("VSOT_Messaage_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webSecurityMassageRead, webSecurityMassageWrite, NULL, 0);
 
@@ -403,6 +404,7 @@ status_t webModuleInit()
 	DB_CreateEntry("CSE_HttpApiUserName_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiUserNameRead, webHttpApiUserNameWrite, NULL, 0);
 	DB_CreateEntry("CSE_HttpApiPassWord_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webHttpApiPassWordRead, webHttpApiPassWordWrite, NULL, 0);
 	
+	DB_CreateEntry("VSOT_SecurityPassWord_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webSecurityPassWordRead, webSecurityPassWordWrite, NULL, 0);
 
     /*log*/
     DB_CreateEntry("EGS_LogInit_R", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsLogInit, NULL, NULL, 0);

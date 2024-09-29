@@ -69,6 +69,30 @@ RLSTATUS webRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf,
     }
 }
 
+void webInputRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_RINGTONE);
+  
+    sprintf((char *)pOutputBuf, "%d", num);
+    
+}
+
+RLSTATUS webInputRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_RINGTONE, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60013, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
 void webServerAddrRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_SERVER, (char *)pOutputBuf);    
@@ -103,5 +127,16 @@ RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputB
     {
         return OK;
     }
+}
+
+void webSecurityPassWordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_PASSWD, (char *)pOutputBuf);
+}
+
+RLSTATUS webSecurityPassWordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_PASSWD, (char *)pInputBuf);
+    return OK;
 }
 

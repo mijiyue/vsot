@@ -235,6 +235,7 @@ extern "C" {
 #define CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE "Relay Log Include Snapshot:"
 #define CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS "Input Logs Enable :"
 #define CONFIG_VSOT_SECURITY_PASSWD         "Security Password :"
+#define CONFIG_VSOT_SECURITY_INPUT_RINGTONE "Input Ringtone Duration :"
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
