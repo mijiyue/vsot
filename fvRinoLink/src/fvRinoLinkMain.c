@@ -1349,6 +1349,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 	uEventCare(CFM_EVENT_SPECIAL_FEATURE_CALL_CHANGED, (EVENTPROCESS)fvRinoLinkMonitorChangedProcess, NULL);
 	gEgsMsgQ = msgQCreate(FV_RINO_LINK_MSG_NUM_MAX, sizeof(fvRinoLinkMsgInfo_t), MSG_Q_FIFO);
     taskSpawn(FV_RINO_LINK_TASK_NAME, FV_RINO_LINK_TASK_PRIORITY, 0, FV_RINO_LINK_TASK_STACK_SIZE, (FUNCPTR)fvRinoLinkTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+	Rinolink_SetLogLevel(RINOLINK_LOG_ERROR);
 
 	gRinoRunFlag = TRUE;
 	logDebug(fvRinoLinkMainLogName, "[%s] start ok! device type = [%d] sip server type = [%d]\n",__FUNCTION__,gDeviceType,gSipServerType);
@@ -1358,7 +1359,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
 
 STATIC status_t fvRinoLinkSipServerTypeChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
-    char itemName[NAME_LEN_MAX] = {0};
+    char tempBuf[NAME_LEN_MAX] = {0};
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
 	if(NULL == newEventParam)
@@ -1369,10 +1370,27 @@ STATIC status_t fvRinoLinkSipServerTypeChangeCb(char *eventName, void *handle, i
 
     if((0 == strcmp(newEventParam->moduleName, SIP_CONF_TABLE_HEAD)) && (0 == strcmp(newEventParam->subModuleName,SIP_LINE_TABLE_HEAD)))
 	{
-		snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
-		gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
+		snprintf(tempBuf,sizeof(tempBuf), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+		gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, tempBuf);
+		logDebug(fvRinoLinkMainLogName, "[%s]sip server type = [%d]\n",__FUNCTION__,gSipServerType);
     }
-	logDebug(fvRinoLinkMainLogName, "[%s]sip server type = [%d]\n",__FUNCTION__,gSipServerType);
+
+	if((0 == strcmp(newEventParam->moduleName, LOG_CONF_TABLE_HEAD)))
+	{
+		RINO_LOG_LEVEL logLevele = RINOLINK_LOG_ERROR;
+		memset(tempBuf,0,sizeof(tempBuf));
+		configItemValueGetWithLen(LOG_CONF_TABLE_HEAD, NULL, LOG_CONF_LEVEL, tempBuf, sizeof(tempBuf));
+		if(0 == strncmp(tempBuf,"DEBUG",strlen("DEBUG")))
+		{
+			logLevele = RINOLINK_LOG_DEBUG;
+		}
+		else
+		{
+			logLevele = RINOLINK_LOG_ERROR;
+		}
+		Rinolink_SetLogLevel(logLevele);
+		logDebug(fvRinoLinkMainLogName, "[%s]rino log level [%d]\n",__FUNCTION__,logLevele);
+    }
     return OK;
 }
 
