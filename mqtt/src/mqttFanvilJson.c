@@ -908,6 +908,7 @@ char *fvTokenGetMsgCreate(mqttTokenGetInfo_t *tokenGetInfo)
     memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
     GET_TIME_TO_STR(time,mac,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CHANNEL_NAME, tokenGetInfo->channelName);
     cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, tokenGetInfo->aid);
@@ -1058,6 +1059,7 @@ char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel)
     {
         return NULL;
     }
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
     cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipHeader->from);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipHeader->to);

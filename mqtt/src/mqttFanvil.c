@@ -1208,11 +1208,6 @@ void mqttFanvilTopicInit()
     memset(temp, 0, sizeof(temp));
     sprintf(temp, "vendor/fvIot/%s/rinoIot/ack", mac);
     gFvTopicInfo->rinoAck = uStrGetCopy(temp);
-
-    memset(temp, 0, sizeof(temp));
-    sprintf(temp, "vendor/call/proxy/msg/up/");
-    gFvTopicInfo->channelUp = uStrGetCopy(temp);
-
     return ;
 }
 
@@ -1251,8 +1246,6 @@ void mqttFanvilTopicFree()
     gFvTopicInfo->rino = NULL;
     uFree(gFvTopicInfo->rinoAck);
     gFvTopicInfo->rinoAck = NULL;
-    uFree(gFvTopicInfo->channelUp);
-    gFvTopicInfo->channelUp = NULL;
 
     uFree(gFvTopicInfo);
     gFvTopicInfo = NULL;
@@ -1298,6 +1291,11 @@ status_t mqttClientFanvilSipTopicSubcribe(mqtt_client_t *client,int32_t uid)
     {
         logError(mqttFanvilLogName, "%s mqtt subscribe channelDown error ret = [%d]!\n", __FUNCTION__,ret);
     }
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/call/proxy/msg/up/%d", uid);
+    gFvTopicInfo->channelUp = uStrGetCopy(temp);
+
     logDebug(mqttFanvilLogName, "%s uid = [%d]\n", __FUNCTION__,uid);
     return OK;
 }
@@ -1337,6 +1335,12 @@ status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client)
         }
         uFree(gFvTopicInfo->channelDown);
         gFvTopicInfo->channelDown = NULL;
+    }
+
+    if(gFvTopicInfo->channelUp)
+    {
+        uFree(gFvTopicInfo->channelUp);
+        gFvTopicInfo->channelUp = NULL;
     }
     logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
     return OK;
@@ -1521,7 +1525,6 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
     char *msg = NULL;
     mqtt_message_t mqttMsg;
     mqtt_error_t ret = MQTT_FAILED_ERROR;
-    char topic[MQTT_TOPIC_LEN_MAX] = {0};
 
     logDebug(mqttFanvilLogName, "%s appId = [%s] channel = [%s]!\n", __FUNCTION__,info->appId,info->channelName);
 
@@ -1531,11 +1534,11 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
         logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
         return ERROR;
     }
-    snprintf(topic,sizeof(topic),"%s%s",gFvTopicInfo->channelUp,info->appId);
+
     memset(&mqttMsg, 0, sizeof(mqtt_message_t));
     mqttMsg.qos = QOS1;
     mqttMsg.payload = msg;
-    ret = mqtt_publish(client, topic, &mqttMsg);
+    ret = mqtt_publish(client, gFvTopicInfo->channelUp, &mqttMsg);
     if(MQTT_SUCCESS_ERROR != ret)
     {
         logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
