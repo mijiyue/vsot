@@ -131,6 +131,17 @@ void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
         snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%s", "N/A");
     }
 }
+//sbc provision url
+void ReadSBCProvisionUrl(environment *pEnv, void *pHtmlOutputBuf, void *pObject, char *pArgs)
+{    
+    configItemValueGetWithLen(CONFIG_UI_DEFINED_MAIN_MODULE, "", "SBC Provision Url:", pHtmlOutputBuf, kMagicMarkupBufferSize);
+}
+
+RLSTATUS WriteSBCProvisionUrl(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_UI_DEFINED_MAIN_MODULE, "", "SBC Provision Url:", pInputBuf);
+    return OK;
+}
 
 
 /**
@@ -461,6 +472,8 @@ status_t webModuleInit()
     DB_CreateEntry("InputAlarmIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmIndexInit, NULL, NULL, 0);
     DB_CreateEntry("InputAlarmNum_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputAlarmNumIndexRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_TotalDssKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyNumRead, NULL, NULL, 0);
+    
+    DB_CreateEntry("SBC_ProvisonUrl_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadSBCProvisionUrl, WriteSBCProvisionUrl, NULL, 0);
     vSotDebug(imWebLogName, "web module init finished!");
     
     return OK;
