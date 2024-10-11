@@ -2182,7 +2182,6 @@ STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
 {
     cJSON *item = NULL;
     int32_t i = 0;
-    int32_t index = 0;
     int32_t arraySize = 0;
     char value[NAME_LEN_MAX] = {0};
     char itemName[NAME_LEN_MAX] = {0};
@@ -2194,8 +2193,8 @@ STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
         arraySize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
         for(i = 1; i <= arraySize;i++)
         {
-            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
-            configItemValueGetWithLen(NET_MODULE_HEAD, NET_WIFI_LIST_SUBMODULE_HEAD, itemName, value, sizeof(value));
+            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,i,CONFIG_CFM_DIALPLAN_NUMBER);
+            configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
             if(0 == strncmp(groupNumber,value,strlen(value)))
             {
                 configGroupDelete(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST,i);
@@ -2710,9 +2709,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             retCode = configApplySave();
             if(retCode)
             {
-                logWarn(mqttFvJsonLogName, "%s configApplySave error!", __FUNCTION__);
-                ret = ERROR;
-                goto funcExit;
+                logWarn(mqttFvJsonLogName, "%s configApplySave error !error code = [%d]", __FUNCTION__,configErrNoGet());
             }
         }
         else
