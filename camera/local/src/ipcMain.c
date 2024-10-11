@@ -162,6 +162,18 @@ void ipcConnectProcess()
     }
 }
 
+static void ipcClean()
+{
+    int groupNum;
+
+    groupNum = configGroupTotalNumberGet(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
+    if (groupNum>0)
+    {
+        configGroupClear(IPCAMERA_LOCAL_CONF_TABLE_HEAD, IPCAMERA_CONF_LIST_HEAD);
+        configApply();
+    }
+}
+
 static void ipcDisconnectProcess()
 {
     int groupNum;
@@ -378,6 +390,7 @@ static int ipcTypeCheck()
     }
     else if (CAMERA_LOCAL==imCameraGetCameraType(0) && !ipcActive)
     {
+        ipcClean();
         ipcAdvancedNetworkClose();
         ipcActive = TRUE;
         ipcPowerCtrl(1);
