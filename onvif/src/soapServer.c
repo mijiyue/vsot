@@ -255,10 +255,12 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve_request(struct soap *soap)
 #endif
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tan__GetRules(struct soap *soap)
-{	struct __tan__GetRules soap_tmp___tan__GetRules;
+{
+	struct __tan__GetRules soap_tmp___tan__GetRules;
 	struct _tan__GetRulesResponse tan__GetRulesResponse;
 	soap_default__tan__GetRulesResponse(soap, &tan__GetRulesResponse);
 	soap_default___tan__GetRules(soap, &soap_tmp___tan__GetRules);
+
 	if (!soap_get___tan__GetRules(soap, &soap_tmp___tan__GetRules, "-tan:GetRules", NULL))
 		return soap->error;
 	if (soap_body_end_in(soap)
@@ -1699,7 +1701,10 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__PullMessages(struct soap *soap)
 
 	soap_serializeheader(soap);
     
-	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessagesResponse");
+	if(soap && soap->header && soap->header->wsa__Action)
+	{
+		strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/PullPointSubscription/PullMessagesResponse");
+	}
 
 	soap_serialize__tev__PullMessagesResponse(soap, &tev__PullMessagesResponse);
 	if (soap_begin_count(soap))
@@ -1956,7 +1961,12 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__GetEventProperties(struct soap *soap
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
-	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/GetEventPropertiesResponse");
+
+	if(soap && soap->header && soap->header->wsa__Action)
+	{
+		strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/GetEventPropertiesResponse");
+	}
+
 	soap_serialize__tev__GetEventPropertiesResponse(soap, &tev__GetEventPropertiesResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
