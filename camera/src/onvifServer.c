@@ -2230,6 +2230,10 @@ STATIC soap_status onvifServerGetRulesProcess(struct soap *soap, struct _tan__Ge
         response->Rule->Parameters = (struct tt__ItemList *)soap_malloc(soap, sizeof(struct tt__ItemList));
         if(response->Rule->Parameters)
         {
+            response->Rule->Parameters->__sizeElementItem = 0;
+            response->Rule->Parameters->ElementItem = NULL;
+            response->Rule->Parameters->Extension = NULL;
+
             response->Rule->Parameters->__sizeSimpleItem = 4;
 
             response->Rule->Parameters->SimpleItem = (struct _tt__ItemList_SimpleItem *)soap_malloc(soap, sizeof(struct _tt__ItemList_SimpleItem)*4);
@@ -3439,6 +3443,7 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
                             {
                                 uStrSafeCopy(tempAnaly->AnalyticsModule->Parameters->ElementItem->Name, ONVIF_INFO_LENGTH, "Layout");
                             }
+                            tempAnaly->AnalyticsModule->Parameters->ElementItem->Value = NULL;
                         }
                         tempAnaly->AnalyticsModule->Parameters->Extension = NULL;
                     }

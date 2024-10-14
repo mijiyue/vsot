@@ -17,6 +17,7 @@ A commercial use license is available from Genivia Inc., contact@genivia.com
 #endif
 
 #include "soapH.h"
+#include "soapStub.h"
 
 SOAP_SOURCE_STAMP("@(#) soapC.c ver 2.8.100 2020-04-10 08:42:18 GMT")
 
