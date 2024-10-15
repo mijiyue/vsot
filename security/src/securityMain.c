@@ -417,7 +417,7 @@ bool_t imSecurityCheckRingNameIsValid(char *ringName)
         return FALSE;
     }
 
-    if (0==strcasecmp(ringName, "NONE"))
+    if (0==strcasecmp(ringName, "None"))
     {
         return FALSE;
     }

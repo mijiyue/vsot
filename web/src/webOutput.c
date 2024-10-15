@@ -890,7 +890,7 @@ STATIC RLSTATUS webOutputActionWrite(char *itemName, char *value)
     }
     else
     {
-        snprintf(pValue, sizeof(pValue), "%s", "NONE");
+        snprintf(pValue, sizeof(pValue), "%s", "None");
     }
     
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);

@@ -463,7 +463,7 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     }
     else
     {
-        sprintf(pValue, "%s", "NONE");
+        sprintf(pValue, "%s", "None");
     }
 
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pValue);
@@ -795,7 +795,7 @@ RLSTATUS webMotionDetectionDssKeyWrite(environment * pEnv, void * pObject, void 
     }
     else
     {
-        sprintf(pValue, "%s", "NONE");
+        sprintf(pValue, "%s", "None");
     }
 
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_ACTION, pValue);

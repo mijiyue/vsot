@@ -26,7 +26,7 @@
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
 #define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Called),Talking(Intercom),Talking(Mcast),"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
-#define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "NONE"
+#define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "None"
 
 typedef struct 
 {
