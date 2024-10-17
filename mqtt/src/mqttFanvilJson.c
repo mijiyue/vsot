@@ -1987,18 +1987,11 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
             egsInfo->id = mqttGetEgsSummaryIdByRefId(egsInfo->refId);
             if(egsInfo->id)
             {
-                mqttRemoveEgsFacePic(egsInfo->id);
-                if(IM_TABLE_SUCCESS != mqttSetEgsSummaryById(egsInfo,egsInfo->id))
-                {
-                    logError(mqttFvJsonLogName, "%s refid:[%s] id:[%d] set error!",__FUNCTION__,egsInfo->refId,egsInfo->id);
-                }
+                mqttDelEgsSummaryById(egsInfo->id);
             }
-            else
+            if(IM_TABLE_SUCCESS != mqttAddEgsSummary(egsInfo))
             {
-                if(IM_TABLE_SUCCESS != mqttAddEgsSummary(egsInfo))
-                {
-                    logError(mqttFvJsonLogName, "%s refid:[%s] add error!",__FUNCTION__,egsInfo->refId);
-                }
+                logError(mqttFvJsonLogName, "%s refid:[%s] add error!",__FUNCTION__,egsInfo->refId);
             }
         }
         else
