@@ -221,69 +221,6 @@ STATIC void mqttReconnectedCb(void* client, void* reconnected_date, int reconnec
     return ;
 }
 
-STATIC void mqttConnectInfoParse(mqttConnectInfo_t *connectInfo)
-{
-    int32_t offset;
-    char url[MQTT_BUFFER_SIZE_128];
-    char *start=NULL,*temp=NULL,*end=NULL;
-    
-    uStrSafeCopy(url, sizeof(url), connectInfo->server);
-    uStrStripSpace(url);
-    offset = 0;
-    
-    if (strlen(url))
-    {
-        start = url;
-        if (strncasecmp(url, "tcp://", 6) == 0)
-        {
-            start += 6;
-        }
-        else if (strncasecmp(url, "tls://", 6) == 0)
-        {
-            start += 6;
-            connectInfo->isTls = 1;
-        }
-
-        end = strchr(start, '@');
-        if (end)
-        {
-            temp = strchr(start, ':');
-            if (temp && temp<end)
-            {
-                uStrnSafeCopy(connectInfo->user, sizeof(connectInfo->user), start, temp-start);
-                uStrnSafeCopy(connectInfo->pwd, sizeof(connectInfo->pwd), temp+1, end-temp-1);
-
-                start = end+1;
-            }
-        }
-
-        temp = strchr(start, ':');
-        if (temp)
-        {
-            end = strchr(start, '/');
-            if (end)
-            {
-                if (temp < end)
-                {
-                    uStrnSafeCopy(connectInfo->portStr, sizeof(connectInfo->portStr), temp+1, end-temp-1);
-                    offset = temp-start;
-                    uStrnSafeCopy(connectInfo->server, sizeof(connectInfo->server), start, offset);
-                    uStrSafeCat(connectInfo->server+offset, sizeof(connectInfo->server)-offset, end);
-                    return ;
-                }
-            }
-            else
-            {
-                uStrSafeCopy(connectInfo->portStr, sizeof(connectInfo->portStr), temp+1);
-                *temp = '\0';
-            }
-        }
-
-        uStrSafeCopy(connectInfo->server, sizeof(connectInfo->server), start);
-    }
-
-    return ;
-}
 #ifdef MQTT_WEB_TOPIC_ENABLE
 STATIC status_t mqttDeviceTopicCallbackFunc(void* client, message_data_t* msg)
 {
@@ -379,11 +316,6 @@ STATIC mqtt_client_t *mqttClientCreate()
     mqttConfigServerUserGet(gMqttContext.connectInfo->user, sizeof(gMqttContext.connectInfo->user));
     mqttConfigServerPwdGet(gMqttContext.connectInfo->pwd, sizeof(gMqttContext.connectInfo->pwd));
     interval = mqttConfigIntervalGet();
-
-    if(MQTT_SERVER_FSDS == mqttConfigServerTypeGet())
-    {
-        mqttConnectInfoParse(gMqttContext.connectInfo);  //主机是fsds，需要对mqtt client连接信息进行解析
-    }
 
     client = mqtt_lease();
     if (!client)

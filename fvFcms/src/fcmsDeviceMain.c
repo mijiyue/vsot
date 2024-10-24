@@ -47,6 +47,55 @@ status_t fcmsIpcameraListEnableSet(bool_t flag)
     return OK;
 }
 
+STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
+{
+    int32_t offset;
+    char server[FV_SERVER_SERVER_LEN];
+    char *start=NULL,*temp=NULL,*end=NULL;
+    
+    if(NULL == mqttUrl)
+    {
+        logError(connectFlsLogName, "%s mqttUrl is NULL!",__FUNCTION__);
+        return;
+    }
+
+    uStrSafeCopy(server, sizeof(server), mqttUrl);
+    uStrStripSpace(server);
+    offset = 0;
+
+    if (strlen(server))
+    {
+        start = server;
+        if (strncasecmp(server, "tcp://", 6) == 0)
+        {
+            start += 6;
+            memset(dst->mqttPort,0,sizeof(dst->mqttPort));
+            uStrSafeCopy(dst->mqttPort, sizeof(dst->mqttPort), "1883");
+        }
+        else if (0 == strncasecmp(server, "tls://", 6) || 0 == strncasecmp(server, "ssl://", 6))
+        {
+            start += 6;
+            memset(dst->mqttPort,0,sizeof(dst->mqttPort));
+            uStrSafeCopy(dst->mqttPort, sizeof(dst->mqttPort), "8883");
+        }
+
+        memset(dst->mqttUrl,0,sizeof(dst->mqttUrl));
+        temp = strchr(start, ':');
+        if (temp)
+        {
+            memset(dst->mqttPort,0,sizeof(dst->mqttPort));
+            uStrSafeCopy(dst->mqttPort, sizeof(dst->mqttPort), temp+1);
+            offset = temp-start;
+            uStrnSafeCopy(dst->mqttUrl, sizeof(dst->mqttUrl), start, offset);
+        }
+        else
+        {
+            uStrSafeCopy(dst->mqttUrl, sizeof(dst->mqttUrl), start);
+        }
+    }
+    return ;
+}
+
 STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo_t *dst)
 {
     cJSON *root, *item, *data;
@@ -62,7 +111,7 @@ STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo
 
     if(item = cJSON_GetObjectItem(root, FLS_JSON_KEY_MQTT_URL)) 
     {
-        uStrSafeCopy(dst->mqttUrl, sizeof(dst->mqttUrl), item->valuestring);
+        fcmsConnectInfoParse(item->valuestring,dst);  //主机是fsds，需要对mqtt client连接信息进行解析
     }
     else
     {
@@ -249,6 +298,7 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_SERVER, info.mqttUrl);
+                    // configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PORT, info.mqttPort);//目前不支持tls/ssl加密,先不设置端口默认写死1883
                     if (strlen(info.username))
                     {
                         configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_USER, info.username);
