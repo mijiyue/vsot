@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "vcoreReboot.h"
+#include "propApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,9 +24,14 @@ extern "C" {
 #define WEB_DEFAULT_CONFIG_NAME           "default_*_config.txt"
 #define SDEV_BREAKPAD_FILE_NAME           "breakpad"
 
-
 #define EXPORT_FILE_BUF_MAX_SIZE          128
 #define EXPORT_FILE_MAX_FD_READ_SIZE      1024
+
+typedef struct
+{
+    int creatTime;
+    char name[128];
+}capturePhotoInfo_t;
 
 /**
  * @brief 获取系统支持的报警输入口的个数
@@ -162,6 +168,16 @@ typedef status_t (*sysInfoSnGetCb)(char* snBuf, int32_t bufLen);
 
 void sysInfoSnGetCbRegister(sysInfoSnGetCb cb);
 
+/**
+ * @brief 获取设备的ROM信息
+ * @param total 总内存
+ * @param memfree 剩余内存
+ * @param partition 指定分区类型
+ * @return OK/ERROR
+ */
+status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomPartition_e partition);
+
+int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName);
 
 #ifdef __cplusplus
 }

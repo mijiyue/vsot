@@ -11,7 +11,6 @@
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "uString.h"
-#include "propApi.h"
 #include "osa.h"
 #include "storageApi.h"
 #include "vcoreReboot.h"
@@ -50,12 +49,6 @@
 #define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
 #define SYS_WIFI_SPEED_PATH "/sys/class/net/wlan0"
 #define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
-
-typedef struct
-{
-    int creatTime;
-    char name[128];
-}capturePhotoInfo_t;
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
@@ -481,7 +474,7 @@ STATIC status_t sysInfoLastUptimeGet(char *lastUptime, int32_t bufLen)
     return OK;
 }
 
-STATIC status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomPartition_e partition)
+status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomPartition_e partition)
 {
     int result = 0;
     unsigned long tmpSize = 0;

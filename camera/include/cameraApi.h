@@ -79,6 +79,7 @@ typedef enum
     CAPTURE_TRIGGER_BY_VMD,    
     CAPTURE_TRIGGER_BY_RELAY,
     CAPTURE_TRIGGER_BY_KEYWORD,
+    CAPTURE_TRIGGER_BY_HUMANOID,
 }captureTriggerMode_e;
 
 /*视频编码格式*/
@@ -311,7 +312,7 @@ typedef status_t (*vSotCameraCapParamSetCb)(void);
 typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_t *arguments);
 typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfigOptions_t *param);
 typedef status_t (*vSotFaceConfigSetCb)(faceSettingConfig_t *param);
-
+typedef status_t (*vSotCameraCaptureDataSaveLocalCb)(char *buffer, int32_t totalLen, char *fileName);
 
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
@@ -351,7 +352,8 @@ typedef struct
     vSotCameraStreamOptionGetCb onCameraStreamOptionGetCb;
     vSotCameraVideoMjpegStreamGetCb onCameraMjpegStreamGetCb;
     vSotFaceConfigSetCb onFaceConfigSetCb;
-        
+
+    vSotCameraCaptureDataSaveLocalCb onCameraCaptureDataSaveLocalCb;
 }cameraCbRegistry_t;
 
 /**
@@ -602,7 +604,15 @@ int32_t ipcStatusGet();
  */
 status_t faceSettingValueSet(int32_t devId, faceSettingConfig_t *param);
 
-
+/**
+ * @brief 保存抓拍图片到本地
+ * @param devId 摄像头的编号，从0开始
+ * @param buffer 图像数据
+ * @param totalLen 图像大小
+ * @param fileName 图像命名
+ * @return OK/ERROR
+ */
+status_t cameraCaptureDataSaveLocalProcess(int32_t devId, char *buffer, int32_t totalLen, char *fileName);
 #ifdef __cplusplus
  }
 #endif

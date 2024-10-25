@@ -16,6 +16,7 @@
 #include "cameraApi.h"
 #include "securityApi.h"
 #include "egsApi.h"
+#include "relayLogs.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -182,22 +183,9 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     uint64_t memfree = 0;
     capturePhotoInfo_t photoInfo[11];
     int cnt=0,i=0;
-    captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
-
-    if (saveMode!=CAPTURE_SAVE_SD && saveMode!=CAPTURE_SAVE_BOTH)
-    {
-        vSotInfo(cameraCaptureName, "do nothing.");
-        return OK;
-    }
-
-    if (0 != access("/dev/sdcard", 0))
-    {
-        vSotWarn(cameraCaptureName, "%s: sdcard not exist.", __FUNCTION__);
-        return ERROR;
-    }
 
     sysGetSDCardInfo(&total, &memfree);
-    
+
     while((int)total - (int)memfree + totalLen + 2048 >  (int)(total/1.8))
     {
         memset(photoInfo,0,sizeof(capturePhotoInfo_t));
@@ -220,7 +208,7 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
         sysGetSDCardInfo(&total, &memfree);
         vSotInfo(cameraCaptureName, "rm the oldest photo.");
     }
-        
+
     if (0 != access(CAMERA_CAPTURE_PATH, 0))
     {
         vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);
@@ -247,9 +235,6 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     }
 
     fclose(file);
-
-
-    
     return OK;
 }
 
@@ -429,6 +414,9 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     struct tm tmNow;
     int32_t maxChan = 0, chan = 0;
     int32_t handle = 0;
+    char fullPath[128];
+    aiDetectLogsInfo_t saveInfo = {0};
+    captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
 
     vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
 
@@ -515,7 +503,34 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     }
 
     cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
-    cameraCaptureDataSaveSdProcess(stream.start, stream.length, fileName);
+
+    if (saveMode == CAPTURE_SAVE_SD || saveMode == CAPTURE_SAVE_BOTH)
+    {
+        if (0 != access("/dev/sdcard", 0))
+        {
+            vSotWarn(cameraCaptureName, "%s: sdcard not exist, will try to save locally.", __FUNCTION__);
+            cameraCaptureDataSaveLocalProcess(0, stream.start, stream.length, fileName);
+        }
+        else
+        {
+            cameraCaptureDataSaveSdProcess(stream.start, stream.length, fileName);
+        }
+    }
+
+    saveInfo.type = mode;
+    saveInfo.issuingTime = time(NULL);
+    if (saveMode == CAPTURE_SAVE_SERVER)
+    {
+        uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, fileName);
+        aiDetectLogsInfoAdd(&saveInfo);
+    }
+    else
+    {
+        memset(fullPath, 0, sizeof(fullPath));
+        sprintf(fullPath, "%s/%s", EGS_PICTURE_DETECT_PATH, fileName);
+        uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, fullPath);
+        aiDetectLogsInfoAdd(&saveInfo);
+    }
 
     cameraVideoStreamRelease(0, chan, stream.chan);
     cameraVideoStop(0, chan, handle);

@@ -542,6 +542,20 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
     return ERROR;
 }
 
+status_t cameraCaptureDataSaveLocalProcess(int32_t devId, char *buffer, int32_t totalLen, char *fileName)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraCaptureDataSaveLocalCb)
+    {
+        return moduleParam->onCameraCaptureDataSaveLocalCb(buffer, totalLen, fileName);
+    }
+
+    vSotWarn(cameraMainName, "%s: The current device does not support saving snaps locally", __FUNCTION__);
+    return ERROR;
+}
+
 mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex)
 {
     cameraStreamConfigOptions_t streamOptions;
