@@ -33,6 +33,7 @@ typedef struct network {
 int fvNetwork_init(network_t *n, const char *host, const char *port, const char *ca);
 int fvNetwork_set_ca(network_t *n, const char *ca);
 void fvNetwork_set_channel(network_t *n, int channel);
+void fvNetwork_set_timeout(network_t *n, unsigned int timeout_ms);
 int fvNetwork_set_host_port(network_t* n, char *host, char *port);
 int fvNetwork_read(network_t* n, unsigned char* buf, int len, int timeout);
 int fvNetwork_write(network_t* n, unsigned char* buf, int len, int timeout);

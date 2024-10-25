@@ -68,15 +68,22 @@ STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
         start = server;
         if (strncasecmp(server, "tcp://", 6) == 0)
         {
+            mqttEnableTlsSet(FALSE);
             start += 6;
             memset(dst->mqttPort,0,sizeof(dst->mqttPort));
             uStrSafeCopy(dst->mqttPort, sizeof(dst->mqttPort), "1883");
         }
         else if (0 == strncasecmp(server, "tls://", 6) || 0 == strncasecmp(server, "ssl://", 6))
         {
+            mqttEnableTlsSet(TRUE);
             start += 6;
             memset(dst->mqttPort,0,sizeof(dst->mqttPort));
             uStrSafeCopy(dst->mqttPort, sizeof(dst->mqttPort), "8883");
+        }
+        else
+        {
+            logError(connectFlsLogName, "%s server parse error[%s]",__FUNCTION__,server);
+            return;
         }
 
         memset(dst->mqttUrl,0,sizeof(dst->mqttUrl));
@@ -93,7 +100,7 @@ STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
             uStrSafeCopy(dst->mqttUrl, sizeof(dst->mqttUrl), start);
         }
     }
-    return ;
+    return;
 }
 
 STATIC status_t fvRegisterMsgParse(char *src, int32_t size, fvlReqMqttClientInfo_t *dst)
@@ -298,7 +305,7 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_SERVER, info.mqttUrl);
-                    // configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PORT, info.mqttPort);//目前不支持tls/ssl加密,先不设置端口默认写死1883
+                    configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PORT, info.mqttPort);//目前不支持tls/ssl加密,先不设置端口默认写死1883
                     if (strlen(info.username))
                     {
                         configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_USER, info.username);

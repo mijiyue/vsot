@@ -46,6 +46,7 @@ STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
 STATIC mqttContext_t gMqttContext = {0};
 STATIC fcmsReconnectCb gFcmsReconnectCb = NULL;
 STATIC mqttCbRegistry_t gMqttSetEgsCb;
+STATIC bool_t gEnableMqttTls = FALSE;
 
 STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);
 STATIC status_t mqttConnectRetry();
@@ -84,6 +85,13 @@ status_t fcmsMqttReconnectCbRegister(fcmsReconnectCb cb)
 void mqttMsgSizeSet(uint32_t size)
 {
     gMqttMsgBufLen = size;
+    return;
+}
+
+status_t mqttEnableTlsSet(bool_t status)
+{
+    gEnableMqttTls = status;
+    return OK;
 }
 
 mqttSipRegisterType_e mqttSipRegGet()
@@ -339,6 +347,7 @@ STATIC mqtt_client_t *mqttClientCreate()
     mqtt_set_reconnect_try_duration(client,MQTT_CLIENT_CONNECT_RETYR_TIME);
     mqtt_set_keep_alive_interval(client, interval);
     mqtt_set_reconnected_handler(client, mqttReconnectedCb);
+    mqtt_set_tls(client,gEnableMqttTls);
 
     return client;
 }

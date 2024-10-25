@@ -28,6 +28,7 @@
 #include "dsskeyApi.h"
 #include "uMem.h"
 #include "lb.h"
+#include "nc.h"
 
 #define MQTT_IPCAMERA_LIST_NAME     "Monitor"
 
@@ -1306,7 +1307,7 @@ status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client)
     if (NULL == gFvTopicInfo)
     {
         logError(mqttFanvilLogName, "%s gFvTopicInfo Null!\n", __FUNCTION__);
-        return ;
+        return ERROR;
     }
 
     if(gFvTopicInfo->sipUp)

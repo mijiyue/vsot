@@ -70,6 +70,13 @@ int32_t sysInfoGetTamperNums();
 int32_t sysInfoGetCardReaderNums();
 
 /**
+ * @brief 获取是否支持蓝牙
+ * @param void
+ * @return 返回是否支持蓝牙
+ */
+bool_t sysInfoGetBlueToothSupport();
+
+/**
  * @brief 获取支持的LED的个数
  * @param void
  * @return 返回支持的LED的个数
