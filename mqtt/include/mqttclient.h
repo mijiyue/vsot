@@ -131,6 +131,7 @@ typedef struct mqtt_client {
     reconnected_handler_t       mqtt_reconnected_handler;
     interceptor_handler_t       mqtt_interceptor_handler;
     sem_t                       mqtt_sem;
+    uint32_t                    mqtt_tls;
 } mqtt_client_t;
 
 
@@ -165,6 +166,7 @@ MQTT_CLIENT_SET_STATEMENT(write_buf_size, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(reconnect_try_duration, uint32_t)
 MQTT_CLIENT_SET_STATEMENT(reconnect_handler, reconnect_handler_t)
 MQTT_CLIENT_SET_STATEMENT(interceptor_handler, interceptor_handler_t)
+MQTT_CLIENT_SET_STATEMENT(tls, uint32_t)
 
 void mqtt_sleep_ms(int ms);
 mqtt_client_t *mqtt_lease(void);

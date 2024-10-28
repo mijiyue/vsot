@@ -21,6 +21,9 @@
 #include "lb.h"
 #include "sysInfoApi.h"
 #include "sipApi.h"
+#include "uBase64.h"
+#include "uEvent.h"
+#include "uAsyncCall.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -1696,7 +1699,7 @@ STATIC status_t mqttEgsProfileGetByFormatType(mqttEgsProfileFormatType_e formatT
 STATIC status_t mqttEgsRelayInfoParse(char *relayInfo,relayIndex_e *relay)
 {
     int32_t num,i;
-    char itemArray[MQTT_EGS_RELAY_MAX][MQTT_EGS_RELAY_LEN];
+    char itemArray[MQTT_EGS_RELAY_MAX][MQTT_EGS_RELAY_LEN] = {0};
 
     num = uStrListGet(relayInfo, itemArray, MQTT_EGS_RELAY_MAX, MQTT_EGS_RELAY_LEN, ',');
     if (num <= 0)

@@ -86,7 +86,6 @@ typedef struct
     char user[MQTT_BUFFER_SIZE_32];
     char pwd[MQTT_BUFFER_SIZE_64];
     char clientId[MAC_LEN_MAX];
-    bool_t isTls;
 }mqttConnectInfo_t;
 
 
@@ -157,6 +156,11 @@ void mqttClientReset();
  * @brief mqtt客户端设置密码
  */
 status_t mqttClientPwdSet(char *password);
+
+/**
+ * @brief mqtt是否启用tls加密
+ */
+status_t mqttEnableTlsSet(bool_t status);
 
 /**
  * @brief mqtt客户端连接成功以后处理函数

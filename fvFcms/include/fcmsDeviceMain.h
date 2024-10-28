@@ -10,14 +10,16 @@ extern "C" {
 
 #define MQTT_RESET_INPUT    "MQTT_RESET_INPUT"
 
-#define FV_SERVER_PORT_LEN	 8
+#define FV_SERVER_SERVER_LEN	    128
+#define FV_SERVER_PORT_LEN	        8
 
 /**
  * @brief mqtt信息请求结构体
  */
 typedef struct
 {
-    char mqttUrl[URL_LEN_MAX];
+    char mqttUrl[FV_SERVER_SERVER_LEN];
+    char mqttPort[FV_SERVER_PORT_LEN];
     char username[USERNAME_LEN_MAX];
     char password[PASSWORD_LEN_MAX];
 }fvlReqMqttClientInfo_t;
