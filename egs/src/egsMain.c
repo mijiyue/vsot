@@ -4612,7 +4612,7 @@ static status_t egsHealthCodeEventHandleProcess(char* eventName, void* handle, i
     return OK;
 }
 
-status_t egsFacePictureSave(char *faceData, char *picturePath)
+status_t egsFacePictureSave(char *faceData,int32_t faceDataLen,char *picturePath)
 {
     void *pic = NULL;
     int32_t length = 0;
@@ -4644,20 +4644,11 @@ status_t egsFacePictureSave(char *faceData, char *picturePath)
     }
     else
     {
-        b64Len = strlen(faceData);
-        pic = uMalloc(b64Len);
-        if(pic)
-        {
-            length = uB64_pton(faceData, (unsigned char *)pic, b64Len);
-            fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-            write(fd, pic, length);
-            close(fd);
-            vSystem("sync");
-            uFree(pic);
-            pic = NULL;
-            return 0;
-        }
-        
+        fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+        write(fd, faceData, faceDataLen);
+        close(fd);
+        vSystem("sync");
+        return 0;
     }
 
     return -1;

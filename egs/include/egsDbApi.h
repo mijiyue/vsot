@@ -676,7 +676,7 @@ int32_t egsProfileListInit();
  * @param picturePath 图片路径
  * @return OK/ERROR
  */
-status_t egsFacePictureSave(char *faceData, char *picturePath);
+status_t egsFacePictureSave(char *faceData,int32_t faceDataLen,char *picturePath);
 
 /**
  * @brief 通过refid获取profile id

@@ -1581,13 +1581,13 @@ status_t mqttRemoveEgsFacePic(int32_t id)
     return ret;
 }
 
-status_t mqttSaveEgsFacePic(char *faceData, char *picturePath)
+status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath)
 {
     status_t ret = ERROR;
 
     if (gMqttSetEgsCb.onEgsFacePictureSave)
     {
-        ret = gMqttSetEgsCb.onEgsFacePictureSave(faceData, picturePath);
+        ret = gMqttSetEgsCb.onEgsFacePictureSave(faceData,faceDataLen,picturePath);
     }
     return ret;
 }

@@ -275,7 +275,7 @@ typedef status_t (*mqttEgsSummaryDelWithConditionsCb)(deleteCondition_t info);
 
 typedef status_t (*mqttEgsBluetoothGetByIdCb)(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
 typedef status_t (*mqttEgsFacePicRemoveCb)(int32_t id);
-typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData, char *picturePath);
+typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData,int32_t faceDataLen,char *picturePath);
 
 typedef struct
 {
@@ -296,7 +296,7 @@ typedef struct
         
 }mqttCbRegistry_t;
 
-status_t mqttSaveEgsFacePic(char *faceData, char *picturePath);
+status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath);
 status_t mqttRemoveEgsFacePic(int32_t id) ;
 status_t mqttGetEgsBluetoothById(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
 status_t mqttDelEgsSummaryWithConditions(deleteCondition_t info);
