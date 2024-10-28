@@ -31,7 +31,7 @@
 #define SIP_SERVER_REGISTER_PORT        9999
 #define SIP_SERVER_REGISTER_ADDR        "127.0.0.1"
 #define SIP_SERVER_SERVER_TYPE          "43" //外挂filter(rino)
-#define FLS_BUFFER_SIZE          10*1024
+#define FLS_BUFFER_SIZE          1024
 #define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
 
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"

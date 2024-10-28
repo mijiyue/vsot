@@ -24,11 +24,16 @@
 #include "uBase64.h"
 #include "uEvent.h"
 #include "uAsyncCall.h"
+#include "curl_client.h"
+#include "uSocket.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
 #include <openssl/evp.h>
 #include <openssl/bio.h>
+#include <fcntl.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
 
 #define FV_SERVER_VERSION         "1.0.0"
 #define FV_MANUFACTURER           "fanvil"
@@ -1854,6 +1859,70 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
     return ret;
 }
 
+STATIC status_t mqttEgsFaceGetProcess(char *url,egsSummaryInfo_t *egsInfo)
+{
+    struct timeval second;
+    int32_t urlFd = 0;
+    int32_t fileFd = 0;
+    int32_t ret = 0;
+    int32_t total = 0;
+    int32_t faceSize = 10*1024;
+    char *faceBuf = NULL;
+    char fileName[FILE_PATH_LEN_MAX] = {0};
+
+    logInfo(mqttFvJsonLogName, "%s url = %s", __FUNCTION__, url);
+
+    urlFd = curlClientReadOpen(url, 5, NULL, NULL, NULL, NULL, NULL);
+    if (0 > urlFd)
+    {
+        logWarn(mqttFvJsonLogName, "%s urlFd open fail !\n", __FUNCTION__);
+    }
+    else
+    {
+        faceBuf = uMalloc(faceSize);
+        if (faceBuf)
+        {
+            gettimeofday(&second,NULL);
+            snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
+            snprintf(egsInfo->picturePath, sizeof(egsInfo->picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
+            fileFd = open(egsInfo->picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
+            if(0 > fileFd)
+            {
+                logWarn(mqttFvJsonLogName, "%s fileFd open fail!\n", __FUNCTION__);
+            }
+            else
+            {
+                while (TRUE)
+                {
+                    memset(faceBuf,0,faceSize);
+                    ret = uSocketReadNormalData(urlFd, faceBuf, faceSize);
+                    if (0 < ret)
+                    {
+                        write(fileFd, faceBuf, ret);
+                        total += ret;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+                logInfo(mqttFvJsonLogName, "%s face size [%d] !\n", __FUNCTION__,total);
+                close(fileFd);
+                vSystem("sync");
+            }
+            uFree(faceBuf);
+            faceBuf = NULL;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s buf malloc fail !\n", __FUNCTION__);
+        }
+        close(urlFd);
+    }
+
+    return OK;
+}
+
 STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo)
 {
     cJSON *item = NULL;
@@ -1952,13 +2021,7 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
             {
                 if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_INFO))
                 {
-                    struct timeval second;
-                    char fileName[FILE_PATH_LEN_MAX];
-                    gettimeofday(&second,NULL);
-                    snprintf(fileName, sizeof(fileName), "%d%d.jpg", second.tv_sec, second.tv_usec);
-                    sIoctl(SDEV_ETC_DEFALUT_MMISET_NAME, fileName, STORAGE_IOCTL_FILE_FULL_PATH_GET, egsInfo->picturePath);
-                    snprintf(egsInfo->picturePath, sizeof(egsInfo->picturePath), "%s/%s", EGS_PICTURE_FACE_PATH, fileName);
-                    mqttSaveEgsFacePic(item->valuestring, egsInfo->picturePath);
+                    mqttEgsFaceGetProcess(item->valuestring,egsInfo);
                 }
                 else
                 {
