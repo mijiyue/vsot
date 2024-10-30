@@ -123,10 +123,17 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
 
 status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_t *info)
 {
+    int32_t doorNum = sysInfoGetDoorNums();
     if (!columnValueList || !info)
     {
         logError(egsSummaryLogName, "egsCardInfoAdd: param error.");
         return ERROR;
+    }
+
+    if (RELAY_INVALID == info->relay || info->relay > RELAY_MAX || info->relay > (doorNum-1))
+    {
+        info->relay = RELAY_1;
+        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid, use default relay1!\n.", __FUNCTION__,info->name,info->refId);
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
@@ -896,6 +903,7 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     uint64_t faceId = 0;
     struct timeval second;
     int32_t facePictureDisplayMode = 0;
+    int32_t doorNum = sysInfoGetDoorNums();
 
     if(NULL == stmt || NULL == info)
     {
@@ -903,10 +911,10 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     }
 
     relay = info->relay;
-    if (RELAY_INVALID == relay || relay > RELAY_MAX)
+    if (RELAY_INVALID == relay || relay > RELAY_MAX || relay > (doorNum-1))
     {
-        logDebug(egsSummaryLogName, "%s relay is invalid, use default relay1!\n.", __FUNCTION__);
         relay = RELAY_1;
+        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid, use default relay1!\n.", __FUNCTION__,info->name,info->refId);
     }
 
     gettimeofday(&second,NULL);
