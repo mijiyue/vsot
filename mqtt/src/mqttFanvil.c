@@ -549,7 +549,7 @@ STATIC int32_t mqttFanvilIpcameraListAdd(mqttDeviceManagerInfo_t *info)
             configItemValueGetWithLen(IPCAMERA_LIST_CONF_TABLE_HEAD,IPCAMERA_CONF_LIST_HEAD, itemName, value, sizeof(value));
             if(0 == strncmp(value,MQTT_IPCAMERA_LIST_NAME,strlen(MQTT_IPCAMERA_LIST_NAME)))
             {
-                for(index = 4; index >= 1; index--)
+                for(index = 1; index <= 4; index++)
                 {
                     memset(value,0,sizeof(value));
                     snprintf(itemName,sizeof(itemName),"%s%d %s%d:",IPCAMERA_CONF_PREFIX,i,IPCAMERA_CONF_URL,index);
@@ -567,6 +567,18 @@ STATIC int32_t mqttFanvilIpcameraListAdd(mqttDeviceManagerInfo_t *info)
                             logWarn(mqttFanvilLogName, "%s configApplySave error!", __FUNCTION__);
                         }
                         break;
+                    }
+                    else
+                    {
+                        if(0 == strncmp(value,info->rtspStreamUrl,strlen(info->rtspStreamUrl)))
+                        {
+                            logInfo(mqttFanvilLogName, "%s have same rtsp!", __FUNCTION__);
+                            break;
+                        }
+                        else
+                        {
+                            //do nothing
+                        }
                     }
                 }
                 break;
