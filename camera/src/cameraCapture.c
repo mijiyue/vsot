@@ -17,6 +17,7 @@
 #include "securityApi.h"
 #include "egsApi.h"
 #include "relayLogs.h"
+#include "sysInfoApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -27,7 +28,6 @@
 #include <stdint.h>
 #include <sys/statvfs.h>
 
-#define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
 #define RELAY_PICTURE_USED_SIZE_RATIO       0.8
 
 typedef struct
@@ -49,12 +49,6 @@ typedef struct
 
 typedef struct
 {
-    int creatTime;
-    char name[128];
-}capturePhotoInfo_t;
-
-typedef struct
-{
     captureTriggerMode_e mode;   /*camera capture 触发类型*/
 
     union
@@ -65,8 +59,6 @@ typedef struct
     }u;
 
 }cameraCaptureInfo_t;
-
-
 
 STATIC char *cameraCaptureName = "vsot.cameraCapture";
 
@@ -138,14 +130,16 @@ status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query
     char filePath[FILE_PATH_LEN_MAX];
     char cmd[FILE_PATH_LEN_MAX];
     int Len = 0;
+    char capturePath[64] = {0};
 
     logDebug(cameraCaptureName, "%s photo Export start.", __FUNCTION__);
 
+    sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
     memset(filePath, 0, sizeof(filePath));
-    sprintf(filePath, "%s/cameraPhoto.tar.gz", CAMERA_CAPTURE_PATH);
-    
+    sprintf(filePath, "%s/cameraPhoto.tar.gz", capturePath);
+
     memset(cmd, 0, sizeof(cmd));
-    sprintf(cmd, "tar -czf %s -C %s .", filePath, CAMERA_CAPTURE_PATH);
+    sprintf(cmd, "tar -czf %s -C %s .", filePath, capturePath);
     vSystem(cmd);
     
     file = fopen(filePath, "r");
@@ -173,7 +167,7 @@ status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query
     return 0;    
 }
 
-STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, char *fileName)
+STATIC status_t cameraCaptureDataSaveSdProcess(char *devicePath, char *mountPath, char *buffer, int32_t totalLen, char *fileName)
 {
     FILE *file = NULL;
     int32_t size = 0;
@@ -183,14 +177,17 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
     uint64_t memfree = 0;
     capturePhotoInfo_t photoInfo[11];
     int cnt=0,i=0;
+    char capturePath[64] = {0};
 
-    sysGetSDCardInfo(&total, &memfree);
+    sysGetSDCardInfo(devicePath, mountPath, &total, &memfree);
+
+    sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
 
     while((int)total - (int)memfree + totalLen + 2048 >  (int)(total/1.8))
     {
         memset(photoInfo,0,sizeof(capturePhotoInfo_t));
         memset(cmd, 0, sizeof(cmd));
-        cnt=sysGetDirOldFileProcess(CAMERA_CAPTURE_PATH,photoInfo);
+        cnt=sysGetDirOldFileProcess(capturePath, photoInfo);
         if(cnt>10)
         {
             for(i=0;i<10;i++)
@@ -205,20 +202,20 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *buffer, int32_t totalLen, c
             vSystem(cmd);
         }
 
-        sysGetSDCardInfo(&total, &memfree);
+        sysGetSDCardInfo(devicePath, mountPath, &total, &memfree);
         vSotInfo(cameraCaptureName, "rm the oldest photo.");
     }
 
-    if (0 != access(CAMERA_CAPTURE_PATH, 0))
+    if (0 != access(capturePath, 0))
     {
         vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "mkdir %s", CAMERA_CAPTURE_PATH);
+        sprintf(cmd, "mkdir %s", capturePath);
         vSystem(cmd);
     }
 
     memset(fullPath, 0, sizeof(fullPath));
-    sprintf(fullPath, "%s/%s", CAMERA_CAPTURE_PATH, fileName);
+    sprintf(fullPath, "%s/%s", capturePath, fileName);
     file = fopen(fullPath, "w+");
     if (file == NULL)
     {
@@ -348,8 +345,6 @@ STATIC status_t cameraCaptureDataSaveToLocalProcess(char *buffer, int32_t totalL
     return OK;
 }
 
-
-
 status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
 {
 
@@ -386,7 +381,6 @@ status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
         return ERROR;
     }
 
-
     if(cameraCaptureDataSaveToLocalProcess(stream.start, stream.length, fileName, imgPath) == OK)
     {
         cameraVideoStreamRelease(0, chan, stream.chan);
@@ -399,8 +393,6 @@ status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
         cameraVideoStop(0, chan, handle);
         return ERROR;
     }
-
-
 }
 
 STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCaptureInfo_t *info)
@@ -416,6 +408,9 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     int32_t handle = 0;
     char fullPath[128];
     aiDetectLogsInfo_t saveInfo = {0};
+    char devicePath[64] = {0};
+    char mountPath[64] = {0};
+    char capturePath[64] = {0};
     captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
 
     vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
@@ -506,14 +501,23 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
     if (saveMode == CAPTURE_SAVE_SD || saveMode == CAPTURE_SAVE_BOTH)
     {
-        if (0 != access("/dev/sdcard", 0))
+        sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+        sIoctl(SYSINFO_SD_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, mountPath);
+
+        if (0 != access(devicePath, 0))
         {
             vSotWarn(cameraCaptureName, "%s: sdcard not exist, will try to save locally.", __FUNCTION__);
+
+            memset(fullPath, 0, sizeof(fullPath));
+            sprintf(fullPath, "%s/%s", EGS_PICTURE_DETECT_PATH, fileName);
             cameraCaptureDataSaveLocalProcess(0, stream.start, stream.length, fileName);
         }
         else
         {
-            cameraCaptureDataSaveSdProcess(stream.start, stream.length, fileName);
+            sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
+            memset(fullPath, 0, sizeof(fullPath));
+            sprintf(fullPath, "%s/%s", capturePath, fileName);
+            cameraCaptureDataSaveSdProcess(devicePath, mountPath, stream.start, stream.length, fileName);
         }
     }
 
@@ -526,8 +530,6 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     }
     else
     {
-        memset(fullPath, 0, sizeof(fullPath));
-        sprintf(fullPath, "%s/%s", EGS_PICTURE_DETECT_PATH, fileName);
         uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, fullPath);
         aiDetectLogsInfoAdd(&saveInfo);
     }
@@ -536,7 +538,6 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     cameraVideoStop(0, chan, handle);
     
     return OK;
-
 }
 
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData)
@@ -582,7 +583,6 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
     cameraVideoStop(0, chan, handle);
 
     return OK;
-
 }
 
 status_t cameraCaptureTriggerByRelayProcess(relayIndex_e relayIndex, char* userName)

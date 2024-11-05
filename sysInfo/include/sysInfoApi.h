@@ -24,6 +24,10 @@ extern "C" {
 #define WEB_DEFAULT_CONFIG_NAME           "default_*_config.txt"
 #define SDEV_BREAKPAD_FILE_NAME           "breakpad"
 
+#define SYSINFO_SD_DEVICE_PATH     "/dev/sdcard"       /*SD卡的设备路径*/
+#define SYSINFO_SD_MOUNT_PATH      "/mnt/sd"           /*SD卡的挂载路径*/
+#define CAMERA_CAPTURE_PATH        "/mnt/sd/capture"   /*SD卡中存储抓拍图片的路径*/
+
 #define EXPORT_FILE_BUF_MAX_SIZE          128
 #define EXPORT_FILE_MAX_FD_READ_SIZE      1024
 

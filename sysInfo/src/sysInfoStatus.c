@@ -36,7 +36,6 @@
 #define SYSINFO_FREE        "MemFree:"
 #define SYSINFO_BUFFER      "Buffers:"
 #define SYSINFO_CACHED      "Cached:"
-#define SYSINFO_SD_PATH     "/mnt/sd"   /*SD卡的挂载路径*/
 #define SYSINFO_MTD_PATH     "/proc/mounts"   /*文件系统描述文件*/
 #define SYSINFO_ROM_DIR_SYS  "/"              /*ROM 下的系统分区*/ 
 #define SYSINFO_ROM_DIR_USER "/mnt/userdata"  /*ROM 下的用户分区，一般存放用户数据*/
@@ -48,7 +47,6 @@
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
 #define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
 #define SYS_WIFI_SPEED_PATH "/sys/class/net/wlan0"
-#define CAMERA_CAPTURE_PATH     "/mnt/sd/capture"
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
 
@@ -156,7 +154,7 @@ int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName)
     return cnt;
 }
 
-status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree)
+status_t sysGetSDCardInfo(char *devicePath, char *mountPath, uint64_t *total, uint64_t *memfree)
 {
     int result = 0;
     uint64_t blocksize = 0;
@@ -173,8 +171,8 @@ status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree)
 
     memset(&diskInfo, 0, sizeof(statfs));
 
-    result = statfs(SYSINFO_SD_PATH, &diskInfo);
-    if (result >= 0 && 0 == access("/dev/sdcard", 0))
+    result = statfs(mountPath, &diskInfo);
+    if (result >= 0 && 0 == access(devicePath, 0))
     {
         blocksize = diskInfo.f_bsize;
         totalsize = blocksize * diskInfo.f_blocks;
