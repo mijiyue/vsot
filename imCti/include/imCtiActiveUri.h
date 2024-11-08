@@ -1,6 +1,6 @@
 /**
  * @file  imCtiActiveUri.h
- * @brief imCtiÊÕµ½Íâ²¿ÇëÇóµÄ´¦ÀíÄ£¿é
+ * @brief imCtiæ”¶åˆ°å¤–éƒ¨è¯·æ±‚çš„å¤„ç†æ¨¡å—
  * @author Shawn 2019-01-16
  */
 
@@ -24,11 +24,13 @@ extern "C" {
 #define IM_CTI_PARAM_IRCUT_OFF  "IRCUTOFF"
 
 /*
-* @brief imCti active uriÄ£¿é³õÊ¼»¯
+* @brief imCti active uriæ¨¡å—åˆå§‹åŒ–
 * @param none
 * @return OK/ERROR
 */
 status_t imCtiActiveUriInit();
+
+status_t imCtiActiveUriUnInit();
 
 #ifdef __cplusplus
 }

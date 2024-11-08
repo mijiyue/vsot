@@ -28,8 +28,7 @@ typedef struct
     
 }imTamperContext_t;
 
-#define IM_SECURITY_TAMPER_URI_PREFIX    "tamper"
-#define IM_SECURITY_TAMPER_URI_RESET     "Tamper_Reset"  
+
 
 STATIC char *tamperLogName = "vsot.tamper.main";
 STATIC bool_t gTamperInitialized = FALSE;

@@ -10,6 +10,7 @@
 #include "imCtiActionUrl.h"
 #include "imCtiConfig.h"
 #include "imCtiEventListener.h"
+#include "ctiApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +18,7 @@
 
 STATIC char *imCtiLogName = "vsot.imCti.main";
 STATIC imCtiGetCbRegister_t gImCtiCb;
+STATIC imCtiOutputTriggerCb gImCtiOutputCb = NULL;
 
 status_t imCtiInit()
 {
@@ -36,6 +38,7 @@ status_t imCtiUninit()
     imCtiConfigModuleUninit();
     imCtiEventListenerUninit();
     imCtiActionUrlUninit();
+    imCtiActiveUriUnInit();
     
     return OK;
 }
@@ -52,13 +55,25 @@ status_t propImCtiGetRegisterCb(imCtiGetCbRegister_t *imCtiCbRegister)
     return OK;
 }
 
-status_t imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo)
+status_t imCtiOutputTriggerRegisterCb(imCtiOutputTriggerCb cb)
+{
+    if (NULL == cb)
+    {
+        logWarn(imCtiLogName, "%s: param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    gImCtiOutputCb = cb;
+    return OK;
+}
+
+activeUriErr_e imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo)
 {
     if (gImCtiCb.egsOpenCb)
     { 
         return gImCtiCb.egsOpenCb(recvInfo);
     }
-    return ERROR;
+    return ACTIVE_URI_UNCOMPLETED;
 }
 
 status_t imCtiRelayStatus(int32_t relay)
@@ -88,3 +103,11 @@ status_t imCtiDoorSensorStatus(int32_t relay)
     return ERROR;
 }
 
+activeUriErr_e imCtiOutputTrigger(char* message)
+{
+    if (gImCtiOutputCb)
+    { 
+        return gImCtiOutputCb(message);
+    }
+    return ACTIVE_URI_UNCOMPLETED;
+}

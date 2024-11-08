@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "ctiApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,7 +26,8 @@ typedef struct
 status_t imCtiInit();
 status_t imCtiUninit();
 
-status_t imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo);
+/*egs模块注册函数 */
+activeUriErr_e imCtiEgsOpen(imCtiUriRecvInfo_t *recvInfo);
 
 status_t imCtiRelayStatus(int32_t relay);
 
@@ -33,7 +35,7 @@ status_t imCtiEnableDoorSensorGet(int32_t relay);
 
 status_t imCtiDoorSensorStatus(int32_t relay);
 
-typedef status_t (*imCtiEgsOpenCb)(imCtiUriRecvInfo_t *recvInfo);
+typedef activeUriErr_e (*imCtiEgsOpenCb)(imCtiUriRecvInfo_t *recvInfo);
 
 typedef status_t (*imCtiRelayStatusCb)(int32_t relay);
 
@@ -51,6 +53,16 @@ typedef struct
 }imCtiGetCbRegister_t;
 
 status_t propImCtiGetRegisterCb(imCtiGetCbRegister_t *imCtiCbRegister);
+
+/*output 模块注册函数*/
+activeUriErr_e imCtiOutputTrigger(char* message);
+
+/**
+* @brief 
+*/
+typedef int32_t (*imCtiOutputTriggerCb)(char* message);
+
+status_t imCtiOutputTriggerRegisterCb(imCtiOutputTriggerCb cb);
 
 #ifdef __cplusplus
 }

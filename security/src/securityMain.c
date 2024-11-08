@@ -1575,8 +1575,39 @@ STATIC status_t infoTamperDeviceState(char *dotName, char *buf, int32_t size)
             uStrSafeCopy(buf, size, "fail");
             break;
         }
-     }
+    }
     return OK;
+}
+
+STATIC activeUriErr_e imSecurityActiveUriProcess(char* message)
+{
+    activeUriErr_e ret = ACTIVE_URI_OK;
+
+    if (NULL == message || 0 == strlen(message))
+    {
+        return ACTIVE_URI_FORMATING_ERROR;
+    }
+
+    if (0 == strncmp(message, IM_SECURITY_OUTPUT_URI_PREFIX, strlen(IM_SECURITY_OUTPUT_URI_PREFIX)))
+    {
+        if (ERROR == imSecurityOutputTriggerByUriProcess(message))
+        {
+            ret = ACTIVE_URI_EXECUTION_FAIL;
+        }
+    }
+    else if (0 == strncmp(message, IM_SECURITY_TAMPER_URI_PREFIX, strlen(IM_SECURITY_TAMPER_URI_PREFIX)))
+    {
+        if (ERROR == imSecurityTamperResetByUriProcess(message))
+        {
+            ret = ACTIVE_URI_EXECUTION_FAIL;
+        }
+    }
+    else
+    {
+        ret = ACTIVE_URI_FORMATING_ERROR;
+    }
+
+    return ret;
 }
 
 STATIC bool_t equipmentCapabilityInit(void)
@@ -1735,6 +1766,7 @@ status_t securityModuleInit()
     gsecurityInitialized = TRUE;
     vSotInfo(imsecurityLogName, "security init finished.");
     ctiRegisterPreventTamperStateGetCb(imSecurityTamperStateGet);
+    imCtiOutputTriggerRegisterCb(imSecurityActiveUriProcess);
     return OK;
     
     

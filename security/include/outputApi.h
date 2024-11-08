@@ -19,6 +19,7 @@ extern "C"
 #define OUTPUT_NUMS_MAX  (5)
 #define OUTPUT_TRIGGER_CODE_MAX  40
 #define OUTPUT_TRIGGER_VALUE_MAX 100
+#define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
 
 /**
  * @brief 输出口由DTMF触发后重置的方式

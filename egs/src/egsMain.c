@@ -39,6 +39,8 @@
 #include "cJSON.h"
 #include "configItemDefine.h"
 #include "mqttApi.h"
+#include "ctiApi.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -4456,10 +4458,11 @@ STATIC status_t egsStatusUpdateProcess(egsStatusRecvInfo_t *recvInfo)
     egsStatusUpdate(recvInfo->status);
 }
 
-STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
+STATIC activeUriErr_e egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
 {
     imTableExecResult_e dbRes = IM_TABLE_ERROR;
     char *keyValue = NULL;
+    activeUriErr_e ret = ACTIVE_URI_OK;
     egsSummaryInfo_t info;
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
@@ -4468,7 +4471,7 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
     if (recvInfo==NULL || recvInfo->uriString==NULL)
     {
         logError(egsMainLogName, "%s recvInfo error !", __FUNCTION__);
-        return ERROR;
+        return ACTIVE_URI_FORMATING_ERROR;
     }
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     logDebug(egsMainLogName, "%s string = [%s]\n", __FUNCTION__, recvInfo->uriString);
@@ -4531,15 +4534,23 @@ STATIC status_t egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                 egsRelayOpenProcess(&openInfo);
             }
         }
+        else
+        {
+            ret = ACTIVE_URI_FORMATING_ERROR;
+        }
         uFree(keyValue);
+    }
+    else
+    {
+        ret = ACTIVE_URI_FORMATING_ERROR;
     }
 
     if (openInfo.result == RELAY_OPEN_FAILED)
     {
-        return ERROR;
+        ret = ACTIVE_URI_EXECUTION_FAIL;
     }
         
-    return OK;
+    return ret;
 }
 
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)

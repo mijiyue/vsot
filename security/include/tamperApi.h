@@ -16,6 +16,8 @@ extern "C"
 
 
 #define TAMPER_CODE_MAX  40
+#define IM_SECURITY_TAMPER_URI_PREFIX    "tamper"
+#define IM_SECURITY_TAMPER_URI_RESET     "Tamper_Reset"  
 
 /**
  * @brief DM上报防拆按键状态发生变化的处理

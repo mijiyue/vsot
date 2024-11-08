@@ -28,7 +28,6 @@
 
 #define OUTPUT_CALL_STATE_VALUES_MAX  12
 #define OUTPUT_CALL_STATE_NUMS_MAX  8
-#define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
 #define IM_SECURITY_OUTPUT_URI_TIME_PREFIX    "time"
 #define MAX_TRIGGER_STATE_NUM       16
 #define MAX_TRIGGER_STATE_LEN       32
@@ -558,6 +557,7 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     {
         /*do nothing*/
         vSotDebug(imOutputLogName, "message=[%s] not process", message);
+        return ERROR;
     }
     
     return OK;
