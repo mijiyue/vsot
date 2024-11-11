@@ -445,6 +445,7 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
             if (info)
             {
                 uStrSafeCopy(number, sizeof(number), info->u.inputInfo.input);
+                sscanf(info->u.inputInfo.input, "%*[input]%s", saveInfo.extra);
             }
 
             break;
@@ -453,11 +454,12 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
         {
             if (info)
             {
+                uStrSafeCopy(saveInfo.extra, IM_EXTRA_DATA_LEN, info->u.callInfo.numer);
+
                 if (NULL != strstr(info->u.callInfo.numer, ":"))
                 {
                     uStrReplaceKey(info->u.callInfo.numer, sizeof(info->u.callInfo.numer), ":", "_");
                 }
-
                 uStrSafeCopy(number, sizeof(number), info->u.callInfo.numer);
             }
 
@@ -471,8 +473,9 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
                 {
                     uStrReplaceKey(info->u.openInfo.relay, sizeof(info->u.openInfo.relay), ":", "_");
                 }
-                
                 uStrSafeCopy(number, sizeof(number), info->u.openInfo.relay);
+
+                sscanf(info->u.openInfo.relay, "%*[relay]%[^_]", saveInfo.extra);
             }
 
             break;
