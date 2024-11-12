@@ -48,6 +48,10 @@ void cameraConvertResolutionToVsize(mmVideoResolution_e resolution, mmVideoSize_
             vsize->width = MM_VIDEO_1080P_WIDTH;
             vsize->height = MM_VIDEO_1080P_HEIGHT;
         break;
+        case MM_VIDEO_RESOLUTION_2K:
+            vsize->width = MM_VIDEO_2K_WIDTH;
+            vsize->height = MM_VIDEO_2K_HEIGHT;
+        break;
     }
 }
 
@@ -81,6 +85,10 @@ mmVideoResolution_e cameraConvertVsizeToResolution(mmVideoSize_t *vsize)
     {
         resolution = MM_VIDEO_RESOLUTION_1080P;
     }
+    else if (width == MM_VIDEO_2K_WIDTH && height == MM_VIDEO_2K_HEIGHT)
+    {
+        resolution = MM_VIDEO_RESOLUTION_2K;
+    }
     else 
     {
         resolution = MM_VIDEO_RESOLUTION_INVALID;
@@ -113,6 +121,10 @@ float cameraGetH264LevelByVideoResolution(mmVideoResolution_e resolution)
     else if (resolution == MM_VIDEO_RESOLUTION_1080P)
     {
         h264Level = 4.0;
+    }
+    else if (resolution == MM_VIDEO_RESOLUTION_2K)
+    {
+        h264Level = 4.1;
     }
     else
     {
