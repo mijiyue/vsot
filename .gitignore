@@ -23,3 +23,7 @@ config.h.in~
 config.sub
 ltmain.sh
 m4/
+platform/
+.repo/
+.vscode/
+common.mk

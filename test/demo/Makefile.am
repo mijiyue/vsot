@@ -3,32 +3,32 @@ VSOT_SOURCES = main.c
 
 if SSD20X
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/ssd20x
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/ssd20x
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/ssd20x
 endif
 
 if SSC325
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/ssc325
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/ssc325
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/ssc325
 endif
 
 if FH8852
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8852
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8852
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/fh8852
 endif
 
 if FH8632
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/fh8632
 endif
 
 if ASR7205
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/asr7205
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/asr7205
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/asr7205
 endif
 
 if RV1109
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/rv1109
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/rv1109
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/rv1109
 endif
 
 VSOT_LDADD= \
@@ -151,7 +151,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/onvif/include \
               -I$(top_srcdir)/egs/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/platform/$(CHIP)/include \
               -I$(top_srcdir)/web/include \
               -I$(EXTERNAL_DIR_LIB)/include 
 

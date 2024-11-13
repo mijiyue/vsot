@@ -5,6 +5,6 @@ include $(top_srcdir)/common.mk
 
 AM_CPPFLAGS = -I$(top_srcdir)/ipScan/include \
               -I$(top_srcdir)/base/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include
+              -I$(top_srcdir)/platform/$(CHIP)/include
 
 SUBDIRS =include

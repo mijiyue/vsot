@@ -1,25 +1,22 @@
 #!/bin/bash
 
 # set -x
-USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore] [ -l path ]\n\t
+USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore]\n\t
 <product> option:\n\t\t
 1) ssc325 \n\t\t
 2) ssd20x \n\t\t
 3) ssd21x_uclibc \n\t\t
-4) ssd20x_glibc \n\t\t
+4) ssd21x_glibc \n\t\t
 5) rv1109 \n\t
 <type> option:\n\t\t
 1) all \n\t\t
 2) make \n\t
 
 <vcore>     :copy vcore lib \n\t
-<path>      :Address for file generation, Default ./out 例：/home/fanvil/ssc325 \n
 "
 
 BASE_DIR=`pwd`
 MKRULE_DIR=$BASE_DIR/mkrules
-INSTALL_PATH=$BASE_DIR/out
-DEFAULT_PATH="no"
 
 if [ $# -lt 2 ];then
     echo -e $USAGE
@@ -37,10 +34,6 @@ do
             BUILD_TYPE=$2
             shift 2
             ;;
-        -l|--path)
-            INSTALL_PATH=$2
-            shift 2
-            ;;
         -v|--vcore)
             VCORE_COPY="yes"
             shift   
@@ -54,14 +47,6 @@ do
             ;;
     esac
 done
-
-if [ $INSTALL_PATH == "$BASE_DIR/out" ];then
-    if [ -d $INSTALL_PATH ];then
-        rm -rf $INSTALL_PATH
-    fi
-    mkdir $INSTALL_PATH
-    DEFAULT_PATH="yes"
-fi
 
 function mkrules_make()
 {
@@ -105,26 +90,18 @@ function set_product_info()
     case "$1" in
     "ssc325")
     COMPILE_PREFIX=arm-buildroot-linux-uclibcgnueabihf
-    ENGIN_BASH=I10V/platform/$1
     ;;
     "ssd20x")
     COMPILE_PREFIX=arm-linux-gnueabihf
-    INDEX=8.2.1
-    ENGIN_BASH=fv_app/x_app/platform/embed
     ;;
     "ssd21x_glibc")
     COMPILE_PREFIX=arm-linux-gnueabihf
-    INDEX=9.1.0
-    ENGIN_BASH=fv_app/x_app/platform/embed
     ;;
 	"ssd21x_uclibc")
     COMPILE_PREFIX=arm-sigmastar-linux-uclibcgnueabihf
-    INDEX=uclibc_9.1.0
-    ENGIN_BASH=fv_app/x_app/platform/embed
     ;;
     "rv1109")
     COMPILE_PREFIX=arm-linux-gnueabihf
-    ENGIN_BASH=device/I10V/platform/$1
     ;;
     esac
 } 
@@ -135,21 +112,16 @@ function vsot_compile()
     autoreconf --install
 	cd $BASE_DIR/build/linux/$PRODUCT_NAME
 
-    if [ $DEFAULT_PATH == "no" ];then   
-        ../../../configure --host=$COMPILE_PREFIX  --enable-$PRODUCT_NAME --prefix=$INSTALL_PATH/$ENGIN_BASH
-    else
-        ../../../configure --host=$COMPILE_PREFIX  --enable-$PRODUCT_NAME --prefix=$INSTALL_PATH
-    fi
+    ../../../configure --host=$COMPILE_PREFIX  --enable-$PRODUCT_NAME --prefix=$BASE_DIR/platform/$PRODUCT_NAME
 }
 
 function vsot_make()
 {
     cd $BASE_DIR/build/linux/$PRODUCT_NAME
     make && make install || exit
-	
-    if [ $DEFAULT_PATH == "no" ];then    
-	    mv $INSTALL_PATH/$ENGIN_BASH/lib/lib* $INSTALL_PATH/$ENGIN_BASH/lib/$INDEX  > /dev/null 2>&1
-    fi
+
+    cd $BASE_DIR
+    ./getxml.sh $PRODUCT_NAME
 }
 
 function platformLib_copy()
@@ -157,19 +129,10 @@ function platformLib_copy()
     cd $BASE_DIR/vcore
     tar -xvf $(ls | grep tar.gz) > /dev/null 2>&1
 
-    sudo $COMPILE_PREFIX-strip lib/*.so* 
-
     #vsot平台库更新
 	cp -drf include/*   $BASE_DIR/platform/linux/$PRODUCT_NAME/include
 	cp -drf lib/*   $BASE_DIR/platform/linux/$PRODUCT_NAME/lib
-
-    #工程平台库更新
-    if [ $DEFAULT_PATH == "no" ];then
-        cp -drf lib/*   $INSTALL_PATH/$ENGIN_BASH/lib/$INDEX
-        cp -drf include/*   $INSTALL_PATH/$ENGIN_BASH/include/
-    fi
 }
-
 
 function main()
 {
@@ -177,7 +140,7 @@ function main()
 
     if [ "$VCORE_COPY" == "yes" ];then
         echo "platform lib copy"
-        platformLib_copy $2
+        platformLib_copy
     fi
 
     case "$1" in

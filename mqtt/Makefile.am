@@ -28,4 +28,4 @@ AM_CPPFLAGS = -I$(top_srcdir)/mqtt/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include/curl \
               -I$(top_srcdir)/web/include \
               -I$(top_srcdir)/imCore/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include
+              -I$(top_srcdir)/platform/$(CHIP)/include

@@ -3,10 +3,10 @@ SUBDIRS=tests
 bin_PROGRAMS=vsot_unit_test
 if EMBED
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/fh8632
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/fh8632
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/fh8632
 else
 EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/x86
-PLATFORM_DIR_LIB = $(top_srcdir)/platform/linux/x86
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/x86
 endif
 vsot_unit_test_SOURCES=main.c testsAdd.c 
 vsot_unit_test_LDADD=$(top_srcdir)/test/unit/lib/libcunit.a \
@@ -68,6 +68,6 @@ LIBS=-lpthread -lrt -lresolv -lm -ldl
 AM_CPPFLAGS = -I$(top_srcdir)/test/unit/include/CUnit \
               -I$(top_srcdir)/test/unit/tests/security \
               -I$(top_srcdir)/test/unit/tests/example \
-              -I$(top_srcdir)/platform/linux/x86/include \
+              -I$(top_srcdir)/platform/x86/include \
               -I$(EXTERNAL_DIR_LIB)/include 
 

@@ -6,7 +6,7 @@ include $(top_srcdir)/common.mk
 DEFS += -DLIB_V2LIN
 
 AM_CPPFLAGS = -I$(top_srcdir)/external/linux/$(CHIP)/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/platform/$(CHIP)/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imDevice/include \
               -I$(top_srcdir)/security/include \

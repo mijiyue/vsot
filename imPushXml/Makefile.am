@@ -13,7 +13,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/egs/include \
 			  -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
-              -I$(top_srcdir)/platform/linux/$(CHIP)/include \
+              -I$(top_srcdir)/platform/$(CHIP)/include \
               -I$(top_srcdir)/platformAccess/include
 
 SUBDIRS =include
