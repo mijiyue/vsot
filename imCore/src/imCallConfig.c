@@ -41,8 +41,6 @@ STATIC configItem_t imCallConfigTable[] =
 
 STATIC configErrNo_e TalkDurationValueErrorCheckCb(const char *value)
 {
-    return CONF_OK;
-
     if (NULL == value)
     {
         vSotInfo(imCallConfigLogName, "param error!");

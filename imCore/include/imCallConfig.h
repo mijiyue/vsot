@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 #define IM_TALK_DURATION_VALUE_DEFAULT 120/*单位秒*/
-#define IM_TALK_DURATION_VALUE_MAX     600 
+#define IM_TALK_DURATION_VALUE_MAX     86400
 #define IM_TALK_DURATION_VALUE_MIN     20
 #define IM_LINEOUT_TRIGGER_SATE_VALUE_MAX    100
 #define IM_LINEOUT_TRIGGER_STATE_SET_DEFAULT "Ringing,Talking(Calling),Talking(Called),Talking(Intercom),Talking(Mcast),All,Media,"
