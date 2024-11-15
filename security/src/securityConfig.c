@@ -64,7 +64,7 @@ typedef struct
     int32_t relayLogSeverType;
     char *relayLogSeverAddr;
     char *relayLogSeverInfo;
-    char *securityPasswd;
+    char securityPasswd[PASSWORD_LEN_MAX];
     int32_t relayLogSnapshotEnable;
     int32_t inputRingDuration;   /**< 报警铃声持续时间，单位秒，只针对504 506标准输入*/
 }vSotSecurityConfig_t;
@@ -108,7 +108,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_INFO,                (addr_t)&gSecurityConfig.relayLogSeverInfo,     CONFIG_ITEM_DATA_STRING,  FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE,(addr_t)&gSecurityConfig.relayLogSnapshotEnable, CONFIG_ITEM_DATA_INT32,      8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
-{CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)&gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
+{CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_INPUT_RINGTONE,   (addr_t)&gSecurityConfig.inputRingDuration,   CONFIG_ITEM_DATA_INT32,         8,                   CONFIG_ITEM_ACCESS_NORMAL,   securityInputRingDurationErrorCheckCB, NULL,          0},
 
 };
@@ -249,8 +249,10 @@ STATIC void securityConfigInitByDefault(int32_t groupId)
     gSecurityConfig.relayLogSeverAddr = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_ADDR);
     gSecurityConfig.relayLogSeverInfo = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_INFO);
     gSecurityConfig.relayLogSnapshotEnable = 0;
-    gSecurityConfig.securityPasswd = uStrGetCopy(SECURITY_CONFIG_PASSWD_DEFAULT);
     gSecurityConfig.inputRingDuration = SECURITY_CONFIG_INPUT_RING_DURATION_DEFAULT;
+
+    uStrSafeCopy(gSecurityConfig.securityPasswd, sizeof(gSecurityConfig.securityPasswd), SECURITY_CONFIG_PASSWD_DEFAULT);
+
 }
 
 STATIC addr_t securityConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -273,7 +275,6 @@ STATIC addr_t securityConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->alarmInfoMsg = uStrGetCopy(gSecurityConfig.alarmInfoMsg);
         dataTable->relayLogSeverAddr = uStrGetCopy(gSecurityConfig.relayLogSeverAddr);
         dataTable->relayLogSeverInfo = uStrGetCopy(gSecurityConfig.relayLogSeverInfo);
-        dataTable->securityPasswd = uStrGetCopy(gSecurityConfig.securityPasswd);
     }
 
     return (addr_t)dataTable;
@@ -298,7 +299,6 @@ STATIC void securityConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->alarmInfoMsg);
         uFree(tmp->relayLogSeverAddr);
         uFree(tmp->relayLogSeverInfo);
-        uFree(tmp->securityPasswd);
         uFree(tmp);
     }
 }
