@@ -2198,6 +2198,29 @@ bool_t cameraConfigCheckCaptureCallState(char *state)
 
 }
 
+status_t imCameraOsdConfigGet(int32_t devId, OsdConfInfo_t *osdConfig)
+{
+    if (devId < 0 || devId >= gCameraConfDateTotalNum)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", devId);
+        return ERROR;
+    }
+
+    osdConfig->colour = gCameraConfig[devId].osdColor;
+    osdConfig->alpha = gCameraConfig[devId].osdAlpha;
+    osdConfig->textMode = gCameraConfig[devId].osdText;
+    osdConfig->timeMode = gCameraConfig[devId].osdTime;
+    osdConfig->textPosition = gCameraConfig[devId].osdTextPosition;
+    osdConfig->timePosition = gCameraConfig[devId].osdTimePosition;
+    osdConfig->timeNorm = gCameraConfig[devId].osdTimeNorm;
+    osdConfig->timeFormat = gCameraConfig[devId].osdTimeFormat;
+    osdConfig->weekDisplay = gCameraConfig[devId].osdWeekDisplay;
+    osdConfig->osdFont = gCameraConfig[devId].osdTextFont;
+    uStrSafeCopy(osdConfig->testInfo, sizeof(osdConfig->testInfo), gCameraConfig[devId].osdTestInfo);
+
+    return OK;
+}
+
 vSotCameraConfig_t *imCameraConfigGet()
 {
     return gCameraConfig;

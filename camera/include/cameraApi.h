@@ -539,6 +539,14 @@ int32_t cameraMaxChannelGet(int32_t devId);
 status_t cameraOsdConfigSet(int32_t devId, OsdConfInfo_t *osdConf);
 
 /**
+ * @brief 获取osd相关的参数
+ * @param devId 摄像头的编号，从0开始
+ * @param osdConf osd相关配置的结构体
+ * @return OK/ERROR
+ */
+status_t imCameraOsdConfigGet(int32_t devId, OsdConfInfo_t *osdConfig);
+
+/**
  * @brief 获取指定通道的视频配置
  * @param devId 摄像头的编号，从0开始
  * @param chan 通道编号，从0开始
