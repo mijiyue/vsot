@@ -604,6 +604,7 @@ static void ipcRegister()
     return OK;
 }
 
+
 static void ipcDeviceSearch()
 {
     int ret = USR_MSG_OK;
@@ -679,9 +680,24 @@ static void ipcDeviceSearch()
     ipcStatusSet(IPC_STATUS_NONE);
 }
 
+STATIC int32_t ipcNetConnectEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    if (NULL==eventName || NULL==eventParam)
+    {
+        return 0;
+    }
+    if (CAMERA_LOCAL==imCameraGetCameraType(0) && ipcActive)
+    {
+        ipcNetCtrl(0);
+    }
+
+    return 0;
+}
+
 void ipcLocalInit()
 {
     ipcRegister();
+    uEventCare(NM_EVENT_NET_CONNECTED, (FUNCPTR)ipcNetConnectEventProcess, NULL);
 
     if (CAMERA_EXTERNAL == imCameraGetCameraType(0))
     {
