@@ -223,11 +223,11 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     {
         if(index + 1 <= sysInfoGetInputNums() - sysInfoGetAlarmInputNums())//针对504 506 输入口会区分标准和报警
         {
-            timeOut = securityConfigGetInputRingToneDuration(); 
+            timeOut = securityConfigGetRingToneDuration();
         }
         else
         {
-            timeOut = securityConfigGetRingToneDuration();
+            timeOut = securityConfigGetInputRingToneDuration();
         }
 
         if (gInputInfo.ringTimerId <= 0)
