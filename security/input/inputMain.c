@@ -223,16 +223,21 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     {
         if(index + 1 <= sysInfoGetInputNums() - sysInfoGetAlarmInputNums())//针对504 506 输入口会区分标准和报警
         {
-            timeOut = securityConfigGetRingToneDuration();
+            timeOut = securityConfigGetRingToneDuration(); //标准输入 默认5秒
         }
         else
         {
-            timeOut = securityConfigGetInputRingToneDuration();
+            timeOut = securityConfigGetInputAlarmRingToneDuration();//报警输入 0秒代表无限播
         }
 
         if (gInputInfo.ringTimerId <= 0)
         {
-            gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
+            if(0 != timeOut)
+            {
+                gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
+
+            }
+
             imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
         }
         else

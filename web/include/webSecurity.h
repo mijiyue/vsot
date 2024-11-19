@@ -21,8 +21,8 @@ void webSecurityMassageRead(environment *pEnv, void *pOutputBuf, void *pObject, 
 RLSTATUS webSecurityMassageWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webSecurityPassWordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webSecurityPassWordWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
-void webInputRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-RLSTATUS webInputRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webInputAlarmRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputAlarmRingDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

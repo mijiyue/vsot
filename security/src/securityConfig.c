@@ -34,9 +34,9 @@
 #define RELAY_LOG_CONFIG_SERVER_INFO       "<8>door$index:$result,$time,$name,$number,$type,$mac"
 #define RELAY_LOG_CONFIG_SERVER_ADDR       "0.0.0.0"
 #define SECURITY_CONFIG_PASSWD_DEFAULT     "1234"
-#define SECURITY_CONFIG_INPUT_RING_DURATION_MIN  1   /*单位秒*/
-#define SECURITY_CONFIG_INPUT_RING_DURATION_MAX  600 /*单位秒*/
-#define SECURITY_CONFIG_INPUT_RING_DURATION_DEFAULT  5 /*单位秒*/
+#define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MIN  0   /*单位秒*/
+#define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MAX  600 /*单位秒*/
+#define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_DEFAULT  5 /*单位秒*/
 
 STATIC int32_t gPreVDMConfig = 0;
 
@@ -66,7 +66,7 @@ typedef struct
     char *relayLogSeverInfo;
     char securityPasswd[PASSWORD_LEN_MAX];
     int32_t relayLogSnapshotEnable;
-    int32_t inputRingDuration;   /**< 报警铃声持续时间，单位秒，只针对504 506标准输入*/
+    int32_t inputAlarmRingDuration;   /**< 报警铃声持续时间，单位秒，只针对504 506报警输入*/
 }vSotSecurityConfig_t;
 
 
@@ -77,7 +77,7 @@ STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value);
 STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value);
 STATIC configErrNo_e securityVmdDurationMaxErrorCheckCB(const char *value);
 
-STATIC configErrNo_e securityInputRingDurationErrorCheckCB(const char *value);
+STATIC configErrNo_e securityinputAlarmRingDurationErrorCheckCB(const char *value);
 
 STATIC char *securityConfigLogName = "vsot.security.config";
 
@@ -109,7 +109,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE,(addr_t)&gSecurityConfig.relayLogSnapshotEnable, CONFIG_ITEM_DATA_INT32,      8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
-{CONFIG_VSOT_SECURITY_INPUT_RINGTONE,   (addr_t)&gSecurityConfig.inputRingDuration,   CONFIG_ITEM_DATA_INT32,         8,                   CONFIG_ITEM_ACCESS_NORMAL,   securityInputRingDurationErrorCheckCB, NULL,          0},
+{CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE,(addr_t)&gSecurityConfig.inputAlarmRingDuration,CONFIG_ITEM_DATA_INT32,   8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityinputAlarmRingDurationErrorCheckCB, NULL,     0},
 
 };
 
@@ -153,9 +153,9 @@ STATIC configErrNo_e securityRingDurationErrorCheckCB(const char *value)
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
-STATIC configErrNo_e securityInputRingDurationErrorCheckCB(const char *value)
+STATIC configErrNo_e securityinputAlarmRingDurationErrorCheckCB(const char *value)
 {
-    if ((atoi(value)>=SECURITY_CONFIG_INPUT_RING_DURATION_MIN) && (atoi(value)<=SECURITY_CONFIG_INPUT_RING_DURATION_MAX))
+    if ((atoi(value)>=SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MIN) && (atoi(value)<=SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MAX))
     {
         return CONF_OK;
     }
@@ -249,7 +249,7 @@ STATIC void securityConfigInitByDefault(int32_t groupId)
     gSecurityConfig.relayLogSeverAddr = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_ADDR);
     gSecurityConfig.relayLogSeverInfo = uStrGetCopy(RELAY_LOG_CONFIG_SERVER_INFO);
     gSecurityConfig.relayLogSnapshotEnable = 0;
-    gSecurityConfig.inputRingDuration = SECURITY_CONFIG_INPUT_RING_DURATION_DEFAULT;
+    gSecurityConfig.inputAlarmRingDuration = SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_DEFAULT;
 
     uStrSafeCopy(gSecurityConfig.securityPasswd, sizeof(gSecurityConfig.securityPasswd), SECURITY_CONFIG_PASSWD_DEFAULT);
 
@@ -374,9 +374,9 @@ int32_t securityConfigGetRingToneDuration()
     return gSecurityConfig.ringDuration;
 }
 
-int32_t securityConfigGetInputRingToneDuration()
+int32_t securityConfigGetInputAlarmRingToneDuration()
 {
-    return gSecurityConfig.inputRingDuration;
+    return gSecurityConfig.inputAlarmRingDuration;
 }
 
 

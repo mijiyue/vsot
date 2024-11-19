@@ -43,7 +43,7 @@ char* securityConfigRelayLogSeverInfoGet();
 int32_t securityConfigRelayLogExportEnableGet();
 int32_t securityConfigGetEnableLogs();
 int32_t securityConfigIncludeSnapshotEnableGet();
-int32_t securityConfigGetInputRingToneDuration();
+int32_t securityConfigGetInputAlarmRingToneDuration();
 
 #ifdef __cplusplus
 }

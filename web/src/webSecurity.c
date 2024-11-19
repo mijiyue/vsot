@@ -69,19 +69,19 @@ RLSTATUS webRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf,
     }
 }
 
-void webInputRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webInputAlarmRingDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
     
-    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_RINGTONE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE);
   
     sprintf((char *)pOutputBuf, "%d", num);
     
 }
 
-RLSTATUS webInputRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+RLSTATUS webInputAlarmRingDurationWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_RINGTONE, (char *)pInputBuf))
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE, (char *)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60013, NULL);
