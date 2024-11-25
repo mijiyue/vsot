@@ -2424,13 +2424,6 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
 
     if (egsStatusGet() != EGS_STATUS_REMOTE_INPUT)
     {
-        if (gEgsContext.relayOpenedIndex != RELAY_INVALID 
-            && egsConfigRelaySwitchModeGet(RELAY_1)!=RELAY_SWITCH_MODE_BISTABLE
-            && egsConfigRelaySwitchModeGet(RELAY_2)!=RELAY_SWITCH_MODE_BISTABLE)
-        {
-            logInfo(egsMainLogName, "%s relay already open, do nothing \n", __FUNCTION__);
-            return OK;
-        }
         egsStatusUpdate(EGS_STATUS_REMOTE_INPUT);
     }
      
