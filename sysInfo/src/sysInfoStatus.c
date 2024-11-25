@@ -206,6 +206,29 @@ STATIC unsigned long sysMemorySizeInfo()
     return totalMem;   
 }
 
+STATIC unsigned long sysMemFree()
+{
+    FILE *fp;
+    char path[] = "grep MemFree /proc/meminfo | awk '{print $2}'";
+    char buffer[128];
+    unsigned long memFree = 0;
+
+    fp = popen(path, "r");
+    if (fp == NULL) {
+        printf("无法执行命令\n");
+        return EXIT_FAILURE;
+    }
+
+    if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+        buffer[strcspn(buffer, "\n")] = 0;
+        memFree = strtoul(buffer, NULL, 10);
+    } 
+
+    pclose(fp);
+
+    return memFree;
+}
+
 STATIC unsigned long sysMemLeft()
 {
     unsigned long leftMem = 0;
@@ -250,6 +273,21 @@ STATIC unsigned long sysMemLeft()
     fclose(fp);
     return leftMem;
 }
+
+STATIC status_t sysInfoMemInfoGet(sysMemInfo_t *memInfo)
+{
+    if (NULL == memInfo)
+    {
+        vSotDebug(sysInfoStatusLogName, "params error!");
+        return ERROR;
+    }
+
+    memInfo->memTotal = (sysMemorySizeInfo() >> 10);
+    memInfo->memAvail = sysMemLeft();
+    memInfo->memFree = sysMemFree();
+
+    return OK;
+    }
 
 STATIC status_t sysInfoRamInfoGet(unsigned long *total, unsigned long *memfree)
 {
@@ -821,6 +859,7 @@ status_t sysInfoStatusInit()
     memset(&sysCbRegistry, 0, sizeof(sysInfoGetCbRegistry_t));
     sysCbRegistry.ramCb = sysInfoRamInfoGet;
     sysCbRegistry.romCb = sysInfoRomInfoGet;
+    sysCbRegistry.memInfoCb = sysInfoMemInfoGet;
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
     sysCbRegistry.snInfoCb = sysInfoSnGet;
