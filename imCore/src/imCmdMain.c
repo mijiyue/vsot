@@ -148,7 +148,7 @@ void imCmdReadIpTimerProcess()
         {
             memset(fullPath, 0, sizeof(fullPath));
             imToneGetRingPathByCurrentLang(IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED, fullPath, sizeof(fullPath));
-            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED, fullPath, 1))
+            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithReason(IM_TONE_RING, IM_CMD_VOICE_MOBILE_NETWORK_CONNECTED, fullPath, 1, CFM_RING_REASON_MAX))
             {
                 vSotInfo(imCmdLogName, "playing mobile error.\n");
             }
@@ -157,7 +157,7 @@ void imCmdReadIpTimerProcess()
         {
             memset(fullPath, 0, sizeof(fullPath));
             imToneGetRingPathByCurrentLang(imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, sizeof(fullPath));
-            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_RING, imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, 1))
+            if (strlen(fullPath) == 0 || OK != imRingTonePlayWithReason(IM_TONE_RING, imToneRingNameGetByType(IM_TONE_NET_DISCONN), fullPath, 1, CFM_RING_REASON_MAX))
             {
                 vSotInfo(imCmdLogName, "playing network error.\n");
             }

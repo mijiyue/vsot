@@ -33,17 +33,18 @@ typedef struct imRingInfo
 
 STATIC char *imRingLogName = "vsot.imCore.ringMain";
 STATIC imRingInfo_t gImRingInfo;
-const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     1},
-                                        {CFM_RING_REASON_INCOMING,    11},
-                                        {CFM_RING_REASON_TIMEPLAN,    7},
-                                        {CFM_RING_REASON_AUDITION,    4},
-                                        {CFM_RING_REASON_ACTIVE_URI,  6},
-                                        {CFM_RING_REASON_HTTP_API,    5},
-                                        {CFM_RING_REASON_ATE,         2},
-                                        {CFM_RING_REASON_DSSKEY,      8},
-                                        {CFM_RING_REASON_IO,          3},
-                                        {CFM_RING_REASON_TAMPER,      10},
-                                        {CFM_RING_REASON_433,         9}};
+const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     2},
+                                        {CFM_RING_REASON_INCOMING,    12},
+                                        {CFM_RING_REASON_TIMEPLAN,    8},
+                                        {CFM_RING_REASON_AUDITION,    5},
+                                        {CFM_RING_REASON_ACTIVE_URI,  7},
+                                        {CFM_RING_REASON_HTTP_API,    6},
+                                        {CFM_RING_REASON_ATE,         3},
+                                        {CFM_RING_REASON_DSSKEY,      9},
+                                        {CFM_RING_REASON_IO,          4},
+                                        {CFM_RING_REASON_TAMPER,      11},
+                                        {CFM_RING_REASON_433,         10},
+                                        {CFM_RING_REASON_MAX,         1},};
 
 STATIC int imRingCheckPriority(cfmRingReason_e src, cfmRingReason_e dst)
 {
@@ -224,7 +225,7 @@ STATIC status_t imRingInterruptProcess(imRingInfo_t *imRingInfo, const char *rin
     }
     vSotInfo(imRingLogName, "Interrupt.\n");
 
-    imRingTransferProcess(imRingInfo);
+    imRingTransferProcess(&imRingInfo);
     mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);
     imRingStartProcess(imRingInfo, ring_path, times, reason);
     return OK;
@@ -317,8 +318,8 @@ bool_t imRingStateGet()
 
 STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
 {
-    //int32_t curCallChan = imCallCallInfoGetCurrentChan();
-    //cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
+    // int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    // cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
     //if (curCallState != CALL_STATE_IDLE && gImRingInfo.cur_reason == CFM_RING_REASON_INCOMING)
     //{
         /*
@@ -347,7 +348,11 @@ STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
         else
         {
             imRingStopProcess(&gImRingInfo, "", 0, reason);
-            imRingTransferProcess(&gImRingInfo);
+
+            if (gImRingInfo.cur_reason != CFM_RING_REASON_MAX)
+            {
+                imRingTransferProcess(&gImRingInfo);
+            }
         }
     }
     else

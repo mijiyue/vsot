@@ -358,7 +358,7 @@ status_t imAppSystemStartedProcess()
     else
     {       
        gAppEventInfo.netRingState = TRUE;
-       if (OK != imRingTonePlayWithTimes(IM_TONE_BOOT, fullPath, NULL, 1))
+       if (OK != imRingTonePlayWithReason(IM_TONE_BOOT, fullPath, NULL, 1, CFM_RING_REASON_MAX))
        {
           imAppNetEventUpdate();
        }
@@ -627,14 +627,14 @@ status_t imAppNetConnectedProcess()
        snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", imToneRingNameGetByType(IM_TONE_NET_CONN));
 	   imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
 
-	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_NET_CONN, configValue, fullPath, 1))
+	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithReason(IM_TONE_NET_CONN, configValue, fullPath, 1, CFM_RING_REASON_MAX))
 	   {
 	      vSotDebug(imAppLogName, "play net conneted ring error\n");
 	   }
     }
     else
     {
-	   imRingTonePlayWithTimes(IM_TONE_NET_CONN, configValue, NULL, 1);
+	   imRingTonePlayWithReason(IM_TONE_NET_CONN, configValue, NULL, 1, CFM_RING_REASON_MAX);
     }
     
     return OK;
@@ -664,14 +664,14 @@ status_t imAppNetDisconnectedProcess()
 	   snprintf(configValue,CONFIG_ITEM_VALUE_LEN_MAX, "%s", imToneRingNameGetByType(IM_TONE_NET_DISCONN));
 	   imToneGetRingPathByCurrentLang(configValue, fullPath, sizeof(fullPath));
 
-	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithTimes(IM_TONE_NET_DISCONN, configValue, fullPath, 1))
+	   if (strlen(fullPath) == 0 || OK != imRingTonePlayWithReason(IM_TONE_NET_DISCONN, configValue, fullPath, 1, CFM_RING_REASON_MAX))
           {
 	      vSotDebug(imAppLogName, "play net Disconnet ring error\n");
 	   }
     }
     else
     {
-	   imRingTonePlayWithTimes(IM_TONE_NET_DISCONN, configValue, NULL, 1);
+	   imRingTonePlayWithReason(IM_TONE_NET_DISCONN, configValue, NULL, 1, CFM_RING_REASON_MAX);
     }
 
     return OK;

@@ -405,12 +405,17 @@ status_t imRingToneStop(imToneType_e type)
     return imRingToneStopWithReason(type, CFM_RING_REASON_DEFAULT);
 }
 
+status_t imRingToneStopWithNotRestore(imToneType_e type)
+{
+    return imRingToneStopWithReason(type, CFM_RING_REASON_MAX);
+}
+
 
 status_t imRingTonePlayWithoutStop(imToneType_e type)
 {
-    imRingTonePlay(type, imToneRingNameGetByType(type), NULL);
+    imRingTonePlayWithReason(type, imToneRingNameGetByType(type), NULL, 0, CFM_RING_REASON_MAX);
     
-    uTimerAddSec((void *)imRingToneStop, (void*)type, IM_CORE_ERROR_TIMEOUT);
+    uTimerAddSec((void *)imRingToneStopWithNotRestore, (void*)type, IM_CORE_ERROR_TIMEOUT);
 
     return OK;
 }

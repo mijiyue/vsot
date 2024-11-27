@@ -721,7 +721,7 @@ status_t imCallNotifyReceivedProcess(int32_t chan, cfmNotifyType_e type)
                     }
                     else
                     {
-                        imRingTonePlayWithTimes(IM_TONE_RING, ringNmae, NULL, 1);
+                        imRingTonePlayWithReason(IM_TONE_RING, ringNmae, NULL, 1, CFM_RING_REASON_MAX);
                     }
                } 
             }
