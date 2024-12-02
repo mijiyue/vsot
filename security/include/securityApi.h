@@ -17,6 +17,8 @@ extern "C"
 #define INPUT_DEVICE_NAME_LEN 128
 #define IM_EXTRA_DATA_LEN         128
 #define IM_TEMP_VALUE_LEN         12
+#define IM_SECURITY_NUMBER_LEN           40
+#define IM_SECURITY_SMS_LEN             (512)
 
 #define IM_SECURITY_INPUT_TRIGGER    "IM_SECURITY_INPUT_TRIGGER"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
@@ -167,6 +169,17 @@ typedef struct
     int32_t trigger;  /*0是复位，1是触发*/
     int32_t mode;    /*输出口的模式*/
 }imOutputRaiseInfo_t;
+
+/**
+ * @brief 短消息事件信息
+ */
+typedef struct
+{
+    int32_t line;
+    char number[IM_SECURITY_NUMBER_LEN];
+    char content[IM_SECURITY_SMS_LEN];
+    
+}imSecuritySmsEvent_t;
 
 /**
  * @brief 检查铃声名字是否合法

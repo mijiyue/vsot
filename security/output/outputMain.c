@@ -46,7 +46,7 @@ typedef struct
 STATIC char *imOutputLogName = "vsot.output.main";
 STATIC bool_t gOutputInitialized = FALSE;
 STATIC imOutputContext_t gOutputInfo;
-STATIC int32_t gOutputResetTimeValue = 0;  //毫秒级
+STATIC int32_t gOutputResetTimeValue[OUTPUT_NUMS_MAX];  //毫秒级
 typedef struct {
     char key[32];
     char value[32];
@@ -182,7 +182,7 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
         uTimerDel(gOutputInfo.outputTimerId[index]);
     }
     gOutputInfo.outputTimerId[index] = 0;
-    gOutputResetTimeValue = 0;
+    gOutputResetTimeValue[index] = -1;
 
     triggerState = outputConfigGetOutputDefaultState(index);
     if (triggerState == gOutputInfo.outputStatus[index])
@@ -314,9 +314,9 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
             || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode))
     {
         /*起定时器复位*/
-        if (gOutputResetTimeValue > 0)
+        if (gOutputResetTimeValue[index] >= 0)
         {
-            outputDuration = gOutputResetTimeValue; //毫秒级
+            outputDuration = gOutputResetTimeValue[index]; //毫秒级
         }
         else
         {
@@ -445,52 +445,75 @@ status_t imSecurityOutputTriggerByHumanoidProcess()
     return OK;
 }
 
-status_t imSecurityOutputTriggerBySmsProcess(char *message)
+status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, bool_t mode)
 {
-    int32_t i = 0;
-    int32_t outputNums = 0;
+    status_t ret = ERROR;
 
     if (NULL==message || 0==strlen(message))
     {
         vSotDebug(imOutputLogName, "param error");
-        return ERROR;
+        return ret;
     }
-    
-    outputNums = outputConfigGetOutputNums();
-    for (i=0; i<outputNums; i++)
+
+    if (TRUE == mode)
     {
-        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputSmsEnable(i))
+        gOutputResetTimeValue[index] = 0;
+    }
+
+    if (outputConfigGetOutputEnable(index) && outputConfigGetOutputSmsEnable(index))
+    {
+        if (TRUE==outputConfigCheckOutputSmsCode(index, message))
         {
-            if (TRUE==outputConfigCheckOutputSmsCode(i, message))
+            ret = imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_SMS);
+            if (securityConfigGetEnableLogs())
             {
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_SMS);
-                if (securityConfigGetEnableLogs())
-                {
-                    relayLogsInfo_t logsInfo;
-                    
-                    memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
-                    logsInfo.relay = i;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
-                    logsInfo.openType = RELAY_OPEN_TYPE_SMS;
-                    logsInfo.openTime = time(NULL);
-                    relayLogsInfoAdd(&logsInfo);
-                }
+                relayLogsInfo_t logsInfo;
+                
+                memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+                logsInfo.relay = index;
+                logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                logsInfo.openType = RELAY_OPEN_TYPE_SMS;
+                logsInfo.openTime = time(NULL);
+                relayLogsInfoAdd(&logsInfo);
             }
-            else if (TRUE==outputConfigCheckOutputSmsReset(i, message))
-            {
-                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_SMS);
-            }
-            else
-            {
-                /*do nothing*/
-                vSotDebug(imOutputLogName, "message=[%s] not process", message);
-            }
+        }
+        else if (TRUE==outputConfigCheckOutputSmsReset(index, message))
+        {
+            ret = imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SMS);
         }
         else
         {
-            vSotDebug(imOutputLogName, "output[%d] not enable SMS", i);
+            /*do nothing*/
+            vSotDebug(imOutputLogName, "message=[%s] not process", message);
         }
-        
+    }
+    else
+    {
+        vSotDebug(imOutputLogName, "output[%d] not enable SMS", index);
+    }
+
+    return ret;
+}
+
+
+status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived)
+{
+    int32_t i = 0;
+    int32_t outputNums = 0;
+
+    if (NULL==smsReceived.content || 0==strlen(smsReceived.content))
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ERROR;
+    }
+
+    if (ERROR == outputSmsJsonProcess(smsReceived))
+    {
+        outputNums = outputConfigGetOutputNums();
+        for (i=0; i<outputNums; i++)
+        {
+            imSecurityOutputTriggerBySmsWithIndex(i, smsReceived.content, FALSE);
+        }
     }
 
     return OK;
@@ -503,7 +526,6 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     char *outputValue = NULL;
     int32_t i = 0;
     imOutputKeyValue_t kvArray[3] = {0}; // 目前最多支持三个参数
-    gOutputResetTimeValue = 0;
 
     if (NULL==message || 0==strlen(message))
     {
@@ -516,30 +538,36 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
         return ERROR;
     }
 
+    ptr = strstr(message, IM_SECURITY_OUTPUT_URI_PREFIX);
+    if (NULL == ptr)
+    {
+        vSotInfo(imOutputLogName, "message parse error");
+        return ERROR;
+    }
+    
+    ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
+    index = atoi(ptr)-1;
+
+    if (index <0 || index>=outputConfigGetOutputNums())
+    {
+        vSotInfo(imOutputLogName, "index=[%d] error", index);
+        return ERROR;
+    }
 
     for (i = 0; i < sizeof(kvArray)/sizeof(imOutputKeyValue_t); i++) 
     {
         if (strcasecmp(kvArray[i].key, IM_SECURITY_OUTPUT_URI_TIME_PREFIX) == 0)
         {
-            gOutputResetTimeValue = atoi(kvArray[i].value);
+            gOutputResetTimeValue[index] = atoi(kvArray[i].value);
         }
         else if (strncasecmp(kvArray[i].key, IM_SECURITY_OUTPUT_URI_PREFIX, strlen(IM_SECURITY_OUTPUT_URI_PREFIX)) == 0)
         {
-            ptr = kvArray[i].key;
-            ptr += strlen(IM_SECURITY_OUTPUT_URI_PREFIX);
-            index = atoi(ptr)-1;
             outputValue = kvArray[i].value;
         }
         else  //解析更多参数...
         {
             
         }
-    }
-
-    if (index <0 || index>=outputConfigGetOutputNums())
-    {
-        vSotInfo(imOutputLogName, "index=[%d] error", index);
-        return ERROR;
     }
 
     if (0==outputConfigGetOutputEnable(index) || 0==outputConfigGetOutputUriEnable(index))
@@ -1116,6 +1144,7 @@ status_t outputModuleInit()
 
     outputConfigModuleInit(outputNums);
 
+    memset(gOutputResetTimeValue, -1, sizeof(gOutputResetTimeValue));
     memset(&gOutputInfo, 0, sizeof(imOutputContext_t));
     for (i=0; i<outputNums; i++)
     {

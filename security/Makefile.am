@@ -5,6 +5,7 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              output/relayLogs.c \
                              output/outputConfig.c \
                              output/outputMain.c \
+                             output/outputJSON.c \
                              tamper/tamperLogs.c \
                              tamper/tamperMain.c \
                              tamper/tamperConfig.c \
@@ -23,6 +24,7 @@ include $(top_srcdir)/common.mk
 
 AM_CPPFLAGS = -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
+              -I$(top_srcdir)/imPushXml/include \
               -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/imDevice/include \

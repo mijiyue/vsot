@@ -71,7 +71,9 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
 /**
  * @brief 短消息触发输出口
  */
-status_t imSecurityOutputTriggerBySmsProcess(char *message);
+status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived);
+status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, bool_t mode);
+status_t outputSmsJsonProcess(imSecuritySmsEvent_t param);
 
 /**
  * @brief active URI 触发输出口
@@ -142,7 +144,6 @@ status_t outputModuleInit();
  * @param OK/ERROR
  */
 status_t outputModuleUnInit();
-
 
 #ifdef __cplusplus
 }

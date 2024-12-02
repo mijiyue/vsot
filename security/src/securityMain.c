@@ -46,8 +46,6 @@
 #include <sys/sysinfo.h>
 #endif
 
-#define IM_SECURITY_NUMBER_LEN           40
-#define IM_SECURITY_SMS_LEN             (512)
 #define IM_SECURITY_DTMF_LEN            (40)
 #define IM_SECURITY_DTMF_INPUT_TIMEOUT  (1000) /*单位毫秒*/
 #define IM_SECURITY_DTMF_CLEAR_TIMEOUT  (5000) /*单位毫秒*/
@@ -101,7 +99,6 @@ typedef enum
     IM_SECURITY_TIMER_KEYWORD_ALARM, /*关键字识别报警时长*/
     IM_SECURITY_TIMER_KEYWORD_DECTION, /*关键字识别间隔*/
 }imSecurityTimerType_e;
-
 
 
 /**
@@ -200,17 +197,6 @@ typedef struct
     int32_t chan;
     
 }imSecurityCallEvent_t;
-
-/**
- * @brief 短消息事件信息
- */
-typedef struct
-{
-    int32_t line;
-    char number[IM_SECURITY_NUMBER_LEN];
-    char content[IM_SECURITY_SMS_LEN];
-    
-}imSecuritySmsEvent_t;
 
 /**
  * @brief activeUri事件信息
@@ -927,7 +913,7 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_SMS == msg.event)
         {   
             /*检查是否是输出口的短消息事件*/
-            imSecurityOutputTriggerBySmsProcess(msg.u.smsReceived.content);
+            imSecurityOutputTriggerBySmsProcess(msg.u.smsReceived);
 
             /*检查是否是防拆的短消息事件*/
             imSecurityTamperResetBySmsProcess(msg.u.smsReceived.content);
@@ -984,7 +970,7 @@ STATIC void imSecurityTaskCenter()
             imSecurityAteExitProcess();
         }
         else if (IM_SECURITY_EVENT_DSSKEY == msg.event)
-        {            
+        {   
             imSecurityOutputTriggerByDsskeyProcess(msg.u.dsskeyReceived.dsskeyStr);
         }
         else if (IM_SECURITY_EVENT_EGS == msg.event)
