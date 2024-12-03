@@ -1119,7 +1119,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
     uEventCare("IM_SECURITY_OUTPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
 
-    mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL,"/cgi-bin/cameraPhoto",(FUNCPTR)cameraPhotoHttpExport,MT_HTTP_POST_ASYNC);
     imPushXmlMjpegGetRegister(cameraCaptureTriggerWithData);
     imAppAgingTestCameraRegister(cameraVideoCatchStart, cameraVideoCatchStop);
 #ifdef __EGS_SUPPORT__

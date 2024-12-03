@@ -123,16 +123,14 @@ STATIC int cameraCaptureSystemPartitionSizeGet(char *path, uint64_t *totalSize, 
     return ret;
 }
 
-status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query)
+STATIC void cameraPhotoTask(int32_t socket)
 {
     FILE *file = NULL;
-    char extraHeaderInfo[1024] = {0};
     char filePath[FILE_PATH_LEN_MAX];
     char cmd[FILE_PATH_LEN_MAX];
-    int Len = 0;
     char capturePath[64] = {0};
-
-    logDebug(cameraCaptureName, "%s photo Export start.", __FUNCTION__);
+    int Len = 0;
+    char extraHeaderInfo[1024] = {0};
 
     sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
     memset(filePath, 0, sizeof(filePath));
@@ -141,18 +139,16 @@ status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -czf %s -C %s .", filePath, capturePath);
     vSystem(cmd);
-    
+
     file = fopen(filePath, "r");
     if (file == NULL)
     {
-        logError(cameraCaptureName, "%s: tar file open error.", __FUNCTION__);
+        vSotError(cameraCaptureName, "tar file [ %s ] open error.", filePath);
         remove(filePath);
-        return 0;
+        appRequestCloseSocket(socket);
+        return ;
     }
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cameraPhoto.tar.gz");
-    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
-    
     Len = fread(extraHeaderInfo, 1, 256, file);
     while (Len > 0)
     {
@@ -160,11 +156,26 @@ status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query
         Len = fread(extraHeaderInfo, 1, 256, file);
     }
 
-    fclose(file);
-    remove(filePath);
-
     mtHttpSendMsgBody(socket, "0", strlen("0"));
-    return 0;    
+    taskDelay(10);
+
+    remove(filePath);
+    appRequestCloseSocket(socket);
+}
+
+status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query)
+{
+    int32_t sock = socket;
+    char extraHeaderInfo[1024] = {0};
+
+    logDebug(cameraCaptureName, "%s photo Export start.", __FUNCTION__);
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cameraPhoto.tar.gz");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
+    taskSpawn("tCameraPhoto", 51, 0, 4096, (FUNCPTR)cameraPhotoTask, sock,0,0,0,0,0,0,0,0,0);
+
+    return OK;    
 }
 
 STATIC status_t cameraCaptureDataSaveSdProcess(char *devicePath, char *mountPath, char *buffer, int32_t totalLen, char *fileName)
