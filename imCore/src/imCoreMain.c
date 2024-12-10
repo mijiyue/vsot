@@ -151,6 +151,7 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
             return SOFTKEY_DIALER_CLICK;
         }
         case CALL_STATE_IDLE:
+        case CALL_STATE_ENDING:
         {
             return SOFTKEY_DESKTOP_CLICK;
         }
