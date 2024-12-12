@@ -4,6 +4,7 @@
  * @author Tom 2019-07-25
  */
 #include "cameraApi.h"
+#include "onvifMain.h"
 #include "cameraMain.h"
 #include "cameraConfig.h"
 #include "cameraWeb.h"
@@ -25,6 +26,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
 
 #define CAMERA_TASK_NAME            "cameraTask"
 #define CAMERA_TASK_PRIORITY        104
@@ -1060,9 +1064,85 @@ STATIC void cameraTaskCenter()
 
     }
 }
+
+status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
+{
+    struct in_addr addr;
+    char strIp[64];
+    char itemName[60];
+    char pwd[60];
+    char usr[60];
+
+    if (NULL == url)
+    {
+        return ERROR;
+    }
+
+    memset(&addr, 0, sizeof(struct in_addr));
+    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+    inet_ntoa_b(addr, strIp);
+    
+    if (1==imCameraEnableRtspAuth(0))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        memset(usr, 0, sizeof(usr));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(pwd, 0, sizeof(pwd));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
+        if (1 == index || 2 == index)
+        {
+            /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/
+            snprintf(url, size, "rtsp://%s:%s@%s/h264/stream.live%d", usr, pwd, strIp, index-1);
+
+        }
+        else if (3 == index || 4 == index)
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/h265/stream.live%d", usr, pwd, strIp, index-3);
+        }
+        else
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+        }
+    }
+    else
+    {
+        if (1 == imCameraGetCameraType(0))
+        {
+            /*rtsp://172.16.10.104/user=admin&password=tlJwpbo6&channel=1&stream=1.sdp?real_stream*/
+            snprintf(url, size, "rtsp://%s/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
+        }
+        else
+        {
+            if (1 == index || 2 == index)
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/h264/stream.live%d", strIp, index-1);
+
+            }
+            else if (3 == index || 4 == index)
+            {
+                snprintf(url, size, "rtsp://%s/h265/stream.live%d", strIp, index-3);
+            }
+            else
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+            }
+                
+        }
+    }
+    
+    return OK;
+}
+
  status_t cameraModuleInit()
 {
     int32_t cameraNums = 0;
+    onvifVideoInfoRegister_t info;
 
     if (TRUE == gCameraMainInitialized)
     {
@@ -1103,7 +1183,6 @@ STATIC void cameraTaskCenter()
     {
         vRtspServerModuleInit();       
     }
-    onvifServerModuleInit();
 
     webModuleInitRegister(cameraWebInit);/*mmiModuleInit 调用要在 cameraModuleInit 之后*/
     
@@ -1126,6 +1205,21 @@ STATIC void cameraTaskCenter()
     egsSnapshotCallbackRegister(cameraCaptureSnapshotProcess);
 #endif
     gCameraMainInitialized = TRUE;
+
+    memset(&info, 0, sizeof(onvifVideoInfoRegister_t));
+    info.onvifVideoStreamCodecGetCb  = imVideoStreamCodecGet;
+    info.onvifVideoStreamResolutionGetCb = imVideoStreamResolutionGet;
+    info.onvifConvertResolutionToVsizeCb = cameraConvertResolutionToVsize;
+    info.onvifGetH264LevelByVideoResolutionCb = cameraGetH264LevelByVideoResolution;
+    info.onvifVideoStreamFrameRateGetCb = imVideoStreamFrameRateGet;
+    info.onVifVideoStreamBitrateGetCb = imVideoStreamBitrateGet;
+    info.onvifVideoStreamIFrameIntervalGetCb = imVideoStreamIFrameIntervalGet;
+    info.onvifVideoStreamProfileGetCb = imVideoStreamProfileGet;
+    info.onvifH264ProfileLevelGetCb = onvifH264ProfileLevelGetByCameraConfig;
+    info.onvifVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
+    info.onvifVideoRtspServerUrlGetCb = imVideoRtspServerUrlGet;
+    onvifInfoRegisterCb(&info);
+
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 
     return OK;

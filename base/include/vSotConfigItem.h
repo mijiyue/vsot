@@ -79,6 +79,13 @@ extern "C" {
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
 #define CONFIG_VSOT_FEATURE_ALIAS         "feature"
 /*camera config module*/
+#define CONFIG_VSOT_ONVIF_MODULE             "<ONVIF CONFIG MODULE>"
+#define CONFIG_VSOT_ONVIF_ALIAS              "vonvif"
+#define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
+#define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
+#define CONFIG_VSOT_ENABLE_ONVIF_ROTAION        "Enable Onvif Rotaion:"
+#define CONFIG_VSOT_ENABLE_ONVIF_SET_TIME       "Enable Onvif SetTime:"
+/*camera config module*/
 #define CONFIG_VSOT_CAMM_MODULE             "<CAMERA CONFIG MODULE>"
 #define CONFIG_VSOT_CAMM_ALIAS              "vcamera"
 
@@ -119,10 +126,6 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_FILL_LIGHT           "Fill Light Mode    :"
 
 
-#define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
-#define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
-#define CONFIG_VSOT_ENABLE_ONVIF_ROTAION        "Enable Onvif Rotaion:"
-#define CONFIG_VSOT_ENABLE_ONVIF_SET_TIME       "Enable Onvif SetTime:"
 #define CONFIG_VSOT_ENABLE_RTSP_AUTH            "Enable Rtsp Auth   :"
 #define CONFIG_VSOT_CAMERA_CALL_STREAM          "Call Stream        :"
 #define CONFIG_VSOT_CAMERA_MODE                 "Camera Mode        :"

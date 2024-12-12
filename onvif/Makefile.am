@@ -13,6 +13,9 @@ libvsot_onvif_a_SOURCES = src/dom.c \
                               src/onvifClient.c \
                               src/onvifServerCtrl.c \
                               src/onvifServerSide.c \
+                              src/onvifConfig.c \
+                              src/onvifMain.c \
+                              src/onvifServer.c \
                               src/onvifUtils.c
 
 libvsot_onvif_a_CFLAGS = $(AM_CFLAGS)
@@ -29,5 +32,10 @@ DEFS+=-DWITH_NO_C_LOCALE
 
 AM_CPPFLAGS = -I$(top_srcdir)/onvif/include \
               -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/web/include \
+              -I$(top_srcdir)/camera/include \
+              -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/platform/$(CHIP)/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include 
+
+SUBDIRS =include

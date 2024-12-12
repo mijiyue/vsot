@@ -55,8 +55,7 @@ extern "C" {
 typedef struct 
 {
     int32_t cameraMode;          /*用与区分camera 类型，0 表示本身是camera，1 表示是外接的ipcamera*/
-    int32_t enableOnvif;
-    int32_t onvifAuth;
+
     int32_t rtspAuth;
     int32_t enableHttpPreview;
     mmVideoResolution_e  httpPreviewResolution;
@@ -73,8 +72,6 @@ typedef struct
     char *snapUrl;               /*服务器的url*/
     char *snapUser;           /*服务器的用户名*/
     char *snapPwd;           /*服务器的密码*/
-    int32_t enableOnvifRotaion;               /*onvif视频分辨率旋转*/
-    int32_t enableOnvifSetTime;               /*onvif时区设置*/
 }vSotCameraGlobal_t;
 
 /*
@@ -153,10 +150,8 @@ status_t cameraConfigModuleInit(int32_t nums);
 */
 status_t cameraConfigModuleUninit();
 
-int32_t imCameraEnableOnvif(int32_t devId);
 int32_t imCameraGetCameraType(int32_t devId);
 int32_t imCameraEnableRtspAuth(int32_t devId);
-int32_t imCameraEnableOnvifAuth(int32_t devId);
 int32_t imCameraGetIrcutMode(int32_t devId);
 int32_t imCameraGetFillLightMode(int32_t devId);
 int32_t imCameraGetDayNightMode(int32_t devId);

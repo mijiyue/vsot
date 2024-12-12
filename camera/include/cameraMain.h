@@ -22,7 +22,7 @@ status_t cameraCaptureTriggerByInputProcess(int32_t inputIndex);
 status_t cameraVideoCatchStart();
 status_t cameraVideoCatchStop();
 status_t cameraCaptureTriggerByRelayProcess(relayIndex_e relayIndex, char* userName);
-
+status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index);
 status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName);
 
 #ifdef __cplusplus
