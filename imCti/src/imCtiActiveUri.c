@@ -67,9 +67,16 @@ STATIC activeUriErr_e imCtiActiveUriParse(char *queryString, char *result, int32
             imCtiUriRecvInfo_t info;
             info.uriString = uStrGetCopy(queryString);
             
-            ret = imCtiEgsOpen(&info);
+            if (OK ==imCtiEgsOpen(&info))
+            {
+                strcpy(result, "success");
+            }
+            else
+            {
+                strcpy(result, "fail");
+            }
             uFree(info.uriString);
-
+            ret = ACTIVE_URI_OK;
         }
         else if (0 == strcmp(keyValue, IM_CTI_PARAM_IRCUT_ON))
         {
