@@ -408,6 +408,7 @@ extern "C" {
 #define CONFIG_EGS_MASK_ANOMALY_PROMPTING       "Mask Anomaly Prompting    :"
 #define CONFIG_EGS_NUCLEIC_ACID_PROMPTING       "Nucleic Acid Anomaly Prompting    :"
 #define CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING       "Verification Anomaly Prompting    :"
+#define CONFIG_EGS_CARD_READ_ORDER         "Card Read Order    :"
 
 
 #define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"

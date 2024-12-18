@@ -1445,6 +1445,45 @@ void egsDoorSensor2StatusRead(environment *pEnv, void *pOutputBuf, void *pObject
     sprintf(pOutputBuf,"%d",egsDoorSensorStatus(RELAY_2));
 }
 
+void egsCardReadOrderRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+    
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(vsotEgsWebName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_EGS_MODULE, "", CONFIG_EGS_CARD_READ_ORDER, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS egsCardReadOrderWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_CARD_READ_ORDER, (char*)pInputBuf);
+    return OK;
+}
+
 
 RLSTATUS egsRelayCtrlWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
@@ -1726,7 +1765,9 @@ RLSTATUS relayLogIncludeSnapshotEnableWrite(environment *pEnv,void *pObject,  vo
 
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE, pValue);
     return OK;
+
 }
+
 /**
  * @brief egs web 模块的初始化
  * @param void
@@ -1810,6 +1851,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDoorSensor1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsRelaySelect", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, egsRelayCtrlWrite, NULL, 0);
+    DB_CreateEntry("EgsCardReadOrderRw", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardReadOrderRead, egsCardReadOrderWrite, NULL, 0);
 
     DB_CreateEntry("RelayLogServerAddr", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerAddrRead, relayLogServerAddrWrite, NULL, 0);
     DB_CreateEntry("RelayLogServerPort", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, relayLogServerPortRead, relayLogServerPortWrite, NULL, 0);
