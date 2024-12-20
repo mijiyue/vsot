@@ -445,6 +445,31 @@ status_t imSecurityOutputTriggerByHumanoidProcess()
     return OK;
 }
 
+status_t imSecurityOutputResetBySms(int32_t index, char *message)
+{
+    status_t ret = ERROR;
+
+    if (NULL==message || 0==strlen(message))
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ret;
+    }
+
+    if (outputConfigGetOutputEnable(index) && outputConfigGetOutputSmsEnable(index))
+    {
+        if (TRUE==outputConfigCheckOutputSmsReset(index, message))
+        {
+            ret = imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SMS);
+        }
+    }
+    else
+    {
+        vSotDebug(imOutputLogName, "output[%d] not enable SMS", index);
+    }
+
+    return ret;
+}
+
 status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, bool_t mode)
 {
     status_t ret = ERROR;
@@ -477,14 +502,10 @@ status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, boo
                 relayLogsInfoAdd(&logsInfo);
             }
         }
-        else if (TRUE==outputConfigCheckOutputSmsReset(index, message))
-        {
-            ret = imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SMS);
-        }
         else
         {
             /*do nothing*/
-            vSotDebug(imOutputLogName, "message=[%s] not process", message);
+            vSotDebug(imOutputLogName, "message=[%s] not trigger", message);
         }
     }
     else
@@ -511,6 +532,7 @@ status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived)
     for (i=0; i<outputNums; i++)
     {
         imSecurityOutputTriggerBySmsWithIndex(i, smsReceived.content, FALSE);
+        imSecurityOutputResetBySms(i, smsReceived.content);
     }
 
     outputSmsJsonProcess(smsReceived);

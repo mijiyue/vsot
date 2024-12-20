@@ -73,6 +73,7 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
  */
 status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived);
 status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, bool_t mode);
+status_t imSecurityOutputResetBySms(int32_t index, char *message);
 status_t outputSmsJsonProcess(imSecuritySmsEvent_t param);
 
 /**

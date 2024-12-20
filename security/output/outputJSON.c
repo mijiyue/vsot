@@ -120,7 +120,7 @@ cJSON *outputRelayCtrlByJson(cJSON *data)
             }
             else if (0 == strcmp(action, "off"))
             {
-                ret = imSecurityOutputTriggerBySmsWithIndex(atoi(relay)-1, code, alwaysOpen);
+                ret = imSecurityOutputResetBySms(atoi(relay)-1, code);
                 resultItem = cJSON_CreateObject();
                 cJSON_AddStringToObject(resultItem, "index", relay);
                 if (ret == OK)
