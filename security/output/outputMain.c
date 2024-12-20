@@ -507,14 +507,13 @@ status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived)
         return ERROR;
     }
 
-    if (ERROR == outputSmsJsonProcess(smsReceived))
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i<outputNums; i++)
     {
-        outputNums = outputConfigGetOutputNums();
-        for (i=0; i<outputNums; i++)
-        {
-            imSecurityOutputTriggerBySmsWithIndex(i, smsReceived.content, FALSE);
-        }
+        imSecurityOutputTriggerBySmsWithIndex(i, smsReceived.content, FALSE);
     }
+
+    outputSmsJsonProcess(smsReceived);
 
     return OK;
 }
