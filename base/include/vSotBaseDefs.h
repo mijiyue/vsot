@@ -27,6 +27,7 @@ extern "C" {
 
 #define VSOT_ITEM_NAME_MAX_LEN 64
 #define VSOT_VALUE_MAX_LEN 32
+#define RANDOM_MAC "00:00:00"
 
 #ifdef __cplusplus
 }

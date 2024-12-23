@@ -536,9 +536,13 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     if (CALL_STATE_DIALING==state || CALL_STATE_PREDIAL==state)
     {
         cfmCallInfo_t *callInfo = NULL;
+        char mac[MAC_LEN_MAX];
+
+        memset(mac, 0, sizeof(mac));
+        nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
 
         getCallInfo(chan, &callInfo);
-        if (TRUE==nmDefaultMacCheck())
+        if (TRUE==nmDefaultMacCheck()|| 0==strncmp(mac, RANDOM_MAC, 8))
         {
             closeCall(chan);
             taskDelay(50);
