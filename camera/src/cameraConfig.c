@@ -67,8 +67,6 @@ STATIC configErrNo_e cameraCaptureUserNameErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCapturePasswordErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraCaptureResolutionErrorCheckCb(const char *value);
 
-STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value);
-
 STATIC configErrNo_e faceSettingDetectionAndCompareValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingAngleValueErrorCheckCb(const char *value);
 STATIC configErrNo_e faceSettingRecognitionWidthValueErrorCheckCb(const char *value);
@@ -101,9 +99,6 @@ STATIC int32_t gCameraGlobalTotalNum = 1;
 STATIC configItem_t gCameraGlobalTable[] =
 {
     {CONFIG_VSOT_CAMERA_MODE,               (addr_t)&gCameraGlobal.cameraMode,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NOT_EXPORT, NULL,                               NULL,          0},
-    {CONFIG_VSOT_ENABLE_ONVIF,              (addr_t)&gCameraGlobal.enableOnvif,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_ENABLE_ONVIF_ROTAION,      (addr_t)&gCameraGlobal.enableOnvifRotaion, CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
-    {CONFIG_VSOT_ENABLE_ONVIF_AUTH,         (addr_t)&gCameraGlobal.onvifAuth,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)&gCameraGlobal.snapRelayNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
@@ -119,7 +114,6 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_ENABLE_HTTP_PREVIEW_FETAURE,   (addr_t)&gCameraGlobal.enableHttpPreview,   CONFIG_ITEM_DATA_INT32,          8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)&gCameraGlobal.httpName,           CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
-    {CONFIG_VSOT_ENABLE_ONVIF_SET_TIME,     (addr_t)&gCameraGlobal.enableOnvifSetTime, CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    onvifSetTimeErrorCheckCb,            NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_RESOLUTION,   (addr_t)&gCameraGlobal.httpPreviewResolution,CONFIG_ITEM_DATA_INT32,             8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureResolutionErrorCheckCb, NULL,          0},
 };
 
@@ -284,20 +278,6 @@ STATIC configErrNo_e imVideoStreamBitrateControlErrorCheckCB(const char *value)
     }
 
     return CONF_OK;
-}
-
-STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value)
-{
-    if (NULL == value)
-    {
-        vSotInfo(cameraConfigLogName, "param error!");
-        return CONF_EVAL_OUT_OF_RANGE;
-    }
-    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
-    {
-        return CONF_OK;
-    }
-    return CONF_EVAL_OUT_OF_RANGE;
 }
 
 STATIC configErrNo_e cameraWhiteBalanceErrorCheckCb(const char *value)
@@ -917,15 +897,6 @@ STATIC status_t cameraConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
         /*do nothing*/
     }
 
-    if (gCameraGlobal.enableOnvif)
-    {
-        onvifServerRestart();
-    }
-    else
-    {
-        onvifServerStop();
-    }
-
     return OK;
     
 }
@@ -1540,11 +1511,7 @@ STATIC void cameraConfigGlobalInitByDefault()
 {
     memset(&gCameraGlobal, 0, sizeof(vSotCameraGlobal_t));
     gCameraGlobal.rtspAuth = 1;
-    gCameraGlobal.onvifAuth = 1;
-    gCameraGlobal.enableOnvif = 0;
     gCameraGlobal.enableHttpPreview = 1;
-    gCameraGlobal.enableOnvifRotaion = 0;
-    gCameraGlobal.enableOnvifSetTime = 0;
     gCameraGlobal.snapKeyword = 0;
     gCameraGlobal.snapHumanoid = 0;
 
@@ -1867,16 +1834,6 @@ int32_t imCameraMode()
     return gCameraGlobal.cameraMode;
 }
 
-int32_t imCameraEnableOnvif(int32_t devId)
-{
-    if (0>devId || devId >= gCameraConfDateTotalNum)
-    {
-        return 0;
-    }
-    
-    return gCameraGlobal.enableOnvif;
-}
-
 int32_t imCameraGetCameraType(int32_t devId)
 {
     if (0>devId || devId >= gCameraConfDateTotalNum)
@@ -1920,11 +1877,6 @@ int32_t imCameraGetDayNightMode(int32_t devId)
 int32_t imCameraEnableRtspAuth(int32_t devId)
 {
     return gCameraGlobal.rtspAuth;
-}
-
-int32_t imCameraEnableOnvifAuth(int32_t devId)
-{
-    return gCameraGlobal.onvifAuth;
 }
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index)

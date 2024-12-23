@@ -21,6 +21,7 @@
 #include "rc_database.h"
 #include "configApi.h"
 #include "sysInfoStatus.h"
+#include "webUnit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,6 +141,84 @@ void ReadSBCProvisionUrl(environment *pEnv, void *pHtmlOutputBuf, void *pObject,
 RLSTATUS WriteSBCProvisionUrl(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_UI_DEFINED_MAIN_MODULE, "", "SBC Provision Url:", pInputBuf);
+    return OK;
+}
+
+void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+void webCameraEnableOnvifAuthRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_AUTH, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, (char *)pInputBuf);
+    return OK;
+}
+
+RLSTATUS webCameraEnableOnvifAuthWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_AUTH, (char *)pInputBuf);
     return OK;
 }
 
@@ -431,6 +510,12 @@ status_t webModuleInit()
     DB_CreateEntry("EGS_LogType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogTypeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_LogReason_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsLogReasonRead, NULL, NULL, 0);
     
+    /*onvif*/
+    DB_CreateEntry("CAMERA_EnableOnvif_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableOnvifAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifAuthRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_OnvifEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_OnvifEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifAuthWrite, NULL, 0);
+
     /*noise*/
     DB_CreateEntry("VSOT_NoiseAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseEnableRead, webNoiseEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_NoiseDetectionDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseDetectionDurRead, webNoiseDetectionDurWrite, NULL, 0);

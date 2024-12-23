@@ -296,11 +296,11 @@ typedef enum
     ONVIF_DATE_TIME_TYPE_NTP,
 }onvifDateTimeType_e;
 
+status_t onvifServerCbRegister();
 status_t onvifServerRestart();
 status_t onvifServerStop();
-
-status_t onvifServerModuleInit();
-status_t onvifServerModuleUnInit();
+void onvifServerInitByDefault();
+status_t onvifServerCbUnRegister();
 
 
 #ifdef __cplusplus

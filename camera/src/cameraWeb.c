@@ -952,72 +952,6 @@ void webCameraConfigDaynightModeRead(environment *pEnv, void *pOutputBuf, void *
     }
 }
 
-void webCameraEnableOnvifRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t num = 0;
-    sbyte4 receivedOption = 0;
-    char itemValue[VSOT_VALUE_MAX_LEN];
-    char pTempString[VSOT_VALUE_MAX_LEN];
-
-    memset(itemValue, 0 ,sizeof(itemValue));
-    memset(pTempString, 0, sizeof(pTempString));
-
-    if (NULL == pOutputBuf)
-    {
-        vSotInfo(imWebCameraConfigName, "param error!");
-        return;
-    }
-    
-    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, itemValue, sizeof(itemValue));
-    num = atoi(itemValue);
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
-    {
-        receivedOption = atoi( pTempString );
-        *((sbyte *)pOutputBuf) = '\0';
-        if (receivedOption == num)
-        {
-            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
-        }
-    }
-    else
-    {
-        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
-    }
-}
-
-void webCameraEnableOnvifAuthRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    int32_t num = 0;
-    sbyte4 receivedOption = 0;
-    char itemValue[VSOT_VALUE_MAX_LEN];
-    char pTempString[VSOT_VALUE_MAX_LEN];
-
-    memset(itemValue, 0 ,sizeof(itemValue));
-    memset(pTempString, 0, sizeof(pTempString));
-
-    if (NULL == pOutputBuf)
-    {
-        vSotInfo(imWebCameraConfigName, "param error!");
-        return;
-    }
-    
-    configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_AUTH, itemValue, sizeof(itemValue));
-    num = atoi(itemValue);
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
-    {
-        receivedOption = atoi( pTempString );
-        *((sbyte *)pOutputBuf) = '\0';
-        if (receivedOption == num)
-        {
-            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
-        }
-    }
-    else
-    {
-        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
-    }
-}
-
 void webCameraEnableRtspAuthRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t num = 0;
@@ -2065,18 +1999,6 @@ RLSTATUS webCameraDaynightModeWrite(environment *pEnv,void *pObject,  void *pInp
     return OK;
 }
 
-RLSTATUS webCameraEnableOnvifWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF, (char *)pInputBuf);
-    return OK;
-}
-
-RLSTATUS webCameraEnableOnvifAuthWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_AUTH, (char *)pInputBuf);
-    return OK;
-}
-
 RLSTATUS webCameraEnableRtspAuthWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_RTSP_AUTH, (char *)pInputBuf);
@@ -2881,8 +2803,7 @@ status_t cameraWebInit()
     DB_CreateEntry("CAMERA_IRCutModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigIRCutModeRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_IRSwapSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigIRSwapModeRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_DaynightModeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigDaynightModeRead, NULL, NULL, 0);
-    DB_CreateEntry("CAMERA_EnableOnvif_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifRead, NULL, NULL, 0);
-    DB_CreateEntry("CAMERA_EnableOnvifAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifAuthRead, NULL, NULL, 0);
+
     DB_CreateEntry("CAMERA_EnableRtspAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableRtspAuthRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_CallStreamSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraCallStreamRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_FillLightSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraConfigFillLightRead, NULL, NULL, 0);
@@ -2915,8 +2836,6 @@ status_t cameraWebInit()
     DB_CreateEntry("CAMERA_IRCut_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraIRCutModeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_IR_Swap_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraIRswapModeWrite, NULL, 0);
     DB_CreateEntry("CAMERA_DaynightMode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraDaynightModeWrite, NULL, 0);
-    DB_CreateEntry("CAMERA_OnvifEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifWrite, NULL, 0);
-    DB_CreateEntry("CAMERA_OnvifEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifAuthWrite, NULL, 0);
     DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
     DB_CreateEntry("CAMERA_CallStream_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraCallStreamWrite, NULL, 0);
     DB_CreateEntry("CAMERA_FillLight_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraFillLightWrite, NULL, 0);

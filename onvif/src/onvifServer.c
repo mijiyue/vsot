@@ -5,9 +5,11 @@
  */
 
 #include "cameraApi.h"
-#include "cameraConfig.h"
 #include "onvifServer.h"
+#include "onvifConfig.h"
+#include "onvifMain.h"
 
+#include "mmDefs.h"
 #include "coreBaseTypes.h"
 #include "vcoreReboot.h"
 #include "vSotBaseDefs.h"
@@ -16,6 +18,7 @@
 #include "vSotConfigItem.h"
 #include "propApi.h"
 
+#include "sysInfoApi.h"
 #include "logApi.h"
 #include "uMap.h"
 #include "uString.h"
@@ -96,7 +99,7 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
     _wsse__Security *wsse = NULL;
     struct _wsse__UsernameToken *token = NULL;
 
-    if (1==imCameraEnableOnvifAuth(0))
+    if (1==imOnvifEnableOnvifAuth())
     {
         if (soap->header)
         {
@@ -893,7 +896,7 @@ STATIC soap_status onvifServerSetSystemDateAndTimeProcess(struct soap *soap, str
         return SOAP_OK;
     }
     
-    enableSetTime = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, NULL, CONFIG_VSOT_ENABLE_ONVIF_SET_TIME);
+    enableSetTime = imOnvifEnableOnvifSetTime();
     if (enableSetTime != 1)
     {
         return SOAP_OK;
@@ -3141,7 +3144,7 @@ STATIC status_t onvifServerGetVideoEncoderProfile(int32_t index, onvifVideoEncod
     mmVideoSize_t vSize;
     int32_t enableOnvifRotaion = 0;
 
-    enableOnvifRotaion = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_ROTAION);
+    enableOnvifRotaion = imOnvifEnableOnvifRotaion();
     if (0 > enableOnvifRotaion)
     {
         enableOnvifRotaion = 0;
@@ -3149,10 +3152,10 @@ STATIC status_t onvifServerGetVideoEncoderProfile(int32_t index, onvifVideoEncod
     }
     snprintf(videoEncoder->token, sizeof(videoEncoder->token), "VideoEncoderToken_%d", index+1);
     snprintf(videoEncoder->name, sizeof(videoEncoder->name), "VideoEncoder_%d", index+1);
-    videoEncoder->encoding = imVideoStreamCodecGet(index);
-    resolution = imVideoStreamResolutionGet(index);
+    videoEncoder->encoding = onvifVideoStreamCodecGet(index);
+    resolution = onvifVideoStreamResolutionGet(index);
     memset(&vSize, 0, sizeof(mmVideoSize_t));
-    cameraConvertResolutionToVsize(resolution, &vSize);
+    onvifConvertResolutionToVsize(resolution, &vSize);
     if (1 == enableOnvifRotaion)
     {
         videoEncoder->resolutionHeight = vSize.width;
@@ -3164,12 +3167,12 @@ STATIC status_t onvifServerGetVideoEncoderProfile(int32_t index, onvifVideoEncod
         videoEncoder->resolutionWidth = vSize.width;
     }
 
-    videoEncoder->quality = cameraGetH264LevelByVideoResolution(resolution);
-    videoEncoder->frameRateLimit = imVideoStreamFrameRateGet(index);
-    videoEncoder->bitrateLimit = (imVideoStreamBitrateGet(index))/1024;
-    videoEncoder->encodingInterval = imVideoStreamIFrameIntervalGet(index);
+    videoEncoder->quality = onvifGetH264LevelByVideoResolution(resolution);
+    videoEncoder->frameRateLimit = onvifVideoStreamFrameRateGet(index);
+    videoEncoder->bitrateLimit = (onvifVideoStreamBitrateGet(index))/1024;
+    videoEncoder->encodingInterval = onvifVideoStreamIFrameIntervalGet(index);
     videoEncoder->govLength = 35;
-    videoEncoder->profile = onvifH264ProfileLevelGetByCameraConfig(imVideoStreamProfileGet(index));
+    videoEncoder->profile = onvifH264ProfileLevelGet(onvifVideoStreamProfileGet(index));
     videoEncoder->useCount = 1;
     
     return OK;
@@ -4218,7 +4221,7 @@ STATIC status_t onvifServerGetVideoStreamConfOptions(int32_t index, onvifVideoEn
     }
     
     memset(&param, 0, sizeof(cameraStreamConfigOptions_t));
-    if (ERROR == cameraVideoStreamConfigOptionGet(0, index, &param))
+    if (ERROR == onvifVideoStreamConfigOptionGet(0, index, &param))
     {
         return ERROR;
     }
@@ -4308,7 +4311,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct 
                 if (resolutionPtr)
                 {
                     memset(&vsize, 0, sizeof(mmVideoSize_t));
-                    cameraConvertResolutionToVsize(options.h264.resolutions[i], &vsize);
+                    onvifConvertResolutionToVsize(options.h264.resolutions[i], &vsize);
                     resolutionPtr->Width = vsize.width;
                     resolutionPtr->Height = vsize.width;
                 }
@@ -4360,79 +4363,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct 
     return SOAP_OK;
 }
 
-status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
-{
-    struct in_addr addr;
-    char strIp[64];
-    char itemName[60];
-    char pwd[60];
-    char usr[60];
 
-    if (NULL == url)
-    {
-        return ERROR;
-    }
-
-    memset(&addr, 0, sizeof(struct in_addr));
-    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
-    inet_ntoa_b(addr, strIp);
-    
-    if (1==imCameraEnableRtspAuth(0))
-    {
-        memset(itemName, 0, sizeof(itemName));
-        memset(usr, 0, sizeof(usr));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
-
-        memset(itemName, 0, sizeof(itemName));
-        memset(pwd, 0, sizeof(pwd));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
-        if (1 == index || 2 == index)
-        {
-            /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/
-            snprintf(url, size, "rtsp://%s:%s@%s/h264/stream.live%d", usr, pwd, strIp, index-1);
-
-        }
-        else if (3 == index || 4 == index)
-        {
-            snprintf(url, size, "rtsp://%s:%s@%s/h265/stream.live%d", usr, pwd, strIp, index-3);
-        }
-        else
-        {
-            snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
-        }
-    }
-    else
-    {
-        if (1 == imCameraGetCameraType(0))
-        {
-            /*rtsp://172.16.10.104/user=admin&password=tlJwpbo6&channel=1&stream=1.sdp?real_stream*/
-            snprintf(url, size, "rtsp://%s/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
-        }
-        else
-        {
-            if (1 == index || 2 == index)
-            {
-                /*rtsp://172.16.10.104/stream.live1*/
-                snprintf(url, size, "rtsp://%s/h264/stream.live%d", strIp, index-1);
-
-            }
-            else if (3 == index || 4 == index)
-            {
-                snprintf(url, size, "rtsp://%s/h265/stream.live%d", strIp, index-3);
-            }
-            else
-            {
-                /*rtsp://172.16.10.104/stream.live1*/
-                snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
-            }
-                
-        }
-    }
-    
-    return OK;
-}
 
 STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt__GetStreamUri *request, struct _trt__GetStreamUriResponse *response)
 {
@@ -4463,7 +4394,7 @@ STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt
         if (response->MediaUri->Uri)
         {
             memset(uri, 0, sizeof(uri));
-            if (OK == imVideoRtspServerUrlGet(uri, ONVIF_INFO_LENGTH, i))
+            if (OK == onvifVideoRtspServerUrlGet(uri, ONVIF_INFO_LENGTH, i))
             {
                 uStrSafeCopy(response->MediaUri->Uri, ONVIF_INFO_LENGTH, uri);
             }
@@ -4591,7 +4522,7 @@ STATIC soap_status onvifServerDeleteOSDProcess(struct soap *soap, struct _trt__D
     return SOAP_OK;
 }
 
-STATIC status_t onvifServerCbRegister()
+status_t onvifServerCbRegister()
 {
     onvifSvrSetAuthInfoFuncRegister((onvifSvrSoapAuthInfoFuncPtr)onvifServerSetAuthInfo);
     onvifSvrWsddProbeFuncRegister((onvifSvrWsddProbeFuncPtr)onvifSvrWsddProbeFunc);
@@ -4663,7 +4594,7 @@ STATIC status_t onvifServerCbRegister()
 
 }
 
-STATIC status_t onvifServerCbUnRegister()
+status_t onvifServerCbUnRegister()
 {
     return OK;
 }
@@ -4690,30 +4621,7 @@ status_t onvifServerStop()
     return OK;
 }
 
-STATIC int32_t onvifServerGetNetworkSatusEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
-{
-    onvifServerRestart();
-    onvifLog("onvif server start !\n");
-    uEventClear("NM_EVENT_NET_CONNECTED", onvifServerGetNetworkSatusEventProcess, NULL);
-
-    return 0;
-}
-
-STATIC int32_t onvifServerWaitStart(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
-{
-    if (TRUE != nmIsNetworkAvailable())
-    {
-        uEventCare("NM_EVENT_NET_CONNECTED", (EVENTPROCESS)onvifServerGetNetworkSatusEventProcess, NULL);
-    }
-    else
-    {
-        onvifServerRestart();
-        onvifLog("onvif server start !\n");
-    }
-    return 0;
-}
-
-STATIC void onvifServerInitByDefault()
+void onvifServerInitByDefault()
 {
     memset(&gOnvifClientInfo, 0, sizeof(onvifClientInfo_t));
     memset(&gOnvifScopesInfo, 0, sizeof(onvifScopesInfo_t));
@@ -4724,41 +4632,5 @@ STATIC void onvifServerInitByDefault()
     snprintf(gOnvifScopesInfo.location, sizeof(gOnvifScopesInfo.location), "%s", "country/china");
 
     return;
-}
-
-status_t onvifServerModuleInit()
-{
-    onvifServerCbRegister();
-
-    onvifServerInitByDefault();
-
-    if (0==imCameraEnableOnvif(0))
-    {
-        onvifLog("onvifServerModuleInit, onvif not enable.\n");
-        return OK;
-    }
-
-    if (TRUE != nmIsNetworkAvailable())
-    {
-        uEventCare("NM_EVENT_NET_CONNECTED", (EVENTPROCESS)onvifServerGetNetworkSatusEventProcess, NULL);
-    }
-    else
-    {
-        onvifServerRestart();
-    }
-    onvifLog("onvifServerModuleInit... OK.\n");
-
-    return OK;
-}
-
-status_t onvifServerModuleUnInit()
-{
-    onvifServerStop();
-    
-    onvifServerCbUnRegister();
-    
-    onvifLog("onvifServerEndProcess.\n");
-    
-    return OK;
 }
 

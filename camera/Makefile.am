@@ -4,7 +4,6 @@ if SSD20X
 libvsot_camera_a_SOURCES =src/cameraMain.c \
                            src/cameraConfig.c \
                            src/cameraUtils.c \
-                           src/onvifServer.c \
                            src/rtspServer.c \
                            src/vRtspClient.c \
                            src/cameraCapture.c \
@@ -27,7 +26,6 @@ else
 libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraConfig.c \
                            src/cameraUtils.c \
-                           src/onvifServer.c \
                            src/rtspServer.c \
                            src/vRtspClient.c \
                            src/cameraCapture.c \

@@ -152,6 +152,7 @@ AC_CONFIG_FILES([Makefile
                  fvFcms/Makefile
                  fvFcms/include/Makefile
                  onvif/Makefile
+                 onvif/include/Makefile
                  camera/Makefile
                  camera/include/Makefile
                  webProduct/Makefile
