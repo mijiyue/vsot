@@ -445,16 +445,24 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
     char *strInfo = NULL;
     cJSON *typeItem = NULL;
 
-    if (cJSON_Array == array->type)
-    {
-        array = cJSON_GetArrayItem(array, 0);
-    }
     response = cJSON_CreateObject();
-
     typeItem = cJSON_CreateObject();
     uParaAddObject(&response, "type", &typeItem);
     uParaAddString(&typeItem, "item", "config");
     uParaAddString(&typeItem, "cmd", cmdStr);
+
+    if (cmdStr == NULL || strlen(cmdStr) == 0 || array == NULL || cJSON_GetArraySize(array) == 0)
+    {
+        uParaAddString(&response, "code", "406");
+        strInfo = cJSON_Print(response);
+        cJSON_Delete(response);
+        return strInfo;
+    }
+
+    if (cJSON_Array == array->type)
+    {
+        array = cJSON_GetArrayItem(array, 0);
+    }
 
     dataItem = cJSON_CreateObject();
     uParaAddObject(&response, "data", &dataItem);
@@ -884,8 +892,8 @@ char *imPostDeviceByJson(cJSON *dooropenItem)
                 break;
             }
         }
-   }
-   openInfo.type = RELAY_OPEN_TYPE_HTTP_API;
+    }
+    openInfo.type = RELAY_OPEN_TYPE_HTTP_API;
 
     if (0 == strcmp(actionStr, "on"))
     {
