@@ -197,7 +197,7 @@ static int egsWebEgsFacePictureSave(cJSON *array, char *picturePath)
                 length = uB64_pton(item->valuestring, (unsigned char *)pic, b64Len);
 
                 fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
-                if (fd > 0)
+                if (fd < 0)
                 {
                     uFree(pic);
                     pic = NULL;
