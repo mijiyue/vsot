@@ -485,14 +485,6 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
                 {
                     uParaAddString(&dataItem, item->string, "");
                 }
-                if (OK==configApplySave())
-                {
-                    uParaAddString(&response, "code", "200");
-                }
-                else
-                {
-                    uParaAddString(&response, "code", "406");
-                }
             }
             uFree(value);
         }
@@ -504,6 +496,18 @@ char *imPostConfigByJson(char *cmdStr, cJSON *array)
         else
         {
 
+        }
+    }
+
+    if (0 == strcmp(cmdStr, "set"))
+    {
+        if (OK==configApplySave())
+        {
+            uParaAddString(&response, "code", "200");
+        }
+        else
+        {
+            uParaAddString(&response, "code", "406");
         }
     }
 
