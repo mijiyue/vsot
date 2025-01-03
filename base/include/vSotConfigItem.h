@@ -443,6 +443,9 @@ extern "C" {
 #define CONFIG_UI_DISPLAY_IP                        "Display IP:"   //设置IP是否可见
 #define CONFIG_UI_Wake_Mode                         "Wake Mode:"    //设置解锁模式
 
+//fcms套装设置
+#define CONFIG_UI_KIT_MODE                          "Kit Mode:"    //设置解锁模式
+
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
 #define CONFIG_VSOT_FACE_SETTING_ALIAS         "faceSetting"

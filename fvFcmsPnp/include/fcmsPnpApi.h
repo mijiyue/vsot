@@ -1,0 +1,81 @@
+/**
+ * @file fcmsPnpApi.h
+ * @brief fcms pnp模块API
+ * @author Lyx 2024
+ */
+
+#ifndef _FCMS_PNP_API_H
+#define _FCMS_PNP_API_H
+
+
+#include "coreBaseTypes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+//存储位置格式："groupCall:xxx;contacts:xxx;dssCall:xxx;rtsp:xxxx;door:xxx;"xxx为index
+#define FCMS_PNP_LOCALTION_GROUP_CALL       "groupCall:"
+#define FCMS_PNP_LOCALTION_CONTACTS         "contacts:"
+#define FCMS_PNP_LOCALTION_DSS_CALL         "dssCall:"
+#define FCMS_PNP_LOCALTION_RTSP             "rtsp:"
+#define FCMS_PNP_LOCALTION_DOOR             "door:"
+
+#define FCMS_PNP_BIND_INFO_LEN              128
+#define FCMS_PNP_BIND_LOCATION_LEN          64
+#define FCMS_PNP_BIND_NAME_LEN              64
+
+/**
+ * @brief 数据操作
+*/
+typedef enum
+{
+    FCMS_PNP_SET = 0,
+    FCMS_PNP_DEL,
+    FCMS_PNP_MODIFY,
+}fcmsPnpAction_e;
+
+/**
+ * @brief 数据绑定结构体
+*/
+typedef struct
+{
+    char newInfo[FCMS_PNP_BIND_INFO_LEN];
+    char oldInfo[FCMS_PNP_BIND_INFO_LEN];
+    char newName[FCMS_PNP_BIND_NAME_LEN];
+    char oldName[FCMS_PNP_BIND_NAME_LEN];
+    char location[FCMS_PNP_BIND_LOCATION_LEN];
+}fcmsPnpBindInfo_t;
+
+typedef status_t (*fcmsPnpContactHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+typedef status_t (*fcmsPnpRtspHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+typedef status_t (*fcmsPnpOpenDoorHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+
+/**
+ * @brief 服务器下发的数据处理回调结构体
+ */
+typedef struct
+{
+    fcmsPnpContactHandleCb onFcmsPnpContactHandleCb;
+    fcmsPnpRtspHandleCb onFcmsPnpRtspHandleCb;
+    fcmsPnpOpenDoorHandleCb onFcmsPnpOpenDoorHandleCb;
+}fcmsPnpBindHandleCbRegistry_t;
+
+/**
+ * @brief 信息绑定回调注册
+ * @param infoHandle 回调接口
+ * @return OK/ERROR
+ */
+extern status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
+
+/**
+ * @brief 套装通知请求fdps接口
+ * @param mac 
+ * @return OK/ERROR
+ */
+extern status_t fcmsPnpFdpsStarSend(char *mac);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

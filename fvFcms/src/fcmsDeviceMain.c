@@ -19,6 +19,8 @@
 #include "mqttFanvil.h"
 #include "fvRinoLinkMain.h"
 #include "sysInfoApi.h"
+#include "fcmsPnpFddp.h"
+#include "fcmsPnpMain.h"
 
 #include <curl/curl_md5.h>
 #define FLS_JSON_KEY_DATA          "data"
@@ -212,7 +214,7 @@ STATIC status_t sipAdapterConfigSet()
 
         configItemValueSet(CONFIG_DSSKEY_MODULE, NULL, CONFIG_DSS_DIAL_SWITCH_MODE, "2");
     }
-
+    configApply();
     return OK;
 }
 
@@ -299,6 +301,8 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                 ret = fvRegisterMsgParse(buf, ret, &info);
                 if (OK == ret)
                 {
+                    fcmsPnpCloudEnableSet();
+                    sipAdapterConfigSet();
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_SERVER, info.mqttUrl);
@@ -319,7 +323,6 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                     ret = sprintf(cmd, "%s%s%s", info.password, mac, MQTT_FANVIL_MAGIC);
                     mtGetHEXDigestByMemory(cmd, ret, digestStr);
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PWD, digestStr);
-                    sipAdapterConfigSet();
                     configApply();
 
                     uFree(postData);
@@ -469,6 +472,7 @@ status_t fcmsDeviceMoudleInit()
     {
         sipAdapterConfigReset(TRUE);
         devConnectFlsAccServerStart();
+        fcmsPnpCloudEnableSet();
     }
     else
     {
@@ -476,6 +480,7 @@ status_t fcmsDeviceMoudleInit()
         uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
     }
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
+    fcmsPnpMoudleInit();
     return OK;
 }
 

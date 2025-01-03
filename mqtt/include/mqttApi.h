@@ -41,7 +41,7 @@ extern "C" {
 
 #define MQTT_MSG_ID_LEN      64
 
-#define MQTT_BUFFER_SIZE_16      32
+#define MQTT_BUFFER_SIZE_16      16
 #define MQTT_BUFFER_SIZE_32      32
 #define MQTT_BUFFER_SIZE_64      64
 #define MQTT_BUFFER_SIZE_128     128
@@ -85,7 +85,7 @@ typedef enum
 
 typedef enum
 {
-    MQTT_LIST_DISABLE = 0,  /*add or modify*/
+    MQTT_LIST_DISABLE = 0,
     MQTT_LIST_ENABLE,
     MQTT_LIST_PERIOD,
 }mqttListStatus_e;
@@ -93,8 +93,9 @@ typedef enum
 typedef enum
 {
     MQTT_LIST_INVALID = -1,
-    MQTT_LIST_SET = 0,  /*add or modify*/
+    MQTT_LIST_SET = 0,
     MQTT_LIST_DEL,
+    MQTT_LIST_MODIFY,
 }mqttListAction_e;
 
 typedef enum
@@ -258,6 +259,24 @@ typedef enum
     MQTT_SIP_REGISTER = 0,
 }mqttSipRegisterType_e;
 
+typedef struct
+{
+    char mac[MQTT_BUFFER_SIZE_16];
+    char name[MQTT_BUFFER_SIZE_64];
+    char ip[MQTT_BUFFER_SIZE_16];
+    char username[MQTT_BUFFER_SIZE_32];
+    char password[MQTT_BUFFER_SIZE_64];
+}mqttBaseInfoChangeInfo_t;
+
+/**
+ * @brief 呼叫优先级
+*/
+typedef enum
+{
+    MQTT_CALL_MODE_CLOUD = 1,
+    MQTT_CALL_MODE_LOCAL,
+}mqttCallMode_e;
+
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
 
@@ -295,6 +314,22 @@ typedef struct
     mqttEgsFacePicSaveCb onEgsFacePictureSave;
         
 }mqttCbRegistry_t;
+
+typedef status_t (*mqttDeviceManageHandleCb)(ulist_t *infoList,mqttListAction_e action);
+typedef status_t (*mqttGroupCalleHandleCb)(ulist_t *infoList,mqttListAction_e action);
+typedef status_t (*mqttCallModeSetCb)(mqttCallMode_e mode);
+typedef status_t (*mqttBaseInfoChangeHandleCb)(mqttBaseInfoChangeInfo_t *info);
+
+/**
+ * @brief 服务器下发的数据处理回调结构体
+ */
+typedef struct
+{
+    mqttDeviceManageHandleCb onMqttDeviceManageHandleCb;
+    mqttGroupCalleHandleCb onMqttGroupCalleHandleCb;
+    mqttCallModeSetCb onMqttCallModeSetCb;
+    mqttBaseInfoChangeHandleCb onMqttBaseInfoChangeHandleCb;
+}mqttInfoHandleCbRegistry_t;
 
 status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath);
 status_t mqttRemoveEgsFacePic(int32_t id) ;
@@ -405,6 +440,20 @@ status_t mqttClientChannelChangeSend(char *app, char *channelName);
 mqttSipRegisterType_e mqttSipRegGet();
 
 /**
+* @brief 云端数据处理回调注册
+* @param infoHandle 回调接口
+* @return OK/ERROR
+*/
+status_t mqttInfoHandleCbRegistry(mqttInfoHandleCbRegistry_t *infoHandle);
+
+/**
+* @brief 设备基本信息改变上报服务器
+* @param baseInfo 设备基本信息
+* @return OK/ERROR
+*/
+status_t mqttClientBaseInfoChangeSend(mqttBaseInfoChangeInfo_t *baseInfo);
+
+/**
 * @brief 模块初始化
 * @param 
 * @return OK or ERROR
@@ -423,4 +472,5 @@ status_t mqttClientMoudleUninit();
 #endif
 
 #endif
+
 

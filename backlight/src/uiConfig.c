@@ -24,6 +24,7 @@ STATIC configErrNo_e uiStringLenghtCheckCb(const char *value);
 STATIC configErrNo_e uiTimeoutValueCheckCb(const char *value);
 STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value);
 STATIC configErrNo_e uiFaceMaxSimilarityValueCheckCb(const char *value);
+STATIC configErrNo_e uiKitModeValueCheckCb(const char *value);
 
 STATIC char *uiConfigLogName = "vsot.backlight.uiConfig";
 STATIC uiConfig_t gUIConfig;
@@ -65,6 +66,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_HEALTHCODE_DISPLAY_RESULT,  (addr_t)&gUIConfig.healthCodeDisplayResult,  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             uiKitModeValueCheckCb,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -117,6 +119,14 @@ STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value)
     return CONF_OK;
 }
 
+STATIC configErrNo_e uiKitModeValueCheckCb(const char *value)
+{
+    if(0 == atoi(value) || 1 == atoi(value))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_ILLEGAL;
+}
 
 int32_t infraredLightModeSetCbRegister(infraredLightModeSetCb          infraredLightModeSetCbFun)
 {

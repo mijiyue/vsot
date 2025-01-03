@@ -77,6 +77,7 @@ typedef enum
     MQTT_EVENT_RINO_INFO_GET,
     MQTT_EVENT_CALL_LOG,
     MQTT_EVENT_CHANNEL_CHANGR,
+    MQTT_EVENT_BASE_INFO_CHANGE,
 }mqttEventType_e;
 
 typedef struct
@@ -107,6 +108,12 @@ typedef struct
     char channelName[64];
 }mqttChannelChangeInfo_t;
 
+typedef struct
+{
+    char mac[MQTT_BUFFER_SIZE_16];
+    char name[MQTT_BUFFER_SIZE_64];
+}mqttNameChangeInfo_t;
+
 /**
  * @brief mqtt接收事件的参数定义 
  */
@@ -123,6 +130,8 @@ typedef struct
         mqttTokenGetInfo_t *tokenGetInfo;
         pfmCallLogInfo_t *callLogInfo;
         mqttChannelChangeInfo_t *changeInfo;
+        mqttBaseInfoChangeInfo_t *baseInfo;
+        mqttNameChangeInfo_t *nameInfo;
     }u;
 }mqttMsgInfo_t;
 

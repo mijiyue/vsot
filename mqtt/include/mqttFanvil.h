@@ -13,6 +13,7 @@
 #include "mqttclient.h"
 #include "mqttApi.h"
 #include "lb.h"
+#include "mqttMain.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,6 +59,8 @@ typedef enum
     MQTT_FV_MSG_TYPE_GROUP_CALL_RULE,
     MQTT_FV_MSG_TYPE_RINO_INFO_ACK,
     MQTT_FV_MSG_TYPE_APP_ONLINE,
+    MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY,
+    MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -109,12 +112,35 @@ typedef struct
 
 typedef struct
 {
+    char sipNumber[MQTT_NUMBER_LEN];
+    char ip[MQTT_BUFFER_SIZE_16];
+    char mac[MQTT_BUFFER_SIZE_16];
+}mqttGroupMemberInfo_t;
+
+typedef struct
+{
     char nameOld[NAME_LEN_MAX];
     char name[NAME_LEN_MAX];
+    char mac[MQTT_BUFFER_SIZE_16];
     mqttClientDeviceType_e type;
     char sipNumber[MQTT_NUMBER_LEN];
-    char rtspStreamUrl[URL_LEN_MAX];
+    char username[MQTT_BUFFER_SIZE_64];
+    char password[MQTT_BUFFER_SIZE_64];
+    char ip[MQTT_BUFFER_SIZE_16];
+    ulist_t *groupMemberList;
 }mqttDeviceManagerInfo_t;
+
+typedef struct
+{
+    char mac[MQTT_BUFFER_SIZE_16];
+}mqttGroupModifyInfo_t;
+
+typedef struct
+{
+    char groupCallNumber[MQTT_NUMBER_LEN];
+    ulist_t *groupMemberList;
+    ulist_t *groupModifyList;
+}mqttGroupCallInfo_t;
 
 typedef struct
 {
@@ -138,9 +164,6 @@ typedef struct
     status_t ret;
 }mqttFvMsgInfo_t;
 
-typedef char *(*mqttFlsDeviceNameGetCb)();
-typedef status_t (*mqttFlsDeviceNameSetCb)(char *newDeviceName);
-
 /**
  * @brief mqtt消息类型转换成字符串
  */
@@ -150,6 +173,12 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type);
  * @brief cmd topic消息解析
  */
 status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
+
+
+/**
+ * @brief Diag topic消息解析
+ */
+status_t fvDiagMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst);
 
 /**
  * @brief notify topic消息解析
@@ -244,6 +273,11 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo);
 char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info);
 
 /**
+ * @brief 基本信息改变消息创建
+ */
+char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info);
+
+/**
  * @brief sip消息创建
  */
 char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel);
@@ -282,6 +316,11 @@ status_t mqttFanvilCallLogSend(mqtt_client_t *client, pfmCallLogInfo_t *callLogI
  * @brief 声网通道改变处理函数
  */
 status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInfo_t *info);
+
+/**
+ * @brief 基本信息改变处理函数
+ */
+status_t mqttFanvilBaseInfoChangeSend(mqtt_client_t *client, mqttBaseInfoChangeInfo_t *info);
 
 /**
  * @brief sip消息发送处理函数
