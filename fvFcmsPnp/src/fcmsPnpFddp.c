@@ -634,6 +634,7 @@ status_t fcmsPnpFddpAdapterInit()
 
     gPnpDeviceType = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_TYPE);
     fddpPnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
+    configItemValueGetWithLen(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_LOCATION,gLocation,sizeof(gLocation));
     if(FALSE == gFcmsEnable && TRUE == fddpPnpEnable && FALSE == gPnpScanRun)
     {
         taskSpawn(PNP_TASK_NAME, PNP_TASK_PRIORITY, 0, PNP_TASK_STACK_SIZE, (FUNCPTR)pnpScanHandle, FALSE, 0, 0, 0, 0, 0, 0, 0, 0, 0);

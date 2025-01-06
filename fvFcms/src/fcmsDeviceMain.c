@@ -301,7 +301,6 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                 ret = fvRegisterMsgParse(buf, ret, &info);
                 if (OK == ret)
                 {
-                    fcmsPnpCloudEnableSet();
                     sipAdapterConfigSet();
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
