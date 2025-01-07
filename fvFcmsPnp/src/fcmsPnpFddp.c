@@ -41,6 +41,7 @@
 
 #define FCMS_PNP_FDDP_VALUE_NAME_CHANGE   "name"
 #define FCMS_PNP_FDDP_VALUE_BASE_CHANGE   "base"
+#define FCMS_PNP_FDDP_VALUE_PNP_DISABLE   "pnpDisable"
 #define FCMS_PNP_FDDP_VALUE_KIT_START     "kit"
 
 STATIC char *gFddpLogName = "fcmsPnp.fddp";
@@ -254,6 +255,52 @@ status_t fcmsPnpFdpsStarSend(char *mac)
     return OK;
 }
 
+STATIC status_t fcmsPnpDisabelSend()
+{
+    cJSON *root = NULL;
+    ulist_t *response = NULL;
+    fddpClientNotifyRequest_t reqData = {0};
+    fddpClientOption_t clientInfo = {0};
+
+    root = cJSON_CreateObject();
+    if(NULL == root)
+    {
+        logError(gFddpLogName, "[%s][%d] root is NULL!\n", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+    response = uListInit(FALSE);
+    if(NULL == response)
+    {
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    logDebug(gFddpLogName, "[%s][%d]!\n", __FUNCTION__,__LINE__);
+
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_PNP_DISABLE);
+    reqData.data = cJSON_PrintUnformatted(root);
+    if(reqData.data)
+    {
+        reqData.dataLen = strlen(reqData.data);
+        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
+        clientInfo.ifName = nmDevNicFullNameGet();
+        clientInfo.recvTimeout = 0;
+        fddpClientSendNotify(&clientInfo,&reqData,response);
+        uFree(reqData.data);
+        reqData.data = NULL;
+    }
+
+    while (FALSE == uListEol(response, 0))
+    {
+        uListRemoveAndFree(response, 0,fddpClientNotifyResponseFree);
+    }
+    uListUninit(response);
+    response = NULL;
+
+    cJSON_Delete(root);
+    return OK;
+}
+
 /**
  * @brief 即插即用功能
  */
@@ -415,6 +462,7 @@ STATIC status_t fcmsPnpFddpDisableHandle()
 {
     if(TRUE != gFcmsEnable)
     {
+        fcmsPnpDisabelSend();
         fcmsPnpInfoClearMsgSend(FCMS_PNP_SOURCE_LOCAL);
     }
     else
@@ -511,6 +559,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     {
         if(DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
         {
+            clientInfo.ifName = nmDevNicFullNameGet();
             snprintf(clientInfo.dstMac,sizeof(clientInfo.dstMac),"%s",discoveryInfo->mac);
             clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
             retCode = fddpClientSendGetAdminAccount(&clientInfo,&auth);
@@ -600,6 +649,10 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
             }
             uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),reqData->peerMac);
             fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+        }
+        else if(0 == strcmp(FCMS_PNP_FDDP_VALUE_PNP_DISABLE,item->valuestring))
+        {
+            fcmsPnpRecvPnpDisableMsgSend(reqData->peerMac);
         }
         else if(0 == strcmp(FCMS_PNP_FDDP_VALUE_KIT_START,item->valuestring))
         {
