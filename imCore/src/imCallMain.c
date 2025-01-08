@@ -800,9 +800,10 @@ status_t imCallCurrentChanChangedProcess(int32_t chan)
     state = imCallCallInfoGetCallState(chan);
 
     vSotInfo(imCallLogName, "curChan=[%d], curState=[%d]\n", chan, state);
-    
+
     imCallInfoChangedInform(chan, state);
-    
+    imLineoutControlProcess(chan, state);
+
     return OK;
 }
 
