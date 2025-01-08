@@ -80,6 +80,11 @@ status_t fcmsPnpCloudEnableSet()
     return OK;
 }
 
+mqttClientDeviceType_e fcmsPnpDeviceTypeGet()
+{
+    return gPnpDeviceType;
+}
+
 STATIC bool_t fdpsRequestResultCheck(otaUpdateResult_e downloadResult)
 {
     if (OTA_UPDATE_RESULT_OK==downloadResult)
