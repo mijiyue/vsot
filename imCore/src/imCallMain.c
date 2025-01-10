@@ -563,7 +563,10 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         if (0 == imCallCallInfoGetActiveCallNum())
         {
             imCallCallInfoSetCurrentChan(-1);
-            imInterSpkEnable(IM_INTERSPK_OFF);
+            if (imCallConfigGetEnableInterSpk())
+            {
+                imInterSpkEnable(IM_INTERSPK_OFF);
+            }
             imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
             imAppStateComeBackIdle();
         }
