@@ -521,6 +521,7 @@ void fcmsPnpFddpConfigPostHandle()
     if(0 != strcmp(gLocation,location) && TRUE == fddpPnpEnable)
     {
         fcmsPnpFddpDisableHandle();
+        configItemValueGetWithLen(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_LOCATION,gLocation,sizeof(gLocation));
         fcmsPnpFddpEnableHandle();
     }
 
