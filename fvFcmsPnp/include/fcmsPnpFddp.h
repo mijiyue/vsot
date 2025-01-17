@@ -10,6 +10,7 @@
 
 #include "coreBaseDefs.h"
 #include "fddpApi.h"
+#include "mqttFanvil.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,6 +56,12 @@ status_t fcmsPnpBaseChangeSend(char *ip,char *username,char *password);
  * @return OK/ERROR
  */
 status_t fcmsPnpFdpsStarSend(char *mac);
+
+/**
+ * @brief 获取设备类型
+ * @return 设备类型
+ */
+mqttClientDeviceType_e fcmsPnpDeviceTypeGet();
 
 /**
  * @brief fddp适配部分初始化

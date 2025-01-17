@@ -12,6 +12,7 @@
 #include "uEvent.h"
 #include "nmApi.h"
 #include "mqttApi.h"
+#include "mqttFanvil.h"
 
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -441,11 +442,11 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
     mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
     status_t ret = ERROR;
     int32_t id = 0;
+    mqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
 
-    while(NULL != uListGet(deviceManageList,0))//遍历链表
+    while(NULL != (deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
     {
-        deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0);
-        if(0 == strlen(deviceManageInfo->mac) && 0 == strlen(deviceManageInfo->sipNumber))
+        if(DEVICE_CLIENT_DOOR_PHONE == deviceType)
         {
             while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
             {
@@ -485,7 +486,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
             uListUninit(deviceManageInfo->groupMemberList);
             deviceManageInfo->groupMemberList = NULL;
         }
-        else
+        else if(DEVICE_CLIENT_INDOORS == deviceType)
         {
             id = fcmsPnpGetIdByMac(deviceManageInfo->mac);
             if(0 < id)
@@ -544,6 +545,20 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                 fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
                 memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
             }
+        }
+        else
+        {
+            //do nothing
+        }
+        if(deviceManageInfo->groupMemberList)
+        {
+            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            {
+                uFree(groupMemberInfo);
+                groupMemberInfo = NULL;
+            }
+            uListUninit(deviceManageInfo->groupMemberList);
+            deviceManageInfo->groupMemberList = NULL;
         }
         uFree(deviceManageInfo);
         deviceManageInfo = NULL;
