@@ -693,22 +693,48 @@ STATIC status_t fcmsPnpDeviceDelProcess(ulist_t *deviceManageList)
     fcmsPnpBindInfo_t bindInfo = {0};
     mqttGroupMemberInfo_t *groupMemberInfo = NULL;
     mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
-    
+    mqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
 
-    while(NULL != uListGet(deviceManageList,0))//遍历链表
+    while(NULL != (deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
     {
-        deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0);
-        fcmsPnpInfoGetByMac(deviceManageInfo->mac,&dbInfo);
-        fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_CLOUD);
-        fcmsPnpInfoDelById(dbInfo.id);
-        while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
+        if(DEVICE_CLIENT_DOOR_PHONE == deviceType)
         {
-            groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
-            uFree(groupMemberInfo);
-            groupMemberInfo = NULL;
+            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            {
+                fcmsPnpInfoGetByMac(groupMemberInfo->mac,&dbInfo);
+                fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_CLOUD);
+                fcmsPnpInfoDelById(dbInfo.id);
+                memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+                memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+                uFree(groupMemberInfo);
+                groupMemberInfo = NULL;
+            }
+            uListUninit(deviceManageInfo->groupMemberList);
+            deviceManageInfo->groupMemberList = NULL;
         }
-        uListUninit(deviceManageInfo->groupMemberList);
-        deviceManageInfo->groupMemberList = NULL;
+        else if(DEVICE_CLIENT_INDOORS == deviceType)
+        {
+            fcmsPnpInfoGetByMac(deviceManageInfo->mac,&dbInfo);
+            fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_CLOUD);
+            fcmsPnpInfoDelById(dbInfo.id);
+            memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+        }
+        else
+        {
+            //do nothing
+        }
+
+        if(deviceManageInfo->groupMemberList)
+        {
+            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            {
+                uFree(groupMemberInfo);
+                groupMemberInfo = NULL;
+            }
+            uListUninit(deviceManageInfo->groupMemberList);
+            deviceManageInfo->groupMemberList = NULL;
+        }
 
         uFree(deviceManageInfo);
         deviceManageInfo = NULL;
