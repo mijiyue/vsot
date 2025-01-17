@@ -32,6 +32,7 @@ typedef enum
     FCMS_PNP_BASE_INFO_UPDATE_EVENT,
     FCMS_PNP_CALL_MODE_SET_EVENT,
     FCMS_PNP_CLEAR_EVENT,
+    FCMS_PNP_RECV_PNP_DISABLE_EVENT,
 }fcmsPnpMsgEvent_e;
 
 /**
@@ -81,6 +82,14 @@ typedef struct
 }fcmsPnpClearInfo_t;
 
 /**
+ * @brief 数据清空
+*/
+typedef struct
+{
+    char mac[MAC_LEN_MAX];
+}fcmsPnpRecvPnpDisableInfo_t;
+
+/**
  * @brief 主任务处理消息
 */
 typedef struct
@@ -94,6 +103,7 @@ typedef struct
         fcmsPnpCallModeInfo_t *callMode;
         fcmsPnpClearInfo_t *clearInfo;
         ulist_t *fddpList;
+        fcmsPnpRecvPnpDisableInfo_t *disableInfo;
     }data;
 }fcmsPnpMsgInfo_t;
 
@@ -125,6 +135,13 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(mqttBaseInfoChangeInfo_t *baseInfo);
  * @return OK/ERROR
  */
 status_t fcmsPnpInfoClearMsgSend(fcmsPnpSource_e source);
+
+/**
+ * @brief 对端即插即用关闭
+ * @param mac 对端mac
+ * @return OK/ERROR
+ */
+status_t fcmsPnpRecvPnpDisableMsgSend(char *mac);
 
 /**
  * @brief 信息绑定回调注册

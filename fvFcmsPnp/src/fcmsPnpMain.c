@@ -45,6 +45,7 @@ STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
         case FCMS_PNP_BASE_INFO_UPDATE_EVENT:  	        return "base info update";
         case FCMS_PNP_CALL_MODE_SET_EVENT:  	        return "call mode set";
         case FCMS_PNP_CLEAR_EVENT:  	                return "info clear";
+        case FCMS_PNP_RECV_PNP_DISABLE_EVENT:  	        return "recv pnp disable";
         default:									    return "invalid event";
     }
 }
@@ -359,6 +360,38 @@ status_t fcmsPnpInfoClearMsgSend(fcmsPnpSource_e source)
     {
         uFree(msg.data.clearInfo);
         msg.data.clearInfo = NULL;
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t fcmsPnpRecvPnpDisableMsgSend(char *mac)
+{
+    fcmsPnpMsgInfo_t msg;
+    status_t ret = ERROR;
+
+    if(NULL == mac)
+    {
+        logError(gFcmsPnpLogName, "%s param is NULL!\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_RECV_PNP_DISABLE_EVENT;
+    msg.data.disableInfo = (fcmsPnpRecvPnpDisableInfo_t *)uMalloc(sizeof(fcmsPnpRecvPnpDisableInfo_t));
+    if(!msg.data.disableInfo)
+    {
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    uStrSafeCopy(msg.data.disableInfo->mac,sizeof(msg.data.disableInfo->mac),mac);
+
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.data.disableInfo);
+        msg.data.disableInfo = NULL;
         logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }
@@ -1762,6 +1795,25 @@ STATIC status_t fcmsPnpInfoClearHandle(fcmsPnpClearInfo_t *clearInfo)
 }
 
 /**
+ * @brief 主任务事件处理-绑定数据清除处理
+ */
+STATIC status_t fcmsPnpRecvPnpDisableHandle(fcmsPnpRecvPnpDisableInfo_t *disableInfo)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    status_t ret = ERROR;
+
+    ret = fcmsPnpInfoGetByMac(disableInfo->mac, &dbInfo);
+    if(OK == ret && FCMS_PNP_SOURCE_LOCAL == dbInfo.source)
+    {
+        fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_LOCAL);
+        fcmsPnpInfoDelById(dbInfo.id);
+    }
+
+    return OK;
+}
+
+/**
  * @brief msg发送接口
  */
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg)
@@ -1842,6 +1894,15 @@ STATIC void fcmsPnpTaskCenter()
                 fcmsPnpInfoClearHandle(msg.data.clearInfo);
                 uFree(msg.data.clearInfo);
                 msg.data.clearInfo = NULL;
+            }
+        }
+        else if(FCMS_PNP_RECV_PNP_DISABLE_EVENT == msg.event)
+        {
+            if(msg.data.disableInfo)
+            {
+                fcmsPnpRecvPnpDisableHandle(msg.data.disableInfo);
+                uFree(msg.data.disableInfo);
+                msg.data.disableInfo = NULL;
             }
         }
         else
