@@ -26,6 +26,7 @@
 #include "uAsyncCall.h"
 #include "curl_client.h"
 #include "uSocket.h"
+#include "osaSystem.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -88,7 +89,6 @@
 #define FV_JSON_KEY_USERNAME      "username"
 #define FV_JSON_KEY_DESC          "desc"
 #define FV_JSON_KEY_ALARM_TIME    "alarmTime"
-#define FV_JSON_KEY_DEVICE_ID     "deviceId"
 #define FV_JSON_KEY_DEVICE_NAME   "deviceName"
 #define FV_JSON_KEY_DEVICE_STATUS "deviceStatus"
 #define FV_JSON_KEY_DEVICE_LAST_TIME    "deviceLastTime"
@@ -96,13 +96,11 @@
 #define FV_JSON_KEY_DEVICE_TYPE   "deviceType"
 #define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
 #define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
-#define FV_JSON_KEY_DEVICE_NAME_OLD   "deviceNameOld"
 
 #define FV_JSON_KEY_UPLOAD_URL     "uploadUrl"
 #define FV_JSON_KEY_LOG_LEVEL      "level"
 #define FV_JSON_KEY_FILE_TYPE      "fileType"
 #define FV_JSON_KEY_DST_HOST       "dstHost"
-#define FV_JSON_KEY_DURATION       "duration"
 
 #define FV_JSON_KEY_SYS_INFO           "sysInfo"
 #define FV_JSON_KEY_ACCOUNT_INFO       "accountInfo"
@@ -124,8 +122,6 @@
 #define FV_JSON_KEY_SKILLS_BLUETOOTH            "bluetooth"
 #define FV_JSON_KEY_UID                         "uid"
 #define FV_JSON_KEY_CHANNEL_NAME                "channelName"
-#define FV_JSON_KEY_LOCAL_CHANNEL_NAME          "localChannelName"
-#define FV_JSON_KEY_REMOTE_CHANNEL_NAME         "remoteChannelName"
 #define FV_JSON_KEY_REJOIN                      "rejoin"
 #define FV_JSON_KEY_CONNECT_ID                  "connectId"
 #define FV_JSON_KEY_REMOTE_NUMBER               "remoteNumber"
@@ -137,15 +133,17 @@
 
 #define FV_JSON_KEY_PID                         "pid"
 #define FV_JSON_KEY_UUID                        "uuid"
-#define FV_JSON_KEY_SECRET                      "secret"
-#define FV_JSON_KEY_RINO_MAC                    "rinoMac"
 #define FV_JSON_KEY_AID                         "aid"
-#define FV_JSON_KEY_MONITOR                     "monitor"
 #define FV_JSON_KEY_RAW_DATA                    "rawData"
 #define FV_JSON_KEY_RTC_TOKEN                   "rtcToken"
 #define FV_JSON_KEY_EXPIRE_SECOND               "expireSecond"
 #define FV_JSON_KEY_GROUP_MEMBERS               "groupMembers"
-#define FV_JSON_KEY_CALL_NUMBER                 "callNumber"              
+#define FV_JSON_KEY_CALL_NUMBER                 "callNumber"
+#define FV_JSON_KEY_GROUP_MACS                  "groupMacs"
+#define FV_JSON_KEY_GROUP_IPS                    "groupIps"
+#define FV_JSON_KEY_GROUP_MODIFY_MACS           "modifyMacs"
+#define FV_JSON_KEY_GROUP_CALL_MODIFY           "modify"
+#define FV_JSON_KEY_IP                          "ip"
 
 #define FV_JSON_KEY_CALLER_NUMBER             "callerNumber"          //通话主叫号码
 #define FV_JSON_KEY_ANSWER_NUMBER           "answerNumber"          //通话被叫号码
@@ -154,6 +152,8 @@
 #define FV_JSON_KEY_HANGUP_CAUSE            "hangupCause"           //挂断原因
 #define FV_JSON_KEY_CALL_TYPE               "callType"              //通话类型
 #define FV_JSON_KEY_PRODUCT_ID               "productId"              //设备pid
+#define FV_JSON_KEY_SUPPORT_KIT              "supportKit"              //是否支持套装
+#define FV_JSON_KEY_CALL_MODE               "callMode"              //呼叫模式
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -245,6 +245,11 @@
 
 #define FV_JSON_MSG_TYPE_CHANNEL_CHANGE          "channelChange"
 #define FV_JSON_MSG_TYPE_APP_ONLINE              "appOnline"
+#define FV_JSON_MSG_TYPE_INFO_CHANGE             "info_change"
+#define FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY      "info_change_notify"
+#define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY        "call_mode_notify"
+
+#define MQTT_RTSP_PREFIX	                     "rtsp://"
 
 #define MQTT_EGS_RELAY_MAX  4
 #define MQTT_EGS_RELAY_LEN  4
@@ -272,7 +277,10 @@ typedef enum
 }mqttEgsProfileFormatType_e;
 
 STATIC char *mqttFvJsonLogName = "mqtt.json";
-STATIC mqttFlsDeviceNameSetCb gMqttFlsDeviceNameSetCb = NULL;
+STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb = NULL,
+                                                    .onMqttGroupCalleHandleCb = NULL,
+                                                    .onMqttCallModeSetCb = NULL,
+                                                    .onMqttBaseInfoChangeHandleCb = NULL};
 
 STATIC status_t fvProductIdGet(char *productId,int32_t len)
 {
@@ -294,12 +302,6 @@ STATIC status_t fvProductIdGet(char *productId,int32_t len)
     }
     logInfo(mqttFvJsonLogName, "get file update pid is %s\n", __FUNCTION__, tmp_pid);
     uStrSafeCopy(productId,len,tmp_pid);
-    return OK;
-}
-
-status_t mqttFlsDeviceNameSetCbRegister(mqttFlsDeviceNameSetCb cb)
-{
-    gMqttFlsDeviceNameSetCb = cb;
     return OK;
 }
 
@@ -358,6 +360,8 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
         case MQTT_FV_MSG_TYPE_RINO_INFO_ACK:         return FV_JSON_MSG_TYPE_RINO_INFO_ACK;
         case MQTT_FV_MSG_TYPE_APP_ONLINE:         return FV_JSON_MSG_TYPE_APP_ONLINE;
+        case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY;
+        case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
 
         default:                                 return "";
     }    
@@ -407,6 +411,16 @@ STATIC const char *fvCallReasonStrGet(pfmCallEndReason_e type)
 
         default:                                 return "";
     }    
+}
+
+status_t mqttInfoHandleCbRegistry(mqttInfoHandleCbRegistry_t *infoHandle)
+{
+    if(NULL == infoHandle)
+    {
+        return ERROR;
+    }
+    memcpy(&gMqttInfoHandle,infoHandle,sizeof(mqttInfoHandleCbRegistry_t));
+    return OK;
 }
 
 char *fvRegisterMsgCreate()
@@ -526,8 +540,8 @@ char *fvInformMsgCreate(int32_t eventCode)
 
     //从配置项获取设备位置信息，此处先为固定的
     memset(itemValue, 0, sizeof(itemValue));
-    configItemValueGetWithLen(FDDP_CONFIG_MODULE,NULL,FDDP_DEVICE_LOCATION, itemValue, sizeof(itemValue));
-    cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_ID, itemValue);
+    configItemValueGetWithLen(FDDP_CONFIG_MODULE,NULL,FDDP_DEVICE_NAME, itemValue, sizeof(itemValue));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_NAME, itemValue);
     cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_STATUS, MQTT_CLIENT_CONNECT);
     memset(timeStr,0,sizeof(timeStr));
     fvCurTimeGet(timeStr, 64);
@@ -565,7 +579,8 @@ char *fvInformMsgCreate(int32_t eventCode)
         memset(url, 0, sizeof(url));
         snprintf(url, sizeof(url),"rtsp://%s:%s@%s/h264/stream.live0", username, password, inet_ntoa(inetAddr));
         cJSON_AddStringToObject(data, FV_JSON_KEY_RTSP_STREAM, url);
-        memset(url, 0, sizeof(url));
+        cJSON_AddStringToObject(data, FV_JSON_KEY_USERNAME, username);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_PWD, password);
     }
     if(skills = cJSON_CreateArray())
     {
@@ -581,8 +596,12 @@ char *fvInformMsgCreate(int32_t eventCode)
 
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
     }
+    memset(itemValue, 0, sizeof(itemValue));
     fvProductIdGet(itemValue,sizeof(itemValue));
     cJSON_AddStringToObject(data, FV_JSON_KEY_PRODUCT_ID, itemValue);
+    memset(itemValue, 0, sizeof(itemValue));
+    configItemValueGetWithLen(CONFIG_UI_MODULE,NULL,CONFIG_UI_KIT_MODE, itemValue, sizeof(itemValue));
+    cJSON_AddNumberToObject(data, FV_JSON_KEY_SUPPORT_KIT, atoi(itemValue));
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
@@ -1047,6 +1066,48 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_FROM, from);
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_TO, info->appId);
         cJSON_AddStringToObject(data, FV_JSON_KEY_CHANNEL_NAME, info->channelName);
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    return msg;
+}
+
+char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char *msg = NULL;
+    char timeStr[64] = {0};
+    char from[MAC_LEN_MAX] = {0};
+    uint32_t aid = 0;
+    char mac[16];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_INFO_CHANGE);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    GET_TIME_TO_STR(time,mac,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    if(data = cJSON_CreateObject())
+    {
+        cJSON_AddStringToObject(data,FV_JSON_KEY_MAC,info->mac);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_IP,info->ip);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_USERNAME,info->username);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_PWD,info->password);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_NAME,info->name);
         cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     }
     
@@ -2088,6 +2149,288 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
     return OK;
 }
 
+STATIC status_t mqttParseRtspStream(char *url,mqttDeviceManagerInfo_t *listItem)
+{
+    char *start = NULL;
+    char *p = NULL;
+    char *colonPasswordStart = NULL;
+    char *colonPasswordEnd = NULL;
+    char *passwordStart = NULL;
+    char *usernameStart = NULL;
+    char *ip = NULL;
+
+    if(0 != strncmp(url,MQTT_RTSP_PREFIX,strlen(MQTT_RTSP_PREFIX)))
+    {
+        return ERROR;
+    }
+    logDebug(mqttFvJsonLogName, "[%s][%d]start!",__FUNCTION__);
+    start = (url + strlen(MQTT_RTSP_PREFIX));
+    p = start;
+
+    while (*p != '\0' && *p != '/')
+    {
+        if (*p == ':' && NULL == colonPasswordStart)
+        {
+            colonPasswordStart = p;
+            break;
+        }
+        ++p;
+    }
+
+    while (*p != '\0' && *p != '/')
+    {
+        if (*p == '@' && NULL == colonPasswordEnd)
+        {
+            colonPasswordEnd = p;
+            break;
+        }
+        ++p;
+    }
+
+    if (colonPasswordStart && colonPasswordEnd)
+    {
+        usernameStart = start;
+        uStrnSafeCopy(listItem->username,sizeof(listItem->username),usernameStart,(colonPasswordStart - usernameStart));
+
+        passwordStart = colonPasswordStart;
+
+        if (passwordStart < colonPasswordEnd)
+        {
+            ++passwordStart;    // skip over the ':'
+        }
+        uStrnSafeCopy(listItem->password,sizeof(listItem->password),passwordStart,(colonPasswordEnd - passwordStart));
+
+        start = colonPasswordEnd + 1; // skip over the '@'
+        ip = strstr(url,"/h264/");
+        if(NULL !=  ip)
+        {
+            uStrnSafeCopy(listItem->ip,sizeof(listItem->ip),start,(ip - start));
+        }
+    }
+    return OK;
+}
+
+STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
+{
+    cJSON *jsonItem = NULL;
+    cJSON *membersArray = NULL;
+    cJSON *macsArray = NULL;
+    cJSON *ipArray = NULL;
+    mqttGroupMemberInfo_t *memberInfo = NULL;
+    mqttDeviceManagerInfo_t *listItem = NULL;
+    int32_t membersTotal = 0;
+    int32_t membersCount = 0;
+
+    listItem = (mqttDeviceManagerInfo_t *)uMalloc(sizeof(mqttDeviceManagerInfo_t));
+    if(listItem)
+    {
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
+        {
+            uStrSafeCopy(listItem->name,sizeof(listItem->name),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
+        {
+            uStrSafeCopy(listItem->sipNumber,sizeof(listItem->sipNumber),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
+        {
+            mqttParseRtspStream(jsonItem->valuestring,listItem);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_USERNAME))
+        {
+            uStrSafeCopy(listItem->username,sizeof(listItem->username),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_PWD))
+        {
+            uStrSafeCopy(listItem->password,sizeof(listItem->password),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_IP))
+        {
+            uStrSafeCopy(listItem->ip,sizeof(listItem->ip),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_MAC))
+        {
+            uStrSafeCopy(listItem->mac,sizeof(listItem->mac),jsonItem->valuestring);
+        }
+
+        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
+        {
+            membersTotal = cJSON_GetArraySize(membersArray);
+            if(0 < membersTotal)
+            {
+                if(macsArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MACS))
+                {
+                    if(membersTotal != cJSON_GetArraySize(macsArray))
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d] mac total not equal member total!",__FUNCTION__,__LINE__);
+                        goto error;
+                    }
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] get groupMacs fail!",__FUNCTION__,__LINE__);
+                    goto error;
+                }
+
+                if(ipArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_IPS))
+                {
+                    if(membersTotal != cJSON_GetArraySize(ipArray))
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d] ip total not equal member total!",__FUNCTION__,__LINE__);
+                        goto error;
+                    }
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] get groupIps fail!",__FUNCTION__,__LINE__);
+                    goto error;
+                }
+
+                listItem->groupMemberList = uListInit(FALSE);
+                if(listItem->groupMemberList)
+                {
+                    for(membersCount = 0; membersCount < membersTotal; membersCount++)
+                    {
+                        memberInfo = (mqttGroupMemberInfo_t *)uMalloc(sizeof(mqttGroupMemberInfo_t));
+                        if(memberInfo)
+                        {
+                            uStrSafeCopy(memberInfo->sipNumber,sizeof(memberInfo->sipNumber),cJSON_GetArrayItem(membersArray,membersCount)->valuestring);
+                            uStrSafeCopy(memberInfo->mac,sizeof(memberInfo->mac),cJSON_GetArrayItem(macsArray,membersCount)->valuestring);
+                            uStrSafeCopy(memberInfo->ip,sizeof(memberInfo->ip),cJSON_GetArrayItem(ipArray,membersCount)->valuestring);
+                            uListAppend(listItem->groupMemberList,(addr_t)memberInfo);
+                        }
+                    }
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d]member list init error!",__FUNCTION__,__LINE__);
+                }
+            }
+        }
+        uListAppend(list,listItem);
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] listItem is NULL!",__FUNCTION__,__LINE__);
+        return ERROR;
+    }
+    return OK;
+error:
+    uListAppend(list,listItem);
+    return ERROR;
+}
+
+STATIC status_t mqttGroupCallParse(cJSON *arrayItem ,ulist_t *list,bool_t *modifyFlag)
+{
+    cJSON *jsonItem = NULL;
+    cJSON *membersArray = NULL;
+    cJSON *macsArray = NULL;
+    cJSON *ipArray = NULL;
+    cJSON *modifyArray = NULL;
+    mqttGroupMemberInfo_t *memberInfo = NULL;
+    mqttGroupModifyInfo_t *modifyInfo = NULL;
+    mqttGroupCallInfo_t *listItem = NULL;
+    int32_t membersTotal = 0;
+    int32_t membersCount = 0;
+
+    listItem = (mqttGroupCallInfo_t *)uMalloc(sizeof(mqttGroupCallInfo_t));
+    if(listItem)
+    {
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_CALL_NUMBER))
+        {
+            uStrSafeCopy(listItem->groupCallNumber,sizeof(listItem->groupCallNumber),jsonItem->valuestring);
+        }
+
+        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
+        {
+            membersTotal = cJSON_GetArraySize(membersArray);
+            if(0 < membersTotal)
+            {
+                if(macsArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MACS))
+                {
+                    if(membersTotal != cJSON_GetArraySize(macsArray))
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d] mac total not equal member total!",__FUNCTION__,__LINE__);
+                        goto error;
+                    }
+                }
+
+                if(ipArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_IPS))
+                {
+                    if(membersTotal != cJSON_GetArraySize(ipArray))
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d] ip total not equal member total!",__FUNCTION__,__LINE__);
+                        goto error;
+                    }
+                }
+
+                listItem->groupMemberList = uListInit(FALSE);
+                if(listItem->groupMemberList)
+                {
+                    for(membersCount = 0; membersCount < membersTotal; membersCount++)
+                    {
+                        memberInfo = (mqttGroupMemberInfo_t *)uMalloc(sizeof(mqttGroupMemberInfo_t));
+                        if(memberInfo)
+                        {
+                            uStrSafeCopy(memberInfo->sipNumber,sizeof(memberInfo->sipNumber),cJSON_GetArrayItem(membersArray,membersCount)->valuestring);
+                            uStrSafeCopy(memberInfo->mac,sizeof(memberInfo->mac),cJSON_GetArrayItem(macsArray,membersCount)->valuestring);
+                            uStrSafeCopy(memberInfo->ip,sizeof(memberInfo->ip),cJSON_GetArrayItem(ipArray,membersCount)->valuestring);
+                            uListAppend(listItem->groupMemberList,(addr_t)memberInfo);
+                        }
+                    }
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d]member list init error!",__FUNCTION__,__LINE__);
+                }
+            }
+            if(modifyArray = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_GROUP_MODIFY_MACS))
+            {
+                membersTotal = cJSON_GetArraySize(modifyArray);
+                if(0 < membersTotal)
+                {
+                    listItem->groupModifyList = uListInit(FALSE);
+                    if(listItem->groupModifyList)
+                    {
+                        for(membersCount = 0; membersCount < membersTotal; membersCount++)
+                        {
+                            modifyInfo = (mqttGroupModifyInfo_t *)uMalloc(sizeof(mqttGroupModifyInfo_t));
+                            if(modifyInfo)
+                            {
+                                uStrSafeCopy(modifyInfo->mac,sizeof(modifyInfo->mac),cJSON_GetArrayItem(macsArray,membersCount)->valuestring);
+                                uListAppend(listItem->groupModifyList,(addr_t)modifyInfo);
+                                *modifyFlag = TRUE;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d]member list init error!",__FUNCTION__,__LINE__);
+                    }
+                }
+            }
+
+        }
+        uListAppend(list,listItem);
+    }
+    else
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] listItem is NULL!",__FUNCTION__,__LINE__);
+        return ERROR;
+    }
+    return OK;
+error:
+    uFree(listItem);
+    listItem = NULL;
+    return ERROR;
+}
+
 STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
 {
     egsProfileInfo_t info;
@@ -2402,170 +2745,101 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     }
     if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_ADD == dst->type)
     {
-        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
-        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
-        {            
-            total = cJSON_GetArraySize(array); 
-            for(i = 0; i < total; i++)
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
-                if (arrayItem = cJSON_GetArrayItem(array, i))
+                deviceList = uListInit(FALSE);
+                if(deviceList)
                 {
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
                     {
-                        deviceManagerInfo.type = item->valueint;
-                    }
-                    else
-                    {
-                        logWarn(mqttFvJsonLogName, "%s get deviceType fail ",__FUNCTION__);
-                        continue;
-                    }
-
-                    if(DEVICE_CLIENT_DOOR_PHONE == deviceManagerInfo.type || DEVICE_CLIENT_APP == deviceManagerInfo.type)
-                    {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                        }
-
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
-                        }
-
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
-                        }
-                        mqttFanvilManagerHandler(&deviceManagerInfo);
-                    }
-                    else
-                    {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                        }
-
-                        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
-                        {
-                            membersTotal = cJSON_GetArraySize(membersArray);
-                            for(membersCount = 0; membersCount < membersTotal; membersCount++)
-                            {
-                                if (membersArrayItem = cJSON_GetArrayItem(membersArray, membersCount))
-                                {
-                                    memset(deviceManagerInfo.sipNumber,0,sizeof(deviceManagerInfo.sipNumber));
-                                    uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),membersArrayItem->valuestring);
-                                    mqttFanvilManagerHandler(&deviceManagerInfo);
-                                }
-                            }
+                            mqttDeviceManageParse(arrayItem,deviceList);
                         }
                     }
-                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_SET);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
                 }
             }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage add cb is NULL!",__FUNCTION__,__LINE__);
         }
     }
     else if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_MODIFY == dst->type)
     {
-        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
-        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
-        {            
-            total = cJSON_GetArraySize(array); 
-            for(i = 0; i < total; i++)
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
-                if (arrayItem = cJSON_GetArrayItem(array, i))
+                deviceList = uListInit(FALSE);
+                if(deviceList)
                 {
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME_OLD))
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
                     {
-                        uStrSafeCopy(deviceManagerInfo.nameOld,sizeof(deviceManagerInfo.nameOld),item->valuestring);
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttDeviceManageParse(arrayItem,deviceList);
+                        }
                     }
-
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_NAME))
-                    {
-                        uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                    }
-                    
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
-                    {
-                        deviceManagerInfo.type = item->valueint;
-                    }
-
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
-                    {
-                        uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
-                    }
-
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
-                    {
-                        uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
-                    }
-                    mqttFanvilManagerHandlerModify(&deviceManagerInfo);
-                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_MODIFY);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
                 }
             }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage modify cb is NULL!",__FUNCTION__,__LINE__);
         }
     }
     else if(MQTT_FV_MSG_TYPE_DEVICE_MANAGE_DELETE == dst->type)
     {
-        mqttDeviceManagerInfo_t deviceManagerInfo = {0};
-        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
-        {            
-            total = cJSON_GetArraySize(array); 
-            for(i = 0; i < total; i++)
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
-                if (arrayItem = cJSON_GetArrayItem(array, i))
+                deviceList = uListInit(FALSE);
+                if(deviceList)
                 {
-                    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
                     {
-                        deviceManagerInfo.type = item->valueint;
-                    }
-                    else
-                    {
-                        logWarn(mqttFvJsonLogName, "%s get deviceType fail ",__FUNCTION__);
-                        continue;
-                    }
-
-                    if(DEVICE_CLIENT_DOOR_PHONE == deviceManagerInfo.type || DEVICE_CLIENT_APP == deviceManagerInfo.type)
-                    {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                        }
-
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_SIP_NUMBER))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),item->valuestring);
-                        }
-
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_RTSP_STREAM))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.rtspStreamUrl,sizeof(deviceManagerInfo.rtspStreamUrl),item->valuestring);
-                        }
-                        mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
-                    }
-                    else
-                    {
-                        if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
-                        {
-                            uStrSafeCopy(deviceManagerInfo.name,sizeof(deviceManagerInfo.name),item->valuestring);
-                        }
-
-                        if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
-                        {
-                            membersTotal = cJSON_GetArraySize(membersArray);
-                            for(membersCount = 0; membersCount < membersTotal; membersCount++)
-                            {
-                                if (membersArrayItem = cJSON_GetArrayItem(membersArray, membersCount))
-                                {
-                                    memset(deviceManagerInfo.sipNumber,0,sizeof(deviceManagerInfo.sipNumber));
-                                    uStrSafeCopy(deviceManagerInfo.sipNumber,sizeof(deviceManagerInfo.sipNumber),membersArrayItem->valuestring);
-                                    mqttFanvilManagerHandlerDelete(&deviceManagerInfo);
-                                }
-                            }
+                            mqttDeviceManageParse(arrayItem,deviceList);
                         }
                     }
-                    memset(&deviceManagerInfo,0,sizeof(mqttDeviceManagerInfo_t));
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_DEL);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
                 }
             }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage delete cb is NULL!",__FUNCTION__,__LINE__);
         }
     }
     else if (MQTT_FV_MSG_TYPE_CFG == dst->type)
@@ -2748,37 +3022,55 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     }
     else if(MQTT_FV_MSG_TYPE_GROUP_CALL_RULE == dst->type)
     {
-        int32_t retCode = -1;
-        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        if(gMqttInfoHandle.onMqttGroupCalleHandleCb)
         {
-            total = cJSON_GetArraySize(array);
-            
-            for(i = 0; i < total; i++)
+            ulist_t *groupCallList = NULL;
+            bool_t modify = FALSE;
+            mqttListAction_e action = MQTT_LIST_INVALID;
+
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
-                if (arrayItem = cJSON_GetArrayItem(array, i))
+                groupCallList = uListInit(FALSE);
+                if(groupCallList)
                 {
-                    if(MQTT_LIST_SET == cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_ACTION)->valueint)
+                    total = cJSON_GetArraySize(array);
+                
+                    for(i = 0; i < total; i++)
                     {
-                        mqttGroupCallRuleSet(arrayItem);
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttGroupCallParse(arrayItem,groupCallList,&modify);
+                        }
+                    }
+                    if(TRUE == modify)
+                    {
+                        gMqttInfoHandle.onMqttGroupCalleHandleCb(groupCallList,MQTT_LIST_MODIFY);
                     }
                     else
                     {
-                        mqttGroupCallRuleDelete(arrayItem);
+                        if(MQTT_LIST_SET == cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_ACTION)->valueint)
+                        {
+                            gMqttInfoHandle.onMqttGroupCalleHandleCb(groupCallList,MQTT_LIST_SET);
+                        }
+                        else
+                        {
+                            gMqttInfoHandle.onMqttGroupCalleHandleCb(groupCallList,MQTT_LIST_DEL);
+                        }
                     }
                 }
             }
-            retCode = configApplySave();
-            if(retCode)
+            else
             {
-                logWarn(mqttFvJsonLogName, "%s configApplySave error !error code = [%d]", __FUNCTION__,configErrNoGet());
+                logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
             }
         }
         else
         {
-            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
-            ret = ERROR;
-            goto funcExit;
+            logWarn(mqttFvJsonLogName, "[%s][%d] group call cb is NULL!",__FUNCTION__,__LINE__);
         }
+        
     }
     else
     {
@@ -3051,6 +3343,14 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_MSG_PUSH;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ", __FUNCTION__);
@@ -3065,59 +3365,135 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         goto funcExit;
     }
 
-    if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+    if(MQTT_FV_MSG_TYPE_MSG_PUSH == dst->type)
     {
-        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_ID))
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
         {
-            dst->u.notifyInfo.id = item->valueint;
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_ID))
+            {
+                dst->u.notifyInfo.id = item->valueint;
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get id fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONTENT))
+            {
+                uStrSafeCopy(dst->u.notifyInfo.content, sizeof(dst->u.notifyInfo.content), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get content fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CREATE_TIME))
+            {
+                uStrSafeCopy(dst->u.notifyInfo.createTime, sizeof(dst->u.notifyInfo.createTime), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get createTime fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TITLE))
+            {
+                uStrSafeCopy(dst->u.notifyInfo.title, sizeof(dst->u.notifyInfo.title), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get title fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
         }
         else
         {
-            logWarn(mqttFvJsonLogName, "%s get id fail ",__FUNCTION__);
+            logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
             ret = ERROR;
             goto funcExit;
         }
-
-        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONTENT))
+    }
+    else if (MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY == dst->type)
+    {
+        mqttBaseInfoChangeInfo_t info = {0};
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
         {
-            uStrSafeCopy(dst->u.notifyInfo.content, sizeof(dst->u.notifyInfo.content), item->valuestring);
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_MAC))
+            {
+                uStrSafeCopy(info.mac, sizeof(info.mac), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_IP))
+            {
+                uStrSafeCopy(info.ip, sizeof(info.ip), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_USERNAME))
+            {
+                uStrSafeCopy(info.username, sizeof(info.username), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_PWD))
+            {
+                uStrSafeCopy(info.password, sizeof(info.password), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_NAME))
+            {
+                uStrSafeCopy(info.name, sizeof(info.name), item->valuestring);
+            }
+
+            if(gMqttInfoHandle.onMqttBaseInfoChangeHandleCb)
+            {
+                gMqttInfoHandle.onMqttBaseInfoChangeHandleCb(&info);
+            }
         }
         else
         {
-            logWarn(mqttFvJsonLogName, "%s get content fail ",__FUNCTION__);
+            logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
             ret = ERROR;
             goto funcExit;
         }
-
-        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CREATE_TIME))
+    }
+    else if(MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
         {
-            uStrSafeCopy(dst->u.notifyInfo.createTime, sizeof(dst->u.notifyInfo.createTime), item->valuestring);
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CALL_MODE))
+            {
+                if(gMqttInfoHandle.onMqttCallModeSetCb)
+                {
+                    gMqttInfoHandle.onMqttCallModeSetCb(item->valueint);
+                }
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get callMode fail ", __FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
         }
         else
         {
-            logWarn(mqttFvJsonLogName, "%s get createTime fail ",__FUNCTION__);
+            logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
             ret = ERROR;
             goto funcExit;
         }
-
-        if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TITLE))
-        {
-            uStrSafeCopy(dst->u.notifyInfo.title, sizeof(dst->u.notifyInfo.title), item->valuestring);
-        }
-        else
-        {
-            logWarn(mqttFvJsonLogName, "%s get title fail ",__FUNCTION__);
-            ret = ERROR;
-            goto funcExit;
-        }
-
+        
     }
     else
     {
-        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
-        ret = ERROR;
-        goto funcExit;
+        //do nothing
     }
+    
 
     funcExit:
     if(root)

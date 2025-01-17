@@ -71,6 +71,7 @@ const char *mqttEventToString(mqttEventType_e event)
         case MQTT_EVENT_RINO_INFO_GET:  return "rinoInfoGet";
         case MQTT_EVENT_CALL_LOG:       return "callLog";
         case MQTT_EVENT_CHANNEL_CHANGR: return "channelChange";
+        case MQTT_EVENT_BASE_INFO_CHANGE: return "baseInfoChange";
         case MQTT_EVENT_EXIT:           return "Exit";
         default:                        return "invalid event";
     }
@@ -645,6 +646,11 @@ STATIC status_t mqttClientChannelChangeProcess(mqtt_client_t *client, mqttChanne
     return mqttFanvilChannelChangeSend(client,info);
 }
 
+STATIC status_t mqttClientBaseInfoChangeProcess(mqtt_client_t *client, mqttBaseInfoChangeInfo_t *info)
+{
+    return mqttFanvilBaseInfoChangeSend(client,info);
+}
+
 STATIC void mqttTaskCenter()
 {
     mqttServerType_e serverType = mqttConfigServerTypeGet();
@@ -837,6 +843,17 @@ STATIC void mqttTaskCenter()
                     }
                     uFree(msg.u.changeInfo);
                     msg.u.changeInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_BASE_INFO_CHANGE:
+                if (msg.u.baseInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientBaseInfoChangeProcess(gMqttContext.client,msg.u.baseInfo);
+                    }
+                    uFree(msg.u.baseInfo);
+                    msg.u.baseInfo = NULL;
                 }
                 continue;
             default:
@@ -1219,6 +1236,43 @@ status_t mqttClientChannelChangeSend(char *app, char *channelName)
     }
     return OK;
 }
+
+status_t mqttClientBaseInfoChangeSend(mqttBaseInfoChangeInfo_t *baseInfo)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    if(NULL == baseInfo)
+    {
+        logError(mqttMainLogName, "%s baseInfo is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_BASE_INFO_CHANGE;
+    msg.u.baseInfo = (mqttBaseInfoChangeInfo_t *)uMalloc(sizeof(mqttBaseInfoChangeInfo_t));
+    if (!msg.u.baseInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.baseInfo,baseInfo,sizeof(mqttBaseInfoChangeInfo_t));
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.baseInfo);
+        msg.u.baseInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
 
 STATIC status_t mqttStart()
 {
