@@ -265,11 +265,12 @@ status_t egsGeneratePicName(char *fileName)
 STATIC status_t egsReport(egsReportType_e type, addr_t param)
 {
     egsReportInfo_t reportInfo;
-    int32_t snapshotEnable = securityConfigIncludeSnapshotEnableGet();
+    int32_t snapshotMode = securityConfigIncludeSnapshotEnableGet();
     int32_t relayLogSeverType = securityConfigRelayLogSeverTypeGet();
     int32_t snapshotResult = ERROR;
     char fileName[FILE_NAME_LEN_MAX] = {0};
-
+    int32_t facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
+    int32_t shouldTriggerSnapshot = FALSE;
     if (NULL == param)
     {
         logError(egsMainLogName, "%s param error ! \n", __FUNCTION__); 
@@ -310,20 +311,28 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     }
 
     //egsReportInfoShow(&reportInfo);
-    if(snapshotEnable == 1 && relayLogSeverType == 1 && type == EGS_REPORT_RELAY_OPEN)
+
+    if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) && relayLogSeverType == 1 && type == EGS_REPORT_RELAY_OPEN)
     {
-        if (gEgsSnapshotFunc != NULL)
+        if (reportInfo.u.openInfo.type != RELAY_OPEN_TYPE_FACE || 
+            (reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE && facePictureDisplayMode == 0)) //人脸开门且开启显示模式有自己的抓图逻辑，不在此额外触发抓图
         {
-            egsGeneratePicName(fileName);
-            snapshotResult = gEgsSnapshotFunc(EGS_HTTP_SNAPSHOT_PATH, fileName);
-            if(snapshotResult == OK)
-            {
-                snprintf(reportInfo.u.openInfo.currentPic,sizeof(reportInfo.u.openInfo.currentPic), "%s/%s",EGS_HTTP_SNAPSHOT_PATH,fileName);
-            }
-            else
-            {
-                logError(egsMainLogName, "%s: snapshot failed ! \n", __FUNCTION__);
-            }
+            shouldTriggerSnapshot = TRUE;
+        }
+    }
+
+    if (shouldTriggerSnapshot && gEgsSnapshotFunc != NULL)
+    {
+        egsGeneratePicName(fileName);
+        snapshotResult = gEgsSnapshotFunc(EGS_HTTP_SNAPSHOT_PATH, fileName);
+        if(snapshotResult == OK)
+        {
+            memset(reportInfo.u.openInfo.recordPic, 0, sizeof(reportInfo.u.openInfo.recordPic));
+            snprintf(reportInfo.u.openInfo.recordPic,sizeof(reportInfo.u.openInfo.recordPic), "%s/%s",EGS_HTTP_SNAPSHOT_PATH,fileName);
+        }
+        else
+        {
+            logError(egsMainLogName, "%s: snapshot failed ! \n", __FUNCTION__);
         }
     }
 

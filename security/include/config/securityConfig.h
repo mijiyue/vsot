@@ -42,7 +42,7 @@ char* securityConfigRelayLogSeverAddrGet();
 char* securityConfigRelayLogSeverInfoGet();
 int32_t securityConfigRelayLogExportEnableGet();
 int32_t securityConfigGetEnableLogs();
-int32_t securityConfigIncludeSnapshotEnableGet();
+int32_t securityConfigIncludeSnapshotEnableGet(); //获取抓拍模式(第一位上报场景图，第二位上报场景图中的人脸图，第三位上报人脸识别图)
 int32_t securityConfigGetInputAlarmRingToneDuration();
 
 #ifdef __cplusplus

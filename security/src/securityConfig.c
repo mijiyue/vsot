@@ -37,6 +37,10 @@
 #define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MIN  0   /*单位秒*/
 #define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_MAX  600 /*单位秒*/
 #define SECURITY_CONFIG_INPUT_ALARM_RING_DURATION_DEFAULT  5 /*单位秒*/
+#define SECURITY_CONFIG_SNAPSHOT_MODE_VALUE_MIN  SECURITY_CONFIG_SNAPSHOT_NONE
+#define SECURITY_CONFIG_SNAPSHOT_MODE_VALUE_MAX  SECURITY_CONFIG_SNAPSHOT_ALL_BITS   //三种抓图都开启
+
+
 
 STATIC int32_t gPreVDMConfig = 0;
 
@@ -65,7 +69,7 @@ typedef struct
     char *relayLogSeverAddr;
     char *relayLogSeverInfo;
     char securityPasswd[PASSWORD_LEN_MAX];
-    int32_t relayLogSnapshotEnable;
+    int32_t relayLogSnapshotEnable;  /*上报抓图模式,第一位控制场景图，第二位控制场景中的人脸图，第三位控制人脸识别图*/
     int32_t inputAlarmRingDuration;   /**< 报警铃声持续时间，单位秒，只针对504 506报警输入*/
 }vSotSecurityConfig_t;
 
@@ -78,6 +82,7 @@ STATIC configErrNo_e securityVmdMaxErrorCheckCB(const char *value);
 STATIC configErrNo_e securityVmdDurationMaxErrorCheckCB(const char *value);
 
 STATIC configErrNo_e securityinputAlarmRingDurationErrorCheckCB(const char *value);
+STATIC configErrNo_e securitySnapshotModeErrorCheckCB(const char *value);
 
 STATIC char *securityConfigLogName = "vsot.security.config";
 
@@ -106,7 +111,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_RELAY_SERVER_ADDR,         (addr_t)&gSecurityConfig.relayLogSeverAddr,     CONFIG_ITEM_DATA_STRING,  FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_RELAY_SERVER_TYPE,         (addr_t)&gSecurityConfig.relayLogSeverType,    CONFIG_ITEM_DATA_INT32,       8,                    CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_RELAY_INFO,                (addr_t)&gSecurityConfig.relayLogSeverInfo,     CONFIG_ITEM_DATA_STRING,  FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,     NULL,          0},
-{CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE,(addr_t)&gSecurityConfig.relayLogSnapshotEnable, CONFIG_ITEM_DATA_INT32,      8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
+{CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE,(addr_t)&gSecurityConfig.relayLogSnapshotEnable, CONFIG_ITEM_DATA_INT32,      8,                    CONFIG_ITEM_ACCESS_NORMAL,    securitySnapshotModeErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS,   (addr_t)&gSecurityConfig.enableInputLogs,     CONFIG_ITEM_DATA_INT32,        8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_PASSWD,           (addr_t)gSecurityConfig.securityPasswd,        CONFIG_ITEM_DATA_PASSWD, PASSWORD_LEN_MAX,         CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE,(addr_t)&gSecurityConfig.inputAlarmRingDuration,CONFIG_ITEM_DATA_INT32,   8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityinputAlarmRingDurationErrorCheckCB, NULL,     0},
@@ -183,6 +188,15 @@ STATIC configErrNo_e securityAlarmInfoMsgErrorCheckCB(const char *value)
     return CONF_OK;
 }
 
+STATIC configErrNo_e securitySnapshotModeErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=SECURITY_CONFIG_SNAPSHOT_MODE_VALUE_MIN) && (atoi(value)<=SECURITY_CONFIG_SNAPSHOT_MODE_VALUE_MAX)) 
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+}
 STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
     gPreVDMConfig = securityConfigGetEnableVdm();

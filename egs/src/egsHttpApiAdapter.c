@@ -56,8 +56,6 @@
 
 STATIC char *egsHttpApiLogName = "egs.httpapi";
 
-STATIC int32_t gReportFacePicture       = -1;
-STATIC int32_t gReportAccessLogPicture  = -1;
 
 
 // STATIC char *egsPostDeviceLogsInfoByDatetimeGet(cJSON *logItem);
@@ -2990,26 +2988,23 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     char currentPicPath[FILE_PATH_LEN_MAX];
     char temp[32] = {'\0'};
     char *extraJsonInfo = NULL;
+    int32_t snapshotMode = securityConfigIncludeSnapshotEnableGet();
+    int32_t facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
 
     if (NULL == receiveInfo)
     {
-        logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);   
+        logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);
         return NULL;
     }
 
     if (receiveInfo->type != EGS_REPORT_RELAY_OPEN)
     {
-        logError(egsHttpApiLogName, "%s receive type is %d!!\n", __FUNCTION__, receiveInfo->type);   
+        logError(egsHttpApiLogName, "%s receive type is %d!!\n", __FUNCTION__, receiveInfo->type);
         return NULL;
     }
-    if(-1 == gReportFacePicture || -1 == gReportAccessLogPicture)
-    {
-        gReportFacePicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_FACE_PICTURE);
-        gReportAccessLogPicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_ACCESS_LOG_PICTURE);
-    }
 
-    logDebug(egsHttpApiLogName, "%s gReportFacePicture = %d\n", __FUNCTION__,gReportFacePicture);
-    logDebug(egsHttpApiLogName, "%s gReportAccessLogPicture = %d\n", __FUNCTION__,gReportAccessLogPicture);
+    logDebug(egsHttpApiLogName, "%s snapshotMode = %d\n", __FUNCTION__, snapshotMode);
+
     openInfo.result = receiveInfo->u.openInfo.result;
     openInfo.type = receiveInfo->u.openInfo.type;
     openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
@@ -3018,52 +3013,18 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
 
     if (openInfo.type == RELAY_OPEN_TYPE_FACE)
     {
-        if (RELAY_OPEN_FAILED == receiveInfo->u.openInfo.result)
+        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) // 上报场景图
         {
-            currentPicStr = uStrReverseChr(receiveInfo->u.openInfo.currentPic, '/');
-            recordPicStr = uStrReverseChr(receiveInfo->u.openInfo.recordPic, '/');
-            if (currentPicStr && recordPicStr)
-            {
-                memset(tempPath, 0, sizeof(tempPath));
-                // uStrnSafeCopy(tempPath, sizeof(tempPath), receiveInfo->u.openInfo.currentPic, str-receiveInfo->u.openInfo.currentPic);
-                // snprintf(currentPicPath, FILE_PATH_LEN_MAX, "%s/fail/%s", tempPath, str+1);
-                snprintf(currentPicPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_PICTURE_LOGS_FAIL_FACE_PATH, currentPicStr+1);
-                snprintf(tempPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_FAIL_SCENE_LOGS_PATH, recordPicStr+1);
-                uStrSafeCopy(receiveInfo->u.openInfo.recordPic, FILE_PATH_LEN_MAX, tempPath);
-            }
+            imPictureToBase64(receiveInfo->u.openInfo.recordPic, recordPic, IM_PIC_BASE64);
         }
-        else
+        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_BIT) // 上报场景中的人脸图
         {
-            uStrSafeCopy(currentPicPath, FILE_PATH_LEN_MAX, receiveInfo->u.openInfo.currentPic);
+            imPictureToBase64(receiveInfo->u.openInfo.currentPic, currentPic, IM_PIC_BASE64);
         }
-
-        if(1 == gReportFacePicture)
+        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_RECOGNITION_BIT) // 上报人脸识别图
         {
             imPictureToBase64(receiveInfo->u.openInfo.facePic, facePic, IM_PIC_BASE64);
         }
-        else
-        {
-            logDebug(egsHttpApiLogName, "[%s]gReportFacePicture: %d",__FUNCTION__,gReportFacePicture);
-        }
-        
-        switch (gReportAccessLogPicture)
-        {
-            case IM_HTTP_API_ACCESS_LOG_NONE:
-                break;
-            case IM_HTTP_API_ACCESS_LOG_CAPTURE:
-                imPictureToBase64(currentPicPath, currentPic, IM_PIC_BASE64);
-                break;
-            case IM_HTTP_API_ACCESS_LOG_SCENE:
-                imPictureToBase64(receiveInfo->u.openInfo.recordPic, recordPic, IM_PIC_BASE64);
-                break;
-            case IM_HTTP_API_ACCESS_LOG_ALL:
-                imPictureToBase64(currentPicPath, currentPic, IM_PIC_BASE64);
-                imPictureToBase64(receiveInfo->u.openInfo.recordPic, recordPic, IM_PIC_BASE64);
-                break;
-            default:
-                break;
-        }
-        
         uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
     }
 
@@ -3071,6 +3032,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     {
         uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
     }
+
     nmGetMacAddress(macStr,NM_MAC_ADDR_CHAR_WITHOUT_COLON);
     openTime = time(NULL);
     if (strlen(openInfo.refID) == 0)
@@ -3079,7 +3041,6 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     }
 
     responseData = cJSON_CreateObject();
-
     typeItem = cJSON_CreateObject();
     uParaAddObject(&responseData, "type", &typeItem);
     uParaAddString(&typeItem, "item", "device_log");
@@ -3094,16 +3055,24 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
 
     if (0 != strlen(recordPic))
     {
-        cJSONAddItemToObjectForHttpApi(openInfoItem, "pictureData", recordPic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshot", recordPic); //场景图
+        if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) && facePictureDisplayMode == 0) //额外抓拍的图片上报完要删除
+        {
+            if (remove(receiveInfo->u.openInfo.recordPic) != 0)
+            {
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.recordPic);
+            }
+        }
     }
     if (0 != strlen(currentPic))
     {
-        cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshotData", currentPic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "faceSnapshot", currentPic); //场景图裁出来的人脸
     }
     if (0 != strlen(facePic))
     {
-        cJSONAddItemToObjectForHttpApi(openInfoItem, "faceData", facePic);
+        cJSONAddItemToObjectForHttpApi(openInfoItem, "faceData", facePic); //人脸识别图
     }
+
     snprintf(temp, sizeof(temp), "%d", openInfo.relayIndex);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "relay", temp);
 
@@ -3128,7 +3097,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     cJSONAddItemToObjectForHttpApi(openInfoItem, "faceSimilarity", temp);
 
     memset(temp, 0, sizeof(temp));
-    snprintf(temp, sizeof(temp), "%d,%d,%d,%d", receiveInfo->u.openInfo.faceRect.x,  receiveInfo->u.openInfo.faceRect.y, 
+    snprintf(temp, sizeof(temp), "%d,%d,%d,%d", receiveInfo->u.openInfo.faceRect.x, receiveInfo->u.openInfo.faceRect.y,
                             receiveInfo->u.openInfo.faceRect.w, receiveInfo->u.openInfo.faceRect.h);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "facePosition", temp);
 
@@ -3167,6 +3136,7 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     char temp[32] = {'\0'};
     char *extraJsonInfo = NULL;
     char snapShotPic[IM_PIC_BASE64] = {0};
+    int32_t snapshotMode = securityConfigIncludeSnapshotEnableGet();
     if (NULL == receiveInfo)
     {
         logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);   
@@ -3183,7 +3153,7 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.type = receiveInfo->u.openInfo.type;
     openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
     openInfo.reason = receiveInfo->u.openInfo.reason;
-    uStrSafeCopy(openInfo.currentPic, sizeof(openInfo.currentPic), receiveInfo->u.openInfo.currentPic);
+    uStrSafeCopy(openInfo.recordPic, sizeof(openInfo.recordPic), receiveInfo->u.openInfo.recordPic);
 
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
@@ -3230,15 +3200,15 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     snprintf(temp, sizeof(temp), "%d", openTime);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "openTime", temp);
 
-    if(securityConfigIncludeSnapshotEnableGet() == 1)
+    if(snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT)
     {
-        if (strlen(openInfo.currentPic) > 0 && access(openInfo.currentPic, F_OK) == 0)
+        if (strlen(openInfo.recordPic) > 0 && access(openInfo.recordPic, F_OK) == 0)
         {
-            imPictureToBase64(openInfo.currentPic, snapShotPic, IM_PIC_BASE64); // 转换图片为Base64编码
+            imPictureToBase64(openInfo.recordPic, snapShotPic, IM_PIC_BASE64); // 转换图片为Base64编码
             cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshot", snapShotPic);
-            if(remove(openInfo.currentPic) != 0)
+            if(remove(openInfo.recordPic) != 0)
             {
-                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.currentPic);
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.recordPic);
             }
         }
 
@@ -4388,39 +4358,6 @@ STATIC int32_t egsApiPostPwdInfoProcess(mtHttpPostParam_t *param)
     return OK;
 }
 
-status_t egsConfigChangeProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
-{
-    char * strInfo = NULL;
-    cJSON *responseData = NULL;
-    configChangeEvent_t *newEventParam = NULL;
-
-    if (NULL == eventParam)
-    {
-        return ERROR;
-    }
-
-    newEventParam = (configChangeEvent_t*)eventParam;
-    if ((!strcmp(newEventParam->moduleName, CONFIG_PLATFORM_ACCESS_TABLE_HEAD)))
-    {
-        gReportFacePicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_FACE_PICTURE);
-        gReportAccessLogPicture = configItemValueGetInteger(CONFIG_PLATFORM_ACCESS_TABLE_HEAD,"",CONFIG_REPORT_ACCESS_LOG_PICTURE);
-    }
-    responseData = cJSON_CreateObject();
-
-    cJSONAddItemToObjectForHttpApi(responseData, "moduleName", newEventParam->moduleName);
-    cJSONAddItemToObjectForHttpApi(responseData, "subModuleName", newEventParam->subModuleName);
-
-    strInfo = cJSON_Print(responseData);
-    cJSON_Delete(responseData);
-
-    if (strInfo)
-    {
-        uFree(strInfo);
-        strInfo = NULL;
-    }
-
-    return OK;
-}
 
 status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
 {
@@ -4554,7 +4491,6 @@ status_t egsApiProductHttpInit()
     /*主动上传过人记录*/
     uEventCare("EGS_EVENT_REPORT", egsHttpApiEgsEventHandleProcess, NULL);
     uEventCare("EGS_MQTT_AGENT_EVENT_REPORT", egsMqttAgentHttpApiEgsEventHandleProcess, NULL);
-    uEventCare(CONFIG_EVENT_NAME, egsConfigChangeProcess, NULL);
 
     return OK;
 }
