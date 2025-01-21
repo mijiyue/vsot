@@ -583,7 +583,12 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
     {
         return ret;
     }
-    
+
+    if (info->faceId != EGS_INVALID_FACE_ID && strlen(info->refId) == 0) //同add逻辑一致，修改一条用户的人脸信息时，同时更新refId，避免http上报faceId为空
+    {
+        snprintf(info->refId, sizeof(info->refId), "%llu", info->faceId);
+    }
+
     column = EGS_SUMMARY_COLUMN_NUM-1;
     columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
     if (NULL == columnValueList)

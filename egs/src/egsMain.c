@@ -271,6 +271,7 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     char fileName[FILE_NAME_LEN_MAX] = {0};
     int32_t facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
     int32_t shouldTriggerSnapshot = FALSE;
+    int32_t includeFaceRecognition = FALSE;
     if (NULL == param)
     {
         logError(egsMainLogName, "%s param error ! \n", __FUNCTION__); 
@@ -312,10 +313,12 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     //egsReportInfoShow(&reportInfo);
 
+    includeFaceRecognition = (reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE || \
+                              reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
+                              reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
     if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) && relayLogSeverType == 1 && type == EGS_REPORT_RELAY_OPEN)
     {
-        if (reportInfo.u.openInfo.type != RELAY_OPEN_TYPE_FACE || 
-            (reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE && facePictureDisplayMode == 0)) //人脸开门且开启显示模式有自己的抓图逻辑，不在此额外触发抓图
+        if (!includeFaceRecognition || (includeFaceRecognition && facePictureDisplayMode == 0)) //人脸开门且开启显示模式有自己的抓图逻辑，不在此额外触发抓图
         {
             shouldTriggerSnapshot = TRUE;
         }
@@ -2725,7 +2728,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     egsStatus_e egsStatus = egsStatusGet();
     egsCardReport_t reportInfo;
     int32_t multiIndex = -1;
-
+    egsSummaryInfo_t faceInfo;
     if (NULL == recvInfo)
     {
         logDebug(egsMainLogName, "%s recvInfo error.", __FUNCTION__);
@@ -2991,10 +2994,17 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 {
                     if(0 != gEgsContext.multiInfo->faceDBId)
                     {
+                        memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
+                        egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
                         openInfo.type = RELAY_OPEN_TYPE_FACE_AND_CARD;
                         uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
                         uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
                         uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+                        openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+                        openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+                        uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
+
+                        uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
                     }
                     else if(0 != strlen(gEgsContext.multiInfo->pwd))
                     {
@@ -3026,10 +3036,17 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
                 egsRelayExtraItemCopy(recvInfo->cardId, gEgsContext.openExtra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
                 if(0 != gEgsContext.multiInfo->faceDBId)
                 {
+                    memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
+                    egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
                     openInfo.type = RELAY_OPEN_TYPE_FACE_AND_CARD;
                     uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
                     uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
                     uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+                    openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+                    openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+                    uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
+
+                    uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
                 }
                 else if(0 != strlen(gEgsContext.multiInfo->pwd))
                 {
@@ -3583,6 +3600,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     relayOpenResult_e openResult = RELAY_OPEN_FAILED;
     egsRelayOpenInfo_t openInfo;
     int32_t multiIndex = -1;
+    egsSummaryInfo_t faceInfo;
 
     if (NULL == pwdInfo)
     {
@@ -3750,10 +3768,17 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
             {
                 if(0 != gEgsContext.multiInfo->faceDBId)
                 {
+                    memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
+                    egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
                     openInfo.type = RELAY_OPEN_TYPE_FACE_AND_PWD;
                     uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
                     uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
                     uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+                    openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+                    openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+                    uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
+
+                    uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
                 }
                 else if (0 != strlen(gEgsContext.multiInfo->card))
                 {
@@ -3786,10 +3811,17 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         
             if(0 != gEgsContext.multiInfo->faceDBId)
             {
+                memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
+                egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
                 openInfo.type = RELAY_OPEN_TYPE_FACE_AND_PWD;
                 uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
                 uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
                 uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
+                openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+                openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
+
+                uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
             }
             else if (0 != strlen(gEgsContext.multiInfo->card))
             {
@@ -4772,11 +4804,16 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
                 {
                     uStrSafeCopy(openInfo.multiCheckItem, DOMAIN_LEN_MAX, itemValue);
                 }
-                
                 openInfo.relayIndex = faceInfo.relay;
                 uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, gEgsContext.multiInfo->facePath);
                 uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
                 uStrSafeCat(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
+                openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
+                openInfo.faceRect = gEgsContext.multiInfo->faceRect;
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
+
+                uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
+
                 egsRelayOpenProcess(&openInfo);
             }
             egsStatusUpdate(EGS_STATUS_NORMAL);

@@ -2990,7 +2990,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     char *extraJsonInfo = NULL;
     int32_t snapshotMode = securityConfigIncludeSnapshotEnableGet();
     int32_t facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
-
+    int32_t includeFaceRecognition = FALSE;
     if (NULL == receiveInfo)
     {
         logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);
@@ -3011,7 +3011,11 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
-    if (openInfo.type == RELAY_OPEN_TYPE_FACE)
+    includeFaceRecognition = (openInfo.type == RELAY_OPEN_TYPE_FACE || \
+                              openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
+                              openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
+
+    if (includeFaceRecognition)
     {
         if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) // 上报场景图
         {
@@ -3048,7 +3052,7 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
     openInfoItem = cJSON_CreateObject();
-    cJSONAddItemToObjectForHttpApi(openInfoItem, "faceID", openInfo.refID);
+    cJSONAddItemToObjectForHttpApi(openInfoItem, "refID", openInfo.refID);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "mac", macStr);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "userName", receiveInfo->u.openInfo.userName);
     cJSONAddItemToObjectForHttpApi(openInfoItem, "extra", openInfo.extra);
@@ -4371,7 +4375,7 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     int32_t relayLogSeverPort = securityConfigRelayLogSeverPortGet();
     int32_t relayLogExportEnable = securityConfigRelayLogExportEnableGet();
     char deviceLogUrl[128] = {0};
-
+    int32_t includeFaceRecognition = FALSE;
     if (NULL == eventParam)
     {
         return ERROR;
@@ -4402,8 +4406,10 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s relayLogSeverPort = %d\n", __FUNCTION__,relayLogSeverAddr,relayLogSeverPort);
         reportInfo = (egsReportInfo_t*) eventParam;
-
-        if (reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE)
+        includeFaceRecognition = (reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE || \
+                                  reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
+                                  reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
+        if (includeFaceRecognition)
         {
             strInfo = egsDeviceLogCreatByJson(reportInfo);
         }
