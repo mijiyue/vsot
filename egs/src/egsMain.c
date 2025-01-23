@@ -1379,6 +1379,11 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     relayIndex_e relayReport = RELAY_INVALID;
     relayFollowMode_e followMode;
     egsRelayOpenInfo_t *followOpenInfo = NULL;
+    char cmd[256] = {0};
+    char *currentPicStr = NULL;
+    char *recordPicStr = NULL;
+    char newCurrentPicPath[FILE_PATH_LEN_MAX] = {0};
+    char newRecordPicPath[FILE_PATH_LEN_MAX] = {0};
 
     if (NULL == openInfo)
     {
@@ -1462,6 +1467,38 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     else
     {
         logDebug(egsMainLogName, "%s relay%d open failed", __FUNCTION__, openInfo->relayIndex+1);
+        if (openInfo->type == RELAY_OPEN_TYPE_FACE || \
+            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
+            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_PWD)  //开门失败需要将默认保存在success目录下的图片移动到fail目录下
+        {
+            currentPicStr = uStrReverseChr(openInfo->currentPic, '/');
+            recordPicStr = uStrReverseChr(openInfo->recordPic, '/');
+            if (currentPicStr)
+            {
+                snprintf(newCurrentPicPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_PICTURE_LOGS_FAIL_FACE_PATH, currentPicStr + 1);
+                if (0 != access(EGS_PICTURE_LOGS_FAIL_FACE_PATH, 0))
+                {
+                    memset(cmd, 0, sizeof(cmd));
+                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_LOGS_FAIL_FACE_PATH);
+                    vSystem(cmd);
+                }
+                rename(openInfo->currentPic, newCurrentPicPath);
+            }
+            if (recordPicStr)
+            {
+                snprintf(newRecordPicPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_FAIL_SCENE_LOGS_PATH, recordPicStr + 1);
+                if (0 != access(EGS_FAIL_SCENE_LOGS_PATH, 0))
+                {
+                    memset(cmd, 0, sizeof(cmd));
+                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_FAIL_SCENE_LOGS_PATH);
+                    vSystem(cmd);
+                }
+                rename(openInfo->recordPic, newRecordPicPath);
+
+                snprintf(openInfo->currentPic, FILE_PATH_LEN_MAX, "%s", newCurrentPicPath);
+                snprintf(openInfo->recordPic, FILE_PATH_LEN_MAX, "%s", newRecordPicPath);
+            }
+        }
         uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
         egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED, openInfo->reason);

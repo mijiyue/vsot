@@ -1001,11 +1001,6 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
     relayIndex_e relayStart;
     relayIndex_e relayEnd;
     int32_t outputNums = 0;
-    char tempPath[64];
-    char cmd[64];
-    char recordPath[128];
-    char *currentPicStr = NULL;
-    char *recordPicStr = NULL;
     
     if (NULL == openInfo)
     {
@@ -1047,54 +1042,9 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
                 uStrSafeCopy(logsInfo.facePic, FILE_PATH_LEN_MAX, openInfo->facePic);
                 snprintf(logsInfo.faceSimilarity, sizeof(logsInfo.faceSimilarity), "%lf", openInfo->faceSimilarity);
                 snprintf(logsInfo.faceRect, sizeof(logsInfo.faceRect), "%d,%d,%d,%d", openInfo->faceRect.x, openInfo->faceRect.y, openInfo->faceRect.w, openInfo->faceRect.h);
-                if (RELAY_OPEN_TYPE_FACE==logsInfo.openType && RELAY_OPEN_FAILED==logsInfo.openResult)
-                {
-                    currentPicStr = uStrReverseChr(openInfo->currentPic, '/');
-                    recordPicStr = uStrReverseChr(openInfo->recordPic, '/');
-                    if (currentPicStr && recordPicStr)
-                    {
-                        // memset(tempPath, 0, sizeof(tempPath));
-                        // uStrnSafeCopy(tempPath, sizeof(tempPath), openInfo->currentPic, str-openInfo->currentPic);
-                        // snprintf(logsInfo.currentPic, FILE_PATH_LEN_MAX, "%s/fail/%s", tempPath, str+1);
-                        // snprintf(recordPath, sizeof(recordPath), "%s/fail", tempPath);
-                        // if (0 != access(recordPath, 0))
-                        // {
-                        //     memset(cmd, 0, sizeof(cmd));
-                        //     snprintf(cmd, sizeof(cmd), "mkdir -p %s", recordPath);
-                        //     vSystem(cmd);
-                        // }
-                        // rename(openInfo->currentPic, logsInfo.currentPic);
 
-                        // uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
-                        snprintf(logsInfo.currentPic, FILE_PATH_LEN_MAX, "%s/%s", EGS_PICTURE_LOGS_FAIL_FACE_PATH, currentPicStr+1);
-                        if (0 != access(EGS_PICTURE_LOGS_FAIL_FACE_PATH, 0))
-                        {
-                            memset(cmd, 0, sizeof(cmd));
-                            snprintf(cmd, sizeof(cmd), "mkdir -p %s",EGS_PICTURE_LOGS_FAIL_FACE_PATH);
-                            vSystem(cmd);
-                        }
-                        rename(openInfo->currentPic, logsInfo.currentPic);
-
-                        snprintf(logsInfo.recordPic, FILE_PATH_LEN_MAX, "%s/%s", EGS_FAIL_SCENE_LOGS_PATH, recordPicStr+1);
-                        if (0 != access(EGS_FAIL_SCENE_LOGS_PATH, 0))
-                        {
-                            memset(cmd, 0, sizeof(cmd));
-                            snprintf(cmd, sizeof(cmd), "mkdir -p %s",EGS_FAIL_SCENE_LOGS_PATH);
-                            vSystem(cmd);
-                        }
-                        rename(openInfo->recordPic, logsInfo.recordPic);
-                    }
-                    else
-                    {
-                        uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
-                        uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
-                    }
-                }
-                else
-                {
-                    uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
-                    uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
-                }
+                uStrSafeCopy(logsInfo.recordPic, FILE_PATH_LEN_MAX, openInfo->recordPic);
+                uStrSafeCopy(logsInfo.currentPic, FILE_PATH_LEN_MAX, openInfo->currentPic);
                 relayLogsInfoAdd(&logsInfo);
             }
         }
