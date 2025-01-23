@@ -1557,6 +1557,13 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputState(struct soap *soa
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
 		return soap->error;
+	
+	soap->error = __tds__SetSoapAuthInfo(soap);
+	if (soap->error)
+	{
+		return soap->error;
+	}
+
 	soap->error = __tds__SetRelayOutputState(soap, soap_tmp___tds__SetRelayOutputState.tds__SetRelayOutputState, &tds__SetRelayOutputStateResponse);
 	if (soap->error)
 		return soap->error;
@@ -1598,6 +1605,12 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputSettings(struct soap *
 		return soap->error;
 	}
 	if (soap_body_end_in(soap) || soap_envelope_end_in(soap) || soap_end_recv(soap))
+	{
+		return soap->error;
+	}
+
+	soap->error = __tds__SetSoapAuthInfo(soap);
+	if (soap->error)
 	{
 		return soap->error;
 	}
@@ -1650,6 +1663,12 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__GetRelayOutputs(struct soap *soap)
 	 || soap_envelope_end_in(soap)
 	 || soap_end_recv(soap))
 		return soap->error;
+
+	soap->error = __tds__SetSoapAuthInfo(soap);
+	if (soap->error)
+	{
+		return soap->error;
+	}
 
 	soap->error = __tds__GetRelayOutputs(soap, soap_tmp___tds__GetRelayOutputs.tds__GetRelayOutputs, &tds__GetRelayOutputsResponse);
 	if (soap->error)
