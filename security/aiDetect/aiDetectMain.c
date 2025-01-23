@@ -103,11 +103,6 @@ STATIC status_t imSecurityAiDetectTriggerProcess(char * eventName, void * handle
     int32_t keyIndex = 0;
     int32_t timeOut = 0;
     int32_t programKey = 0;
-    int32_t outputNums = 0;
-    int32_t i = 0;
-    int32_t enableSaveSnap = 0;
-    aiDetectLogsInfo_t saveInfo = {0};
-
     aiDetectValueInfo_t *info = NULL;
 
     info = (aiDetectValueInfo_t *)eventParam;
@@ -116,9 +111,8 @@ STATIC status_t imSecurityAiDetectTriggerProcess(char * eventName, void * handle
         vSotWarn(imAiDetectLogName, "param invalid\n");
         return -1;
     }
-    
-    vSotDebug(imAiDetectLogName, "recv ai detect value, id=[%d] picturePath=[%s]\n", info->id, info->picturePath);
-    
+    vSotDebug(imAiDetectLogName, "recv ai detect value, id=[%d]\n", info->id);
+
     if (TRUE==aiDetectConfigGetTriggerBySms())
     {
         imSecurityAiDetectTriggerSendSms();
@@ -159,14 +153,6 @@ STATIC status_t imSecurityAiDetectTriggerProcess(char * eventName, void * handle
         }
     }
 
-    enableSaveSnap = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_HUMANOID_ENABLE);
-    if (TRUE == enableSaveSnap)
-    {
-        saveInfo.issuingTime = info->timestamp;
-        saveInfo.type = 7;//对应captureTriggerMode_e中的CAPTURE_TRIGGER_BY_HUMANOID
-        uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, info->picturePath);
-        aiDetectLogsInfoAdd(&saveInfo);
-    }
     return OK;
 }
 

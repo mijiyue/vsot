@@ -68,6 +68,7 @@ typedef enum
     CAMERA_CAPTURE_EVENT_VMD,          /*移动侦测*/    
     CAMERA_CAPTURE_EVENT_RELAY,        /*开门触发抓拍*/
     CAMERA_CAPTURE_EVENT_KEYWORD,      /*关键字触发抓拍*/
+    CAMERA_CAPTURE_EVENT_HUMANOID,     /*人形识别触发抓拍*/
 }cameraEventType_e;
 
 
@@ -817,6 +818,29 @@ STATIC int32_t cameraCaptureTriggerByKeywordProcessCb(char *eventName, void *han
     return 0;
 }
 
+STATIC int32_t cameraCaptureTriggerByHumanoidProcessCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    cameraMsg_t msg;
+
+    if(NULL == eventParam)
+    {
+        vSotDebug(cameraMainName, "%s eventParam is NULL\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (TRUE != cameraConfigGetCaptureByHumanoidEnable())
+    {
+        vSotDebug(cameraMainName, "%s humanoid trigger not enable", __FUNCTION__);
+        return 0;
+    }
+
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_CAPTURE_EVENT_HUMANOID;
+    cameraMsgSend(&msg);
+
+    return 0;
+}
+
 STATIC int32_t cameraIrCutDaynightCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     cameraMsg_t msg;
@@ -1059,6 +1083,10 @@ STATIC void cameraTaskCenter()
         {
             cameraCaptureTriggerByKeywordProcess();
         }
+        else if (CAMERA_CAPTURE_EVENT_HUMANOID == msg.event)
+        {
+            cameraCaptureTriggerByHumanoidProcess();
+        }
         else if (CAMERA_EVENT_DETECTION_LIGHT == msg.event)
         {
             cameraDetectionLightChangedProcess(msg.u.detectionChanged.state);
@@ -1130,6 +1158,7 @@ STATIC void cameraTaskCenter()
     uEventCare("IM_SECURITY_INPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByInputProcessCb, NULL);
     uEventCare("IM_SECURITY_VMD_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByVmdProcessCb, NULL);
     uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)cameraCaptureTriggerByKeywordProcessCb, NULL);
+    uEventCare(IM_SECURITY_PERSON_DETECT_TRIGGER, (EVENTPROCESS)cameraCaptureTriggerByHumanoidProcessCb, NULL);
     uEventCare("IM_EVENT_DETECTION_LIGHT_CHANGED", (EVENTPROCESS)cameraDetectionLightChangedCb, NULL);
     uEventCare("IM_SECURITY_OUTPUT_TRIGGER", (EVENTPROCESS)cameraCaptureTriggerByRelayProcessCb, NULL);
 

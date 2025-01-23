@@ -1020,3 +1020,12 @@ status_t cameraCaptureTriggerByKeywordProcess()
     info.mode = CAPTURE_TRIGGER_BY_KEYWORD;
     return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_KEYWORD, &info);
 }
+
+status_t cameraCaptureTriggerByHumanoidProcess()
+{
+    cameraCaptureInfo_t info;
+
+    memset(&info, 0, sizeof(cameraCaptureInfo_t));
+    info.mode = CAPTURE_TRIGGER_BY_HUMANOID;
+    return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_HUMANOID, &info);
+}
