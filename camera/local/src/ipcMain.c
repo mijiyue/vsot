@@ -670,13 +670,13 @@ static void ipcDeviceSearch()
                 }
                 ipcConnectProcess();
                 ipcStatusSet(IPC_STATUS_CONNECT_SUCCESS);    
-                ipcRtspServerStart();
+                //ipcRtspServerStart();
                 logInfo(ipcMainLogTag, "%s search success", __FUNCTION__);
             }
             sleep(10);
         }
     }    
-    ipcRtspServerStop();
+    //ipcRtspServerStop();
     ipcStatusSet(IPC_STATUS_NONE);
 }
 

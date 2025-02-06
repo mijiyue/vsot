@@ -164,6 +164,8 @@ AC_CONFIG_FILES([Makefile
                  fvFcmsPnp/include/Makefile
                  broadcast/Makefile
                  broadcast/include/Makefile
+                 rtspServer/Makefile
+                 rtspServer/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
