@@ -301,7 +301,7 @@ void *readAudioFromSocket(void)
 
                             playAudio = TRUE;
                             rtpSendFd = sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd;
-                            audioCseq = htons(sessionInfo->audioCseq);
+                            /*audioCseq = htons(sessionInfo->audioCseq);
                             
                             memcpy(&audioLastRtpTimeStamp, data+4, sizeof(uint32_t));
                             if (sessionInfo->audioLastRtpTimeStamp != audioLastRtpTimeStamp)
@@ -315,7 +315,7 @@ void *readAudioFromSocket(void)
                             audioRtpTimeStamp = htonl(sessionInfo->audioRtpTimeStamp);
                             
                             memcpy(data+2, &audioCseq, sizeof(uint16_t));
-                            memcpy(data+4, &audioRtpTimeStamp, sizeof(uint32_t));
+                            memcpy(data+4, &audioRtpTimeStamp, sizeof(uint32_t));*/
                             bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.audioUdpInfo.rtpOutPeer, sizeof(struct sockaddr_in));
                             if (bytes_sent == -1 || bytes_sent != len)
                             {
@@ -328,10 +328,10 @@ void *readAudioFromSocket(void)
                         {
                             playAudio = TRUE;
                             buffer[0] = 0x24;
-                            buffer[1] = 2;
+                            buffer[1] = 0x02;
                             networkOrder = htons(len);
                             memcpy(buffer+2, &networkOrder, sizeof(uint16_t));
-                            audioCseq = htons(sessionInfo->audioCseq);
+                            /*audioCseq = htons(sessionInfo->audioCseq);
 
                             memcpy(&audioLastRtpTimeStamp, data+4, sizeof(uint32_t));
                             if (sessionInfo->audioLastRtpTimeStamp != audioLastRtpTimeStamp)
@@ -342,10 +342,10 @@ void *readAudioFromSocket(void)
                                 }
                                 sessionInfo->audioLastRtpTimeStamp = audioLastRtpTimeStamp;
                             }
-                            audioRtpTimeStamp = htonl(sessionInfo->audioRtpTimeStamp);
+                            audioRtpTimeStamp = htonl(sessionInfo->audioRtpTimeStamp);*/
                             
-                            memcpy(data+2, &audioCseq, sizeof(uint16_t));
-                            memcpy(data+4, &audioRtpTimeStamp, sizeof(uint32_t));
+                            //memcpy(data+2, &audioCseq, sizeof(uint16_t));
+                            //memcpy(data+4, &audioRtpTimeStamp, sizeof(uint32_t));
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
@@ -377,6 +377,9 @@ void *readAudioFromSocket(void)
                 pos = 0;
                 sessionList = gRtspServerContext->sessionList;
                 playAudio = FALSE;
+                
+                //audioRtpTimeStamp = htonl(sessionInfo->audioRtpTimeStamp);
+                //memcpy(data+16, &audioRtpTimeStamp, sizeof(uint32_t));
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     rtspSessionListLock();
@@ -387,7 +390,7 @@ void *readAudioFromSocket(void)
                         {
                             playAudio = TRUE;
                             rtpSendFd = sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd;
-                            bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.audioUdpInfo.rtpOutPeer, sizeof(struct sockaddr_in));
+                            bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpOutPeer, sizeof(struct sockaddr_in));
                             if (bytes_sent == -1 || bytes_sent != len)
                             {
                                 logDebug(rtspServerLogTag, "%s Warning: Not all data was sent, only %zd out of %zu bytes.", __FUNCTION__, bytes_sent, len);
@@ -398,7 +401,7 @@ void *readAudioFromSocket(void)
                         {
                             playAudio = TRUE;
                             buffer[0] = 0x24;
-                            buffer[1] = 3;
+                            buffer[1] = 0x03;
                             networkOrder = htons(len);
                             memcpy(buffer+2, &networkOrder, sizeof(uint16_t));
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
@@ -437,7 +440,7 @@ void *readAudioFromSocket(void)
 
 void *readVideoFromSocket(void *arg)
 {
-    uint16_t chan = *(uint16_t *)arg;
+    uint8_t chan = *(uint8_t *)arg;
     int sockfd = 0, rtpSendFd = 0, sockfdRtcpFd = 0, maxFd = 0;
     struct sockaddr_in client_addr = {0};
     struct sockaddr_in server_addr = {0};
@@ -504,20 +507,21 @@ void *readVideoFromSocket(void *arg)
     serverRtcpaddr.sin_addr.s_addr = inet_addr("127.0.0.1");// 本地回环地址
     if (1 == chan)
     {
-        server_addr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO1_RTCP);
+        serverRtcpaddr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO1_RTCP);
     }
     else if (2 == chan)
     {
-        server_addr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO2_RTCP);
+        serverRtcpaddr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO2_RTCP);
     }
     else 
     {
-        server_addr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO1_RTCP);
+        serverRtcpaddr.sin_port = htons(RTSP_MEDIA_DATA_VIDEO1_RTCP);
     }
 
     if (bind(sockfdRtcpFd, (const struct sockaddr *)&serverRtcpaddr, sizeof(serverRtcpaddr)) < 0)
     {
        close(sockfdRtcpFd);
+       close(sockfd);
        return ;
     }
 
@@ -529,11 +533,9 @@ void *readVideoFromSocket(void *arg)
     {
        maxFd = sockfd + 1;
     }
-
     data = buffer + 4;
     while (1) 
     {
-        fd_set tmp_fds = readfds;
         timeout.tv_sec = 5;
         timeout.tv_usec = 0;
         FD_ZERO(&readfds);
@@ -568,7 +570,7 @@ void *readVideoFromSocket(void *arg)
                         {
                             playVideo = TRUE;
                             rtpSendFd = sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd;
-                            videoCseq = htons(sessionInfo->videoCseq);
+                            /*videoCseq = htons(sessionInfo->videoCseq);
                             
                             
                             memcpy(&videoCurrRtpTimeStamp, data+4, sizeof(uint32_t));
@@ -583,7 +585,7 @@ void *readVideoFromSocket(void *arg)
                             
                             videoRtpTimeStamp = htonl(sessionInfo->videoRtpTimeStamp);
                             memcpy(data+2, &videoCseq, sizeof(uint16_t));
-                            memcpy(data+4, &videoRtpTimeStamp, sizeof(uint32_t));
+                            memcpy(data+4, &videoRtpTimeStamp, sizeof(uint32_t));*/
                             bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.videoUdpInfo.rtpOutPeer, sizeof(struct sockaddr_in));
                             if (bytes_sent == -1 || bytes_sent != len)
                             {
@@ -600,7 +602,7 @@ void *readVideoFromSocket(void *arg)
                             buffer[1] = 0;
                             networkOrder = htons(len);
                             memcpy(buffer+2, &networkOrder, sizeof(uint16_t));
-                            videoCseq = htons(sessionInfo->videoCseq);
+                            /*videoCseq = htons(sessionInfo->videoCseq);
 
                             memcpy(&videoCurrRtpTimeStamp, data+4, sizeof(uint32_t));
                             if (sessionInfo->videoLastRtpTimeStamp != videoCurrRtpTimeStamp)
@@ -614,7 +616,7 @@ void *readVideoFromSocket(void *arg)
                             
                             videoRtpTimeStamp = htonl(sessionInfo->videoRtpTimeStamp);
                             memcpy(data+2, &videoCseq, sizeof(uint16_t));
-                            memcpy(data+4, &videoRtpTimeStamp, sizeof(uint32_t));
+                            memcpy(data+4, &videoRtpTimeStamp, sizeof(uint32_t));*/
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
@@ -640,8 +642,9 @@ void *readVideoFromSocket(void *arg)
             len = 0;
             memset(buffer, 0, sizeof(buffer));
         }
+        
         if (FD_ISSET(sockfdRtcpFd, &readfds))
-            {
+        {
             len = recvfrom(sockfdRtcpFd, data, 1024, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
@@ -664,13 +667,12 @@ void *readVideoFromSocket(void *arg)
                             {
                                 logDebug(rtspServerLogTag, "%s Warning: Not all data was sent, only %zd out of %zu bytes.", __FUNCTION__, bytes_sent, len);
                             }
-
                         }
                         else if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TCP_TYPE && sessionInfo->playVideo == TRUE)
                         {
                             playVideo = TRUE;
                             buffer[0] = 0x24;
-                            buffer[1] = 1;
+                            buffer[1] = 0x01;
                             networkOrder = htons(len);
                             memcpy(buffer+2, &networkOrder, sizeof(uint16_t));
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
@@ -747,7 +749,7 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
 {
     mmStreamParam_t param = {0};
     mmStreamId_t mmStreamId = 0;
-    int8_t chan = 0;
+    uint8_t chan = 0;
     int32_t width = 0, height = 0;
     char desStr[10];
     
@@ -797,9 +799,9 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
         param.rtp.remoteRtpPort = RTSP_MEDIA_DATA_VIDEO2_RTP;
         param.rtp.remoteRtcpPort = RTSP_MEDIA_DATA_VIDEO2_RTCP;
     }
+
     param.egressPt = 96;
     param.direction = MM_DIR_SENDONLY;
-
     cameraResolutionValueGet(chan, &width, &height);
     param.media.video.encVsize.width = width;
     param.media.video.encVsize.height = height;

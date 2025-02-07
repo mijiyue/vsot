@@ -525,8 +525,10 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
                 udpInfo->rtcpOutPeer.sin_port = htons(udpInfo->cli_ports.rtcpPort);
                 udpInfo->rtpFd = 0;
                 memset(&sessionInfo->rtpTransportInfo.rtpSerPeer, 0, sizeof(struct sockaddr_in));
+                memset(&sessionInfo->rtpTransportInfo.rtcpSerPeer, 0, sizeof(struct sockaddr_in));
 
                 udpOpen(udpInfo->ser_ports.rtpPort, &sessionInfo->rtpTransportInfo.rtpSerPeer, &(udpInfo->rtpFd));
+                udpOpen(udpInfo->ser_ports.rtcpPort, &sessionInfo->rtpTransportInfo.rtcpSerPeer, &(udpInfo->rtcpFd));
             }
         }
         else
