@@ -363,7 +363,8 @@ status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
     cameraH264StreamInfo_t stream;
     int32_t maxChan = 0, chan = 0;
     int32_t handle = 0;
-
+    char *captureData = NULL;
+    uint32_t captureDataLen = 0;
     if(imgPath == NULL || fileName == NULL)
     {
         return ERROR;
@@ -383,7 +384,6 @@ status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
         logError(cameraCaptureName, "%s: video start error.", __FUNCTION__);
         return ERROR;
     }
-    
     ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
     if (ret != OK)
     {
@@ -391,17 +391,37 @@ status_t cameraCaptureSnapshotProcess(char *imgPath, char *fileName)
         logError(cameraCaptureName, "%s: video get error.", __FUNCTION__);
         return ERROR;
     }
-
-    if(cameraCaptureDataSaveToLocalProcess(stream.start, stream.length, fileName, imgPath) == OK)
+    captureDataLen = stream.length;
+    captureData = uMalloc(captureDataLen);
+    if (captureData)
     {
+        memcpy(captureData, stream.start, captureDataLen);
+    }
+    else
+    {
+        logError(cameraCaptureName, "%s: malloc fail.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if(cameraCaptureDataSaveToLocalProcess(captureData, captureDataLen, fileName, imgPath) == OK)
+    {
+
         cameraVideoStreamRelease(0, chan, stream.chan);
         cameraVideoStop(0, chan, handle);
+        if (captureData)
+        {
+            uFree(captureData);
+        }
         return OK;
     }
     else
     {
         cameraVideoStreamRelease(0, chan, stream.chan);
         cameraVideoStop(0, chan, handle);
+        if (captureData)
+        {
+            uFree(captureData);
+        }
         return ERROR;
     }
 }
@@ -423,7 +443,8 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     char mountPath[64] = {0};
     char capturePath[64] = {0};
     captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
-
+    char *captureData = NULL;
+    uint32_t captureDataLen = 0;
     vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
 
     if ((maxChan = cameraMaxChannelGet(0)) == 0)
@@ -445,6 +466,17 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
         cameraVideoStreamRelease(0, chan, stream.chan);
         cameraVideoStop(0, chan, handle);
         vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
+        return ERROR;
+    }
+    captureDataLen = stream.length;
+    captureData = uMalloc(captureDataLen);
+    if (captureData)
+    {
+        memcpy(captureData, stream.start, captureDataLen);
+    }
+    else
+    {
+        logError(cameraCaptureName, "%s: malloc fail.", __FUNCTION__);
         return ERROR;
     }
 
@@ -510,9 +542,7 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     {
         snprintf(fileName, sizeof(fileName), "%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr);
     }
-
-    cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
-
+    cameraCaptureDataUploadProcess(captureData , captureDataLen, fileName);
     if (saveMode == CAPTURE_SAVE_SD || saveMode == CAPTURE_SAVE_BOTH)
     {
         sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
@@ -524,14 +554,14 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
             memset(fullPath, 0, sizeof(fullPath));
             sprintf(fullPath, "%s/%s", EGS_PICTURE_DETECT_PATH, fileName);
-            cameraCaptureDataSaveLocalProcess(0, stream.start, stream.length, fileName);
+            cameraCaptureDataSaveLocalProcess(0, captureData , captureDataLen, fileName);
         }
         else
         {
             sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
             memset(fullPath, 0, sizeof(fullPath));
             sprintf(fullPath, "%s/%s", capturePath, fileName);
-            cameraCaptureDataSaveSdProcess(devicePath, mountPath, stream.start, stream.length, fileName);
+            cameraCaptureDataSaveSdProcess(devicePath, mountPath, captureData , captureDataLen, fileName);
         }
     }
 
@@ -550,7 +580,10 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
 
     cameraVideoStreamRelease(0, chan, stream.chan);
     cameraVideoStop(0, chan, handle);
-    
+    if (captureData)
+    {
+        uFree(captureData);
+    }
     return OK;
 }
 
