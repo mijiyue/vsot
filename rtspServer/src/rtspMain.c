@@ -349,7 +349,7 @@ void *readAudioFromSocket(void)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
-                                logInfo(rtspServerLogTag, "%s session %d client write error.", __FUNCTION__, sessionInfo->sessionId);
+                                logInfo(rtspServerLogTag, "%s session 0x%x client write error.", __FUNCTION__, sessionInfo->sessionId);
                             }
                             sessionInfo->audioCseq++;
 
@@ -407,7 +407,7 @@ void *readAudioFromSocket(void)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
-                                logDebug(rtspServerLogTag, "%s session %d client write error.", __FUNCTION__, sessionInfo->sessionId);
+                                logDebug(rtspServerLogTag, "%s session 0x%x client write error.", __FUNCTION__, sessionInfo->sessionId);
                             }
                         }
                     }
@@ -463,7 +463,13 @@ void *readVideoFromSocket(void *arg)
     uint16_t videoCseq = 0;
     uint32_t videoRtpTimeStamp = 0;
     uint32_t videoCurrRtpTimeStamp = 0;
+    bool_t isIpcamera = FALSE;
+    
 
+    if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
+    {
+        isIpcamera = TRUE;
+    }
     
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
@@ -546,7 +552,21 @@ void *readVideoFromSocket(void *arg)
 
         if (activity <= 0)
         {
-            continue;
+            if (TRUE == isIpcamera)
+            {
+                if (IPC_STATUS_CONNECT_FAIL == ipcStatusGet())
+                {
+                    break;
+                }
+                else
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                continue;
+            }
         }
 
         if (FD_ISSET(sockfd, &readfds))
@@ -620,7 +640,7 @@ void *readVideoFromSocket(void *arg)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
-                               logInfo(rtspServerLogTag, "%s session %d client write error.", 
+                               logInfo(rtspServerLogTag, "%s session 0x%x client write error.", 
                                     __FUNCTION__, sessionInfo->sessionId);
                             }
                             sessionInfo->videoCseq++;
@@ -634,6 +654,7 @@ void *readVideoFromSocket(void *arg)
                 if (playVideo == FALSE)
                 {
                     memset(buffer, 0, sizeof(buffer));
+                    logInfo(rtspServerLogTag, "%s no session need video data.", __FUNCTION__);
                     break;
                 }
 
@@ -678,7 +699,7 @@ void *readVideoFromSocket(void *arg)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
-                               logInfo(rtspServerLogTag, "%s session %d client write error.", __FUNCTION__, sessionInfo->sessionId);
+                               logInfo(rtspServerLogTag, "%s session 0x%x client write error.", __FUNCTION__, sessionInfo->sessionId);
                             }
                         }
                     }
@@ -761,6 +782,7 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     chan = sessionInfo->videoStreamSeq-1;
     if (gRtspVideoMediaStart[chan] > 0)
     {
+        logError(rtspServerLogTag, "%s chan %d fail . sessionId=0x%x", __FUNCTION__, chan, sessionInfo->sessionId);
         return;
     }
 
@@ -1300,7 +1322,6 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
             {
                 close(acceptSocket);
                 logInfo(rtspServerLogTag, "%s session full.", __FUNCTION__);
-                printf("--------------%s session full.\n", __FUNCTION__);
             }
             else
             {   
