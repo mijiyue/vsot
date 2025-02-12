@@ -159,7 +159,6 @@
 
 #define FV_JSON_MSG_TYPE_INFORM        "inform"
 #define FV_JSON_MSG_TYPE_INFORM_ACK    "inform_ack"
-#define FV_JSON_MSG_TYPE_OPEN_LOGS     "openlogs"
 #define FV_JSON_MSG_TYPE_ALARM_REPORT  "alarmReport"
 #define FV_JSON_MSG_TYPE_ALARM_RESET   "alarm_device_reset"
 #define FV_JSON_MSG_TYPE_CALL_LOGS_UP  "call_logs_up"
@@ -603,50 +602,6 @@ char *fvInformMsgCreate(int32_t eventCode)
     configItemValueGetWithLen(CONFIG_UI_MODULE,NULL,CONFIG_UI_KIT_MODE, itemValue, sizeof(itemValue));
     cJSON_AddNumberToObject(data, FV_JSON_KEY_SUPPORT_KIT, atoi(itemValue));
 
-    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
-    msg = cJSON_PrintUnformatted(root);
-    
-    cJSON_Delete(root);
-    
-    return msg;
-}
-
-char *fvOpenlogMsgCreate(mqttOpenlogInfo_t *openInfo)
-{
-    struct timeval time;
-    cJSON *root = NULL;
-    cJSON *data = NULL;
-    char mac[16];
-    char *msg = NULL;
-    char timeStr[64];
-    
-    root = cJSON_CreateObject();
-    if (NULL == root)
-    {
-        return NULL;
-    }
-
-    memset(mac, 0, sizeof(mac));
-    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-
-    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
-    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_OPEN_LOGS);
-    fvCurTimeGet(timeStr, 64);
-    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
-    GET_TIME_TO_STR(time,mac,timeStr);
-    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
-    data = cJSON_CreateObject();
-    cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
-    cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY, openInfo->relay);
-    cJSON_AddNumberToObject(data, FV_JSON_KEY_RESULT, openInfo->result);
-    cJSON_AddStringToObject(data, FV_JSON_KEY_NAME, openInfo->name);
-    cJSON_AddNumberToObject(data, FV_JSON_KEY_TYPE, openInfo->type);
-    cJSON_AddStringToObject(data, FV_JSON_KEY_EXTRA, openInfo->extra);
-    cJSON_AddNumberToObject(data, FV_JSON_KEY_REASON, openInfo->reason);
-    memset(timeStr, 0, sizeof(timeStr));
-    fvTransformTimeGet(timeStr, 64, openInfo->time);
-    cJSON_AddStringToObject(data, FV_JSON_KEY_TIME, timeStr);
-    
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
     

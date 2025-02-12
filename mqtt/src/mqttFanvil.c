@@ -854,35 +854,6 @@ status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client)
     return OK;
 }
 
-status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo)
-{
-    char *msg = NULL;
-    mqtt_message_t mqttMsg;
-    mqtt_error_t ret = MQTT_FAILED_ERROR;
-
-    logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
-    
-    msg = fvOpenlogMsgCreate(openInfo);
-    if (!msg)
-    {
-        logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
-        return ERROR;
-    }
-    
-    memset(&mqttMsg, 0, sizeof(mqtt_message_t));
-    mqttMsg.qos = QOS1;
-    mqttMsg.payload = msg;
-    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
-    if(MQTT_SUCCESS_ERROR != ret)
-    {
-        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
-    }
-    uFree(msg);
-    msg = NULL;
-        
-    return OK;
-}
-
 status_t mqttFanvilAlarmReportSend(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo)
 {
     char *msg = NULL;

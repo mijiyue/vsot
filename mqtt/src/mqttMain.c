@@ -63,7 +63,6 @@ const char *mqttEventToString(mqttEventType_e event)
         case MQTT_EVENT_TOPIC_ADD:      return "TopicAdd";
         case MQTT_EVENT_TOPIC_DEL:      return "TopicDel";
         case MQTT_EVENT_ALARM_STOP:     return "AlarmStop";
-        case MQTT_EVENT_OPEN_LOG:       return "Openlog";
         case MQTT_EVENT_ALARM_REPORT:   return "AlarmReport";
         case MQTT_EVENT_ALARM_RESET:    return "AlarmReset";
         case MQTT_EVENT_RECONNECT_FAIL: return "reconnectFailed";
@@ -611,10 +610,6 @@ STATIC status_t mqttTopicDelProcess(mqtt_client_t *client, mqttTopicInfo_t *info
     return OK;
 }
 #endif
-STATIC status_t mqttOpenlogProcess(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo)
-{
-    return mqttFanvilOpenlogSend(client, openInfo);
-}
 
 STATIC status_t mqttClientAlarmReportProcess(mqtt_client_t *client, mqttAlarmReportInfo_t *alarmReportInfo)
 {
@@ -757,17 +752,6 @@ STATIC void mqttTaskCenter()
             case MQTT_EVENT_ALARM_STOP:
                 imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
                 gMqttContext.alarmRingStart = FALSE;
-                continue;
-            case MQTT_EVENT_OPEN_LOG:
-                if (msg.u.openInfo)
-                {
-                    if (gMqttContext.client)
-                    {
-                        mqttOpenlogProcess(gMqttContext.client, msg.u.openInfo);
-                    }
-                    uFree(msg.u.openInfo);
-                    msg.u.openInfo = NULL;
-                }
                 continue;
             case MQTT_EVENT_ALARM_REPORT:
                 if (msg.u.alarmReportInfo)
@@ -1024,37 +1008,6 @@ status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload)
         msg.u.topicInfo->payload = NULL;
         uFree(msg.u.topicInfo);
         msg.u.topicInfo = NULL;
-        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
-        return ERROR;
-    }
-    return OK;
-}
-
-status_t mqttOpenlogSend(mqttOpenlogInfo_t *openInfo)
-{
-    mqttMsgInfo_t msg;
-    int32_t ret;
-
-    if (!gMqttContext.isRunning)
-    {
-        return OK;
-    }    
-
-    memset(&msg, 0, sizeof(mqttMsgInfo_t));
-    msg.event = MQTT_EVENT_OPEN_LOG;  
-    msg.u.openInfo = (mqttOpenlogInfo_t *)uMalloc(sizeof(mqttOpenlogInfo_t));
-    if (!msg.u.openInfo)
-    {
-        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
-        return ERROR;
-    }
-    memcpy(msg.u.openInfo, openInfo, sizeof(mqttOpenlogInfo_t));
-
-    ret = mqttMsgSend(&msg);
-    if (ret != OK)
-    {
-        uFree(msg.u.openInfo);
-        msg.u.openInfo = NULL;
         logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }

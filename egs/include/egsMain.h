@@ -313,6 +313,16 @@ typedef struct
 }egsHealthCodePermission_t;
 
 /**
+ * @brief 服务器类型(egs日志上报)
+ */
+typedef enum
+{
+    EGS_LOG_SERVER_TYPE_UDP = 0,
+    EGS_LOG_SERVER_TYPE_HTTP_API,
+    EGS_LOG_SERVER_TYPE_FCMS,
+}egsLogServerType_e;
+
+/**
  * @brief 添加人脸信息到人脸处理模块
  * @param faceId 唯一表示
  * @param picPath 图片路径

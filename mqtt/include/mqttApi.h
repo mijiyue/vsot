@@ -71,27 +71,6 @@ typedef enum
 
 typedef enum
 {
-    MQTT_PWD_LOCAL = 0, 
-    MQTT_PWD_REMOTE,
-    MQTT_PWD_BOTH,
-}mqttPwdType_e;
-
-typedef enum
-{
-    MQTT_CARD_NORMAL = 0, 
-    MQTT_CARD_ADD,
-    MQTT_CARD_DEL,
-}mqttCardType_e;
-
-typedef enum
-{
-    MQTT_LIST_DISABLE = 0,
-    MQTT_LIST_ENABLE,
-    MQTT_LIST_PERIOD,
-}mqttListStatus_e;
-
-typedef enum
-{
     MQTT_LIST_INVALID = -1,
     MQTT_LIST_SET = 0,
     MQTT_LIST_DEL,
@@ -122,75 +101,6 @@ typedef struct
     int32_t index[MQTT_FV_DOOR_MAX];
     mqttDoorAction_e action[MQTT_FV_DOOR_MAX];
 }mqttDoorCtrlInfo_t;
-
-typedef enum
-{
-    MQTT_OPEN_TYPE_LOCALPWD = 0, /*本地密码*/
-    MQTT_OPEN_TYPE_REMOTEPWD,    /*远程密码*/
-    MQTT_OPEN_TYPE_CARD,         /*读卡器*/
-    MQTT_OPEN_TYPE_ACTIVE_URI,   /*active URI*/
-    MQTT_OPEN_TYPE_TR069,        /*tr069*/
-    MQTT_OPEN_TYPE_WEB,          /*web*/
-    
-    MQTT_OPEN_TYPE_INDOOR,       /*室内开门*/
-    MQTT_OPEN_TYPE_TIMEOUT,      /*超时*/
-    MQTT_OPEN_TYPE_FACE,         /*人脸*/
-
-    /*output*/
-    MQTT_OPEN_TYPE_INPUT,        /*输入口*/
-    MQTT_OPEN_TYPE_SMS,          /*短消息*/
-    
-    MQTT_OPEN_TYPE_CALL_STATE,   /*通话状态*/
-    MQTT_OPEN_TYPE_DSS,          /*dss key*/
-    MQTT_OPEN_TYPE_HTTP_API,     /*push xml*/
-    MQTT_OPEN_TYPE_TIME_PLAN,    /*定时*/
-    
-    MQTT_OPEN_TYPE_QR_CODE,      /*二维码*/
-    MQTT_OPEN_TYPE_ONVIF,        /*onvif*/
-    MQTT_OPEN_TYPE_MQTT,         /*mqtt*/
-    MQTT_OPEN_TYPE_BLUETOOTH,         /*蓝牙*/
-}mqttOpenType_e;
-
-typedef enum
-{
-    MQTT_OPEN_REASON_NONE = 0,
-        
-    MQTT_OPEN_REASON_PWD_ERROR,      /*密码错误*/
-    MQTT_OPEN_REASON_CARD_ERROR,     /*卡号错误*/
-    MQTT_OPEN_REASON_FACE_ERROR,     /*人脸错误*/
-    MQTT_OPEN_REASON_IDENTIFY_ERROR, /*身份证错误*/
-    MQTT_OPEN_REASON_TIME_FAIL,      /*时间段错误*/
-    
-    MQTT_OPEN_REASON_TEMP_FAIL,      /*温度错误*/
-    MQTT_OPEN_REASON_DISABLE,        /*条目被关闭*/
-    MQTT_OPEN_REASON_QR_CODE_FAIL,   /*二维码错误*/
-    MQTT_OPEN_REASON_HEALTH_CODE_YELLOW, /*健康码异常(黄码)*/
-    MQTT_OPEN_REASON_HEALTH_CODE_RED,    /*健康码异常(红码)*/
-    
-    MQTT_OPEN_REASON_HEALTH_CODE_GRAY,   /*健康码异常(灰码)*/
-    MQTT_OPEN_REASON_MASK_FAIL,          /*未带口罩*/
-    MQTT_OPEN_REASON_NUCLEIC_ACID_POSITIVE,   /*核酸异常(阳性)*/
-    MQTT_OPEN_REASON_NUCLEIC_ACID_INVALID,    /*核酸无效*/
-    MQTT_OPEN_REASON_ANTIGEN_POSITIVE,        /*抗原异常(阳性)*/
-    MQTT_OPEN_REASON_ANTIGEN_INVALID,         /*抗原结果未知*/
-    MQTT_OPEN_REASON_VERIFICATION_FAIL,       /*核验异常*/
-    MQTT_OPEN_REASON_CHECK_IDCARD_TIMEOUT,    /*人证核验超时*/
-    MQTT_OPEN_REASON_CHECK_HEALTH_CODE_TIMEOUT,    /*健康码超时*/
-    MQTT_OPEN_REASON_HEALTH_CODE_INQUIRE_FAIL,    /*健康码查询失败*/
-}mqttOpenReason_e;
-
-
-typedef struct
-{
-    int32_t relay;
-    mqttResult_e result;
-    char name[NAME_LEN_MAX];
-    char deviceName[NAME_LEN_MAX];
-    mqttOpenType_e type;
-    char extra[MQTT_EXTRA_LEN];
-    mqttOpenReason_e reason;
-    time_t time;
-}mqttOpenlogInfo_t;
 
 typedef struct
 {
@@ -410,13 +320,6 @@ status_t mqttCalllogSend(pfmCallLogInfo_t *callLog);
 * @return OK or ERROR
 */
 status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload);
-
-/**
-* @brief 发送 开门日志 到服务器
-* @param 开门日志信息
-* @return OK or ERROR
-*/
-status_t mqttOpenlogSend(mqttOpenlogInfo_t *openInfo);
 
 /**
 * @brief 发送 安防报警信息 到服务器

@@ -228,11 +228,6 @@ char *fvAlarmReportMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo);
 char *fvAlarmResetMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo);
 
 /**
- * @brief 开门日志消息创建
- */
-char *fvOpenlogMsgCreate(mqttOpenlogInfo_t *openInfo);
-
-/**
  * @brief 设备连接mqtt服务器消息创建
  */
 char *fvInformMsgCreate(int32_t eventCode);
@@ -281,11 +276,6 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info);
  * @brief sip消息创建
  */
 char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel);
-
-/**
- * @brief 设备开门日志上报
- */
-status_t mqttFanvilOpenlogSend(mqtt_client_t *client, mqttOpenlogInfo_t *openInfo);
 
 /**
  * @brief 设备安防日志上报

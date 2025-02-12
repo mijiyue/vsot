@@ -316,7 +316,9 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     includeFaceRecognition = (reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE || \
                               reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
                               reportInfo.u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
-    if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) && relayLogSeverType == 1 && type == EGS_REPORT_RELAY_OPEN)
+    if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) 
+        && (EGS_LOG_SERVER_TYPE_HTTP_API == relayLogSeverType || EGS_LOG_SERVER_TYPE_FCMS == relayLogSeverType) 
+        && type == EGS_REPORT_RELAY_OPEN)
     {
         if (!includeFaceRecognition || (includeFaceRecognition && facePictureDisplayMode == 0)) //人脸开门且开启显示模式有自己的抓图逻辑，不在此额外触发抓图
         {
@@ -341,23 +343,6 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
     uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
-    if (EGS_REPORT_RELAY_OPEN == type)
-    {
-        mqttOpenlogInfo_t mqttOpenInfo;
-
-        memset(&mqttOpenInfo, 0, sizeof(mqttOpenlogInfo_t));
-        mqttOpenInfo.relay = reportInfo.u.openInfo.relayIndex+1;
-        if (reportInfo.u.openInfo.result == RELAY_OPEN_SUCCESS)
-        {
-            mqttOpenInfo.result = MQTT_RESULT_SUCCESS;
-        }
-        uStrSafeCopy(mqttOpenInfo.name, sizeof(mqttOpenInfo.name), reportInfo.u.openInfo.userName);
-        mqttOpenInfo.type = reportInfo.u.openInfo.type;
-        uStrSafeCopy(mqttOpenInfo.extra, sizeof(mqttOpenInfo.extra), reportInfo.u.openInfo.extra);
-        mqttOpenInfo.reason = reportInfo.u.openInfo.reason;
-        mqttOpenInfo.time = time(NULL);
-        mqttOpenlogSend(&mqttOpenInfo);
-    }
 }
 
 uint32_t egsMultiCheckQrStringRecv()
@@ -1359,7 +1344,7 @@ STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, rel
 
         if (gEgsContext.relayOpenedIndex == relayIndex2 || gEgsContext.relayOpenedIndex == RELAY_INVALID)
         {
-            gEgsContext.relayOpenedIndex == RELAY_INVALID;
+            gEgsContext.relayOpenedIndex = RELAY_INVALID;
         }
         else if (gEgsContext.relayOpenedIndex == RELAY_ALL)
         {
