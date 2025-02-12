@@ -66,6 +66,14 @@ typedef enum
     CAPTURE_SAVE_BOTH,
 }captureSaveMode_e;
 
+/**
+ * @brief 抓拍上传服务器类型
+ */
+typedef enum
+{
+    CAPTURE_SERVER_COMMON = 0,
+    CAPTURE_SERVER_FCMS,
+}captureServerType_e;
 
 /**
  * @brief 抓拍的触发条件

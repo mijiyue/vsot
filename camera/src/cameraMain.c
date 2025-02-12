@@ -763,12 +763,6 @@ STATIC int32_t cameraCaptureTriggerByVmdProcessCb(char * eventName, void * handl
         return ERROR;
     }
 
-    if (TRUE != cameraConfigGetCaptureByVmdEnable())
-    {
-        vSotDebug(cameraMainName, "%s input triger not enable", __FUNCTION__);
-        return 0;
-    }
-
     on = *eventParam;
     if (on)
     {

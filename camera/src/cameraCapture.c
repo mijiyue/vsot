@@ -18,6 +18,10 @@
 #include "egsApi.h"
 #include "relayLogs.h"
 #include "sysInfoApi.h"
+#include "nmApi.h"
+#include "uMem.h"
+#include "uSocket.h"
+#include "cJSON.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -27,8 +31,16 @@
 #include <fcntl.h>
 #include <stdint.h>
 #include <sys/statvfs.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #define RELAY_PICTURE_USED_SIZE_RATIO       0.8
+
+#define VMD_LOG_JSON_KEY_MAC           "mac"
+#define VMD_LOG_JSON_KEY_INDEX         "index"
+#define VMD_LOG_JSON_KEY_TYPE          "type"
+#define VMD_LOG_JSON_KEY_DESC          "desc"
+#define VMD_LOG_JSON_KEY_ALARM_TIME    "alarmTime"
 
 typedef struct
 {
@@ -587,6 +599,254 @@ STATIC status_t cameraCaptureTriggerProcess(captureTriggerMode_e mode, cameraCap
     return OK;
 }
 
+STATIC char *vmdAlarmReportMsgCreate(char *mac)
+{
+    time_t alarmTime = {0};
+    struct tm *tm = NULL;
+    cJSON *root = NULL;
+    char *msg = NULL;
+    char timeStr[64] = {0};
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, VMD_LOG_JSON_KEY_MAC, mac);
+    cJSON_AddNumberToObject(root, VMD_LOG_JSON_KEY_TYPE, 2); //MQTT_AlARM_REPORT_TYPE_MOTION_DETECTION
+    cJSON_AddNumberToObject(root, VMD_LOG_JSON_KEY_INDEX, 0);
+    cJSON_AddStringToObject(root, VMD_LOG_JSON_KEY_DESC, "");
+    alarmTime = time(NULL);
+    tm = localtime(&alarmTime);
+    strftime(timeStr, sizeof(timeStr), "%Y-%m-%d %H:%M:%S", tm);
+    cJSON_AddStringToObject(root, VMD_LOG_JSON_KEY_ALARM_TIME, timeStr);
+
+    msg = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+
+    return msg;
+}
+
+STATIC status_t cameraCaptureLogReportServer(unsigned char* picData,int32_t totalLen,char *name)
+{
+    curlClientMime_t *mime = NULL;
+    ulist_t *mimeList = NULL;
+    curlClientParam_t param = {0};
+    status_t ret = ERROR;
+    int32_t curlProgress = 0;
+    int32_t len = 0;
+    char *serverUrl = NULL;
+    char *username = NULL;
+    char *password = NULL;
+    char mac[MAC_LEN_MAX] = {0};
+    char *dataJson = NULL;
+
+    serverUrl = cameraConfigGetSnapshotUrl(NULL, 0);
+    password = cameraConfigGetSnapshotPassword(NULL, 0);
+    username = cameraConfigGetSnapshotUsername(NULL, 0);
+
+    if (NULL == serverUrl || strlen(serverUrl) == 0)
+    {
+        logError(cameraCaptureName, "[%s][%d]serverUrl error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    dataJson = vmdAlarmReportMsgCreate(mac);
+    if(NULL == dataJson)
+    {
+        logError(cameraCaptureName, "[%s][%d]json data get error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    mimeList = uListInit(FALSE);
+    if(NULL == mimeList)
+    {
+        free(dataJson);
+        dataJson = NULL;
+        logError(cameraCaptureName, "[%s][%d]list init error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    param.url = (char *)serverUrl;
+    param.connectTimeout = 10;
+    param.user = (char *)username;
+    param.password = (char *)password;
+    param.method = CURL_METHOD_POST;
+    param.mutipartPost = TRUE;
+    param.postName = "file";
+    param.postFileName = name;
+    param.postDataLen = -1;
+    param.progress = &curlProgress;
+    param.operation = CURL_DATA_OPERATION_BY_FD;
+    param.mimeList = mimeList;
+    param.contentType = "image/jpeg";
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "mac";
+        mime->data = mac;
+        uListAppend(mimeList, (addr_t)mime);
+    }   
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "eventType";//1 移动侦测 2 开门日志
+        mime->data = "1";
+        uListAppend(mimeList, (addr_t)mime);
+    }
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "data";
+        mime->data = dataJson;
+        uListAppend(mimeList, (addr_t)mime);
+    }
+
+    ret = curlClientProcess(&param);
+    if(OK != ret)
+    {
+        logError(cameraCaptureName, "[%s][%d]curlClientProcess error[%d].", __FUNCTION__,__LINE__,ret);
+    }
+
+    len = uSocketSafeWriteData(param.u.socketFd, picData, totalLen);
+    if(len != totalLen)
+    {
+        logError(cameraCaptureName, "[%s][%d]send error! send len = [%d] total len = [%s].", __FUNCTION__,__LINE__,len,totalLen);
+    }
+
+    close(param.u.socketFd);
+
+    free(dataJson);
+    dataJson = NULL;
+
+    param.mimeList = NULL;
+
+    uListSpecialClear(mimeList, NULL);
+    uListUninit(mimeList);
+    mimeList = NULL;
+
+    return ret;
+}
+
+STATIC status_t cameraCaptureTriggerProcessWithVmd(captureTriggerMode_e mode)
+{
+    char number[64] = {0};
+    int32_t ret = 0;
+    cameraH264StreamInfo_t stream;
+    char fileName[64] = {0};
+    char timeStr[64] = {0};
+    time_t now;
+    struct tm tmNow;
+    int32_t maxChan = 0, chan = 0;
+    int32_t handle = 0;
+    char fullPath[128] = {0};
+    aiDetectLogsInfo_t saveInfo = {0};
+    char devicePath[64] = {0};
+    char mountPath[64] = {0};
+    char capturePath[64] = {0};
+    captureSaveMode_e saveMode = cameraConfigGetCaptureSaveMode();
+
+    vSotInfo(cameraCaptureName, "%s start.\n", __FUNCTION__);
+
+    memset(&stream,0,sizeof(cameraH264StreamInfo_t));
+
+    if (TRUE != cameraConfigGetCaptureByVmdEnable())
+    {
+        if(CAPTURE_SERVER_FCMS == cameraConfigGetSnapshotServerType())
+        {
+            cameraCaptureLogReportServer(stream.start,stream.length,"");
+        }
+        else
+        {
+            //do nothing
+        }
+    }
+    else
+    {
+        if ((maxChan = cameraMaxChannelGet(0)) == 0)
+        {
+            vSotInfo(cameraCaptureName, "%s: get maxChan error.", __FUNCTION__);
+            return ERROR;
+        }
+        chan = maxChan - 1;
+
+        if ((handle = cameraVideoStart(0, chan, NULL, IM_VIDEO_SOURCE_CAPTURE)) <= 0)
+        {
+            vSotInfo(cameraCaptureName, "%s: video start error.", __FUNCTION__);
+            return ERROR;
+        }
+        
+        ret = cameraMjpegStreamGetWithBlock(0, NULL, &stream, handle);
+        if (ret != OK)
+        {
+            cameraVideoStreamRelease(0, chan, stream.chan);
+            cameraVideoStop(0, chan, handle);
+            vSotInfo(cameraCaptureName, "%s: video get error.", __FUNCTION__);
+            return ERROR;
+        }
+
+        time(&now);
+        localtime_r(&now, &tmNow);
+
+        strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", &tmNow);
+        snprintf(fileName, sizeof(fileName), "%s_%s.jpeg", uMapStringById(cameraCaptureModeMap2String, mode),timeStr);
+
+        if(CAPTURE_SERVER_FCMS == cameraConfigGetSnapshotServerType())
+        {
+            cameraCaptureLogReportServer(stream.start,stream.length,fileName);
+        }
+        else
+        {
+            cameraCaptureDataUploadProcess(stream.start, stream.length, fileName);
+        }
+
+        if (saveMode == CAPTURE_SAVE_SD || saveMode == CAPTURE_SAVE_BOTH)
+        {
+            sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+            sIoctl(SYSINFO_SD_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, mountPath);
+
+            if (0 != access(devicePath, 0))
+            {
+                vSotWarn(cameraCaptureName, "%s: sdcard not exist, will try to save locally.", __FUNCTION__);
+
+                sprintf(fullPath, "%s/%s", EGS_PICTURE_DETECT_PATH, fileName);
+                cameraCaptureDataSaveLocalProcess(0, stream.start, stream.length, fileName);
+            }
+            else
+            {
+                sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
+
+                sprintf(fullPath, "%s/%s", capturePath, fileName);
+                cameraCaptureDataSaveSdProcess(devicePath, mountPath, stream.start, stream.length, fileName);
+            }
+        }
+
+        saveInfo.type = mode;
+        saveInfo.issuingTime = time(NULL);
+        if (saveMode == CAPTURE_SAVE_SERVER)
+        {
+            uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, fileName);
+            aiDetectLogsInfoAdd(&saveInfo);
+        }
+        else
+        {
+            uStrSafeCopy(saveInfo.picturePath, FILE_PATH_LEN_MAX, fullPath);
+            aiDetectLogsInfoAdd(&saveInfo);
+        }
+
+        cameraVideoStreamRelease(0, chan, stream.chan);
+        cameraVideoStop(0, chan, handle);
+    }
+
+    return OK;
+}
+
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData)
 {
     int32_t ret = 0;
@@ -694,11 +954,7 @@ status_t cameraCaptureTriggerByCallProcess(cfmCallState_e state, int32_t chan)
 
 status_t cameraCaptureTriggerByVmdProcess()
 {
-    cameraCaptureInfo_t info;
-
-    memset(&info, 0, sizeof(cameraCaptureInfo_t));
-    info.mode = CAPTURE_TRIGGER_BY_VMD;
-    return cameraCaptureTriggerProcess(CAPTURE_TRIGGER_BY_VMD, &info);
+    return cameraCaptureTriggerProcessWithVmd(CAPTURE_TRIGGER_BY_VMD);
 }
 
 status_t cameraCaptureTriggerByKeywordProcess()
