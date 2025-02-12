@@ -253,7 +253,7 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
 
     w_pos = strlen(s8Str);
     w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
-    /*w_pos += sprintf(s8Str + w_pos, "RTP-info: ");
+    w_pos += sprintf(s8Str + w_pos, "RTP-info: ");
 
     do {
         if (sessionInfo->playAudio == TRUE && strstr(p->url, "trackID=2"))
@@ -283,7 +283,7 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
         }
 
         p = p->next;
-    } while (p != NULL);*/
+    } while (p != NULL);
     // end of message
     w_pos += sprintf(s8Str + w_pos, RTSP_EL);
 
