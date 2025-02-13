@@ -287,7 +287,8 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     // end of message
     w_pos += sprintf(s8Str + w_pos, RTSP_EL);
 
-    bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
+    //bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
+    tcpWrite(sessionInfo->clientSocket, s8Str, (unsigned short) strlen(s8Str));
 
 
     return RTSP_SERVER_NOERROR;
