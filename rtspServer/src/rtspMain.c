@@ -128,7 +128,7 @@ int32_t cameraResolutionValueGet(int32_t chan, int32_t *width, int32_t *height)
             *height = 96;
             break;
         case MM_VIDEO_RESOLUTION_QCIF:
-            *width = 172;
+            *width = 176;
             *height = 144;
             break;
         case MM_VIDEO_RESOLUTION_QVGA:
@@ -349,6 +349,7 @@ void *readAudioFromSocket(void)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
+                                sessionInfo->curState = RTSP_STATE_TEARDOWN;
                                 logInfo(rtspServerLogTag, "%s session 0x%x client write error.", __FUNCTION__, sessionInfo->sessionId);
                             }
                             sessionInfo->audioCseq++;
@@ -640,8 +641,8 @@ void *readVideoFromSocket(void *arg)
                             ret = tcpWrite(sessionInfo->clientSocket, buffer, len+4);
                             if (ret != OK)
                             {
-                               logInfo(rtspServerLogTag, "%s session 0x%x client write error.", 
-                                    __FUNCTION__, sessionInfo->sessionId);
+                                sessionInfo->curState = RTSP_STATE_TEARDOWN;
+                                logInfo(rtspServerLogTag, "%s session 0x%x client write error.", __FUNCTION__, sessionInfo->sessionId);
                             }
                             sessionInfo->videoCseq++;
 
@@ -726,19 +727,15 @@ STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
 {
     mmStreamParam_t param = {0};
     mmStreamId_t mmStreamId = 0;
+    pthread_t read_thread;
+    status_t ret = ERROR;
+
     
     if (!sessionInfo || gRtspAudioMediaStart > 0)
     {
         return;
     }
     
-    pthread_t read_thread;
-    if (pthread_create(&read_thread, NULL, readAudioFromSocket, NULL) != 0)
-    {
-        return ;
-    }
-    pthread_setname_np(read_thread, "rtspAudioThread");
-    pthread_detach(read_thread);
     
     memset(&param, 0, sizeof(mmStreamParam_t));
     param.type = MM_STREAM_AUDIO;
@@ -764,10 +761,22 @@ STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
     }
     if (gMmaDeviceOpsFunc.attach)
     {
-        gMmaDeviceOpsFunc.attach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
+        ret = gMmaDeviceOpsFunc.attach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
     }
-    gRtspAudioMediaStart = 1;
-    logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
+
+    if (OK == ret)
+    {
+        if (pthread_create(&read_thread, NULL, readAudioFromSocket, NULL) != 0)
+        {
+            return ;
+        }
+        pthread_setname_np(read_thread, "rtspAudioThread");
+        pthread_detach(read_thread);
+        gRtspAudioMediaStart = 1;
+        logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
+    }
+    
+    
 }
 STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
 {
@@ -776,6 +785,8 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     uint8_t chan = 0;
     int32_t width = 0, height = 0;
     char desStr[10];
+    pthread_t read_thread;
+    status_t ret = ERROR;
     
     if (!sessionInfo)
     {
@@ -789,16 +800,6 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
         return;
     }
 
-    
-    pthread_t read_thread;
-    if (pthread_create(&read_thread, NULL, readVideoFromSocket, &sessionInfo->videoStreamSeq) != 0)
-    {
-        return ;
-    }
-    pthread_setname_np(read_thread, "rtspVideoThread");
-    pthread_detach(read_thread);
-    
-    gRtspVideoMediaStart[chan] = 1;
     memset(&param, 0, sizeof(mmStreamParam_t));
 
     param.type = MM_STREAM_VIDEO;
@@ -840,7 +841,7 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
     {
         gMmVideoStreamId[chan] = mmStreamCreate(&param);
-        mmDeviceAttach(MM_DEV_VIDEO_IPCAMERA1, gMmVideoStreamId[chan]);
+        ret = mmDeviceAttach(MM_DEV_VIDEO_IPCAMERA1, gMmVideoStreamId[chan]);
     }
     else
     {
@@ -849,11 +850,24 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
         if (0 != strcmp(desStr, "3917"))/*pa2s*/
         {
             gMmVideoStreamId[chan] = mmStreamCreate(&param);
-            mmDeviceAttach(MM_DEV_VIDEO_FRONT_CAMERA, gMmVideoStreamId[chan]);
+            ret = mmDeviceAttach(MM_DEV_VIDEO_FRONT_CAMERA, gMmVideoStreamId[chan]);
         }
     }
-    
-    logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmVideoStreamId[chan]);
+
+    if (OK == ret)
+    {
+        if (pthread_create(&read_thread, NULL, readVideoFromSocket, &sessionInfo->videoStreamSeq) != 0)
+        {
+            return ;
+        }
+        pthread_setname_np(read_thread, "rtspVideoThread");
+        pthread_detach(read_thread);
+        
+        gRtspVideoMediaStart[chan] = 1;
+        logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmVideoStreamId[chan]);
+    }
+
+    return;
 }
 
 STATIC void rtspServerUnlock(SEM_ID sem)
@@ -900,6 +914,7 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
     {
         return;
     }
+    
     logDebug(rtspServerLogTag,"rtsp serrver last state :%d, curState:%d, code:%d\n", sessionInfo->lastState, sessionInfo->curState, code);
     
     sessionInfo->lastState = sessionInfo->curState;
@@ -940,6 +955,7 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                     {
                         sessionInfo->curState = RTSP_STATE_TEARDOWN;
                     }
+                    break;
                 }
                 default:
                 {
@@ -990,6 +1006,7 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                     {
                         sessionInfo->curState = RTSP_STATE_INIT;
                     }
+                    break;
                 }
                 default:
                     break;
@@ -1011,6 +1028,7 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                     {
                         sessionInfo->curState = RTSP_STATE_INIT;
                     }
+                    break;
                 }
                 case RTSP_METHOD_OPTIONS:
                 {
@@ -1020,7 +1038,6 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                     }
                     break;
                 }
-
                 default:
                     break;
             }
@@ -1275,6 +1292,7 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
 
             if (RTSP_STATE_TEARDOWN == sessionInfo->curState)
             {
+                pos++;
                 rtspServerSessionDestroyBySocket(serverContext, sessionInfo->clientSocket);
                 continue;
             }

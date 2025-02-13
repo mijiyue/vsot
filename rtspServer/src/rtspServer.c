@@ -75,7 +75,9 @@ rtspCode_e RTSPValidateMethod(rtspSessionInfo_t *sessionInfo)
     unsigned int seq = 0;
     rtspCode_e code = RTSP_ERROR;
     char *ptr = NULL;
-
+    char *s8Str = NULL;
+    uint32_t s32SessionID = 0;
+    
     memset(method, 0, sizeof(method));
     memset(uri, 0, sizeof(uri));
     memset(ver, 0, sizeof(ver));

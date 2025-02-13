@@ -280,7 +280,7 @@ status_t tcpWrite(int32_t socket, char *buffer, int32_t maxSize)
                 writeLen = write(socket, buffer+totalLen, maxSize-totalLen);
                 if (writeLen <= 0)
                 {
-                    logInfo(rtspServerLogTag, "%s read socket %d failed. size=%d", __FUNCTION__, socket, writeLen);
+                    logInfo(rtspServerLogTag, "%s write socket %d failed. size=%d", __FUNCTION__, socket, writeLen);
                     return ERROR;
                 }
                 else

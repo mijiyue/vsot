@@ -16,6 +16,46 @@
 
 static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
 
+int32_t cameraSdpInfoGet(int32_t chan, char *buffer)
+{
+    int32_t resolution = 0;
+    
+    if (!buffer)
+    {
+        return -1;
+    }
+
+    resolution = imVideoStreamResolutionGet(chan);
+    switch (resolution)
+    {
+        case MM_VIDEO_RESOLUTION_QCIF:
+            strcat(buffer, "profile-level-id=42C00A;sprop-parameter-sets=Z0LACo2NUWJkIAAAAwAgAAAFEeEQjUA=,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_QVGA:
+            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NUKD5CAAAAwAIAAADAUR4RCNQ,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_CIF:
+            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NULBKQgAAAwACAAADAFEeEQjU,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_VGA:
+            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFAekIAAAAMAgAAAFEeEQjU=,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_4CIF:
+            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFgJJCAAAAMAIAAABRHhEI1A,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_720P:
+            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_1080P:
+            strcat(buffer, "profile-level-id=42C028;sprop-parameter-sets=Z0LAKI2NUDwBEvLCAAADAAIAAAMAUR4RCNQ=,aM4xsg== ");
+            break;
+        default:
+            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
+            break;
+    }
+
+    return 0;
+}
 
 
 // 生成一个32位无符号整数作为RTP时间戳
@@ -81,6 +121,8 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
     struct in_addr addr = {0};
     char ip[32] = {0};
     char desStr[10];
+    char temp[8] = {0};
+    int32_t width = 0, height = 0, chan = 0;
 
     memset(desStr, 0 ,sizeof(desStr));
     
@@ -119,7 +161,15 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
         strcat(pDescr," ");
         strcat(pDescr,"H264/90000");
         strcat(pDescr, "\r\n");
-        strcat(pDescr,"a=fmtp:96 packetization-mode=1;profile-level-id=42C01F");
+        strcat(pDescr,"a=fmtp:96 packetization-mode=1;");
+        if (strstr(sessionInfo->recvBuffer, RTSP_H264_VIDEO1_STREAM))
+        {
+            cameraSdpInfoGet(0, pDescr);
+        }
+        else
+        {
+            cameraSdpInfoGet(1, pDescr);
+        }
         strcat(pDescr, "\r\n");
         strcat(pDescr,"a=control:");
         strcat(pDescr,sessionInfo->uri);
@@ -391,7 +441,6 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
         sendReply(400, 0, sessionInfo);
         return RTSP_SERVER_REQUEST_ERROR;
     }
-
     if (NULL == strstr(object, "trackID=1") && NULL == strstr(object, "trackID=2"))
     {
         sendReply(400, 0, sessionInfo);
@@ -436,7 +485,6 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
         rtpSession = rtpSessionPrec->next;
         uStrSafeCopy(rtpSession->url, sizeof(rtpSession->url), url);
     }
-    
     if ((s8Str = strstr(sessionInfo->recvBuffer, HDR_TRANSPORT)) == NULL)
     {
         sendReply(406, 0, sessionInfo);       // Not Acceptable
@@ -552,7 +600,6 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
     {
 
     }
-
     sendSetupReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }
@@ -580,7 +627,6 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
         return RTSP_SERVER_REQUEST_ERROR;
 
     }
-    
     /*验证URL */
     switch (parse_url(sessionInfo, object, sizeof(object))) 
     {
@@ -608,7 +654,6 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
         sendReply(400, 0, sessionInfo);
         return RTSP_SERVER_REQUEST_ERROR;
     }
-
     if ((p = strstr(sessionInfo->recvBuffer, HDR_CSEQ)) == NULL)
     {
         sendReply(400, 0, sessionInfo);    /* Bad Request */
@@ -621,7 +666,6 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
             return RTSP_SERVER_NOERROR;
         }
     }
-    
     if ((p = strstr(sessionInfo->recvBuffer, HDR_SESSION)) == NULL)
     {
         sendReply(454, 0, sessionInfo);    /* Session Not Found */
@@ -633,10 +677,9 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
         sendReply(400, 0, sessionInfo);    /* bad request */
         return RTSP_SERVER_NOERROR;
     }
-    
     RtspMediaTypeCheck(sessionInfo);
     sendPlayReply(sessionInfo);
-
+    
     return RTSP_SERVER_NOERROR;
 }
 
@@ -730,7 +773,6 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
     }
 
     sendTeardownReply(sessionInfo);
-
     return RTSP_SERVER_NOERROR;
 }
 

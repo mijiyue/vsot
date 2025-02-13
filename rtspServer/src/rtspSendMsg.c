@@ -317,7 +317,6 @@ int sendTeardownReply(rtspSessionInfo_t *sessionInfo)
 
     bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
 
-
     return RTSP_SERVER_NOERROR;
 }
 
