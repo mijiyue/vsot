@@ -65,6 +65,17 @@ void egsLedNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pA
 RLSTATUS webLedConfigOutputColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webLedConfigOutputColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+void webLedMuteRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webLedMuteWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webLedConfigMuteColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webLedConfigMuteColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webLedDndRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webLedDndWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webLedConfigDndColorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webLedConfigDndColorWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+
 #ifdef __cplusplus
 }
 #endif

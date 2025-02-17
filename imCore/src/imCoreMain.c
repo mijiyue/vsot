@@ -65,12 +65,13 @@ STATIC void imCoreDndStartProcess()
     configItemValueGet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, itemValue);
     if (atoi(itemValue) == 1 || atoi(itemValue) == 2)
     {
-	sprintf(setDndValue,"%d", 0);
+        sprintf(setDndValue,"%d", 0);
     }
     else 
     {
         sprintf(setDndValue,"%d", 1);
     }
+
     configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, setDndValue);
     configApply();
     configSave();
@@ -262,7 +263,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             isSosKey = FALSE;
         }
 
-        if (TRUE==nmDefaultMacCheck())
+        if (TRUE==nmDefaultMacCheck() || 0==strncmp(mac, RANDOM_MAC, 8))
         {
             softDssKey1 = imCoreSoftKeyGetProgramKey(keyType, status, SOFTKEY_DESKTOP_CLICK);
             if(KEY_SOFTDSS_1 == softDssKey1 && KEY_STATUS_RELEASED == status)
@@ -588,7 +589,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                     return OK;
                 }
             }
-            else if (KEY_DND==keyType && KEY_STATUS_LONG_CLICKED==status)
+            else if (KEY_DND==keyType && (KEY_STATUS_LONG_CLICKED==status || KEY_STATUS_RELEASED==status))
             {
             	imCoreDndStartProcess();
             }

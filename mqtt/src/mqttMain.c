@@ -1280,6 +1280,51 @@ status_t mqttClientAlarmZoneChangeSend(int32_t mode)
     return OK;
 }
 
+STATIC int32_t mqttClientBaseInfoEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+    mqttBaseInfoChangeInfo_t *baseInfo = NULL;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    if(NULL == eventParam)
+    {
+        logError(mqttMainLogName, "%s eventParam is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    baseInfo = (mqttBaseInfoChangeInfo_t *)eventParam;
+    if(NULL == baseInfo)
+    {
+        logError(mqttMainLogName, "%s baseInfo is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_BASE_INFO_CHANGE;
+    msg.u.baseInfo = (mqttBaseInfoChangeInfo_t *)uMalloc(sizeof(mqttBaseInfoChangeInfo_t));
+    if (!msg.u.baseInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    memcpy(msg.u.baseInfo,baseInfo,sizeof(mqttBaseInfoChangeInfo_t));
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.baseInfo);
+        msg.u.baseInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    return OK;
+}
+
 STATIC status_t mqttStart()
 {
     if (!mqttConfigEnableGet())
@@ -1663,6 +1708,7 @@ status_t mqttClientMoudleInit(int32_t listenPort)
     lbMqttCallBackRegister(&cbs);
     uEventCare(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt init finished.");
+    uEventCare("MQTT_CLINET_BASE_INFO_EVENT", (EVENTPROCESS)mqttClientBaseInfoEventProcess, NULL);
 
     return OK;
 }

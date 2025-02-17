@@ -487,6 +487,7 @@ status_t fcmsDeviceMoudleInit()
 {
     int32_t platformType = -1;
     char platformUrl[URL_LEN_MAX] = {0};
+    mqttInfoHandleCbRegistry_t infoHandle;
 
     logInfo(connectFlsLogName, "%s", __FUNCTION__);
     fvRinoLinkMoudleInit();
@@ -508,6 +509,14 @@ status_t fcmsDeviceMoudleInit()
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
     fcmsPnpMoudleInit();
     dsskeyNumberGroupListGetCbRegister(fcmsPnpDialCallListGetCb);
+
+    memset(&infoHandle,0,sizeof(mqttInfoHandleCbRegistry_t));
+    infoHandle.onMqttDeviceManageHandleCb = fcmsPnpCloudMsgSend;
+    infoHandle.onMqttGroupCalleHandleCb = fcmsPnpCallGroupMsgSend;
+    infoHandle.onMqttCallModeSetCb = fcmsPnpCallModeSet;
+    infoHandle.onMqttBaseInfoChangeHandleCb = fcmsPnpBaseInfoUpdateMsgSend;
+    mqttInfoHandleCbRegistry(&infoHandle);
+
     return OK;
 }
 

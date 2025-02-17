@@ -10,7 +10,18 @@
 
 #include "coreBaseDefs.h"
 #include "fddpApi.h"
-#include "mqttFanvil.h"
+
+/**
+ * @brief 设备类型
+*/
+typedef enum
+{
+    PNP_DEVICE_CLIENT_INDOORS = 1,
+    PNP_DEVICE_CLIENT_DOOR_PHONE,
+    //暂定话机 = 3
+    PNP_PNP_DEVICE_CLIENT_APP = 4,
+    PNP_PNP_DEVICE_CLIENT_H501X = 100,
+}pnpMqttClientDeviceType_e;
 
 #ifdef __cplusplus
 extern "C" {
@@ -61,7 +72,7 @@ status_t fcmsPnpFdpsStarSend(char *mac);
  * @brief 获取设备类型
  * @return 设备类型
  */
-mqttClientDeviceType_e fcmsPnpDeviceTypeGet();
+pnpMqttClientDeviceType_e fcmsPnpDeviceTypeGet();
 
 /**
  * @brief fddp适配部分初始化

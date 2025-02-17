@@ -456,6 +456,16 @@ status_t webModuleInit()
     DB_CreateEntry("LED_In_Def_Cfg_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedDefaultRead, NULL, NULL, 0);
     DB_CreateEntry("LED_Output_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedOutputRead, NULL, NULL, 0);
 
+    DB_CreateEntry("LED_Mute_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedMuteRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_Mute_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedMuteWrite, NULL, 0);
+    DB_CreateEntry("LED_Mute_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigMuteColorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_Mute_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedConfigMuteColorWrite, NULL, 0);
+
+    DB_CreateEntry("LED_DND_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedDndRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_DND_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedDndWrite, NULL, 0);
+    DB_CreateEntry("LED_DND_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigDndColorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_DND_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedConfigDndColorWrite, NULL, 0);
+
     DB_CreateEntry("LED_In_Ring_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInRingColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Network_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInNetworkColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Using_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInUsingColorRead, NULL, NULL, 0);

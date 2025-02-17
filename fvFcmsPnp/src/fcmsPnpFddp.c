@@ -10,12 +10,10 @@
 #include "fddpApi.h"
 #include "uString.h"
 #include "networkDevice.h"
-#include "mqttFanvil.h"
 #include "uMem.h"
 #include "logApi.h"
 #include "cJSON.h"
 #include "otaApi.h"
-#include "mqttApi.h"
 
 #define PNP_TASK_NAME               "fcmsPnpTask"
 #define PNP_TASK_PRIORITY           104
@@ -51,7 +49,7 @@ STATIC bool_t gFddpPnpEnable = FALSE;
 STATIC char gFddpPnpName[FCMS_PNP_NAME_LEN] = {0};
 
 STATIC bool_t gPnpScanRun = FALSE;
-STATIC mqttClientDeviceType_e gPnpDeviceType = 0;
+STATIC pnpMqttClientDeviceType_e gPnpDeviceType = 0;
 STATIC char gLocation[FDDP_DEVICE_LOCATION_LEN] = {0};
 
 STATIC bool_t gFdpsRun = FALSE;
@@ -80,7 +78,7 @@ status_t fcmsPnpCloudEnableSet()
     return OK;
 }
 
-mqttClientDeviceType_e fcmsPnpDeviceTypeGet()
+pnpMqttClientDeviceType_e fcmsPnpDeviceTypeGet()
 {
     return gPnpDeviceType;
 }
@@ -319,6 +317,8 @@ STATIC void pnpScanHandle(bool_t reboot)
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
     fddpStatusCode_e retCode = -1;
     bool_t fddpPnpEnable = FALSE;
+    int32_t times = 0;
+    nmLinkProperties_t *lp = NULL;
 
     gPnpScanRun = TRUE;
     logDebug(gFddpLogName, "[%s][%d] start!\n", __FUNCTION__,__LINE__);
@@ -348,8 +348,19 @@ STATIC void pnpScanHandle(bool_t reboot)
         clientInfo.recvTimeout = PNP_BROADCAST_TIMEOUT;
     }
 
-    clientInfo.ifName = nmDevNicFullNameGet();
+    while(NULL == (lp = nmGetLinkProperties(NM_NET_TYPE_ETHERNET)))
+    {
+        times++;
+        if(times > PNP_REBOOT_BROADCAST_TIMEOUT)
+        {
+            logError(gFddpLogName, "[%s][%d] not get eth ip!\n", __FUNCTION__, __LINE__);
+            return;
+        }
 
+        sleep(1);
+    }
+
+    clientInfo.ifName = nmDevNicFullNameGet();
     retCode = fddpClientSendDiscovery(&clientInfo,resultList);
     if(FDDP_STATUS_OK != retCode)
     {
@@ -365,16 +376,16 @@ STATIC void pnpScanHandle(bool_t reboot)
             fddpDiscoveryInfoFree(listItem);
             continue;
         }
-
         if(1 != listItem->autoDiscovery || TRUE == fcmsPnpInfoHaveCheck(deviceList,listItem->mac))
         {
             fddpDiscoveryInfoFree(listItem);
             continue;
         }
 
-        if(gPnpDeviceType != listItem->deviceType && 0 == strcmp(gLocation,listItem->deviceLocation))
+        if((gPnpDeviceType != listItem->deviceType && 0 == strcmp(gLocation,listItem->deviceLocation)) || 
+        (gPnpDeviceType == listItem->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
         {
-            if(DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
+            if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
             {
                 snprintf(clientInfo.dstMac,sizeof(clientInfo.dstMac),"%s",listItem->mac);
                 clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
@@ -480,7 +491,7 @@ STATIC status_t fcmsPnpFddpDisableHandle()
 
 void fcmsPnpFddpConfigPostHandle()
 {
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
     bool_t kitEnbale = FALSE;
     bool_t fddpPnpEnable = FALSE;
     char fddpPnpName[FCMS_PNP_NAME_LEN] = {0};
@@ -512,7 +523,7 @@ void fcmsPnpFddpConfigPostHandle()
             fcmsPnpNameChangeSend(fddpPnpName);
             if(TRUE == kitEnbale)
             {
-                mqttClientBaseInfoChangeSend(&baseInfo);
+                uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
             }
         }
     }
@@ -561,9 +572,11 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     }
     logDebug(gFddpLogName, "[%s][%d] mac = [%s] type = [%d] location = [%s]!\n", 
                         __FUNCTION__,__LINE__,discoveryInfo->mac,discoveryInfo->deviceType,discoveryInfo->deviceLocation);
-    if(gPnpDeviceType != discoveryInfo->deviceType && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
+
+    if((gPnpDeviceType != discoveryInfo->deviceType && 0 == strcmp(gLocation,discoveryInfo->deviceLocation)) || 
+             (gPnpDeviceType == discoveryInfo->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
     {
-        if(DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
+        if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
         {
             clientInfo.ifName = nmDevNicFullNameGet();
             snprintf(clientInfo.dstMac,sizeof(clientInfo.dstMac),"%s",discoveryInfo->mac);
@@ -576,6 +589,10 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                 deviceList = NULL;
                 return;
             }
+        }
+        else if(PNP_PNP_DEVICE_CLIENT_H501X == discoveryInfo->deviceType)
+        {
+
         }
 
         fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -611,6 +628,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     {
         //do nothing
     }
+
     fcmsPnpFddpMsgSend(deviceList);
     return;
 }
@@ -619,7 +637,7 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
 {
     cJSON *root = NULL;
     cJSON *item = NULL;
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
 
     root = cJSON_Parse(reqData->data);
     if(!root)

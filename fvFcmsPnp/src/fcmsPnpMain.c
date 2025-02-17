@@ -11,8 +11,7 @@
 #include "logApi.h"
 #include "uEvent.h"
 #include "nmApi.h"
-#include "mqttApi.h"
-#include "mqttFanvil.h"
+#include "fddpApi.h"
 
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -29,10 +28,13 @@ STATIC MSG_Q_ID gFcmsPnpMsgQ = NULL;
 STATIC char gMmiUsername[FCMS_PNP_USERNAME_LEN] = {0};
 STATIC char gMmiPassword[FCMS_PNP_PASSWORD_LEN] = {0};
 STATIC bool_t gFcmsPnpInitStatus = FALSE;
-STATIC mqttCallMode_e gCallMode = MQTT_CALL_MODE_LOCAL;
+STATIC pnpMqttCallMode_e gCallMode = PNP_MQTT_CALL_MODE_LOCAL;
 STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHandleCb = NULL,
                                                             .onFcmsPnpOpenDoorHandleCb = NULL,
-                                                            .onFcmsPnpRtspHandleCb = NULL};
+                                                            .onFcmsPnpConferenceHandleCb = NULL,
+                                                            .onFcmsPnpRtspHandleCb = NULL
+                                                        };
+
 STATIC fcmsPnpDialCallType_e gDialCallType = FCMS_PNP_DIAL_CALL_NOROMAL;
 
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg);
@@ -63,7 +65,7 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle)
     return OK;
 }
 
-status_t fcmsPnpCallModeSet(mqttCallMode_e mode)
+status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode)
 {
     fcmsPnpMsgInfo_t msg;
     status_t ret = ERROR;
@@ -93,12 +95,12 @@ status_t fcmsPnpCallModeSet(mqttCallMode_e mode)
  */
 STATIC status_t fcmsPnpCloudListFree(ulist_t *infoList)
 {
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
-    mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttDeviceManagerInfo_t *deviceManageInfo = NULL;
 
-    while(NULL != (deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(infoList,0)))//遍历链表
+    while(NULL != (deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(infoList,0)))//遍历链表
     {
-        while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+        while(NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
         {
             uFree(groupMemberInfo);
             groupMemberInfo = NULL;
@@ -114,7 +116,7 @@ STATIC status_t fcmsPnpCloudListFree(ulist_t *infoList)
     return OK;
 }
 
-status_t fcmsPnpCloudMsgSend(ulist_t *infoList,mqttListAction_e action)
+status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action)
 {
     fcmsPnpMsgInfo_t msg;
     status_t ret = ERROR;
@@ -155,13 +157,13 @@ status_t fcmsPnpCloudMsgSend(ulist_t *infoList,mqttListAction_e action)
  */
 STATIC status_t fcmsPnpGroupCallListFree(ulist_t *infoList)
 {
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
-    mqttGroupModifyInfo_t *modifyInfo = NULL;
-    mqttGroupCallInfo_t *groupCallInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttGroupModifyInfo_t *modifyInfo = NULL;
+    pnpMqttGroupCallInfo_t *groupCallInfo = NULL;
 
-    while(NULL != (groupCallInfo = (mqttGroupCallInfo_t *)uListRemove(infoList,0)))//遍历链表
+    while(NULL != (groupCallInfo = (pnpMqttGroupCallInfo_t *)uListRemove(infoList,0)))//遍历链表
     {
-        while (NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0)))
+        while (NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0)))
         {
             uFree(groupMemberInfo);
             groupMemberInfo = NULL;
@@ -169,7 +171,7 @@ STATIC status_t fcmsPnpGroupCallListFree(ulist_t *infoList)
         uListUninit(groupCallInfo->groupMemberList);
         groupCallInfo->groupMemberList = NULL;
 
-        while (NULL != (modifyInfo = (mqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0)))
+        while (NULL != (modifyInfo = (pnpMqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0)))
         {
             uFree(modifyInfo);
             modifyInfo = NULL;
@@ -185,7 +187,7 @@ STATIC status_t fcmsPnpGroupCallListFree(ulist_t *infoList)
     return OK;
 }
 
-status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,mqttListAction_e action)
+status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action)
 {
     fcmsPnpMsgInfo_t msg;
     status_t ret = ERROR;
@@ -273,7 +275,7 @@ status_t fcmsPnpFddpMsgSend(ulist_t *fddpList)
     return OK;
 }
 
-status_t fcmsPnpBaseInfoUpdateMsgSend(mqttBaseInfoChangeInfo_t *baseInfo)
+status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
 {
     fcmsPnpMsgInfo_t msg;
     status_t ret = ERROR;
@@ -420,7 +422,7 @@ STATIC status_t fcmsPnpLocationParse(char *startPtr,char *locationStr,char *loca
  */
 STATIC status_t fcmsPnpBindCallInfoGet(fcmsPnpBindInfo_t *bindInfo,fcmsPnpDbInfo_t *dbInfo)
 {
-    if(MQTT_CALL_MODE_CLOUD == gCallMode)
+    if(PNP_MQTT_CALL_MODE_CLOUD == gCallMode)
     {
         uStrSafeCopy(bindInfo->newInfo,sizeof(bindInfo->newInfo),dbInfo->sip);
     }
@@ -438,27 +440,27 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
 {
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
-    mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttDeviceManagerInfo_t *deviceManageInfo = NULL;
     status_t ret = ERROR;
     int32_t id = 0;
-    mqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
 
-    while(NULL != (deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
+    while(NULL != (deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
     {
-        if(DEVICE_CLIENT_DOOR_PHONE == deviceType)
+        if(PNP_DEVICE_CLIENT_DOOR_PHONE == deviceType)
         {
             while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
             {
-                groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
+                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
                 id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
                 if(0 < id)
                 {
                     uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),groupMemberInfo->ip);
                     uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),groupMemberInfo->mac);
                     fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-                    memset(&baseInfo,0,sizeof(mqttBaseInfoChangeInfo_t));
+                    memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
                 }
                 else
                 {
@@ -488,7 +490,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
             uListUninit(deviceManageInfo->groupMemberList);
             deviceManageInfo->groupMemberList = NULL;
         }
-        else if(DEVICE_CLIENT_INDOORS == deviceType)
+        else if(PNP_DEVICE_CLIENT_INDOORS == deviceType)
         {
             id = fcmsPnpGetIdByMac(deviceManageInfo->mac);
             if(0 < id)
@@ -499,7 +501,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                 uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),deviceManageInfo->password);
                 uStrSafeCopy(baseInfo.name,sizeof(baseInfo.name),deviceManageInfo->name);
                 fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-                memset(&baseInfo,0,sizeof(mqttBaseInfoChangeInfo_t));
+                memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
             }
             else
             {
@@ -543,10 +545,53 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                         memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
                     }
+
+                    
                 }
                 fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
                 memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
             }
+        }
+        else if(PNP_PNP_DEVICE_CLIENT_H501X == deviceType)
+        {
+            while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
+            {
+                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
+                id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
+                if(0 < id)
+                {
+                    uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),groupMemberInfo->ip);
+                    uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),groupMemberInfo->mac);
+                    fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+                    memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
+                }
+                else
+                {
+                    uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
+                    uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
+                    uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
+                    dbInfo.callMode = gCallMode;
+                    dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
+                    fcmsPnpInfoAdd(&dbInfo);
+                    if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+                    {
+                        fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
+                        bindInfo.deviceType = deviceManageInfo->type;
+                        uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
+                        gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET,&bindInfo);
+                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
+                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
+                        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+                    }
+                }
+                
+                uFree(groupMemberInfo);
+                groupMemberInfo = NULL;
+                fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
+                memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+            }
+            uListUninit(deviceManageInfo->groupMemberList);
+            deviceManageInfo->groupMemberList = NULL;
         }
         else
         {
@@ -554,7 +599,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
         }
         if(deviceManageInfo->groupMemberList)
         {
-            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            while(NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
             {
                 uFree(groupMemberInfo);
                 groupMemberInfo = NULL;
@@ -581,15 +626,15 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
  */
 STATIC status_t fcmsPnpDeviceModifyProcess(ulist_t *deviceManageList)
 {
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
-    mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttDeviceManagerInfo_t *deviceManageInfo = NULL;
 
     while(NULL != uListGet(deviceManageList,0))//遍历链表
     {
-        deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0);
+        deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0);
         while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
         {
-            groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
+            groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
             uFree(groupMemberInfo);
             groupMemberInfo = NULL;
         }
@@ -693,15 +738,15 @@ STATIC status_t fcmsPnpDeviceDelProcess(ulist_t *deviceManageList)
 {
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
-    mqttDeviceManagerInfo_t *deviceManageInfo = NULL;
-    mqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttDeviceManagerInfo_t *deviceManageInfo = NULL;
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
 
-    while(NULL != (deviceManageInfo = (mqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
+    while(NULL != (deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
     {
-        if(DEVICE_CLIENT_DOOR_PHONE == deviceType)
+        if(PNP_DEVICE_CLIENT_DOOR_PHONE == deviceType)
         {
-            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            while(NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
             {
                 fcmsPnpInfoGetByMac(groupMemberInfo->mac,&dbInfo);
                 fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_CLOUD);
@@ -714,7 +759,7 @@ STATIC status_t fcmsPnpDeviceDelProcess(ulist_t *deviceManageList)
             uListUninit(deviceManageInfo->groupMemberList);
             deviceManageInfo->groupMemberList = NULL;
         }
-        else if(DEVICE_CLIENT_INDOORS == deviceType)
+        else if(PNP_DEVICE_CLIENT_INDOORS == deviceType)
         {
             fcmsPnpInfoGetByMac(deviceManageInfo->mac,&dbInfo);
             fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_CLOUD);
@@ -729,7 +774,7 @@ STATIC status_t fcmsPnpDeviceDelProcess(ulist_t *deviceManageList)
 
         if(deviceManageInfo->groupMemberList)
         {
-            while(NULL != (groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
+            while(NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
             {
                 uFree(groupMemberInfo);
                 groupMemberInfo = NULL;
@@ -752,15 +797,15 @@ STATIC status_t fcmsPnpDeviceDelProcess(ulist_t *deviceManageList)
  */
 STATIC status_t fcmsPnpCloudDeviceManageHandle(fcmsPnpDeviceManageInfo_t *deviceManage)
 {
-    if(MQTT_LIST_SET == deviceManage->action)
+    if(PNP_MQTT_LIST_SET == deviceManage->action)
     {
         fcmsPnpDeviceAddProcess(deviceManage->deviceManageList);
     }
-    else if(MQTT_LIST_DEL == deviceManage->action)
+    else if(PNP_MQTT_LIST_DEL == deviceManage->action)
     {
         fcmsPnpDeviceDelProcess(deviceManage->deviceManageList);
     }
-    else if(MQTT_LIST_MODIFY == deviceManage->action)
+    else if(PNP_MQTT_LIST_MODIFY == deviceManage->action)
     {
         fcmsPnpDeviceModifyProcess(deviceManage->deviceManageList);
     }
@@ -777,9 +822,9 @@ STATIC status_t fcmsPnpCloudDeviceManageHandle(fcmsPnpDeviceManageInfo_t *device
 STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
 {
     fcmsPnpDbInfo_t dbInfo = {0};
-    mqttGroupModifyInfo_t *modifyInfo = NULL;
-    mqttGroupCallInfo_t *groupCallInfo = NULL;
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttGroupModifyInfo_t *modifyInfo = NULL;
+    pnpMqttGroupCallInfo_t *groupCallInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
     int32_t index = 0;
     int32_t i = 0;
     int32_t configSize = 0;
@@ -791,7 +836,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
 
     while(NULL != uListGet(groupCallList,0))
     {
-        groupCallInfo = (mqttGroupCallInfo_t *)uListRemove(groupCallList,0);
+        groupCallInfo = (pnpMqttGroupCallInfo_t *)uListRemove(groupCallList,0);
         index = 0;
         configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
         for(i = 1; i <= configSize;i++)
@@ -839,11 +884,11 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
             //do nothing
         }
         
-        if(MQTT_CALL_MODE_CLOUD == gCallMode)
+        if(PNP_MQTT_CALL_MODE_CLOUD == gCallMode)
         {
             while(NULL != uListGet(groupCallInfo->groupMemberList,0))
             {
-                groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
                 if(0 == strlen(number))
                 {
                     uStrSafeCat(number,sizeof(number),"=");
@@ -858,7 +903,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
                 uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                 uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
                 snprintf(dbInfo.location,sizeof(dbInfo.location),"%s:%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
-                dbInfo.callMode = MQTT_CALL_MODE_CLOUD;
+                dbInfo.callMode = PNP_MQTT_CALL_MODE_CLOUD;
                 dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                 id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
                 if(0 >= id)
@@ -878,7 +923,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
         {
             while(NULL != uListGet(groupCallInfo->groupMemberList,0))
             {
-                groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
                 if(0 != strlen(number))
                 {
                     uStrSafeCat(number,sizeof(number),"|");
@@ -894,7 +939,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
                 uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                 uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
                 snprintf(dbInfo.location,sizeof(dbInfo.location),"%s:%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
-                dbInfo.callMode = MQTT_CALL_MODE_LOCAL;
+                dbInfo.callMode = PNP_MQTT_CALL_MODE_LOCAL;
                 dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                 id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
                 if(0 >= id)
@@ -916,7 +961,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
 
         while (NULL != uListGet(groupCallInfo->groupModifyList,0))
         {
-            modifyInfo = (mqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
+            modifyInfo = (pnpMqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
             uFree(modifyInfo);
             modifyInfo = NULL;
         }
@@ -954,9 +999,9 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
  */
 STATIC status_t fcmsPnpGroupDelProcess(ulist_t *groupCallList)
 {
-    mqttGroupModifyInfo_t *modifyInfo = NULL;
-    mqttGroupCallInfo_t *groupCallInfo = NULL;
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttGroupModifyInfo_t *modifyInfo = NULL;
+    pnpMqttGroupCallInfo_t *groupCallInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
     int32_t i = 0;
     int32_t ret = 0;
     int32_t configSize = 0;
@@ -965,7 +1010,7 @@ STATIC status_t fcmsPnpGroupDelProcess(ulist_t *groupCallList)
 
     while(NULL != uListGet(groupCallList,0))
     {
-        groupCallInfo = (mqttGroupCallInfo_t *)uListRemove(groupCallList,0);
+        groupCallInfo = (pnpMqttGroupCallInfo_t *)uListRemove(groupCallList,0);
         configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
         for(i = 1; i <= configSize;i++)
         {
@@ -985,7 +1030,7 @@ STATIC status_t fcmsPnpGroupDelProcess(ulist_t *groupCallList)
 
         while (NULL != uListGet(groupCallInfo->groupMemberList,0))
         {
-            groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+            groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
             uFree(groupMemberInfo);
             groupMemberInfo = NULL;
         }
@@ -994,7 +1039,7 @@ STATIC status_t fcmsPnpGroupDelProcess(ulist_t *groupCallList)
 
         while (NULL != uListGet(groupCallInfo->groupModifyList,0))
         {
-            modifyInfo = (mqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
+            modifyInfo = (pnpMqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
             uFree(modifyInfo);
             modifyInfo = NULL;
         }
@@ -1021,9 +1066,9 @@ STATIC status_t fcmsPnpGroupDelProcess(ulist_t *groupCallList)
  */
 STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
 {
-    mqttGroupModifyInfo_t *modifyInfo = NULL;
-    mqttGroupCallInfo_t *groupCallInfo = NULL;
-    mqttGroupMemberInfo_t *groupMemberInfo = NULL;
+    pnpMqttGroupModifyInfo_t *modifyInfo = NULL;
+    pnpMqttGroupCallInfo_t *groupCallInfo = NULL;
+    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
     int32_t i = 0;
     int32_t id = 0;
     int32_t ret = 0;
@@ -1035,7 +1080,7 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
 
     while(NULL != uListGet(groupCallList,0))
     {
-        groupCallInfo = (mqttGroupCallInfo_t *)uListRemove(groupCallList,0);
+        groupCallInfo = (pnpMqttGroupCallInfo_t *)uListRemove(groupCallList,0);
         configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
         for(i = 1; i <= configSize;i++)
         {
@@ -1050,11 +1095,11 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
 
         if(0 != index)
         {
-            if(MQTT_CALL_MODE_CLOUD == gCallMode)
+            if(PNP_MQTT_CALL_MODE_CLOUD == gCallMode)
             {
                 while(NULL != uListGet(groupCallInfo->groupMemberList,0))
                 {
-                    groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+                    groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
                     if(0 == strlen(number))
                     {
                         uStrSafeCat(number,sizeof(number),"=");
@@ -1072,7 +1117,7 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
             {
                 while(NULL != uListGet(groupCallInfo->groupMemberList,0))
                 {
-                    groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+                    groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
                     if(0 != strlen(number))
                     {
                         uStrSafeCat(number,sizeof(number),"|");
@@ -1109,7 +1154,7 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
         {
             while(NULL != uListGet(groupCallInfo->groupMemberList,0))
             {
-                groupMemberInfo = (mqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
+                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(groupCallInfo->groupMemberList,0);
                 uFree(groupMemberInfo);
                 groupMemberInfo = NULL;
             }
@@ -1119,7 +1164,7 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
 
         while(NULL != uListGet(groupCallInfo->groupModifyList,0))
         {
-            modifyInfo = (mqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
+            modifyInfo = (pnpMqttGroupModifyInfo_t *)uListRemove(groupCallInfo->groupModifyList,0);
             id = fcmsPnpGetIdByMac(modifyInfo->mac);
             if(id)
             {
@@ -1146,15 +1191,15 @@ STATIC status_t fcmsPnpGroupModifyProcess(ulist_t *groupCallList)
  */
 STATIC status_t fcmsPnpGroupCallHandle(fcmsPnpGroupCallInfo_t *groupCall)
 {
-    if(MQTT_LIST_SET == groupCall->action)
+    if(PNP_MQTT_LIST_SET == groupCall->action)
     {
         fcmsPnpGroupAddProcess(groupCall->groupCallList);
     }
-    else if(MQTT_LIST_DEL == groupCall->action)
+    else if(PNP_MQTT_LIST_DEL == groupCall->action)
     {
         fcmsPnpGroupDelProcess(groupCall->groupCallList);
     }
-    else if(MQTT_LIST_MODIFY == groupCall->action)
+    else if(PNP_MQTT_LIST_MODIFY == groupCall->action)
     {
         fcmsPnpGroupModifyProcess(groupCall->groupCallList);
     }
@@ -1173,10 +1218,10 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
     fcmsPnpFddpInfo_t *listItem = NULL;
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
     int32_t id = 0;
     status_t ret = ERROR;
-
+    
     while(NULL != (listItem = (fcmsPnpFddpInfo_t *)uListRemove(fddpList,0)))//遍历链表
     {
         memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
@@ -1209,7 +1254,7 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
             uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),dbInfo.password);
             uStrSafeCopy(baseInfo.name,sizeof(baseInfo.name),dbInfo.deviceName);
             fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-            memset(&baseInfo,0,sizeof(mqttBaseInfoChangeInfo_t));
+            memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
         }
         else
         {
@@ -1219,6 +1264,17 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
                 uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.ip);
                 uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),dbInfo.deviceName);
                 gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_SET,&bindInfo);
+                uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
+                uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
+                memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+            }
+
+            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+            {
+                bindInfo.deviceType = dbInfo.deviceType;
+                uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.ip);
+                uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),dbInfo.deviceName);
+                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET,&bindInfo);
                 uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                 uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                 memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
@@ -1322,7 +1378,7 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     status_t ret = ERROR;
     char *locationPtr = NULL;
 
-    if(MQTT_CALL_MODE_LOCAL == gCallMode)
+    if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
         uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),updateInfo->ip);
         uStrSafeCopy(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),dbInfo->ip);
@@ -1411,7 +1467,7 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     status_t ret = ERROR;
     char *locationPtr = NULL;
 
-    if(MQTT_CALL_MODE_LOCAL == gCallMode)
+    if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
         uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),updateInfo->ip);
         uStrSafeCopy(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),dbInfo->ip);
@@ -1705,7 +1761,7 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
         {
             if(callMode->mode != dbInfo.callMode)
             {
-                if(MQTT_CALL_MODE_CLOUD == callMode->mode)
+                if(PNP_MQTT_CALL_MODE_CLOUD == callMode->mode)
                 {
                     uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.sip);
                 }
@@ -1714,7 +1770,7 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
                     uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.ip);
                 }
 
-                if(MQTT_CALL_MODE_CLOUD == dbInfo.callMode)
+                if(PNP_MQTT_CALL_MODE_CLOUD == dbInfo.callMode)
                 {
                     uStrSafeCopy(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),dbInfo.sip);
                 }
@@ -1886,7 +1942,6 @@ STATIC void fcmsPnpTaskCenter()
         memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
         msgQReceive(gFcmsPnpMsgQ, (char *)&msg, sizeof(fcmsPnpMsgInfo_t), WAIT_FOREVER);
         logDebug(gFcmsPnpLogName, "receive msg type=[%s]\n", fcmsPnpEventToString(msg.event));
-
         if(FCMS_PNP_CLOUD_DEVICE_MANAGE_EVENT == msg.event)
         {
             if(msg.data.deviceManage)
@@ -1961,7 +2016,7 @@ STATIC void fcmsPnpTaskCenter()
  */
 STATIC status_t fcmsPnpMmiChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
     char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
@@ -1982,7 +2037,8 @@ STATIC status_t fcmsPnpMmiChangeCb(char *eventName, void *handle, int32_t *event
             uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),username);
             uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-            mqttClientBaseInfoChangeSend(&baseInfo);
+            uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
+
             uStrSafeCopy(gMmiUsername,sizeof(gMmiUsername),username);
             uStrSafeCopy(gMmiPassword,sizeof(gMmiPassword),password);
             fcmsPnpBaseChangeSend("",gMmiUsername,gMmiPassword);
@@ -1997,7 +2053,7 @@ STATIC status_t fcmsPnpMmiChangeCb(char *eventName, void *handle, int32_t *event
 STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
 {
     pfmEventChanged_t *pfmEvent = NULL;
-    mqttBaseInfoChangeInfo_t baseInfo = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
     
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
@@ -2012,7 +2068,8 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
         {
             uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),pfmEvent->u.netChanged.ip);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-            mqttClientBaseInfoChangeSend(&baseInfo);
+            uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
+
             fcmsPnpBaseChangeSend(pfmEvent->u.netChanged.ip,"","");
             break;
         }
@@ -2044,7 +2101,7 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
 {
     struct in_addr in = {0};
     char itemName[NAME_LEN_MAX] = {0};
-    char ip[MQTT_BUFFER_SIZE_16] = {0};
+    char ip[PNP_MQTT_BUFFER_SIZE_16] = {0};
 
     snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
     configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gMmiUsername, sizeof(gMmiUsername));
@@ -2067,7 +2124,7 @@ ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList)
     ulist_t *callGroupList = NULL;
     dsskeyGroupNumber_t *appList = NULL;
     dsskeyGroupNumber_t *indoorList = NULL;
-    mqttClientDeviceType_e deviceType = 0;
+    pnpMqttClientDeviceType_e deviceType = 0;
     int32_t pos = 0;
     char *callNumber = NULL;
 
@@ -2113,11 +2170,11 @@ ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList)
     while(NULL != (callNumber = uListGet(numberList,pos)))
     {
         deviceType = fcmsPnpGetDeviceTypeByNumber(callNumber);
-        if(DEVICE_CLIENT_INDOORS == deviceType)
+        if(PNP_DEVICE_CLIENT_INDOORS == deviceType)
         {
             uListAppend(indoorList->numberList,(addr_t)uStrGetCopy(callNumber));
         }
-        else if(DEVICE_CLIENT_APP == deviceType)
+        else if(PNP_PNP_DEVICE_CLIENT_APP == deviceType)
         {
             uListAppend(appList->numberList,(addr_t)uStrGetCopy(callNumber));
         }
@@ -2201,8 +2258,6 @@ STATIC int32_t fcmsPnpDialCallTypeSetProcess(char * eventName, void * handle, in
 
 status_t fcmsPnpMoudleInit()
 {
-    mqttInfoHandleCbRegistry_t infoHandle;
-
     if(TRUE == gFcmsPnpInitStatus)
     {
         logInfo(gFcmsPnpLogName, "fcmsPnp already init!\n");
@@ -2210,16 +2265,10 @@ status_t fcmsPnpMoudleInit()
     }
     fcmsPnpFddpAdapterInit();
     fcmsPnpOpenDatabase();
-    
+
     gFcmsPnpMsgQ = msgQCreate(FCMS_PNP_MSG_NUM_MAX, sizeof(fcmsPnpMsgInfo_t), MSG_Q_FIFO);
 
     taskSpawn(FCMS_PNP_TASK_NAME, FCMS_PNP_TASK_PRIORITY, 0, FCMS_PNP_TASK_STACK_SIZE, (FUNCPTR)fcmsPnpTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    memset(&infoHandle,0,sizeof(mqttInfoHandleCbRegistry_t));
-    infoHandle.onMqttDeviceManageHandleCb = fcmsPnpCloudMsgSend;
-    infoHandle.onMqttGroupCalleHandleCb = fcmsPnpCallGroupMsgSend;
-    infoHandle.onMqttCallModeSetCb = fcmsPnpCallModeSet;
-    infoHandle.onMqttBaseInfoChangeHandleCb = fcmsPnpBaseInfoUpdateMsgSend;
-    mqttInfoHandleCbRegistry(&infoHandle);
 
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsPnpMmiChangeCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)fcmsPnpResetPhoneProcess, NULL);

@@ -9,6 +9,7 @@
 
 
 #include "coreBaseTypes.h"
+#include "fcmsPnpFddp.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,11 +45,13 @@ typedef struct
     char newName[FCMS_PNP_BIND_NAME_LEN];
     char oldName[FCMS_PNP_BIND_NAME_LEN];
     char location[FCMS_PNP_BIND_LOCATION_LEN];
+    pnpMqttClientDeviceType_e deviceType;
 }fcmsPnpBindInfo_t;
 
 typedef status_t (*fcmsPnpContactHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 typedef status_t (*fcmsPnpRtspHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 typedef status_t (*fcmsPnpOpenDoorHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+typedef status_t (*fcmsPnpConferenceHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 
 /**
  * @brief 服务器下发的数据处理回调结构体
@@ -58,6 +61,8 @@ typedef struct
     fcmsPnpContactHandleCb onFcmsPnpContactHandleCb;
     fcmsPnpRtspHandleCb onFcmsPnpRtspHandleCb;
     fcmsPnpOpenDoorHandleCb onFcmsPnpOpenDoorHandleCb;
+    fcmsPnpConferenceHandleCb onFcmsPnpConferenceHandleCb;
+
 }fcmsPnpBindHandleCbRegistry_t;
 
 /**

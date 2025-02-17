@@ -219,7 +219,7 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledRingColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledHoldCtl = DM_LED_CTL_BLINK_SLOW;
         imLedConfData[i].ledHoldColor = DM_LED_COLOR_RED;
-        imLedConfData[i].ledMuteCtl = DM_LED_CTL_OFF;
+        imLedConfData[i].ledMuteCtl = DM_LED_CTL_INVALID;
         imLedConfData[i].ledMuteColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledMissedCtl = DM_LED_CTL_OFF;
         imLedConfData[i].ledMissedColor = DM_LED_COLOR_RED;
@@ -233,8 +233,8 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledDefColor = DM_LED_COLOR_GREEN;
         imLedConfData[i].ledRstCtl = DM_LED_CTL_OFF;
         imLedConfData[i].ledRstColor = DM_LED_COLOR_GREEN;
-        imLedConfData[i].ledDndCtl = DM_LED_CTL_BLINK_FAST;
-        imLedConfData[i].ledDndColor = DM_LED_COLOR_GREEN;
+        imLedConfData[i].ledDndCtl = DM_LED_CTL_INVALID;
+        imLedConfData[i].ledDndColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledOutputCtl = DM_LED_CTL_INVALID;
         imLedConfData[i].ledOutputColor = DM_LED_COLOR_RED;
     }
