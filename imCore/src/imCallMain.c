@@ -380,7 +380,7 @@ STATIC void imInterSpkEnable(imInterSpkOps_e ops)
     }
 }
 
-STATIC void imLineInEnable(bool_t on)
+void imLineInEnable(bool_t on)
 {
     if (imCallCbStruct.onLineInEnable)
     {

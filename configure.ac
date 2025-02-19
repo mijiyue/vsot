@@ -162,6 +162,8 @@ AC_CONFIG_FILES([Makefile
                  fvRinoLink/Makefile
                  fvFcmsPnp/Makefile
                  fvFcmsPnp/include/Makefile
+                 broadcast/Makefile
+                 broadcast/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
