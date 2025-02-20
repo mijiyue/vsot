@@ -555,14 +555,8 @@ void *readVideoFromSocket(void *arg)
         {
             if (TRUE == isIpcamera)
             {
-                if (IPC_STATUS_CONNECT_FAIL == ipcStatusGet())
-                {
-                    break;
-                }
-                else
-                {
-                    continue;
-                }
+                logError(rtspServerLogTag, "%s ip camera connect fail!!!!.", __FUNCTION__);
+                break;
             }
             else
             {
