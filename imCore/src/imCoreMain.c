@@ -265,12 +265,12 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             softDssKey1 = imCoreSoftKeyGetProgramKey(keyType, status, SOFTKEY_DESKTOP_CLICK);
             if(KEY_SOFTDSS_1 == softDssKey1 && KEY_STATUS_RELEASED == status)
             {
-                dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
-                imSpkTypeChangeProcess(IM_EXTERNAL_SPK_8_15);
-                if(0 == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, "9"))
-                {
-                    configApplySave();
-                }
+                // dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
+                // imSpkTypeChangeProcess(IM_EXTERNAL_SPK_8_15);
+                // if(0 == configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_RING_VOL, "9"))
+                // {
+                //     configApplySave();
+                // }
                 imAgingTestStartProcess();
                 gImCoreFristKey = KEY_INVALID;
                 return OK;
