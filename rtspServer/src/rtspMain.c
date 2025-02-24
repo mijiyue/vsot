@@ -9,13 +9,15 @@
 #include "mmVideoTypes.h"
 #include "rtspMainApi.h"
 #include "vSotConfigItem.h"
-#include "cameraApi.h"
+#include "rtspMainApi.h"
+#include "configApi.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <netinet/in.h>
 #include <errno.h>
 #include <pthread.h>
+#include <arpa/inet.h>
 
 
 
@@ -50,8 +52,32 @@ static mmStreamId_t gMmAudioStreamId = 0;
 
 STATIC mmStreamOps_t gMmaStreamOpsFunc = {0};
 STATIC mmDeviceOps_t gMmaDeviceOpsFunc = {0};
-
+STATIC rtspVideoInfoRegister_t gRtspVideoCb;
 pthread_mutex_t gRtspSessionListmutex;
+
+
+typedef imVideoCodecType_e (*vSotRtspVideoStreamCodecGetCb)(int32_t index);
+
+typedef mmVideoResolution_e (*vSotRtspVideoStreamResolutionGetCb)(int32_t index);
+
+typedef void (*vSotRtspConvertResolutionToVsizeCb)(mmVideoResolution_e resolution, mmVideoSize_t* vsize);
+
+typedef float (*vSotRtspGetH264LevelByVideoResolutionCb)(mmVideoResolution_e resolution);
+
+typedef mmVideoFrameRate_e (*vSotRtspVideoStreamFrameRateGetCb)(int32_t index);
+
+typedef mmVideoBitRate_e (*vSotRtspVideoStreamBitrateGetCb)(int32_t index);
+
+typedef int32_t (*vSotRtspVideoStreamIFrameIntervalGetCb)(int32_t index);
+
+typedef mmVideoH264Profile_e (*vSotRtspVideoStreamProfileGetCb)(int32_t index);
+
+typedef int (*vSotRtspH264ProfileLevelGetCb)(mmVideoH264Profile_e profile);
+
+typedef status_t (*vSotRtspVideoStreamConfigOptionGetCb)(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param);
+
+typedef status_t (*vSotRtspVideoRtspServerUrlGetCb)(char *url, int32_t size, int32_t index);
+
 
 void rtspSessionListUnlock()
 {
@@ -74,6 +100,18 @@ status_t rtspServerMmaRegister(mmStreamOps_t *streamOps, mmDeviceOps_t *DeviceOp
     {
         memcpy(&gMmaDeviceOpsFunc, DeviceOps, sizeof(mmDeviceOps_t));
     }
+    return OK;
+}
+
+status_t rtspVideoInfoRegisterCb(rtspVideoInfoRegister_t *rtspCbRegister)
+{
+    if (NULL == rtspCbRegister)
+    {
+        logWarn(rtspServerLogTag, "%s: param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memcpy(&gRtspVideoCb, rtspCbRegister, sizeof(rtspVideoInfoRegister_t));
     return OK;
 }
 
@@ -113,14 +151,18 @@ int set_socket_reuse_options(int sockfd)
 
 int32_t cameraResolutionValueGet(int32_t chan, int32_t *width, int32_t *height)
 {
-    int32_t resolution = 0;
+    int32_t resolution = MM_VIDEO_RESOLUTION_720P;
     
     if (!width || !height)
     {
         return -1;
     }
 
-    resolution = imVideoStreamResolutionGet(chan);
+    if (gRtspVideoCb.rtspVideoStreamResolutionGetCb)
+    {
+        resolution = gRtspVideoCb.rtspVideoStreamResolutionGetCb(chan);
+    }
+
     switch (resolution)
     {
         case MM_VIDEO_RESOLUTION_SQCIF:
@@ -158,6 +200,50 @@ int32_t cameraResolutionValueGet(int32_t chan, int32_t *width, int32_t *height)
         default:
             *width = 1280;
             *height = 720;
+            break;
+    }
+
+    return 0;
+}
+int32_t cameraSdpInfoGet(int32_t chan, char *buffer)
+{
+    int32_t resolution = MM_VIDEO_RESOLUTION_VGA;
+    
+    if (!buffer)
+    {
+        return -1;
+    }
+
+    if (gRtspVideoCb.rtspVideoStreamResolutionGetCb)
+    {
+        resolution = gRtspVideoCb.rtspVideoStreamResolutionGetCb(chan);
+    }
+
+    switch (resolution)
+    {
+        case MM_VIDEO_RESOLUTION_QCIF:
+            strcat(buffer, "profile-level-id=42C00A;sprop-parameter-sets=Z0LACo2NUWJkIAAAAwAgAAAFEeEQjUA=,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_QVGA:
+            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NUKD5CAAAAwAIAAADAUR4RCNQ,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_CIF:
+            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NULBKQgAAAwACAAADAFEeEQjU,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_VGA:
+            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFAekIAAAAMAgAAAFEeEQjU=,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_4CIF:
+            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFgJJCAAAAMAIAAABRHhEI1A,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_720P:
+            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
+            break;
+        case MM_VIDEO_RESOLUTION_1080P:
+            strcat(buffer, "profile-level-id=42C028;sprop-parameter-sets=Z0LAKI2NUDwBEvLCAAADAAIAAAMAUR4RCNQ=,aM4xsg== ");
+            break;
+        default:
+            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
             break;
     }
 
@@ -224,7 +310,7 @@ void *readAudioFromSocket(void)
     
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
-        return ;
+        return NULL;
     }
 
     set_socket_reuse_options(sockfd);
@@ -236,13 +322,13 @@ void *readAudioFromSocket(void)
     if (bind(sockfd, (const struct sockaddr *)&server_addr, sizeof(server_addr)) < 0)
     {
         close(sockfd);
-        return ;
+        return NULL;
     }
 
     if ((sockfdRtcpFd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
         close(sockfd);
-        return ;
+        return NULL;
     }
 
     set_socket_reuse_options(sockfdRtcpFd);
@@ -254,7 +340,7 @@ void *readAudioFromSocket(void)
     if (bind(sockfdRtcpFd, (const struct sockaddr *)&serverRtcpaddr, sizeof(serverRtcpaddr)) < 0)
     {
         close(sockfdRtcpFd);
-        return ;
+        return NULL;
     }
 
     if (sockfdRtcpFd > sockfd)
@@ -466,15 +552,15 @@ void *readVideoFromSocket(void *arg)
     uint32_t videoCurrRtpTimeStamp = 0;
     bool_t isIpcamera = FALSE;
     
-
+#ifdef __IPC_SUPPORT__
     if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
     {
         isIpcamera = TRUE;
     }
-    
+#endif  
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
-        return ;
+        return NULL;
     }
 
     set_socket_reuse_options(sockfd);
@@ -492,19 +578,19 @@ void *readVideoFromSocket(void *arg)
     }
     else 
     {
-        return ;
+        return NULL;
     }
     
     if (bind(sockfd, (const struct sockaddr *)&server_addr, sizeof(server_addr)) < 0)
     {
         close(sockfd);
-        return ;
+        return NULL;
     }
 
     if ((sockfdRtcpFd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
        close(sockfd);
-       return ;
+       return NULL;
     }
 
     set_socket_reuse_options(sockfdRtcpFd);
@@ -529,7 +615,7 @@ void *readVideoFromSocket(void *arg)
     {
        close(sockfdRtcpFd);
        close(sockfd);
-       return ;
+       return NULL;
     }
 
     if (sockfdRtcpFd > sockfd)
@@ -825,29 +911,42 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     cameraResolutionValueGet(chan, &width, &height);
     param.media.video.encVsize.width = width;
     param.media.video.encVsize.height = height;
-    param.media.video.encTargetBitrate = imVideoStreamBitrateGet(chan);
+    if (gRtspVideoCb.rtspVideoStreamBitrateGetCb)
+    {
+        param.media.video.encTargetBitrate = gRtspVideoCb.rtspVideoStreamBitrateGetCb(chan);
+    }
+    if (gRtspVideoCb.rtspVideoStreamFrameRateGetCb)
+    {
+        param.media.video.encTargetFramerate = gRtspVideoCb.rtspVideoStreamFrameRateGetCb(chan);
+    }
     
-    param.media.video.encTargetFramerate = imVideoStreamFrameRateGet(chan);
-    param.media.video.codec.h264.profile = imVideoStreamProfileGet(chan);
-    param.media.video.codec.h264.level = getH264LevelByVideoResolution(imVideoStreamResolutionGet(chan));;
+    if (gRtspVideoCb.rtspVideoStreamProfileGetCb)
+    {
+        param.media.video.codec.h264.profile = gRtspVideoCb.rtspVideoStreamProfileGetCb(chan);
+    }
+    
+    if (gRtspVideoCb.rtspVideoStreamResolutionGetCb)
+    {
+        param.media.video.codec.h264.level = getH264LevelByVideoResolution(gRtspVideoCb.rtspVideoStreamResolutionGetCb(chan));
+    }
+    
     param.media.video.codec.h264.packetizationMode = MM_H264_PACK_MODE_SINGLE_NAL_UNIT;
-    
+
+#ifdef __IPC_SUPPORT__
     if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
     {
         gMmVideoStreamId[chan] = mmStreamCreate(&param);
         ret = mmDeviceAttach(MM_DEV_VIDEO_IPCAMERA1, gMmVideoStreamId[chan]);
     }
-    else
+#else
+    memset(desStr, 0 ,sizeof(desStr));
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
+    if (0 != strcmp(desStr, "3917"))/*pa2s*/
     {
-        memset(desStr, 0 ,sizeof(desStr));
-        configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
-        if (0 != strcmp(desStr, "3917"))/*pa2s*/
-        {
-            gMmVideoStreamId[chan] = mmStreamCreate(&param);
-            ret = mmDeviceAttach(MM_DEV_VIDEO_FRONT_CAMERA, gMmVideoStreamId[chan]);
-        }
-    }
-
+        gMmVideoStreamId[chan] = mmStreamCreate(&param);
+        ret = mmDeviceAttach(MM_DEV_VIDEO_FRONT_CAMERA, gMmVideoStreamId[chan]);
+    }  
+#endif
     if (OK == ret)
     {
         if (pthread_create(&read_thread, NULL, readVideoFromSocket, &sessionInfo->videoStreamSeq) != 0)

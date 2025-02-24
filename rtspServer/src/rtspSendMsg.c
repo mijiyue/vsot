@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <arpa/inet.h>
 #include "logApi.h"
 #include "uMem.h"
 #include "rtspServerApi.h"

@@ -17,5 +17,6 @@ AM_CPPFLAGS = -I$(top_srcdir)/rtspServer/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include/curl \
-              -I$(top_srcdir)/platform/$(CHIP)/include
+              -I$(top_srcdir)/platform/$(CHIP)/include \
+              -I$(top_srcdir)/camera/include
 SUBDIRS =include

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "logApi.h"
 #include "rtspServerApi.h"
+#include "uString.h"
 
 static char *rtspServerLogTag = "vsot.rtspServer";
 /**

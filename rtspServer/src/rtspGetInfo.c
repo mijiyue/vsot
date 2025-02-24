@@ -8,6 +8,7 @@
 #include "uString.h"
 #include "configApi.h"
 #include "vSotConfigItem.h"
+#include "uDigest.h"
 
 static char *rtspGetIInfoLogTag = "vsot.rtspServer.Get.Infomation";
 

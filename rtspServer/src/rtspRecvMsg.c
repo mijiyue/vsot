@@ -16,47 +16,6 @@
 
 static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
 
-int32_t cameraSdpInfoGet(int32_t chan, char *buffer)
-{
-    int32_t resolution = 0;
-    
-    if (!buffer)
-    {
-        return -1;
-    }
-
-    resolution = imVideoStreamResolutionGet(chan);
-    switch (resolution)
-    {
-        case MM_VIDEO_RESOLUTION_QCIF:
-            strcat(buffer, "profile-level-id=42C00A;sprop-parameter-sets=Z0LACo2NUWJkIAAAAwAgAAAFEeEQjUA=,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_QVGA:
-            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NUKD5CAAAAwAIAAADAUR4RCNQ,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_CIF:
-            strcat(buffer, "profile-level-id=42C00B;sprop-parameter-sets=Z0LAC42NULBKQgAAAwACAAADAFEeEQjU,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_VGA:
-            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFAekIAAAAMAgAAAFEeEQjU=,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_4CIF:
-            strcat(buffer, "profile-level-id=42C016;sprop-parameter-sets=Z0LAFo2NUFgJJCAAAAMAIAAABRHhEI1A,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_720P:
-            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
-            break;
-        case MM_VIDEO_RESOLUTION_1080P:
-            strcat(buffer, "profile-level-id=42C028;sprop-parameter-sets=Z0LAKI2NUDwBEvLCAAADAAIAAAMAUR4RCNQ=,aM4xsg== ");
-            break;
-        default:
-            strcat(buffer, "profile-level-id=42C01F;sprop-parameter-sets=Z0LAH42NUCgC2QgAAAMACAAAAwFEeEQjUA==,aM4xsg== ");
-            break;
-    }
-
-    return 0;
-}
-
 
 // 生成一个32位无符号整数作为RTP时间戳
 uint32_t generateRandomRtpTimestamp(void) {
@@ -147,8 +106,11 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
     /**** media specific ****/
     cameraNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CAMERA_NUMS);
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
-
-    if ((0 != strcmp(desStr, "3917") && cameraNums > 0) || IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
+#ifndef __IPC_SUPPORT__
+    if (0 != strcmp(desStr, "3917") && cameraNums > 0)
+#else
+    if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
+#endif
     {
         strcat(pDescr,"m=");
         strcat(pDescr,"video 0");

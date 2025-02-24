@@ -21,6 +21,7 @@
 #include "mtHttp.h"
 #include "egsMain.h"
 #include "outputApi.h"
+#include "rtspMainApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1143,6 +1144,7 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
 {
     int32_t cameraNums = 0;
     onvifVideoInfoRegister_t info;
+    rtspVideoInfoRegister_t rtspInfo = {0};
 
     if (TRUE == gCameraMainInitialized)
     {
@@ -1181,7 +1183,7 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
     }
     else
     {
-        vRtspServerModuleInit();       
+        //vRtspServerModuleInit();       
     }
 
     webModuleInitRegister(cameraWebInit);/*mmiModuleInit 调用要在 cameraModuleInit 之后*/
@@ -1219,6 +1221,22 @@ status_t imVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
     info.onvifVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
     info.onvifVideoRtspServerUrlGetCb = imVideoRtspServerUrlGet;
     onvifInfoRegisterCb(&info);
+
+    memset(&rtspInfo, 0, sizeof(rtspVideoInfoRegister_t));
+    rtspInfo.rtspVideoStreamCodecGetCb  = imVideoStreamCodecGet;
+    rtspInfo.rtspVideoStreamResolutionGetCb = imVideoStreamResolutionGet;
+    rtspInfo.rtspConvertResolutionToVsizeCb = cameraConvertResolutionToVsize;
+    rtspInfo.rtspGetH264LevelByVideoResolutionCb = cameraGetH264LevelByVideoResolution;
+    rtspInfo.rtspVideoStreamFrameRateGetCb = imVideoStreamFrameRateGet;
+    rtspInfo.rtspVideoStreamBitrateGetCb = imVideoStreamBitrateGet;
+    rtspInfo.rtspVideoStreamIFrameIntervalGetCb = imVideoStreamIFrameIntervalGet;
+    rtspInfo.rtspVideoStreamProfileGetCb = imVideoStreamProfileGet;
+    rtspInfo.rtspH264ProfileLevelGetCb = onvifH264ProfileLevelGetByCameraConfig;
+    rtspInfo.rtspVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
+    rtspInfo.rtspVideoRtspServerUrlGetCb = imVideoRtspServerUrlGet;
+    rtspVideoInfoRegisterCb(&rtspInfo);
+
+
 
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

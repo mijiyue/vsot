@@ -302,15 +302,86 @@ status_t rtspServerDestroy(rtspServerContext_t *serverContext);
 
 void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e code);
 
+/*
+****************************************************************
+*OPTIONS方法的处理
+****************************************************************
+*/
+int RtspOptions(rtspSessionInfo_t *sessionInfo);
+/*
+****************************************************************
+*处理DESCRIBE方法
+****************************************************************
+*/
+int RtspDescribe(rtspSessionInfo_t *sessionInfo);
+/*
+****************************************************************
+*处理SETUP方法
+****************************************************************
+*/
+int RtspSetup(rtspSessionInfo_t *sessionInfo);
+/*
+ ****************************************************************
+ *RTSP PLAY请求处理
+ ****************************************************************
+*/
+int RtspPlay(rtspSessionInfo_t *sessionInfo);
 
+/**************************************************************************************************
+**
+***RTSP Teardown请求处理
+**
+**************************************************************************************************/
+int RtspTeardown(rtspSessionInfo_t *sessionInfo);
 
-// messages functions
-// int max_connection();
+int sendReply(int err, char *addon, rtspSessionInfo_t *sessionInfo);
+/**
+* @brief rtsp option方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendOptionsReply(rtspSessionInfo_t *sessionInfo, long cseq);
+/**
+* @brief rtsp Describe方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendDescribeReply(rtspSessionInfo_t *sessionInfo, char *object, rtspDesFormat_e format, char *descr);
+/**
+* @brief rtsp setup方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendSetupReply(rtspSessionInfo_t *sessionInfo);
+/**
+* @brief play方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendPlayReply(rtspSessionInfo_t *sessionInfo);
+/**
+* @brief teardown方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendTeardownReply(rtspSessionInfo_t *sessionInfo);
+int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd);
+int udpClose(int16_t fd);
+int32_t tcpListen(uint16_t port);
+int32_t tcpAccept(int32_t socket, char **remoteAddr);
+int32_t tcpConnect(char *addr, uint16_t port);
+status_t tcpRead(int32_t socket, char *buffer, int32_t maxSize, int32_t *readLen);
+status_t tcpWrite(int32_t socket, char *buffer, int32_t maxSize);
+STATIC void tcpStrHEXDigestGet(char *address,long int length, char *digest);
+void tcpDigestAuthResponseGet(char *out, char *username, char *password, char *realm, char *nonce, char *method, char *url);
+uint16_t tcpGetAvailablePort(void);
+status_t tcpBufferAuthInfoGet(char *buffer, char *username, char *realm, char *nonce, char *method, char *url, char *response);
+
 char *get_stat(int err);
 int32_t getRtspSec(char* buf);
 int bwrite(char *buffer, unsigned short len, rtspSessionInfo_t *sessionInfo);
 void add_time_stamp(char *b);
-
+int32_t cameraSdpInfoGet(int32_t chan, char *buffer);
 
 #ifdef __cplusplus
 }
