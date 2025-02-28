@@ -65,6 +65,35 @@ RLSTATUS webMotionDetectionSendSmsWrite(environment * pEnv, void * pObject, void
 void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
 RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
+/*input module*/
+void webInputModuleIndexInit();
+void webInputModuleNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputModuleIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webInputModuleAlarmDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputModuleAlarmDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
+void webInputModuleNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputModuleRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webInputModuleNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
+void webInputModuleEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputModuleEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+
+void webInputModulePageModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputModulePageModeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+
+/*input zone*/
+void webInputAlarmModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputAlarmModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+
+void webInputZoneTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputZoneTypeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+
+void webInputZoneAlarmRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputZoneAlarmWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+
+
 /*input logs*/
 void webInputLogInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webInputLogTotalNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);

@@ -29,13 +29,14 @@ extern "C"
 
 #define INPUT_LOGS_TABLE_NAME_STR  "inputLogs"
 #define INPUT_LOGS_LIST_NUMS_MAX   10000
-#define INPUT_LOGS_COLUMN_NUM      6
+#define INPUT_LOGS_COLUMN_NUM      7
 #define INPUT_LOGS_ITEM_ID         "ID"
 #define INPUT_LOGS_ITEM_INDEX      "inputIndex"
 #define INPUT_LOGS_ITEM_TRIGGER    "trigger"
 #define INPUT_LOGS_ITEM_NAME       "name"
 #define INPUT_LOGS_ITEM_TIME       "time"
 #define INPUT_LOGS_ITEM_TYPE       "type"
+#define INPUT_LOGS_ITEM_ZONE_TYPE       "zone_type"
 
 #define DB_CREATE_INPUT_TABLE \
 "CREATE TABLE IF NOT EXISTS "INPUT_LOGS_TABLE_NAME_STR" (\
@@ -44,7 +45,8 @@ extern "C"
     "INPUT_LOGS_ITEM_TRIGGER"  INTEGER,\
     "INPUT_LOGS_ITEM_NAME"     text,\
     "INPUT_LOGS_ITEM_TIME"     INTEGER,\
-    "INPUT_LOGS_ITEM_TYPE"     INTEGER\
+    "INPUT_LOGS_ITEM_TYPE"     INTEGER,\
+    "INPUT_LOGS_ITEM_ZONE_TYPE"  INTEGER\
 );"
 
 typedef enum
@@ -65,6 +67,7 @@ typedef struct
     char deviceName[INPUT_DEVICE_NAME_LEN]; /*设备名字*/
     time_t issuingTime; /*触发时间*/
     inputLogsType_e type; /**< 输入口类型*/
+    int32_t zone_type;/**< 区域类型*/
 }inputLogInfo_t;
 
 /**
@@ -117,6 +120,20 @@ sDbResult_t *inputLogsNormalInfoSearch(searchSort_e sort, int32_t limitNums, int
  */
 imTableExecResult_e inputLogsInfoDelAll();
 
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return 错误码
+ */
+imTableExecResult_e inputLogsInfoGetByIndex(int32_t rowIndex, inputLogInfo_t *info);
+
+/**
+ * @brief 删除指定的输入口记录
+ * @param id
+ * @return 返回执行结果
+ */
+imTableExecResult_e inputLogsInfoDelById(int32_t id);
 
 #ifdef __cplusplus
 }

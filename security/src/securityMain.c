@@ -433,7 +433,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     if (NULL == prefix)
     {
         memset(value, 0, sizeof(value));
-        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, value, sizeof(value));    
+        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ALARM_MESSAGE, value, sizeof(value));
 
         if (portStr && strstr(value, IM_SECURITY_MESSAGE_TRIGGER_NAME))
         {
@@ -1027,8 +1027,8 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
 {
     dmInputRaiseInfo_t *inputInfo = NULL;
     imSecurityMsg_t msg;
-
     inputInfo = (dmInputRaiseInfo_t *)eventParam;
+
     if (NULL == inputInfo)
     {
         vSotWarn(imsecurityLogName, "param invalid\n");
@@ -1041,10 +1041,51 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
         return -1;
     }
 
-    if (0==inputConfigGetInputEnable(inputInfo->index-1))
+    imAlarmMode_e inputAlarmMode = securityConfigGetInputAlarmMode();//是否支持布防模式
+    if(IM_ALARM_MODE_NONE == inputAlarmMode)
     {
-        vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-1);
-        return 0;
+        if (0==inputConfigGetInputEnable(inputInfo->index-1))
+        {
+            vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-1);
+            return 0;
+        }
+    }else
+    {
+        int index = sysInfoGetInputNums() - sysInfoGetAlarmInputNums();
+        if(inputInfo->index == index)
+        {
+            if (0==inputConfigGetInputEnable(inputInfo->index-1))
+            {
+                vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-1);
+                return 0;
+            }
+        }else
+        {
+            char itemName[40] = {0};
+            char inputList[40] = {0};
+            imAlarmStatus_e inputAlarmJudge = 0;
+            snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, inputInfo->index-1, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+            inputAlarmJudge = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+            if(IM_ALARM_ENABLE == inputAlarmJudge)
+            {
+                if(IM_ALARM_MODE_DISARMED != inputAlarmMode)
+                {
+                    if (0 == inputModuleConfigGetInputEnable(inputAlarmMode, inputInfo->index-index-1))
+                    {
+                        vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-index-1);
+                        return 0;
+                    }
+                }
+            }
+            else
+            {
+                if (0 == inputModuleConfigGetInputEnable(inputAlarmMode, inputInfo->index-index-1))
+                {
+                    vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-index-1);
+                    return 0;
+                }
+            }
+        }
     }
 
     memset(&msg, 0, sizeof(imSecurityMsg_t));
@@ -1797,6 +1838,7 @@ status_t securityModuleInit()
     securityConfigModuleInit();
     equipmentCapabilityInit();
     inputModuleInit();
+    inputModuleAlarmInit();
     outputModuleInit();
     tamperModuleInit();
     noiseMoudleInit();
@@ -1858,6 +1900,7 @@ status_t securityModuleUnInit()
     noiseMoudleUninit();
     tamperModuleUnInit();
     outputModuleUnInit();
+    inputModuleAlarmUnInit();
     inputModuleUnInit();
     securityConfigModuleUnInit();
 

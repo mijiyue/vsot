@@ -16,7 +16,6 @@
 #include "coreBaseDefs.h"
 #include "sysInfoApi.h"
 
-
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -41,7 +40,8 @@ typedef struct
     char *inputRing;     /**< 铃声名字*/
     char *deviceName;     /**< 设备名字*/
     char *resetCode;   /**< 复位码 */
-    
+    imInputZoneType_e inputType;    /**< 传感器类型*/
+    imAlarmStatus_e inputAlarm;    /**< 报警设置*/
 }vSotInputConfig_t;
 
 /**
@@ -53,6 +53,8 @@ STATIC configErrNo_e inputRingErrorCheckCB(const char *value);
 STATIC configErrNo_e inputDurationErrorCheckCB(const char *value);
 STATIC configErrNo_e inputNameErrorCheckCB(const char *value);
 STATIC configErrNo_e inputResetCodeErrorCheckCB(const char *value);
+STATIC configErrNo_e inputAlarmErrorCheckCB(const char *value);
+STATIC configErrNo_e inputTypeErrorCheckCB(const char *value);
 
 
 STATIC char *inputConfigLogName = "vsot.input.config";
@@ -72,6 +74,8 @@ STATIC configItem_t gInputConfigTable[] =
   {CONFIG_VSOT_INPUT_RING,           (addr_t)&gInputConfig[0].inputRing,       CONFIG_ITEM_DATA_STRING,     FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,   inputRingErrorCheckCB,          NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_NAME,    (addr_t)&gInputConfig[0].deviceName,      CONFIG_ITEM_DATA_STRING,     INPUT_DEVICE_NAME_LEN,       CONFIG_ITEM_ACCESS_NORMAL,   inputNameErrorCheckCB,          NULL,          0},
   {CONFIG_VSOT_INPUT_DEVICE_RES_CODE,(addr_t)&gInputConfig[0].resetCode,       CONFIG_ITEM_DATA_STRING,     INPUT_DEVICE_RESETCODE_LEN,  CONFIG_ITEM_ACCESS_NORMAL,   inputResetCodeErrorCheckCB,     NULL,          0},
+  {CONFIG_VSOT_INPUT_DEVICE_ALARM,     (addr_t)&gInputConfig[0].inputAlarm,      CONFIG_ITEM_DATA_INT32,              8,                       CONFIG_ITEM_ACCESS_NORMAL,  inputAlarmErrorCheckCB,         NULL,          0},
+  {CONFIG_VSOT_INPUT_DEVICE_ZONE,      (addr_t)&gInputConfig[0].inputType,       CONFIG_ITEM_DATA_INT32,              8,                       CONFIG_ITEM_ACCESS_NORMAL,  inputTypeErrorCheckCB,          NULL,          0},
 
 };
 
@@ -157,6 +161,37 @@ STATIC configErrNo_e inputResetCodeErrorCheckCB(const char *value)
     }
 
     return CONF_OK;
+}
+
+STATIC configErrNo_e inputAlarmErrorCheckCB(const char *value)
+{
+    if ((atoi(value) >= IM_ALARM_DISABLE) && (atoi(value) < IM_ALARM_MAX_SET ))
+    {
+       return CONF_OK;
+    }
+   
+   return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e inputTypeErrorCheckCB(const char * value)
+{
+    if ((atoi(value)>=ZONE_TYPE_SMOKE) && (atoi(value)<=ZONE_TYPE_DOOR))
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+imAlarmStatus_e inputConfigGetAlarm(int32_t index)
+{
+    if (index < 0 || index >= gInputConfDateTotalNum)
+    {
+        vSotError(inputConfigLogName,"index=%d error.", __FUNCTION__, index);
+        return 0;
+    }
+
+    return gInputConfig[index].inputAlarm;
 }
 
 STATIC status_t inputConfigGroupPreModifyCb(int32_t dataTableIndex)
@@ -282,6 +317,7 @@ STATIC void inputConfigInitByDefault(int32_t groupId)
     for (i=0; i<INPUT_NUMS_MAX; i++)
     {
         gInputConfig[i].inputEnable = 1;
+        gInputConfig[i].inputAlarm = IM_ALARM_ENABLE;
 
         gInputConfig[i].inputDuration = uStrGetCopy(INPUT_DUATION_DEFAULT);
         gInputConfig[i].inputRing = uStrGetCopy(INPUT_TRIGGER_RING_DEFAULT);
@@ -608,4 +644,14 @@ char *inputConfigGetInputResetCode(int32_t index, char *resetCode, int32_t maxLe
     return gInputConfig[index].resetCode;
 }
 
+imInputZoneType_e inputZoneConfigGetInputZoneType(int32_t index)
+{
+    if (index < 0 || index >= gInputConfDateTotalNum)
+    {
+        vSotError(inputConfigLogName,"%s: index = [%d] error.", __FUNCTION__, index);
+        return 0;
+    }
+
+    return gInputConfig[index].inputType;
+}
 

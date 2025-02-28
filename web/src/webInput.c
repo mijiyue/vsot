@@ -33,6 +33,8 @@ STATIC int32_t sgWebInputRingTypeIndex = 0;
 STATIC int32_t sgWebInputDssKeyIndex = 0;
 STATIC int32_t sgWebInputSwitchKeyCtrl = 0;
 STATIC int32_t sgWebInputSensorKeyCtrl = 0;
+STATIC int32_t gWebInputModulePageModeInex = 0;
+STATIC int32_t gWebCurrentInputModuleIndex = 0;
 
 STATIC char webInputAction[WEB_INPUT_SMS_VALUE_MAX];
 STATIC char webInputSMS[WEB_INPUT_SMS_VALUE_MAX];
@@ -432,7 +434,7 @@ RLSTATUS webInputDssKeyWrite(environment * pEnv, void * pObject, void *pInputBuf
     {
         index = atoi( pTempString );
     }
-    
+
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_ACTION);
     memset(webInputDssKey, 0, sizeof(webInputDssKey));
     snprintf(webInputDssKey, sizeof(webInputDssKey), "%s", (char *)pInputBuf);
@@ -867,6 +869,352 @@ void webMotionDetectionRingTypeSelectRead( environment *pEnv, void *pOutputBuf, 
 RLSTATUS webMotionDetectionRingTypeWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RING, pInputBuf);
+
+    return OK;
+}
+
+/*input module*/
+void webInputModuleIndexInit()
+{
+    gWebCurrentInputModuleIndex = sysInfoGetInputNums() - sysInfoGetAlarmInputNums();;
+}
+
+void webInputModuleNumIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", (gWebCurrentInputModuleIndex+1- sysInfoGetInputNums() + sysInfoGetAlarmInputNums()));
+}
+
+void webInputModuleIndexPlusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    gWebCurrentInputModuleIndex++;
+}
+
+void webInputModuleEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char inputList[40];
+    char pValue[20];
+    int32_t index=0;
+    int32_t pageMode = 0;
+    int32_t num = 0;
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(inputList, 0, sizeof(inputList));
+    memset(pValue, 0 ,sizeof(pValue));
+    pageMode = gWebInputModulePageModeInex+1;
+    index = gWebCurrentInputModuleIndex+1  - sysInfoGetInputNums() + sysInfoGetAlarmInputNums();
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUTMODULE_PREFIX, index, CONFIG_VSOT_INPUTMODULE_ENABLE);
+    snprintf(inputList, sizeof(inputList), "%s%d%s", CONFIG_VSOT_INPUTMODULE_LIST, pageMode, CONFIG_VSOT_INPUTMODULE_LIST_END);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName);
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
+RLSTATUS webInputModuleEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char inputList[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    memset(inputList, 0, sizeof(inputList));
+    memset(pValue, 0, sizeof(pValue));
+
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUTMODULE_PREFIX, index, CONFIG_VSOT_INPUTMODULE_ENABLE);
+    snprintf(inputList, sizeof(inputList), "%s%d%s", CONFIG_VSOT_INPUTMODULE_LIST, gWebInputModulePageModeInex+1, CONFIG_VSOT_INPUTMODULE_LIST_END);
+
+    if (0 == STRCMP((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName, pValue);
+    return OK;
+}
+
+void webInputModulePageModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf((char *)pOutputBuf, "%d", gWebInputModulePageModeInex);
+}
+
+RLSTATUS webInputModulePageModeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    gWebInputModulePageModeInex = atoi((char *)pInputBuf);
+    return OK;
+}
+
+void webInputModuleNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_INPUT_ALARM_NUMS);
+    if (num < 0)
+    {
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
+    
+}
+
+void webInputAlarmModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t num = 0;
+
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_INPUT_ALARM_MODE);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+
+RLSTATUS webInputAlarmModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_INPUT_ALARM_MODE, (char *)pInputBuf);
+    return OK;
+}
+
+void webInputModuleAlarmDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char inputList[40];
+    int32_t index=0;
+    int32_t num = 0;
+    sbyte4 receivedOption;
+    char pTempString[32];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(inputList, 0 ,sizeof(inputList));
+
+    index = gWebCurrentInputModuleIndex+1- sysInfoGetInputNums() + sysInfoGetAlarmInputNums();
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUTMODULE_PREFIX, index, CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY);
+    snprintf(inputList, sizeof(inputList), "%s%d%s", CONFIG_VSOT_INPUTMODULE_LIST, gWebInputModulePageModeInex+1, CONFIG_VSOT_INPUTMODULE_LIST_END);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webInputModuleAlarmDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char inputList[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    memset(inputList, 0 ,sizeof(inputList));
+
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUTMODULE_PREFIX, index, CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY);
+    snprintf(inputList, sizeof(inputList), "%s%d%s", CONFIG_VSOT_INPUTMODULE_LIST, gWebInputModulePageModeInex+1, CONFIG_VSOT_INPUTMODULE_LIST_END);
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -9001, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+}
+
+void webInputModuleNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char inputList[40];
+    int32_t index=0;
+
+    memset(itemName, 0 ,sizeof(itemName));
+    memset(inputList, 0, sizeof(inputList));
+
+    index = gWebCurrentInputModuleIndex+1;
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_NAME);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, pOutputBuf);
+}
+
+void webInputModuleRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t index=0;
+    int32_t num = 0;
+
+    memset(itemName, 0 ,sizeof(itemName));
+    index = gWebCurrentInputModuleIndex+1;
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_ZONE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+/*input zone*/
+void webInputZoneTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t index=0;
+    int32_t num = 0;
+
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_ZONE);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webInputZoneTypeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_ZONE);
+
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, (char *)pInputBuf);
+
+
+    return OK;
+}
+
+void webInputZoneAlarmRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t index=0;
+    int32_t num = 0;
+    
+    memset(itemName, 0 ,sizeof(itemName));
+    index = sgWebCurrentInputIndex+1;
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webInputZoneAlarmWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, (char *)pInputBuf);
 
     return OK;
 }
