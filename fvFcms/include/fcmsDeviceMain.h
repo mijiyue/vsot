@@ -3,6 +3,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "dsskeyApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,11 +24,6 @@ typedef struct
     char username[USERNAME_LEN_MAX];
     char password[PASSWORD_LEN_MAX];
 }fvlReqMqttClientInfo_t;
-
-/**
- * @brief 是否使能ipcamera list
- */
-status_t fcmsIpcameraListEnableSet(bool_t flag);
 
 /**
  * @brief fcms云服务模块初始化

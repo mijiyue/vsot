@@ -46,12 +46,6 @@
 STATIC char *connectFlsLogName = "fv.connect.fls";
 STATIC bool_t gRequestRunning = FALSE;
 
-status_t fcmsIpcameraListEnableSet(bool_t flag)
-{
-    mqttFanvilIpcameraListEnableSet(flag);
-    return OK;
-}
-
 STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
 {
     int32_t offset;
@@ -513,6 +507,8 @@ status_t fcmsDeviceMoudleInit()
     }
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
     fcmsPnpMoudleInit();
+    dsskeyEnableOrderGroupRegister(fcmsPnpDialCallCheckCb);
+    dsskeyNumberGroupListGetCbRegister(fcmsPnpDialCallListGetCb);
     return OK;
 }
 

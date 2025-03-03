@@ -14,6 +14,8 @@
 #include "fcmsPnpFddp.h"
 #include "fcmsPnpApi.h"
 #include "mqttApi.h"
+#include "dsskeyApi.h"
+#include "ulist.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -108,6 +110,16 @@ typedef struct
 }fcmsPnpMsgInfo_t;
 
 /**
+ * @brief 呼出方式
+ */
+typedef enum
+{
+    FCMS_PNP_DIAL_CALL_NOROMAL = 0,           /*普通群呼*/
+    FCMS_PNP_DIAL_CALL_INDOOR_NEXT_APP,       /*先室内机后APP*/
+    FCMS_PNP_DIAL_CALL_APP_NEXT_INDOOR,       /*先App后室内机*/
+}fcmsPnpDialCallType_e;
+
+/**
  * @brief pnp功能设置接口
  * @param fddpList 设备链表
  * @return OK/ERROR
@@ -149,6 +161,19 @@ status_t fcmsPnpRecvPnpDisableMsgSend(char *mac);
  * @return OK/ERROR
  */
 status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
+
+/**
+ * @brief 快捷键群呼组划分
+ * @param numberList 群呼号码list
+ * @return OK/ERROR
+ */
+ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList);
+
+/**
+ * @brief 是否启用分组呼叫
+ * @return OK/ERROR
+ */
+bool_t fcmsPnpDialCallCheckCb();
 
 /**
  * @brief fcmsPnp模块初始化

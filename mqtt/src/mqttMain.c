@@ -21,6 +21,7 @@
 #include "lb.h"
 #include "fvRinoLinkMain.h"
 #include "pmProtocol.h"
+#include "dsskeyApi.h"
 
 #ifdef HAVE_VDROID_MQTT
 #else
@@ -1168,7 +1169,7 @@ status_t mqttClientChannelChangeSend(char *app, char *channelName)
     {
         return OK;
     }
-    printf("[%s][%d]\n",__FUNCTION__,__LINE__);
+
     memset(&msg, 0, sizeof(mqttMsgInfo_t));
     msg.event = MQTT_EVENT_CHANNEL_CHANGR;
     msg.u.changeInfo = (mqttChannelChangeInfo_t *)uMalloc(sizeof(mqttChannelChangeInfo_t));

@@ -168,6 +168,13 @@ status_t fcmsPnpInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info);
 bool_t fcmsPnpSourceCheck(int32_t source);
 
 /**
+ *@brief 通过ip/sip号码获取设备类型
+ *@param number ip/sip
+ *@return fcmsPnpDeviceType_e
+ */
+fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number);
+
+/**
  * @brief 删除数据库
  * @param 
  * @return OK/ERROR

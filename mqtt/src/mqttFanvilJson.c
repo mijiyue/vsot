@@ -140,7 +140,8 @@
 #define FV_JSON_KEY_GROUP_MEMBERS               "groupMembers"
 #define FV_JSON_KEY_CALL_NUMBER                 "callNumber"
 #define FV_JSON_KEY_GROUP_MACS                  "groupMacs"
-#define FV_JSON_KEY_GROUP_IPS                    "groupIps"
+#define FV_JSON_KEY_GROUP_IPS                   "groupIps"
+#define FV_JSON_KEY_GROUP_TYPES                 "groupTypes"
 #define FV_JSON_KEY_GROUP_MODIFY_MACS           "modifyMacs"
 #define FV_JSON_KEY_GROUP_CALL_MODIFY           "modify"
 #define FV_JSON_KEY_IP                          "ip"
@@ -154,6 +155,7 @@
 #define FV_JSON_KEY_PRODUCT_ID               "productId"              //设备pid
 #define FV_JSON_KEY_SUPPORT_KIT              "supportKit"              //是否支持套装
 #define FV_JSON_KEY_CALL_MODE               "callMode"              //呼叫模式
+#define FV_JSON_KEY_CALL_SEQUENCE           "callSequence"          //呼叫顺序
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -247,6 +249,7 @@
 #define FV_JSON_MSG_TYPE_INFO_CHANGE             "info_change"
 #define FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY      "info_change_notify"
 #define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY        "call_mode_notify"
+#define FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY    "call_sequence_notify"
 
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
@@ -361,6 +364,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_APP_ONLINE:         return FV_JSON_MSG_TYPE_APP_ONLINE;
         case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
+        case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:  return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
 
         default:                                 return "";
     }    
@@ -2171,6 +2175,7 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
     cJSON *membersArray = NULL;
     cJSON *macsArray = NULL;
     cJSON *ipArray = NULL;
+    cJSON *typeArray = NULL;
     mqttGroupMemberInfo_t *memberInfo = NULL;
     mqttDeviceManagerInfo_t *listItem = NULL;
     int32_t membersTotal = 0;
@@ -2247,6 +2252,20 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
                     goto error;
                 }
 
+                if(typeArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_TYPES))
+                {
+                    if(membersTotal != cJSON_GetArraySize(ipArray))
+                    {
+                        logError(mqttFvJsonLogName, "[%s][%d] dev type total not equal member total!",__FUNCTION__,__LINE__);
+                        goto error;
+                    }
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] get groupTypes fail!",__FUNCTION__,__LINE__);
+                    goto error;
+                }
+
                 listItem->groupMemberList = uListInit(FALSE);
                 if(listItem->groupMemberList)
                 {
@@ -2258,6 +2277,7 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
                             uStrSafeCopy(memberInfo->sipNumber,sizeof(memberInfo->sipNumber),cJSON_GetArrayItem(membersArray,membersCount)->valuestring);
                             uStrSafeCopy(memberInfo->mac,sizeof(memberInfo->mac),cJSON_GetArrayItem(macsArray,membersCount)->valuestring);
                             uStrSafeCopy(memberInfo->ip,sizeof(memberInfo->ip),cJSON_GetArrayItem(ipArray,membersCount)->valuestring);
+                            memberInfo->type = cJSON_GetArrayItem(typeArray,membersCount)->valueint;
                             uListAppend(listItem->groupMemberList,(addr_t)memberInfo);
                         }
                     }
@@ -3306,6 +3326,10 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ", __FUNCTION__);
@@ -3432,6 +3456,31 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             else
             {
                 logWarn(mqttFvJsonLogName, "%s get callMode fail ", __FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        
+    }
+    else if(MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY == dst->type)
+    {
+        mqttDialCallType_e dialCallType = MQTT_DIAL_CALL_NOROMAL;
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CALL_SEQUENCE))
+            {
+                dialCallType = item->valueint;
+                uEventRaise("FCMS_DIAL_CALL_TYPE_SET", &dialCallType, sizeof(mqttDialCallType_e));
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get callSequence fail ", __FUNCTION__);
                 ret = ERROR;
                 goto funcExit;
             }

@@ -10,6 +10,7 @@
 #include "logApi.h"
 #include "fcmsPnpDb.h"
 #include "uString.h"
+#include "imUtils.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -330,7 +331,7 @@ status_t fcmsPnpInfoDeleteByGroupCallNumber(char *groupCallNumber)
         }
     }
     
-    sDbFreeResult(gfcmsPnpDbPtr, searchResult);
+    fcmsPnpSearchResultFree(searchResult);
 
     return OK;
     
@@ -472,6 +473,81 @@ status_t fcmsPnpInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info)
     
     return OK;
     
+}
+
+fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    fcmsPnpDeviceType_e type = 0;
+
+    if(NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return type;
+    }
+
+    if (NULL == number || 0 == strlen(number))
+    {
+        logWarn(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return type;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+
+    if(-1 == imNumberIsIp(number))
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEV_SIP);
+    }
+    else
+    {
+        uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEV_IP);
+    }
+
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", number);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return type;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return type;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(FCMS_PNP_ITEM_DEV_TYPE, searchResult.result[i]))
+        {
+            type = atoi(searchResult.result[column+i]);   
+            break;
+        }
+    }
+    
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    
+    return type;
 }
 
 /**

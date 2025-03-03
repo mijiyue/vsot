@@ -25,7 +25,6 @@
 #include "configItemDefine.h"
 #include "vSotConfigItem.h"
 #include "pfmContact.h"
-#include "dsskeyApi.h"
 #include "uMem.h"
 #include "lb.h"
 #include "nc.h"
