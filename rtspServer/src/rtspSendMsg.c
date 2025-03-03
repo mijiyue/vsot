@@ -260,7 +260,7 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     do {
         if (sessionInfo->playAudio == TRUE && strstr(p->url, "trackID=2"))
         {
-            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%d", p->url, sessionInfo->audioCseq, sessionInfo->audioRtpTimeStamp);
+            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->audioCseq, sessionInfo->audioRtpTimeStamp);
             if (p->next != NULL)
             {
                 w_pos += sprintf(s8Str + w_pos, ", ");
@@ -273,7 +273,7 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
 
         if (sessionInfo->playVideo == TRUE && strstr(p->url, "trackID=1"))
         {
-            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%d", p->url, sessionInfo->videoCseq, sessionInfo->videoRtpTimeStamp);
+            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->videoCseq, sessionInfo->videoRtpTimeStamp);
             if (p->next != NULL)
             {
                 w_pos += sprintf(s8Str + w_pos, ", ");

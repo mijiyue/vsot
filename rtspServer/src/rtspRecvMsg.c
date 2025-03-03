@@ -18,22 +18,20 @@ static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
 
 
 // 生成一个32位无符号整数作为RTP时间戳
-uint32_t generateRandomRtpTimestamp(void) {
-    static uint32_t last_timestamp = 0;
+uint32_t generateRandomRtpTimestamp(void)
+{
     struct timespec ts;
-    
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    
-    // 将时间转换为毫秒级单位（假设时钟频率为8kHz，即每125微秒一个单位）
-    uint32_t current_timestamp = (ts.tv_sec * 1000 + ts.tv_nsec / 1000000) * 8;
+    uint32_t timestamp = 0;
 
-    if (current_timestamp <= last_timestamp) {
-        current_timestamp = last_timestamp + 1;
-    }
-    
-    last_timestamp = current_timestamp;
-    
-    return current_timestamp % 0xFFFFFFFF;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    srand(ts.tv_nsec); 
+
+    timestamp |= (uint32_t)(rand() & 0xFF) << 24;  // 高8位
+    timestamp |= (uint32_t)(rand() & 0xFF) << 16;
+    timestamp |= (uint32_t)(rand() & 0xFF) << 8;
+    timestamp |= (uint32_t)(rand() & 0xFF);        // 低8位
+
+    return timestamp;
 }
 
 
@@ -192,6 +190,7 @@ int RtspMediaTypeCheck(rtspSessionInfo_t *sessionInfo)
                     sessionInfo->playVideo = TRUE;
                     sessionInfo->videoCseq = 0;
                     sessionInfo->videoRtpTimeStamp = generateRandomRtpTimestamp();
+                    sessionInfo->videoSSRC = sessionInfo->videoRtpTimeStamp;
                     
                 }
                 else if (strstr(rtpSession->url, "trackID=2"))
@@ -199,6 +198,7 @@ int RtspMediaTypeCheck(rtspSessionInfo_t *sessionInfo)
                     sessionInfo->playAudio = TRUE;
                     sessionInfo->audioCseq = 0;
                     sessionInfo->audioRtpTimeStamp = generateRandomRtpTimestamp();
+                    sessionInfo->audioSSRC = sessionInfo->audioRtpTimeStamp;
                 }
                 else
                 {

@@ -272,6 +272,8 @@ typedef struct
     uint32_t videoLastRtpTimeStamp;
     uint32_t audioRtpTimeStamp;
     uint32_t videoRtpTimeStamp;
+    uint32_t audioSSRC;
+    uint32_t videoSSRC;
     rtspSession_t *sessionList;
 }rtspSessionInfo_t;
 
