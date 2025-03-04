@@ -224,7 +224,9 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     char keyString[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
-
+    char mac[MAC_LEN_MAX];
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
     
     if (gImCoreKeyCb && gImCoreKeyCb(keyType, status)==OK)
     {
@@ -271,6 +273,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
                 // {
                 //     configApplySave();
                 // }
+
                 imAgingTestStartProcess();
                 gImCoreFristKey = KEY_INVALID;
                 return OK;
@@ -538,7 +541,7 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
             }
             else if (KEY_RESET == keyType || KEY_AGING_TEST == keyType)
             {
-                if ((KEY_RESET == keyType && KEY_STATUS_RELEASED == status && TRUE==nmDefaultMacCheck())||
+                if ((KEY_RESET == keyType && KEY_STATUS_RELEASED == status && (TRUE==nmDefaultMacCheck() || 0==strncmp(mac, RANDOM_MAC, 8)))||
                     (KEY_AGING_TEST == keyType && KEY_STATUS_RELEASED == status))/*H1000出厂后老化不需要默认MAC*/
                 {
                     dmLedCtl(DM_LED_SYSTEM, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
