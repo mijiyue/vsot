@@ -1826,6 +1826,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                         uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                         uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
                         info.status = EGS_TABLE_ENABLE;
+                        info.source = EGS_SOURCE_MANUAL_FCMS;
                         mqttAddEgsSummary(&info);
                     }
                     else if(action == MQTT_LIST_DEL)
@@ -1858,6 +1859,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                             uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                             uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
                             info.status = EGS_TABLE_ENABLE;
+                            info.source = EGS_SOURCE_MANUAL_FCMS;
                             mqttAddEgsSummary(&info);
                         }
                         else if(MQTT_LIST_DEL == action)
@@ -2069,7 +2071,7 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
                 logError(mqttFvJsonLogName, "%s info type unknow[%d] ",__FUNCTION__,item->valueint);
                 return ERROR;
             }
-            egsInfo->source = EGS_SOURCE_MANUAL_HTTPAPI;
+            egsInfo->source = EGS_SOURCE_MANUAL_FCMS;
             egsInfo->id = mqttGetEgsSummaryIdByRefId(egsInfo->refId);
             if(egsInfo->id)
             {
