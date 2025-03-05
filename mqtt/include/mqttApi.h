@@ -364,6 +364,13 @@ status_t mqttInfoHandleCbRegistry(mqttInfoHandleCbRegistry_t *infoHandle);
 status_t mqttClientBaseInfoChangeSend(mqttBaseInfoChangeInfo_t *baseInfo);
 
 /**
+* @brief 布防模式改变上报服务器
+* @param mode 布防模式
+* @return OK/ERROR
+*/
+status_t mqttClientAlarmZoneChangeSend(int32_t mode);
+
+/**
 * @brief 模块初始化
 * @param 
 * @return OK or ERROR

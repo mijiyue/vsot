@@ -256,6 +256,13 @@ status_t imSecurityInputRingToneTimeOutProcess(int32_t index);
 int32_t securityConfigGetEnableVdm();
 
 /**
+ * @brief 布防模式改变处理函数
+ * @param mode　布防模式
+ * @param OK/ERROR
+ */
+status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode);
+
+/**
  * @brief security模块的初始化
  * @param void
  * @param OK/ERROR

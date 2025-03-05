@@ -37,6 +37,7 @@
 #include "onvifServer.h"
 #include "ctiApi.h"
 #include "tamperApi.h"
+#include "mqttApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1812,6 +1813,17 @@ status_t securityStateInit()
     return OK;
 }
 
+
+/**
+ * @brief 布防模式改变通知接口
+ * @param void
+ * @param OK/ERROR
+ */
+status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode)
+{
+    mqttClientAlarmZoneChangeSend(mode);
+    return OK;
+}
 
 /**
  * @brief security模块的初始化

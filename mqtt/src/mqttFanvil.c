@@ -424,14 +424,7 @@ STATIC status_t mqttFanvilCfgReqProcess(void* client, message_data_t* msg)
         logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
         return ERROR;
     }
-    if(MQTT_FV_MSG_TYPE_EGS_CSV_SET == msgInfo.type)
-    {
-        ackMsg = fvCommonAckCreate(&msgInfo);
-    }
-    else
-    {
-        ackMsg = fvCommonAckCreate(&msgInfo);
-    }
+    ackMsg = fvCommonAckCreate(&msgInfo);
 
     return mqttFanvilClientMsgSend(gFvTopicInfo->cfgAck, ackMsg,QOS1,msgInfo.type);
 }
@@ -1048,6 +1041,35 @@ status_t mqttFanvilBaseInfoChangeSend(mqtt_client_t *client, mqttBaseInfoChangeI
     logDebug(mqttFanvilLogName, "%s ip = [%s] username = [%s]!\n", __FUNCTION__,info->ip,info->username);
 
     msg = fvBaseInfoChangeMsgCreate(info);
+    if (!msg)
+    {
+        logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&mqttMsg, 0, sizeof(mqtt_message_t));
+    mqttMsg.qos = QOS1;
+    mqttMsg.payload = msg;
+    ret = mqtt_publish(client, gFvTopicInfo->msgUp, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
+    uFree(msg);
+    msg = NULL;
+
+    return OK;
+}
+
+status_t mqttFanvilAlarmZoneChangeSend(mqtt_client_t *client, mqttAlarmZoneModeInfo_t *info)
+{
+    char *msg = NULL;
+    mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
+
+    logDebug(mqttFanvilLogName, "%s mode = [%d]!\n", __FUNCTION__,info->mode);
+
+    msg = fvAlarmZoneChangeMsgCreate(info);
     if (!msg)
     {
         logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
