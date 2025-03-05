@@ -243,6 +243,8 @@ extern "C" {
 #define CONFIG_VSOT_INPUT_ENABLE_INPUT_LOGS "Input Logs Enable :"
 #define CONFIG_VSOT_SECURITY_PASSWD         "Security Password :"
 #define CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE "Input Ringtone Duration :"
+#define CONFIG_VSOT_INPUT_ALARM_MODE      "Alarm Mode         :"
+
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
@@ -254,6 +256,16 @@ extern "C" {
 #define CONFIG_VSOT_INPUT_DURATION        "Input Duration    :" 
 #define CONFIG_VSOT_INPUT_DEVICE_NAME     "Name              :"
 #define CONFIG_VSOT_INPUT_DEVICE_RES_CODE "Reset Code         :"
+#define CONFIG_VSOT_INPUT_DEVICE_ALARM       "Alarm              :"
+#define CONFIG_VSOT_INPUT_DEVICE_ZONE        "Zone Type          :"
+
+/*security input module*/
+#define CONFIG_VSOT_INPUTMODULE_ALIAS     "vinputModule"
+#define CONFIG_VSOT_INPUTMODULE_LIST      "--InputModule List"
+#define CONFIG_VSOT_INPUTMODULE_LIST_END  "--:"
+#define CONFIG_VSOT_INPUTMODULE_PREFIX    "InputModule"
+#define CONFIG_VSOT_INPUTMODULE_ENABLE    "Enabled            :"
+#define CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY "Alarm Delay      :"
 
 /*security output*/
 #define CONFIG_VSOT_OUTPUT_ALIAS          "voutput"

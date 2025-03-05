@@ -50,6 +50,7 @@ STATIC bool_t gIpcamreaListEnable = FALSE;
 
 STATIC alarmHandleResetCb gAlarmHandleResetCb = NULL;
 STATIC tamperHandleResetCb gTamperHandleResetCb = NULL;
+STATIC inputalarmHandleResetCb gInputAlarmHandleResetCb = NULL;
 
 status_t mqttFanvilIpcameraListEnableSet(bool_t flag)
 {
@@ -63,6 +64,12 @@ status_t alarmHandleResetCbRegister(alarmHandleResetCb cb)
     return OK;
 }
 
+
+status_t inputAlarmHandleResetCbRegister(inputalarmHandleResetCb cb)
+{
+    gInputAlarmHandleResetCb = cb;
+    return OK;
+}
 status_t tamperHandleResetCbRegister(tamperHandleResetCb cb)
 {
     gTamperHandleResetCb = cb;
@@ -233,6 +240,7 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
     }
     else if(MQTT_FV_MSG_TYPE_ALARM_HANDLE == msgInfo.type)
     {
+
         if(MQTT_AlARM_REPORT_TYPE_CUSTOM == msgInfo.u.alarmInfo.type)
         {
             if(gAlarmHandleResetCb)
@@ -927,6 +935,18 @@ status_t mqttFanvilAlarmResetSend(mqtt_client_t *client, mqttAlarmReportInfo_t *
     {
         logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
     }
+
+    if(gInputAlarmHandleResetCb)
+    {
+        char ResetCode[50] = {0};
+        char itemName[64] = {0};
+        memset(ResetCode, 0, sizeof(ResetCode));
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, alarmReportInfo->index, CONFIG_VSOT_INPUT_DEVICE_RES_CODE);
+        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, ResetCode, sizeof(ResetCode));
+        gInputAlarmHandleResetCb(alarmReportInfo->index, ResetCode);
+    }
+
     uFree(msg);
     msg = NULL;
 
@@ -1109,6 +1129,7 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, lbSipHeader_t *s
     {
         logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
     }
+
     uFree(msg);
     msg = NULL;
 

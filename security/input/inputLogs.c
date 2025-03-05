@@ -141,6 +141,10 @@ imTableExecResult_e inputLogsInfoGetByIndex(int32_t rowIndex, inputLogInfo_t *in
         {
             info->issuingTime = atoi(searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(INPUT_LOGS_ITEM_ZONE_TYPE, searchResult.result[i]))
+        {
+            info->zone_type = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -412,9 +416,11 @@ STATIC imTableExecResult_e inputLogsInfoAddToDB(inputLogInfo_t *info)
     uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_NAME);
     snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->deviceName);
     uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_TIME);
-    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->issuingTime);    
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->issuingTime);
     uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_TYPE);
-    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->type);    
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->type);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_ZONE_TYPE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->zone_type);
 
     ret = sDbAddRow(sInputDbPtr, INPUT_LOGS_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
@@ -483,6 +489,46 @@ STATIC status_t inputLogsDbTransfer(const char *oldTableName)//转移
 
 STATIC void inputLogsDbCompatibleProcess()//兼容
 {
+    int32_t rc = SQLITE_OK;
+    char* errmsg = NULL;
+    char checkColumnCmd[256];
+    sqlite3_stmt *stmt;
+    int columnExists = 0;
+
+    // 检查zone_type列是否存在
+    snprintf(checkColumnCmd, sizeof(checkColumnCmd), "PRAGMA table_info(%s);", INPUT_LOGS_TABLE_NAME_STR);
+    
+    rc = sqlite3_prepare_v2(sInputDbPtr->db, checkColumnCmd, -1, &stmt, NULL);
+    if (rc != SQLITE_OK) {
+        logError(inputLogsName, "%s: prepare failed: %s", __FUNCTION__, sqlite3_errmsg(sInputDbPtr->db));
+        return;
+    }
+
+    // 遍历查询结果
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        const char *columnName = (const char *)sqlite3_column_text(stmt, 1);
+        if (columnName && strcmp(columnName, INPUT_LOGS_ITEM_ZONE_TYPE) == 0) {
+            columnExists = 1;
+            break;
+        }
+    }
+    sqlite3_finalize(stmt);
+
+    // 不存在则添加列
+    if (!columnExists) {
+        char alterTableCmd[128];
+        snprintf(alterTableCmd, sizeof(alterTableCmd),
+            "ALTER TABLE %s ADD COLUMN %s INTEGER DEFAULT 0;",
+            INPUT_LOGS_TABLE_NAME_STR, INPUT_LOGS_ITEM_ZONE_TYPE);
+
+        rc = sqlite3_exec(sInputDbPtr->db, alterTableCmd, NULL, NULL, &errmsg);
+        if (rc != SQLITE_OK) {
+            logError(inputLogsName, "%s: Alter table failed: %s", __FUNCTION__, errmsg);
+            sqlite3_free(errmsg);
+        } else {
+            logInfo(inputLogsName, "%s: Added zone_type column successfully", __FUNCTION__);
+        }
+    }
 
 }
 
@@ -513,7 +559,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cIndex,Type,Status,Name,Time\n",0xEF,0xBB,0xBF);
+    Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cIndex,Type,Status,Name,Time,ZoneType\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
     
     total = inputLogsDbListTotalGet();
@@ -535,7 +581,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
                 memset(timeStr, 0, sizeof(timeStr));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
                 //Index,Type,Status,Name,Time
-                Len += sprintf(data+Len, "%d,%d,%d,%s,%s\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr);
+                Len += sprintf(data+Len, "%d,%d,%d,%s,%s,%d\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr,atoi(searchResult->result[j+6]));
             }
             i += searchResult->row;
             inputLogsSearchResultFree(searchResult);
@@ -675,7 +721,7 @@ status_t inputLogsOpenDatabase()
         sInputDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_INPUT_LOGS);
         if (sInputDbPtr)
         {
-            //inputLogsDbCompatibleProcess();
+            inputLogsDbCompatibleProcess();
         }
     }
 

@@ -16,7 +16,10 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              keyword/keywordConfig.c \
                              keyword/keywordMain.c \
                              src/securityConfig.c \
-                             src/securityMain.c 
+                             src/securityMain.c \
+                             inputModule/inputModuleConfig.c \
+                             inputModule/inputModuleMain.c
+
 
 DEFS+=-DMMI_CONFIG
 include $(top_srcdir)/common.mk

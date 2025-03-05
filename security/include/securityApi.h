@@ -20,6 +20,8 @@ extern "C"
 #define IM_SECURITY_NUMBER_LEN           40
 #define IM_SECURITY_SMS_LEN             (512)
 
+#define IM_SECURITY_MODE_NUM           3
+
 #define IM_SECURITY_INPUT_TRIGGER    "IM_SECURITY_INPUT_TRIGGER"
 #define IM_SECURITY_OUTPUT_TRIGGER   "IM_SECURITY_OUTPUT_TRIGGER"
 #define IM_SECURITY_TAMPER_TRIGGER   "IM_SECURITY_TAMPER_TRIGGER"
@@ -158,6 +160,41 @@ typedef struct
     bool_t relayStatus;
 }imSecurityOnvifEvent_t;
 
+/**
+ *@brief 传感器类型的定义
+ */
+typedef enum
+{
+    ZONE_TYPE_SMOKE = 0,    /**< 烟雾报警*/
+    ZONE_TYPE_INFRARED = 1, /**< 红外报警*/
+    ZONE_TYPE_GAS,          /**< 天然气报警*/
+    ZONE_TYPE_DOOR,         /**< 门禁报警*/
+}imInputZoneType_e;
+
+/**
+ * @brief 报警模式选择
+ */
+typedef enum
+{
+    IM_ALARM_MODE_NONE = -2,  /**< 不支持布防*/
+    IM_ALARM_MODE_DISARMED,  /**< 撤防*/
+    IM_ALARM_MODE_HOME,      /**< 在家*/
+    IM_ALARM_MODE_AWAY,      /**< 离家*/
+    IM_ALARM_MODE_NIGHT,     /**< 夜间*/
+    IM_ALARM_MODE_MAX,
+}imAlarmMode_e;
+
+/**
+ * @brief 报警设置的定义
+ */
+typedef enum
+{
+    IM_ALARM_UNAVAILABLE = -1,
+    IM_ALARM_DISABLE = 0,    /**< 关闭，关闭后不报警*/
+    IM_ALARM_BY_MODE,        /**< 根据模式设置生效*/
+    IM_ALARM_ENABLE,         /**< 启用，24小时都生效，触发后报警*/
+    IM_ALARM_MAX_SET,
+}imAlarmStatus_e;
 
 /**
  * @brief 输入口触发/复位事件通知其他模块
@@ -167,6 +204,7 @@ typedef struct
     int32_t index; /**< 输入口编号，从1开始*/
     int32_t trigger;  /*0是复位，1是触发*/
     char deviceName[INPUT_DEVICE_NAME_LEN]; /*设备名字*/
+    imInputZoneType_e inputZoneType;  /*传感器类型*/
 }imInputRaiseInfo_t;
 
 /**

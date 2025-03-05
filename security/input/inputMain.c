@@ -24,6 +24,7 @@
 #include "uString.h"
 #include "pfmSoftkey.h"
 #include "mqttApi.h"
+#include "inputModuleConfig.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,7 +42,12 @@ typedef struct
     
 }imInputContext_t;
 
+typedef struct
+{
+    int32_t alarmTimerId[IM_SECURITY_MODE_NUM][INPUT_NUMS_MAX];
+}vSotInputContext_t;
 
+STATIC vSotInputContext_t gInputAlarmInfo;
 STATIC char *imInputLogName = "vsot.input.main";
 STATIC bool_t gInputInitialized = FALSE;
 STATIC imInputContext_t gInputInfo;
@@ -163,22 +169,63 @@ STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
     return ret;
 }
 
-STATIC status_t imSecurityInputTriggerProcess(int32_t index)
+bool_t inputAlarmResetCodeVerificationProc(int32_t index, char *code)
 {
-    vCoreKey_e key = KEY_DSSKEY;
-    imInputRaiseInfo_t info;
-    char ringName[40];
-    int32_t keyIndex = 0;
-    int32_t timeOut = 0;
-    inputLogInfo_t logsInfo;
-    int32_t programKey = 0;
-
-    if (TRUE==inputConfigCheckInputActionWithSms(index))
+    char resetCode[INPUT_DEVICE_RESETCODE_LEN] = {'\0'};
+    
+    if (NULL == code)
     {
-        imSecurityInputTriggerSendSms(index+1);
+        return FALSE;
     }
 
-    keyIndex = inputConfigCheckInputActionWithDsskey(index);
+    if (NULL == inputConfigGetInputResetCode(index-1, resetCode, INPUT_DEVICE_RESETCODE_LEN))
+    {
+        return FALSE;
+    }
+
+    if (0 == strcmp(resetCode, code))
+    {
+    
+        imRingToneStop(IM_TONE_INPUT_TRIGGER);
+        imAlarmMode_e inputAlarmMode = -1;
+        inputAlarmMode = securityConfigGetInputAlarmMode();
+
+        if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
+        {
+            uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1]);
+            gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] = 0;
+        }
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+
+STATIC status_t inputTimerInfoFree(inputModuleTimer_t * inputTimerInfo)
+{
+    if (NULL == inputTimerInfo)
+    {
+        return ERROR;
+    }
+    uFree(inputTimerInfo);
+    inputTimerInfo = NULL;
+}
+
+STATIC status_t inputAlarmDelayProcess(void * param)
+{
+    int32_t keyIndex = 0;
+    int32_t programKey = 0;
+    vCoreKey_e key = KEY_DSSKEY;
+    inputModuleTimer_t *inputModuleTimer = (inputModuleTimer_t *)param;
+    vSotInfo(imInputLogName,"%s: inputTimer->index = %d, inputTimer->mode = %d\n", __FUNCTION__, inputModuleTimer->index, inputModuleTimer->mode);
+    if (TRUE == inputConfigCheckInputActionWithSms(inputModuleTimer->index))
+    {
+        imSecurityInputTriggerSendSms(inputModuleTimer->index+1);
+    }
+
+    keyIndex = inputConfigCheckInputActionWithDsskey(inputModuleTimer->index);
     if (keyIndex > 0)
     {
         programKey = imInputKeyGetProgramKeyValue(keyIndex);
@@ -191,12 +238,71 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
             dmKeyGenerateJob(key+keyIndex);
         }
     }
-    keyIndex = inputConfigCheckInputActionWithSwitchkey(index);
-    if (keyIndex > 0)
+   keyIndex = inputConfigCheckInputActionWithSwitchkey(inputModuleTimer->index);
+   if (keyIndex > 0)
+   {
+       dmKeyGenerateJob(KEY_SWITCH1+keyIndex-1);
+   }
+
+   inputTimerInfoFree(inputModuleTimer);
+
+    return OK;
+}
+
+STATIC status_t imSecurityInputTriggerProcess(int32_t index)
+{
+    vCoreKey_e key = KEY_DSSKEY;
+    imInputRaiseInfo_t info;
+    char ringName[40];
+    char itemName[40] = {0};
+    int32_t keyIndex = 0;
+    int32_t timeOut = 0;
+    inputLogInfo_t logsInfo;
+    int32_t programKey = 0;
+    imAlarmMode_e inputAlarmMode = -1;
+    imAlarmStatus_e inputAlarmJudge = 0;
+    inputTimer_t *inputTimer = NULL;
+    int32_t alarmDelay = 0;
+
+    inputAlarmMode = securityConfigGetInputAlarmMode();
+    if(IM_ALARM_MODE_DISARMED == inputAlarmMode)
     {
-        dmKeyGenerateJob(KEY_SWITCH1+keyIndex-1);
+        snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, index+1, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+        inputAlarmJudge = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+        if(IM_ALARM_ENABLE != inputAlarmJudge)
+        {
+            vSotError(imInputLogName,"inputAlarmJudge = %d", inputAlarmJudge);
+            return OK;
+        }
     }
-    
+    else
+    {
+        inputAlarmJudge = inputConfigGetAlarm(index);
+        if(IM_ALARM_DISABLE == inputAlarmJudge)
+        {
+            return OK;
+        }
+    }
+
+    inputTimer = (inputTimer_t *)uMalloc(sizeof(inputTimer_t));
+    if(NULL == inputTimer)
+    {
+        return ERROR;
+    }
+
+    alarmDelay = inputModuleConfigGetAlarmDelay(inputAlarmMode, index-1);
+    inputTimer->index = index;
+    inputTimer->mode = inputAlarmMode;
+
+    if(IM_ALARM_ENABLE == inputAlarmJudge)
+    {
+        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, 0);
+    }
+    else
+    {
+        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, alarmDelay);
+    }
+
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
     info.trigger = 1;
     info.index = index+1;
@@ -214,6 +320,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         logsInfo.index = index+1;
         inputConfigGetInputDeviceName(index, logsInfo.deviceName, sizeof(logsInfo.deviceName));
         logsInfo.issuingTime = time(NULL);
+        logsInfo.zone_type = inputZoneConfigGetInputZoneType(index);
         inputLogsInfoAdd(&logsInfo);
     }
 
@@ -229,15 +336,12 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         {
             timeOut = securityConfigGetInputAlarmRingToneDuration();//报警输入 0秒代表无限播
         }
-
         if (gInputInfo.ringTimerId <= 0)
         {
             if(0 != timeOut)
             {
                 gInputInfo.ringTimerId = uTimerAddSec((void*)imSecurityInputRingToneTimeOutProcess, (void*)index, timeOut);
-
             }
-
             imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
         }
         else
@@ -443,6 +547,7 @@ status_t inputModuleInit()
 
     #ifdef __MQTT_SUPPORT__
     alarmHandleResetCbRegister(imSecurityInputResetProcess);
+    inputAlarmHandleResetCbRegister(inputAlarmResetCodeVerificationProc);
     #endif
 
     inputConfigModuleInit(inputNums);
