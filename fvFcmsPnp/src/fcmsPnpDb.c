@@ -298,9 +298,7 @@ status_t fcmsPnpInfoDeleteByGroupCallNumber(char *groupCallNumber)
     searchInfo.type = TYPE_ANY_LIKE;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
     uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_LOCATION);
-    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_LOCATION);
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s",groupCallNumber);
-    searchInfo.sort = SORT_ASC;
 
     searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
     if (NULL == searchResult)

@@ -1537,7 +1537,7 @@ RLSTATUS egsDefaultDeleteAllWrite(environment *pEnv,void *pObject,  void *pInput
 
     if (strcmp(pInputBuf, "EgsPersonDelete")==0)
     {
-        egsSummaryInfoDelAll();
+        egsSummaryInfoDelAllFilterServer();
         gWebEgsPersonInfoIndex = -1;
     }
 
