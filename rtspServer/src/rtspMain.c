@@ -773,7 +773,7 @@ void *readVideoFromSocket(void *arg)
                     sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
                     if (sessionInfo)
                     { 
-                        if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TYPE && sessionInfo->playVideo == TRUE)
+                        if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TYPE && sessionInfo->playVideo == TRUE && sessionInfo->videoStreamSeq == chan)
                         {
                             playVideo = TRUE;
                             rtpSendFd = sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd;
@@ -783,7 +783,7 @@ void *readVideoFromSocket(void *arg)
                                 logDebug(rtspServerLogTag, "%s Warning: Not all data was sent, only %zd out of %zu bytes.", __FUNCTION__, bytes_sent, len);
                             }
                         }
-                        else if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TCP_TYPE && sessionInfo->playVideo == TRUE)
+                        else if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TCP_TYPE && sessionInfo->playVideo == TRUE && sessionInfo->videoStreamSeq == chan)
                         {
                             playVideo = TRUE;
                             buffer[0] = 0x24;

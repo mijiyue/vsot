@@ -313,6 +313,7 @@ typedef status_t (*vSotCameraVideostreamParamSetCb)(int32_t chan, videoConfInfo_
 typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfigOptions_t *param);
 typedef status_t (*vSotFaceConfigSetCb)(faceSettingConfig_t *param);
 typedef status_t (*vSotCameraCaptureDataSaveLocalCb)(char *buffer, int32_t totalLen, char *fileName);
+typedef status_t (*vSotCameraVideoChanWithSizeCb)(videoConfInfo_t *conf);
 
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
@@ -354,6 +355,7 @@ typedef struct
     vSotFaceConfigSetCb onFaceConfigSetCb;
 
     vSotCameraCaptureDataSaveLocalCb onCameraCaptureDataSaveLocalCb;
+    vSotCameraVideoChanWithSizeCb onCameraVideoChanGetWithSizeCb;
 }cameraCbRegistry_t;
 
 /**
@@ -583,6 +585,7 @@ status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, c
 
 status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query);
 
+status_t cameraVideoChanGetWithSize(int32_t devId, videoConfInfo_t *param);
 /**
  * @brief  配置camera
  * @return OK/ERROR

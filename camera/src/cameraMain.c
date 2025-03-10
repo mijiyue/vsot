@@ -618,7 +618,18 @@ int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)
     return uListAppend(gCameraCbRegistryList, (addr_t)moduleParam) - 1;
 
 }
-
+status_t cameraVideoChanGetWithSize(int32_t devId, videoConfInfo_t *param)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraVideoChanGetWithSizeCb)
+    {
+        return moduleParam->onCameraVideoChanGetWithSizeCb(param);
+    }
+    
+    return ERROR;
+}
 /**
  * @brief 向主线程中的消息队列发送消息，异步处理
  * @param msg 消息结构体
