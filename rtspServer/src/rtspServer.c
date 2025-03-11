@@ -152,7 +152,7 @@ rtspCode_e RTSPValidateMethod(rtspSessionInfo_t *sessionInfo)
         code = RTSP_METHOD_SET_PARAMETER;
     }
     
-    if (code == RTSP_METHOD_SETUP || code == RTSP_METHOD_DESCRIBE)
+    if (code == RTSP_METHOD_SETUP || code == RTSP_METHOD_DESCRIBE || code == RTSP_METHOD_PLAY)
     {
         memset(sessionInfo->uri, 0, URL_LEN_MAX);
         uStrSafeCopy(sessionInfo->uri, URL_LEN_MAX, uri);

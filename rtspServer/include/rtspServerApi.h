@@ -248,7 +248,7 @@ typedef struct
 typedef struct
 {
     int32_t valid;
-    int32_t sessionId;                  /**< @brief 会话标记*/
+    uint32_t sessionId;                  /**< @brief 会话标记*/
     rtspSessionState_e curState;        /**< @brief 当前状态*/
     rtspSessionState_e lastState;       /**< @brief 上次状态*/
     char uri[URL_LEN_MAX];              /**< @brief uri*/
@@ -384,7 +384,7 @@ int32_t getRtspSec(char* buf);
 int bwrite(char *buffer, unsigned short len, rtspSessionInfo_t *sessionInfo);
 void add_time_stamp(char *b);
 int32_t cameraSdpInfoGet(int32_t chan, char *buffer);
-
+bool_t rtspServerExistBySessionID(rtspSessionInfo_t *session);
 #ifdef __cplusplus
 }
 #endif

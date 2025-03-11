@@ -4,6 +4,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <time.h>
+#include <ctype.h>
 
 #include "cameraApi.h"
 
@@ -15,7 +16,6 @@
 #include "vSotConfigItem.h"
 
 static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
-
 
 // 生成一个32位无符号整数作为RTP时间戳
 uint32_t generateRandomRtpTimestamp(void)
@@ -100,7 +100,7 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
     strcat(pDescr, "s=Fanvil rtsp server\r\n");
 
     strcat(pDescr, "t=0 0\r\n");
-    
+
     /**** media specific ****/
     cameraNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CAMERA_NUMS);
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
@@ -581,7 +581,11 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
     char *p = NULL, *q = NULL;
     long int session_id = 0;
     int time_taken = 0;
-    int ret = -1;
+    int ret = -1, i = 0;
+    char data[32] = {0};
+    char *endptr = NULL;
+    rtspSession_t *rtspSessionList = NULL;
+    rtpInfo_t *rtpSession = NULL, *rtpSessionPrec = NULL;
 
     if (!sessionInfo)
     {
@@ -633,15 +637,69 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
         sendReply(454, 0, sessionInfo);    /* Session Not Found */
         return RTSP_SERVER_NOERROR;
     }
-    
+    else
+    {
+        p += strlen("Session:");/*跳过冒号*/
+        if (sessionInfo->sessionId == 0)
+        {
+            while (*p && *p != ';' && *p != '\r' && *p != '\n')
+            {
+                if (isxdigit(*p))
+                {
+                    data[i] = *p;
+                    i++;
+                }
+                p++;
+            }
+            data[i] = '\0';
+            sessionInfo->sessionId = strtoul(data, &endptr, 16);
+            
+            sscanf(sessionInfo->recvBuffer, " %*s %254s ", url);
+
+            if (!sessionInfo->sessionList)
+            {
+                sessionInfo->sessionList = uMalloc(sizeof(rtspSession_t));
+                if (!sessionInfo->sessionList)
+                {
+                    return RTSP_SERVER_NOERROR;
+                }
+            }
+            rtspSessionList = sessionInfo->sessionList;
+            // Setup the RTP session
+            if (!rtspSessionList->rtpSession)
+            {
+                rtspSessionList->rtpSession = uMalloc(sizeof(rtpInfo_t));
+                rtpSession = rtspSessionList->rtpSession;
+                uStrSafeCopy(rtpSession->url, sizeof(rtpSession->url), url);
+            }
+            else 
+            {
+                for (rtpSession = rtspSessionList->rtpSession; rtpSession != NULL;rtpSession = rtpSession->next)
+                {
+                    rtpSessionPrec = rtpSession;
+                }
+                rtpSessionPrec->next = uMalloc(sizeof(rtpInfo_t));
+                rtpSession = rtpSessionPrec->next;
+                uStrSafeCopy(rtpSession->url, sizeof(rtpSession->url), url);
+            }
+        }
+    }
     if (!sscanf(sessionInfo->recvBuffer, " %*s %254s ", url))
     {
         sendReply(400, 0, sessionInfo);    /* bad request */
         return RTSP_SERVER_NOERROR;
     }
+
     RtspMediaTypeCheck(sessionInfo);
+    if (sessionInfo->curState == RTSP_STATE_INIT)
+    {
+        if (FALSE == rtspServerExistBySessionID(sessionInfo))
+        {
+            sendReply(400, 0, sessionInfo);    /* bad request */
+            return RTSP_SERVER_NOERROR;
+        }
+    }
     sendPlayReply(sessionInfo);
-    
     return RTSP_SERVER_NOERROR;
 }
 

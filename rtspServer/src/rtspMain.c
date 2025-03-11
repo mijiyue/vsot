@@ -989,6 +989,30 @@ STATIC void rtspServerLock(SEM_ID sem)
     }
 }
 
+bool_t rtspServerExistBySessionID(rtspSessionInfo_t *session)
+{
+    int32_t pos;
+    ulist_t *sessionList = gRtspServerContext->sessionList;
+    rtspSessionInfo_t *sessionInfo = NULL;
+    
+    if (!session)
+    {
+        return FALSE;
+    }
+
+    pos = 0;
+    while (!uListEol(sessionList, pos))
+    {
+        sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
+        if (sessionInfo && sessionInfo->sessionId==session->sessionId && sessionInfo->clientSocket != session->clientSocket)
+        {
+            memcpy(&session->rtpTransportInfo,  &sessionInfo->rtpTransportInfo, sizeof(rtpTransportInfo_t));
+            return TRUE;
+        }
+        pos++;
+    }
+    return FALSE;
+}
 STATIC bool_t rtspServerSessionExistBySocket(ulist_t *sessionList, int32_t socket)
 {
     int32_t pos;
@@ -1059,6 +1083,23 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                         sessionInfo->curState = RTSP_STATE_TEARDOWN;
                     }
                     break;
+                }
+                case RTSP_METHOD_PLAY:
+                {
+                    if (RtspPlay(sessionInfo) == RTSP_SERVER_NOERROR)
+                    {
+                        sessionInfo->curState = RTSP_STATE_PLAYING;
+                        if (sessionInfo->playAudio == TRUE)
+                        {
+                            rtspAudioMediaStart(sessionInfo);
+                        }
+                        if (sessionInfo->playVideo == TRUE)
+                        {
+                            rtspVideoMediaStart(sessionInfo);
+                        }
+                        
+                    }
+                    break;                        
                 }
                 default:
                 {
@@ -1317,14 +1358,14 @@ STATIC rtspSessionInfo_t *rtspServerSessionCreate(rtspServerContext_t *serverCon
         logError(rtspServerLogTag, "%s malloc fail .", __FUNCTION__);
         return NULL;
     }
-
-    sessionInfo->sessionId = uIdGetModuleAvailableUniqueId(serverContext->name);
+    memset(sessionInfo, 0, sizeof(rtspSessionInfo_t));
+    //sessionInfo->sessionId = uIdGetModuleAvailableUniqueId(serverContext->name);
     sessionInfo->clientSocket = clientSocket;
     uStrSafeCopy(sessionInfo->clientIp, SERVER_IP_LEN, clientIp);
     uStrSafeCopy(sessionInfo->serverUser, USERNAME_LEN_MAX, serverContext->serverUser);
     uStrSafeCopy(sessionInfo->serverPwd, PASSWORD_LEN_MAX, serverContext->serverPwd);
 
-    logDebug(rtspServerLogTag, "%s Success sessionId=%d.", __FUNCTION__, sessionInfo->sessionId);
+    logDebug(rtspServerLogTag, "%s Success ", __FUNCTION__);
     
     return sessionInfo;
 }
@@ -1418,7 +1459,6 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
 {
     int32_t acceptSocket;
     char *clientIp;
-    char sessionName[64];
     rtspSessionInfo_t *sessionInfo = NULL;
     
     if (NULL == serverContext)
@@ -1457,10 +1497,8 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
                 }
                 else
                 {
-                    logInfo(rtspServerLogTag, "%s session create Success. sessoinId=%d", 
-                        __FUNCTION__, sessionInfo->sessionId);
+                    logInfo(rtspServerLogTag, "%s session create Success.", __FUNCTION__);
                     uListAppend(serverContext->sessionList, (addr_t)sessionInfo);
-                    sprintf(sessionName, "rtspSever%d", sessionInfo->sessionId);
                 }
             }
         }
@@ -1481,7 +1519,6 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
         }
     } 
 
-    
     while(!uListEol(serverContext->sessionList, 0))
     {
         sessionInfo = (rtspSessionInfo_t *)uListGet(serverContext->sessionList, 0);

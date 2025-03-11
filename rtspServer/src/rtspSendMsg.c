@@ -238,7 +238,7 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     rtpInfo_t *p = NULL;
     int w_pos = 0;
 
-    if (!sessionInfo)
+    if (!sessionInfo || !sessionInfo->sessionList)
     {
         return -1;
     }
@@ -248,15 +248,12 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     {
         return -1;
     }
-
     /* build a reply message */
     sprintf(s8Str, "%s %d %s"RTSP_EL"CSeq: %d"RTSP_EL, RTSP_VER, 200, get_stat(200), sessionInfo->rtspCseq);
     add_time_stamp(s8Str);
-
     w_pos = strlen(s8Str);
     w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
     w_pos += sprintf(s8Str + w_pos, "RTP-info: ");
-
     do {
         if (sessionInfo->playAudio == TRUE && strstr(p->url, "trackID=2"))
         {
@@ -288,7 +285,6 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     } while (p != NULL);
     // end of message
     w_pos += sprintf(s8Str + w_pos, RTSP_EL);
-
     //bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
     tcpWrite(sessionInfo->clientSocket, s8Str, (unsigned short) strlen(s8Str));
 
