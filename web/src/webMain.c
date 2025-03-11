@@ -306,6 +306,20 @@ void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObj
     rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
 }
 
+RLSTATUS webUiDefaultStandbyModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t defaultStandbyMode = 0;
+
+    defaultStandbyMode = configItemValueGetInteger(CONFIG_UI_MODULE, "", CONFIG_UI_DEFAULT_STANDBY_MODE);
+    sprintf((char *)pOutputBuf, "%d", defaultStandbyMode);
+    return OK;
+}
+
+RLSTATUS webUiDefaultStandbyModeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_UI_MODULE, "", CONFIG_UI_DEFAULT_STANDBY_MODE, (char *)pInputBuf);
+    return OK;
+}
 
 /**
  * @brief vSot web 模块的初始化
@@ -684,6 +698,9 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_InputZoneType_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webInputZoneTypeWrite, NULL, 0);
     DB_CreateEntry("VSOT_InputZoneAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputZoneAlarmRead, webInputZoneAlarmWrite, NULL, 0);
     DB_CreateEntry("VSOT_InputZoneAlarmSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputZoneAlarmRead, NULL, NULL, 0);
+
+    /* UI CONFIG MODULE */
+    DB_CreateEntry("UI_StandbyMode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webUiDefaultStandbyModeRead, webUiDefaultStandbyModeWrite, NULL, 0);
 
     return OK;
 }
