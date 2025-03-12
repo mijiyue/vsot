@@ -130,8 +130,8 @@ function platformLib_copy()
     tar -xvf $(ls | grep tar.gz) > /dev/null 2>&1
 
     #vsot平台库更新
-	cp -drf include/*   $BASE_DIR/platform/linux/$PRODUCT_NAME/include
-	cp -drf lib/*   $BASE_DIR/platform/linux/$PRODUCT_NAME/lib
+	cp -drf include/*   $BASE_DIR/platform/$PRODUCT_NAME/include
+	cp -drf lib/*   $BASE_DIR/platform/$PRODUCT_NAME/lib
 }
 
 function main()

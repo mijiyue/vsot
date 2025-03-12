@@ -740,7 +740,6 @@ void imCtiActionUrlAlarmMsgReport(void)
     }
     else if(IM_TAMPER_STATE_OFF == imSecurityTamperStateGet())
     {
-        ctiAlarmSendPreventTamperAlarmEvent(FALSE);
         imCtiActionUrlAlarmReport(VSOT_ACTION_URL_RST_TAMPER, CTI_EGS_RUNNING_STATE, NULL);
     }
     else
