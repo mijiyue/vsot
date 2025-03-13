@@ -430,6 +430,7 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
     char triggerName[INPUT_DEVICE_NAME_LEN];
     int32_t index = 0;
     char *ptr = NULL;
+    char portStrSms[40];
 
     if (NULL == prefix)
     {
@@ -443,15 +444,23 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
             {
                 ptr += strlen("Input");
                 index = atoi(ptr);
+                if(index > sysInfoGetInputNums() - sysInfoGetAlarmInputNums())//报警输入
+                {
+                    snprintf(portStrSms, sizeof(portStrSms), "Alarm Input%d", index-sysInfoGetInputNums() + sysInfoGetAlarmInputNums());
+                }
+                else
+                {
+                    snprintf(portStrSms, sizeof(portStrSms), "%s", portStr);
+                }
                 memset(triggerName, 0, sizeof(triggerName));
                 inputConfigGetInputDeviceName(index-1, triggerName, sizeof(triggerName));
                 uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER_NAME, triggerName);
             }
         }
 
-        if (portStr && strstr(value, IM_SECURITY_MESSAGE_TRIGGER))
+        if (portStrSms && strstr(value, IM_SECURITY_MESSAGE_TRIGGER))
         {
-            uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER, portStr);
+            uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER, portStrSms);
         }
 
         if (NULL != strstr(value, IM_SECURITY_MESSAGE_MAC))
