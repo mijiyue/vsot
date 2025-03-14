@@ -99,7 +99,7 @@ STATIC int32_t gCameraGlobalTotalNum = 1;
 STATIC configItem_t gCameraGlobalTable[] =
 {
     {CONFIG_VSOT_CAMERA_MODE,               (addr_t)&gCameraGlobal.cameraMode,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NOT_EXPORT, NULL,                               NULL,          0},
-    {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_ENABLE_RTSP_AUTH,          (addr_t)&gCameraGlobal.rtspAuth,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_ONLY_IMPORT,NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_CALL_STREAM,        (addr_t)&gCameraGlobal.callStream,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_RELAY_ENABLE,       (addr_t)&gCameraGlobal.snapRelayNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_INPUT_ENABLE,       (addr_t)&gCameraGlobal.snapInputNo,        CONFIG_ITEM_DATA_STRING,   CAMERA_TRIGGER_VALUE_MAX, CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureTriggerErrorCheckCb,    NULL,          0},
@@ -1731,6 +1731,16 @@ status_t cameraConfigModuleInit(int32_t nums)
         vSotInfo(cameraConfigLogName, "camera global config register error!\n");
     }
 
+    if (gCameraGlobal.rtspAuth != -1)
+    {
+        if (gCameraGlobal.rtspAuth == 0)
+        {
+            configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH, "0");  
+        }
+        configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_RTSP_AUTH, "-1");
+        configApply(); /* 这里不能用 configApplySave 因为可能其他模块配置还没有注册 save 会丢失配置*/
+    }
+
     memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
     snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_VSOT_CAMERA_LIST);
     snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_VSOT_CAMERA_ALIAS);
@@ -1872,11 +1882,6 @@ int32_t imCameraGetDayNightMode(int32_t devId)
     }
 
     return gCameraConfig[devId].daynightMode;
-}
-
-int32_t imCameraEnableRtspAuth(int32_t devId)
-{
-    return gCameraGlobal.rtspAuth;
 }
 
 imVideoCodecType_e imVideoStreamCodecGet(int32_t index)

@@ -35,7 +35,7 @@ typedef int (*vSotRtspH264ProfileLevelGetCb)(mmVideoH264Profile_e profile);
 
 typedef status_t (*vSotRtspVideoStreamConfigOptionGetCb)(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param);
 
-typedef status_t (*vSotRtspVideoRtspServerUrlGetCb)(char *url, int32_t size, int32_t index);
+typedef int (*vSotRtspGetCameraTypeCb)(int32_t devId);
 
 typedef struct 
 {
@@ -49,7 +49,7 @@ typedef struct
     vSotRtspVideoStreamProfileGetCb            rtspVideoStreamProfileGetCb;
     vSotRtspH264ProfileLevelGetCb              rtspH264ProfileLevelGetCb;
     vSotRtspVideoStreamConfigOptionGetCb       rtspVideoStreamConfigOptionGetCb;
-    vSotRtspVideoRtspServerUrlGetCb            rtspVideoRtspServerUrlGetCb;
+    vSotRtspGetCameraTypeCb                    rtspGetCameraTypeCb;
 
 }rtspVideoInfoRegister_t;
 
@@ -64,6 +64,8 @@ status_t rtspServerModuleInit();
 void add_time_stamp(char *b);
 status_t rtspServerMmaRegister(mmStreamOps_t *streamOps, mmDeviceOps_t *DeviceOps);
 
+status_t rtspServerUrlGet(char *url, int32_t size, int32_t index);
+status_t rtspConfigModuleInit();
 
 
 #ifdef __cplusplus

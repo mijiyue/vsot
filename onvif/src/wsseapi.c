@@ -5847,12 +5847,15 @@ soap_wsse_session_verify(struct soap *soap, const char hash[SOAP_SMD_SHA1_SIZE],
   DBGFUN("soap_wsse_session_verify");
   soap_s2dateTime(soap, created, &expired);
   /* creation time in the future? */
-  if (expired > now + SOAP_WSSE_CLKSKEW)
-    return soap_wsse_fault(soap, wsse__FailedAuthentication, "Authorization request in future");
-  expired += SOAP_WSSE_NONCETIME;
-  /* expired? */
-  if (expired <= now)
-    return soap_wsse_fault(soap, wsse__FailedAuthentication, "Authentication expired");
+
+  //去除会话时间戳安全检测
+  // if (expired > now + SOAP_WSSE_CLKSKEW)
+  //   return soap_wsse_fault(soap, wsse__FailedAuthentication, "Authorization request in future");
+  // expired += SOAP_WSSE_NONCETIME;
+  // /* expired? */
+  // if (expired <= now)
+  //   return soap_wsse_fault(soap, wsse__FailedAuthentication, "Authentication expired");
+
   /* purge expired messages, but don't do this all the time to improve efficiency */
   if (now % 10 == 0)
     soap_wsse_session_cleanup(soap);

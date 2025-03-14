@@ -151,7 +151,6 @@ status_t cameraConfigModuleInit(int32_t nums);
 status_t cameraConfigModuleUninit();
 
 int32_t imCameraGetCameraType(int32_t devId);
-int32_t imCameraEnableRtspAuth(int32_t devId);
 int32_t imCameraGetIrcutMode(int32_t devId);
 int32_t imCameraGetFillLightMode(int32_t devId);
 int32_t imCameraGetDayNightMode(int32_t devId);

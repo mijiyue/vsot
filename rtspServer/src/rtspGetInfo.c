@@ -238,7 +238,7 @@ rtspServerError_e authenticationOK(rtspSessionInfo_t *sessionInfo)
     memset(url, 0, sizeof(url));
 
     
-    enableAuth = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_ENABLE_RTSP_AUTH);
+    enableAuth = configItemValueGetInteger(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH);
     if(enableAuth)
     {
         add_time_stamp(timeStr);

@@ -129,16 +129,6 @@ status_t onvifVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStre
     return ERROR;
 }
 
-status_t onvifVideoRtspServerUrlGet(char *url, int32_t size, int32_t index)
-{
-    if (gOnvifCb.onvifVideoRtspServerUrlGetCb)
-    {
-        return gOnvifCb.onvifVideoRtspServerUrlGetCb(url, size, index);
-    }
-    
-    return ERROR;
-}
-
 STATIC int32_t onvifServerGetNetworkSatusEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
 {
     onvifServerRestart();

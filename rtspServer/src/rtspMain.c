@@ -76,9 +76,6 @@ typedef int (*vSotRtspH264ProfileLevelGetCb)(mmVideoH264Profile_e profile);
 
 typedef status_t (*vSotRtspVideoStreamConfigOptionGetCb)(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param);
 
-typedef status_t (*vSotRtspVideoRtspServerUrlGetCb)(char *url, int32_t size, int32_t index);
-
-
 void rtspSessionListUnlock()
 {
     pthread_mutex_unlock(&gRtspSessionListmutex);
@@ -113,6 +110,16 @@ status_t rtspVideoInfoRegisterCb(rtspVideoInfoRegister_t *rtspCbRegister)
 
     memcpy(&gRtspVideoCb, rtspCbRegister, sizeof(rtspVideoInfoRegister_t));
     return OK;
+}
+
+int32_t rtspServerGetCameraType(int32_t devId)
+{
+    if (NULL != gRtspVideoCb.rtspGetCameraTypeCb)
+    {
+        return gRtspVideoCb.rtspGetCameraTypeCb(devId);
+    }
+
+    return 0;
 }
 
 void add_time_stamp(char *b)
@@ -1691,8 +1698,81 @@ static void rtspServerStart()
     gRtspServerContext = rtspServerContextNew("rtspServer", wanIp, 554, username, password);
     rtspServerExecute(gRtspServerContext);
 
-
     
+}
+
+status_t rtspServerUrlGet(char *url, int32_t size, int32_t index)
+{
+    struct in_addr addr;
+    char strIp[64];
+    char itemName[60];
+    char pwd[60];
+    char usr[60];
+
+    if (NULL == url)
+    {
+        return ERROR;
+    }
+
+    memset(&addr, 0, sizeof(struct in_addr));
+    addr.s_addr = nmGetActiveNonVirtualIp(NULL);
+    inet_ntoa_b(addr, strIp);
+    
+    if (1==rtspServerEnableRtspAuth())
+    {
+        memset(itemName, 0, sizeof(itemName));
+        memset(usr, 0, sizeof(usr));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(pwd, 0, sizeof(pwd));
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
+        if (1 == index || 2 == index)
+        {
+            /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/
+            snprintf(url, size, "rtsp://%s:%s@%s/h264/stream.live%d", usr, pwd, strIp, index-1);
+
+        }
+        else if (3 == index || 4 == index)
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/h265/stream.live%d", usr, pwd, strIp, index-3);
+        }
+        else
+        {
+            snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+        }
+    }
+    else
+    {
+        if (1 == rtspServerGetCameraType(0))
+        {
+            /*rtsp://172.16.10.104/user=admin&password=tlJwpbo6&channel=1&stream=1.sdp?real_stream*/
+            snprintf(url, size, "rtsp://%s/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
+        }
+        else
+        {
+            if (1 == index || 2 == index)
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/h264/stream.live%d", strIp, index-1);
+
+            }
+            else if (3 == index || 4 == index)
+            {
+                snprintf(url, size, "rtsp://%s/h265/stream.live%d", strIp, index-3);
+            }
+            else
+            {
+                /*rtsp://172.16.10.104/stream.live1*/
+                snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+            }
+                
+        }
+    }
+    
+    return OK;
 }
 
 /**

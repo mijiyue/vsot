@@ -2,6 +2,7 @@ lib_LIBRARIES = libvsot_rtsp.a
 libvsot_rtsp_a_SOURCES = src/rtspGetInfo.c \
                         src/rtspMain.c \
                         src/rtspRecvMsg.c \
+                        src/rtspConfig.c \
                         src/rtspSendMsg.c \
                         src/rtspServer.c \
                         src/rtspServerTcp.c

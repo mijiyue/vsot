@@ -14,6 +14,7 @@
 #include "nmApi.h"
 #include "mmApi.h"
 #include "vSotConfigItem.h"
+#include "rtspConfig.h"
 
 static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
 
@@ -104,18 +105,18 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
     /**** media specific ****/
     cameraNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CAMERA_NUMS);
     configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, desStr, sizeof(desStr));
-#ifndef __IPC_SUPPORT__
-    if (0 != strcmp(desStr, "3917") && cameraNums > 0)
-#else
-    if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
-#endif
-    {
+// #ifndef __IPC_SUPPORT__
+//     if (0 != strcmp(desStr, "3917") && cameraNums > 0)
+// #else
+//     if (IPC_STATUS_CONNECT_SUCCESS == ipcStatusGet())
+// #endif
+//     {
         strcat(pDescr,"m=");
         strcat(pDescr,"video 0");
         strcat(pDescr," RTP/AVP ");
         strcat(pDescr,"96\r\n");
         strcat(pDescr,"b=AS:500\r\n");
-        strcat(pDescr, "a=sendonly\r\n");
+        // strcat(pDescr, "a=sendonly\r\n");
         strcat(pDescr, "c=IN IP4 0.0.0.0\r\n");
         strcat(pDescr,"a=rtpmap:96");
         strcat(pDescr," ");
@@ -135,21 +136,24 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
         strcat(pDescr,sessionInfo->uri);
         strcat(pDescr,"/trackID=1");
         strcat(pDescr, "\r\n");
-    }
+    // }
     
-    strcat(pDescr,"m=");
-    strcat(pDescr,"audio 0");
-    strcat(pDescr," RTP/AVP ");
-    strcat(pDescr,"0\r\n");
-    strcat(pDescr,"b=AS:128\r\n");
-    strcat(pDescr,"a=sendonly\r\n");
-    strcat(pDescr, "c=IN IP4 0.0.0.0\r\n");
-    strcat(pDescr,"a=rtpmap:0 PCMU/8000\r\n");
-    strcat(pDescr,"a=control:");
-    strcat(pDescr,sessionInfo->uri);
-    strcat(pDescr,"/trackID=2");
+    if (1 == rtspServerEnableRtspAudio())
+    {
+        strcat(pDescr,"m=");
+        strcat(pDescr,"audio 0");
+        strcat(pDescr," RTP/AVP ");
+        strcat(pDescr,"0\r\n");
+        strcat(pDescr,"b=AS:128\r\n");
+        // strcat(pDescr,"a=sendonly\r\n");
+        strcat(pDescr, "c=IN IP4 0.0.0.0\r\n");
+        strcat(pDescr,"a=rtpmap:0 PCMU/8000\r\n");
+        strcat(pDescr,"a=control:");
+        strcat(pDescr,sessionInfo->uri);
+        strcat(pDescr,"/trackID=2");
 
-    strcat(pDescr, "\r\n");
+        strcat(pDescr, "\r\n");
+    }
     
     return NULL;
 }

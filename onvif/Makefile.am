@@ -33,6 +33,7 @@ DEFS+=-DWITH_NO_C_LOCALE
 AM_CPPFLAGS = -I$(top_srcdir)/onvif/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/web/include \
+              -I$(top_srcdir)/rtspServer/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/platform/$(CHIP)/include \
