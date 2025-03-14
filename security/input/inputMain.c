@@ -91,9 +91,8 @@ STATIC status_t imSecurityInputTriggerSendSms(int32_t index)
 
     memset(indexStr, 0, sizeof(indexStr));
     snprintf(indexStr, sizeof(indexStr), "Input%d", index);
-    
+
     return imSecuritySmsSendRequest(NULL, line, number, indexStr);
-    
 }
 
 #ifdef __MQTT_SUPPORT__
@@ -316,11 +315,20 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     if (securityConfigGetInputEnableLogs())
     {
         memset(&logsInfo, 0, sizeof(inputLogInfo_t));
+        if(index + 1<= sysInfoGetInputNums() - sysInfoGetAlarmInputNums())
+        {
+            logsInfo.type = INPUT_TYPE_IO;
+        }
+        else
+        {
+            logsInfo.type = INPUT_TYPE_ALARM;
+        }
         logsInfo.trigger = 1;
         logsInfo.index = index+1;
         inputConfigGetInputDeviceName(index, logsInfo.deviceName, sizeof(logsInfo.deviceName));
         logsInfo.issuingTime = time(NULL);
         logsInfo.zone_type = inputZoneConfigGetInputZoneType(index);
+        logsInfo.is_read = 1;//新的log表示未读
         inputLogsInfoAdd(&logsInfo);
     }
 

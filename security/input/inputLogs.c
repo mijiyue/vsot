@@ -145,6 +145,10 @@ imTableExecResult_e inputLogsInfoGetByIndex(int32_t rowIndex, inputLogInfo_t *in
         {
             info->zone_type = atoi(searchResult.result[column+i]);
         }
+        else if (0 == strcasecmp(INPUT_LOGS_ITEM_IS_READ, searchResult.result[i]))
+        {
+            info->is_read = atoi(searchResult.result[column+i]);
+        }
         else
         {
             /*do nothing*/
@@ -421,6 +425,8 @@ STATIC imTableExecResult_e inputLogsInfoAddToDB(inputLogInfo_t *info)
     snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->type);
     uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_ZONE_TYPE);
     snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->zone_type);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, INPUT_LOGS_ITEM_IS_READ);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%d", info->is_read);
 
     ret = sDbAddRow(sInputDbPtr, INPUT_LOGS_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
@@ -457,6 +463,8 @@ STATIC void inputLogsTaskCenter()
             if (info)
             {
                 inputLogsInfoAddToDB(info);
+                int32_t num = inputLogsCountUnread();
+                uEventRaise(INPUT_LOGS_UPDATE, &num, sizeof(int32_t));
                 uFree(info);
             }
             else
@@ -492,44 +500,58 @@ STATIC void inputLogsDbCompatibleProcess()//兼容
     int32_t rc = SQLITE_OK;
     char* errmsg = NULL;
     char checkColumnCmd[256];
-    sqlite3_stmt *stmt;
+    sqlite3_stmt *stmt = NULL;
     int columnExists = 0;
 
-    // 检查zone_type列是否存在
-    snprintf(checkColumnCmd, sizeof(checkColumnCmd), "PRAGMA table_info(%s);", INPUT_LOGS_TABLE_NAME_STR);
-    
-    rc = sqlite3_prepare_v2(sInputDbPtr->db, checkColumnCmd, -1, &stmt, NULL);
-    if (rc != SQLITE_OK) {
-        logError(inputLogsName, "%s: prepare failed: %s", __FUNCTION__, sqlite3_errmsg(sInputDbPtr->db));
-        return;
-    }
+    // 定义需要检查的列名数组
+    const char *columnsToCheck[] = {
+        INPUT_LOGS_ITEM_ZONE_TYPE,
+        INPUT_LOGS_ITEM_IS_READ
+    };
+    const int numColumns = sizeof(columnsToCheck) / sizeof(columnsToCheck[0]);
 
-    // 遍历查询结果
-    while (sqlite3_step(stmt) == SQLITE_ROW) {
-        const char *columnName = (const char *)sqlite3_column_text(stmt, 1);
-        if (columnName && strcmp(columnName, INPUT_LOGS_ITEM_ZONE_TYPE) == 0) {
-            columnExists = 1;
-            break;
-        }
-    }
-    sqlite3_finalize(stmt);
+    for (int idx = 0; idx < numColumns; idx++) {
+        const char *columnName = columnsToCheck[idx];
 
-    // 不存在则添加列
-    if (!columnExists) {
-        char alterTableCmd[128];
-        snprintf(alterTableCmd, sizeof(alterTableCmd),
-            "ALTER TABLE %s ADD COLUMN %s INTEGER DEFAULT 0;",
-            INPUT_LOGS_TABLE_NAME_STR, INPUT_LOGS_ITEM_ZONE_TYPE);
-
-        rc = sqlite3_exec(sInputDbPtr->db, alterTableCmd, NULL, NULL, &errmsg);
+        // 检查列是否存在
+        snprintf(checkColumnCmd, sizeof(checkColumnCmd), 
+            "PRAGMA table_info(%s);", INPUT_LOGS_TABLE_NAME_STR);
+        rc = sqlite3_prepare_v2(sInputDbPtr->db, checkColumnCmd, -1, &stmt, NULL);
         if (rc != SQLITE_OK) {
-            logError(inputLogsName, "%s: Alter table failed: %s", __FUNCTION__, errmsg);
-            sqlite3_free(errmsg);
-        } else {
-            logInfo(inputLogsName, "%s: Added zone_type column successfully", __FUNCTION__);
+            logError(inputLogsName, "%s: prepare failed for column %s: %s", 
+                __FUNCTION__, columnName, sqlite3_errmsg(sInputDbPtr->db));
+            continue;
+        }
+
+        columnExists = 0;
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
+            const char *currentColumn = (const char *)sqlite3_column_text(stmt, 1);
+            if (currentColumn && strcmp(currentColumn, columnName) == 0) {
+                columnExists = 1;
+                break;
+            }
+        }
+        sqlite3_finalize(stmt);
+        stmt = NULL;
+
+        // 列不存在则添加
+        if (!columnExists) {
+            char alterTableCmd[128];
+            snprintf(alterTableCmd, sizeof(alterTableCmd),
+                "ALTER TABLE %s ADD COLUMN %s INTEGER DEFAULT 0;",
+                INPUT_LOGS_TABLE_NAME_STR, columnName);
+
+            rc = sqlite3_exec(sInputDbPtr->db, alterTableCmd, NULL, NULL, &errmsg);
+            if (rc != SQLITE_OK) {
+                logError(inputLogsName, "%s: Failed to add column %s: %s", 
+                    __FUNCTION__, columnName, errmsg ? errmsg : "unknown error");
+                sqlite3_free(errmsg);
+            } else {
+                logInfo(inputLogsName, "%s: Added column %s successfully", 
+                    __FUNCTION__, columnName);
+            }
         }
     }
-
 }
 
 int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
@@ -559,7 +581,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
 
     memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
-    Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cIndex,Type,Status,Name,Time,ZoneType\n",0xEF,0xBB,0xBF);
+    Len = snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "%c%c%cIndex,Type,Status,Name,Time,ZoneType,IsRead\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
     
     total = inputLogsDbListTotalGet();
@@ -581,7 +603,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
                 memset(timeStr, 0, sizeof(timeStr));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
                 //Index,Type,Status,Name,Time
-                Len += sprintf(data+Len, "%d,%d,%d,%s,%s,%d\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr,atoi(searchResult->result[j+6]));
+                Len += sprintf(data+Len, "%d,%d,%d,%s,%s,%d,%d\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr,atoi(searchResult->result[j+6]),atoi(searchResult->result[j+7]));
             }
             i += searchResult->row;
             inputLogsSearchResultFree(searchResult);
@@ -651,6 +673,90 @@ STATIC int32_t inputLogsDbEventResetPhoneProcess(const char *eventName, void *ha
         sIoctl(SDEV_ETC_DEFALUT_DATA_NAME, SDEV_DB_FILE_INPUT_LOGS, STORAGE_IOCTL_DELETE, NULL);
     }
     return 0;
+}
+
+/**
+ * @brief 统计is_read为1的记录数量
+ * @return 符合条件的记录数，出错返回-1
+ */
+int32_t inputLogsCountUnread()
+{
+    char cmdStr[256];
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t count = -1;
+
+    if (!sInputDbPtr) 
+    {
+        logError(inputLogsName, "%s: Database not initialized.", __FUNCTION__);
+        return -1;
+    }
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    snprintf(cmdStr, sizeof(cmdStr), "SELECT COUNT(*) FROM %s WHERE %s=1;", INPUT_LOGS_TABLE_NAME_STR, INPUT_LOGS_ITEM_IS_READ);
+
+    status = sDbExec(sInputDbPtr, cmdStr, &searchResult);
+    if (OK != status)
+    {
+        logError(inputLogsName, "%s: Query failed. Error: %s", __FUNCTION__, searchResult.erroMsg ? searchResult.erroMsg : "unknown");
+        sDbFreeResult(sInputDbPtr, &searchResult);
+        return -1;
+    }
+
+    if (searchResult.row == 1 && searchResult.column >= 1 && searchResult.result[searchResult.column])
+    {
+        count = atoi(searchResult.result[searchResult.column]);
+    }
+    else
+    {
+        logError(inputLogsName, "%s: Invalid result format. Rows=%d, Columns=%d", __FUNCTION__, searchResult.row, searchResult.column);
+        count = -1;
+    }
+
+    sDbFreeResult(sInputDbPtr, &searchResult);
+    return count;
+}
+
+/**
+ * @brief 将所有is_read=1的记录更新为0
+ * @return 返回执行结果
+ */
+imTableExecResult_e inputLogsMarkAllAsRead()
+{
+    char cmdStr[256];
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+
+    if (!sInputDbPtr) 
+    {
+        logError(inputLogsName, "%s: Database not initialized.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logError(inputLogsName, "%s: uMalloc failed.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    memset(searchResult, 0, sizeof(sDbResult_t));
+
+    snprintf(cmdStr, sizeof(cmdStr), "UPDATE %s SET %s = 0 WHERE %s = 1;", INPUT_LOGS_TABLE_NAME_STR, INPUT_LOGS_ITEM_IS_READ, INPUT_LOGS_ITEM_IS_READ);
+
+    sDbBeginTransaction(sInputDbPtr);
+    status = sDbExec(sInputDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        sDbEndTransaction(sInputDbPtr);
+        logError(inputLogsName, "%s error: %s", __FUNCTION__, searchResult->erroMsg ? searchResult->erroMsg : "");
+        inputLogsSearchResultFree(searchResult);
+        return IM_TABLE_ERROR;
+    }
+    sDbEndTransaction(sInputDbPtr);
+
+    inputLogsSearchResultFree(searchResult);
+    logInfo(inputLogsName, "%s: All is_read=1 records updated to 0.", __FUNCTION__);
+    return IM_TABLE_SUCCESS;
 }
 
 STATIC status_t inputLogsDbTableInit(const char *fileName)
