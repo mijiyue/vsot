@@ -45,13 +45,25 @@ STATIC bool_t inputModuleEnableChanged[IM_SECURITY_MODE_NUM][INPUT_NUMS_MAX];
 STATIC SEM_ID gInputModuleSem = NULL;
 STATIC vSotInputModuleData_t inputModuleData;
 STATIC int32_t inputModuleConfDateTotalNum = 1;
-STATIC configItem_t inputModuleConfigTable[] = 
+STATIC configItem_t inputModuleConfigTable0[] = 
 {
-        /*name                        address                                type                       length                         level                    error check                dscp         group id  */
+    /*name                        address                                type                       length                         level                    error check                dscp         group id  */
     {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[0][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
     {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[0][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          0},
-
 };
+
+STATIC configItem_t inputModuleConfigTable1[] = 
+{
+    {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[1][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          1},
+    {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[1][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          1},
+};
+
+STATIC configItem_t inputModuleConfigTable2[] = 
+{
+    {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[2][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          2},
+    {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[2][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          2},
+};
+
 
 STATIC configErrNo_e inputModuleAlarmDelayErrorCheckCB(const char *value)
 {
@@ -234,17 +246,24 @@ status_t inputModuleConfigModuleInit(int32_t nums)
 
     for (i = 0; i < IM_SECURITY_MODE_NUM; i++)
     {
+        configItem_t* currentTable = NULL;
+        switch(i) {
+            case 0: currentTable = inputModuleConfigTable0; break;
+            case 1: currentTable = inputModuleConfigTable1; break;
+            case 2: currentTable = inputModuleConfigTable2; break;
+        }
+
         memset(&registry, 0, sizeof(moduleConfigRegistry_t));
         uStrSafeCopy(registry.moduleName, sizeof(registry.moduleName), CONFIG_VSOT_SECURITY_MODULE);
         snprintf(registry.subModuleName, sizeof(registry.subModuleName), "--InputModule List%d--:", i+1);
         uStrSafeCopy(registry.prefix, sizeof(registry.prefix), CONFIG_VSOT_INPUTMODULE_PREFIX);
 
-        registry.itemTable = &inputModuleConfigTable[0];
-        registry.itemTotal = (sizeof(inputModuleConfigTable)/sizeof(configItem_t));
-        registry.dataTable = (addr_t)&inputModuleData.inputModuleConfig[0];
+        registry.itemTable = currentTable;
+        registry.itemTotal = sizeof(inputModuleConfigTable0)/sizeof(configItem_t); // 每个表固定2项
+        registry.dataTable = (addr_t)&inputModuleData.inputModuleConfig[i][0];
         registry.dataTableTotal = &inputModuleConfDateTotalNum;
         registry.dataTableSize = sizeof(vSotInputModuleConfig_t);
-        registry.groupTable = &inputModuleConfigGroupTable[0];
+        registry.groupTable = &inputModuleConfigGroupTable[i];
         registry.groupTotal = 1;
         registry.initState = MODULE_CONFIG_INIT_NONE;
         registry.initByDefault = inputModuleConfigInitByDefault;
@@ -253,6 +272,8 @@ status_t inputModuleConfigModuleInit(int32_t nums)
 
         moduleConfigRegister(&registry);
     }
+
+
     return OK;
 }
 
