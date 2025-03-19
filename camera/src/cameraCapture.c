@@ -144,9 +144,27 @@ STATIC void cameraPhotoTask(int32_t socket)
     int Len = 0;
     char extraHeaderInfo[1024] = {0};
 
+    int32_t nums = 0;
+    
+    nums = sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_TOTAL_GET, NULL);
+    if (nums == 0)
+    {
+        vSotError(cameraCaptureName, "%s:sdcard has no picture.\n",__FUNCTION__);
+        HTTP11_RESP_SendMsgHdr(socket, "200 OK", "text/plain", NULL, NULL);
+        mtHttpSendMsgBody(socket, "NULL", strlen("NULL")); //返回NULL给前端去处理
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        taskDelay(10);
+        appRequestCloseSocket(socket);
+        return ;
+    }
+
+    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cameraPhoto.tar.gz");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
+
     sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
     memset(filePath, 0, sizeof(filePath));
     sprintf(filePath, "%s/cameraPhoto.tar.gz", capturePath);
+
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -czf %s -C %s .", filePath, capturePath);
@@ -176,16 +194,33 @@ STATIC void cameraPhotoTask(int32_t socket)
 }
 
 status_t cameraPhotoHttpExport(int32_t socket, const char *clientIp, char *query)
-{
-    int32_t sock = socket;
-    char extraHeaderInfo[1024] = {0};
-
+{  
+    int32_t nums = 0;
     logDebug(cameraCaptureName, "%s photo Export start.", __FUNCTION__);
 
-    sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=cameraPhoto.tar.gz");
-    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
-
-    taskSpawn("tCameraPhoto", 51, 0, 4096, (FUNCPTR)cameraPhotoTask, sock,0,0,0,0,0,0,0,0,0);
+    if (0 == strcasecmp(query, "type=check"))
+    {
+        nums = sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_TOTAL_GET, NULL);
+        if (nums == 0)
+        {
+            vSotError(cameraCaptureName, "%s:sdcard has no picture.\n",__FUNCTION__);
+            HTTP11_RESP_SendMsgHdr(socket, "200 OK", "text/plain", NULL, NULL);
+            mtHttpSendMsgBody(socket, "NULL", strlen("NULL")); //返回NULL给前端去处理
+        }
+        else
+        {
+            HTTP11_RESP_SendMsgHdr(socket, "200 OK", "text/plain", NULL, NULL);
+            mtHttpSendMsgBody(socket, "OK", strlen("OK")); 
+        }
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        taskDelay(10);
+        appRequestCloseSocket(socket);
+        return OK;
+    }
+    else
+    {
+        taskSpawn("tCameraPhoto", 51, 0, 4096, (FUNCPTR)cameraPhotoTask, socket,0,0,0,0,0,0,0,0,0);
+    }
 
     return OK;    
 }
