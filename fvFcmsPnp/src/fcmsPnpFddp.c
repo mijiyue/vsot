@@ -402,6 +402,19 @@ STATIC void pnpScanHandle(bool_t reboot)
                 fcmsPnpInfo->response = listItem;
                 fcmsPnpInfo->auth = auth;
                 uListAppend(deviceList,(addr_t)fcmsPnpInfo);
+
+                if(auth)
+                {
+                    if(auth->password)
+                    {
+                        auth->password = NULL;
+                    }
+                    if(auth->username)
+                    {
+                        auth->username = NULL;
+                    }
+                    auth = NULL;
+                }
                 fcmsPnpInfo = NULL;
             }
             else
@@ -613,6 +626,19 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
             fcmsPnpInfo->response = listItem;
             fcmsPnpInfo->auth = auth;
             uListAppend(deviceList,(addr_t)fcmsPnpInfo);
+
+            if(auth)
+            {
+                if(auth->password)
+                {
+                    auth->password = NULL;
+                }
+                if(auth->username)
+                {
+                    auth->username = NULL;
+                }
+                auth = NULL;
+            }
             fcmsPnpInfo = NULL;
         }
         else
