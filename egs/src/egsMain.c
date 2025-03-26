@@ -2764,7 +2764,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         int32_t format = CARD_FORMAT_8H10D;
         
         logDebug(egsMainLogName, "%s wiegand out proces.", __FUNCTION__);
-        if (recvInfo->type == EGS_CARD_READER_NFC)
+        if (recvInfo->type == EGS_CARD_READER_NFC || recvInfo->type == EGS_CARD_READER_RFID)
         {
             format = egsConfigRfidFormatGet();
         }
