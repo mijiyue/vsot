@@ -54,7 +54,7 @@ typedef struct
 }rtspVideoInfoRegister_t;
 
 
-status_t rtspInfoRegisterCb(rtspVideoInfoRegister_t *rtspCbRegister);
+status_t rtspVideoInfoRegisterCb(rtspVideoInfoRegister_t *rtspCbRegister);
 /**
  * @brief rtsp server模块初始化处理
  * @param void

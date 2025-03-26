@@ -135,6 +135,7 @@ int32_t tcpListen(uint16_t port)
     return socketFd;
 }
 
+
 int32_t tcpAccept(int32_t socket, char **remoteAddr)
 {
     int32_t newSocket;
@@ -293,7 +294,6 @@ status_t tcpWrite(int32_t socket, char *buffer, int32_t maxSize)
     }
     return OK;
 }
-
 STATIC void tcpStrHEXDigestGet(char *address,long int length, char *digest)
 {
     
@@ -313,6 +313,7 @@ STATIC void tcpStrHEXDigestGet(char *address,long int length, char *digest)
     }
     *(digest+32) = '\0';
 }
+
 
 void tcpDigestAuthResponseGet(char *out, char *username, char *password, char *realm, char *nonce, char *method, char *url)
 {
@@ -440,7 +441,6 @@ status_t tcpBufferAuthInfoGet(char *buffer, char *username, char *realm, char *n
     
     return OK;
 }
-
 
 uint16_t tcpGetAvailablePort(void)
 {

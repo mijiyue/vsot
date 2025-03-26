@@ -11,7 +11,7 @@
 #include "osaSem.h"
 #include "ulist.h"
 #include "mmRtpRelay.h"
-
+#include "rtspServerTcp.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

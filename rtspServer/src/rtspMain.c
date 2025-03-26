@@ -314,7 +314,7 @@ void *readAudioFromSocket(void)
     uint32_t audioRtpTimeStamp = 0;
     uint32_t audioSSRC = 0;
     uint32_t audioCurRtpTimeStamp = 0;
-
+    uint32_t currRtpTimeStamp = 0, prevRtpTimeStamp = 0;
     
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
     {
@@ -402,7 +402,16 @@ void *readAudioFromSocket(void)
                             {
                                 if (sessionInfo->audioLastRtpTimeStamp != 0)
                                 {
-                                    sessionInfo->audioRtpTimeStamp += (htonl(audioCurRtpTimeStamp)-htonl(sessionInfo->audioLastRtpTimeStamp));
+                                    currRtpTimeStamp = htonl(audioCurRtpTimeStamp);
+                                    prevRtpTimeStamp = htonl(sessionInfo->audioLastRtpTimeStamp);
+                                    if (currRtpTimeStamp < prevRtpTimeStamp)
+                                    {
+                                        sessionInfo->audioRtpTimeStamp += (0xFFFFFFFF - prevRtpTimeStamp + currRtpTimeStamp);
+                                    }
+                                    else
+                                    {
+                                        sessionInfo->audioRtpTimeStamp += (currRtpTimeStamp - prevRtpTimeStamp);
+                                    }             
                                 }
                                 sessionInfo->audioLastRtpTimeStamp = audioCurRtpTimeStamp;
                             }
@@ -413,9 +422,10 @@ void *readAudioFromSocket(void)
                             memcpy(data+4, &audioRtpTimeStamp, sizeof(uint32_t));
                             memcpy(data+8, &audioSSRC, sizeof(uint32_t));
                             bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.audioUdpInfo.rtpOutPeer, sizeof(struct sockaddr_in));
-                            if (bytes_sent == -1 || bytes_sent != len)
+                            if (bytes_sent == -1 && EINVAL == errno)
                             {
-                                logDebug(rtspServerLogTag, "%s Warning: Not all data was sent, only %zd out of %zu bytes.", __FUNCTION__, bytes_sent, len);
+                                sessionInfo->curState = RTSP_STATE_TEARDOWN;
+                                logDebug(rtspServerLogTag, "%s %d sendto session 0x%x client write error.", __FUNCTION__, __LINE__, sessionInfo->sessionId);
                             }
                             sessionInfo->audioCseq++;
 
@@ -434,7 +444,18 @@ void *readAudioFromSocket(void)
                             {
                                 if (sessionInfo->audioLastRtpTimeStamp != 0)
                                 {
-                                    sessionInfo->audioRtpTimeStamp += (htonl(audioCurRtpTimeStamp)-htonl(sessionInfo->audioLastRtpTimeStamp));
+                                    currRtpTimeStamp = htonl(audioCurRtpTimeStamp);
+                                    prevRtpTimeStamp = htonl(sessionInfo->audioLastRtpTimeStamp);
+                                    if (currRtpTimeStamp < prevRtpTimeStamp)
+                                    {
+                                        sessionInfo->audioRtpTimeStamp += (0xFFFFFFFF - prevRtpTimeStamp + currRtpTimeStamp);
+                                        logDebug(rtspServerLogTag, "%s %d prevRtpTimeStamp:%lu, currRtpTimeStamp:%lu, audioRtpTimeStamp:%lu\n", 
+                                                                    __FUNCTION__, __LINE__, prevRtpTimeStamp, currRtpTimeStamp, sessionInfo->audioRtpTimeStamp);
+                                    }
+                                    else
+                                    {
+                                        sessionInfo->audioRtpTimeStamp += (currRtpTimeStamp - prevRtpTimeStamp);
+                                    }
                                 }
                                 sessionInfo->audioLastRtpTimeStamp = audioCurRtpTimeStamp;
                             }
@@ -478,7 +499,14 @@ void *readAudioFromSocket(void)
                 playAudio = FALSE;
                 
                 audioRtpTimeStamp = htonl(sessionInfo->audioRtpTimeStamp);
+                audioSSRC = htonl(sessionInfo->audioSSRC);
+                memcpy(data+4, &audioSSRC, sizeof(uint32_t));
                 memcpy(data+16, &audioRtpTimeStamp, sizeof(uint32_t));
+                if (len > 28)
+                {
+                    memcpy(data+28, &audioSSRC, sizeof(uint32_t));
+                }
+                
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     rtspSessionListLock();
@@ -563,6 +591,7 @@ void *readVideoFromSocket(void *arg)
     uint32_t videoRtpTimeStamp = 0;
     uint32_t videoSSRC = 0;
     uint32_t videoCurrRtpTimeStamp = 0;
+    uint32_t currRtpTimeStamp = 0, prevRtpTimeStamp = 0;
     bool_t isIpcamera = FALSE;
     
 #ifdef __IPC_SUPPORT__
@@ -692,7 +721,19 @@ void *readVideoFromSocket(void *arg)
                             {
                                 if (sessionInfo->videoLastRtpTimeStamp != 0)
                                 {
-                                    sessionInfo->videoRtpTimeStamp += (htonl(videoCurrRtpTimeStamp)-htonl(sessionInfo->videoLastRtpTimeStamp));
+                                    currRtpTimeStamp = htonl(videoCurrRtpTimeStamp);
+                                    prevRtpTimeStamp = htonl(sessionInfo->videoLastRtpTimeStamp);
+                                    if (currRtpTimeStamp < prevRtpTimeStamp)
+                                    {
+                                        sessionInfo->videoRtpTimeStamp += (0xFFFFFFFF - prevRtpTimeStamp + currRtpTimeStamp);
+                                        logDebug(rtspServerLogTag, "%s %d prevRtpTimeStamp:%lu, currRtpTimeStamp:%lu, videoRtpTimeStamp:%lu\n", 
+                                                                    __FUNCTION__, __LINE__, prevRtpTimeStamp, currRtpTimeStamp, sessionInfo->videoRtpTimeStamp);
+                                    }
+                                    else
+                                    {
+                                        sessionInfo->videoRtpTimeStamp += (currRtpTimeStamp - prevRtpTimeStamp);
+                                    }
+                                    
                                 }
                                 sessionInfo->videoLastRtpTimeStamp = videoCurrRtpTimeStamp;
                             }
@@ -704,9 +745,10 @@ void *readVideoFromSocket(void *arg)
                             memcpy(data+4, &videoRtpTimeStamp, sizeof(uint32_t));
                             memcpy(data+8, &videoSSRC, sizeof(uint32_t));
                             bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&sessionInfo->rtpTransportInfo.videoUdpInfo.rtpOutPeer, sizeof(struct sockaddr_in));
-                            if (bytes_sent == -1 || bytes_sent != len)
+                            if (bytes_sent == -1 && EINVAL == errno)
                             {
-                                logDebug(rtspServerLogTag, "%s Warning: Not all data was sent, only %zd out of %zu bytes.", __FUNCTION__, bytes_sent, len);
+                                sessionInfo->curState = RTSP_STATE_TEARDOWN;
+                                logDebug(rtspServerLogTag, "%s %d sendto session 0x%x client write error.", __FUNCTION__, __LINE__, sessionInfo->sessionId);
                             }
                             sessionInfo->videoCseq++;
                             
@@ -725,7 +767,18 @@ void *readVideoFromSocket(void *arg)
                             {
                                 if (sessionInfo->videoLastRtpTimeStamp != 0)
                                 {
-                                    sessionInfo->videoRtpTimeStamp += (htonl(videoCurrRtpTimeStamp)-htonl(sessionInfo->videoLastRtpTimeStamp));
+                                    currRtpTimeStamp = htonl(videoCurrRtpTimeStamp);
+                                    prevRtpTimeStamp = htonl(sessionInfo->videoLastRtpTimeStamp);
+                                    if (currRtpTimeStamp < prevRtpTimeStamp)
+                                    {
+                                        sessionInfo->videoRtpTimeStamp += (0xFFFFFFFF - prevRtpTimeStamp + currRtpTimeStamp);
+                                        logDebug(rtspServerLogTag, "%s %d prevRtpTimeStamp:%lu, currRtpTimeStamp:%lu, videoRtpTimeStamp:%lu\n", 
+                                                                __FUNCTION__, __LINE__, prevRtpTimeStamp, currRtpTimeStamp, sessionInfo->videoRtpTimeStamp);
+                                    }
+                                    else
+                                    {
+                                        sessionInfo->videoRtpTimeStamp += (currRtpTimeStamp - prevRtpTimeStamp);
+                                    }
                                 }
                                 sessionInfo->videoLastRtpTimeStamp = videoCurrRtpTimeStamp;
                             }
@@ -773,7 +826,13 @@ void *readVideoFromSocket(void *arg)
                 playVideo = FALSE;
 
                 videoRtpTimeStamp = htonl(sessionInfo->videoRtpTimeStamp);
+                videoSSRC = htonl(sessionInfo->videoSSRC);
+                memcpy(data+4, &videoSSRC, sizeof(uint32_t));
                 memcpy(data+16, &videoRtpTimeStamp, sizeof(uint32_t));
+                if (len > 28)
+                {
+                    memcpy(data+28, &videoSSRC, sizeof(uint32_t));
+                }
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     rtspSessionListLock();
@@ -1295,6 +1354,7 @@ STATIC void rtspServerSessionDestroy(rtspServerContext_t *serverContext, int32_t
     
     return;
 }
+
 STATIC void rtspServerSessionDestroyBySocket(rtspServerContext_t *serverContext, uint16_t socket)
 {
     int32_t pos;
@@ -1342,6 +1402,7 @@ STATIC void rtspServerSessionDestroyBySocket(rtspServerContext_t *serverContext,
             uFree(sessionInfo);
             sessionInfo = NULL;
             rtspSessionListUnlock();
+            logInfo(rtspServerLogTag, "%s remove sessionId=%d success", __FUNCTION__, sessionInfo->sessionId);
             return;
         }
         else
@@ -1484,7 +1545,7 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
         acceptSocket = tcpAccept(serverContext->listenSocket, &clientIp);
         if (acceptSocket > 0)
         {        
-            logInfo(rtspServerLogTag, "%s have new client connection. %d", __FUNCTION__, acceptSocket);
+            logDebug(rtspServerLogTag, "%s have new client connection %d .current size %d", __FUNCTION__, acceptSocket, uListSize(serverContext->sessionList));
             if (rtspServerSessionExistBySocket(serverContext->sessionList, acceptSocket))
             {
                 logInfo(rtspServerLogTag, "%s socket %d existing.", __FUNCTION__, acceptSocket);
