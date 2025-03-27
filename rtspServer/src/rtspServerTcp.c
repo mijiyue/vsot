@@ -236,9 +236,9 @@ status_t tcpRead(int32_t socket, char *buffer, int32_t maxSize, int32_t *readLen
         if (FD_ISSET(socket,&rset))
         {
             readSize = read(socket, buffer, maxSize);
-            if (readSize < 0)
+            if (readSize <= 0)
             {
-                logInfo(rtspServerLogTag, "%s read socket %d failed. size=%d", __FUNCTION__, socket, readSize);
+                logError(rtspServerLogTag, "%s read socket %d failed. size=%d errno:%d", __FUNCTION__, socket, readSize, errno);
                 return ERROR;
             }
         }

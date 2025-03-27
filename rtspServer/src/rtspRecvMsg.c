@@ -15,6 +15,8 @@
 #include "mmApi.h"
 #include "vSotConfigItem.h"
 #include "rtspConfig.h"
+#include "rtspServerTcp.h"
+
 
 static char *rtspServerRecvLogTag = "vsot.rtspServer.recv";
 
