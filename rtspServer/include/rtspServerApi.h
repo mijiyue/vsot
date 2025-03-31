@@ -367,17 +367,6 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo);
 * @return 
 */
 int sendTeardownReply(rtspSessionInfo_t *sessionInfo);
-int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd);
-int udpClose(int16_t fd);
-int32_t tcpListen(uint16_t port);
-int32_t tcpAccept(int32_t socket, char **remoteAddr);
-int32_t tcpConnect(char *addr, uint16_t port);
-status_t tcpRead(int32_t socket, char *buffer, int32_t maxSize, int32_t *readLen);
-status_t tcpWrite(int32_t socket, char *buffer, int32_t maxSize);
-STATIC void tcpStrHEXDigestGet(char *address,long int length, char *digest);
-void tcpDigestAuthResponseGet(char *out, char *username, char *password, char *realm, char *nonce, char *method, char *url);
-uint16_t tcpGetAvailablePort(void);
-status_t tcpBufferAuthInfoGet(char *buffer, char *username, char *realm, char *nonce, char *method, char *url, char *response);
 
 char *get_stat(int err);
 int32_t getRtspSec(char* buf);

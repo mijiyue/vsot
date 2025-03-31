@@ -540,6 +540,7 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
                 udpInfo->rtcpOutPeer.sin_addr.s_addr = inet_addr(sessionInfo->clientIp);
                 udpInfo->rtcpOutPeer.sin_port = htons(udpInfo->cli_ports.rtcpPort);
                 udpInfo->rtpFd = 0;
+                udpInfo->rtcpFd = 0;
                 memset(&sessionInfo->rtpTransportInfo.rtpSerPeer, 0, sizeof(struct sockaddr_in));
                 memset(&sessionInfo->rtpTransportInfo.rtcpSerPeer, 0, sizeof(struct sockaddr_in));
 
@@ -751,7 +752,6 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
         default:
             break;
     }
-    
     if (strncmp(object, RTSP_H264_URL_FORMAT, strlen(RTSP_H264_URL_FORMAT)) != 0)
     {
         sendReply(400, 0, sessionInfo);
@@ -770,7 +770,6 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
             return RTSP_SERVER_NOERROR;
         }
     }
-
     if ((pStr = strstr(sessionInfo->recvBuffer, HDR_SESSION)) != NULL)
     {
     
@@ -791,13 +790,12 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
         logError(rtspServerRecvLogTag, "Failed to convert the %s value or extra characters were found.\n", pTrash);
     }
 
-
     if (sessionInfo->sessionId != s32SessionId)
     {
         sendReply(454, 0, sessionInfo);    /* Session Not Found */
         return RTSP_SERVER_NOERROR;
     }
-
+    
     sendTeardownReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }

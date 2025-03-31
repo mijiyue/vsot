@@ -1339,36 +1339,32 @@ STATIC void rtspServerSessionDestroy(rtspServerContext_t *serverContext, int32_t
             uListRemove(serverContext->sessionList, pos);
             uIdReleaseModuleUniqueId(serverContext->name, sessionId);
             close(sessionInfo->clientSocket);
-            if (sessionInfo->playAudio == TRUE)
+
+            if (sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd > 0)
             {
-                if (sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd > 0)
-                {
-                    close(sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd);
-                    sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd = -1;
-                    mmRtpPortFree(sessionInfo->rtpTransportInfo.audioUdpInfo.ser_ports.rtpPort);
-                }
-                
-                if (sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd > 0)
-                {
-                    close(sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd);
-                    sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd  = -1;
-                }
+                close(sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd);
+                sessionInfo->rtpTransportInfo.audioUdpInfo.rtpFd = -1;
+                mmRtpPortFree(sessionInfo->rtpTransportInfo.audioUdpInfo.ser_ports.rtpPort);
             }
             
-            if (sessionInfo->playVideo == TRUE)
+            if (sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd > 0)
             {
-                if (sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd > 0)
-                {
-                    close(sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd);
-                    sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd = -1;
-                    mmRtpPortFree(sessionInfo->rtpTransportInfo.videoUdpInfo.ser_ports.rtpPort);
-                }
-                
-                if (sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd > 0)
-                {
-                    close(sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd);
-                    sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd = -1;
-                }
+                close(sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd);
+                sessionInfo->rtpTransportInfo.audioUdpInfo.rtcpFd  = -1;
+            }
+            
+            
+            if (sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd > 0)
+            {
+                close(sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd);
+                sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd = -1;
+                mmRtpPortFree(sessionInfo->rtpTransportInfo.videoUdpInfo.ser_ports.rtpPort);
+            }
+            
+            if (sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd > 0)
+            {
+                close(sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd);
+                sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd = -1;
             }
 
             rtpSessionDestroy(sessionInfo);

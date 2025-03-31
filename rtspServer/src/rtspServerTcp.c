@@ -36,6 +36,7 @@ int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd)
         // set to non-blocking
         if (ioctl(*fd, FIONBIO, &on) < 0) 
         {
+            close(*fd);
             return ERROR;
         }
     }
@@ -49,6 +50,7 @@ int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd)
     s.sin_port = htons(port);
     if (bind(*fd, (struct sockaddr *) &s, sizeof(s)))
     {
+        close(*fd);
         return ERROR;
     }
     *s_addr = *((struct sockaddr *) &s);
@@ -69,6 +71,7 @@ int udpConnect(unsigned short to_port, struct sockaddr *s_addr, int addr, int16_
         // set to non-blocking
         if (ioctl(*fd, FIONBIO, &on) < 0)
         {
+            close(*fd);
             return ERROR;
         }
     }
@@ -77,6 +80,7 @@ int udpConnect(unsigned short to_port, struct sockaddr *s_addr, int addr, int16_
     s.sin_port = htons(to_port);
     if (connect(*fd, (struct sockaddr *) &s, sizeof(s)) < 0)
     {
+        close(*fd);
         return ERROR;
     }
     
