@@ -470,8 +470,8 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
     int32_t offset=0,totalOff=0;
     egsUpdateMode_e egsPwdMode = EGS_UPDATE_MODE_ADD;
     int id,tableFull=0;
-    int32_t egsPwdMaxNums = 0;
-    int32_t egsPwdCurrentNums = 0;
+    int32_t egsPersonMaxNums = 0;
+    int32_t egsPersonCurrentNums = 0;
     char readBuf[1024];
     char *data=NULL,*temp=NULL;
     char localDigest[DIGEST_HEX_STR];
@@ -639,12 +639,13 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
     if(IM_TABLE_SUCCESS != ret)
     {
         uFree(data);
+        sDbEndTransaction(sDbPtr);
         logError(egsUpdateLogName, "%s egsSummaryUpdateInsertInit fail.", __FUNCTION__);
         return MT_UPDATE_RESULT_ERROR;
     }
-    egsPwdMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PASSWORD_NUMS);
-    egsPwdCurrentNums = egsSummaryListTotalGet();
-    logDebug(egsUpdateLogName, "%s egsSummaryMaxNums = %d egsSummaryCurrentNums = %d listType = %d.", __FUNCTION__,egsPwdMaxNums,egsPwdCurrentNums, listType);
+    egsPersonMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SUMMARY_NUMS);
+    egsPersonCurrentNums = egsSummaryListTotalGet();
+    logDebug(egsUpdateLogName, "%s egsSummaryMaxNums = %d egsSummaryCurrentNums = %d listType = %d.", __FUNCTION__,egsPersonMaxNums,egsPersonCurrentNums, listType);
     while (totalOff <= totalLen)
     {
         readLen = egsGetLine(temp, &offset, readBuf, 1024);
@@ -662,14 +663,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
             logError(egsUpdateLogName, "%s: [%s] Parse error !!!.", __FUNCTION__, readBuf);
             break;
         }
-        if(egsPwdMaxNums <= egsPwdCurrentNums)
-        {
-            tableFull = 1;
-        }
-        else
-        {
-            tableFull = 0;
-        }
+
         if (itemPos[EGS_ITEM_POS_CMD] >= 0)
         {
             if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CMD]], "u") == 0 && egsPwdMode != EGS_UPDATE_MODE_CLEAR)
@@ -713,11 +707,12 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
                     continue;
                 }
                 egsSummaryInfoDelById(id);
-                egsPwdCurrentNums--;
+                egsPersonCurrentNums--;
+                tableFull = 0;
             }
             else
             {
-                if(1 != tableFull)
+                if(egsPersonMaxNums > egsPersonCurrentNums)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -730,14 +725,18 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
                     ret = egsSummaryUpdateInsertProcess(stmt, &info);
                     if (IM_TABLE_SUCCESS == ret)
                     {
-                        egsPwdCurrentNums++;
+                        egsPersonCurrentNums++;
                     }
+                }
+                else
+                {
+                    tableFull = 1;
                 }
             }
         }
         else
         {
-            if(1 != tableFull)
+            if(egsPersonMaxNums > egsPersonCurrentNums)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -750,8 +749,13 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
                 ret = egsSummaryUpdateInsertProcess(stmt, &info);
                 if (IM_TABLE_SUCCESS == ret)
                 {
-                    egsPwdCurrentNums++;
+                    egsPersonCurrentNums++;
                 }
+            }
+            else
+            {
+                tableFull = 1;
+                break;
             }
         }
     }
@@ -1277,13 +1281,14 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     ret = egsSummaryUpdateInsertInit(&stmt);
     if(IM_TABLE_SUCCESS != ret)
     {
+        sDbEndTransaction(sDbPtr);
         logError(egsUpdateLogName, "%s egsSummaryUpdateInsertInit fail.", __FUNCTION__);
         fclose(file);
         return MT_UPDATE_RESULT_ERROR;
     }
     egsFaceMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SUMMARY_NUMS);
     egsFaceCurrentNums = egsSummaryListTotalGet();
-    logDebug(egsUpdateLogName, "%s egsPwdMaxNums = %d egsPwdCurrentNums = %d.", __FUNCTION__,egsFaceMaxNums,egsFaceCurrentNums);
+    logDebug(egsUpdateLogName, "%s egsPersonMaxNums = %d egsPersonCurrentNums = %d.", __FUNCTION__,egsFaceMaxNums,egsFaceCurrentNums);
     while (fgets(readBuf, sizeof(readBuf), file))
     {
         memset(&itemArray, 0, EGS_ITEM_POS_MAX*EGS_PROFILE_ARRAY_LEN);
@@ -1298,14 +1303,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             logError(egsUpdateLogName, "%s: face picture empty !!!.", __FUNCTION__, readBuf);
             continue;
         }
-        if(egsFaceMaxNums <= egsFaceCurrentNums)
-        {
-            tableFull = 1;
-        }
-        else
-        {
-            tableFull = 0;
-        }
+
         if (itemPos[EGS_ITEM_POS_CMD])
         {
             if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CMD]], "u") == 0)
@@ -1358,10 +1356,11 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
                 }
                 egsSummaryInfoDelById(id);
                 egsFaceCurrentNums--;
+                tableFull = 0;
             }
             else
             {
-                if(1 != tableFull)
+                if(egsFaceMaxNums > egsFaceCurrentNums)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -1377,11 +1376,15 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
                         egsFaceCurrentNums++;
                     }
                 }
+                else
+                {
+                    tableFull = 1;
+                }
             }
         }
         else
         {
-            if(1 != tableFull)
+            if(egsFaceMaxNums > egsFaceCurrentNums)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -1396,6 +1399,11 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
                 {
                     egsFaceCurrentNums++;
                 }
+            }
+            else
+            {
+                tableFull = 1;
+                break;
             }
         }
     }
@@ -1719,13 +1727,14 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     ret = egsSummaryUpdateInsertInit(&stmt);
     if(IM_TABLE_SUCCESS != ret)
     {
+        sDbEndTransaction(sDbPtr);
         logError(egsUpdateLogName, "%s egsSummaryUpdateInsertInit fail.", __FUNCTION__);
         fclose(file);
         return MT_UPDATE_RESULT_ERROR;
     }
     egsMaxNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_SUMMARY_NUMS);
     egsCurrentNums = egsSummaryListTotalGet();
-    logDebug(egsUpdateLogName, "%s egsPwdMaxNums = %d egsPwdCurrentNums = %d.", __FUNCTION__,egsMaxNums,egsCurrentNums);
+    logDebug(egsUpdateLogName, "%s egsPersonMaxNums = %d egsPersonCurrentNums = %d.", __FUNCTION__,egsMaxNums,egsCurrentNums);
     while (fgets(readBuf, sizeof(readBuf), file))
     {
         memset(&itemArray, 0, EGS_ITEM_POS_MAX*EGS_PROFILE_ARRAY_LEN);
@@ -1735,14 +1744,6 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
-        if(egsMaxNums <= egsCurrentNums)
-        {
-            tableFull = 1;
-        }
-        else
-        {
-            tableFull = 0;
-        }
         if (itemPos[EGS_ITEM_POS_CMD])
         {
             if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CMD]], "u") == 0)
@@ -1795,10 +1796,11 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
                 }
                 egsSummaryInfoDelById(id);
                 egsCurrentNums--;
+                tableFull = 0;
             }
             else
             {
-                if(1 != tableFull)
+                if(egsMaxNums > egsCurrentNums)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -1815,11 +1817,15 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
                         egsCurrentNums++;
                     }
                 }
+                else
+                {
+                    tableFull = 1;
+                }
             }
         }
         else
         {
-            if(1 != tableFull)
+            if(egsMaxNums > egsCurrentNums)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
@@ -1833,6 +1839,11 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
                 {
                     egsCurrentNums++;
                 }
+            }
+            else
+            {
+                tableFull = 1;
+                break;
             }
         }
     }
