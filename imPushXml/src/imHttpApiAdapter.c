@@ -14,6 +14,7 @@
 #include <sys/types.h>
 #include <fcntl.h>
 #include <time.h>
+#include <sys/statvfs.h>
 #include "stdint.h"
 
 #include "coreBaseTypes.h"
@@ -51,12 +52,20 @@
 #include "uEvent.h"
 #include "egsMain.h"
 
+
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define BYTE0(xxx) ((int)((xxx)&0x0ff))
 
+#define MAX_FILE_NAMES  8  // 最大支持的文件数量
+#define MAX_NAME_LEN    128  // 单个文件名最大长度
+#define MAX_PATH_ARGS_NUMS 4
+#define MAX_PATH_ARGS_LEN    32  
+#define AUDIO_FILE_USED_SIZE_RATIO  0.8
 static char gHttpServerUrl[128] = {'\0'};
 
 STATIC char *imHttpApiLogName = "i10v.httpapi";
+
+
 
 char *imExtraInfoCreatByJson(char *extraInfo)
 {
@@ -1176,6 +1185,672 @@ STATIC int32_t imApiPostTimeProcess(mtHttpPostParam_t *param)
     return OK;
 }
 
+
+
+ulist_t* imListDirFiles(const char *dirPath, char *pattern)
+{
+    if (!dirPath || !pattern)
+    {
+        return NULL;
+    }
+    sIoctlFileNameArg_t arg = {
+        .pattern = pattern,
+        .fileList = uListInit(FALSE)
+    };
+    
+    sIoctl(dirPath, "*", STORAGE_IOCTL_FILE_NAME_GET, (addr_t)&arg);
+    return arg.fileList;
+}
+
+
+
+STATIC int imSystemPartitionSizeGet(char *path, uint64_t *totalSize, uint64_t *freeSize)
+{
+    struct statvfs diskInfo;
+    uint64_t blocksize = 0;
+    int ret = ERROR;
+    
+    if (NULL == totalSize || NULL == freeSize || NULL == path)
+    {
+        return ERROR;
+    }
+
+    if (0 == access(path, F_OK))
+    {
+        ret = statvfs(path, &diskInfo);
+        if (ret < 0)
+        {
+            logDebug(imHttpApiLogName, "%s  statvfs ret error.", __FUNCTION__);
+            return ret;
+        }
+        
+        blocksize = diskInfo.f_bsize;                  //每个block里面包含的字节数
+        
+        *totalSize = blocksize * diskInfo.f_blocks;    //总的字节数
+        *freeSize = blocksize * diskInfo.f_bfree;      //剩余的空间大小
+    }
+    else
+    {
+        logDebug(imHttpApiLogName, "%s error, %s not exit.", __FUNCTION__, path);
+
+    }
+
+    return ret;
+}
+
+
+status_t imGetAudioStoragePathByParam(const char *param, char *storagePath, int32_t pathSize)
+{
+    char devicePath[64] = {0};
+    if (storagePath == NULL || pathSize == 0 || param == NULL)
+    {
+        return ERROR; 
+    }
+
+    if (strcmp(param, "sd") == 0)
+    {
+        sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+        if (0 != access(devicePath, 0))
+        {
+            logError(imHttpApiLogName, "%s: sdcard not exist.", __FUNCTION__);
+            return ERROR;
+        }
+        else
+        {
+            uStrSafeCopy(storagePath, pathSize, SYSINFO_SD_MOUNT_PATH);
+        }
+        
+        
+    } 
+    else if (strcmp(param, "usb") == 0)
+    {
+        uStrSafeCopy(storagePath, pathSize, "/mnt/udisk");
+    } 
+    else if (strcmp(param, "local") == 0)
+    {
+        sIoctl(SDEV_ETC_USER_RING_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, storagePath);
+    } 
+    else
+    {
+        return ERROR;
+    }
+    return OK;
+}
+
+void imCreateDirectoryHierarchy(const char *storagePath) {
+    if (storagePath == NULL)
+    {
+        return ;
+    }
+    char cmd[256] = {0};
+    if (access(storagePath, F_OK) != 0) {
+        sprintf(cmd, "mkdir -p %s", storagePath);
+        vSystem(cmd);
+    }
+
+}
+
+
+STATIC mtUpdateResult_e imDownloadFile(char *url, char *fileName, const char *localPath)
+{
+    mtUpdateResult_e ret = MT_UPDATE_RESULT_NONE;
+    mtRequestInfo_t requestInfo;
+    uint64_t totalSize = 0, freeSize = 0;
+    long fileSize = 0;
+    int32_t curlRet = 0;
+    char fullUrl[512] = {0};
+    if (NULL == fileName || NULL == localPath || NULL == url)
+    {
+        logError(imHttpApiLogName,"%s :fileName or fullPath or url is NULL!\n", __FUNCTION__);
+        return ERROR;
+    }
+    imSystemPartitionSizeGet(localPath, &totalSize, &freeSize);
+    snprintf(fullUrl, sizeof(fullUrl), "%s/%s", url, fileName);
+    curlRet = curlGetRemoteFileSize(fullUrl, NULL, NULL, &fileSize);
+    if (curlRet != 0)
+    {
+        logError(imHttpApiLogName, "%s: curl error Ret=%d\n", __FUNCTION__, curlRet);
+        return ERROR;
+    }
+
+    if(freeSize + fileSize < totalSize * (1.0 - AUDIO_FILE_USED_SIZE_RATIO))
+    {
+        logError(imHttpApiLogName,"%s :freeSize is not enough!totalsize=%llu,freeszie=%llu,fileSize=%ld\n", __FUNCTION__, totalSize, freeSize, fileSize);
+        return ERROR;
+    }
+
+    memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
+    requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
+    requestInfo.infc = MT_UPDATE_INTERFACE_NONE;
+    requestInfo.from = MT_UPDATE_FROM_URL;
+    requestInfo.fileType = MT_FILE_UPDATE_ETC;
+    requestInfo.fileName = fileName;
+    requestInfo.digest = NULL;
+    requestInfo.key = NULL;                
+    requestInfo.requestParam.fromUrl.url = url;  //http://IP:port/路径/
+    requestInfo.sdevPathName = localPath;
+    ret = mtUpdateRequest(&requestInfo);
+    logDebug(imHttpApiLogName, "%s: download result=%d\n", __FUNCTION__, ret);
+
+    return ret;
+}
+
+STATIC int32_t imApiPostAudioFileAddProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *audioFiles = NULL;
+    cJSON *audioFile = NULL;
+    cJSON *result = NULL;
+    char cmdStr[64] = {0};
+    char fileNameBuffer[MAX_FILE_NAMES][MAX_NAME_LEN] = {0};
+    char storagePath[128] = {0};
+    int32_t i = 0;
+    char msgLenStr[8] = {0};
+    char *jsonResponse = NULL;
+    int32_t ret = 0;
+    int32_t count = 0;
+
+    if (!param)
+    {
+        return ERROR;
+    }
+
+    cJSON *response = cJSON_CreateObject();
+    if (!response)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR; 
+    }
+
+    cJSON *typeObj = cJSON_AddObjectToObject(response, "type");
+    if (!typeObj)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    cJSON *results = cJSON_AddArrayToObject(response, "results");
+    if (!results)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root) {
+        goto error_response;
+    }
+
+    typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+    if (!typeItem) {
+        goto error_response;
+    }
+
+    if (!imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem))
+    {
+        goto error_response;
+    }
+    if (strcmp(cmdStr, "add") != 0)
+    {
+        goto error_response;
+    }
+
+
+    audioFiles = cJSON_GetObjectItemCaseSensitive(root, "audioFile");
+    if (!cJSON_IsArray(audioFiles))
+    {
+        goto error_response;
+    }
+
+    cJSON_ArrayForEach(audioFile, audioFiles)
+    {
+        cJSON *serverUrlItem = cJSON_GetObjectItemCaseSensitive(audioFile, "serverUrl");
+        cJSON *pathItem = cJSON_GetObjectItemCaseSensitive(audioFile, "path");
+        cJSON *nameItem = cJSON_GetObjectItemCaseSensitive(audioFile, "name");
+
+        if (!serverUrlItem || !pathItem || !nameItem)
+        {
+            continue;
+        }
+        memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
+        count = uStrListGet(nameItem->valuestring, fileNameBuffer, MAX_FILE_NAMES,MAX_NAME_LEN, ';');
+        if (count <= 0)
+        {
+            continue;
+        }
+
+        imGetAudioStoragePathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
+        if (strlen(storagePath) == 0)
+        {
+            continue;
+        }
+        imCreateDirectoryHierarchy(storagePath); // 创建目录
+
+        for (i = 0; i < count; i++)
+        {
+            result = cJSON_CreateObject();
+            
+            // 下载文件
+            ret = imDownloadFile(serverUrlItem->valuestring,fileNameBuffer[i], storagePath);
+            
+            // 构建结果
+            cJSON_AddStringToObject(result, "name", fileNameBuffer[i]);
+            cJSON_AddNumberToObject(result, "res", ret);
+            cJSON_AddItemToArray(results, result);
+        }
+    }
+    
+    // 构建响应
+
+    cJSON_AddStringToObject(typeObj, "cmd", "add"); // 
+    uParaAddString(&response, "code", "200");
+
+    jsonResponse = cJSON_Print(response);
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    if(jsonResponse)
+    {
+        uFree(jsonResponse);
+        jsonResponse = NULL; 
+    }
+    return OK;
+
+error_response:
+    cJSON_Delete(response); 
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
+
+STATIC int32_t imApiPostAudioFileDelProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *audioFiles = NULL;
+    cJSON *audioFile = NULL;
+    cJSON *pathItem = NULL;
+    cJSON *nameItem = NULL;
+    cJSON *result = NULL;
+    char msgLenStr[8] = {0};
+    char cmdStr[64] = {0};
+    char fileNameBuffer[MAX_FILE_NAMES][MAX_NAME_LEN] = {0};
+    int32_t i = 0;
+    int32_t count = 0;
+    char storagePath[128] = {0};
+    char filePath[256] = {0};
+    char *jsonResponse = NULL;
+
+    if (!param)
+    {
+        return ERROR;
+    }
+
+    cJSON *response = cJSON_CreateObject();
+    if (!response)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR; 
+    }
+
+    cJSON *typeObj = cJSON_AddObjectToObject(response, "type");
+    if (!typeObj)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    cJSON *results = cJSON_AddArrayToObject(response, "results");
+    if (!results)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        goto error_response;
+    }
+
+    typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+    if (!typeItem)
+    {
+        goto error_response;
+    }
+
+    if (!imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem))
+    {
+        goto error_response;
+    }
+
+    if (strcmp(cmdStr, "del") != 0)
+    {
+        goto error_response;
+    }
+
+    audioFiles = cJSON_GetObjectItemCaseSensitive(root, "audioFile");
+    if (!cJSON_IsArray(audioFiles))
+    {
+        goto error_response;
+    }
+
+    cJSON_ArrayForEach(audioFile, audioFiles)
+    {
+        pathItem = cJSON_GetObjectItemCaseSensitive(audioFile, "path");
+        nameItem = cJSON_GetObjectItemCaseSensitive(audioFile, "name");
+
+        if (!pathItem || !nameItem)
+        {
+            continue;
+        }
+        memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
+        count = uStrListGet(nameItem->valuestring, fileNameBuffer, MAX_FILE_NAMES,MAX_NAME_LEN, ';');
+        if (count <= 0)
+        {
+            continue;
+        }
+        imGetAudioStoragePathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
+        if (strlen(storagePath) == 0)
+        {
+            continue;
+        }
+        for (i = 0; i < count; i++)
+        {
+            result = cJSON_CreateObject();
+            memset(filePath, 0, sizeof(filePath));
+            snprintf(filePath, sizeof(filePath), "%s/%s", storagePath, fileNameBuffer[i]);
+
+            // 检查文件是否存在
+            if (access(filePath, F_OK) != 0)
+            {
+                cJSON_AddStringToObject(result, "name", fileNameBuffer[i]);
+                cJSON_AddStringToObject(result, "res", "File not found");
+                cJSON_AddItemToArray(results, result);
+                continue;
+            }
+
+            // 执行删除操作
+            if (remove(filePath) == 0)
+            {
+                cJSON_AddStringToObject(result, "name", fileNameBuffer[i]);
+                cJSON_AddStringToObject(result, "res", "Success");
+            }
+            else
+            {
+                cJSON_AddStringToObject(result, "file", fileNameBuffer[i]);
+                cJSON_AddStringToObject(result, "res", "Delete failed");
+            }
+            
+            cJSON_AddItemToArray(results, result);
+        }
+
+    }
+
+    // 构建响应
+    cJSON_AddStringToObject(typeObj, "cmd", "del");
+    uParaAddString(&response, "code", "200");
+    jsonResponse = cJSON_Print(response);
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+    
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    if(jsonResponse)
+    {
+        uFree(jsonResponse);
+        jsonResponse = NULL; 
+    }
+    return OK;
+
+error_response:
+    cJSON_Delete(response); 
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
+
+
+STATIC int32_t imApiPostAudioFileGetProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *audioFiles = NULL;
+    cJSON *pathItem = NULL;
+    cJSON *fileArray = NULL;
+    char cmdStr[64] = {0};
+    char pathNameBuffer[MAX_PATH_ARGS_NUMS][MAX_PATH_ARGS_LEN] = {0};
+    char dirPath[256] = {0};
+    ulist_t *files = NULL;
+    int32_t i = 0, j = 0, pos = 0;
+    char msgLenStr[8] = {0};
+    char *jsonResponse = NULL;
+    int count = 0;
+    int32_t isAll = FALSE;
+    char *fileName = NULL;
+    const char *validStorages[] = {"local", "usb", "sd"};
+    int validCount = sizeof(validStorages)/sizeof(char*);
+
+    if (!param)
+    {
+        return ERROR;
+    }
+
+    cJSON *response = cJSON_CreateObject();
+    if (!response)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR; 
+    }
+
+    cJSON *typeObj = cJSON_AddObjectToObject(response, "type");
+    if (!typeObj)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    cJSON *results = cJSON_AddObjectToObject(response, "results");
+    if (!results)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        goto error_response;
+    }
+    typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+    if (!typeItem) 
+    {
+        goto error_response;
+    }
+
+    if (!imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem))
+    {
+        goto error_response;
+    }
+
+    if (strcmp(cmdStr, "get") != 0)
+    {
+        goto error_response;
+    }
+    audioFiles = cJSON_GetObjectItemCaseSensitive(root, "audioFile");
+    if (!audioFiles)
+    {
+        goto error_response;
+    }
+
+    pathItem = cJSON_GetObjectItemCaseSensitive(audioFiles, "path");
+    if (!pathItem) 
+    {
+        goto error_response;
+    }
+    count = uStrListGet(pathItem->valuestring, pathNameBuffer, MAX_PATH_ARGS_NUMS, MAX_PATH_ARGS_LEN, ';');
+    for (i = 0; i < count; i++)
+    {
+        if (strcmp(pathNameBuffer[i], "all") == 0)
+        {
+            isAll = TRUE;
+            break;
+        }
+    }
+
+    if (isAll) {
+        for (i = 0; i < validCount; i++)
+        {
+            imGetAudioStoragePathByParam(validStorages[i], dirPath ,sizeof(dirPath));
+            if (strlen(dirPath) == 0)
+            {
+                continue;
+            }
+            files = imListDirFiles(dirPath, "*.wav|*.mp3");
+            if (files)
+            {
+                fileArray = cJSON_CreateArray();
+                for (pos = 0; pos < uListSize(files); pos++)
+                {
+                    fileName = (char *)uListGet(files, pos);
+                    if (fileName)
+                    {
+                        cJSON_AddItemToArray(fileArray, cJSON_CreateString(fileName));
+                    }
+                }
+                cJSON_AddItemToObject(results, validStorages[i], fileArray);
+                uListSpecialClear(files, NULL);
+                uListUninit(files);
+                files = NULL;
+            }
+        }
+    }
+    else
+    {
+        for (i = 0; i < count; i++)
+        {
+            for (j = 0; j < validCount; j++)
+            {
+                if (strcmp(pathNameBuffer[i], validStorages[j]) == 0)
+                {
+                    imGetAudioStoragePathByParam(validStorages[j], dirPath ,sizeof(dirPath));
+                    if (strlen(dirPath) == 0)
+                    {
+                        continue;
+                    }
+                    files = imListDirFiles(dirPath, "*.wav|*.mp3");
+                    if (files)
+                    {
+                        fileArray = cJSON_CreateArray();
+                        for (pos = 0; pos < uListSize(files); pos++)
+                        {
+                            fileName = (char *)uListGet(files, pos);
+                            if (fileName)
+                            {
+                                cJSON_AddItemToArray(fileArray, cJSON_CreateString(fileName));
+                            }
+                        }
+                        cJSON_AddItemToObject(results, validStorages[j], fileArray);
+                        uListSpecialClear(files, NULL);
+                        uListUninit(files);
+                        files = NULL;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    // 构建响应
+    cJSON_AddStringToObject(typeObj, "cmd", "get");
+    uParaAddString(&response, "code", "200");
+    jsonResponse = cJSON_Print(response);
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    if(jsonResponse)
+    {
+        uFree(jsonResponse);
+        jsonResponse = NULL; 
+    }
+    return OK;
+
+error_response:
+    cJSON_Delete(response); 
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
+
+
+
+STATIC int32_t imApiPostAudioFileProcess(mtHttpPostParam_t *param)
+{
+    cJSON * root = NULL;
+    cJSON * typeItem = NULL;
+    cJSON * timeItem = NULL;
+    cJSON * responseData = NULL;
+    char msgLenStr[8] = {0};
+    char cmdStr[64] = {0};
+    char *strData = NULL;
+
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+        if (!typeItem || !imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem))
+        {
+            goto error_response;
+        }
+    
+        if(0 == strcmp(cmdStr, "add"))
+        {
+            imApiPostAudioFileAddProcess(param);
+        }
+        else if(0 == strcmp(cmdStr, "del"))
+        {
+            imApiPostAudioFileDelProcess(param);
+        }
+        else if(0 == strcmp(cmdStr, "get"))
+        {
+            imApiPostAudioFileGetProcess(param);
+        }
+        else
+        {
+            goto error_response;
+        }
+    }
+    else
+    {
+        goto error_response;
+    }
+
+    return OK;
+error_response:
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
+
+
+
+
+
 status_t imHttpApiAuthProcess(const char *userName, const char *password)
 {
 	int32_t enableHttpApi;
@@ -1737,6 +2412,7 @@ status_t imApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostServerInfoProcess, IM_HTTP_API_SERVERINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostTimeProcess, IM_HTTP_API_TIME_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostAudioFileProcess, IM_HTTP_API_AUDIO_FILE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
