@@ -16,6 +16,7 @@ extern "C" {
 #define UI_STRING_MAX_LEN   256
 #define TEMPERATURE_MAX_LEN   10
 #define TIMEOUT_TO_SCREENSAVER_MAX 21600
+#define SCREENSAVER_SCROLL_INTERVAL_MAX 600
 
 #define UI_IDENTIFY_SUCCESSFUL_TITLE_SET_DEFAULT   "$name"
 #define UI_IDENTIFY_SUCCESSFUL_STATUS_SET_DEFAULT   ""
@@ -49,6 +50,7 @@ typedef struct
     char *anomalyTemperaturePrompt;//温度异常提示语
     /*屏幕设置*/
     int32_t timeoutToScreensaver;                     //屏保超时时间
+    int32_t screensaverScrollInterval;            //屏保轮换间隔
 
     int32_t defaultStandbyMode;                       //默认显示界面选项
     int32_t theme;                           //默认主题

@@ -448,6 +448,7 @@ extern "C" {
 #define CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT        "Anomaly Temper Prompt     :"//温度异常提示语
 /*屏幕设置*/
 #define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
+#define CONFIG_UI_SCREENSAVER_SCROLL_INTERVAL       "Screensaver Scroll Interval:"//屏保轮换间隔
 
 #define CONFIG_UI_DEFAULT_STANDBY_MODE              "Default Standby Mode:"   //默认界面选项值      
 #define CONFIG_UI_DEFAULT_THEME                     "Default Theme:"   //默认界面选项值     

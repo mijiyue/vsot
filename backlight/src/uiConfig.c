@@ -22,6 +22,7 @@
 
 STATIC configErrNo_e uiStringLenghtCheckCb(const char *value);
 STATIC configErrNo_e uiTimeoutValueCheckCb(const char *value);
+STATIC configErrNo_e uiScrollIntervalValueCheckCb(const char *value);
 STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value);
 STATIC configErrNo_e uiFaceMaxSimilarityValueCheckCb(const char *value);
 STATIC configErrNo_e uiKitModeValueCheckCb(const char *value);
@@ -51,6 +52,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_UNSET_TIME_FAILURE_PROMPT,  (addr_t)&gUIConfig.unsetTimeFailurePrompt,   CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_ANOMALY_TEMPERATURE_PROMPT, (addr_t)&gUIConfig.anomalyTemperaturePrompt, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_TIMEOUT_TO_SCREENSAVER,     (addr_t)&gUIConfig.timeoutToScreensaver,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,  uiTimeoutValueCheckCb,      NULL,    0},
+    {CONFIG_UI_SCREENSAVER_SCROLL_INTERVAL,(addr_t)&gUIConfig.screensaverScrollInterval,CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL, uiScrollIntervalValueCheckCb,NULL,    0},
     {CONFIG_UI_DEFAULT_STANDBY_MODE,       (addr_t)&gUIConfig.defaultStandbyMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_DEFAULT_THEME,              (addr_t)&gUIConfig.theme,                    CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_DISPLAY_IP,                 (addr_t)&gUIConfig.displayIp,                CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -93,6 +95,20 @@ STATIC configErrNo_e uiTimeoutValueCheckCb(const char *value)
         return CONF_EVAL_OUT_OF_RANGE;
     }
     if ((atoi(value) >= 0) && (atoi(value) <= TIMEOUT_TO_SCREENSAVER_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e uiScrollIntervalValueCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(uiConfigLogName, "screensaver scroll interval param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value) > 0) && (atoi(value) <= SCREENSAVER_SCROLL_INTERVAL_MAX))
     {
         return CONF_OK;
     }
@@ -227,6 +243,7 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.banOutgoingPrompt = uStrGetCopy(UI_BAN_OUTGOING_PROMPT);
 
     gUIConfig.timeoutToScreensaver = 30;
+    gUIConfig.screensaverScrollInterval = 20;
     gUIConfig.defaultStandbyMode = 2;
     gUIConfig.theme = 2;
     gUIConfig.displayIp = 0;
