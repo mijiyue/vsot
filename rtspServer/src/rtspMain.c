@@ -46,10 +46,12 @@ static rtspServerContext_t *gRtspServerContext = NULL;
 #define VIDEO_RTP_TIMESTAMP_OFFSET         4500
 
 #define RTP_VERSION   2
-static int16_t gRtspAudioMediaStart = -1;
-static int16_t gRtspVideoMediaStart[2] = {-1, -1};
 
-static mmStreamId_t gMmVideoStreamId[2] = {0};
+
+static int16_t gRtspAudioMediaStart = -1;
+static int16_t gRtspVideoMediaStart[VIDEO_STREAM_NUM_MAX] = {-1, -1};
+
+static mmStreamId_t gMmVideoStreamId[VIDEO_STREAM_NUM_MAX] = {0};
 static mmStreamId_t gMmAudioStreamId = 0;
 
 STATIC mmStreamOps_t gMmaStreamOpsFunc = {0};
@@ -383,6 +385,7 @@ void *readAudioFromSocket(void)
     {
         timeout.tv_sec = 5;
         timeout.tv_usec = 0;
+        playAudio = FALSE;
         FD_ZERO(&readfds);
         FD_SET(sockfd, &readfds);
         FD_SET(sockfdRtcpFd, &readfds);
@@ -391,6 +394,30 @@ void *readAudioFromSocket(void)
 
         if (activity <= 0)
         {
+            if (0 == uListSize(sessionList) || gMmAudioStreamId < 0)
+            {
+                logInfo(rtspServerLogTag, "%s :%d not need audio data, detach audio phread.", __FUNCTION__, __LINE__);
+                break;
+            }
+            pos = 0;
+            rtspSessionListLock();
+            while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
+            {
+                sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
+                if (sessionInfo && sessionInfo->playAudio == TRUE)
+                {
+                    playAudio = TRUE;
+                    rtspSessionListUnlock();
+                    break;
+                }
+
+            }
+            rtspSessionListUnlock();
+            if (playAudio == FALSE)
+            {
+                logInfo(rtspServerLogTag, "%s :%d no session need audio data, detach audio phread.", __FUNCTION__, __LINE__);
+                break;
+            }
             continue;
         }
 
@@ -573,19 +600,11 @@ void *readAudioFromSocket(void)
             memset(buffer, 0, sizeof(buffer));
         }
     }
-    gRtspAudioMediaStart = -1;
-    if (gMmaDeviceOpsFunc.detach)
-    {
-        gMmaDeviceOpsFunc.detach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
-    }
-    if (gMmaStreamOpsFunc.destroy)
-    {
-        gMmaStreamOpsFunc.destroy(gMmAudioStreamId);
-    }
 
-    gMmAudioStreamId = -1;
     close(sockfd);
     close(sockfdRtcpFd);
+    gRtspAudioMediaStart = -1;
+    logInfo(rtspServerLogTag, "%s stop success", __FUNCTION__);
     return NULL;
 }
 
@@ -705,6 +724,31 @@ void *readVideoFromSocket(void *arg)
 
         if (activity <= 0)
         {
+            if (0 == uListSize(sessionList) || gMmVideoStreamId[chan-1] < 0)
+            {
+                logInfo(rtspServerLogTag, "%s :%d not need video data, detach video phread.", __FUNCTION__, __LINE__);
+                break;
+            }
+            pos = 0;
+            rtspSessionListLock();
+            while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
+            {
+                sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
+                if (sessionInfo && sessionInfo->playVideo == TRUE)
+                {
+                    playVideo = TRUE;
+                    rtspSessionListUnlock();
+                    break;
+                }
+
+            }
+            rtspSessionListUnlock();
+            if (playVideo == FALSE)
+            {
+                logInfo(rtspServerLogTag, "%s :%d no session need video data, detach video phread.", __FUNCTION__, __LINE__);
+                break;
+            }
+
             if (TRUE == isIpcamera)
             {
                 logError(rtspServerLogTag, "%s ip camera connect fail!!!!.", __FUNCTION__);
@@ -893,19 +937,66 @@ void *readVideoFromSocket(void *arg)
                     pos++;
                 }
                 rtspSessionListUnlock();
+                if (playVideo == FALSE)
+                {
+                    memset(buffer, 0, sizeof(buffer));
+                    logInfo(rtspServerLogTag, "%s no session need video data.", __FUNCTION__);
+                    break;
+                }
             }
             memset(buffer, 0, sizeof(buffer));
         }
     }
 
-    mmDeviceDetach(gMmVideoStreamId[chan-1]);
-    mmStreamDestroy(gMmVideoStreamId[chan-1]);
-    gRtspVideoMediaStart[chan-1] = -1;
     close(sockfd);
     close(sockfdRtcpFd);
+    gRtspVideoMediaStart[chan-1] = -1;
+    logInfo(rtspServerLogTag, "%s stop success", __FUNCTION__);
     return NULL;
 }
+STATIC void rtspMediaStreamDestoryCheck(rtspSessionInfo_t *sessionInfo)
+{
+    int videoChan = 0;
+    if (!sessionInfo)
+    {
+        return ;
+    }
 
+    videoChan = sessionInfo->videoStreamSeq-1;
+
+    if (sessionInfo->playAudio == TRUE && gRtspServerContext->audioStreamNum > 0)
+    {
+        gRtspServerContext->audioStreamNum--;
+    }
+
+    if (sessionInfo->playVideo == TRUE && gRtspServerContext->videoStreamNum[videoChan] > 0)
+    {
+        gRtspServerContext->videoStreamNum[videoChan]--;
+    }
+
+    if (gRtspServerContext->audioStreamNum <= 0 && gMmAudioStreamId >= 0)
+    {
+        if (gMmaDeviceOpsFunc.detach)
+        {
+            gMmaDeviceOpsFunc.detach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
+        }
+        if (gMmaStreamOpsFunc.destroy)
+        {
+            gMmaStreamOpsFunc.destroy(gMmAudioStreamId);
+        }
+        logInfo(rtspServerLogTag, "%s destory audio stream Success . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
+        gMmAudioStreamId = -1;
+    }
+    
+    if (gRtspServerContext->videoStreamNum[videoChan] <= 0 && gMmVideoStreamId[videoChan] >= 0)
+    {
+        mmDeviceDetach(gMmVideoStreamId[videoChan]);
+        mmStreamDestroy(gMmVideoStreamId[videoChan]);
+        logInfo(rtspServerLogTag, "%s destory video stream Success mmStreamId=%d", __FUNCTION__, gMmVideoStreamId[videoChan]);
+        gMmVideoStreamId[videoChan] = -1;
+    }
+
+}
 STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
 {
     mmStreamParam_t param = {0};
@@ -914,11 +1005,11 @@ STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
     status_t ret = ERROR;
 
     
-    if (!sessionInfo || gRtspAudioMediaStart > 0)
+    if (!sessionInfo || gMmAudioStreamId >= 0)
     {
+        logInfo(rtspServerLogTag, "%s no need create audio stream . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
         return;
     }
-    
     
     memset(&param, 0, sizeof(mmStreamParam_t));
     param.type = MM_STREAM_AUDIO;
@@ -942,12 +1033,12 @@ STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
     {
         gMmAudioStreamId = gMmaStreamOpsFunc.create(MM_DEV_AUDIO_HANDSFREE, &param);
     }
-    if (gMmaDeviceOpsFunc.attach)
+    if (gMmaDeviceOpsFunc.attach && gMmAudioStreamId >= 0)
     {
         ret = gMmaDeviceOpsFunc.attach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
     }
 
-    if (OK == ret)
+    if (OK == ret && gRtspAudioMediaStart < 0)
     {
         if (pthread_create(&read_thread, NULL, readAudioFromSocket, NULL) != 0)
         {
@@ -958,7 +1049,6 @@ STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
         gRtspAudioMediaStart = 1;
         logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
     }
-    
     
 }
 STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
@@ -977,9 +1067,9 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     }
     
     chan = sessionInfo->videoStreamSeq-1;
-    if (gRtspVideoMediaStart[chan] > 0)
+    if (gMmVideoStreamId[chan] >= 0)
     {
-        logError(rtspServerLogTag, "%s chan %d fail . sessionId=0x%x", __FUNCTION__, chan, sessionInfo->sessionId);
+        logError(rtspServerLogTag, "%s chan %d fail . gMmVideoStreamId=%d", __FUNCTION__, chan, gMmVideoStreamId[chan]);
         return;
     }
 
@@ -1050,7 +1140,7 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
         ret = mmDeviceAttach(MM_DEV_VIDEO_FRONT_CAMERA, gMmVideoStreamId[chan]);
     }  
 #endif
-    if (OK == ret)
+    if (OK == ret && gRtspVideoMediaStart[chan] < 0)
     {
         if (pthread_create(&read_thread, NULL, readVideoFromSocket, &sessionInfo->videoStreamSeq) != 0)
         {
@@ -1171,12 +1261,14 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                 }
                 case RTSP_METHOD_TEARDOWN:
                 {
-                    if (RtspTeardown(sessionInfo)  == RTSP_SERVER_NOERROR)
+                    if (RtspTeardown(sessionInfo) != RTSP_SERVER_NOERROR)
                     {
-                        sessionInfo->playAudio = FALSE;
-                        sessionInfo->playVideo = FALSE;
-                        sessionInfo->curState = RTSP_STATE_TEARDOWN;
+                        logInfo(rtspServerLogTag, "%s RtspTeardown error", __FUNCTION__);
                     }
+                    rtspMediaStreamDestoryCheck(sessionInfo);
+                    sessionInfo->playAudio = FALSE;
+                    sessionInfo->playVideo = FALSE;
+                    sessionInfo->curState = RTSP_STATE_TEARDOWN;
                     break;
                 }
                 case RTSP_METHOD_PLAY:
@@ -1187,10 +1279,12 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                         if (sessionInfo->playAudio == TRUE)
                         {
                             rtspAudioMediaStart(sessionInfo);
+                            gRtspServerContext->audioStreamNum++;
                         }
                         if (sessionInfo->playVideo == TRUE)
                         {
                             rtspVideoMediaStart(sessionInfo);
+                            gRtspServerContext->videoStreamNum[sessionInfo->videoStreamSeq-1]++;
                         }
                         
                     }
@@ -1215,10 +1309,12 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                         if (sessionInfo->playAudio == TRUE)
                         {
                             rtspAudioMediaStart(sessionInfo);
+                            gRtspServerContext->audioStreamNum++;
                         }
                         if (sessionInfo->playVideo == TRUE)
                         {
                             rtspVideoMediaStart(sessionInfo);
+                            gRtspServerContext->videoStreamNum[sessionInfo->videoStreamSeq-1]++;
                         }
                     }
                     break;                        
@@ -1241,12 +1337,14 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                 }
                 case RTSP_METHOD_TEARDOWN:
                 {
-                    if (RtspTeardown(sessionInfo)  == RTSP_SERVER_NOERROR)
+                    if (RtspTeardown(sessionInfo) != RTSP_SERVER_NOERROR)
                     {
-                        sessionInfo->playAudio = FALSE;
-                        sessionInfo->playVideo = FALSE;
-                        sessionInfo->curState = RTSP_STATE_INIT;
+                        logInfo(rtspServerLogTag, "%s RtspTeardown error", __FUNCTION__);
                     }
+                    rtspMediaStreamDestoryCheck(sessionInfo);
+                    sessionInfo->playAudio = FALSE;
+                    sessionInfo->playVideo = FALSE;
+                    sessionInfo->curState = RTSP_STATE_INIT;
                     break;
                 }
                 default:
@@ -1265,12 +1363,14 @@ void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e cod
                 }
                 case RTSP_METHOD_TEARDOWN:
                 {
-                    if (RtspTeardown(sessionInfo)  == RTSP_SERVER_NOERROR)
+                    if (RtspTeardown(sessionInfo) != RTSP_SERVER_NOERROR)
                     {
-                        sessionInfo->playAudio = FALSE;
-                        sessionInfo->playVideo = FALSE;
-                        sessionInfo->curState = RTSP_STATE_INIT;
+                        logInfo(rtspServerLogTag, "%s RtspTeardown error", __FUNCTION__);
                     }
+                    rtspMediaStreamDestoryCheck(sessionInfo);
+                    sessionInfo->playAudio = FALSE;
+                    sessionInfo->playVideo = FALSE;
+                    sessionInfo->curState = RTSP_STATE_INIT;
                     break;
                 }
                 case RTSP_METHOD_OPTIONS:
@@ -1479,7 +1579,7 @@ STATIC rtspSessionInfo_t *rtspServerSessionCreate(rtspServerContext_t *serverCon
 STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
 {
     ulist_t *sessionList = NULL;
-    int32_t pos;
+    int32_t pos, i = 0;
     rtspSessionInfo_t *sessionInfo = NULL;
     int32_t ret;
     rtspServerUpdateType_e type = RTSP_UPDATE_NONE;
@@ -1498,10 +1598,11 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
             {   
                 if (sessionInfo->recvSize > 0)
                 {
-                    logDebug(rtspServerLogTag, "%s session=%lu client read new msg. size=%d.", 
-                                     __FUNCTION__, sessionInfo->sessionId, sessionInfo->recvSize);
-
+                    logDebug(rtspServerLogTag, "%s session=%lu client read new msg. size=%d.", __FUNCTION__, sessionInfo->sessionId, sessionInfo->recvSize);
+                                     
+                    rtspSessionListLock();    
                     rtspServerMsgParse(sessionInfo);
+                    rtspSessionListUnlock();
                 }
             }
             else
@@ -1561,6 +1662,7 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
     int32_t acceptSocket;
     char *clientIp;
     rtspSessionInfo_t *sessionInfo = NULL;
+    int i = 0;
     
     if (NULL == serverContext)
     {
@@ -1599,7 +1701,9 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
                 else
                 {
                     logInfo(rtspServerLogTag, "%s session create Success.", __FUNCTION__);
+                    rtspSessionListLock();
                     uListAppend(serverContext->sessionList, (addr_t)sessionInfo);
+                    rtspSessionListUnlock();
                     setTcpSocketKeepaliveoptions(acceptSocket);
                 }
             }
@@ -1617,6 +1721,33 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
         }
         else
         {
+            if (gMmAudioStreamId >= 0)
+            {
+                if (gMmaDeviceOpsFunc.detach)
+                {
+                    gMmaDeviceOpsFunc.detach(MM_DEV_AUDIO_HANDSFREE, gMmAudioStreamId);
+                }
+                if (gMmaStreamOpsFunc.destroy)
+                {
+                    gMmaStreamOpsFunc.destroy(gMmAudioStreamId);
+                }
+                
+                gMmAudioStreamId = -1;
+                gRtspServerContext->audioStreamNum = 0;
+            }
+
+            for (i = 0; i < VIDEO_STREAM_NUM_MAX; i++)
+            {
+                if (gMmVideoStreamId[i] >= 0)
+                {
+                    mmDeviceDetach(gMmVideoStreamId[i]);
+                    mmStreamDestroy(gMmVideoStreamId[i]);
+                    // gRtspVideoMediaStart[i] = -1;
+                    gMmVideoStreamId[i] = -1;
+                    gRtspServerContext->videoStreamNum[i] = 0;
+                }
+            }
+
             taskDelay(5);
         }
     } 
@@ -1644,6 +1775,7 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
 rtspServerContext_t *rtspServerContextNew(char *name, char *serverIp, uint32_t serverPort, char *user, char *password)
 {
     rtspServerContext_t *serverContext = NULL;
+    int i = 0;
 
     if ((NULL == name) ||(strlen(name) <= 0))
     {
@@ -1669,6 +1801,11 @@ rtspServerContext_t *rtspServerContextNew(char *name, char *serverIp, uint32_t s
     uStrSafeCopy(serverContext->serverPwd, PASSWORD_LEN_MAX, password);
     serverContext->sessionList = uListInit(FALSE);
     uIdRegisterUniqueIdModule(name, 0, serverContext->maxSessionNum+1);
+    serverContext->audioStreamNum = 0;
+    for (i = 0; i < VIDEO_STREAM_NUM_MAX; i++)
+    {
+       serverContext->videoStreamNum[i] = 0;
+    }
     logInfo(rtspServerLogTag, "%s Success ! name=%s. ", __FUNCTION__, name);
     return serverContext;
 }

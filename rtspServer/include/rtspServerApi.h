@@ -21,7 +21,7 @@ extern "C" {
 #define SERVER_NONCE_LEN 32
 #define RTSP_BUFFERSIZE 4096
 #define RTSP_PORT_DEFAULT 554
-
+#define VIDEO_STREAM_NUM_MAX          2
 /**
  * @brief session状态
  */
@@ -169,6 +169,8 @@ typedef struct
     char serverUser[USERNAME_LEN_MAX];  /**< @brief 服务器 用户名*/
     char serverPwd[PASSWORD_LEN_MAX];   /**< @brief 服务器 密码*/
     int32_t listenSocket;               /**< @brief 监听套接字 */
+    int16_t audioStreamNum;
+    int16_t videoStreamNum[VIDEO_STREAM_NUM_MAX];
 
     ulist_t *sessionList;               /**< @brief 接受的所有会话列表*/
 }rtspServerContext_t;
