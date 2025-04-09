@@ -410,7 +410,7 @@ void *readAudioFromSocket(void)
                     rtspSessionListUnlock();
                     break;
                 }
-
+                pos++;
             }
             rtspSessionListUnlock();
             if (playAudio == FALSE)
@@ -740,7 +740,7 @@ void *readVideoFromSocket(void *arg)
                     rtspSessionListUnlock();
                     break;
                 }
-
+                pos++;
             }
             rtspSessionListUnlock();
             if (playVideo == FALSE)
@@ -987,7 +987,7 @@ STATIC void rtspMediaStreamDestoryCheck(rtspSessionInfo_t *sessionInfo)
         logInfo(rtspServerLogTag, "%s destory audio stream Success . mmStreamId=%d", __FUNCTION__, gMmAudioStreamId);
         gMmAudioStreamId = -1;
     }
-    
+
     if (gRtspServerContext->videoStreamNum[videoChan] <= 0 && gMmVideoStreamId[videoChan] >= 0)
     {
         mmDeviceDetach(gMmVideoStreamId[videoChan]);
