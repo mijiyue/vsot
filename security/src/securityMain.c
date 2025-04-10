@@ -1074,7 +1074,7 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
             char itemName[40] = {0};
             char inputList[40] = {0};
             imAlarmStatus_e inputAlarmJudge = 0;
-            snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, inputInfo->index-1, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+            snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, inputInfo->index, CONFIG_VSOT_INPUT_DEVICE_ALARM);
             inputAlarmJudge = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
             if(IM_ALARM_ENABLE == inputAlarmJudge)
             {
