@@ -821,6 +821,7 @@ status_t inputLogsOpenDatabase()
     {
         inputLogsDbTableInit(SDEV_DB_FILE_INPUT_LOGS);
         sInputDbPtr = sDbOpen(SDEV_TAB_LOCAL_NAME, SDEV_DB_FILE_INPUT_LOGS);
+        inputLogsDbCompatibleProcess(); // 新表创建后也执行兼容检查
     }
     else
     {
