@@ -69,7 +69,6 @@ typedef enum
     MQTT_EVENT_TOPIC_DEL,
     MQTT_EVENT_ALARM_STOP,
     MQTT_EVENT_EXIT,
-    MQTT_EVENT_OPEN_LOG,
     MQTT_EVENT_ALARM_REPORT,
     MQTT_EVENT_ALARM_RESET,
     MQTT_EVENT_RECONNECT_FAIL,
@@ -124,7 +123,6 @@ typedef struct
     union
     {
         mqttTopicInfo_t *topicInfo;
-        mqttOpenlogInfo_t *openInfo;
         mqttReconnectFailInfo_t *reconnectFailInfo;
         mqttAlarmReportInfo_t *alarmReportInfo;
         mqttTokenGetInfo_t *tokenGetInfo;

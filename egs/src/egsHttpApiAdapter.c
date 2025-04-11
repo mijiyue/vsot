@@ -49,6 +49,7 @@
 #include "uEvent.h"
 #include "egsMain.h"
 #include "platformAccessConfig.h"
+#include "uSocket.h"
 
 #define EGS_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:8888/v1/api/device_log"
 #define EGS_MQTT_AGENT_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:9999/v1/api/device_log"
@@ -57,8 +58,28 @@
 STATIC char *egsHttpApiLogName = "egs.httpapi";
 
 
+#define EGS_JSON_KEY_MAC           "mac"
+#define EGS_JSON_KEY_RESULT        "result"
+#define EGS_JSON_KEY_REASON        "reason"
+#define EGS_JSON_KEY_TYPE          "type"
+#define EGS_JSON_KEY_EXTRA         "extra"
+#define EGS_JSON_KEY_NAME          "name"
+#define EGS_JSON_KEY_RELAY         "relay"
+#define EGS_JSON_KEY_TIME          "time"
+
+#define EGS_LOG_NAME_PREFIX        "egs"
 
 // STATIC char *egsPostDeviceLogsInfoByDatetimeGet(cJSON *logItem);
+
+#define FCMS_RELAY_OPEN_INDEX_1        "1"
+#define FCMS_RELAY_OPEN_INDEX_2        "2"
+#define FCMS_RELAY_OPEN_INDEX_ALL      "1&2"
+
+typedef enum
+{
+    FCMS_RELAY_OPEN_FAIL = 0, 
+    FCMS_RELAY_OPEN_SUCCESS,
+}fcmsRelayOpenResult_e;
 
 int32_t cJSONAddItemToObjectForHttpApi(cJSON *object,const char *string,cJSON *item)
 {
@@ -4363,6 +4384,223 @@ STATIC int32_t egsApiPostPwdInfoProcess(mtHttpPostParam_t *param)
 }
 
 
+STATIC char *egsRelayLogReportMsgCreate(char *mac,egsReportInfo_t* reportInfo,time_t *relayTime)
+{
+    struct tm *tm = NULL;
+    cJSON *root = NULL;
+    char timeStr[64] = {0};
+    char *msg = NULL;
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, EGS_JSON_KEY_MAC, mac);
+    if(RELAY_1 == reportInfo->u.openInfo.relayIndex)
+    {
+        cJSON_AddStringToObject(root, EGS_JSON_KEY_RELAY, FCMS_RELAY_OPEN_INDEX_1);
+    }
+    else if(RELAY_2 == reportInfo->u.openInfo.relayIndex)
+    {
+        cJSON_AddStringToObject(root, EGS_JSON_KEY_RELAY, FCMS_RELAY_OPEN_INDEX_2);
+    }
+    else if(RELAY_ALL == reportInfo->u.openInfo.relayIndex)
+    {
+        cJSON_AddStringToObject(root, EGS_JSON_KEY_RELAY, FCMS_RELAY_OPEN_INDEX_ALL);
+    }
+    else
+    {
+        cJSON_AddStringToObject(root, EGS_JSON_KEY_RELAY, FCMS_RELAY_OPEN_INDEX_1);
+    }
+
+    if(RELAY_OPEN_SUCCESS == reportInfo->u.openInfo.result)
+    {
+        cJSON_AddNumberToObject(root, EGS_JSON_KEY_RESULT, FCMS_RELAY_OPEN_SUCCESS);
+    }
+    else
+    {
+        cJSON_AddNumberToObject(root, EGS_JSON_KEY_RESULT, FCMS_RELAY_OPEN_FAIL);
+    }
+    cJSON_AddStringToObject(root, EGS_JSON_KEY_NAME, reportInfo->u.openInfo.userName);
+    cJSON_AddNumberToObject(root, EGS_JSON_KEY_TYPE, reportInfo->u.openInfo.type);
+    cJSON_AddStringToObject(root, EGS_JSON_KEY_EXTRA, reportInfo->u.openInfo.extra);
+    cJSON_AddNumberToObject(root, EGS_JSON_KEY_REASON, reportInfo->u.openInfo.reason);
+    tm = localtime(relayTime);
+    strftime(timeStr, sizeof(timeStr), "%Y-%m-%d %H:%M:%S", tm);
+    cJSON_AddStringToObject(root, EGS_JSON_KEY_TIME, timeStr);
+
+    msg = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+
+    return msg;
+}
+
+STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
+{
+    struct tm *tm = NULL;
+    time_t relayTime = {0};
+    curlClientMime_t *mime = NULL;
+    ulist_t *mimeList = NULL;
+    curlClientParam_t param = {0};
+    status_t ret = ERROR;
+    int32_t curlProgress = 0;
+    int32_t len = 0;
+    int32_t fd = -1;
+    char mac[MAC_LEN_MAX] = {0};
+    unsigned char buf[512] = {0};
+    char fileName[64] = {0};
+    char timeStr[64] = {0};
+    char *dataJson = NULL;
+    char *serverUrl = NULL;
+
+    if (reportInfo->type != EGS_REPORT_RELAY_OPEN)
+    {
+        return ERROR;
+    }
+
+    serverUrl = securityConfigRelayLogSeverAddrGet();
+
+    if (NULL == serverUrl || strlen(serverUrl) == 0)
+    {
+        logError(egsHttpApiLogName, "[%s][%d]serverUrl error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    relayTime = time(NULL);
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    dataJson = egsRelayLogReportMsgCreate(mac,reportInfo,&relayTime);
+    if(NULL == dataJson)
+    {
+        logError(egsHttpApiLogName, "[%s][%d]json data get error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    mimeList = uListInit(FALSE);
+    if(NULL == mimeList)
+    {
+        free(dataJson);
+        dataJson = NULL;
+        logError(egsHttpApiLogName, "[%s][%d]list init error.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    memset(&fileName, 0, sizeof(fileName));
+    memset(&timeStr, 0, sizeof(timeStr));
+
+    tm = localtime(&relayTime);
+    strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", tm);
+    snprintf(fileName, sizeof(fileName), "%s_%s.jpeg", EGS_LOG_NAME_PREFIX,timeStr);
+
+    param.url = (char *)serverUrl;
+    param.connectTimeout = 10;
+    param.method = CURL_METHOD_POST;
+    param.mutipartPost = TRUE;
+    param.postName = "file";
+    param.postFileName = fileName;
+    param.postDataLen = -1;
+    param.progress = &curlProgress;
+    param.operation = CURL_DATA_OPERATION_BY_FD;
+    param.mimeList = mimeList;
+    param.contentType = "image/jpeg";
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "mac";
+        mime->data = mac;
+        uListAppend(mimeList, (addr_t)mime);
+    }   
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "eventType";
+        mime->data = "2";
+        uListAppend(mimeList, (addr_t)mime);
+    }
+
+    mime = (curlClientMime_t *)uMalloc(sizeof(curlClientMime_t));
+    if (NULL != mime)
+    {
+        mime->name = "data";
+        mime->data = dataJson;
+        uListAppend(mimeList, (addr_t)mime);
+    }
+
+    ret = curlClientProcess(&param);
+    if(OK != ret)
+    {
+        logError(egsHttpApiLogName, "[%s][%d]curlClientProcess error[%d].", __FUNCTION__,__LINE__,ret);
+    }
+
+    if(TRUE == securityConfigIncludeSnapshotEnableGet())
+    {
+        if (0 != strlen(reportInfo->u.openInfo.recordPic) && 0 == access(reportInfo->u.openInfo.recordPic, F_OK))
+        {
+            //传输图片
+            fd = open(reportInfo->u.openInfo.recordPic, O_RDONLY);
+            if (fd != -1)
+            {
+                while(1)
+                {
+                    len = read(fd, buf, sizeof(buf));
+                    if (len > 0)
+                    {
+                        uSocketSafeWriteData(param.u.socketFd, buf, len);
+                        memset(buf,0,sizeof(buf));
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+                close(fd);
+            }
+            else
+            {
+                logError(egsHttpApiLogName, "[%s][%d]open error!", __FUNCTION__,__LINE__);
+            }
+
+            //开门类型不是face，把图片删除
+            if (RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type)
+            {
+                if(remove(reportInfo->u.openInfo.currentPic) != 0)
+                {
+                    logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.currentPic);
+                }
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+        else
+        {
+            logError(egsHttpApiLogName, "[%s][%d]snapshot path error[%s].", __FUNCTION__,__LINE__,reportInfo->u.openInfo.currentPic);
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
+    close(param.u.socketFd);
+
+    free(dataJson);
+    dataJson = NULL;
+
+    param.mimeList = NULL;
+
+    uListSpecialClear(mimeList, NULL);
+    uListUninit(mimeList);
+    mimeList = NULL;
+
+    return ret;
+}
+
 status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
 {
     int fd = -1;
@@ -4402,7 +4640,7 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             strInfo = NULL;
         }
     }
-    else if(1 == relayLogSeverType && relayLogExportEnable)
+    else if(EGS_LOG_SERVER_TYPE_HTTP_API == relayLogSeverType && relayLogExportEnable)
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s relayLogSeverPort = %d\n", __FUNCTION__,relayLogSeverAddr,relayLogSeverPort);
         reportInfo = (egsReportInfo_t*) eventParam;
@@ -4433,6 +4671,12 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             uFree(strInfo);
             strInfo = NULL;
         }
+    }
+    else if(EGS_LOG_SERVER_TYPE_FCMS == relayLogSeverType && relayLogExportEnable)
+    {
+        logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s\n", __FUNCTION__,relayLogSeverAddr);
+        reportInfo = (egsReportInfo_t*) eventParam;
+        cameraCaptureLogReportServer(reportInfo);
     }
     else
     {
