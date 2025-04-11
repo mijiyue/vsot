@@ -2595,6 +2595,15 @@ void webCameraSnapshotSaveRead(environment *pEnv, void *pOutputBuf, void *pObjec
     }
 }
 
+void webCameraSnapshotServerTypeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t serverType = 0;
+    serverType = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_TYPE);
+
+    sprintf((char *)pOutputBuf, "%d", serverType);
+    return;    
+}
+
 RLSTATUS webCameraSnapshotSaveWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SNAP_SAVE, (char *)pInputBuf);
@@ -2883,6 +2892,7 @@ status_t cameraWebInit()
     DB_CreateEntry("VSOT_SnapshotPassword_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotPasswordRead, webCameraSnapshotPasswordWrite, NULL, 0);
     DB_CreateEntry("VSOT_SnapshotByVMD_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotByVMDRead, webCameraSnapshotByVMDWrite, NULL, 0);
     DB_CreateEntry("VSOT_SnapshotSave_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraSnapshotSaveRead, webCameraSnapshotSaveWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SnapshotServerType_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraSnapshotServerTypeRead, NULL, NULL, 0);
 
     DB_CreateEntry("CAMERA_ConnectSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraTypeRead, NULL, NULL, 0);
     DB_CreateEntry("IpCamera_Connect_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraTypeWrite, NULL, 0);
