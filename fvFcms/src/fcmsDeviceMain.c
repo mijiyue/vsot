@@ -36,6 +36,9 @@
 #define FLS_BUFFER_SIZE          1024
 #define SIP_LINE_AUDIO_CODE_MAP     "PCMA,G722,PCMU,opus"
 
+#define MQTT_INFO_GET_URL_POSTFIX       "/api/cfg/dev"
+#define MQTT_LOG_REPORT_URL_POSTFIX     "/api/noAuth/uploadEvent"
+
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
 #define MQTT_FANVIL_SERVER_WAIT    2  /*s*/
 #define MQTT_FANVIL_SIP_SESSION_TIMEOUT "90"
@@ -218,6 +221,34 @@ STATIC status_t sipAdapterConfigSet()
     return OK;
 }
 
+STATIC status_t fcmsLogReportConfigSet(char *platformUrl)
+{
+    int32_t doorNum = 0;
+    char itemName[NAME_LEN_MAX] = {0};
+    char serverUrl[DISPLAY_INFO_LEN_MAX] = {0};
+
+    doorNum = sysInfoGetDoorNums();
+    if(0 != doorNum)
+    {
+        snprintf(serverUrl, sizeof(serverUrl), "%s%s", platformUrl,MQTT_LOG_REPORT_URL_POSTFIX);
+        //开门日志
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE, "1");
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_ADDR, serverUrl);
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_TYPE, "2");
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE, "1");
+        //移动侦测
+        configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_TYPE, "2");
+        configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SNAP_VMD, "1");
+        configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_URL, serverUrl);
+    }
+    else
+    {
+        //do nothing
+    }
+    configApply();
+    return OK;
+}
+
 STATIC status_t sipAdapterConfigReset(bool_t enablePlatform)
 {
     char value[MAC_LEN_MAX] = {0};
@@ -265,7 +296,7 @@ STATIC status_t sipAdapterConfigReset(bool_t enablePlatform)
     return OK;
 }
 
-STATIC status_t devGetMqttClientInfo(char *mqttUrl)
+STATIC status_t devGetMqttClientInfo(char *platformUrl)
 {
     fvlReqMqttClientInfo_t info;
     int32_t fd, ret;
@@ -273,9 +304,10 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
     char digestStr[DIGEST_HEX_STR];
     char cmd[URL_LEN_MAX];
     char mac[16];
+    char mqttHostUrl[DISPLAY_INFO_LEN_MAX] = {0};
     char *postData = NULL;
 
-    logInfo(connectFlsLogName, "%s mqttUrl = %s", __FUNCTION__, mqttUrl);
+    logInfo(connectFlsLogName, "%s platformUrl = %s", __FUNCTION__, platformUrl);
 
     postData = fvRegisterMsgCreate();
     if(!postData)
@@ -284,7 +316,9 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
         return ERROR;
     }
 
-    fd = curlClientPostOpen(mqttUrl, 20, NULL, NULL, NULL, NULL, NULL, postData);
+    snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s%s", platformUrl,MQTT_INFO_GET_URL_POSTFIX);
+
+    fd = curlClientPostOpen(mqttHostUrl, 20, NULL, NULL, NULL, NULL, NULL, postData);
     if (fd < 0)
     {
         logWarn(connectFlsLogName, "%s fd open fail !\n", __FUNCTION__);
@@ -302,6 +336,7 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
                 if (OK == ret)
                 {
                     sipAdapterConfigSet();
+                    fcmsLogReportConfigSet(platformUrl);
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_ENABLE, "1");
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_TYPE, "1"); /*MQTT_SERVER_FSDS*/
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_SERVER, info.mqttUrl);
@@ -364,7 +399,6 @@ STATIC status_t devGetMqttClientInfo(char *mqttUrl)
 STATIC void devConnectFlsAccTaskCenter()
 {
     char serverUrl[DISPLAY_INFO_LEN_MAX] = {0};
-    char mqttHostUrl[DISPLAY_INFO_LEN_MAX] = {0};
     int32_t times = 0;
     int32_t serverType = 0;
     int32_t ret = ERROR;
@@ -381,8 +415,7 @@ STATIC void devConnectFlsAccTaskCenter()
         {
             break;
         }
-        snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s/api/cfg/dev", serverUrl);
-        ret = devGetMqttClientInfo(mqttHostUrl);   //配置改变时，会调用mqttClientReset
+        ret = devGetMqttClientInfo(serverUrl);   //配置改变时，会调用mqttClientReset
         if(OK == ret)
         {
             break;

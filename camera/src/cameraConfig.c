@@ -115,6 +115,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_HTTP_PREVIEW_NAME,         (addr_t)&gCameraGlobal.httpName,           CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureUserNameErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_RESOLUTION,   (addr_t)&gCameraGlobal.httpPreviewResolution,CONFIG_ITEM_DATA_INT32,             8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureResolutionErrorCheckCb, NULL,          0},
+    {CONFIG_VSOT_CAMERA_SERVER_TYPE,        (addr_t)&gCameraGlobal.snapServerType,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -2183,3 +2184,10 @@ imVideoStreamConfigData_t *imVideoStreamConfigGet()
     return gImVideoStreamConfig;
 }
 
+/**
+ * @brief 服务器类型
+ */
+int32_t cameraConfigGetSnapshotServerType()
+{
+    return gCameraGlobal.snapServerType;
+}

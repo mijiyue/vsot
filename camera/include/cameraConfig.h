@@ -72,6 +72,7 @@ typedef struct
     char *snapUrl;               /*服务器的url*/
     char *snapUser;           /*服务器的用户名*/
     char *snapPwd;           /*服务器的密码*/
+    int32_t snapServerType;  /*服务器类型 0:通用 1:fcms*/
 }vSotCameraGlobal_t;
 
 /*
@@ -183,6 +184,8 @@ bool_t cameraConfigGetCaptureByHumanoidEnable();
 char *cameraConfigGetSnapshotUrl(char *url, int32_t len);
 char *cameraConfigGetSnapshotPassword(char *pwd, int32_t len);
 char *cameraConfigGetSnapshotUsername(char *usr, int32_t len);
+
+int32_t cameraConfigGetSnapshotServerType();
 
 #ifdef __cplusplus
 }
