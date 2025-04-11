@@ -77,6 +77,7 @@ typedef enum
     MQTT_EVENT_CALL_LOG,
     MQTT_EVENT_CHANNEL_CHANGR,
     MQTT_EVENT_BASE_INFO_CHANGE,
+    MQTT_EVENT_ZONE_MODE_CHANGE,
 }mqttEventType_e;
 
 typedef struct
@@ -114,6 +115,24 @@ typedef struct
 }mqttNameChangeInfo_t;
 
 /**
+ * @brief 报警模式选择
+ */
+typedef enum
+{
+    MQTT_ALARM_MODE_NONE = -2,  /**< 不支持布防*/
+    MQTT_ALARM_MODE_DISARMED,  /**< 撤防*/
+    MQTT_ALARM_MODE_HOME,      /**< 在家*/
+    MQTT_ALARM_MODE_AWAY,      /**< 离家*/
+    MQTT_ALARM_MODE_NIGHT,     /**< 夜间*/
+    MQTT_ALARM_MODE_MAX,
+}mqttFcmsAlarmMode_e;
+
+typedef struct
+{
+    mqttFcmsAlarmMode_e mode;
+}mqttAlarmZoneModeInfo_t;
+
+/**
  * @brief mqtt接收事件的参数定义 
  */
 typedef struct
@@ -130,6 +149,7 @@ typedef struct
         mqttChannelChangeInfo_t *changeInfo;
         mqttBaseInfoChangeInfo_t *baseInfo;
         mqttNameChangeInfo_t *nameInfo;
+        mqttAlarmZoneModeInfo_t *modeInfo;
     }u;
 }mqttMsgInfo_t;
 

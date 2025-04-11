@@ -120,6 +120,8 @@
 #define FV_JSON_KEY_SKILLS                      "skills"
 #define FV_JSON_KEY_SKILLS_FACE                 "face"
 #define FV_JSON_KEY_SKILLS_BLUETOOTH            "bluetooth"
+#define FV_JSON_KEY_SKILLS_ARMING               "arming"
+#define FV_JSON_KEY_ARMING_MODE                 "armingMode"
 #define FV_JSON_KEY_UID                         "uid"
 #define FV_JSON_KEY_CHANNEL_NAME                "channelName"
 #define FV_JSON_KEY_REJOIN                      "rejoin"
@@ -156,6 +158,8 @@
 #define FV_JSON_KEY_SUPPORT_KIT              "supportKit"              //是否支持套装
 #define FV_JSON_KEY_CALL_MODE               "callMode"              //呼叫模式
 #define FV_JSON_KEY_CALL_SEQUENCE           "callSequence"          //呼叫顺序
+#define FV_JSON_KEY_ENABLE                  "enable"                //
+#define FV_JSON_KEY_MODE                    "mode"                  //布防模式
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -250,6 +254,10 @@
 #define FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY      "info_change_notify"
 #define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY        "call_mode_notify"
 #define FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY    "call_sequence_notify"
+#define FV_JSON_MSG_TYPE_ARMING_INFO_UP           "arming_info_up"
+
+#define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT          "device_arming_act"
+#define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK          "device_arming_ack"
 
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
@@ -365,6 +373,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:  return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
+        case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK;
 
         default:                                 return "";
     }    
@@ -489,6 +498,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     char itemName[64], itemValue[64];
     int32_t devType;
     int32_t doorNum = 0;
+    mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
     char url[URL_LEN_MAX];
     char username[USERNAME_LEN_MAX], password[PASSWORD_LEN_MAX];
 
@@ -595,6 +605,13 @@ char *fvInformMsgCreate(int32_t eventCode)
         if(sysInfoGetBlueToothSupport())
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
+        }
+
+        alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_INPUT_ALARM_MODE);
+        if(MQTT_ALARM_MODE_NONE != alarmMode)
+        {
+            cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_ARMING);
+            cJSON_AddNumberToObject(data,FV_JSON_KEY_ARMING_MODE,alarmMode);
         }
 
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
@@ -1041,8 +1058,6 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
     cJSON *data = NULL;
     char *msg = NULL;
     char timeStr[64] = {0};
-    char from[MAC_LEN_MAX] = {0};
-    uint32_t aid = 0;
     char mac[16];
 
     root = cJSON_CreateObject();
@@ -1067,6 +1082,43 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
         cJSON_AddStringToObject(data,FV_JSON_KEY_USERNAME,info->username);
         cJSON_AddStringToObject(data,FV_JSON_KEY_PWD,info->password);
         cJSON_AddStringToObject(data,FV_JSON_KEY_NAME,info->name);
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    
+    msg = cJSON_PrintUnformatted(root);
+    
+    cJSON_Delete(root);
+    return msg;
+}
+
+char *fvAlarmZoneChangeMsgCreate(mqttAlarmZoneModeInfo_t *info)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char *msg = NULL;
+    char timeStr[64] = {0};
+    char mac[16];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_ARMING_INFO_UP);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    GET_TIME_TO_STR(time,mac,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    if(data = cJSON_CreateObject())
+    {
+        cJSON_AddNumberToObject(data,FV_JSON_KEY_ENABLE,1);
+        cJSON_AddNumberToObject(data,FV_JSON_KEY_MODE,info->mode);
         cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     }
     
@@ -2460,102 +2512,24 @@ STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
     return OK;
 }
 
-STATIC status_t mqttGroupCallRuleSet(cJSON *arrayItem)
+STATIC status_t mqttAlarmZoneModeSet(int32_t mode)
 {
-    cJSON *item = NULL, *membersArray = NULL;
-    int32_t i = 0;
     int32_t ret = -1;
-    int32_t index = 0;
-    int32_t arraySize = 0;
     char value[NAME_LEN_MAX] = {0};
-    char number[URL_LEN_MAX] = {0};
-    char itemName[NAME_LEN_MAX] = {0};
-    char groupNumber[NAME_LEN_MAX] = {0};
 
-    if(item = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_CALL_NUMBER))
+    snprintf(value,sizeof(value),"%d",mode);
+    ret = configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_INPUT_ALARM_MODE, value);
+    if(ret)
     {
-        uStrSafeCopy(groupNumber,sizeof(groupNumber),item->valuestring);
-        arraySize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
-        for(i = 1; i <= arraySize;i++)
-        {
-            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,i,CONFIG_CFM_DIALPLAN_NUMBER);
-            configItemValueGetWithLen(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
-            if(0 == strcmp(groupNumber,value))
-            {
-                index = i;
-                break;
-            }
-        }
-    }
-    else
-    {
-        logWarn(mqttFvJsonLogName, "%s get callNumber fail ",__FUNCTION__);
+        logWarn(mqttFvJsonLogName, "%s value[%s] set error!", __FUNCTION__,value);
     }
 
-    if(0 == index)
+    ret = configApplySave();
+    if(ret)
     {
-        index = configGroupAdd(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
-        if(1 > index)
-        {
-            logWarn(mqttFvJsonLogName, "%s index error [%d] !", __FUNCTION__,index);
-            return ERROR;
-        }
-
-        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NAME);
-        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, groupNumber);
-        if(ret)
-        {
-            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
-        }
-
-        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
-        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, groupNumber);
-        if(ret)
-        {
-            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
-        }
-
-        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_LINE);
-        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, "1");
-        if(ret)
-        {
-            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
-        }
-    }
-    else
-    {
-        logDebug(mqttFvJsonLogName, "%s itemName[%d] value update!", __FUNCTION__,index);
+        logWarn(mqttFvJsonLogName, "%s configApplySave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
 
-    if(membersArray = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_GROUP_MEMBERS))
-    {
-        arraySize = cJSON_GetArraySize(membersArray);
-        for(i = 0; i < arraySize; i++)
-        {
-            if(item = cJSON_GetArrayItem(membersArray,i))
-            {
-                if(0 == i)
-                {
-                    uStrSafeCat(number,sizeof(number),"=");
-                }
-                else
-                {
-                    uStrSafeCat(number,sizeof(number),"|");
-                }
-                uStrSafeCat(number,sizeof(number),item->valuestring);
-            }
-        }
-        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_ALIAS);
-        ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, number);
-        if(ret)
-        {
-            logWarn(mqttFvJsonLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
-        }
-    }
-    else
-    {
-        logWarn(mqttFvJsonLogName, "%s get groupMembers fail ",__FUNCTION__);
-    }
     return OK;
 }
 
@@ -2683,6 +2657,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_GROUP_CALL_RULE;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_ALARM_ZONE_SET;
         }
         else
         {
@@ -3048,6 +3026,28 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             logWarn(mqttFvJsonLogName, "[%s][%d] group call cb is NULL!",__FUNCTION__,__LINE__);
         }
         
+    }
+    else if(MQTT_FV_MSG_TYPE_ALARM_ZONE_SET == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+        {
+            if(item = cJSON_GetObjectItem(data,FV_JSON_KEY_MODE))
+            {
+                mqttAlarmZoneModeSet(item->valueint);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get mode fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
     }
     else
     {

@@ -72,6 +72,7 @@ const char *mqttEventToString(mqttEventType_e event)
         case MQTT_EVENT_CALL_LOG:       return "callLog";
         case MQTT_EVENT_CHANNEL_CHANGR: return "channelChange";
         case MQTT_EVENT_BASE_INFO_CHANGE: return "baseInfoChange";
+        case MQTT_EVENT_ZONE_MODE_CHANGE: return "zoneModeChange";
         case MQTT_EVENT_EXIT:           return "Exit";
         default:                        return "invalid event";
     }
@@ -647,6 +648,11 @@ STATIC status_t mqttClientBaseInfoChangeProcess(mqtt_client_t *client, mqttBaseI
     return mqttFanvilBaseInfoChangeSend(client,info);
 }
 
+STATIC status_t mqttClientAlarmZoneChangeProcess(mqtt_client_t *client, mqttAlarmZoneModeInfo_t *info)
+{
+    return mqttFanvilAlarmZoneChangeSend(client,info);
+}
+
 STATIC void mqttTaskCenter()
 {
     mqttServerType_e serverType = mqttConfigServerTypeGet();
@@ -839,6 +845,17 @@ STATIC void mqttTaskCenter()
                     }
                     uFree(msg.u.baseInfo);
                     msg.u.baseInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_ZONE_MODE_CHANGE:
+                if (msg.u.modeInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientAlarmZoneChangeProcess(gMqttContext.client,msg.u.modeInfo);
+                    }
+                    uFree(msg.u.modeInfo);
+                    msg.u.modeInfo = NULL;
                 }
                 continue;
             default:
@@ -1227,6 +1244,41 @@ status_t mqttClientBaseInfoChangeSend(mqttBaseInfoChangeInfo_t *baseInfo)
     return OK;
 }
 
+status_t mqttClientAlarmZoneChangeSend(int32_t mode)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    if(IM_ALARM_MODE_NONE == mode)
+    {
+        logError(mqttMainLogName, "%s mode is error[%d]!\n", __FUNCTION__,mode);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_ZONE_MODE_CHANGE;
+    msg.u.modeInfo= (mqttAlarmZoneModeInfo_t *)uMalloc(sizeof(mqttAlarmZoneModeInfo_t));
+    if (!msg.u.modeInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.u.modeInfo->mode = mode;
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.modeInfo);
+        msg.u.modeInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
 
 STATIC status_t mqttStart()
 {

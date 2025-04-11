@@ -62,6 +62,7 @@ typedef enum
     MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY,
     MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY,
     MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY,
+    MQTT_FV_MSG_TYPE_ALARM_ZONE_SET,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -285,6 +286,11 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info);
 char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info);
 
 /**
+ * @brief 布防模式改变消息创建
+ */
+char *fvAlarmZoneChangeMsgCreate(mqttAlarmZoneModeInfo_t *info);
+
+/**
  * @brief sip消息创建
  */
 char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel);
@@ -323,6 +329,11 @@ status_t mqttFanvilChannelChangeSend(mqtt_client_t *client, mqttChannelChangeInf
  * @brief 基本信息改变处理函数
  */
 status_t mqttFanvilBaseInfoChangeSend(mqtt_client_t *client, mqttBaseInfoChangeInfo_t *info);
+
+/**
+ * @brief 布防模式改变处理函数
+ */
+status_t mqttFanvilAlarmZoneChangeSend(mqtt_client_t *client, mqttAlarmZoneModeInfo_t *info);
 
 /**
  * @brief sip消息发送处理函数
