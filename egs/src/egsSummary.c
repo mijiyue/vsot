@@ -858,6 +858,69 @@ imTableExecResult_e egsSummaryInfoDelAll()
     return IM_TABLE_SUCCESS;
 }
 
+imTableExecResult_e egsSummaryInfoDelAllFilterServer()
+{
+    searchInfo_t searchInfo = {0};
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    int32_t i = 0;
+    int32_t id = 0;
+    int32_t total = egsSummaryListTotalGet();
+
+    if(0 == total)
+    {
+        return IM_TABLE_SUCCESS;
+    }
+
+    searchInfo.type = TYPE_LESS;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_ID);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_SOURCE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d",EGS_SOURCE_MANUAL_HTTPAPI);
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(egsSummaryLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logInfo(egsSummaryLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg?searchResult->erroMsg:"param invalid");
+        egsSearchResultFree(searchResult);
+        return IM_TABLE_ERROR;
+    }
+
+    logDebug(egsSummaryLogName, "[%s][%d]total = %d row = %d",__FUNCTION__,__LINE__,total,searchResult->row);
+
+    if(total == searchResult->row)
+    {
+        egsSummaryInfoDelAll();
+    }
+    else if(0 != searchResult->row)
+    {
+        for (i = 1; i <= searchResult->row; i++)
+        {
+            if (searchResult->result[i] && strlen(searchResult->result[i]) > 0)
+            {
+                id = atoi(searchResult->result[i]);
+                egsSummaryInfoDelById(id);
+            }
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
+    egsSearchResultFree(searchResult);
+
+    return IM_TABLE_SUCCESS;
+    
+}
+
 /**
  * @brief 删除指定的卡信息
  * @param id

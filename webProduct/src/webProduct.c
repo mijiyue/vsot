@@ -1982,7 +1982,7 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         }
         else if (0 == strcmp(item->valuestring, "egsPerson"))
         {
-            egsSummaryInfoDelAll();
+            egsSummaryInfoDelAllFilterServer();
         }
         else if (0 == strcmp(item->valuestring, "aiDetectLogs"))
         {

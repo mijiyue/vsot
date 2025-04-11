@@ -459,11 +459,18 @@ imTableExecResult_e egsSummaryInfoGetByRefId(char *refId, egsSummaryInfo_t *info
 sDbResult_t *egsPwdInfoSearch(int32_t limitNums, int32_t offset);
 
 /**
- * @brief 删除所有的卡信息
+ * @brief 删除所有开门信息
  * @param void
  * @return 返回执行结果
  */
 imTableExecResult_e egsSummaryInfoDelAll();
+
+/**
+ * @brief 删除所有开门信息(服务器除外)
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsSummaryInfoDelAllFilterServer();
 
 /**
  * @brief 删除指定的卡信息
