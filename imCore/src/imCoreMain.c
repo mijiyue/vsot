@@ -136,8 +136,22 @@ STATIC SOFTKEY_STATE imCallStateToProgramKeyState()
     cfmCallState_e callState = CALL_STATE_IDLE;
     cfmPhoneState_e phoneState = PHONE_STATE_IDLE;
     int32_t curChan = 0;
-    
+    cfmConfInfo_t *confInfo = NULL;
+
     curChan = currentCallGet();
+    confInfo = cfmConfInfoGet(curChan);
+    if (NULL != confInfo)
+    {
+        if(CONF_STATE_RUNNING == confInfo->confState)
+        {
+            return SOFTKEY_CALL_CLICK;
+        }
+        else
+        {
+            return SOFTKEY_DESKTOP_CLICK;
+        }
+    }
+
     callState = cfmCallStateGet(curChan);
     switch(callState)
     {
@@ -226,6 +240,8 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     char dsskeyStr[IMCORE_DSSKEY_STR_LEN] = {'\0'};
     imCallTamperReuse_e type = 0;
     char mac[MAC_LEN_MAX];
+    cfmConfInfo_t *confInfo = NULL;
+
     memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
     
@@ -239,7 +255,22 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
     vSotDebug(imCoreLogName, "key=[%s].\n", keyString);
 
     curCallChan = imCallCallInfoGetCurrentChan();
-    curCallState = imCallCallInfoGetCallState(curCallChan);
+    confInfo = cfmConfInfoGet(curCallChan);
+    if(NULL != confInfo)
+    {
+        if(CONF_STATE_RUNNING == confInfo->confState)
+        {
+            curCallState = CALL_STATE_TALKING;
+        }
+        else
+        {
+            curCallState = CALL_STATE_IDLE;
+        }
+    }
+    else
+    {
+        curCallState = imCallCallInfoGetCallState(curCallChan);
+    }
 
     curAppState = imAppGetCurrentState();
     if (IMCORE_APP_STATE_IDLE == curAppState)
