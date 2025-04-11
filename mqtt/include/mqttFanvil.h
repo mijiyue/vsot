@@ -61,6 +61,7 @@ typedef enum
     MQTT_FV_MSG_TYPE_APP_ONLINE,
     MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY,
     MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY,
+    MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -115,6 +116,7 @@ typedef struct
     char sipNumber[MQTT_NUMBER_LEN];
     char ip[MQTT_BUFFER_SIZE_16];
     char mac[MQTT_BUFFER_SIZE_16];
+    mqttClientDeviceType_e type;
 }mqttGroupMemberInfo_t;
 
 typedef struct
@@ -163,6 +165,16 @@ typedef struct
 
     status_t ret;
 }mqttFvMsgInfo_t;
+
+/**
+ * @brief 呼出方式
+ */
+typedef enum
+{
+    MQTT_DIAL_CALL_NOROMAL = 0,           /*普通群呼*/
+    MQTT_DIAL_CALL_INDOOR_NEXT_APP,       /*先室内机后APP*/
+    MQTT_DIAL_CALL_APP_NEXT_INDOOR,       /*先App后室内机*/
+}mqttDialCallType_e;
 
 /**
  * @brief mqtt消息类型转换成字符串

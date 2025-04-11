@@ -33,6 +33,7 @@ STATIC mqttCallMode_e gCallMode = MQTT_CALL_MODE_LOCAL;
 STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHandleCb = NULL,
                                                             .onFcmsPnpOpenDoorHandleCb = NULL,
                                                             .onFcmsPnpRtspHandleCb = NULL};
+STATIC fcmsPnpDialCallType_e gDialCallType = FCMS_PNP_DIAL_CALL_NOROMAL;
 
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg);
 
@@ -464,6 +465,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                     uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
                     uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                     uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
+                    dbInfo.deviceType = groupMemberInfo->type;
                     dbInfo.callMode = gCallMode;
                     dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                     fcmsPnpInfoAdd(&dbInfo);
@@ -2060,6 +2062,148 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
     return OK;
 }
 
+ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList)
+{
+    ulist_t *callGroupList = NULL;
+    dsskeyNumberGroupList_t *appList = NULL;
+    dsskeyNumberGroupList_t *indoorList = NULL;
+    mqttClientDeviceType_e deviceType = 0;
+    int32_t pos = 0;
+    char *callNumber = NULL;
+
+    if(NULL == numberList || FCMS_PNP_DIAL_CALL_NOROMAL == gDialCallType)
+    {
+        logError(gFcmsPnpLogName, "[%s][%d]can not handle!\n",__FUNCTION__, __LINE__);
+        return NULL;
+    }
+
+    callGroupList = uListInit(FALSE);
+    if(NULL != callGroupList)
+    {
+        appList = (dsskeyNumberGroupList_t *)uMalloc(sizeof(dsskeyNumberGroupList_t));
+        if(NULL == appList)
+        {
+            goto error; 
+        }
+
+        appList->numberList = uListInit(FALSE);
+        if(NULL == appList->numberList)
+        {
+            goto error;
+        }
+
+        indoorList = (dsskeyNumberGroupList_t *)uMalloc(sizeof(dsskeyNumberGroupList_t));
+        if(NULL == indoorList)
+        {
+            goto error;
+        }
+
+        indoorList->numberList = uListInit(FALSE);
+        if(NULL == indoorList->numberList)
+        {
+            goto error;
+        }
+    }
+    else
+    {
+        logError(gFcmsPnpLogName, "[%s][%d] list init error!\n",__FUNCTION__, __LINE__);
+        return NULL;
+    }
+
+    while(NULL != (callNumber = uListGet(numberList,pos)))
+    {
+        deviceType = fcmsPnpGetDeviceTypeByNumber(callNumber);
+        if(DEVICE_CLIENT_INDOORS == deviceType)
+        {
+            uListAppend(indoorList->numberList,(addr_t)uStrGetCopy(callNumber));
+        }
+        else if(DEVICE_CLIENT_APP == deviceType)
+        {
+            uListAppend(appList->numberList,(addr_t)uStrGetCopy(callNumber));
+        }
+        else
+        {
+            //do nothing
+        }
+        pos++;
+        logDebug(gFcmsPnpLogName, "[%s][%d]number = %s type = %d\n",__FUNCTION__,__LINE__,callNumber,deviceType);
+    }
+
+    if(FCMS_PNP_DIAL_CALL_INDOOR_NEXT_APP == gDialCallType)
+    {
+        uListAppend(callGroupList,(addr_t)indoorList);
+        uListAppend(callGroupList,(addr_t)appList);
+    }
+    else if(FCMS_PNP_DIAL_CALL_APP_NEXT_INDOOR == gDialCallType)
+    {
+        uListAppend(callGroupList,(addr_t)appList);
+        uListAppend(callGroupList,(addr_t)indoorList);
+    }
+    else
+    {
+        uListAppend(callGroupList,(addr_t)indoorList);
+        uListAppend(callGroupList,(addr_t)appList);
+    }
+    return callGroupList;
+
+error:
+    if(NULL != indoorList)
+    {
+        uFree(indoorList);
+        indoorList = NULL;
+    }
+
+    if(NULL != appList)
+    {
+        if(appList->numberList)
+        {
+            uListUninit(appList->numberList);
+            appList->numberList = NULL;
+        }
+        uFree(appList);
+        appList = NULL;
+    }
+
+    if(NULL != callGroupList)
+    {
+        uListUninit(callGroupList);
+        callGroupList = NULL;
+    }
+    logError(gFcmsPnpLogName, "[%s][%d]list init error!\n",__FUNCTION__, __LINE__);
+    return NULL;
+}
+
+bool_t fcmsPnpDialCallCheckCb()
+{
+    bool_t ret = FALSE;
+
+    if(FCMS_PNP_DIAL_CALL_INDOOR_NEXT_APP == gDialCallType 
+        || FCMS_PNP_DIAL_CALL_APP_NEXT_INDOOR == gDialCallType)
+    {
+        ret = TRUE;
+    }
+    else
+    {
+        ret = FALSE;
+    }
+
+    return ret;
+}
+
+STATIC int32_t fcmsPnpDialCallTypeSetProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    if(NULL == eventParam)
+    {
+        logError(gFcmsPnpLogName, "[%s][%d]params is NULL!\n",__FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    gDialCallType = *eventParam;
+
+    logDebug(gFcmsPnpLogName, "[%s][%d]dial call type = [%d]",__FUNCTION__,__LINE__,gDialCallType);
+    return OK;
+}
+
 status_t fcmsPnpMoudleInit()
 {
     mqttInfoHandleCbRegistry_t infoHandle;
@@ -2085,6 +2229,7 @@ status_t fcmsPnpMoudleInit()
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsPnpMmiChangeCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)fcmsPnpResetPhoneProcess, NULL);
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)fcmsPnpSysStartProcess, NULL);
+    uEventCare("FCMS_DIAL_CALL_TYPE_SET", (EVENTPROCESS)fcmsPnpDialCallTypeSetProcess, NULL);
     logInfo(gFcmsPnpLogName, "fcmsPnp init finished!\n");
     return OK;
 }
