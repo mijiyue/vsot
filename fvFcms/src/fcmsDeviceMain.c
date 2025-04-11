@@ -507,7 +507,6 @@ status_t fcmsDeviceMoudleInit()
     }
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
     fcmsPnpMoudleInit();
-    dsskeyEnableOrderGroupRegister(fcmsPnpDialCallCheckCb);
     dsskeyNumberGroupListGetCbRegister(fcmsPnpDialCallListGetCb);
     return OK;
 }

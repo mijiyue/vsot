@@ -170,12 +170,6 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
 ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList);
 
 /**
- * @brief 是否启用分组呼叫
- * @return OK/ERROR
- */
-bool_t fcmsPnpDialCallCheckCb();
-
-/**
  * @brief fcmsPnp模块初始化
  * @return OK/ERROR
  */
