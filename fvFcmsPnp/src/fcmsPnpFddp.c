@@ -382,8 +382,8 @@ STATIC void pnpScanHandle(bool_t reboot)
             continue;
         }
 
-        if((gPnpDeviceType != listItem->deviceType && 0 == strcmp(gLocation,listItem->deviceLocation)) || 
-        (gPnpDeviceType == listItem->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
+        if((gPnpDeviceType != listItem->deviceType) || (gPnpDeviceType == listItem->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X)
+            && 0 == strcmp(gLocation,listItem->deviceLocation))
         {
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
             {
@@ -586,8 +586,8 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     logDebug(gFddpLogName, "[%s][%d] mac = [%s] type = [%d] location = [%s]!\n", 
                         __FUNCTION__,__LINE__,discoveryInfo->mac,discoveryInfo->deviceType,discoveryInfo->deviceLocation);
 
-    if((gPnpDeviceType != discoveryInfo->deviceType && 0 == strcmp(gLocation,discoveryInfo->deviceLocation)) || 
-             (gPnpDeviceType == discoveryInfo->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
+    if(((gPnpDeviceType != discoveryInfo->deviceType) || (gPnpDeviceType == discoveryInfo->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
+            && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
     {
         if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
         {
