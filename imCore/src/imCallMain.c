@@ -523,6 +523,14 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
     {
         imRingNeedStopCheckByAlertingCallAndTryingCall();
     }
+    else if (state == CALL_STATE_IDLE)
+    {
+        // IDLE 状态下ring不静音
+        if(getPhoneSilentState())
+        {
+            phoneSilent(!getPhoneSilentState());
+        }
+    }
 
     if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)    /*通话时状态是IDLE,其它状态下的call change不处理*/
     {

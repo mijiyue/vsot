@@ -388,7 +388,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
 
     	if (value >= DM_LED_CTL_OFF)
     	{
-	    val = imLedConfigGetDndColor(index);
+            val = imLedConfigGetDndColor(index);
 
     	    *action = value;
     	    *color = val;
@@ -799,7 +799,20 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
             {
                 gImLedInfo.dndStatus = FALSE;
             }
-            vSotDebug(imLedLogName, "type=[%d] DND process\n", pfmEvent->type);
+
+            break;
+        }
+        case PFM_MUTE_CONFIG_CHANGED:
+        {
+            if(TRUE == pfmEvent->u.mute.state)
+            {
+                gImLedInfo.mute = TRUE;
+            }
+            else
+            {
+                gImLedInfo.mute = FALSE;
+            }
+
             break;
         }
         default:
@@ -1025,6 +1038,61 @@ STATIC int32_t imLedEventReceiveOutputProcess(char * eventName, void * handle, i
     imLedCustomerUpadteNotify();
 }
 
+status_t imLedMuteKeyStateSet(bool_t state)
+{
+    cfmPhoneState_e phoneState = getPhoneState();
+
+    if (TRUE == state)
+    {
+        if (PHONE_STATE_TALKING==phoneState)
+        {
+            /*通话中的mute*/
+            gImLedInfo.mute = TRUE;
+        }
+        else
+        {
+            /*算异常情况，暂不处理*/
+        }
+    }
+    else
+    {
+        if (PHONE_STATE_TALKING==phoneState)
+        {
+            /*通话中解除mute*/
+            gImLedInfo.mute = FALSE;
+        }
+        else
+        {
+            /*可能是通话结束解除mute，此时应该判断一下silent的状态*/
+            gImLedInfo.mute = FALSE;
+        }
+    }
+
+    imLedCustomerUpadteNotify();
+
+    return OK;
+}
+
+STATIC int32_t imLedEventReceiveMuteProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    if(NULL == eventParam)
+    {
+        vSotWarn(imLedLogName, "%s param invalid\n",__func__);
+        return ERROR;
+    }
+
+    if (getPhoneMuteState())
+    {
+        imLedMuteKeyStateSet(TRUE);
+    }
+    else
+    {
+        imLedMuteKeyStateSet(FALSE);
+    }
+
+    return 0;
+}
+
 STATIC void imBackLedOnProcess()
 {
     dmLedCtl(DM_LED_CUSTOM10, DM_LED_CTL_ON, DM_LED_COLOR_GREEN, 0, 0);
@@ -1079,6 +1147,14 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
     else
     {
         imLedCallSetCallState(info->changedChan, info->changedState);
+    }
+
+    if(CALL_STATE_RING != info->changedState)
+    {
+        if(TRUE == gImLedInfo.mute)
+        {
+            gImLedInfo.mute = FALSE;
+        }
     }
 
     imLedWithCallStateDefault();
@@ -1196,7 +1272,7 @@ status_t imLedModuleInit()
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)imLedEventResetPhoneProcess, NULL);
     uEventCare(IM_SECURITY_RECEIVE_CARD_TRIGGER, (EVENTPROCESS)imLedEventReceiveCardProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imLedEventReceiveOutputProcess, NULL);
-
+    uEventCare(CFM_BROADCAST_EVENT_PHONE_MUTE_STATE_CHANGED, (EVENTPROCESS)imLedEventReceiveMuteProcess, NULL);
     //imLedDsskeyInit();    /*目前没有产品在用 先不处理*/
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);

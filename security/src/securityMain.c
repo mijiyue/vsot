@@ -1821,7 +1821,9 @@ status_t securityStateInit()
  */
 status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode)
 {
+    #ifdef __MQTT_SUPPORT__
     mqttClientAlarmZoneChangeSend(mode);
+    #endif
     return OK;
 }
 

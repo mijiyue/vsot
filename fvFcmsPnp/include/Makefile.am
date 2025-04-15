@@ -1,1 +1,1 @@
-include_HEADERS = fcmsPnpApi.h
+include_HEADERS = fcmsPnpApi.h fcmsPnpFddp.h

@@ -9,7 +9,6 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
-#include "mqttApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -76,6 +75,15 @@ typedef enum
 }fcmsPnpDeviceType_e;
 
 /**
+ * @brief 呼叫优先级
+*/
+typedef enum
+{
+    PNP_MQTT_CALL_MODE_CLOUD = 1,
+    PNP_MQTT_CALL_MODE_LOCAL,
+}pnpMqttCallMode_e;
+
+/**
  * @brief 数据库结构体
 */
 typedef struct
@@ -90,7 +98,7 @@ typedef struct
     char password[FCMS_PNP_PASSWORD_LEN];
     char ip[FCMS_PNP_IP_LEN];
     char sip[FCMS_PNP_SIP_LEN];
-    mqttCallMode_e callMode;
+    pnpMqttCallMode_e callMode;
 }fcmsPnpDbInfo_t;
 
 /**

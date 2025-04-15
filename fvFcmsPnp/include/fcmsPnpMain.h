@@ -10,10 +10,8 @@
 
 #include "coreBaseDefs.h"
 #include "fcmsPnpDb.h"
-#include "mqttFanvil.h"
 #include "fcmsPnpFddp.h"
 #include "fcmsPnpApi.h"
-#include "mqttApi.h"
 #include "dsskeyApi.h"
 #include "ulist.h"
 
@@ -21,6 +19,62 @@
 extern "C" {
 #endif
 
+#define PNP_MQTT_BUFFER_SIZE_16      16
+#define PNP_MQTT_BUFFER_SIZE_32      32
+#define PNP_MQTT_BUFFER_SIZE_64      64
+#define PNP_MQTT_BUFFER_SIZE_128     128
+#define PNP_MQTT_NUMBER_LEN          32
+
+typedef struct
+{
+    char mac[PNP_MQTT_BUFFER_SIZE_16];
+}pnpMqttGroupModifyInfo_t;
+
+typedef struct
+{
+    char groupCallNumber[PNP_MQTT_NUMBER_LEN];
+    ulist_t *groupMemberList;
+    ulist_t *groupModifyList;
+}pnpMqttGroupCallInfo_t;
+
+typedef struct
+{
+    char mac[PNP_MQTT_BUFFER_SIZE_16];
+    char name[PNP_MQTT_BUFFER_SIZE_64];
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    char username[PNP_MQTT_BUFFER_SIZE_32];
+    char password[PNP_MQTT_BUFFER_SIZE_64];
+}pnpMqttBaseInfoChangeInfo_t;
+
+typedef struct
+{
+    char sipNumber[PNP_MQTT_NUMBER_LEN];
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    char mac[PNP_MQTT_BUFFER_SIZE_16];
+    pnpMqttClientDeviceType_e type;
+
+}pnpMqttGroupMemberInfo_t;
+
+typedef struct
+{
+    char nameOld[NAME_LEN_MAX];
+    char name[NAME_LEN_MAX];
+    char mac[PNP_MQTT_BUFFER_SIZE_16];
+    pnpMqttClientDeviceType_e type;
+    char sipNumber[PNP_MQTT_NUMBER_LEN];
+    char username[PNP_MQTT_BUFFER_SIZE_64];
+    char password[PNP_MQTT_BUFFER_SIZE_64];
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    ulist_t *groupMemberList;
+}pnpMqttDeviceManagerInfo_t;
+
+typedef enum
+{
+    PNP_MQTT_LIST_INVALID = -1,
+    PNP_MQTT_LIST_SET = 0,
+    PNP_MQTT_LIST_DEL,
+    PNP_MQTT_LIST_MODIFY,
+}pnpMqttListAction_e;
 
 /**
  * @brief 事件类型
@@ -42,7 +96,7 @@ typedef enum
 */
 typedef struct
 {
-    mqttListAction_e action;
+    pnpMqttListAction_e action;
     ulist_t *deviceManageList;
 }fcmsPnpDeviceManageInfo_t;
 
@@ -51,7 +105,7 @@ typedef struct
 */
 typedef struct
 {
-    mqttListAction_e action;
+    pnpMqttListAction_e action;
     ulist_t *groupCallList;
 }fcmsPnpGroupCallInfo_t;
 
@@ -72,7 +126,7 @@ typedef struct
 */
 typedef struct
 {
-    mqttCallMode_e mode;
+    pnpMqttCallMode_e mode;
 }fcmsPnpCallModeInfo_t;
 
 /**
@@ -139,7 +193,7 @@ status_t fcmsPnpNameUpdateMsgSend(char *mac,char *name);
  * @param baseInfo 基本信息
  * @return OK/ERROR
  */
-status_t fcmsPnpBaseInfoUpdateMsgSend(mqttBaseInfoChangeInfo_t *baseInfo);
+status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo);
 
 /**
  * @brief fcmsPnp数据清空
@@ -161,6 +215,11 @@ status_t fcmsPnpRecvPnpDisableMsgSend(char *mac);
  * @return OK/ERROR
  */
 status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
+
+status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
+status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
+status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
+status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo);
 
 /**
  * @brief 快捷键群呼组划分
