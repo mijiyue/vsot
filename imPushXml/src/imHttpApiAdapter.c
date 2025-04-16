@@ -1594,7 +1594,7 @@ STATIC int32_t imApiPostAudioFileDelProcess(mtHttpPostParam_t *param)
         }
 
     }
-
+    sIoctl(SDEV_ETC_USER_RING_NAME, "*", STORAGE_IOCTL_UPDATED, NULL); //remove文件后需要通知下
     // 构建响应
     cJSON_AddStringToObject(typeObj, "cmd", "del");
     uParaAddString(&response, "code", "200");
