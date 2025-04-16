@@ -4575,6 +4575,16 @@ STATIC activeUriErr_e egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
                     else if (info.status == EGS_TABLE_ENABLE)
                     {
                         openResult = RELAY_OPEN_SUCCESS;
+                        if (info.times > 0)
+                        {
+                            info.times--;
+                            if (info.times == 0)
+                            {
+                                info.status = EGS_TABLE_DISABLE;
+                            }
+                        }
+                        egsSummaryInfoSetById(&info, info.id);
+
                     }
                     else
                     {
