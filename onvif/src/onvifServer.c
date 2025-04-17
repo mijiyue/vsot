@@ -31,6 +31,7 @@
 #include "stdsoap2.h"
 #include "soapStub.h"
 #include "soapH.h"
+#include "rtspMainApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -3221,11 +3222,11 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
         return SOAP_OK;
     }
     
-    size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
-    if (size <= 0)
-    {
-        return SOAP_OK;
-    }
+    // size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
+    // if (size <= 0)
+    // {
+    //     return SOAP_OK;
+    // }
 
     if(4 >= size)
     {
@@ -3584,7 +3585,7 @@ STATIC soap_status onvifServerGetProfileProcess(struct soap *soap, struct _trt__
 
     tempPtr += strlen(ONVIF_PROFILE_TOKEN);
     index = atoi(tempPtr);
-    if (index<=0 || index>configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST))
+    if (index<=0 )
     {
         return SOAP_OK;
     }
@@ -3963,11 +3964,11 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationsProcess(struct soap *
         return SOAP_OK;
     }
 
-    size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
-    if (size <= 0)
-    {
-        return SOAP_OK;
-    }
+    // size = configGroupTotalNumberGet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST);
+    // if (size <= 0)
+    // {
+    //     return SOAP_OK;
+    // }
     
     response->__sizeConfigurations = size;
     response->Configurations = (struct tt__VideoEncoderConfiguration *)soap_malloc(soap, (size * sizeof(struct tt__VideoEncoderConfiguration)));
@@ -4394,7 +4395,7 @@ STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt
         if (response->MediaUri->Uri)
         {
             memset(uri, 0, sizeof(uri));
-            if (OK == onvifVideoRtspServerUrlGet(uri, ONVIF_INFO_LENGTH, i))
+            if (OK == rtspServerUrlGet(uri, ONVIF_INFO_LENGTH, i))
             {
                 uStrSafeCopy(response->MediaUri->Uri, ONVIF_INFO_LENGTH, uri);
             }

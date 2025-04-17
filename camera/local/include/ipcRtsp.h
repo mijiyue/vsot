@@ -149,7 +149,7 @@ typedef struct
 {
     int32_t valid;                        /**< @brief 标记是否可用*/
     int32_t sameRtspUrl;                  /**< @brief 摄像头与主机的rtsp url 是否相同  */ 
-    int32_t sessionId;                    /**< @brief 会话标记*/
+    uint32_t sessionId;                    /**< @brief 会话标记*/
     rtspSessionState_e curState;          /**< @brief 当前状态*/
     int32_t rtpOverRtsp;                  /**< @brief tcp rtp*/
     int32_t clientSocket;                 /**< @brief 客户端的连接套接字*/      

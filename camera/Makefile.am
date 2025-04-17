@@ -26,7 +26,6 @@ else
 libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraConfig.c \
                            src/cameraUtils.c \
-                           src/rtspServer.c \
                            src/vRtspClient.c \
                            src/cameraCapture.c \
                            src/cameraWeb.c \
@@ -53,7 +52,8 @@ AM_CPPFLAGS = -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/platform/$(CHIP)/include \
-              -I$(top_srcdir)/external/linux/$(CHIP)/include
+              -I$(top_srcdir)/external/linux/$(CHIP)/include \
+              -I$(top_srcdir)/rtspServer/include
               
 
 SUBDIRS=include

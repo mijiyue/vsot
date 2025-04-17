@@ -78,13 +78,22 @@ extern "C" {
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
 #define CONFIG_VSOT_FEATURE_ALIAS         "feature"
-/*camera config module*/
+/*onvif config module*/
 #define CONFIG_VSOT_ONVIF_MODULE             "<ONVIF CONFIG MODULE>"
 #define CONFIG_VSOT_ONVIF_ALIAS              "vonvif"
 #define CONFIG_VSOT_ENABLE_ONVIF                "Enable Onvif       :"
 #define CONFIG_VSOT_ENABLE_ONVIF_AUTH           "Enable Onvif Auth  :"
 #define CONFIG_VSOT_ENABLE_ONVIF_ROTAION        "Enable Onvif Rotaion:"
 #define CONFIG_VSOT_ENABLE_ONVIF_SET_TIME       "Enable Onvif SetTime:"
+
+
+/*rtsp config module*/
+#define CONFIG_VSOT_RTSP_SERVER_MODULE        "<RTSP SERVER CONFIG MODULE>"               
+#define CONFIG_VSOT_RTSP_ALIAS                "vrtsp"
+#define CONFIG_VSOT_ENABLE_RTSP_AUDIO         "Enable RTSP Audio   :"
+#define CONFIG_VSOT_RTSP_AUTH                 "Enable RTSP Auth  :"
+
+
 /*camera config module*/
 #define CONFIG_VSOT_CAMM_MODULE             "<CAMERA CONFIG MODULE>"
 #define CONFIG_VSOT_CAMM_ALIAS              "vcamera"

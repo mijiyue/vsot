@@ -22,6 +22,7 @@
 #include "configApi.h"
 #include "sysInfoStatus.h"
 #include "webUnit.h"
+#include "rtspMainApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -220,6 +221,89 @@ RLSTATUS webCameraEnableOnvifAuthWrite(environment *pEnv,void *pObject,  void *p
 {
     configItemValueSet(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ENABLE_ONVIF_AUTH, (char *)pInputBuf);
     return OK;
+}
+
+void webCameraEnableRtspAuthRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCameraEnableRtspAuthWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH, (char *)pInputBuf);
+    return OK;
+}
+
+void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+        
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
+}
+
+void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+        
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
+}
+
+void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+        
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
+}
+
+void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebLogName, "param error!");
+        return;
+    }
+        
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
 }
 
 
@@ -525,6 +609,14 @@ status_t webModuleInit()
     DB_CreateEntry("CAMERA_EnableOnvifAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableOnvifAuthRead, NULL, NULL, 0);
     DB_CreateEntry("CAMERA_OnvifEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifWrite, NULL, 0);
     DB_CreateEntry("CAMERA_OnvifEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableOnvifAuthWrite, NULL, 0);
+
+    /*rtsp*/
+    DB_CreateEntry("CAMERA_EnableRtspAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableRtspAuthRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspMainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspSubStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265MainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265SubStreamUrlRead, NULL, NULL, 0);  
 
     /*noise*/
     DB_CreateEntry("VSOT_NoiseAlarm_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseEnableRead, webNoiseEnableWrite, NULL, 0);

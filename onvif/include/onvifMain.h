@@ -59,8 +59,6 @@ typedef int (*vSotOnvifH264ProfileLevelGetCb)(mmVideoH264Profile_e profile);
 
 typedef status_t (*vSotOnvifVideoStreamConfigOptionGetCb)(int32_t devId, int32_t chan, cameraStreamConfigOptions_t *param);
 
-typedef status_t (*vSotOnvifVideoRtspServerUrlGetCb)(char *url, int32_t size, int32_t index);
-
 typedef struct 
 {
     vSotOnvifVideoStreamCodecGetCb              onvifVideoStreamCodecGetCb;
@@ -73,7 +71,6 @@ typedef struct
     vSotOnvifVideoStreamProfileGetCb            onvifVideoStreamProfileGetCb;
     vSotOnvifH264ProfileLevelGetCb              onvifH264ProfileLevelGetCb;
     vSotOnvifVideoStreamConfigOptionGetCb       onvifVideoStreamConfigOptionGetCb;
-    vSotOnvifVideoRtspServerUrlGetCb            onvifVideoRtspServerUrlGetCb;
 
 }onvifVideoInfoRegister_t;
 
