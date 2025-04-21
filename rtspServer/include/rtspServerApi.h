@@ -22,6 +22,8 @@ extern "C" {
 #define RTSP_BUFFERSIZE 4096
 #define RTSP_PORT_DEFAULT 554
 #define VIDEO_STREAM_NUM_MAX          2
+#define SERVER_USER_MAX_NUM 20
+#define SERVER_PASSWD_MAX_NUM 20
 /**
  * @brief session状态
  */
@@ -145,6 +147,7 @@ typedef enum
     RTSP_SERVER_MEDIA_NOT_SUPPORT,
     RTSP_SERVER_NOT_ACCEPTABLE,
     RTSP_SERVER_BAD_REQUEST,
+    RTSP_SERVER_NOT_ENABLE,
 }rtspServerError_e;
 /**
  * @brief 传输方式

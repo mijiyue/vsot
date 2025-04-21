@@ -1652,6 +1652,18 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
     }
 
 }
+
+int32_t rtspServerGetSessionSize()
+{
+    int number = 0;
+
+    rtspSessionListLock();
+    number = uListSize(gRtspServerContext->sessionList);
+    rtspSessionListUnlock();
+
+    return number;
+}
+
 /**
 * @brief rtsp server总处理函数
 * @param rtsp server信息
@@ -1881,17 +1893,41 @@ status_t rtspServerDestroy(rtspServerContext_t *serverContext)
     close(serverContext->listenSocket);
 
     uFree(serverContext);
+    serverContext = NULL;
 
     logInfo(rtspServerLogTag, "%s Success !", __FUNCTION__);
     return OK;
 
 }
 
+status_t rtspServerUpdateUerAndPasswd(char *user, char *password)
+{
+    if (NULL == user || NULL == password)
+    {
+        logError(rtspServerLogTag, "%s user or password is NULL !", __FUNCTION__);
+        return ERROR;
+    }
+
+    logDebug(rtspServerLogTag, "%s newUser=%s, newPassword=%s", __FUNCTION__, user, password);
+
+    if (0 != strcmp(user, gRtspServerContext->serverUser))
+    {
+        uStrSafeCopy(gRtspServerContext->serverUser, USERNAME_LEN_MAX, user);
+    }
+
+    if (0 != strcmp(password, gRtspServerContext->serverPwd))
+    {
+        uStrSafeCopy(gRtspServerContext->serverPwd, PASSWORD_LEN_MAX, password);
+    }
+    
+    return OK;
+}
+
+
 static void rtspServerStart()
 {
     struct in_addr addr;
     char  wanIp[20];
-    char itemName[64];
     char username[64];
     char password[64];
     int32_t accountNum = 0;
@@ -1908,24 +1944,8 @@ static void rtspServerStart()
     addr.s_addr = nmGetActiveNonVirtualIp(NULL);
     inet_ntoa_b(addr, wanIp);
 
-    accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
-    for(i = 1; i <= accountNum; i++)
-    {
-        memset(itemName, 0, sizeof(itemName));
-        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_LEVEL);
-        level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
-
-        if (10 == level)
-        {
-            memset(itemName, 0, sizeof(itemName));
-            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_NAME);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
-
-            memset(itemName, 0, sizeof(itemName));
-            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_PASSWORD);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
-        }
-    }
+    uStrSafeCopy(username, sizeof(username), rtspServerGetUser());
+    uStrSafeCopy(password, sizeof(password), rtspServerGetPasswd());
     
     gRtspServerContext = rtspServerContextNew("rtspServer", wanIp, 554, username, password);
     rtspServerExecute(gRtspServerContext);
@@ -1952,15 +1972,9 @@ status_t rtspServerUrlGet(char *url, int32_t size, int32_t index)
     
     if (1==rtspServerEnableRtspAuth())
     {
-        memset(itemName, 0, sizeof(itemName));
-        memset(usr, 0, sizeof(usr));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, sizeof(usr));
+        uStrSafeCopy(usr,sizeof(usr), rtspServerGetUser());
+        uStrSafeCopy(pwd,sizeof(pwd), rtspServerGetPasswd());
 
-        memset(itemName, 0, sizeof(itemName));
-        memset(pwd, 0, sizeof(pwd));
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
         if (1 == index || 2 == index)
         {
             /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/

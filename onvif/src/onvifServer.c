@@ -91,7 +91,6 @@ void onvifServerBaseEventInitSendPorcess()
 
 STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
 {
-    char itemName[64];
     char username[64];
     char password[64];
     int32_t accountNum = 0;
@@ -111,30 +110,14 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
                 {
                     token = wsse->UsernameToken;
 
-                    accountNum = configGroupTotalNumberGet(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD);
+                    uStrSafeCopy(username, sizeof(username), imOnvifServerUser());
+                    uStrSafeCopy(password, sizeof(password), imOnvifServerPasswd());
 
-                    for(i = 1; i <= accountNum; i++)
+                    if (0 == strcmp(token->Username, username))
                     {
-                        memset(itemName, 0, sizeof(itemName));
-                        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_LEVEL);
-                        level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
-
-                        if (10 == level)
-                        {
-                            memset(itemName, 0, sizeof(itemName));
-                            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_NAME);
-                            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
-
-                            memset(itemName, 0, sizeof(itemName));
-                            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, i, MMI_ACCOUNT_PASSWORD);
-                            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
-
-                            if (0 == strcmp(token->Username, username))
-                            {
-                                return soap_wsse_verify_Password(soap, password);
-                            }
-                        }
+                        return soap_wsse_verify_Password(soap, password);
                     }
+
                     return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
                 }
             }
@@ -1290,15 +1273,12 @@ STATIC soap_status onvifServerGetUsersProcess(struct soap *soap, struct _tds__Ge
         response->User->Username = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
         if (response->User->Username)
         {
-            memset(itemName, 0, sizeof(itemName));
-            snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, response->User->Username, ONVIF_INFO_LENGTH);
+            uStrSafeCopy(response->User->Username, ONVIF_INFO_LENGTH, imOnvifServerUser());
         }
         response->User->Password = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
         if (response->User->Password)
         {
-            snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, response->User->Password, ONVIF_INFO_LENGTH);
+            uStrSafeCopy(response->User->Password, ONVIF_INFO_LENGTH, imOnvifServerUser());
         }
         
         response->User->UserLevel = tt__UserLevel__Administrator;

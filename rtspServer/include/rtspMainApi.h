@@ -67,6 +67,30 @@ status_t rtspServerMmaRegister(mmStreamOps_t *streamOps, mmDeviceOps_t *DeviceOp
 status_t rtspServerUrlGet(char *url, int32_t size, int32_t index);
 status_t rtspConfigModuleInit();
 
+/**
+ * @brief 更新RTSP服务器的用户名和密码
+ * 
+ * @param user     新的用户名
+ * @param password 新的密码
+ * 
+ * @return status_t 返回状态
+ *         - OK     更新成功
+ *         - ERROR  参数为空指针时返回错误
+ * 
+ * @note 如果新的用户名或密码与当前值相同，则不会进行更新
+ */
+status_t rtspServerUpdateUerAndPasswd(char *user, char *password);
+
+
+/**
+ * @brief 获取当前 RTSP 服务器中活跃会话的数量
+ * 
+ * 该函数通过加锁访问全局 RTSP 服务器上下文中的会话列表，
+ * 获取当前活跃的 RTSP 会话数量。
+ * 
+ * @return 返回当前活跃的 RTSP 会话数量
+ */
+int32_t rtspServerGetSessionSize();
 
 #ifdef __cplusplus
 }
