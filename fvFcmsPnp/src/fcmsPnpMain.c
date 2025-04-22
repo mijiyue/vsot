@@ -688,6 +688,11 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
         {
             gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_DEL,bindInfo);   
         }
+
+        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_DEL,bindInfo);
+        }
     }
     else
     {
@@ -1479,6 +1484,11 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
             {
                 gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);
             }
+
+            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            }
         }
         else
         {
@@ -1492,6 +1502,11 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
             if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
             {
                 gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
+            }
+
+            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
             }
         }
         else
