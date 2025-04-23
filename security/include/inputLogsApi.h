@@ -15,6 +15,7 @@
 extern "C"
 {
 #endif
+#define INPUT_LOGS_UPDATE    "INPUT_LOGS_UPDATE"
 
 #define INPUT_LOG_EXPORT            "/cgi-bin/inputlogs"
 
@@ -29,7 +30,7 @@ extern "C"
 
 #define INPUT_LOGS_TABLE_NAME_STR  "inputLogs"
 #define INPUT_LOGS_LIST_NUMS_MAX   10000
-#define INPUT_LOGS_COLUMN_NUM      7
+#define INPUT_LOGS_COLUMN_NUM      8
 #define INPUT_LOGS_ITEM_ID         "ID"
 #define INPUT_LOGS_ITEM_INDEX      "inputIndex"
 #define INPUT_LOGS_ITEM_TRIGGER    "trigger"
@@ -37,6 +38,7 @@ extern "C"
 #define INPUT_LOGS_ITEM_TIME       "time"
 #define INPUT_LOGS_ITEM_TYPE       "type"
 #define INPUT_LOGS_ITEM_ZONE_TYPE       "zone_type"
+#define INPUT_LOGS_ITEM_IS_READ    "is_read"
 
 #define DB_CREATE_INPUT_TABLE \
 "CREATE TABLE IF NOT EXISTS "INPUT_LOGS_TABLE_NAME_STR" (\
@@ -47,6 +49,7 @@ extern "C"
     "INPUT_LOGS_ITEM_TIME"     INTEGER,\
     "INPUT_LOGS_ITEM_TYPE"     INTEGER,\
     "INPUT_LOGS_ITEM_ZONE_TYPE"  INTEGER\
+    "INPUT_LOGS_ITEM_IS_READ"  INTEGER\
 );"
 
 typedef enum
@@ -68,6 +71,7 @@ typedef struct
     time_t issuingTime; /*触发时间*/
     inputLogsType_e type; /**< 输入口类型*/
     int32_t zone_type;/**< 区域类型*/
+    int32_t is_read;  /**< 是否已读，0表示已读 */
 }inputLogInfo_t;
 
 /**
@@ -134,6 +138,18 @@ imTableExecResult_e inputLogsInfoGetByIndex(int32_t rowIndex, inputLogInfo_t *in
  * @return 返回执行结果
  */
 imTableExecResult_e inputLogsInfoDelById(int32_t id);
+
+/**
+ * @brief 统计is_read为1的记录数量
+ * @return 符合条件的记录数，出错时返回-1
+ */
+int32_t inputLogsCountUnread();
+
+/**
+ * @brief 将所有INPUT_LOGS_ITEM_IS_READ为1的记录标记为已读（置为0）
+ * @return 返回执行结果
+ */
+imTableExecResult_e inputLogsMarkAllAsRead();
 
 #ifdef __cplusplus
 }
