@@ -31,9 +31,6 @@ typedef struct
 #define ONVIF_CONFIG_VIDEO_PARAMETER_MIN 0
 #define ONVIF_CONFIG_HIDDEN_OPTIONS_MAX 1
 
-#define ONVIF_CONFIG_DEFAULT_USER "admin"
-#define ONVIF_CONFIG_DEFAULT_PASSWD "admin"
-
 STATIC configErrNo_e onvifUserNameErrorCheckCb(const char *value);
 STATIC configErrNo_e onvifPasswordErrorCheckCb(const char *value);
 STATIC configErrNo_e onvifSetTimeErrorCheckCb(const char *value);
@@ -120,11 +117,21 @@ int32_t imOnvifEnableOnvifSetTime()
 
 const char *imOnvifServerUser()
 {
+    if (NULL == gOnvifGlobal.onvifServerUser || strlen(gOnvifGlobal.onvifServerUser) == 0)
+    {
+        return NULL;
+    }
+
     return gOnvifGlobal.onvifServerUser;
 }
 
 const char *imOnvifServerPasswd()
 {
+    if (strlen(gOnvifGlobal.onvifServerPasswd) == 0)
+    {
+        return NULL;
+    }
+    
     return gOnvifGlobal.onvifServerPasswd;
 }
 
@@ -163,8 +170,6 @@ STATIC void onvifConfigGlobalInitByDefault()
     gOnvifGlobal.enableOnvif = 1;
     gOnvifGlobal.enableOnvifRotaion = 0;
     gOnvifGlobal.enableOnvifSetTime = 0;
-    gOnvifGlobal.onvifServerUser = uStrGetCopy(ONVIF_CONFIG_DEFAULT_USER);
-    uStrSafeCopy(gOnvifGlobal.onvifServerPasswd, SERVER_PASSWD_MAX_NUM, ONVIF_CONFIG_DEFAULT_PASSWD);
 }
 
 STATIC addr_t onvifConfigTableCopyCb(int32_t groupId, int32_t index)

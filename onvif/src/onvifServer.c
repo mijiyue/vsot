@@ -109,9 +109,17 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
                 if (wsse->UsernameToken)
                 {
                     token = wsse->UsernameToken;
-
-                    uStrSafeCopy(username, sizeof(username), imOnvifServerUser());
-                    uStrSafeCopy(password, sizeof(password), imOnvifServerPasswd());
+                    
+                    if (NULL == imOnvifServerUser() && NULL == imOnvifServerPasswd())
+                    {
+                        uStrSafeCopy(username, sizeof(username), rtspServerGetUser());
+                        uStrSafeCopy(password, sizeof(password), rtspServerGetPasswd());
+                    }
+                    else
+                    {
+                        uStrSafeCopy(username, sizeof(username), imOnvifServerUser());
+                        uStrSafeCopy(password, sizeof(password), imOnvifServerPasswd());
+                    }
 
                     if (0 == strcmp(token->Username, username))
                     {
@@ -1271,14 +1279,29 @@ STATIC soap_status onvifServerGetUsersProcess(struct soap *soap, struct _tds__Ge
     if (response->User)
     {
         response->User->Username = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
-        if (response->User->Username)
-        {
-            uStrSafeCopy(response->User->Username, ONVIF_INFO_LENGTH, imOnvifServerUser());
-        }
         response->User->Password = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
-        if (response->User->Password)
+
+        if (NULL == imOnvifServerUser() && NULL == imOnvifServerPasswd())
         {
-            uStrSafeCopy(response->User->Password, ONVIF_INFO_LENGTH, imOnvifServerUser());
+            if (response->User->Username)
+            {
+                uStrSafeCopy(response->User->Username, ONVIF_INFO_LENGTH, rtspServerGetUser());
+            }
+            if (response->User->Password)
+            {
+                uStrSafeCopy(response->User->Password, ONVIF_INFO_LENGTH, rtspServerGetPasswd());
+            }
+        }
+        else
+        {
+            if (response->User->Username)
+            {
+                uStrSafeCopy(response->User->Username, ONVIF_INFO_LENGTH, imOnvifServerUser());
+            }
+            if (response->User->Password)
+            {
+                uStrSafeCopy(response->User->Password, ONVIF_INFO_LENGTH, imOnvifServerPasswd());
+            }
         }
         
         response->User->UserLevel = tt__UserLevel__Administrator;
