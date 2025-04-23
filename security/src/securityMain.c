@@ -798,11 +798,11 @@ STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
         return ERROR;
     }
 
-    vSotDebug(imsecurityLogName, "vmdStatus=%d,value=%d\n", gSecutityContext.vmdStatus, event->value);
+    vSotDebug(imsecurityLogName, "vmdStatus = [%d],value = [%d],call state = [%d]\n", gSecutityContext.vmdStatus, event->value,gSecutityContext.curState);
     
     if (event->value > 0)
     {
-        if (gSecutityContext.vmdStatus)
+        if (gSecutityContext.vmdStatus || CALL_STATE_IDLE != gSecutityContext.curState)
         {
             vSotDebug(imsecurityLogName, "do nothing \n");
             return OK;

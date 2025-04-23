@@ -502,7 +502,7 @@ STATIC void inputLogsDbCompatibleProcess()//兼容
     char checkColumnCmd[256];
     sqlite3_stmt *stmt = NULL;
     int columnExists = 0;
-    int idx;
+    int idx = 0;
 
     // 定义需要检查的列名数组
     const char *columnsToCheck[] = {
