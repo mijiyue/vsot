@@ -3,4 +3,5 @@ __EGS_SUPPORT__ =0
 __IPC_SUPPORT__ =0
 __MQTT_SUPPORT__ =0
 __RTSP_SUPPORT__ =1
+__LIVE555_SUPPORT__=0
 #add compile option before this line

@@ -1114,7 +1114,9 @@ STATIC void cameraTaskCenter()
     }
     else
     {
-        //vRtspServerModuleInit();       
+        #ifdef __LIVE555_SUPPORT__
+        vRtspServerModuleInit();
+        #endif
     }
 
     webModuleInitRegister(cameraWebInit);/*mmiModuleInit 调用要在 cameraModuleInit 之后*/
@@ -1152,6 +1154,7 @@ STATIC void cameraTaskCenter()
     info.onvifVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
     onvifInfoRegisterCb(&info);
 
+#ifndef __LIVE555_SUPPORT__
     memset(&rtspInfo, 0, sizeof(rtspVideoInfoRegister_t));
     rtspInfo.rtspVideoStreamCodecGetCb  = imVideoStreamCodecGet;
     rtspInfo.rtspVideoStreamResolutionGetCb = imVideoStreamResolutionGet;
@@ -1165,8 +1168,7 @@ STATIC void cameraTaskCenter()
     rtspInfo.rtspVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
     rtspInfo.rtspGetCameraTypeCb = imCameraGetCameraType;
     rtspVideoInfoRegisterCb(&rtspInfo);
-
-
+#endif
 
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);
 

@@ -32,6 +32,10 @@ libvsot_camera_a_SOURCES = src/cameraMain.c \
                            src/cameraAgingTest.c
 endif
 
+if RV1109
+libvsot_camera_a_SOURCES += src/rtspServer.c
+endif
+
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
 DEFS+=-DMMI_CONFIG
