@@ -250,6 +250,12 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
             {
                 gAlarmHandleResetCb(msgInfo.u.alarmInfo.index);
             }
+
+            if(gInputAlarmHandleResetCb)
+            {
+                gInputAlarmHandleResetCb(msgInfo.u.alarmInfo.index);
+            }
+
             uEventRaise(MQTT_RESET_INPUT, NULL,0);
         }
         else if(MQTT_AlARM_REPORT_TYPE_TAMPER == msgInfo.u.alarmInfo.type)
@@ -901,17 +907,6 @@ status_t mqttFanvilAlarmResetSend(mqtt_client_t *client, mqttAlarmReportInfo_t *
     if(MQTT_SUCCESS_ERROR != ret)
     {
         logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
-    }
-
-    if(gInputAlarmHandleResetCb)
-    {
-        char ResetCode[50] = {0};
-        char itemName[64] = {0};
-        memset(ResetCode, 0, sizeof(ResetCode));
-        memset(itemName, 0, sizeof(itemName));
-        snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, alarmReportInfo->index, CONFIG_VSOT_INPUT_DEVICE_RES_CODE);
-        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName, ResetCode, sizeof(ResetCode));
-        gInputAlarmHandleResetCb(alarmReportInfo->index, ResetCode);
     }
 
     uFree(msg);

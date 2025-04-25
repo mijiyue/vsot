@@ -189,7 +189,7 @@ typedef enum
 
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
-typedef status_t (*inputalarmHandleResetCb)(int32_t index, char *code);
+typedef status_t (*inputalarmHandleResetCb)(int32_t index);
 
 
 /*******************回调接口，函数指针声明**********************************/

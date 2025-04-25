@@ -168,32 +168,15 @@ STATIC status_t imInputKeyGetProgramKeyValue(int32_t keyIndex)
     return ret;
 }
 
-bool_t inputAlarmResetCodeVerificationProc(int32_t index, char *code)
+bool_t inputAlarmResetCodeVerificationProc(int32_t index)
 {
-    char resetCode[INPUT_DEVICE_RESETCODE_LEN] = {'\0'};
-    
-    if (NULL == code)
-    {
-        return FALSE;
-    }
+    imAlarmMode_e inputAlarmMode = IM_ALARM_MODE_NONE;
+    inputAlarmMode = securityConfigGetInputAlarmMode();
 
-    if (NULL == inputConfigGetInputResetCode(index-1, resetCode, INPUT_DEVICE_RESETCODE_LEN))
+    if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
     {
-        return FALSE;
-    }
-
-    if (0 == strcmp(resetCode, code))
-    {
-    
-        imRingToneStop(IM_TONE_INPUT_TRIGGER);
-        imAlarmMode_e inputAlarmMode = IM_ALARM_MODE_NONE;
-        inputAlarmMode = securityConfigGetInputAlarmMode();
-
-        if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
-        {
-            uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1]);
-            gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] = 0;
-        }
+        uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1]);
+        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] = 0;
 
         return TRUE;
     }
@@ -299,6 +282,10 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     }
     else
     {
+        if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] > 0)
+        {
+            uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index]);
+        }
         gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, alarmDelay);
     }
 

@@ -45,6 +45,12 @@ status_t inputModuleUnInit();
  */
 bool_t inputResetCodeVerificationProc(int32_t index, char *code);
 
+/**
+ * @brief 输入口复位布防处理，如果成功则重置定时器，失败什么也不做
+ * @param index 输入口索引
+ * @return TRUE/FALSE 是否重置成功
+ */
+bool_t inputAlarmResetCodeVerificationProc(int32_t index);
 
 #ifdef __cplusplus
 }
