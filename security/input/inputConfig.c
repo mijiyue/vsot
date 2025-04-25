@@ -201,12 +201,43 @@ STATIC status_t inputConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t inputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    int i = 0;
+    char itemName[40];
+    char inputList[40];
+    imAlarmStatus_e inputAlarmJudge = IM_ALARM_UNAVAILABLE;
+
     if (dataTableIndex<0 || dataTableIndex>=gInputConfDateTotalNum)
     {
         vSotInfo(inputConfigLogName, "index=[%d] error.", dataTableIndex);
         return ERROR;
     }
-    
+
+    memset(itemName, 0, sizeof(itemName));
+    memset(inputList, 0, sizeof(inputList));
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, dataTableIndex+1, CONFIG_VSOT_INPUT_DEVICE_ALARM);
+    inputAlarmJudge = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
+
+    if (inputAlarmJudge < IM_ALARM_MAX_SET || inputAlarmJudge > IM_ALARM_UNAVAILABLE)
+    {
+        for (i = 0; i < IM_SECURITY_MODE_NUM; i++)
+        {
+            memset(itemName, 0, sizeof(itemName));
+            snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUTMODULE_PREFIX, dataTableIndex, CONFIG_VSOT_INPUTMODULE_ENABLE);
+            snprintf(inputList, sizeof(inputList), "%s%d%s", CONFIG_VSOT_INPUTMODULE_LIST, i+1, CONFIG_VSOT_INPUTMODULE_LIST_END);
+
+            if(IM_ALARM_ENABLE == inputAlarmJudge)
+            {
+                configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName, "1");
+            }
+            else if( IM_ALARM_DISABLE == inputAlarmJudge)
+            {
+                configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, inputList, itemName, "0");
+            }
+        }
+        configApplySave();
+    }
+
     if (TRUE==gInputEnableChanged[dataTableIndex])
     {
         /*原先是关的，现在开了，需要检查是否是输入口触发*/
