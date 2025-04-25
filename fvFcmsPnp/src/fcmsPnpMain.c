@@ -7,6 +7,7 @@
 #include "uMem.h"
 #include "configApi.h"
 #include "configItemDefine.h"
+#include "vSotConfigItem.h"
 #include "uString.h"
 #include "logApi.h"
 #include "uEvent.h"
@@ -2032,20 +2033,17 @@ STATIC void fcmsPnpTaskCenter()
 STATIC status_t fcmsPnpMmiChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
-    char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
 
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
-    if(newEventParam && 0 == strcmp(newEventParam->moduleName, MMI_CONF_TABLE_HEAD) 
-                    && 0 == strcmp(newEventParam->subModuleName, MMI_ACCOUNT_TABLE_HEAD))
+    if(newEventParam && 0 == strcmp(newEventParam->moduleName, CONFIG_VSOT_RTSP_SERVER_MODULE))
     {
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
 
-        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password));
+
         if(0 != strcmp(username,gMmiUsername) || 0 != strcmp(password,gMmiPassword))
         {
             logInfo(gFcmsPnpLogName, "[%s][%d]", __FUNCTION__,__LINE__);
@@ -2118,11 +2116,10 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
     char itemName[NAME_LEN_MAX] = {0};
     char ip[PNP_MQTT_BUFFER_SIZE_16] = {0};
 
-    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
-    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gMmiUsername, sizeof(gMmiUsername));
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, gMmiUsername, sizeof(gMmiUsername));
 
-    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
-    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gMmiPassword, sizeof(gMmiPassword));
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, gMmiPassword, sizeof(gMmiPassword));
+
     in.s_addr = nmGetActiveIp(NULL);
     if (0 == in.s_addr)
     {

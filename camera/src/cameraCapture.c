@@ -174,6 +174,10 @@ STATIC void cameraPhotoTask(int32_t socket)
     if (file == NULL)
     {
         vSotError(cameraCaptureName, "tar file [ %s ] open error.", filePath);
+
+        mtHttpSendMsgBody(socket, "0", strlen("0"));
+        taskDelay(10);
+
         remove(filePath);
         appRequestCloseSocket(socket);
         return ;

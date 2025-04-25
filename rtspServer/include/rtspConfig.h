@@ -15,6 +15,34 @@
  
  int32_t rtspServerEnableRtspAudio();
  int32_t rtspServerEnableRtspAuth();
+
+ /**
+ * @brief 获取 RTSP 服务器使能状态
+ * 
+ * @return int32_t RTSP 服务器的使能状态
+ *         - 0: RTSP 服务器禁用
+ *         - 1: RTSP 服务器使能
+ */
+int32_t rtspServerEnableRtsp();
+
+
+/**
+ * @brief 获取 RTSP 服务器用户名
+ * 
+ * @return const char* 返回 RTSP 服务器的用户名字符串
+ * 
+ * @note 该函数从全局配置结构体 gRtspGlobal 中获取用户名
+ */
+const char* rtspServerGetUser();
+
+/**
+ * @brief 获取 RTSP 服务器密码
+ * 
+ * @return const char* 返回 RTSP 服务器密码字符串
+ * 
+ * @note 该函数返回全局配置中存储的 RTSP 服务器密码
+ */
+const char* rtspServerGetPasswd();
  
  #ifdef __cplusplus
  }

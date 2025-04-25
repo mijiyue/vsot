@@ -297,6 +297,13 @@ int RtspDescribe(rtspSessionInfo_t *sessionInfo)
     rtspDesFormat_e format = RTSP_SDP_FORMAT;
     char descr[4096];
 
+    if (1 != rtspServerEnableRtsp())
+    {
+        sendReply(503, 0, sessionInfo);
+        logError(rtspServerRecvLogTag, "rtsp server not enable");
+        return RTSP_SERVER_NOT_ENABLE;
+    }
+
     memset(&(sessionInfo->rtspInfo), 0, sizeof(rtspInfo_t));
     generateSecureRandom(SERVER_IP_LEN, sessionInfo->rtspInfo.nonce); //取16位，但转换成字符串会变成32位
     uStrSafeCopy(sessionInfo->rtspInfo.method, SERVER_IP_LEN, RTSP_METHOD_STR_DESCRIBE);

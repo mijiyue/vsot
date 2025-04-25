@@ -581,15 +581,9 @@ char *fvInformMsgCreate(int32_t eventCode)
 
         inetAddr.s_addr = activeIp;
 
-        memset(itemName, 0, sizeof(itemName));
-        memset(username, 0, sizeof(username));
-        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_NAME);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
 
-        memset(itemName, 0, sizeof(itemName));
-        memset(password, 0, sizeof(password));
-        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_PASSWORD);
-        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password));    
 
         memset(url, 0, sizeof(url));
         snprintf(url, sizeof(url),"rtsp://%s:%s@%s/h264/stream.live0", username, password, inet_ntoa(inetAddr));
