@@ -1076,18 +1076,7 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
             imAlarmStatus_e inputAlarmJudge = 0;
             snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_INPUT_PREFIX, inputInfo->index, CONFIG_VSOT_INPUT_DEVICE_ALARM);
             inputAlarmJudge = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_INPUT_LIST, itemName);
-            if(IM_ALARM_ENABLE == inputAlarmJudge)
-            {
-                if(IM_ALARM_MODE_DISARMED != inputAlarmMode)
-                {
-                    if (0 == inputModuleConfigGetInputEnable(inputAlarmMode, inputInfo->index-index-1))
-                    {
-                        vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-index-1);
-                        return 0;
-                    }
-                }
-            }
-            else
+            if(IM_ALARM_ENABLE != inputAlarmJudge)//非24H都检查是否使能
             {
                 if (0 == inputModuleConfigGetInputEnable(inputAlarmMode, inputInfo->index-index-1))
                 {

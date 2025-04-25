@@ -186,7 +186,7 @@ bool_t inputAlarmResetCodeVerificationProc(int32_t index, char *code)
     {
     
         imRingToneStop(IM_TONE_INPUT_TRIGGER);
-        imAlarmMode_e inputAlarmMode = -1;
+        imAlarmMode_e inputAlarmMode = IM_ALARM_MODE_NONE;
         inputAlarmMode = securityConfigGetInputAlarmMode();
 
         if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
