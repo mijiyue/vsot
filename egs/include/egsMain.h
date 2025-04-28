@@ -322,6 +322,12 @@ typedef enum
     EGS_LOG_SERVER_TYPE_FCMS,
 }egsLogServerType_e;
 
+typedef enum
+{
+    EGS_RELAY_LOG_EXPORT_DISABLE = 0,
+    EGS_RELAY_LOG_EXPORT_ENABLE = 1,
+}egsLogExport_e;
+
 /**
  * @brief 添加人脸信息到人脸处理模块
  * @param faceId 唯一表示

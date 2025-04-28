@@ -51,6 +51,11 @@
 #include "platformAccessConfig.h"
 #include "uSocket.h"
 
+#define EGS_REPORT_TASK_NAME            "egsReportTask"
+#define EGS_REPORT_TASK_PRIORITY        139
+#define EGS_REPORT_TASK_STACK_SIZE      4*1024
+#define EGS_REPORT_MSG_NUM_MAX          3
+
 #define EGS_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:8888/v1/api/device_log"
 #define EGS_MQTT_AGENT_HTTP_API_POST_DEVICE_LOG_URL   "http://127.0.0.1:9999/v1/api/device_log"
 #define PLATFORM_ACCESS_CONFIG_ENABLE       1
@@ -80,6 +85,22 @@ typedef enum
     FCMS_RELAY_OPEN_FAIL = 0, 
     FCMS_RELAY_OPEN_SUCCESS,
 }fcmsRelayOpenResult_e;
+
+STATIC MSG_Q_ID gEgsReportMsgQ = NULL;
+STATIC bool_t gEgsReportTaskRunning = FALSE;
+
+STATIC status_t egsReportConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize);
+STATIC status_t egsReportMsgSend(egsReportInfo_t *msg);
+
+
+STATIC const char *egsReportTypeToString(egsReportType_e type)
+{
+    switch(type)
+    {
+        case EGS_REPORT_RELAY_OPEN:     return "relay open report";
+        default:                        return "invalid event";
+    }
+}
 
 int32_t cJSONAddItemToObjectForHttpApi(cJSON *object,const char *string,cJSON *item)
 {
@@ -3018,12 +3039,6 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
         return NULL;
     }
 
-    if (receiveInfo->type != EGS_REPORT_RELAY_OPEN)
-    {
-        logError(egsHttpApiLogName, "%s receive type is %d!!\n", __FUNCTION__, receiveInfo->type);
-        return NULL;
-    }
-
     logDebug(egsHttpApiLogName, "%s snapshotMode = %d\n", __FUNCTION__, snapshotMode);
 
     openInfo.result = receiveInfo->u.openInfo.result;
@@ -3165,12 +3180,6 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     if (NULL == receiveInfo)
     {
         logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);   
-        return NULL;
-    }
-
-    if (receiveInfo->type != EGS_REPORT_RELAY_OPEN)
-    {
-        logError(egsHttpApiLogName, "%s receive type is %d!!\n", __FUNCTION__, receiveInfo->type);   
         return NULL;
     }
 
@@ -4456,11 +4465,6 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
     char *dataJson = NULL;
     char *serverUrl = NULL;
 
-    if (reportInfo->type != EGS_REPORT_RELAY_OPEN)
-    {
-        return ERROR;
-    }
-
     serverUrl = securityConfigRelayLogSeverAddrGet();
 
     if (NULL == serverUrl || strlen(serverUrl) == 0)
@@ -4567,9 +4571,9 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
             //开门类型不是face，把图片删除
             if (RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type)
             {
-                if(remove(reportInfo->u.openInfo.currentPic) != 0)
+                if(remove(reportInfo->u.openInfo.recordPic) != 0)
                 {
-                    logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.currentPic);
+                    logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.recordPic);
                 }
             }
             else
@@ -4579,7 +4583,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
         }
         else
         {
-            logError(egsHttpApiLogName, "[%s][%d]snapshot path error[%s].", __FUNCTION__,__LINE__,reportInfo->u.openInfo.currentPic);
+            logError(egsHttpApiLogName, "[%s][%d]snapshot path error[%s].", __FUNCTION__,__LINE__,reportInfo->u.openInfo.recordPic);
         }
     }
     else
@@ -4601,20 +4605,20 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
     return ret;
 }
 
-status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+status_t egsRelayOpenReportProcess(egsReportInfo_t *reportInfo)
 {
-    int fd = -1;
-    egsReportInfo_t* reportInfo = NULL;
-    char * strInfo = NULL;
-    int platformEnable = platformAccessEnableGet();
-    int platformType = platformAccessTypeGet();
-    char *relayLogSeverAddr = securityConfigRelayLogSeverAddrGet();
+    int32_t fd = -1;
+    int32_t platformEnable = platformAccessEnableGet();
+    int32_t platformType = platformAccessTypeGet();
     int32_t relayLogSeverType = securityConfigRelayLogSeverTypeGet();
     int32_t relayLogSeverPort = securityConfigRelayLogSeverPortGet();
     int32_t relayLogExportEnable = securityConfigRelayLogExportEnableGet();
-    char deviceLogUrl[128] = {0};
     int32_t includeFaceRecognition = FALSE;
-    if (NULL == eventParam)
+    char * strInfo = NULL;
+    char *relayLogSeverAddr = securityConfigRelayLogSeverAddrGet();
+    char deviceLogUrl[128] = {0};
+
+    if (NULL == reportInfo)
     {
         return ERROR;
     }
@@ -4623,7 +4627,6 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     if(PLATFORM_ACCESS_CONFIG_ENABLE == platformEnable && PLATFORM_UCLOUD == platformType)
     {
         logDebug(egsHttpApiLogName, "%s xl_mqtt start OK!\n", __FUNCTION__);
-        reportInfo = (egsReportInfo_t*) eventParam;
         strInfo = egsDeviceLogCreatByJson(reportInfo);
         if (NULL != strInfo)
         {
@@ -4632,10 +4635,6 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             {
                 close(fd);
             }
-        }
-
-        if (strInfo)
-        {
             uFree(strInfo);
             strInfo = NULL;
         }
@@ -4643,7 +4642,6 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     else if(EGS_LOG_SERVER_TYPE_HTTP_API == relayLogSeverType && relayLogExportEnable)
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s relayLogSeverPort = %d\n", __FUNCTION__,relayLogSeverAddr,relayLogSeverPort);
-        reportInfo = (egsReportInfo_t*) eventParam;
         includeFaceRecognition = (reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE || \
                                   reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
                                   reportInfo->u.openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
@@ -4664,10 +4662,6 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
             {
                 close(fd);
             }
-        }
-
-        if (strInfo)
-        {
             uFree(strInfo);
             strInfo = NULL;
         }
@@ -4675,7 +4669,6 @@ status_t egsHttpApiEgsEventHandleProcess(char* eventName, void* handle, int32_t*
     else if(EGS_LOG_SERVER_TYPE_FCMS == relayLogSeverType && relayLogExportEnable)
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s\n", __FUNCTION__,relayLogSeverAddr);
-        reportInfo = (egsReportInfo_t*) eventParam;
         cameraCaptureLogReportServer(reportInfo);
     }
     else
@@ -4726,9 +4719,145 @@ status_t egsMqttAgentHttpApiEgsEventHandleProcess(char* eventName, void* handle,
     return OK;
 }
 
+status_t egsReportEventHandleProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+{
+    egsReportInfo_t* reportInfo = NULL;
+    egsReportInfo_t info = {0};
+    status_t ret = ERROR;
+
+    if(NULL == eventParam)
+    {
+        logError(egsHttpApiLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    reportInfo = (egsReportInfo_t*) eventParam;
+    memcpy(&info,reportInfo,sizeof(egsReportInfo_t));
+    ret = egsReportMsgSend(&info);
+    if (ret != OK)
+    {
+        if (EGS_REPORT_RELAY_OPEN == reportInfo->type && 
+            RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type && 
+            0 != strlen(reportInfo->u.openInfo.recordPic) && 
+            0 == access(reportInfo->u.openInfo.recordPic, F_OK))
+        {
+            if(remove(reportInfo->u.openInfo.recordPic) != 0)
+            {
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.recordPic);
+            }
+        }
+        logError(egsHttpApiLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+/**
+ * @brief msg发送接口
+ */
+STATIC status_t egsReportMsgSend(egsReportInfo_t *msg)
+{
+    int32_t ret = ERROR;
+    
+    if (gEgsReportMsgQ)
+    {
+        ret = msgQSend(gEgsReportMsgQ, (char *)msg, sizeof(egsReportInfo_t), NO_WAIT, MSG_PRI_NORMAL);
+        if (ret != OK)
+        {
+            logError(egsHttpApiLogName, "[%s]fvRinoLink msg send error \n",__FUNCTION__);
+        }
+    }
+    return ret;
+}
+
+/**
+ * @brief 主任务事件处理
+ */
+STATIC status_t egsReportTaskCenter()
+{
+    egsReportInfo_t msg;
+
+    gEgsReportTaskRunning = TRUE;
+    uEventClear(CONFIG_EVENT_NAME, (EVENTPROCESS)egsReportConfigChangeCb, NULL);
+    while (TRUE)
+    {
+        memset(&msg, 0, sizeof(egsReportInfo_t));
+        msgQReceive(gEgsReportMsgQ, (char *)&msg, sizeof(egsReportInfo_t), WAIT_FOREVER);
+        logDebug(egsHttpApiLogName, "[%s][%d] receive msg type=[%s]\n",__FUNCTION__,__LINE__,egsReportTypeToString(msg.type));
+        if(EGS_REPORT_RELAY_OPEN == msg.type)
+        {
+            egsRelayOpenReportProcess(&msg);
+        }
+        else
+        {
+            logWarn(egsHttpApiLogName, "[%s][%d]not handle type=[%d]\n",__FUNCTION__,__LINE__,msg.type);
+        }
+    }
+
+	return OK;
+}
+
+STATIC status_t egsReportTaskCenterStart()
+{
+    if(TRUE == gEgsReportTaskRunning)
+    {
+        logDebug(egsHttpApiLogName, "%s egs report task running !\n", __FUNCTION__);
+        return OK;
+    }
+
+    if(NULL == gEgsReportMsgQ)
+    {
+        gEgsReportMsgQ = msgQCreate(EGS_REPORT_MSG_NUM_MAX, sizeof(egsReportInfo_t), MSG_Q_FIFO);
+        if(NULL != gEgsReportMsgQ)
+        {
+            taskSpawn(EGS_REPORT_TASK_NAME, EGS_REPORT_TASK_PRIORITY, 0, EGS_REPORT_TASK_STACK_SIZE, (FUNCPTR)egsReportTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        else
+        {
+            logError(egsHttpApiLogName, "[%s] msg create error !\n", __FUNCTION__);
+            return ERROR;
+        } 
+    }
+    else
+    {
+        taskSpawn(EGS_REPORT_TASK_NAME, EGS_REPORT_TASK_PRIORITY, 0, EGS_REPORT_TASK_STACK_SIZE, (FUNCPTR)egsReportTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        logWarn(egsHttpApiLogName, "[%s] maybe task start error !\n", __FUNCTION__);
+    }
+
+    return OK;
+}
+
+/**
+ * @brief relay log上报配置改变处理函数
+ */
+STATIC status_t egsReportConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    egsLogExport_e enableFlag = EGS_RELAY_LOG_EXPORT_DISABLE;
+    char serverUrl[URL_LEN_MAX] = {0};
+
+    configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
+
+    if(NULL != newEventParam && 
+        0 == strcmp(newEventParam->moduleName, CONFIG_VSOT_SECURITY_MODULE) && 
+        0 == strcmp(newEventParam->subModuleName, ""))
+    {
+        configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_RELAY_SERVER_ADDR,serverUrl,sizeof(serverUrl));
+        enableFlag = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE);
+        if(0 != strlen(serverUrl) && EGS_RELAY_LOG_EXPORT_ENABLE == enableFlag)
+        {
+            egsReportTaskCenterStart();
+            logInfo(egsHttpApiLogName, "[%s][%d] egs report task start", __FUNCTION__,__LINE__);
+        }
+    }
+    return OK;
+}
+
 status_t egsApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
+    egsLogExport_e enableFlag = EGS_RELAY_LOG_EXPORT_DISABLE;
+    char serverUrl[URL_LEN_MAX] = {0};
+
     imHttpApiConfigModuleInit();
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPersonsProcess, IM_HTTP_API_PERSONS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPeopleProcess, IM_HTTP_API_PEOPLE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
@@ -4739,8 +4868,19 @@ status_t egsApiProductHttpInit()
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERSONS_SOURCE_NAME, (FUNCPTR)egsApiProductGetPersionsInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
     /*主动上传过人记录*/
-    uEventCare("EGS_EVENT_REPORT", egsHttpApiEgsEventHandleProcess, NULL);
-    uEventCare("EGS_MQTT_AGENT_EVENT_REPORT", egsMqttAgentHttpApiEgsEventHandleProcess, NULL);
+    uEventCare("EGS_EVENT_REPORT", (EVENTPROCESS)egsReportEventHandleProcess, NULL);
+    // uEventCare("EGS_MQTT_AGENT_EVENT_REPORT", (EVENTPROCESS)egsMqttAgentHttpApiEgsEventHandleProcess, NULL);
 
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_RELAY_SERVER_ADDR,serverUrl,sizeof(serverUrl));
+    enableFlag = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_RELAY_LOG_EXPORT_ENABLE);
+    if(0 != strlen(serverUrl) && EGS_RELAY_LOG_EXPORT_ENABLE == enableFlag)
+    {
+        egsReportTaskCenterStart();
+    }
+    else
+    {
+        uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)egsReportConfigChangeCb, NULL);
+    }
+    
     return OK;
 }

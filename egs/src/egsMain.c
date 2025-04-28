@@ -342,7 +342,7 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     }
 
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
-    uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+    // uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 }
 
 uint32_t egsMultiCheckQrStringRecv()
