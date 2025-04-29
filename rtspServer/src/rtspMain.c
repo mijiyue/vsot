@@ -1592,6 +1592,7 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
         if (sessionInfo)
         {     
             type = RTSP_UPDATE_NONE;
+            memset(sessionInfo->recvBuffer, 0, RTSP_BUFFERSIZE);
             /*read client*/
             ret = tcpRead(sessionInfo->clientSocket, sessionInfo->recvBuffer, RTSP_BUFFERSIZE, &sessionInfo->recvSize);
             if (ret == OK)
