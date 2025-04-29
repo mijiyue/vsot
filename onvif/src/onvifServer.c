@@ -4398,10 +4398,12 @@ STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt
         if (response->MediaUri->Uri)
         {
             memset(uri, 0, sizeof(uri));
+            #ifdef __RTSP_SUPPORT__
             if (OK == rtspServerUrlGet(uri, ONVIF_INFO_LENGTH, i))
             {
                 uStrSafeCopy(response->MediaUri->Uri, ONVIF_INFO_LENGTH, uri);
             }
+            #endif
         }
         
         response->MediaUri->InvalidAfterConnect = xsd__boolean__false_;
