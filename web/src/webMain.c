@@ -483,7 +483,9 @@ void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject
         return;
     }
         
+#ifdef __RTSP_SUPPORT__
     rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
+#endif
 }
 
 void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -493,8 +495,9 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
         vSotInfo(imWebLogName, "param error!");
         return;
     }
-        
+#ifdef __RTSP_SUPPORT__
     rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
+#endif
 }
 
 void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -504,8 +507,9 @@ void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pOb
         vSotInfo(imWebLogName, "param error!");
         return;
     }
-        
+#ifdef __RTSP_SUPPORT__
     rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
+#endif
 }
 
 void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -515,8 +519,9 @@ void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObj
         vSotInfo(imWebLogName, "param error!");
         return;
     }
-        
+#ifdef __RTSP_SUPPORT__
     rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
+#endif
 }
 
 RLSTATUS webUiDefaultStandbyModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
