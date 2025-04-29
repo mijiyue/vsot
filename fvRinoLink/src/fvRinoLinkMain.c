@@ -530,6 +530,18 @@ status_t fvRinoLinkChannelUseUnbound(char *remoteNum)
                 tokenGetInfo.connectId = 0;
                 fvRinoLinkTokenGetProcess(&tokenGetInfo);
                 fvRinoLinkListCallAdd(remoteNum,tokenGetInfo.channelName);
+                logWarn(fvRinoLinkMainLogName, "[%s]token regain number = [%s] channel = [%s]!\n",__FUNCTION__,remoteNum,tokenGetInfo.channelName);
+            }
+            else if(FV_RINO_LINK_DOOR_PHONE == gDeviceType)
+            {
+                fvRinoLinkChannelCreate(gUnboundTokenInfo.channelName,sizeof(gUnboundTokenInfo.channelName));
+                uStrSafeCopy(tokenGetInfo.channelName,sizeof(tokenGetInfo.channelName),gUnboundTokenInfo.channelName);
+                tokenGetInfo.rejoin = FALSE;
+                tokenGetInfo.connectId = 0;
+                tokenGetInfo.type = MQTT_RINO_CHANNEL_UNBOUND;
+                fvRinoLinkTokenGetProcess(&tokenGetInfo);
+                fvRinoLinkListCallAdd(remoteNum,tokenGetInfo.channelName);
+                logWarn(fvRinoLinkMainLogName, "[%s]unbound token regain number = [%s] channel = [%s]!\n",__FUNCTION__,remoteNum,tokenGetInfo.channelName);
             }
             else
             {
