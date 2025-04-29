@@ -52,6 +52,7 @@ typedef struct
     bool_t hold;       /*holding或者held状态*/
     bool_t ring;       /*来电*/
     bool_t mute;       /*talking mute*/
+    bool_t ringMute;   /*ringing mute*/
     bool_t bootPrompt; /*开机提示*/
     bool_t agingtestMark; /*老化测试标志   */
     bool_t resetPhone; /*恢复出厂提示   */
@@ -179,6 +180,7 @@ STATIC void imLedStateShow()
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.inUsing?"talking":"not talking");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.missedCall?"missedCall":"not missedCall");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.mute?"mute":"not mute");
+    vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ringMute?"ringMute":"ring not mute");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMessage?"message":"not message");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.newMwi?"newMwi":"not newMwi");
     vSotDebug(imLedLogName, "is %s\n", gImLedInfo.ring?"ring":"not ring");
@@ -352,7 +354,7 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         }
     }
 
-    if (gImLedInfo.mute)
+    if (gImLedInfo.mute || gImLedInfo.ringMute)
     {
         value = imLedConfigGetMuteAction(index);
 
@@ -806,11 +808,11 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
         {
             if(TRUE == pfmEvent->u.mute.state)
             {
-                gImLedInfo.mute = TRUE;
+                gImLedInfo.ringMute = TRUE;
             }
             else
             {
-                gImLedInfo.mute = FALSE;
+                gImLedInfo.ringMute = FALSE;
             }
 
             break;
@@ -1151,9 +1153,9 @@ STATIC int32_t imLedCallStateChangedCb(char * eventName, void * handle, int32_t 
 
     if(CALL_STATE_RING != info->changedState)
     {
-        if(TRUE == gImLedInfo.mute)
+        if(TRUE == gImLedInfo.ringMute)
         {
-            gImLedInfo.mute = FALSE;
+            gImLedInfo.ringMute = FALSE;
         }
     }
 
