@@ -1585,8 +1585,8 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 getItemValueFromObject("callForward", info.secNumber, sizeof(info.secNumber), array); 
                 info.times = atoi(timeStr);
                 item = cJSON_GetObjectItem(array, "picture"); 
-                
-                if (item && item->valuestring && strlen(item->valuestring) > 0 && (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/"))))
+
+                if (item && item->valuestring && strlen(item->valuestring) > 0 && (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/")) || 0 == strncasecmp(item->valuestring, EGS_PICTURE_PHOTO_PATH, strlen(EGS_PICTURE_PHOTO_PATH))))
                 {
                     if (info.faceId)
                     {
