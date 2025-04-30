@@ -141,7 +141,7 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, doorCtrlInfo->ctrlInfo.user);
     while (i < total)
     {
-        if (doorCtrlInfo->ctrlInfo.index[i] > 0)
+        if (doorCtrlInfo->ctrlInfo.index[i] > 0 && doorCtrlInfo->ctrlInfo.index[i] <= sysInfoGetDoorNums())
         {
             openInfo.relayIndex = doorCtrlInfo->ctrlInfo.index[i]-1;
             if (MQTT_DOOR_OPEN == doorCtrlInfo->ctrlInfo.action[i])
@@ -153,6 +153,10 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
                 uEventRaise("EGS_EVENT_RELAY_CLOSE_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
             }
             doorCtrlInfo->resultInfo.result[i] = MQTT_RESULT_SUCCESS;
+        }
+        else
+        {
+            doorCtrlInfo->resultInfo.result[i] = MQTT_RESULT_FAIL;
         }
         i++;
     }
