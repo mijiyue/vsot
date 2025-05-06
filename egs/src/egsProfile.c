@@ -986,12 +986,12 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
 int32_t egsTimeJudgment(const char *timeDomain)
 {
     int len;
-    int hour, minute;
+    char timeList[2][16] = {0};
+    char sTime[2][16] = {0};
+    char eTime[2][16] = {0};
     int i;
-    char* eTime;
-    char* sTime;
+    int arrayNum;
     char *timeMinute;
-    char hours[len];
 
     if (NULL == timeDomain)
     {
@@ -1029,39 +1029,45 @@ int32_t egsTimeJudgment(const char *timeDomain)
         }
     }
 
-    memset(hours, 0, len);
-    strcpy(hours, timeDomain);
+    arrayNum = uStrListGet(timeDomain, timeList, 2, 16, '-');
+    if (arrayNum != 2)
+    {
+        vSotDebug(egsProfileLogName, "arrayNum is [%d]  error\n", arrayNum);
+        return ERROR;
+    }
 
-    if (NULL == strstr(hours, "-"))
+    if (NULL != strchr(timeList[0], '-') || NULL != strchr(timeList[1], '-'))
+    {
+        vSotDebug(egsProfileLogName, "timeList[0] is [%s],timeList[1] is [%s] \n", timeList[0], timeList[1]);
+        return ERROR;
+    }
+
+    if (NULL == strchr(timeList[0], ':') || NULL == strchr(timeList[1], ':'))
+    {
+        vSotDebug(egsProfileLogName, "timeList[0] is [%s],timeList[1] is [%s] \n", timeList[0], timeList[1]);
+        return ERROR;
+    }
+
+    arrayNum = uStrListGet(timeList[0], sTime, 2, 16, ':');
+    if (arrayNum != 2)
+    {
+        vSotDebug(egsProfileLogName, "sTime get error arrayNum is [%d]  error\n", arrayNum);
+        return ERROR;
+    }
+
+    if (atoi(sTime[0]) > 23 || atoi(sTime[1]) > 59)
     {
         return ERROR;
     }
 
-    eTime = strstr(hours, "-") + 1;
-    sTime = strtok(hours, "-");
-    if (NULL != strchr(eTime, '-'))
+    arrayNum = uStrListGet(timeList[1], eTime, 2, 16, ':');
+    if (arrayNum != 2)
     {
+        vSotDebug(egsProfileLogName, "eTime get error arrayNum is [%d]  error\n", arrayNum);
         return ERROR;
     }
 
-    timeMinute = strstr(eTime, ":") + 1;
-    if (NULL != strchr(timeMinute, ':'))
-    {
-        return 1;
-    }
-    sscanf(sTime, "%d:%d", &hour, &minute);
-    if (hour > 23 || minute > 59)
-    {
-        return ERROR;
-    }
-
-    timeMinute = strstr(eTime, ":") + 1;
-    if (NULL != strchr(timeMinute, ':'))
-    {
-        return 1;
-    }
-    sscanf(eTime, "%d:%d", &hour, &minute);
-    if (hour > 23 || minute > 59)
+    if (atoi(eTime[0]) > 23 || atoi(eTime[1]) > 59)
     {
         return ERROR;
     }
@@ -1294,12 +1300,14 @@ STATIC int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
     //固定判断星期与日期相对是否合法
     if (egsFixedJudgment(conList[1], conList[3]) != OK)
     {
+        vSotDebug(egsProfileLogName, "egsFixedJudgment error \n");
         return ERROR;
     }
 
     //小时和分钟
     if (egsTimeJudgment(conList[0]) != OK)
     {
+        vSotDebug(egsProfileLogName, "egsTimeJudgment error \n");
         return ERROR;
     }
     sscanf(conList[0], "%[^-]-%s", Info->sTime, Info->eTime);
@@ -1463,6 +1471,7 @@ STATIC bool_t egsTimeProfileSection(egsProfileInfo_t *info)
     {
         return FALSE;
     }
+
     curTime = time(NULL);
     if (info->type == EGS_PROFILE_REPAT_NONE)
     {
@@ -1823,37 +1832,37 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
     while(i < num)
     {
         if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
-	{
-	    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
-	    if (OK == egsCronConversion(cronString, &profileInfo))
-	    {
-	        periodCheck = TRUE;
-	    }
-	}
-	else if (strstr(dataList[i], "T1:") && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
-	{
-	    uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T1:"));
-	    if (OK == egsTimeSyncopation(cronString)) 
-	    {
-	        return TRUE;
-	    }
-	}
-	else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
-	{
-	    periodCheck = TRUE;
-	}
+        {
+            uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
+            if (OK == egsCronConversion(cronString, &profileInfo))
+            {
+                periodCheck = TRUE;
+            }
+        }
+        else if (strstr(dataList[i], "T1:") && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
+        {
+            uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T1:"));
+            if (OK == egsTimeSyncopation(cronString)) 
+            {
+                return TRUE;
+            }
+        }
+        else if (egsProfileInfoGetByName(dataList[i], &profileInfo, -1)==IM_TABLE_SUCCESS)
+        {
+            periodCheck = TRUE;
+        }
 
-	if (TRUE == periodCheck)
-	{
-	    if (egsTimeProfileSectionTypeSelect(&profileInfo))
-	    {
-	        return TRUE;
-	    }
-	    else
-	    {
-	        logDebug(egsProfileLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
-	    }
-	}
+        if (TRUE == periodCheck)
+        {
+            if (egsTimeProfileSectionTypeSelect(&profileInfo))
+            {
+                return TRUE;
+            }
+            else
+            {
+                logDebug(egsProfileLogName, "%s [%s] Not valid time \n", __FUNCTION__, dataList[i]); 
+            }
+        }
         i++;
     }
     return FALSE;
