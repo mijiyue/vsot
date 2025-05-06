@@ -112,8 +112,8 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
                     
                     if (NULL == imOnvifServerUser() && NULL == imOnvifServerPasswd())
                     {
-                        uStrSafeCopy(username, sizeof(username), rtspServerGetUser());
-                        uStrSafeCopy(password, sizeof(password), rtspServerGetPasswd());
+                        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username)); 
+                        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password)); 
                     }
                     else
                     {
@@ -1285,11 +1285,12 @@ STATIC soap_status onvifServerGetUsersProcess(struct soap *soap, struct _tds__Ge
         {
             if (response->User->Username)
             {
-                uStrSafeCopy(response->User->Username, ONVIF_INFO_LENGTH, rtspServerGetUser());
+                configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_USER, response->User->Username,  ONVIF_INFO_LENGTH); 
+                
             }
             if (response->User->Password)
             {
-                uStrSafeCopy(response->User->Password, ONVIF_INFO_LENGTH, rtspServerGetPasswd());
+                configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_PASSWD, response->User->Password,  ONVIF_INFO_LENGTH); 
             }
         }
         else

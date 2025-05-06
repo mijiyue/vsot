@@ -502,6 +502,7 @@ STATIC void inputLogsDbCompatibleProcess()//兼容
     char checkColumnCmd[256];
     sqlite3_stmt *stmt = NULL;
     int columnExists = 0;
+    int idx;
 
     // 定义需要检查的列名数组
     const char *columnsToCheck[] = {
@@ -510,7 +511,7 @@ STATIC void inputLogsDbCompatibleProcess()//兼容
     };
     const int numColumns = sizeof(columnsToCheck) / sizeof(columnsToCheck[0]);
 
-    for (int idx = 0; idx < numColumns; idx++) {
+    for (idx = 0; idx < numColumns; idx++) {
         const char *columnName = columnsToCheck[idx];
 
         // 检查列是否存在

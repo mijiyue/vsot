@@ -7,6 +7,10 @@ libvsot_rtsp_a_SOURCES = src/rtspGetInfo.c \
                         src/rtspServer.c \
                         src/rtspServerTcp.c
 
+libvsot_rtsp_a_CFLAGS = $(AM_CFLAGS)
+lib_LTLIBRARIES=libvsot_rtsp.la
+libvsot_rtsp_la_SOURCES= $(libvsot_rtsp_a_SOURCES)
+
 DEFS+=-D__LINUX_OS__
 DEFS+=-DLIB_V2LIN
 DEFS+=-DMMI_CONFIG
