@@ -221,6 +221,11 @@ const char *egsPwdTypeStrGet(egsPwdType_e type)
 
 int32_t egsPwdTypeValueGet(char *type)
 {
+    if (TRUE == uStrIsDigit(type)) /* FCMS服务器下发的值为 0/1/2 */
+    {
+        return atoi(type);
+    }
+
     if (strcasecmp(type, "Remote") == 0)
     {
         return EGS_PWD_REMOTE;
