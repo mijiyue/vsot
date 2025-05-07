@@ -24,6 +24,8 @@ extern "C"
 #define IM_HTTP_API_PWDINFO_SOURCE_NAME "/api/password_info"
 #define IM_HTTP_API_TIME_SOURCE_NAME "/api/time"
 #define IM_HTTP_API_AUDIO_FILE_NAME "/api/audio_file"
+#define IM_HTTP_API_USERLIST_SOURCE_NAME "/api/userlist"
+#define IM_HTTP_API_TAKEPHOTO_SOURCE_NAME "/api/takephoto"
 
 
 #define IM_BYTE_256K    (1<<18)
@@ -34,6 +36,21 @@ extern "C"
 #define IM_ERRORCODE_406 406
 #define IM_ERRORCODE_500 500
 #define IM_SUCCESSCODE_200 200
+
+typedef int (*apiTakePhotoProcessCb)(void);
+typedef int (*apiLoadPhotoDataCb)(void ** photoData);
+typedef void (*apiTakePhotoDataLockCb)();
+typedef void (*apiTakePhotoDataUnlockCb)();
+
+typedef struct
+{
+    apiTakePhotoProcessCb f_takePhoto;
+    apiLoadPhotoDataCb f_loadPhoto;
+    apiTakePhotoDataLockCb f_takePhotoLock;
+    apiTakePhotoDataUnlockCb f_takePhotoUnlock;
+} apiTakePhotoFunc_t;
+
+void apiProductTakePhotoCbRegister(apiTakePhotoFunc_t * funcs);
 
 typedef enum
 {

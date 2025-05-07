@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <time.h>
 #include <sys/statvfs.h>
+#include <dirent.h>
 #include "stdint.h"
 
 #include "coreBaseTypes.h"
@@ -51,6 +52,8 @@
 #include "curl_client.h"
 #include "uEvent.h"
 #include "egsMain.h"
+#include "imCallApi.h"
+#include "imApi.h"
 
 
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
@@ -65,7 +68,7 @@ static char gHttpServerUrl[128] = {'\0'};
 
 STATIC char *imHttpApiLogName = "i10v.httpapi";
 
-
+static apiTakePhotoFunc_t g_api_take_photo_cb;
 
 char *imExtraInfoCreatByJson(char *extraInfo)
 {
@@ -1303,7 +1306,7 @@ void imCreateDirectoryHierarchy(const char *storagePath) {
 }
 
 
-STATIC mtUpdateResult_e imDownloadFile(char *url, char *fileName, const char *localPath)
+STATIC mtUpdateResult_e imDownloadFile(char *url, char *fileName, const char *localPath, mtUpdateFileType_e type)
 {
     mtUpdateResult_e ret = MT_UPDATE_RESULT_NONE;
     mtRequestInfo_t requestInfo;
@@ -1335,7 +1338,7 @@ STATIC mtUpdateResult_e imDownloadFile(char *url, char *fileName, const char *lo
     requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
     requestInfo.infc = MT_UPDATE_INTERFACE_NONE;
     requestInfo.from = MT_UPDATE_FROM_URL;
-    requestInfo.fileType = MT_FILE_UPDATE_ETC;
+    requestInfo.fileType = type;
     requestInfo.fileName = fileName;
     requestInfo.digest = NULL;
     requestInfo.key = NULL;                
@@ -1446,7 +1449,7 @@ STATIC int32_t imApiPostAudioFileAddProcess(mtHttpPostParam_t *param)
             result = cJSON_CreateObject();
             
             // 下载文件
-            ret = imDownloadFile(serverUrlItem->valuestring,fileNameBuffer[i], storagePath);
+            ret = imDownloadFile(serverUrlItem->valuestring,fileNameBuffer[i], storagePath, MT_FILE_UPDATE_ETC);
             
             // 构建结果
             cJSON_AddStringToObject(result, "name", fileNameBuffer[i]);
@@ -2413,6 +2416,334 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
     return OK;
 }
 
+status_t imGetUserListStoragePathByParam(char *storagePath, int32_t pathSize)
+{
+    char devicePath[64] = {0};
+    if (storagePath == NULL || pathSize == 0)
+    {
+        return ERROR; 
+    }
+    
+    sIoctl(SDEV_EXPORT_INFO_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+    if (0 != access(devicePath, 0))
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
+STATIC int32_t imApiProductPostUserListAddProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *userList = NULL;
+    cJSON *response = NULL;
+    cJSON *typeObj = NULL;
+    cJSON *results = NULL;
+    cJSON *result = NULL;
+    cJSON *serverUrlItem = NULL;
+    cJSON *nameItem = NULL;
+    char cmdStr[64] = {0};
+    char fileNameBuffer[MAX_FILE_NAMES][MAX_NAME_LEN] = {0};
+    char storagePath[128] = {0};
+    char msgLenStr[8] = {0};
+    char *jsonResponse = NULL;
+    int32_t count = 0;
+    int32_t i = 0;
+    int32_t ret = 0;
+
+    logInfo(imHttpApiLogName, "[%s] starting to import userlist\n", __FUNCTION__);
+
+    if (!param)
+    {
+        imApiSendResult(param->sock, 400, "Invalid parameter");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        imApiSendResult(param->sock, 400, "Invalid request format");
+        return ERROR;
+    }
+
+    typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+    userList = cJSON_GetObjectItemCaseSensitive(root, "userList");
+    if (!typeItem || !userList)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid request format");
+        return ERROR;
+    }
+
+    if (!imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem) || strcmp(cmdStr, "add") != 0)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid command");
+        return ERROR;
+    }
+
+    response = cJSON_CreateObject();
+    if (!response)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 500, "Memory allocation failed");
+        return ERROR;
+    }
+
+    typeObj = cJSON_AddObjectToObject(response, "type");
+    results = cJSON_AddArrayToObject(response, "results");
+
+    if (imGetUserListStoragePathByParam(storagePath, sizeof(storagePath)) != OK || strlen(storagePath) == 0)
+    {
+        cJSON_Delete(response);
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid storage path");
+        return ERROR;
+    }
+
+    imCreateDirectoryHierarchy(storagePath);
+
+    serverUrlItem = cJSON_GetObjectItemCaseSensitive(userList, "serverUrl");
+    nameItem = cJSON_GetObjectItemCaseSensitive(userList, "name");
+    if (!serverUrlItem || !nameItem)
+    {
+        cJSON_Delete(response);
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid request format");
+        return ERROR;
+    }
+
+    count = uStrListGet(nameItem->valuestring, fileNameBuffer, MAX_FILE_NAMES, MAX_NAME_LEN, ';');
+    if (count <= 0)
+    {
+        cJSON_Delete(response);
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid file name list");
+        return ERROR;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        result = cJSON_CreateObject();
+        ret = imDownloadFile(serverUrlItem->valuestring, fileNameBuffer[i], storagePath, MT_FILE_UPDATE_USERLIST);
+        cJSON_AddStringToObject(result, "name", fileNameBuffer[i]);
+        cJSON_AddNumberToObject(result, "result", ret);
+        cJSON_AddItemToArray(results, result);
+    }
+
+    cJSON_AddStringToObject(typeObj, "cmd", "add");
+    cJSON_AddStringToObject(response, "code", "200");
+
+    jsonResponse = cJSON_Print(response);
+    if (!jsonResponse)
+    {
+        cJSON_Delete(response);
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 500, "Memory allocation failed");
+        return ERROR;
+    }
+
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    uFree(jsonResponse);
+    return OK;
+}
+
+STATIC int32_t imApiProductPostTakephotoProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *cmdItem = NULL;
+    cJSON *response = NULL;
+    cJSON *typeObj = NULL;
+    char *jsonResponse = NULL;
+    char msgLenStr[8] = {0};
+    char photoPath[256] = {0};
+    char facePic[IM_PIC_BASE64] = {0};
+    void *photoData = NULL;
+    int32_t length = 0;
+    int32_t fd = 0;
+    time_t activeTime;
+    DIR *dp = NULL;
+
+    imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+
+    logInfo(imHttpApiLogName, "[%s] starting to take photo\n", __FUNCTION__);
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        imApiSendResult(param->sock, 400, "Invalid request format");
+        return ERROR;
+    }
+
+    typeItem = cJSON_GetObjectItemCaseSensitive(root, "type");
+    if (!typeItem || !cJSON_IsObject(typeItem))
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid request format");
+        return ERROR;
+    }
+
+    cmdItem = cJSON_GetObjectItemCaseSensitive(typeItem, "cmd");
+    if (!cmdItem || !cJSON_IsString(cmdItem) || strcmp(cmdItem->valuestring, "takephoto") != 0)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 400, "Invalid command");
+        return ERROR;
+    }
+
+    response = cJSON_CreateObject();
+    if (!response)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, 500, "Memory allocation failed");
+        return ERROR;
+    }
+
+    typeObj = cJSON_CreateObject();
+    cJSON_AddItemToObject(response, "type", typeObj);
+    cJSON_AddStringToObject(typeObj, "cmd", "takephoto");
+
+    curAppState = imAppGetCurrentState();
+    curCallState = imCallCallInfoGetCallState(imCallCallInfoGetCurrentChan());
+
+    if (IMCORE_APP_STATE_IDLE == curAppState && CALL_STATE_IDLE == curCallState &&
+        g_api_take_photo_cb.f_takePhoto && g_api_take_photo_cb.f_loadPhoto)
+    {
+        if(g_api_take_photo_cb.f_takePhotoLock) 
+        {
+            g_api_take_photo_cb.f_takePhotoLock;
+        }
+
+        if (OK == g_api_take_photo_cb.f_takePhoto())
+        {
+            length = g_api_take_photo_cb.f_loadPhoto(&photoData);
+            if (length <= 0 || NULL == photoData)
+            {
+                cJSON_Delete(root);
+                cJSON_Delete(response);
+                imApiSendResult(param->sock, 500, "Load photo error");
+                if(g_api_take_photo_cb.f_takePhotoUnlock) 
+                {
+                    g_api_take_photo_cb.f_takePhotoUnlock;
+                }
+                return ERROR;
+            }
+            else
+            {
+                dp = opendir(EGS_PICTURE_PHOTO_PATH);
+                if (!dp)
+                {
+                    snprintf(photoPath, sizeof(photoPath), "mkdir -p %s", EGS_PICTURE_PHOTO_PATH);
+                    vSystem(photoPath);
+                }
+                else
+                {
+                    closedir(dp);
+                }
+
+                snprintf(photoPath, sizeof(photoPath), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
+                vSystem(photoPath);
+                vSystem("sync");
+
+                activeTime = time(NULL);
+                snprintf(photoPath, sizeof(photoPath), "%s/%d.jpg", EGS_PICTURE_PHOTO_PATH, activeTime);
+                fd = open(photoPath, O_CREAT | O_APPEND | O_RDWR, S_IRWXU | S_IRWXG | S_IRWXO);
+                if (fd < 0)
+                {
+                    cJSON_Delete(root);
+                    cJSON_Delete(response);
+                    imApiSendResult(param->sock, 500, "File Error");
+                    if(g_api_take_photo_cb.f_takePhotoUnlock) 
+                    {
+                        g_api_take_photo_cb.f_takePhotoUnlock;
+                    }
+                    return ERROR;
+                }
+                else
+                {
+                    write(fd, photoData, length);
+                    close(fd);
+
+                    imPictureToBase64(photoPath, facePic, IM_PIC_BASE64);
+
+                    cJSON_AddStringToObject(response, "code", "200");
+                    cJSON_AddStringToObject(response, "base64", facePic);
+                }
+            }
+        }
+        else
+        {
+            cJSON_Delete(root);
+            cJSON_Delete(response);
+            imApiSendResult(param->sock, 500, "Take photo error");
+            if(g_api_take_photo_cb.f_takePhotoUnlock) 
+            {
+                g_api_take_photo_cb.f_takePhotoUnlock;
+            }
+            return ERROR;
+        }
+        if(g_api_take_photo_cb.f_takePhotoUnlock) 
+        {
+            g_api_take_photo_cb.f_takePhotoUnlock;
+        }
+    }
+    else
+    {
+        cJSON_Delete(root);
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, 500, "System Busy");
+        return ERROR;
+    }
+
+    jsonResponse = cJSON_Print(response);
+    if (!jsonResponse)
+    {
+        cJSON_Delete(root);
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, 500, "Memory allocation failed");
+        return ERROR;
+    }
+
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    uFree(jsonResponse);
+    return OK;
+}
+
+STATIC int32_t imApiProductGetUserlistsProcess(int32_t socket, const char *clientIp, char *query)
+{
+    logInfo(imHttpApiLogName, "[%s] starting to export userlist\n", __FUNCTION__);
+    if (0 == egsSummaryHttpExport(socket, clientIp, "person"))
+    {
+        return OK;
+    }
+    else
+    {
+        return ERROR;
+    }
+}
+
+void apiProductTakePhotoCbRegister(apiTakePhotoFunc_t * funcs)
+{
+    g_api_take_photo_cb.f_loadPhoto = funcs->f_loadPhoto;
+    g_api_take_photo_cb.f_takePhoto = funcs->f_takePhoto;
+    g_api_take_photo_cb.f_takePhotoLock = funcs->f_takePhotoLock;
+    g_api_take_photo_cb.f_takePhotoUnlock = funcs->f_takePhotoUnlock;
+}
+
 status_t imApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
@@ -2425,8 +2756,12 @@ status_t imApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostServerInfoProcess, IM_HTTP_API_SERVERINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostTimeProcess, IM_HTTP_API_TIME_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostAudioFileProcess, IM_HTTP_API_AUDIO_FILE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiProductPostUserListAddProcess, IM_HTTP_API_USERLIST_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiProductPostTakephotoProcess, IM_HTTP_API_TAKEPHOTO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_USERLIST_SOURCE_NAME, (FUNCPTR)imApiProductGetUserlistsProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);
