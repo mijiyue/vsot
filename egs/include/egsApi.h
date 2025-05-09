@@ -705,6 +705,13 @@ status_t egsMoudleInit();
 status_t egsMoudleInitKeyProcessAsr();
 
 /**
+ * @brief 获取门磁门锁状态(asr)
+ * @param void
+ * @param OK/ERROR
+ */
+status_t doorStateInitAsr();
+
+/**
  * @brief egs 模块退出接口
  * @return OK/ERROR
  */
