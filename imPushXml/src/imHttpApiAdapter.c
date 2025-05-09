@@ -2416,23 +2416,6 @@ status_t imHttpApiHealthCodeGetProcess(char* eventName, void* handle, int32_t* e
     return OK;
 }
 
-status_t imGetUserListStoragePathByParam(char *storagePath, int32_t pathSize)
-{
-    char devicePath[64] = {0};
-    if (storagePath == NULL || pathSize == 0)
-    {
-        return ERROR; 
-    }
-    
-    sIoctl(SDEV_EXPORT_INFO_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
-    if (0 != access(devicePath, 0))
-    {
-        return ERROR;
-    }
-
-    return OK;
-}
-
 STATIC int32_t imApiProductPostUserListAddProcess(mtHttpPostParam_t *param)
 {
     cJSON *root = NULL;
@@ -2495,14 +2478,7 @@ STATIC int32_t imApiProductPostUserListAddProcess(mtHttpPostParam_t *param)
     typeObj = cJSON_AddObjectToObject(response, "type");
     results = cJSON_AddArrayToObject(response, "results");
 
-    if (imGetUserListStoragePathByParam(storagePath, sizeof(storagePath)) != OK || strlen(storagePath) == 0)
-    {
-        cJSON_Delete(response);
-        cJSON_Delete(root);
-        imApiSendResult(param->sock, 400, "Invalid storage path");
-        return ERROR;
-    }
-
+    uStrSafeCopy(storagePath, sizeof(storagePath), EGS_USERLIST_PATH);
     imCreateDirectoryHierarchy(storagePath);
 
     serverUrlItem = cJSON_GetObjectItemCaseSensitive(userList, "serverUrl");
