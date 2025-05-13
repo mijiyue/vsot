@@ -2247,8 +2247,6 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     inetAddr.s_addr = gateway;
     offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Gateway: %s",inet_ntoa(inetAddr));
     offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "DHCP: %d",enableDhcp);
-    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "WebServerType:%d",webServerType);
-    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Port:%s",webPortValue);
 
     if (NULL == id)
     {
@@ -2261,7 +2259,8 @@ static char *ipScanSendBufGenerate(char *head, char *id, char *result)
     }
 
     offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Hardware: %s", propGetHardwareVersion());
-    
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "WebServerType:%d",webServerType);
+    offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Port:%s",webPortValue);
     if (result)
     {
         offset += snprintf(resBuf+offset, IPSCAN_MSG_LEN_MAX-offset, "Result: %s", result);
