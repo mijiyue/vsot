@@ -59,6 +59,8 @@ void webProductTakePhotoCbRegister(takePhotoFunc_t * funcs)
 {
     g_web_take_photo_cb.f_loadPhoto = funcs->f_loadPhoto;
     g_web_take_photo_cb.f_takePhoto = funcs->f_takePhoto;
+    g_web_take_photo_cb.f_takePhotoLock = funcs->f_takePhotoLock;
+    g_web_take_photo_cb.f_takePhotoUnlock = funcs->f_takePhotoUnlock;
 }
 
 
@@ -507,6 +509,12 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 	snprintf(photoData, 100, "%s", "ascqwcqwcqwoijoijhoh");
 	length = strlen(photoData);
     #else
+
+    if(g_web_take_photo_cb.f_takePhotoLock) 
+    {
+        g_web_take_photo_cb.f_takePhotoLock;
+    }
+
     if(g_web_take_photo_cb.f_loadPhoto)
     {
         length = g_web_take_photo_cb.f_loadPhoto(&photoData);
@@ -514,6 +522,10 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 	#endif
     if (length <= 0 || NULL==photoData)
     {
+        if(g_web_take_photo_cb.f_takePhotoUnlock) 
+        {
+            g_web_take_photo_cb.f_takePhotoUnlock;
+        }
         return EGS_FP_ERROR_NO_FACE;
     }
 
@@ -541,6 +553,11 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     fd = open(photoPath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
     if (fd < 0)
     {
+        if(g_web_take_photo_cb.f_takePhotoUnlock) 
+        {
+            g_web_take_photo_cb.f_takePhotoUnlock;
+        }
+        
         return ERROR;
     }
 
@@ -550,6 +567,11 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
 
     cJSON_AddStringToObject(cardDataItem, "picture", photoPath);
     cJSON_AddItemToArray(dataItem, cardDataItem);
+
+    if(g_web_take_photo_cb.f_takePhotoUnlock) 
+    {
+        g_web_take_photo_cb.f_takePhotoUnlock;
+    }
 
     return OK;
 }
@@ -2047,6 +2069,11 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
             printf("------------photo-----------start---\n");
             if(IMCORE_APP_STATE_IDLE == curAppState && CALL_STATE_IDLE == curCallState && g_web_take_photo_cb.f_takePhoto)
             {
+                if(g_web_take_photo_cb.f_takePhotoLock) 
+                {
+                    g_web_take_photo_cb.f_takePhotoLock;
+                }
+                
                 if (OK == g_web_take_photo_cb.f_takePhoto())
                 {
                     mmiSendJsonErrorCode(param->sock, 0-VUE_ERROR_BASE, "OK");
@@ -2054,6 +2081,11 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
                 else
                 {
                     mmiSendJsonErrorCode(param->sock, -1-VUE_ERROR_BASE, "ERROR");
+                }
+
+                if(g_web_take_photo_cb.f_takePhotoUnlock) 
+                {
+                    g_web_take_photo_cb.f_takePhotoUnlock;
                 }
             }
             else

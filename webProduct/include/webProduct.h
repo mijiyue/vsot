@@ -10,11 +10,15 @@ status_t webProductHttpInit();
 
 typedef int (*takePhotoProcessCb)(void);
 typedef int (*loadPhotoDataCb)(void ** photoData);
+typedef void (*takePhotoDataLockCb)();
+typedef void (*takePhotoDataUnlockCb)();
 
 typedef struct
 {
     takePhotoProcessCb f_takePhoto;
     loadPhotoDataCb f_loadPhoto;
+    takePhotoDataLockCb f_takePhotoLock;
+    takePhotoDataUnlockCb f_takePhotoUnlock;
 } takePhotoFunc_t;
 
 typedef enum
