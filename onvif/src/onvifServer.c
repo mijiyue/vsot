@@ -44,6 +44,10 @@
 #define ONVIF_STREAM_TOKEN "VideoEncoderToken_"
 #define ONVIF_PROFILE_TOKEN "Profile_"
 #define ONVIF_VIDEO_SOURCE_TOKEN "VideoSource_"
+#define ONVIF_AUDIO_SOURCE_TOKEN "AudioSourceToken_"
+#define ONVIF_AUDIO_ENCODER_TOKEN "AudioEncoderToken_"
+
+#define ONVIF_AUDIO_STREAM_NUM   1
 
 typedef struct
 {
@@ -449,7 +453,6 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
     }
 
     //onvifLog("onvifServerGetServicesProcess.\n");
-
     memset(&probeInfo, 0, sizeof(onvifProbeInfo_t));
     onvifServerGetDeviceServicesInfo(&probeInfo);
 
@@ -469,7 +472,7 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         {
             uStrSafeCopy(tempPtr->XAddr, ONVIF_INFO_LENGTH, probeInfo.analyticsAddr);
         }
-
+        
         tempPtr->Version = (struct tt__OnvifVersion *)soap_malloc(soap, sizeof(struct tt__OnvifVersion));
         if (tempPtr->Version)
         {
@@ -478,7 +481,6 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         }
         tempPtr++;
     }
-
     if (tempPtr)
     {
         tempPtr->Namespace = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
@@ -524,7 +526,6 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         }
         tempPtr++;
     }
-
     if (tempPtr)
     {
         tempPtr->Namespace = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
@@ -545,6 +546,7 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
         }
+        
         tempPtr++;
     }
 
@@ -570,7 +572,6 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         }
         tempPtr++;
     }
-
     if (tempPtr)
     {
         tempPtr->Namespace = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
@@ -592,7 +593,6 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
             tempPtr->Version->Minor = 21;
         }
     }
-    
     return SOAP_OK;
 }
 
@@ -1349,13 +1349,11 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
     int32_t size = 0;
 
     //onvifLog("onvifServerGetCapabilitiesProcess.\n");
-
     if (NULL == response || NULL == soap)
     {
         onvifLog("onvifServerGetCapabilitiesProcess param error.\n");
         return SOAP_OK;
     }
-    
     memset(&probeInfo, 0, sizeof(probeInfo));
     if (ERROR == onvifServerGetDeviceInfo(&probeInfo))
     {
@@ -1379,7 +1377,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
                 uStrSafeCopy(response->Capabilities->Analytics->XAddr, ONVIF_INFO_LENGTH, probeInfo.analyticsAddr);
             }
         }
-        
+
         response->Capabilities->Device = (struct tt__DeviceCapabilities *)soap_malloc(soap, sizeof(struct tt__DeviceCapabilities));
         if (response->Capabilities->Device)
         {
@@ -1424,7 +1422,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
                     response->Capabilities->Device->Network->Extension->Extension = NULL;
                 }
             }
-            
+
             response->Capabilities->Device->System = (struct tt__SystemCapabilities *)soap_malloc(soap, sizeof(struct tt__SystemCapabilities));
             if (response->Capabilities->Device->System)
             {
@@ -1582,7 +1580,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
             }
             response->Capabilities->Device->IO->Extension = NULL;
         }
-
+        
         response->Capabilities->Device->Security = (struct tt__SecurityCapabilities *)soap_malloc(soap, sizeof(struct tt__SecurityCapabilities));
         if (response->Capabilities->Device->Security)
         {
@@ -1612,13 +1610,12 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
                 response->Capabilities->Events->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;  //暂停订阅管理
             }
         }
-
         response->Capabilities->Imaging = NULL;
         //response->Capabilities->Imaging = (struct tt__ImagingCapabilities *)soap_malloc(soap, sizeof(struct tt__ImagingCapabilities));
         //soap_default_tt__ImagingCapabilities(soap, response->Capabilities->Imaging);
         //response->Capabilities->Imaging->XAddr = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
         //uStrSafeCopy(response->Capabilities->Imaging->XAddr, ONVIF_INFO_LENGTH, probeInfo.imagingAddr);
-
+        
         response->Capabilities->Media = (struct tt__MediaCapabilities*)soap_malloc(soap, sizeof(struct tt__MediaCapabilities));
         if (response->Capabilities->Media)
         {
@@ -1628,7 +1625,7 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
             {
                 uStrSafeCopy(response->Capabilities->Media->XAddr, ONVIF_INFO_LENGTH, probeInfo.mediaAddr);
             }
-            
+
             response->Capabilities->Media->StreamingCapabilities = (struct tt__RealTimeStreamingCapabilities *)soap_malloc(soap, sizeof(struct tt__RealTimeStreamingCapabilities));
             if (response->Capabilities->Media->StreamingCapabilities)
             {
@@ -1666,7 +1663,6 @@ STATIC soap_status onvifServerGetCapabilitiesProcess(struct soap *soap, struct _
         response->Capabilities->Extension = NULL;
     }
     //onvifLog("onvifServerGetCapabilitiesProcess OK.\n");
-    
     return SOAP_OK;
 }
 
@@ -2518,11 +2514,122 @@ STATIC soap_status onvifServerTevGetServiceCapabilitiesProcess(struct soap *soap
         return SOAP_OK;
     }
 
-    response->Capabilities->WSPullPointSupport = xsd__boolean__false_;
-    response->Capabilities->WSSubscriptionPolicySupport = xsd__boolean__true_;
-    response->Capabilities->WSPausableSubscriptionManagerInterfaceSupport = xsd__boolean__false_;
+    if (!response->Capabilities)
+    {
+        response->Capabilities = (struct tev__Capabilities *)soap_malloc(soap, sizeof(struct tev__Capabilities));
+        if (response->Capabilities)
+        {
+
+            response->Capabilities->WSPullPointSupport = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->WSPullPointSupport)
+            {
+                *(response->Capabilities->WSPullPointSupport) = xsd__boolean__false_;
+            }
+            
+        
     
+            response->Capabilities->WSSubscriptionPolicySupport = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->WSSubscriptionPolicySupport)
+            {
+                *(response->Capabilities->WSSubscriptionPolicySupport) = xsd__boolean__true_;
+            }
+            
+        
+    
+            response->Capabilities->WSPausableSubscriptionManagerInterfaceSupport = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->WSPausableSubscriptionManagerInterfaceSupport)
+            {
+                *(response->Capabilities->WSPausableSubscriptionManagerInterfaceSupport) = xsd__boolean__false_;
+            }
+                
+            
+            response->Capabilities->MaxNotificationProducers = (int *)soap_malloc(soap, sizeof(int));
+            if (response->Capabilities->MaxNotificationProducers)
+            {
+                *(response->Capabilities->MaxNotificationProducers) = 0;
+            }
+            response->Capabilities->MaxPullPoints = (int *)soap_malloc(soap, sizeof(int));
+            if (response->Capabilities->MaxPullPoints)
+            {
+                *(response->Capabilities->MaxPullPoints) = 0;
+            }
+            response->Capabilities->PersistentNotificationStorage = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->PersistentNotificationStorage)
+            {
+                *(response->Capabilities->PersistentNotificationStorage) = xsd__boolean__false_;
+            }
+
+        }
+    }
     onvifLog("onvifServerTevGetServiceCapabilitiesProcess .\n");
+    
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerTrtGetServiceCapabilitiesProcess(struct soap *soap, struct _trt__GetServiceCapabilities *request, struct _trt__GetServiceCapabilitiesResponse *response)
+{
+    if (NULL == response || NULL == soap)
+    {
+        return SOAP_OK;
+    }
+    
+    if (!response->Capabilities)
+    {
+        response->Capabilities = (struct trt__Capabilities *)soap_malloc(soap, sizeof(struct trt__Capabilities));
+        if (response->Capabilities)
+        {
+
+            response->Capabilities->ProfileCapabilities = (struct trt__ProfileCapabilities *)soap_malloc(soap, sizeof(struct trt__ProfileCapabilities));
+            if (response->Capabilities->ProfileCapabilities)
+            {
+                response->Capabilities->ProfileCapabilities->MaximumNumberOfProfiles = (int *)soap_malloc(soap, sizeof(int));
+                if (response->Capabilities->ProfileCapabilities->MaximumNumberOfProfiles)
+                {
+                    *(response->Capabilities->ProfileCapabilities->MaximumNumberOfProfiles) = 2;
+                }
+            }
+
+            response->Capabilities->StreamingCapabilities = (struct trt__StreamingCapabilities *)soap_malloc(soap, sizeof(struct trt__StreamingCapabilities));
+            if (response->Capabilities->StreamingCapabilities)
+            {
+                response->Capabilities->StreamingCapabilities->RTPMulticast = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+                if (response->Capabilities->StreamingCapabilities->RTPMulticast)
+                {
+                    *(response->Capabilities->StreamingCapabilities->RTPMulticast) = xsd__boolean__false_;
+                }
+                
+
+                response->Capabilities->StreamingCapabilities->RTP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+                if (response->Capabilities->StreamingCapabilities->RTP_USCORETCP)
+                {
+                    *(response->Capabilities->StreamingCapabilities->RTP_USCORETCP) = xsd__boolean__true_;
+                }
+                
+                response->Capabilities->StreamingCapabilities->RTP_USCORERTSP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+                if (response->Capabilities->StreamingCapabilities->RTP_USCORERTSP_USCORETCP)
+                {
+                    *(response->Capabilities->StreamingCapabilities->RTP_USCORERTSP_USCORETCP) = xsd__boolean__true_;
+                }
+                
+                response->Capabilities->StreamingCapabilities->NonAggregateControl = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+                if (response->Capabilities->StreamingCapabilities->NonAggregateControl)
+                {
+                    *(response->Capabilities->StreamingCapabilities->NonAggregateControl) = xsd__boolean__false_;
+                }
+                
+                response->Capabilities->StreamingCapabilities->NoRTSPStreaming = NULL;
+
+            }
+
+            response->Capabilities->SnapshotUri = NULL;
+            response->Capabilities->Rotation = NULL;
+            response->Capabilities->VideoSourceMode = NULL;
+            response->Capabilities->OSD = NULL;
+            response->Capabilities->TemporaryOSDText = NULL;
+            response->Capabilities->EXICompression = NULL;
+
+        }
+    }
+    onvifLog("onvifServerTrtGetServiceCapabilitiesProcess .\n");
     
     return SOAP_OK;
 }
@@ -3140,6 +3247,34 @@ STATIC soap_status onvifServerGetVideoSourcesProcess(struct soap *soap, struct _
 
 STATIC soap_status onvifServerCreateProfileProcess(struct soap *soap, struct _trt__CreateProfile *request, struct _trt__CreateProfileResponse *response)
 {
+    if (NULL==response || NULL==request || NULL==soap)
+    {
+        return SOAP_OK;
+    }
+
+    response->Profile = (struct tt__Profile *)soap_malloc(soap, (sizeof(struct tt__Profile)));
+    if (response->Profile)
+    {
+        response->Profile->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (response->Profile->Name)
+        {
+            uStrSafeCopy(response->Profile->Name, ONVIF_INFO_LENGTH, request->Name);
+        }
+        response->Profile->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (response->Profile->token)
+        {
+            uStrSafeCopy(response->Profile->token, ONVIF_INFO_LENGTH, request->Token);
+        }
+        response->Profile->VideoSourceConfiguration = NULL;
+        response->Profile->AudioSourceConfiguration = NULL;
+        response->Profile->VideoEncoderConfiguration = NULL;
+        response->Profile->AudioEncoderConfiguration = NULL;
+        response->Profile->VideoAnalyticsConfiguration = NULL;
+        response->Profile->PTZConfiguration = NULL;
+        response->Profile->MetadataConfiguration = NULL;
+        response->Profile->Extension = NULL;
+        response->Profile->fixed = NULL;
+    }
     return SOAP_OK;
 }
 
@@ -3183,7 +3318,41 @@ STATIC status_t onvifServerGetVideoEncoderProfile(int32_t index, onvifVideoEncod
     return OK;
     
 }
+#if 0
+STATIC status_t onvifServerGetAudioEncoderProfile(int32_t index, onvifAudioEncoderInfo_t *audioEncoder)
+{
 
+    if (!audioEncoder)
+    {
+        return ERROR;
+    }
+    snprintf(audioEncoder->token, sizeof(audioEncoder->token), "AudioEncoderToken_%d", index+1);
+    snprintf(audioEncoder->name, sizeof(audioEncoder->name), "AudioEncoder_%d", index+1);
+    snprintf(audioEncoder->sourceToken, sizeof(audioEncoder->sourceToken), "AudioEncoderSource_%d", index+1);
+    audioEncoder->Bitrate = 64;
+    audioEncoder->SampleRate = 8;
+    audioEncoder->useCount = 1;
+    return OK;
+    
+}
+#else
+STATIC status_t onvifServerGetAudioEncoderProfile(int32_t index, onvifAudioEncoderInfo_t *audioEncoder)
+{
+
+    if (!audioEncoder)
+    {
+        return ERROR;
+    }
+    snprintf(audioEncoder->token, sizeof(audioEncoder->token), "AudioEncoderToken_1");
+    snprintf(audioEncoder->name, sizeof(audioEncoder->name), "AudioEncoder_1");
+    snprintf(audioEncoder->sourceToken, sizeof(audioEncoder->sourceToken), "AudioEncoderSource_1");
+    audioEncoder->Bitrate = 64;
+    audioEncoder->SampleRate = 8;
+    audioEncoder->useCount = 1;
+    return OK;
+    
+}
+#endif
 STATIC status_t onvifServerGetVideoSourceProfile(int32_t index, onvifVideoSourceInfo_t *videoSource)
 {
     snprintf(videoSource->name, sizeof(videoSource->name), "VideoSourceConfig");
@@ -3197,7 +3366,25 @@ STATIC status_t onvifServerGetVideoSourceProfile(int32_t index, onvifVideoSource
 
     return OK;
 }
-
+#if 0
+STATIC status_t onvifServerGetAudioSourceProfile(int32_t index, onvifAudioSourceInfo_t *audioSource)
+{
+    snprintf(audioSource->name, sizeof(audioSource->name), "%s%d", "AudioSourceConfig_", index+1);
+    snprintf(audioSource->token, sizeof(audioSource->token), "%s%d","AudioSourceToken_", index+1);
+    snprintf(audioSource->sourceToken, sizeof(audioSource->sourceToken), "%s%d", "AudioSource_", index+1);
+    audioSource->UseCount = 1;
+    return OK;
+}
+#else
+STATIC status_t onvifServerGetAudioSourceProfile(int32_t index, onvifAudioSourceInfo_t *audioSource)
+{
+    snprintf(audioSource->name, sizeof(audioSource->name), "%s", "AudioSourceConfig_1");
+    snprintf(audioSource->token, sizeof(audioSource->token), "%s","AudioSourceToken_1");
+    snprintf(audioSource->sourceToken, sizeof(audioSource->sourceToken), "%s", "AudioSource_1");
+    audioSource->UseCount = 1;
+    return OK;
+}
+#endif
 STATIC status_t onvifServerGetProfileByVideoConfInfo(int32_t index, onvifProfilesInfo_t *profileInfo)
 {
     if (NULL == profileInfo)
@@ -3209,10 +3396,11 @@ STATIC status_t onvifServerGetProfileByVideoConfInfo(int32_t index, onvifProfile
     snprintf(profileInfo->name, sizeof(profileInfo->name), "Stream_%d", index+1);
     onvifServerGetVideoSourceProfile(index, &profileInfo->videoSource);
     onvifServerGetVideoEncoderProfile(index, &profileInfo->videoEncoder);
+    onvifServerGetAudioSourceProfile(index, &profileInfo->audioSource);
+    onvifServerGetAudioEncoderProfile(index, &profileInfo->audioEncoder);
     
     return OK;
 }
-
 STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt__GetProfiles *request, struct _trt__GetProfilesResponse *response)
 {
     struct tt__Profile *profilesPtr = NULL;
@@ -3294,8 +3482,31 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
             profilesPtr->VideoSourceConfiguration->ViewMode = NULL;
         }
         
-        profilesPtr->AudioSourceConfiguration = NULL;
 
+        profilesPtr->AudioSourceConfiguration = (struct tt__AudioSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfiguration));
+        if (profilesPtr->AudioSourceConfiguration)
+        {
+            profilesPtr->AudioSourceConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->Name)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->Name, ONVIF_INFO_LENGTH, profiles.audioSource.name);
+            }
+    
+            profilesPtr->AudioSourceConfiguration->UseCount = profiles.audioSource.UseCount;
+    
+            profilesPtr->AudioSourceConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->token)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->token, ONVIF_INFO_LENGTH, profiles.audioSource.token);
+            }
+            profilesPtr->AudioSourceConfiguration->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->SourceToken)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->SourceToken, ONVIF_INFO_LENGTH, profiles.audioSource.sourceToken);
+            }
+        }
+
+        
         profilesPtr->VideoEncoderConfiguration = (struct tt__VideoEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoEncoderConfiguration));
         if (profilesPtr->VideoEncoderConfiguration)
         {
@@ -3359,8 +3570,8 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
                 profilesPtr->VideoEncoderConfiguration->H264 = NULL;
             }
 
-            profilesPtr->VideoEncoderConfiguration->Multicast = NULL;
-            #if 0
+            // profilesPtr->VideoEncoderConfiguration->Multicast = NULL;
+            #if 1
             profilesPtr->VideoEncoderConfiguration->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
             if (profilesPtr->VideoEncoderConfiguration->Multicast)
             {
@@ -3384,7 +3595,51 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
             }
         }
         
-        profilesPtr->AudioEncoderConfiguration = NULL;
+        // profilesPtr->AudioEncoderConfiguration = NULL;
+
+            profilesPtr->AudioEncoderConfiguration = (struct tt__AudioEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfiguration));
+            if (profilesPtr->AudioEncoderConfiguration)
+            {
+                profilesPtr->AudioEncoderConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                if ( profilesPtr->AudioEncoderConfiguration->Name)
+                {
+                    uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->Name, ONVIF_INFO_LENGTH, profiles.audioEncoder.name);
+                }
+        
+                profilesPtr->AudioEncoderConfiguration->UseCount = profiles.audioEncoder.useCount;
+        
+                profilesPtr->AudioEncoderConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                if ( profilesPtr->AudioEncoderConfiguration->token)
+                {
+                    uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->token, ONVIF_INFO_LENGTH, profiles.audioEncoder.token);
+                }
+                profilesPtr->AudioEncoderConfiguration->Encoding = tt__AudioEncoding__G711;
+                profilesPtr->AudioEncoderConfiguration->Bitrate = profiles.audioEncoder.Bitrate;
+                profilesPtr->AudioEncoderConfiguration->SampleRate = profiles.audioEncoder.SampleRate;
+                profilesPtr->AudioEncoderConfiguration->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                if ( profilesPtr->AudioEncoderConfiguration->SessionTimeout)
+                {
+                    uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+                }
+                // profilesPtr->AudioEncoderConfiguration->Multicast = NULL;
+                profilesPtr->AudioEncoderConfiguration->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+                if (profilesPtr->AudioEncoderConfiguration->Multicast)
+                {
+                    profilesPtr->AudioEncoderConfiguration->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+                    if (profilesPtr->AudioEncoderConfiguration->Multicast->Address)
+                    {
+                        profilesPtr->AudioEncoderConfiguration->Multicast->Address->Type = tt__IPType__IPv4;
+                        profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                        uStrSafeCopy(profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+                        profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv6Address = NULL;
+                    }
+                    profilesPtr->AudioEncoderConfiguration->Multicast->Port = 0;
+                    profilesPtr->AudioEncoderConfiguration->Multicast->TTL = 0;
+                    profilesPtr->AudioEncoderConfiguration->Multicast->AutoStart = xsd__boolean__false_;
+                }
+            }
+
+        
         profilesPtr->VideoAnalyticsConfiguration = NULL;
 
         #if 1
@@ -3646,7 +3901,29 @@ STATIC soap_status onvifServerGetProfileProcess(struct soap *soap, struct _trt__
             profilesPtr->VideoSourceConfiguration->ViewMode = NULL;
         }
         
-        profilesPtr->AudioSourceConfiguration = NULL;
+        // profilesPtr->AudioSourceConfiguration = NULL;
+        profilesPtr->AudioSourceConfiguration = (struct tt__AudioSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfiguration));
+        if (profilesPtr->AudioSourceConfiguration)
+        {
+            profilesPtr->AudioSourceConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->Name)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->Name, ONVIF_INFO_LENGTH, profiles.audioSource.name);
+            }
+    
+            profilesPtr->AudioSourceConfiguration->UseCount = profiles.audioSource.UseCount;
+    
+            profilesPtr->AudioSourceConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->token)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->token, ONVIF_INFO_LENGTH, profiles.audioSource.token);
+            }
+            profilesPtr->AudioSourceConfiguration->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (profilesPtr->AudioSourceConfiguration->SourceToken)
+            {
+                uStrSafeCopy(profilesPtr->AudioSourceConfiguration->SourceToken, ONVIF_INFO_LENGTH, profiles.audioSource.sourceToken);
+            }
+        }
 
         profilesPtr->VideoEncoderConfiguration = (struct tt__VideoEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoEncoderConfiguration));
         if (profilesPtr->VideoEncoderConfiguration)
@@ -3712,7 +3989,7 @@ STATIC soap_status onvifServerGetProfileProcess(struct soap *soap, struct _trt__
             }
 
             profilesPtr->VideoEncoderConfiguration->Multicast = NULL;
-            #if 0
+            #if 1
             profilesPtr->VideoEncoderConfiguration->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
             if (profilesPtr->VideoEncoderConfiguration->Multicast)
             {
@@ -3736,7 +4013,47 @@ STATIC soap_status onvifServerGetProfileProcess(struct soap *soap, struct _trt__
             }
         }
         
-        profilesPtr->AudioEncoderConfiguration = NULL;
+        profilesPtr->AudioEncoderConfiguration = (struct tt__AudioEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfiguration));
+        if (profilesPtr->AudioEncoderConfiguration)
+        {
+            profilesPtr->AudioEncoderConfiguration->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if ( profilesPtr->AudioEncoderConfiguration->Name)
+            {
+                uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->Name, ONVIF_INFO_LENGTH, profiles.audioEncoder.name);
+            }
+    
+            profilesPtr->AudioEncoderConfiguration->UseCount = profiles.audioEncoder.useCount;
+    
+            profilesPtr->AudioEncoderConfiguration->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if ( profilesPtr->AudioEncoderConfiguration->token)
+            {
+                uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->token, ONVIF_INFO_LENGTH, profiles.audioEncoder.token);
+            }
+            profilesPtr->AudioEncoderConfiguration->Encoding = tt__AudioEncoding__G711;
+            profilesPtr->AudioEncoderConfiguration->Bitrate = 64;
+            profilesPtr->AudioEncoderConfiguration->SampleRate = 8;
+            profilesPtr->AudioEncoderConfiguration->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if ( profilesPtr->AudioEncoderConfiguration->SessionTimeout)
+            {
+                uStrSafeCopy( profilesPtr->AudioEncoderConfiguration->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+            }
+            // profilesPtr->AudioEncoderConfiguration->Multicast = NULL;
+            profilesPtr->AudioEncoderConfiguration->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+            if (profilesPtr->AudioEncoderConfiguration->Multicast)
+            {
+                profilesPtr->AudioEncoderConfiguration->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+                if (profilesPtr->AudioEncoderConfiguration->Multicast->Address)
+                {
+                    profilesPtr->AudioEncoderConfiguration->Multicast->Address->Type = tt__IPType__IPv4;
+                    profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                    uStrSafeCopy(profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+                    profilesPtr->AudioEncoderConfiguration->Multicast->Address->IPv6Address = NULL;
+                }
+                profilesPtr->AudioEncoderConfiguration->Multicast->Port = 0;
+                profilesPtr->AudioEncoderConfiguration->Multicast->TTL = 0;
+                profilesPtr->AudioEncoderConfiguration->Multicast->AutoStart = xsd__boolean__false_;
+            }
+        }
         profilesPtr->VideoAnalyticsConfiguration = NULL;
         #if 0
         profilesPtr->VideoAnalyticsConfiguration = (struct tt__VideoAnalyticsConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoAnalyticsConfiguration));
@@ -3958,7 +4275,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationsProcess(struct soap *
 {
     struct tt__VideoEncoderConfiguration *configurations = NULL;
     onvifVideoEncoderInfo_t profiles;
-    int32_t size = 0;
+    int32_t size = 2;
     int32_t i = 0;
 
     //onvifLog("onvifServerGetVideoEncoderConfigurationsProcess.\n");
@@ -4391,7 +4708,6 @@ STATIC soap_status onvifServerGetStreamUriProcess(struct soap *soap, struct _trt
         onvifLog("onvifServerGetStreamUriProcess param error.\n");
         return SOAP_OK;
     }
-
     response->MediaUri = (struct tt__MediaUri *)soap_malloc(soap, sizeof(struct tt__MediaUri));
     if (response->MediaUri)
     {
@@ -4529,6 +4845,834 @@ STATIC soap_status onvifServerDeleteOSDProcess(struct soap *soap, struct _trt__D
     return SOAP_OK;
 }
 
+STATIC soap_status onvifServerGetAudioOutputConfigurationsProcess(struct soap *soap, struct _trt__GetAudioOutputConfigurations *request, struct _trt__GetAudioOutputConfigurationsResponse *response)
+{
+    struct tt__AudioOutputConfiguration *tempPtr = NULL;
+    int32_t size = 1;
+    if (NULL == soap || NULL == request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__AudioOutputConfiguration *)soap_malloc(soap, (size * sizeof(struct tt__AudioOutputConfiguration)));
+    tempPtr = response->Configurations;
+
+    if(tempPtr)
+    {
+        tempPtr->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->Name)
+        {
+            uStrSafeCopy(tempPtr->Name, ONVIF_INFO_LENGTH, "AudioOutputConfig");
+        }
+
+        tempPtr->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->token)
+        {
+            uStrSafeCopy(tempPtr->token, ONVIF_INFO_LENGTH, "AudioOutputConfig_Token");
+        }
+
+        tempPtr->OutputToken = NULL;
+        tempPtr->SendPrimacy = NULL;
+
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerAddAudioOutputConfigurationProcess(struct soap *s, struct _trt__AddAudioOutputConfiguration *request, struct _trt__AddAudioOutputConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerAddAudioDecoderConfigurationProcess(struct soap *s, struct _trt__AddAudioDecoderConfiguration *request, struct _trt__AddAudioDecoderConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioDecoderConfigurationOptionsProcess(struct soap *s, struct _trt__GetAudioDecoderConfigurationOptions *request, struct _trt__GetAudioDecoderConfigurationOptionsResponse *response)
+{
+    int32_t size = 1;
+
+    if (NULL == s || NULL == request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->Options = (struct tt__AudioDecoderConfigurationOptions *)soap_malloc(s, (size * sizeof(struct tt__AudioDecoderConfigurationOptions)));
+    if (response->Options)
+    {
+        response->Options->AACDecOptions = NULL;
+        response->Options->G726DecOptions = NULL;
+        response->Options->Extension = NULL;
+        response->Options->G711DecOptions = (struct tt__G711DecOptions *)soap_malloc(s, sizeof(struct tt__G711DecOptions));
+        if (response->Options->G711DecOptions)
+        {
+            response->Options->G711DecOptions->Bitrate = (struct tt__IntItems *)soap_malloc(s, sizeof(struct tt__IntItems));
+            if (response->Options->G711DecOptions->Bitrate)
+            {
+                response->Options->G711DecOptions->Bitrate->__sizeItems = 1;
+                response->Options->G711DecOptions->Bitrate->Items = (int *)soap_malloc(s, sizeof(int));
+                if (response->Options->G711DecOptions->Bitrate->Items)
+                {
+                    *(response->Options->G711DecOptions->Bitrate->Items) = 64;
+                }
+                
+            }
+            response->Options->G711DecOptions->SampleRateRange = (struct tt__IntItems *)soap_malloc(s, sizeof(struct tt__IntItems));
+            if (response->Options->G711DecOptions->SampleRateRange)
+            {
+                response->Options->G711DecOptions->SampleRateRange->__sizeItems = 1;
+                response->Options->G711DecOptions->SampleRateRange->Items = (int *)soap_malloc(s, sizeof(int));
+                if (response->Options->G711DecOptions->SampleRateRange->Items)
+                {
+                    *(response->Options->G711DecOptions->SampleRateRange->Items) = 8;
+                }
+            }
+        }
+
+    }
+
+
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerGetCompatibleAudioDecoderConfigurationsProcess(struct soap *s, struct _trt__GetCompatibleAudioDecoderConfigurations *request, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *response)
+{
+    struct tt__AudioDecoderConfiguration *tempPtr = NULL;
+    int32_t size = 1;
+
+    if (NULL == s || NULL == request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__AudioDecoderConfiguration *)soap_malloc(s, (size * sizeof(struct tt__AudioDecoderConfiguration)));
+    tempPtr = response->Configurations;
+    if (tempPtr)
+    {
+        tempPtr->Name = (char *)soap_malloc(s, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->Name)
+        {
+            uStrSafeCopy(tempPtr->Name, ONVIF_INFO_LENGTH, "GetCompatibleAudioDecoderConfigurations");
+        }
+
+        tempPtr->token = (char *)soap_malloc(s, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->token)
+        {
+            uStrSafeCopy(tempPtr->token, ONVIF_INFO_LENGTH, "GetCompatibleAudioDecoderConfigurations");
+        }
+        tempPtr->UseCount = 1;
+
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioSourcesProcess(struct soap *soap, struct _trt__GetAudioSources *request, struct _trt__GetAudioSourcesResponse *response)
+{
+    struct tt__AudioSource *tempPtr = NULL;
+    int32_t size = ONVIF_AUDIO_STREAM_NUM, i = 0;
+    onvifAudioSourceInfo_t profiles;
+    
+    if (NULL == response || NULL == soap)
+    {
+        return SOAP_OK;
+    }
+
+    //onvifLog("onvifServerGetAudioSourcesProcess .\n");
+    response->__sizeAudioSources = size;
+    response->AudioSources = (struct tt__AudioSource *)soap_malloc(soap, (sizeof(struct tt__AudioSource)*size));
+    tempPtr = response->AudioSources;
+
+    for (i = 0; i < size; i++)
+    {
+        if (NULL == tempPtr)
+        {
+            break;
+        }
+
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetAudioSourceProfile(i, &profiles))
+        {
+            continue;
+        }
+
+        tempPtr->token = (char *)soap_malloc(soap, sizeof(char) *ONVIF_TOKEN_LEN);
+        if (tempPtr->token)
+        {
+            snprintf(tempPtr->token, ONVIF_TOKEN_LEN, "%s", profiles.sourceToken);
+        }
+        tempPtr->Channels = 1;
+
+        tempPtr++;
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioEncoderConfigurationsProcess(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *request, struct _trt__GetAudioEncoderConfigurationsResponse *response)
+{
+    int size = ONVIF_AUDIO_STREAM_NUM, i = 0;
+    struct tt__AudioEncoderConfiguration *configurations = NULL;
+    onvifAudioEncoderInfo_t profiles;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->__sizeConfigurations = size;
+
+    response->Configurations = (struct tt__AudioEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfiguration)*size);
+    configurations = response->Configurations;
+    for (i = 0; i < size; i++)
+    {
+        if (NULL == configurations)
+        {
+            break;
+        }
+
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetAudioEncoderProfile(i, &profiles))
+        {
+            continue;
+        }
+
+        configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->Name)
+        {
+            uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+        }
+
+        configurations->UseCount = profiles.useCount;
+
+        configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->token)
+        {
+            uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+        }
+        configurations->Encoding = tt__AudioEncoding__G711;
+        configurations->Bitrate = profiles.Bitrate;
+        configurations->SampleRate = profiles.SampleRate;
+        configurations->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->SessionTimeout)
+        {
+            uStrSafeCopy(configurations->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+        }
+        configurations->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+        if (configurations->Multicast)
+        {
+            configurations->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+            if (configurations->Multicast->Address)
+            {
+                configurations->Multicast->Address->Type = tt__IPType__IPv4;
+                configurations->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                uStrSafeCopy(configurations->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+                configurations->Multicast->Address->IPv6Address = NULL;
+            }
+            configurations->Multicast->Port = 0;
+            configurations->Multicast->TTL = 0;
+            configurations->Multicast->AutoStart = xsd__boolean__false_;
+        }
+        configurations++;
+    }
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerGetAudioEncoderConfigurationProcess(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *request, struct _trt__GetAudioEncoderConfigurationResponse *response)
+{
+    int i = 0;
+    struct tt__AudioEncoderConfiguration *configurations = NULL;
+    onvifAudioEncoderInfo_t profiles;
+    char *tempPtr = NULL;
+    int32_t index = 0;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->Configuration = (struct tt__AudioEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfiguration));
+    configurations = response->Configuration;
+
+    tempPtr = strstr(request->ConfigurationToken, ONVIF_AUDIO_ENCODER_TOKEN);
+    if (NULL == tempPtr)
+    {
+        return SOAP_OK;
+    }
+
+    tempPtr += strlen(ONVIF_AUDIO_ENCODER_TOKEN);
+    index = atoi(tempPtr);
+    if (index<=0 )
+    {
+        return SOAP_OK;
+    }
+
+    memset(&profiles, 0, sizeof(profiles));
+    index = atoi(tempPtr);
+
+    memset(&profiles, 0, sizeof(profiles));
+    onvifServerGetAudioEncoderProfile(index-1, &profiles);
+
+    configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->Name)
+    {
+        uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+    }
+
+    configurations->UseCount = profiles.useCount;
+
+    configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->token)
+    {
+        uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+    }
+    configurations->Encoding = tt__AudioEncoding__G711;
+    configurations->Bitrate = profiles.Bitrate;
+    configurations->SampleRate = profiles.SampleRate;
+    configurations->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->SessionTimeout)
+    {
+        uStrSafeCopy(configurations->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+    }
+    configurations->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+    if (configurations->Multicast)
+    {
+        configurations->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+        if (configurations->Multicast->Address)
+        {
+            configurations->Multicast->Address->Type = tt__IPType__IPv4;
+            configurations->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            uStrSafeCopy(configurations->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+            configurations->Multicast->Address->IPv6Address = NULL;
+        }
+        configurations->Multicast->Port = 0;
+        configurations->Multicast->TTL = 0;
+        configurations->Multicast->AutoStart = xsd__boolean__false_;
+    }
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerGetAudioEncoderConfigurationOptionsProcess(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *request, struct _trt__GetAudioEncoderConfigurationOptionsResponse *response)
+{
+    int32_t size = 1;
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->Options = (struct tt__AudioEncoderConfigurationOptions *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfigurationOptions));
+    if (response->Options)
+    {
+        response->Options->__sizeOptions = size;
+        response->Options->Options =  (struct tt__AudioEncoderConfigurationOption *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfigurationOption));
+        if (response->Options->Options)
+        {
+            response->Options->Options->Encoding = tt__AudioEncoding__G711;
+            response->Options->Options->BitrateList = (struct tt__IntList *)soap_malloc(soap, sizeof(struct tt__IntList));
+            if (response->Options->Options->BitrateList)
+            {
+                response->Options->Options->BitrateList->Items = (int *)soap_malloc(soap, sizeof(int));
+                if (response->Options->Options->BitrateList->Items)
+                {
+                    *(response->Options->Options->BitrateList->Items) = 64;
+                    response->Options->Options->BitrateList->__sizeItems = 1;
+                }
+                
+            }
+            response->Options->Options->SampleRateList = (struct tt__IntList *)soap_malloc(soap, sizeof(struct tt__IntList));
+            if (response->Options->Options->SampleRateList)
+            {
+                response->Options->Options->SampleRateList->Items = (int *)soap_malloc(soap, sizeof(int));
+                if (response->Options->Options->SampleRateList->Items)
+                {
+                    *(response->Options->Options->SampleRateList->Items) = 8;
+                    response->Options->Options->SampleRateList->__sizeItems = 1;
+                }
+            }
+            response->Options->Options->__size = 1;
+            response->Options->Options->__any = NULL;
+            response->Options->Options->__anyAttribute = NULL;
+
+        }
+        response->Options->__anyAttribute = NULL;
+    }
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioSourceConfigurationsProcess(struct soap *soap, struct _trt__GetAudioSourceConfigurations *request, struct _trt__GetAudioSourceConfigurationsResponse *response)
+{
+    int32_t size = ONVIF_AUDIO_STREAM_NUM, i = 0;
+    struct tt__AudioSourceConfiguration *configurations = NULL;
+    onvifAudioSourceInfo_t profiles;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__AudioSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfiguration)*size);
+    configurations = response->Configurations;
+    for (i = 0; i < size; i++)
+    {
+        if (NULL == configurations)
+        {
+            break;
+        }
+
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetAudioSourceProfile(i, &profiles))
+        {
+            continue;
+        }
+
+        configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->Name)
+        {
+            uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+        }
+
+        configurations->UseCount = profiles.UseCount;
+
+        configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->token)
+        {
+            uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+        }
+        configurations->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->SourceToken)
+        {
+            uStrSafeCopy(configurations->SourceToken, ONVIF_INFO_LENGTH, profiles.sourceToken);
+        }
+        configurations++;
+    }
+    
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerGetAudioSourceConfigurationProcess(struct soap *soap, struct _trt__GetAudioSourceConfiguration *request, struct _trt__GetAudioSourceConfigurationResponse *response)
+{
+    int32_t i = 0;
+    char *tempPtr = NULL;
+    int32_t index = 0;
+    struct tt__AudioSourceConfiguration *configurations = NULL;
+    onvifAudioSourceInfo_t profiles;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->Configuration = (struct tt__AudioSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfiguration));
+    configurations = response->Configuration;
+
+    tempPtr = strstr(request->ConfigurationToken, ONVIF_AUDIO_SOURCE_TOKEN);
+    if (NULL == tempPtr)
+    {
+        return SOAP_OK;
+    }
+
+    tempPtr += strlen(ONVIF_AUDIO_SOURCE_TOKEN);
+    index = atoi(tempPtr);
+    if (index<=0 )
+    {
+        return SOAP_OK;
+    }
+
+    memset(&profiles, 0, sizeof(profiles));
+    index = atoi(tempPtr);
+    onvifServerGetAudioSourceProfile(index-1, &profiles);
+
+    configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->Name)
+    {
+        uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+    }
+
+    configurations->UseCount = profiles.UseCount;
+
+    configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->token)
+    {
+        uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+    }
+    configurations->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+    if (configurations->SourceToken)
+    {
+        uStrSafeCopy(configurations->SourceToken, ONVIF_INFO_LENGTH, profiles.sourceToken);
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioSourceConfigurationOptionsProcess(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *request, struct _trt__GetAudioSourceConfigurationOptionsResponse *response)
+{
+    char *tempPtr = NULL;
+    int32_t index = 0;
+    struct tt__AudioSourceConfigurationOptions *options = NULL;
+    onvifAudioSourceInfo_t audioSource = {0};
+
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    tempPtr = strstr(request->ConfigurationToken, ONVIF_AUDIO_SOURCE_TOKEN);
+    if (NULL == tempPtr)
+    {
+        return SOAP_OK;
+    }
+
+    tempPtr += strlen(ONVIF_AUDIO_SOURCE_TOKEN);
+    index = atoi(tempPtr);
+    if (index<=0 )
+    {
+        return SOAP_OK;
+    }
+    onvifServerGetAudioSourceProfile(index-1, &audioSource);
+
+    response->Options = (struct tt__AudioSourceConfigurationOptions *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfigurationOptions));
+    options = response->Options;
+    if (options)
+    {
+        options->__sizeInputTokensAvailable = 1;
+        options->InputTokensAvailable = (char **)soap_malloc(soap, sizeof(char*)*ONVIF_INFO_LENGTH);
+        if (options->InputTokensAvailable)
+        {
+            options->InputTokensAvailable[0] = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+            if (options->InputTokensAvailable[0])
+            {
+                uStrSafeCopy(options->InputTokensAvailable[0], ONVIF_INFO_LENGTH, audioSource.sourceToken);
+            }
+        }
+        options->Extension = NULL;
+    }
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerAddAudioSourceConfigurationProcess(struct soap *soap, struct _trt__AddAudioSourceConfiguration *request, struct _trt__AddAudioSourceConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerAddAudioEncoderConfigurationProcess(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *request, struct _trt__AddAudioEncoderConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerRemoveAudioEncoderConfigurationProcess(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerRemoveAudioSourceConfigurationProcess(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse)
+{
+    onvifLog("onvifServerRemoveVideoSourceConfigurationProcess.\n");
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerSetAudioSourceConfigurationProcess(struct soap *soap, struct _trt__SetAudioSourceConfiguration *request, struct _trt__SetAudioSourceConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerSetAudioEncoderConfigurationProcess(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *request, struct _trt__SetAudioEncoderConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetCompatibleAudioEncoderConfigurationsProcess(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *request, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *response)
+{
+    int size = ONVIF_AUDIO_STREAM_NUM, i = 0;
+    struct tt__AudioEncoderConfiguration *configurations = NULL;
+    onvifAudioEncoderInfo_t profiles;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->__sizeConfigurations = size;
+
+    response->Configurations = (struct tt__AudioEncoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfiguration)*size);
+    configurations = response->Configurations;
+    for (i = 0; i < size; i++)
+    {
+        if (NULL == configurations)
+        {
+            break;
+        }
+
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetAudioEncoderProfile(i, &profiles))
+        {
+            continue;
+        }
+
+        configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->Name)
+        {
+            uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+        }
+
+        configurations->UseCount = profiles.useCount;
+
+        configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->token)
+        {
+            uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+        }
+        configurations->Encoding = tt__AudioEncoding__G711;
+        configurations->Bitrate = profiles.Bitrate;
+        configurations->SampleRate = profiles.SampleRate;
+        configurations->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->SessionTimeout)
+        {
+            uStrSafeCopy(configurations->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+        }
+        configurations->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+        if (configurations->Multicast)
+        {
+            configurations->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+            if (configurations->Multicast->Address)
+            {
+                configurations->Multicast->Address->Type = tt__IPType__IPv4;
+                configurations->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                uStrSafeCopy(configurations->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+                configurations->Multicast->Address->IPv6Address = NULL;
+            }
+            configurations->Multicast->Port = 0;
+            configurations->Multicast->TTL = 0;
+            configurations->Multicast->AutoStart = xsd__boolean__false_;
+        }
+        configurations++;
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetMetadataConfigurationOptionsProcess(struct soap *soap, struct _trt__GetMetadataConfigurationOptions *request, struct _trt__GetMetadataConfigurationOptionsResponse *response)
+{
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->Options = (struct tt__MetadataConfigurationOptions *)soap_malloc(soap, sizeof(struct tt__MetadataConfigurationOptions));
+    if (response->Options)
+    {
+        response->Options->PTZStatusFilterOptions = (struct tt__PTZStatusFilterOptions *)soap_malloc(soap, sizeof(struct tt__PTZStatusFilterOptions));
+        if (response->Options->PTZStatusFilterOptions)
+        {
+            response->Options->PTZStatusFilterOptions->PanTiltStatusSupported = xsd__boolean__false_;
+            response->Options->PTZStatusFilterOptions->ZoomStatusSupported = xsd__boolean__false_;
+            response->Options->PTZStatusFilterOptions->PanTiltPositionSupported = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Options->PTZStatusFilterOptions->PanTiltPositionSupported)
+            {
+                *(response->Options->PTZStatusFilterOptions->PanTiltPositionSupported) = xsd__boolean__false_;
+            }
+
+            response->Options->PTZStatusFilterOptions->ZoomPositionSupported = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Options->PTZStatusFilterOptions->ZoomPositionSupported)
+            {
+                *(response->Options->PTZStatusFilterOptions->ZoomPositionSupported) = xsd__boolean__false_;
+            }
+
+            response->Options->PTZStatusFilterOptions->Extension = NULL;
+        }
+
+        response->Options->Extension = NULL;
+        response->Options->GeoLocation = NULL;
+    }
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetMetadataConfigurationsProcess(struct soap *soap, struct _trt__GetMetadataConfigurations *request, struct _trt__GetMetadataConfigurationsResponse *response)
+{
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->__sizeConfigurations = 1;
+    response->Configurations = (struct tt__MetadataConfiguration *)soap_malloc(soap, sizeof(struct tt__MetadataConfiguration));
+    if (response->Configurations)
+    {
+        response->Configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if ( response->Configurations->Name)
+        {
+            uStrSafeCopy( response->Configurations->Name, ONVIF_INFO_LENGTH, "MetadataConfigurations_1");
+        }
+
+        response->Configurations->UseCount = 1;
+
+        response->Configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if ( response->Configurations->token)
+        {
+            uStrSafeCopy( response->Configurations->token, ONVIF_INFO_LENGTH, "MetadataConfigurationsToken_1");
+        }
+        response->Configurations->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if ( response->Configurations->SessionTimeout)
+        {
+            uStrSafeCopy( response->Configurations->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
+        }
+        response->Configurations->Multicast = (struct tt__MulticastConfiguration *)soap_malloc(soap, sizeof(struct tt__MulticastConfiguration));
+        if (response->Configurations->Multicast)
+        {
+            response->Configurations->Multicast->Address = (struct tt__IPAddress *)soap_malloc(soap, sizeof(struct tt__IPAddress));
+            if (response->Configurations->Multicast->Address)
+            {
+                response->Configurations->Multicast->Address->Type = tt__IPType__IPv4;
+                response->Configurations->Multicast->Address->IPv4Address = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+                uStrSafeCopy(response->Configurations->Multicast->Address->IPv4Address, ONVIF_INFO_LENGTH, "0.0.0.0");
+                response->Configurations->Multicast->Address->IPv6Address = NULL;
+            }
+            response->Configurations->Multicast->Port = 0;
+            response->Configurations->Multicast->TTL = 0;
+            response->Configurations->Multicast->AutoStart = xsd__boolean__false_;
+        }
+        response->Configurations->PTZStatus = NULL;
+        response->Configurations->Events = NULL;
+        response->Configurations->Analytics = NULL;
+        response->Configurations->AnalyticsEngineConfiguration = NULL;
+        response->Configurations->Extension = NULL;
+        response->Configurations->CompressionType = NULL;
+        response->Configurations->GeoLocation = NULL;
+    }
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerAddMetadataConfigurationProcess(struct soap *soap, struct _trt__AddMetadataConfiguration *request, struct _trt__AddMetadataConfigurationResponse *response)
+{
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetAudioDecoderConfigurationsProcess(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *request, struct _trt__GetAudioDecoderConfigurationsResponse *response)
+{
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->__sizeConfigurations = 1;
+    response->Configurations = (struct tt__AudioDecoderConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioDecoderConfiguration));
+    if (response->Configurations)
+    {
+        response->Configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if ( response->Configurations->Name)
+        {
+            uStrSafeCopy( response->Configurations->Name, ONVIF_INFO_LENGTH, "AudioDecoderConfigurations_1");
+        }
+
+        response->Configurations->UseCount = 1;
+
+        response->Configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if ( response->Configurations->token)
+        {
+            uStrSafeCopy( response->Configurations->token, ONVIF_INFO_LENGTH, "AudioDecoderToken_1");
+        }
+    }
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetCompatibleAudioSourceConfigurationsProcess(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *request, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *response)
+{
+    int32_t size = ONVIF_AUDIO_STREAM_NUM, i = 0;
+    struct tt__AudioSourceConfiguration *configurations = NULL;
+    onvifAudioSourceInfo_t profiles;
+
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__AudioSourceConfiguration *)soap_malloc(soap, sizeof(struct tt__AudioSourceConfiguration)*size);
+    configurations = response->Configurations;
+    for (i = 0; i < size; i++)
+    {
+        if (NULL == configurations)
+        {
+            break;
+        }
+
+        memset(&profiles, 0, sizeof(profiles));
+        if (OK != onvifServerGetAudioSourceProfile(i, &profiles))
+        {
+            continue;
+        }
+
+        configurations->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->Name)
+        {
+            uStrSafeCopy(configurations->Name, ONVIF_INFO_LENGTH, profiles.name);
+        }
+
+        configurations->UseCount = profiles.UseCount;
+
+        configurations->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->token)
+        {
+            uStrSafeCopy(configurations->token, ONVIF_INFO_LENGTH, profiles.token);
+        }
+        configurations->SourceToken = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (configurations->SourceToken)
+        {
+            uStrSafeCopy(configurations->SourceToken, ONVIF_INFO_LENGTH, profiles.sourceToken);
+        }
+        configurations++;
+    }
+    
+    return SOAP_OK;
+}
+STATIC soap_status onvifServerGetAudioOutputsProcess(struct soap *soap, struct _trt__GetAudioOutputs *request, struct _trt__GetAudioOutputsResponse *response)
+{
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->__sizeAudioOutputs = 1;
+    response->AudioOutputs = (struct tt__AudioOutput *)soap_malloc(soap, sizeof(struct tt__AudioOutput));
+    if (response->AudioOutputs)
+    {
+        response->AudioOutputs->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (response->AudioOutputs->token)
+        {
+            uStrSafeCopy(response->AudioOutputs->token, ONVIF_INFO_LENGTH, "AudioOutputsToken_1");
+        }
+    }
+
+    return SOAP_OK;
+}
+
+STATIC soap_status onvifServerGetCompatibleAudioOutputConfigurationsProcess(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *request, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *response)
+{
+    struct tt__AudioOutputConfiguration *tempPtr = NULL;
+    int32_t size = 1;
+    if (NULL == soap || NULL==request || NULL == response)
+    {
+        return SOAP_OK;
+    }
+
+    response->__sizeConfigurations = size;
+    response->Configurations = (struct tt__AudioOutputConfiguration *)soap_malloc(soap, (size * sizeof(struct tt__AudioOutputConfiguration)));
+    tempPtr = response->Configurations;
+
+    if(tempPtr)
+    {
+        tempPtr->Name = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->Name)
+        {
+            uStrSafeCopy(tempPtr->Name, ONVIF_INFO_LENGTH, "AudioOutputConfig");
+        }
+
+        tempPtr->token = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
+        if (tempPtr->token)
+        {
+            uStrSafeCopy(tempPtr->token, ONVIF_INFO_LENGTH, "AudioOutputConfig_Token");
+        }
+        tempPtr->UseCount = 1;
+        tempPtr->OutputToken = NULL;
+        tempPtr->SendPrimacy = NULL;
+        tempPtr->OutputLevel = 50;
+    }
+
+    return SOAP_OK;
+}
 status_t onvifServerCbRegister()
 {
     onvifSvrSetAuthInfoFuncRegister((onvifSvrSoapAuthInfoFuncPtr)onvifServerSetAuthInfo);
@@ -4560,6 +5704,7 @@ status_t onvifServerCbRegister()
     onvifSvrTevPullMessagesFuncRegister((onvifSvrTevPullMessagesFuncPtr)onvifServerTevPullMessagesProcess);
     //onvifSvrTevSetSynchronizationPointFuncRegister((onvifSetTevSynchronizationPointFuncPtr)onvifServerSetSynchronizationPointProcess);
     onvifSvrTevGetServiceCapabilitiesFuncRegister((onvifSvrTevGetServiceCapabilitiesFuncPtr)onvifServerTevGetServiceCapabilitiesProcess);
+    onvifSvrTrtGetServiceCapabilitiesFuncRegister((onvifSvrTrtGetServiceCapabilitiesFuncPtr)onvifServerTrtGetServiceCapabilitiesProcess);
     onvifSvrTevCreatePullPointSubscriptionFuncRegister((onvifSvrTevCreatePullPointSubscriptionFuncPtr)onvifServerTevCreatePullPointSubscriptionProcess);
     onvifSvrTevGetEventPropertiesFuncRegister((onvifSvrTevGetEventPropertiesFuncPtr)onvifServerTevGetEventPropertiesProcess);
     onvifSvrTevRenewFuncRegister((onvifSvrTevRenewFuncPtr)onvifServerTevRenewProcess);
@@ -4596,7 +5741,32 @@ status_t onvifServerCbRegister()
     onvifSvrTimgGetOptionsFuncRegister((onvifSvrTimgGetOptionsFuncPtr)onvifServerTimgGetOptionsProcess);
     onvifSvrTimgGetPresetsFuncRegister((onvifSvrTimgGetPresetsFuncPtr)onvifServerTimgGetPresetsProcess);
     onvifSvrTanGetRulesFuncRegister((onvifSvrTanGetRulesFuncPtr)onvifServerGetRulesProcess);
-
+    onvifSvrTrtGetAudioOutputConfigurationsFuncRegister((onvifSvrTrtGetAudioOutputConfigurationsFuncPtr)onvifServerGetAudioOutputConfigurationsProcess);
+    onvifSvrTrtAddAudioOutputConfigurationFuncRegister((onvifSvrTrtAddAudioOutputConfigurationFuncPtr)onvifServerAddAudioOutputConfigurationProcess);
+    onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncRegister((onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncPtr)onvifServerGetCompatibleAudioDecoderConfigurationsProcess);
+    onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncRegister((onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncPtr)onvifServerGetAudioDecoderConfigurationOptionsProcess);
+    onvifSvrTrtAddAudioDecoderConfigurationFuncRegister((onvifSvrTrtAddAudioDecoderConfigurationFuncPtr)onvifServerAddAudioDecoderConfigurationProcess);
+    onvifSvrTrtGetAudioSourcesFuncRegister((onvifSvrTrtGetAudioSourcesFuncPtr)onvifServerGetAudioSourcesProcess);
+    onvifSvrTrtGetAudioEncoderConfigurationsFuncRegister((onvifSvrTrtGetAudioEncoderConfigurationsFuncPtr)onvifServerGetAudioEncoderConfigurationsProcess);
+    onvifSvrTrtGetAudioEncoderConfigurationFuncRegister((onvifSvrTrtGetAudioEncoderConfigurationFuncPtr)onvifServerGetAudioEncoderConfigurationProcess);
+    onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncRegister((onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncPtr)onvifServerGetAudioEncoderConfigurationOptionsProcess);
+    onvifSvrTrtGetAudioSourceConfigurationsFuncRegister((onvifSvrTrtGetAudioSourceConfigurationsFuncPtr)onvifServerGetAudioSourceConfigurationsProcess);
+    onvifSvrTrtAddAudioSourceConfigurationFuncRegister((onvifSvrTrtAddAudioSourceConfigurationFuncPtr)onvifServerAddAudioSourceConfigurationProcess);
+    onvifSvrTrtAddAudioEncoderConfigurationFuncRegister((onvifSvrTrtAddAudioEncoderConfigurationFuncPtr)onvifServerAddAudioEncoderConfigurationProcess);
+    onvifSvrTrtSetAudioSourceConfigurationFuncRegister((onvifSvrTrtSetAudioSourceConfigurationFuncPtr)onvifServerSetAudioSourceConfigurationProcess);
+    onvifSvrTrtSetAudioEncoderConfigurationFuncRegister((onvifSvrTrtSetAudioEncoderConfigurationFuncPtr)onvifServerSetAudioEncoderConfigurationProcess);
+    onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncRegister((onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncPtr)onvifServerGetCompatibleAudioEncoderConfigurationsProcess);
+    onvifSvrTrtGetMetadataConfigurationOptionsFuncRegister((onvifSvrTrtGetMetadataConfigurationOptionsFuncPtr)onvifServerGetMetadataConfigurationOptionsProcess);
+    onvifSvrTrtGetMetadataConfigurationsFuncRegister((onvifSvrTrtGetMetadataConfigurationsFuncPtr)onvifServerGetMetadataConfigurationsProcess);
+    onvifSvrTrtAddMetadataConfigurationFuncRegister((onvifSvrTrtAddMetadataConfigurationFuncPtr)onvifServerAddMetadataConfigurationProcess);
+    onvifSvrTrtGetAudioDecoderConfigurationsFuncRegister((onvifSvrTrtGetAudioDecoderConfigurationsFuncPtr)onvifServerGetAudioDecoderConfigurationsProcess);
+    onvifSvrTrtRemoveAudioEncoderConfigurationFuncRegister((onvifSvrTrtRemoveAudioEncoderConfigurationFuncPtr)onvifServerRemoveAudioEncoderConfigurationProcess);
+    onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncRegister((onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncPtr)onvifServerGetCompatibleAudioSourceConfigurationsProcess);
+    onvifSvrTrtGetAudioOutputsFuncRegister((onvifSvrTrtGetAudioOutputsFuncPtr)onvifServerGetAudioOutputsProcess);
+    onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncRegister((onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncPtr)onvifServerGetCompatibleAudioOutputConfigurationsProcess);
+    onvifSvrTrtGetAudioSourceConfigurationFuncRegister((onvifSvrTrtGetAudioSourceConfigurationFuncPtr)onvifServerGetAudioSourceConfigurationProcess);
+    onvifSvrTrtGetAudioSourceConfigurationOptionsFuncRegister((onvifSvrTrtGetAudioSourceConfigurationOptionsFuncPtr)onvifServerGetAudioSourceConfigurationOptionsProcess);
+    onvifSvrTrtRemoveAudioSourceConfigurationFuncRegister((onvifSvrTrtRemoveAudioSourceConfigurationFuncPtr)onvifServerRemoveAudioSourceConfigurationProcess);
     return OK;
 
 }

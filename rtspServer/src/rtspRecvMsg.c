@@ -155,6 +155,23 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
         strcat(pDescr,"/trackID=2");
 
         strcat(pDescr, "\r\n");
+
+        if (RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL == sessionInfo->rtspRequireType)
+        {
+            strcat(pDescr,"m=");
+            strcat(pDescr,"audio 0");
+            strcat(pDescr," RTP/AVP ");
+            strcat(pDescr,"0\r\n");
+            strcat(pDescr,"b=AS:128\r\n");
+            strcat(pDescr, "c=IN IP4 0.0.0.0\r\n");
+            strcat(pDescr,"a=rtpmap:0 PCMU/8000\r\n");
+            strcat(pDescr,"a=sendonly\r\n");
+            strcat(pDescr,"a=control:");
+            strcat(pDescr,sessionInfo->uri);
+            strcat(pDescr,"/trackID=3");
+    
+            strcat(pDescr, "\r\n");
+        }
     }
     
     return NULL;
@@ -206,6 +223,10 @@ int RtspMediaTypeCheck(rtspSessionInfo_t *sessionInfo)
                     sessionInfo->audioRtpTimeStamp = generateRandomRtpTimestamp();
                     sessionInfo->audioSSRC = sessionInfo->audioRtpTimeStamp;
                 }
+                else if (strstr(rtpSession->url, "trackID=3"))
+                {
+                    sessionInfo->recvAudio = TRUE;
+                }
                 else
                 {
 
@@ -240,6 +261,10 @@ int RtspMediaTypeCheck(rtspSessionInfo_t *sessionInfo)
             sessionInfo->audioCseq = 0;
             sessionInfo->audioRtpTimeStamp = generateRandomRtpTimestamp();
 
+        }
+        else if (strstr(rtpSession->url, "trackID=3"))
+        {
+            sessionInfo->recvAudio = TRUE;
         }
     }
 
@@ -331,6 +356,10 @@ int RtspDescribe(rtspSessionInfo_t *sessionInfo)
             sendReply(403, 0, sessionInfo);
             return RTSP_SERVER_DIABLE_ERROR;
 
+        case RTSP_SERVER_REQUIRE_INVALIDE:
+            sendReply(551, 0, sessionInfo);
+            return RTSP_SERVER_INTERNAL_ERROR;
+
         default:
             break;
     }
@@ -341,12 +370,12 @@ int RtspDescribe(rtspSessionInfo_t *sessionInfo)
     }
 
     /*禁止头中有require选项*/
-    if (strstr(sessionInfo->recvBuffer, HDR_REQUIRE)) 
-    {
-        sendReply(551, 0, sessionInfo);   
-        return RTSP_SERVER_MEDIA_NOT_SUPPORT;
-    }
-
+    // if (strstr(sessionInfo->recvBuffer, HDR_REQUIRE)) 
+    // {
+    //     sendReply(551, 0, sessionInfo);   
+    //     return RTSP_SERVER_MEDIA_NOT_SUPPORT;
+    // }
+    
     if (strstr(sessionInfo->recvBuffer, HDR_ACCEPT) != NULL) 
     {
         if (strstr(sessionInfo->recvBuffer, "application/sdp") != NULL) 
@@ -418,11 +447,18 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
     }
     if (NULL == strstr(object, "trackID=1") && NULL == strstr(object, "trackID=2"))
     {
-        sendReply(400, 0, sessionInfo);
-        return RTSP_SERVER_REQUEST_ERROR;
+        if (sessionInfo->rtspRequireType == RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL && NULL != strstr(object, "trackID=3"))
+        {
+            logDebug(rtspServerRecvLogTag,"%s recv onvif audio back channel\n", __FUNCTION__);
+        }
+        else
+        {
+            sendReply(400, 0, sessionInfo);
+            return RTSP_SERVER_REQUEST_ERROR;
+        }
     }
 
-    if (strstr(object, "trackID=2"))
+    if (strstr(object, "trackID=2") || strstr(object, "trackID=3"))
     {
         isAudio = TRUE;
     }
@@ -513,6 +549,12 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
                 {
 
                 }
+                if (sessionInfo->rtspRequireType == RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL)
+                {
+                    udpInfo->ser_ports.rtpPort = mmRtpPortGet();
+                    rtspAudioBackDataRelayFdCreat(&(udpInfo->rtpFd), &(udpInfo->rtcpFd), udpInfo->ser_ports.rtpPort);
+                }
+                
             }
             else 
             {
@@ -537,6 +579,7 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
                     s8Str = strstr(s8TranStr, "-");//pStr="-5005"
                     sscanf(s8Str + 1, "%hu", &(udpInfo->cli_ports.rtcpPort));
                 }
+
                 rtpPort = mmRtpPortGet();
                 udpInfo->ser_ports.rtpPort = rtpPort;
                 udpInfo->ser_ports.rtcpPort = rtpPort+1;
@@ -553,6 +596,12 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
 
                 udpOpen(udpInfo->ser_ports.rtpPort, &sessionInfo->rtpTransportInfo.rtpSerPeer, &(udpInfo->rtpFd));
                 udpOpen(udpInfo->ser_ports.rtcpPort, &sessionInfo->rtpTransportInfo.rtcpSerPeer, &(udpInfo->rtcpFd));
+                
+                if (TRUE == isAudio && RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL == sessionInfo->rtspRequireType)
+                {
+                    udpConnect(&udpInfo->rtpOutPeer, &(udpInfo->rtpFd));
+                    udpConnect(&udpInfo->rtcpOutPeer, &(udpInfo->rtcpFd));
+                }
             }
         }
         else
@@ -560,7 +609,6 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
             logError(rtspServerRecvLogTag,"%s error, s8TranStr:%s\n", __FUNCTION__, s8TranStr);
         }
     }
-
     if(RTP_NO_TRANSPORT_TYPE == sessionInfo->rtpTransportInfo.type)
     {
         sendReply(461, 0, sessionInfo); 
@@ -576,6 +624,7 @@ int RtspSetup(rtspSessionInfo_t *sessionInfo)
     {
 
     }
+
     sendSetupReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }
@@ -713,6 +762,10 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
             return RTSP_SERVER_NOERROR;
         }
     }
+    if (-1 == rtspAudioBackCallIdGet() && sessionInfo->recvAudio == TRUE)
+    {
+        rtspRecvNewInComing();//TODO:可以优化为rtp over udp模式下 不走本地回环
+    }
     sendPlayReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }
@@ -810,6 +863,93 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
     }
     
     sendTeardownReply(sessionInfo);
+    return RTSP_SERVER_NOERROR;
+}
+
+/*
+ ****************************************************************
+ *RTSP Get Parameter请求处理
+ ****************************************************************
+*/
+
+int RtspGetParameter(rtspSessionInfo_t *sessionInfo)
+{   
+    char *pStr = NULL;
+    char pTrash[128] = {0};
+    char object[128] = {0};
+    uint32_t s32SessionId = 0, ret = 0;
+    char *end = NULL;
+
+    if (!sessionInfo)
+    {
+        sendReply(400, 0, sessionInfo);
+        return RTSP_SERVER_REQUEST_ERROR;
+
+    }
+    /*验证URL */
+    switch (parse_url(sessionInfo, object, sizeof(object))) 
+    {
+        case RTSP_SERVER_REQUEST_ERROR: /*请求错误*/
+            sendReply(400, 0, sessionInfo);
+            return RTSP_SERVER_REQUEST_ERROR;
+
+        case RTSP_SERVER_INTERNAL_ERROR: /*内部错误*/
+            sendReply(500, 0, sessionInfo);
+            return RTSP_SERVER_INTERNAL_ERROR;
+
+        case RTSP_SERVER_NOFIND_ERROR:
+            sendReply(404, 0, sessionInfo);
+            return RTSP_SERVER_NOFIND_ERROR;
+
+        case RTSP_SERVER_DIABLE_ERROR:
+            sendReply(403, 0, sessionInfo);
+            return RTSP_SERVER_DIABLE_ERROR;
+
+        default:
+            break;
+    }
+    if (strncmp(object, RTSP_H264_URL_FORMAT, strlen(RTSP_H264_URL_FORMAT)) != 0)
+    {
+        sendReply(400, 0, sessionInfo);
+        return RTSP_SERVER_REQUEST_ERROR;
+    }
+
+    if ((pStr = strstr(sessionInfo->recvBuffer, HDR_CSEQ)) == NULL)
+    {
+        sendReply(400, 0, sessionInfo);    /* Bad Request */
+        return RTSP_SERVER_NOERROR;
+    } 
+    else {
+        if (sscanf(pStr, "%254s %d", pTrash, &(sessionInfo->rtspCseq)) != 2)
+        {
+            sendReply(400, 0, sessionInfo);    /* Bad Request */
+            return RTSP_SERVER_NOERROR;
+        }
+    }
+    if ((pStr = strstr(sessionInfo->recvBuffer, HDR_SESSION)) != NULL)
+    {
+    
+        if (sscanf(pStr, "Session: %16s", pTrash) != 1)
+        {
+            sendReply(454, 0, sessionInfo);    /* Session Not Found */
+            return RTSP_SERVER_NOERROR;
+        }
+    }
+    s32SessionId = strtoul(pTrash, &end, 16);
+    if (pStr != end && *end == '\0')
+    {
+        logDebug(rtspServerRecvLogTag, "Converted session value: %lu\n", s32SessionId);
+    }
+    else 
+    {
+        logError(rtspServerRecvLogTag, "Failed to convert the %s value or extra characters were found.\n", pTrash);
+    }
+    if (sessionInfo->sessionId != s32SessionId)
+    {
+        sendReply(454, 0, sessionInfo);    /* Session Not Found */
+        return RTSP_SERVER_NOERROR;
+    }
+    sendGetParametersReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }
 

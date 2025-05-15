@@ -90,7 +90,7 @@ rtspCode_e RTSPValidateMethod(rtspSessionInfo_t *sessionInfo)
     
     if (sessionInfo->recvBuffer[0] == '$')
     {
-        logError(rtspServerLogTag,"sessionInfo recvBuffer is [ %s ]\n", sessionInfo->recvBuffer);
+        // logError(rtspServerLogTag,"sessionInfo recvBuffer is [ %s ]\n", sessionInfo->recvBuffer);
         return RTCP_OR_RTP_PACKET;
     }
     /*按照请求消息的格式解析消息的第一行*/
@@ -161,6 +161,92 @@ rtspCode_e RTSPValidateMethod(rtspSessionInfo_t *sessionInfo)
     return code;
 }
 
+status_t rtspInterlvdPacketParse(rtspSessionInfo_t *sessionInfo)
+{
+    uint16_t *packetLen = NULL;
+    struct sockaddr_in rtpOutPeer;
+    struct sockaddr_in rtcpOutPeer;
+    int rtpSendFd = -1;
+    int rtcpSendFd = -1;
+    ssize_t bytes_sent = 0;
+    uint16_t rtpPort = 0;
+    udpInfo_t *udpInfo = NULL;
+    char *data = NULL;
+    int32_t dataLen = 0;
+
+
+    if (!sessionInfo || sessionInfo->rtpTransportInfo.type != RTP_AVP_TCP_TYPE)
+    {
+        return ERROR;
+    }
+    dataLen = sessionInfo->offset + sessionInfo->recvSize;
+    while (dataLen > 0)
+    {
+        if (sessionInfo->recvBuffer[0] != '$')
+        {
+            sessionInfo->offset = 0;
+            return ERROR;
+        }
+        packetLen = (uint16_t *)&sessionInfo->recvBuffer[2];
+
+        if (ntohs(*packetLen) > (sessionInfo->offset + sessionInfo->recvSize - 4))/*收到的数据不完整*/
+        {
+            sessionInfo->offset += sessionInfo->recvSize;
+            return ERROR;
+        }
+
+        udpInfo = &(sessionInfo->rtpTransportInfo.audioUdpInfo);
+        rtspAudioBackLocalRtpPortGet(&rtpPort);
+        if (sessionInfo->recvAudio == TRUE && rtpPort > 0)
+        {
+            if (((uint8_t)sessionInfo->recvBuffer[1])%2 == 0)
+            {
+                memset(&rtpOutPeer, 0, sizeof(struct sockaddr_in));
+                rtpOutPeer.sin_family = AF_INET;
+                rtpOutPeer.sin_addr.s_addr = inet_addr("127.0.0.1");
+                rtpOutPeer.sin_port = htons(rtpPort);
+                bytes_sent = sendto(udpInfo->rtpFd, sessionInfo->recvBuffer+4, ntohs(*packetLen), 0, (const struct sockaddr *)&rtpOutPeer, sizeof(struct sockaddr_in));
+                if (bytes_sent == -1)
+                {
+                    logDebug(rtspServerLogTag, "%s %d sendto session 0x%x client write error.", __FUNCTION__, __LINE__, sessionInfo->sessionId);
+                }
+            }
+            else
+            {        
+                memset(&rtcpOutPeer, 0, sizeof(struct sockaddr_in));
+
+                rtcpOutPeer.sin_family = AF_INET;
+                rtcpOutPeer.sin_addr.s_addr = inet_addr("127.0.0.1");
+                rtcpOutPeer.sin_port = htons(rtpPort+1);
+                bytes_sent = sendto(udpInfo->rtcpFd, sessionInfo->recvBuffer+4, ntohs(*packetLen), 0, (const struct sockaddr *)&rtcpOutPeer, sizeof(struct sockaddr_in));
+                if (bytes_sent == -1)
+                {
+                    logDebug(rtspServerLogTag, "%s %d sendto session 0x%x client write error.", __FUNCTION__, __LINE__, sessionInfo->sessionId);
+                }
+            }
+
+            dataLen = sessionInfo->offset + sessionInfo->recvSize - 4 - ntohs(*packetLen);
+            if (dataLen > 0)
+            {
+                sessionInfo->offset = dataLen;
+                sessionInfo->recvSize -= (4 + ntohs(*packetLen));
+                memmove(sessionInfo->recvBuffer, sessionInfo->recvBuffer+4+ntohs(*packetLen), sessionInfo->offset);
+            }
+            else
+            {
+                sessionInfo->offset = 0;
+                break;
+            }
+        }
+        else
+        {
+            sessionInfo->offset = 0;
+            break;
+        }
+    }
+
+    return OK;
+}
 
 void rtspServerMsgParse(rtspSessionInfo_t *sessionInfo)
 {
@@ -172,22 +258,31 @@ void rtspServerMsgParse(rtspSessionInfo_t *sessionInfo)
     {
         return;
     }
-    op = RTSPValidResponseMsg(sessionInfo);     /*检查缓冲区的响应消息是否正确*/
+    code = RTSPValidateMethod(sessionInfo);
 
-    if (op == OK)
+    logDebug(rtspServerLogTag,"RTSP_validate_method is [ %d ]\n", code);
+    if (code <= 0) 
     {
-        code = RTSPValidateMethod(sessionInfo);
-
-        logDebug(rtspServerLogTag,"RTSP_validate_method is [ %d ]\n", code);
-
-        if (code <= 0) 
+        logError(rtspServerLogTag,"Bad Request ");
+        sendReply(400, NULL, sessionInfo);
+    } 
+    else
+    {
+        if (RTCP_OR_RTP_PACKET == code)/*rtp or rtcp packet*/
         {
-            logError(rtspServerLogTag,"Bad Request ");
-            sendReply(400, NULL, sessionInfo);
-        } 
+            rtspInterlvdPacketParse(sessionInfo);
+        }
         else
         {
-            rtspServerSessionStateUpdate(sessionInfo, code);           /*进入到状态机*/
+            op = RTSPValidResponseMsg(sessionInfo);     /*检查缓冲区的响应消息是否正确*/
+            if (op == OK)
+            {
+                rtspServerSessionStateUpdate(sessionInfo, code);           /*进入到状态机*/
+            }
+            sessionInfo->offset = 0;
+            
         }
-    }               /*丢弃消息*/
+        
+    }
 }
+

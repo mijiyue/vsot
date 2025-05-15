@@ -83,7 +83,7 @@ typedef enum
 
 #define RTSP_METHOD_STR_DESCRIBE "DESCRIBE"
 #define RTSP_METHOD_STR_ANNOUNCE "ANNOUNCE"
-#define RTSP_METHOD_STR_GET_PARAMETERS "GET_PARAMETERS"
+#define RTSP_METHOD_STR_GET_PARAMETERS "GET_PARAMETER"
 #define RTSP_METHOD_STR_OPTIONS "OPTIONS"
 #define RTSP_METHOD_STR_PAUSE "PAUSE"
 #define RTSP_METHOD_STR_PLAY "PLAY"
@@ -148,6 +148,7 @@ typedef enum
     RTSP_SERVER_NOT_ACCEPTABLE,
     RTSP_SERVER_BAD_REQUEST,
     RTSP_SERVER_NOT_ENABLE,
+    RTSP_SERVER_REQUIRE_INVALIDE,
 }rtspServerError_e;
 /**
  * @brief 传输方式
@@ -157,6 +158,15 @@ typedef enum{
     RTP_AVP_TYPE,
     RTP_AVP_TCP_TYPE
 }rtpType_e;
+
+/**
+ * @brief RTSP require标签类型
+ */
+typedef enum{
+    RTSP_NO_REQUIRE=0,
+    RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL,
+    RTSP_REQUIRE_INVALIDE,
+}rtspRequireType_e;
 /**
  * @brief 一个rtsp server相关参数描述
  */
@@ -264,6 +274,7 @@ typedef struct
     char serverPwd[PASSWORD_LEN_MAX];   /**< @brief 服务器 密码*/  
     char recvBuffer[RTSP_BUFFERSIZE+1];    /** 收到的客户端的数据*/ 
     int32_t recvSize;                      /** 收到的客户端的数据大小*/
+    int32_t offset;                      /**< @brief 收到的客户端的数据偏移量*/
     char outBuffer[RTSP_BUFFERSIZE+1];    /**< @brief 发给客户端的数据*/
     int32_t outSize;                    /**< @brief 发给客户端的数据大小*/
     rtspInfo_t rtspInfo;
@@ -271,6 +282,7 @@ typedef struct
     uint8_t videoStreamSeq;             /*主码流、子码流*/
     bool_t playVideo;
     bool_t playAudio;
+    bool_t recvAudio;
     uint16_t audioCseq;
     uint16_t videoCseq;
     uint32_t audioLastRtpTimeStamp;
@@ -280,6 +292,7 @@ typedef struct
     uint32_t audioSSRC;
     uint32_t videoSSRC;
     rtspSession_t *sessionList;
+    rtspRequireType_e rtspRequireType;
 }rtspSessionInfo_t;
 
 /**
@@ -341,6 +354,7 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo);
 **************************************************************************************************/
 int RtspTeardown(rtspSessionInfo_t *sessionInfo);
 
+int RtspGetParameter(rtspSessionInfo_t *sessionInfo);
 int sendReply(int err, char *addon, rtspSessionInfo_t *sessionInfo);
 /**
 * @brief rtsp option方法的响应
@@ -379,6 +393,7 @@ int bwrite(char *buffer, unsigned short len, rtspSessionInfo_t *sessionInfo);
 void add_time_stamp(char *b);
 int32_t cameraSdpInfoGet(int32_t chan, char *buffer);
 bool_t rtspServerExistBySessionID(rtspSessionInfo_t *session);
+status_t rtspAudioBackDataRelayFdCreat(int *rtpFd, int *rtcpFd, uint16_t port);
 #ifdef __cplusplus
 }
 #endif

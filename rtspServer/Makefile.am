@@ -5,7 +5,8 @@ libvsot_rtsp_a_SOURCES = src/rtspGetInfo.c \
                         src/rtspConfig.c \
                         src/rtspSendMsg.c \
                         src/rtspServer.c \
-                        src/rtspServerTcp.c
+                        src/rtspServerTcp.c \
+                        src/rtspCall.c
 
 libvsot_rtsp_a_CFLAGS = $(AM_CFLAGS)
 lib_LTLIBRARIES=libvsot_rtsp.la
