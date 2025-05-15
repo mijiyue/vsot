@@ -6036,11 +6036,6 @@ status_t egsMoudleInitKeyProcessAsr()
 
     cfmNumConvertFuncRegister(egsNumConvert);
     
-    infoNcRegister("info.io.DoorSensorCheck.$N", egsInfoDoorSensorStatusNumber);
-    infoNcRegister("info.io.DoorSensorCheck.$N.Status", egsInfoDoorSensorStatus);
-    infoNcRegister("info.io.DoorLook.$N", egsInfoRealyNumber);
-    infoNcRegister("info.io.DoorLook.$N.Status", egsInfoRelayStatus);
-
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if (doorNum > 0)
     {
@@ -6055,6 +6050,16 @@ status_t egsMoudleInitKeyProcessAsr()
     gEgsInitialized = TRUE;
     logInfo(egsMainLogName, "egs init finished.");
 
+    return OK;
+}
+
+status_t doorStateInitAsr()
+{
+    infoNcRegister("info.io.DoorSensorCheck.$N", egsInfoDoorSensorStatusNumber);
+    infoNcRegister("info.io.DoorSensorCheck.$N.Status", egsInfoDoorSensorStatus);
+    infoNcRegister("info.io.DoorLook.$N", egsInfoRealyNumber);
+    infoNcRegister("info.io.DoorLook.$N.Status", egsInfoRelayStatus);
+    
     return OK;
 }
 

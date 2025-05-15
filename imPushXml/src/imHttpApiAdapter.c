@@ -334,6 +334,12 @@ STATIC status_t imNcGetLeafNode(ncElement_t *ncElement, cJSON *dataItem)
     char buf[NC_VALUE_LEN_MAX];
     int32_t pos = 0;
 
+    if(NULL == ncElement || NULL == dataItem)
+    {
+        logInfo(imHttpApiLogName, "%s: ncElement is NULL", __FUNCTION__);
+        return ERROR;
+    }
+
     if (uListSize(ncElement->childrenList) > 0)
     {
         while (!uListEol(ncElement->childrenList, pos))
