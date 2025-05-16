@@ -681,7 +681,7 @@ STATIC int32_t cameraCaptureCallStateChangedCb(char * eventName, void * handle, 
     
     memset(&msg, 0, sizeof(cameraMsg_t));
     msg.event = CAMERA_CAPTURE_EVENT_CALL;
-    msg.u.callChanged.state = info->currentState;
+    msg.u.callChanged.state = info->changedState;
     msg.u.callChanged.chan = info->changedChan;
     
     cameraMsgSend(&msg);
