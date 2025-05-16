@@ -147,19 +147,19 @@ status_t outputSmsJsonProcess(imSecuritySmsEvent_t param)
     char cmdStr[64] = {0};
     char sessionID[64] = {0};
     char command[64] = {0};
-
+    int32_t ret = ERROR;
 
     if (NULL == param.content || 0 == strlen(param.content) || NULL == param.number || 0 == strlen(param.number))
     {
         vSotError(imOutputJsonLogName, "data is NULL ! \n");
-        return ERROR;
+        return ret;
     }
 
     root = cJSON_Parse(param.content);
     if (NULL == root)
     {
         vSotDebug(imOutputJsonLogName, "root apply is NULL ! \n");
-        return ERROR;
+        goto cleanup;
     }
 
     imGetItemValueFromObject("type", cmdStr, sizeof(cmdStr), root);
@@ -170,7 +170,8 @@ status_t outputSmsJsonProcess(imSecuritySmsEvent_t param)
     if (strcmp(command, "relayCtrl") != 0 || 0 == strlen(sessionID) || strcmp(cmdStr, "request") != 0)
     {
         vSotDebug(imOutputJsonLogName, "request is error ! \n");
-        return OK;
+        ret = OK;
+        goto cleanup;
     }
 
     if (strcmp(command, "relayCtrl") == 0)
@@ -181,5 +182,13 @@ status_t outputSmsJsonProcess(imSecuritySmsEvent_t param)
         outputSendSmsResult(param.line, param.number, sessionID, strInfo);
     }
 
-    return OK;
+cleanup:  
+    if (root) {
+        cJSON_Delete(root);  
+    }
+    if (strInfo) {
+        cJSON_Delete(strInfo);
+    }
+
+    return ret;
 }

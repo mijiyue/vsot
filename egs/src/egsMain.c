@@ -1644,6 +1644,7 @@ STATIC int16_t getHealthCodePermissionInfo()
                 healthCode = cJSON_GetObjectItem(root, "health_data");
                 if (NULL == healthCode)
                 {
+                    cJSON_Delete(root);
                     return ERROR;
                 }
                 total = cJSON_GetArraySize(healthCode);
@@ -1653,6 +1654,7 @@ STATIC int16_t getHealthCodePermissionInfo()
                     personObject = cJSON_GetArrayItem(healthCode, i);
                     if(NULL == personObject)
                     {
+                        cJSON_Delete(root);
                         return ERROR;
                     }
                     egsGetIntValueFromObject("data_type", &(healthCodeInfo.data[i].dataType), personObject);
@@ -1845,6 +1847,7 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
         {
             healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
             healthCodeInfo->passResult = EGS_PASS_FAILED;
+            cJSON_Delete(root);
             return RELAY_REASON_VERIFICATION_FAIL;
         }
 
@@ -2009,12 +2012,14 @@ STATIC relayReason_e parseHealthCodeStringInfo(char *strInfo, char *content, int
             healthCodeInfo->searchResultNums += 1;
             /*待补充*/
         }
+        cJSON_Delete(root);
         return reason;
         
     }
 
     healthCodeInfo->searchResultCode = EGS_GET_HEALTH_CODE_FAIL;
     healthCodeInfo->passResult = EGS_PASS_FAILED;
+    cJSON_Delete(root);
     return RELAY_REASON_VERIFICATION_FAIL;
 
 

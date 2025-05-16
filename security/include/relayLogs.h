@@ -346,6 +346,14 @@ imTableExecResult_e aiDetectLogsInfoAdd(aiDetectLogsInfo_t *info);
  */
 imTableExecResult_e aiDetetcLogsInfoDelById(int32_t id);
 
+/**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return 错误码
+ */
+imTableExecResult_e aiDetectLogsInfoGetByIndex(const char *tableName,int32_t rowIndex, aiDetectLogsInfo_t *info);
+
 #ifdef __cplusplus
 }
 #endif

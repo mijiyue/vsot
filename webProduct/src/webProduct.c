@@ -709,6 +709,7 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
             uParaAddString(&dataItem, "connectionStatus", stateStr);
         }
     }
+    cJSON_Delete(root);
 }
 #ifndef USE_EGS_SUMMARY_DATABASE
 STATIC void webSearchFaceInfoJsonDataCreat(cJSON *responseData,char *searchValue,
@@ -1762,6 +1763,7 @@ STATIC void webAddProcessFromJson(int32_t sock, char *data)
     {
         mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
+    cJSON_Delete(root);
 }
 
 
@@ -1827,6 +1829,7 @@ STATIC void webModifyProcessFromJson(int32_t sock, char *data)
     {
         mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
+    cJSON_Delete(root);
 }
 
 
@@ -1943,6 +1946,7 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
     {
         mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
+    cJSON_Delete(root);
 }
 
 
@@ -2024,6 +2028,7 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
     {
         mmiSendJsonErrorCode(sock, status-VUE_ERROR_BASE, "ERROR");
     }
+    cJSON_Delete(root);
 }
 
 STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param) 
@@ -2138,6 +2143,7 @@ STATIC status_t mtHttpProductPostDataProcess(mtHttpPostParam_t *param)
             {
                 mmiSendJsonErrorCode(param->sock, status-VUE_ERROR_BASE, "ERROR");
             }
+            cJSON_Delete(root);
         }
         default:
         {

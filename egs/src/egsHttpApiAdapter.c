@@ -886,7 +886,6 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    typeItem = cJSON_CreateArray();
 
     if (condition && 0==strcmp(condition, "index"))
     {
@@ -2087,6 +2086,7 @@ STATIC int32_t egsApiPostPersonsProcess(mtHttpPostParam_t *param)
         if (NULL==typeItem)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json type get success",__FUNCTION__);
@@ -2099,6 +2099,7 @@ STATIC int32_t egsApiPostPersonsProcess(mtHttpPostParam_t *param)
             if (strData == NULL)
             {
                 imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+                cJSON_Delete(root);  
                 return OK;
             }            
             memset(msgLenStr, 0, sizeof(msgLenStr));
@@ -2107,6 +2108,7 @@ STATIC int32_t egsApiPostPersonsProcess(mtHttpPostParam_t *param)
             HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
             //logInfo(egsHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strData);
             uFree(strData);
+            cJSON_Delete(root);  
             return OK;
         }
 
@@ -2114,26 +2116,36 @@ STATIC int32_t egsApiPostPersonsProcess(mtHttpPostParam_t *param)
         if (NULL == subType)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json subType get success",__FUNCTION__);
         if (0 == strcmp(cmdStr, "add"))
         {
-            return egsApiAddPersonsByJson(param->sock, subType);
+            status = egsApiAddPersonsByJson(param->sock, subType);
+            cJSON_Delete(root);  
+            return status;
+
         }
         else if(0 == strcmp(cmdStr, "del"))
         {
-            return egsApiDelPersonsByJson(param->sock, subType);
+            status = egsApiDelPersonsByJson(param->sock, subType);
+            cJSON_Delete(root);  
+            return status;
         }
         else if(0 == strcmp(cmdStr, "get"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
             logDebug(egsHttpApiLogName, "%s conditionStr is:(%s)",__FUNCTION__,conditionStr);
-            return egsApiGetPersonsByJson(param->sock, subType, conditionStr);
+            status =  egsApiGetPersonsByJson(param->sock, subType, conditionStr);
+            cJSON_Delete(root);  
+            return status;
         }
         else if(0 == strcmp(cmdStr, "modify"))
         {
-            return egsApiModifyPersonsByJson(param->sock, subType);
+            status =  egsApiModifyPersonsByJson(param->sock, subType);
+            cJSON_Delete(root);  
+            return status;
         }
     }
     logDebug(egsHttpApiLogName, "%s json parse error",__FUNCTION__);
@@ -2160,8 +2172,9 @@ STATIC int32_t egsApiPostPersonsManagementProcess(mtHttpPostParam_t *param)
     {
         typeItem = cJSON_GetObjectItem(root, "type");
         if (NULL==typeItem)
-        {
+        {   
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json type get success",__FUNCTION__);
@@ -2174,6 +2187,7 @@ STATIC int32_t egsApiPostPersonsManagementProcess(mtHttpPostParam_t *param)
             if (strData == NULL)
             {
                 imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+                cJSON_Delete(root);  
                 return OK;
             }            
             memset(msgLenStr, 0, sizeof(msgLenStr));
@@ -2182,6 +2196,7 @@ STATIC int32_t egsApiPostPersonsManagementProcess(mtHttpPostParam_t *param)
             HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
             //logInfo(egsHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strData);
             uFree(strData);
+            cJSON_Delete(root);  
             return OK;
         }
 
@@ -2189,26 +2204,36 @@ STATIC int32_t egsApiPostPersonsManagementProcess(mtHttpPostParam_t *param)
         if (NULL == subType)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json subType get success",__FUNCTION__);
         if (0 == strcmp(cmdStr, "add"))
         {
-            return egsApiAddPersonsByJson(param->sock, subType);
+            status =  egsApiAddPersonsByJson(param->sock, subType);
+            cJSON_Delete(root); 
+            return status; 
+
         }
         else if(0 == strcmp(cmdStr, "del"))
         {
-            return egsApiDelPersonsByJson(param->sock, subType);
+            status =  egsApiDelPersonsByJson(param->sock, subType);
+            cJSON_Delete(root); 
+            return status; 
         }
         else if(0 == strcmp(cmdStr, "get"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
             logDebug(egsHttpApiLogName, "%s conditionStr is:(%s)",__FUNCTION__,conditionStr);
-            return egsApiGetPersonsByJson(param->sock, subType, conditionStr);
+            status =  egsApiGetPersonsByJson(param->sock, subType, conditionStr);
+            cJSON_Delete(root); 
+            return status; 
         }
         else if(0 == strcmp(cmdStr, "modify"))
         {
-            return egsApiModifyPersonsByJson(param->sock, subType);
+            status =  egsApiModifyPersonsByJson(param->sock, subType);
+            cJSON_Delete(root); 
+            return status; 
         }
     }
     logDebug(egsHttpApiLogName, "%s json parse error",__FUNCTION__);
@@ -2235,6 +2260,7 @@ STATIC int32_t egsApiPostPeopleProcess(mtHttpPostParam_t *param)
         if (NULL==typeItem)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json type get success",__FUNCTION__);
@@ -2264,6 +2290,7 @@ STATIC int32_t egsApiPostPeopleProcess(mtHttpPostParam_t *param)
             logInfo(egsHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
             uFree(strInfo);
             strInfo = NULL;
+            cJSON_Delete(root);  
             return OK;
         }
         else if(0 == strcmp(cmdStr, "peopleAll"))
@@ -2275,30 +2302,40 @@ STATIC int32_t egsApiPostPeopleProcess(mtHttpPostParam_t *param)
         if (NULL == subType)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_301, "");
+            cJSON_Delete(root);  
             return ERROR;
         }
         logInfo(egsHttpApiLogName, "%s json subType get success",__FUNCTION__);
         if (0 == strcmp(cmdStr, "add"))
         {
-            return egsApiAddPeopleByJson(param->sock, subType);
+            status =  egsApiAddPeopleByJson(param->sock, subType);
+            cJSON_Delete(root); 
+            return status; 
+            
         }
         else if(0 == strcmp(cmdStr, "del"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
             logDebug(egsHttpApiLogName, "%s conditionStr is:(%s)",__FUNCTION__,conditionStr);
-            return egsApiDelPeopleByJson(param->sock, subType, conditionStr);
+            status = egsApiDelPeopleByJson(param->sock, subType, conditionStr);
+            cJSON_Delete(root); 
+            return status; 
         }
         else if(0 == strcmp(cmdStr, "get"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
             logDebug(egsHttpApiLogName, "%s conditionStr is:(%s)",__FUNCTION__,conditionStr);
-            return egsApiGetPeopleByJson(param->sock, subType, conditionStr);
+            status =  egsApiGetPeopleByJson(param->sock, subType, conditionStr);
+            cJSON_Delete(root); 
+            return status; 
         }
         else if(0 == strcmp(cmdStr, "modify"))
         {
             imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
             logDebug(egsHttpApiLogName, "%s conditionStr is:(%s)",__FUNCTION__,conditionStr);
-            return egsApiModifyPeopleByJson(param->sock, subType, conditionStr);
+            status =  egsApiModifyPeopleByJson(param->sock, subType, conditionStr);
+            cJSON_Delete(root); 
+            return status; 
         }
     }
 
@@ -2487,6 +2524,7 @@ STATIC int32_t egsApiPostAccessLogProcess(mtHttpPostParam_t *param)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_406, "");
             logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            cJSON_Delete(root);  
             return OK;
         }
     }
@@ -2508,6 +2546,7 @@ STATIC int32_t egsApiPostAccessLogProcess(mtHttpPostParam_t *param)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_406, "");
             logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            cJSON_Delete(root);  
             return OK;
         }
     }
@@ -2515,11 +2554,13 @@ STATIC int32_t egsApiPostAccessLogProcess(mtHttpPostParam_t *param)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_406, "");
         logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,cmdStr);
+        cJSON_Delete(root);  
         return OK;
     }
     if (strData == NULL)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        cJSON_Delete(root);  
         return OK;
     }
 
@@ -2528,6 +2569,7 @@ STATIC int32_t egsApiPostAccessLogProcess(mtHttpPostParam_t *param)
     HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
     logDebug(egsHttpApiLogName, "%s strlen(strData) = %d",__FUNCTION__,strlen(strData));
+    cJSON_Delete(root);  
     uFree(strData);
     return OK;
 }
@@ -2824,6 +2866,7 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
                 uParaAddString(&responseData, "code", "200");
                 strInfo = cJSON_Print(responseData);
                 cJSON_Delete(responseData);
+                uFree(indexStr);
                 return strInfo;
             }
             uParaAddInt(&responseData, "total", searchResult->row);
@@ -2885,6 +2928,7 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
         }
         strInfo = cJSON_Print(responseData);
         cJSON_Delete(responseData);
+        uFree(indexStr);
         return strInfo;
     }
 }
@@ -3322,6 +3366,7 @@ STATIC int32_t egsApiPostDeviceLogProcess(mtHttpPostParam_t *param)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_406, "");
             logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            cJSON_Delete(root);  
             return OK;
         }  
     }
@@ -3343,6 +3388,7 @@ STATIC int32_t egsApiPostDeviceLogProcess(mtHttpPostParam_t *param)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_406, "");
             logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,conditionStr);
+            cJSON_Delete(root);  
             return OK;
         }
     }
@@ -3357,13 +3403,14 @@ STATIC int32_t egsApiPostDeviceLogProcess(mtHttpPostParam_t *param)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_500, "");
         logError(egsHttpApiLogName, "%s strData == NULL.\n", __FUNCTION__);
+        cJSON_Delete(root);  
         return OK;
     }
     memset(msgLenStr, 0, sizeof(msgLenStr));
     snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
     HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
-
+    cJSON_Delete(root);  
     uFree(strData);
     return OK;
 }
@@ -3871,6 +3918,7 @@ STATIC int32_t egsApiPostCardInfoProcess(mtHttpPostParam_t *param)
     if (NULL == strInfo)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        cJSON_Delete(root);  
         return ERROR;
     }
 
@@ -3879,6 +3927,7 @@ STATIC int32_t egsApiPostCardInfoProcess(mtHttpPostParam_t *param)
     HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
     HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
     uFree(strInfo);
+    cJSON_Delete(root);
     return OK;
 }
 
@@ -4389,6 +4438,7 @@ STATIC int32_t egsApiPostPwdInfoProcess(mtHttpPostParam_t *param)
     if (NULL == strInfo)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        cJSON_Delete(root);
         return ERROR;
     }
 
@@ -4398,7 +4448,7 @@ STATIC int32_t egsApiPostPwdInfoProcess(mtHttpPostParam_t *param)
     HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
 
     logInfo(egsHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
-
+    cJSON_Delete(root);
     uFree(strInfo);
     return OK;
 }

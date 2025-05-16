@@ -799,6 +799,7 @@ STATIC int32_t imApiPostConfigProcess(mtHttpPostParam_t *param)
         if (NULL==typeItem)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+            cJSON_Delete(root);
             return ERROR;
         }
 
@@ -810,6 +811,7 @@ STATIC int32_t imApiPostConfigProcess(mtHttpPostParam_t *param)
         if (strData == NULL)
         {
             imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            cJSON_Delete(root);
             return ERROR;
         }
         
@@ -819,7 +821,7 @@ STATIC int32_t imApiPostConfigProcess(mtHttpPostParam_t *param)
 
         uFree(strData);
     }
-    
+    cJSON_Delete(root);
     imApiSendResult(param->sock, IM_ERRORCODE_301, "");
     return OK;
 }
@@ -1109,6 +1111,7 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
         {
             cJSON_Delete(responseData);
             imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            cJSON_Delete(root);
             return OK;
         }
 
@@ -1118,6 +1121,7 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
         HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
         logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
         uFree(strData);
+        cJSON_Delete(root);
         return OK;
     }
     else
@@ -1262,6 +1266,7 @@ STATIC int32_t imApiPostServerInfoProcess(mtHttpPostParam_t *param)
     if (NULL == strInfo)
     {
         imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        cJSON_Delete(root);
         return ERROR;
     }
     
@@ -1271,7 +1276,7 @@ STATIC int32_t imApiPostServerInfoProcess(mtHttpPostParam_t *param)
     HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
     uFree(strInfo);
     strInfo = NULL;
-    
+    cJSON_Delete(root);
     return OK;
 }
 
@@ -1303,6 +1308,7 @@ STATIC int32_t imApiPostTimeProcess(mtHttpPostParam_t *param)
         if (strData == NULL)
         {
             cJSON_Delete(responseData);
+            cJSON_Delete(root);
             imApiSendResult(param->sock, IM_ERRORCODE_500, "");
             return OK;
         }
@@ -1313,6 +1319,7 @@ STATIC int32_t imApiPostTimeProcess(mtHttpPostParam_t *param)
         HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
         logInfo(imHttpApiLogName, "%s strData = %s",__FUNCTION__,strData);
         uFree(strData);
+        cJSON_Delete(root);
         return OK;
     }
     else
@@ -2296,18 +2303,19 @@ STATIC int32_t imApiPostSystemInfoProcess(mtHttpPostParam_t *param)
     root = cJSON_Parse(param->data);
     if (root)
     {
-	strInfo = imPostSystemInfoByJson(root); 
+        strInfo = imPostSystemInfoByJson(root); 
     }
     else
     {
-	imApiSendResult(param->sock, IM_ERRORCODE_404, "");
-	return ERROR;
+        imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        return ERROR;
     }
     logInfo(imHttpApiLogName, "%s json to Parse OK",__FUNCTION__);
     if (NULL == strInfo)
     {
-	imApiSendResult(param->sock, IM_ERRORCODE_404, "");
-	return ERROR;
+        imApiSendResult(param->sock, IM_ERRORCODE_404, "");
+        cJSON_Delete(root);
+        return ERROR;
     }
 
     memset(msgLenStr, 0, sizeof(msgLenStr));
@@ -2316,7 +2324,7 @@ STATIC int32_t imApiPostSystemInfoProcess(mtHttpPostParam_t *param)
     HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
 
     logInfo(imHttpApiLogName, "[%s]return data: %s",__FUNCTION__,strInfo);
-
+    cJSON_Delete(root);
     uFree(strInfo);
     return OK;
 }

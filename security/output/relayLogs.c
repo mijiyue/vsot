@@ -568,6 +568,99 @@ imTableExecResult_e relayLogsInfoGetByIndex(const char *tableName,int32_t rowInd
 }
 
 /**
+ *@brief 获取数据库中第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return 错误码
+ */
+imTableExecResult_e aiDetectLogsInfoGetByIndex(const char *tableName,int32_t rowIndex, aiDetectLogsInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logWarn(relayLogsLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, RELAY_ITEM_LOGS_TIME);
+    searchInfo.limitNums = 1;
+    searchInfo.offset = rowIndex;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(sRelayDbPtr, tableName, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(relayLogsLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(sRelayDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(relayLogsLogName, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(sRelayDbPtr, &searchResult);
+        return IM_TABLE_ERROR;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(AI_DETECT_ITEM_LOGS_ID, searchResult.result[i]))
+        {
+            info->id = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_ITEM_LOGS_TYPE, searchResult.result[i]))
+        {
+            info->type = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_ITEM_LOGS_RESULT, searchResult.result[i]))
+        {
+            info->result = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_ITEM_LOGS_TIME, searchResult.result[i]))
+        {
+            info->issuingTime = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_ITEM_LOGS_SOURCE, searchResult.result[i]))
+        {
+            info->source = atoi(searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_LOGS_CURRENT_PIC, searchResult.result[i]))
+        {
+            snprintf(info->picturePath, sizeof(info->picturePath), "%s", searchResult.result[column+i]);
+        }
+        else if (0 == strcasecmp(AI_DETECT_LOGS_EXTRA, searchResult.result[i]))
+        {
+            snprintf(info->extra, sizeof(info->extra), "%s", searchResult.result[column+i]);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+    
+    sDbFreeResult(sRelayDbPtr, &searchResult);
+    return IM_TABLE_SUCCESS;
+    
+}
+
+/**
  *@brief 获取数据库中人脸信息。
  *@param faceType 0:过人记录  1:陌生人记录 
  *@return 搜索结果 要用 relayLogsSearchResultFree 释放
@@ -2937,7 +3030,8 @@ STATIC imTableExecResult_e aiDetectLogsInfoRollingDeletionProcess(aiDetectLogsIn
     curNums = relayLogsListTotalGetByType(RELAY_AI_DETECT_TABLE);
     if(curNums >= aiDetectLogsMaxNums)
     {
-        memset(&delInfo, 0, sizeof(relayLogsInfo_t));
+        memset(&delInfo, 0, sizeof(aiDetectLogsInfo_t));
+        aiDetectLogsInfoGetByIndex(AI_DETECT_LOGS_TABLE_NAME_STR, 0, &delInfo);
         aiDetetcLogsInfoDelById(delInfo.id);
     }
     
@@ -3085,8 +3179,8 @@ STATIC imTableExecResult_e relayLogInfoAddProcess(ulist_t *list,sqlite3_stmt* st
                     logWarn(relayLogsLogName, "%s add failed ret = [%d]", __FUNCTION__, ret);
                 }
 
-                uFree(info);
-                info = NULL;
+                uFree(detectInfo);
+                detectInfo = NULL;
             }
             else
             {
