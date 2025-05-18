@@ -534,7 +534,7 @@ char *egsAddPeopleByJson(cJSON *array)
 
 char *egsDelPersonsByJson(cJSON *array)
 {
-    int32_t result = 0;
+    int32_t result = IM_TABLE_ERROR;
     char fileName[FILE_PATH_LEN_MAX];
     int total = 0;
     int i = 0;
@@ -543,10 +543,10 @@ char *egsDelPersonsByJson(cJSON *array)
     cJSON *typeItem = NULL;
     cJSON *responseItem = NULL;
     char *strInfo = NULL;
-    char faceIdStr[128] = {0};
-    char refid[64] = {0};
-    egsSummaryInfo_t faceInfo = {0};
     char reason[16] = {0};
+    char searchValue[64] = {0};
+    char searchType[64] = {0};
+    sDbResult_t *searchResult = NULL;
 
     responseData = cJSON_CreateObject();
     typeItem = cJSON_CreateObject();
@@ -568,35 +568,48 @@ char *egsDelPersonsByJson(cJSON *array)
             return NULL;
         }
 
-        if (NULL != imGetItemValueFromObject("refid", refid, sizeof(refid), personObject))
+        if(NULL != imGetItemValueFromObject("refid", searchValue, sizeof(searchValue), personObject))
         {
-            result = egsSummaryInfoGetByRefId(refid, &faceInfo, -1);
-            snprintf(faceIdStr, sizeof(faceIdStr), "%llu", faceInfo.faceId);
+            strncpy(searchType, "refid", strlen("refid"));
         }
-        else if (NULL != imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject))
+        else if ( NULL != imGetItemValueFromObject("faceID", searchValue, sizeof(searchValue), personObject))
         {
-            result = egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &faceInfo, -1);   
+            strncpy(searchType, "faceID", strlen("faceID"));
+        }
+        else if ( NULL != imGetItemValueFromObject("name", searchValue, sizeof(searchValue), personObject))
+        {
+            strncpy(searchType, "name", strlen("name"));
+        }
+        else if ( NULL != imGetItemValueFromObject("cardId", searchValue, sizeof(searchValue), personObject))
+        {
+            strncpy(searchType, "cardId", strlen("cardId"));
         }
         else
         {
+            cJSON_Delete(responseData);
             return NULL;
         }
-        
-        if(result == IM_TABLE_SUCCESS)
+
+        searchResult = egsDbInfoGet(searchType, searchValue);
+
+        if(searchResult)
         {
-           result = egsSummaryInfoDelById(faceInfo.id);
+            for (i = searchResult->column; i < (searchResult->row + 1) * (searchResult->column); i += searchResult->column)
+            {
+                result = egsSummaryInfoDelById(strtoull(searchResult->result[i + EGS_ITEM_PERSON_ID_DB_NUM], NULL, 0));
+                egsFaceDel(strtoull(searchResult->result[i + EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0));
+            }
+            egsSearchResultFree(searchResult);
         }
-
-        egsFaceDel(strtoull(faceIdStr, NULL, 0));
-
-        responseItem = cJSON_CreateObject();
-        cJSONAddItemToObjectForHttpApi(responseItem, "faceID", faceIdStr);
-        cJSONAddItemToObjectForHttpApi(responseItem, "refid", faceInfo.refId);
 
         if (result != 0)
         {
             result -= 80000;
         }
+        
+        responseItem = cJSON_CreateObject();
+        cJSONAddItemToObjectForHttpApi(responseItem, searchType, searchValue);
+
         sprintf(reason,"%d",result);
         cJSONAddItemToObjectForHttpApi(responseItem, "reason", reason);
         cJSON_AddItemToArray(dataItem, responseItem);
@@ -604,7 +617,7 @@ char *egsDelPersonsByJson(cJSON *array)
 
     if (result != IM_TABLE_SUCCESS)
     {
-        uParaAddString(&responseData, "code", "406");
+        uParaAddString(&responseData, "code", "404");
     }
     else
     {
@@ -771,6 +784,75 @@ char *egsDelPeopleByJson(cJSON *array, char *condition)
     return strInfo;
 }
 
+STATIC void egsConvertSearchResultToJson(sDbResult_t *searchResult, cJSON *dataItem)
+{
+    int i = 0;
+    cJSON *cardDataItem = NULL;
+
+    if (!searchResult || !dataItem)
+    {
+        return;
+    }
+
+    for (i = searchResult->column; i < (searchResult->row + 1) * (searchResult->column); i += searchResult->column)
+    {
+        cardDataItem = cJSON_CreateObject();
+        if (!cardDataItem)
+        {
+            return;
+        }
+
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_NAME, searchResult->result[i + EGS_ITEM_PERSON_NAME_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_REF_ID, searchResult->result[i + EGS_ITEM_PERSON_REF_ID_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_FACEID, searchResult->result[i + EGS_ITEM_PERSON_FACEID_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", searchResult->result[i + EGS_ITEM_PERSON_PICTURE_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", searchResult->result[i + EGS_ITEM_PERSON_FEATURE_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, searchResult->result[i + EGS_ITEM_PERSON_CARDID_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, searchResult->result[i + EGS_ITEM_PERSON_CARD_TYPE_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, searchResult->result[i + EGS_ITEM_PERSON_PWD_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i + EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i + EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i + EGS_ITEM_PERSON_LOCATION_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, searchResult->result[i + EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM]);
+
+        cJSON_AddItemToArray(dataItem, cardDataItem);
+    }
+}
+
+STATIC void egsConvertSummaryInfoToJson(egsSummaryInfo_t *info, cJSON *dataItem)
+{
+    char type[8];
+    cJSON *cardDataItem = NULL;
+
+    if (!info || !dataItem)
+    {
+        return;
+    }
+
+    cardDataItem = cJSON_CreateObject();
+    if (!cardDataItem)
+    {
+        return;
+    }
+
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info->name);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "refid", info->refId);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", info->faceId);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", info->picturePath);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", info->featurePath);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, info->cardId);
+    snprintf(type, sizeof(type), "%d", info->cardType);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, info->pwd);
+    snprintf(type, sizeof(type), "%d", info->pwdType);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info->qrNumber);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info->location);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info->bluetoothUsrId);
+
+    cJSON_AddItemToArray(dataItem, cardDataItem);
+}
+
 char *egsGetPersonsByJson(cJSON *array, char *condition)
 {
     sDbResult_t *searchResult = NULL;
@@ -788,6 +870,7 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
     cJSON *item = NULL;
     int16_t total = 0;
     char type[8] = {0};
+    char searchValue[64] = {0};
 
     if(NULL == array || NULL == condition)
     {
@@ -847,113 +930,39 @@ char *egsGetPersonsByJson(cJSON *array, char *condition)
         uParaAddInt(&responseData, "total", searchResult->row);
         uParaAddString(&responseData, "code", "200");
 
-        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
-        {
-            cardDataItem = cJSON_CreateObject();
-
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_REF_ID, searchResult->result[i+EGS_ITEM_PERSON_REF_ID_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", searchResult->result[i+EGS_ITEM_PERSON_FACEID_DB_NUM]);
-            //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", searchResult->result[i+EGS_ITEM_PERSON_PICTURE_DB_NUM]);
-            //人像特征值,需要生成
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", searchResult->result[i+EGS_ITEM_PERSON_FEATURE_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", searchResult->result[i+EGS_ITEM_PERSON_NAME_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, searchResult->result[i+EGS_ITEM_PERSON_CARDID_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_CARD_TYPE_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, searchResult->result[i+EGS_ITEM_PERSON_PWD_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, searchResult->result[i+EGS_ITEM_PERSON_PWD_TYPE_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i+EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i+EGS_ITEM_PERSON_LOCATION_DB_NUM]);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, searchResult->result[i+EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM]);
-
-            cJSON_AddItemToArray(dataItem, cardDataItem);
-        }
+        egsConvertSearchResultToJson(searchResult, dataItem);
 
         egsSearchResultFree(searchResult);
     }
-    else if (condition && 0==strcmp(condition, "faceID"))
+    else if (condition && ( 0==strcmp(condition, "faceID") || 0==strcmp(condition, "refid") 
+            || 0 == strcmp(condition, "cardId") || 0==strcmp(condition, "name")))
     {
         total = cJSON_GetArraySize(array);
-        for(i = 0; i < total; i++)
+        for (i = 0; i < total; i++)
         {
             cJSON *personObject = NULL;
             personObject = cJSON_GetArrayItem(array, i);
-
-            if(NULL == personObject)
+    
+            if (NULL == personObject)
             {
                 cJSON_Delete(responseData);
                 return NULL;
             }
-            imGetItemValueFromObject("faceID", faceIdStr, sizeof(faceIdStr), personObject);
-            memset(&info, 0, sizeof(egsSummaryInfo_t));
-            egsFaceInfoGetByFaceId(strtoull(faceIdStr, NULL, 0), &info, -1);
-            cardDataItem = cJSON_CreateObject();
-
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info.name);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "refid", info.refId);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", faceIdStr);
-            //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", info.picturePath);
-            //人像特征值,需要生成
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", info.featurePath);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
-            snprintf(type, sizeof(type), "%d", info.cardType);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
-            memset(type, 0, sizeof(type));
-            snprintf(type, sizeof(type), "%d", info.pwdType);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId);
-            cJSON_AddItemToArray(dataItem, cardDataItem);
-        }
-        uParaAddString(&responseData, "code", "200");
-    }
-    else if (condition && 0==strcmp(condition, "refid"))
-    {
-        total = cJSON_GetArraySize(array);
-        for(i = 0; i < total; i++)
-        {
-            cJSON *personObject = NULL;
-            personObject = cJSON_GetArrayItem(array, i);
-
-            if(NULL == personObject)
+            imGetItemValueFromObject(condition, searchValue, sizeof(searchValue), personObject);
+            searchResult = egsDbInfoGet(condition, searchValue);
+            if (NULL == searchResult)
             {
-                cJSON_Delete(responseData);
-                return NULL;
+                continue;
             }
-            imGetItemValueFromObject("refid", refid, sizeof(refid), personObject);
-            memset(&info, 0, sizeof(egsSummaryInfo_t));
-            egsSummaryInfoGetByRefId(refid, &info, -1);
-            cardDataItem = cJSON_CreateObject();
 
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "name", info.name);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "refid", info.refId);
-            snprintf(faceIdStr, sizeof(faceIdStr), "%llu", info.faceId);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceId", faceIdStr);
-            //人像只需要传图片路径，由浏览器请求图片,需要具体base64加密图片数据，或跟产品确认传路径是否也可以
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", info.picturePath);
-            //人像特征值,需要生成
-            cJSONAddItemToObjectForHttpApi(cardDataItem, "faceFeatures", info.featurePath);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARDID, info.cardId);
-            snprintf(type, sizeof(type), "%d", info.cardType);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_CARD_TYPE, type);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD, info.pwd);
-            memset(type, 0, sizeof(type));
-            snprintf(type, sizeof(type), "%d", info.pwdType);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_PWD_TYPE, type);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info.location);
-            cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId);
-
-            cJSON_AddItemToArray(dataItem, cardDataItem);
+            egsConvertSearchResultToJson(searchResult, dataItem);
+            egsSearchResultFree(searchResult);
         }
         uParaAddString(&responseData, "code", "200");
     }
     else
     {
-
+        uParaAddString(&responseData, "code", "406");
     }
 
     strInfo = cJSON_Print(responseData);
@@ -1939,7 +1948,7 @@ STATIC int32_t egsApiDelPersonsByJson(int32_t sock, cJSON *array)
     strData = egsDelPersonsByJson(array);
     if (strData == NULL)
     {
-        imApiSendResult(sock, IM_ERRORCODE_500, "");
+        imApiSendResult(sock, IM_ERRORCODE_406, "");
         return OK;
     }
 

@@ -442,6 +442,8 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info);
  */
 imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id);
 
+sDbResult_t *egsDbInfoGet(char *searchType, char *searchValue);
+
 status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_t *info);
 
 imTableExecResult_e egsSummaryInfoIsNotExist(egsSummaryInfo_t *info, int32_t id);

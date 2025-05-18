@@ -764,4 +764,48 @@ void egsSearchResultFree(sDbResult_t *searchResult)
     searchResult = NULL;
 }
 
+sDbResult_t *egsDbInfoGet(char *searchType, char *searchValue)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t *searchResult = NULL;
+    status_t status = ERROR;
+    uint64_t value = 0;
 
+    if(NULL == searchType || NULL == searchValue)
+    {
+        logError(egsDbLogName, "%s: Invalid searchType or searchValue", __FUNCTION__);
+        return NULL;
+    }
+
+    logInfo(egsDbLogName, "%s: start search %s='%s'", __FUNCTION__, searchType, searchValue);
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, searchType);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", searchValue);
+    searchResult = (sDbResult_t *)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logError(egsDbLogName, "%s: Failed to allocate memory for searchResult", __FUNCTION__);
+        return NULL;
+    }
+
+    status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logError(egsDbLogName, "%s: sDbSearch error '%s'.", __FUNCTION__, 
+            searchResult->erroMsg ? searchResult->erroMsg : "param invalid");
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    if (0 == searchResult->row)
+    {
+        logInfo(egsDbLogName, "%s: No results found for %s='%s'", __FUNCTION__, searchType, searchValue);
+        egsSearchResultFree(searchResult);
+        return NULL;
+    }
+
+    return searchResult;
+}
