@@ -2641,19 +2641,6 @@ STATIC int32_t imApiProductPostUserListAddProcess(mtHttpPostParam_t *param)
     return OK;
 }
 
-STATIC int32_t imApiProductGetUserlistsProcess(int32_t socket, const char *clientIp, char *query)
-{
-    logInfo(imHttpApiLogName, "[%s] starting to export userlist\n", __FUNCTION__);
-    if (0 == egsSummaryHttpExport(socket, clientIp, "person"))
-    {
-        return OK;
-    }
-    else
-    {
-        return ERROR;
-    }
-}
-
 void apiProductTakePhotoCbRegister(apiTakePhotoFunc_t * funcs)
 {
     g_api_take_photo_cb.f_loadPhoto = funcs->f_loadPhoto;
@@ -2678,7 +2665,6 @@ status_t imApiProductHttpInit()
 
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
-    mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_USERLIST_SOURCE_NAME, (FUNCPTR)imApiProductGetUserlistsProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);

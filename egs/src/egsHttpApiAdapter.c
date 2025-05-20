@@ -4861,6 +4861,19 @@ STATIC status_t egsReportConfigChangeCb(char *eventName, void *handle, int32_t *
     return OK;
 }
 
+STATIC int32_t egsApiProductGetUserlistsProcess(int32_t socket, const char *clientIp, char *query)
+{
+    logInfo(egsHttpApiLogName, "[%s] starting to export userlist\n", __FUNCTION__);
+    if (0 == egsSummaryHttpExport(socket, clientIp, "person"))
+    {
+        return OK;
+    }
+    else
+    {
+        return ERROR;
+    }
+}
+
 status_t egsApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
@@ -4875,6 +4888,7 @@ status_t egsApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostCardInfoProcess, IM_HTTP_API_CARDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPwdInfoProcess, IM_HTTP_API_PWDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERSONS_SOURCE_NAME, (FUNCPTR)egsApiProductGetPersionsInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_USERLIST_SOURCE_NAME, (FUNCPTR)egsApiProductGetUserlistsProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
     /*主动上传过人记录*/
     uEventCare("EGS_EVENT_REPORT", (EVENTPROCESS)egsReportEventHandleProcess, NULL);
