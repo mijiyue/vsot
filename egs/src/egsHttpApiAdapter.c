@@ -383,7 +383,6 @@ char *egsAddPersonsByJson(cJSON *array)
         {
             info.faceId = strtoull(face_id, NULL, 0);
         }
-
         info.source = EGS_SOURCE_MANUAL_HTTPAPI;
         if (IM_TABLE_SUCCESS == egsFaceInfoGetByFaceId(info.faceId, &info, -1))
         {
@@ -696,13 +695,13 @@ char *egsDelAllPersonsByJson(cJSON *array)
         }
     }	   
     ret = egsDbTableClear(EGS_TABLE_NAME_STR);
-    if (result != IM_TABLE_SUCCESS||ret != IM_TABLE_SUCCESS)
+    if (result == IM_TABLE_SUCCESS || ret == IM_TABLE_SUCCESS)
     {
-        uParaAddString(&responseData, "code", "406");
+        uParaAddString(&responseData, "code", "200");
     }
     else
     {
-        uParaAddString(&responseData, "code", "200");
+        uParaAddString(&responseData, "code", "406");
     }
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
@@ -814,7 +813,7 @@ STATIC void egsConvertSearchResultToJson(sDbResult_t *searchResult, cJSON *dataI
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i + EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i + EGS_ITEM_PERSON_LOCATION_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, searchResult->result[i + EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM]);
-
+        cJSONAddItemToObjectForHttpApi(cardDataItem, "period", searchResult->result[i+EGS_ITEM_PERSON_PROFILE_DB_NUM]); 
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
 }
@@ -849,6 +848,7 @@ STATIC void egsConvertSummaryInfoToJson(egsSummaryInfo_t *info, cJSON *dataItem)
     cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, info->qrNumber);
     cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, info->location);
     cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info->bluetoothUsrId);
+    cJSONAddItemToObjectForHttpApi(cardDataItem, "period", info->profile);
 
     cJSON_AddItemToArray(dataItem, cardDataItem);
 }
@@ -3393,6 +3393,7 @@ int32_t egsParseCardInfoForJson(egsSummaryInfo_t *cardInfo, cJSON *item)
     periodItem = cJSON_GetObjectItem(item, "period");
     if (periodItem != NULL)
     {
+        memset(cardInfo->profile, 0, sizeof(cardInfo->profile));
         periodNum = cJSON_GetArraySize(periodItem);
         for (j = 0; j < periodNum; j++)
         {
@@ -3806,6 +3807,7 @@ char *egsPostCardInfoByJson(cJSON *root)
                              cJSON_AddNumberToObject(cardDataItem, "relay", info.relay+1);
                          }
                          cJSONAddItemToObjectForHttpApi(cardDataItem, "period", info.profile);
+
                          cJSON_AddNumberToObject(cardDataItem, "times", info.times);
                          cJSON_AddItemToArray(dataItem, cardDataItem);
                       }
