@@ -25,7 +25,6 @@ extern "C"
 #define IM_HTTP_API_TIME_SOURCE_NAME "/api/time"
 #define IM_HTTP_API_AUDIO_FILE_NAME "/api/audio_file"
 #define IM_HTTP_API_USERLIST_SOURCE_NAME "/api/userlist"
-#define IM_HTTP_API_TAKEPHOTO_SOURCE_NAME "/api/takephoto"
 
 
 #define IM_BYTE_256K    (1<<18)
