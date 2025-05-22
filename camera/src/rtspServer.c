@@ -394,7 +394,6 @@ STATIC int32_t imVideoGetNextFrame(unsigned char *fTo, int32_t fMaxSize, int32_t
 STATIC int32_t imVideoGetUsrAndPwd(int index, char *usr, int usrLen, char *pwd, int pwdLen)
 {
     char itemName[60];
-    int32_t level = 0;
     int32_t enableAuth = 0;
 
     if (NULL == usr || NULL == pwd)
@@ -405,25 +404,9 @@ STATIC int32_t imVideoGetUsrAndPwd(int index, char *usr, int usrLen, char *pwd, 
     enableAuth = configItemValueGetInteger(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH);
     if (1==enableAuth)
     {
-        memset(itemName, 0, sizeof(itemName));
-        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_LEVEL);
-        level = configItemValueGetInteger(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName);
-
-        if (10 == level)
-        {
-            memset(itemName, 0, sizeof(itemName));
-            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_NAME);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, usr, usrLen);
-
-            snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_PASSWORD);
-            configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, pwdLen);
-
-            return 0;
-        }
-        else
-        {
-            return -1;
-        }
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_USER, usr, usrLen); 
+        configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_PASSWD, pwd, pwdLen); 
+        return 0;
     }
 
     return -1;
