@@ -14,6 +14,8 @@
 #include "logApi.h"
 #include "cJSON.h"
 #include "otaApi.h"
+#include <string.h>
+#include <stdio.h>
 
 #define PNP_TASK_NAME               "fcmsPnpTask"
 #define PNP_TASK_PRIORITY           104
@@ -36,11 +38,15 @@
 #define FCMS_PNP_FDDP_KEY_IP        "ip"
 #define FCMS_PNP_FDDP_KEY_USERNAME  "username"
 #define FCMS_PNP_FDDP_KEY_PASSWORD  "password"
+#define FCMS_PNP_FDDP_KEY_DOOR_USERNAME  "doorUsername"
+#define FCMS_PNP_FDDP_KEY_DOOR_PASSWORD  "doorPassword"
 
 #define FCMS_PNP_FDDP_VALUE_NAME_CHANGE   "name"
 #define FCMS_PNP_FDDP_VALUE_BASE_CHANGE   "base"
 #define FCMS_PNP_FDDP_VALUE_PNP_DISABLE   "pnpDisable"
 #define FCMS_PNP_FDDP_VALUE_KIT_START     "kit"
+#define FCMS_PNP_FDDP_VALUE_AUTH_GET      "authGet"
+#define FCMS_PNP_FDDP_VALUE_AUTH_INFO     "authInfo"
 
 STATIC char *gFddpLogName = "fcmsPnp.fddp";
 
@@ -122,6 +128,7 @@ status_t fcmsPnpNameChangeSend(char *name)
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
     fddpClientOption_t clientInfo = {0};
+    status_t ret = ERROR;
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -148,7 +155,11 @@ status_t fcmsPnpNameChangeSend(char *name)
         uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
         clientInfo.ifName = nmDevNicFullNameGet();
         clientInfo.recvTimeout = 0;
-        fddpClientSendNotify(&clientInfo,&reqData,response);
+        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+        if(OK != ret)
+        {
+            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+        }
         uFree(reqData.data);
         reqData.data = NULL;
     }
@@ -164,12 +175,184 @@ status_t fcmsPnpNameChangeSend(char *name)
     return OK;
 }
 
-status_t fcmsPnpBaseChangeSend(char *ip,char *username,char *password)
+STATIC char *fcmsPnpAuthInfoCreate()
+{
+    cJSON *root = NULL;
+    char *data = NULL;
+    char itemName[NAME_LEN_MAX] = {0};
+    char username[FCMS_PNP_USERNAME_LEN] = {0};
+    char password[FCMS_PNP_PASSWORD_LEN] = {0};
+
+    root = cJSON_CreateObject();
+    if(NULL == root)
+    {
+        logError(gFddpLogName, "[%s][%d] root is NULL!\n", __FUNCTION__,__LINE__);
+        return data;
+    }
+
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_AUTH_INFO);
+
+    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+    
+    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_USERNAME,username);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,password);
+
+    memset(username,0,sizeof(username));
+    memset(password,0,sizeof(password));
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password));
+
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,username);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,password);
+
+    data = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+    root = NULL;
+
+    return data;
+}
+
+STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthInfoParse(fddpClientNotifyResponse_t *response)
+{
+    cJSON *root = NULL;
+    cJSON *item = NULL;
+    fcmsPnpAuthInfo_t *authInfo = NULL;
+
+    root = cJSON_Parse(response->data);
+    if(!root)
+    {
+        logError(gFddpLogName, "[%s][%d] data parse error!\n", __FUNCTION__,__LINE__);
+        return authInfo;
+    }
+
+    logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,response->peerMac);
+
+    if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_MSG))
+    {
+        if(0 == strcmp(FCMS_PNP_FDDP_VALUE_AUTH_INFO,item->valuestring))
+        {
+            authInfo = (fcmsPnpAuthInfo_t *)uMalloc(sizeof(fcmsPnpAuthInfo_t));
+            if(authInfo)
+            {
+                if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_USERNAME))
+                {
+                    uStrSafeCopy(authInfo->username,sizeof(authInfo->username),item->valuestring);
+                }
+                if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_PASSWORD))
+                {
+                    uStrSafeCopy(authInfo->password,sizeof(authInfo->password),item->valuestring);
+                }
+                if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME))
+                {
+                    uStrSafeCopy(authInfo->doorUsername,sizeof(authInfo->doorUsername),item->valuestring);
+                }
+                if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD))
+                {
+                    uStrSafeCopy(authInfo->doorPassword,sizeof(authInfo->doorPassword),item->valuestring);
+                }
+            }
+            else
+            {
+                logError(gFddpLogName, "[%s][%d] authInfo create error!\n", __FUNCTION__,__LINE__);
+            }
+        }
+        else
+        {
+            logError(gFddpLogName, "[%s][%d] msg = [%s]!\n", __FUNCTION__,__LINE__,item->valuestring);
+        }
+    }
+    else
+    {
+        logError(gFddpLogName, "[%s][%d] get %s error!\n", __FUNCTION__,__LINE__,FCMS_PNP_FDDP_KEY_MSG);
+    }
+
+    cJSON_Delete(root);
+    root = NULL;
+
+    return authInfo;
+}
+
+STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac)
+{
+    cJSON *root = NULL;
+    ulist_t *responseList = NULL;
+    fddpClientNotifyRequest_t reqData = {0};
+    fddpClientOption_t clientInfo = {0};
+    fddpClientNotifyResponse_t *responseItem = NULL;
+    fcmsPnpAuthInfo_t *authInfo = NULL;
+    status_t ret = ERROR;
+
+    if(NULL == mac || 0 == strlen(mac))
+    {
+        logError(gFddpLogName, "[%s][%d] mac info error!\n", __FUNCTION__,__LINE__);
+        return authInfo;
+    }
+
+    root = cJSON_CreateObject();
+    if(NULL == root)
+    {
+        logError(gFddpLogName, "[%s][%d] root is NULL!\n", __FUNCTION__,__LINE__);
+        return authInfo;
+    }
+
+    responseList = uListInit(FALSE);
+    if(NULL == responseList)
+    {
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        return authInfo;
+    }
+
+    logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,mac);
+
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_AUTH_GET);
+    reqData.data = cJSON_PrintUnformatted(root);
+    if(reqData.data)
+    {
+        reqData.dataLen = strlen(reqData.data);
+        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
+        clientInfo.ifName = nmDevNicFullNameGet();
+        clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
+        ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
+        if(OK != ret)
+        {
+            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+        }
+        uFree(reqData.data);
+        reqData.data = NULL;
+    }
+
+    while (FALSE == uListEol(responseList, 0))
+    {
+        if((NULL != (responseItem = (fddpClientNotifyResponse_t *)uListRemove(responseList,0))))
+        {
+            if(NULL == authInfo)
+            {
+                authInfo = fcmsPnpAuthInfoParse(responseItem);
+            }
+            fddpClientNotifyResponseFree(responseItem);
+            responseItem = NULL;
+        }
+    }
+
+    uListUninit(responseList);
+    responseList = NULL;
+
+    cJSON_Delete(root);
+    return authInfo;
+}
+
+status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
 {
     cJSON *root = NULL;
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
     fddpClientOption_t clientInfo = {0};
+    status_t ret = ERROR;
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -184,12 +367,15 @@ status_t fcmsPnpBaseChangeSend(char *ip,char *username,char *password)
         return ERROR;
     }
 
-    logDebug(gFddpLogName, "[%s][%d] ip [%s] user [%s] pwd [%s]!\n", __FUNCTION__,__LINE__,ip,username,password);
+    logDebug(gFddpLogName, "[%s][%d] ip [%s] rtsp user [%s] door user [%s]!\n", __FUNCTION__,__LINE__,
+                                        info->ip,info->username,info->doorUsername);
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_BASE_CHANGE);
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_IP,ip);
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_USERNAME,username);
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,password);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_IP,info->ip);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_USERNAME,info->username);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,info->password);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,info->doorUsername);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,info->doorPassword);
     reqData.data = cJSON_PrintUnformatted(root);
     if(reqData.data)
     {
@@ -197,7 +383,11 @@ status_t fcmsPnpBaseChangeSend(char *ip,char *username,char *password)
         uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
         clientInfo.ifName = nmDevNicFullNameGet();
         clientInfo.recvTimeout = 0;
-        fddpClientSendNotify(&clientInfo,&reqData,response);
+        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+        if(OK != ret)
+        {
+            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+        }
         uFree(reqData.data);
         reqData.data = NULL;
     }
@@ -218,6 +408,7 @@ status_t fcmsPnpFdpsStarSend(char *mac)
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
     fddpClientOption_t clientInfo = {0};
+    status_t ret = ERROR;
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -242,7 +433,11 @@ status_t fcmsPnpFdpsStarSend(char *mac)
         uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
         clientInfo.ifName = nmDevNicFullNameGet();
         clientInfo.recvTimeout = 0;
-        fddpClientSendNotify(&clientInfo,&reqData,response);
+        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+        if(OK != ret)
+        {
+            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+        }
         uFree(reqData.data);
         reqData.data = NULL;
     }
@@ -264,6 +459,7 @@ STATIC status_t fcmsPnpDisabelSend()
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
     fddpClientOption_t clientInfo = {0};
+    status_t ret = ERROR;
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -288,7 +484,11 @@ STATIC status_t fcmsPnpDisabelSend()
         uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
         clientInfo.ifName = nmDevNicFullNameGet();
         clientInfo.recvTimeout = 0;
-        fddpClientSendNotify(&clientInfo,&reqData,response);
+        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+        if(OK != ret)
+        {
+            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+        }
         uFree(reqData.data);
         reqData.data = NULL;
     }
@@ -313,19 +513,19 @@ STATIC void pnpScanHandle(bool_t reboot)
     ulist_t *resultList = NULL;
     ulist_t *deviceList = NULL;
     fddpDiscoveryInfo_t *listItem = NULL;
-    fddpClientGetAdminAccountResponse_t *auth = NULL;
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
     fddpStatusCode_e retCode = -1;
     bool_t fddpPnpEnable = FALSE;
     int32_t times = 0;
     nmLinkProperties_t *lp = NULL;
+    fcmsPnpAuthInfo_t *authInfo = NULL;
 
     gPnpScanRun = TRUE;
     logDebug(gFddpLogName, "[%s][%d] start!\n", __FUNCTION__,__LINE__);
     deviceList = uListInit(FALSE);
     if(NULL == deviceList)
     {
-        logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
         gPnpScanRun = FALSE;
         return;
     }
@@ -333,7 +533,7 @@ STATIC void pnpScanHandle(bool_t reboot)
     resultList = uListInit(FALSE);
     if(NULL == resultList)
     {
-        logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
         gPnpScanRun = FALSE;
         return;
     }
@@ -387,42 +587,25 @@ STATIC void pnpScanHandle(bool_t reboot)
         {
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
             {
-                snprintf(clientInfo.dstMac,sizeof(clientInfo.dstMac),"%s",listItem->mac);
-                clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
-                retCode = fddpClientSendGetAdminAccount(&clientInfo,&auth);
-                if(FDDP_STATUS_OK != retCode)
-                {
-                    logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
-                }
+                authInfo = fcmsPnpAuthGetHandle(listItem->mac);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
             if(fcmsPnpInfo)
             {
                 fcmsPnpInfo->response = listItem;
-                fcmsPnpInfo->auth = auth;
+                fcmsPnpInfo->authInfo = authInfo;
                 uListAppend(deviceList,(addr_t)fcmsPnpInfo);
-
-                if(auth)
-                {
-                    if(auth->password)
-                    {
-                        auth->password = NULL;
-                    }
-                    if(auth->username)
-                    {
-                        auth->username = NULL;
-                    }
-                    auth = NULL;
-                }
+                authInfo = NULL;
                 fcmsPnpInfo = NULL;
             }
             else
             {
                 fddpDiscoveryInfoFree(listItem);
-                if(auth)
+                if(authInfo)
                 {
-                    fddpClientGetAdminAccountResponseFree(auth);
+                    uFree(authInfo);
+                    authInfo = NULL;
                 }
                 logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
             }
@@ -450,9 +633,10 @@ STATIC void pnpScanHandle(bool_t reboot)
             {
                 fddpDiscoveryInfoFree(fcmsPnpInfo->response);
             }
-            if(fcmsPnpInfo->auth)
+            if(fcmsPnpInfo->authInfo)
             {
-                fddpClientGetAdminAccountResponseFree(fcmsPnpInfo->auth);
+                uFree(fcmsPnpInfo->authInfo);
+                fcmsPnpInfo->authInfo = NULL;
             }
             else
             {
@@ -565,7 +749,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     fddpClientOption_t clientInfo = {0};
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
     fddpDiscoveryInfo_t *listItem = NULL;
-    fddpClientGetAdminAccountResponse_t *auth = NULL;
+    fcmsPnpAuthInfo_t *authInfo = NULL;
     ulist_t *deviceList = NULL;
     fddpStatusCode_e retCode = -1;
 
@@ -591,17 +775,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     {
         if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
         {
-            clientInfo.ifName = nmDevNicFullNameGet();
-            snprintf(clientInfo.dstMac,sizeof(clientInfo.dstMac),"%s",discoveryInfo->mac);
-            clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
-            retCode = fddpClientSendGetAdminAccount(&clientInfo,&auth);
-            if(FDDP_STATUS_OK != retCode)
-            {
-                logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
-                uListUninit(deviceList);
-                deviceList = NULL;
-                return;
-            }
+            authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac);
         }
         else if(PNP_PNP_DEVICE_CLIENT_H501X == discoveryInfo->deviceType)
         {
@@ -624,28 +798,18 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                 listItem->softwareVersion = uStrGetCopy(discoveryInfo->softwareVersion);
             }
             fcmsPnpInfo->response = listItem;
-            fcmsPnpInfo->auth = auth;
+            fcmsPnpInfo->authInfo = authInfo;
             uListAppend(deviceList,(addr_t)fcmsPnpInfo);
 
-            if(auth)
-            {
-                if(auth->password)
-                {
-                    auth->password = NULL;
-                }
-                if(auth->username)
-                {
-                    auth->username = NULL;
-                }
-                auth = NULL;
-            }
+            authInfo = NULL;
             fcmsPnpInfo = NULL;
         }
         else
         {
-            if(auth)
+            if(authInfo)
             {
-                fddpClientGetAdminAccountResponseFree(auth);
+                uFree(authInfo);
+                authInfo = NULL;
             }
             logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
         }
@@ -659,17 +823,45 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     return;
 }
 
+fddpServerResponseParam_t *fcmsPnpAuthInfoGet()
+{
+    fddpServerResponseParam_t *result = NULL;
+
+    result = (fddpServerResponseParam_t *)uMalloc(sizeof(fddpServerResponseParam_t));
+    if(NULL != result)
+    {
+        result->data = fcmsPnpAuthInfoCreate();
+        if(NULL != result->data)
+        {
+            result->dataLen = strlen(result->data);
+            result->statusCode = FDDP_STATUS_OK;
+        }
+        else
+        {
+            uFree(result);
+            result = NULL;
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
+    return result;
+}
+
 fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData)
 {
     cJSON *root = NULL;
     cJSON *item = NULL;
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    fddpServerResponseParam_t *result = NULL;
 
     root = cJSON_Parse(reqData->data);
     if(!root)
     {
         logError(gFddpLogName, "[%s][%d] data parse error!\n", __FUNCTION__,__LINE__);
-        return NULL;
+        return result;
     }
     logDebug(gFddpLogName, "[%s][%d] src mac = [%s]!\n", __FUNCTION__,__LINE__,reqData->peerMac);
     if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_MSG))
@@ -693,6 +885,16 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
                 uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),item->valuestring);
             }
 
+            if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME))
+            {
+                uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD))
+            {
+                uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),item->valuestring);
+            }
+
             if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_PASSWORD))
             {
                 uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),item->valuestring);
@@ -711,6 +913,10 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
                 taskSpawn(FDPS_START_TASK_NAME, FDPS_START_TASK_PRIORITY, 0, FDPS_START_TASK_STACK_SIZE, (FUNCPTR)fdpsStartHandle, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
         }
+        else if(0 == strcmp(FCMS_PNP_FDDP_VALUE_AUTH_GET,item->valuestring))
+        {
+            result = fcmsPnpAuthInfoGet();
+        }
         else
         {
             //do nothing
@@ -720,7 +926,11 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
     {
         logError(gFddpLogName, "[%s][%d] get %s error!\n", __FUNCTION__,__LINE__,FCMS_PNP_FDDP_KEY_MSG);
     }
-    return NULL;
+
+    cJSON_Delete(root);
+    root = NULL;
+
+    return result;
 }
 
 status_t fcmsPnpFddpAdapterInit()

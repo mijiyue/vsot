@@ -9,7 +9,6 @@
 
 
 #include "coreBaseTypes.h"
-#include "fcmsPnpFddp.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,6 +33,18 @@ typedef enum
     FCMS_PNP_DEL,
     FCMS_PNP_MODIFY,
 }fcmsPnpAction_e;
+
+/**
+ * @brief 设备类型
+*/
+typedef enum
+{
+    PNP_DEVICE_CLIENT_INDOORS = 1,
+    PNP_DEVICE_CLIENT_DOOR_PHONE,
+    //暂定话机 = 3
+    PNP_PNP_DEVICE_CLIENT_APP = 4,
+    PNP_PNP_DEVICE_CLIENT_H501X = 100,
+}pnpMqttClientDeviceType_e;
 
 /**
  * @brief 数据绑定结构体

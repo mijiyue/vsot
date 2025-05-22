@@ -26,8 +26,10 @@
 STATIC char *gFcmsPnpLogName = "fcmsPnp.main";
 
 STATIC MSG_Q_ID gFcmsPnpMsgQ = NULL;
-STATIC char gMmiUsername[FCMS_PNP_USERNAME_LEN] = {0};
-STATIC char gMmiPassword[FCMS_PNP_PASSWORD_LEN] = {0};
+STATIC char gRtspUsername[FCMS_PNP_USERNAME_LEN] = {0};
+STATIC char gRtspPassword[FCMS_PNP_PASSWORD_LEN] = {0};
+STATIC char gDoorUsername[FCMS_PNP_USERNAME_LEN] = {0};
+STATIC char gDoorPassword[FCMS_PNP_PASSWORD_LEN] = {0};
 STATIC bool_t gFcmsPnpInitStatus = FALSE;
 STATIC pnpMqttCallMode_e gCallMode = PNP_MQTT_CALL_MODE_LOCAL;
 STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHandleCb = NULL,
@@ -241,9 +243,10 @@ STATIC status_t fcmsPnpFddpListFree(ulist_t *infoList)
            //do nothing 
         }
 
-        if(itemInfo->auth)
+        if(itemInfo->authInfo)
         {
-            fddpClientGetAdminAccountResponseFree(itemInfo->auth);
+            uFree(itemInfo->authInfo);
+            itemInfo->authInfo = NULL;
         }
         else
         {
@@ -300,6 +303,8 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
     uStrSafeCopy(msg.data.updateInfo->username,sizeof(msg.data.updateInfo->username),baseInfo->username);
     uStrSafeCopy(msg.data.updateInfo->password,sizeof(msg.data.updateInfo->password),baseInfo->password);
     uStrSafeCopy(msg.data.updateInfo->name,sizeof(msg.data.updateInfo->name),baseInfo->name);
+    uStrSafeCopy(msg.data.updateInfo->doorUsername,sizeof(msg.data.updateInfo->doorUsername),baseInfo->doorUsername);
+    uStrSafeCopy(msg.data.updateInfo->doorPassword,sizeof(msg.data.updateInfo->doorPassword),baseInfo->doorPassword);
 
     ret = fcmsPnpMsgSend(&msg);
     if (ret != OK)
@@ -500,6 +505,8 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                 uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),deviceManageInfo->mac);
                 uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),deviceManageInfo->username);
                 uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),deviceManageInfo->password);
+                uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),deviceManageInfo->doorUsername);
+                uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),deviceManageInfo->doorPassword);
                 uStrSafeCopy(baseInfo.name,sizeof(baseInfo.name),deviceManageInfo->name);
                 fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
                 memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
@@ -512,8 +519,11 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                 uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),deviceManageInfo->ip);
                 uStrSafeCopy(dbInfo.username,sizeof(dbInfo.username),deviceManageInfo->username);
                 uStrSafeCopy(dbInfo.password,sizeof(dbInfo.password),deviceManageInfo->password);
+                uStrSafeCopy(dbInfo.doorUsername,sizeof(dbInfo.doorUsername),deviceManageInfo->doorUsername);
+                uStrSafeCopy(dbInfo.doorPassword,sizeof(dbInfo.doorPassword),deviceManageInfo->doorPassword);
                 dbInfo.callMode = gCallMode;
                 dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
+                dbInfo.deviceType = deviceManageInfo->type;
                 fcmsPnpInfoAdd(&dbInfo);
 
                 if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
@@ -536,10 +546,14 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                     }
+                }
 
+                if(0 != strlen(dbInfo.ip) && 0 != strlen(dbInfo.doorUsername) && 0 != strlen(dbInfo.doorPassword))
+                {
                     if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
                     {
-                        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo.username,dbInfo.password,dbInfo.ip);
+                        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",
+                                                                                dbInfo.doorUsername,dbInfo.doorPassword,dbInfo.ip);
                         uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
                         gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_SET,&bindInfo);
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
@@ -719,7 +733,7 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
     {
         memset(bindInfo,0,sizeof(fcmsPnpBindInfo_t));
         fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo->location,sizeof(bindInfo->location));
-        snprintf(bindInfo->newInfo,sizeof(bindInfo->newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->username,dbInfo->password,dbInfo->ip);
+        snprintf(bindInfo->newInfo,sizeof(bindInfo->newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
         if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
         {
             gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_DEL,bindInfo);
@@ -1241,11 +1255,14 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
         }
         dbInfo.callMode = gCallMode;
         dbInfo.source = FCMS_PNP_SOURCE_LOCAL;
-        if(NULL != listItem->auth && NULL != listItem->auth->username && NULL != listItem->auth->password)
+        if(NULL != listItem->authInfo)
         {
-            uStrSafeCopy(dbInfo.username,sizeof(dbInfo.username),listItem->auth->username);
-            uStrSafeCopy(dbInfo.password,sizeof(dbInfo.password),listItem->auth->password);
-            fddpClientGetAdminAccountResponseFree(listItem->auth);
+            uStrSafeCopy(dbInfo.username,sizeof(dbInfo.username),listItem->authInfo->username);
+            uStrSafeCopy(dbInfo.password,sizeof(dbInfo.password),listItem->authInfo->password);
+            uStrSafeCopy(dbInfo.doorUsername,sizeof(dbInfo.doorUsername),listItem->authInfo->doorUsername);
+            uStrSafeCopy(dbInfo.doorPassword,sizeof(dbInfo.doorPassword),listItem->authInfo->doorPassword);
+            uFree(listItem->authInfo);
+            listItem->authInfo = NULL;
         }
 
         uFree(listItem);
@@ -1296,10 +1313,13 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                 }
+            }
 
+            if(0 != strlen(dbInfo.ip) && 0 != strlen(dbInfo.doorUsername) && 0 != strlen(dbInfo.doorPassword))
+            {
                 if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
                 {
-                    snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo.username,dbInfo.password,dbInfo.ip);
+                    snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo.doorUsername,dbInfo.doorPassword,dbInfo.ip);
                     uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),dbInfo.deviceName);
                     gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_SET,&bindInfo);
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
@@ -1307,6 +1327,7 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
                     memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
                 }
             }
+
             fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
         }        
     }
@@ -1378,7 +1399,7 @@ STATIC status_t fcmsPnpGroupCallUpdateProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
 /**
  * @brief 局域网更新-ip和认证信息都改变
  */
-STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUpdateInfo_t *updateInfo)
+STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUpdateInfo_t *updateInfo,bool_t rtspAuthChange,bool_t doorAuthChange)
 {
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
@@ -1422,45 +1443,62 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
         //do nothing
     }
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
+    if(TRUE == rtspAuthChange)
     {
-        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_RTSP,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo, sizeof(bindInfo.newInfo),"rtsp://%s:%s@%s/h264/stream.live0",updateInfo->username,updateInfo->password,updateInfo->ip);
-        snprintf(bindInfo.oldInfo, sizeof(bindInfo.oldInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo->username,dbInfo->password,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+        if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
         {
-            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_RTSP,bindInfo.location,sizeof(bindInfo.location));
+            snprintf(bindInfo.newInfo, sizeof(bindInfo.newInfo),"rtsp://%s:%s@%s/h264/stream.live0",updateInfo->username,updateInfo->password,updateInfo->ip);
+            snprintf(bindInfo.oldInfo, sizeof(bindInfo.oldInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo->username,dbInfo->password,dbInfo->ip);
+            if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            }
         }
+        else
+        {
+            //do nothing
+        }
+        uStrSafeCopy(dbInfo->username,sizeof(dbInfo->username),updateInfo->username);
+        uStrSafeCopy(dbInfo->password,sizeof(dbInfo->password),updateInfo->password);
     }
     else
     {
         //do nothing
     }
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
+    if(TRUE == doorAuthChange)
     {
-        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->username,updateInfo->password,updateInfo->ip);
-        snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->username,dbInfo->password,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+        if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
         {
-            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
+            snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->doorUsername,updateInfo->doorPassword,updateInfo->ip);
+            snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
+            if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            }
         }
+        else
+        {
+            //do nothing
+        }
+        uStrSafeCopy(dbInfo->doorUsername,sizeof(dbInfo->doorUsername),updateInfo->doorUsername);
+        uStrSafeCopy(dbInfo->doorPassword,sizeof(dbInfo->doorPassword),updateInfo->doorPassword);
     }
     else
     {
         //do nothing
     }
+    
     ret = configSave();
     if(ret)
     {
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
     uStrSafeCopy(dbInfo->ip,sizeof(dbInfo->ip),updateInfo->ip);
-    uStrSafeCopy(dbInfo->username,sizeof(dbInfo->username),updateInfo->username);
-    uStrSafeCopy(dbInfo->password,sizeof(dbInfo->password),updateInfo->password);
     return OK;
 }
 
@@ -1541,8 +1579,8 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     {
         memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
         fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->username,dbInfo->password,updateInfo->ip);
-        snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->username,dbInfo->password,dbInfo->ip);
+        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,updateInfo->ip);
+        snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
         if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
         {
             gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
@@ -1564,37 +1602,56 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
 /**
  * @brief 局域网更新-认证信息改变
  */
-STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUpdateInfo_t *updateInfo)
+STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUpdateInfo_t *updateInfo,bool_t rtspAuthChange,bool_t doorAuthChange)
 {
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
     char *locationPtr = NULL;
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
+    if(TRUE == rtspAuthChange)
     {
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_RTSP,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo, sizeof(bindInfo.newInfo),"rtsp://%s:%s@%s/h264/stream.live0",updateInfo->username,updateInfo->password,dbInfo->ip);
-        snprintf(bindInfo.oldInfo, sizeof(bindInfo.oldInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo->username,dbInfo->password,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+        if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
         {
-            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_RTSP,bindInfo.location,sizeof(bindInfo.location));
+            snprintf(bindInfo.newInfo, sizeof(bindInfo.newInfo),"rtsp://%s:%s@%s/h264/stream.live0",updateInfo->username,updateInfo->password,dbInfo->ip);
+            snprintf(bindInfo.oldInfo, sizeof(bindInfo.oldInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo->username,dbInfo->password,dbInfo->ip);
+            if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            }
+            
         }
+        else
+        {
+            //do nothing
+        }
+        uStrSafeCopy(dbInfo->username,sizeof(dbInfo->username),updateInfo->username);
+        uStrSafeCopy(dbInfo->password,sizeof(dbInfo->password),updateInfo->password);
     }
     else
     {
         //do nothing
     }
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
+    if(TRUE == doorAuthChange)
     {
-        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->username,updateInfo->password,dbInfo->ip);
-        snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->username,dbInfo->password,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+        if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
         {
-            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
+            snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->doorUsername,updateInfo->doorPassword,dbInfo->ip);
+            snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
+            if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            }
         }
+        else
+        {
+            //do nothing
+        }
+        uStrSafeCopy(dbInfo->doorUsername,sizeof(dbInfo->doorUsername),updateInfo->doorUsername);
+        uStrSafeCopy(dbInfo->doorPassword,sizeof(dbInfo->doorPassword),updateInfo->doorPassword);
     }
     else
     {
@@ -1605,8 +1662,6 @@ STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
     {
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
-    uStrSafeCopy(dbInfo->username,sizeof(dbInfo->username),updateInfo->username);
-    uStrSafeCopy(dbInfo->password,sizeof(dbInfo->password),updateInfo->password);
     return OK;
 }
 
@@ -1679,7 +1734,8 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
     fcmsPnpDbInfo_t dbInfo = {0};
     status_t ret = ERROR;
     bool_t ipChange = FALSE;
-    bool_t authChange = FALSE;
+    bool_t rtspAuthChange = FALSE;
+    bool_t doorAuthChange = FALSE;
 
     ret = fcmsPnpInfoGetByMac(updateInfo->mac, &dbInfo);
     if(OK == ret)
@@ -1705,7 +1761,7 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
             if((0 != strlen(updateInfo->username) && 0 != strlen(updateInfo->password)) && 
                 (0 != strcmp(dbInfo.username,updateInfo->username) || 0 != strcmp(dbInfo.password,updateInfo->password)))
             {
-                authChange = TRUE;
+                rtspAuthChange = TRUE;
             }
             else
             {
@@ -1717,17 +1773,34 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
             //do nothing
         }
 
-        if(TRUE == ipChange && TRUE == authChange)
+        if(0 != strlen(dbInfo.doorUsername) && 0 != strlen(dbInfo.doorPassword))
         {
-            fcmsPnpIpAndAuthChangeProcess(&dbInfo,updateInfo);
+            if((0 != strlen(updateInfo->doorUsername) && 0 != strlen(updateInfo->doorPassword)) && 
+                (0 != strcmp(dbInfo.doorUsername,updateInfo->doorUsername) || 0 != strcmp(dbInfo.doorPassword,updateInfo->doorPassword)))
+            {
+                doorAuthChange = TRUE;
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+        else
+        {
+            //do nothing
+        }
+
+        if(TRUE == ipChange && (TRUE == rtspAuthChange || TRUE == doorAuthChange))
+        {
+            fcmsPnpIpAndAuthChangeProcess(&dbInfo,updateInfo,rtspAuthChange,doorAuthChange);
         }
         else if(TRUE == ipChange)
         {
             fcmsPnpIpChangeProcess(&dbInfo,updateInfo);
         }
-        else if(TRUE == authChange)
+        else if(TRUE == rtspAuthChange || TRUE == doorAuthChange)
         {
-            fcmsPnpAuthChangeProcess(&dbInfo,updateInfo);
+            fcmsPnpAuthChangeProcess(&dbInfo,updateInfo,rtspAuthChange,doorAuthChange);
         }
         else
         {
@@ -2030,31 +2103,51 @@ STATIC void fcmsPnpTaskCenter()
 /**
  * @brief 认证信息改变处理回调
  */
-STATIC status_t fcmsPnpMmiChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
 
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
-    if(newEventParam && 0 == strcmp(newEventParam->moduleName, CONFIG_VSOT_RTSP_SERVER_MODULE))
+    if(newEventParam && 0 == strcmp(newEventParam->moduleName, MMI_CONF_TABLE_HEAD) 
+                    && 0 == strcmp(newEventParam->subModuleName, MMI_ACCOUNT_TABLE_HEAD))
+    {
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+        snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+        if(0 != strcmp(username,gDoorUsername) || 0 != strcmp(password,gDoorPassword))
+        {
+            uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),username);
+            uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),password);
+            nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
+
+            uStrSafeCopy(gDoorUsername,sizeof(gDoorUsername),username);
+            uStrSafeCopy(gDoorPassword,sizeof(gDoorPassword),password);
+            fcmsPnpBaseChangeSend(&baseInfo);
+        }
+    }
+    else if(newEventParam && 0 == strcmp(newEventParam->moduleName, CONFIG_VSOT_RTSP_SERVER_MODULE))
     {
         configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
 
         configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password));
 
-        if(0 != strcmp(username,gMmiUsername) || 0 != strcmp(password,gMmiPassword))
+        if(0 != strcmp(username,gRtspUsername) || 0 != strcmp(password,gRtspPassword))
         {
-            logInfo(gFcmsPnpLogName, "[%s][%d]", __FUNCTION__,__LINE__);
             uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),username);
             uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
-            uStrSafeCopy(gMmiUsername,sizeof(gMmiUsername),username);
-            uStrSafeCopy(gMmiPassword,sizeof(gMmiPassword),password);
-            fcmsPnpBaseChangeSend("",gMmiUsername,gMmiPassword);
+            uStrSafeCopy(gRtspUsername,sizeof(gRtspUsername),username);
+            uStrSafeCopy(gRtspPassword,sizeof(gRtspPassword),password);
+            fcmsPnpBaseChangeSend(&baseInfo);
         }
     }
     return OK;
@@ -2083,7 +2176,7 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
-            fcmsPnpBaseChangeSend(pfmEvent->u.netChanged.ip,"","");
+            fcmsPnpBaseChangeSend(&baseInfo);
             break;
         }
         default:
@@ -2114,19 +2207,30 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
 {
     struct in_addr in = {0};
     char itemName[NAME_LEN_MAX] = {0};
-    char ip[PNP_MQTT_BUFFER_SIZE_16] = {0};
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
 
-    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, gMmiUsername, sizeof(gMmiUsername));
+    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gDoorUsername, sizeof(gDoorUsername));
 
-    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, gMmiPassword, sizeof(gMmiPassword));
+    snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gDoorPassword, sizeof(gDoorPassword));
+
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, gRtspUsername, sizeof(gRtspUsername));
+
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, gRtspPassword, sizeof(gRtspPassword));
 
     in.s_addr = nmGetActiveIp(NULL);
     if (0 == in.s_addr)
     {
         logWarn(gFcmsPnpLogName, "[%s][%d] get ip error\n",__FUNCTION__, __LINE__);
     }
-    snprintf(ip, sizeof(ip), "%s", inet_ntoa(in));
-    fcmsPnpBaseChangeSend(ip,gMmiUsername,gMmiPassword);
+    snprintf(baseInfo.ip, sizeof(baseInfo.ip), "%s", inet_ntoa(in));
+    uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),gRtspUsername);
+    uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),gRtspPassword);
+    uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),gDoorUsername);
+    uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),gDoorPassword);
+    nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    fcmsPnpBaseChangeSend(&baseInfo);
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)fcmsPnpIpChangeEventProcessCb, NULL);
     return OK;
 }
@@ -2275,14 +2379,14 @@ status_t fcmsPnpMoudleInit()
         logInfo(gFcmsPnpLogName, "fcmsPnp already init!\n");
         return ERROR;
     }
-    fcmsPnpFddpAdapterInit();
     fcmsPnpOpenDatabase();
+    fcmsPnpFddpAdapterInit();
 
     gFcmsPnpMsgQ = msgQCreate(FCMS_PNP_MSG_NUM_MAX, sizeof(fcmsPnpMsgInfo_t), MSG_Q_FIFO);
 
     taskSpawn(FCMS_PNP_TASK_NAME, FCMS_PNP_TASK_PRIORITY, 0, FCMS_PNP_TASK_STACK_SIZE, (FUNCPTR)fcmsPnpTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
-    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsPnpMmiChangeCb, NULL);
+    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsPnpAuthConfigChangeCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)fcmsPnpResetPhoneProcess, NULL);
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)fcmsPnpSysStartProcess, NULL);
     uEventCare("FCMS_DIAL_CALL_TYPE_SET", (EVENTPROCESS)fcmsPnpDialCallTypeSetProcess, NULL);

@@ -21,10 +21,18 @@ extern "C" {
 #define FCMS_PNP_SIP_LEN                16
 #define FCMS_PNP_NAME_LEN               64
 
+#define PNP_MQTT_BUFFER_SIZE_16      16
+#define PNP_MQTT_BUFFER_SIZE_32      32
+#define PNP_MQTT_BUFFER_SIZE_64      64
+#define PNP_MQTT_BUFFER_SIZE_128     128
+#define PNP_MQTT_BUFFER_SIZE_265     256
+#define PNP_MQTT_NUMBER_LEN          32
+
 #define SDEV_DB_FILE_FCMS_PNP           "fcmsPnp.db"
 #define FCMS_PNP_TABLE_NAME_STR         "fcmsPnp"
+#define FCMS_PNP_TABLE_NAME_STR_V1      "fcmsPnpV1"
 
-#define FCMS_PNP_COLUMN_NUM             11
+#define FCMS_PNP_COLUMN_NUM             13
 
 #define FCMS_PNP_ITEM_ID                "ID"
 #define FCMS_PNP_ITEM_MAC               "mac"
@@ -34,12 +42,28 @@ extern "C" {
 #define FCMS_PNP_ITEM_DEV_NAME          "devName"
 #define FCMS_PNP_ITEM_USERNAME          "username"
 #define FCMS_PNP_ITEM_PASSWORD          "password"
+#define FCMS_PNP_ITEM_DOOR_USERNAME     "doorUsername"
+#define FCMS_PNP_ITEM_DOOR_PASSWORD     "doorPassword"
 #define FCMS_PNP_ITEM_DEV_IP            "devIp"
 #define FCMS_PNP_ITEM_DEV_SIP           "devSip"
 #define FCMS_PNP_ITEM_CALL_MODE         "callMode"
 
+#define FCMS_PNP_ITEM_ID_DB_NUM                0
+#define FCMS_PNP_ITEM_MAC_DB_NUM               1
+#define FCMS_PNP_ITEM_SOURCE_DB_NUM            2
+#define FCMS_PNP_ITEM_LOCATION_DB_NUM          3
+#define FCMS_PNP_ITEM_DEV_TYPE_DB_NUM          4
+#define FCMS_PNP_ITEM_DEV_NAME_DB_NUM          5
+#define FCMS_PNP_ITEM_USERNAME_DB_NUM          6
+#define FCMS_PNP_ITEM_PASSWORD_DB_NUM          7
+#define FCMS_PNP_ITEM_DEV_IP_DB_NUM            8
+#define FCMS_PNP_ITEM_DEV_SIP_DB_NUM           9
+#define FCMS_PNP_ITEM_CALL_MODE_DB_NUM         10
+#define FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM     11
+#define FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM     12
+
 #define DB_CREATE_FCMS_PNP_TABLE \
-"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_STR" (\
+"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_STR_V1" (\
     "FCMS_PNP_ITEM_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
     "FCMS_PNP_ITEM_MAC"     text,\
     "FCMS_PNP_ITEM_SOURCE"   INTEGER,\
@@ -50,7 +74,9 @@ extern "C" {
     "FCMS_PNP_ITEM_PASSWORD"    text,\
     "FCMS_PNP_ITEM_DEV_IP"    text,\
     "FCMS_PNP_ITEM_DEV_SIP"     text,\
-    "FCMS_PNP_ITEM_CALL_MODE"     INTEGER \
+    "FCMS_PNP_ITEM_CALL_MODE"     INTEGER,\
+    "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
+    "FCMS_PNP_ITEM_DOOR_PASSWORD"    text\
 );"
 
 /**
@@ -99,6 +125,8 @@ typedef struct
     char ip[FCMS_PNP_IP_LEN];
     char sip[FCMS_PNP_SIP_LEN];
     pnpMqttCallMode_e callMode;
+    char doorUsername[FCMS_PNP_USERNAME_LEN];
+    char doorPassword[FCMS_PNP_PASSWORD_LEN];
 }fcmsPnpDbInfo_t;
 
 /**

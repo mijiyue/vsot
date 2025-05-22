@@ -161,6 +161,9 @@
 #define FV_JSON_KEY_ENABLE                  "enable"                //
 #define FV_JSON_KEY_MODE                    "mode"                  //布防模式
 
+#define FV_JSON_KEY_DOOR_USERNAME      "doorUsername"
+#define FV_JSON_KEY_DOOR_PASSWORD      "doorPassword"
+
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
 #define FV_JSON_MSG_TYPE_INFORM        "inform"
@@ -251,7 +254,7 @@
 #define FV_JSON_MSG_TYPE_CHANNEL_CHANGE          "channelChange"
 #define FV_JSON_MSG_TYPE_APP_ONLINE              "appOnline"
 #define FV_JSON_MSG_TYPE_INFO_CHANGE             "info_change"
-#define FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY      "info_change_notify"
+#define FV_JSON_MSG_TYPE_DEVICE_INFO_CHANGE_NOTIFY      "device_info_change_notify"
 #define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY        "call_mode_notify"
 #define FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY    "call_sequence_notify"
 #define FV_JSON_MSG_TYPE_ARMING_INFO_UP           "arming_info_up"
@@ -370,7 +373,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT;
         case MQTT_FV_MSG_TYPE_RINO_INFO_ACK:         return FV_JSON_MSG_TYPE_RINO_INFO_ACK;
         case MQTT_FV_MSG_TYPE_APP_ONLINE:         return FV_JSON_MSG_TYPE_APP_ONLINE;
-        case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY;
+        case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_DEVICE_INFO_CHANGE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:  return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT;
@@ -590,6 +593,19 @@ char *fvInformMsgCreate(int32_t eventCode)
         cJSON_AddStringToObject(data, FV_JSON_KEY_RTSP_STREAM, url);
         cJSON_AddStringToObject(data, FV_JSON_KEY_USERNAME, username);
         cJSON_AddStringToObject(data, FV_JSON_KEY_PWD, password);
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(username, 0, sizeof(username));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_NAME);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
+
+        memset(itemName, 0, sizeof(itemName));
+        memset(password, 0, sizeof(password));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, 1, MMI_ACCOUNT_PASSWORD);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
+
+        cJSON_AddStringToObject(data, FV_JSON_KEY_DOOR_USERNAME, username);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_DOOR_PASSWORD, password);
     }
     if(skills = cJSON_CreateArray())
     {
@@ -1078,6 +1094,8 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
         cJSON_AddStringToObject(data,FV_JSON_KEY_USERNAME,info->username);
         cJSON_AddStringToObject(data,FV_JSON_KEY_PWD,info->password);
         cJSON_AddStringToObject(data,FV_JSON_KEY_NAME,info->name);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_USERNAME,info->doorUsername);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_PASSWORD,info->doorPassword);
         cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     }
     
@@ -2269,6 +2287,21 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
             uStrSafeCopy(listItem->mac,sizeof(listItem->mac),jsonItem->valuestring);
         }
 
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DEVICE_TYPE))
+        {
+            listItem->type = jsonItem->valueint;
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DOOR_USERNAME))
+        {
+            uStrSafeCopy(listItem->doorUsername,sizeof(listItem->doorUsername),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DOOR_PASSWORD))
+        {
+            uStrSafeCopy(listItem->doorPassword,sizeof(listItem->doorPassword),jsonItem->valuestring);
+        }
+
         if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))
         {
             membersTotal = cJSON_GetArraySize(membersArray);
@@ -2338,7 +2371,7 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
                 }
             }
         }
-        uListAppend(list,listItem);
+        uListAppend(list,(addr_t)listItem);
     }
     else
     {
@@ -2347,7 +2380,7 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
     }
     return OK;
 error:
-    uListAppend(list,listItem);
+    uListAppend(list,(addr_t)listItem);
     return ERROR;
 }
 
@@ -3316,7 +3349,7 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_MSG_PUSH;
         }
-        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_INFO_CHANGE_NOTIFY))
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_INFO_CHANGE_NOTIFY))
         {
             dst->type = MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY;
         }
@@ -3426,6 +3459,16 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_NAME))
             {
                 uStrSafeCopy(info.name, sizeof(info.name), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DOOR_USERNAME))
+            {
+                uStrSafeCopy(info.doorUsername, sizeof(info.doorUsername), item->valuestring);
+            }
+
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DOOR_PASSWORD))
+            {
+                uStrSafeCopy(info.doorPassword, sizeof(info.doorPassword), item->valuestring);
             }
 
             if(gMqttInfoHandle.onMqttBaseInfoChangeHandleCb)

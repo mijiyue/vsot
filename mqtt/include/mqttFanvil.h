@@ -127,10 +127,12 @@ typedef struct
     char mac[MQTT_BUFFER_SIZE_16];
     mqttClientDeviceType_e type;
     char sipNumber[MQTT_NUMBER_LEN];
-    char username[MQTT_BUFFER_SIZE_64];
+    char username[MQTT_BUFFER_SIZE_32];
     char password[MQTT_BUFFER_SIZE_64];
     char ip[MQTT_BUFFER_SIZE_16];
     ulist_t *groupMemberList;
+    char doorUsername[MQTT_BUFFER_SIZE_32];
+    char doorPassword[MQTT_BUFFER_SIZE_64];
 }mqttDeviceManagerInfo_t;
 
 typedef struct

@@ -10,18 +10,8 @@
 
 #include "coreBaseDefs.h"
 #include "fddpApi.h"
-
-/**
- * @brief 设备类型
-*/
-typedef enum
-{
-    PNP_DEVICE_CLIENT_INDOORS = 1,
-    PNP_DEVICE_CLIENT_DOOR_PHONE,
-    //暂定话机 = 3
-    PNP_PNP_DEVICE_CLIENT_APP = 4,
-    PNP_PNP_DEVICE_CLIENT_H501X = 100,
-}pnpMqttClientDeviceType_e;
+#include "fcmsPnpDb.h"
+#include "fcmsPnpApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,14 +19,36 @@ extern "C" {
 
 #define FDDP_DEVICE_LOCATION_LEN        16
 
+/*
+* @brief 获取鉴权信息
+*/
+typedef struct
+{
+    char username[FCMS_PNP_USERNAME_LEN];
+    char password[FCMS_PNP_PASSWORD_LEN];
+    char doorUsername[FCMS_PNP_USERNAME_LEN];
+    char doorPassword[FCMS_PNP_PASSWORD_LEN];
+}fcmsPnpAuthInfo_t;
+
 /**
  * @brief 即插即用结构体
 */
 typedef struct
 {
     fddpDiscoveryInfo_t *response;
-    fddpClientGetAdminAccountResponse_t *auth;
+    fcmsPnpAuthInfo_t *authInfo;
 }fcmsPnpFddpInfo_t;
+
+typedef struct
+{
+    char mac[PNP_MQTT_BUFFER_SIZE_16];
+    char name[PNP_MQTT_BUFFER_SIZE_64];
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    char username[PNP_MQTT_BUFFER_SIZE_32];
+    char password[PNP_MQTT_BUFFER_SIZE_64];
+    char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
+    char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
+}pnpMqttBaseInfoChangeInfo_t;
 
 /**
  * @brief 设置当前处于的模式
@@ -59,7 +71,7 @@ status_t fcmsPnpNameChangeSend(char *name);
  * @param password 认证密码
  * @return OK/ERROR
  */
-status_t fcmsPnpBaseChangeSend(char *ip,char *username,char *password);
+status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info);
 
 /**
  * @brief 套装通知请求fdps接口

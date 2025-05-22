@@ -19,12 +19,6 @@
 extern "C" {
 #endif
 
-#define PNP_MQTT_BUFFER_SIZE_16      16
-#define PNP_MQTT_BUFFER_SIZE_32      32
-#define PNP_MQTT_BUFFER_SIZE_64      64
-#define PNP_MQTT_BUFFER_SIZE_128     128
-#define PNP_MQTT_NUMBER_LEN          32
-
 typedef struct
 {
     char mac[PNP_MQTT_BUFFER_SIZE_16];
@@ -36,15 +30,6 @@ typedef struct
     ulist_t *groupMemberList;
     ulist_t *groupModifyList;
 }pnpMqttGroupCallInfo_t;
-
-typedef struct
-{
-    char mac[PNP_MQTT_BUFFER_SIZE_16];
-    char name[PNP_MQTT_BUFFER_SIZE_64];
-    char ip[PNP_MQTT_BUFFER_SIZE_16];
-    char username[PNP_MQTT_BUFFER_SIZE_32];
-    char password[PNP_MQTT_BUFFER_SIZE_64];
-}pnpMqttBaseInfoChangeInfo_t;
 
 typedef struct
 {
@@ -62,10 +47,12 @@ typedef struct
     char mac[PNP_MQTT_BUFFER_SIZE_16];
     pnpMqttClientDeviceType_e type;
     char sipNumber[PNP_MQTT_NUMBER_LEN];
-    char username[PNP_MQTT_BUFFER_SIZE_64];
+    char username[PNP_MQTT_BUFFER_SIZE_32];
     char password[PNP_MQTT_BUFFER_SIZE_64];
     char ip[PNP_MQTT_BUFFER_SIZE_16];
     ulist_t *groupMemberList;
+    char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
+    char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
 }pnpMqttDeviceManagerInfo_t;
 
 typedef enum
@@ -119,6 +106,8 @@ typedef struct
     char ip[FCMS_PNP_IP_LEN];
     char username[FCMS_PNP_USERNAME_LEN];
     char password[FCMS_PNP_PASSWORD_LEN];
+    char doorUsername[FCMS_PNP_USERNAME_LEN];
+    char doorPassword[FCMS_PNP_PASSWORD_LEN];
 }fcmsPnpBaseInfoUpdateInfo_t;
 
 /**
@@ -219,7 +208,6 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
-status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo);
 
 /**
  * @brief 快捷键群呼组划分
