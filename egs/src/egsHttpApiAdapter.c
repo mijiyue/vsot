@@ -536,7 +536,7 @@ char *egsDelPersonsByJson(cJSON *array)
     int32_t result = IM_TABLE_ERROR;
     char fileName[FILE_PATH_LEN_MAX];
     int total = 0;
-    int i = 0;
+    int i = 0, j = 0;
     cJSON *responseData = NULL;
     cJSON *dataItem = NULL;
     cJSON *typeItem = NULL;
@@ -593,10 +593,10 @@ char *egsDelPersonsByJson(cJSON *array)
 
         if(searchResult)
         {
-            for (i = searchResult->column; i < (searchResult->row + 1) * (searchResult->column); i += searchResult->column)
+            for (j = searchResult->column; j < (searchResult->row + 1) * (searchResult->column); j += searchResult->column)
             {
-                result = egsSummaryInfoDelById(strtoull(searchResult->result[i + EGS_ITEM_PERSON_ID_DB_NUM], NULL, 0));
-                egsFaceDel(strtoull(searchResult->result[i + EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0));
+                result = egsSummaryInfoDelById(strtoull(searchResult->result[j + EGS_ITEM_PERSON_ID_DB_NUM], NULL, 0));
+                egsFaceDel(strtoull(searchResult->result[j + EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0));
             }
             egsSearchResultFree(searchResult);
         }
