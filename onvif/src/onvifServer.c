@@ -446,6 +446,7 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
     struct tds__Service *tempPtr = NULL;
     onvifProbeInfo_t probeInfo;
     int32_t size = 6;
+    char buffer[256] = {0};
     
     if (NULL==response || NULL == soap)
     {
@@ -472,12 +473,21 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         {
             uStrSafeCopy(tempPtr->XAddr, ONVIF_INFO_LENGTH, probeInfo.analyticsAddr);
         }
-        
+       
         tempPtr->Version = (struct tt__OnvifVersion *)soap_malloc(soap, sizeof(struct tt__OnvifVersion));
         if (tempPtr->Version)
         {
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
+        }
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                tempPtr->Capabilities->__any =  soap_strdup(soap, "<tt:Analytics RuleSupport=\"true\" AnalyticsModuleSupport=\"true\" />");
+            }
         }
         tempPtr++;
     }
@@ -494,13 +504,28 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         {
             uStrSafeCopy(tempPtr->XAddr, ONVIF_INFO_LENGTH, probeInfo.deviceAddr);
         }
-
         tempPtr->Version = (struct tt__OnvifVersion *)soap_malloc(soap, sizeof(struct tt__OnvifVersion));
         if (tempPtr->Version)
         {
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
         }
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                tempPtr->Capabilities->__any = soap_strdup(soap, "<tds:Capabilities> \
+                                                                        <tds:Network IPFilter=\"false\" ZeroConfiguration=\"false\" IPVersion6=\"false\" DynDNS=\"false\" Dot11Configuration=\"false\" Dot1XConfigurations=\"0\" HostnameFromDHCP=\"false\" NTP=\"0\" DHCPv6=\"false\" /> \
+                                                                        <tds:Security TLS1.0=\"false\" TLS1.1=\"false\" TLS1.2=\"false\" OnboardKeyGeneration=\"false\" AccessPolicyConfig=\"false\" DefaultAccessPolicy=\"false\" Dot1X=\"false\" RemoteUserHandling=\"false\" X.509Token=\"false\" SAMLToken=\"false\" KerberosToken=\"false\" UsernameToken=\"false\" HttpDigest=\"false\" RELToken=\"false\" SupportedEAPMethods=\"0\" MaxUsers=\"1\" MaxUserNameLength=\"10\" MaxPasswordLength=\"10\" /> \
+                                                                        <tds:System DiscoveryResolve=\"false\" DiscoveryBye=\"false\" RemoteDiscovery=\"false\" SystemBackup=\"false\" SystemLogging=\"false\" FirmwareUpgrade=\"false\" /> \
+                                                                        </tds:Capabilities>");
+            }
+        }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
         tempPtr++;
     }
 
@@ -517,13 +542,24 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
         {
             uStrSafeCopy(tempPtr->XAddr, ONVIF_INFO_LENGTH, probeInfo.imagingAddr);
         }
-
         tempPtr->Version = (struct tt__OnvifVersion *)soap_malloc(soap, sizeof(struct tt__OnvifVersion));
         if (tempPtr->Version)
         {
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
         }
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                tempPtr->Capabilities->__any = soap_strdup(soap, "<timg:Capabilities ImageStabilization=\"false\" Presets=\"false\"></timg:Capabilities>");
+            }
+        }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
         tempPtr++;
     }
     if (tempPtr)
@@ -546,7 +582,21 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
         }
-        
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                tempPtr->Capabilities->__any = soap_strdup(soap, "<trt:Capabilities \
+                    SnapshotUri=\"true\" Rotation=\"true\" VideoSourceMode=\"true\" OSD=\"false\" TemporaryOSDText=\"false\" EXICompression=\"false\"> \
+                    <trt:ProfileCapabilities MaximumNumberOfProfiles=\"2\" /> \
+                    <trt:StreamingCapabilities RTPMulticast=\"false\" RTP_TCP=\"true\" RTP_RTSP_TCP=\"true\" NonAggregateControl=\"false\" NoRTSPStreaming=\"false\" /></trt:Capabilities>");
+            }
+        }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
         tempPtr++;
     }
 
@@ -570,6 +620,19 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 40;
         }
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                tempPtr->Capabilities->__any = soap_strdup(soap, "<tev:Capabilities WSSubscriptionPolicySupport=\"true\" WSPullPointSupport=\"false\" \
+                    WSPausableSubscriptionManagerInterfaceSupport=\"false\" MaxNotificationProducers=\"10\" MaxPullPoints=\"10\" PersistentNotificationStorage=\"false\" />");
+            }
+        }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
         tempPtr++;
     }
     if (tempPtr)
@@ -592,6 +655,20 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
             tempPtr->Version->Major = 2;
             tempPtr->Version->Minor = 21;
         }
+        tempPtr->Capabilities = NULL;
+        if (request->IncludeCapability == xsd__boolean__true_)
+        {
+            tempPtr->Capabilities = (struct _tds__Service_Capabilities *)soap_malloc(soap, sizeof(struct _tds__Service_Capabilities));
+            if (tempPtr->Capabilities)
+            {
+                memset(buffer, 0, sizeof(buffer));
+                snprintf(buffer, sizeof(buffer), "<tt:DeviceIOCapabilities VideoSources=\"1\" VideoOutputs=\"0\" AudioSources=\"1\" AudioOutputs=\"1\" RelayOutputs=\"%d\" />", sysInfoGetOutputNums());
+                tempPtr->Capabilities->__any = soap_strdup(soap, buffer);
+            }
+        }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
     }
     return SOAP_OK;
 }
@@ -2620,12 +2697,36 @@ STATIC soap_status onvifServerTrtGetServiceCapabilitiesProcess(struct soap *soap
 
             }
 
-            response->Capabilities->SnapshotUri = NULL;
-            response->Capabilities->Rotation = NULL;
-            response->Capabilities->VideoSourceMode = NULL;
-            response->Capabilities->OSD = NULL;
-            response->Capabilities->TemporaryOSDText = NULL;
-            response->Capabilities->EXICompression = NULL;
+            response->Capabilities->SnapshotUri = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->SnapshotUri)
+            {
+                *(response->Capabilities->SnapshotUri) = xsd__boolean__true_;
+            }
+            response->Capabilities->Rotation = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->Rotation)
+            {
+                *(response->Capabilities->Rotation) = xsd__boolean__true_;
+            }
+            response->Capabilities->VideoSourceMode = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->VideoSourceMode)
+            {
+                *(response->Capabilities->VideoSourceMode) = xsd__boolean__true_;
+            }
+            response->Capabilities->OSD = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->OSD)
+            {
+                *(response->Capabilities->OSD) = xsd__boolean__false_;
+            }
+            response->Capabilities->TemporaryOSDText = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->TemporaryOSDText)
+            {
+                *(response->Capabilities->TemporaryOSDText) = xsd__boolean__false_;
+            }
+            response->Capabilities->EXICompression = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean));
+            if (response->Capabilities->EXICompression)
+            {
+                *(response->Capabilities->EXICompression) = xsd__boolean__false_;
+            }
 
         }
     }
@@ -3139,7 +3240,7 @@ STATIC soap_status onvifServerGetVideoSourcesProcess(struct soap *soap, struct _
         tempPtr->Resolution = (struct tt__VideoResolution *)soap_malloc(soap, sizeof(struct tt__VideoResolution));
         if (tempPtr->Resolution)
         {
-            tempPtr->Resolution->Height = 960;
+            tempPtr->Resolution->Height = 720;
             tempPtr->Resolution->Width = 1280;
         }
         tempPtr->Imaging = (struct tt__ImagingSettings *)soap_malloc(soap, sizeof(struct tt__ImagingSettings));
@@ -3348,7 +3449,7 @@ STATIC status_t onvifServerGetAudioEncoderProfile(int32_t index, onvifAudioEncod
     snprintf(audioEncoder->sourceToken, sizeof(audioEncoder->sourceToken), "AudioEncoderSource_1");
     audioEncoder->Bitrate = 64;
     audioEncoder->SampleRate = 8;
-    audioEncoder->useCount = 1;
+    audioEncoder->useCount = 2;
     return OK;
     
 }
@@ -3361,7 +3462,7 @@ STATIC status_t onvifServerGetVideoSourceProfile(int32_t index, onvifVideoSource
     videoSource->boundX = 0;
     videoSource->boundY = 0;
     videoSource->boundW = 1280;
-    videoSource->boundH = 960;
+    videoSource->boundH = 720;
     videoSource->useCount = 2;
 
     return OK;
@@ -3381,7 +3482,7 @@ STATIC status_t onvifServerGetAudioSourceProfile(int32_t index, onvifAudioSource
     snprintf(audioSource->name, sizeof(audioSource->name), "%s", "AudioSourceConfig_1");
     snprintf(audioSource->token, sizeof(audioSource->token), "%s","AudioSourceToken_1");
     snprintf(audioSource->sourceToken, sizeof(audioSource->sourceToken), "%s", "AudioSource_1");
-    audioSource->UseCount = 1;
+    audioSource->UseCount = 2;
     return OK;
 }
 #endif
@@ -3591,7 +3692,7 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
             profilesPtr->VideoEncoderConfiguration->SessionTimeout = (char *)soap_malloc(soap, sizeof(char)*ONVIF_INFO_LENGTH);
             if (profilesPtr->VideoEncoderConfiguration->SessionTimeout)
             {
-                uStrSafeCopy( profilesPtr->VideoEncoderConfiguration->SessionTimeout, ONVIF_INFO_LENGTH, "PT10S");
+                uStrSafeCopy( profilesPtr->VideoEncoderConfiguration->SessionTimeout, ONVIF_INFO_LENGTH, "PT0S");
             }
         }
         
@@ -3642,7 +3743,7 @@ STATIC soap_status onvifServerGetProfilesProcess(struct soap *soap, struct _trt_
         
         profilesPtr->VideoAnalyticsConfiguration = NULL;
 
-        #if 1
+        #if 0
         profilesPtr->VideoAnalyticsConfiguration = (struct tt__VideoAnalyticsConfiguration *)soap_malloc(soap, sizeof(struct tt__VideoAnalyticsConfiguration));
         if (profilesPtr->VideoAnalyticsConfiguration)
         {
@@ -4257,7 +4358,7 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationsProcess(struct soap *s
             tempPtr->Bounds->x = 0;
             tempPtr->Bounds->y = 0;
             tempPtr->Bounds->width = 1280;
-            tempPtr->Bounds->height = 960;
+            tempPtr->Bounds->height = 720;
         }
 
         tempPtr->Extension = NULL;
@@ -4440,7 +4541,7 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationProcess(struct soap *so
             tempPtr->Bounds->x = 0;
             tempPtr->Bounds->y = 0;
             tempPtr->Bounds->width = 1280;
-            tempPtr->Bounds->height = 960;
+            tempPtr->Bounds->height = 720;
         }
 
         tempPtr->Extension = NULL;
@@ -4494,7 +4595,7 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationOptionsProcess(struct s
             if (response->Options->BoundsRange->XRange)
             {
                 response->Options->BoundsRange->XRange->Min = 0;
-                response->Options->BoundsRange->XRange->Max = 960;
+                response->Options->BoundsRange->XRange->Max = 720;
             }
             response->Options->BoundsRange->WidthRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
             if (response->Options->BoundsRange->WidthRange)
@@ -4506,7 +4607,7 @@ STATIC soap_status onvifServerGetVideoSourceConfigurationOptionsProcess(struct s
             if (response->Options->BoundsRange->HeightRange)
             {
                 response->Options->BoundsRange->HeightRange->Min = 0;
-                response->Options->BoundsRange->HeightRange->Max = 960;
+                response->Options->BoundsRange->HeightRange->Max = 720;
             }
         }
 

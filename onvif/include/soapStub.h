@@ -3419,9 +3419,7 @@ struct xsd__hexBinary {
 #define SOAP_TYPE__tds__Service_Capabilities (469)
 /* complex XML schema type 'tds:Service-Capabilities': */
 struct _tds__Service_Capabilities {
-#ifdef WITH_NOEMPTYSTRUCT
-	char dummy;	/* empty struct is a GNU extension */
-#endif
+        char *__any;
 };
 #endif
 
@@ -3438,6 +3436,11 @@ struct tds__Service {
         struct _tds__Service_Capabilities *Capabilities;
         /** Required element 'tds:Version' of XML schema type 'tt:OnvifVersion' */
         struct tt__OnvifVersion *Version;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char **__any;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3480,6 +3483,9 @@ struct tds__NetworkCapabilities {
         int *NTP;
         /** Optional attribute 'DHCPv6' of XML schema type 'xsd:boolean' */
         enum xsd__boolean *DHCPv6;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+
 };
 #endif
 
@@ -3524,6 +3530,8 @@ struct tds__SecurityCapabilities {
         int *MaxUserNameLength;
         /** Optional attribute 'MaxPasswordLength' of XML schema type 'xsd:int' */
         int *MaxPasswordLength;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3562,6 +3570,8 @@ struct tds__SystemCapabilities {
         char *AutoGeo;
         /** Optional attribute 'StorageTypesSupported' of XML schema type 'tt:StringAttrList' */
         char *StorageTypesSupported;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3572,6 +3582,8 @@ struct tds__SystemCapabilities {
 struct tds__MiscCapabilities {
         /** Optional attribute 'AuxiliaryCommands' of XML schema type 'tt:StringAttrList' */
         char *AuxiliaryCommands;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 

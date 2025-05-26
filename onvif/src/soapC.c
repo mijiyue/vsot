@@ -91485,6 +91485,7 @@ SOAP_FMAC3 struct tt__OnvifVersion * SOAP_FMAC4 soap_get_tt__OnvifVersion(struct
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__Service_Capabilities(struct soap *soap, struct _tds__Service_Capabilities *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__any = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__Service_Capabilities(struct soap *soap, const struct _tds__Service_Capabilities *a)
@@ -91499,11 +91500,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__Service_Capabilities(struct soap *soap,
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__Service_Capabilities), type))
 		return soap->error;
+	if (soap_outliteral(soap, "-any", (char*const*)&a->__any, NULL))
+		return soap->error;
 	return soap_element_end_out(soap, tag);
 }
 
 SOAP_FMAC3 struct _tds__Service_Capabilities * SOAP_FMAC4 soap_in__tds__Service_Capabilities(struct soap *soap, const char *tag, struct _tds__Service_Capabilities *a, const char *type)
 {
+	size_t soap_flag___any = 1;
 	if (soap_element_begin_in(soap, tag, 0, NULL))
 		return NULL;
 	(void)type; /* appease -Wall -Werror */
@@ -91515,6 +91519,12 @@ SOAP_FMAC3 struct _tds__Service_Capabilities * SOAP_FMAC4 soap_in__tds__Service_
 	{
 		for (;;)
 		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag___any && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_inliteral(soap, "-any", (char**)&a->__any))
+				{	soap_flag___any--;
+					continue;
+				}
+			}
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
@@ -91564,6 +91574,9 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_default_tds__Service(struct soap *soap, struct t
 	soap_default_xsd__anyURI(soap, &a->XAddr);
 	a->Capabilities = NULL;
 	a->Version = NULL;
+	a->__size = 0;
+	a->__any = NULL;
+	a->__anyAttribute = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tds__Service(struct soap *soap, const struct tds__Service *a)
@@ -91579,6 +91592,8 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tds__Service(struct soap *soap, const 
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_tds__Service(struct soap *soap, const char *tag, int id, const struct tds__Service *a, const char *type)
 {
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tds__Service), type))
 		return soap->error;
@@ -91602,6 +91617,12 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_tds__Service(struct soap *soap, const char *t
 	}
 	else if (soap_out_PointerTott__OnvifVersion(soap, "tds:Version", -1, &a->Version, ""))
 		return soap->error;
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_outliteral(soap, "-any", (char*const*)(a->__any + i), NULL))
+				return soap->error;
+	}
 	return soap_element_end_out(soap, tag);
 }
 
@@ -91611,6 +91632,7 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 	size_t soap_flag_XAddr = 1;
 	size_t soap_flag_Capabilities = 1;
 	size_t soap_flag_Version = 1;
+	struct soap_blist *soap_blist___any = NULL;
 	if (soap_element_begin_in(soap, tag, 0, NULL))
 		return NULL;
 	(void)type; /* appease -Wall -Werror */
@@ -91618,6 +91640,8 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 	if (!a)
 		return NULL;
 	soap_default_tds__Service(soap, a);
+	if (soap_s2char(soap, soap_attr_value(soap, "-anyAttribute", 0, 0), &a->__anyAttribute, 0, 0, -1, NULL))
+		return NULL;
 	if (soap->body && *soap->href != '#')
 	{
 		for (;;)
@@ -91646,12 +91670,37 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 					continue;
 				}
 			}
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_peek_element(soap))
+			{	if (a->__any == NULL)
+				{	if (soap_blist___any == NULL)
+						soap_blist___any = soap_alloc_block(soap);
+					a->__any = (char **)soap_push_block_max(soap, soap_blist___any, sizeof(char *));
+					if (a->__any == NULL)
+						return NULL;
+					*a->__any = NULL;
+				}
+				if (soap_inliteral(soap, "-any", (char**)a->__any))
+				{	a->__size++;
+					a->__any = NULL;
+					continue;
+				}
+			}
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
 				break;
 			if (soap->error)
 				return NULL;
+		}
+		if (a->__any)
+			soap_pop_block(soap, soap_blist___any);
+		if (a->__size)
+		{	a->__any = (char **)soap_save_block(soap, soap_blist___any, NULL, 1);
+		}
+		else
+		{	a->__any = NULL;
+			if (soap_blist___any)
+				soap_end_block(soap, soap_blist___any);
 		}
 		if (soap_element_end_in(soap, tag))
 			return NULL;
