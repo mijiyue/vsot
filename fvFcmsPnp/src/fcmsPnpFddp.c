@@ -582,7 +582,7 @@ STATIC void pnpScanHandle(bool_t reboot)
             continue;
         }
 
-        if((gPnpDeviceType != listItem->deviceType) || (gPnpDeviceType == listItem->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X)
+        if(((gPnpDeviceType != listItem->deviceType) || (gPnpDeviceType == listItem->deviceType && gPnpDeviceType == PNP_PNP_DEVICE_CLIENT_H501X))
             && 0 == strcmp(gLocation,listItem->deviceLocation))
         {
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
