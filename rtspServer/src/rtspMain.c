@@ -337,7 +337,7 @@ void *readAudioFromSocket(void)
     uint32_t audioCurRtpTimeStamp = 0;
     uint32_t currRtpTimeStamp = 0, prevRtpTimeStamp = 0;
     
-    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
+    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0 || NULL == gRtspServerContext)
     {
         return NULL;
     }
@@ -643,7 +643,7 @@ void *readVideoFromSocket(void *arg)
         isIpcamera = TRUE;
     }
 #endif  
-    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0)
+    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) < 0 || NULL == gRtspServerContext)
     {
         return NULL;
     }
@@ -957,7 +957,7 @@ void *readVideoFromSocket(void *arg)
 STATIC void rtspMediaStreamDestoryCheck(rtspSessionInfo_t *sessionInfo)
 {
     int videoChan = 0;
-    if (!sessionInfo)
+    if (!sessionInfo || !gRtspServerContext)
     {
         return ;
     }
@@ -1175,6 +1175,12 @@ STATIC void rtspServerLock(SEM_ID sem)
 bool_t rtspServerExistBySessionID(rtspSessionInfo_t *session)
 {
     int32_t pos;
+
+    if(!gRtspServerContext)
+    {
+        return FALSE;
+    }
+
     ulist_t *sessionList = gRtspServerContext->sessionList;
     rtspSessionInfo_t *sessionInfo = NULL;
     
@@ -1220,7 +1226,7 @@ STATIC bool_t rtspServerSessionExistBySocket(ulist_t *sessionList, int32_t socke
 */
 void rtspServerSessionStateUpdate(rtspSessionInfo_t *sessionInfo, rtspCode_e code)
 {  
-    if (code<=RTSP_ERROR || code>=RTSP_CODE_MAX)
+    if (code<=RTSP_ERROR || code>=RTSP_CODE_MAX || !gRtspServerContext)
     {
         return;
     }
@@ -1658,6 +1664,10 @@ int32_t rtspServerGetSessionSize()
 {
     int number = 0;
 
+    if (!gRtspServerContext)
+    {
+        return 0;
+    }
     rtspSessionListLock();
     number = uListSize(gRtspServerContext->sessionList);
     rtspSessionListUnlock();
@@ -1677,7 +1687,7 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
     rtspSessionInfo_t *sessionInfo = NULL;
     int i = 0;
     
-    if (NULL == serverContext)
+    if (NULL == serverContext || NULL == gRtspServerContext)
     {
         logError(rtspServerLogTag, "%s serverContext is NULL !", __FUNCTION__);
         return ;
@@ -1903,7 +1913,7 @@ status_t rtspServerDestroy(rtspServerContext_t *serverContext)
 
 status_t rtspServerUpdateUerAndPasswd(char *user, char *password)
 {
-    if (NULL == user || NULL == password)
+    if (NULL == user || NULL == password || NULL == gRtspServerContext)
     {
         logError(rtspServerLogTag, "%s user or password is NULL !", __FUNCTION__);
         return ERROR;
