@@ -11,6 +11,8 @@
 #include "fcmsPnpDb.h"
 #include "uString.h"
 #include "imUtils.h"
+#include "uAsyncCall.h"
+#include "osa.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -61,6 +63,10 @@ STATIC status_t fcmsPnpGetInfoToList(columnValue_t *columnValueList, fcmsPnpDbIn
     snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->sip);
     uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_CALL_MODE);
     snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->callMode);
+    uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DOOR_USERNAME);
+    snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->doorUsername);
+    uStrSafeCopy(columnValueList[11].columnName, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DOOR_PASSWORD);
+    snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->doorPassword);
 
 
     return OK;
@@ -106,22 +112,29 @@ STATIC status_t fcmsPnpGetListToInfo(sDbResult_t searchResult, fcmsPnpDbInfo_t *
     {
         info->callMode = atoi(searchResult.result[column+10]);
     }
+    snprintf(info->doorUsername, sizeof(info->doorUsername), "%s", searchResult.result[column+11]);
+    snprintf(info->doorPassword, sizeof(info->doorPassword), "%s", searchResult.result[column+12]);
 
     return OK;
 }
 
-int32_t fcmsPnpListTotalGet()
+STATIC int32_t fcmsPnpListTotalGetByTableName(char *tableName)
 {
     int32_t ret = 0;
 
-    ret = sDbGetRowsTotal(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR);
+    ret = sDbGetRowsTotal(gfcmsPnpDbPtr, tableName);
     if (0 > ret)
     {
-        logError(gFcmsPnpDbLog, "fcmsPnpListTotalGet error.");
+        logError(gFcmsPnpDbLog, "fcmsPnpListTotalGet error. table = [%s]",tableName);
         return 0;
     }
     
     return ret;
+}
+
+int32_t fcmsPnpListTotalGet()
+{
+    return fcmsPnpListTotalGetByTableName(FCMS_PNP_TABLE_NAME_STR_V1);
 }
 
 status_t fcmsPnpDbTableClear()
@@ -129,7 +142,7 @@ status_t fcmsPnpDbTableClear()
     status_t status = ERROR;
 
     sDbBeginTransaction(gfcmsPnpDbPtr);
-    status = sDbClearTable(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR);
+    status = sDbClearTable(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1);
     if (OK != status)
     {
         sDbEndTransaction(gfcmsPnpDbPtr);
@@ -169,7 +182,7 @@ status_t fcmsPnpInfoAdd(fcmsPnpDbInfo_t *info)
 
     fcmsPnpGetInfoToList(columnValueList, info);
     sDbBeginTransaction(gfcmsPnpDbPtr);
-    ret = sDbAddRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, column, columnValueList);
+    ret = sDbAddRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, column, columnValueList);
     if (ret < 0)
     {
         uFree(columnValueList);
@@ -186,11 +199,11 @@ status_t fcmsPnpInfoAdd(fcmsPnpDbInfo_t *info)
     logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoAdd success id=[%d] "
                                 "mac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
-                                "password = [%s] devIp = [%s] devSip = [%s]",
+                                "doorUsername = [%s] devIp = [%s] devSip = [%s]",
                             __FUNCTION__,ret,
                                 info->mac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
-                                info->password, info->ip, info->sip);
+                                info->doorUsername, info->ip, info->sip);
 
     return OK;
 }
@@ -206,7 +219,7 @@ status_t fcmsPnpInfoDelById(int32_t id)
     }
 
     sDbBeginTransaction(gfcmsPnpDbPtr);
-    status = sDbDeleteRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, id);
+    status = sDbDeleteRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, id);
     if (OK != status)
     {
         sDbEndTransaction(gfcmsPnpDbPtr);
@@ -247,7 +260,7 @@ int32_t fcmsPnpGetIdByMac(char *mac)
     searchInfo.limitNums = 1;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, &searchInfo, &searchResult);
     if (OK != status)
     {
         logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -307,7 +320,7 @@ status_t fcmsPnpInfoDeleteByGroupCallNumber(char *groupCallNumber)
         return ERROR;
     }
     
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, &searchInfo, searchResult);
     if (OK != status)
     {
         logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -356,7 +369,7 @@ status_t fcmsPnpInfoGetByMac(char *mac, fcmsPnpDbInfo_t *info)
     snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", mac);
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, &searchInfo, &searchResult);
     if (OK != status || FCMS_PNP_COLUMN_NUM != searchResult.column)
     {
         logError(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -402,7 +415,7 @@ status_t fcmsPnpInfoSetById(int32_t id, fcmsPnpDbInfo_t *info)
     fcmsPnpGetInfoToList(columnValueList, info);
     
     sDbBeginTransaction(gfcmsPnpDbPtr);
-    status = sDbSetRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, id, column, columnValueList);
+    status = sDbSetRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, id, column, columnValueList);
     uFree(columnValueList);
     sDbEndTransaction(gfcmsPnpDbPtr);
     
@@ -413,14 +426,14 @@ status_t fcmsPnpInfoSetById(int32_t id, fcmsPnpDbInfo_t *info)
         return ERROR;
     }
 
-    logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoAdd success id=[%d] "
+    logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoSetById success id=[%d] "
                                 "mac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
-                                "password = [%s] devIp = [%s] devSip = [%s]",
+                                "doorUsername = [%s] devIp = [%s] devSip = [%s]",
                             __FUNCTION__,id,
                                 info->mac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
-                                info->password, info->ip, info->sip);
+                                info->doorUsername, info->ip, info->sip);
 
     return OK;    
 }
@@ -448,7 +461,7 @@ status_t fcmsPnpInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info)
     searchInfo.offset = rowIndex;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, &searchInfo, &searchResult);
     if (OK != status)
     {
         logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -511,7 +524,7 @@ fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number)
     searchInfo.limitNums = 1;
     
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR, &searchInfo, &searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_STR_V1, &searchInfo, &searchResult);
     if (OK != status)
     {
         logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
@@ -597,9 +610,275 @@ status_t fcmsPnpDeleteDatabase()
     return OK;
 }
 
+STATIC void fcmsPnpDbTableDrop(const char *tableName)
+{
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+    char cmdStr[FILE_NAME_LEN_MAX] = {0};
+
+    if (!tableName)
+    {
+        logError(gFcmsPnpDbLog, "%s param error.", __FUNCTION__);
+        return ;
+    }
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return;
+    }
+
+    sprintf(cmdStr, "DROP TABLE IF EXISTS %s;", tableName);
+    status = sDbExec(gfcmsPnpDbPtr, cmdStr, searchResult);
+    if (OK != status)
+    {
+        logError(gFcmsPnpDbLog, "%s: sDbExec cmdStr[%s] error %s.", 
+            __FUNCTION__, cmdStr, searchResult->erroMsg?searchResult->erroMsg:"");
+    }
+    
+    fcmsPnpSearchResultFree(searchResult);
+    return ;
+}
+
+STATIC status_t fcmsPnpDbTableNew()
+{
+    int32_t i = 0;
+    int32_t rc = SQLITE_OK;
+    sqlite3 *db = NULL;
+    char* errmsg = NULL;
+
+    rc = sqlite3_exec(gfcmsPnpDbPtr->db, DB_CREATE_FCMS_PNP_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: error '%s'.", 
+            __FUNCTION__, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+    return OK;
+    
+}
+
+STATIC status_t fcmsPnpDbTransfer(const char *oldTableName)
+{
+    sqlite3_stmt* stmtOld = NULL, *stmtNew = NULL;
+    int32_t ret = 0,total = 0,result=OK;
+    const char *msg;
+    char sql[PNP_MQTT_BUFFER_SIZE_265] = {0};
+    unsigned char username[FCMS_PNP_USERNAME_LEN] = {0};
+    unsigned char password[FCMS_PNP_PASSWORD_LEN] = {0};
+
+    if (!oldTableName)
+    {
+        logError(gFcmsPnpDbLog, "%s: oldTableName null .", __FUNCTION__);
+        return ERROR;
+    }
+    
+    total = fcmsPnpListTotalGetByTableName(oldTableName);
+    if (total > 0)
+    {
+        sDbBeginTransaction(gfcmsPnpDbPtr);
+        memset(sql, 0, sizeof(sql));
+        snprintf(sql, sizeof(sql), "SELECT * FROM %s;", oldTableName);
+        result = sqlite3_prepare_v2(gfcmsPnpDbPtr->db, sql, strlen(sql), &stmtOld, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(gFcmsPnpDbLog, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        memset(sql, 0, sizeof(sql));
+        snprintf(sql,sizeof(sql),"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?);",
+                                        FCMS_PNP_TABLE_NAME_STR_V1,FCMS_PNP_ITEM_MAC,FCMS_PNP_ITEM_SOURCE,FCMS_PNP_ITEM_LOCATION,
+                                        FCMS_PNP_ITEM_DEV_TYPE,FCMS_PNP_ITEM_DEV_NAME,FCMS_PNP_ITEM_USERNAME,FCMS_PNP_ITEM_PASSWORD,
+                                        FCMS_PNP_ITEM_DEV_IP,FCMS_PNP_ITEM_DEV_SIP,FCMS_PNP_ITEM_CALL_MODE,FCMS_PNP_ITEM_DOOR_USERNAME,
+                                        FCMS_PNP_ITEM_DOOR_PASSWORD);
+        result = sqlite3_prepare_v2(gfcmsPnpDbPtr->db, sql, strlen(sql), &stmtNew, NULL);
+        if (SQLITE_OK != result)
+        {
+            logError(gFcmsPnpDbLog, "%s: [%s] prepare error.", __FUNCTION__, sql);
+            goto TRANS_FAIL;
+        }
+
+        while (SQLITE_ROW == sqlite3_step(stmtOld))
+        {
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_MAC_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_MAC_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_MAC_DB_NUM, "", 0, NULL);
+            }
+
+            sqlite3_bind_int(stmtNew, FCMS_PNP_ITEM_SOURCE_DB_NUM, sqlite3_column_int(stmtOld, FCMS_PNP_ITEM_SOURCE_DB_NUM));
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_LOCATION_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_LOCATION_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_LOCATION_DB_NUM, "", 0, NULL);
+            }
+
+            sqlite3_bind_int(stmtNew, FCMS_PNP_ITEM_DEV_TYPE_DB_NUM, sqlite3_column_int(stmtOld, FCMS_PNP_ITEM_DEV_TYPE_DB_NUM));
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_DEV_NAME_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_NAME_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_NAME_DB_NUM, "", 0, NULL);
+            }
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_USERNAME_DB_NUM);
+            if (msg)
+            {
+                snprintf(username,sizeof(username),"%s",msg);
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_USERNAME_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_USERNAME_DB_NUM, "", 0, NULL);
+            }
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_PASSWORD_DB_NUM);
+            if (msg)
+            {
+                snprintf(password,sizeof(password),"%s",msg);
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_PASSWORD_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_PASSWORD_DB_NUM, "", 0, NULL);
+            }
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_DEV_IP_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_IP_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_IP_DB_NUM, "", 0, NULL);
+            }
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_DEV_SIP_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_SIP_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEV_SIP_DB_NUM, "", 0, NULL);
+            }
+
+            sqlite3_bind_int(stmtNew, FCMS_PNP_ITEM_CALL_MODE_DB_NUM, sqlite3_column_int(stmtOld, FCMS_PNP_ITEM_CALL_MODE_DB_NUM));
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM, username, strlen(username), NULL);
+            }
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM, password,strlen(password), NULL);
+            }
+
+            ret = sqlite3_step(stmtNew);
+            if (SQLITE_DONE != ret)
+            {
+                logWarn(gFcmsPnpDbLog, "%s add failed ret = [%d]", __FUNCTION__, ret);
+            }
+            sqlite3_reset(stmtNew);
+        }
+    }
+
+TRANS_FAIL:
+
+    if (stmtOld)
+    {
+        sqlite3_finalize(stmtOld);
+    }
+    if (stmtNew)
+    {
+        sqlite3_finalize(stmtNew);
+    }
+    sDbEndTransaction(gfcmsPnpDbPtr);
+
+    fcmsPnpDbTableDrop(oldTableName);
+
+    uFree(oldTableName);
+
+    return result;
+
+}
+
 STATIC void fcmsPnpDbCompatibleProcess()
 {
-    //do nothing
+    char cmdStr[FILE_NAME_LEN_MAX] = {0};
+    char fcmsPnpTableName[FILE_NAME_LEN_MAX] = {0};
+    status_t status = ERROR;
+    sDbResult_t *searchResult = NULL;
+    sDbResult_t *searchResult1 = NULL;
+    int column = 0, ret = -1, i;
+
+    logInfo(gFcmsPnpDbLog, "%s start.", __FUNCTION__);
+
+    searchResult = (sDbResult_t*)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logError(gFcmsPnpDbLog, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return ;
+    }
+
+    snprintf(cmdStr,sizeof(cmdStr), "select name from sqlite_master where type='table' order by name;");
+    status = sDbExec(gfcmsPnpDbPtr, cmdStr, searchResult);
+    if (OK == status)
+    {
+        column = (searchResult->row-1);
+        for (i = 0; i < column; i++)
+        {
+            if (0 == strcmp(FCMS_PNP_TABLE_NAME_STR, searchResult->result[searchResult->column+i]))
+            {
+                uStrSafeCopy(fcmsPnpTableName, FILE_NAME_LEN_MAX, searchResult->result[searchResult->column+i]);
+                break;
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+    }
+
+    fcmsPnpSearchResultFree(searchResult);
+    searchResult = NULL;
+
+    if(0 != strlen(fcmsPnpTableName))
+    {
+        fcmsPnpDbTableNew();
+        uAsyncCall((FUNCPTR)fcmsPnpDbTransfer, uStrGetCopy(fcmsPnpTableName));
+    }
+    else
+    {
+        logInfo(gFcmsPnpDbLog, "%s not need to be migrated.", __FUNCTION__);
+    }
+
     return ;
 }
 

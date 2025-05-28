@@ -176,6 +176,8 @@ typedef struct
     char ip[MQTT_BUFFER_SIZE_16];
     char username[MQTT_BUFFER_SIZE_32];
     char password[MQTT_BUFFER_SIZE_64];
+    char doorUsername[MQTT_BUFFER_SIZE_32];
+    char doorPassword[MQTT_BUFFER_SIZE_64];
 }mqttBaseInfoChangeInfo_t;
 
 /**
