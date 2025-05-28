@@ -13,6 +13,7 @@
 #include "vSotBaseDefs.h"
 #include "uMem.h"
 #include "uString.h"
+#include "vSotConfigItem.h"
 
 #include "LiveStreamApi.h"
 #include "liveRtspServer.h"
@@ -394,13 +395,15 @@ STATIC int32_t imVideoGetUsrAndPwd(int index, char *usr, int usrLen, char *pwd, 
 {
     char itemName[60];
     int32_t level = 0;
+    int32_t enableAuth = 0;
 
     if (NULL == usr || NULL == pwd)
     {
         return -1;
     }
 
-    if (1==imCameraEnableRtspAuth(0))
+    enableAuth = configItemValueGetInteger(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH);
+    if (1==enableAuth)
     {
         memset(itemName, 0, sizeof(itemName));
         snprintf(itemName, sizeof(itemName), "%s%d %s", MMI_ACCOUNT_PREFIX, index, MMI_ACCOUNT_LEVEL);
