@@ -799,10 +799,9 @@ STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
     }
 
     vSotDebug(imsecurityLogName, "vmdStatus = [%d],value = [%d],call state = [%d]\n", gSecutityContext.vmdStatus, event->value,gSecutityContext.curState);
-    
-    if (event->value > 0)
+    if (event->value > 0 && CALL_STATE_IDLE == gSecutityContext.curState)
     {
-        if (gSecutityContext.vmdStatus || CALL_STATE_IDLE != gSecutityContext.curState)
+        if (gSecutityContext.vmdStatus)
         {
             vSotDebug(imsecurityLogName, "do nothing \n");
             return OK;
@@ -827,7 +826,7 @@ STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
             uTimerDel(gSecutityContext.vmdTimerId);
             gSecutityContext.vmdTimerId = 0;
         }
-        if (gSecutityContext.vmdStatus)
+        if (0 >= event->value && gSecutityContext.vmdStatus)
         {
             imSecurityVmdResetProcess();
         }
