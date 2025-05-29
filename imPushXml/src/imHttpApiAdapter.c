@@ -54,6 +54,7 @@
 #include "egsMain.h"
 #include "imCallApi.h"
 #include "imApi.h"
+#include "vSotBaseDefs.h"
 
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define BYTE0(xxx) ((int)((xxx)&0x0ff))
@@ -1383,7 +1384,6 @@ STATIC int imSystemPartitionSizeGet(char *path, uint64_t *totalSize, uint64_t *f
     return ret;
 }
 
-
 status_t imGetAudioStoragePathByParam(const char *param, char *storagePath, int32_t pathSize)
 {
     char devicePath[64] = {0};
@@ -1404,13 +1404,65 @@ status_t imGetAudioStoragePathByParam(const char *param, char *storagePath, int3
         {
             uStrSafeCopy(storagePath, pathSize, SYSINFO_SD_MOUNT_PATH);
         }
-        
-        
     } 
     else if (strcmp(param, "usb") == 0)
     {
-        uStrSafeCopy(storagePath, pathSize, "/mnt/udisk");
+        sIoctl(SDEV_USB_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+        if(OK == imVerifyPathHasFile(devicePath))
+        {
+            uStrSafeCopy(storagePath, pathSize, SDEV_USB_MOUNT_PATH);
+        }
+        else
+        {
+            logError(imHttpApiLogName, "%s: usb not exist.", __FUNCTION__);
+            return ERROR;
+        }
+    }
+    else if (strcmp(param, "local") == 0)
+    {
+        uStrSafeCopy(storagePath, pathSize, SDEV_ETC_USER_RING_NAME);
     } 
+    else
+    {
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t imGetAudioRegisterPathByParam(const char *param, char *storagePath, int32_t pathSize)
+{
+    char devicePath[64] = {0};
+    if (storagePath == NULL || pathSize == 0 || param == NULL)
+    {
+        return ERROR; 
+    }
+
+    if (strcmp(param, "sd") == 0)
+    {
+        sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+        if (0 != access(devicePath, 0))
+        {
+            logError(imHttpApiLogName, "%s: sdcard not exist.", __FUNCTION__);
+            return ERROR;
+        }
+        else
+        {
+            sIoctl(SYSINFO_SD_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, storagePath);
+        }
+    } 
+    else if (strcmp(param, "usb") == 0)
+    {
+        sIoctl(SDEV_USB_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+        if(OK == imVerifyPathHasFile(devicePath))
+        {
+            sIoctl(SDEV_USB_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, storagePath);
+        }
+        else
+        {
+            logError(imHttpApiLogName, "%s: usb not exist.", __FUNCTION__);
+            return ERROR;
+        }
+    }
     else if (strcmp(param, "local") == 0)
     {
         sIoctl(SDEV_ETC_USER_RING_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, storagePath);
@@ -1497,6 +1549,7 @@ STATIC int32_t imApiPostAudioFileAddProcess(mtHttpPostParam_t *param)
     char *jsonResponse = NULL;
     int32_t ret = 0;
     int32_t count = 0;
+    status_t getAudioPathResult = OK;
 
     if (!param)
     {
@@ -1563,9 +1616,13 @@ STATIC int32_t imApiPostAudioFileAddProcess(mtHttpPostParam_t *param)
             continue;
         }
 
-        imGetAudioStoragePathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
-        if (strlen(storagePath) == 0)
+        getAudioPathResult = imGetAudioRegisterPathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
+        if (OK != getAudioPathResult)
         {
+            result = cJSON_CreateObject();
+            cJSON_AddStringToObject(result, "name", serverUrlItem->valuestring);
+            cJSON_AddNumberToObject(result, "result", -1);
+            cJSON_AddItemToArray(results, result);
             continue;
         }
         imCreateDirectoryHierarchy(storagePath); // 创建目录
@@ -1625,6 +1682,7 @@ STATIC int32_t imApiPostAudioFileDelProcess(mtHttpPostParam_t *param)
     char storagePath[128] = {0};
     char filePath[256] = {0};
     char *jsonResponse = NULL;
+    status_t getAudioPathResult = OK;
 
     if (!param)
     {
@@ -1697,8 +1755,8 @@ STATIC int32_t imApiPostAudioFileDelProcess(mtHttpPostParam_t *param)
         {
             continue;
         }
-        imGetAudioStoragePathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
-        if (strlen(storagePath) == 0)
+        getAudioPathResult = imGetAudioRegisterPathByParam(pathItem->valuestring, storagePath ,sizeof(storagePath));
+        if (OK != getAudioPathResult)
         {
             continue;
         }
@@ -1779,6 +1837,7 @@ STATIC int32_t imApiPostAudioFileGetProcess(mtHttpPostParam_t *param)
     char *fileName = NULL;
     const char *validStorages[] = {"local", "usb", "sd"};
     int validCount = sizeof(validStorages)/sizeof(char*);
+    status_t getAudioPathResult = OK;
 
     if (!param)
     {
@@ -1852,8 +1911,8 @@ STATIC int32_t imApiPostAudioFileGetProcess(mtHttpPostParam_t *param)
     if (isAll) {
         for (i = 0; i < validCount; i++)
         {
-            imGetAudioStoragePathByParam(validStorages[i], dirPath ,sizeof(dirPath));
-            if (strlen(dirPath) == 0)
+            getAudioPathResult = imGetAudioStoragePathByParam(validStorages[i], dirPath ,sizeof(dirPath));
+            if (OK != getAudioPathResult)
             {
                 continue;
             }
@@ -1884,8 +1943,8 @@ STATIC int32_t imApiPostAudioFileGetProcess(mtHttpPostParam_t *param)
             {
                 if (strcmp(pathNameBuffer[i], validStorages[j]) == 0)
                 {
-                    imGetAudioStoragePathByParam(validStorages[j], dirPath ,sizeof(dirPath));
-                    if (strlen(dirPath) == 0)
+                    getAudioPathResult = imGetAudioStoragePathByParam(validStorages[j], dirPath ,sizeof(dirPath));
+                    if (OK != getAudioPathResult)
                     {
                         continue;
                     }
