@@ -2486,6 +2486,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
         inputLen = strlen(gEgsContext.dtmfBuf);
         gEgsContext.dtmfBuf[inputLen] = dtmfInfo->dtmf;
         inputLen++;
+
         dbRes = egsRemotePwdInfoGet(gEgsContext.dtmfBuf, dtmfInfo->number, &info, -1);
         if (dbRes!=IM_TABLE_SUCCESS && inputLen<EGS_DTMF_MAX_LEN-1)
         {
@@ -2496,7 +2497,10 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     }
     
     logDebug(egsMainLogName, "%s dbRes=%d number is %s\n", __FUNCTION__, dbRes, info.number); 
-
+    if (WIEGAND_MODE_OUT==egsConfigWiegandModeGet() && WIEGAND_OUTPUT_DISABLE!=egsConfigWiegandPwdOutputGet())
+    {
+        egswiegandPwdOutput(gEgsContext.dtmfBuf);
+    }
     if (dbRes == IM_TABLE_SUCCESS)
     {
         if (info.status == EGS_TABLE_PERIOD)
