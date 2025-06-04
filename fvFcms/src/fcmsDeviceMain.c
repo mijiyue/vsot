@@ -210,6 +210,9 @@ STATIC status_t sipAdapterConfigSet()
         configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, MQTT_FANVIL_SIP_SESSION_TIMEOUT);
 
         configItemValueSet(CONFIG_DSSKEY_MODULE, NULL, CONFIG_DSS_DIAL_SWITCH_MODE, "2");
+
+        snprintf(itemName, sizeof(itemName), "%s%d %s", PORT_PREFIX, 1, CONFIG_CFM_TRYING_TONE_ENABLE);
+        configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_PORT_MODULE, itemName, "1");
     }
     configApply();
     return OK;
