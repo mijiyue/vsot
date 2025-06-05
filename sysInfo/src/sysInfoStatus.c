@@ -274,20 +274,58 @@ STATIC unsigned long sysMemLeft()
     return leftMem;
 }
 
-STATIC status_t sysInfoMemInfoGet(sysMemInfo_t *memInfo)
+STATIC status_t sysInfoLogHeadInfoFree(char **logInfo)
 {
-    if (NULL == memInfo)
+    if (NULL == *logInfo)
     {
-        vSotDebug(sysInfoStatusLogName, "params error!");
         return ERROR;
     }
 
-    memInfo->memTotal = (sysMemorySizeInfo() >> 10);
-    memInfo->memAvail = sysMemLeft();
-    memInfo->memFree = sysMemFree();
+    uFree(*logInfo);
+    *logInfo = NULL;
 
     return OK;
-    }
+}
+
+STATIC status_t sysInfoLogHeadInfoGet(char **memInfo)
+{
+    char buf[1024] = {0};
+    char mac[32] = {0};
+    char itemValue[VSOT_VALUE_MAX_LEN] = {0};
+    int32_t offset = 0;
+    unsigned long total = 0;
+    unsigned long memfree = 0;
+
+    /*model*/
+    memset(itemValue, 0, sizeof(itemValue));
+    configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, itemValue);
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "Model: %s\r\n", itemValue);
+
+    /*PID*/
+    memset(itemValue, 0, sizeof(itemValue));
+    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, itemValue);
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "PID: %s\r\n", itemValue);
+
+    /*Version*/
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "Version: %s\r\n", propGetSoftwareVersion());
+
+    /*Hardware*/
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "Hardware: %s\r\n", propGetHardwareVersion());
+
+    /*MAC*/
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITH_COLON);
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "MAC: %s\r\n", mac);
+
+    /*ROM*/
+    sysInfoRomInfoGet(&total, &memfree, SYS_ROM_DIR_DISK);
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "ROM: memTotal: %lu KB / memFree: %lu KB \r\n", total, memfree);
+
+    /*RAM*/
+    offset += snprintf(buf+offset, sizeof(buf)-offset, "RAM: memTotal: %lu KB / memAvail: %lu KB / memFree:%lu KB \r\n", (sysMemorySizeInfo() >> 10), sysMemLeft(), sysMemFree());
+
+    *memInfo = uStrGetCopy(buf);
+    return OK;
+}
 
 STATIC status_t sysInfoRamInfoGet(unsigned long *total, unsigned long *memfree)
 {
@@ -1020,7 +1058,8 @@ status_t sysInfoStatusInit()
     memset(&sysCbRegistry, 0, sizeof(sysInfoGetCbRegistry_t));
     sysCbRegistry.ramCb = sysInfoRamInfoGet;
     sysCbRegistry.romCb = sysInfoRomInfoGet;
-    sysCbRegistry.memInfoCb = sysInfoMemInfoGet;
+    sysCbRegistry.logHeadInfoCb = sysInfoLogHeadInfoGet;
+    sysCbRegistry.logHeadInfoFreeCb = sysInfoLogHeadInfoFree;
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
     sysCbRegistry.snInfoCb = sysInfoSnGet;
