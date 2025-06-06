@@ -42,7 +42,7 @@
 
 
 
-STATIC int32_t gPreVDMConfig = 0;
+// STATIC int32_t gPreVDMConfig = 0;
 STATIC imAlarmMode_e gAlarmZoneMode = IM_ALARM_MODE_NONE;
 
 typedef struct 
@@ -215,7 +215,7 @@ STATIC configErrNo_e securitySnapshotModeErrorCheckCB(const char *value)
 }
 STATIC status_t securityConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
-    gPreVDMConfig = securityConfigGetEnableVdm();
+    // gPreVDMConfig = securityConfigGetEnableVdm();
     gAlarmZoneMode = securityConfigGetInputAlarmMode();
     return OK;
 }
@@ -228,14 +228,14 @@ STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
 
     enableVdm = securityConfigGetEnableVdm();
 
-    if(enableVdm == gPreVDMConfig)
-    {
-        //do nothing
-    }
-    else
-    {
-        dmKeyGenerateJob(KEY_REBOOT);
-    }
+    // if(enableVdm == gPreVDMConfig)
+    // {
+    //     //do nothing
+    // }
+    // else
+    // {
+    //     dmKeyGenerateJob(KEY_REBOOT);
+    // }
 
     if((alarmZoneMode == gAlarmZoneMode))
     {
