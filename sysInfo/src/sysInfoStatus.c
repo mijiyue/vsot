@@ -453,6 +453,8 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
         return ERROR;
     }
     
+    //此处需要同步一下，防止重启后，重启信息没有写入flash，导致未更新
+    vSystem("sync");
     return OK;
 }
 
