@@ -1517,7 +1517,7 @@ static int webEgsFacePictureSave(cJSON *item, char *picturePath)
             char cmdStr[256] = {0};
 
             memset(cmdStr, 0, sizeof(cmdStr));
-            snprintf(cmdStr, sizeof(cmdStr), "mv  %s %s", item->valuestring, picturePath);
+            snprintf(cmdStr, sizeof(cmdStr), "cp %s %s", item->valuestring, picturePath);
             vSystem(cmdStr);
             vSystem("sync");
             return 0;
@@ -1635,6 +1635,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
     int32_t id = 0;
     char modeStr[40] = {0};
     char timeStr[40] = {0};
+    char cmdStr[64] = {0};
     char relayStr[40] = {0};
     char faceIdStr[40] = {0};
     char cardTypeStr[40] = {0};
@@ -1781,6 +1782,21 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
             }
         }
         addResult = egsSummaryInfoAdd(&info);
+
+        if(addResult < 0)
+        {
+            if (NULL != info.picturePath && strlen(info.picturePath) > 0)
+            {
+                remove(info.picturePath);
+            }
+        }
+        else
+        {
+            memset(cmdStr, 0, sizeof(cmdStr));
+            snprintf(cmdStr, sizeof(cmdStr), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
+            vSystem(cmdStr);
+            vSystem("sync");
+        }
     }
 
     if(addResult < 0)
