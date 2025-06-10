@@ -694,6 +694,78 @@ void sysInfoSnGetCbRegister(sysInfoSnGetCb cb)
 	gSnGetCb = cb;
 }
 
+status_t sysInfoDemsgGetProcess(char* pathName) 
+{
+    unsigned long total = 0, memfree = 0;
+    unsigned long max_log_size = 0;
+    unsigned long total_bytes = 0;
+    unsigned long skip_bytes = 0;
+    unsigned long chunk = 0;
+    unsigned long read_cnt = 0;
+    FILE *dmesgpipe = NULL;
+    FILE *size_pipe = NULL;
+    FILE *output_file = NULL;
+    char read_buf[4096]; 
+
+    // 1. 计算最大日志大小（userdata的10%，最小1KB）
+    sysInfoRomInfoGet(&total, &memfree, SYS_ROM_DIR_USER);
+    max_log_size = (memfree > 1) ? (memfree * 0.1) * 1024 : 1024;
+
+    // 2. 获取dmesg总字节数（避免申请内存）
+    size_pipe = popen("dmesg | wc -c", "r");
+    if (size_pipe) 
+    {
+        if (fscanf(size_pipe, "%lu", &total_bytes) != 1) 
+        {
+            total_bytes = 0;
+        }
+    }
+    pclose(size_pipe);
+
+    // 3. 计算需跳过的字节数
+    skip_bytes = (total_bytes > max_log_size) ? total_bytes - max_log_size : 0;
+
+    // 4. 打开dmesg输出流
+    dmesgpipe = popen("dmesg", "r");
+    if (!dmesgpipe) 
+    {
+        vSotError(sysInfoStatusLogName, "popen(dmesg)失败");
+        return ERROR;
+    }
+
+    // 5. 创建输出文件
+    output_file = fopen(pathName, "w");
+    if (!output_file) 
+    {
+        vSotError(sysInfoStatusLogName, "文件创建失败: %s", pathName);
+        pclose(dmesgpipe);
+        return ERROR;
+    }
+
+    // 6. 流式处理：跳过旧日志 + 写入新日志
+    // === 阶段1：跳过超限字节 ===
+    while (skip_bytes > 0) 
+    {
+        chunk = (skip_bytes > sizeof(read_buf)) ? sizeof(read_buf) : skip_bytes;
+        read_cnt = fread(read_buf, 1, chunk, dmesgpipe);
+
+        skip_bytes -= read_cnt;
+    }
+
+    // === 阶段2：写入剩余日志 ===
+    while (0 != (read_cnt = fread(read_buf, 1, sizeof(read_buf), dmesgpipe))) 
+    {
+        fwrite(read_buf, 1, read_cnt, output_file);
+    }
+
+    // 7. 资源清理
+    pclose(dmesgpipe);
+    fclose(output_file);
+
+    vSotDebug(sysInfoStatusLogName, "日志导出成功: %s", pathName);
+    return OK;
+}
+
 /*使用的同步不关闭机制，不可传输过大的数据，会导致阻塞*/
 status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
 {
@@ -739,6 +811,28 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
             vSystem(cmd);
         }
 
+        /*kernel log*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
+            vSystem(cmd);
+        }
+        else
+        {
+            memset(filePath, 0, sizeof(filePath));
+            sIoctl(SDEV_ETC_USER_SYSLOG_NAME, SDEV_DEMSG_LOG_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+            if(0 == access(filePath,F_OK))
+            {
+                memset(cmd, 0, sizeof(cmd));
+                snprintf(cmd,sizeof(cmd), "rm -rf %s",filePath);
+                vSystem(cmd);
+            }
+            sysInfoDemsgGetProcess(filePath);
+        }
+
         /*syslog打包*/
         memset(filePath, 0, sizeof(filePath));
         sIoctl(SDEV_ETC_USER_SYSLOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
@@ -748,16 +842,6 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
             snprintf(tmpPath,sizeof(tmpPath), "%s/syslog.tar.gz", tarPath);
             memset(cmd, 0, sizeof(cmd));
             snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
-            vSystem(cmd);
-        }
-
-        /*kernel log*/
-        memset(filePath, 0, sizeof(filePath));
-        sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
-        if(0 == access(filePath,F_OK))
-        {
-            memset(cmd, 0, sizeof(cmd));
-            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
             vSystem(cmd);
         }
 

@@ -25,6 +25,7 @@ extern "C" {
 #define SDEV_BREAKPAD_FILE_NAME           "breakpad"
 #define SDEV_WLAN_LOG_FILE_NAME           "wifi-log.txt"
 #define SDEV_WLAN_LOG_FILE_PATH           "/tmp"
+#define SDEV_DEMSG_LOG_FILE_NAME          "demsg_log.txt"
 
 #define SYSINFO_SD_DEVICE_PATH     "/dev/sdcard"       /*SD卡的设备路径*/
 #define SYSINFO_SD_MOUNT_PATH      "/mnt/sd"           /*SD卡的挂载路径*/
