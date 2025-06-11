@@ -59,7 +59,7 @@ int sendReply(int err, char *addon, rtspSessionInfo_t *sessionInfo)
         logError(rtspSendLogTag,"send_reply(): memory allocation error.\n");
         return ERROR;
     }
-    memset(b, 0, sizeof(b));
+    memset(b, 0, len);
     /*按照协议格式填充数据*/
     if (addon && strlen(addon) != 0)
     {

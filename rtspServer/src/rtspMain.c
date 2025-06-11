@@ -52,7 +52,7 @@ static int16_t gRtspAudioMediaStart = -1;
 static int16_t gRtspVideoMediaStart[VIDEO_STREAM_NUM_MAX] = {-1, -1};
 
 static mmStreamId_t gMmVideoStreamId[VIDEO_STREAM_NUM_MAX] = {0};
-static mmStreamId_t gMmAudioStreamId = 0;
+static mmStreamId_t gMmAudioStreamId = -1;
 
 STATIC mmStreamOps_t gMmaStreamOpsFunc = {0};
 STATIC mmDeviceOps_t gMmaDeviceOpsFunc = {0};
@@ -429,10 +429,17 @@ void *readAudioFromSocket(void)
                 data[len] = '\0';
                 pos = 0;
                 audioCurRtpTimeStamp = 0;
-                sessionList = gRtspServerContext->sessionList;
                 playAudio = FALSE;
                 memcpy(&audioCurRtpTimeStamp, data+4, sizeof(uint32_t));
                 rtspSessionListLock();
+                if (gRtspServerContext)
+                {
+                    sessionList = gRtspServerContext->sessionList;
+                }
+                else
+                {
+                    sessionList = NULL;
+                }
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
@@ -539,10 +546,17 @@ void *readAudioFromSocket(void)
             {
                 data[len] = '\0';
                 pos = 0;
-                sessionList = gRtspServerContext->sessionList;
                 playAudio = FALSE;
                 
                 rtspSessionListLock();
+                if (gRtspServerContext)
+                {
+                    sessionList = gRtspServerContext->sessionList;
+                }
+                else
+                {
+                    sessionList = NULL;
+                }
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
@@ -769,9 +783,16 @@ void *readVideoFromSocket(void *arg)
                 pos = 0;
                 videoCurrRtpTimeStamp = 0;
                 memcpy(&videoCurrRtpTimeStamp, data+4, sizeof(uint32_t));
-                sessionList = gRtspServerContext->sessionList;
                 playVideo = FALSE;
                 rtspSessionListLock();
+                if (gRtspServerContext)
+                {
+                    sessionList = gRtspServerContext->sessionList;
+                }
+                else
+                {
+                    sessionList = NULL;
+                }
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
@@ -885,10 +906,17 @@ void *readVideoFromSocket(void *arg)
             {
                 data[len] = '\0';
                 pos = 0;
-                sessionList = gRtspServerContext->sessionList;
                 playVideo = FALSE;
 
                 rtspSessionListLock();
+                if (gRtspServerContext)
+                {
+                    sessionList = gRtspServerContext->sessionList;
+                }
+                else
+                {
+                    sessionList = NULL;
+                }
                 while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
                 {
                     sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
@@ -962,7 +990,10 @@ STATIC void rtspMediaStreamDestoryCheck(rtspSessionInfo_t *sessionInfo)
         return ;
     }
 
-    videoChan = sessionInfo->videoStreamSeq-1;
+    if (sessionInfo->videoStreamSeq > 0)
+    {
+        videoChan = sessionInfo->videoStreamSeq-1;
+    }
 
     if (sessionInfo->playAudio == TRUE && gRtspServerContext->audioStreamNum > 0)
     {
@@ -1538,11 +1569,11 @@ STATIC void rtspServerSessionDestroyBySocket(rtspServerContext_t *serverContext,
                     sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd = -1;
                 }
             }
+            logInfo(rtspServerLogTag, "%s remove sessionId=%d success", __FUNCTION__, sessionInfo->sessionId);
             rtpSessionDestroy(sessionInfo);
             uFree(sessionInfo);
             sessionInfo = NULL;
             rtspSessionListUnlock();
-            logInfo(rtspServerLogTag, "%s remove sessionId=%d success", __FUNCTION__, sessionInfo->sessionId);
             return;
         }
         else

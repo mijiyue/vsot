@@ -786,6 +786,12 @@ int RtspTeardown(rtspSessionInfo_t *sessionInfo)
             return RTSP_SERVER_NOERROR;
         }
     }
+    else
+    {
+        logError(rtspServerRecvLogTag, "%s:no session id\n", __FUNCTION__);
+        sendReply(454, 0, sessionInfo);    /* Session Not Found */
+        return RTSP_SERVER_NOERROR;
+    }
 
     s32SessionId = strtoul(pTrash, &end, 16);
     if (pStr != end && *end == '\0')
