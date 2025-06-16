@@ -185,12 +185,14 @@ status_t rtspInterlvdPacketParse(rtspSessionInfo_t *sessionInfo)
         if (sessionInfo->recvBuffer[0] != '$')
         {
             sessionInfo->offset = 0;
+            logError(rtspServerLogTag,"%s:%d recvBuffer is [ %c ]\n", __FUNCTION__, __LINE__, sessionInfo->recvBuffer[0]);
             return ERROR;
         }
         packetLen = (uint16_t *)&sessionInfo->recvBuffer[2];
 
         if (ntohs(*packetLen) > (sessionInfo->offset + sessionInfo->recvSize - 4))/*收到的数据不完整*/
         {
+            logError(rtspServerLogTag,"%s:%d offset:%d recvSize:%d\n", __FUNCTION__, __LINE__, sessionInfo->offset, sessionInfo->recvSize);
             sessionInfo->offset += sessionInfo->recvSize;
             return ERROR;
         }

@@ -16,7 +16,7 @@
 
 STATIC const char *rtspCallLogTag = "vsot.rtspServer.call";
 static rtspRtpPortInfo_t gRtpPortInfo = {0};
-STATIC mmCodec_e sRtspCallCodec = MM_CODEC_G711_ULAW;
+STATIC mmCodec_e sRtspCallCodec = MM_CODEC_G711_ALAW;
 
 status_t rtspCloseCall(int32_t callId)
 {
@@ -126,7 +126,7 @@ STATIC cJSON *rtspCallNegotiateMedia()
     paMediaJsonAddRtpItem(media, 0, "IP4", "127.0.0.1", gRtpPortInfo.remoteRtpPort, gRtpPortInfo.remoteRtpPort+1);
     mmCodecMimeGet(sRtspCallCodec, mime);
     paMediaJsonAddCodecInfoItem(media, 0, mime, mmCodecPayloadGet(sRtspCallCodec), "");
-
+    logDebug(rtspCallLogTag, "%s:%d gRtpPortInfo.remoteRtpPort = %d", __FUNCTION__, __LINE__, gRtpPortInfo.remoteRtpPort);
 	return media;
 
 }
@@ -135,11 +135,13 @@ status_t rtspRecvNewInComing()
 {
     paIncoming_t remoteIncoming;
 
+    
     if (gRtpPortInfo.callId > 0)
     {
+        logError(rtspCallLogTag, "%s:%d gRtpPortInfo.callId = %d", __FUNCTION__, __LINE__, gRtpPortInfo.callId);
         return ERROR;
     }
-
+    logDebug(rtspCallLogTag, "%s:%d gRtpPortInfo.callId = %d", __FUNCTION__, __LINE__, gRtpPortInfo.callId);
     memset(&remoteIncoming, 0, sizeof(paIncoming_t));
 
     gRtpPortInfo.callId = paCallIdCreate(PA_PROTOCOL_ONVIF);
@@ -152,12 +154,12 @@ status_t rtspRecvNewInComing()
 }
 status_t rtspAudioBackCloseCall()
 {
-
     if (gRtpPortInfo.callId < 0)
     {
+        logError(rtspCallLogTag, "%s:%d gRtpPortInfo.callId = %d is invalid", __FUNCTION__, __LINE__, gRtpPortInfo.callId);
         return ERROR;
     }
-
+    logDebug(rtspCallLogTag, "%s:%d gRtpPortInfo.callId = %d", __FUNCTION__, __LINE__, gRtpPortInfo.callId);
     closeCall(gRtpPortInfo.callId);
     gRtpPortInfo.callId = -1;
     mmRtpPortFree(gRtpPortInfo.localRtpPort);

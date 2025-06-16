@@ -161,10 +161,10 @@ void GetSdpDescr(rtspSessionInfo_t *sessionInfo, char *pDescr)
             strcat(pDescr,"m=");
             strcat(pDescr,"audio 0");
             strcat(pDescr," RTP/AVP ");
-            strcat(pDescr,"0\r\n");
+            strcat(pDescr,"8\r\n");
             strcat(pDescr,"b=AS:128\r\n");
             strcat(pDescr, "c=IN IP4 0.0.0.0\r\n");
-            strcat(pDescr,"a=rtpmap:0 PCMU/8000\r\n");
+            strcat(pDescr,"a=rtpmap:8 PCMA/8000\r\n");
             strcat(pDescr,"a=sendonly\r\n");
             strcat(pDescr,"a=control:");
             strcat(pDescr,sessionInfo->uri);

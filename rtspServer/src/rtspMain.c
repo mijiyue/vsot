@@ -1761,6 +1761,10 @@ STATIC void rtspServerSessionDestroy(rtspServerContext_t *serverContext, int32_t
                 sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd = -1;
             }
 
+            if (TRUE == sessionInfo->recvAudio && 0 < rtspAudioBackCallIdGet())
+            {
+                rtspAudioBackCloseCall();
+            }
             rtpSessionDestroy(sessionInfo);
             uFree(sessionInfo);
             sessionInfo = NULL;
@@ -1886,7 +1890,16 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
         if (sessionInfo)
         {     
             type = RTSP_UPDATE_NONE;
-            memset(sessionInfo->recvBuffer, 0, RTSP_BUFFERSIZE);
+            if (sessionInfo->offset < RTSP_BUFFERSIZE)
+            {
+                memset(sessionInfo->recvBuffer+sessionInfo->offset, 0, RTSP_BUFFERSIZE-sessionInfo->offset);
+            }
+            else
+            {
+                memset(sessionInfo->recvBuffer, 0, RTSP_BUFFERSIZE);
+                sessionInfo->offset = 0;
+            }
+            
             /*read client*/
             ret = tcpRead(sessionInfo->clientSocket, sessionInfo->recvBuffer+sessionInfo->offset, RTSP_BUFFERSIZE-sessionInfo->offset, &sessionInfo->recvSize);
             if (ret == OK)
