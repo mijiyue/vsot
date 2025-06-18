@@ -55,7 +55,6 @@
 #include "imCallApi.h"
 #include "imApi.h"
 
-
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define BYTE0(xxx) ((int)((xxx)&0x0ff))
 
@@ -65,6 +64,8 @@
 #define MAX_PATH_ARGS_LEN    32  
 #define AUDIO_FILE_USED_SIZE_RATIO  0.8
 static char gHttpServerUrl[128] = {'\0'};
+
+STATIC int32_t gSignId = -1;
 
 STATIC char *imHttpApiLogName = "i10v.httpapi";
 
@@ -1935,7 +1936,198 @@ error_response:
     return ERROR;
 }
 
+STATIC int32_t imApiPostAudioPlayProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    char msgLenStr[8] = {0};
+    char *jsonResponse = NULL;
+    cJSON * audioPlayItem = NULL;
+    char path[8] = {0};
+    char times[4] = {0};
+    char nameStr[256] = {0};
+    char ringName[64] = {0};
+    char ringPath[128] = {0};
+    status_t ret = OK;
 
+    if (!param)
+    {
+        return ERROR;
+    }
+
+    cJSON *response = cJSON_CreateObject();
+    if (!response)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR; 
+    }
+
+    cJSON *typeObj = cJSON_AddObjectToObject(response, "type");
+    if (!typeObj)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        goto error_response;
+    }
+
+    audioPlayItem = cJSON_GetObjectItem(root, "audioPlay");
+    if (NULL == audioPlayItem)
+    {
+        goto error_response;
+    }
+    imGetItemValueFromObject("times", times, sizeof(times), audioPlayItem);
+    imGetItemValueFromObject("name", nameStr, sizeof(nameStr), audioPlayItem);
+    imGetItemValueFromObject("path", path, sizeof(path), audioPlayItem);
+
+    if (strcasecmp(path, "url") == 0)
+    {
+        gSignId = pfmDynamicRingUpdatePlayBySignId(nameStr, atoi(times));
+        if (gSignId <= 0)
+        {
+            uParaAddString(&response, "code", "500");
+            ret = ERROR;
+        }
+    }
+    else
+    { 
+        if (strcasecmp(path, "local") != 0)
+        {
+            memset(ringName, 0, sizeof(ringName));
+            snprintf(ringName, sizeof(ringName), "%s/%s", path, nameStr);
+            if (OK != pfmRingNameCheck(ringName, ringPath))
+            {
+                logInfo(imHttpApiLogName, "%s: ringName=[%s] not exist !\n", __FUNCTION__, ringName);
+                uParaAddString(&response, "code", "404");
+                ret = ERROR;
+            }
+        }
+
+        if (OK == ret)
+        {
+            ret = imRingTonePlayWithReason(IM_TONE_RING, nameStr, ringPath, atoi(times), CFM_RING_REASON_HTTP_API);
+            if (ERROR == ret)
+            {
+                uParaAddString(&response, "code", "500");
+            }
+        }
+    }
+
+    // 构建响应
+    if (OK == ret)
+    {
+        uParaAddString(&response, "code", "200");
+    }
+
+    cJSON_AddStringToObject(typeObj, "cmd", "play");
+    jsonResponse = cJSON_Print(response);
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+    
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    if(jsonResponse)
+    {
+        uFree(jsonResponse);
+        jsonResponse = NULL; 
+    }
+    return OK;
+
+error_response:
+    cJSON_Delete(response); 
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
+
+STATIC int32_t imApiPostAudioStopProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    char msgLenStr[8] = {0};
+    char *jsonResponse = NULL;
+    cJSON * audioPlayItem = NULL;
+    char path[8] = {0};
+    status_t ret = OK;
+
+    if (!param)
+    {
+        return ERROR;
+    }
+
+    cJSON *response = cJSON_CreateObject();
+    if (!response)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR; 
+    }
+
+    cJSON *typeObj = cJSON_AddObjectToObject(response, "type");
+    if (!typeObj)
+    {
+        cJSON_Delete(response);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "malloc fail");
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (!root)
+    {
+        goto error_response;
+    }
+
+    audioPlayItem = cJSON_GetObjectItem(root, "audioPlay");
+    if (NULL == audioPlayItem)
+    {
+        goto error_response;
+    }
+    imGetItemValueFromObject("path", path, sizeof(path), audioPlayItem);
+
+    if (0 == strcasecmp(path, "url")) 
+    {
+        if(ERROR == (ret = pfmDynamicRingStopBySignId(gSignId)))
+        {
+            uParaAddString(&response, "code", "500");
+            ret = ERROR;
+        }
+    }
+    else 
+    {
+        imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_HTTP_API);
+    }
+
+    // 构建响应
+    if (OK == ret)
+    {
+        uParaAddString(&response, "code", "200");
+    }
+    cJSON_AddStringToObject(typeObj, "cmd", "stop");
+    jsonResponse = cJSON_Print(response);
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(jsonResponse));
+    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, jsonResponse, strlen(jsonResponse));
+    
+    cJSON_Delete(root);
+    cJSON_Delete(response);
+    if(jsonResponse)
+    {
+        uFree(jsonResponse);
+        jsonResponse = NULL; 
+    }
+    return OK;
+
+error_response:
+    cJSON_Delete(response); 
+    cJSON_Delete(root);
+    imApiSendResult(param->sock, IM_ERRORCODE_301, "Invalid request format");
+    return ERROR;
+}
 
 STATIC int32_t imApiPostAudioFileProcess(mtHttpPostParam_t *param)
 {
@@ -1967,6 +2159,14 @@ STATIC int32_t imApiPostAudioFileProcess(mtHttpPostParam_t *param)
         else if(0 == strcmp(cmdStr, "get"))
         {
             imApiPostAudioFileGetProcess(param);
+        }
+        else if(0 == strcmp(cmdStr, "play"))
+        {
+            imApiPostAudioPlayProcess(param);
+        }
+        else if (0 == strcmp(cmdStr, "stop"))
+        {
+            imApiPostAudioStopProcess(param);
         }
         else
         {
@@ -2216,6 +2416,18 @@ status_t imHttpApiOutputChangedEventProcess(char* eventName, void* handle, int32
         uFree(strInfo);
         strInfo = NULL;
     }
+
+    return OK;
+}
+
+status_t imHttpApiRingEventProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+{
+    if (NULL == eventParam)
+    {
+        return ERROR;
+    }
+
+    gSignId = *eventParam;
 
     return OK;
 }
@@ -2676,6 +2888,8 @@ status_t imApiProductHttpInit()
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);
+    uEventCare("PFM_DYNAMIC_RING_END", (EVENTPROCESS)imHttpApiRingEventProcess, NULL);
+    uEventCare("PFM_DYNAMIC_RING_START", (EVENTPROCESS)imHttpApiRingEventProcess, NULL);
 
     return OK;
 }
