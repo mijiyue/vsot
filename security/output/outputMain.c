@@ -311,7 +311,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
 
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
             || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
-            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode))
+            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode) || (OUTPUT_TRIGGER_BY_KEYWORD==mode))
     {
         /*起定时器复位*/
         if (gOutputResetTimeValue[index] >= 0)
@@ -725,7 +725,7 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
     return OK;
 }
 
-status_t imSecurityOutputTriggerByKeywordProcess(bool_t keywordTrigger)
+status_t imSecurityOutputTriggerByKeywordProcess()
 {
     int32_t outputNums = 0;
     int32_t i = 0;
@@ -735,14 +735,7 @@ status_t imSecurityOutputTriggerByKeywordProcess(bool_t keywordTrigger)
     {
         if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByKeywordEnable(i))
         {
-            if (TRUE == keywordTrigger)
-            {
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
-            }
-            else
-            {
-                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
-            }
+            imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
         }
         else
         {

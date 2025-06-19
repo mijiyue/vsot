@@ -156,8 +156,6 @@ STATIC status_t imSecurityKeywordAlarmRingPlayProcess(char *ringName)
 
 status_t imSecurityKeywordAlarmIntervalTimeOutProcess()
 {
-    bool_t keywordTrigger = FALSE;
-
     if(gKeywordInfo.intervalTimerId == 0)
     {
         logWarn(gKeywordLogName, "%s: now is call or ring.", __FUNCTION__);
@@ -166,7 +164,6 @@ status_t imSecurityKeywordAlarmIntervalTimeOutProcess()
     logWarn(gKeywordLogName, "%s: end of interval time,start keyword detection", __FUNCTION__);
 
     gKeywordInfo.intervalTimerId = 0;
-    imSecurityOutputTriggerByKeywordProcess(keywordTrigger);
     return OK;
 }
 
@@ -351,7 +348,6 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
     int32_t i = 0;
     char language[64] = {0};
     char *triggerAction = NULL;
-    bool_t keywordTrigger = TRUE;
     keywordLogInfo_t logsInfo = {0};
     char *triggerActionConfig = NULL;
     vSotKeywordTriggerAction_t action = {0};
@@ -367,10 +363,10 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
         }
     }
     configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
-    if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START && NULL != strstr(language, "cn"))
+    if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START && NULL != strstr(language, "cn") && 0 == gKeywordInfo.intervalTimerId)
     {
         imSecurityKeywordAlarmTriggerProcess(&action);
-        imSecurityOutputTriggerByKeywordProcess(keywordTrigger);
+        imSecurityOutputTriggerByKeywordProcess();
 
         memset(&logsInfo, 0, sizeof(keywordLogInfo_t));
         snprintf(logsInfo.triggerType, sizeof(logsInfo.triggerType), "%s", imSecurityEnumToTriggerKeyword(keywordAlertType));
