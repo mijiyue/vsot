@@ -1456,6 +1456,7 @@ STATIC void rtpSessionDestroy(rtspSessionInfo_t *sessionInfo)
     if (sessionList)
     {
         freeRtpSessionList(sessionList->rtpSession);
+        uFree(sessionList); // 释放 sessionList 本身
     }
 
     return ;
