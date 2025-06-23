@@ -571,6 +571,61 @@ RLSTATUS webOutputSmsEnableWrite(environment *pEnv, void *pObject, void *pInputB
     return OK;
 }
 
+RLSTATUS webOutputInterlockEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    sbyte pTempString[32];
+    int32_t index = 1;
+    char itemName[40];
+    char pValue[20];
+
+    memset(pTempString, 0, sizeof(pTempString));
+    memset(itemName, 0, sizeof(itemName));
+    memset(pValue, 0, sizeof(pValue));
+    
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK);
+
+    if (0 == strcmp((sbyte *)pInputBuf, kVD_CheckBoxOn))
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "1");
+    }
+    else
+    {
+        snprintf(pValue, sizeof(pValue), "%s", "0");
+    }
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pValue);
+    return OK;
+}
+
+
+void webOutputInterlockEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t index=0;
+    int32_t num = 0;
+    char pTempString[40];
+    memset(itemName, 0 ,sizeof(itemName));
+
+    if ( OK == WCTOOLS_RetrieveArgument ( pArgs, 0, pTempString, 32))
+    {
+        index = atoi( pTempString );
+    }
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, index, CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK);
+    num = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName);
+    if (1 == num)
+    {
+        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+    }
+    else
+    {
+        *((char *)pOutputBuf) = '\0';
+    }
+}
+
 void webOutputCallEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     char itemName[40];

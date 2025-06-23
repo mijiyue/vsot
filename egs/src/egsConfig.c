@@ -41,6 +41,8 @@ typedef struct
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
+    int32_t interlockUnlockMethod[RELAY_MAX];  /* 韦根in开门还是本地开门*/
+
     char *openSuccessPrompting;
     char *openFailedPrompting;
     char *closeDoorPrompting;
@@ -62,6 +64,7 @@ typedef struct
     char *faceTempRange;
     int32_t nucleicAcidTimeout;
     int32_t cardReadOrder; /*1:高位 2:低位*/
+
 
 }egsConfig_t;
 
@@ -91,6 +94,8 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR1_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_1],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_SENSOR2_DELAY,        (addr_t)&gEgsConfig.doorSensorDelay[RELAY_2],          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY1_UNLOCK_METHOD,         (addr_t)&gEgsConfig.interlockUnlockMethod[RELAY_1], CONFIG_ITEM_DATA_INT32,                  8,                             CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY2_UNLOCK_METHOD,         (addr_t)&gEgsConfig.interlockUnlockMethod[RELAY_2], CONFIG_ITEM_DATA_INT32,                  8,                             CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_REVOKE_CARD_PROMPTING,        (addr_t)&gEgsConfig.revokeCardPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_REVOKE_CARD_FAILED_PROMPTING, (addr_t)&gEgsConfig.revokeCardFailedPrompting,   CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_OPEN_SUCCESS_PROMPTING,       (addr_t)&gEgsConfig.openSuccessPrompting,        CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
@@ -211,6 +216,8 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.doorSensorDelay[RELAY_1] = 5;
     gEgsConfig.doorSensorDelay[RELAY_2] = 5;
     gEgsConfig.fixedCodeLen = 4;
+    gEgsConfig.interlockUnlockMethod[RELAY_1] = 0;
+    gEgsConfig.interlockUnlockMethod[RELAY_2] = 0;
     gEgsConfig.nucleicAcidTimeout = 72;
     gEgsConfig.asteriskTogglesKeypadMode = 0;
     gEgsConfig.cardReadOrder = 2;
@@ -553,6 +560,26 @@ void egsConfigDoorSensorDelaySet(relayIndex_e relayIndex, int value)
     gEgsConfig.doorSensorDelay[relayIndex] = value;
 }
 
+
+int32_t egsConfigInterlockUnlockMethodGet(relayIndex_e relayIndex)
+{
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        return 0;
+    }
+    return gEgsConfig.interlockUnlockMethod[relayIndex];
+}
+
+void egsConfigInterlockUnlockMethodSet(relayIndex_e relayIndex, int value)
+{
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        return ;
+    }
+    gEgsConfig.interlockUnlockMethod[relayIndex] = value;
+}
+
+
 char *egsConfigRelayOpenModeGet(char *mode, int size)
 {
     if (mode)
@@ -805,3 +832,4 @@ int32_t egsConfigRuleIndexGetByItem(char *item)
 
     return -1;
 }
+

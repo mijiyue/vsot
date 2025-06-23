@@ -360,6 +360,7 @@ typedef struct
     char multiCheckItem[DOMAIN_LEN_MAX];
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
+    egsCardReaderType_e cardType;  /*type为card时生效*/
 }egsRelayOpenInfo_t;
 
 /**
@@ -457,6 +458,14 @@ typedef enum
     EGS_HEALTH_CODE_SOURCE_SHANGHAI_LIANTONG,    /*上海-联通*/
     EGS_HEALTH_CODE_SOURCE_MAX
 }egsHealthCodeSource_e;
+
+typedef enum 
+{
+    EGS_INTERLOCK_UNLOCK_METHOD_NONE = 0,
+    EGS_INTERLOCK_UNLOCK_METHOD_LOCAL,         /*本地刷卡或者密码或者人脸绑定特定的relay开门*/
+    EGS_INTERLOCK_UNLOCK_METHOD_WIEGAND_IN,    /*韦根in绑定特定的relay开门 */
+    EGS_INTERLOCK_UNLOCK_METHOD_MAX
+}egsInterlockUnlockMethod_e;
 
 typedef struct
 {

@@ -53,6 +53,8 @@ typedef struct
     char *smsCode;      /**< 短消息触发码*/
     char *smsReset;     /**< 短消息复位码*/
     int32_t humanoidEnable;          /**< 是否启用人形触发*/
+    int32_t interlockEnable;          /**< 是否启用互锁*/
+
 }vSotOutputConfig_t;
 
 
@@ -101,6 +103,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE, (addr_t)&gOutputConfig[0].humanoidEnable,       CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,    CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE, (addr_t)&gOutputConfig[0].keywordEnable,      CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK,(addr_t)&gOutputConfig[0].interlockEnable,   CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
+
 };
 
 //URI、SMS Trigger默认配置
@@ -367,6 +371,8 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].callState = uStrGetCopy(OUTPUT_TRIGGER_CALL_STATE_DEFAULT);
         gOutputConfig[i].inputNo = uStrGetCopy(OUTPUT_TRIGGER_INPUT_DEFAULT);
         gOutputConfig[i].dsskey = uStrGetCopy(OUTPUT_TRIGGER_DSSKEY_DEFAULT);
+        gOutputConfig[i].interlockEnable = 0;
+
     }
 
     memset(gOutputEnableChanged, 0, sizeof(gOutputEnableChanged));
@@ -931,3 +937,18 @@ int32_t outputConfigGetOutputByKeywordEnable(int32_t index)
 
     return gOutputConfig[index].keywordEnable;
 }
+
+/**
+ * @brief 获取指定的输出口是否启用互锁
+ */
+int32_t outputConfigGetOutputByInterlockEnable(int32_t index)
+{
+    if (0 > index || index >= gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].interlockEnable;
+}
+

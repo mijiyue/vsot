@@ -641,7 +641,8 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_OutputSMSCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsCodeRead, webOutputSmsCodeWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputSMSReset_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSmsResetRead, webOutputSmsResetWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputTrigByCallState_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputCallEnableRead, webOutputCallEnableWrite, NULL, 0);
-
+    DB_CreateEntry("VSOT_OutputEnableInterlock_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputInterlockEnableRead, webOutputInterlockEnableWrite, NULL, 0);
+    
     DB_CreateEntry("VSOT_OutputTrigHangup_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputHangupEnableRead, webOutputHangupEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputHangupDelay_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputHangupDelayRead, webOutputHangupDelayWrite, NULL, 0);
 
